@@ -10,10 +10,14 @@ def gargs(extra):
     for kv in extra.split(','):
         if kv: i,v=kv.split('='); A[int(i)-1]=v
     return A
-def run_group(pid, G, extra='', seed=1, sched_tl=20):
-    p=P[pid]; prog,L=frontier(pid); nodes,order=dag(p,prog); R=reach(p,nodes); G=set(G)
+def run_group(pid, G, extra='', seed=1, sched_tl=20, minreach=None, prog=None):
+    p=P[pid]
+    if prog is None: prog,L=frontier(pid)
+    nodes,order=dag(p,prog); R=reach(p,nodes); G=set(G)
     order=[v for v in order if R[v]]
-    K=[v for v in order if not R[v]<=G]; jc=len(order)-len(K)
+    if minreach: K=[v for v in order if len(R[v])>=minreach and v not in set(p.targets)]
+    else: K=[v for v in order if not R[v]<=G]
+    jc=len(order)-len(K)
     init=[(nodes[v][0],nodes[v][1],nodes[v][2],v) for v in K]
     A=gargs(extra); A[3]=str(seed)
     inp='%d %d %s\n%d %s\n%d\n'%(p.limit,len(p.sv),' '.join(map(str,p.sv)),len(p.targets),' '.join(map(str,p.targets)),len(init))
@@ -41,9 +45,16 @@ if __name__=='__main__':
     pid=sys.argv[1]; sizes=[int(x) for x in sys.argv[2].split(',')]; n=int(sys.argv[3]); extra=sys.argv[4] if len(sys.argv)>4 else ''
     p=P[pid]; rnd=random.Random(int(os.environ.get('SEED','1')))
     T=[t for t in p.targets if t not in p.sv]
+    mode=os.environ.get('GMODE','rand')
+    prog0,_=frontier(pid); nodes0,order0=dag(p,prog0); R0=reach(p,nodes0)
+    hubs=[v for v in order0 if 2<=len(R0[v])<=max(sizes)]
     for k in range(n):
         for s in sizes:
-            G=rnd.sample(T,s); res,pr=run_group(pid,G,extra,seed=k+1)
+            if mode=='hub':
+                hs=[v for v in hubs if len(R0[v])==s] or hubs
+                G=sorted(R0[rnd.choice(hs)])
+            else: G=rnd.sample(T,s)
+            res,pr=run_group(pid,G,extra,seed=k+1)
             print(json.dumps(res),flush=True)
             if pr:
                 lineage(pid,pr,'rg')

@@ -1,9 +1,9 @@
 {
  "dataset": {
   "slug": "elf-compute",
-  "total": 127211,
+  "total": 127204,
   "engines": "7a199aad1c76",
-  "at": 1795806179.5236597,
+  "at": 1795809902.5995295,
   "ref": "ograhulrajkumar/elf-compute"
  },
  "slots": {
@@ -1996,7 +1996,8 @@
   "casmi-va-build-1@2026-11-27T18:32:23.237Z": "cpu",
   "casmi-va-build-2@2026-11-27T18:32:24.493Z": "cpu",
   "casmi-va-build-3@2026-11-27T18:32:26.057Z": "cpu",
-  "elf-probe-tpu@2026-11-27T18:45:55.973Z": "tpu"
+  "elf-probe-tpu@2026-11-27T18:45:55.973Z": "tpu",
+  "casmi-r5-full2-s0@2026-11-27T20:09:24.767Z": "cpu"
  },
  "last_full_log": 1795808964.0596447
 }

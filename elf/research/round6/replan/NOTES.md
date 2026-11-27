@@ -34,3 +34,11 @@ m60 0003 0016 0088 0089 0106 0111.
 - Variant (b) group re-plan (rg.py; remove the joint exclusive cone of a random group G, re-plan G with cons7 over every
   remaining value, schedule with try_emit2 / sched): scored_0001, 18 groups of 2-8 targets: new ops == JC in 9, worse in 9,
   never better. Ties schedule to 216 and a 30 s triwalk finds nothing.
+- Seeds: cons7 on scored_0010 gives 186 / 184 / 184 (seeds 1-3; seeds 2 and 3 identical): the exact-mode tie-break
+  (min register extension) leaves almost no randomness, so multi-start alone gives little diversity.
+- Frontier outliers (outl.py: residual vs a per-class regression on n targets and bits; independent classes have residual
+  SD 3.3-3.7 ops, mixed 12-22): top i40 0412 (+7.3), 0754, 0239; i50 0796 (+8.2), 0702, 0647; i60 0808 (+7.9).
+  scored_0412: frontier 172, cons7 25% prefix 181 (+5.2%), +40 s triwalk 179 (+4.1%).
+- Frontier recipe profile (40-bit 0010): most targets are T = x*y +- r with x, y 20-bit HUBS (reach 2-9, 0 private ops)
+  and r a pool value: 2 private ops per target. Random pools never give such exact hits (probability ~1e-5 per target),
+  so these hubs are the product of search, not of a construction rule. Exact products T = a*b: 2 per puzzle.
