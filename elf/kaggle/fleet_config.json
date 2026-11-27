@@ -429,6 +429,7 @@
      ],
      "queues": [
       "fresh",
+      "lin",
       "conv_mul"
      ]
     },
@@ -444,6 +445,7 @@
      "secs": 900,
      "queues": [
       "fresh",
+      "lin",
       "conv_mul"
      ]
     },
@@ -461,6 +463,24 @@
      "queues": [
       "fresh",
       "conv_mul"
+     ]
+    },
+    {
+     "name": "tw_polish",
+     "kind": "elf",
+     "main": "triwalk.cpp",
+     "bin": "triwalk",
+     "secs": 60,
+     "arg_sets": [
+      "--cap 1 --T 0.2 --rb 0.6 --deep 0.1",
+      "--cap 1 --T 0.2 --rb 0.85 --deep 0.4",
+      "--cap 2 --T 0.2 --rb 0.6 --deep 0.1",
+      "--cap 2 --T 0.2 --rb 0.85 --deep 0.4",
+      "--cap 3 --T 0.2 --rb 0.85 --deep 0.2",
+      "--cap 2 --T 0.2 --rb 0.85 --deep 0"
+     ],
+     "queues": [
+      "lin"
      ]
     }
    ],
