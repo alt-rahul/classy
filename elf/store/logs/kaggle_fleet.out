@@ -60,3 +60,19 @@
 - 2026-11-27 22:07:02 UTC dataset versioned ograhulrajkumar/elf-compute with store total 127181 (49 files)
 - 2026-11-27 22:12:05 UTC harvested local-01 v1795806539 [tasks_local] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 6.0 CPU-h, store now 127181; arms rw_sa30@conv_mul 0/0.3h, rw_sa30@fresh 0/1.8h, rw_setwalk30@conv_mul 0/0.3h, rw_setwalk30@fresh 0/1.8h, tw_spare@conv_mul 0/0.6h, tw_spare@fresh 0/1.3h
 - 2026-11-27 22:12:05 UTC launched local-01 (local, 2 cores, pid 13619) [tasks_local]: 71 tasks on 59 puzzles, budget 3.00 h, 11 fresh; arms {"rw_sa30@conv_mul": 1, "rw_sa30@fresh": 6, "rw_setwalk30@fresh": 9, "rw_setwalk30@lin": 3, "tw_polish@lin": 45, "tw_spare@fresh": 7}
+- 2026-11-27 22:32:16 UTC fleet code changed, re-exec
+- 2026-11-27 22:32:16 UTC fleet loop started (pid 3864)
+- 2026-11-27 22:32:52 UTC dataset versioned ograhulrajkumar/elf-compute with store total 127181 (51 files)
+- 2026-11-27 22:37:54 UTC fleet code changed, re-exec
+- 2026-11-27 22:37:54 UTC fleet loop started (pid 3864)
+- 2026-11-27 22:42:58 UTC push elf-t01 FAILED: Maximum batch TPU session count of 1 reached.
+- 2026-11-27 22:48:00 UTC fleet code changed, re-exec
+- 2026-11-27 22:48:00 UTC fleet loop started (pid 3864)
+- 2026-11-27 22:48:00 UTC fresh: 11 puzzles changed since last look (scored_0153,scored_0297,scored_0319,scored_0704,scored_0710,scored_0715,scored_0772,scored_0801,scored_0812,scored_0889,scored_0898); fresh queue now 42
+- 2026-11-27 22:48:01 UTC push elf-probe-tpu FAILED: Maximum batch TPU session count of 1 reached.
+- 2026-11-27 22:53:03 UTC fleet code changed, re-exec
+- 2026-11-27 22:53:03 UTC fleet loop started (pid 3864)
+- 2026-11-27 22:53:06 UTC launched elf-t01 v1 [tasks_tpu/tpu]: 3543 tasks on 966 puzzles + 1135 lineages, budget 7.83 h, 38 fresh; arms {"build_tw@build": 1453, "rw_sa30L@fresh": 38, "rw_sa30L@lin": 568, "tw_live@conv": 762, "tw_live@mul": 117, "tw_spareL@fresh": 38, "tw_spareL@lin": 567} (112 KB)
+- 2026-11-27 22:53:08 UTC account batch CPU sessions 5/5 in use (casmi-r5-full2-s0,casmi-va-build-0,casmi-va-build-1,casmi-va-build-2,casmi-va-build-3); our slots 0/2; waiting
+- 2026-11-27 22:58:08 UTC fleet code changed, re-exec
+- 2026-11-27 22:58:08 UTC fleet loop started (pid 3864)
