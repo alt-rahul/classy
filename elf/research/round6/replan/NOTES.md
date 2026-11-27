@@ -56,3 +56,15 @@ m60 0003 0016 0088 0089 0106 0111.
     to 174; after 80 moves the current program differs from the frontier in 23 values. 0 gains.
   * Exact recombination of the frontier with 4 drifted 174-lineages (union 207 values, 928 recipes): CP-SAT OPTIMAL 174
     (proved: no shorter program inside the union).
+  * scored_0010 final: 169 moves / 42 min: new-JC 0: 109, +1: 40, +2: 12, +3: 7, +4: 1; 10 polishes, all back to 174;
+    final drift 30 values. CP-SAT on union of frontier + 9 drifted lineages (265 values): 174 feasible, bound 110 (240 s).
+  * scored_0001 (216, 50-bit) SA-LNS: 58 moves / 29 min (28 s per move): new-JC 0: 15, +1: 1, +2: 19, +3: 4, +4: 10, +5..10: 9.
+    At 50 bits cons7 is a much weaker repair than the frontier's local structure (most moves lose 2-5 ops).
+  * own lineage (0412, 179 start) LNS: 31 moves, 0: 20, +1: 9, +2: 2; 179 -> 177.
+
+## Verdict (27 Nov 21:45)
+No variant beat or matched-below the frontier on any benchmark puzzle; nothing came within 2% except as a tie
+(LNS walks started from the frontier). Best fresh constructions after short polish: +2.9% (0412: 177 vs 172),
++4.1% (0412 before LNS), +5.7% (0010 pre-polish 184 vs 174), +5% (0001: 227 vs 216). No FLEET_SPEC written (no yield).
+The one real constructor gain (cons7: additive recipes + big values in the pool, -6% at 40 bits vs cons5) is reusable for
+anyone building programs from scratch (e.g. puzzles without a public frontier), not for beating this one.
