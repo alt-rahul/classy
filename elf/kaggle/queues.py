@@ -30,6 +30,15 @@ def families():
         return {}
 
 
+def zscores():
+    """Residual z of each puzzle's frontier length against a per-family size regression (kaggle/residuals.json, from
+    research/round6): high z = longer than its size predicts. Used as the tie-breaker inside a queue."""
+    try:
+        return {r[0]: float(r[3]) for r in json.load(open(os.path.join(HERE, 'residuals.json')))}
+    except (OSError, ValueError, IndexError, TypeError):
+        return {}
+
+
 def mids(p, prog):
     """Intermediate (non-target) values a program computes."""
     r = list(p.sv) + [None] * (p.nreg - len(p.sv)); out = set(); T = set(p.targets)
@@ -133,9 +142,11 @@ def dropped_arms(cfg, s):
     return out
 
 
-def sample_rate(s, arm, a0, h0, rng):
+def sample_rate(s, arm, a0, h0, rng, qprior=None):
+    """Thompson sample of an arm's merged gain per CPU-hour: Gamma(a0 * queue prior + gain, 1 / (h0 + hours))."""
     t = s.get('arms', {}).get(arm, {})
-    return rng.gammavariate(a0 + max(0.0, t.get('merged', 0.0)), 1.0 / (h0 + t.get('cpu_s', 0.0) / 3600))
+    a = a0 * float((qprior or {}).get(arm.split('@')[-1], 1.0))
+    return rng.gammavariate(max(1e-3, a + max(0.0, t.get('merged', 0.0))), 1.0 / (h0 + t.get('cpu_s', 0.0) / 3600))
 
 
 def build_tasks(cfg, s, st, P, busy_k, busy_lid, budget_s, rng=None):
@@ -146,6 +157,8 @@ def build_tasks(cfg, s, st, P, busy_k, busy_lid, budget_s, rng=None):
     drop = dropped_arms(cfg, s)
     arms = [(e['name'], q) for e in cfg['engines'] for q in e.get('queues', []) if '%s@%s' % (e['name'], q) not in drop]
     a0, h0 = float(cfg.get('prior_gain', 1.0)), float(cfg.get('prior_hours', 2.0))
+    qp = cfg.get('queue_prior') or {}   # converged queues get a weaker prior: leftover capacity unless they prove out
+    Z = zscores()
     workers = int(cfg.get('workers', 4)) if cfg.get('workers') not in (None, 'auto') else int(cfg.get('auto_workers', 4))
     cap = budget_s * workers * float(cfg.get('overfill', 1.2))
     max_tasks = int(cfg.get('max_tasks', 400)); minlen = int(cfg.get('min_len', 20))
@@ -157,12 +170,12 @@ def build_tasks(cfg, s, st, P, busy_k, busy_lid, budget_s, rng=None):
 
     # 1. fresh: newest change first, fresh_runs distinct engines each (Thompson ranked), at most fresh_share of capacity
     farms = [e for e, q in arms if q == 'fresh']
-    fresh = sorted(((t, k) for k, t in s.get('fresh', {}).items() if k in st and k not in busy_k), reverse=True)
-    for t, k in fresh:
+    fresh = sorted(((t, Z.get(k, 0.0), k) for k, t in s.get('fresh', {}).items() if k in st and k not in busy_k), reverse=True)
+    for t, _z, k in fresh:
         if st[k]['len'] < minlen:
             fresh_used.append(k); continue
         if used >= cap * float(cfg.get('fresh_share', 0.6)) or not farms or len(tasks) >= max_tasks: break
-        ranked = sorted(farms, key=lambda e: -sample_rate(s, '%s@fresh' % e, a0, h0, rng))
+        ranked = sorted(farms, key=lambda e: -sample_rate(s, '%s@fresh' % e, a0, h0, rng, qp))
         for e in ranked[:int(cfg.get('fresh_runs', 2))]:
             tasks.append({'k': k, 'q': 'fresh', 'e': e, 'secs': secs_of(e)}); used += secs_of(e)
         fresh_used.append(k); taken_k.add(k)
@@ -172,9 +185,10 @@ def build_tasks(cfg, s, st, P, busy_k, busy_lid, budget_s, rng=None):
     maxex = float(cfg.get('lin_rel', 0.08))
     pool = [r for r in load_pool() if r['lid'] not in busy_lid and r['k'] in st
             and 0 <= r['len'] - st[r['k']]['len'] <= max(1, maxex * st[r['k']]['len']) and r['len'] >= minlen]
-    pool.sort(key=lambda r: (r.get('tries', 0), r['len'] - st[r['k']]['len'], rng.random()))
+    pool.sort(key=lambda r: (r.get('tries', 0), r['len'] - st[r['k']]['len'], -Z.get(r['k'], 0.0), rng.random()))
     conv_all = [k for k in st if st[k]['len'] >= minlen and k not in taken_k]
-    conv_all.sort(key=lambda k: (cov.get(k, 0.0) / (st[k]['len'] ** 0.5), -st[k]['len'], k))
+    # least searched first (in 15-minute steps), then high residual z, then long programs
+    conv_all.sort(key=lambda k: (int(cov.get(k, 0.0) // 900), -Z.get(k, 0.0), -st[k]['len'], k))
     queues = {'lin': [r for r in pool], 'conv_mul': [k for k in conv_all if fam.get(k) == 'multiplicative'],
               'conv': [k for k in conv_all if fam.get(k) != 'multiplicative']}
     lineages = {}
@@ -182,7 +196,7 @@ def build_tasks(cfg, s, st, P, busy_k, busy_lid, budget_s, rng=None):
     while used < cap and len(tasks) < max_tasks:
         live = [(e, q) for e, q in rest if queues[q]]
         if not live: break
-        e, q = max(live, key=lambda a: sample_rate(s, '%s@%s' % a, a0, h0, rng))
+        e, q = max(live, key=lambda a: sample_rate(s, '%s@%s' % a, a0, h0, rng, qp))
         chunk = 0.0   # one pick buys about chunk_s CPU-seconds of the arm (several tasks for a short engine)
         while chunk < float(cfg.get('chunk_s', 900)) * 0.99 and queues[q] and len(tasks) < max_tasks:
             if q == 'lin':

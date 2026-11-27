@@ -815,7 +815,7 @@ def cmd_status():
 
 
 def code_mtime():
-    return max(os.path.getmtime(os.path.join(HERE, f)) for f in ('fleet.py', 'kapi.py'))
+    return max(os.path.getmtime(os.path.join(HERE, f)) for f in ('fleet.py', 'kapi.py', 'queues.py', 'fleet_config.json'))
 
 
 def cmd_loop(every):
