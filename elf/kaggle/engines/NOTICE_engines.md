@@ -24,3 +24,4 @@
 - `twspare.cpp` (from kaggle/engines/tri): goodpjw2008's `triwalk.cpp` (Apache 2.0) with a spare-value budget mode added
   by us (`--spare N --shrink S`, after Ross Wade's public description of spare-value annealing); modified file, marked
   as such in its first line.
+- `cons7.cpp` (from kaggle/engines/cons): our rolling-pool constructor (research/round6/replan); `*.static`: static x86-64-v2 builds of the engines above, used only when a kernel image has no compiler.

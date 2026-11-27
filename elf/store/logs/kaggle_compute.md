@@ -150,3 +150,19 @@ Site local:
 | all | all | | 6.0 | 0.0 | 0.00 | | |
 
 - 2026-11-27 22:12:05 UTC launched local-01 (local, 2 cores, pid 13619) [tasks_local]: 71 tasks on 59 puzzles, budget 3.00 h, 11 fresh; arms {"rw_sa30@conv_mul": 1, "rw_sa30@fresh": 6, "rw_setwalk30@fresh": 9, "rw_setwalk30@lin": 3, "tw_polish@lin": 45, "tw_spare@fresh": 7}
+- 2026-11-27 22:32:16 UTC fleet code changed, re-exec
+- 2026-11-27 22:32:16 UTC fleet loop started (pid 3864)
+- 2026-11-27 22:32:52 UTC dataset versioned ograhulrajkumar/elf-compute with store total 127181 (51 files)
+- 2026-11-27 22:34:23 UTC dataset versioned ograhulrajkumar/elf-compute with store total 127181 (56 files)
+- 2026-11-27 22:37:54 UTC fleet code changed, re-exec
+- 2026-11-27 22:37:54 UTC fleet loop started (pid 3864)
+- 2026-11-27 22:42:58 UTC push elf-t01 FAILED: Maximum batch TPU session count of 1 reached.
+- 2026-11-27 22:48:00 UTC fleet code changed, re-exec
+- 2026-11-27 22:48:00 UTC fleet loop started (pid 3864)
+- 2026-11-27 22:48:00 UTC fresh: 11 puzzles changed since last look (scored_0153,scored_0297,scored_0319,scored_0704,scored_0710,scored_0715,scored_0772,scored_0801,scored_0812,scored_0889,scored_0898); fresh queue now 42
+- 2026-11-27 22:48:01 UTC push elf-probe-tpu FAILED: Maximum batch TPU session count of 1 reached.
+- 2026-11-27 22:50:46 UTC TPU: user approved all of the account's TPU hours for host-CPU work. The queued 1-minute probe held the account's only TPU batch session (push refused: 'Maximum batch TPU session count of 1'), so it was deleted (our kernel elf-probe-tpu, never ran; DeleteKernel RPC). Quota (GET /kernels/quota): TPU 0 of 72,000 s used, GPU 27,042 of 108,000 s; weekly refresh 2026-11-28 00:00 UTC. Work kernel elf-t01 [tasks_tpu] goes next: 7.8 h, portfolio A 40% (rw_sa30L / tw_spareL 40 min: fresh, lineages, z) / B 30% (cons7 build + 22 min triwalk polish, mixed+multiplicative 3:1 independent; near-best builds become lineages) / C 30% (triwalk 30 min, z order); workers = nproc (halved if hyperthreads add < 5%).
+- 2026-11-27 22:53:03 UTC fleet code changed, re-exec
+- 2026-11-27 22:53:03 UTC fleet loop started (pid 3864)
+- 2026-11-27 22:53:06 UTC launched elf-t01 v1 [tasks_tpu/tpu]: 3543 tasks on 966 puzzles + 1135 lineages, budget 7.83 h, 38 fresh; arms {"build_tw@build": 1453, "rw_sa30L@fresh": 38, "rw_sa30L@lin": 568, "tw_live@conv": 762, "tw_live@mul": 117, "tw_spareL@fresh": 38, "tw_spareL@lin": 567} (112 KB)
+- 2026-11-27 22:53:08 UTC account batch CPU sessions 5/5 in use (casmi-r5-full2-s0,casmi-va-build-0,casmi-va-build-1,casmi-va-build-2,casmi-va-build-3); our slots 0/2; waiting

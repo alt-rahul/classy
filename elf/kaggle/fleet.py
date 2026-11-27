@@ -317,7 +317,8 @@ def launch_tasks(pc, s, slot, st, busy, busy_lid, budget_s):
         a = '%s@%s' % (t['e'], t['q']); narm[a] = narm.get(a, 0) + 1
     if pc.get('portfolio'):
         ids = extra['ids']
-    s['slots'][slot] = {'state': 'pushed', 'ids': ids, 'lids': sorted(lins), 'tag': tag, 'version': ver,
+    s['slots'][slot] = {'state': 'pushed', 'ids': ids, 'lids': sorted(lins), 'tag': tag, 'version': ver, 'busy_h': {
+                            t['k']: queues.phash(st[t['k']]['prog']) for t in tasks if t['q'] not in ('lin', 'build') and t['k'] in st},
                         'pushed_at': time.time(), 'budget_s': budget_s, 'base_total': sum(st[k]['len'] for k in ids),
                         'engines': sorted({t['e'] for t in tasks}), 'url': r.get('url'), 'profile': pc['_profile'],
                         'workers': pc.get('workers', 4), 'mode': 'tasks', 'arms_planned': narm,
@@ -349,7 +350,9 @@ def launch_local(pc, s, slot, st, ids, tasks, lins, fresh_used, tag, seed, extra
     narm = {}
     for t in tasks:
         a = '%s@%s' % (t['e'], t['q']); narm[a] = narm.get(a, 0) + 1
+    import queues
     s['slots'][slot] = {'state': 'running', 'local': True, 'pid': pr.pid, 'outdir': outdir, 'ids': ids, 'lids': sorted(lins),
+                        'busy_h': {t['k']: queues.phash(st[t['k']]['prog']) for t in tasks if t['q'] not in ('lin', 'build') and t['k'] in st},
                         'tag': tag, 'version': tag.split('_')[-1], 'pushed_at': time.time(), 'running_at': time.time(),
                         'budget_s': budget_s, 'base_total': sum(st[k]['len'] for k in ids), 'engines': sorted({t['e'] for t in tasks}),
                         'profile': pc['_profile'], 'workers': kc['workers'], 'mode': 'tasks', 'arms_planned': narm,
@@ -389,10 +392,15 @@ def poll_local(cfg, s, slot, sl):
 
 
 def launch(cfg, s, slot, st, budget_s=None, profile=None):
+    import queues
     busy, busy_lid = set(), set()
     for sl in s['slots'].values():
         if sl.get('state') in ('running', 'pushed', 'queued'):
-            busy.update(sl.get('ids', [])); busy_lid.update(sl.get('lids', []))
+            busy_lid.update(sl.get('lids', []))
+            if 'busy_h' in sl:   # busy only while the store still holds the program that kernel started from
+                busy.update(k for k, h in sl['busy_h'].items() if k in st and queues.phash(st[k]['prog']) == h)
+            else:
+                busy.update(sl.get('ids', []))
     name, seen = profile or slot_profile(cfg, slot), set()
     if profile_cfg(cfg, name).get('mode') == 'tasks':
         pc = profile_cfg(cfg, name)
@@ -701,18 +709,26 @@ def launch_accel(cfg, s, st):
     if os.path.exists(os.path.join(HERE, 'STOP_ACCEL')):
         return
     for ac in cfg.get('accel_slots', []):
-        for i in range(1, int(ac.get('max', 1)) + 1):
-            slot = '%s%02d' % (ac['prefix'], i)
+        names = ac.get('slots') or ['%s%02d' % (ac['prefix'], i) for i in range(1, int(ac.get('max', 1)) + 1)]
+        for slot in names:
             sl = s['slots'].get(slot, {})
             if sl.get('state') in ('pushed', 'queued', 'running'):
                 continue
-            if sl.get('state') == 'push_failed' and time.time() - sl.get('at', 0) < 1800:
+            if sl.get('state') == 'push_failed' and time.time() - sl.get('at', 0) < (
+                    200 if 'Maximum batch' in str(sl.get('error', '')) else 1800):
                 continue
             wk = time.strftime('%G-W%V', time.gmtime())
-            used = s.get('accel_hours', {}).get(wk, {}).get(ac['accelerator'], 0.0)
-            used += sum(x.get('budget_s', 0) / 3600 + 0.25   # running sessions count with their full budget
-                        for x in s['slots'].values() if x.get('accelerator') == ac['accelerator'] and x.get('state') in ('pushed', 'queued', 'running'))
-            left = float(ac['weekly_hours']) - float(ac.get('reserve_hours', 1.0)) - used
+            running = [x for x in s['slots'].values() if x.get('accelerator') == ac['accelerator'] and x.get('state') in ('pushed', 'queued', 'running')]
+            try:   # Kaggle's own accounting: GET /kernels/quota (time used / allowed this quota week)
+                q = kapi.call('GET', '/kernels/quota').get('%sQuota' % ac['accelerator'], {})
+                allowed = q['totalTimeAllowed']['seconds'] / 3600; used = q['timeUsed']['seconds'] / 3600
+                used += sum(max(0.0, x.get('budget_s', 0) / 3600 + 0.25 - (time.time() - x.get('running_at', time.time())) / 3600)
+                            for x in running)   # the rest of a running session's budget
+                s.setdefault('accel_quota', {})[ac['accelerator']] = {'allowed_h': allowed, 'used_h': q['timeUsed']['seconds'] / 3600, 'at': time.time()}
+            except (kapi.KaggleError, KeyError, TypeError):
+                allowed = float(ac['weekly_hours'])
+                used = s.get('accel_hours', {}).get(wk, {}).get(ac['accelerator'], 0.0) + sum(x.get('budget_s', 0) / 3600 + 0.25 for x in running)
+            left = min(allowed, float(ac['weekly_hours'])) - float(ac.get('reserve_hours', 1.0)) - used
             if left * 3600 < float(ac.get('min_budget_s', 3600)):
                 continue
             budget = min(float(ac.get('budget_s', 4 * 3600)), left * 3600 - 900)
@@ -762,6 +778,9 @@ def cmd_poll():
     st = load_store()
     try:
         import queues
+        for sl in s['slots'].values():   # migration: busy_h for tasks slots launched before it existed
+            if sl.get('mode') == 'tasks' and sl.get('state') in ('pushed', 'queued', 'running') and 'busy_h' not in sl:
+                sl['busy_h'] = {k: queues.phash(st[k]['prog']) for k in sl.get('ids', []) if k in st}
         new = queues.update_fresh(s, st)
         if new:
             mlog('fresh: %d puzzles changed since last look (%s%s); fresh queue now %d' % (
@@ -786,8 +805,12 @@ def cmd_poll():
                 slot = '%s%02d' % (ls['prefix'], i)
                 if s['slots'].get(slot, {}).get('state') in ('pushed', 'queued', 'running'):
                     continue
+                prof, bud = ls['profile'], float(ls.get('budget_s', 4 * 3600))
+                if ls.get('once') and prof in s.get('local_once', []):   # a one-off pilot: afterwards the 'then' profile
+                    prof, bud = ls['then'], float(ls.get('then_budget_s', bud))
                 try:
-                    launch(cfg, s, slot, st, budget_s=float(ls.get('budget_s', 4 * 3600)), profile=ls['profile'])
+                    if launch(cfg, s, slot, st, budget_s=bud, profile=prof) and ls.get('once') and prof == ls['profile']:
+                        s.setdefault('local_once', []).append(prof)
                 except Exception as e:
                     mlog('local launch %s error: %r' % (slot, e))
                     s['slots'][slot] = {'state': 'push_failed', 'error': repr(e)[:300], 'at': time.time()}

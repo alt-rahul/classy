@@ -647,6 +647,113 @@
      ]
     }
    ]
+  },
+  "tasks_local_b": {
+   "mode": "tasks",
+   "local": true,
+   "workers": 2,
+   "auto_workers": 2,
+   "nice": 5,
+   "budget_s": 6300,
+   "min_len": 20,
+   "min_task_s": 120,
+   "lin_rel": 0.08,
+   "overfill": 1.0,
+   "write_every_s": 300,
+   "engines": [
+    {
+     "name": "cons7",
+     "kind": "elf",
+     "main": "cons7.cpp",
+     "bin": "cons7",
+     "queues": []
+    },
+    {
+     "name": "build_tw",
+     "kind": "build",
+     "cons_kind": "cons7",
+     "cons": "cons7",
+     "cons_args": [
+      "42",
+      "0",
+      "0",
+      "1",
+      "1",
+      "0",
+      "6",
+      "34",
+      "1",
+      "47",
+      "200",
+      "0.02",
+      "8",
+      "40",
+      "8000000",
+      "0",
+      "2",
+      "3000",
+      "40",
+      "0",
+      "0.5",
+      "1",
+      "1",
+      "4000",
+      "20000",
+      "0",
+      "1",
+      "-1",
+      "4"
+     ],
+     "cons_timeout": 600,
+     "main": "triwalk.cpp",
+     "bin": "triwalk",
+     "polish_args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--pu0",
+      "0.02",
+      "--pu1",
+      "0.0005"
+     ],
+     "secs": 1500,
+     "queues": []
+    },
+    {
+     "name": "tw_live",
+     "kind": "elf",
+     "main": "triwalk.cpp",
+     "bin": "triwalk",
+     "secs": 1800,
+     "args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--pu0",
+      "0.02",
+      "--pu1",
+      "0.0005"
+     ],
+     "queues": []
+    }
+   ],
+   "portfolio": [
+    {
+     "name": "B",
+     "share": 1.0,
+     "engines": [
+      "build_tw"
+     ],
+     "order": [
+      "build"
+     ],
+     "hot_e": "tw_live",
+     "pref_share": 1.0,
+     "fam_rr": true
+    }
+   ]
   }
  },
  "slot_profiles": {
@@ -671,8 +778,11 @@
   {
    "prefix": "local-",
    "max": 1,
-   "profile": "tasks_local",
-   "budget_s": 10800
+   "profile": "tasks_local_b",
+   "budget_s": 6300,
+   "once": true,
+   "then": "tasks_local",
+   "then_budget_s": 10800
   }
  ],
  "account_cpu_sessions": 5

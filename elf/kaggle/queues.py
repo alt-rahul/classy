@@ -280,6 +280,9 @@ def build_portfolio(cfg, s, st, P, busy_k, busy_lid, budget_s, workers, rng=None
                     covered.add(k); add(k, 'mul' if fam.get(k) == 'multiplicative' else 'conv')
             elif src == 'build':
                 pref = [k for k in byz if fam.get(k) in ('mixed', 'multiplicative')]
+                if part.get('fam_rr'):   # alternate the families (each in z order) instead of one global z order
+                    fl = [[k for k in pref if fam.get(k) == f] for f in ('mixed', 'multiplicative')]
+                    pref = [x for pair in zip(*fl) for x in pair] + fl[0][len(fl[1]):] + fl[1][len(fl[0]):]
                 rest = [k for k in byz if fam.get(k) not in ('mixed', 'multiplicative', 'tiny')]
                 ratio = float(part.get('pref_share', 0.75)); order = []
                 i = j = 0
