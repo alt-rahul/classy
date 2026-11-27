@@ -83,9 +83,9 @@ def dataset_version(slug, paths, notes):
     return call('POST', '/datasets/create/version/%s/%s' % (OWNER, slug), body, timeout=300)
 
 
-def kernel_push(slug, title, text, datasets=(), competitions=('santa-2026',), kernels=()):
+def kernel_push(slug, title, text, datasets=(), competitions=('santa-2026',), kernels=(), gpu=False, tpu=False):
     body = {'slug': '%s/%s' % (OWNER, slug), 'newTitle': title, 'text': text, 'language': 'python',
-            'kernelType': 'script', 'isPrivate': True, 'enableGpu': False, 'enableTpu': False,
+            'kernelType': 'script', 'isPrivate': True, 'enableGpu': bool(gpu), 'enableTpu': bool(tpu),
             'enableInternet': False, 'datasetDataSources': list(datasets),
             'competitionDataSources': list(competitions), 'kernelDataSources': list(kernels),
             'modelDataSources': [], 'categoryIds': []}

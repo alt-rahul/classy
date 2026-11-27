@@ -14,3 +14,10 @@
   least distinctive member. The idea follows royalacecat's public "diverse" graph search; the code is ours.
 - `elfopt_v.cpp` (from kaggle/engines/extra): goodpjw2008's `elfopt.cpp` plus our `--emit-plateau` option, which also
   prints the last equal-length program of the plateau walk; the runner keeps these as crossover donors.
+- `triwalk.cpp` (from kaggle/engines/tri): goodpjw2008's value-set annealer "triwalk", from their public Santa 2026
+  work (Kaggle, goodpjw2008/santa-2026-dag-lns-programs and notebooks; Apache 2.0), unchanged. Run by our runner in
+  the elf protocol with goodpjw2008's published annealing flags.
+- `rw_sa.cpp`, `rw_setwalk.cpp`, `santa.hpp`, `search.hpp` (from kaggle/engines/rw): Ross Wade's slack annealing (`sa.cpp`)
+  and value-set walk (`setwalk.cpp`) with their headers, from the public Kaggle dataset
+  rosswade/santa-2026-elf-calculator-proved (CC0: Public Domain), unchanged except that the two .cpp files are renamed
+  with an `rw_` prefix. `setwalk.cpp` credits goodpjw2008's triwalk idea.

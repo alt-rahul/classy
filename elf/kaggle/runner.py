@@ -87,7 +87,7 @@ def build_engines(cfg, dirs, bindir):
     src = os.path.join(bindir, 'src'); os.makedirs(src, exist_ok=True)
     todo = {}
     for e in cfg['engines']:
-        name = e['name']
+        name = e.get('bin') or e['name']   # engine variants with the same 'bin' share one executable
         if name in todo: continue
         ok = True
         for fn in (e.get('sources') or [e['main']]) + e.get('includes', []):
@@ -124,7 +124,7 @@ def build_engines(cfg, dirs, bindir):
             log('compile %s failed, engine dropped: %s' % (name, (r.stdout + r.stderr)[-1500:]))
     if not built: raise SystemExit('no engine could be built')
     log('built engines', sorted(built))
-    return built
+    return {e['name']: built[e.get('bin') or e['name']] for e in cfg['engines'] if (e.get('bin') or e['name']) in built}
 
 
 def enc_elf(p, prog):
@@ -168,6 +168,72 @@ def parse_wj(line):
         return [[tok[i], int(tok[i + 1]), int(tok[i + 2]), int(tok[i + 3])] for i in range(1, len(tok), 4)]
     except (ValueError, IndexError):
         return None
+
+
+OPI = {'+': 0, '-': 1, '*': 2, '/': 3}
+
+
+def enc_bank(p, prog):
+    """Ross Wade's bank format (rosswade/santa-2026-elf-calculator-proved): P id limit regs / S starts / T targets / G program."""
+    return 'P %s %d %d\nS %d %s\nT %d %s\nG %d\n%s\n' % (
+        p.id, p.limit, p.nreg, len(p.sv), ' '.join(map(str, p.sv)), len(p.targets), ' '.join(map(str, p.targets)),
+        len(prog), '\n'.join('%d %d %d %d' % (OPI[o], i, j, d) for o, i, j, d in prog))
+
+
+def parse_bank(text, pid):
+    out = []
+    for ln in text.split('\n'):
+        t = ln.split()
+        if len(t) < 3 or t[0] != 'R' or t[1] != pid: continue
+        try:
+            n = int(t[2]); v = [int(x) for x in t[3:3 + 4 * n]]
+        except ValueError:
+            continue
+        if len(v) == 4 * n and all(0 <= v[4 * q] < 4 for q in range(n)):
+            out.append([['+-*/'[v[4 * q]], v[4 * q + 1], v[4 * q + 2], v[4 * q + 3]] for q in range(n)])
+    return out
+
+
+def parse_blocks(text, pid):
+    """All R (shorter) and V (equal-length end state) blocks of the elf protocol for one puzzle, as a list of programs.
+    triwalk writes 'R|V id n_old n_new', elfopt_v writes 'V id n'."""
+    res, lines, k = [], text.split('\n'), 0
+    while k < len(lines):
+        ln = lines[k].split()
+        if ln and ln[0] in ('R', 'V') and len(ln) >= 3:
+            try:
+                n = int(ln[3]) if len(ln) >= 4 else int(ln[2])
+                prog = [[o, int(i), int(j), int(d)] for o, i, j, d in (lines[k + 1 + t].split() for t in range(n))]
+                if ln[1] == pid: res.append(prog)
+            except (ValueError, IndexError):
+                n = 0
+            k += n + 1
+        else:
+            k += 1
+    return res
+
+
+def run_once(e, exe, p, prog, secs, seed, rng, tmpdir):
+    """One engine run for `secs` seconds on one program; returns (list of candidate programs, wall seconds)."""
+    t0 = time.time(); kind = e.get('kind', 'elf')
+    args = list(e.get('args', []))
+    if e.get('arg_sets'): args += rng.choice(e['arg_sets']).split()
+    try:
+        if kind == 'bank':
+            d = os.path.join(tmpdir, 'b%d_%d' % (os.getpid(), seed)); os.makedirs(d, exist_ok=True)
+            bank, out = os.path.join(d, 'bank.txt'), os.path.join(d, 'out.txt')
+            with open(bank, 'w') as f: f.write(enc_bank(p, prog))
+            cmd = [exe, bank, out, '%d' % max(1, int(secs)), '0', '1', '-', str(e.get('slack', 2))] + args
+            env = dict(os.environ, SA_SEED=str(seed), **{k: str(v) for k, v in (e.get('env') or {}).items()})
+            subprocess.run(cmd, capture_output=True, text=True, timeout=secs * 1.5 + 120, env=env)
+            txt = open(out).read() if os.path.exists(out) else ''
+            shutil.rmtree(d, ignore_errors=True)
+            return parse_bank(txt, p.id), time.time() - t0
+        cmd = [exe, '--time', '%.1f' % secs, '--seed', str(seed)] + args
+        r = subprocess.run(cmd, input=enc_elf(p, prog), capture_output=True, text=True, timeout=secs * 2 + 120)
+        return parse_blocks(r.stdout, p.id), time.time() - t0
+    except subprocess.TimeoutExpired:
+        return [], time.time() - t0
 
 
 def run_engine(e, exe, p, prog, variants, seed, deadline, newvars):
@@ -496,6 +562,152 @@ def run_pydriver(cfg, dirs, outdir, P, start, ids):
         pr.returncode, len(st['finished']), len(ids), st['gain'], st['engines'][name]['hits']))
 
 
+# ------------------------------------------------------------------ tasks mode (work queues: fresh / lineage / converged)
+class TaskRun:
+    """Workers take tasks in priority order. A task is (puzzle, queue, engine, seconds[, lineage id]). Best-program tasks
+    start from the kernel's current best of the puzzle (or an equal-length variant), lineage tasks from the lineage's
+    current program, which walks on (shorter or equal-length different results replace it). A run that shortens the
+    best is queued again at once (re-annealing right after an improvement often yields another). When the list is
+    used up, it is cycled again with new seeds. Accounting per arm = engine@queue."""
+
+    def __init__(self, P, start, cfg, outdir):
+        self.P, self.cfg, self.outdir = P, cfg, outdir
+        self.tasks = [t for t in cfg['tasks'] if t['k'] in P and (t.get('lid') or t['k'] in start)]
+        self.base = {t['k']: start[t['k']] for t in self.tasks if t['k'] in start}
+        self.best = dict(self.base); self.who = {}; self.credits = {}
+        self.vars = {k: [] for k in self.base}
+        self.lin = {lid: d['p'] for lid, d in (cfg.get('lineages') or {}).items()}
+        self.lin_base = {lid: len(p) for lid, p in self.lin.items()}
+        self.lin_changed, self.lin_runs = set(), {}
+        self.spent = {}; self.arms = {}; self.timeline = []; self.hot = []; self.i = 0; self.cycle = 0
+        self.lock = threading.Lock()
+
+    def arm(self, t):
+        return '%s@%s' % (t['e'], t['q'])
+
+    def next_task(self):
+        with self.lock:
+            if self.hot: return self.hot.pop(0)
+            if not self.tasks: return None
+            if self.i >= len(self.tasks): self.i = 0; self.cycle += 1
+            t = self.tasks[self.i]; self.i += 1
+            return t
+
+    def start_prog(self, t, rng):
+        with self.lock:
+            if t.get('lid'): return self.lin[t['lid']]
+            k = t['k']
+            if self.vars[k] and rng.random() < 0.5: return rng.choice(self.vars[k])
+            return self.best[k]
+
+    def report(self, t, res, secs):
+        k, lid, a = t['k'], t.get('lid'), self.arm(t)
+        p = self.P[k]
+        with self.lock:
+            st = self.arms.setdefault(a, {'runs': 0, 'cpu_s': 0.0, 'gain': 0, 'hits': 0, 'lin_gain': 0, 'lin_hits': 0,
+                                           'invalid': 0, 'walks': 0})
+            st['runs'] += 1; st['cpu_s'] += secs; self.spent[k] = self.spent.get(k, 0.0) + secs
+            if lid: self.lin_runs[lid] = self.lin_runs.get(lid, 0) + 1
+            good = []
+            for q in res:
+                if p.check(q): st['invalid'] += 1
+                else: good.append(q)
+            good.sort(key=len)
+            for q in good:
+                if k in self.best and len(q) < len(self.best[k]):
+                    g = len(self.best[k]) - len(q)
+                    st['gain'] += g; st['hits'] += 1
+                    c = self.credits.setdefault(k, {}); c[a] = c.get(a, 0) + g
+                    self.best[k] = q; self.who[k] = a
+                    self.vars[k] = [v for v in self.vars[k] if len(v) <= len(q)]
+                    self.timeline.append([round(time.time() - T_START), k, a, len(q) + g, len(q)])
+                    log('GAIN %s %s %d -> %d (base %d)' % (k, a, len(q) + g, len(q), len(self.base[k])))
+                    self.hot.append(dict(t, lid=None) if lid else dict(t))   # a lineage that won continues as the best
+            if lid and good:
+                q = good[0]; cur = self.lin[lid]
+                if len(q) < len(cur):
+                    st['lin_gain'] += len(cur) - len(q); st['lin_hits'] += 1
+                    self.lin[lid] = q; self.lin_changed.add(lid)
+                    if k not in self.best or len(q) >= len(self.best[k]): self.hot.append(dict(t))
+                elif len(q) == len(cur) and q != cur:
+                    self.lin[lid] = q; self.lin_changed.add(lid); st['walks'] += 1
+            elif not lid and k in self.best:
+                for q in good:
+                    if len(q) == len(self.best[k]) and q != self.best[k] and q not in self.vars[k]:
+                        self.vars[k] = ([q] + self.vars[k])[:4]; break
+
+    def write(self, final=False):
+        with self.lock:
+            rows = [(k, len(self.best[k]), len(self.base[k]), self.who.get(k, ''), json.dumps(self.credits.get(k, {})), self.best[k])
+                    for k in self.best if len(self.best[k]) < len(self.base[k])]
+            lrows = [(lid, self.cfg['lineages'][lid]['k'], len(self.lin[lid]), self.lin_base[lid], self.lin[lid])
+                     for lid in sorted(self.lin_changed)]
+            eng = {}
+            for a, v in self.arms.items():
+                e = eng.setdefault(a.split('@')[0], {'runs': 0, 'cpu_s': 0.0, 'gain': 0, 'hits': 0, 'invalid': 0})
+                for f in e: e[f] += v[f]
+            stats = {'mode': 'tasks', 'arms': self.arms, 'engines': eng, 'elapsed_s': time.time() - T_START, 'final': final,
+                     'shard': sorted(self.base), 'spent_s': self.spent, 'timeline': self.timeline, 'cycle': self.cycle,
+                     'pos': self.i, 'n_tasks': len(self.tasks), 'lin_runs': self.lin_runs,
+                     'gain': sum(r[2] - r[1] for r in rows), 'tag': self.cfg.get('tag', ''), 'env': self.cfg.get('_env', {})}
+        for name, hdr, data in (('improved.csv', ['id', 'len', 'base_len', 'engine', 'credits', 'program'], rows),
+                                ('lineages.csv', ['lid', 'id', 'len', 'base_len', 'program'], lrows)):
+            tmp = os.path.join(self.outdir, '.' + name + '.tmp')
+            with open(tmp, 'w', newline='', encoding='utf-8') as f:
+                w = csv.writer(f); w.writerow(hdr)
+                for r in data: w.writerow(list(r[:-1]) + [json.dumps(r[-1], separators=(',', ':'))])
+            os.replace(tmp, os.path.join(self.outdir, name))
+        tmp = os.path.join(self.outdir, '.stats.json.tmp')
+        with open(tmp, 'w') as f: json.dump(stats, f)
+        os.replace(tmp, os.path.join(self.outdir, 'stats.json'))
+        return stats
+
+
+def run_tasks(cfg, dirs, outdir, P, start, bindir):
+    exes = build_engines(cfg, dirs, bindir)
+    E = {e['name']: e for e in cfg['engines'] if e['name'] in exes}
+    cfg['tasks'] = [t for t in cfg['tasks'] if t['e'] in E]
+    S = TaskRun(P, start, cfg, outdir)
+    log('tasks %d (%s), lineages %d, engines %s' % (len(S.tasks), json.dumps(
+        {q: sum(1 for t in S.tasks if t['q'] == q) for q in sorted({t['q'] for t in S.tasks})}), len(S.lin), sorted(E)))
+    S.write()
+    deadline = T_START + float(cfg['budget_s'])
+    rng0 = random.Random(cfg.get('seed', 1)); seed_lock = threading.Lock()
+    tmpdir = os.path.join(bindir, 'tmp'); os.makedirs(tmpdir, exist_ok=True)
+    min_s = float(cfg.get('min_task_s', 30))
+
+    def worker(wi):
+        with seed_lock: rng = random.Random(rng0.randrange(2 ** 62))
+        while True:
+            left = deadline - time.time() - 30
+            if left < min_s: return
+            t = S.next_task()
+            if t is None: return
+            secs = min(float(t['secs']), left)
+            prog = S.start_prog(t, rng)
+            try:
+                res, el = run_once(E[t['e']], exes[t['e']], P[t['k']], prog, secs, rng.randrange(1, 2 ** 31), rng, tmpdir)
+            except Exception as ex:  # keep the worker alive
+                log('engine error', t['e'], t['k'], repr(ex)[:200]); res, el = [], 1.0
+            S.report(t, res, el)
+
+    nw = int(cfg.get('workers') or os.cpu_count() or 4)
+    th = [threading.Thread(target=worker, args=(i,), daemon=True) for i in range(nw)]
+    for t in th: t.start()
+    last = time.time()
+    while any(t.is_alive() for t in th):
+        time.sleep(5)
+        if time.time() - last > float(cfg.get('write_every_s', 300)):
+            st = S.write(); last = time.time()
+            log('progress gain %d, cycle %d pos %d/%d, arms %s' % (st['gain'], st['cycle'], st['pos'], st['n_tasks'],
+                {a: (v['runs'], v['gain'], v['lin_gain']) for a, v in st['arms'].items()}))
+        if time.time() > deadline + 900:
+            log('workers overran the deadline, stopping'); break
+    st = S.write(final=True)
+    log('done: gain %d; arms %s' % (st['gain'], json.dumps(st['arms'])))
+    shutil.rmtree(bindir, ignore_errors=True)
+
+
 # ------------------------------------------------------------------ main loop
 class State:
     def __init__(self, P, ids, start, outdir, cfg):
@@ -610,6 +822,9 @@ def main(cfg, dirs, outdir):
     if cfg.get('mode') == 'pydriver':
         cfg['_env'] = env
         return run_pydriver(cfg, dirs, outdir, P, start, ids)
+    if cfg.get('mode') == 'tasks':
+        if cfg.get('workers') in (None, 0, 'auto'): cfg['workers'] = os.cpu_count() or 4
+        return run_tasks(cfg, dirs, outdir, P, {k: v for k, v in start.items() if k not in bad}, bindir)
     exes = build_engines(cfg, dirs, bindir)
     cfg['engines'] = [e for e in cfg['engines'] if e['name'] in exes]
     S = State(P, ids, start, outdir, cfg)

@@ -5,6 +5,12 @@
   python3 kaggle/fleet.py loop [--every 300]  poll forever (run in the background; resumable, state on disk)
   python3 kaggle/fleet.py status              summary of slots, gains and gain per CPU-hour
   python3 kaggle/fleet.py localtest IDS SECS  run the runner locally (1 worker) on a few puzzles
+  python3 kaggle/fleet.py localtasks SECS [N] run the runner locally in tasks mode (2 workers, N tasks of <= 60 s)
+  python3 -I kaggle/fleet.py lineages NAME=PATH ...  add alternative lineages from program files to the pool
+  python3 -I kaggle/fleet.py seed-fresh PATH   puzzles whose program differs from that snapshot become fresh
+  python3 kaggle/fleet.py arms                merged gain per CPU-hour per engine@queue
+Work queues / allocation for the 'tasks' profile: kaggle/queues.py (fresh, lineage pool store/lineage_pool.jsonl,
+converged; Thompson sampling over engine@queue arms on merged gain per CPU-hour).
 Config: kaggle/fleet_config.json (read at every cycle; edit it to change engines, budget, shard size, slots).
 State:  store/kaggle_state.json.  Log: store/logs/kaggle_compute.md.  Raw kernel outputs: store/kaggle_out/.
 Stop:   touch kaggle/STOP (the loop exits after the current cycle; running kernels finish and are harvested
@@ -64,11 +70,11 @@ def store_total(st):
 
 # ------------------------------------------------------------------ dataset
 def engine_files():
+    """elfopt.cpp plus every file in every subdirectory of kaggle/engines (wj, extra, leverB, tri, rw, ...)."""
     out = [os.path.join(ENGDIR, 'elfopt.cpp')]
-    out += sorted(glob_files(os.path.join(ENGDIR, 'wj')))
-    for sub in ('extra', 'leverB'):
+    for sub in sorted(os.listdir(ENGDIR)):
         d = os.path.join(ENGDIR, sub)
-        if os.path.isdir(d):
+        if os.path.isdir(d) and not sub.startswith(('.', '_')):
             out += sorted(glob_files(d))
     return out
 
@@ -81,6 +87,17 @@ LEVERB_FILES = ['src/common.py', 'src/validate.py', 'src/solver.py', 'src/engine
 
 def leverb_tree():
     return {os.path.basename(f): f for f in LEVERB_FILES}
+
+
+def profile_tree(cfg):
+    """File tree a pydriver kernel rebuilds: the profile's own 'tree' (dict basename -> repo path, or a list of repo
+    paths; the files must be in the dataset, e.g. snapshot into a kaggle/engines/<dir>), else the lever B tree."""
+    t = cfg.get('tree')
+    if isinstance(t, dict):
+        return dict(t)
+    if isinstance(t, list):
+        return {os.path.basename(f): f for f in t}
+    return leverb_tree()
 
 
 def cmd_snapshot_leverb():
@@ -183,16 +200,22 @@ def slot_profile(cfg, slot):
     return (cfg.get('slot_profiles') or {}).get(slot, cfg.get('default_profile', 'public'))
 
 
-def kernel_text(cfg, ids, st, tag, seed):
+def kernel_text(cfg, ids, st, tag, seed, extra=None):
     kc = {'ids': ids, 'budget_s': cfg['budget_s'], 'workers': cfg.get('workers', 4), 'engines': cfg['engines'],
           'seed': seed, 'tag': tag, 'write_every_s': cfg.get('write_every_s', 300),
           'random_engine': cfg.get('random_engine', True),
           'programs': {k: st[k]['prog'] for k in ids}}
     if cfg.get('mode') == 'pydriver':
-        kc.update({'mode': 'pydriver', 'tree': leverb_tree(), 'builds': cfg['builds'], 'driver': cfg['driver'],
+        kc.update({'mode': 'pydriver', 'tree': profile_tree(cfg), 'builds': cfg['builds'], 'driver': cfg['driver'],
                    'driver_tag': 'k', 'engines': []})
+    if extra:
+        kc.update(extra)
     src = open(os.path.join(HERE, 'runner.py')).read()
-    return 'CONFIG = __import__("json").loads(%r)\n' % json.dumps(kc, separators=(',', ':')) + src
+    import base64, zlib
+    blob = base64.b64encode(zlib.compress(json.dumps(kc, separators=(',', ':')).encode(), 9)).decode()
+    lines = [blob[i:i + 100] for i in range(0, len(blob), 100)]
+    return ('import base64 as _b, json as _j, zlib as _z\nCONFIG = _j.loads(_z.decompress(_b.b64decode(\n%s\n)))\n' %
+            '\n'.join(repr(x) for x in lines)) + src
 
 
 def choose_shard(cfg, s, st, n, exclude):
@@ -253,12 +276,55 @@ def choose_lever_shard(cfg, s, st, n, exclude):
     return cand[:n]
 
 
-def launch(cfg, s, slot, st):
-    busy = set()
+def launch_tasks(pc, s, slot, st, busy, busy_lid, budget_s):
+    """Launch one kernel of a 'tasks' profile: fresh / lineage / converged work queues, arms engine@queue."""
+    import queues
+    P = {p.id: p for p in load_puzzles()}
+    pc = dict(pc); pc['budget_s'] = budget_s
+    tasks, progs, lins, fresh_used = queues.build_tasks(pc, s, st, P, busy, busy_lid, budget_s)
+    if not tasks:
+        return False
+    ids = sorted(progs)
+    seed = random.randrange(1, 2 ** 31)
+    tag = '%s_%d' % (slot, int(time.time()))
+    extra = {'mode': 'tasks', 'tasks': tasks, 'lineages': lins, 'min_task_s': pc.get('min_task_s', 30)}
+    text = kernel_text(pc, ids, st, tag, seed, extra)
+    acc = pc.get('accelerator')
+    r = kapi.kernel_push(slot, slot.replace('-', ' '), text, datasets=['%s/%s' % (kapi.OWNER, pc['dataset'])],
+                         gpu=(acc == 'gpu'), tpu=(acc == 'tpu'))
+    err = r.get('error') if isinstance(r, dict) else None
+    if err:
+        mlog('push %s FAILED: %s' % (slot, err))
+        s['slots'][slot] = {'state': 'push_failed', 'error': err, 'at': time.time()}
+        return False
+    ver = r.get('versionNumber')
+    narm = {}
+    for t in tasks:
+        a = '%s@%s' % (t['e'], t['q']); narm[a] = narm.get(a, 0) + 1
+    s['slots'][slot] = {'state': 'pushed', 'ids': ids, 'lids': sorted(lins), 'tag': tag, 'version': ver,
+                        'pushed_at': time.time(), 'budget_s': budget_s, 'base_total': sum(st[k]['len'] for k in ids),
+                        'engines': sorted({t['e'] for t in tasks}), 'url': r.get('url'), 'profile': pc['_profile'],
+                        'workers': pc.get('workers', 4), 'mode': 'tasks', 'arms_planned': narm,
+                        'fresh': fresh_used, 'accelerator': acc, 'text_kb': len(text) // 1024}
+    for k in fresh_used:
+        s.get('fresh', {}).pop(k, None)
+    for k in ids:
+        s['launches'][k] = s['launches'].get(k, 0) + 1
+    mlog('launched %s v%s [%s%s]: %d tasks on %d puzzles + %d lineages, budget %.2f h, %d fresh; arms %s (%d KB)' % (
+        slot, ver, pc['_profile'], ('/' + acc) if acc else '', len(tasks), len(ids), len(lins), budget_s / 3600,
+        len(fresh_used), json.dumps(narm, sort_keys=True), len(text) // 1024))
+    return True
+
+
+def launch(cfg, s, slot, st, budget_s=None, profile=None):
+    busy, busy_lid = set(), set()
     for sl in s['slots'].values():
         if sl.get('state') in ('running', 'pushed', 'queued'):
-            busy.update(sl.get('ids', []))
-    name, seen = slot_profile(cfg, slot), set()
+            busy.update(sl.get('ids', [])); busy_lid.update(sl.get('lids', []))
+    name, seen = profile or slot_profile(cfg, slot), set()
+    if profile_cfg(cfg, name).get('mode') == 'tasks':
+        pc = profile_cfg(cfg, name)
+        return launch_tasks(pc, s, slot, st, busy, busy_lid, float(budget_s or pc['budget_s']))
     while True:   # follow the profile's 'then' chain until one has work
         if s.get('profile_fail', {}).get(name, 0) >= 2 and name != 'public':
             name = 'public'   # its last kernels died fast: do not burn slots on it (reset by a healthy harvest)
@@ -314,6 +380,8 @@ def harvest(cfg, s, slot, sl, status):
             stats = json.load(open(os.path.join(dest, 'stats.json')))
         except ValueError:
             stats = {}
+    if stats.get('mode') == 'tasks' or sl.get('mode') == 'tasks':
+        return harvest_tasks(cfg, s, slot, sl, status, dest, names, stats, P)
     gained, n_imp, n_bad, details = 0, 0, 0, []
     if os.path.exists(imp):
         st = load_store()
@@ -377,6 +445,103 @@ def harvest(cfg, s, slot, sl, status):
     return True
 
 
+def harvest_tasks(cfg, s, slot, sl, status, dest, names, stats, P):
+    """Merge a tasks kernel: improved programs through offer (merged gain split over arms by the kernel's credits),
+    walked / shortened lineages back into the pool, per-arm CPU and gains into s['arms']."""
+    import queues
+    st = load_store()
+    gained, n_imp, n_bad, details, merged_arm = 0, 0, 0, [], {}
+    imp = os.path.join(dest, 'improved.csv')
+    if os.path.exists(imp):
+        for row in csv.DictReader(open(imp, newline='', encoding='utf-8')):
+            k = row['id']
+            if k not in P: continue
+            try: prog = json.loads(row['program']); cred = json.loads(row.get('credits') or '{}')
+            except ValueError: n_bad += 1; continue
+            if check(P[k], prog) is not None: n_bad += 1; continue
+            old = st[k]['len']
+            if offer(st, P[k], prog, 'kg:%s' % (row.get('engine') or 'x')):
+                g = old - len(prog); gained += g; n_imp += 1
+                s['gains'][k] = s['gains'].get(k, 0) + g
+                tot = sum(cred.values()) or 1
+                for a, c in (cred or {row.get('engine') or 'x': 1}).items():
+                    merged_arm[a] = merged_arm.get(a, 0.0) + g * c / tot
+                details.append('%s %d->%d %s' % (k, old, len(prog), row.get('engine')))
+        if n_imp: save_store(st)
+    # lineage pool: shorter or walked lineages replace the pool program; tries counted per lineage run
+    lin_upd, lin_gain = 0, 0
+    pool = queues.load_pool(); byl = {r['lid']: r for r in pool}
+    lp = os.path.join(dest, 'lineages.csv')
+    if os.path.exists(lp):
+        for row in csv.DictReader(open(lp, newline='', encoding='utf-8')):
+            r = byl.get(row['lid'])
+            if r is None or row['id'] not in P: continue
+            try: prog = json.loads(row['program'])
+            except ValueError: continue
+            if check(P[row['id']], prog) is not None: n_bad += 1; continue
+            if len(prog) < len(r['p']):
+                lin_gain += len(r['p']) - len(prog); r['gain'] = r.get('gain', 0) + len(r['p']) - len(prog); r['tries'] = 0
+                r['p'] = prog; r['len'] = len(prog); r['at'] = time.time(); lin_upd += 1
+                if offer(st, P[row['id']], prog, 'kg:lin'):
+                    save_store(st)
+            elif len(prog) == len(r['p']) and prog != r['p']:
+                r['p'] = prog; r['walks'] = r.get('walks', 0) + 1; lin_upd += 1
+    for lid, n in (stats.get('lin_runs') or {}).items():
+        if lid in byl: byl[lid]['tries'] = byl[lid].get('tries', 0) + n
+    queues.save_pool(pool)
+    # per-arm totals
+    cpu = 0.0
+    for a, v in (stats.get('arms') or {}).items():
+        t = queues.arm_stats(s, a)
+        t['runs'] += v.get('runs', 0); t['cpu_s'] += v.get('cpu_s', 0.0); t['kgain'] += v.get('gain', 0)
+        t['lin_gain'] += v.get('lin_gain', 0); t['kernels'] += 1; cpu += v.get('cpu_s', 0.0)
+    for a, m in merged_arm.items():
+        queues.arm_stats(s, a)['merged'] += m
+    cov2 = s.setdefault('cov2', {})
+    for k, sec in (stats.get('spent_s') or {}).items():
+        cov2[k] = cov2.get(k, 0.0) + float(sec)
+    pt = s.setdefault('profile_totals', {}).setdefault(sl.get('profile', 'tasks'),
+                                                       {'kernels': 0, 'cpu_s': 0.0, 'gain_merged': 0, 'gain_kernel': 0})
+    pt['kernels'] += 1; pt['cpu_s'] += cpu; pt['gain_merged'] += gained; pt['gain_kernel'] += int(stats.get('gain', 0) or 0)
+    pf = s.setdefault('profile_fail', {}); prof = sl.get('profile', 'tasks')
+    if cpu < 600 and sl.get('budget_s', 0) > 3600:
+        pf[prof] = pf.get(prof, 0) + 1
+        mlog('  %s kernel died fast (%.0f CPU-s); profile %s fail count %d' % (slot, cpu, prof, pf[prof]))
+    else:
+        pf[prof] = 0
+    for name, e in (stats.get('engines') or {}).items():
+        t = s['engine_totals'].setdefault(name, {'runs': 0, 'cpu_s': 0.0, 'gain_kernel': 0, 'hits': 0})
+        t['runs'] += e.get('runs', 0); t['cpu_s'] += e.get('cpu_s', 0.0)
+        t['gain_kernel'] += e.get('gain', 0); t['hits'] += e.get('hits', 0)
+    if sl.get('accelerator'):
+        acc = s.setdefault('accel_hours', {}); wk = time.strftime('%G-W%V', time.gmtime(sl.get('pushed_at', time.time())))
+        h = (time.time() - sl.get('running_at', sl.get('pushed_at', time.time()))) / 3600
+        acc.setdefault(wk, {}); acc[wk][sl['accelerator']] = acc[wk].get(sl['accelerator'], 0.0) + h
+    s['total_gain'] += gained; s['total_cpu_s'] += cpu
+    tot = store_total(load_store())
+    s['history'].append({'slot': slot, 'version': sl.get('version'), 'status': status, 'gain_store': gained,
+                         'gain_kernel': stats.get('gain', 0), 'cpu_s': cpu, 'n': len(sl.get('ids', [])), 'finished_at': time.time(),
+                         'store_total': tot, 'files': names, 'mode': 'tasks', 'merged_arm': merged_arm, 'lin_gain': lin_gain})
+    arms_txt = ', '.join('%s %d/%.1fh' % (a, v.get('gain', 0), v.get('cpu_s', 0) / 3600) for a, v in sorted((stats.get('arms') or {}).items()))
+    mlog('harvested %s v%s [%s] (%s): kernel gain %s, merged gain %d on %d puzzles (%d rejected), lineages %d updated (+%d), '
+         '%.1f CPU-h, store now %d; arms %s%s' % (
+             slot, sl.get('version'), sl.get('profile'), status, stats.get('gain', '?'), gained, n_imp, n_bad, lin_upd, lin_gain,
+             cpu / 3600, tot, arms_txt, ('; ' + ', '.join(details[:15])) if details else ''))
+    if not stats:
+        mlog('  %s produced no stats.json (files: %s); see %s' % (slot, names, dest))
+    return True
+
+
+def write_arms_table(s, force=False):
+    """Append the running table of merged gain per CPU-h per engine and queue to the log (at most hourly)."""
+    import queues
+    if not s.get('arms'): return
+    if not force and time.time() - s.get('table_at', 0) < 3600: return
+    s['table_at'] = time.time()
+    with open(LOG, 'a') as f:
+        f.write('\n#### Arms at %s UTC (store %d)\n%s\n\n' % (now(), store_total(load_store()), queues.arms_table(s)))
+
+
 def cmd_poll():
     cfg = load_cfg()
     s = load_state()
@@ -406,8 +571,17 @@ def cmd_poll():
                 if not sl['overdue_logged']:
                     mlog('%s is %.1f h past push and still %s' % (slot, (time.time() - sl['pushed_at']) / 3600, status))
                     sl['overdue_logged'] = True
-    save_state(s)
     st = load_store()
+    try:
+        import queues
+        new = queues.update_fresh(s, st)
+        if new:
+            mlog('fresh: %d puzzles changed since last look (%s%s); fresh queue now %d' % (
+                len(new), ','.join(new[:12]), '...' if len(new) > 12 else '', len(s.get('fresh', {}))))
+    except Exception as e:
+        mlog('fresh update error: %r' % (e,))
+    write_arms_table(s)
+    save_state(s)
     # 2. dataset re-version when the store improved (kernels embed fresh programs, so this is hourly at most)
     ds = s.get('dataset', {})
     if ds.get('total') is None or (store_total(st) < ds['total'] and time.time() - ds.get('at', 0) > cfg.get('dataset_every_s', 3600)) \
@@ -421,6 +595,7 @@ def cmd_poll():
     if os.path.exists(os.path.join(HERE, 'STOP_LAUNCH')):
         return s
     nslots = int(cfg['max_kernels'])
+    free = []
     for i in range(1, nslots + 1):
         slot = '%s%02d' % (cfg['slot_prefix'], i)
         sl = s['slots'].get(slot, {})
@@ -431,12 +606,42 @@ def cmd_poll():
             wait = 200 if 'Maximum batch' in str(sl.get('error', '')) else 1800
             if time.time() - sl.get('at', 0) < wait:
                 continue
+        free.append(slot)
+    # several free slots at once (a fresh start): stagger the budgets over [budget_min, budget_max] so that later
+    # relaunches spread out and a slot frees up about every hour for the fresh queue
+    b0, b1 = float(cfg.get('budget_min_s', cfg['budget_s'])), float(cfg.get('budget_max_s', cfg['budget_s']))
+    for j, slot in enumerate(free):
+        budget = (b0 + (b1 - b0) * j / (len(free) - 1)) if len(free) > 1 else None
         try:
-            launch(cfg, s, slot, st)
+            launch(cfg, s, slot, st, budget_s=budget)
         except kapi.KaggleError as e:
             mlog('push %s error: %s' % (slot, e))
             s['slots'][slot] = {'state': 'push_failed', 'error': str(e)[:300], 'at': time.time()}
         save_state(s)
+        st = load_store()
+    # accelerator slots (own concurrency and weekly-hour caps; only when a profile is configured for them)
+    for ac in cfg.get('accel_slots', []):
+        for i in range(1, int(ac.get('max', 1)) + 1):
+            slot = '%s%02d' % (ac['prefix'], i)
+            sl = s['slots'].get(slot, {})
+            if sl.get('state') in ('pushed', 'queued', 'running'):
+                continue
+            if sl.get('state') == 'push_failed' and time.time() - sl.get('at', 0) < 1800:
+                continue
+            wk = time.strftime('%G-W%V', time.gmtime())
+            used = s.get('accel_hours', {}).get(wk, {}).get(ac['accelerator'], 0.0)
+            used += sum(x.get('budget_s', 0) / 3600 + 0.25   # running sessions count with their full budget
+                        for x in s['slots'].values() if x.get('accelerator') == ac['accelerator'] and x.get('state') in ('pushed', 'queued', 'running'))
+            left = float(ac['weekly_hours']) - float(ac.get('reserve_hours', 1.0)) - used
+            if left * 3600 < float(ac.get('min_budget_s', 3600)):
+                continue
+            budget = min(float(ac.get('budget_s', 4 * 3600)), left * 3600 - 900)
+            try:
+                launch(cfg, s, slot, st, budget_s=budget, profile=ac['profile'])
+            except kapi.KaggleError as e:
+                mlog('push %s error: %s' % (slot, e))
+                s['slots'][slot] = {'state': 'push_failed', 'error': str(e)[:300], 'at': time.time()}
+            save_state(s)
     return s
 
 
@@ -494,6 +699,71 @@ def cmd_localtest(ids, secs):
                     '--input', DSDIR, os.path.join(ROOT, 'data'), '--out', tdir], check=True)
 
 
+def read_program_file(path):
+    """{id: program} from a CSV (id,program) or a store-style JSON ({id: {prog}}); untrusted input, parsed as data."""
+    if path.endswith('.json'):
+        d = json.load(open(path))
+        return {k: (v.get('prog') if isinstance(v, dict) else v) for k, v in d.items()}
+    out = {}
+    with open(path, newline='', encoding='utf-8-sig') as f:
+        for r in csv.DictReader(f):
+            try: out[r['id']] = json.loads(r['program'])
+            except (ValueError, KeyError): pass
+    return out
+
+
+def cmd_lineages(args):
+    """lineages NAME=PATH ...: add alternative lineages (within lin_rel of the best, value overlap < 0.7) to the pool."""
+    import queues
+    cfg = profile_cfg(load_cfg(), 'tasks')
+    P = {p.id: p for p in load_puzzles()}
+    st = load_store()
+    srcs = []
+    for a in args:
+        name, path = a.split('=', 1)
+        srcs.append((name, read_program_file(path)))
+    pool, added = queues.build_lineages(P, st, srcs, rel=float(cfg.get('lin_rel', 0.08)), check=check)
+    mlog('lineage pool: %d added from %s; pool now %d lineages on %d puzzles' % (
+        added, ','.join(n for n, _ in srcs), len(pool), len({r['k'] for r in pool})))
+
+
+def cmd_seed_fresh(path):
+    """seed-fresh PATH: puzzles whose stored program differs from that (recent public) snapshot become fresh."""
+    import queues
+    s = load_state(); st = load_store()
+    queues.update_fresh(s, st)
+    snap = read_program_file(path); t = time.time(); n = 0
+    for k, v in st.items():
+        if snap.get(k) != v['prog'] and v['len'] >= 20:
+            s.setdefault('fresh', {})[k] = t; n += 1
+    save_state(s)
+    mlog('fresh queue seeded: %d puzzles differ from %s; fresh queue now %d' % (n, os.path.basename(path), len(s['fresh'])))
+
+
+def cmd_localtasks(secs, n=8, workers=2):
+    """Run the runner locally in tasks mode on a small task list (each task capped at 60 s), 2 workers."""
+    import queues
+    cfg = profile_cfg(load_cfg(), 'tasks')
+    s = load_state(); st = load_store(); P = {p.id: p for p in load_puzzles()}
+    tasks, progs, lins, fr = queues.build_tasks(cfg, s, st, P, set(), set(), 3600)
+    pick, seenq = [], {}
+    for t in tasks:   # a few of each arm
+        a = '%s@%s' % (t['e'], t['q'])
+        if seenq.get(a, 0) < 1 and len(pick) < n:
+            seenq[a] = seenq.get(a, 0) + 1; pick.append(dict(t, secs=min(60, t['secs'])))
+    build_dataset_dir(st)
+    kc = dict(cfg, ids=sorted({t['k'] for t in pick}), budget_s=float(secs), workers=workers, seed=1, tag='local',
+              write_every_s=30, bindir=os.path.join(HERE, 'build', 'localbin'), build_jobs=1, mode='tasks', tasks=pick,
+              lineages={t['lid']: lins[t['lid']] for t in pick if t.get('lid')},
+              programs={t['k']: st[t['k']]['prog'] for t in pick})
+    tdir = os.path.join(HERE, 'build', 'localtasks')
+    os.makedirs(tdir, exist_ok=True)
+    json.dump(kc, open(os.path.join(tdir, 'cfg.json'), 'w'))
+    print('tasks', [(t['k'], t['e'], t['q'], t['secs']) for t in pick], flush=True)
+    subprocess.run(['nice', '-n', '5', sys.executable, os.path.join(HERE, 'runner.py'), '--config', os.path.join(tdir, 'cfg.json'),
+                    '--input', DSDIR, os.path.join(ROOT, 'data'), '--out', tdir], check=True)
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     if not a:
@@ -510,5 +780,13 @@ if __name__ == '__main__':
         cmd_snapshot_leverb()
     elif a[0] == 'localtest':
         cmd_localtest(a[1], a[2])
+    elif a[0] == 'localtasks':
+        cmd_localtasks(a[1], int(a[2]) if len(a) > 2 else 8)
+    elif a[0] == 'lineages':
+        cmd_lineages(a[1:])
+    elif a[0] == 'seed-fresh':
+        cmd_seed_fresh(a[1])
+    elif a[0] == 'arms':
+        import queues; print(queues.arms_table(load_state()))
     else:
         print(__doc__)

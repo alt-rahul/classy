@@ -16,3 +16,11 @@ From round 4 on, `store/best.json` holds public programs merged per puzzle (shor
 
 Re-fetch with `bash src/fetch_public.sh` (needs Kaggle API access), then merge with `python3 src/merge_public.py name=path.csv ...`.
 Our own constructor alone scored 162,003 (`submissions/submission_own_162003.csv`).
+
+Search engines run on our private Kaggle compute (sources in `kaggle/engines/`, details in `kaggle/engines/NOTICE_engines.md`):
+goodpjw2008's `triwalk.cpp` (Apache 2.0), Ross Wade's `sa.cpp` / `setwalk.cpp` / `santa.hpp` / `search.hpp` from
+rosswade/santa-2026-elf-calculator-proved (CC0). Lineage sources for the fleet's lineage queue (`kaggle/queues.py`,
+`store/lineage_pool.jsonl`): goodpjw2008/santa-2026-dag-lns-programs (`frontier_20nov.csv`, `frontier_22nov.csv`,
+`public_frontier.csv`, `our_programs.csv`, Apache 2.0), rosswade/santa-2026-elf-calculator-proved (`previous_public.csv`,
+`frontier_snapshot.csv`, `best_programs.csv`, CC0), and our own store of 2026-11-20 (133,862). `kaggle/families.csv`
+(puzzle family labels) is from goodpjw2008/santa-2026-dag-lns-programs (Apache 2.0).

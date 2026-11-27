@@ -89,3 +89,5 @@ engines on shards of our store; a local loop harvests their outputs and merges t
 - 2026-11-27 18:20:19 UTC harvested elf-c04 v2 [leverB_g] (complete): kernel gain 4, merged gain 0 on 0 puzzles (0 rejected), 8.7 CPU-h, store now 127239
 - 2026-11-27 18:20:20 UTC harvested elf-c05 v2 [public] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), 9.9 CPU-h, store now 127239
 - 2026-11-27 18:20:52 UTC dataset versioned ograhulrajkumar/elf-compute with store total 127239 (43 files)
+- 2026-11-27 18:57:01 UTC lineage pool: 1478 added from gp_20nov,gp_22nov,gp_frontier,gp_ours,rw_prev,rw_snap,rw_best,own_133862; pool now 1478 lineages on 875 puzzles
+- 2026-11-27 18:57:07 UTC fresh queue seeded: 30 puzzles differ from public_frontier.csv; fresh queue now 30

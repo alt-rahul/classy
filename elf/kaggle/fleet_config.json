@@ -284,13 +284,109 @@
     "research/round4/beyond/runs_j60.jsonl"
    ],
    "then": "public"
+  },
+  "tasks": {
+   "mode": "tasks",
+   "budget_s": 16200,
+   "workers": 4,
+   "min_len": 20,
+   "min_task_s": 60,
+   "fresh_runs": 2,
+   "fresh_share": 0.6,
+   "lin_rel": 0.08,
+   "prior_gain": 1.0,
+   "prior_hours": 2.0,
+   "drop_hours": 20,
+   "drop_rate": 0.3,
+   "overfill": 1.2,
+   "max_tasks": 400,
+   "engines": [
+    {
+     "name": "tw_anneal",
+     "kind": "elf",
+     "main": "triwalk.cpp",
+     "bin": "triwalk",
+     "secs": 900,
+     "args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--pu0",
+      "0.02",
+      "--pu1",
+      "0.0005"
+     ],
+     "queues": [
+      "fresh",
+      "lin",
+      "conv_mul",
+      "conv"
+     ]
+    },
+    {
+     "name": "tw_polish",
+     "kind": "elf",
+     "main": "triwalk.cpp",
+     "bin": "triwalk",
+     "secs": 60,
+     "arg_sets": [
+      "--cap 1 --T 0.2 --rb 0.6 --deep 0.1",
+      "--cap 1 --T 0.2 --rb 0.85 --deep 0.4",
+      "--cap 2 --T 0.2 --rb 0.6 --deep 0.1",
+      "--cap 2 --T 0.2 --rb 0.85 --deep 0.4",
+      "--cap 3 --T 0.2 --rb 0.85 --deep 0.2",
+      "--cap 2 --T 0.2 --rb 0.85 --deep 0"
+     ],
+     "queues": [
+      "lin"
+     ]
+    },
+    {
+     "name": "rw_setwalk30",
+     "kind": "bank",
+     "main": "rw_setwalk.cpp",
+     "includes": [
+      "santa.hpp"
+     ],
+     "bin": "rw_setwalk",
+     "slack": 30,
+     "secs": 900,
+     "queues": [
+      "fresh",
+      "lin",
+      "conv_mul",
+      "conv"
+     ]
+    },
+    {
+     "name": "rw_sa",
+     "kind": "bank",
+     "main": "rw_sa.cpp",
+     "includes": [
+      "santa.hpp",
+      "search.hpp"
+     ],
+     "bin": "rw_sa",
+     "slack": 4,
+     "secs": 900,
+     "queues": [
+      "fresh",
+      "conv_mul",
+      "conv"
+     ]
+    }
+   ]
   }
  },
  "slot_profiles": {
-  "elf-c01": "leverB_g",
-  "elf-c02": "leverB_g",
-  "elf-c03": "leverB_g",
-  "elf-c04": "leverB_g",
-  "elf-c05": "public"
- }
+  "elf-c01": "tasks",
+  "elf-c02": "tasks",
+  "elf-c03": "tasks",
+  "elf-c04": "tasks",
+  "elf-c05": "tasks"
+ },
+ "budget_min_s": 10800,
+ "budget_max_s": 21600,
+ "accel_slots": []
 }

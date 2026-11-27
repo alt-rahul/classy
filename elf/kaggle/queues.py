@@ -1,0 +1,213 @@
+"""Work queues and adaptive allocation for the fleet's 'tasks' profile.
+
+Queues (priority order):
+  fresh     puzzles whose stored program changed since we last searched them (hourly public refresh, our own wins)
+  lin       alternative lineages: older public programs / our week-old store within ~8% of the best and sharing < 70% of
+            values with it (store/lineage_pool.jsonl); polished lineages stay in the pool so later rounds continue
+  conv_mul  converged programs of the multiplicative family (families.csv), least searched first
+  conv      all other converged programs, least searched first
+An arm is engine@queue. Capacity left after the fresh queue goes to arms by Thompson sampling on the measured merged
+gain per CPU-hour (Gamma posterior with a weak prior); an arm with >= drop_hours CPU-h below drop_rate per CPU-h is
+dropped. Every program a kernel returns is merged through common.offer by fleet.harvest.
+"""
+import csv, hashlib, json, os, random, time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+POOL = os.path.join(ROOT, 'store', 'lineage_pool.jsonl')
+FAMILIES = os.path.join(HERE, 'families.csv')
+csv.field_size_limit(10 ** 9)
+
+
+def phash(prog):
+    return hashlib.sha1(json.dumps(prog, separators=(',', ':')).encode()).hexdigest()[:12]
+
+
+def families():
+    try:
+        return {r['id']: r['fam'] for r in csv.DictReader(open(FAMILIES, newline=''))}
+    except OSError:
+        return {}
+
+
+def mids(p, prog):
+    """Intermediate (non-target) values a program computes."""
+    r = list(p.sv) + [None] * (p.nreg - len(p.sv)); out = set(); T = set(p.targets)
+    for op, i, j, d in prog:
+        a, b = r[i], r[j]
+        v = a + b if op == '+' else a - b if op == '-' else a * b if op == '*' else a // b
+        r[d] = v
+        if v not in T: out.add(v)
+    return out
+
+
+def overlap(m, base):
+    return len(m & base) / max(1, min(len(m), len(base)))
+
+
+# ------------------------------------------------------------------ fresh
+def update_fresh(s, st, now=None):
+    """Record program hashes; a puzzle whose program changed since the last look becomes fresh. Returns new fresh ids."""
+    now = now or time.time()
+    seen = s.setdefault('seen', {}); fresh = s.setdefault('fresh', {})
+    new = []
+    for k, v in st.items():
+        h = phash(v['prog'])
+        if seen.get(k) != h:
+            if k in seen:
+                fresh[k] = now; new.append(k)
+            seen[k] = h
+    return new
+
+
+# ------------------------------------------------------------------ lineage pool
+def load_pool():
+    out = []
+    if os.path.exists(POOL):
+        for l in open(POOL):
+            try: out.append(json.loads(l))
+            except ValueError: pass
+    return out
+
+
+def save_pool(pool):
+    tmp = POOL + '.tmp'
+    with open(tmp, 'w') as f:
+        for r in pool: f.write(json.dumps(r, separators=(',', ':')) + '\n')
+    os.replace(tmp, POOL)
+
+
+def build_lineages(P, st, sources, rel=0.08, maxov=0.7, per=8, check=None):
+    """sources: list of (name, {id: program}). Adds new lineages to the pool (kept: tries, walks of existing ones)."""
+    pool = load_pool()
+    have = {}
+    for r in pool: have.setdefault(r['k'], []).append(r)
+    known = {r['lid'] for r in pool}
+    added = 0
+    for k, p in P.items():
+        best = st[k]['prog']
+        if len(best) < 20: continue
+        base = mids(p, best)
+        reps = [base] + [mids(p, r['p']) for r in have.get(k, [])]
+        cands = []
+        for name, d in sources:
+            q = d.get(k)
+            if not isinstance(q, list) or len(q) > len(best) * (1 + rel) + 1: continue
+            try:
+                if check is not None and check(p, q) is not None: continue
+            except Exception:
+                continue
+            cands.append((len(q), name, q))
+        cands.sort(key=lambda x: x[0])
+        for ln, name, q in cands:
+            if len(reps) > per: break
+            lid = '%s:%s' % (k, phash(q))
+            if lid in known: continue
+            m = mids(p, q)
+            if all(overlap(m, r) < maxov for r in reps):
+                reps.append(m); known.add(lid); added += 1
+                pool.append({'lid': lid, 'k': k, 'p': q, 'len': ln, 'len0': ln, 'src': name, 'ov': round(overlap(m, base), 3),
+                             'tries': 0, 'gain': 0, 'at': time.time()})
+    save_pool(pool)
+    return pool, added
+
+
+# ------------------------------------------------------------------ allocation
+def arm_stats(s, arm):
+    return s.setdefault('arms', {}).setdefault(arm, {'runs': 0, 'cpu_s': 0.0, 'kgain': 0, 'merged': 0.0, 'lin_gain': 0,
+                                                     'kernels': 0})
+
+
+def arm_rate(s, arm):
+    t = s.get('arms', {}).get(arm, {})
+    h = t.get('cpu_s', 0.0) / 3600
+    return (t.get('merged', 0.0) / h if h else 0.0), h
+
+
+def dropped_arms(cfg, s):
+    out = set(s.get('dropped_arms', []))
+    for arm in s.get('arms', {}):
+        r, h = arm_rate(s, arm)
+        if h >= float(cfg.get('drop_hours', 20)) and r < float(cfg.get('drop_rate', 0.3)):
+            out.add(arm)
+    return out
+
+
+def sample_rate(s, arm, a0, h0, rng):
+    t = s.get('arms', {}).get(arm, {})
+    return rng.gammavariate(a0 + max(0.0, t.get('merged', 0.0)), 1.0 / (h0 + t.get('cpu_s', 0.0) / 3600))
+
+
+def build_tasks(cfg, s, st, P, busy_k, busy_lid, budget_s, rng=None):
+    """Task list for one kernel: fresh first, then Thompson-sampled arms over lin / conv_mul / conv.
+    Returns (tasks, programs, lineages, fresh_used)."""
+    rng = rng or random.Random()
+    E = {e['name']: e for e in cfg['engines']}
+    drop = dropped_arms(cfg, s)
+    arms = [(e['name'], q) for e in cfg['engines'] for q in e.get('queues', []) if '%s@%s' % (e['name'], q) not in drop]
+    a0, h0 = float(cfg.get('prior_gain', 1.0)), float(cfg.get('prior_hours', 2.0))
+    workers = int(cfg.get('workers', 4)) if cfg.get('workers') not in (None, 'auto') else int(cfg.get('auto_workers', 4))
+    cap = budget_s * workers * float(cfg.get('overfill', 1.2))
+    max_tasks = int(cfg.get('max_tasks', 400)); minlen = int(cfg.get('min_len', 20))
+    fam = families()
+    tasks, used, fresh_used, taken_k = [], 0.0, [], set(busy_k)
+
+    def secs_of(e):
+        return float(E[e].get('secs', 600))
+
+    # 1. fresh: newest change first, fresh_runs distinct engines each (Thompson ranked), at most fresh_share of capacity
+    farms = [e for e, q in arms if q == 'fresh']
+    fresh = sorted(((t, k) for k, t in s.get('fresh', {}).items() if k in st and k not in busy_k), reverse=True)
+    for t, k in fresh:
+        if st[k]['len'] < minlen:
+            fresh_used.append(k); continue
+        if used >= cap * float(cfg.get('fresh_share', 0.6)) or not farms or len(tasks) >= max_tasks: break
+        ranked = sorted(farms, key=lambda e: -sample_rate(s, '%s@fresh' % e, a0, h0, rng))
+        for e in ranked[:int(cfg.get('fresh_runs', 2))]:
+            tasks.append({'k': k, 'q': 'fresh', 'e': e, 'secs': secs_of(e)}); used += secs_of(e)
+        fresh_used.append(k); taken_k.add(k)
+
+    # 2. the other queues
+    cov = s.get('cov2', {})
+    maxex = float(cfg.get('lin_rel', 0.08))
+    pool = [r for r in load_pool() if r['lid'] not in busy_lid and r['k'] in st
+            and 0 <= r['len'] - st[r['k']]['len'] <= max(1, maxex * st[r['k']]['len']) and r['len'] >= minlen]
+    pool.sort(key=lambda r: (r.get('tries', 0), r['len'] - st[r['k']]['len'], rng.random()))
+    conv_all = [k for k in st if st[k]['len'] >= minlen and k not in taken_k]
+    conv_all.sort(key=lambda k: (cov.get(k, 0.0) / (st[k]['len'] ** 0.5), -st[k]['len'], k))
+    queues = {'lin': [r for r in pool], 'conv_mul': [k for k in conv_all if fam.get(k) == 'multiplicative'],
+              'conv': [k for k in conv_all if fam.get(k) != 'multiplicative']}
+    lineages = {}
+    rest = [(e, q) for e, q in arms if q in queues]
+    while used < cap and len(tasks) < max_tasks:
+        live = [(e, q) for e, q in rest if queues[q]]
+        if not live: break
+        e, q = max(live, key=lambda a: sample_rate(s, '%s@%s' % a, a0, h0, rng))
+        if q == 'lin':
+            r = queues[q].pop(0)
+            tasks.append({'k': r['k'], 'q': 'lin', 'e': e, 'secs': secs_of(e), 'lid': r['lid']})
+            lineages[r['lid']] = {'k': r['k'], 'p': r['p']}
+        else:
+            k = queues[q].pop(0)
+            if k in taken_k: continue
+            taken_k.add(k)
+            for qq in ('conv', 'conv_mul'):
+                if qq != q and k in queues[qq]: queues[qq].remove(k)
+            tasks.append({'k': k, 'q': q, 'e': e, 'secs': secs_of(e)})
+        used += secs_of(e)
+    progs = {t['k']: st[t['k']]['prog'] for t in tasks}
+    return tasks, progs, lineages, fresh_used
+
+
+def arms_table(s):
+    rows = []
+    for arm, t in sorted(s.get('arms', {}).items()):
+        h = t['cpu_s'] / 3600
+        rows.append('| %s | %s | %d | %.1f | %.1f | %.2f | %d | %d |' % (
+            arm.split('@')[0], arm.split('@')[1], t.get('kernels', 0), h, t.get('merged', 0.0),
+            t.get('merged', 0.0) / h if h else 0.0, t.get('kgain', 0), t.get('lin_gain', 0)))
+    tot_h = sum(t['cpu_s'] for t in s.get('arms', {}).values()) / 3600
+    tot_m = sum(t.get('merged', 0.0) for t in s.get('arms', {}).values())
+    hdr = ['| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |',
+           '|---|---|---|---|---|---|---|---|']
+    return '\n'.join(hdr + rows + ['| all | all | | %.1f | %.1f | %.2f | | |' % (tot_h, tot_m, tot_m / tot_h if tot_h else 0.0)])

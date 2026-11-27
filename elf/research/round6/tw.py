@@ -32,7 +32,7 @@ def main():
     def run(pid):
         st0 = load_store(); prog = st0[pid]['prog'] if 'prog' in st0[pid] else st0[pid]['program']
         cfg = random.choice(CFG)
-        try: r = subprocess.run(['nice', os.path.join(HERE, 'triwalk'), '--time', str(secs), '--seed', str(random.randrange(1, 10**9))] + cfg.split(),
+        try: r = subprocess.run(['nice', os.path.join(HERE, os.environ.get('TWEXE','triwalk')), '--time', str(secs), '--seed', str(random.randrange(1, 10**9))] + cfg.split(),
                                 input=enc(P[pid], prog), capture_output=True, text=True, timeout=secs * 4 + 60)
         except subprocess.TimeoutExpired: return
         best = None
