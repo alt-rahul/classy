@@ -50,3 +50,13 @@
 - 2026-11-27 19:54:24 UTC fleet code changed, re-exec
 - 2026-11-27 19:54:24 UTC fleet loop started (pid 3864)
 - 2026-11-27 20:05:02 UTC dataset versioned ograhulrajkumar/elf-compute with store total 127204 (49 files)
+- 2026-11-27 20:50:20 UTC fresh: 12 puzzles changed since last look (scored_0118,scored_0245,scored_0341,scored_0533,scored_0543,scored_0547,scored_0549,scored_0592,scored_0652,scored_0670,scored_0679,scored_0925); fresh queue now 36
+- 2026-11-27 20:50:22 UTC account batch CPU sessions 5/5 in use (casmi-r5-full2-s0,casmi-va-build-0,casmi-va-build-1,casmi-va-build-2,casmi-va-build-3); our slots 0/2; waiting
+- 2026-11-27 21:05:26 UTC fleet code changed, re-exec
+- 2026-11-27 21:05:26 UTC fleet loop started (pid 3864)
+- 2026-11-27 21:06:01 UTC dataset versioned ograhulrajkumar/elf-compute with store total 127191 (49 files)
+- 2026-11-27 21:51:21 UTC fresh: 9 puzzles changed since last look (scored_0290,scored_0533,scored_0543,scored_0691,scored_0696,scored_0710,scored_0743,scored_0753,scored_0775); fresh queue now 43
+- 2026-11-27 21:51:23 UTC account batch CPU sessions 5/5 in use (casmi-r5-full2-s0,casmi-va-build-0,casmi-va-build-1,casmi-va-build-2,casmi-va-build-3); our slots 0/2; waiting
+- 2026-11-27 22:07:02 UTC dataset versioned ograhulrajkumar/elf-compute with store total 127181 (49 files)
+- 2026-11-27 22:12:05 UTC harvested local-01 v1795806539 [tasks_local] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 6.0 CPU-h, store now 127181; arms rw_sa30@conv_mul 0/0.3h, rw_sa30@fresh 0/1.8h, rw_setwalk30@conv_mul 0/0.3h, rw_setwalk30@fresh 0/1.8h, tw_spare@conv_mul 0/0.6h, tw_spare@fresh 0/1.3h
+- 2026-11-27 22:12:05 UTC launched local-01 (local, 2 cores, pid 13619) [tasks_local]: 71 tasks on 59 puzzles, budget 3.00 h, 11 fresh; arms {"rw_sa30@conv_mul": 1, "rw_sa30@fresh": 6, "rw_setwalk30@fresh": 9, "rw_setwalk30@lin": 3, "tw_polish@lin": 45, "tw_spare@fresh": 7}
