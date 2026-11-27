@@ -83,3 +83,9 @@ engines on shards of our store; a local loop harvests their outputs and merges t
 - 2026-11-20 21:56:38 UTC harvested elf-c01 v4 [public] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), 10.0 CPU-h, store now 133862
 - 2026-11-20 21:56:40 UTC push elf-c01 FAILED: Maximum batch CPU session count of 5 reached.
 - 2026-11-20 22:01:42 UTC launched elf-c01 v5 [leverB_g]: 40 puzzles (len 206..273, 9913 instr), budget 3.5 h, engines leverB_grun
+- 2026-11-27 18:20:15 UTC harvested elf-c01 v5 [leverB_g] (complete): kernel gain 4, merged gain 0 on 0 puzzles (0 rejected), 12.8 CPU-h, store now 127239
+- 2026-11-27 18:20:17 UTC harvested elf-c02 v2 [leverB_g] (complete): kernel gain 6, merged gain 0 on 0 puzzles (0 rejected), 12.6 CPU-h, store now 127239
+- 2026-11-27 18:20:18 UTC harvested elf-c03 v2 [leverB_g] (complete): kernel gain 13, merged gain 0 on 0 puzzles (0 rejected), 10.0 CPU-h, store now 127239
+- 2026-11-27 18:20:19 UTC harvested elf-c04 v2 [leverB_g] (complete): kernel gain 4, merged gain 0 on 0 puzzles (0 rejected), 8.7 CPU-h, store now 127239
+- 2026-11-27 18:20:20 UTC harvested elf-c05 v2 [public] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), 9.9 CPU-h, store now 127239
+- 2026-11-27 18:20:52 UTC dataset versioned ograhulrajkumar/elf-compute with store total 127239 (43 files)

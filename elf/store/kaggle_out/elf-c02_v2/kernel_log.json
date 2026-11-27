@@ -1,0 +1,50 @@
+[{"stream_name":"stdout","time":1.369361387,"data":"[    0.0 min] shard 40 puzzles, 9854 instructions, budget 12600 s, cpus 4\n"}
+,{"stream_name":"stdout","time":1.369879552,"data":"[    0.0 min] env {'python': '3.13.18', 'cpus': 4, 'cpu': 'Intel(R) Xeon(R) CPU @ 2.20GHz', 'ortools': 'missing: ModuleNotFoundError(\"No module named \\'ortools\\'\")', 'self': '/kaggle/src/script.py'}\n"}
+,{"stream_name":"stdout","time":11.202558668,"data":"[    0.2 min] built ['src/core.c', 'research/round4/beyond/wide2.cpp', 'research/round4/beyond/sched.cpp']\n"}
+,{"stream_name":"stdout","time":11.203395641,"data":"[    0.2 min] driver started: grun.py k 8 4 ids_kshard.txt 8 10\n"}
+,{"stream_name":"stdout","time":21.35338995,"data":"[    0.3 min] progress: 0 finished, gain 0\n"}
+,{"stream_name":"stdout","time":321.55411172,"data":"[    5.3 min] progress: 0 finished, gain 0\n"}
+,{"stream_name":"stdout","time":621.797570811,"data":"[   10.3 min] progress: 0 finished, gain 0\n"}
+,{"stream_name":"stdout","time":921.98006901,"data":"[   15.4 min] progress: 0 finished, gain 1\n"}
+,{"stream_name":"stdout","time":1222.222043235,"data":"[   20.4 min] progress: 1 finished, gain 2\n"}
+,{"stream_name":"stdout","time":1522.394484717,"data":"[   25.4 min] progress: 4 finished, gain 2\n"}
+,{"stream_name":"stdout","time":1822.598959249,"data":"[   30.4 min] progress: 4 finished, gain 2\n"}
+,{"stream_name":"stdout","time":2122.781108825,"data":"[   35.4 min] progress: 5 finished, gain 2\n"}
+,{"stream_name":"stdout","time":2422.963210202,"data":"[   40.4 min] progress: 5 finished, gain 2\n"}
+,{"stream_name":"stdout","time":2723.214489293,"data":"[   45.4 min] progress: 8 finished, gain 2\n"}
+,{"stream_name":"stdout","time":3023.389494944,"data":"[   50.4 min] progress: 9 finished, gain 2\n"}
+,{"stream_name":"stdout","time":3323.627267127,"data":"[   55.4 min] progress: 9 finished, gain 2\n"}
+,{"stream_name":"stdout","time":3623.886797706,"data":"[   60.4 min] progress: 9 finished, gain 2\n"}
+,{"stream_name":"stdout","time":3924.061345936,"data":"[   65.4 min] progress: 12 finished, gain 2\n"}
+,{"stream_name":"stdout","time":4224.239621549,"data":"[   70.4 min] progress: 14 finished, gain 2\n"}
+,{"stream_name":"stdout","time":4524.462052758,"data":"[   75.4 min] progress: 15 finished, gain 2\n"}
+,{"stream_name":"stdout","time":4824.734896002,"data":"[   80.4 min] progress: 15 finished, gain 2\n"}
+,{"stream_name":"stdout","time":5124.953256276,"data":"[   85.4 min] progress: 17 finished, gain 2\n"}
+,{"stream_name":"stdout","time":5425.18190542,"data":"[   90.4 min] progress: 18 finished, gain 2\n"}
+,{"stream_name":"stdout","time":5725.362768911,"data":"[   95.4 min] progress: 19 finished, gain 2\n"}
+,{"stream_name":"stdout","time":6025.560033758,"data":"[  100.4 min] progress: 20 finished, gain 2\n"}
+,{"stream_name":"stdout","time":6325.776097028,"data":"[  105.4 min] progress: 21 finished, gain 2\n"}
+,{"stream_name":"stdout","time":6625.925141486,"data":"[  110.4 min] progress: 21 finished, gain 2\n"}
+,{"stream_name":"stdout","time":6926.113156655,"data":"[  115.4 min] progress: 22 finished, gain 2\n"}
+,{"stream_name":"stdout","time":7226.29950101,"data":"[  120.4 min] progress: 23 finished, gain 2\n"}
+,{"stream_name":"stdout","time":7526.465498404,"data":"[  125.4 min] progress: 25 finished, gain 2\n"}
+,{"stream_name":"stdout","time":7826.643342812,"data":"[  130.4 min] progress: 26 finished, gain 2\n"}
+,{"stream_name":"stdout","time":8126.876279554,"data":"[  135.4 min] progress: 26 finished, gain 2\n"}
+,{"stream_name":"stdout","time":8427.040126872,"data":"[  140.4 min] progress: 28 finished, gain 2\n"}
+,{"stream_name":"stdout","time":8727.231046054,"data":"[  145.4 min] progress: 29 finished, gain 3\n"}
+,{"stream_name":"stdout","time":9027.432793032,"data":"[  150.4 min] progress: 30 finished, gain 4\n"}
+,{"stream_name":"stdout","time":9327.623081471,"data":"[  155.4 min] progress: 30 finished, gain 4\n"}
+,{"stream_name":"stdout","time":9627.912394949,"data":"[  160.5 min] progress: 33 finished, gain 4\n"}
+,{"stream_name":"stdout","time":9928.060674112,"data":"[  165.5 min] progress: 34 finished, gain 4\n"}
+,{"stream_name":"stdout","time":10228.313120076,"data":"[  170.5 min] progress: 35 finished, gain 4\n"}
+,{"stream_name":"stdout","time":10528.558073997,"data":"[  175.5 min] progress: 36 finished, gain 5\n"}
+,{"stream_name":"stdout","time":10828.686859358,"data":"[  180.5 min] progress: 37 finished, gain 5\n"}
+,{"stream_name":"stdout","time":11128.806828804,"data":"[  185.5 min] progress: 38 finished, gain 5\n"}
+,{"stream_name":"stdout","time":11368.892068429,"data":"[  189.5 min] done: driver exit 0, 40 of 40 puzzles finished, gain 6 on 6 puzzles\n"}
+,{"stream_name":"stderr","time":11371.643968535,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":11371.644008099,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":11371.977218223,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":11371.977245648,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":11373.84524051,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":11375.305743712,"data":"[NbConvertApp] Writing 630245 bytes to __results__.html\n"}
+]

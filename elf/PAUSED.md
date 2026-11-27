@@ -12,3 +12,8 @@ Resume:
   nohup bash src/refresh_loop.sh > /dev/null 2>&1 &
   nohup python3 kaggle/fleet.py loop --every 300 >> store/logs/kaggle_fleet.out 2>&1 &
 Research notes to pick up from: research/round5/constructor/NOTES.md, research/round5/structured/NOTES.md.
+
+## Resumed 2026-11-27 18:15 UTC
+- Public merge (refresh_public.py) took the store from 133,862 to 127,239 (public frontier). Not submitted: the submission of a plain public merge was refused by the permission classifier, and the user asked for no trivial submissions. Submissions only when our own gains on top of the public frontier are substantial.
+- submit_daemon.sh is NOT restarted (no automatic submissions). refresh_loop.sh (hourly merge) is running.
+- Kaggle fleet: kaggle/STOP_LAUNCH present; last week's sessions harvested (lever B 0.6 per CPU-h, public engines 0): both retired.

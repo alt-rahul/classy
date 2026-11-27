@@ -1,0 +1,39 @@
+[{"stream_name":"stdout","time":2.070309239,"data":"[    0.0 min] shard 40 puzzles, 8520 instructions, budget 12600 s, cpus 4\n"}
+,{"stream_name":"stdout","time":2.070822669,"data":"[    0.0 min] env {'python': '3.13.18', 'cpus': 4, 'cpu': 'Intel(R) Xeon(R) CPU @ 2.20GHz', 'ortools': 'missing: ModuleNotFoundError(\"No module named \\'ortools\\'\")', 'self': '/kaggle/src/script.py'}\n"}
+,{"stream_name":"stdout","time":14.009960989,"data":"[    0.2 min] built ['src/core.c', 'research/round4/beyond/wide2.cpp', 'research/round4/beyond/sched.cpp']\n"}
+,{"stream_name":"stdout","time":14.010983658,"data":"[    0.2 min] driver started: grun.py k 8 4 ids_kshard.txt 8 10\n"}
+,{"stream_name":"stdout","time":24.201664558,"data":"[    0.4 min] progress: 0 finished, gain 0\n"}
+,{"stream_name":"stdout","time":324.44143038,"data":"[    5.4 min] progress: 1 finished, gain 2\n"}
+,{"stream_name":"stdout","time":624.683119603,"data":"[   10.4 min] progress: 1 finished, gain 2\n"}
+,{"stream_name":"stdout","time":924.84221314,"data":"[   15.4 min] progress: 3 finished, gain 2\n"}
+,{"stream_name":"stdout","time":1225.08358981,"data":"[   20.4 min] progress: 5 finished, gain 2\n"}
+,{"stream_name":"stdout","time":1525.252184662,"data":"[   25.4 min] progress: 5 finished, gain 2\n"}
+,{"stream_name":"stdout","time":1825.432526283,"data":"[   30.4 min] progress: 8 finished, gain 2\n"}
+,{"stream_name":"stdout","time":2125.622245612,"data":"[   35.4 min] progress: 10 finished, gain 2\n"}
+,{"stream_name":"stdout","time":2425.802157311,"data":"[   40.4 min] progress: 11 finished, gain 2\n"}
+,{"stream_name":"stdout","time":2726.028907653,"data":"[   45.4 min] progress: 12 finished, gain 2\n"}
+,{"stream_name":"stdout","time":3026.253699774,"data":"[   50.4 min] progress: 13 finished, gain 2\n"}
+,{"stream_name":"stdout","time":3326.493744908,"data":"[   55.4 min] progress: 14 finished, gain 2\n"}
+,{"stream_name":"stdout","time":3626.735106846,"data":"[   60.4 min] progress: 17 finished, gain 2\n"}
+,{"stream_name":"stdout","time":3926.92535233,"data":"[   65.4 min] progress: 20 finished, gain 2\n"}
+,{"stream_name":"stdout","time":4227.095687616,"data":"[   70.4 min] progress: 21 finished, gain 2\n"}
+,{"stream_name":"stdout","time":4527.334955763,"data":"[   75.4 min] progress: 25 finished, gain 2\n"}
+,{"stream_name":"stdout","time":4827.521948682,"data":"[   80.4 min] progress: 25 finished, gain 2\n"}
+,{"stream_name":"stdout","time":5127.72261196,"data":"[   85.4 min] progress: 28 finished, gain 2\n"}
+,{"stream_name":"stdout","time":5427.885845512,"data":"[   90.4 min] progress: 30 finished, gain 2\n"}
+,{"stream_name":"stdout","time":5728.096032759,"data":"[   95.4 min] progress: 32 finished, gain 2\n"}
+,{"stream_name":"stdout","time":6028.275528302,"data":"[  100.5 min] progress: 33 finished, gain 2\n"}
+,{"stream_name":"stdout","time":6328.456046029,"data":"[  105.5 min] progress: 35 finished, gain 2\n"}
+,{"stream_name":"stdout","time":6628.69082259,"data":"[  110.5 min] progress: 36 finished, gain 2\n"}
+,{"stream_name":"stdout","time":6928.823012481,"data":"[  115.5 min] progress: 37 finished, gain 2\n"}
+,{"stream_name":"stdout","time":7228.94746204,"data":"[  120.5 min] progress: 38 finished, gain 3\n"}
+,{"stream_name":"stdout","time":7529.03358867,"data":"[  125.5 min] progress: 39 finished, gain 4\n"}
+,{"stream_name":"stdout","time":7829.114047748,"data":"[  130.5 min] progress: 40 finished, gain 4\n"}
+,{"stream_name":"stdout","time":7829.189703433,"data":"[  130.5 min] done: driver exit 0, 40 of 40 puzzles finished, gain 4 on 3 puzzles\n"}
+,{"stream_name":"stderr","time":7832.022404751,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":7832.022453842,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":7832.326193966,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":7832.326219445,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":7834.140594966,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":7835.595853142,"data":"[NbConvertApp] Writing 610917 bytes to __results__.html\n"}
+]
