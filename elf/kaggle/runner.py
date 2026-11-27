@@ -110,18 +110,35 @@ def build_engines(cfg, dirs, bindir):
         jobs = []
         for name in names[b:b + nj]:
             exe, cmd = cmd_for(name, todo[name])
-            jobs.append((name, exe, subprocess.Popen(cmd, cwd=src, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)))
+            try:
+                pr = subprocess.Popen(cmd, cwd=src, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            except OSError:
+                pr = None
+            jobs.append((name, exe, pr))
         for name, exe, pr in jobs:
+            if pr is None: failed[name] = 'no compiler'; continue
             out, _ = pr.communicate()
             if pr.returncode == 0 and os.path.exists(exe): built[name] = exe
             else: failed[name] = out
     for name in list(failed):
         exe, cmd = cmd_for(name, todo[name])
-        r = subprocess.run(cmd, cwd=src, capture_output=True, text=True)
-        if r.returncode == 0 and os.path.exists(exe):
-            built[name] = exe; del failed[name]
-        else:
-            log('compile %s failed, engine dropped: %s' % (name, (r.stdout + r.stderr)[-1500:]))
+        try:
+            r = subprocess.run(cmd, cwd=src, capture_output=True, text=True)
+            ok, out = r.returncode == 0 and os.path.exists(exe), r.stdout + r.stderr
+        except OSError as ex:   # no compiler on this image
+            ok, out = False, repr(ex)
+        if ok:
+            built[name] = exe; del failed[name]; continue
+        pre = find_file(dirs, name + '.static')   # statically linked x86-64-v2 build shipped in the dataset
+        if pre:
+            shutil.copy(pre, exe); os.chmod(exe, 0o755)
+            try:
+                subprocess.run([exe, '--time', '0.1'], input='', capture_output=True, timeout=20)
+                built[name] = exe; del failed[name]
+                log('compile %s failed, using prebuilt %s' % (name, os.path.basename(pre))); continue
+            except (OSError, subprocess.TimeoutExpired) as ex:
+                out += ' | prebuilt failed: %r' % (ex,)
+        log('compile %s failed, engine dropped: %s' % (name, out[-1500:]))
     if not built: raise SystemExit('no engine could be built')
     log('built engines', sorted(built))
     return {e['name']: built[e.get('bin') or e['name']] for e in cfg['engines'] if (e.get('bin') or e['name']) in built}
@@ -213,9 +230,156 @@ def parse_blocks(text, pid):
     return res
 
 
+# register allocation of a value-step list (copy of src/solver.regalloc, ours)
+def regalloc(sv, steps, targets, nreg=48):
+    """steps: list of (op, a_val, b_val, r_val) in execution order; operands refer to the most
+    recent definition of that value. Returns a register program or None if > nreg live."""
+    cur = {}
+    defs = []
+    nid = 0
+    start_ids = []
+    for v in sv:
+        if v in cur:
+            start_ids.append(None)
+            continue
+        cur[v] = nid
+        start_ids.append(nid)
+        nid += 1
+    val_of = {}
+    for i, v in enumerate(sv):
+        if start_ids[i] is not None:
+            val_of[start_ids[i]] = v
+    for (op, a, b, r) in steps:
+        ia, ib = cur[a], cur[b]
+        cur[r] = nid
+        val_of[nid] = r
+        defs.append((op, ia, ib, nid))
+        nid += 1
+    # DCE: keep first producer of each uncovered target and everything feeding kept steps
+    tset = set(targets) - set(sv)
+    first_prod = {}
+    for k, (op, ia, ib, ir) in enumerate(defs):
+        v = val_of[ir]
+        if v in tset and v not in first_prod:
+            first_prod[v] = k
+    if len(first_prod) != len(tset):
+        return None
+    need = [False] * len(defs)
+    for k in first_prod.values():
+        need[k] = True
+    def_of = {d[3]: k for k, d in enumerate(defs)}
+    for k in range(len(defs) - 1, -1, -1):
+        if need[k]:
+            op, ia, ib, ir = defs[k]
+            for x in (ia, ib):
+                j = def_of.get(x)
+                if j is not None:
+                    need[j] = True
+    defs = [d for k, d in enumerate(defs) if need[k]]
+    last = {}
+    for k, (op, ia, ib, ir) in enumerate(defs):
+        last[ia] = k
+        last[ib] = k
+    reg = {}
+    free = set(range(nreg))
+    for i, sid in enumerate(start_ids):
+        if sid is not None and sid in last:
+            reg[sid] = i
+            free.discard(i)
+    prog = []
+    for k, (op, ia, ib, ir) in enumerate(defs):
+        ra, rb = reg[ia], reg[ib]
+        for x in (ia, ib):
+            if last.get(x) == k and x in reg:
+                free.add(reg.pop(x))
+        if not free:
+            return None
+        d = ra if ra in free else (rb if rb in free else min(free))
+        free.discard(d)
+        prog.append([op, ra, rb, d])
+        if ir in last:
+            reg[ir] = d
+        else:
+            free.add(d)
+    return prog
+
+
+OPF = {'+': lambda a, b: a + b, '-': lambda a, b: a - b, '*': lambda a, b: a * b, '/': lambda a, b: a // b}
+
+
+def build_cons7(e, p, seed, timeout):
+    """From-scratch build with our rolling-pool constructor cons7 (research/round6/replan) + regalloc."""
+    init, have = [], set(p.sv)
+    if len(have) < 4:   # tiny start sets: seed the pool with 1, 2, ... (as rp.cons does)
+        sv = sorted(have); s0 = sv[0]
+
+        def add(op, a, b):
+            v = OPF[op](a, b)
+            if v not in have and 1 <= v <= p.limit: init.append((op, a, b, v)); have.add(v)
+        add('/', s0, s0)
+        if len(sv) < 3: add('+', 1, 1)
+        if len(sv) < 2: add('+', 2, 1); add('*', s0, s0)
+    args = list(e.get('cons_args'))
+    args[3] = str(seed % 1000000007)
+    inp = '%d %d %s\n%d %s\n%d\n' % (p.limit, len(p.sv), ' '.join(map(str, p.sv)), len(p.targets), ' '.join(map(str, p.targets)), len(init))
+    inp += ''.join('%s %d %d %d\n' % tuple(x) for x in init)
+    try:
+        r = subprocess.run([e['_cons_exe']] + args, input=inp, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return None
+    steps = []
+    for ln in r.stdout.split('\n'):
+        f = ln.split()
+        if f and f[0] == 'S':
+            try: steps.append((f[1], int(f[2]), int(f[3]), int(f[4])))
+            except (ValueError, IndexError): pass
+    if not steps: return None
+    try:
+        q = regalloc(p.sv, steps, p.targets, p.nreg)
+    except (KeyError, ValueError):
+        return None
+    return q if q and not p.check(q) else None
+
+
+def run_build(e, exe, p, prog, secs, seed, rng, tmpdir):
+    """Fresh lineage: build a program from scratch with the constructor engine (elfopt --construct, fed a padded input so
+    that every build is printed), then polish it with this engine (triwalk) for the rest of the time.
+    Returns ([built, polished...], wall seconds); the caller keeps the shortest, near-best ones become lineages."""
+    t0 = time.time()
+    if e.get('cons_kind') == 'cons7':
+        q = build_cons7(e, p, seed, float(e.get('cons_timeout', secs * 0.5)))
+        built = [q] if q else []
+    else:   # elfopt --construct (goodpjw2008), fed a padded input so that every build is printed
+        pad = prog + [['+', 0, 0, p.nreg - 1]] * (2 * len(prog) + 20)
+        ctime = float(e.get('cons_time', 60))
+        cmd = [e['_cons_exe'], '--construct', str(e.get('cons_reps', 4)), '--crand', str(e.get('cons_rand', 3)), '--time', '%.1f' % ctime,
+               '--seed', str(seed)] + list(e.get('cons_args', []))
+        try:
+            r = subprocess.run(cmd, input=enc_elf(p, pad), capture_output=True, text=True, timeout=ctime * 4 + 300)
+            built = [q for q in parse_blocks(r.stdout, p.id) if not p.check(q)]
+        except subprocess.TimeoutExpired:
+            built = []
+    if not built:
+        return [], time.time() - t0
+    b0 = min(built, key=len)
+    left = secs - (time.time() - t0)
+    out = [b0]
+    if left > 20:
+        args = list(e.get('polish_args', []))
+        try:
+            r = subprocess.run([exe, '--time', '%.1f' % left, '--seed', str(seed + 1)] + args, input=enc_elf(p, b0),
+                               capture_output=True, text=True, timeout=left * 2 + 120)
+            out += parse_blocks(r.stdout, p.id)
+        except subprocess.TimeoutExpired:
+            pass
+    return out, time.time() - t0
+
+
 def run_once(e, exe, p, prog, secs, seed, rng, tmpdir):
     """One engine run for `secs` seconds on one program; returns (list of candidate programs, wall seconds)."""
     t0 = time.time(); kind = e.get('kind', 'elf')
+    if kind == 'build':
+        return run_build(e, exe, p, prog, secs, seed, rng, tmpdir)
     args = list(e.get('args', []))
     if e.get('arg_sets'): args += rng.choice(e['arg_sets']).split()
     try:
@@ -572,7 +736,9 @@ class TaskRun:
 
     def __init__(self, P, start, cfg, outdir):
         self.P, self.cfg, self.outdir = P, cfg, outdir
-        self.tasks = [t for t in cfg['tasks'] if t['k'] in P and (t.get('lid') or t['k'] in start)]
+        lins = cfg.get('lineages') or {}
+        self.tasks = [t for t in cfg['tasks'] if t['k'] in P and t['k'] in start and (not t.get('lid') or t['lid'] in lins)]
+        self.newlin, self.newlin_seen = [], set()
         self.base = {t['k']: start[t['k']] for t in self.tasks if t['k'] in start}
         self.best = dict(self.base); self.who = {}; self.credits = {}
         self.vars = {k: [] for k in self.base}
@@ -622,7 +788,9 @@ class TaskRun:
                     self.vars[k] = [v for v in self.vars[k] if len(v) <= len(q)]
                     self.timeline.append([round(time.time() - T_START), k, a, len(q) + g, len(q)])
                     log('GAIN %s %s %d -> %d (base %d)' % (k, a, len(q) + g, len(q), len(self.base[k])))
-                    self.hot.append(dict(t, lid=None) if lid else dict(t))   # a lineage that won continues as the best
+                    nt = dict(t, lid=None) if lid else dict(t)   # a lineage that won continues as the best
+                    if t.get('hot_e'): nt['e'] = t['hot_e']          # e.g. a fresh build that won is annealed next
+                    self.hot.append(nt)
             if lid and good:
                 q = good[0]; cur = self.lin[lid]
                 if len(q) < len(cur):
@@ -631,6 +799,11 @@ class TaskRun:
                     if k not in self.best or len(q) >= len(self.best[k]): self.hot.append(dict(t))
                 elif len(q) == len(cur) and q != cur:
                     self.lin[lid] = q; self.lin_changed.add(lid); st['walks'] += 1
+            if t['q'] == 'build' and good and k in self.best:   # near-best fresh builds become new lineages
+                q = good[0]; h = json.dumps(q, separators=(',', ':'))
+                if len(q) <= len(self.best[k]) * (1 + float(self.cfg.get('lin_rel', 0.08))) + 1 and h not in self.newlin_seen:
+                    self.newlin_seen.add(h); self.newlin.append((k, len(q), len(self.best[k]), a, q))
+                st['built'] = st.get('built', 0) + 1; st['built_excess'] = st.get('built_excess', 0) + len(q) - len(self.base[k])
             elif not lid and k in self.best:
                 for q in good:
                     if len(q) == len(self.best[k]) and q != self.best[k] and q not in self.vars[k]:
@@ -642,16 +815,19 @@ class TaskRun:
                     for k in self.best if len(self.best[k]) < len(self.base[k])]
             lrows = [(lid, self.cfg['lineages'][lid]['k'], len(self.lin[lid]), self.lin_base[lid], self.lin[lid])
                      for lid in sorted(self.lin_changed)]
+            nrows = list(self.newlin)
             eng = {}
             for a, v in self.arms.items():
                 e = eng.setdefault(a.split('@')[0], {'runs': 0, 'cpu_s': 0.0, 'gain': 0, 'hits': 0, 'invalid': 0})
                 for f in e: e[f] += v[f]
             stats = {'mode': 'tasks', 'arms': self.arms, 'engines': eng, 'elapsed_s': time.time() - T_START, 'final': final,
+                     'workers': self.cfg.get('workers'), 'newlin': len(self.newlin), 'hw': self.cfg.get('_hw', {}),
                      'shard': sorted(self.base), 'spent_s': self.spent, 'timeline': self.timeline, 'cycle': self.cycle,
                      'pos': self.i, 'n_tasks': len(self.tasks), 'lin_runs': self.lin_runs,
                      'gain': sum(r[2] - r[1] for r in rows), 'tag': self.cfg.get('tag', ''), 'env': self.cfg.get('_env', {})}
         for name, hdr, data in (('improved.csv', ['id', 'len', 'base_len', 'engine', 'credits', 'program'], rows),
-                                ('lineages.csv', ['lid', 'id', 'len', 'base_len', 'program'], lrows)):
+                                ('lineages.csv', ['lid', 'id', 'len', 'base_len', 'program'], lrows),
+                                ('newlin.csv', ['id', 'len', 'best_len', 'engine', 'program'], nrows)):
             tmp = os.path.join(self.outdir, '.' + name + '.tmp')
             with open(tmp, 'w', newline='', encoding='utf-8') as f:
                 w = csv.writer(f); w.writerow(hdr)
@@ -663,10 +839,70 @@ class TaskRun:
         return stats
 
 
+def _burn(n):
+    t = time.time(); x = 0
+    for i in range(n): x += i * i % 7
+    return time.time() - t
+
+
+def hw_check(cfg):
+    """Log cores / RAM; with ht_check, time a CPU-bound burn on all logical CPUs vs half of them and keep half the
+    workers when the extra hyperthreads add less than ht_min_gain throughput."""
+    hw = {'nproc': os.cpu_count()}
+    try:
+        hw['mem_gb'] = round(int([l.split()[1] for l in open('/proc/meminfo') if l.startswith('MemTotal')][0]) / 2 ** 20, 1)
+    except Exception: pass
+    try:
+        hw['affinity'] = len(os.sched_getaffinity(0))
+    except Exception: pass
+    try:
+        r = subprocess.run('lscpu', capture_output=True, text=True, timeout=20).stdout
+        hw['lscpu'] = {l.split(':')[0].strip(): l.split(':', 1)[1].strip() for l in r.split('\n') if ':' in l and l.split(':')[0].strip() in (
+            'Model name', 'Thread(s) per core', 'Core(s) per socket', 'Socket(s)', 'CPU(s)', 'NUMA node(s)')}
+    except Exception: pass
+    try:
+        hw['gxx'] = subprocess.run(['g++', '--version'], capture_output=True, text=True, timeout=20).stdout.split('\n')[0]
+    except Exception as ex: hw['gxx'] = 'missing: %r' % (ex,)
+    n = os.cpu_count() or 4
+    if cfg.get('ht_check') and n >= 8:
+        import multiprocessing as mp
+        it = 2_000_000
+        try:
+            res = {}
+            for m in (n // 2, n):
+                t0 = time.time()
+                with mp.get_context('fork').Pool(m) as pool: pool.map(_burn, [it] * m)
+                res[m] = m / (time.time() - t0)
+            hw['throughput'] = {str(m): round(v, 2) for m, v in res.items()}
+            if res[n] < res[n // 2] * float(cfg.get('ht_min_gain', 1.05)):
+                cfg['workers'] = n // 2; hw['ht'] = 'hyperthreads add < %.0f%%: %d workers' % ((cfg.get('ht_min_gain', 1.05) - 1) * 100, n // 2)
+            else:
+                hw['ht'] = 'all %d logical CPUs used' % n
+        except Exception as ex:
+            hw['ht'] = 'check failed: %r' % (ex,)
+    cfg['_hw'] = hw
+    log('hardware', json.dumps(hw))
+
+
 def run_tasks(cfg, dirs, outdir, P, start, bindir):
+    hw_check(cfg)
+    if cfg.get('lineages_file'):   # lineage programs from the dataset (only the lids that tasks need)
+        need = {t['lid'] for t in cfg['tasks'] if t.get('lid')} - set(cfg.get('lineages') or {})
+        lp = find_file(dirs, cfg['lineages_file']); cfg.setdefault('lineages', {})
+        if lp and need:
+            for l in open(lp):
+                try: r = json.loads(l)
+                except ValueError: continue
+                if r.get('lid') in need: cfg['lineages'][r['lid']] = {'k': r['k'], 'p': r['p']}
+        log('lineages from %s: %d of %d needed' % (lp, len(need & set(cfg['lineages'])), len(need)))
+    if cfg.get('build_jobs') is None: cfg['build_jobs'] = min(16, os.cpu_count() or 4)
     exes = build_engines(cfg, dirs, bindir)
     E = {e['name']: e for e in cfg['engines'] if e['name'] in exes}
-    cfg['tasks'] = [t for t in cfg['tasks'] if t['e'] in E]
+    for e in E.values():
+        if e.get('kind') == 'build':
+            e['_cons_exe'] = exes.get(e.get('cons'))
+    E = {n: e for n, e in E.items() if e.get('kind') != 'build' or e.get('_cons_exe')}
+    cfg['tasks'] = [t for t in cfg['tasks'] if t['e'] in E and (not t.get('hot_e') or t['hot_e'] in E)]
     S = TaskRun(P, start, cfg, outdir)
     log('tasks %d (%s), lineages %d, engines %s' % (len(S.tasks), json.dumps(
         {q: sum(1 for t in S.tasks if t['q'] == q) for q in sorted({t['q'] for t in S.tasks})}), len(S.lin), sorted(E)))

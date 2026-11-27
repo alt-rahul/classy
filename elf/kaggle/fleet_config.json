@@ -492,6 +492,161 @@
     "conv_mul": 0.5,
     "conv": 0.25
    }
+  },
+  "tasks_tpu": {
+   "mode": "tasks",
+   "accelerator": "tpu",
+   "workers": "auto",
+   "auto_workers": 224,
+   "ht_check": true,
+   "ht_min_gain": 1.05,
+   "budget_s": 28200,
+   "min_len": 20,
+   "min_task_s": 120,
+   "lin_rel": 0.08,
+   "overfill": 1.15,
+   "write_every_s": 600,
+   "engines": [
+    {
+     "name": "rw_sa30L",
+     "kind": "bank",
+     "main": "rw_sa.cpp",
+     "includes": [
+      "santa.hpp",
+      "search.hpp"
+     ],
+     "bin": "rw_sa",
+     "slack": 30,
+     "secs": 2400,
+     "queues": []
+    },
+    {
+     "name": "tw_spareL",
+     "kind": "elf",
+     "main": "twspare.cpp",
+     "bin": "twspare",
+     "secs": 2400,
+     "arg_sets": [
+      "--spare 30 --shrink 0.2 --rb 0.6 --deep 0.2",
+      "--spare 40 --shrink 0.3 --rb 0.85 --deep 0.4"
+     ],
+     "queues": []
+    },
+    {
+     "name": "cons7",
+     "kind": "elf",
+     "main": "cons7.cpp",
+     "bin": "cons7",
+     "queues": []
+    },
+    {
+     "name": "build_tw",
+     "kind": "build",
+     "cons_kind": "cons7",
+     "cons": "cons7",
+     "cons_args": [
+      "42",
+      "0",
+      "0",
+      "1",
+      "1",
+      "0",
+      "6",
+      "34",
+      "1",
+      "47",
+      "200",
+      "0.02",
+      "8",
+      "40",
+      "8000000",
+      "0",
+      "2",
+      "3000",
+      "40",
+      "0",
+      "0.5",
+      "1",
+      "1",
+      "4000",
+      "20000",
+      "0",
+      "1",
+      "-1",
+      "4"
+     ],
+     "cons_timeout": 600,
+     "main": "triwalk.cpp",
+     "bin": "triwalk",
+     "polish_args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--pu0",
+      "0.02",
+      "--pu1",
+      "0.0005"
+     ],
+     "secs": 1500,
+     "queues": []
+    },
+    {
+     "name": "tw_live",
+     "kind": "elf",
+     "main": "triwalk.cpp",
+     "bin": "triwalk",
+     "secs": 1800,
+     "args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--pu0",
+      "0.02",
+      "--pu1",
+      "0.0005"
+     ],
+     "queues": []
+    }
+   ],
+   "portfolio": [
+    {
+     "name": "A",
+     "share": 0.4,
+     "engines": [
+      "rw_sa30L",
+      "tw_spareL"
+     ],
+     "order": [
+      "fresh",
+      "lin",
+      "z"
+     ]
+    },
+    {
+     "name": "B",
+     "share": 0.3,
+     "engines": [
+      "build_tw"
+     ],
+     "order": [
+      "build"
+     ],
+     "hot_e": "tw_live",
+     "pref_share": 0.75
+    },
+    {
+     "name": "C",
+     "share": 0.3,
+     "engines": [
+      "tw_live"
+     ],
+     "order": [
+      "z"
+     ]
+    }
+   ]
   }
  },
  "slot_profiles": {
@@ -500,7 +655,18 @@
  },
  "budget_min_s": 10800,
  "budget_max_s": 21600,
- "accel_slots": [],
+ "accel_slots": [
+  {
+   "prefix": "elf-t",
+   "max": 1,
+   "accelerator": "tpu",
+   "profile": "tasks_tpu",
+   "weekly_hours": 20,
+   "reserve_hours": 0.5,
+   "budget_s": 28200,
+   "min_budget_s": 7200
+  }
+ ],
  "local_slots": [
   {
    "prefix": "local-",

@@ -141,6 +141,9 @@ def build_dataset_dir(st):
         dst = 'NOTICE_wj.md' if b == 'NOTICE.md' else b
         shutil.copy(p, os.path.join(DSDIR, dst))
     shutil.copy(os.path.join(HERE, 'runner.py'), os.path.join(DSDIR, 'runner.py'))
+    lp = os.path.join(ROOT, 'store', 'lineage_pool.jsonl')
+    if os.path.exists(lp):   # tasks kernels read lineage programs from here (lineages_file)
+        shutil.copy(lp, os.path.join(DSDIR, 'lineage_pool.jsonl'))
     vp = os.path.join(HERE, 'build', 'variants.csv')
     if os.path.exists(vp):
         shutil.copy(vp, os.path.join(DSDIR, 'variants.csv'))
@@ -281,13 +284,22 @@ def launch_tasks(pc, s, slot, st, busy, busy_lid, budget_s):
     import queues
     P = {p.id: p for p in load_puzzles()}
     pc = dict(pc); pc['budget_s'] = budget_s
-    tasks, progs, lins, fresh_used = queues.build_tasks(pc, s, st, P, busy, busy_lid, budget_s)
+    if pc.get('portfolio'):
+        tasks, progs, lins, fresh_used = queues.build_portfolio(pc, s, st, P, busy, busy_lid, budget_s,
+                                                                int(pc.get('auto_workers', 4)))
+    else:
+        tasks, progs, lins, fresh_used = queues.build_tasks(pc, s, st, P, busy, busy_lid, budget_s)
     if not tasks:
         return False
     ids = sorted(progs)
     seed = random.randrange(1, 2 ** 31)
     tag = '%s_%d' % (slot, int(time.time()))
     extra = {'mode': 'tasks', 'tasks': tasks, 'lineages': lins, 'min_task_s': pc.get('min_task_s', 30)}
+    if pc.get('portfolio'):   # big session: best programs from the dataset's programs.csv (fresh ones embedded),
+        ids = sorted(progs)    # lineage programs from its lineage_pool.jsonl
+        extra.update({'ids': sorted({t['k'] for t in tasks}), 'lineages': {}, 'lineages_file': 'lineage_pool.jsonl',
+                      'ht_check': pc.get('ht_check', True), 'lin_rel': pc.get('lin_rel', 0.08)})
+        lins = {t['lid']: None for t in tasks if t.get('lid')}
     if pc.get('local'):
         return launch_local(pc, s, slot, st, ids, tasks, lins, fresh_used, tag, seed, extra, budget_s)
     text = kernel_text(pc, ids, st, tag, seed, extra)
@@ -303,6 +315,8 @@ def launch_tasks(pc, s, slot, st, busy, busy_lid, budget_s):
     narm = {}
     for t in tasks:
         a = '%s@%s' % (t['e'], t['q']); narm[a] = narm.get(a, 0) + 1
+    if pc.get('portfolio'):
+        ids = extra['ids']
     s['slots'][slot] = {'state': 'pushed', 'ids': ids, 'lids': sorted(lins), 'tag': tag, 'version': ver,
                         'pushed_at': time.time(), 'budget_s': budget_s, 'base_total': sum(st[k]['len'] for k in ids),
                         'engines': sorted({t['e'] for t in tasks}), 'url': r.get('url'), 'profile': pc['_profile'],
@@ -546,6 +560,30 @@ def harvest_tasks(cfg, s, slot, sl, status, dest, names, stats, P):
                 r['p'] = prog; r['walks'] = r.get('walks', 0) + 1; lin_upd += 1
     for lid, n in (stats.get('lin_runs') or {}).items():
         if lid in byl: byl[lid]['tries'] = byl[lid].get('tries', 0) + n
+    # new lineages from fresh builds: within lin_rel of the best and sharing < 70% of values with it and with the
+    # puzzle's other lineages
+    new_lin = 0
+    np_ = os.path.join(dest, 'newlin.csv')
+    if os.path.exists(np_):
+        rel = float(profile_cfg(cfg, sl.get('profile', 'tasks')).get('lin_rel', 0.08))
+        st = load_store()
+        for row in csv.DictReader(open(np_, newline='', encoding='utf-8')):
+            k = row['id']
+            if k not in P: continue
+            try: prog = json.loads(row['program'])
+            except ValueError: continue
+            if check(P[k], prog) is not None: n_bad += 1; continue
+            if len(prog) > st[k]['len'] * (1 + rel) + 1: continue
+            m = queues.mids(P[k], prog)
+            reps = [queues.mids(P[k], st[k]['prog'])] + [queues.mids(P[k], r['p']) for r in pool if r['k'] == k]
+            if all(queues.overlap(m, r) < 0.7 for r in reps):
+                lid = '%s:%s' % (k, queues.phash(prog))
+                if lid in byl: continue
+                r = {'lid': lid, 'k': k, 'p': prog, 'len': len(prog), 'len0': len(prog), 'src': 'build:%s' % row.get('engine', ''),
+                     'ov': round(queues.overlap(m, reps[0]), 3), 'tries': 0, 'gain': 0, 'at': time.time()}
+                pool.append(r); byl[lid] = r; new_lin += 1
+    if new_lin:
+        mlog('  %s: %d new lineages from fresh builds added to the pool (now %d)' % (slot, new_lin, len(pool)))
     queues.save_pool(pool)
     # per-arm totals
     cpu = 0.0
@@ -657,6 +695,35 @@ def account_cpu_sessions(s):
     return n, names
 
 
+def launch_accel(cfg, s, st):
+    """Accelerator slots (TPU / GPU sessions used for their host CPUs): own concurrency and weekly-hour caps."""
+    # accelerator slots (own concurrency and weekly-hour caps; only when a profile is configured for them)
+    if os.path.exists(os.path.join(HERE, 'STOP_ACCEL')):
+        return
+    for ac in cfg.get('accel_slots', []):
+        for i in range(1, int(ac.get('max', 1)) + 1):
+            slot = '%s%02d' % (ac['prefix'], i)
+            sl = s['slots'].get(slot, {})
+            if sl.get('state') in ('pushed', 'queued', 'running'):
+                continue
+            if sl.get('state') == 'push_failed' and time.time() - sl.get('at', 0) < 1800:
+                continue
+            wk = time.strftime('%G-W%V', time.gmtime())
+            used = s.get('accel_hours', {}).get(wk, {}).get(ac['accelerator'], 0.0)
+            used += sum(x.get('budget_s', 0) / 3600 + 0.25   # running sessions count with their full budget
+                        for x in s['slots'].values() if x.get('accelerator') == ac['accelerator'] and x.get('state') in ('pushed', 'queued', 'running'))
+            left = float(ac['weekly_hours']) - float(ac.get('reserve_hours', 1.0)) - used
+            if left * 3600 < float(ac.get('min_budget_s', 3600)):
+                continue
+            budget = min(float(ac.get('budget_s', 4 * 3600)), left * 3600 - 900)
+            try:
+                launch(cfg, s, slot, st, budget_s=budget, profile=ac['profile'])
+            except kapi.KaggleError as e:
+                mlog('push %s error: %s' % (slot, e))
+                s['slots'][slot] = {'state': 'push_failed', 'error': str(e)[:300], 'at': time.time()}
+            save_state(s)
+
+
 def cmd_poll():
     cfg = load_cfg()
     s = load_state()
@@ -727,6 +794,7 @@ def cmd_poll():
                 save_state(s)
     if os.path.exists(os.path.join(HERE, 'STOP_LAUNCH')):
         return s
+    launch_accel(cfg, s, st)
     nslots = int(cfg['max_kernels'])
     ours = sum(1 for sl in s['slots'].values() if sl.get('state') in ('pushed', 'queued', 'running')
                and not sl.get('local') and not sl.get('accelerator'))
@@ -768,29 +836,6 @@ def cmd_poll():
             s['slots'][slot] = {'state': 'push_failed', 'error': str(e)[:300], 'at': time.time()}
         save_state(s)
         st = load_store()
-    # accelerator slots (own concurrency and weekly-hour caps; only when a profile is configured for them)
-    for ac in cfg.get('accel_slots', []):
-        for i in range(1, int(ac.get('max', 1)) + 1):
-            slot = '%s%02d' % (ac['prefix'], i)
-            sl = s['slots'].get(slot, {})
-            if sl.get('state') in ('pushed', 'queued', 'running'):
-                continue
-            if sl.get('state') == 'push_failed' and time.time() - sl.get('at', 0) < 1800:
-                continue
-            wk = time.strftime('%G-W%V', time.gmtime())
-            used = s.get('accel_hours', {}).get(wk, {}).get(ac['accelerator'], 0.0)
-            used += sum(x.get('budget_s', 0) / 3600 + 0.25   # running sessions count with their full budget
-                        for x in s['slots'].values() if x.get('accelerator') == ac['accelerator'] and x.get('state') in ('pushed', 'queued', 'running'))
-            left = float(ac['weekly_hours']) - float(ac.get('reserve_hours', 1.0)) - used
-            if left * 3600 < float(ac.get('min_budget_s', 3600)):
-                continue
-            budget = min(float(ac.get('budget_s', 4 * 3600)), left * 3600 - 900)
-            try:
-                launch(cfg, s, slot, st, budget_s=budget, profile=ac['profile'])
-            except kapi.KaggleError as e:
-                mlog('push %s error: %s' % (slot, e))
-                s['slots'][slot] = {'state': 'push_failed', 'error': str(e)[:300], 'at': time.time()}
-            save_state(s)
     return s
 
 

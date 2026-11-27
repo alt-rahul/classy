@@ -227,3 +227,79 @@ def arms_table(s):
     hdr = ['| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |',
            '|---|---|---|---|---|---|---|---|']
     return '\n'.join(hdr + rows + ['| all | all | | %.1f | %.1f | %.2f | | |' % (tot_h, tot_m, tot_m / tot_h if tot_h else 0.0)])
+
+
+def build_portfolio(cfg, s, st, P, busy_k, busy_lid, budget_s, workers, rng=None):
+    """Fixed-share portfolio for a big session (TPU host CPUs); doubles as the per-arm measurement.
+    cfg['portfolio'] = [{'share', 'engines': [...], 'order': [...], 'hot_e'?}] where order items are
+      'fresh' (newest first, every engine of the part once), 'lin' (pool order), 'z' (best programs by residual z),
+      'build' (fresh builds: mixed / multiplicative first by z, then independent; cycled with new seeds).
+    A part's best-program puzzles (fresh, z) are excluded from later parts' 'z' sweeps.
+    Returns (tasks, programs_to_embed, lineages, fresh_used)."""
+    rng = rng or random.Random()
+    E = {e['name']: e for e in cfg['engines']}
+    Z = zscores(); fam = families()
+    minlen = int(cfg.get('min_len', 20)); maxex = float(cfg.get('lin_rel', 0.08))
+    cap = budget_s * workers * float(cfg.get('overfill', 1.15))
+    tasks, fresh_used, covered = [], [], set(busy_k)
+    lineages = {}
+    fresh = [k for t, z, k in sorted(((t, Z.get(k, 0.0), k) for k, t in s.get('fresh', {}).items()
+                                      if k in st and k not in busy_k), reverse=True)]
+    pool = [r for r in load_pool() if r['lid'] not in busy_lid and r['k'] in st and r['len'] >= minlen
+            and 0 <= r['len'] - st[r['k']]['len'] <= max(1, maxex * st[r['k']]['len'])]
+    pool.sort(key=lambda r: (r.get('tries', 0), r['len'] - st[r['k']]['len'], -Z.get(r['k'], 0.0), rng.random()))
+    byz = sorted((k for k in st if st[k]['len'] >= minlen), key=lambda k: (-Z.get(k, -9.0), -st[k]['len'], k))
+    parts = []
+    for part in cfg['portfolio']:
+        budget = cap * float(part['share']); used = 0.0; engs = list(part['engines']); ei = 0
+        hot = part.get('hot_e'); tasks = []; parts.append((float(part['share']), tasks))
+
+        def add(k, q, lid=None):
+            nonlocal used, ei
+            e = engs[ei % len(engs)]; ei += 1
+            t = {'k': k, 'q': q, 'e': e, 'secs': float(E[e].get('secs', 1800))}
+            if lid: t['lid'] = lid
+            if hot: t['hot_e'] = hot
+            tasks.append(t); used += t['secs']
+        for src in part['order']:
+            if used >= budget: break
+            if src == 'fresh':
+                for k in fresh:
+                    if used >= budget: break
+                    if k in covered: continue
+                    if st[k]['len'] >= minlen:
+                        for _ in engs: add(k, 'fresh')
+                    covered.add(k); fresh_used.append(k)
+            elif src == 'lin':
+                while pool and used < budget:
+                    r = pool.pop(0); add(r['k'], 'lin', r['lid']); lineages[r['lid']] = None
+            elif src == 'z':
+                for k in byz:
+                    if used >= budget: break
+                    if k in covered: continue
+                    covered.add(k); add(k, 'mul' if fam.get(k) == 'multiplicative' else 'conv')
+            elif src == 'build':
+                pref = [k for k in byz if fam.get(k) in ('mixed', 'multiplicative')]
+                rest = [k for k in byz if fam.get(k) not in ('mixed', 'multiplicative', 'tiny')]
+                ratio = float(part.get('pref_share', 0.75)); order = []
+                i = j = 0
+                while i < len(pref) or j < len(rest):   # interleave about ratio : 1 - ratio
+                    if i < len(pref) and (j >= len(rest) or i * (1 - ratio) <= j * ratio): order.append(pref[i]); i += 1
+                    else: order.append(rest[j]); j += 1
+                order = [k for k in order if k not in busy_k]
+                rounds = 0
+                while used < budget and order and rounds < 4:
+                    for k in order:
+                        if used >= budget: break
+                        add(k, 'build')
+                    rounds += 1
+    # interleave the parts so that every prefix of the list keeps the shares (the session may have fewer workers
+    # than planned, and workers take tasks in list order)
+    out, spent, idx = [], [0.0] * len(parts), [0] * len(parts)
+    while True:
+        live = [i for i, (sh, ts) in enumerate(parts) if idx[i] < len(ts)]
+        if not live: break
+        i = min(live, key=lambda i: spent[i] / parts[i][0])
+        t = parts[i][1][idx[i]]; idx[i] += 1; spent[i] += t['secs']; out.append(t)
+    progs = {k: st[k]['prog'] for k in fresh_used if k in st}
+    return out, progs, lineages, fresh_used
