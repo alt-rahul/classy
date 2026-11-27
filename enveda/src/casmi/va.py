@@ -87,7 +87,7 @@ __all__ = [
     "VA_COLUMNS", "SEED_COLUMNS", "HIT_COLUMNS", "PRODUCT_COLUMNS", "LOOKUP_COLUMNS", "LOOKUP_DTYPES",
     "SHARD_DA", "va_dir", "va_rules", "n_base_rules", "ik14_keys", "sorted_keys", "in_sorted", "keys_from_parquet",
     "seed_table", "seed_products", "build_products", "dedupe", "merge_parts", "write_shards",
-    "VATier", "seed_mask", "reach_table", "summarize_reach", "window_counts",
+    "VATier", "seed_mask", "reach_table", "summarize_reach", "window_counts", "window_formulas",
 ]
 
 log = logging.getLogger(__name__)
@@ -967,11 +967,17 @@ def _gen_truth(task: tuple) -> tuple[str, bool, int, int, str]:
     from .generate import generate
     from .metric import mkey_mol
 
-    mid, seeds, formula, truth_ik, mkey, skel, cfg_d, max_edits = task
+    mid, seeds, formula, truth_ik, mkey, skel, cfg_d, max_edits = task[:8]
+    query_mass = task[8] if len(task) > 8 else None
     cfg = Config(**cfg_d) if cfg_d else Config()
     if not seeds or not isinstance(formula, str):
         return mid, False, 0, len(seeds), ""
-    g = generate(list(seeds), [formula], cfg, max_edits=max_edits)
+    targets = [formula]
+    if query_mass is not None and np.isfinite(query_mass):   # no oracle formula: every reachable one in the window
+        targets = window_formulas(seeds, float(query_mass), cfg, max_edits)
+        if not targets:
+            return mid, False, 0, len(seeds), ""
+    g = generate(list(seeds), targets, cfg, max_edits=max_edits)
     if not len(g):
         return mid, False, 0, len(seeds), ""
     hit = g[g["ik14"].isin(set(truth_ik))]
@@ -988,7 +994,8 @@ def _gen_truth(task: tuple) -> tuple[str, bool, int, int, str]:
 def reach_table(molecules: pd.DataFrame, excluded: Mapping[str, Iterable[str]], hits: pd.DataFrame,
                 seeds: pd.DataFrame, *, gen_seeds: Mapping[str, Sequence[str]] | None = None,
                 truth_ik14: Mapping[str, Iterable[str]] | None = None, cfg: Config | None = None,
-                n_jobs: int = 1, max_edits: int = 2) -> pd.DataFrame:
+                n_jobs: int = 1, max_edits: int = 2,
+                query_mass: Mapping[str, float] | None = None) -> pd.DataFrame:
     """Reach of the VA tier (+ GEN) per holdout molecule (module docstring).
 
     ``molecules``: molecule_id, mkey, smiles, formula, mono_mass (+ ik14_group);
@@ -1043,7 +1050,8 @@ def reach_table(molecules: pd.DataFrame, excluded: Mapping[str, Iterable[str]], 
                 sm.append(s)
             sm = sm[:int(cfg.va_gen_n_seeds)]
             tasks.append((mid, sm, r.formula, sorted(tset), str(r.mkey), skeleton_key(r.smiles),
-                          cfg_d, int(max_edits)))
+                          cfg_d, int(max_edits),
+                          None if query_mass is None else query_mass.get(mid)))
     out = pd.DataFrame(rows)
     if gen_seeds is not None:
         from .chem import parallel_map
@@ -1064,6 +1072,38 @@ def reach_table(molecules: pd.DataFrame, excluded: Mapping[str, Iterable[str]], 
 
 def _gen_chunk(tasks: list[tuple]) -> list[tuple]:
     return [_gen_truth(t) for t in tasks]
+
+
+def window_formulas(seeds: Sequence[str], mass: float, cfg: Config | None = None, max_edits: int = 2
+                    ) -> list[str]:
+    """Formulas within ``cfg.mass_tol_ppm`` (at least ``mass_tol_min_da``) of ``mass`` that a
+    seed reaches with up to ``max_edits`` edits of ``generate.RULES`` (the GEN target set
+    without knowing the formula), sorted by |error| then formula."""
+    from . import generate as gen
+    from .chem import mol_from_smiles
+    from .formula import counts_mass, hill
+
+    cfg = cfg or Config()
+    tol = max(cfg.mass_tol_ppm * 1e-6 * mass, cfg.mass_tol_min_da)
+    D = np.asarray([r.delta for r in gen.RULES], np.int64)
+    D = np.unique(np.vstack([np.zeros((1, D.shape[1]), np.int64), D]), axis=0)
+    if max_edits >= 2:
+        D = np.unique((D[:, None, :] + D[None, :, :]).reshape(-1, D.shape[1]), axis=0)
+    dm = counts_mass(D)
+    found: dict[str, float] = {}
+    for smi in seeds:
+        m = gen.prepare_seed(smi) if isinstance(smi, str) else None
+        c = gen.mol_counts(m) if m is not None else None
+        if c is None:
+            continue
+        sc = np.asarray(c, np.int64)
+        err = counts_mass(sc) + dm - mass
+        for j in np.flatnonzero(np.abs(err) <= tol):
+            f = sc + D[j]
+            if (f < 0).any() or f[0] <= 0:
+                continue
+            found.setdefault(hill(f), float(abs(err[j])))
+    return sorted(found, key=lambda k: (found[k], k))
 
 
 def window_counts(tier: VATier, masses: np.ndarray, cfg: Config | None = None) -> np.ndarray:
