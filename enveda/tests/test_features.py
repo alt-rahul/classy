@@ -81,9 +81,9 @@ def test_feature_groups_are_disjoint_enough_and_known():
     cols = features.feature_columns(list(g))
     assert len(cols) == len(set(cols))
     # new LIB sources (external libraries) are picked up by prefix when available
-    av = cols + ["lib_ext_cos", "unrelated"]
+    av = cols + ["lib_ext_cos", "ext_best_cos", "unrelated"]
     out = features.feature_columns(["b1"], av)
-    assert "lib_ext_cos" in out and "unrelated" not in out
+    assert "lib_ext_cos" in out and "ext_best_cos" in out and "unrelated" not in out
 
 
 def test_doc_prior_monotone_and_missing_as_zero():

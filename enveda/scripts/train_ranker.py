@@ -312,6 +312,8 @@ def cmd_cv(args, cfg, lg) -> int:
             rr = proxy_report(tabs[v], attrs, cfg, panel=args.panel, meta=meta) if v in tabs else None
             d = {}
             for c in ("C1", "C2-NP", "C2-PC"):
+                if rb["mixes"]["A"]["cells"][c]["mrr"] is None or r_b0["mixes"]["A"]["cells"][c]["mrr"] is None:
+                    continue
                 real = (rr["mixes"]["A"]["cells"][c]["mrr"] - r_r0["mixes"]["A"]["cells"][c]["mrr"]) if rr else None
                 bl = rb["mixes"]["A"]["cells"][c]["mrr"] - r_b0["mixes"]["A"]["cells"][c]["mrr"]
                 d[c] = {"real_gain_vs_b1_shortlist": real, "blind_gain_vs_b1_shortlist_blind": bl,

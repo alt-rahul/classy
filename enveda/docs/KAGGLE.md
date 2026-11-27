@@ -87,6 +87,7 @@ by hand). The settings cell has one variable that picks the pipeline: `CONFIG =
 | casmi-inference v1 | b0_npdb | ERROR: settings cell used `Path` before importing it (fixed) | 31 s | - |
 | casmi-inference v2 | b0_npdb | COMPLETE; pipeline 75.4 s (9,579 + 1,237 mkeys computed cold, no timeouts), peak RSS 1.19 GB | notebook 85 s, session 121 s | byte-identical to `submissions/20261118_b0_npdb_prior.csv` (sha256 `5355da5c...3fcb8a`; a local rerun with today's code gives the same bytes) |
 | casmi-inference v3 | b1_library (code v2, library v1) | COMPLETE; pipeline 378.6 s (local 120 s: slower CPU, cold mkeys, library read from the dataset mount), peak RSS 4.61 GB, 0 errors, 0 padded | notebook 389 s, session 456 s | byte-identical to `submissions/20261120_b1_library_prior.csv` (sha256 `406b36df...239c760`); submitted as #3 |
+| casmi-inference v4 | r1_ranker (R5 + R8; code casmi-code after 2026-11-27 21:30, model casmi-ranker v1, library v1) | COMPLETE; pipeline 1,581 s (r5_pool 833 s, r5_analogs 276 s, pool 160 s, fragments 130 s, lib 95 s), cgroup peak 6.70 GB, no stage tripped, 0 errors | session 1,638 s | byte-identical to `submissions/20261127_r1_ranker.csv` (sha256 `0083703b...`); visible-test MRR 0.990; not submitted |
 
 ## Commands
 

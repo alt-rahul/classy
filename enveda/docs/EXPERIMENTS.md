@@ -598,3 +598,16 @@ the taeyangg4 / takumuhata overlay, so a real gain of that size (about 1 percent
 molecules being class 1 through external spectra only) is plausible and below what the proxy can
 resolve. Next: the ext_* columns as a ranker feature group (R8) and a "class 1 through external
 spectra" cell in the proxy (R1) are the way to use and measure this, not more hand rules.
+
+Spectrum-blind audit (ROADMAP 2.4; `scripts/build_features.py --blind --cells C2-NP C2-PC`, the
+default model's fold models applied to the blind tables; mix-A weighted MRR):
+
+| | C2-NP real | C2-NP blind | C2-PC real | C2-PC blind |
+|---|---|---|---|---|
+| b1 (fusion) | 0.213 | 0.242 | 0.000 | 0.000 |
+| R8 ranker (default) | 0.718 | 0.395 | 0.808 | 0.011 |
+| gain over b1 | +0.505 | +0.153 | +0.808 | +0.011 |
+
+The blind gain on C2-NP (+0.153) is below the real gain (+0.505): the audit passes. About a third of
+the ranker's C2-NP score survives without spectra (a better-learned prior than b1's); the C2-PC
+score is spectral (analogs, fragments). Blind build: 3,120 s, peak RSS 6.6 GB at batch 6.

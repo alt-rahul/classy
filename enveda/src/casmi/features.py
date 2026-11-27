@@ -206,9 +206,10 @@ def feature_columns(groups: Sequence[str], available: Sequence[str] | None = Non
                 out.append(c)
     if available is not None:
         av = set(available)
-        if "b1" in groups:   # new LIB sources (R2 external libraries) add lib_* columns
+        if "b1" in groups:   # new LIB sources (R2 external libraries: stage lib_ext) add lib_* / ext_* columns
             for c in sorted(av):
-                if c.startswith("lib_") and c not in out and c not in ("lib_struct_idx",):
+                if (c.startswith("lib_") or c.startswith("ext_")) and c not in out and c not in (
+                        "lib_struct_idx", "ext_best_src"):
                     out.append(c)
         out = [c for c in out if c in av]
     return out
