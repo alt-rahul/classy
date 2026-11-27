@@ -325,6 +325,23 @@
      ]
     },
     {
+     "name": "tw_spare",
+     "kind": "elf",
+     "main": "twspare.cpp",
+     "bin": "twspare",
+     "secs": 600,
+     "arg_sets": [
+      "--spare 30 --shrink 0.2 --rb 0.6 --deep 0.2",
+      "--spare 40 --shrink 0.3 --rb 0.85 --deep 0.4"
+     ],
+     "queues": [
+      "fresh",
+      "lin",
+      "conv_mul",
+      "conv"
+     ]
+    },
+    {
      "name": "tw_polish",
      "kind": "elf",
      "main": "triwalk.cpp",
@@ -360,7 +377,7 @@
      ]
     },
     {
-     "name": "rw_sa",
+     "name": "rw_sa30",
      "kind": "bank",
      "main": "rw_sa.cpp",
      "includes": [
@@ -368,7 +385,7 @@
       "search.hpp"
      ],
      "bin": "rw_sa",
-     "slack": 4,
+     "slack": 30,
      "secs": 900,
      "queues": [
       "fresh",

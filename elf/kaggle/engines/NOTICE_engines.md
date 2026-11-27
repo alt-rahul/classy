@@ -21,3 +21,6 @@
   and value-set walk (`setwalk.cpp`) with their headers, from the public Kaggle dataset
   rosswade/santa-2026-elf-calculator-proved (CC0: Public Domain), unchanged except that the two .cpp files are renamed
   with an `rw_` prefix. `setwalk.cpp` credits goodpjw2008's triwalk idea.
+- `twspare.cpp` (from kaggle/engines/tri): goodpjw2008's `triwalk.cpp` (Apache 2.0) with a spare-value budget mode added
+  by us (`--spare N --shrink S`, after Ross Wade's public description of spare-value annealing); modified file, marked
+  as such in its first line.
