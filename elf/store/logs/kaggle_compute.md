@@ -195,3 +195,6 @@ Site local:
 | tw_spare | fresh | 1 | 1.3 | 0.0 | 0.00 | 0 | 0 |
 | all | all | | 6.0 | 0.0 | 0.00 | | |
 
+- 2026-11-27 23:33:29 UTC launched elf-c01 v6 [tasks]: 202 tasks on 186 puzzles + 202 lineages, budget 4.50 h, 0 fresh; arms {"rw_setwalk30@lin": 7, "tw_anneal@lin": 13, "tw_polish@lin": 158, "tw_spare@lin": 24} (375 KB)
+- 2026-11-27 23:48:36 UTC fresh: 6 puzzles changed since last look (scored_0193,scored_0226,scored_0297,scored_0476,scored_0609,scored_0738); fresh queue now 10
+- 2026-11-27 23:48:41 UTC launched elf-c02 v3 [tasks]: 12 tasks on 6 puzzles + 0 lineages, budget 4.50 h, 6 fresh; arms {"rw_sa30@fresh": 3, "rw_setwalk30@fresh": 4, "tw_anneal@fresh": 4, "tw_spare@fresh": 1} (58 KB)

@@ -401,6 +401,8 @@ def launch(cfg, s, slot, st, budget_s=None, profile=None):
     busy, busy_lid = set(), set()
     for sl in s['slots'].values():
         if sl.get('state') in ('running', 'pushed', 'queued'):
+            if sl.get('state') != 'running' and time.time() - sl.get('pushed_at', time.time()) > 900:
+                continue   # still waiting for capacity (e.g. a TPU queue): it does not hold its puzzles yet
             busy_lid.update(sl.get('lids', []))
             if 'busy_h' in sl:   # busy only while the store still holds the program that kernel started from
                 busy.update(k for k, h in sl['busy_h'].items() if k in st and queues.phash(st[k]['prog']) == h)
