@@ -266,6 +266,257 @@ def gain(cv: dict, fs: dict, sc: dict, k: int, start: int) -> dict:
             "merged_share": merged}
 
 
+# --- R8: calibrated ranker lists (data/processed/ranker/val_preds_<cell>.parquet) ----------
+
+R8_DIR = paths.PROCESSED / "ranker"
+QUERY_FILES = {"NP-TIMS": "queries_np_tims.parquet", "NP-OTHER": "queries_np_other.parquet",
+               "SYN-TIMS": "queries_syn_tims.parquet"}
+TOPN = 8                    # our ranks kept per molecule (variants use at most 8)
+
+
+def _calib_partial(score: np.ndarray, rank: np.ndarray, ispc: np.ndarray, coef: np.ndarray) -> np.ndarray:
+    """R8 calibration logit without its molecule-level terms (lib_best, log_n): ranker.calib_matrix."""
+    smax = score.max()
+    nxt = np.r_[score[1:], np.nan]
+    second = score[1] if len(score) > 1 else np.nan
+    sec = second if np.isfinite(second) else score[0] - 5.0
+    gap_next = np.where(rank == 1, score - sec, score - np.where(np.isfinite(nxt), nxt, score - 5.0))
+    e = np.exp(np.clip(score - smax, -50, 0))
+    X = np.column_stack([np.ones(len(score)), score - smax, np.clip(gap_next, -20, 20), np.log(rank),
+                         e / e.sum()])
+    return X @ coef[:5] + coef[6] * ispc
+
+
+def load_r8_records(b1rec: pd.DataFrame, log) -> pd.DataFrame:
+    """One row per (class cell, molecule) from R8's out-of-fold lists: rank of the truth (0 if
+    not in the top 50), p_true of our ranks 1..TOPN; C3h rebuilt from the C2-NP lists without the
+    truth and its neighbours, p_true recomputed with the calibration (molecule-level term
+    back-solved from the original rows). lib_best (weak proxy), mkey and fold from b1's records."""
+    coef = np.asarray(json.loads((paths.MODELS / "ranker" / "v1" / "meta.json").read_text())
+                      ["calibration"]["coef"], np.float64)
+    nb = pd.read_parquet(paths.PROCESSED / "validation" / "c3h_neighbours.parquet")
+    drop: dict = {}
+    for m, ks in zip(nb["mkey"].astype(str), nb["ik14"].astype(str)):
+        drop.setdefault(m, set()).update(k for k in ks.split(";") if k)
+    rows = []
+    for cell in ("C1", "C2-NP", "C2-PC"):
+        d = pd.read_parquet(R8_DIR / f"val_preds_{cell}.parquet")
+        d = d.sort_values(["set", "molecule_id", "rank"], kind="mergesort")
+        for (st, mid), g in d.groupby(["set", "molecule_id"], sort=True):
+            klass = "C1o" if (cell == "C1" and st == "NP-OTHER") else cell
+            tr = g["is_truth"].to_numpy(bool)
+            p = g["p_true"].to_numpy(np.float64)
+            r = int(g["rank"].to_numpy()[np.argmax(tr)]) if tr.any() else 0
+            mk = str(g["mkey"].iloc[0])
+            rows.append({"set": st, "cell": cell, "klass": klass, "molecule_id": str(mid), "mkey": mk,
+                         "rank": r, **{f"p{j + 1}": (p[j] if j < len(p) else 0.0) for j in range(TOPN)},
+                         "src1": str(g["source"].iloc[0])})
+            if cell != "C2-NP":
+                continue
+            sc = g["score"].to_numpy(np.float64)
+            rk = g["rank"].to_numpy(np.float64)
+            ispc = (g["source"].astype(str).to_numpy() == "pubchem").astype(np.float64)
+            pp = np.clip(p, 1e-12, 1 - 1e-12)
+            M = float(np.median(np.log(pp / (1 - pp)) - _calib_partial(sc, rk, ispc, coef)))
+            gone = tr | g["ik14"].astype(str).isin(drop.get(mk, set())).to_numpy()
+            keep = ~gone
+            if not keep.any():
+                q = np.zeros(TOPN)
+                src1 = "none"
+            else:
+                sc2, ispc2 = sc[keep], ispc[keep]
+                z = _calib_partial(sc2, np.arange(1, keep.sum() + 1, dtype=np.float64), ispc2, coef) + M
+                q = 1.0 / (1.0 + np.exp(-np.clip(z, -35, 35)))
+                src1 = str(g["source"].to_numpy()[keep][0])
+            rows.append({"set": st, "cell": "C3h", "klass": "C3h", "molecule_id": str(mid), "mkey": mk,
+                         "rank": 0, **{f"p{j + 1}": (q[j] if j < len(q) else 0.0) for j in range(TOPN)},
+                         "src1": src1})
+    rec = pd.DataFrame(rows)
+    lib = b1rec[["set", "cell", "molecule_id", "lib_best"]]
+    rec = rec.merge(lib, on=["set", "cell", "molecule_id"], how="left")
+    rec["lib_best"] = rec["lib_best"].fillna(0.0)
+    pos = {}
+    for st, f in QUERY_FILES.items():
+        q = pd.read_parquet(paths.PROCESSED / "validation" / f, columns=["molecule_id", "ionization_mode"])
+        pos[st] = (q.assign(p=q["ionization_mode"].astype(str).str.lower().str.startswith("pos"))
+                   .groupby("molecule_id")["p"].all().to_dict())
+    rec["all_pos"] = [bool(pos.get(st, {}).get(m, True)) for st, m in zip(rec["set"], rec["molecule_id"])]
+    rec["top1"] = rec["rank"] == 1
+    log.info("R8 records: %s", rec.groupby("klass").size().to_dict())
+    return rec
+
+
+def _tail_dist() -> tuple[np.ndarray, np.ndarray]:
+    r = np.arange(2, 26, dtype=np.float64)
+    t = r ** -2.0
+    return r, t / t.sum()
+
+
+def variant_rr(rec: pd.DataFrame, v: dict) -> dict:
+    """Per molecule RR after the merge for the fork states hit1 / miss / tail (expected over the
+    tail rank distribution), and whether the molecule was touched."""
+    n = len(rec)
+    r = rec["rank"].to_numpy(int)
+    P = rec[[f"p{j + 1}" for j in range(TOPN)]].to_numpy(np.float64)
+    rt, wt = _tail_dist()
+    kind = v["kind"]
+    hit1 = np.ones(n)
+    miss = np.zeros(n)
+    tail = np.full(n, float((wt / rt).sum()))
+    touched = np.zeros(n, bool)
+    if kind in ("replace", "replace+insert"):
+        rep = P[:, 0] >= v["t"]
+        touched |= rep
+        ok = rep & (r == 1)
+        hit1 = np.where(rep & ~ok, 0.5, hit1)
+        miss = np.where(ok, 1.0, miss)
+        tl = (wt / np.minimum(rt + 1, 1e9) * (rt + 1 <= 25)).sum()
+        tail = np.where(ok, 1.0, np.where(rep, tl, tail))
+        if kind == "replace+insert":       # below the replace gate: our top-1 at rank 2 if p1 >= t2
+            ins = ~rep & (P[:, 0] >= v["t2"])
+            touched |= ins
+            miss = np.where(ins & (r == 1), 0.5, miss)
+            t_ins = (wt * np.where(rt >= 2, 1.0 / (rt + 1) * (rt + 1 <= 25), 1.0 / rt)).sum()
+            tail = np.where(ins, np.where(r == 1, 0.5, t_ins), tail)
+        return {"hit1": hit1, "miss": miss, "tail": tail, "touched": touched}
+    # insert modes: our candidates J (ranks in our list) at start, start+1, ...
+    start, m = int(v["start"]), int(v["m"])
+    if kind == "insert_top1":              # variant a / old rule: the block needs p1 >= t
+        gate = P[:, 0] >= v["t"]
+        sel = np.zeros((n, TOPN), bool)
+        sel[:, :m] = gate[:, None]
+    else:                                  # "insert_each": each of our top m needs its own p >= t
+        sel = np.zeros((n, TOPN), bool)
+        sel[:, :m] = P[:, :m] >= v["t"]
+    nins = sel.sum(axis=1)
+    touched = nins > 0
+    # position of our truth if inserted
+    pos_t = np.zeros(n)
+    for i in np.flatnonzero(touched & (r >= 1) & (r <= m)):
+        if sel[i, r[i] - 1]:
+            pos_t[i] = start + int(sel[i, :r[i] - 1].sum())
+    miss = np.where(pos_t > 0, 1.0 / np.maximum(pos_t, 1), 0.0)
+    after = np.zeros(n)
+    for i in np.flatnonzero(touched):
+        if pos_t[i] > 0:
+            after[i] = 1.0 / pos_t[i]
+        else:
+            k = nins[i]
+            after[i] = float((wt * np.where(rt >= start, (rt + k <= 25) / (rt + k), 1.0 / rt)).sum())
+    tail = np.where(touched, after, tail)
+    return {"hit1": hit1, "miss": miss, "tail": tail, "touched": touched}
+
+
+def r8_gain(rec: pd.DataFrame, rr: dict, fs: dict, sc: dict, pi_w: dict, rr0: dict | None = None,
+            d: float = 1.0) -> dict:
+    """Board gain: per class, weighted mean over our weak-proxy molecules of the expected RR
+    change over the fork's states (conditioned on our hit, rho), times the class's public count.
+    ``d`` < 1 (with ``rr0``, the same variant with every truth removed from our lists): each of
+    our validation hits holds on the board only with probability d (validation optimism)."""
+    rt, wt = _tail_dist()
+    tail_before = float((wt / rt).sum())
+    k = rec["klass"].to_numpy(object)
+    mask = rec["weak"].to_numpy(bool) & rec["all_pos"].to_numpy(bool)
+    H = (rec["rank"].to_numpy(int) >= 1) & (rec["rank"].to_numpy(int) <= 3)
+    tot, touched = 0.0, 0.0
+    per = {}
+    for c in CLASSES:
+        s = mask & (k == c)
+        if not s.any() or fs["n"][c] <= 0:
+            per[c] = 0.0
+            continue
+        w = rec["w_in"].to_numpy(np.float64)[s]
+        w = w / w.sum() if w.sum() > 0 else np.full(s.sum(), 1.0 / s.sum())
+        n_c = fs["n"][c]
+        a, tau = fs["hits"][c] / n_c, fs["tail_hits"][c] / n_c
+        m_c = max(0.0, 1.0 - a - tau)
+        ph = float((w * H[s]).sum()) * d
+        rho = _rho(sc, c)
+        m_h = min(1.0, rho * m_c)
+        m_n = float(np.clip((m_c - ph * m_h) / (1 - ph), 0.0, 1.0)) if ph < 1 else m_c
+        share_hit = a / (a + tau) if a + tau > 0 else 0.0
+
+        def delta(rx: dict, pm: np.ndarray) -> np.ndarray:
+            p1, pt = (1 - pm) * share_hit, (1 - pm) * (1 - share_hit)
+            return p1 * (rx["hit1"][s] - 1.0) + pm * rx["miss"][s] + pt * (rx["tail"][s] - tail_before)
+
+        dh = delta(rr, np.where(H[s], m_h, m_n))
+        if d < 1.0 and rr0 is not None:
+            dh = np.where(H[s], d * dh + (1 - d) * delta(rr0, np.full(s.sum(), m_n)), dh)
+        per[c] = float((w * dh).sum()) * n_c / N_PUB
+        tot += per[c]
+        touched += float((w * rr["touched"][s]).sum()) * n_c
+    return {"gain": tot, "by_class": per, "touched_mols": touched}
+
+
+def r8_variants() -> list[dict]:
+    out = [{"name": "a_rank2", "kind": "insert_top1", "start": 2, "m": 1, "t": t}
+           for t in (0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)]
+    out += [{"name": "b_replace", "kind": "replace", "t": t}
+            for t in (0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95)]
+    out += [{"name": "b_replace+a", "kind": "replace+insert", "t": t, "t2": t2}
+            for t in (0.6, 0.7, 0.8, 0.9) for t2 in (0.0, 0.1, 0.3) if t2 < t]
+    out += [{"name": f"c_top{m}_each", "kind": "insert_each", "start": 2, "m": m, "t": t}
+            for m in (2, 3) for t in (0.0, 0.05, 0.1, 0.2, 0.3)]
+    out += [{"name": "old_r4_11", "kind": "insert_top1", "start": 4, "m": 8, "t": 0.05}]
+    return out
+
+
+def main_r8(a, log) -> int:
+    cfg = Config()
+    b1 = load_records(a.pools, a.results, log)
+    rec = add_weights(load_r8_records(b1, log), a.mix, cfg)
+    weak = rec["weak"].to_numpy(bool)
+    share = rec.attrs["share"]
+    p_weak = {c: float(rec.loc[(rec["klass"] == c), "w_in"].pipe(
+        lambda w: (w * weak[w.index]).sum() / w.sum())) for c in CLASSES}
+    raw = {c: share[c] * p_weak[c] for c in CLASSES}
+    pi_w = {c: raw[c] / sum(raw.values()) for c in CLASSES}
+    m = weak & rec["all_pos"].to_numpy(bool)
+    ours = {}
+    for c in CLASSES:
+        s = m & (rec["klass"].to_numpy(object) == c)
+        w = rec["w_in"].to_numpy(np.float64)[s]
+        w = w / w.sum() if w.sum() > 0 else w
+        r = rec["rank"].to_numpy(int)[s]
+        ours[c] = {"n": int(s.sum()), "top1": float((w * (r == 1)).sum()),
+                   "mrr": float((w * np.where(r > 0, 1.0 / np.maximum(r, 1), 0.0)).sum()),
+                   "mean_p1": float((w * rec["p1"].to_numpy()[s]).sum())}
+    log.info("our weak-proxy (positive only) cells: %s", ours)
+    out = {"tag": a.tag, "source": "R8 val_preds", "weak_class_shares": pi_w, "ours": ours,
+           "scenarios": {}}
+    variants = r8_variants()
+    rrs = [variant_rr(rec, v) for v in variants]
+    rec0 = rec.assign(rank=0)
+    rr0s = [variant_rr(rec0, v) for v in variants]
+    for name, sc in SCENARIOS.items():
+        fs = fork_side(sc, pi_w)
+        res = []
+        for v, rr, rr0 in zip(variants, rrs, rr0s):
+            g = r8_gain(rec, rr, fs, sc, pi_w)
+            g["gain_d07"] = r8_gain(rec, rr, fs, sc, pi_w, rr0, 0.7)["gain"]
+            g["gain_d05"] = r8_gain(rec, rr, fs, sc, pi_w, rr0, 0.5)["gain"]
+            res.append({**v, **g})
+        out["scenarios"][name] = {"params": sc, "fork": {k: v for k, v in fs.items() if k != "t_r"},
+                                  "variants": res}
+    best = {}
+    for fam in sorted({v["name"] for v in variants}):
+        idx = [i for i, v in enumerate(variants) if v["name"] == fam]
+        i = max(idx, key=lambda j: out["scenarios"]["central"]["variants"][j]["gain"])
+        cen = out["scenarios"]["central"]["variants"][i]
+        best[fam] = {"config": {k: variants[i][k] for k in variants[i] if k not in ("name",)},
+                     **{n: round(out["scenarios"][n]["variants"][i]["gain"], 4) for n in SCENARIOS},
+                     "central_d0.7": round(cen["gain_d07"], 4), "central_d0.5": round(cen["gain_d05"], 4),
+                     "pess_d0.5": round(out["scenarios"]["pessimistic"]["variants"][i]["gain_d05"], 4),
+                     "touched_public_mols": round(cen["touched_mols"], 1)}
+    out["best_per_family"] = best
+    for fam, b in best.items():
+        log.info("%-14s %s", fam, b)
+    a.out_dir.mkdir(parents=True, exist_ok=True)
+    (a.out_dir / f"sim_{a.tag}.json").write_text(json.dumps(out, indent=1, default=float) + "\n")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--tag", default="b1")
@@ -275,9 +526,13 @@ def main(argv: list[str] | None = None) -> int:
                     default=paths.PROCESSED / "validation" / "results_v2_b1_library_prior.parquet")
     ap.add_argument("--mix", default="A")
     ap.add_argument("--out-dir", type=Path, default=paths.PROCESSED / "fork_merge")
+    ap.add_argument("--source", choices=("b1", "r8"), default="b1",
+                    help="r8: R8's calibrated lists (val_preds_<cell>) instead of b1 + our logistic model")
     a = ap.parse_args(argv)
     log = get_logger("sim_fork_merge")
     log_run(log, a)
+    if a.source == "r8":
+        return main_r8(a, log)
     t0 = time.time()
     cfg = Config()
     rec = add_weights(load_records(a.pools, a.results, log), a.mix, cfg)

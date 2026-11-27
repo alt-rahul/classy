@@ -113,19 +113,62 @@ def confidence_features(pool: pd.DataFrame, cfg: Any = None) -> pd.DataFrame:
     return features_sorted(p, "molecule_id")
 
 
+def _dump(df: pd.DataFrame, out: str, prefix: str) -> None:
+    os.makedirs(out, exist_ok=True)
+    first = str(df["molecule_id"].iloc[0])
+    path = os.path.join(out, f"{prefix}_{first}_{os.getpid()}_{len(df)}.parquet")
+    df.to_parquet(path + ".tmp", index=False)
+    os.replace(path + ".tmp", path)
+
+
+RP_COLS = ("molecule_id", "rank", "ik14", "smiles", "score", "p_true")
+
+
 def stage_a2conf(state: Any, cfg: Any) -> Any:
-    """Pipeline stage: append this batch's features to ``$A2_CONF_DIR``; state unchanged."""
+    """Pipeline stage: append this batch's confidence features and, after the R8 ``rank`` stage,
+    its calibrated lists (``state.extras["ranker_preds"]``: rank, smiles, p_true) to
+    ``$A2_CONF_DIR``; the state is unchanged."""
     out = os.environ.get("A2_CONF_DIR", "").strip()
     if not out or state.pool is None or not len(state.pool):
         return state
     f = confidence_features(state.pool, cfg)
     if len(f):
-        os.makedirs(out, exist_ok=True)
-        first = str(f["molecule_id"].iloc[0])
-        path = os.path.join(out, f"conf_{first}_{os.getpid()}_{len(f)}.parquet")
-        f.to_parquet(path + ".tmp", index=False)
-        os.replace(path + ".tmp", path)
+        _dump(f, out, "conf")
+    rp = state.extras.get("ranker_preds") if isinstance(getattr(state, "extras", None), dict) else None
+    if isinstance(rp, list):
+        rp = pd.concat(rp, ignore_index=True) if rp else None
+    if isinstance(rp, pd.DataFrame) and len(rp) and set(RP_COLS) <= set(rp.columns):
+        r = rp[list(RP_COLS)].copy()
+        r["molecule_id"] = r["molecule_id"].astype(str)
+        r["smiles"] = r["smiles"].astype(str)
+        r["ik14"] = r["ik14"].astype(str)
+        _dump(r, out, "rp")
     return state
+
+
+def read_ranker_preds(conf_dir: str) -> dict[str, tuple[list[str], list[float]]]:
+    """molecule_id -> (SMILES by rank, p_true by rank) from the ``rp_*`` batch files (last wins)."""
+    parts = []
+    for p in sorted(glob.glob(os.path.join(conf_dir, "rp_*.parquet"))):
+        try:
+            parts.append(pd.read_parquet(p))
+        except Exception:  # noqa: BLE001
+            continue
+    if not parts:
+        return {}
+    d = pd.concat(parts, ignore_index=True)
+    d["molecule_id"] = d["molecule_id"].astype(str)
+    out: dict[str, tuple[list[str], list[float]]] = {}
+    for m, g in d.groupby("molecule_id", sort=True):
+        g = g.drop_duplicates("rank", keep="last").sort_values("rank", kind="mergesort")
+        out[str(m)] = (g["smiles"].astype(str).tolist(),
+                       pd.to_numeric(g["p_true"], errors="coerce").fillna(0.0).astype(float).tolist())
+    return out
+
+
+def replace_lists(fork: Sequence[str], new1: str, key: Callable[[str], Any], top_k: int = 25) -> list[str]:
+    """``new1`` at rank 1, then the fork's list (its rank 1 moves to rank 2), one entry per key."""
+    return merge_lists([new1] + [s for s in fork if s], [], 0, key, start=2, top_k=top_k)
 
 
 def read_features(conf_dir: str) -> pd.DataFrame:

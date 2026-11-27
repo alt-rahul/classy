@@ -685,6 +685,7 @@ The derived notebook embeds the confidence model; `dist/kaggle/fork_merge/` cach
 |---|---|---|---|---|
 | `data/processed/fork_merge/confidence_b1.json` | 1,046 | `315b6bd6e639c8cd6b8480ae68614d4820b6b0fe0c1e740d1786ca2091e81ee8` | no | logistic P(our top-1 correct) on 7 pool features (`fork_merge_plugin.FEATURES`); out-of-fold weighted AUC 0.83 on the weak proxy |
 | `data/processed/fork_merge/sim_b1.json` | 104,210 | `554d5e06c236ecc54e0b0abbd2df5a17d6ca5a67c4ef54931dc5e89044195aca` | no | scenarios x (start, k, tau) grid, calibration table, weak-group class shares, recommended configuration |
+| `data/processed/fork_merge/sim_r8.json` | 63,631 | `3029eec83c41760a270761f5e26d1e5a175923b3be361cbeb700b40f8e3ea390` | no | `--source r8`: R8 calibrated lists (val_preds_<cell>, C3h rebuilt), merge variants a/b/c x scenarios, validation-optimism sensitivity d 0.7 / 0.5 |
 <!-- A2:fork-merge:end -->
 
 ## R5 feature store and R8 ranker

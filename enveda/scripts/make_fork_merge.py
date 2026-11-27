@@ -88,6 +88,15 @@ DEFAULT_CFG = {
     "LIB_HI": 0.9,
     "COMMIT_EXERCISE": True,      # commit run without fork evidence: merge every molecule
     "MERGE_TIMEOUT_S": 900,
+    # R8 modes (our config must end with the casmi.ranker 'rank' stage): candidates and p_true from
+    # the ranker's calibrated lists. 'insert' = START..K rule above with TAU; 'rank2' = our top-1 at
+    # rank 2 if p1 >= T; 'replace' = our top-1 at rank 1 (the fork's rank 1 moves to 2) if p1 >= T;
+    # 'replace+rank2' = replace if p1 >= T, else rank 2 if p1 >= T2; 'topk_each' = our top M with
+    # p >= T each at ranks 2..M+1.
+    "MODE": "insert",
+    "T": 1.0,
+    "T2": 1.0,
+    "M": 1,
 }
 
 
@@ -362,7 +371,10 @@ def _a2_merge():
     assert (a.molecule_id.values == b.molecule_id.values).all(), 'merged file molecule order'
     n = b.smiles.map(lambda x: len([t for t in x.split(';') if t]))
     assert ((n >= 1) & (n <= 25)).all(), 'merged list length'
-    assert all(x.split(';')[0] == y.split(';')[0] for x, y in zip(a.smiles, b.smiles)), 'rank 1 changed'
+    n_r1 = sum(x.split(';')[0] != y.split(';')[0] for x, y in zip(a.smiles, b.smiles))
+    allowed = int((st.get('audit') or {}).get('n_rank1_changed', 0)) if 'replace' in str(A2_CFG.get('MODE')) else 0
+    assert n_r1 <= allowed, f'rank 1 changed for {n_r1} molecules (allowed {allowed})'
+    st['rank1_changed'] = int(n_r1)
     assert sub.read_bytes() == before, 'submission.csv changed while merging'
     st['changed_lists'] = int((a.smiles != b.smiles).sum())
     if not st['changed_lists']:
@@ -446,8 +458,9 @@ def main():
     job = json.load(open(sys.argv[1]))
 
     work, run = job["work"], job["run"]
-    audit = {"version": 1, "config": {k: job[k] for k in ("OUR_CONFIG", "GROUPS", "START", "K", "TAU",
-                                                           "LIB_STRONG", "LIB_HI", "COMMIT_EXERCISE")},
+    audit = {"version": 2, "config": {k: job.get(k) for k in ("OUR_CONFIG", "GROUPS", "START", "K", "TAU",
+                                                               "MODE", "T", "T2", "M", "LIB_STRONG", "LIB_HI",
+                                                               "COMMIT_EXERCISE")},
              "is_rerun": bool(job["is_rerun"])}
     groups = fmp.fork_groups(work, job["test"], float(job["LIB_STRONG"]), float(job["LIB_HI"]))
     audit["groups"] = {str(k): int(v) for k, v in groups["group"].value_counts().sort_index().items()}
@@ -482,6 +495,14 @@ def main():
     tau = float(job["TAU"])
     start, kk = int(job["START"]), int(job["K"])
     n_ins = max(0, kk - start + 1)
+    mode = str(job.get("MODE") or "insert")
+    t1, t2, mm = float(job.get("T", 1.0)), float(job.get("T2", 1.0)), int(job.get("M", 1))
+    rp = fmp.read_ranker_preds(os.path.join(run, "conf")) if mode != "insert" else {}
+    audit["mode"] = {"MODE": mode, "T": t1, "T2": t2, "M": mm, "ranker_lists": len(rp)}
+    if mode != "insert":   # R8 modes: our candidates and p_true from the ranker's calibrated lists
+        ours = {m: v[0] for m, v in rp.items()}
+        pr = {m: v[1] for m, v in rp.items()}
+        p1 = {m: (v[0] if v else 0.0) for m, v in pr.items()}
     want = set(job["GROUPS"])
     exercise = bool(job["COMMIT_EXERCISE"]) and not job["is_rerun"]
     grp = dict(zip(groups["molecule_id"].astype(str), groups["group"].astype(str)))
@@ -493,20 +514,43 @@ def main():
         if m not in ours or m in bad or not fork.get(m):
             why["no_list"] = why.get("no_list", 0) + 1; continue
         p = p1.get(m, float("nan"))
-        if tau > 0 and not (p >= tau):
+        if mode == "insert" and tau > 0 and not (p >= tau):
             why["tau"] = why.get("tau", 0) + 1; continue
         sel.append(m)
     audit["n_eligible_skipped"] = why
     audit["exercise"] = exercise
-    smi = sorted({s for m in sel for s in fork[m] + ours[m][: n_ins + 10] if s})
+    depth = n_ins + 10 if mode == "insert" else max(mm, 1) + 5
+    smi = sorted({s for m in sel for s in fork[m] + ours[m][:depth] if s})
     keys = dict(zip(smi, metric.mkeys(smi, Config(), n_jobs=2, cache=True))) if smi else {}
     audit["n_keys"] = len(keys)
-    new, changed, first_pos = {}, 0, []
+    new, changed, acts = {}, 0, {}
     for m in sel:
-        L = fmp.merge_lists(fork[m], ours[m], n_ins, keys.get, start=start, top_k=k)
-        assert L[0] == fork[m][0] and 1 <= len(L) <= k and len(set(L)) == len(L), m
+        if mode == "insert":
+            L = fmp.merge_lists(fork[m], ours[m], n_ins, keys.get, start=start, top_k=k)
+            act = "insert"
+        else:
+            cand = [(s, p) for s, p in zip(ours[m][:depth], pr[m][:depth]) if s and keys.get(s)
+                    and ";" not in s and "," not in s]
+            L, act = list(fork[m]), "none"
+            if cand:
+                s1, q1 = cand[0]
+                if keys.get(s1) == keys.get(fork[m][0]):
+                    act = "agree"           # our top-1 is the fork's rank 1: list unchanged
+                elif mode in ("replace", "replace+rank2") and q1 >= t1:
+                    L, act = fmp.replace_lists(fork[m], s1, keys.get, top_k=k), "replace"
+                elif (mode == "rank2" and q1 >= t1) or (mode == "replace+rank2" and q1 >= t2):
+                    L, act = fmp.merge_lists(fork[m], [s1], 1, keys.get, start=2, top_k=k), "rank2"
+                elif mode == "topk_each":
+                    ins = [s for s, p in cand[:mm] if p >= t1]
+                    if ins:
+                        L, act = fmp.merge_lists(fork[m], ins, len(ins), keys.get, start=2, top_k=k), "topk"
+        assert 1 <= len(L) <= k and len(set(L)) == len(L), m
+        assert act == "replace" or L[0] == fork[m][0], m
+        acts[act] = acts.get(act, 0) + 1
         new[m] = L
         changed += L != fork[m]
+    audit["actions"] = acts
+    audit["n_rank1_changed"] = int(sum(1 for m in new if new[m][0] != fork[m][0]))
     rows = [{"molecule_id": m, "smiles": ";".join(new.get(m, fork.get(m, [])))} for m in order]
     out = pd.DataFrame(rows)
     out.to_csv(job["out"] + ".tmp", index=False)
@@ -626,7 +670,8 @@ def _defaults(a: argparse.Namespace) -> tuple[dict, dict | None]:
             if k_sim in rec:
                 cfg[k_cfg] = rec[k_sim]
     for k_cfg, v in (("OUR_CONFIG", a.config), ("START", a.start), ("K", a.k), ("TAU", a.tau),
-                     ("BUDGET_S", a.budget_s), ("N_JOBS", a.n_jobs)):
+                     ("BUDGET_S", a.budget_s), ("N_JOBS", a.n_jobs), ("MODE", a.mode), ("T", a.t),
+                     ("T2", a.t2), ("M", a.m)):
         if v is not None:
             cfg[k_cfg] = v
     if a.groups:
@@ -640,8 +685,13 @@ def _defaults(a: argparse.Namespace) -> tuple[dict, dict | None]:
     return cfg, model
 
 
-def _artefacts(own: str, check: bool) -> dict:
+def _artefacts(own: str, check: bool, extra: list[str] | None = None) -> dict:
     arts = dict(ARTEFACTS)
+    for spec in extra or []:
+        sub, _, slug = spec.partition("=")
+        if not sub or not slug:
+            kc.die(f"--artefact {spec}: expected SUBDIR=SLUG")
+        arts[sub.strip("/")] = slug
     for sub, slug in OPTIONAL_ARTEFACTS.items():
         if check and kc.dataset_status(own, slug) == "READY":
             arts[sub] = slug
@@ -650,7 +700,7 @@ def _artefacts(own: str, check: bool) -> dict:
 
 def write(a: argparse.Namespace, own: str, check: bool) -> tuple[Path, dict, dict]:
     cfg, model = _defaults(a)
-    arts = _artefacts(own, check)
+    arts = _artefacts(own, check, a.artefact)
     nb = build(cfg, model, arts, own, a.tag)
     text = json.dumps(nb, indent=1, ensure_ascii=False) + "\n"
     for bad in ("/home/", "/root/"):
@@ -783,6 +833,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--k", type=int, default=None)
     p.add_argument("--tau", type=float, default=None)
     p.add_argument("--budget-s", type=float, default=None)
+    p.add_argument("--mode", default=None, choices=("insert", "rank2", "replace", "replace+rank2", "topk_each"))
+    p.add_argument("--t", type=float, default=None)
+    p.add_argument("--t2", type=float, default=None)
+    p.add_argument("--m", type=int, default=None)
+    p.add_argument("--artefact", action="append", default=[], metavar="SUBDIR=SLUG",
+                   help="extra artefact dataset of the owner (e.g. models/ranker/v1=casmi-ranker)")
     p.add_argument("--n-jobs", type=int, default=None)
     p.add_argument("--no-pin", action="store_true", help="do not pin the fork's Docker image")
     p.add_argument("--retry-gpu-s", type=float, default=0.0,
