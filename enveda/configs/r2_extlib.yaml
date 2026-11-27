@@ -1,0 +1,25 @@
+# R2: Baseline 1 plus external spectral libraries (stage lib_ext, casmi.libmatch). Same as
+# configs/b1_library.yaml except the stage list; the external library is
+# data/processed/extlib/library (scripts/build_extlib.py --stage library), dataset casmi-extlib.
+#   python scripts/evaluate.py --config configs/r2_extlib.yaml --tag r2_extlib --panel fast --store-pools
+#   python scripts/build_extlib.py --stage variants --base-tag b1_r2base --ext-tag r2_extlib
+# Source gate (extlib_thresholds) and the rule choices: Config defaults, calibrated by
+# build_extlib.py --stage calibrate ("open" population); docs/EXPERIMENTS.md "R2".
+submission_tag: r2_extlib
+pipeline_plugins: [casmi.libmatch]
+pipeline_stages: [mass, pool, lib, lib_ext, features, score, assemble]
+db_tiers: [np, pubchem]
+n_jobs: 2
+batch_molecules: 50
+lib_mass_tol_ppm: 10.0
+lib_sim: graded
+fusion_lib_cos_min: 0.95
+fusion_lib_min_matched: 4
+fusion_lib_weak: true
+fusion_lib_weak_additive: true
+fusion_lib_weak_weight: 1.0
+fusion_lib_weak_cos_min: 0.5
+fusion_lib_weak_min_matched: 2
+fusion_lib_demote: true
+fusion_lib_demote_cos_max: 0.2
+fusion_lib_demote_factor: 1.0

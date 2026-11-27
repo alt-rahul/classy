@@ -14,13 +14,16 @@ Seeds (``seed_table``)
 ``seed_id`` = NP-tier row (``np_row`` of ``np.parquet``) for the NP tier, then the train
 structures that are not in the NP tier and have spectra in at least one library outside
 ``cfg.va_exclude_libs`` (enveda-180 and drug_plus: synthetic and drug libraries), in ik14
-order. Columns ``SEED_COLUMNS``; ``pri`` is the provenance priority (0 = preferred): seeds
-with library spectra first, then by SID count, then seed_id.
+order, then (``all_train``, as built for R13) every other train structure as source
+"train_x". Columns ``SEED_COLUMNS``; ``pri`` is the provenance priority (0 = preferred):
+"train_x" last, then seeds with library spectra first, then by SID count, then seed_id.
 
 Products (``seed_products``, ``build_products``)
 ------------------------------------------------
-``generate.prepare_seed``, then every rule of ``generate.RULES`` at every matching site
-(``generate._products``: sanitised, single fragment, seed itself excluded). Kept when the
+``generate.prepare_seed``, then every rule of ``va_rules()`` (``generate.RULES``, codes
+0..73, then the extension ``_X_EXT`` that covers the public virtual-NP transforms, codes 74..)
+at every matching site (``generate._products``: sanitised, single fragment, seed itself
+excluded). Kept when the
 net charge is 0, every element is in ``formula.ELEMENTS``, and the monoisotopic mass is in
 [``cfg.va_mass_min``, ``cfg.va_mass_max``]. Per seed, products are deduplicated by ik14
 (plain InChIKey first block): ``rule`` = lowest rule code that makes it, ``n_rules`` = how
@@ -33,7 +36,8 @@ Holdout hits: a product whose ik14 is a holdout ik14 (or a DB row with a holdout
 key), or whose formula and heavy-atom skeleton match a holdout molecule and whose metric
 key (``metric.mkey_mol``) is the holdout's, is written to the side table ``HIT_COLUMNS``
 whatever its novelty (holdout truths are train structures, so the tier itself never holds
-them). The reach evaluation masks seeds per molecule on this table (no rebuild).
+them), with every rule code that makes it (``rules``). The reach evaluation masks seeds per
+molecule on this table (no rebuild).
 
 Keys: ik14 strings are mapped to uint64 (``ik14_keys``: base-26 polynomial modulo 2**64;
 a false match needs two keys exactly k * 2**64 apart, about 1e-11 per product against
@@ -81,7 +85,7 @@ from .config import Config
 
 __all__ = [
     "VA_COLUMNS", "SEED_COLUMNS", "HIT_COLUMNS", "PRODUCT_COLUMNS", "LOOKUP_COLUMNS", "LOOKUP_DTYPES",
-    "SHARD_DA", "va_dir", "ik14_keys", "sorted_keys", "in_sorted", "keys_from_parquet",
+    "SHARD_DA", "va_dir", "va_rules", "n_base_rules", "ik14_keys", "sorted_keys", "in_sorted", "keys_from_parquet",
     "seed_table", "seed_products", "build_products", "dedupe", "merge_parts", "write_shards",
     "VATier", "seed_mask", "reach_table", "summarize_reach", "window_counts",
 ]
@@ -100,7 +104,7 @@ PRODUCT_COLUMNS: tuple[str, ...] = ("ik14", "smiles", "formula", "mono_mass", "s
 SEED_COLUMNS: tuple[str, ...] = ("seed_id", "ik14", "smiles", "formula", "mono_mass", "source",
                                  "np_row", "in_train", "n_spectra", "sid_count", "pubmed_count",
                                  "np_likeness", "pri")
-HIT_COLUMNS: tuple[str, ...] = ("ik14", "mkey", "match", "seed_id", "rule", "smiles")
+HIT_COLUMNS: tuple[str, ...] = ("ik14", "mkey", "match", "seed_id", "rule", "smiles", "rules")
 # Provenance columns ``db`` appends to lookups that include the VA tier (NA on other rows).
 LOOKUP_DTYPES: dict[str, str] = {
     "va_seed_id": "Int32", "va_rule": "Int16", "va_rule_name": "string", "va_n_seeds": "Int32",
@@ -121,7 +125,8 @@ _VA_SCHEMA = pa.schema([("ik14", pa.string()), ("smiles", pa.string()), ("formul
                         ("mono_mass", pa.float64()), ("seed_id", pa.int32()), ("rule", pa.int16()),
                         ("n_seeds", pa.int32()), ("n_pairs", pa.int32())])
 _HIT_SCHEMA = pa.schema([("ik14", pa.string()), ("mkey", pa.string()), ("match", pa.string()),
-                         ("seed_id", pa.int32()), ("rule", pa.int16()), ("smiles", pa.string())])
+                         ("seed_id", pa.int32()), ("rule", pa.int16()), ("smiles", pa.string()),
+                         ("rules", pa.string())])
 
 
 def va_dir() -> Path:
@@ -135,6 +140,90 @@ def shard_bucket(mass: float) -> int:
 
 def shard_name(bucket: int) -> str:
     return f"mass_{int(bucket):04d}.parquet"
+
+
+# --------------------------------------------------------------------------------------
+# Rules: casmi.generate.RULES (codes 0..73) plus the VA extension (codes 74..)
+# --------------------------------------------------------------------------------------
+# The extension makes the VA tier a superset of the public "virtual NP" tier recipe
+# (ishankarnick/casmi26-vt0: the 45 single-step transforms of the public derive.py applied
+# to the train + COCONUT + LOTUS pool; docs/R13_VA.md). Where a public transform is the same
+# edit as one of ours with a wider site pattern, only the sites ours misses are added
+# ("x_..._ext"; per seed, products are deduplicated by ik14, so overlaps cost nothing);
+# edits ours lacks are added with their inverse. SMARTS written for this module.
+_X_OH_EXT = "[OX2H1;!$(OC=O);!$(O-[#6;!$([#6]=[O,S,N])])"   # O-H outside generate._OH, not acid
+_X_EXT: tuple[tuple[str, str, str, str], ...] = (
+    # (id, family, reaction SMARTS, signed formula delta)
+    ("x_hydroxylation_CH2CH3_ext", "O", "[C;H2,H3;!$(C=O);!$([CX4;!$(C~[!#6;!#1])]):1]>>O[C:1]", "+O"),
+    ("x_hydroxylation_CH_ext", "O", "[C;H1;!$(C=O);!$([CX4;!$(C~[!#6;!#1])]):1]>>O[C:1]", "+O"),
+    ("x_methoxylation_arom", "CH2O", "[cH:1]>>CO[c:1]", "+CH2O"),
+    ("x_demethoxylation_arom", "CH2O", "[c:1]-[OX2]-[CH3]>>[c:1]", "-CH2O"),
+    ("x_O_methylation_ext", "CH2", _X_OH_EXT + ":1]>>C[O:1]", "+CH2"),
+    ("x_N_methylation_ext", "CH2", "[N;H1,H2;!X3:1]>>C[N:1]", "+CH2"),
+    ("x_O_ethylation", "C2H4", "[OX2H1;!$(OC=O):1]>>CC[O:1]", "+C2H4"),
+    ("x_O_deethylation", "C2H4", "[CH3]-[CH2]-[OX2;H0:1]>>[O:1]", "-C2H4"),
+    ("x_O_acetylation_ext", "C2H2O", _X_OH_EXT + ":1]>>CC(=O)[O:1]", "+C2H2O"),
+    ("x_N_acetylation_ext", "C2H2O",
+     "[N;H1,H2;!$(NC=O);!$([NX3;!H0;+0;!$(N-[#6]=[O,S,N])]):1]>>CC(=O)[N:1]", "+C2H2O"),
+    ("x_malonylation_ext", "C3H2O3", _X_OH_EXT + ":1]>>OC(=O)CC(=O)[O:1]", "+C3H2O3"),
+    ("x_O_hexosylation_ext", "C6H10O5", _X_OH_EXT + ":1]>>OCC1OC([O:1])C(O)C(O)C1O", "+C6H10O5"),
+    ("x_O_pentosylation_ext", "C5H8O4", _X_OH_EXT + ":1]>>OC1COC([O:1])C(O)C1O", "+C5H8O4"),
+    ("x_O_deoxyhexosylation_ext", "C6H10O4", _X_OH_EXT + ":1]>>CC1OC([O:1])C(O)C(O)C1O", "+C6H10O4"),
+    ("x_O_glucuronidation_ext", "C6H8O6", _X_OH_EXT + ":1]>>OC(=O)C1OC([O:1])C(O)C(O)C1O", "+C6H8O6"),
+    ("x_sulfation_ext", "SO3", _X_OH_EXT + ":1]>>OS(=O)(=O)[O:1]", "+SO3"),
+    ("x_O_prenylation_aliph", "C5H8", "[OX2H1;!$(OC=O);!$(O-c):1]>>CC(C)=CC[O:1]", "+C5H8"),
+    ("x_coumaroylation_ext", "C9H6O2", _X_OH_EXT + ":1]>>O=C(C=Cc1ccc(O)cc1)[O:1]", "+C9H6O2"),
+    ("x_caffeoylation_ext", "C9H6O3", _X_OH_EXT + ":1]>>O=C(C=Cc1ccc(O)c(O)c1)[O:1]", "+C9H6O3"),
+    ("x_benzoylation_ext", "C7H4O", _X_OH_EXT + ":1]>>O=C(c1ccccc1)[O:1]", "+C7H4O"),
+    ("x_feruloylation", "C10H8O3", "[OX2H1;!$(OC=O):1]>>O=C(C=Cc1ccc(O)c(OC)c1)[O:1]", "+C10H8O3"),
+    ("x_deferuloylation", "C10H8O3",
+     "[#6:2]-[OX2:1]-[CX3](=O)-[CH1]=[CH1]-c1[cH][cH]c(-[OH1])c(-[OX2]-[CH3])[cH]1>>[#6:2]-[O:1]",
+     "-C10H8O3"),
+    ("x_galloylation", "C7H4O4", "[OX2H1;!$(OC=O):1]>>O=C(c1cc(O)c(O)c(O)c1)[O:1]", "+C7H4O4"),
+    ("x_degalloylation", "C7H4O4",
+     "[#6:2]-[OX2:1]-[CX3](=O)-c1[cH]c(-[OH1])c(-[OH1])c(-[OH1])[cH]1>>[#6:2]-[O:1]", "-C7H4O4"),
+    ("x_CH3_to_COOH", "O2-H2", "[CH3;X4:1]>>O=[C:1]O", "+O2-H2"),
+    ("x_amination_arom", "NH", "[cH:1]>>N[c:1]", "+NH"),
+    ("x_deamination_arom", "NH", "[c:1]-[NX3H2;+0]>>[c:1]", "-NH"),
+    ("x_chlorination_arom", "Cl-H", "[cH:1]>>Cl[c:1]", "+Cl-H"),
+    ("x_dechlorination_arom", "Cl-H", "[c:1]-[Cl]>>[c:1]", "-Cl+H"),
+    ("x_hydrogenation_CO_ext", "H2", "[CX3;$(C-[!#6;!#1]):1]=[OX1:2]>>[C:1]-[O:2]", "+H2"),
+    ("x_dehydrogenation_CC_ext", "H2", "[C;H1,H2:1]-[C;H1,H2;!X4:2]>>[C:1]=[C:2]", "-H2"),
+    ("x_dehydrogenation_CO_ext", "H2", "[C;H1;!X4:1]-[OX2H1:2]>>[C:1]=[O:2]", "-H2"),
+    ("x_dehydroxylation_ext", "O", "[C;$(C=[S,N]):1]-[OX2H1]>>[C:1]", "-O"),
+)
+_RULES_CACHE: list = []
+
+
+def _signed_delta(text: str) -> tuple[int, ...]:
+    """Formula delta in ``formula.ELEMENTS`` order from text like ``+O2-H2`` or ``-Cl+H``."""
+    import re
+
+    from .formula import ELEMENTS, formula_counts
+
+    out = np.zeros(len(ELEMENTS), np.int64)
+    for sign, part in re.findall(r"([+-])([A-Za-z0-9]+)", text):
+        c = formula_counts(part)
+        assert c is not None, text
+        out += (1 if sign == "+" else -1) * np.asarray(c, np.int64)
+    return tuple(int(v) for v in out)
+
+
+def va_rules() -> tuple:
+    """Edit rules of the VA build: ``generate.RULES`` (same codes) then the extension."""
+    if not _RULES_CACHE:
+        from . import generate as gen
+
+        ext = tuple(gen.EditRule(i, f, s, _signed_delta(d)) for i, f, s, d in _X_EXT)
+        _RULES_CACHE.append(tuple(gen.RULES) + ext)
+    return _RULES_CACHE[0]
+
+
+def n_base_rules() -> int:
+    """Number of rules shared with ``casmi.generate`` (codes below it)."""
+    from . import generate as gen
+
+    return len(gen.RULES)
 
 
 # --------------------------------------------------------------------------------------
@@ -229,11 +318,14 @@ def keys_from_parquet(files: Sequence[Path | str], column: str = "ik14") -> np.n
 # Seeds
 # --------------------------------------------------------------------------------------
 
-def seed_table(np_df: pd.DataFrame, train: pd.DataFrame | None, cfg: Config | None = None) -> pd.DataFrame:
+def seed_table(np_df: pd.DataFrame, train: pd.DataFrame | None, cfg: Config | None = None,
+               all_train: bool = False) -> pd.DataFrame:
     """The seed list (module docstring). ``np_df``: np.parquet in row order (ik14, smiles,
     formula, mono_mass and optionally coconut_np_likeness, pubmed_count, sid_count);
     ``train``: train structures.parquet (ik14, smiles, formula, mono_mass, libs, n_spectra,
-    rdkit_ok, np_score, pmid_count) or None."""
+    rdkit_ok, np_score, pmid_count) or None. ``all_train``: also every other train structure
+    (spectra only in ``cfg.va_exclude_libs``) as source "train_x", after the "train" seeds
+    and last in priority (the public tier seeds every train structure; R13 notes)."""
     cfg = cfg or Config()
     n_np = len(np_df)
 
@@ -268,17 +360,20 @@ def seed_table(np_df: pd.DataFrame, train: pd.DataFrame | None, cfg: Config | No
                                     dtype=np.int32)
         bad = set(cfg.va_exclude_libs)
         libs = t["libs"].fillna("").astype(str).str.split(";") if "libs" in t.columns else None
-        keep = ~t["ik14"].astype(str).isin(set(np_ik)).to_numpy()
+        not_np = ~t["ik14"].astype(str).isin(set(np_ik)).to_numpy()
+        good = np.ones(len(t), bool)
         if libs is not None:
-            keep &= np.fromiter((bool(set(x) - bad - {""}) for x in libs), bool, len(t))
-        t = t[keep].reset_index(drop=True)
+            good = np.fromiter((bool(set(x) - bad - {""}) for x in libs), bool, len(t))
+        t = pd.concat([t[not_np & good].assign(_src="train"),
+                       t[not_np & ~good].assign(_src="train_x")] if all_train else
+                      [t[not_np & good].assign(_src="train")], ignore_index=True)
         tr = pd.DataFrame({
             "seed_id": (n_np + np.arange(len(t))).astype(np.int32),
             "ik14": t["ik14"].astype(str).to_numpy(object),
             "smiles": t["smiles"].astype(object).to_numpy(object),
             "formula": t["formula"].astype(object).to_numpy(object),
             "mono_mass": pd.to_numeric(t["mono_mass"], errors="coerce").to_numpy(np.float64),
-            "source": "train", "np_row": np.int32(-1), "in_train": True,
+            "source": t["_src"].astype(object).to_numpy(object), "np_row": np.int32(-1), "in_train": True,
             "n_spectra": col(t, "n_spectra", np.int32, 0),
             "sid_count": np.int32(-1),
             "pubmed_count": col(t, "pmid_count", np.int32, -1),
@@ -286,7 +381,8 @@ def seed_table(np_df: pd.DataFrame, train: pd.DataFrame | None, cfg: Config | No
         })
     seeds = pd.concat([nps, tr], ignore_index=True) if len(tr) else nps
     has = (seeds["n_spectra"].to_numpy() > 0).astype(np.int64)
-    order = np.lexsort((seeds["seed_id"].to_numpy(), -seeds["sid_count"].to_numpy(np.int64), -has))
+    is_x = (seeds["source"].to_numpy(object) == "train_x").astype(np.int64)
+    order = np.lexsort((seeds["seed_id"].to_numpy(), -seeds["sid_count"].to_numpy(np.int64), -has, is_x))
     pri = np.empty(len(seeds), np.int32)
     pri[order] = np.arange(len(seeds), dtype=np.int32)
     seeds["pri"] = pri
@@ -302,11 +398,12 @@ def seed_table(np_df: pd.DataFrame, train: pd.DataFrame | None, cfg: Config | No
 # --------------------------------------------------------------------------------------
 
 def seed_products(smiles: str, cfg: Config | None = None, time_limit_s: float | None = None
-                  ) -> tuple[list[tuple[str, str, str, float, int, int]], dict[int, int], bool]:
-    """One-edit products of a seed: ``[(ik14, smiles, formula, mono_mass, rule, n_rules)]``
-    deduplicated by ik14 and sorted by ik14 (module docstring), the number of distinct
-    products per rule code (before the mass / charge filters: ``rule -> n``), and whether
-    the time limit cut the seed short. Empty when the seed does not prepare."""
+                  ) -> tuple[list[tuple[str, str, str, float, int, int, str]], dict[int, int], bool]:
+    """One-edit products of a seed: ``[(ik14, smiles, formula, mono_mass, rule, n_rules,
+    rules)]`` deduplicated by ik14 and sorted by ik14 (module docstring; ``rules``: every
+    rule code that makes it, ";"-joined ascending), the number of distinct products per rule
+    code (before the mass / charge filters: ``rule -> n``), and whether the time limit cut
+    the seed short. Rules: ``va_rules()``. Empty when the seed does not prepare."""
     from rdkit import Chem, rdBase
     from rdkit.Chem import rdMolDescriptors
 
@@ -324,14 +421,15 @@ def seed_products(smiles: str, cfg: Config | None = None, time_limit_s: float | 
     by_smi: dict[str, list[int]] = {}
     per_rule: dict[int, int] = {}
     cut = False
-    for code, rule in enumerate(gen.RULES):
+    rules = va_rules()
+    for code, rule in enumerate(rules):
         prods = gen._products(rule, mol, seed_smi)
         if prods:
             per_rule[code] = len(prods)
         for p in prods:
             by_smi.setdefault(p, []).append(code)
         if time_limit_s is not None and time.perf_counter() - t0 > time_limit_s:
-            cut = code < len(gen.RULES) - 1
+            cut = code < len(rules) - 1
             break
     lo, hi = float(cfg.va_mass_min), float(cfg.va_mass_max)
     best: dict[str, tuple[str, str, str, float, int, int]] = {}
@@ -350,14 +448,15 @@ def seed_products(smiles: str, cfg: Config | None = None, time_limit_s: float | 
         if not key:
             continue
         ik = key[:14]
-        codes = by_smi[smi]
-        row = (ik, smi, rdMolDescriptors.CalcMolFormula(pm), mass, min(codes), len(set(codes)))
+        codes = sorted(set(by_smi[smi]))
         old = best.get(ik)
         if old is None:
-            best[ik] = row
-        else:  # same ik14 from two SMILES (InChI merges them): lowest rule, rules counted once
-            best[ik] = (old[0], old[1], old[2], old[3], min(old[4], row[4]), old[5] + row[5])
-    return [best[k] for k in sorted(best)], per_rule, cut
+            best[ik] = (ik, smi, rdMolDescriptors.CalcMolFormula(pm), mass, codes)
+        else:  # same ik14 from two SMILES (InChI merges them): first SMILES, rules united
+            best[ik] = (*old[:4], sorted(set(old[4]) | set(codes)))
+    out = [(*best[k][:4], best[k][4][0], len(best[k][4]), ";".join(map(str, best[k][4])))
+           for k in sorted(best)]
+    return out, per_rule, cut
 
 
 # Worker state (set by ``_init_worker``): known key arrays (memory-mapped), holdout lookups.
@@ -409,7 +508,7 @@ def _process_chunk(task: tuple[np.ndarray, list[str], np.ndarray]) -> dict[str, 
         n_cut += int(cut)
         for c, n in per_rule.items():
             per_rule_all[c] = per_rule_all.get(c, 0) + n
-        for p in prods:
+        for p in prods:  # (ik14, smiles, formula, mass, rule, n_rules, rules, seed_id, seed_pri)
             rows.append((*p, int(sid), int(pri)))
     n = len(rows)
     ik = pa.array([r[0] for r in rows], type=pa.string())
@@ -432,7 +531,7 @@ def _process_chunk(task: tuple[np.ndarray, list[str], np.ndarray]) -> dict[str, 
     for i, r in enumerate(rows):
         mk = hold_ik.get(r[0])
         if mk is not None:
-            hits.append((r[0], mk, "ik14", r[6], r[4], r[1]))
+            hits.append((r[0], mk, "ik14", r[7], r[4], r[1], r[6]))
             continue
         sks = hold_f.get(r[2])
         if sks:
@@ -441,7 +540,7 @@ def _process_chunk(task: tuple[np.ndarray, list[str], np.ndarray]) -> dict[str, 
             if sk is not None and sk in sks:
                 k = mkey_mol(m)
                 if k is not None and k in sks[sk]:
-                    hits.append((r[0], k, "mkey", r[6], r[4], r[1]))
+                    hits.append((r[0], k, "mkey", r[7], r[4], r[1], r[6]))
     nov = np.flatnonzero(~known)
     sel = [rows[i] for i in nov]
     tbl = pa.table({
@@ -449,8 +548,8 @@ def _process_chunk(task: tuple[np.ndarray, list[str], np.ndarray]) -> dict[str, 
         "smiles": pa.array([r[1] for r in sel], type=pa.string()),
         "formula": pa.array([r[2] for r in sel], type=pa.string()),
         "mono_mass": pa.array([r[3] for r in sel], type=pa.float64()),
-        "seed_id": pa.array([r[6] for r in sel], type=pa.int32()),
-        "seed_pri": pa.array([r[7] for r in sel], type=pa.int32()),
+        "seed_id": pa.array([r[7] for r in sel], type=pa.int32()),
+        "seed_pri": pa.array([r[8] for r in sel], type=pa.int32()),
         "rule": pa.array([r[4] for r in sel], type=pa.int16()),
         "n_rules": pa.array([r[5] for r in sel], type=pa.int16()),
     }, schema=_PRODUCT_SCHEMA)
@@ -460,9 +559,7 @@ def _process_chunk(task: tuple[np.ndarray, list[str], np.ndarray]) -> dict[str, 
 
 
 def _rule_names() -> list[str]:
-    from . import generate as gen
-
-    return [r.id for r in gen.RULES]
+    return [r.id for r in va_rules()]
 
 
 def holdout_lookup(hold_ik: pd.DataFrame, hold_mol: pd.DataFrame) -> dict[str, Any]:
@@ -811,12 +908,10 @@ class VATier:
     def provenance(self, seed_id: np.ndarray, rule: np.ndarray, n_seeds: np.ndarray,
                    n_pairs: np.ndarray) -> dict[str, Any]:
         """``LOOKUP_COLUMNS`` values for VA rows (pandas arrays)."""
-        from . import generate as gen
-
         s = self.seeds()
         sid = np.asarray(seed_id, np.int64)
         rl = np.asarray(rule, np.int64)
-        names = np.asarray([r.id for r in gen.RULES], dtype=object)
+        names = np.asarray([r.id for r in va_rules()], dtype=object)
         rate = self.rule_np_rate()
         n = len(sid)
 

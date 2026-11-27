@@ -542,6 +542,42 @@ def unpack_bits(packed: np.ndarray, n_bits: int = N_BITS) -> np.ndarray:
     return np.unpackbits(np.asarray(packed, np.uint8), axis=-1, count=n_bits)
 
 
+def bits_csr(packed: np.ndarray, n_bits: int = N_BITS) -> tuple[np.ndarray, np.ndarray]:
+    """Set-bit indices of packed fingerprints as CSR: (idx int64, off int64 (n + 1))."""
+    a = np.asarray(packed, np.uint8)
+    if a.ndim == 1:
+        a = a[None]
+    bits = np.unpackbits(a, axis=1, count=n_bits).astype(bool)
+    rows, cols = np.nonzero(bits)
+    off = np.zeros(len(a) + 1, np.int64)
+    np.cumsum(np.bincount(rows, minlength=len(a)), out=off[1:])
+    return cols.astype(np.int64), off
+
+
+def _csr_sum(values: np.ndarray, off: np.ndarray) -> np.ndarray:
+    """Per-row sums of CSR ``values`` (rows without entries give 0)."""
+    c = np.concatenate([[0.0], np.cumsum(np.asarray(values, np.float64))])
+    return c[off[1:]] - c[off[:-1]]
+
+
+def infer_inst_codes(cfg: Config) -> list[int] | None:
+    """Instrument tokens used at inference (``cfg.enc_infer_instrument``): None = the
+    measured instrument; a family name = that token for every query; "tta" = qtof,
+    orbitrap and other (outputs averaged). Rationale (R4, 2026-11-27): almost every timsTOF
+    training spectrum is an enveda-180 synthetic compound, so the timstof token carries a
+    synthetic-structure prior that costs natural-product queries about 0.1 MRR."""
+    v = str(getattr(cfg, "enc_infer_instrument", "") or "").strip().lower()
+    if not v or v in ("measured", "none"):
+        return None
+    if v == "tta":
+        return [INSTRUMENT_FAMILIES.index(f) for f in ("qtof", "orbitrap", "other")]
+    names = [x.strip() for x in v.split(",") if x.strip()]
+    bad = [x for x in names if x not in INSTRUMENT_FAMILIES]
+    if bad:
+        raise ValueError(f"enc_infer_instrument: unknown family {bad}; one of {INSTRUMENT_FAMILIES} or 'tta'")
+    return [INSTRUMENT_FAMILIES.index(x) for x in names]
+
+
 def fp_hash(packed: np.ndarray) -> np.ndarray:
     """64-bit hash per packed fingerprint row (identity test)."""
     a = np.ascontiguousarray(packed, np.uint8)
@@ -1114,6 +1150,10 @@ class DeviceData:
         qm = {"adduct": self.add[r0].clamp(0, spec.n_adducts - 1),
               "polarity": _pol_code(torch, self.pol[r0]), "inst": self.inst[r0],
               "sim": self.sim[r0], "mass": self.mass[r0]}
+        if aug and aug.get("inst_drop", 0) > 0:      # instrument token -> "other" (R4 run 2)
+            drop = torch.rand(B, device=dev, generator=gen) < aug["inst_drop"]
+            qm["inst"] = torch.where(drop, torch.full_like(qm["inst"], len(INSTRUMENT_FAMILIES) - 1),
+                                     qm["inst"])
         tok = assemble_tokens(mz, it, valid, mm, qm, spec.max_tokens, aug, gen)
         st = self.gst[g]
         pos_fp = self.st_fp[st]
@@ -1247,12 +1287,24 @@ class EncoderModel:
     # ---- encoding
     def encode_store(self, mz_flat: np.ndarray, int_flat: np.ndarray, off: np.ndarray,
                      meta: Mapping[str, np.ndarray], qs: QuerySet, mol_mass: np.ndarray,
-                     batch: int = 256) -> tuple[np.ndarray, np.ndarray]:
+                     batch: int = 256, inst_codes: Sequence[int] | None = None
+                     ) -> tuple[np.ndarray, np.ndarray]:
         """(z (n_q, emb) float32 normalised, logits (n_q, n_bits) float32) per query.
 
         ``meta``: per spectrum prec, ce, ne, add, pol, inst (numpy); ``mol_mass`` per
-        molecule code (neutral mass M of the query's molecule).
+        molecule code (neutral mass M of the query's molecule). ``inst_codes``: instrument
+        tokens to use instead of the measured one (``infer_inst_codes``); with several, z
+        and logits are the means over one forward pass per token.
         """
+        if inst_codes:
+            zs, ls = [], []
+            for c in inst_codes:
+                m2 = dict(meta)
+                m2["inst"] = np.full(len(np.asarray(meta["inst"])), int(c), np.int64)
+                z, lg = self.encode_store(mz_flat, int_flat, off, m2, qs, mol_mass, batch)
+                zs.append(z)
+                ls.append(lg)
+            return (np.mean(zs, axis=0).astype(np.float32), np.mean(ls, axis=0).astype(np.float32))
         torch = _torch()
         dev = torch.device(self.device)
         sp = self.spec
@@ -1334,38 +1386,59 @@ class EncoderModel:
         m = {"prec": meta.precursor_mz, "ce": meta.collision_energy, "ne": meta.n_energies,
              "add": meta.adduct_code, "pol": meta.polarity, "inst": meta.instrument_code}
         z, lg = self.encode_store(store.mz, store.intensity, store.offsets, m, qs,
-                                  molecules["M"].to_numpy(np.float64), cfg.enc_batch_queries)
+                                  molecules["M"].to_numpy(np.float64), cfg.enc_batch_queries,
+                                  infer_inst_codes(cfg))
         ze, le = self.aggregate(z, lg, qs, len(ids), mode)
         return {"molecule_id": ids, "z": ze, "logits": le, "proba": 1.0 / (1.0 + np.exp(-le))}
 
     # ---- candidates
-    def embed_candidates(self, packed: np.ndarray, batch: int = 8192) -> np.ndarray | None:
-        """Molecule-tower embeddings (n, emb) of packed fingerprints; None without a tower."""
+    def embed_candidates(self, packed: np.ndarray, batch: int = 16384,
+                         sparse: bool = True) -> np.ndarray | None:
+        """Molecule-tower embeddings (n, emb) of packed fingerprints; None without a tower.
+
+        ``sparse``: the first tower layer as a sum of the weight columns of the set bits
+        (``embedding_bag``; about 50 of 4096 bits are set, so this is about 80 times cheaper
+        than the dense product on CPU and equal to it up to float rounding)."""
         if self.net.tower is None:
             return None
         torch = _torch()
         dev = torch.device(self.device)
+        F = torch.nn.functional
+        tw = self.net.tower
         out = []
         with torch.no_grad():
             for a in range(0, len(packed), batch):
-                p = torch.as_tensor(np.ascontiguousarray(packed[a:a + batch], np.uint8), device=dev)
-                out.append(self.net.embed_molecules(_unpack_t(torch, p).float()).cpu().numpy())
+                pk = np.ascontiguousarray(packed[a:a + batch], np.uint8)
+                if sparse and isinstance(tw[0], torch.nn.Linear):
+                    idx, off = bits_csr(pk, self.spec.n_bits)
+                    h = F.embedding_bag(torch.as_tensor(idx, device=dev), tw[0].weight.T,
+                                        torch.as_tensor(off[:-1], device=dev), mode="sum")
+                    if tw[0].bias is not None:
+                        h = h + tw[0].bias
+                    for layer in list(tw)[1:]:
+                        h = layer(h)
+                    out.append(F.normalize(h.float(), dim=-1).cpu().numpy())
+                else:
+                    p = torch.as_tensor(pk, device=dev)
+                    out.append(self.net.embed_molecules(_unpack_t(torch, p).float()).cpu().numpy())
         if not out:
             return np.zeros((0, self.spec.emb_dim), np.float32)
         return np.concatenate(out)
 
     def score(self, z: np.ndarray, proba: np.ndarray, packed: np.ndarray,
               cfg: Config | None = None, cand_emb: np.ndarray | None = None) -> dict[str, np.ndarray]:
-        """Scores of candidates (packed fps, n x 512) for ONE molecule (z, proba rows)."""
+        """Scores of candidates (packed fps, n x 512) for ONE molecule (z, proba rows):
+        ``bern`` (Bernoulli log-likelihood of the bits), ``fpcos`` (cosine between the
+        fingerprint probabilities and the bits), ``con`` (tower cosine, tower arms only)."""
         cfg = cfg or Config()
-        bits = unpack_bits(packed, self.spec.n_bits).astype(np.float32)
+        idx, off = bits_csr(packed, self.spec.n_bits)
         p = np.asarray(proba, np.float64)
         pc = np.clip(p, cfg.fp_prob_min, cfg.fp_prob_max)
         w = np.log(pc) - np.log1p(-pc)
-        bern = bits @ w.astype(np.float32) + float(np.log1p(-pc).sum())
-        nb = np.sqrt(bits.sum(1))
-        fpcos = (bits @ p.astype(np.float32)) / np.maximum(nb * np.linalg.norm(p), 1e-12)
-        out = {"bern": bern.astype(np.float64), "fpcos": fpcos.astype(np.float64)}
+        bern = _csr_sum(w[idx], off) + float(np.log1p(-pc).sum())
+        nb = np.sqrt(np.diff(off).astype(np.float64))
+        fpcos = _csr_sum(p[idx], off) / np.maximum(nb * np.linalg.norm(p), 1e-12)
+        out = {"bern": bern, "fpcos": fpcos}
         if cand_emb is None:
             cand_emb = self.embed_candidates(packed)
         if cand_emb is not None:
@@ -1393,10 +1466,13 @@ def export_model(net, spec: EncoderSpec, path: Path | str, info: Mapping[str, An
 
 def evaluate_packs(model: EncoderModel, packs: Mapping[str, EvalPack], np_fp: np.ndarray,
                    cfg: Config | None = None, modes: Sequence[str] = ("all", "groups", "singles"),
-                   return_ranks: bool = False) -> dict[str, Any]:
-    """Class 2 MRR of each score x query mode on each pack (see module docstring)."""
+                   return_ranks: bool = False, inst_codes: Any = "cfg") -> dict[str, Any]:
+    """Class 2 MRR of each score x query mode on each pack (see module docstring).
+    ``inst_codes``: "cfg" = ``infer_inst_codes(cfg)``, None = measured instrument, or codes."""
     torch = _torch()
     cfg = cfg or Config()
+    if isinstance(inst_codes, str):
+        inst_codes = infer_inst_codes(cfg)
     dev = torch.device(model.device)
     out: dict[str, Any] = {}
     for name, pack in packs.items():
@@ -1408,7 +1484,8 @@ def evaluate_packs(model: EncoderModel, packs: Mapping[str, EvalPack], np_fp: np
         meta = {"prec": q["q_prec"], "ce": q["q_ce"], "ne": q["q_ne"], "add": q["q_add"],
                 "pol": q["q_pol"], "inst": q["q_inst"]}
         z, lg = model.encode_store(q["q_mz"], q["q_int"].astype(np.float32), q["q_off"], meta, qs,
-                                   pack.mol["M"].to_numpy(np.float64), cfg.enc_batch_queries)
+                                   pack.mol["M"].to_numpy(np.float64), cfg.enc_batch_queries,
+                                   inst_codes)
         uniq, inv = np.unique(pack.pool_idx, return_inverse=True)
         cand_packed = np.asarray(np_fp[uniq], np.uint8)
         cand_emb = model.embed_candidates(cand_packed)
@@ -1535,7 +1612,7 @@ def train(bundle_dir: Path | str, np_fp_path: Path | str, out_dir: Path | str,
     aug = {"mz_ppm": cfg.enc_aug_mz_ppm, "peak_drop": cfg.enc_aug_peak_drop,
            "int_sigma": cfg.enc_aug_intensity_sigma, "noise_prob": cfg.enc_aug_noise_prob,
            "noise_max": cfg.enc_aug_noise_max, "noise_int_min": cfg.enc_aug_noise_int_min,
-           "noise_int_max": cfg.enc_aug_noise_int_max}
+           "noise_int_max": cfg.enc_aug_noise_int_max, "inst_drop": cfg.enc_aug_inst_drop}
     n_neg = cfg.enc_n_neg if (a["con_weight"] > 0 or a.get("fpcon_weight", 0) > 0) else 0
     info = {"arm": arm, **a, "n_params": int(n_params), "device": device, "seed": seed,
             "bundle": str(bundle_dir), "bundle_info": {k: bundle.info.get(k) for k in
@@ -1668,29 +1745,77 @@ def _model_path(cfg: Config) -> Path:
     return p if p.is_absolute() else paths.MODELS / p
 
 
+def resolve_device(device: str | None) -> str:
+    """"auto" / "" -> cuda when available else cpu; an unavailable cuda device -> cpu."""
+    d = str(device or "auto").strip().lower()
+    if d in ("auto", "") or d.startswith("cuda"):
+        try:
+            torch = _torch()
+            ok = torch.cuda.is_available()
+        except Exception:  # noqa: BLE001 - no torch or a broken CUDA install
+            ok = False
+        if d in ("auto", ""):
+            return "cuda" if ok else "cpu"
+        if not ok:
+            log.warning("encoder: %s requested but CUDA is not available; using cpu", device)
+            return "cpu"
+    return str(device)
+
+
 def get_model(cfg: Config) -> EncoderModel:
-    key = (str(_model_path(cfg)), cfg.enc_device)
+    key = (str(_model_path(cfg)), resolve_device(cfg.enc_device))
     if key not in _MODEL_CACHE:
-        _MODEL_CACHE[key] = EncoderModel.load(key[0], cfg.enc_device)
+        _MODEL_CACHE[key] = EncoderModel.load(key[0], key[1])
     return _MODEL_CACHE[key]
 
 
-ENCODER_COLUMNS = ("enc_con", "enc_fpcos", "enc_bern", "enc_con_rank", "enc_bern_rank")
+# Feature columns of stage "encoder" (and of the validation score cache, R4):
+# enc_cos   cosine score named by cfg.enc_cos_score (fpcos default, or con)
+# enc_ll    Bernoulli log-likelihood of the candidate's 4096 bits under the predicted probabilities
+# enc_con   contrastive tower cosine (NaN for arms without a tower)
+# enc_fpcos cosine between the fingerprint probabilities and the candidate bits
+# *_rank    1-based rank within the molecule's pool (higher score first, ties by ik14)
+# *_z       (x - mean) / std within the molecule's pool (0 when the pool has one value)
+ENCODER_COLUMNS = ("enc_cos", "enc_ll", "enc_con", "enc_fpcos", "enc_cos_rank", "enc_ll_rank",
+                   "enc_cos_z", "enc_ll_z")
+ENCODER_RAW = ("enc_cos", "enc_ll", "enc_con", "enc_fpcos")
 
 
-def stage_encoder(state, cfg: Config):
-    """Pipeline stage "encoder": adds ENCODER_COLUMNS to ``state.pool``.
+def within_rank_z(values: np.ndarray, groups: np.ndarray, ik14: np.ndarray | None = None
+                  ) -> tuple[np.ndarray, np.ndarray]:
+    """(rank, z) of ``values`` within each group: rank 1 = highest (ties by ik14, then row),
+    z = (x - mean) / std over the group's finite values; NaN values give NaN."""
+    v = np.asarray(values, np.float64)
+    g = pd.factorize(pd.Series(np.asarray(groups, dtype=object)), sort=True)[0]
+    n = len(v)
+    rank = np.full(n, np.nan)
+    z = np.full(n, np.nan)
+    if not n:
+        return rank, z
+    ok = np.isfinite(v)
+    tie = (pd.factorize(pd.Series(np.asarray(ik14, dtype=object)), sort=True)[0]
+           if ik14 is not None else np.zeros(n, np.int64))
+    order = np.lexsort((np.arange(n), tie, -np.where(ok, v, -np.inf), g))
+    gs = g[order]
+    start = np.r_[0, np.flatnonzero(gs[1:] != gs[:-1]) + 1]
+    pos = np.arange(n) - np.repeat(start, np.diff(np.r_[start, n]))
+    rank[order] = pos + 1.0
+    rank[~ok] = np.nan
+    cnt = np.bincount(g, weights=ok.astype(np.float64))
+    s1 = np.bincount(g, weights=np.where(ok, v, 0.0))
+    s2 = np.bincount(g, weights=np.where(ok, v * v, 0.0))
+    mean = s1 / np.maximum(cnt, 1)
+    sd = np.sqrt(np.maximum(s2 / np.maximum(cnt, 1) - mean ** 2, 0.0))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        z = np.where(sd[g] > 1e-12, (v - mean[g]) / np.where(sd[g] > 1e-12, sd[g], 1.0), 0.0)
+    z[~ok] = np.nan
+    return rank, z
 
-    Candidate fingerprints: NP-tier rows from ``np_fp.npy`` (``np_row``), other rows
-    from ``chem.morgan_fps`` of their SMILES (InChI round trip, as for targets). Ranks
-    are 1-based within the molecule's pool (higher score first, ties by ik14).
-    """
-    pool = state.pool
-    if pool is None or not len(pool) or not cfg.enc_model_path:
-        return state
-    model = get_model(cfg)
-    enc = model.encode_frame(state.test_df, cfg, state.molecules)
-    row_of = {m: i for i, m in enumerate(enc["molecule_id"])}
+
+def candidate_fps(pool: pd.DataFrame, cfg: Config, db: Any = None) -> np.ndarray:
+    """Packed Morgan fingerprints (n, 512) of pool rows: NP-tier rows (``np_row`` >= 0) from
+    ``np_fp.npy``, other rows from ``chem.morgan_fps`` of their SMILES (std_mol + InChI round
+    trip, as for the training targets); unparseable SMILES give zero rows."""
     n = len(pool)
     packed = np.zeros((n, N_BYTES), np.uint8)
     np_row = (pd.to_numeric(pool["np_row"], errors="coerce").fillna(-1).to_numpy(np.int64)
@@ -1699,38 +1824,97 @@ def stage_encoder(state, cfg: Config):
     if has.any():
         from . import db as cdb  # noqa: PLC0415
 
-        dbh = state.db if state.db is not None else cdb.get_db(cfg)
+        dbh = db if db is not None else cdb.get_db(cfg)
         packed[has] = dbh.np_fingerprints(np_row[has])
     if (~has).any():
         from .chem import morgan_fps  # noqa: PLC0415
 
-        fps, _ = morgan_fps(pool.loc[~has, "smiles"].astype(object).tolist(), cfg)
-        packed[~has] = fps
-    cand_emb = model.embed_candidates(packed)
-    cols = {c: np.full(n, np.nan) for c in ENCODER_COLUMNS}
-    mids = pool["molecule_id"].astype(str).to_numpy()
-    for m, idx in pd.Series(np.arange(n)).groupby(mids, sort=True):
+        smi = pool.loc[~has, "smiles"].astype(object).tolist()
+        uniq = sorted({x for x in smi if isinstance(x, str)})
+        fps, _ = morgan_fps(uniq, cfg, n_jobs=max(1, int(getattr(cfg, "n_jobs", 1))))
+        at = {x: i for i, x in enumerate(uniq)}
+        rows = np.flatnonzero(~has)
+        for r, x in zip(rows, smi):
+            if isinstance(x, str):
+                packed[r] = fps[at[x]]
+    return packed
+
+
+def pool_scores(model: EncoderModel, enc: Mapping[str, Any], mol_ids: np.ndarray,
+                packed: np.ndarray, cfg: Config, deadline: float | None = None
+                ) -> dict[str, np.ndarray]:
+    """Raw scores (ENCODER_RAW) for candidate rows: ``mol_ids`` (n,) molecule of each row,
+    ``packed`` (n, 512) fingerprints, ``enc`` from ``EncoderModel.encode_frame`` (or the same
+    keys: molecule_id, z, proba). Rows of molecules without an encoding, or not reached
+    before ``deadline`` (time.time()), stay NaN."""
+    n = len(mol_ids)
+    out = {c: np.full(n, np.nan) for c in ENCODER_RAW}
+    row_of = {str(m): i for i, m in enumerate(enc["molecule_id"])}
+    mids = pd.Series(np.asarray(mol_ids, dtype=object).astype(str))
+    groups = mids.groupby(mids, sort=True).indices
+    for m in sorted(groups):
+        if deadline is not None and time.time() > deadline:
+            log.warning("encoder: time budget reached; %s and later molecules keep NaN features", m)
+            break
         i = row_of.get(m)
         if i is None:
             continue
-        rows = idx.to_numpy()
-        sc = model.score(enc["z"][i], enc["proba"][i], packed[rows], cfg,
-                         None if cand_emb is None else cand_emb[rows])
-        cols["enc_bern"][rows] = sc["bern"]
-        cols["enc_fpcos"][rows] = sc["fpcos"]
-        ik = pool["ik14"].astype(str).to_numpy()[rows]
-        for key, col in (("bern", "enc_bern_rank"), ("con", "enc_con_rank")):
-            if key not in sc:
-                continue
-            o = np.lexsort((ik, -sc[key]))
-            r = np.empty(len(rows))
-            r[o] = np.arange(1, len(rows) + 1)
-            cols[col][rows] = r
+        rows = np.asarray(groups[m])
+        emb = None
+        if model.net.tower is not None:
+            emb = np.concatenate([model.embed_candidates(packed[rows[a:a + cfg.enc_cand_batch]])
+                                  for a in range(0, len(rows), cfg.enc_cand_batch)])
+        sc = model.score(enc["z"][i], enc["proba"][i], packed[rows], cfg, emb)
+        out["enc_ll"][rows] = sc["bern"]
+        out["enc_fpcos"][rows] = sc["fpcos"]
         if "con" in sc:
-            cols["enc_con"][rows] = sc["con"]
-    for c, v in cols.items():
+            out["enc_con"][rows] = sc["con"]
+        key = "enc_con" if (cfg.enc_cos_score == "con" and "con" in sc) else "enc_fpcos"
+        out["enc_cos"][rows] = out[key][rows]
+    return out
+
+
+def pool_features(model: EncoderModel, enc: Mapping[str, Any], pool: pd.DataFrame,
+                  packed: np.ndarray, cfg: Config, deadline: float | None = None
+                  ) -> dict[str, np.ndarray]:
+    """ENCODER_COLUMNS for every row of ``pool`` (grouped by ``molecule_id``)."""
+    mids = pool["molecule_id"].astype(str).to_numpy(object)
+    out = pool_scores(model, enc, mids, packed, cfg, deadline)
+    ik = pool["ik14"].astype(object).to_numpy(object) if "ik14" in pool.columns else None
+    for c in ("enc_cos", "enc_ll"):
+        r, z = within_rank_z(out[c], mids, ik)
+        out[f"{c}_rank"] = r
+        out[f"{c}_z"] = z
+    return {c: out[c] for c in ENCODER_COLUMNS}
+
+
+def stage_encoder(state, cfg: Config):
+    """Pipeline stage "encoder": adds ENCODER_COLUMNS to ``state.pool``.
+
+    Torch is imported here only. Device ``cfg.enc_device`` (auto / cpu / cuda; cuda falls
+    back to cpu when unavailable); queries use ``cfg.enc_infer_instrument``. Candidate
+    fingerprints: ``candidate_fps``. Wall budget ``cfg.enc_time_budget_s``: molecules not
+    reached keep NaN features; any failure (no torch, no checkpoint) leaves NaN columns and
+    a warning, never an exception.
+    """
+    pool = state.pool
+    if pool is None or not len(pool) or not cfg.enc_model_path:
+        return state
+    t0 = time.time()
+    deadline = t0 + float(cfg.enc_time_budget_s)
+    try:
+        model = get_model(cfg)
+        enc = model.encode_frame(state.test_df, cfg, state.molecules)
+        packed = candidate_fps(pool, cfg, state.db)
+        feats = pool_features(model, enc, pool, packed, cfg, deadline)
+    except Exception:  # noqa: BLE001 - the stage must never stop a submission
+        log.warning("encoder stage failed; features left NaN", exc_info=True)
+        feats = {c: np.full(len(pool), np.nan) for c in ENCODER_COLUMNS}
+    for c, v in feats.items():
         pool[c] = v
     state.pool = pool
+    log.info("encoder stage: %d rows, %d molecules, %.1f s", len(pool),
+             pool["molecule_id"].nunique(), time.time() - t0)
     return state
 
 

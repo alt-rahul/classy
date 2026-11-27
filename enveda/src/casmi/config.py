@@ -287,6 +287,12 @@ class Config:
     enc_batch_queries: int = 256             # queries per forward pass at inference
     enc_pos_mz_offset_da: float = 0.000548   # subtracted from positive-mode fragment m/z of enc_offset_libs (bundle only; R7: one electron mass high, test corrected)
     enc_offset_libs: tuple = ("enveda-180", "enveda-np-examples")
+    # R4 resume (2026-11-27): inference-time instrument token and the feature stage.
+    enc_infer_instrument: str = "tta"        # "" = as measured | a family name (qtof, orbitrap, other) | "tta" = mean over qtof, orbitrap, other (E1: the timstof token carries the enveda-180 synthetic prior; NP-TIMS C2 0.44 -> 0.53)
+    enc_cos_score: str = "fpcos"             # score behind feature enc_cos: fpcos (fingerprint-probability cosine) | con (contrastive tower cosine)
+    enc_time_budget_s: float = 900.0         # stage "encoder": wall budget; molecules not reached keep NaN features
+    enc_cand_batch: int = 16384              # candidates per tower / scoring batch
+    enc_aug_inst_drop: float = 0.0           # training: P(instrument token -> "other") per query (E1 run 2)
 
     # --- MetFrag-lite fragment features (ROADMAP R7; casmi.fragments) -----------------
     frag_top_k: int = 100                    # candidates per molecule that get fragment features
@@ -312,6 +318,11 @@ class Config:
     extlib_calib_precision: float = 0.95     # rank-1 precision target of the per-source thresholds
     extlib_calib_max_molecules: int = 1500   # timsTOF query molecules per source for calibration
     extlib_calib_min_hits: int = 20          # fewest accepted queries for a threshold to count
+    # stage lib_ext (casmi.libmatch, appended by R2): external spectra as LIB candidates
+    extlib_lib_dir: str = "extlib/library"   # external library index; relative = under PROCESSED
+    extlib_thresholds: tuple = ()            # per source (name, cos, min matched): calibrated gate (empty: none pass)
+    extlib_promote: bool = True              # gate passed: rule 1 (3 + cos) in the fallback fusion
+    extlib_fail_mode: str = "cap"            # gate missed: "cap" = cosine counts below rule 1 (1b, demotion); "none" = ignored
 
     # --- Analog evidence features (ROADMAP R6; casmi.analogs) -------------------------
     analog_feat_top_k: int = 50              # analog hits per molecule that feed the features
@@ -345,6 +356,36 @@ class Config:
     guard_hard_deadline_s: float = 23400.0   # main pipeline process killed; its finished batches are kept
     guard_fallback_deadline_s: float = 28800.0  # fallback run for missing molecules killed (Kaggle limit 9 h)
     guard_fallback_config: str = "b0_npdb"   # configs/<name>.yaml for molecules the main run did not finish
+
+    # --- Candidate table, PubChem shortlist, feature store (ROADMAP R5; casmi.features) ----
+    # Shortlist (stage "r5_pool"): LIB, NP-tier, VA and GEN rows are always kept; PubChem-only
+    # rows are kept when they pass any "criterion:n" of r5_pc_keep (top n of the molecule's
+    # full PubChem-only pool by that criterion). Criteria: enc (encoder score, skipped while
+    # absent), prior_fm (documentation prior within the top formula group), doc (documentation
+    # prior), an1_max / an1_wmax / an1_wmean (pass-1 analog Tanimoto on fast fingerprints).
+    # Never by library similarity.
+    r5_pc_keep: tuple = ("enc:300", "prior_fm:100", "doc:50", "an1_max:150", "an1_wmean:150")
+    r5_formula_top: int = 3                  # top formulas by explained intensity = "top group" ...
+    r5_formula_gap: float = 0.05             # ... plus every formula within this of the best
+    r5_va_keep: int = 0                      # VA-tier rows kept per molecule by pass-1 score (0 = all)
+    r5_enc_scores_dir: str = "encoder"       # validation: PROCESSED/<this>/scores_<cell>.parquet joined when present ("" = off)
+    r5_store_float32: bool = True            # feature tables: numeric features as float32
+
+    # --- Joint ranker (ROADMAP R8; casmi.ranker, scripts/train_ranker.py, stage "rank") ---
+    rank_model_dir: str = "ranker/v1"        # stage "rank": model directory, relative = under MODELS
+    rank_groups: tuple = ("b1", "priors", "formula", "fragments", "analogs", "encoder", "context")
+    rank_mix: str = "A"                      # group weights: this mix's cell shares x w_obs x w_fast
+    rank_pc_weight_cap: float = 0.15         # C2-PC (synthetic) groups carry at most this share
+    rank_c1o_share: float = 0.5              # share of the C1 weight carried by NP-OTHER C1 (C1o)
+    rank_n_seeds: int = 5                    # seed bag for the final model
+    rank_threads: int = 3                    # LightGBM threads
+    rank_min_sum_hessian: float = 1e-3
+    rank_lambda_l2: float = 1.0
+    rank_monotone_priors: bool = True        # +1 monotone constraints on raw count priors
+    rank_gate: bool = True                   # rank-1 gate: the base ranker's leader unless the full margin is large
+    rank_gate_groups: tuple = ("b1", "priors", "analogs", "encoder")   # base ranker features (robust)
+    rank_gate_precision: float = 0.6         # replacements must be right at least this often (out of fold)
+    rank_gate_threshold: float = 0.0         # fitted value (written to the model's meta by train_ranker.py)
 
     def __post_init__(self) -> None:
         for f in dataclasses.fields(self):

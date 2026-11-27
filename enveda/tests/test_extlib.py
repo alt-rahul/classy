@@ -253,3 +253,163 @@ def test_zip_stream_and_aliases():
     # acylcarnitine deposited as the cation with a free acid: read as the zwitterion
     st, smi, ik, f, mass = extlib.resolve_structure(("smiles", "CCCC(=O)OC(CC(=O)O)C[N+](C)(C)C"))
     assert st == "ok" and "[O-]" in smi and "[N+]" in smi and f == "C11H21NO4"
+
+
+# --- stage lib_ext (casmi.libmatch, R2 part) ---------------------------------------------
+
+from types import SimpleNamespace  # noqa: E402
+
+from casmi import libmatch, paths, pipeline  # noqa: E402
+from casmi.config import load_config  # noqa: E402
+
+
+def _ext_cfg(ext_dir, **kw) -> Config:
+    base = load_config(paths.CONFIGS / "b1_library.yaml").replace(
+        db_tiers=("np",), n_jobs=1, mkey_cache=False, batch_molecules=50,
+        extlib_lib_dir=str(ext_dir), extlib_thresholds=(("gnps", 0.5, 2),),
+        pipeline_stages=("mass", "pool", "lib", "lib_ext", "features", "score", "assemble"))
+    return base.replace(**kw) if kw else base
+
+
+def _ext_copy(synthetic_train, tmp_path):
+    """External library = the synthetic train spectra relabelled as source "gnps"."""
+    import pyarrow as pa
+
+    from casmi.library import Library
+
+    src = sorted((synthetic_train["out"] / "spectra").glob("*.parquet"))
+    d = tmp_path / "ext_in"
+    d.mkdir()
+    for i, f in enumerate(src):
+        t = pq.read_table(f)
+        t = t.set_column(t.schema.get_field_index("ingest_lib"), "ingest_lib",
+                         pa.array(["ext_gnps"] * t.num_rows, pa.string()))
+        pq.write_table(t, d / f"part{i}.parquet")
+    out = tmp_path / "ext_lib"
+    lib = Library.build(d, Config(), out_dir=out, precleaned=True)
+    st = pd.read_parquet(synthetic_train["out"] / "structures.parquet", columns=["ik14", "mkey"])
+    st = st[st["ik14"].isin(set(lib.struct_ik14))].assign(in_train=True)
+    st.to_parquet(out / "ext_structures.parquet", index=False)
+    libmatch.clear_library_cache()
+    return out
+
+
+def test_ext_combined_rules():
+    cfg = Config(fusion_lib_cos_min=0.95, fusion_lib_min_matched=4)
+    df = pd.DataFrame({"ext_pass": [True, False, False, True, False],
+                       "ext_pass_cos": [0.6, np.nan, np.nan, 0.99, np.nan],
+                       "ext_pass_n": [3, 0, 0, 9, 0],
+                       "ext_best_cos": [0.6, 0.99, 0.1, 0.99, np.nan],
+                       "ext_best_n": [3, 9, 2, 9, 0]})
+    tc = np.array([np.nan, np.nan, 0.7, 0.97, 0.4])
+    tn = np.array([np.nan, np.nan, 5, 6, 3])
+    c, n, dec = libmatch.ext_combined(tc, tn, df, cfg)
+    assert c[0] >= 0.95 and n[0] == 4 and dec[0]                 # gate passed: promoted to rule 1
+    assert c[1] < 0.95 and dec[1]                                # missed the gate: capped below rule 1
+    assert c[2] == 0.7 and not dec[2]                            # train evidence is better
+    assert c[3] == 0.99 and dec[3]                               # both rule 1: higher cosine wins
+    assert c[4] == 0.4 and not dec[4]                            # no external evidence
+    c2, _, dec2 = libmatch.ext_combined(tc, tn, df, cfg.replace(extlib_fail_mode="none",
+                                                                extlib_promote=False))
+    assert c2[0] == 0.6 and np.isnan(c2[1]) and not dec2[1]
+    with pytest.raises(ValueError):
+        libmatch.ext_combined(tc, tn, df, cfg.replace(extlib_fail_mode="bad"))
+
+
+def test_ext_thresholds_parse():
+    g = libmatch.ext_thresholds(Config(extlib_thresholds=(("gnps", 0.7, 3), ("ext_mona", 0.8, 4))))
+    assert g == {1: (0.7, 3.0), 2: (0.8, 4.0)}
+    with pytest.raises(ValueError):
+        libmatch.ext_thresholds(Config(extlib_thresholds=(("nist", 0.7, 3),)))
+
+
+def test_merge_ext_rows():
+    pool = pd.DataFrame({"molecule_id": ["m1", "m1"], "query_mass": [300.0, 300.0],
+                         "ik14": ["AAA", "BBB"], "smiles": ["a", "b"], "formula": ["C", "C"],
+                         "mono_mass": [300.0, 300.0], "ppm_err": [0.1, 0.2],
+                         "tier": ["lib", "np"], "in_np": [True, True]})
+    lib = libmatch.lib_candidates_empty().iloc[:0]
+    pool = libmatch.merge_pool(pool.iloc[1:], pd.concat([lib, pool.iloc[:1].assign(
+        is_lib=True, lib_best_cos=0.8, lib_n_matched=5, lib_n_refs=2)], ignore_index=True))
+    ext = libmatch.ext_candidates_empty()
+    rows = pd.DataFrame({"molecule_id": ["m1", "m1"], "query_mass": [300.0, 300.0],
+                         "ik14": ["BBB", "CCC"], "smiles": ["b", "c"], "formula": ["C", "C"],
+                         "mono_mass": [300.0, 300.0], "ppm_err": [0.2, 0.5], "tier": "lib",
+                         "is_lib": True, "ext_best_cos": [0.9, 0.3], "ext_best_n": [6, 2],
+                         "ext_pass": [True, False], "ext_pass_cos": [0.9, np.nan],
+                         "ext_pass_n": [6, 0], "ext_has_tims": False, "ext_best_tims": False,
+                         "ext_struct_in_train": False})
+    for c in ext.columns:
+        if c not in rows.columns:
+            rows[c] = np.nan
+    out = libmatch.merge_ext(pool, rows[list(ext.columns)], Config(fusion_lib_cos_min=0.95,
+                                                                   fusion_lib_min_matched=4))
+    o = out.set_index("ik14")
+    assert len(out) == 3 and not out.duplicated(["molecule_id", "ik14"]).any()
+    assert o.loc["AAA", "lib_best_cos"] == 0.8 and not o.loc["AAA", "ext_decides"]
+    assert np.isnan(o.loc["AAA", "ext_best_cos"])
+    assert o.loc["BBB", "is_lib"] and o.loc["BBB", "tier"] == "lib" and o.loc["BBB", "db_tier"] == "np"
+    assert o.loc["BBB", "lib_best_cos"] >= 0.95 and o.loc["BBB", "ext_decides"]
+    assert np.isnan(o.loc["BBB", "lib_train_best_cos"])
+    assert o.loc["CCC", "is_lib"] and pd.isna(o.loc["CCC", "db_tier"]) and o.loc["CCC", "lib_best_cos"] == 0.3
+    assert o.loc["BBB", "lib_rank"] == 1 and o.loc["BBB", "lib_pool_n"] == 3
+
+
+def test_lib_ext_stage_and_masks(synthetic_train, tmp_path):
+    from casmi.validation import (condition_exclusions, evaluate, load_queries, pipeline_predictor,
+                                  summarize)
+
+    ext_dir = _ext_copy(synthetic_train, tmp_path)
+    cfg = _ext_cfg(ext_dir)
+    assert pipeline.get_stage("lib_ext") is libmatch.stage_lib_ext
+    assert pipeline.get_stage("lib") is libmatch.stage_lib
+    q, t = load_queries("NP-TIMS", synthetic_train["val_dir"])
+    ids = sorted(q["molecule_id"].unique())[:6]
+    sub = q[q["molecule_id"].isin(ids)].reset_index(drop=True)
+    lib = synthetic_train["library"]
+    st = pipeline.State(test_df=sub, db=synthetic_train["db"], extras={"library": lib})
+    st = pipeline.run_stages(st, cfg, pipeline.resolve_stages(cfg)[:3])
+    before = st.pool.copy()
+    st = pipeline.run_stages(st, cfg, pipeline.resolve_stages(cfg)[3:4])
+    pool = st.pool
+    assert set(libmatch.EXT_MERGE_COLUMNS) <= set(pool.columns)
+    assert not pool.duplicated(["molecule_id", "ik14"]).any()
+    assert len(pool) >= len(before)
+    truth = dict(zip(t["molecule_id"], t["ik14"]))
+    for mid in ids:                     # no exclusions: the external copy matches the truth
+        r = pool[(pool["molecule_id"] == mid) & (pool["ik14"] == truth[mid])]
+        assert len(r) == 1 and r["ext_best_cos"].iloc[0] > 0.99 and bool(r["ext_pass"].iloc[0])
+        assert r["ext_best_source"].iloc[0] == "gnps" and r["lib_best_cos"].iloc[0] > 0.99
+    k = before.set_index(["molecule_id", "ik14"])["lib_best_cos"]
+    m = pool.set_index(["molecule_id", "ik14"])
+    common = k.index.intersection(m.index)
+    assert np.allclose(m.loc[common, "lib_train_best_cos"].to_numpy(float), k.loc[common].to_numpy(float),
+                       equal_nan=True)
+    # validation masks: under C2 an external structure with the truth mkey (another ik14) goes too
+    elib = libmatch.get_ext_library(None, cfg)
+    mid = ids[0]
+    tr = t.set_index("molecule_id").loc[mid]
+    exc = condition_exclusions(t[t["molecule_id"] == mid], "C2", {})
+    other = next(i for i, k_ in enumerate(elib.struct_ik14) if str(k_) not in exc[mid].group)
+    elib.ext_mkey_index.setdefault(str(tr["mkey"]), []).append(other)
+    hooks = SimpleNamespace(excl=exc, condition="C2", library_mask=lambda lib_, m_: None)
+    mask = libmatch._ext_mask(elib, mid, hooks)
+    a, b = (int(v) for v in elib.struct_spec[other])
+    assert mask is not None and mask[a:b].all()
+    s_truth = elib.ext_ik14_index[str(tr["ik14"])]
+    a, b = (int(v) for v in elib.struct_spec[s_truth])
+    assert mask[a:b].all() and mask.sum() < elib.n_spectra
+    hooks1 = SimpleNamespace(excl=condition_exclusions(t[t["molecule_id"] == mid], "C1", {}),
+                             condition="C1", library_mask=lambda lib_, m_: None)
+    assert libmatch._ext_mask(elib, mid, hooks1) is None
+    libmatch.clear_library_cache()
+    # end to end under C2: the external copy of the truth is hidden (strict checks pass)
+    cfg_b1 = cfg.replace(pipeline_stages=("mass", "pool", "lib", "features", "score", "assemble"))
+    res = {}
+    for name, c in (("b1", cfg_b1), ("ext", cfg)):
+        tab, _ = evaluate(pipeline_predictor, c, sets=["NP-TIMS"], conditions=["C2"],
+                          val_dir=synthetic_train["val_dir"], library=lib,
+                          train_dir=synthetic_train["out"], db=synthetic_train["db"])
+        res[name] = summarize(tab, c)["cells"]["NP-TIMS|C2"]["mrr"]
+    assert res["ext"] <= res["b1"] + 0.05
+    libmatch.clear_library_cache()

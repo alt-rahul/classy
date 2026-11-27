@@ -92,7 +92,7 @@ def stage_inputs(args: argparse.Namespace, cfg: Config) -> dict:
     st = pd.read_parquet(paths.PROCESSED / "train" / "structures.parquet",
                          columns=["ik14", "smiles", "formula", "mono_mass", "libs", "n_spectra",
                                   "rdkit_ok", "np_score", "pmid_count"])
-    seeds = va.seed_table(np_df, st, cfg)
+    seeds = va.seed_table(np_df, st, cfg, all_train=bool(getattr(args, "all_train", False)))
     if args.max_seeds:
         seeds = seeds[seeds["seed_id"] < args.max_seeds].reset_index(drop=True)
     pq.write_table(pa.Table.from_pandas(seeds, preserve_index=False), out / "seeds.parquet",
@@ -123,6 +123,8 @@ def stage_inputs(args: argparse.Namespace, cfg: Config) -> dict:
             "np_parquet_sha256": _sha256(np_path), "n_seeds": int(len(seeds)),
             "n_seeds_np": int((seeds["source"] == "np").sum()),
             "n_seeds_train": int((seeds["source"] == "train").sum()),
+            "n_seeds_train_x": int((seeds["source"] == "train_x").sum()),
+            "n_rules": len(va.va_rules()), "n_base_rules": va.n_base_rules(),
             "n_seeds_with_spectra": int((seeds["n_spectra"] > 0).sum()),
             "n_train_ik14": int(st["ik14"].nunique()), "n_holdout_ik14": int(len(hik)),
             "n_holdout_mols": int(len(hm)), "n_holdout_skeletons": int(hm["skeleton"].notna().sum()),
@@ -208,8 +210,6 @@ def _part_dirs(specs: list[str]) -> list[Path]:
 
 
 def stage_merge(args: argparse.Namespace, cfg: Config) -> dict:
-    from casmi import generate as gen
-
     t0 = time.time()
     parts = _part_dirs(args.parts)
     out = paths.ensure_dir(args.out or va.va_dir())
@@ -217,16 +217,22 @@ def stage_merge(args: argparse.Namespace, cfg: Config) -> dict:
         old.unlink()
     infos = [json.loads((p / "build_info.json").read_text()) for p in parts]
     filt = None
-    if args.min_n_seeds > 1 or args.drop_rules:
-        drop = {gen.RULE_IDS[r] for r in args.drop_rules}
+    inputs = Path(args.inputs or INPUTS)
+    rule_ids = {r.id: i for i, r in enumerate(va.va_rules())}
+    if args.min_n_seeds > 1 or args.drop_rules or args.drop_sources:
+        drop = {rule_ids[r] for r in args.drop_rules}
+        src = pd.read_parquet(inputs / "seeds.parquet", columns=["seed_id", "source"])
+        bad_seed = np.zeros(int(src["seed_id"].max()) + 1, bool)
+        bad_seed[src.loc[src["source"].isin(set(args.drop_sources)), "seed_id"].to_numpy()] = True
 
         def filt(t: pa.Table) -> np.ndarray:  # noqa: F811
             ok = t.column("n_seeds").to_numpy() >= args.min_n_seeds
             if drop:
                 ok &= ~np.isin(t.column("rule").to_numpy(), list(drop))
+            if args.drop_sources:  # provenance is the preferred seed: dropped only if no other source made it
+                ok &= ~bad_seed[t.column("seed_id").to_numpy()]
             return ok
     res = va.merge_parts(parts, out, row_filter=filt)
-    inputs = Path(args.inputs or INPUTS)
     shutil.copyfile(inputs / "seeds.parquet", out / "seeds.parquet")
     hit_tabs = [pq.read_table(p / "holdout_hits.parquet") for p in parts if (p / "holdout_hits.parquet").exists()]
     hits_out = Path(args.hits_out) if args.hits_out else (out.parent / "va_holdout_hits.parquet")
@@ -235,7 +241,7 @@ def stage_merge(args: argparse.Namespace, cfg: Config) -> dict:
         ht = ht.sort_values(["mkey", "ik14", "seed_id", "rule"], kind="mergesort").reset_index(drop=True)
         paths.ensure_dir(hits_out.parent)
         ht.to_parquet(hits_out, index=False)
-    names = [r.id for r in gen.RULES]
+    names = [r.id for r in va.va_rules()]
     stats = {}
     for k in ("n_raw", "n_products", "n_np", "n_pubchem", "n_train", "n_novel"):
         stats[k] = [int(sum(i["rule_stats"][k][j] for i in infos)) for j in range(len(names))]
@@ -255,9 +261,11 @@ def stage_merge(args: argparse.Namespace, cfg: Config) -> dict:
         "n_rows_before_merge": res["n_rows_before_merge"], "total_bytes": res["bytes"],
         "n_shards": len(shards), "shards": {p.name: res["rows_per_bucket"].get(int(p.stem.split("_")[1]), 0)
                                             for p in shards},
-        "filter": {"min_n_seeds": args.min_n_seeds, "drop_rules": list(args.drop_rules)},
+        "filter": {"min_n_seeds": args.min_n_seeds, "drop_rules": list(args.drop_rules),
+                   "drop_sources": list(args.drop_sources)},
         "n_seeds_hist": {str(k): int(v) for k, v in zip(*np.unique(np.minimum(ns, 10), return_counts=True))},
-        "rules": [{"code": i, "id": r.id, "family": r.family, "delta": r.delta_formula} for i, r in enumerate(gen.RULES)],
+        "rules": [{"code": i, "id": r.id, "family": r.family, "delta": r.delta_formula}
+                  for i, r in enumerate(va.va_rules())],
         "rule_stats": stats,
         "builds": [{k: i.get(k) for k in ("shard", "n_shards", "n_seeds_input", "n_seeds_done", "n_seeds_failed",
                                           "n_seeds_cut", "n_products", "n_unique_novel", "n_hits", "wall_seconds",
@@ -366,6 +374,254 @@ def stage_reach(args: argparse.Namespace, cfg: Config) -> dict:
 
 
 # --------------------------------------------------------------------------------------
+# valpack (local), windows (Kaggle): scored candidate windows of the validation molecules
+# --------------------------------------------------------------------------------------
+
+VALPACK = paths.PROCESSED / "va" / "valpack"
+N_ANALOGS = 20
+WIN_COLUMNS_DB = ("ik14", "smiles", "formula", "mono_mass", "ppm_err", "tier", "in_np", "in_pubchem",
+                  "np_row", "pmid_count", "pubmed_count", "sid_count", "n_cids", "synonym_count",
+                  "n_vendors", "coconut_np_likeness")
+
+
+def stage_valpack(args: argparse.Namespace, cfg: Config) -> dict:
+    """Molecules, queries and analog lists for the windows kernels (dataset casmi-va-val).
+    scope "all" (tiers np, pubchem, va): the fast-panel NP-TIMS + NP-OTHER molecules;
+    scope "va" (tier va only): the other NP-OTHER molecules and the fast SYN-TIMS ones."""
+    from casmi import validation as V
+    from casmi.splits import load_holdout_v2
+
+    out = paths.ensure_dir(args.out or VALPACK)
+    attrs = V.v2_attributes(load_holdout_v2())
+    tk = pd.read_parquet(V.validation_dir() / "truth_keys.parquet")
+    tk = dict(zip(tk["mkey"].astype(str), tk["db_ik14"].fillna("").astype(str)))
+    mols, info = [], {}
+    for s in ("NP-TIMS", "NP-OTHER", "SYN-TIMS"):
+        q, t = V.load_queries(s)
+        a = attrs.reindex(t["mkey"].astype(str))
+        fast = a["fast"].fillna(False).astype(bool).to_numpy()
+        if s == "SYN-TIMS":
+            keep = fast
+        else:
+            keep = np.ones(len(t), bool)
+        t = t[keep].copy()
+        t["fast"] = fast[keep]
+        t["scope"] = np.where(t["fast"] & (s != "SYN-TIMS"), "all", "va")
+        t["truth_ik14"] = [";".join(sorted(set(str(g).split(";")) | set(x for x in tk.get(str(m), "").split(";") if x)))
+                           for g, m in zip(t["ik14_group"], t["mkey"])]
+        cols = ["molecule_id", "set", "fold", "mkey", "ik14", "ik14_group", "truth_ik14", "smiles", "formula",
+                "mono_mass", "fast", "scope", "pubmed_count", "in_np", "in_pubchem"]
+        mols.append(t[cols])
+        slug = V.set_slug(s)
+        q[q["molecule_id"].isin(set(t["molecule_id"]))].to_parquet(out / f"queries_{slug}.parquet", index=False)
+        hf = paths.PROCESSED / "analogs" / f"hits_v1_{slug}_C2.parquet"
+        if hf.exists():
+            h = pd.read_parquet(hf, columns=["molecule_id", "hit_rank", "ik14", "smiles", "sim", "n_matched"])
+            h = h[h["molecule_id"].isin(set(t["molecule_id"])) & (h["hit_rank"] <= N_ANALOGS)]
+            h.sort_values(["molecule_id", "hit_rank"], kind="mergesort").to_parquet(out / f"analogs_{slug}.parquet",
+                                                                                   index=False)
+        info[s] = {"n": int(len(t)), "all": int((t["scope"] == "all").sum())}
+    m = pd.concat(mols, ignore_index=True)
+    m.to_parquet(out / "molecules.parquet", index=False)
+    (out / "valpack_info.json").write_text(json.dumps(info, indent=1) + "\n")
+    log.info("valpack: %s", info)
+    return info
+
+
+def _shortlist(df: pd.DataFrame, keep: int) -> np.ndarray:
+    """Rows kept per molecule window (union of top lists; see docs/R13_VA.md)."""
+    n = len(df)
+    sel = np.zeros(n, bool)
+    va_ = (df["tier"].astype(str) == "va").to_numpy()
+    db_ = ~va_
+
+    def top(score: np.ndarray, mask: np.ndarray, k: int) -> None:
+        idx = np.flatnonzero(mask & np.isfinite(score))
+        if len(idx):
+            sel[idx[np.argsort(-score[idx], kind="stable")[:k]]] = True
+
+    for c, k in (("enc_con", keep), ("enc_fpcos", keep), ("enc_bern", keep * 2 // 3)):
+        sc = df[c].to_numpy(np.float64)
+        top(sc, np.ones(n, bool), k)
+        top(sc, va_, keep * 2 // 3)
+    top(pd.to_numeric(df["va_n_seeds"], errors="coerce").to_numpy(np.float64), va_, 30)
+    top(pd.to_numeric(df["pmid_count"], errors="coerce").to_numpy(np.float64), db_, 50)
+    sel |= df["is_truth"].to_numpy(bool)
+    return sel
+
+
+def stage_windows(args: argparse.Namespace, cfg: Config) -> dict:
+    """Scored candidate windows (Kaggle CPU kernel; module docstring of docs/R13_VA.md):
+    per validation molecule, every candidate within cfg.mass_tol_ppm of the query mass M
+    (tiers by scope), plus truth structures that an allowed seed makes (hit table), with
+    encoder scores (con, fpcos, bern), Tanimoto to the truth and to the top analogs, then a
+    shortlist. Writes windows_<shard>.parquet and windows_mols_<shard>.parquet."""
+    from casmi import chem, db as cdb, encoder as enc
+    from casmi.io import mass_tables
+    from casmi.validation import set_slug
+
+    t0 = time.time()
+    vp = Path(args.valpack or VALPACK)
+    out = paths.ensure_dir(args.out)
+    mols = pd.read_parquet(vp / "molecules.parquet")
+    mols = mols.sort_values(["set", "molecule_id"], kind="mergesort").reset_index(drop=True)
+    mols = mols[(np.arange(len(mols)) % args.n_shards) == args.shard]
+    if args.scope:
+        mols = mols[mols["scope"].isin(args.scope.split(","))]
+    if args.max_mol:
+        mols = mols.iloc[:args.max_mol]
+    hits = pd.read_parquet(args.hits)
+    hits_by_mkey = {k: g for k, g in hits.groupby(hits["mkey"].astype(str))}
+    dbh = cdb.CandidateDB(np_path=Path(args.np_dir) / "np.parquet" if args.np_dir else None,
+                          pubchem_dir=Path(args.pubchem_dir) if args.pubchem_dir else None, cfg=cfg)
+    dbh.va_path = Path(args.va_dir)
+    model = enc.EncoderModel.load(args.encoder, "cpu")
+    import torch
+
+    torch.set_num_threads(max(1, va.worker_count(args.n_jobs)))
+    fp_cache: dict[str, np.ndarray] = {}
+
+    def fps_of(smiles: list[str]) -> tuple[np.ndarray, np.ndarray]:
+        todo = sorted({s for s in smiles if s not in fp_cache})
+        if todo:
+            if len(fp_cache) > 3_000_000:
+                fp_cache.clear()
+            f, ok = chem.morgan_fps(todo, cfg, n_jobs=va.worker_count(args.n_jobs))
+            for s_, row, o in zip(todo, f, ok):
+                fp_cache[s_] = row if o else None
+        packed = np.zeros((len(smiles), 512), np.uint8)
+        ok = np.zeros(len(smiles), bool)
+        for i, s_ in enumerate(smiles):
+            v = fp_cache.get(s_)
+            if v is not None:
+                packed[i] = v
+                ok[i] = True
+        return packed, ok
+
+    parts, mstats = [], []
+    n_done = 0
+    for set_name, ms in mols.groupby("set", sort=True):
+        slug = set_slug(set_name)
+        q = pd.read_parquet(vp / f"queries_{slug}.parquet")
+        q = q[q["molecule_id"].isin(set(ms["molecule_id"]))].reset_index(drop=True)
+        mt = mass_tables(q, cfg)[0]
+        M = dict(zip(mt["molecule_id"].astype(str), mt["M"].astype(float)))
+        e = model.encode_frame(q, cfg, mt)
+        erow = {m: i for i, m in enumerate(e["molecule_id"])}
+        an_p = vp / f"analogs_{slug}.parquet"
+        an = {k: g for k, g in pd.read_parquet(an_p).groupby("molecule_id")} if an_p.exists() else {}
+        ms = ms.assign(M=[M.get(str(m), np.nan) for m in ms["molecule_id"]]).sort_values("M", kind="mergesort")
+        for scope, mss in ms.groupby("scope", sort=True):
+            tiers = ("np", "pubchem", "va") if scope == "all" else ("va",)
+            for a0 in range(0, len(mss), args.batch):
+                b = mss.iloc[a0:a0 + args.batch]
+                b = b[np.isfinite(b["M"].to_numpy())]
+                if not len(b):
+                    continue
+                r = dbh.lookup_batch(b["M"].to_numpy(np.float64), tol_ppm=cfg.mass_tol_ppm, tiers=tiers,
+                                     keys=list(b["molecule_id"].astype(str)))
+                for row in b.itertuples(index=False):
+                    mid = str(row.molecule_id)
+                    w = r[r["query"].astype(str) == mid].reset_index(drop=True)
+                    truth = set(str(row.truth_ik14).split(";")) | {str(row.ik14)}
+                    h = hits_by_mkey.get(str(row.mkey))
+                    hit_seeds: dict[str, list[int]] = {}
+                    extra = []
+                    if h is not None:
+                        for ik, g in h.groupby(h["ik14"].astype(str)):
+                            hit_seeds[ik] = sorted(set(int(x) for x in g["seed_id"]))
+                            truth.add(ik)
+                            if not (w["ik14"].astype(str) == ik).any():
+                                extra.append({"ik14": ik, "smiles": str(g["smiles"].iloc[0]), "tier": "va",
+                                              "formula": row.formula, "mono_mass": float(row.mono_mass)})
+                    if extra:
+                        ex = pd.DataFrame(extra)
+                        ex["ppm_err"] = (ex["mono_mass"] - row.M) / row.M * 1e6
+                        w = pd.concat([w, ex], ignore_index=True)
+                    w["from_hit"] = np.r_[np.zeros(len(w) - len(extra), bool), np.ones(len(extra), bool)]
+                    if not len(w):
+                        mstats.append({"molecule_id": mid, "set": set_name, "scope": scope, "M": row.M, "n_window": 0})
+                        continue
+                    w["is_truth"] = w["ik14"].astype(str).isin(truth).to_numpy()
+                    w["hit_seeds"] = [";".join(map(str, hit_seeds.get(str(k), []))) for k in w["ik14"]]
+                    tier = w["tier"].astype(str).to_numpy()
+                    packed = np.zeros((len(w), 512), np.uint8)
+                    ok = np.zeros(len(w), bool)
+                    npr = pd.to_numeric(w.get("np_row"), errors="coerce").fillna(-1).to_numpy(np.int64) \
+                        if "np_row" in w else np.full(len(w), -1)
+                    has = (npr >= 0) & (tier == "np")
+                    if has.any():
+                        packed[has] = dbh.np_fingerprints(npr[has])
+                        ok[has] = True
+                    if (~has).any():
+                        f, o = fps_of(w.loc[~has, "smiles"].astype(str).tolist())
+                        packed[~has] = f
+                        ok[~has] = o
+                    i = erow.get(mid)
+                    if i is None:
+                        continue
+                    emb = model.embed_candidates(packed)
+                    sc = model.score(e["z"][i], e["proba"][i], packed, cfg, emb)
+                    for k_ in ("con", "fpcos", "bern"):
+                        v = np.asarray(sc.get(k_, np.full(len(w), np.nan)), np.float64)
+                        v[~ok] = np.nan
+                        w[f"enc_{k_}"] = v
+                    tf, tok = fps_of([str(row.smiles)])
+                    w["tan_truth"] = chem.tanimoto(tf[0], packed) if tok[0] else np.nan
+                    ag = an.get(mid)
+                    if ag is not None and len(ag):
+                        af, aok = fps_of(ag["smiles"].astype(str).tolist())
+                        T = np.stack([chem.tanimoto(af[j], packed) if aok[j] else np.zeros(len(w), np.float32)
+                                      for j in range(len(ag))], axis=1)
+                        w["an_tan"] = list(np.round(T * 250).astype(np.uint8))   # Tanimoto = value / 250
+                    else:
+                        w["an_tan"] = [np.zeros(0, np.uint8)] * len(w)
+                    w["fp_ok"] = ok
+                    for k_ in ("con", "fpcos", "bern"):
+                        v = w[f"enc_{k_}"].to_numpy(np.float64)
+                        w[f"enc_{k_}_rank_all"] = pd.Series(-v).rank(method="min").to_numpy()
+                        vv = np.where(tier == "va", v, np.nan)
+                        w[f"enc_{k_}_rank_va"] = pd.Series(-vv).rank(method="min").to_numpy()
+                    narrow = (w["ppm_err"].to_numpy(np.float64) >= -3.0) & (w["ppm_err"].to_numpy(np.float64) <= 4.6)
+                    st = {"molecule_id": mid, "set": set_name, "scope": scope, "M": row.M, "n_window": int(len(w)),
+                          "truth_ppm": float((row.mono_mass - row.M) / row.M * 1e6)}
+                    for tname in ("np", "pubchem", "va"):
+                        st[f"n_{tname}"] = int((tier == tname).sum())
+                        st[f"n_{tname}_narrow"] = int(((tier == tname) & narrow).sum())
+                    st["n_truth_rows"] = int(w["is_truth"].sum())
+                    keep = _shortlist(w, args.keep)
+                    cols = [c for c in (*WIN_COLUMNS_DB, *va.LOOKUP_COLUMNS) if c in w.columns]
+                    sw = w.loc[keep, cols + ["from_hit", "is_truth", "hit_seeds", "fp_ok", "enc_con", "enc_fpcos",
+                                             "enc_bern", "enc_con_rank_all", "enc_fpcos_rank_all", "enc_bern_rank_all",
+                                             "enc_con_rank_va", "enc_fpcos_rank_va", "enc_bern_rank_va",
+                                             "tan_truth", "an_tan"]].copy()
+                    sw.insert(0, "molecule_id", mid)
+                    sw.insert(0, "set", set_name)
+                    sw.insert(2, "scope", scope)
+                    sw.insert(3, "query_mass", row.M)
+                    parts.append(sw)
+                    mstats.append(st)
+                    n_done += 1
+                dbh.release()
+                log.info("windows: %d/%d molecules, %d rows kept, fp cache %d, %.0f s", n_done, len(mols),
+                         sum(len(x) for x in parts), len(fp_cache), time.time() - t0)
+                if args.budget_h and time.time() - t0 > args.budget_h * 3600:
+                    break
+    W = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
+    for c in W.columns:
+        if W[c].dtype == object and c not in ("an_tan",):
+            W[c] = W[c].astype("string")
+    tbl = pa.Table.from_pandas(W, preserve_index=False)
+    pq.write_table(tbl, out / f"windows_{args.shard}.parquet", compression="zstd")
+    pd.DataFrame(mstats).to_parquet(out / f"windows_mols_{args.shard}.parquet", index=False)
+    info = {"shard": args.shard, "n_shards": args.n_shards, "n_molecules": n_done, "n_rows": int(len(W)),
+            "seconds": round(time.time() - t0, 1)}
+    (out / f"windows_info_{args.shard}.json").write_text(json.dumps(info, indent=1) + "\n")
+    log.info("windows done: %s", info)
+    return info
+
+
+# --------------------------------------------------------------------------------------
 # dry run, jobs
 # --------------------------------------------------------------------------------------
 
@@ -383,7 +639,8 @@ def stage_dryrun(args: argparse.Namespace, cfg: Config) -> dict:
                            keep_keys=False)
     info = stage_build(b, cfg)
     m = argparse.Namespace(parts=[str(scratch / "part0")], inputs=str(INPUTS), out=str(scratch / "va"),
-                           hits_out=str(scratch / "va_holdout_hits.parquet"), min_n_seeds=1, drop_rules=[])
+                           hits_out=str(scratch / "va_holdout_hits.parquet"), min_n_seeds=1, drop_rules=[],
+                           drop_sources=[])
     idx = stage_merge(m, cfg)
     d = cdb.CandidateDB(cfg=cfg)
     d.va_path = scratch / "va"
@@ -424,7 +681,8 @@ def stage_jobs(args: argparse.Namespace, cfg: Config) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("stage", choices=("inputs", "build", "merge", "reach", "dryrun", "jobs"))
+    p.add_argument("stage", choices=("inputs", "build", "merge", "reach", "dryrun", "jobs", "valpack", "windows",
+                                     "pools"))
     p.add_argument("--config", default=None, help="configs/<name>.yaml (default: Config defaults)")
     p.add_argument("--out", default=None)
     p.add_argument("--inputs", default=None, help="va_inputs directory (default data/processed/va_inputs)")
@@ -442,6 +700,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--hits-out", default=None)
     p.add_argument("--min-n-seeds", type=int, default=1, help="merge: plausibility filter on n_seeds")
     p.add_argument("--drop-rules", nargs="*", default=[], help="merge: rule ids to leave out")
+    p.add_argument("--drop-sources", nargs="*", default=[],
+                   help="merge: leave out rows whose preferred seed has this source (e.g. train_x)")
+    p.add_argument("--all-train", action="store_true", help="inputs: also seed every other train structure")
     p.add_argument("--cells", default="C3h,C3e")
     p.add_argument("--sets", default="NP-TIMS,NP-OTHER")
     p.add_argument("--panel", default="full", choices=("fast", "full"))
@@ -459,6 +720,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--slug-prefix", default="casmi-va-build")
     p.add_argument("--timeout-hours", type=float, default=12.0)
     p.add_argument("--merge", action="store_true", help="jobs: push the merge kernel instead")
+    p.add_argument("--valpack", default=None, help="windows: valpack directory")
+    p.add_argument("--np-dir", default=None, help="windows: NP tier directory (np.parquet, np_fp.npy)")
+    p.add_argument("--encoder", default=None, help="windows: encoder checkpoint (.pt)")
+    p.add_argument("--scope", default="", help="windows: only these scopes (all, va)")
+    p.add_argument("--batch", type=int, default=20, help="windows: molecules per lookup batch")
+    p.add_argument("--keep", type=int, default=150, help="windows: shortlist depth per score")
     args = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     cfg = load_config(args.config) if args.config else Config()
@@ -472,6 +739,12 @@ def main(argv: list[str] | None = None) -> int:
         stage_merge(args, cfg)
     elif args.stage == "reach":
         stage_reach(args, cfg)
+    elif args.stage == "valpack":
+        stage_valpack(args, cfg)
+    elif args.stage == "windows":
+        stage_windows(args, cfg)
+    elif args.stage == "pools":
+        stage_pools(args, cfg)
     elif args.stage == "dryrun":
         print(json.dumps(stage_dryrun(args, cfg), indent=1))
     elif args.stage == "jobs":

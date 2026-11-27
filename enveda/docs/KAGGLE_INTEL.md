@@ -345,3 +345,215 @@ All calls go to `https://www.kaggle.com` with the dummy Basic header (the proxy 
 | dataset files and versions | `GET /api/v1/datasets/list/<owner>/<slug>`, `POST /api/v1/datasets.DatasetApiService/GetDataset {"ownerSlug", "datasetSlug"}`; single file: `POST .../DownloadDataset {"ownerSlug", "datasetSlug", "fileName"}` then GET the redirect |
 | forum topics (20 per page) | `POST /api/i/discussions.DiscussionsService/GetTopicListByForumId {"forumId": 11293906, "page": N}` |
 | one topic with comments | `POST /api/i/discussions.DiscussionsService/GetForumTopicById {"forumTopicId": id, "includeComments": true}` |
+
+## 11. 2026-11-27 delta
+
+Gathered 2026-11-27 18:15 to 19:30 UTC with the same calls as section 10: full leaderboard download (6,129 teams),
+`ListKernels` (803 notebooks, by score and by date), 37 more notebooks pulled into
+`data/external/kaggle_notebooks/` (69 in total; the decoded virtual-tier sources are in the session scratchpad),
+metadata of 10 new datasets, the public output log of two full 400-molecule runs of the current public pipeline
+(`nikitayagodintsev/casmi26-v5-aglycone-rescue-763aa6` and `-v6-multiview-retrieval-b89d14`, which run every stage in
+the commit), the forum (180 topics listed, about 15 new ones read), GitHub, web and the arXiv API.
+
+### 11.1 Board
+
+| rank | score | | rank | score |
+|---|---|---|---|---|
+| 1 | 0.562 | | 50 | 0.516 |
+| 2 | 0.554 | | 100 | 0.513 |
+| 3 | 0.551 | | 306 (silver line, 5 %) | 0.509 |
+| 5 | 0.546 | | 612 (bronze line, 10 %) | 0.509 |
+| 10 | 0.532 | | 1,000 | 0.509 |
+| 22 (gold line, 10 + 0.2 %) | 0.522 | | 1,500 / 2,000 | 0.495 / 0.487 |
+
+- 895 teams sit at exactly 0.509 (the virtual-tier notebook), 157 still at 0.495. Above 0.509: 193 teams (125 in
+  [0.510, 0.515), 38 in [0.515, 0.520), 20 in [0.520, 0.530), 10 at 0.530 or more). Silver and bronze lines are both
+  the public notebook, as on 11-20; the gold line moved 0.507 -> 0.522 in a week.
+- Leaders since 11-20: pjmathematician 0.515 -> 0.562 (+0.047 with 35 submissions, solo), Shehab Alshehabi 0.552 ->
+  0.554, Legends 0.515 -> 0.551 (+0.036, five members, probably a merger), Johnny Lee new at 0.548 (149 submissions),
+  democat 0.540 -> 0.546, Oleksandr Parfionov 0.537 -> 0.543, Savko 0.532 -> 0.537. Leader minus best public
+  notebook: 0.052 (it was 0.057).
+- Us: rank 1,601 at 0.495 (3 submissions).
+
+### 11.2 What the 0.510 public line does that the 0.495 did not
+
+Each row is one public-board submission reported by its author on top of the row above (about 125 molecules, so each
+step is one or two molecules; reruns of the same code vary by about 0.002).
+
+| step | notebook | change | LB |
+|---|---|---|---|
+| 0 | taeyangg4 0.495 | section 2 | 0.495 |
+| 1 | goodpjw2008 `enveda-casmi-stack-aprior-uniq-lb-0-498` | APRIOR: four LightGBM classifiers trained in the notebook on 60k enveda-180 structures (Morgan counts, 22 acid/base SMARTS, 11 descriptors) predict which adducts a structure is recorded with; ranks 2-25 re-sorted by `-1.5 ln(rank) + 0.5 loglik(observed adduct pattern)`. UNIQ 1.1: a structure may be rank 1 of only one test molecule (winner by train-spectrum cosine, else FPNet margin; losers move it to rank 2). ExtLib checks: InChIKey14 identity, 15 ppm exact-mass gate, rank-2 hedge for cosine 0.72-0.80 | 0.498 |
+| 2 | alexchilton arm | APRIOR may change rank 1 (`_AP_KEEP1 = False`) | 0.499 |
+| 3 | omerfarukmerey | FR 3-25 after the P5 tail instead of before | 0.500 |
+| 4 | goodpjw2008 E180X | enveda-180 structures not in COCONUT/LOTUS/NPAtlas go to the end of the list (rank 1 included); other train-only non-NPs to the end of ranks 2-25 | 0.501 |
+| 5 | alexchilton arm | `_AP_KEEP1 = False` on step 4 | 0.505 |
+| 6 | kozykappa `casmi26-lb-0-505` | NPX: LightGBM p(natural product), 25k NP-table structures vs 25k enveda-180 synthetics, stereo-free Morgan counts + 19 descriptors; ranks 2-25 by `-1.5 ln r + 0.35 clip(logit p, -4, 4)`; rank 1 swapped only when the leader has p < 0.02 and is in no NP table while a table NP with p > 0.6 sits at ranks 2-5; gated on held-out AUC >= 0.9 and median p >= 0.6 on the 250 np-examples | 0.505 (+0.004 on 0.501) |
+| 7 | ishankarnick `casmi26-lb-0-509-47-7m-virtual-natural-products` | virtual natural-product (VT) tier, section 11.3 | 0.509 (+0.004) |
+| 8 | koushikrudra `lb-0-51-casmi2-kmax-1` | VT `kmax` 10 -> 1 | 0.510 (+0.001) |
+
+In short: +0.009 came from priors that push synthetic-looking (enveda-180-like, non-NP) structures down or let a
+prior touch rank 1 (APRIOR, E180X, NPX, keep1 off), +0.004 to +0.005 from one new candidate source (VT), and +0.002
+from tail ordering. Nothing new touches the 0.465 base. The VT tier was worth more on weaker bases (+0.008 on the
+0.492 lineage, +0.002 on 0.495, +0.001 on 0.500, +0.004 on 0.505), i.e. at the noise floor.
+
+### 11.3 Virtual natural products (VT tier)
+
+- Generation: dataset `ishankarnick/casmi26-vt0` (4.54 GB, CC BY-NC-SA, built 2026-11-10): 47.7M structures, every
+  single-step product of the 45 transforms of Engine 1's `derive.py` (methyl, hydroxyl, acetyl on or off, a sugar on
+  or off, one double bond more or less, ...) applied to all 710,701 pool structures (train + COCONUT + LOTUS), pool
+  members removed. Mass-sorted `vt_mass/vt_off/vt_smiles.npy`, `vt_npar` (number of parents giving the row),
+  `vt_tfmask` (transform bitmask), `vt_pc` (row is also a PubChem compound). The enumeration script is not published.
+- Learned route prior: `ishankarnick/casmi26-vtlp` `vt_lp_e1.npy`, one float16 logit per row ("is this derivative a
+  real, reported structure"), mean of a GBM and three MLP seeds trained leave-one-out on the pool (positives: products
+  that are themselves pool structures). No training code published.
+- Scoring per molecule (code embedded as `vt_core.py`, `vt_runner.py`): rows within -3 to +4.6 ppm of the neutral mass
+  (visible test: median 1,596, mean 2,574, max 12,102 rows); FPNet logits (v3-models A + B + fold-safe fold 0, x1.5,
+  the PubChem channel's bank) dotted with each row's selected-bit fingerprint, z-normalised inside the window, plus
+  0.25 x route prior; best 50 rows whose metric key is not a pool key are kept; the best 40 are re-ordered by
+  `s + 0.125 z(bgunshui scorer v2) + 0.375 z(ishankarnick scorer x1full)` (both are the sanpier/bgunshui
+  spectrum-candidate architecture).
+- Merge (`VT_RULE`, mode `score`): VT candidate j goes in front of pipeline answer i when `s_j > z_i + c`, where `z_i`
+  is the pipeline answer's FPNet score normalised with the same window mean and sd; margin `c1 = 1.5` for rank 1,
+  `c = 1.0` below; at most `kmax` such inserts; then `fill [3, 8]` puts the next 8 VT candidates at ranks 3-10, below
+  the pipeline's own ranks 1-2. "kmax1" (koushikrudra, +0.001) allows one margin insert per molecule and sends the
+  rest to the fill block. "VT margin 1.25" is `c1` 1.5 -> 1.25 (xinghe0124 `vt-c1-125`: 0.509, no change; the
+  jtheyogi "0.515" notebook also sets `fill [2, 10]` and a third scorer and is unscored).
+- Gate (`strat: notrestpos`): only molecules with library_max >= 0.825, an ExtLib rank-1 change, or any negative-mode
+  spectrum. The complement ("weak group": positive-only, no library match >= 0.825, no ExtLib change) holds 0.127 of
+  the 0.500 score; reversing its lists cost 0.121, so there the answer is at rank 1 or not in the list at all, and
+  every VT probe in that group (tier top 25, neighbour order, LOTUS taxonomy prior, DreaMS analogs) scored 0.000.
+- Sensitivity (one submission each, displayed best): c1 1.0 / 1.25 / c 0.6 / route-prior weight 0.5 / adduct-aware
+  margins / third scorer: all 0.508-0.509; margins lowered with APRIOR 0.65: 0.505; scores normalised at pool scale
+  instead of per window: 0.392 (-0.117); lead-gap rule: 0.464. The tier is safe only with its per-window z and big
+  rank-1 margin.
+- Cost: 1,867 s for 400 visible molecules (229 s FPNet logits on CPU, 1,615 s tier scoring with 4 workers).
+- Status: class 3 "by definition need[s] to be found by de novo generation (not database retrieval)" (host,
+  761105, 11-23); whether an offline-enumerated derivative table counts as de novo is unanswered (761952). Whether the
+  VT tables are eligible without a published generator is unanswered (762314 Q6).
+
+### 11.4 Other new public techniques
+
+| technique | notebook(s) | what it is | public effect |
+|---|---|---|---|
+| NPF | kozykappa `casmi26-0510-kmax1-plus-npf`, xinghe0124 `npf38/46` | biosynthetic-family prior: family share among the 250 np-examples over share in the NP table, LightGBM multiclass p(family) for non-table candidates; ranks 2-25 by `-1.5 ln r + 0.35 ln sum_k p_k ratio_k` | 0 to -0.003 |
+| extlib2 | `nakhun/casmi26-extlib2` (11-12, licence Other) | 490,840 spectra / 62,782 structures: GNPS2 `ALL_GNPS_NO_PROPOGATED` (432k), MassBank 2026.11 (44k), MSnLib NP sets (14k); used by an adduct-aware neutral-mass overlay (TAU 0.78, K 3) | unscored (switched off in the mathleteutd/pablodiegoo notebooks; jtheyogi 0.512 claim unscored); offline on the np-examples: cosine >= 0.80 hits 186/202 correct |
+| dual-neural physical isomer | ozertuu, pablodiegoo, jtheyogi | the v1 + v80 50/50 neural ensemble and the frag_rescore check, already in the 0.480+ base; these notebooks add simulated figures and "hotness keepalive" commits | 0 (their 0.509 is the VT base) |
+| refs prior (REFX) | xinghe0124 `refx-refs-prior-on-0-509` | log1p(LOTUS/NPAtlas reference count), z within list, ranks 2-25, lambda 0.25; panel +0.005 | -0.006 (0.503) |
+| enumfp | xinghe0124 `enumfp`, `npf51-enum` | in-notebook single-step enumeration from up to 20 list parents within 10 ppm, FP-scored | -0.011 (0.498) |
+| why your CV lies | muhakabartay | own CPU pipeline (0.289): "studied compound" features gain offline and lose on the board (0.904 offline / 0.219 LB with priors vs 0.806 / 0.289 without); ordinal-tie rank features leak the prior (0.15 of a disjoint-check MRR came through ties); a PubChem-scale tier not seen by the ranker in training cost -0.060; a wider FP MLP gained +0.054 FP-only MRR and 0 on the board; every post-ranker finishing step -0.006 to +0.002 | analysis |
+| where the MRR comes from | bytetraveller | own CV with a 642,848-structure pool: class 1 0.874, class 2 0.547, class 3 0.000 by construction; own pipeline 0.490 CV vs 0.259 LB (recall, not ranking); reached 0.509 with the public stack + a transductive rerank | analysis |
+| balanced acquisition | dennis6886 | NPX tail weight x0.75 for candidates in no table | 0 (0.509) |
+| multi-stage retrieval | raunakdey07 | the stack restructured with four neural scorers everywhere and the VT tier fed by the network | -0.021 (0.488) |
+| aglycone rescue, multiview retrieval | nikitayagodintsev v5 / v6 | own retrieval model (code in outputs) over a 128-hypothesis beam; changed 0 lists on the visible test | 0.509 |
+| public-inference v4 final | heliosli | 0.508 with six datasets that are no longer public | not reproducible |
+
+New public datasets and models: `ishankarnick/casmi26-vt0` (4.54 GB), `ishankarnick/casmi26-vtlp` (0.29 GB),
+`ishankarnick/casmi-scorer-x1full` (sanpier kit, 210 epochs on train only; config and loss curve, the run notebook is
+gone), `bgunshui/casmi26-scorer-v2-model` (config only, licence unknown), `nakhun/casmi26-extlib2` (0.13 GB),
+`prvsiyan/casmi26-self-trained-scorer-seeds` (two scorer seeds with model and feature code),
+`n10705013/casmi26-npclass-sidecar` (NPClassifier labels of the candidate universe),
+`nikitayagodintsev/casmi26-multiview-retrieval-weights-b89d14`, `pablodiegoo/casmi26-forensic-shift-and-difficulty-priors`
+(CC0 per-molecule features of the visible test).
+
+### 11.5 Host rulings since 11-20
+
+- 11-22 (748882, 750330): public checkpoints may be used; "Bit-identical reproducibility is not required if the
+  solution can be reproduced within a reasonable performance delta"; participants remain responsible for training
+  code and permitted data. "One submission being disqualified does not automatically disqualify the other."
+- 11-23 (761105): class 3 must be found by de novo generation; MassSpecGym-trained ICEBERG/GLACIER remain allowed
+  despite NIST-imputed collision energies. 11-23 (760387): LLMs not provenanced to their data are not reproducible.
+- Open: 762314 (per-file eligibility of the 0.509 inputs, including the VT tables), 761952 (offline derivative table
+  as de novo), 762228 (MIST augmented checkpoint). ICEBERG PubChem atlas: allowed as library and as training data
+  (11-17), with the retrieval code.
+
+### 11.6 What the leaders do
+
+No member of a top-30 team has a public notebook in this competition, a GitHub repository we could find, or a
+method post; the only top-20 forum author is istinetz (rank 17), asking whether a fine-tuned small open LLM
+(Qwen 0.8B) would be legal (760387). The shiferaxa/casmi26 public log ends on 2026-10-12 (it records that pinning the
+author's Docker image moved a fork from 0.378 to 0.415). New arXiv work: 2611.28096 (11-17, MassSpecGym v1.5 audit:
+mass-feasibility features help Recall@1; a training-mean spectrum keeps 13.75 % Recall@1, i.e. candidate priors carry
+much of the signal), 2611.03308 (11-02, LLM agents need de novo generators for undocumented analytes: 2 % -> 38 %
+top-1 out of distribution), 2610.23617 GEMS (learned formula-preserving bond edits from near-miss candidates).
+
+What the evidence supports, by inference only: (1) two teams gained +0.036 and +0.047 in the week the VT tier went
+public, more than the whole public climb since 11-20, and the public stack's tuning arms are flat, so the leaders'
+edge is a recall lever, not tuning. (2) The weak group (no library match, positive mode) holds about a quarter of
+the public score with answers "at rank 1 or missing", so new structures that reach that group (better PubChem-isomer
+selection than the PubChem channel's 25 fixed slots, or generated class-3 structures) are the remaining head-room;
+the VT tier never helped there. (3) Rank-1 decisions are still gated by hand in public; the leaders probably have a
+learned rank-1 model over all channels trained on held-out natural products.
+
+### 11.7 Techniques we still lack, ranked (gain on the public board if added to the fork; bar +0.010)
+
+| # | technique | expected gain | clears +0.010? |
+|---|---|---|---|
+| 1 | Weak-group recall channel: our PubChem tier (90.7M) and 854k NP tier ranked by FPNet z + our documentation prior + our contrastive encoder + MetFrag-lite, inserted by a VT-style per-window margin only into weak-group lists (rank 1 needs a large margin, else ranks 2-5) | +0.000 to +0.015 | possibly; the only lever aimed at the 0.127 group |
+| 2 | ICEBERG PubChem atlas cosine (predicted vs query spectrum) as an isomer discriminator for PubChem-channel and VT candidates | +0.005 to +0.020 | possibly; permitted, unused in public, cost is the download |
+| 3 | Learned rank-1 arbiter over the final 25 + VT + PubChem candidates (all channel scores as features), trained on simulated class 2/3 groups from held-out NPs, applied only above a calibrated margin | +0.000 to +0.025 | only if our harness validates it; every public learned rank-1 model lost (-0.020 to -0.058) |
+| 4 | Class-3 generation in the weak group (formula-preserving edits of near-miss candidates, or FRIGID official checkpoints on the second T4) at ranks 2-5 | +0.000 to +0.020 | unknown; host says class 3 needs generation, the private split may hold more class 3 |
+| 5 | External libraries: extlib2 + our 110k spectra in the fork's ExtLib overlay (adduct-aware, exact-mass gate) | +0.002 to +0.008 | no, on its own |
+| 6 | Our virtual-analog tier as a VT `EXTRA` tier | +0.000 to +0.004 | no (VT already covers one-step products of the same pool) |
+| 7 | Our contrastive encoder as a third neural scorer (main lists or VT re-rank) | +0.000 to +0.004 | no (second scorer was +0.001) |
+| 8 | MetFrag-lite, PubChem documentation priors, NP-likeness, network, APRIOR-type priors | 0 (the fork has them) | no |
+
+Relative to our own pipeline (b1 0.207) we lack the whole public stack: Engine 1 and 2 (+0.30 together), the PubChem
+channel with priors (+0.055 measured), forward models (+0.008), the post-base layers (+0.045 since 0.465).
+
+### 11.8 Private fork of the 0.510 notebook
+
+- Kernel: `ograhulrajkumar/casmi26-koushikrudra-0510-kmax1-fork` (private), forked from
+  `koushikrudra/lb-0-51-casmi2-kmax-1` version 1 (scriptVersionId 374679179, 2026-11-27 05:07, displayed 0.510, the
+  best displayed public score). Its only difference from ishankarnick's 0.509 notebook (version 3) is `kmax` 10 -> 1
+  in `VT_RULE`. Settings as the original: GPU (`NvidiaTeslaT4`, i.e. T4 x2), internet off, the competition data, 15
+  datasets (the 11 of the 0.495 fork plus `bgunshui/casmi26-scorer-v2-model`, `ishankarnick/casmi-scorer-x1full`,
+  `ishankarnick/casmi26-vt0`, `ishankarnick/casmi26-vtlp`) and the kernel output `popwenman/casmi26-scorer-train-v80`.
+  Every attached dataset's latest version predates the original version (the latest is vt0/vtlp of 11-10), so the
+  mounts equal the pinned versions; the Docker image is the same digest (`...424d953a4f327b71cacf`) as the original.
+- FORK_RUN_RESULTS
+- Gating: `IS_RERUN = KAGGLE_IS_COMPETITION_RERUN or md5(sorted test spectrum ids) != visible hash`,
+  `RUN_PIPELINE = IS_RERUN or COMMIT_MODE != 'fast'`; the VT cell uses the same flag and in a rerun keeps the pipeline
+  file on any failure. Nothing depends on the author's account, so the scoring rerun runs the full pipeline.
+- Runtime: two public full runs of the same code on the 400 visible molecules (T4 x2) took 14,626 s and 15,098 s
+  (4.1 to 4.2 h): 0.465 base 171 to 176 min (Engine 2 51 min, PubChem channel 54 min, Engine 1 18 min,
+  GLACIER + ICEBERG 36 min, fusion and overlays 9 min), neural scorers and merges 6 min, N-1c network 8 min, ExtLib
+  under 1 min, P5 tail 21 min, FR 3-25 1 min, APRIOR 2 min, UNIQ 1 min, NPX 2 min, E180X under 1 min, VT 31 min
+  (on all 400 molecules, since all visible molecules have a library match; the hidden test runs it on fewer).
+  ishankarnick quotes "about 6 hours" for the scoring run. Headroom under the 9 h limit: about 290 min measured,
+  about 180 min under the 6 h quote; the stage guards (FR 8.2 h, P5 8.6 h, APRIOR/UNIQ/NPX/E180X 8.7 h, VT 8.75 h
+  minus 900 s) skip late stages rather than fail. A safe budget for new work is about 120 min.
+- Not submitted. The coordinator submits with `scripts/kaggle_submit.py` (owner `ograhulrajkumar`, slug
+  `casmi26-koushikrudra-0510-kmax1-fork`, version FORK_VERSION).
+
+Components that ship third-party weights or tables without complete training code (reproducibility risk):
+
+| component | status | risk |
+|---|---|---|
+| `ishankarnick/casmi26-vt0`, `casmi26-vtlp` (VT tier and its learned prior) | no generator or prior-training code published; 762314 Q6 asks whether such tables are eligible | high |
+| `bgunshui/casmi26-scorer-v2-model`, `ishankarnick/casmi-scorer-x1full` (VT re-rank scorers) | public training kit + shipped config; the run notebooks are gone | medium |
+| Ozer engine-1 weights in the v4g reproduction assets (v4b fe_A/B/D, ranker_v4b, v3 FPNet A/B, fpnet_full1) | training code public (`ahmedberatozer/casmi26-training-code`) with gaps: seeds not recorded, commands not logged, scripts edited after the runs | medium (host: "reasonable delta" is enough, items not reviewed) |
+| prvsiyan engine-2 FP models and `rank_train.npz`, megayak simulated ranker rows | trainers or builder published, export chain or FP-logit writer missing; megayak rows have no generator | medium |
+| popwenman v80 scorer, sanpier v1 scorer, taeyangg4 FR 3-25, dmitriigluzdov fold-safe FPNets | training code public | low |
+| ICEBERG / GLACIER MassSpecGym, DreaMS ssl backbone | official checkpoints, allowed by name | low |
+| APRIOR, NPX, E180X, UNIQ | trained inside the notebook from train.parquet and the NP table | none |
+
+### 11.9 Where to insert our signals in the fork
+
+Cells of `casmi26-koushikrudra-0510-kmax1-fork` (all 24 cells are code; numbers are notebook indices). Every layer
+after cell 10 reads `/kaggle/working/submission.csv` (`molecule_id,smiles`, 25 `;`-joined SMILES), writes a
+`submission_pre_<layer>.csv` snapshot and an `<layer>_audit.json`, and replaces the file atomically, keeping it on any
+error.
+
+| cell | stage | what a new package can use or change |
+|---|---|---|
+| 1 | session | `NB_T0`, `IS_RERUN`, `RUN_PIPELINE`, `COMP`, `ROOT` |
+| 4, 5 | frozen 0.465 base (base64) and stage runner | do not touch; its outputs in `/kaggle/working`: `frozen_candidate_evidence.parquet` (per candidate: `library_max`, engine ranks, ICEBERG/GLACIER), `e004_candidate_inputs.json` (`engine2`, `pubchem`, `base_tail`, `fusion_overflow` lists per molecule), `effective_query_spectra.parquet` (merged query spectra), `variants/submission_V*.csv` |
+| 7 | neural ensemble `0.5 z(v1) + 0.5 z(v80)` on the final lists (`neural_candidate_features.parquet`, 10,000 rows) and 20 outsiders per molecule (`outsider_neural_features.parquet`) | a third scorer (our encoder) enters here as another z term, but it changes ranks 2-25 for every later layer |
+| 12 | final layer (Variant M merge, DocPrior `POP_W/SPEC_W/NP_W`, InChIKey14 dedup, outsider fill) | our PubChem documentation prior could replace `POP_W` inputs here; outsider fill is where extra candidates can fill freed slots |
+| 14 | N-1c D-L1 network | writes `n1c_edges.json` (test-test edges), reused by VT and by any new cell |
+| 15 | ExtLib overlay | loads `ext_mz/ext_in` float32 [N,128] + `ext_meta.parquet` (taeyangg4 format) and MassBank `spectra.parquet`; our 110k spectra and extlib2 append here in the same format |
+| 17, 18 | P5 tail, FR 3-25 | leave |
+| 19-22 | APRIOR, UNIQ, NPX, E180X | `submission_pre_uniq.csv` and `submission_pre_apex_extlib.csv` define the VT strata |
+| 23 | VT tier | `VT_CFG['EXTRA'] = [[glob of '<prefix>mass.npy', glob of prior .npy or None], ...]` adds further tiers in the same layout (mass-sorted `mass/off/smiles.npy`, optional `pc/npar/tfmask`, prior one float16 logit per row as `lp`); rows whose metric key is in the pool are dropped. This is the cheapest slot for our NP tier, virtual-analog tier and a PubChem-subset tier, with our documentation prior as `lp`; `VT_CFG['NEURAL']` only takes sanpier-architecture checkpoints. `vt_lists.json` keeps every scored channel candidate (`smiles, keys, fz, prior, s`) for later cells |
+| new 24 | after VT | a weak-group channel, an atlas-cosine re-scorer or a rank-1 arbiter reading the files above; give it its own guard (start only if `NB_T0` elapsed < about 6.5 h) and the same fail-closed replace |

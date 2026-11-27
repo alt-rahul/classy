@@ -15,10 +15,16 @@ Stages (``--stage``; ``all`` runs fetch+stage for every source in SOURCE_ORDER, 
               cache ``data/processed/extlib/mkey_cache.parquet``), NP-tier and PubChem-tier
               membership; rewrites the final files with ``mkey``; ``structures.parquet``.
 ``library``   ``Library.build`` of the final files into ``data/processed/extlib/library/``
-              (precleaned) and a small ``precleaned=False`` smoke build in a scratch dir.
+              (precleaned) plus ``library/ext_structures.parquet`` (mkey, train membership
+              per structure: the lib_ext stage's validation masks), and a small
+              ``precleaned=False`` smoke build in a scratch dir.
 ``calibrate`` per source: cosine / matched-peak thresholds giving ``extlib_calib_precision``
-              rank-1 precision for timsTOF train queries of structures present in train and
-              in the source (staged spectra, mass-window library of that source only).
+              rank-1 precision for timsTOF train queries (validation molecules excluded) on
+              the mass-window library of that source only (staged spectra; enveda180: its
+              final file), for two query populations: ``present`` (structures in train and
+              in the source: the R2 acceptance definition) and ``open`` (every timsTOF train
+              structure with a source structure in its window, truth present or not). The
+              ``open`` thresholds are ``Config.extlib_thresholds`` (the lib_ext gate).
 ``evaluate``  library-only MRR on NP-OTHER molecules with external spectra, all train spectra
               hidden; NP-TIMS C1 with and without the external library.
 ``c2zen``     C2-ZEN validation queries (test schema) from Enveda-180 structures absent from
@@ -26,6 +32,14 @@ Stages (``--stage``; ``all`` runs fetch+stage for every source in SOURCE_ORDER, 
 ``holdout``   ``n_ext_lib`` per holdout_v1 molecule (``data/processed/extlib/holdout_ext.parquet``).
 ``report``    ``data/processed/extlib/report.json`` + a markdown table on stdout.
 ``crosscheck`` structure overlap with the public Kaggle dumps (taeyangg4, takumuhata, samartalwar).
+
+Not part of ``all``:
+``variants``  paired bootstrap (ROADMAP 2.4) of the evaluate.py run ``--ext-tag`` (b1 + lib_ext,
+              pools stored) against ``--base-tag`` (b1), plus rescored variants of its pools
+              (promotion off, fail mode "none", external evidence stripped = a reproduction
+              check of the base run): ``data/processed/extlib/variants_<ext-tag>.json``.
+``cleanup``   delete raw downloads, staged parts, ``c2zen_raw.parquet`` and scratch once every
+              stage that reads them has written its output (``--dry-run`` lists them).
 
 Downloads are untrusted data: they are only parsed (json, csv, parquet, msp text), never run.
 Resources: ``--n-jobs`` RDKit processes (default 2), run under ``nice -n 10``.
@@ -625,6 +639,12 @@ def stage_library(cfg: Config, lg, scratch: Path) -> dict:
     out = extlib.extlib_dir() / "library"
     lib = Library.build([str(f) for f in files], cfg, out_dir=out, precleaned=True)
     lg.info("ext library: %s", {k: lib.info[k] for k in ("n_spectra", "n_structures", "n_consensus", "n_peaks", "drops")})
+    # per-structure keys for the lib_ext stage's validation masks (casmi.libmatch)
+    es = pd.read_parquet(extlib.extlib_dir() / "structures.parquet")
+    keep = ["ik14", "mkey", "in_train", "mkey_in_train", "in_np", "in_pubchem", "sources", "n_spectra"]
+    es = es[es["ik14"].isin(set(lib.struct_ik14))][keep].sort_values("ik14", kind="mergesort")
+    es.to_parquet(out / "ext_structures.parquet", index=False)
+    lg.info("ext_structures.parquet: %d structures (%d with a train mkey)", len(es), int(es["mkey_in_train"].sum()))
     # smoke build with precleaned=False on a small slice of every file
     sc = paths.ensure_dir(scratch / "extlib_smoke")
     parts = []
@@ -639,6 +659,7 @@ def stage_library(cfg: Config, lg, scratch: Path) -> dict:
     size = sum(p.stat().st_size for p in out.iterdir() if p.is_file())
     info = {"library": {k: lib.info[k] for k in ("n_spectra", "n_structures", "n_consensus", "n_peaks", "drops")},
             "bytes": size, "library_info_sha256": _sha256(out / "library_info.json"),
+            "ext_structures_sha256": _sha256(out / "ext_structures.parquet"),
             "smoke": {k: small.info[k] for k in ("n_spectra", "n_structures", "n_consensus", "drops")}}
     (extlib.extlib_dir() / "library_build_info.json").write_text(json.dumps(info, indent=2))
     return info
@@ -767,53 +788,122 @@ def _threshold_table(res: pd.DataFrame, cfg: Config) -> dict:
     return out
 
 
+def _holdout_ik14() -> set:
+    """ik14 of every validation molecule (holdout_v2, else holdout_v1, plus C2-ZEN when built)
+    and of every train structure sharing its mkey: never used for calibration."""
+    p = paths.SPLITS / "holdout_v2.csv"
+    p = p if p.exists() else paths.SPLITS / "holdout_v1.csv"
+    ho = pd.read_csv(p, dtype=str, usecols=["ik14", "mkey"])
+    zen = paths.PROCESSED / "validation" / "truth_c2_zen.parquet"
+    if zen.exists():
+        z = pd.read_parquet(zen, columns=["ik14", "mkey"])
+        ho = pd.concat([ho, z.astype(str)], ignore_index=True)
+    st = pq.read_table(train_dir() / "structures.parquet", columns=["ik14", "mkey"]).to_pandas()
+    mk = set(ho["mkey"].dropna())
+    return set(ho["ik14"].dropna()) | set(st.loc[st["mkey"].isin(mk), "ik14"])
+
+
+def _calib_library_rows(s: str, masses: np.ndarray, cfg: Config) -> pd.DataFrame:
+    """Reference spectra of source ``s`` near ``masses``: staged (pre-dedup) spectra, except
+    enveda180 whose staged spectra are train's own; its final (deduplicated) file is used."""
+    if s == "enveda180":
+        t = pq.read_table(extlib.extlib_dir() / "extlib_enveda180.parquet", columns=TRAIN_LIB_COLS)
+        keep = _window_rows(masses, t["mono_mass"].to_numpy(zero_copy_only=False), cfg)
+        return t.filter(pa.array(keep)).to_pandas()
+    t = _read_staged(s, ["mono_mass"])
+    rows = np.flatnonzero(_window_rows(masses, t["mono_mass"].to_numpy(zero_copy_only=False), cfg))
+    return _read_staged_rows(s, rows)
+
+
+def _calib_structures(s: str) -> pd.DataFrame:
+    if s == "enveda180":
+        t = pq.read_table(extlib.extlib_dir() / "extlib_enveda180.parquet", columns=["inchikey14", "mono_mass"])
+    else:
+        t = _read_staged(s, ["inchikey14", "mono_mass"])
+    return (t.to_pandas().rename(columns={"inchikey14": "ik14"})
+            .drop_duplicates("ik14").reset_index(drop=True))
+
+
 def stage_calibrate(cfg: Config, lg, scratch: Path, sources: list[str] | None = None) -> dict:
+    """Per-source thresholds (cosine, matched peaks) for ``extlib_calib_precision`` rank-1
+    precision of the source's mass-window search, timsTOF train queries (up to 3 spectra per
+    molecule, holdout and C2-ZEN molecules excluded), correct = top-1 has the query's mkey.
+
+    Two query populations per source, each up to ``extlib_calib_max_molecules`` molecules:
+    ``present`` = structures in train and in the source (ROADMAP R2 acceptance definition);
+    ``open`` = every train timsTOF structure with at least one source structure in its mass
+    window, the truth present or not as it happens (a query whose truth is absent and whose
+    top-1 passes counts as an error). ``open`` thresholds are the gate of the lib_ext stage
+    (``Config.extlib_thresholds``): on the test most molecules are not in a given source."""
     t0 = time.perf_counter()
     meta = pq.read_table(train_dir() / "meta.parquet", columns=[
         "spectrum_id", "ingest_lib", "file_row", "ik14", "instrument_family", "query_ok", "mono_mass"]).to_pandas()
     tq = meta[meta["query_ok"] & (meta["instrument_family"] == "timstof")]
     del meta
-    rng = np.random.default_rng(cfg.seed)
-    out = {}
+    excl = _holdout_ik14()
+    n0 = tq["ik14"].nunique()
+    tq = tq[~tq["ik14"].isin(excl)]
+    lg.info("calibration queries: %d timsTOF train structures, %d after removing %d validation ik14",
+            n0, tq["ik14"].nunique(), len(excl))
+    st = pq.read_table(train_dir() / "structures.parquet", columns=["ik14", "mkey"]).to_pandas()
+    mk = dict(zip(st["ik14"], st["mkey"]))
+    es = extlib.extlib_dir() / "structures.parquet"
+    if es.exists():
+        e = pd.read_parquet(es, columns=["ik14", "mkey"])
+        mk.update({k: v for k, v in zip(e["ik14"], e["mkey"]) if k not in mk})
+    qmass = tq.groupby("ik14", sort=True)["mono_mass"].first()
+    out: dict[str, Any] = {"precision_target": float(cfg.extlib_calib_precision),
+                           "min_hits": int(cfg.extlib_calib_min_hits),
+                           "excluded_validation_ik14": len(excl), "sources": {}}
     for s in (sources or _staged_sources()):
-        if s == "enveda180":
-            out[s] = {"skipped": "same instrument, lab and spectra as train enveda-180; use the train timsTOF thresholds"}
+        rng = np.random.default_rng([int(cfg.seed), sum(map(ord, s))])
+        S = _calib_structures(s)
+        if not len(S):
+            out["sources"][s] = {"n_structures": 0}
             continue
-        t = _read_staged(s, ["inchikey14", "mono_mass"])
-        ik = pd.Series(t["inchikey14"].to_numpy(zero_copy_only=False))
-        shared = sorted(set(ik) & set(tq["ik14"]))
-        if not shared:
-            out[s] = {"n_queries": 0}
-            continue
-        pick = sorted(rng.choice(shared, size=min(len(shared), int(cfg.extlib_calib_max_molecules)), replace=False))
+        present = sorted(set(S["ik14"]) & set(qmass.index))
+        smass = np.sort(S["mono_mass"].to_numpy(np.float64))
+        openm = qmass.index[_window_rows(smass, qmass.to_numpy(np.float64), cfg)]
+        nmax = int(cfg.extlib_calib_max_molecules)
+        pick_p = sorted(rng.choice(present, size=min(len(present), nmax), replace=False)) if present else []
+        pick_o = sorted(rng.choice(np.asarray(openm, object), size=min(len(openm), nmax), replace=False)) \
+            if len(openm) else []
+        pick = sorted(set(pick_p) | set(pick_o))
         qmeta = tq[tq["ik14"].isin(set(pick))].sort_values(["ik14", "spectrum_id"], kind="mergesort")
         qmeta = qmeta.groupby("ik14", sort=True).head(3)
         qrows = _train_rows(qmeta, TRAIN_LIB_COLS)
-        # library of the source: staged spectra of structures near the query masses
-        smass = t["mono_mass"].to_numpy(zero_copy_only=False)
-        near = _window_rows(qmeta.groupby("ik14")["mono_mass"].first().to_numpy(), smass, cfg)
-        rows = np.flatnonzero(near)
-        lib_rows = _read_staged_rows(s, rows)
+        lib_rows = _calib_library_rows(s, qmass.reindex(pick).to_numpy(np.float64), cfg)
         lib = _build_small_library([lib_rows], cfg, scratch / f"calib_{s}")
         res = []
+        s_set, p_set, o_set = set(S["ik14"]), set(pick_p), set(pick_o)
         for ikey, g in qrows.groupby("inchikey14", sort=True):
             q = _queries_from_rows(g, "inchikey14")
-            M = _molecule_mass(q)
-            r = lib.search_by_mass(M, queries=q)
-            if not len(r) or not np.isfinite(r["cos_max"].iloc[0]):
-                res.append({"ik14": ikey, "cos": 0.0, "n_matched": 0, "correct": False, "n_cand": len(r)})
-                continue
-            top = r.iloc[0]
-            res.append({"ik14": ikey, "cos": float(top["cos_max"]), "n_matched": int(top["n_matched_best"]),
-                        "correct": top["ik14"] == ikey, "n_cand": len(r)})
+            r = lib.search_by_mass(_molecule_mass(q), queries=q)
+            row = {"ik14": ikey, "present": ikey in s_set, "in_p": ikey in p_set,
+                   "in_o": ikey in o_set, "cos": 0.0, "n_matched": 0, "correct": False, "n_cand": len(r)}
+            if len(r) and np.isfinite(r["cos_max"].iloc[0]):
+                top = r.iloc[0]
+                row.update(cos=float(top["cos_max"]), n_matched=int(top["n_matched_best"]),
+                           correct=mk.get(top["ik14"], top["ik14"]) == mk.get(ikey, ikey))
+            res.append(row)
         res = pd.DataFrame(res)
-        out[s] = _threshold_table(res, cfg)
-        out[s]["n_library_spectra"] = int(lib.n_spectra)
-        out[s]["median_candidates"] = float(res["n_cand"].median()) if len(res) else float("nan")
-        lg.info("calibration %s: %s", s, json.dumps(out[s])[:600])
+        d: dict[str, Any] = {"n_structures": int(len(S)), "present_available": len(present),
+                             "open_available": int(len(openm)),
+                             "open_presence_rate": float(res.loc[res["in_o"], "present"].mean()) if len(res) else float("nan"),
+                             "n_library_spectra": int(lib.n_spectra),
+                             "median_candidates": float(res["n_cand"].median()) if len(res) else float("nan")}
+        d["present"] = _threshold_table(res[res["in_p"]], cfg)
+        d["open"] = _threshold_table(res[res["in_o"]], cfg)
+        out["sources"][s] = d
+        lg.info("calibration %s: present %s | open %s (presence %.3f, %d library spectra)", s,
+                d["present"]["best"], d["open"]["best"], d["open_presence_rate"], d["n_library_spectra"])
         shutil.rmtree(scratch / f"calib_{s}", ignore_errors=True)
+    for pop in ("present", "open"):
+        out[f"thresholds_{pop}"] = [[s, v[pop]["best"]["cos"], v[pop]["best"]["min_matched"]]
+                                    for s, v in out["sources"].items() if v.get(pop) and v[pop]["best"]]
     (extlib.extlib_dir() / "calibration.json").write_text(json.dumps(out, indent=2))
-    lg.info("calibration done in %.0f s", time.perf_counter() - t0)
+    lg.info("calibration done in %.0f s; gate (open) %s; acceptance (present) %s", time.perf_counter() - t0,
+            out["thresholds_open"], out["thresholds_present"])
     return out
 
 
@@ -1233,14 +1323,156 @@ def stage_report(lg) -> dict:
 
 
 # --------------------------------------------------------------------------------------
+# variants: paired comparisons of the lib_ext pipeline against the same pipeline without it
+# --------------------------------------------------------------------------------------
+
+def _recombine(p: pd.DataFrame, cfg: Config) -> pd.DataFrame:
+    """Stored pool rows with lib_best_cos / lib_n_matched recomputed from lib_train_* and the
+    ext_* columns under ``cfg`` (casmi.libmatch.ext_combined)."""
+    from casmi import libmatch
+
+    q = p.copy()
+    cos, n, _ = libmatch.ext_combined(pd.to_numeric(q["lib_train_best_cos"], errors="coerce").to_numpy(np.float64),
+                                      pd.to_numeric(q["lib_train_n_matched"], errors="coerce").to_numpy(np.float64),
+                                      q, cfg)
+    q["lib_best_cos"] = cos
+    q["lib_n_matched"] = n
+    return q
+
+
+def _strip_ext(p: pd.DataFrame) -> pd.DataFrame:
+    """Stored lib_ext pool rows as the lib stage alone would have left them: external-only
+    rows dropped, DB rows that external spectra made LIB rows back to their tier, train
+    lib_best_cos / lib_n_matched restored."""
+    q = p.copy()
+    is_lib = q["is_lib"].fillna(False).astype(bool).to_numpy()
+    no_train = pd.to_numeric(q["lib_n_refs"], errors="coerce").isna().to_numpy()
+    db = q["db_tier"].notna().to_numpy()
+    drop = is_lib & no_train & ~db
+    back = is_lib & no_train & db
+    q.loc[back, "is_lib"] = False
+    q.loc[back, "tier"] = q.loc[back, "db_tier"]
+    q["lib_best_cos"] = q["lib_train_best_cos"]
+    q["lib_n_matched"] = q["lib_train_n_matched"]
+    return q.loc[~drop].reset_index(drop=True)
+
+
+def stage_variants(cfg: Config, lg, base_tag: str, ext_tag: str, panel: str = "fast") -> dict:
+    """Paired bootstrap (validation.paired_report, ROADMAP 2.4) of results_v2_<ext_tag> (b1 +
+    lib_ext, pools stored) against results_v2_<base_tag> (b1), plus rescored variants of the
+    ext pools: promotion off, fail mode "none", both, and the ext pools stripped of external
+    evidence (must reproduce base_tag: a check that lib_ext changes nothing else)."""
+    from casmi.splits import load_holdout_v2, load_holdout_v2_meta
+    from casmi.validation import (fusion_scorer, load_pool_keys, load_pools, paired_report,
+                                  proxy_report, ranks_from_pools, rescore_table, save_pool_keys,
+                                  v2_attributes)
+
+    vd = paths.PROCESSED / "validation"
+    ho2 = load_holdout_v2(paths.SPLITS / "holdout_v2.csv")
+    attrs = v2_attributes(ho2)
+    meta = load_holdout_v2_meta(paths.SPLITS / "holdout_v2.csv")
+    ta = pd.read_parquet(vd / f"results_v2_{base_tag}.parquet")
+    tb = pd.read_parquet(vd / f"results_v2_{ext_tag}.parquet")
+    pdir = vd / "pools" / ext_tag
+    pools = load_pools(pdir)
+    kc = load_pool_keys(pdir)
+    n0 = len(kc)
+    fuse = fusion_scorer()
+    out: dict[str, Any] = {"base": base_tag, "ext": ext_tag, "panel": panel, "variants": {}}
+
+    def summary(rep: dict) -> dict:
+        a = rep["mixes"]["A"]
+        return {"P_a": a["P_a"], "P_b": a["P_b"], "diff": a["diff"], "ci": a["ci"],
+                "top1_diff": a["top1_diff"], "tail_diff": a["tail_diff"],
+                "min_mix_diff": min(v["P_b"] for v in rep["mixes"].values()) - min(v["P_a"] for v in rep["mixes"].values()),
+                "cells": {c: {k: v[k] for k in ("a", "b", "diff", "ci", "n")} for c, v in a["cells"].items()},
+                "adopt": rep.get("adopt"), "adopt_checks": rep.get("adopt_checks")}
+
+    rep = paired_report(ta, tb, attrs, cfg, panel=panel, meta=meta)
+    out["variants"]["as_run"] = summary(rep)
+    out["proxy_ext"] = {m: v["P"] for m, v in proxy_report(tb, attrs, cfg, panel=panel, meta=meta, n_boot=200)["mixes"].items()}
+    out["proxy_base"] = {m: v["P"] for m, v in proxy_report(ta, attrs, cfg, panel=panel, meta=meta, n_boot=200)["mixes"].items()}
+    runs = {
+        "no_promote": (cfg.replace(extlib_promote=False), _recombine),
+        "fail_none": (cfg.replace(extlib_fail_mode="none"), _recombine),
+        "no_promote_fail_none": (cfg.replace(extlib_promote=False, extlib_fail_mode="none"), _recombine),
+        "stripped": (cfg, None),
+    }
+    for name, (vcfg, fn) in runs.items():
+        if fn is None:
+            pp = _strip_ext(pools)
+            score = fuse
+        else:
+            pp = pools
+
+            def score(p, c, _fn=fn):
+                return fuse(_fn(p, c), c)
+        ranks = ranks_from_pools(pp, vcfg, score, exact=True, n_jobs=2, fallback=tb, key_cache=kc)
+        table = rescore_table(tb, ranks)
+        rep = paired_report(ta, table, attrs, cfg, panel=panel, meta=meta)
+        out["variants"][name] = summary(rep)
+        lg.info("variant %s: P(A) %.4f -> %.4f, diff %+.4f [%+.4f, %+.4f]", name, out["variants"][name]["P_a"],
+                out["variants"][name]["P_b"], out["variants"][name]["diff"], *out["variants"][name]["ci"])
+    if len(kc) > n0:
+        save_pool_keys(pdir, kc)
+    a = out["variants"]["as_run"]
+    lg.info("as run: P(A) %.4f -> %.4f, diff %+.4f [%+.4f, %+.4f]; cells %s", a["P_a"], a["P_b"], a["diff"],
+            *a["ci"], {c: round(v["diff"], 4) for c, v in a["cells"].items()})
+    (extlib.extlib_dir() / f"variants_{ext_tag}.json").write_text(json.dumps(out, indent=2, default=float))
+    return out
+
+
+# --------------------------------------------------------------------------------------
+# cleanup: keep only final artefacts
+# --------------------------------------------------------------------------------------
+
+def stage_cleanup(lg, dry_run: bool = False) -> dict:
+    """Delete raw downloads (``downloads.json`` with url / size / sha256 stays), staged parts
+    (their ``*.info.json`` / ``stage_info.json`` stay), ``c2zen_raw.parquet`` and scratch.
+    Refuses unless every stage that reads them has written its output."""
+    ed = extlib.extlib_dir()
+    need = [ed / "report.json", ed / "calibration.json", ed / "evaluation.json", ed / "holdout_ext.parquet",
+            ed / "c2zen_info.json", ed / "library" / "meta.parquet", ed / "library" / "ext_structures.parquet"]
+    miss = [str(p) for p in need if not p.exists()]
+    if miss:
+        raise RuntimeError(f"cleanup refused, missing outputs: {miss}")
+    gone, freed = [], 0
+    keep_names = {"downloads.json", "SOURCE.md"}
+    for f in sorted(RAW_ROOT.rglob("*")):
+        if f.is_file() and f.name not in keep_names:
+            gone.append(f)
+    for f in sorted(extlib.staging_dir().rglob("*.parquet")):
+        gone.append(f)
+    for f in (ed / "c2zen_raw.parquet",):
+        if f.exists():
+            gone.append(f)
+    for f in sorted((ed / "scratch").rglob("*")) if (ed / "scratch").exists() else []:
+        if f.is_file():
+            gone.append(f)
+    for f in gone:
+        freed += f.stat().st_size
+        if not dry_run:
+            f.unlink()
+    if not dry_run and (ed / "scratch").exists():
+        shutil.rmtree(ed / "scratch", ignore_errors=True)
+    info = {"files_deleted": len(gone), "bytes_freed": freed, "dry_run": dry_run,
+            "when": time.strftime("%Y-%m-%d %H:%M:%S")}
+    if not dry_run:
+        (ed / "cleanup_info.json").write_text(json.dumps(info, indent=2))
+    lg.info("cleanup: %s", info)
+    return info
+
+
+# --------------------------------------------------------------------------------------
 
 STAGES = ("fetch", "stage", "finalize", "keys", "library", "calibrate", "evaluate", "c2zen",
           "holdout", "crosscheck", "report")
+EXTRA_STAGES = ("variants", "cleanup")   # never part of --stage all
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--stage", required=True, choices=STAGES + ("all",))
+    ap.add_argument("--stage", required=True, choices=STAGES + EXTRA_STAGES + ("all",))
     ap.add_argument("--source", action="append", default=None, help="source(s) for fetch/stage/calibrate")
     ap.add_argument("--config", type=Path, default=None)
     ap.add_argument("--n-jobs", type=int, default=2)
@@ -1248,6 +1480,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="raw downloads larger than this are deleted after staging")
     ap.add_argument("--scratch", type=Path, default=None, help="scratch dir for test builds")
     ap.add_argument("--resume", action="store_true", help="stage: keep finished GNPS parts")
+    ap.add_argument("--base-tag", default="b1_r2base", help="variants: results_v2 tag of the run without lib_ext")
+    ap.add_argument("--ext-tag", default="r2_extlib", help="variants: results_v2 tag of the lib_ext run (pools stored)")
+    ap.add_argument("--panel", default="fast", choices=["fast", "full"], help="variants: panel of both runs")
+    ap.add_argument("--dry-run", action="store_true", help="cleanup: list, do not delete")
     args = ap.parse_args(argv)
     lg = get_logger("build_extlib")
     log_run(lg, args)
@@ -1281,6 +1517,10 @@ def main(argv: list[str] | None = None) -> int:
             stage_crosscheck(lg)
         elif st == "report":
             stage_report(lg)
+        elif st == "variants":
+            stage_variants(cfg, lg, args.base_tag, args.ext_tag, args.panel)
+        elif st == "cleanup":
+            stage_cleanup(lg, args.dry_run)
     return 0
 
 

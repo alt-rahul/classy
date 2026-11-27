@@ -237,9 +237,20 @@ def test_model_load_score_and_frame(trained):
 
     mol_mass = mass_tables(df)[0]["M"].to_numpy()
     assert len(mol_mass) == len(pack.mol)
-    z, lg = m.encode_store(q["q_mz"], q["q_int"].astype(np.float32), q["q_off"], meta, qs, mol_mass)
+    z, lg = m.encode_store(q["q_mz"], q["q_int"].astype(np.float32), q["q_off"], meta, qs, mol_mass,
+                           inst_codes=E.infer_inst_codes(cfg))
     ze, _ = m.aggregate(z, lg, qs, len(pack.mol), "all")
     assert np.allclose(ze[0], enc["z"][0], atol=1e-4)
+    # sparse tower and sparse scores equal the dense computation
+    dense = m.embed_candidates(cand, sparse=False)
+    assert np.allclose(m.embed_candidates(cand, sparse=True), dense, atol=1e-5)
+    bits = E.unpack_bits(cand).astype(np.float64)
+    p = enc["proba"][0].astype(np.float64)
+    pc = np.clip(p, cfg.fp_prob_min, cfg.fp_prob_max)
+    bern = bits @ (np.log(pc) - np.log1p(-pc)) + np.log1p(-pc).sum()
+    fpcos = (bits @ p) / np.maximum(np.sqrt(bits.sum(1)) * np.linalg.norm(p), 1e-12)
+    assert np.allclose(sc["bern"], bern, atol=1e-6) and np.allclose(sc["fpcos"], fpcos, atol=1e-6)
+    assert np.allclose(sc["con"], dense @ enc["z"][0], atol=1e-5)
 
 
 def test_pipeline_stage_adds_columns(trained, tmp_path):
@@ -270,8 +281,32 @@ def test_pipeline_stage_adds_columns(trained, tmp_path):
     st = pipeline.get_stage("encoder")(st, cfg2)
     for c in E.ENCODER_COLUMNS:
         assert c in st.pool.columns
-    assert np.isfinite(st.pool["enc_con"]).all() and np.isfinite(st.pool["enc_bern"]).all()
-    assert sorted(st.pool["enc_con_rank"].tolist()) == [1.0, 2.0, 3.0]
+    assert np.isfinite(st.pool["enc_con"]).all() and np.isfinite(st.pool["enc_ll"]).all()
+    assert np.array_equal(st.pool["enc_cos"], st.pool["enc_fpcos"])     # enc_cos_score fpcos
+    assert sorted(st.pool["enc_cos_rank"].tolist()) == [1.0, 2.0, 3.0]
+    assert abs(float(st.pool["enc_ll_z"].mean())) < 1e-9
+    # a broken checkpoint path leaves NaN features instead of raising
+    st2 = pipeline.State(test_df=df, molecules=mols, spectra=spectra, pool=pool.copy())
+    st2 = pipeline.get_stage("encoder")(st2, cfg.replace(enc_model_path=str(tmp_path / "missing.pt")))
+    assert st2.pool["enc_cos"].isna().all()
+
+
+def test_within_rank_z_and_helpers():
+    v = np.array([0.1, 0.5, 0.5, np.nan, 2.0, 1.0])
+    g = np.array(["a", "a", "a", "a", "b", "b"])
+    ik = np.array(["Z", "B", "A", "C", "X", "Y"])
+    r, z = E.within_rank_z(v, g, ik)
+    assert r.tolist()[:3] == [3.0, 2.0, 1.0] and np.isnan(r[3]) and r[4] == 1.0 and r[5] == 2.0
+    assert np.isclose(np.nanmean(z[:3]), 0.0) and np.isnan(z[3]) and z[4] > 0 > z[5]
+    packed = np.packbits(np.eye(16, 4096, dtype=np.uint8)[[0, 3]] | np.eye(16, 4096, k=7, dtype=np.uint8)[[0, 3]], axis=1)
+    idx, off = E.bits_csr(packed)
+    assert off.tolist() == [0, 2, 4] and idx.tolist() == [0, 7, 3, 10]
+    cfg = Config()
+    assert E.infer_inst_codes(cfg.replace(enc_infer_instrument="")) is None
+    assert E.infer_inst_codes(cfg.replace(enc_infer_instrument="other")) == [3]
+    assert E.infer_inst_codes(cfg.replace(enc_infer_instrument="tta")) == [1, 2, 3]
+    with pytest.raises(ValueError):
+        E.infer_inst_codes(cfg.replace(enc_infer_instrument="tims"))
 
 
 def test_metadata_only_queries(trained):

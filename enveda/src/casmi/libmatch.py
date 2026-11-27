@@ -533,3 +533,525 @@ def lib_candidates_empty() -> pd.DataFrame:
 
 
 pipeline.register_stage("lib", stage_lib)
+
+
+# =======================================================================================
+# External spectral libraries: stage "lib_ext" (ROADMAP R2). Appended by R2; the code above
+# is unchanged and runs exactly as before when "lib_ext" is not in cfg.pipeline_stages.
+# =======================================================================================
+#
+# Use: put "lib_ext" right after "lib" (configs/r2_extlib.yaml)::
+#
+#     pipeline_plugins: [casmi.libmatch]
+#     pipeline_stages: [mass, pool, lib, lib_ext, features, score, assemble]
+#
+# What it does, per batch:
+# 1. External library handle: ``state.extras["ext_library"]``, else ``Library.load`` of
+#    ``ext_lib_dir(cfg)`` (``cfg.extlib_lib_dir``, default PROCESSED/extlib/library, built by
+#    ``scripts/build_extlib.py --stage library``), cached per process, plus its
+#    ``ext_structures.parquet`` (mkey and train membership per structure). No library on
+#    disk: a warning and the pool is left as the lib stage made it.
+# 2. Per molecule: ``search_by_mass`` of the external library at the lib stage's masses and
+#    every (query, reference) spectrum and consensus pair of the candidates (as
+#    ``graded_evidence``), each pair tagged with its source (``ingest_lib`` "ext_<source>").
+#    Validation: the cell's ``library_mask`` plus, under C2 / C3, every external structure
+#    whose ik14 is in the molecule's group or truth keys or whose mkey is the truth mkey (an
+#    external structure can carry the truth mkey under another ik14). Under C1 external
+#    spectra stay visible (protocol v2: only the query library is hidden).
+# 3. Source gate (``cfg.extlib_thresholds``, rows (source, cos, k) calibrated by
+#    ``build_extlib.py --stage calibrate``, 95 percent rank-1 precision for timsTOF queries):
+#    a candidate passes if one of its pairs from a gated source has cosine >= cos and
+#    matched peaks >= k. Sources without a row never pass.
+# 4. Merge into the pool on (molecule_id, ik14): a structure that is already a LIB row (train
+#    spectra) or a DB row gets the ext_* columns (a DB row becomes a LIB row, db_tier keeps
+#    its tier); other external structures are new LIB rows (db_tier NA, no priors, train
+#    lib_* columns NaN).
+# 5. Combined LIB decision, read by casmi.fusion and casmi.probes: ``lib_best_cos`` /
+#    ``lib_n_matched`` become the better (``_grade``) of the train pair (kept unchanged in
+#    ``lib_train_best_cos`` / ``lib_train_n_matched``) and the external pair: gate passed ->
+#    (cos, matched) of the passing pair, lifted to rule 1 (at least fusion_lib_cos_min and
+#    fusion_lib_min_matched) when ``cfg.extlib_promote``; gate missed -> with
+#    ``extlib_fail_mode`` "cap" the best-graded external pair with its cosine capped just
+#    below fusion_lib_cos_min (rule 1b and the demotion still apply, rule 1 never), with
+#    "none" nothing. lib_pool_n / lib_pool_best / lib_pool_second / lib_rank / lib_gap are
+#    recomputed over all LIB rows. Every other lib_* column stays train-only.
+#
+# Columns added (EXT_COLUMNS; NaN / False / 0 where a row has no external reference):
+#   ext_n_refs, ext_n_cons, ext_n_sources   external spectra / consensus / sources left after masks
+#   ext_has_tims                            a timsTOF external reference (Enveda-180 Zenodo)
+#   ext_cos_max, ext_ent_max, ext_cons_cos, ext_cons_n_matched, ext_n_matched_best,
+#   ext_cos_max_same_adduct                 Library.search_by_mass output of the external library
+#   ext_best_cos, ext_best_n                best-graded external pair (like lib_graded_cos / _n)
+#   ext_best_src, ext_best_source           its source (index into EXT_SOURCES, -1 other; name)
+#   ext_best_tims                           its reference is timsTOF
+#   ext_cos_n2, ext_cos_n4, ext_cos_n6      best external cosine over pairs with >= k matched peaks
+#   ext_pass                                source gate passed
+#   ext_pass_cos, ext_pass_n, ext_pass_margin, ext_pass_src   the passing pair (largest cos - gate)
+#   ext_struct_in_train                     the structure has train spectra (by ik14)
+#   ext_pool_n, ext_rank, ext_gap           external candidates of the molecule, rank by
+#                                           ext_best_cos, own minus best other ext_best_cos
+#   ext_decides                             the combined lib_best_cos came from the external pair
+#   lib_train_best_cos, lib_train_n_matched train-only lib_best_cos / lib_n_matched
+# Molecule columns: ext_n (external candidates), ext_n_pass, ext_best.
+
+EXT_SOURCES: tuple[str, ...] = ("massbank", "gnps", "mona", "msnlib", "gnps_multiplex",
+                                "enveda180", "massspecgym", "kaggle_gnpsfull")
+EXT_KS: tuple[int, ...] = (2, 4, 6)
+EXT_COLUMNS: tuple[str, ...] = (
+    "ext_n_refs", "ext_n_cons", "ext_n_sources", "ext_has_tims", "ext_cos_max", "ext_ent_max",
+    "ext_cons_cos", "ext_cons_n_matched", "ext_n_matched_best", "ext_cos_max_same_adduct",
+    "ext_best_cos", "ext_best_n", "ext_best_src", "ext_best_source", "ext_best_tims",
+) + tuple(f"ext_cos_n{k}" for k in EXT_KS) + (
+    "ext_pass", "ext_pass_cos", "ext_pass_n", "ext_pass_margin", "ext_pass_src",
+    "ext_struct_in_train", "ext_pool_n", "ext_rank", "ext_gap",
+)
+EXT_MERGE_COLUMNS: tuple[str, ...] = EXT_COLUMNS + ("ext_decides", "lib_train_best_cos",
+                                                     "lib_train_n_matched")
+_EXT_SEARCH_MAP = {"n_refs": "ext_n_refs", "n_cons": "ext_n_cons", "has_tims": "ext_has_tims",
+                   "cos_max": "ext_cos_max", "ent_max": "ext_ent_max", "cons_cos": "ext_cons_cos",
+                   "cons_n_matched": "ext_cons_n_matched", "n_matched_best": "ext_n_matched_best",
+                   "cos_max_same_adduct": "ext_cos_max_same_adduct"}
+_EXT_LIB_CODE = {f"ext_{s}": i for i, s in enumerate(EXT_SOURCES)}
+
+
+def ext_lib_dir(cfg: Config) -> Path:
+    """External library directory: ``cfg.extlib_lib_dir`` (relative = under PROCESSED)."""
+    p = Path(str(getattr(cfg, "extlib_lib_dir", "") or "extlib/library").strip())
+    return p if p.is_absolute() else paths.PROCESSED / p
+
+
+def _attach_ext_info(lib: Any, d: Path) -> Any:
+    """``ext_struct_mkey`` / ``ext_struct_in_train`` arrays (aligned with struct_ik14) and the
+    ik14 / mkey -> struct_idx indices the masks use."""
+    ik = np.asarray(lib.struct_ik14, dtype=object)
+    mk = ik.copy()
+    in_tr = np.zeros(ik.size, dtype=bool)
+    p = d / "ext_structures.parquet"
+    if p.exists():
+        es = pd.read_parquet(p, columns=["ik14", "mkey", "in_train"])
+        m = dict(zip(es["ik14"].astype(str), es["mkey"].astype(object)))
+        t = dict(zip(es["ik14"].astype(str), es["in_train"].astype(bool)))
+        mk = np.asarray([m.get(str(k)) or k for k in ik], dtype=object)
+        in_tr = np.asarray([t.get(str(k), False) for k in ik], dtype=bool)
+    else:
+        _warn_once(f"extinfo:{d}", "libmatch: %s missing; external masks use ik14 only", p)
+    lib.ext_struct_mkey = mk
+    lib.ext_struct_in_train = in_tr
+    lib.ext_ik14_index = {str(k): i for i, k in enumerate(ik)}
+    by_mk: dict[str, list[int]] = {}
+    for i, k in enumerate(mk):
+        by_mk.setdefault(str(k), []).append(i)
+    lib.ext_mkey_index = by_mk
+    lib.ext_spec_code = np.asarray([_EXT_LIB_CODE.get(str(x), -1) for x in lib.spec_lib],
+                                   dtype=np.int64)
+    lib.ext_cons_code = np.asarray([_EXT_LIB_CODE.get(str(x), -1) for x in lib.cons_lib],
+                                   dtype=np.int64)
+    return lib
+
+
+def get_ext_library(state: pipeline.State | None, cfg: Config) -> Any:
+    """The external Library for this run, or None (warning once) if none is on disk."""
+    if state is not None and state.extras.get("ext_library") is not None:
+        lib = state.extras["ext_library"]
+        return lib if hasattr(lib, "ext_struct_mkey") else _attach_ext_info(lib, Path(lib.dir))
+    d = ext_lib_dir(cfg)
+    key = ("ext", str(d), _cfg_key(cfg))
+    if key in _LIB_CACHE:
+        return _LIB_CACHE[key]
+    if not (d / "meta.parquet").exists():
+        _warn_once(f"missing:{d}", "libmatch: no external library at %s; lib_ext skipped", d)
+        return None
+    from .library import Library
+
+    t0 = time.perf_counter()
+    lib = _attach_ext_info(Library.load(d, cfg), d)
+    log.info("libmatch: external library %s loaded (%d spectra, %d structures) in %.1f s", d,
+             lib.n_spectra, lib.n_structures, time.perf_counter() - t0)
+    _LIB_CACHE[key] = lib
+    return lib
+
+
+def ext_thresholds(cfg: Config) -> dict[int, tuple[float, float]]:
+    """Source code (EXT_SOURCES index) -> (cos, min matched) of the source gate."""
+    out = {}
+    for row in tuple(getattr(cfg, "extlib_thresholds", ()) or ()):
+        name, c, k = row
+        code = _EXT_LIB_CODE.get(f"ext_{name}", _EXT_LIB_CODE.get(str(name), -1))
+        if code < 0:
+            raise ValueError(f"extlib_thresholds: unknown source {name!r} (known {EXT_SOURCES})")
+        out[code] = (float(c), float(k))
+    return out
+
+
+def _ext_mask(lib: Any, mid: str, hooks: Any) -> np.ndarray | None:
+    """Validation exclusions of one molecule in the external library (module notes, 2)."""
+    if hooks is None:
+        return None
+    base = None
+    try:
+        base = hooks.library_mask(lib, mid)
+    except Exception:  # noqa: BLE001 - the guard still applies its own mask
+        log.exception("libmatch: validation library_mask failed for %s (external)", mid)
+    e = getattr(hooks, "excl", {}).get(str(mid))
+    if e is None or getattr(hooks, "condition", "") == "C1":
+        return base
+    structs: set[int] = set()
+    for k in set(e.group) | set(e.truth) | set(e.db_ik14):
+        s = lib.ext_ik14_index.get(str(k))
+        if s is not None:
+            structs.add(s)
+    structs.update(lib.ext_mkey_index.get(str(e.mkey), ()))
+    if not structs:
+        return base
+    mask = np.zeros(lib.n_spectra, dtype=bool) if base is None else np.asarray(base, bool).copy()
+    for s in structs:
+        a, b = (int(v) for v in lib.struct_spec[s])
+        mask[a:b] = True
+    return mask
+
+
+def _ext_pairs(lib: Any, qs: Any, cand: np.ndarray, ex: np.ndarray | None
+               ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Every (query, reference) spectrum pair and (query, reference) consensus pair of the
+    candidates, as in ``graded_evidence``: (owner, cosine, matched peaks, source code,
+    reference is timsTOF)."""
+    from .library import _expand_ranges
+    from .similarity import pair_scores_batch
+
+    lcfg = lib.cfg
+    same, cross = float(lcfg.frag_tol_same_da), float(lcfg.frag_tol_cross_da)
+    acc: list[tuple] = []
+
+    def run(qstore, q_pol, q_tims, q_fam, rstore, r_rows, r_own, r_pol, r_tims, r_fam, r_code):
+        pq_l, pr_l, po_l, tol_l = [], [], [], []
+        for q in range(len(qstore)):
+            if qstore.n_peaks[q] == 0:
+                continue
+            sel = r_pol[r_rows] == q_pol[q]
+            if q_fam is not None:
+                sel &= r_fam[r_rows] == q_fam[q]
+            sel = np.flatnonzero(sel)
+            if not sel.size:
+                continue
+            pq_l.append(np.full(sel.size, q, np.int64))
+            pr_l.append(r_rows[sel])
+            po_l.append(r_own[sel])
+            tol_l.append(np.where(r_tims[r_rows[sel]] & bool(q_tims[q]), same, cross))
+        if not pq_l:
+            return
+        pq_, pr_ = np.concatenate(pq_l), np.concatenate(pr_l)
+        cos, ncos, _, _ = pair_scores_batch(
+            qstore.mz, qstore.intensity, qstore.offsets, rstore.mz, rstore.intensity,
+            rstore.offsets, pq_, pr_, np.concatenate(tol_l), weighted=lcfg.entropy_weighted)
+        acc.append((np.concatenate(po_l), np.asarray(cos, np.float64), np.asarray(ncos, np.float64),
+                    r_code[pr_], r_tims[pr_]))
+
+    if cand.size and qs is not None and len(qs):
+        refs, own = _expand_ranges(lib.struct_spec[cand, 0], lib.struct_spec[cand, 1])
+        if ex is not None:
+            k = ~ex[refs]
+            refs, own = refs[k], own[k]
+        q_tims = np.asarray(qs.instrument_family == "timstof", dtype=bool)
+        run(qs.store, qs.polarity, q_tims, None, lib.store, refs, own, lib.spec_pol, lib.spec_tims,
+            None, lib.ext_spec_code)
+        if len(qs.cons_store):
+            cr, cown = _expand_ranges(lib.struct_cons[cand, 0], lib.struct_cons[cand, 1])
+            if ex is not None:
+                k = ~lib.consensus_mask(ex)[cr]
+                cr, cown = cr[k], cown[k]
+            cq_tims = np.asarray(qs.cons_instrument_family == "timstof", dtype=bool)
+            run(qs.cons_store, qs.cons_polarity, cq_tims, qs.cons_family, lib.cons_store, cr, cown,
+                lib.cons_pol, lib.cons_tims, lib.cons_family, lib.ext_cons_code)
+    if not acc:
+        z = np.zeros(0)
+        return (z.astype(np.int64), z, z, z.astype(np.int64), z.astype(bool))
+    return tuple(np.concatenate([a[i] for a in acc]) for i in range(5))  # type: ignore[return-value]
+
+
+def ext_evidence(lib: Any, qs: Any, cand: np.ndarray, ex: np.ndarray | None, cfg: Config,
+                 gates: dict[int, tuple[float, float]]) -> dict[str, np.ndarray]:
+    """Pair-level external evidence per candidate (EXT_COLUMNS ext_best_*, ext_cos_n<k>,
+    ext_pass*, ext_n_sources); ties: higher grade, cosine, matched peaks, lower pair index."""
+    nc = int(np.asarray(cand).size)
+    out: dict[str, np.ndarray] = {
+        "ext_best_cos": np.full(nc, np.nan), "ext_best_n": np.zeros(nc),
+        "ext_best_src": np.full(nc, -1, np.int64), "ext_best_tims": np.zeros(nc, bool),
+        "ext_pass": np.zeros(nc, bool), "ext_pass_cos": np.full(nc, np.nan),
+        "ext_pass_n": np.zeros(nc), "ext_pass_margin": np.full(nc, np.nan),
+        "ext_pass_src": np.full(nc, -1, np.int64), "ext_n_sources": np.zeros(nc, np.int64)}
+    for k in EXT_KS:
+        out[f"ext_cos_n{k}"] = np.full(nc, np.nan)
+    o, c, n, code, tims = _ext_pairs(lib, qs, np.asarray(cand, np.int64), ex)
+    if not o.size:
+        return out
+    cz = np.nan_to_num(c, nan=-1.0)
+    g = _grade(c, n, cfg)
+    idx = np.arange(o.size)
+    order = np.lexsort((idx, -n, -cz, -g, o))
+    first = np.ones(order.size, dtype=bool)
+    first[1:] = o[order][1:] != o[order][:-1]
+    b = order[first]
+    out["ext_best_cos"][o[b]] = c[b]
+    out["ext_best_n"][o[b]] = n[b]
+    out["ext_best_src"][o[b]] = code[b]
+    out["ext_best_tims"][o[b]] = tims[b]
+    for k in EXT_KS:
+        sel = n >= k
+        if sel.any():
+            m = np.full(nc, -np.inf)
+            np.maximum.at(m, o[sel], c[sel])
+            out[f"ext_cos_n{k}"] = np.where(np.isfinite(m), m, np.nan)
+    pairs_src = np.unique(np.stack([o, code]), axis=1)
+    out["ext_n_sources"] = np.bincount(pairs_src[0], minlength=nc).astype(np.int64)
+    if gates:
+        thr_c = np.full(o.size, np.inf)
+        thr_k = np.full(o.size, np.inf)
+        for sc, (gc, gk) in gates.items():
+            s = code == sc
+            thr_c[s] = gc
+            thr_k[s] = gk
+        ok = (cz >= thr_c) & (n >= thr_k)
+        if ok.any():
+            oi = np.flatnonzero(ok)
+            marg = cz[oi] - thr_c[oi]
+            ordp = np.lexsort((oi, -n[oi], -cz[oi], -marg, o[oi]))
+            fp = np.ones(ordp.size, dtype=bool)
+            fp[1:] = o[oi][ordp][1:] != o[oi][ordp][:-1]
+            bp = oi[ordp[fp]]
+            out["ext_pass"][o[bp]] = True
+            out["ext_pass_cos"][o[bp]] = c[bp]
+            out["ext_pass_n"][o[bp]] = n[bp]
+            out["ext_pass_margin"][o[bp]] = cz[bp] - thr_c[bp]
+            out["ext_pass_src"][o[bp]] = code[bp]
+    return out
+
+
+def _ext_pool_context(df: pd.DataFrame) -> pd.DataFrame:
+    """ext_pool_n, ext_rank, ext_gap per molecule (rows in search order)."""
+    n = len(df)
+    pool_n = np.zeros(n, dtype=np.int64)
+    rank = np.zeros(n, dtype=np.int64)
+    gap = np.full(n, np.nan)
+    if n:
+        mids = df["molecule_id"].astype(str).to_numpy(dtype=object)
+        sim = df["ext_best_cos"].to_numpy(dtype=np.float64)
+        for mid in sorted(set(mids)):
+            idx = np.flatnonzero(mids == mid)
+            s = sim[idx]
+            order = np.lexsort((np.arange(idx.size), np.where(np.isnan(s), np.inf, -s)))
+            r = np.empty(idx.size, dtype=np.int64)
+            r[order] = np.arange(1, idx.size + 1)
+            fin = np.sort(s[~np.isnan(s)])[::-1]
+            best = fin[0] if fin.size else np.nan
+            second = fin[1] if fin.size > 1 else np.nan
+            pool_n[idx] = idx.size
+            rank[idx] = r
+            gap[idx] = s - np.where(r == 1, second, best)
+    return df.assign(ext_pool_n=pool_n, ext_rank=rank, ext_gap=gap)
+
+
+def ext_candidates_empty() -> pd.DataFrame:
+    """An empty external-row frame with the right columns."""
+    d = {c: pd.Series([], dtype=object) for c in _ROW_COLUMNS}
+    d.update({c: pd.Series([], dtype=np.float64) for c in EXT_COLUMNS})
+    d["ext_best_source"] = pd.Series([], dtype=object)
+    return pd.DataFrame(d)
+
+
+def ext_candidates(lib: Any, test_df: pd.DataFrame, molecules: pd.DataFrame, cfg: Config,
+                   hooks: Any = None) -> pd.DataFrame:
+    """External LIB rows (``_ROW_COLUMNS`` + EXT_COLUMNS) for every molecule of ``molecules``,
+    grouped by molecule_id in sorted order, search order inside a molecule."""
+    from .library import prepare_queries
+
+    gates = ext_thresholds(cfg)
+    tdf = test_df.assign(molecule_id=test_df["molecule_id"].astype(str))
+    pos = tdf.groupby("molecule_id", sort=True).indices
+    n = len(molecules)
+    mol_ids = molecules["molecule_id"].astype(str).to_numpy(dtype=object)
+    m_arr = pd.to_numeric(molecules["M"], errors="coerce").to_numpy(dtype=np.float64)
+    m_pool = (pd.to_numeric(molecules["M_pool"], errors="coerce").to_numpy(dtype=np.float64)
+              if "M_pool" in molecules.columns else m_arr)
+    attempt = (molecules["pool_attempt"].astype(object).fillna("").astype(str).to_numpy(dtype=object)
+               if "pool_attempt" in molecules.columns else np.full(n, "", dtype=object))
+    frames = []
+    for i in np.argsort(mol_ids, kind="mergesort"):
+        mid, M, mp = mol_ids[i], float(m_arr[i]), float(m_pool[i])
+        if mid not in pos or not np.isfinite(M):
+            continue
+        masses = [M]
+        if str(attempt[i]).startswith("default_adduct") and np.isfinite(mp) and abs(mp - M) > 1e-9:
+            masses.append(mp)
+        sub = tdf.iloc[np.sort(pos[mid])].reset_index(drop=True)
+        mask = _ext_mask(lib, mid, hooks)
+        parts = []
+        for Mx in masses:
+            r = lib.search_by_mass(float(Mx), tol_ppm=cfg.lib_mass_tol_ppm, queries=sub,
+                                   exclude_mask=mask, min_da=cfg.mass_tol_min_da)
+            if not len(r):
+                continue
+            qs = prepare_queries(sub, lib.cfg, M=float(Mx))
+            ev = ext_evidence(lib, qs, r["struct_idx"].to_numpy(np.int64), mask, cfg, gates)
+            parts.append(r.assign(_M=float(Mx), **ev))
+        if not parts:
+            continue
+        r = parts[0] if len(parts) == 1 else pd.concat(parts, ignore_index=True)
+        r = r.drop_duplicates("ik14", keep="first").reset_index(drop=True)
+        sidx = r["struct_idx"].to_numpy(np.int64)
+        f = pd.DataFrame({
+            "molecule_id": mid,
+            "query_mass": r["_M"].to_numpy(dtype=np.float64),
+            "ik14": r["ik14"].astype(str).to_numpy(dtype=object),
+            "smiles": r["smiles"].astype(object).to_numpy(dtype=object),
+            "formula": r["formula"].astype(object).to_numpy(dtype=object),
+            "mono_mass": r["mono_mass"].to_numpy(dtype=np.float64),
+            "ppm_err": r["mass_err_ppm"].to_numpy(dtype=np.float64),
+            "tier": "lib",
+            "is_lib": True,
+        })
+        for src, dst in _EXT_SEARCH_MAP.items():
+            f[dst] = r[src].to_numpy()
+        for c in ("ext_best_cos", "ext_best_n", "ext_best_src", "ext_best_tims", "ext_pass",
+                  "ext_pass_cos", "ext_pass_n", "ext_pass_margin", "ext_pass_src",
+                  "ext_n_sources") + tuple(f"ext_cos_n{k}" for k in EXT_KS):
+            f[c] = r[c].to_numpy()
+        f["ext_best_source"] = np.asarray([EXT_SOURCES[k] if 0 <= k < len(EXT_SOURCES) else None
+                                           for k in f["ext_best_src"]], dtype=object)
+        f["ext_struct_in_train"] = lib.ext_struct_in_train[sidx]
+        frames.append(f)
+    if not frames:
+        return ext_candidates_empty()
+    out = pd.concat(frames, ignore_index=True)
+    for c in ("ext_has_tims", "ext_best_tims", "ext_pass", "ext_struct_in_train"):
+        out[c] = out[c].astype(bool)
+    return _ext_pool_context(out)[list(_ROW_COLUMNS) + list(EXT_COLUMNS)]
+
+
+def ext_combined(train_cos: np.ndarray, train_n: np.ndarray, df: pd.DataFrame, cfg: Config
+                 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(lib_best_cos, lib_n_matched, ext_decides) from the train pair and the ext_* columns of
+    ``df`` (module notes, 5). Used by the stage and by offline rescoring of stored pools."""
+    def num(col: str, fill: float = np.nan) -> np.ndarray:
+        if col not in df.columns:
+            return np.full(len(df), fill)
+        return pd.to_numeric(df[col], errors="coerce").to_numpy(dtype=np.float64, na_value=fill)
+
+    tc = np.asarray(train_cos, dtype=np.float64)
+    tn = np.nan_to_num(np.asarray(train_n, dtype=np.float64), nan=0.0)
+    c1, k1 = float(cfg.fusion_lib_cos_min), float(cfg.fusion_lib_min_matched)
+    passed = num("ext_pass", 0.0) > 0.5
+    pc, pn = num("ext_pass_cos"), np.nan_to_num(num("ext_pass_n"), nan=0.0)
+    bc, bn = num("ext_best_cos"), np.nan_to_num(num("ext_best_n"), nan=0.0)
+    ec = np.full(len(df), np.nan)
+    en = np.zeros(len(df))
+    if bool(cfg.extlib_promote):
+        ec[passed] = np.where(pc[passed] >= c1, pc[passed], c1 + 1e-3 * np.nan_to_num(pc[passed]))
+        en[passed] = np.maximum(pn[passed], k1)
+    else:
+        ec[passed] = pc[passed]
+        en[passed] = pn[passed]
+    mode = str(cfg.extlib_fail_mode)
+    if mode not in ("cap", "none"):
+        raise ValueError(f"extlib_fail_mode must be 'cap' or 'none', got {mode!r}")
+    if mode == "cap":
+        q = ~passed & np.isfinite(bc)
+        ec[q] = np.minimum(bc[q], np.nextafter(c1, -np.inf))
+        en[q] = bn[q]
+    use = np.isfinite(ec) & (~np.isfinite(tc) | (_grade(ec, en, cfg) > _grade(tc, tn, cfg)))
+    return np.where(use, ec, tc), np.where(use, en, tn), use
+
+
+def merge_ext(pool: pd.DataFrame | None, ext_rows: pd.DataFrame | None, cfg: Config) -> pd.DataFrame:
+    """Pool after the lib stage + external rows (module notes, 4 and 5)."""
+    ext_rows = ext_candidates_empty() if ext_rows is None else ext_rows
+    if pool is None:
+        pool = merge_pool(None, None)
+    pool = pool.copy()
+    for c, v in (("is_lib", False), ("lib_best_cos", np.nan), ("lib_n_matched", np.nan)):
+        if c not in pool.columns:
+            pool[c] = v
+    if "db_tier" not in pool.columns:
+        pool["db_tier"] = pool["tier"].astype(object) if "tier" in pool.columns else pd.NA
+    pool["lib_train_best_cos"] = pd.to_numeric(pool["lib_best_cos"], errors="coerce").astype(np.float64)
+    pool["lib_train_n_matched"] = pd.to_numeric(pool["lib_n_matched"], errors="coerce").astype(np.float64)
+    pk = (pool["molecule_id"].astype(str) + "|" + pool["ik14"].astype(str)).to_numpy(dtype=object)
+    ek = (ext_rows["molecule_id"].astype(str) + "|" + ext_rows["ik14"].astype(str)).to_numpy(dtype=object)
+    epos = {k: i for i, k in enumerate(ek)}
+    hit = np.fromiter((k in epos for k in pk), bool, len(pk))
+    take = np.fromiter((epos.get(k, -1) for k in pk), np.int64, len(pk))
+    for c in EXT_COLUMNS:
+        col = ext_rows[c].to_numpy()
+        if col.dtype == bool:
+            v = np.zeros(len(pool), dtype=bool)
+        elif col.dtype == object:
+            v = np.full(len(pool), None, dtype=object)
+        else:
+            v = np.full(len(pool), np.nan)
+        v[hit] = col[take[hit]]
+        pool[c] = v
+    # DB rows with external spectra become LIB rows (db_tier keeps the DB tier)
+    newlib = hit & ~pool["is_lib"].fillna(False).astype(bool).to_numpy()
+    if newlib.any():
+        pool.loc[newlib, "is_lib"] = True
+        pool.loc[newlib, "tier"] = "lib"
+    used = np.zeros(len(ext_rows), dtype=bool)
+    used[take[hit]] = True
+    extra = ext_rows.loc[~used].copy()
+    if len(extra):
+        extra["db_tier"] = pd.Series([pd.NA] * len(extra), dtype=object, index=extra.index)
+        extra["lib_train_best_cos"] = np.nan
+        extra["lib_train_n_matched"] = np.nan
+        out = pd.concat([pool, extra], ignore_index=True, sort=False)
+    else:
+        out = pool.reset_index(drop=True)
+    for c in LIB_COLUMNS:
+        if c not in out.columns:
+            out[c] = np.nan
+    for c in ("ext_has_tims", "ext_best_tims", "ext_pass", "ext_struct_in_train"):
+        out[c] = out[c].astype(object).where(out[c].notna(), False).astype(bool)
+    out["is_lib"] = out["is_lib"].astype(object).where(out["is_lib"].notna(), False).astype(bool)
+    cos, nm, dec = ext_combined(out["lib_train_best_cos"].to_numpy(np.float64),
+                                out["lib_train_n_matched"].to_numpy(np.float64), out, cfg)
+    out["lib_best_cos"] = cos
+    out["lib_n_matched"] = nm
+    out["ext_decides"] = dec
+    # LIB pool context over train + external LIB rows
+    is_lib = out["is_lib"].to_numpy()
+    ctx = _pool_context(out.loc[is_lib, ["molecule_id", "lib_best_cos"]].copy())
+    for c in ("lib_pool_n", "lib_pool_best", "lib_pool_second", "lib_rank", "lib_gap"):
+        v = np.full(len(out), np.nan)
+        v[is_lib] = ctx[c].to_numpy(dtype=np.float64)
+        out[c] = v
+    for c in pool.columns:
+        if c not in out.columns:
+            out[c] = pd.Series([pd.NA] * len(out), dtype=object, index=out.index)
+    cols = list(pool.columns) + [c for c in out.columns if c not in pool.columns]
+    return out[cols].sort_values("molecule_id", kind="mergesort").reset_index(drop=True)
+
+
+def stage_lib_ext(state: pipeline.State, cfg: Config) -> pipeline.State:
+    """Add external LIB candidates and ext_* features to ``state.pool`` (module notes)."""
+    mols = state.molecules
+    lib = get_ext_library(state, cfg)
+    if lib is None:
+        return state
+    t0 = time.perf_counter()
+    rows = ext_candidates(lib, state.test_df, mols, cfg, state.extras.get("validation"))
+    state.pool = merge_ext(state.pool, rows, cfg)
+    ids = mols["molecule_id"].astype(str)
+    if len(rows):
+        g = rows.groupby(rows["molecule_id"].astype(str))
+        n, npass, best = g.size(), g["ext_pass"].sum(), g["ext_best_cos"].max()
+    else:
+        n = npass = best = pd.Series(dtype=np.float64)
+    state.molecules = mols.assign(
+        ext_n=ids.map(n).fillna(0).astype(np.int64).to_numpy(),
+        ext_n_pass=ids.map(npass).fillna(0).astype(np.int64).to_numpy(),
+        ext_best=ids.map(best).astype(np.float64).to_numpy(),
+    )
+    log.debug("libmatch: lib_ext %d molecules, %d external rows, %.2f s", len(mols), len(rows),
+              time.perf_counter() - t0)
+    return state
+
+
+pipeline.register_stage("lib_ext", stage_lib_ext)
