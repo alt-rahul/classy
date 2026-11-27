@@ -735,12 +735,13 @@ def cmd_poll():
     n_acc, names = account_cpu_sessions(s)
     cap = int(cfg.get('account_cpu_sessions', 5))
     if n_acc is None:
-        mlog('account session count failed (%s); no launch this cycle' % names); return s
+        mlog('account session count failed (%s); no launch this cycle' % names); save_state(s); return s
     room = min(nslots - ours, cap - n_acc)
     if room <= 0:
         if s.get('last_full_log', 0) < time.time() - 3600:
             mlog('account batch CPU sessions %d/%d in use (%s); our slots %d/%d; waiting' % (n_acc, cap, ','.join(names), ours, nslots))
             s['last_full_log'] = time.time()
+        save_state(s)
         return s
     free = []
     for i in range(1, nslots + 1):

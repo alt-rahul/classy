@@ -24,7 +24,7 @@ def run_group(pid, G, extra='', seed=1, sched_tl=20):
     new=steps[len(init):]
     res={'pid':pid,'G':len(G),'jc':jc,'new':len(new) if steps else None,'t':round(time.time()-t0)}
     if not steps: return res,None
-    if len(new)>=jc: return res,None
+    if len(new)>jc+int(os.environ.get('SLACK','0')): return res,None
     # schedule
     nn={v:nodes[v] for v in K}
     for op,a,b,v in new:
@@ -45,5 +45,10 @@ if __name__=='__main__':
         for s in sizes:
             G=rnd.sample(T,s); res,pr=run_group(pid,G,extra,seed=k+1)
             print(json.dumps(res),flush=True)
-            if pr and maybe_store(pid,pr): print('STORED',len(pr),flush=True)
-            if pr: lineage(pid,pr,'rg')
+            if pr:
+                lineage(pid,pr,'rg')
+                pol=float(os.environ.get('POL','0'))
+                if pol>0:
+                    pp=polish(p,pr,secs=pol,seed=k+11); print('  polish',len(pr),'->',len(pp),flush=True)
+                    if len(pp)<len(pr): lineage(pid,pp,'rg+tw'); pr=pp
+                if maybe_store(pid,pr): print('STORED',len(pr),flush=True)
