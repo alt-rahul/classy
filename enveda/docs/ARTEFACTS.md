@@ -462,7 +462,7 @@ Results: docs/EXPERIMENTS.md, section "Contrastive transformer encoder v1".
 
 | artefact | path | rows | size | sha256 | how to rebuild |
 |---|---|---|---|---|---|
-| encoder training bundle v1 | `data/processed/encoder/bundle_v1/` (54 files: spectra, groups, structures, negatives, `eval_np_tims/`, `eval_np_other/`, `info.json`) | 1,963,065 spectra (58.4M peaks), 555,165 groups, 265,499 structures, 34.7M negative links, eval 250 + 3,000 molecules | 856.3 MB | `info.json` `2285fd8fa14b2111...`, `spec_mz.npy` `7bbc53bf24e71e55...`, `st_fp.npy` `216ae3c419d92dc8...`, `neg_idx.npy` `cf8e4813ccde7a7a...`; full list in the Kaggle MANIFEST below | `nice -n 10 python scripts/build_encoder_bundle.py --n-jobs 2` (inputs: library store, train meta/structures, `splits/holdout_v1.csv` sha256 `fa5f843a...cd065c`, NP tier, validation queries/truth/truth_keys); 386 s wall (targets 351 s on 2 busy cores), peak RSS 4.2 GB |
+| encoder training bundle v1 (deleted locally 2026-11-27, superseded by v3; still Kaggle `casmi-encoder-bundle` version 1) | was `data/processed/encoder/bundle_v1/` (54 files: spectra, groups, structures, negatives, `eval_np_tims/`, `eval_np_other/`, `info.json`) | 1,963,065 spectra (58.4M peaks), 555,165 groups, 265,499 structures, 34.7M negative links, eval 250 + 3,000 molecules | 856.3 MB | `info.json` `2285fd8fa14b2111...`, `spec_mz.npy` `7bbc53bf24e71e55...`, `st_fp.npy` `216ae3c419d92dc8...`, `neg_idx.npy` `cf8e4813ccde7a7a...`; full list in the Kaggle MANIFEST below | `nice -n 10 python scripts/build_encoder_bundle.py --n-jobs 2` (inputs: library store, train meta/structures, `splits/holdout_v1.csv` sha256 `fa5f843a...cd065c`, NP tier, validation queries/truth/truth_keys); 386 s wall (targets 351 s on 2 busy cores), peak RSS 4.2 GB |
 
 Bundle facts (`info.json`): training rows 2,505,117 library spectra -> 2,190,762 with >= 5
 peaks -> 2,186,185 in 100-1300 Da -> 2,186,170 parseable adduct -> 2,105,272 |ppm| <= 20 ->
@@ -490,6 +490,85 @@ Training kernel `ograhulrajkumar/casmi-encoder-train` (private, GPU T4 x2 via ma
 `NvidiaTeslaT4`, internet off) mounts the two datasets above plus `casmi-db-np` and
 `metric/rdkit-2026-3-3-wheel`; outputs are fetched to `dist/kaggle/output/casmi-encoder-train_<stamp>/`.
 <!-- ENCODER:end -->
+
+<!-- R4:start -->
+## R4 encoder E1: downloaded runs, evaluation files and the score cache (2026-11-27)
+
+Bundle in use: `data/processed/encoder/bundle_v3/` (830 MB; = v1 + positive-mode Enveda m/z
+lowered by 0.548 mDa in training spectra and NP-TIMS / SYN-TIMS queries, structures = mkey
+groups, C2-PC pack `pc_syn_tims/`; `info.json` sha256 `c7fab8a40da552fa...`; Kaggle
+`casmi-encoder-bundle` version 4).
+
+Kaggle outputs fetched to `data/processed/encoder/kaggle_runs/<kernel>/` (kernel source and
+metadata in `_kernel_source.txt`, `_kernel_meta.json`; run log `<kernel>.txt`):
+
+| kernel | content | checkpoint sha256 (first 16) | bytes |
+|---|---|---|---|
+| `casmi-encoder-train` v2 (bundle_v1, 4.5 h per arm) | `encoder/{bce,focal_con}/`: encoder_<arm>.pt, train_log.csv, eval.jsonl, summary.json, stdout.log | bce `549c50cec6aeb5c6`, focal_con `39a5690ecbc2e119` | 90,206,684 / 109,097,779 |
+| `casmi-encoder-e1` v1 (bundle_v3, 6.0 h per arm) | same layout | bce `ee5f37a86510a87f`, focal_con `fe058f5ecf1820fc` | 90,206,684 / 109,097,779 |
+| `elf-c01` .. `elf-c05` | NOT CASMI: Santa 2026 program-shortening runs (competition source `santa-2026`, dataset `elf-compute`, configs `scored_NNNN` = Santa puzzle ids); improved.csv, stats.json, logs. Kept for the record only, never reused | | about 1.2 MB |
+
+Selected checkpoint: `models/encoder/v1/encoder_e1_focal_con.pt` (copy of the casmi-encoder-e1
+focal_con export, sha256 `fe058f5ecf1820fcb5d78214ba00761ed3bf257762c9c46b7c93eb1ae7e84398`,
+109,097,779 bytes, 27.3M parameters); Kaggle dataset `casmi-encoder-models` version 1 (path
+`encoder/v1/encoder_e1_focal_con.pt`). Use it with `enc_infer_instrument: tta` (the default).
+Pipeline use: `pipeline_plugins: [casmi.encoder]`, stage `encoder` after `pool` (and after any
+stage that adds rows), `enc_model_path: encoder/v1/encoder_e1_focal_con.pt` (relative = under
+MODELS), `enc_device: auto` (cuda when available, else cpu), `enc_time_budget_s` guard. The
+stage leaves its candidate fingerprints in `state.extras["cand_fp"]` (SMILES -> packed 512 bytes)
+for later stages.
+
+Evaluation files (`scripts/eval_encoder.py`, work dir `data/processed/encoder/eval/`, not tracked):
+
+| file | content |
+|---|---|
+| `truth_keys_v2.parquet` | set, molecule_id, mkey, keys (ik14 group + primary ik14 + same-mkey DB keys) for the 6,250 holdout molecules |
+| `enc_<model>@<inst>_fast.npz` | molecule_id, set, mkey, M, z (n, 512) float32, logits (n, 4096) of the fast-panel pack molecules |
+| `pool_fps_b1_library_prior.npz` | packed fingerprints of the 433,048 non-NP-tier SMILES of the b1 stored pools (812 s on 2 processes) |
+| `pool_scores_b1_library_prior.parquet` | the 918,386 rows of the b1 stored pools (set, cell, molecule_id, ik14, is_truth) + `<model>@<inst>:{con,fpcos,bern}` |
+| `packs_fast.json` | NP-tier pool metrics (R4 gate) per model@inst and score |
+| `blend_<tag>.json`, `fullpc_<tag>.json` | cross-fitted b1 + encoder blend (curves, weights, proxy report, paired report vs b1); C2-PC over full windows |
+| `windows_gates_fast.json` | full-window truth ranks per cell for every model@inst and score (stage cache) |
+
+Also `data/processed/validation/results_v2_b1_enc_{tta,meas,dual}.parquet` and
+`summary_v2_b1_enc_*.json` (proxy reports; usable with `evaluate.py --compare`).
+
+Full-window scoring jobs (Kaggle CPU / GPU machines, `scripts/eval_encoder.py windows`, 5 shards
+of the fast panel interleaved in mass-sorted blocks of 8 molecules): outputs
+`kaggle_runs/casmi-enc-win-0/windows/` (shard 0) and `kaggle_runs/casmi-enc-win-g/windows/`
+(shards 1-4): `ranks_<k>of05.parquet` (per molecule: window sizes by source, truth ranks of every
+model@inst:score over the window and over its NP-tier rows, suffix `:np`),
+`windows_<k>of05.parquet` (per row: molecule_id, set, ik14, src, is_truth, e1_fc / tr_fc
+con, fpcos, bern at tta), `enc_<model>@<inst>_fast_<k>of05.npz`. Shard 0: 304 molecules, 85 min on
+4 CPUs (65 min of it candidate fingerprints, 2.08M unique).
+
+### Encoder score cache for R5 / R8: `data/processed/encoder/scores_<cell>.parquet`
+
+Cells C1, C2-NP, C2-PC, C3h of the fast panel (`validation.cell_mask`). Join key
+(molecule_id, ik14); molecule ids are unique across sets (NT / NO / ST prefixes). The scores of a
+(molecule, candidate) pair do not depend on the cell (no encoder saw any holdout molecule).
+
+| column | type | meaning |
+|---|---|---|
+| molecule_id | category | validation molecule id |
+| cell | category | C1, C2-NP, C2-PC or C3h (constant per file) |
+| ik14 | str | candidate InChIKey first block |
+| enc_cos | float32 | `Config.enc_cos_score` (fpcos): cosine between the predicted fingerprint probabilities and the candidate's 4096 Morgan bits; e1 focal_con, instrument token tta |
+| enc_ll | float32 | Bernoulli log-likelihood of the candidate bits (probabilities clipped to [0.01, 0.99]) |
+| enc_con | float32 | contrastive tower cosine |
+| enc_fpcos | float32 | = enc_cos with the default enc_cos_score |
+| enc_cos_wrank, enc_ll_wrank | float32 | 1-based rank within the molecule's rows of the window (ties by ik14) |
+| enc_cos_wz, enc_ll_wz | float32 | z-score within the same rows |
+| enc_cos_tims, enc_ll_tims, enc_con_tims, enc_fpcos_tims | float32 | the same with the measured instrument token (timstof on NP-TIMS / SYN-TIMS); ablation only (synthetic prior, see EXPERIMENTS R4); NaN where not computed |
+| set | category | NP-TIMS, NP-OTHER, SYN-TIMS |
+| src | category | np (NP tier), pubchem (PubChem-only), train (train-library structure in neither tier) |
+| is_truth | bool | candidate ik14 is a truth key of the molecule |
+
+The same features at inference come from stage `encoder` (`casmi.encoder.ENCODER_COLUMNS`: enc_cos,
+enc_ll, enc_con, enc_fpcos, enc_cos_rank, enc_ll_rank, enc_cos_z, enc_ll_z, with ranks and z
+within the actual pool). R4_CACHE_STATUS
+
+<!-- R4:end -->
 
 <!-- WP8:b1:start -->
 ## Baseline 1: library match plus DB prior (WP8)
@@ -572,3 +651,45 @@ assembly: every LIB / NP / GEN row and the truth, PubChem-only rows down to
 numeric feature), `compare_v2_<a>__<b>.json` with `--compare`. Timings and the results are in
 docs/EXPERIMENTS.md, "Protocol v2".
 <!-- R1:v2:end -->
+
+<!-- A2:fork-merge:start -->
+## Track A2: fork merge (scripts/make_fork_merge.py, scripts/sim_fork_merge.py)
+
+Simulator outputs (`python scripts/sim_fork_merge.py --tag b1`, 6 s, 1 core; inputs: the b1 stored
+pools `data/processed/validation/pools/b1_library_prior/` and `results_v2_b1_library_prior.parquet`).
+The derived notebook embeds the confidence model; `dist/kaggle/fork_merge/` caches the fork source
+(`fork_v1.ipynb`, code sha256 `0bf13e6b6690951a...`) and the generated notebook.
+
+| file | bytes | sha256 | tracked | notes |
+|---|---|---|---|---|
+| `data/processed/fork_merge/confidence_b1.json` | 1,046 | `315b6bd6e639c8cd6b8480ae68614d4820b6b0fe0c1e740d1786ca2091e81ee8` | no | logistic P(our top-1 correct) on 7 pool features (`fork_merge_plugin.FEATURES`); out-of-fold weighted AUC 0.83 on the weak proxy |
+| `data/processed/fork_merge/sim_b1.json` | 104,210 | `554d5e06c236ecc54e0b0abbd2df5a17d6ca5a67c4ef54931dc5e89044195aca` | no | scenarios x (start, k, tau) grid, calibration table, weak-group class shares, recommended configuration |
+<!-- A2:fork-merge:end -->
+
+## R5 feature store and R8 ranker
+<!-- R5R8:start -->
+
+Built by `nice -n 10 python scripts/build_features.py --config configs/r5_features.yaml --panel fast`
+(`casmi.features.build_tables`: the protocol-v2 cells C1, C2-NP, C2-PC through
+`validation.evaluate_v2` with the R5 stages; resumable per (set, cell)). Layout of
+`data/processed/features/<panel>/` (not tracked):
+
+| file | content |
+|---|---|
+| `<set_slug>__<cell>.parquet` | one row per shortlisted candidate: ids (set, cell, molecule_id, ik14, smiles, formula, tier, db_tier, source), every numeric pool column as float32 (mono_mass, query_mass, cid, np_row float64), `score` (b1 fusion on the shortlist), `is_truth`, `pool_rank` |
+| `<set_slug>__<cell>__pools.parquet` | per molecule: rows in the full 10 ppm window (`n_full`) and in the shortlist (`n_kept`) |
+| `<set_slug>__<cell>__results.parquet`, `base_results.parquet` | the build run's v2 result table (b1 fusion on the shortlist; `in_pool_main` = truth in the full window). NP-TIMS C1 / C2-NP of the fast panel: rows of `results_v2_b1_library_prior` (same molecules and flags; the first build was OOM-killed after those cells, their tables were kept) |
+| `_keys.parquet` | metric-key cache of the rescoring (`validation.save_pool_keys`) |
+
+Ranker models: `python scripts/train_ranker.py fit --features data/processed/features/fast --gate`
+writes `models/ranker/v1/` (`full_seed<k>.txt`, `base_seed<k>.txt` LightGBM text boosters,
+`meta.json` with feature lists, gate threshold, calibration coefficients, training stats).
+Out-of-fold ranked candidates with calibrated `p_true` for Track A2:
+`data/processed/ranker/val_preds_<cell>.parquet` (molecule_id, set, cell, rank, ik14, smiles,
+score, p_true, is_truth, source, fold, mkey; top 50 per (molecule, cell), ik14 de-duplicated;
+`p_true` cross-fitted by fold).
+
+Kaggle datasets (private): `casmi-r5-code` (src/casmi, scripts, configs, splits; job code for
+the feature builds), `casmi-val-inputs` (validation queries and truth tables, truth_keys,
+train structures.parquet, mkey cache; 82.7 MB).
+<!-- R5R8:end -->

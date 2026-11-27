@@ -22,9 +22,9 @@ Stages (``--stage``; ``all`` runs fetch+stage for every source in SOURCE_ORDER, 
               rank-1 precision for timsTOF train queries (validation molecules excluded) on
               the mass-window library of that source only (staged spectra; enveda180: its
               final file), for two query populations: ``present`` (structures in train and
-              in the source: the R2 acceptance definition) and ``open`` (every timsTOF train
-              structure with a source structure in its window, truth present or not). The
-              ``open`` thresholds are ``Config.extlib_thresholds`` (the lib_ext gate).
+              in the source: the R2 acceptance definition) and ``absent`` (timsTOF train
+              structure with a source structure in its window but not in the source); the
+              gate (``Config.extlib_thresholds``) combines them at the natural presence rate.
 ``evaluate``  library-only MRR on NP-OTHER molecules with external spectra, all train spectra
               hidden; NP-TIMS C1 with and without the external library.
 ``c2zen``     C2-ZEN validation queries (test schema) from Enveda-180 structures absent from
@@ -38,6 +38,8 @@ Not part of ``all``:
               pools stored) against ``--base-tag`` (b1), plus rescored variants of its pools
               (promotion off, fail mode "none", external evidence stripped = a reproduction
               check of the base run): ``data/processed/extlib/variants_<ext-tag>.json``.
+``extonly``   the acceptance test at pipeline level: NP-OTHER molecules with external spectra,
+              train spectra hidden, external visible; b1 vs b1 + lib_ext (``extonly.json``).
 ``cleanup``   delete raw downloads, staged parts, ``c2zen_raw.parquet`` and scratch once every
               stage that reads them has written its output (``--dry-run`` lists them).
 
@@ -824,17 +826,61 @@ def _calib_structures(s: str) -> pd.DataFrame:
             .drop_duplicates("ik14").reset_index(drop=True))
 
 
+def _threshold_table_mix(res_p: pd.DataFrame, res_a: pd.DataFrame, pi: float, cfg: Config) -> dict:
+    """Gate thresholds from a two-population estimate. Per k (at least 2 matched peaks) and
+    cosine c: TPR = share of truth-present queries whose top-1 is correct with cos >= c and
+    n_matched >= k; FPR = share of truth-absent queries whose top-1 passes; precision = pi TPR /
+    (pi TPR + (1 - pi) FPR) at the source's natural presence rate ``pi``. Lowest c per k with
+    precision >= ``extlib_calib_precision`` (point estimate, like the acceptance table) and at
+    least ``extlib_calib_min_hits`` correct accepted present queries; best k = largest TPR.
+    ``precision_lb`` reports the add-one bound (FP + 1) / n_absent in place of FPR."""
+    target = float(cfg.extlib_calib_precision)
+    n_p, n_a = len(res_p), len(res_a)
+    out: dict[str, Any] = {"n_present": int(n_p), "n_absent": int(n_a), "pi": float(pi), "by_k": {}}
+    best = None
+    if not n_p or not n_a or not pi > 0:
+        out["best"] = None
+        return out
+    grid = np.round(np.arange(0.30, 1.0001, 0.01), 2)
+    pc, pn, pok = res_p["cos"].to_numpy(), res_p["n_matched"].to_numpy(), res_p["correct"].to_numpy(bool)
+    ac, an = res_a["cos"].to_numpy(), res_a["n_matched"].to_numpy()
+    for k in (2, 3, 4, 5, 6, 8, 10):
+        chosen = None
+        for c in grid:
+            tp = int(((pc >= c) & (pn >= k) & pok).sum())
+            if tp < int(cfg.extlib_calib_min_hits):
+                break
+            fp = int(((ac >= c) & (an >= k)).sum())
+            tpr, fpr = tp / n_p, fp / n_a
+            prec = pi * tpr / (pi * tpr + (1 - pi) * fpr) if fpr > 0 else 1.0
+            if prec >= target:
+                lb = pi * tpr / (pi * tpr + (1 - pi) * (fp + 1) / n_a)
+                chosen = {"cos": float(c), "precision": float(prec), "precision_lb": float(lb),
+                          "tpr": float(tpr), "tp": tp, "fp": fp, "fpr": float(fpr)}
+                break
+        out["by_k"][str(k)] = chosen
+        if chosen and (best is None or chosen["tpr"] > best["tpr"]):
+            best = {"min_matched": k, **chosen}
+    out["best"] = best
+    return out
+
+
 def stage_calibrate(cfg: Config, lg, scratch: Path, sources: list[str] | None = None) -> dict:
     """Per-source thresholds (cosine, matched peaks) for ``extlib_calib_precision`` rank-1
     precision of the source's mass-window search, timsTOF train queries (up to 3 spectra per
-    molecule, holdout and C2-ZEN molecules excluded), correct = top-1 has the query's mkey.
+    molecule; holdout and C2-ZEN molecules and their mkey aliases excluded, so nothing is tuned
+    on the validation panel), correct = top-1 has the query's mkey.
 
-    Two query populations per source, each up to ``extlib_calib_max_molecules`` molecules:
-    ``present`` = structures in train and in the source (ROADMAP R2 acceptance definition);
-    ``open`` = every train timsTOF structure with at least one source structure in its mass
-    window, the truth present or not as it happens (a query whose truth is absent and whose
-    top-1 passes counts as an error). ``open`` thresholds are the gate of the lib_ext stage
-    (``Config.extlib_thresholds``): on the test most molecules are not in a given source."""
+    Query populations per source (sampled with the seed): ``present`` = structures in train
+    and in the source, up to ``extlib_calib_max_molecules`` (ROADMAP R2 acceptance definition,
+    table ``present``); ``absent`` = structures with at least one source structure in their
+    mass window but not in the source (by mkey), up to ``extlib_calib_max_absent``. ``gate``:
+    ``_threshold_table_mix`` at the natural presence rate pi = present / (structures with a
+    source structure in the window), i.e. the precision a pass has when most molecules are
+    not in the source, as on the test. Sources with fewer than ``extlib_calib_min_present``
+    present queries get no gate. ``thresholds_gate`` -> ``Config.extlib_thresholds``.
+    Sources are searched alone (staged spectra; enveda180: its final file, because its
+    staged spectra are train's own)."""
     t0 = time.perf_counter()
     meta = pq.read_table(train_dir() / "meta.parquet", columns=[
         "spectrum_id", "ingest_lib", "file_row", "ik14", "instrument_family", "query_ok", "mono_mass"]).to_pandas()
@@ -854,56 +900,84 @@ def stage_calibrate(cfg: Config, lg, scratch: Path, sources: list[str] | None = 
     qmass = tq.groupby("ik14", sort=True)["mono_mass"].first()
     out: dict[str, Any] = {"precision_target": float(cfg.extlib_calib_precision),
                            "min_hits": int(cfg.extlib_calib_min_hits),
-                           "excluded_validation_ik14": len(excl), "sources": {}}
+                           "min_present": int(cfg.extlib_calib_min_present),
+                           "excluded_validation_ik14": len(excl),
+                           "query_structures": int(tq["ik14"].nunique()), "sources": {}}
     for s in (sources or _staged_sources()):
         rng = np.random.default_rng([int(cfg.seed), sum(map(ord, s))])
         S = _calib_structures(s)
         if not len(S):
             out["sources"][s] = {"n_structures": 0}
             continue
-        present = sorted(set(S["ik14"]) & set(qmass.index))
+        s_mk = {mk.get(k, k) for k in S["ik14"]}
         smass = np.sort(S["mono_mass"].to_numpy(np.float64))
-        openm = qmass.index[_window_rows(smass, qmass.to_numpy(np.float64), cfg)]
-        nmax = int(cfg.extlib_calib_max_molecules)
-        pick_p = sorted(rng.choice(present, size=min(len(present), nmax), replace=False)) if present else []
-        pick_o = sorted(rng.choice(np.asarray(openm, object), size=min(len(openm), nmax), replace=False)) \
-            if len(openm) else []
-        pick = sorted(set(pick_p) | set(pick_o))
+        win = qmass.index[_window_rows(smass, qmass.to_numpy(np.float64), cfg)].to_numpy(object)
+        in_s = np.fromiter((mk.get(k, k) in s_mk for k in win), bool, len(win))
+        present, absent = sorted(win[in_s]), sorted(win[~in_s])
+        pi = len(present) / max(len(win), 1)
+        pick_p = sorted(rng.choice(np.asarray(present, object), size=min(len(present), int(cfg.extlib_calib_max_molecules)),
+                                   replace=False)) if present else []
+        pick_a = sorted(rng.choice(np.asarray(absent, object), size=min(len(absent), int(cfg.extlib_calib_max_absent)),
+                                   replace=False)) if absent else []
+        pick = sorted(set(pick_p) | set(pick_a))
         qmeta = tq[tq["ik14"].isin(set(pick))].sort_values(["ik14", "spectrum_id"], kind="mergesort")
         qmeta = qmeta.groupby("ik14", sort=True).head(3)
         qrows = _train_rows(qmeta, TRAIN_LIB_COLS)
         lib_rows = _calib_library_rows(s, qmass.reindex(pick).to_numpy(np.float64), cfg)
         lib = _build_small_library([lib_rows], cfg, scratch / f"calib_{s}")
         res = []
-        s_set, p_set, o_set = set(S["ik14"]), set(pick_p), set(pick_o)
+        p_set = set(pick_p)
         for ikey, g in qrows.groupby("inchikey14", sort=True):
             q = _queries_from_rows(g, "inchikey14")
             r = lib.search_by_mass(_molecule_mass(q), queries=q)
-            row = {"ik14": ikey, "present": ikey in s_set, "in_p": ikey in p_set,
-                   "in_o": ikey in o_set, "cos": 0.0, "n_matched": 0, "correct": False, "n_cand": len(r)}
+            row = {"ik14": ikey, "present": ikey in p_set, "cos": 0.0, "n_matched": 0, "correct": False,
+                   "n_cand": len(r)}
             if len(r) and np.isfinite(r["cos_max"].iloc[0]):
                 top = r.iloc[0]
                 row.update(cos=float(top["cos_max"]), n_matched=int(top["n_matched_best"]),
                            correct=mk.get(top["ik14"], top["ik14"]) == mk.get(ikey, ikey))
             res.append(row)
         res = pd.DataFrame(res)
+        rp, ra = res[res["present"]], res[~res["present"]]
         d: dict[str, Any] = {"n_structures": int(len(S)), "present_available": len(present),
-                             "open_available": int(len(openm)),
-                             "open_presence_rate": float(res.loc[res["in_o"], "present"].mean()) if len(res) else float("nan"),
+                             "absent_available": len(absent), "pi": float(pi),
                              "n_library_spectra": int(lib.n_spectra),
                              "median_candidates": float(res["n_cand"].median()) if len(res) else float("nan")}
-        d["present"] = _threshold_table(res[res["in_p"]], cfg)
-        d["open"] = _threshold_table(res[res["in_o"]], cfg)
+        d["present"] = _threshold_table(rp, cfg)
+        d["gate"] = _threshold_table_mix(rp, ra, pi, cfg)
+        ref = []
+        for c, k in ((0.5, 2), (0.7, 4), (0.8, 4), (0.9, 4), (0.95, 4), (0.9, 6), (0.95, 6), (0.98, 8)):
+            tp = int(((rp["cos"] >= c) & (rp["n_matched"] >= k) & rp["correct"]).sum())
+            fp = int(((ra["cos"] >= c) & (ra["n_matched"] >= k)).sum())
+            tpr, fpr = tp / max(len(rp), 1), fp / max(len(ra), 1)
+            row = {"cos": c, "k": k, "tp": tp, "fp": fp, "tpr": tpr, "fpr": fpr}
+            for name, pv in (("prec_at_pi", pi), ("prec_at_0.10", 0.10)):
+                den = pv * tpr + (1 - pv) * fpr
+                row[name] = float(pv * tpr / den) if den > 0 else float("nan")
+            ref.append(row)
+        d["reference_points"] = ref
+        res.assign(source=s).to_parquet(scratch / f"calib_queries_{s}.parquet", index=False)
+        if len(rp) < int(cfg.extlib_calib_min_present):
+            d["gate"]["best"] = None
+            d["gate"]["note"] = f"{len(rp)} present queries < extlib_calib_min_present: no gate"
         out["sources"][s] = d
-        lg.info("calibration %s: present %s | open %s (presence %.3f, %d library spectra)", s,
-                d["present"]["best"], d["open"]["best"], d["open_presence_rate"], d["n_library_spectra"])
+        lg.info("calibration %s: pi %.4f, %d present / %d absent queries; present %s | gate %s | %s", s, pi,
+                len(rp), len(ra), d["present"]["best"], d["gate"]["best"],
+                [(r["cos"], r["k"], r["tp"], r["fp"], round(r["prec_at_pi"], 3)) for r in ref])
         shutil.rmtree(scratch / f"calib_{s}", ignore_errors=True)
-    for pop in ("present", "open"):
-        out[f"thresholds_{pop}"] = [[s, v[pop]["best"]["cos"], v[pop]["best"]["min_matched"]]
-                                    for s, v in out["sources"].items() if v.get(pop) and v[pop]["best"]]
+    out["thresholds_present"] = [[s, v["present"]["best"]["cos"], v["present"]["best"]["min_matched"]]
+                                 for s, v in out["sources"].items() if v.get("present") and v["present"]["best"]]
+    out["thresholds_gate"] = [[s, v["gate"]["best"]["cos"], v["gate"]["best"]["min_matched"]]
+                              for s, v in out["sources"].items() if v.get("gate") and v["gate"]["best"]]
+    qs_ = sorted(scratch.glob("calib_queries_*.parquet"))
+    if qs_:
+        pd.concat([pd.read_parquet(f) for f in qs_], ignore_index=True).to_parquet(
+            extlib.extlib_dir() / "calibration_queries.parquet", index=False)
+        for f in qs_:
+            f.unlink()
     (extlib.extlib_dir() / "calibration.json").write_text(json.dumps(out, indent=2))
-    lg.info("calibration done in %.0f s; gate (open) %s; acceptance (present) %s", time.perf_counter() - t0,
-            out["thresholds_open"], out["thresholds_present"])
+    lg.info("calibration done in %.0f s; gate %s; acceptance (present) %s", time.perf_counter() - t0,
+            out["thresholds_gate"], out["thresholds_present"])
     return out
 
 
@@ -1360,7 +1434,7 @@ def _strip_ext(p: pd.DataFrame) -> pd.DataFrame:
 def stage_variants(cfg: Config, lg, base_tag: str, ext_tag: str, panel: str = "fast") -> dict:
     """Paired bootstrap (validation.paired_report, ROADMAP 2.4) of results_v2_<ext_tag> (b1 +
     lib_ext, pools stored) against results_v2_<base_tag> (b1), plus rescored variants of the
-    ext pools: promotion off, fail mode "none", both, and the ext pools stripped of external
+    ext pools: promotion off, fail mode "none", both, fail mode "train", and the ext pools stripped of external
     evidence (must reproduce base_tag: a check that lib_ext changes nothing else)."""
     from casmi.splits import load_holdout_v2, load_holdout_v2_meta
     from casmi.validation import (fusion_scorer, load_pool_keys, load_pools, paired_report,
@@ -1396,6 +1470,7 @@ def stage_variants(cfg: Config, lg, base_tag: str, ext_tag: str, panel: str = "f
         "no_promote": (cfg.replace(extlib_promote=False), _recombine),
         "fail_none": (cfg.replace(extlib_fail_mode="none"), _recombine),
         "no_promote_fail_none": (cfg.replace(extlib_promote=False, extlib_fail_mode="none"), _recombine),
+        "fail_train": (cfg.replace(extlib_fail_mode="train"), _recombine),
         "stripped": (cfg, None),
     }
     for name, (vcfg, fn) in runs.items():
@@ -1423,6 +1498,87 @@ def stage_variants(cfg: Config, lg, base_tag: str, ext_tag: str, panel: str = "f
 
 
 # --------------------------------------------------------------------------------------
+# extonly: the R2 acceptance test at pipeline level
+# --------------------------------------------------------------------------------------
+
+def stage_extonly(lg, scratch: Path, config: Path | None = None) -> dict:
+    """NP-OTHER molecules with external spectra, every train spectrum of the molecule hidden
+    (C2 mask on the train library, no DB exclusion), external spectra visible: MRR@25 of b1
+    and of b1 + lib_ext (``configs/r2_extlib.yaml``). Populations: ``final`` = molecules whose
+    mkey has spectra in the final (deduplicated) external library, external library as built;
+    ``independent`` = molecules with staged external spectra that are not near-identical
+    (cosine < extlib_dup_cos) to any of their train spectra, external library = final files
+    plus those spectra (scratch build)."""
+    from casmi import libmatch, pipeline
+    from casmi.library import Library
+    from casmi.metric import reciprocal_ranks
+    from casmi.validation import ValidationHooks, condition_exclusions, load_queries
+
+    cfg = load_config(config or paths.CONFIGS / "r2_extlib.yaml").replace(n_jobs=1, batch_molecules=10)
+    cfg_b1 = cfg.replace(pipeline_stages=tuple(x for x in cfg.pipeline_stages if x != "lib_ext"))
+    vdir = paths.PROCESSED / "validation"
+    q, truth = load_queries("NP-OTHER", vdir)
+    es = pd.read_parquet(extlib.extlib_dir() / "structures.parquet", columns=["ik14", "mkey"])
+    train_lib = Library.load(paths.PROCESSED / "library", cfg)
+    ext_lib = libmatch.get_ext_library(None, cfg)
+    pops: dict[str, tuple[pd.DataFrame, Any]] = {}
+    pops["final"] = (truth[truth["mkey"].isin(set(es["mkey"]))].reset_index(drop=True), ext_lib)
+    # independent staged spectra (same rule as --stage evaluate)
+    groups = set(";".join(truth["ik14_group"].astype(str)).split(";"))
+    extra = _staged_rows_for(groups)
+    tmeta = pq.read_table(train_dir() / "meta.parquet", columns=["spectrum_id", "ingest_lib", "file_row", "ik14"]).to_pandas()
+    trows = _train_rows(tmeta[tmeta["ik14"].isin(groups)], TRAIN_LIB_COLS)
+    del tmeta
+    ind = extra[_independent(extra, trows, cfg)].reset_index(drop=True)
+    del extra, trows
+    has = truth["ik14_group"].astype(str).str.split(";").apply(lambda g: bool(set(g) & set(ind["inchikey14"])))
+    d = paths.ensure_dir(scratch / "extonly_in")
+    schema = pa.schema([(c, _LIB_TYPES.get(c, pa.string())) for c in TRAIN_LIB_COLS])
+    x = ind.reindex(columns=TRAIN_LIB_COLS).copy()
+    for c in ("ms2_mzs", "ms2_normalized_intensities"):
+        x[c] = [np.asarray(v, np.float32) for v in x[c]]
+    x["collision_energy_ev"] = [None if v is None or (isinstance(v, float) and math.isnan(v))
+                                else np.asarray(v, np.float64) for v in x["collision_energy_ev"]]
+    for c in ("n_peaks_raw", "prec_intensity"):
+        x[c] = pd.to_numeric(x[c], errors="coerce").astype(np.float64)
+    x["ingest_lib"] = "ext_" + x["ingest_lib"].astype(str).str.replace("^ext_", "", regex=True)
+    x["spectrum_id"] = "ind:" + x["spectrum_id"].astype(str)
+    pq.write_table(pa.Table.from_pandas(x, schema=schema, preserve_index=False), d / "independent.parquet")
+    tmp_lib_dir = scratch / "extonly_lib"
+    Library.build([str(f) for f in final_files()] + [str(d / "independent.parquet")], cfg, out_dir=tmp_lib_dir,
+                  precleaned=True)
+    st = pq.read_table(train_dir() / "structures.parquet", columns=["ik14", "mkey"]).to_pandas()
+    xs = pd.concat([pd.read_parquet(extlib.extlib_dir() / "library" / "ext_structures.parquet", columns=["ik14", "mkey", "in_train"]),
+                    st[st["ik14"].isin(set(ind["inchikey14"]))].assign(in_train=True)], ignore_index=True)
+    xs.drop_duplicates("ik14").to_parquet(tmp_lib_dir / "ext_structures.parquet", index=False)
+    ind_lib = libmatch._attach_ext_info(Library.load(tmp_lib_dir, cfg), tmp_lib_dir)
+    pops["independent"] = (truth[has.to_numpy()].reset_index(drop=True), ind_lib)
+    lg.info("extonly: %d independent staged spectra; populations %s", len(ind), {k: len(v[0]) for k, v in pops.items()})
+    out: dict[str, Any] = {"config": str(config or "configs/r2_extlib.yaml"), "populations": {}}
+    for name, (t, elib) in pops.items():
+        qs = q[q["molecule_id"].isin(set(t["molecule_id"]))].reset_index(drop=True)
+        spec2mol = dict(zip(qs["spectrum_id"].astype(str), qs["molecule_id"].astype(str)))
+        hooks = ValidationHooks("C2", condition_exclusions(t, "C2", {}), spec2mol, cfg.mass_tol_ppm)
+        res = {}
+        for label, c in (("b1", cfg_b1), ("b1_ext", cfg)):
+            t0 = time.perf_counter()
+            preds = pipeline.predict(qs, c, extras={"validation": hooks, "library": train_lib,
+                                                    "ext_library": elib, "ext_validation": None})
+            rr = reciprocal_ranks(preds, dict(zip(t["molecule_id"].astype(str), t["smiles"])), k=cfg.top_k,
+                                  n_jobs=1, cache=True)
+            v = np.asarray([rr.get(m, 0.0) for m in t["molecule_id"].astype(str)], np.float64)
+            res[label] = {"n": int(v.size), "mrr": float(v.mean()) if v.size else float("nan"),
+                          "top1": float((v == 1.0).mean()) if v.size else float("nan"),
+                          "seconds": round(time.perf_counter() - t0, 1)}
+            lg.info("extonly %s %s: %s", name, label, res[label])
+        out["populations"][name] = res
+    shutil.rmtree(tmp_lib_dir, ignore_errors=True)
+    shutil.rmtree(d, ignore_errors=True)
+    (extlib.extlib_dir() / "extonly.json").write_text(json.dumps(out, indent=2))
+    return out
+
+
+# --------------------------------------------------------------------------------------
 # cleanup: keep only final artefacts
 # --------------------------------------------------------------------------------------
 
@@ -1432,6 +1588,7 @@ def stage_cleanup(lg, dry_run: bool = False) -> dict:
     Refuses unless every stage that reads them has written its output."""
     ed = extlib.extlib_dir()
     need = [ed / "report.json", ed / "calibration.json", ed / "evaluation.json", ed / "holdout_ext.parquet",
+            ed / "extonly.json",
             ed / "c2zen_info.json", ed / "library" / "meta.parquet", ed / "library" / "ext_structures.parquet"]
     miss = [str(p) for p in need if not p.exists()]
     if miss:
@@ -1467,7 +1624,7 @@ def stage_cleanup(lg, dry_run: bool = False) -> dict:
 
 STAGES = ("fetch", "stage", "finalize", "keys", "library", "calibrate", "evaluate", "c2zen",
           "holdout", "crosscheck", "report")
-EXTRA_STAGES = ("variants", "cleanup")   # never part of --stage all
+EXTRA_STAGES = ("variants", "extonly", "cleanup")   # never part of --stage all
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1519,6 +1676,8 @@ def main(argv: list[str] | None = None) -> int:
             stage_report(lg)
         elif st == "variants":
             stage_variants(cfg, lg, args.base_tag, args.ext_tag, args.panel)
+        elif st == "extonly":
+            stage_extonly(lg, scratch, args.config)
         elif st == "cleanup":
             stage_cleanup(lg, args.dry_run)
     return 0

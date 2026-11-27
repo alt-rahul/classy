@@ -554,7 +554,8 @@ pipeline.register_stage("lib", stage_lib)
 # 2. Per molecule: ``search_by_mass`` of the external library at the lib stage's masses and
 #    every (query, reference) spectrum and consensus pair of the candidates (as
 #    ``graded_evidence``), each pair tagged with its source (``ingest_lib`` "ext_<source>").
-#    Validation: the cell's ``library_mask`` plus, under C2 / C3, every external structure
+#    Validation (``state.extras["ext_validation"]`` if present, else ``["validation"]``):
+#    the cell's ``library_mask`` plus, under C2 / C3, every external structure
 #    whose ik14 is in the molecule's group or truth keys or whose mkey is the truth mkey (an
 #    external structure can carry the truth mkey under another ik14). Under C1 external
 #    spectra stay visible (protocol v2: only the query library is hidden).
@@ -573,7 +574,8 @@ pipeline.register_stage("lib", stage_lib)
 #    fusion_lib_min_matched) when ``cfg.extlib_promote``; gate missed -> with
 #    ``extlib_fail_mode`` "cap" the best-graded external pair with its cosine capped just
 #    below fusion_lib_cos_min (rule 1b and the demotion still apply, rule 1 never), with
-#    "none" nothing. lib_pool_n / lib_pool_best / lib_pool_second / lib_rank / lib_gap are
+#    "train" the same pair uncapped (exactly the rules of a train pair), with "none"
+#    nothing. lib_pool_n / lib_pool_best / lib_pool_second / lib_rank / lib_gap are
 #    recomputed over all LIB rows. Every other lib_* column stays train-only.
 #
 # Columns added (EXT_COLUMNS; NaN / False / 0 where a row has no external reference):
@@ -951,11 +953,11 @@ def ext_combined(train_cos: np.ndarray, train_n: np.ndarray, df: pd.DataFrame, c
         ec[passed] = pc[passed]
         en[passed] = pn[passed]
     mode = str(cfg.extlib_fail_mode)
-    if mode not in ("cap", "none"):
-        raise ValueError(f"extlib_fail_mode must be 'cap' or 'none', got {mode!r}")
-    if mode == "cap":
+    if mode not in ("cap", "none", "train"):
+        raise ValueError(f"extlib_fail_mode must be 'cap', 'none' or 'train', got {mode!r}")
+    if mode in ("cap", "train"):
         q = ~passed & np.isfinite(bc)
-        ec[q] = np.minimum(bc[q], np.nextafter(c1, -np.inf))
+        ec[q] = np.minimum(bc[q], np.nextafter(c1, -np.inf)) if mode == "cap" else bc[q]
         en[q] = bn[q]
     use = np.isfinite(ec) & (~np.isfinite(tc) | (_grade(ec, en, cfg) > _grade(tc, tn, cfg)))
     return np.where(use, ec, tc), np.where(use, en, tn), use
@@ -1036,7 +1038,11 @@ def stage_lib_ext(state: pipeline.State, cfg: Config) -> pipeline.State:
     if lib is None:
         return state
     t0 = time.perf_counter()
-    rows = ext_candidates(lib, state.test_df, mols, cfg, state.extras.get("validation"))
+    # extras["ext_validation"] (even None) overrides the hooks for the external library only
+    # (build_extlib.py --stage extonly: train spectra hidden, external spectra visible)
+    hooks = (state.extras["ext_validation"] if "ext_validation" in state.extras
+             else state.extras.get("validation"))
+    rows = ext_candidates(lib, state.test_df, mols, cfg, hooks)
     state.pool = merge_ext(state.pool, rows, cfg)
     ids = mols["molecule_id"].astype(str)
     if len(rows):

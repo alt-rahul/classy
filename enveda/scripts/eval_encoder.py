@@ -286,7 +286,17 @@ def stage_pools(args, cfg: Config) -> Path:
 
     torch.set_num_threads(args.threads)
     attrs = _attrs(args.holdout)
-    pools = load_pools(args.val_dir / "pools" / args.run)
+    models = _models(args.model)
+    for name, path in models.items():          # encodings first (cached), before the pools load
+        for inst in args.inst:
+            get_encodings(args.work, name, path, inst, args.panel, args.bundle, attrs, cfg, args.threads)
+    import gc
+
+    gc.collect()
+    cols_needed = ["set", "cell", "molecule_id", "ik14", "smiles", "np_row", "is_truth"]
+    pools = pd.concat([pd.read_parquet(f, columns=cols_needed)
+                       for f in sorted((args.val_dir / "pools" / args.run).glob("*__*.parquet"))],
+                      ignore_index=True)
     keep = ["set", "cell", "molecule_id", "ik14", "is_truth"]
     log.info("pools of %s: %d rows, %d groups", args.run, len(pools),
              pools.groupby(["set", "cell", "molecule_id"]).ngroups)
@@ -300,7 +310,7 @@ def stage_pools(args, cfg: Config) -> Path:
             out = old
     mids = (pools["set"].astype(str) + "|" + pools["molecule_id"].astype(str)).to_numpy(object)
     groups = pd.Series(np.arange(len(pools))).groupby(mids, sort=True).indices
-    for name, path in _models(args.model).items():
+    for name, path in models.items():
         model = E.EncoderModel.load(path, "cpu")
         for inst in args.inst:
             tag = f"{name}@{inst}"
@@ -321,6 +331,7 @@ def stage_pools(args, cfg: Config) -> Path:
             for k, v in cols.items():
                 if np.isfinite(v).any():
                     out[f"{tag}:{k}"] = v
+            out.to_parquet(p, index=False)          # after every model, so a stop loses little
             log.info("scored pools with %s in %.0f s", tag, time.time() - t0)
     out.to_parquet(p, index=False)
     return p
@@ -596,10 +607,11 @@ def stage_windows(args, cfg: Config) -> None:
                     rec[col] = (1 + int(((v >= v[pos].max()) & ~pos).sum())) if pos.any() else 0
                     rec[col + ":np"] = ((1 + int(((v >= v[pos & npm].max()) & ~pos & npm).sum()))
                                         if (pos & npm).any() else 0)
-                if n in primaries and inst == args.inst[0]:
+                if n in primaries:      # first --inst as NAME:key, the others as NAME@INST:key
+                    pre = n if inst == args.inst[0] else f"{n}@{inst}"
                     for key in ("con", "fpcos", "bern"):
                         if key in r:
-                            prim_cols[f"{n}:{key}"] = r[key].astype(np.float32)
+                            prim_cols[f"{pre}:{key}"] = r[key].astype(np.float32)
             ranks_out.append(rec)
             if prim_cols:
                 d = pd.DataFrame({"molecule_id": mid, "set": s, "ik14": ik, "src": src, "is_truth": pos, **prim_cols})
@@ -680,7 +692,10 @@ def stage_cache(args, cfg: Config) -> dict:
     for key, parts in encs.items():
         m = {k: np.concatenate([x[k] for x in parts]) for k in parts[0]}
         m["logits"] = m["logits"].astype(np.float32)
-        np.savez(args.work / f"enc_{key}_{args.panel}.npz", **m)
+        dst = args.work / f"enc_{key}_{args.panel}.npz"
+        if dst.exists() and len(np.load(dst)["molecule_id"]) >= len(m["molecule_id"]):
+            continue                      # never replace a complete local encoding by fewer shards
+        np.savez(dst, **m)
         log.info("merged encodings %s: %d molecules", key, len(m["molecule_id"]))
     files = [p for d in dirs for p in sorted(d.glob("windows_*.parquet"))]
     if not files:
@@ -694,6 +709,14 @@ def stage_cache(args, cfg: Config) -> dict:
     win["enc_fpcos"] = win[f"{prim}:fpcos"]
     win["enc_ll"] = win[f"{prim}:bern"]
     win["enc_cos"] = win["enc_con"] if cfg.enc_cos_score == "con" else win["enc_fpcos"]
+    tims = f"{prim}@measured"                      # measured instrument token (timstof for the TIMS sets)
+    extra_cols = []
+    if f"{tims}:fpcos" in win.columns:
+        win["enc_con_tims"] = win[f"{tims}:con"] if f"{tims}:con" in win.columns else np.float32(np.nan)
+        win["enc_fpcos_tims"] = win[f"{tims}:fpcos"]
+        win["enc_ll_tims"] = win[f"{tims}:bern"]
+        win["enc_cos_tims"] = win["enc_con_tims"] if cfg.enc_cos_score == "con" else win["enc_fpcos_tims"]
+        extra_cols = ["enc_cos_tims", "enc_ll_tims", "enc_con_tims", "enc_fpcos_tims"]
     gates["cache_model"] = prim
     gkey = (win["set"].astype(str) + "|" + win["molecule_id"].astype(str)).to_numpy(object)
     for col in ("enc_cos", "enc_ll"):
@@ -703,8 +726,15 @@ def stage_cache(args, cfg: Config) -> dict:
     mol_cell = {}
     for c, m in cells.items():
         mol_cell[c] = set(zip(ranks.loc[m, "set"].astype(str), ranks.loc[m, "molecule_id"].astype(str)))
+    written = _write_cell_files(win, mol_cell, args, extra_cols)
+    gates["cache"] = written
+    (args.work / f"windows_gates_{args.panel}.json").write_text(json.dumps(gates, indent=1))
+    return gates
+
+
+def _write_cell_files(win: pd.DataFrame, mol_cell: dict, args, extra_cols: list[str]) -> dict:
     cols = ["molecule_id", "cell", "ik14", "enc_cos", "enc_ll", "enc_con", "enc_fpcos", "enc_cos_wrank",
-            "enc_ll_wrank", "enc_cos_wz", "enc_ll_wz", "set", "src", "is_truth"]
+            "enc_ll_wrank", "enc_cos_wz", "enc_ll_wz", *extra_cols, "set", "src", "is_truth"]
     written = {}
     sm = list(zip(win["set"].astype(str), win["molecule_id"].astype(str)))
     for c, ms in mol_cell.items():
@@ -717,17 +747,144 @@ def stage_cache(args, cfg: Config) -> dict:
         d = d[cols].sort_values(["set", "molecule_id", "enc_cos_wrank", "ik14"], kind="mergesort")
         for k in ("cell", "set", "src", "molecule_id"):
             d[k] = d[k].astype("category")
-        p = paths.PROCESSED / "encoder" / f"scores_{c}.parquet" if args.cache_dir is None else \
-            Path(args.cache_dir) / f"scores_{c}.parquet"
+        for k in [x for x in cols if x.startswith("enc_")]:
+            d[k] = d[k].astype(np.float32)
+        p = (paths.PROCESSED / "encoder" if args.cache_dir is None else Path(args.cache_dir)) / f"scores_{c}.parquet"
         p.parent.mkdir(parents=True, exist_ok=True)
         d.to_parquet(p, index=False, compression="zstd")
         written[c] = {"path": str(p), "rows": int(len(d)), "molecules": int(d["molecule_id"].nunique()),
                       "bytes": int(p.stat().st_size)}
         log.info("wrote %s: %d rows, %d molecules, %.1f MB", p, len(d), d["molecule_id"].nunique(),
                  p.stat().st_size / 1e6)
-    gates["cache"] = written
-    (args.work / f"windows_gates_{args.panel}.json").write_text(json.dumps(gates, indent=1))
-    return gates
+    return written
+
+
+def stage_cache_pools(args, cfg: Config) -> dict:
+    """Interim cache from the stored pools of ``--run`` (rows: NP-tier, LIB, truth and the top
+    ``val_v2_store_keep`` PubChem rows by b1): primary model at tta (enc_*) and at the measured
+    token (enc_*_tims); window ranks are ranks within these rows. C3h = the NP sets' C2-NP rows."""
+    from casmi.encoder import within_rank_z
+
+    prim = args.primary[0] if args.primary else "e1_fc"
+    sc = pd.read_parquet(args.work / f"pool_scores_{args.run}.parquet")
+    tier = pd.concat([pd.read_parquet(f, columns=["tier", "np_row"])
+                      for f in sorted((args.val_dir / "pools" / args.run).glob("*__*.parquet"))], ignore_index=True)
+    sc["src"] = np.where(tier["tier"].astype(str) == "pubchem", "pubchem",
+                         np.where(pd.to_numeric(tier["np_row"], errors="coerce").fillna(-1) >= 0, "np", "train"))
+    out = {}
+    for suffix, inst in (("", "tta"), ("_tims", "measured")):
+        t = f"{prim}@{inst}"
+        if f"{t}:fpcos" not in sc.columns:
+            continue
+        out[f"enc_con{suffix}"] = sc[f"{t}:con"] if f"{t}:con" in sc.columns else np.nan
+        out[f"enc_fpcos{suffix}"] = sc[f"{t}:fpcos"]
+        out[f"enc_ll{suffix}"] = sc[f"{t}:bern"]
+        out[f"enc_cos{suffix}"] = out[f"enc_con{suffix}"] if cfg.enc_cos_score == "con" else out[f"enc_fpcos{suffix}"]
+    for k, v in out.items():
+        sc[k] = v
+    parts = []
+    for c in ("C1", "C2-NP", "C2-PC"):
+        parts.append(sc[sc["cell"] == c])
+    c3 = sc[(sc["cell"] == "C2-NP")].copy()
+    c3["cell"] = "C3h"
+    parts.append(c3)
+    win = pd.concat(parts, ignore_index=True)
+    gkey = (win["cell"].astype(str) + "|" + win["set"].astype(str) + "|" + win["molecule_id"].astype(str)).to_numpy(object)
+    for col in ("enc_cos", "enc_ll"):
+        r, z = within_rank_z(win[col].to_numpy(np.float64), gkey, win["ik14"].astype(str).to_numpy(object))
+        win[f"{col}_wrank"] = r
+        win[f"{col}_wz"] = z
+    extra = [c for c in ("enc_cos_tims", "enc_ll_tims", "enc_con_tims", "enc_fpcos_tims") if c in win.columns]
+    written = {}
+    for c in ("C1", "C2-NP", "C2-PC", "C3h"):
+        sub = win[win["cell"] == c]
+        ms = {c: set(zip(sub["set"].astype(str), sub["molecule_id"].astype(str)))}
+        a = argparse.Namespace(**{**vars(args), "keep_pubchem": 0})
+        written.update(_write_cell_files(sub, ms, a, extra))
+    info = {"source": f"stored pools of {args.run}", "model": prim, "written": written}
+    (args.work / "cache_info.json").write_text(json.dumps(info, indent=1))
+    return info
+
+
+# --------------------------------------------------------------------------------------
+# stage fullpc: the b1 + encoder blend on C2-PC over full windows (stored pools are truncated)
+# --------------------------------------------------------------------------------------
+
+def stage_fullpc(args, cfg: Config) -> dict:
+    """C2-PC of the cross-fitted blend (``blend_<tag>.json``) over full windows: candidates =
+    window rows (stage windows, primary model, first inst) plus stored-pool rows; b1 score
+    from the stored pool, and for PubChem rows outside it the lowest stored PubChem b1 score
+    (an upper bound, so the truth's rank is pessimistic); encoder features z-scored over the
+    union; ties count against the truth. Also encoder alone over the same union."""
+    from casmi.encoder import within_rank_z
+
+    res = json.loads((args.work / f"blend_{args.tag}.json").read_text())
+    cf = res["crossfit"]
+    half_w = {1: (cf["half1_from_half0"]["variant"], cf["half1_from_half0"]["w"]),
+              0: (cf["half0_from_half1"]["variant"], cf["half0_from_half1"]["w"])}
+    pools = pd.read_parquet(args.val_dir / "pools" / args.run / "syn_tims__C2-PC.parquet",
+                            columns=["molecule_id", "ik14", "score", "is_truth", "tier", "in_np", "is_lib"])
+    allsc = pd.read_parquet(args.work / f"pool_scores_{args.run}.parquet")
+    allsc = allsc[(allsc["set"] == "SYN-TIMS") & (allsc["cell"] == "C2-PC")].reset_index(drop=True)
+    assert (allsc["ik14"].to_numpy() == pools["ik14"].to_numpy()).all()
+    files = [p for d in args.windows for p in sorted(Path(d).glob("windows_*.parquet"))]
+    win = pd.concat([pd.read_parquet(p, filters=[("set", "==", "SYN-TIMS")]) for p in files], ignore_index=True)
+    win = win.drop_duplicates(["molecule_id", "ik14"])
+    base = pd.read_parquet(args.val_dir / f"results_v2_{args.run}.parquet")
+    mk = base.drop_duplicates(["set", "molecule_id"]).set_index(["set", "molecule_id"])["mkey"].astype(str)
+    out = []
+    for mid, w in win.groupby("molecule_id", sort=True):
+        st = pools["molecule_id"] == mid
+        if not st.any():
+            continue
+        sp = pools[st]
+        ss = allsc[st]
+        key = mk.get(("SYN-TIMS", mid), "")
+        half = int(hashlib.sha1(f"{cfg.seed}|r4half|{key}".encode()).hexdigest(), 16) % 2
+        variant, wt = half_w[half]
+        comps = variant.split("+")
+        u = pd.DataFrame({"ik14": pd.concat([w["ik14"], sp["ik14"]]).drop_duplicates().to_numpy()})
+        u = u.merge(sp[["ik14", "score", "is_truth", "tier"]], on="ik14", how="left")
+        u = u.merge(w[["ik14", "is_truth"]].rename(columns={"is_truth": "t_w"}), on="ik14", how="left")
+        u["truth"] = u["is_truth"].fillna(False).astype(bool) | u["t_w"].fillna(False).astype(bool)
+        pc_min = sp.loc[sp["tier"] == "pubchem", "score"].min() if (sp["tier"] == "pubchem").any() else 0.0
+        b1 = u["score"].fillna(pc_min).to_numpy(np.float64)
+        feat = np.zeros(len(u))
+        alone = np.zeros(len(u))
+        for c in comps:
+            tag, _, kind = c.rpartition(":")
+            name = tag.split("@")[0]
+            raw_w = w.set_index("ik14")[f"{name}:{kind}"] if f"{name}:{kind}" in w.columns else None
+            raw_s = pd.Series(ss[f"{tag}:{kind}"].to_numpy(), index=sp["ik14"].to_numpy())
+            v = u["ik14"].map(raw_w) if raw_w is not None else pd.Series(np.nan, index=u.index)
+            v = v.fillna(u["ik14"].map(raw_s)).to_numpy(np.float64)
+            z = np.nan_to_num(within_rank_z(v, np.zeros(len(v)))[1], nan=-5.0)
+            feat += z
+            alone += z
+        final = b1 + wt * feat
+        t = u["truth"].to_numpy()
+
+        def rank(x):
+            if not t.any():
+                return 0
+            best = x[t].max()
+            return 1 + int(((x >= best) & ~t).sum())
+
+        out.append({"molecule_id": mid, "half": half, "n_union": len(u), "n_stored": int(st.sum()),
+                    "rank_blend_full": rank(final), "rank_enc_full": rank(alone)})
+    r = pd.DataFrame(out)
+    m_b = _metrics(r["rank_blend_full"].to_numpy())
+    m_e = _metrics(r["rank_enc_full"].to_numpy())
+    stored = pd.read_parquet(args.val_dir / f"results_v2_{args.tag}.parquet")
+    stored = stored[(stored["cell"] == "C2-PC") & stored["molecule_id"].isin(set(r["molecule_id"]))]
+    rep = {"tag": args.tag, "n": int(len(r)), "median_union": float(r["n_union"].median()) if len(r) else None,
+           "blend_full_window": m_b, "encoder_alone_full_window": m_e,
+           "blend_stored_pool_same_molecules": round(float(stored["rr"].mean()), 4) if len(stored) else None}
+    (args.work / f"fullpc_{args.tag}.json").write_text(json.dumps(rep, indent=1))
+    r.to_parquet(args.work / f"fullpc_{args.tag}.parquet", index=False)
+    log.info("C2-PC full windows (%d molecules): blend %s, encoder alone %s, stored-pool blend %s", len(r),
+             m_b, m_e, rep["blend_stored_pool_same_molecules"])
+    return rep
 
 
 # --------------------------------------------------------------------------------------
@@ -735,7 +892,8 @@ def stage_cache(args, cfg: Config) -> dict:
 def main(argv: list[str] | None = None) -> int:
     global log
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("stage", choices=("keys", "encode", "packs", "pools", "blend", "windows", "cache"))
+    p.add_argument("stage", choices=("keys", "encode", "packs", "pools", "blend", "windows", "cache", "cache-pools",
+                                      "fullpc"))
     p.add_argument("--model", action="append", default=[], metavar="NAME=PATH")
     p.add_argument("--inst", action="append", default=None, help="measured | qtof | orbitrap | other | tta")
     p.add_argument("--panel", default="fast", choices=("fast", "full"))
@@ -795,6 +953,10 @@ def main(argv: list[str] | None = None) -> int:
         stage_windows(args, cfg)
     elif args.stage == "cache":
         stage_cache(args, cfg)
+    elif args.stage == "fullpc":
+        stage_fullpc(args, cfg)
+    elif args.stage == "cache-pools":
+        stage_cache_pools(args, cfg)
     return 0
 
 

@@ -66,6 +66,12 @@ __all__ = [
     "flip_report",
     "RankerModel",
     "model_dir",
+    "CAL_FEATURES",
+    "top_lists",
+    "calib_matrix",
+    "fit_calibration",
+    "apply_calibration",
+    "ranked_predictions",
     "stage_rank",
 ]
 
@@ -186,7 +192,7 @@ def fit(df: pd.DataFrame, features: Sequence[str], group_w: np.ndarray, cfg: Con
         params["monotone_constraints"] = mono
         params["monotone_constraints_method"] = "basic"
     ds = lgb.Dataset(X, label=y, group=sizes, weight=w, feature_name=list(features),
-                     free_raw_data=True, params={"verbose": -1, "max_bin": 255})
+                     free_raw_data=True, params={"verbose": -1, "max_bin": int(cfg.rank_max_bin)})
     bst = lgb.train(params, ds, num_boost_round=int(n_trees or cfg.rank_n_trees))
     return bst
 
@@ -204,13 +210,46 @@ def _train_mask(df: pd.DataFrame) -> np.ndarray:
     return pos
 
 
+def train_subsample(df: pd.DataFrame, cfg: Config) -> np.ndarray:
+    """Training rows per group (deterministic): every positive, the top k by each
+    ``cfg.rank_train_keep`` column ("col:k"), plus ``rank_train_random`` other rows chosen by a
+    hash of (seed, group key, ik14). ``rank_train_random`` 0 and no keep rules: every row."""
+    from .splits import hash_uniform
+
+    n = len(df)
+    if not cfg.rank_train_keep and int(cfg.rank_train_random) <= 0:
+        return np.ones(n, bool)
+    g = df["_g"].to_numpy(np.int64)
+    keep = df[LABEL].astype(bool).to_numpy().copy()
+    for item in cfg.rank_train_keep:
+        col, _, k = str(item).partition(":")
+        if col not in df.columns:
+            continue
+        v = pd.to_numeric(df[col], errors="coerce").to_numpy(np.float64)
+        r = pd.Series(np.nan_to_num(v, nan=-np.inf)).groupby(g).rank(method="first", ascending=False).to_numpy()
+        keep |= r <= int(k or 50)
+    m = int(cfg.rank_train_random)
+    if m > 0:
+        key = (df["set"].astype(str) + "|" + df["cell"].astype(str) + "|" + df["molecule_id"].astype(str)
+               + "|" + df["ik14"].astype(str)).tolist()
+        u = hash_uniform(key, cfg.seed, "rank_train")
+        u = np.where(keep, 2.0, u)
+        r = pd.Series(u).groupby(g).rank(method="first").to_numpy()
+        keep |= r <= m
+    return keep
+
+
 def cross_fit(df: pd.DataFrame, features: Sequence[str], gw: np.ndarray, folds: np.ndarray,
               cfg: Config, seeds: Sequence[int], train_groups: np.ndarray | None = None,
-              n_trees: int | None = None) -> np.ndarray:
+              n_trees: int | None = None, others: Sequence[tuple[pd.DataFrame, np.ndarray]] = ()
+              ) -> Any:
     """Out-of-fold scores (mean over ``seeds``) for every row of ``df``; ``folds``: fold per
-    row; ``train_groups``: optional bool per group code (groups allowed in training)."""
+    row; ``train_groups``: optional bool per group code (groups allowed in training).
+    ``others``: further (table, fold per row) pairs scored by the same fold models (e.g. the
+    spectrum-blind tables); then returns (oof, [oof of each other table])."""
     oof = np.zeros(len(df), np.float64)
-    usable = _train_mask(df)
+    oth = [np.zeros(len(o), np.float64) for o, _ in others]
+    usable = _train_mask(df) & train_subsample(df, cfg)
     if train_groups is not None:
         usable &= np.asarray(train_groups, bool)[df["_g"].to_numpy(np.int64)]
     for f in sorted(set(int(x) for x in folds)):
@@ -219,11 +258,22 @@ def cross_fit(df: pd.DataFrame, features: Sequence[str], gw: np.ndarray, folds: 
         if not tr.any() or not test.any():
             continue
         Xt = _matrix(df.loc[test], features)
+        Xo = [(_matrix(o.loc[fo == f], features), fo == f) for o, fo in others]
         s = np.zeros(int(test.sum()))
+        so = [np.zeros(int(m.sum())) for _, m in Xo]
         for sd in seeds:
             b = fit(df.loc[tr], features, gw, cfg, seed=int(sd), n_trees=n_trees)
             s += b.predict(Xt, num_threads=int(cfg.rank_threads))
+            for k, (X, m) in enumerate(Xo):
+                if len(X):
+                    so[k] += b.predict(X, num_threads=int(cfg.rank_threads))
         oof[test] = s / max(1, len(seeds))
+        log.info("cross_fit: fold %d, %d training rows, %d features, %d seeds", f, int(tr.sum()),
+                 len(features), len(seeds))
+        for k, (_, m) in enumerate(Xo):
+            oth[k][m] = so[k] / max(1, len(seeds))
+    if others:
+        return oof, oth
     return oof
 
 
@@ -326,6 +376,113 @@ def flip_report(fl: pd.DataFrame, df: pd.DataFrame) -> dict[str, Any]:
     return out
 
 
+# ---------------------------------------------------------------------- calibrated p_true
+
+# Platt-style calibration of the ranked list (for Track A2's merge into the public notebook):
+# P(candidate is the truth) from its position and score margins in the molecule's list and from
+# molecule context, a weighted logistic regression (group weights = mix shares x w_obs, as in
+# training), numpy only so the coefficients ship in meta.json.
+CAL_FEATURES: tuple[str, ...] = ("cal_bias", "cal_gap_top", "cal_gap_next", "cal_logrank", "cal_soft",
+                                 "cal_lib_best", "cal_is_pc", "cal_log_n")
+
+
+def top_lists(df: pd.DataFrame, score: np.ndarray, k: int = 50) -> pd.DataFrame:
+    """Per group the best ``k`` rows by ``score`` with ik14 de-duplication (ties: pool order);
+    columns: _g, row, rank (1-based), score."""
+    g = df["_g"].to_numpy(np.int64)
+    s = np.asarray(score, np.float64)
+    o = np.lexsort((np.arange(len(g)), -s, g))
+    ik = df["ik14"].astype(str).to_numpy(object)[o]
+    go = g[o]
+    key = pd.Series(go.astype(str), dtype=object) + "|" + pd.Series(ik, dtype=object)
+    first = ~key.duplicated(keep="first").to_numpy()
+    o, go = o[first], go[first]
+    pos = pd.Series(go).groupby(go).cumcount().to_numpy() + 1
+    keep = pos <= int(k)
+    return pd.DataFrame({"_g": go[keep], "row": o[keep], "rank": pos[keep].astype(np.int32),
+                         "score": s[o[keep]]})
+
+
+def calib_matrix(df: pd.DataFrame, tl: pd.DataFrame) -> np.ndarray:
+    """(n, len(CAL_FEATURES)) calibration inputs for the rows of a ``top_lists`` frame."""
+    s = tl["score"].to_numpy(np.float64)
+    g = tl["_g"].to_numpy(np.int64)
+    gs = pd.Series(s).groupby(g)
+    smax = gs.transform("max").to_numpy()
+    srt = tl.assign(_s=s).sort_values(["_g", "rank"])
+    nxt = srt.groupby("_g")["_s"].shift(-1).reindex(tl.index).to_numpy()
+    second = pd.Series(np.where(tl["rank"].to_numpy() == 2, s, np.nan)).groupby(g).transform("max").to_numpy()
+    rank = tl["rank"].to_numpy(np.float64)
+    gap_next = np.where(rank == 1, s - np.nan_to_num(second, nan=s - 5.0),
+                        s - np.nan_to_num(nxt, nan=s - 5.0))
+    e = np.exp(np.clip(s - smax, -50, 0))
+    soft = e / pd.Series(e).groupby(g).transform("sum").to_numpy()
+    rows = tl["row"].to_numpy(np.int64)
+    lib = df["lib_pool_best"].to_numpy(np.float64)[rows] if "lib_pool_best" in df.columns else np.zeros(len(tl))
+    ispc = df["is_pc_only"].to_numpy(np.float64)[rows] if "is_pc_only" in df.columns else np.zeros(len(tl))
+    nsl = df["ctx_n_sl"].to_numpy(np.float64)[rows] if "ctx_n_sl" in df.columns else np.zeros(len(tl))
+    X = np.column_stack([np.ones(len(tl)), s - smax, np.clip(gap_next, -20, 20), np.log(rank), soft,
+                         np.nan_to_num(lib, nan=0.0), np.nan_to_num(ispc, nan=0.0),
+                         np.nan_to_num(nsl, nan=0.0)])
+    return X
+
+
+def fit_calibration(X: np.ndarray, y: np.ndarray, w: np.ndarray, l2: float = 1e-3,
+                    n_iter: int = 50) -> np.ndarray:
+    """Weighted L2 logistic regression by Newton steps; returns the coefficients."""
+    X = np.asarray(X, np.float64)
+    y = np.asarray(y, np.float64)
+    w = np.asarray(w, np.float64)
+    w = w / w.mean() if w.mean() > 0 else np.ones_like(w)
+    mu = X[:, 1:].mean(axis=0)
+    sd = X[:, 1:].std(axis=0)
+    sd[sd == 0] = 1.0
+    Z = np.column_stack([X[:, 0], (X[:, 1:] - mu) / sd])
+    b = np.zeros(Z.shape[1])
+    reg = np.full(Z.shape[1], l2)
+    reg[0] = 0.0
+    for _ in range(n_iter):
+        p = 1.0 / (1.0 + np.exp(-np.clip(Z @ b, -35, 35)))
+        g = Z.T @ (w * (p - y)) + reg * b
+        H = (Z * (w * p * (1 - p))[:, None]).T @ Z + np.diag(reg + 1e-9)
+        step = np.linalg.solve(H, g)
+        b -= step
+        if np.max(np.abs(step)) < 1e-8:
+            break
+    # back to the raw feature scale
+    coef = np.empty_like(b)
+    coef[1:] = b[1:] / sd
+    coef[0] = b[0] - float((b[1:] * mu / sd).sum())
+    return coef
+
+
+def apply_calibration(X: np.ndarray, coef: Sequence[float]) -> np.ndarray:
+    z = np.asarray(X, np.float64) @ np.asarray(coef, np.float64)
+    return 1.0 / (1.0 + np.exp(-np.clip(z, -35, 35)))
+
+
+def ranked_predictions(df: pd.DataFrame, score: np.ndarray, coef: Sequence[float] | None,
+                       k: int = 50) -> pd.DataFrame:
+    """Ranked candidates per molecule with ``p_true`` (``coef`` None: NaN): molecule_id, rank,
+    ik14, smiles, score, p_true (plus set, cell and is_truth when ``df`` has them)."""
+    tl = top_lists(df, score, k)
+    rows = tl["row"].to_numpy(np.int64)
+    out = pd.DataFrame({"molecule_id": df["molecule_id"].astype(str).to_numpy(object)[rows]})
+    for c in ("set", "cell"):
+        if c in df.columns:
+            out[c] = df[c].astype(str).to_numpy(object)[rows]
+    out["rank"] = tl["rank"].to_numpy()
+    out["ik14"] = df["ik14"].astype(str).to_numpy(object)[rows]
+    out["smiles"] = df["smiles"].to_numpy(object)[rows]
+    out["score"] = tl["score"].to_numpy()
+    out["p_true"] = apply_calibration(calib_matrix(df, tl), coef) if coef is not None else np.nan
+    if LABEL in df.columns:
+        out[LABEL] = df[LABEL].astype(bool).to_numpy()[rows]
+    if "source" in df.columns:
+        out["source"] = df["source"].astype(str).to_numpy(object)[rows]
+    return out
+
+
 # ---------------------------------------------------------------------- model on disk
 
 def model_dir(cfg: Config) -> Path:
@@ -406,6 +563,22 @@ def stage_rank(state: Any, cfg: Config) -> Any:
     pool["rank_score"] = s
     pool["score"] = s
     state.pool = pool
+    # ranked candidates with calibrated p_true (Track A2): a DataFrame in
+    # state.extras["ranker_preds"]; when the caller seeded extras["ranker_preds"] with a list
+    # (pipeline.run copies extras shallowly, so the list is shared by all batches), the frame
+    # is appended to it instead (a batch rerun after a failure may append a molecule twice:
+    # keep the last frame per molecule).
+    try:
+        d = pool.assign(_g=pd.factorize(pool["molecule_id"].astype(str), sort=True)[0].astype(np.int64))
+        coef = (model.meta.get("calibration") or {}).get("coef")
+        preds = ranked_predictions(d, s, coef, k=int(cfg.top_k) * 2)
+        sink = state.extras.get("ranker_preds")
+        if isinstance(sink, list):
+            sink.append(preds)
+        else:
+            state.extras["ranker_preds"] = preds
+    except Exception:  # noqa: BLE001 - the export must never sink the ranking
+        log.exception("rank: ranker_preds export failed")
     log.debug("rank: %d rows in %.2f s", len(pool), time.perf_counter() - t0)
     return state
 

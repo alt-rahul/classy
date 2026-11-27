@@ -355,3 +355,26 @@ def test_extend_bundle_with_simulated_spectra(tmp_path):
     s = E.train(tmp_path / "ext", npfp, tmp_path / "o", cfg, arm="focal_con", hours=1.0,
                 device="cpu", max_steps=5, resume=False)
     assert s["steps"] == 5
+
+
+def test_run2_arms_apply_overrides(tmp_path):
+    pytest.importorskip("torch")
+    root, npfp = E.synthetic_bundle(tmp_path / "b", n_struct=16, n_np=60, n_eval=4)
+    cfg = Config().replace(enc_d_model=32, enc_n_layers=1, enc_n_heads=2, enc_d_ff=64, enc_emb_dim=32,
+                           enc_tower_hidden=64, enc_batch_size=8, enc_n_neg=4, enc_max_tokens=32,
+                           enc_warmup_steps=2, enc_eval_every_min=1e9, enc_log_every_steps=5)
+    for arm in ("fc_instdrop", "fc_instdrop_np"):
+        s = E.train(root, npfp, tmp_path / arm, cfg, arm=arm, hours=1.0, device="cpu", max_steps=6)
+        assert s["steps"] == 6 and s["arm_cfg"]["enc_aug_inst_drop"] == 0.5
+    assert E.ARMS["fc_instdrop_np"]["cfg"]["enc_n_neg"] == 64
+
+
+def test_eval_encoder_fast_ranks():
+    mod = _script("eval_encoder")
+    score = np.array([0.9, 0.5, 0.5, 0.1, 2.0, 1.0, 3.0])
+    tb = np.array([0, 2, 1, 3, 0, 1, 2])          # tie-break order within the group
+    truth = np.array([False, True, False, False, False, True, False])
+    g = np.array([0, 0, 0, 0, 1, 1, 2])
+    r = mod._fast_ranks(score, tb, truth, g, 3)
+    # group 0: 0.9 first, then the tie 0.5 / 0.5 broken by tb (row 2 before the truth row 1)
+    assert r.tolist() == [3, 2, 0]

@@ -312,6 +312,8 @@ def test_ext_combined_rules():
     c2, _, dec2 = libmatch.ext_combined(tc, tn, df, cfg.replace(extlib_fail_mode="none",
                                                                 extlib_promote=False))
     assert c2[0] == 0.6 and np.isnan(c2[1]) and not dec2[1]
+    c3, n3, dec3 = libmatch.ext_combined(tc, tn, df, cfg.replace(extlib_fail_mode="train"))
+    assert c3[1] == 0.99 and n3[1] == 9 and dec3[1]               # uncapped: rule 1 like a train pair
     with pytest.raises(ValueError):
         libmatch.ext_combined(tc, tn, df, cfg.replace(extlib_fail_mode="bad"))
 

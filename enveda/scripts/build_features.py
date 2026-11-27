@@ -42,6 +42,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--n-jobs", type=int, default=None)
     ap.add_argument("--max-molecules", type=int, default=None)
     ap.add_argument("--shard", nargs=2, type=int, default=None, metavar=("I", "N"))
+    ap.add_argument("--blind", action="store_true", help="spectrum-blind audit tables (constant spectra)")
     args = ap.parse_args(argv)
     lg = get_logger("build_features")
     log_run(lg, args)
@@ -58,8 +59,8 @@ def main(argv: list[str] | None = None) -> int:
                                   holdout=args.holdout_v2, val_dir=args.val_dir, library=lib,
                                   train_dir=args.train_dir, batch=args.batch, n_jobs=cfg.n_jobs,
                                   max_molecules=args.max_molecules,
-                                  shard=tuple(args.shard) if args.shard else None)
-    info = {"config": str(args.config), "panel": args.panel, "cells": args.cells, "sets": args.sets,
+                                  shard=tuple(args.shard) if args.shard else None, blind=args.blind)
+    info = {"config": str(args.config), "panel": args.panel, "blind": args.blind, "cells": args.cells, "sets": args.sets,
             "shard": args.shard, "max_molecules": args.max_molecules,
             "files": [p.name for p in written], "peak_rss_mb": peak_rss_mb()}
     import pandas as pd

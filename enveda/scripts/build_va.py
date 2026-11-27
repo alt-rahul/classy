@@ -687,6 +687,425 @@ def stage_windows(args: argparse.Namespace, cfg: Config) -> dict:
     return info
 
 
+POOL_DIR = paths.PROCESSED / "va"
+POOL_CELLS = ("C3h", "C3e", "C2")
+
+
+def _cell_exclusions(mols: pd.DataFrame, cell: str) -> dict[str, frozenset]:
+    """molecule_id -> ik14 removed from every tier and from the seeds in ``cell``: C3e the
+    truth keys, C3h also every train / NP / PubChem structure with Tanimoto >= 0.75
+    (validation.c3h_neighbours cache), C2 nothing."""
+    from casmi import validation as V
+
+    if cell in ("C2", "C2f"):
+        return {str(m): frozenset() for m in mols["molecule_id"]}
+    near = {}
+    if cell == "C3h":
+        nb = pd.read_parquet(V.validation_dir() / "c3h_neighbours.parquet")
+        for mk, v in zip(nb["mkey"].astype(str), nb["ik14"]):
+            if isinstance(v, str) and v:
+                near.setdefault(mk, set()).update(v.split(";"))
+    out = {}
+    for r in mols.itertuples(index=False):
+        e = set(str(r.truth_ik14).split(";")) | {str(r.ik14)}
+        e |= near.get(str(r.mkey), set())
+        out[str(r.molecule_id)] = frozenset(x for x in e if x)
+    return out
+
+
+def _seed_info(seeds_p: Path) -> pd.DataFrame:
+    s = pd.read_parquet(seeds_p)
+    return s.set_index("seed_id", drop=False)
+
+
+def cell_pool(W: pd.DataFrame, mols: pd.DataFrame, analogs: pd.DataFrame, seeds: pd.DataFrame,
+              hits: pd.DataFrame, rule_rate: np.ndarray, cell: str, cfg: Config) -> pd.DataFrame:
+    """Candidate pool of one cell from the scored windows (docs/R13_VA.md): exclusions,
+    seed masks, truth rows with the best allowed seed, analog features under the cell's mask."""
+    excl = _cell_exclusions(mols, cell)
+    tier = W["tier"].astype(str).to_numpy()
+    mid = W["molecule_id"].astype(str).to_numpy()
+    ik = W["ik14"].astype(str).to_numpy()
+    is_va = tier == "va"
+    is_truth = W["is_truth"].to_numpy(bool)
+    from_hit = W["from_hit"].to_numpy(bool)
+    ex_row = np.fromiter((k in excl.get(m, ()) for m, k in zip(mid, ik)), bool, len(W))
+    keep = np.ones(len(W), bool)
+    if cell == "C2":
+        keep &= is_va                          # VA distractors (and novel truth tautomers) for C1/C2 groups
+        keep &= ~from_hit                      # the truth itself is a DB structure in C2
+    elif cell == "C2f":
+        keep &= ~from_hit                      # full window (all tiers), truth in the DB tiers
+        keep &= (W["scope"].astype(str) == "all").to_numpy()
+    else:
+        keep &= ~(ex_row & ~is_va)             # DB rows: truth keys (+ neighbours)
+        tan = W["tan_truth"].to_numpy(np.float64)
+        if cell == "C3h":
+            keep &= ~((tan >= float(cfg.val_v2_c3h_tanimoto) - 1e-9) & ~is_truth)
+        seed_ik = W["va_seed_ik14"].astype("string").fillna("").to_numpy(object)
+        nseed = pd.to_numeric(W["va_n_seeds"], errors="coerce").fillna(0).to_numpy(np.int64)
+        seed_ex = np.fromiter((k in excl.get(m, ()) for m, k in zip(mid, seed_ik)), bool, len(W))
+        keep &= ~(is_va & ~is_truth & seed_ex & (nseed <= 1))
+    P = W[keep].copy()
+    # truth VA rows: allowed hit seeds, provenance of the preferred one
+    sid2ik = dict(zip(seeds["seed_id"].astype(int), seeds["ik14"].astype(str)))
+    sid2pri = dict(zip(seeds["seed_id"].astype(int), seeds["pri"].astype(int)))
+    hrule = {(int(a), str(b)): int(c) for a, b, c in zip(hits["seed_id"], hits["ik14"], hits["rule"])}
+    tv = np.flatnonzero((P["tier"].astype(str) == "va").to_numpy() & P["is_truth"].to_numpy(bool))
+    drop = []
+    names = [r.id for r in va.va_rules()]
+    for j in tv:
+        r = P.iloc[j]
+        hs = [int(x) for x in str(r["hit_seeds"]).split(";") if x]
+        if not hs:          # a truth tautomer in the tier with no hit row: keep its own provenance
+            continue
+        ok = [x for x in hs if sid2ik.get(x, "") not in excl.get(str(r["molecule_id"]), ())]
+        if not ok:
+            drop.append(P.index[j])
+            continue
+        best = min(ok, key=lambda x: (sid2pri.get(x, x), x))
+        if bool(r["from_hit"]) or cell not in ("C2", "C2f"):
+            sd = seeds.loc[best]
+            rl = hrule.get((best, str(r["ik14"])), -1)
+            P.loc[P.index[j], ["va_seed_id", "va_rule", "va_n_seeds", "va_n_pairs"]] = [best, rl, len(ok), len(ok)]
+            P.loc[P.index[j], "va_rule_name"] = names[rl] if 0 <= rl < len(names) else pd.NA
+            P.loc[P.index[j], "va_rule_np_rate"] = float(rule_rate[rl]) if 0 <= rl < len(rule_rate) else np.nan
+            P.loc[P.index[j], "va_seed_tier"] = str(sd["source"])
+            P.loc[P.index[j], "va_seed_ik14"] = str(sd["ik14"])
+            P.loc[P.index[j], "va_seed_np_row"] = int(sd["np_row"])
+            P.loc[P.index[j], "va_seed_mass"] = float(sd["mono_mass"])
+            P.loc[P.index[j], "va_seed_in_train"] = bool(sd["in_train"])
+            P.loc[P.index[j], "va_seed_n_spectra"] = int(sd["n_spectra"])
+            P.loc[P.index[j], "va_seed_sid_count"] = int(sd["sid_count"]) if int(sd["sid_count"]) >= 0 else pd.NA
+            P.loc[P.index[j], "va_seed_pubmed_count"] = (int(sd["pubmed_count"]) if int(sd["pubmed_count"]) >= 0
+                                                         else pd.NA)
+            P.loc[P.index[j], "va_seed_np_likeness"] = float(sd["np_likeness"])
+    if drop:
+        P = P.drop(index=drop)
+    # analog features under the cell's mask (an_tan: Tanimoto x 250 to the molecule's top analogs)
+    an = {k: g for k, g in analogs.groupby("molecule_id")}
+    f_max, f_sum, f_top, s_sim, s_rank, a_best = [], [], [], [], [], []
+    for m, arr, sk in zip(P["molecule_id"].astype(str), P["an_tan"], P["va_seed_ik14"].astype("string").fillna("")):
+        g = an.get(m)
+        if g is None or not len(g):
+            f_max.append(np.nan); f_sum.append(np.nan); f_top.append(np.nan); s_sim.append(0.0)
+            s_rank.append(np.nan); a_best.append(np.nan)
+            continue
+        okm = ~g["ik14"].astype(str).isin(excl.get(m, ())).to_numpy()
+        sim = g["sim"].to_numpy(np.float64)
+        T = np.asarray(arr, np.float64)[:len(g)] / 250.0 if arr is not None and len(arr) else np.zeros(len(g))
+        if len(T) < len(g):
+            T = np.r_[T, np.zeros(len(g) - len(T))]
+        w = (sim ** 3) * okm
+        f_max.append(float((w * T).max()) if okm.any() else 0.0)
+        f_sum.append(float((w * T).sum()))
+        f_top.append(float(T[np.flatnonzero(okm)[0]]) if okm.any() else 0.0)
+        a_best.append(float(sim[okm].max()) if okm.any() else 0.0)
+        hit = np.flatnonzero(okm & (g["ik14"].astype(str).to_numpy() == str(sk)))
+        s_sim.append(float(sim[hit].max()) if len(hit) else 0.0)
+        s_rank.append(float(g["hit_rank"].to_numpy()[hit].min()) if len(hit) else np.nan)
+    P["an_tan_max"] = f_max
+    P["an_tan_sum"] = f_sum
+    P["an_tan_top1"] = f_top
+    P["an_best_sim"] = a_best
+    P["va_seed_sim"] = np.where(P["tier"].astype(str) == "va", s_sim, np.nan)
+    P["va_seed_hit_rank"] = np.where(P["tier"].astype(str) == "va", s_rank, np.nan)
+    P = P.drop(columns=["an_tan", "hit_seeds"])
+    P.insert(1, "cell", cell)
+    return P.reset_index(drop=True)
+
+
+def stage_pools(args: argparse.Namespace, cfg: Config) -> dict:
+    """Local: cell pools from the fetched windows outputs (``--parts`` directories) into
+    data/processed/va/pools_<cell>.parquet, window statistics into window_stats.parquet."""
+    t0 = time.time()
+    vp = Path(args.valpack or VALPACK)
+    files = sorted(f for d in args.parts for f in Path(d).rglob("windows_[0-9]*.parquet"))
+    mfiles = sorted(f for d in args.parts for f in Path(d).rglob("windows_mols_*.parquet"))
+    W = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
+    MS = pd.concat([pd.read_parquet(f) for f in mfiles], ignore_index=True)
+    W = W.drop_duplicates(["molecule_id", "ik14"], keep="first").reset_index(drop=True)
+    mols = pd.read_parquet(vp / "molecules.parquet")
+    analogs = pd.concat([pd.read_parquet(f) for f in sorted(vp.glob("analogs_*.parquet"))], ignore_index=True)
+    va_d = Path(args.va_dir) if args.va_dir else va.va_dir()
+    seeds = _seed_info(Path(args.seeds) if args.seeds else (INPUTS / "seeds.parquet"))
+    hits = pd.read_parquet(Path(args.hits) if args.hits else HITS)
+    rule_rate = va.VATier(va_d).rule_np_rate() if (va_d / "_index.json").exists() else np.zeros(0)
+    out = paths.ensure_dir(args.out or POOL_DIR)
+    info = {"n_window_rows": int(len(W)), "cells": {}}
+    MS = MS.merge(mols[["molecule_id", "set", "fold", "mkey", "fast"]], on=["molecule_id", "set"], how="left")
+    MS.to_parquet(out / "window_stats.parquet", index=False)
+    for cell in args.cells.split(","):
+        cell = cell.strip()
+        sub = W if cell in ("C2", "C2f") else W[W["set"].astype(str).isin(("NP-TIMS", "NP-OTHER"))]
+        P = cell_pool(sub, mols, analogs, seeds, hits, rule_rate, cell, cfg)
+        P = P.merge(mols[["molecule_id", "fold", "mkey", "fast"]], on="molecule_id", how="left")
+        P.to_parquet(out / f"pools_{cell}.parquet", index=False)
+        tv = P[(P["tier"].astype(str) == "va") & P["is_truth"].astype(bool)]
+        info["cells"][cell] = {"rows": int(len(P)), "molecules": int(P["molecule_id"].nunique()),
+                               "truth_va_molecules": int(tv["molecule_id"].nunique())}
+        log.info("pools %s: %s", cell, info["cells"][cell])
+    info["seconds"] = round(time.time() - t0, 1)
+    (out / "pools_info.json").write_text(json.dumps(info, indent=1) + "\n")
+    return info
+
+
+EVAL_FEATURES = (
+    "enc_con", "enc_fpcos", "enc_bern", "z_con", "z_fpcos", "z_bern", "r_con", "r_fpcos", "r_bern",
+    "is_va", "is_np", "in_pubchem_f", "log_pmid", "log_sid", "log_pubmed", "np_like", "abs_ppm",
+    "va_n_seeds_f", "log_va_n_pairs", "va_rule_np_rate_f", "va_rule_f", "va_seed_n_spectra_f",
+    "log_va_seed_pubmed", "log_va_seed_sid", "va_seed_np_likeness_f", "va_seed_tier_f", "va_seed_sim_f",
+    "va_seed_hit_rank_f", "an_tan_max", "an_tan_sum", "an_tan_top1", "an_best_sim",
+    "g_n", "g_max_con_db", "g_max_con_va", "g_gap_con", "g_max_fpcos_db", "g_max_fpcos_va", "g_n_famous",
+)
+
+
+def eval_features(P: pd.DataFrame) -> pd.DataFrame:
+    """Features of the R13 evaluation ranker (a stand-in for R8 on the VA pools; no library
+    features). Group = (cell, molecule_id)."""
+    f = pd.DataFrame(index=P.index)
+    g = P["cell"].astype(str) + "|" + P["molecule_id"].astype(str)
+    num = lambda c: pd.to_numeric(P[c], errors="coerce").astype(np.float64) if c in P else pd.Series(np.nan, P.index)  # noqa: E731
+    for k in ("con", "fpcos", "bern"):
+        v = num(f"enc_{k}")
+        f[f"enc_{k}"] = v
+        gm = v.groupby(g).transform("mean")
+        gs = v.groupby(g).transform("std").fillna(1.0).replace(0, 1.0)
+        f[f"z_{k}"] = (v - gm) / gs
+        f[f"r_{k}"] = (-v).groupby(g).rank(method="min")
+    tier = P["tier"].astype(str)
+    f["is_va"] = (tier == "va").astype(float)
+    f["is_np"] = (tier == "np").astype(float)
+    f["in_pubchem_f"] = P["in_pubchem"].astype("boolean").fillna(False).astype(float) if "in_pubchem" in P else 0.0
+    f["log_pmid"] = np.log1p(num("pmid_count").fillna(-1).clip(lower=-1) + 1)
+    f["log_sid"] = np.log1p(num("sid_count").fillna(-1).clip(lower=-1) + 1)
+    f["log_pubmed"] = np.log1p(num("pubmed_count").fillna(-1).clip(lower=-1) + 1)
+    f["np_like"] = num("coconut_np_likeness")
+    f["abs_ppm"] = num("ppm_err").abs()
+    f["va_n_seeds_f"] = num("va_n_seeds")
+    f["log_va_n_pairs"] = np.log1p(num("va_n_pairs"))
+    f["va_rule_np_rate_f"] = num("va_rule_np_rate")
+    f["va_rule_f"] = num("va_rule")
+    f["va_seed_n_spectra_f"] = num("va_seed_n_spectra")
+    f["log_va_seed_pubmed"] = np.log1p(num("va_seed_pubmed_count"))
+    f["log_va_seed_sid"] = np.log1p(num("va_seed_sid_count"))
+    f["va_seed_np_likeness_f"] = num("va_seed_np_likeness")
+    f["va_seed_tier_f"] = P["va_seed_tier"].astype("string").map({"np": 0.0, "train": 1.0, "train_x": 2.0}).astype(float)
+    f["va_seed_sim_f"] = num("va_seed_sim")
+    f["va_seed_hit_rank_f"] = num("va_seed_hit_rank")
+    for c in ("an_tan_max", "an_tan_sum", "an_tan_top1", "an_best_sim"):
+        f[c] = num(c)
+    f["g_n"] = g.map(g.value_counts()).astype(float)
+    con = f["enc_con"]
+    fpc = f["enc_fpcos"]
+    dbm = tier != "va"
+    f["g_max_con_db"] = con.where(dbm).groupby(g).transform("max")
+    f["g_max_con_va"] = con.where(~dbm).groupby(g).transform("max")
+    f["g_gap_con"] = f["g_max_con_va"] - f["g_max_con_db"]
+    f["g_max_fpcos_db"] = fpc.where(dbm).groupby(g).transform("max")
+    f["g_max_fpcos_va"] = fpc.where(~dbm).groupby(g).transform("max")
+    f["g_n_famous"] = (num("pmid_count").fillna(0) > 0).groupby(g).transform("sum").astype(float)
+    return f[list(EVAL_FEATURES)]
+
+
+def _mrr(P: pd.DataFrame, score: np.ndarray, k: int = 25) -> pd.DataFrame:
+    """Rank of the first truth row per (cell, molecule) under ``score`` (ties by ik14)."""
+    d = P[["cell", "molecule_id", "ik14", "is_truth"]].copy()
+    d["s"] = score
+    d = d.sort_values(["cell", "molecule_id", "s", "ik14"], ascending=[True, True, False, True], kind="mergesort")
+    d["pos"] = d.groupby(["cell", "molecule_id"]).cumcount() + 1
+    t = d[d["is_truth"].astype(bool)].groupby(["cell", "molecule_id"])["pos"].min()
+    allg = d.groupby(["cell", "molecule_id"]).size().index
+    r = t.reindex(allg)
+    out = pd.DataFrame({"rank": r.to_numpy()}, index=allg).reset_index()
+    out["rr"] = np.where(out["rank"].notna() & (out["rank"] <= k), 1.0 / out["rank"].fillna(1e9), 0.0)
+    out["top1"] = (out["rank"] == 1).astype(float)
+    return out
+
+
+def stage_evalpools(args: argparse.Namespace, cfg: Config) -> dict:
+    """Stand-in ranker on the fast-panel pools (docs/R13_VA.md): LightGBM lambdarank, 5-fold
+    by ``fold``, trained on C2f (truth in the DB tiers, VA distractors present) and C3h groups
+    with mix A weights (0.62 / 0.38); reports C3h and C2f MRR with VA and the C2f MRR of the
+    same ranker without VA rows. VA-only C3h MRR by encoder score for reference."""
+    import lightgbm as lgb
+
+    d = Path(args.out or POOL_DIR)
+    pools = []
+    for cell in ("C2f", "C3h", "C3e"):
+        p = d / f"pools_{cell}.parquet"
+        if p.exists():
+            x = pd.read_parquet(p)
+            pools.append(x[x["scope"].astype(str) == "all"])
+    P = pd.concat(pools, ignore_index=True)
+    P["is_truth"] = P["is_truth"].astype(bool)
+    F = eval_features(P)
+    cellw = {"C2f": 0.62, "C3h": 0.38, "C3e": 0.0}
+    res = {}
+    for name, use in (("with_va", np.ones(len(P), bool)), ("no_va", (P["tier"].astype(str) != "va").to_numpy())):
+        Q = P[use].reset_index(drop=True)
+        X = F[use].reset_index(drop=True)
+        pred = np.full(len(Q), np.nan)
+        for fold in sorted(Q["fold"].dropna().unique()):
+            tr = (Q["fold"] != fold).to_numpy() & Q["cell"].isin(["C2f", "C3h"]).to_numpy()
+            te = (Q["fold"] == fold).to_numpy()
+            if name == "no_va":
+                tr &= (Q["cell"] == "C2f").to_numpy()
+            Qt = Q[tr]
+            key = Qt["cell"].astype(str) + "|" + Qt["molecule_id"].astype(str)
+            order = np.argsort(key.to_numpy(), kind="mergesort")
+            Qt, Xt, key = Qt.iloc[order], X[tr].iloc[order], key.iloc[order]
+            grp = key.groupby(key, sort=False).size()
+            has_pos = Qt.groupby(key, sort=False)["is_truth"].any().reindex(grp.index)
+            n_c = Qt.groupby(key, sort=False)["cell"].first().reindex(grp.index)
+            cnt = n_c.value_counts()
+            gw = np.array([cellw[c] / cnt[c] for c in n_c]) * len(grp)
+            keepg = has_pos.to_numpy()
+            rowkeep = np.repeat(keepg, grp.to_numpy())
+            ds = lgb.Dataset(Xt[rowkeep], label=Qt["is_truth"].astype(int).to_numpy()[rowkeep],
+                             group=grp.to_numpy()[keepg])
+            ds.set_weight(None)
+            params = {"objective": "lambdarank", "metric": "ndcg", "eval_at": [25], "learning_rate": 0.05,
+                      "num_leaves": 31, "min_data_in_leaf": 50, "feature_fraction": 0.8, "bagging_fraction": 0.8,
+                      "bagging_freq": 1, "lambdarank_truncation_level": 25, "verbose": -1, "seed": cfg.seed,
+                      "num_threads": 1, "deterministic": True}
+            ds.set_group(grp.to_numpy()[keepg])
+            # group weights (mix A) through per-row weights constant inside a group
+            ds.set_weight(np.repeat(gw[keepg], grp.to_numpy()[keepg]))
+            bst = lgb.train(params, ds, num_boost_round=300)
+            pred[te] = bst.predict(X[te], num_threads=1)
+        r = _mrr(Q, pred)
+        res[name] = {c: {"n": int((r["cell"] == c).sum()), "mrr": round(float(r.loc[r["cell"] == c, "rr"].mean()), 4),
+                         "top1": round(float(r.loc[r["cell"] == c, "top1"].mean()), 4)}
+                     for c in sorted(r["cell"].unique())}
+        r.to_parquet(d / f"eval_ranks_{name}.parquet", index=False)
+    vo = P[(P["cell"] == "C3h") & (P["tier"].astype(str) == "va")]
+    for sc in ("enc_con", "enc_fpcos"):
+        r = _mrr(vo, pd.to_numeric(vo[sc], errors="coerce").fillna(-1e9).to_numpy())
+        res[f"C3h_va_only_{sc}"] = round(float(r["rr"].mean()), 4)
+    # LB-proxy gain under mix A from the class-3 cell and the C2-like cells (C1 + C2-NP + C2-PC)
+    w = res["with_va"]
+    n = res["no_va"]
+    res["dP_A_estimate"] = round(0.38 * (w["C3h"]["mrr"] - n.get("C3h", {"mrr": 0.0})["mrr"])
+                                 + 0.62 * (w["C2f"]["mrr"] - n["C2f"]["mrr"]), 4)
+    (d / "eval_summary.json").write_text(json.dumps(res, indent=1) + "\n")
+    log.info("evalpools: %s", json.dumps(res))
+    return res
+
+
+def stage_gen(args: argparse.Namespace, cfg: Config) -> dict:
+    """GEN candidates of the C3 cells (local, 1 core): per molecule, ``generate`` with up to
+    two edits from the best ``cfg.va_gen_n_seeds`` allowed analog hits, at every formula they
+    reach inside the 10 ppm window of M (no oracle formula); encoder scores and Tanimoto to the
+    truth. Writes data/processed/va/gen_<cell>.parquet."""
+    from casmi import chem, encoder as enc
+    from casmi import validation as V
+    from casmi.generate import generate
+    from casmi.io import mass_tables
+    from casmi.metric import mkey_mol
+    from casmi.splits import load_holdout_v2
+
+    t0 = time.time()
+    out = paths.ensure_dir(args.out or POOL_DIR)
+    val_dir = V.validation_dir()
+    attrs = V.v2_attributes(load_holdout_v2())
+    model = enc.EncoderModel.load(args.encoder, "cpu") if args.encoder else None
+    if model is not None:
+        import torch
+
+        torch.set_num_threads(1)
+    cells = [c.strip() for c in args.cells.split(",") if c.strip()]
+    frames = {c: [] for c in cells}
+    for s in [x.strip() for x in args.sets.split(",") if x.strip()]:
+        qy, t = V.load_queries(s, val_dir)
+        if args.max_mol:
+            t = t.sort_values("molecule_id", kind="mergesort").iloc[:args.max_mol]
+        masks = {c: V.cell_mask(t, attrs, c, args.panel) for c in cells}
+        used = t[np.logical_or.reduce(list(masks.values()))].reset_index(drop=True)
+        q = qy[qy["molecule_id"].isin(set(used["molecule_id"]))].reset_index(drop=True)
+        mt = mass_tables(q, cfg)[0]
+        qmass = dict(zip(mt["molecule_id"].astype(str), mt["M"].astype(float)))
+        e = model.encode_frame(q, cfg, mt) if model is not None else None
+        erow = {m: i for i, m in enumerate(e["molecule_id"])} if e is not None else {}
+        keys = V.truth_keys(used, cfg, n_jobs=1, cache_path=val_dir / "truth_keys.parquet")
+        near = V.c3h_neighbours(used, cfg, n_jobs=1, cache_path=val_dir / "c3h_neighbours.parquet") \
+            if "C3h" in cells else None
+        hf = paths.PROCESSED / "analogs" / f"hits_v1_{V.set_slug(s)}_C2.parquet"
+        h = pd.read_parquet(hf, columns=["molecule_id", "hit_rank", "ik14", "smiles", "sim"])
+        h = h[h["molecule_id"].isin(set(used["molecule_id"]))].sort_values(["molecule_id", "hit_rank"],
+                                                                         kind="mergesort")
+        hs = {k: g for k, g in h.groupby("molecule_id", sort=True)}
+        for c in cells:
+            tc = t[masks[c]].reset_index(drop=True)
+            excl = V.exclusions_v2(tc, c, keys, near if c == "C3h" else None)
+            for r in tc.itertuples(index=False):
+                mid = str(r.molecule_id)
+                ex = excl[mid].db_ik14 | excl[mid].group
+                truth = set(excl[mid].truth) | set(str(r.ik14_group).split(";")) | {str(r.ik14)}
+                g = hs.get(mid)
+                if g is None or not len(g):
+                    continue
+                g = g[~g["ik14"].astype(str).isin(ex)].iloc[:int(cfg.va_gen_n_seeds)]
+                M = qmass.get(mid, np.nan)
+                if not len(g) or not np.isfinite(M):
+                    continue
+                seeds = g["smiles"].astype(str).tolist()
+                targets = va.window_formulas(seeds, M, cfg, 2)
+                if not targets:
+                    continue
+                gd = generate(seeds, targets, cfg, max_edits=2)
+                if not len(gd):
+                    continue
+                gd = gd[~gd["ik14"].astype(str).isin(ex - truth)].reset_index(drop=True)
+                if not len(gd):
+                    continue
+                skel = V.skeleton_key(r.smiles)
+                is_t = gd["ik14"].astype(str).isin(truth).to_numpy().copy()
+                for i in np.flatnonzero(~is_t & (gd["formula"].astype(str) == str(r.formula)).to_numpy()):
+                    m = chem.mol_from_smiles(gd["smiles"].iloc[i])
+                    if m is not None and va._skeleton(m) == skel and mkey_mol(m) == str(r.mkey):
+                        is_t[i] = True
+                gd["is_truth"] = is_t
+                si = gd["seed_idx"].to_numpy(np.int64)
+                gd["gen_seed_ik14"] = g["ik14"].astype(str).to_numpy()[si]
+                gd["gen_seed_sim"] = g["sim"].to_numpy(np.float64)[si]
+                gd["gen_seed_hit_rank"] = g["hit_rank"].to_numpy(np.int64)[si]
+                fps, ok = chem.morgan_fps(gd["smiles"].astype(str).tolist(), cfg)
+                tf, tok = chem.morgan_fps([str(r.smiles)], cfg)
+                gd["tan_truth"] = chem.tanimoto(tf[0], fps) if tok[0] else np.nan
+                if c == "C3h":
+                    gd = gd[~((gd["tan_truth"].to_numpy() >= cfg.val_v2_c3h_tanimoto - 1e-9) & ~gd["is_truth"])]
+                    fps, ok = fps[gd.index.to_numpy()], ok[gd.index.to_numpy()]
+                    gd = gd.reset_index(drop=True)
+                if e is not None and mid in erow and len(gd):
+                    sc = model.score(e["z"][erow[mid]], e["proba"][erow[mid]], fps, cfg)
+                    for k_ in ("con", "fpcos", "bern"):
+                        v = np.asarray(sc.get(k_, np.full(len(gd), np.nan)), np.float64)
+                        v[~ok] = np.nan
+                        gd[f"enc_{k_}"] = v
+                gd.insert(0, "molecule_id", mid)
+                gd.insert(0, "set", s)
+                gd.insert(0, "cell", c)
+                gd["mkey"] = str(r.mkey)
+                gd["fold"] = r.fold
+                gd["query_mass"] = M
+                gd["ppm_err"] = (gd["mono_mass"].to_numpy(np.float64) - M) / M * 1e6
+                gd["tier"] = "gen"
+                frames[c].append(gd)
+            log.info("gen %s %s: %d molecules with products, %.0f s", s, c,
+                     len({f["molecule_id"].iloc[0] for f in frames[c] if f["set"].iloc[0] == s}), time.time() - t0)
+    info = {}
+    for c, fr in frames.items():
+        G = pd.concat(fr, ignore_index=True) if fr else pd.DataFrame()
+        G.to_parquet(out / f"gen_{c}.parquet", index=False)
+        info[c] = {"rows": int(len(G)), "molecules": int(G["molecule_id"].nunique()) if len(G) else 0,
+                   "truth_molecules": int(G.loc[G["is_truth"], "molecule_id"].nunique()) if len(G) else 0}
+    info["seconds"] = round(time.time() - t0, 1)
+    (out / "gen_info.json").write_text(json.dumps(info, indent=1) + "\n")
+    log.info("gen: %s", info)
+    return info
+
+
 # --------------------------------------------------------------------------------------
 # dry run, jobs
 # --------------------------------------------------------------------------------------
@@ -725,6 +1144,21 @@ def stage_jobs(args: argparse.Namespace, cfg: Config) -> int:
     code = args.code
     base = ["--code", code, "--dataset", "casmi-va-inputs", "--timeout-hours", str(args.timeout_hours)]
     rc = 0
+    if args.windows:   # scored validation windows (needs the merge kernel's output)
+        ms = f"{args.slug_prefix}-merge"
+        ks = "KS_" + ms.upper().replace("-", "_")
+        for i in range(args.n_shards):
+            cmd = ('python "$CODE/scripts/build_va.py" windows --valpack "$DS_CASMI_VA_VAL" '
+                   f'--va-dir "${ks}/va" --hits "${ks}/va_holdout_hits.parquet" '
+                   '--np-dir "$DS_CASMI_DB_NP" --pubchem-dir "$DS_CASMI_DB_PUBCHEM" '
+                   '--encoder "$KS_CASMI_ENCODER_E1/encoder/focal_con/encoder_focal_con.pt" '
+                   f'--shard {i} --n-shards {args.n_shards} --out "$WORK/windows" --n-jobs 4 '
+                   f'--budget-h {args.budget_h}')
+            rc |= kaggle_job.main(["push", "--slug", f"{args.slug_prefix}-win-{i}", "--code", code,
+                                   "--timeout-hours", str(args.timeout_hours), "--dataset", "casmi-va-val",
+                                   "--dataset", "casmi-db-np", "--dataset", "casmi-db-pubchem",
+                                   "--kernel-source", ms, "--kernel-source", "casmi-encoder-e1", "--cmd", cmd])
+        return rc
     if not args.merge:
         for i in range(args.n_shards):
             cmd = ('python "$CODE/scripts/build_va.py" build --inputs "$DS_CASMI_VA_INPUTS" '
@@ -748,7 +1182,7 @@ def stage_jobs(args: argparse.Namespace, cfg: Config) -> int:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("stage", choices=("inputs", "build", "merge", "reach", "dryrun", "jobs", "valpack", "windows",
-                                     "pools"))
+                                     "pools", "evalpools", "gen"))
     p.add_argument("--config", default=None, help="configs/<name>.yaml (default: Config defaults)")
     p.add_argument("--out", default=None)
     p.add_argument("--inputs", default=None, help="va_inputs directory (default data/processed/va_inputs)")
@@ -789,6 +1223,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--slug-prefix", default="casmi-va-build")
     p.add_argument("--timeout-hours", type=float, default=12.0)
     p.add_argument("--merge", action="store_true", help="jobs: push the merge kernel instead")
+    p.add_argument("--windows", action="store_true", help="jobs: push the windows kernels instead")
     p.add_argument("--valpack", default=None, help="windows: valpack directory")
     p.add_argument("--np-dir", default=None, help="windows: NP tier directory (np.parquet, np_fp.npy)")
     p.add_argument("--encoder", default=None, help="windows: encoder checkpoint (.pt)")
@@ -814,6 +1249,10 @@ def main(argv: list[str] | None = None) -> int:
         stage_windows(args, cfg)
     elif args.stage == "pools":
         stage_pools(args, cfg)
+    elif args.stage == "gen":
+        stage_gen(args, cfg)
+    elif args.stage == "evalpools":
+        print(json.dumps(stage_evalpools(args, cfg), indent=1))
     elif args.stage == "dryrun":
         print(json.dumps(stage_dryrun(args, cfg), indent=1))
     elif args.stage == "jobs":

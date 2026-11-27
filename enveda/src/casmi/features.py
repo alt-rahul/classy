@@ -973,7 +973,7 @@ def load_tables(panel_dir: Path | str, cells: Sequence[str] | None = None,
     want_sets = {set_slug(s) for s in sets} if sets is not None else None
     for p in sorted(d.glob("*__*.parquet")):
         stem = p.stem
-        if stem.endswith("__pools"):
+        if stem.endswith("__pools") or stem.endswith("__results"):
             continue
         s, _, c = stem.partition("__")
         if cells is not None and c not in cells:
@@ -998,14 +998,19 @@ def build_tables(cfg: Config, *, panel: str = "fast", cells: Sequence[str] = ("C
                  sets: Sequence[str] | None = None, out_dir: Path | str | None = None,
                  holdout: pd.DataFrame | Path | str | None = None, val_dir: Path | str | None = None,
                  library: Any = None, train_dir: Path | str | None = None, batch: int | None = None,
-                 n_jobs: int = 1, max_molecules: int | None = None, shard: tuple[int, int] | None = None
-                 ) -> tuple[pd.DataFrame, list[Path]]:
+                 n_jobs: int = 1, max_molecules: int | None = None, shard: tuple[int, int] | None = None,
+                 blind: bool = False, resume: bool = True) -> tuple[pd.DataFrame, list[Path]]:
     """Run the v2 cells with ``capture_predictor`` and write the feature tables plus the build
     run's result table (``base_results.parquet``: the b1 fusion on the shortlist; its
-    ``in_pool_main`` is the truth in the full window). ``shard`` = (i, n): only molecules whose
-    mkey hash falls in shard i of n (``splits.hash_uniform``), for parallel or Kaggle builds."""
+    ``in_pool_main`` is the truth in the full window). One (set, cell) at a time: each writes
+    ``<set_slug>__<cell>.parquet`` and ``<set_slug>__<cell>__results.parquet`` when it completes,
+    and ``resume`` skips pairs whose two files exist (a killed build restarts where it stopped).
+    ``shard`` = (i, n): only molecules whose mkey hash falls in shard i of n
+    (``splits.hash_uniform``), for parallel or Kaggle builds. ``blind``: every query spectrum
+    replaced by one constant spectrum (spectrum-blind audit, ROADMAP 2.4;
+    ``validation.blind_queries``)."""
     from .splits import hash_uniform, load_holdout_v2
-    from .validation import evaluate_v2
+    from .validation import evaluate_v2, set_slug, v2_sets
 
     out = paths.ensure_dir(out_dir if out_dir is not None else features_dir(panel))
     ho2 = holdout if isinstance(holdout, pd.DataFrame) else load_holdout_v2(holdout)
@@ -1013,12 +1018,30 @@ def build_tables(cfg: Config, *, panel: str = "fast", cells: Sequence[str] = ("C
         i, k = int(shard[0]), int(shard[1])
         u = hash_uniform(ho2["mkey"].astype(str).tolist(), cfg.seed, "r5shard")
         ho2 = ho2[np.floor(u * k).astype(int) == i].reset_index(drop=True)
-    store = FeatureStore(out, float32=cfg.r5_store_float32)
     t0 = time.perf_counter()
-    table, _ = evaluate_v2(capture_predictor(store), cfg, panel=panel, cells=list(cells), sets=sets,
-                           holdout=ho2, val_dir=val_dir, library=library, train_dir=train_dir,
-                           batch=batch, n_jobs=n_jobs, store=store, max_molecules=max_molecules)
-    written = store.close()
+    written: list[Path] = []
+    for s in (list(sets) if sets is not None else v2_sets(val_dir)):
+        for c in cells:
+            final = out / f"{set_slug(s)}__{c}.parquet"
+            resf = out / f"{set_slug(s)}__{c}__results.parquet"
+            if resume and final.exists() and resf.exists():
+                log.info("features: %s %s already built; skipped", s, c)
+                written.append(final)
+                continue
+            for stale in (out / "_parts").glob(f"{set_slug(s)}__{c}__*.parquet"):
+                stale.unlink()
+            store = FeatureStore(out, float32=cfg.r5_store_float32)
+            table, _ = evaluate_v2(capture_predictor(store), cfg, panel=panel, cells=[c], sets=[s],
+                                   holdout=ho2, val_dir=val_dir, library=library, train_dir=train_dir,
+                                   batch=batch, n_jobs=n_jobs, store=store, max_molecules=max_molecules,
+                                   blind=blind)
+            w = store.close()
+            written.extend(w)
+            if len(table) or w:
+                table.to_parquet(resf, index=False)
+    parts = [pd.read_parquet(p) for p in sorted(out.glob("*__results.parquet"))]
+    parts = [p for p in parts if len(p)]
+    table = pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
     table.to_parquet(out / "base_results.parquet", index=False)
     log.info("features: %d tables under %s in %.1f s", len(written), out, time.perf_counter() - t0)
-    return table, written
+    return table, sorted(set(written))

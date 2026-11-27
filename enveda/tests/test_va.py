@@ -260,3 +260,38 @@ def test_kaggle_job_notebook_offline():
     exec(nb["cells"][1]["source"], ns)  # the settings cell round-trips the job
     assert ns["JOB"]["cmds"] == job["cmds"] and ns["OWNER"] == "me"
     assert "job_status.json" in code and "PYTHONPATH" in code
+
+
+def test_va_rules_extension_and_hit_rules():
+    rules = va.va_rules()
+    from casmi import generate as gen
+
+    assert len(rules) > len(gen.RULES) and va.n_base_rules() == len(gen.RULES)
+    assert [r.id for r in rules[:len(gen.RULES)]] == [r.id for r in gen.RULES]   # codes stable
+    assert len({r.id for r in rules}) == len(rules)
+    # an edit only the extension makes: aromatic methoxylation (+CH2O), with its rule code listed
+    prods, _, _ = va.seed_products("Oc1ccccc1")
+    by_ik = {p[0]: p for p in prods}
+    guaiacol = ik14("COc1ccccc1O")
+    assert guaiacol in by_ik
+    codes = [int(x) for x in by_ik[guaiacol][6].split(";")]
+    names = {rules[c].id for c in codes}
+    assert "x_methoxylation_arom" in names and min(codes) >= va.n_base_rules()
+    assert by_ik[guaiacol][4] == min(codes) and by_ik[guaiacol][5] == len(codes)
+
+
+def test_seed_table_all_train():
+    np_df = pd.DataFrame({"ik14": ["AAAAAAAAAAAAAA"], "smiles": ["CCO"], "formula": ["C2H6O"], "mono_mass": [46.0]})
+    train = pd.DataFrame({"ik14": ["CCCCCCCCCCCCCC", "DDDDDDDDDDDDDD"], "smiles": ["CCC", "CCCC"],
+                          "formula": ["C3H8", "C4H10"], "mono_mass": [44.0, 58.0],
+                          "libs": ["gnps", "enveda-180"], "n_spectra": [2, 9], "rdkit_ok": True,
+                          "np_score": 0.1, "pmid_count": 0})
+    s = va.seed_table(np_df, train, all_train=True)
+    assert s["source"].tolist() == ["np", "train", "train_x"]
+    assert s.loc[s["source"] == "train_x", "pri"].iloc[0] == len(s) - 1   # last in priority
+
+
+def test_window_formulas_no_oracle():
+    f = va.window_formulas(["OC(=O)c1ccc(O)cc1O"], 182.0579, Config())   # C7H6O4 + 2 x CH2
+    assert "C9H10O4" in f and all(isinstance(x, str) for x in f)
+    assert va.window_formulas(["not a smiles"], 182.0579) == []

@@ -293,6 +293,7 @@ class Config:
     enc_time_budget_s: float = 900.0         # stage "encoder": wall budget; molecules not reached keep NaN features
     enc_cand_batch: int = 16384              # candidates per tower / scoring batch
     enc_aug_inst_drop: float = 0.0           # training: P(instrument token -> "other") per query (E1 run 2)
+    enc_train_lib_shares: tuple = ()         # training: replace the bundle's group weights with these library shares (() = keep)
 
     # --- MetFrag-lite fragment features (ROADMAP R7; casmi.fragments) -----------------
     frag_top_k: int = 100                    # candidates per molecule that get fragment features
@@ -318,11 +319,15 @@ class Config:
     extlib_calib_precision: float = 0.95     # rank-1 precision target of the per-source thresholds
     extlib_calib_max_molecules: int = 1500   # timsTOF query molecules per source for calibration
     extlib_calib_min_hits: int = 20          # fewest accepted queries for a threshold to count
+    extlib_calib_max_absent: int = 6000      # truth-absent timsTOF query molecules per source (gate false-positive rate)
+    extlib_calib_min_present: int = 100      # fewer truth-present queries: the source gets no gate
     # stage lib_ext (casmi.libmatch, appended by R2): external spectra as LIB candidates
     extlib_lib_dir: str = "extlib/library"   # external library index; relative = under PROCESSED
-    extlib_thresholds: tuple = ()            # per source (name, cos, min matched): calibrated gate (empty: none pass)
+    # per source (name, cos, min matched): gate from build_extlib.py --stage calibrate (95 percent
+    # rank-1 precision at the natural presence rate); sources without a row never pass
+    extlib_thresholds: tuple = (("gnps", 0.95, 2), ("mona", 0.94, 4), ("msnlib", 0.95, 2))
     extlib_promote: bool = True              # gate passed: rule 1 (3 + cos) in the fallback fusion
-    extlib_fail_mode: str = "cap"            # gate missed: "cap" = cosine counts below rule 1 (1b, demotion); "none" = ignored
+    extlib_fail_mode: str = "cap"            # gate missed: "cap" = cosine counts below rule 1 (1b, demotion); "train" = as a train pair; "none" = ignored
 
     # --- Analog evidence features (ROADMAP R6; casmi.analogs) -------------------------
     analog_feat_top_k: int = 50              # analog hits per molecule that feed the features
@@ -378,7 +383,7 @@ class Config:
     rank_pc_weight_cap: float = 0.15         # C2-PC (synthetic) groups carry at most this share
     rank_c1o_share: float = 0.5              # share of the C1 weight carried by NP-OTHER C1 (C1o)
     rank_n_seeds: int = 5                    # seed bag for the final model
-    rank_threads: int = 3                    # LightGBM threads
+    rank_threads: int = 1                    # LightGBM threads (1: OpenMP spinning makes 3 threads 9x slower on a loaded machine)
     rank_min_sum_hessian: float = 1e-3
     rank_lambda_l2: float = 1.0
     rank_monotone_priors: bool = True        # +1 monotone constraints on raw count priors
@@ -386,6 +391,9 @@ class Config:
     rank_gate_groups: tuple = ("b1", "priors", "analogs", "encoder")   # base ranker features (robust)
     rank_gate_precision: float = 0.6         # replacements must be right at least this often (out of fold)
     rank_gate_threshold: float = 0.0         # fitted value (written to the model's meta by train_ranker.py)
+    rank_train_keep: tuple = ("b1_score:60", "an1_tan_wmean:30", "frag_score:30", "doc:20")  # training rows per group: top k by each column ...
+    rank_train_random: int = 40              # ... plus this many other rows drawn per group (hash of seed, group, ik14); 0 = all rows
+    rank_max_bin: int = 63                   # LightGBM histogram bins
 
     def __post_init__(self) -> None:
         for f in dataclasses.fields(self):

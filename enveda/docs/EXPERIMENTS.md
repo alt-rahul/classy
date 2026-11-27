@@ -364,3 +364,76 @@ Findings:
 - `b0` (NP tier first + the WP4 NP prior) is as strong as `doc` once fame is down-weighted (0.198 vs 0.186 at alpha 1.0) and stronger on pmid_count = 0 (0.156 vs 0.124): its NP-tier features (annotation level, organisms, citations, source count) carry information the PubChem counts do not. The two should be combined by the R8 ranker on `w_obs`-weighted groups, not hand-weighted from this table.
 - C2-PC: every prior-only ranking is at the floor (MRR about 0.001; the truth, an obscure enveda-180 synthetic, is 1 of about 10,000 PubChem decoys with similar or larger counts). The new priors are not above the pmid-only prior there except negligibly on pmid_count = 0 (+0.0002 [+0.0001, +0.0004]). That part of the R3 acceptance does not hold for a prior alone; on this route the priors can only help as ranker features next to spectral evidence (R4, R5, R7).
 - Data checks: `sid_count` equals PubChem PUG REST (`compound/cid/<cid>/sids?sids_type=all`, union over the group's CIDs) on 50 of 50 random tier rows (40 single-CID, 10 multi-CID groups); Baseline 0 and 0b reproduce `submissions/20261118_b0_npdb_prior.csv` and `..._b0b_pubchem_prior.csv` byte for byte on the rewritten tiers.
+
+### 2026-11-27 R4 encoder E1: gates under protocol v2, the instrument-token finding, P(A) with b1
+
+Runs (Kaggle, private, T4 x2, one arm per GPU; outputs in `data/processed/encoder/kaggle_runs/`):
+`casmi-encoder-train` v2 (bundle_v1, 4.5 h per arm; 32,351 bce / 27,654 focal_con steps) and
+`casmi-encoder-e1` v1 (bundle_v3 = v1 + the -0.548 mDa positive-mode Enveda correction + mkey
+structures, 6.0 h; 42,336 / 38,873 steps). Arms bce and focal_con (focal + candidate-contrastive
+with a molecule tower, 48 same-mass negatives, fpcon 0.5). Held-out MRR plateaus after 1 to 2 h
+while the training contrastive accuracy keeps rising to 0.95 (memorisation, not under-training).
+The five `elf-c01..c05` CPU kernels are not CASMI jobs: their source is a Santa 2026
+program-shortening runner (competition source `santa-2026`, dataset `elf-compute`; `scored_NNNN`
+are Santa puzzle ids; outputs improved.csv / stats.json). Nothing to reuse.
+
+Diagnosis (NP-TIMS, 250 molecules, NP-tier pools of the bundle, e1 focal_con, MRR@25):
+
+| instrument token at inference | con | fpcos | bern | z(con) + z(fpcos) |
+|---|---|---|---|---|
+| measured (timstof) | 0.359 | 0.436 | 0.336 | 0.407 |
+| qtof / orbitrap / other | 0.508 / 0.509 / 0.517 | 0.528 / 0.546 / 0.512 | 0.465 / 0.475 / 0.455 | - / - / 0.547 |
+| tta (mean of qtof, orbitrap, other; adopted) | 0.507 | 0.532 | 0.463 | 0.552 |
+| train-run focal_con (bundle_v1), tta | 0.543 | 0.541 | 0.480 | 0.560 |
+
+Almost every timsTOF training spectrum is an enveda-180 synthetic compound, so the timstof token
+learned a synthetic-structure prior. NP-OTHER has no timsTOF spectra and is unaffected (measured
+0.534 con). The prior is real and large on SYN-TIMS: over full PubChem windows (shard 0, 103
+C2-PC molecules) the measured token gives con MRR 0.339 / top-200 0.961, tta 0.128 / 0.689. The
+other suspects are small: m/z offset (bundle_v3 vs v1 models within 0.03, either direction),
+query merging (all / groups / singles within 0.015), BCE vs focal + contrastive is a large real
+difference (below). `Config.enc_infer_instrument = "tta"` is the new inference default.
+
+Gates (fast panel; `scripts/eval_encoder.py packs` for NP-tier pools, `windows` for full
+windows; e1 focal_con unless stated; w = w_obs weighted at alpha(A) 0.796):
+
+| gate | target | result |
+|---|---|---|
+| NP-TIMS C2 over the NP tier, encoder alone | >= 0.50 (debug < 0.45) | tta fpcos 0.532, z(con)+z(fpcos) 0.553 (measured token 0.437) |
+| C2-NP over the NP tier (NP-TIMS + 750 NP-OTHER) | report | tta z-sum 0.535, w 0.527; fpcos 0.505 / w 0.500 |
+| C2-PC over full PubChem windows | MRR >= 0.30, top-200 >= 0.85 | R4_WIN_PC |
+| focal + contrastive beats BCE | both cells | R4_WIN_BCE |
+
+P(A) with b1 (`eval_encoder.py blend`): b1's stored fast-panel pools plus w x z-score of the
+encoder within each pool; the score variant (con, fpcos, bern, z(con)+z(fpcos)) and the one weight
+(27-point grid 0 to 3) are chosen on one half of the molecules (seeded hash of mkey) and applied to
+the other half, both ways; reported numbers are the official exact-mkey ranks
+(`validation.ranks_from_pools`) with the paired bootstrap of `validation.paired_report`:
+
+| run | variant / w (per half) | P(A) | diff vs b1 [90 %] | C1 | C2-NP | C2-PC | P(B) / P(C) | adopt (2.4) |
+|---|---|---|---|---|---|---|---|---|
+| b1_library_prior | - | 0.2040 | - | 0.824 | 0.213 | 0.000 | 0.198 / 0.244 | - |
+| b1_enc_tta | z(con)+z(fpcos), w 0.49 / 0.60 | 0.3129 | +0.1088 [+0.0880, +0.1308] | 0.749 | 0.498 | 0.241 | 0.269 / 0.391 | yes |
+| b1_enc_meas (timstof token) | same variant, w 0.74 / 0.49 | 0.3309 | +0.1268 [+0.1049, +0.1493] | 0.657 | 0.512 | 0.438 | 0.281 / 0.413 | no: C1 falls -0.167 [-0.285, -0.045] |
+| b1_enc_dual (both tokens) | chosen per half | 0.3299 | +0.1258 [+0.1035, +0.1495] | 0.677 | 0.501 | 0.430 | 0.280 / 0.412 | - |
+
+C2-PC in the stored pools is optimistic: b1 kept only the top 300 PubChem rows by prior. Over the
+full windows of the same molecules (`eval_encoder.py fullpc`, rows outside the stored pool given
+the highest possible b1 score, ties against the truth) the tta blend gives R4_FULLPC. With that
+correction P(A) of b1_enc_tta is R4_PA_CORR. The one global weight costs C1 (library hits get
+overtaken; -0.076 [-0.181, +0.028]); a ranker with pool context (R8) should not pay it.
+
+Decision (pivot rule): the encoder adds about +0.09 to +0.11 to P(A) over b1 + priors, far above
++0.010: E1 works once the instrument token is neutralised; no pivot to the sanpier or FPNet
+recipes. Next GPU run (pushed 2026-11-27 18:47 UTC, kernel `casmi-encoder-e2`, 5 h per arm on T4
+x2): `fc_instdrop` (focal_con + instrument token replaced by "other" for half of the queries) and
+`fc_instdrop_np` (+ enveda-180 sampling share 0.20 -> 0.08 moved to NP-like libraries, 64
+negatives). Kill or keep by the same NP-TIMS / C2-PC / P(A) measurements.
+
+Risk for R8: the timstof token's C2-PC gain (+0.20 on stored pools) is an enveda-180 structure
+prior. It transfers to the hidden test only if its PubChem-only class-2 molecules resemble
+enveda-180 compounds; the tta columns are the safe default, the `_tims` columns an ablation.
+CPU inference (2 shared cores): 1,213 visible-test spectra encoded in 75 s with one token, 253 s
+with tta; 10,000 candidates scored in 0.3 s (sparse tower); fingerprints of PubChem candidates
+cost 1.4 ms each on one core (0.6 ms without the InChI round trip, but then 38 percent of the
+fingerprints differ from the training targets' convention).

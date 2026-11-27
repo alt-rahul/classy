@@ -43,7 +43,20 @@ on cosine(sigmoid(fingerprint logits), candidate bits) with its own learned scal
 Candidate scores (``EncoderModel.score``, all ranker features): ``con`` (cosine in the
 contrastive space; tower arms only), ``fpcos`` (cosine between the fingerprint
 probabilities and the candidate bits), ``bern`` (Bernoulli log-likelihood of the bits,
-probabilities clipped to [fp_prob_min, fp_prob_max]).
+probabilities clipped to [fp_prob_min, fp_prob_max]). Candidate-side work is sparse in the
+set bits (``bits_csr``; the tower's first layer as ``embedding_bag``), so scoring a 10,000
+candidate PubChem window costs well under a second on one CPU core.
+
+Inference instrument token (``cfg.enc_infer_instrument``, ``infer_inst_codes``): R4 found
+(2026-11-27) that the timstof token is a synthetic-structure prior, because almost every
+timsTOF training spectrum is an enveda-180 compound; NP-TIMS queries scored with the
+measured token reach C2 MRR 0.44 (fpcos), with the qtof / orbitrap / other tokens averaged
+("tta", the default) 0.53. Training arm ``fc_instdrop`` replaces the token by "other" for
+half of the queries (``enc_aug_inst_drop``).
+
+Pipeline features (stage "encoder", ``pool_features``): ENCODER_COLUMNS = enc_cos (the score
+named by ``cfg.enc_cos_score``), enc_ll (bern), enc_con, enc_fpcos and the within-molecule
+rank and z of enc_cos and enc_ll.
 
 Molecule level (``build_queries``): per (polarity, adduct family) group of a molecule,
 one merged query of all its spectra (chunks of ``max_members`` when larger), plus one
@@ -162,6 +175,15 @@ ARMS: dict[str, dict[str, Any]] = {
     "con": {"fp_loss": "focal", "fp_weight": 0.0, "con_weight": 1.0, "fpcon_weight": 0.0,
             "use_tower": True},
 }
+# R4 run 2 (2026-11-27): focal_con with the instrument token dropped to "other" for half of
+# the queries (E1 diagnosis: timstof = enveda-180 synthetic prior); "_np" also moves sampling
+# share from enveda-180 to the NP-like libraries and uses 64 same-mass negatives (public FPNet:
+# 63). ``cfg``: Config overrides applied by ``train``.
+_NP_SHARES = (("enveda-180", 0.08), ("pluskal_ms2", 0.12), ("gnps", 0.25), ("riken", 0.17),
+              ("mona", 0.12), ("massbank", 0.08), ("msdial", 0.08), ("spectraverse", 0.07))
+ARMS["fc_instdrop"] = {**ARMS["focal_con"], "cfg": {"enc_aug_inst_drop": 0.5}}
+ARMS["fc_instdrop_np"] = {**ARMS["focal_con"], "cfg": {"enc_aug_inst_drop": 0.5, "enc_n_neg": 64,
+                                                        "enc_train_lib_shares": _NP_SHARES}}
 
 SPEC_ARRAYS = ("spec_prec", "spec_mass", "spec_ce", "spec_ne", "spec_add", "spec_pol",
                "spec_inst", "spec_lib", "spec_sim", "spec_struct")
@@ -542,16 +564,32 @@ def unpack_bits(packed: np.ndarray, n_bits: int = N_BITS) -> np.ndarray:
     return np.unpackbits(np.asarray(packed, np.uint8), axis=-1, count=n_bits)
 
 
+_POP = np.array([bin(v).count("1") for v in range(256)], np.int64)
+_LUT_OFF = np.concatenate([[0], np.cumsum(_POP)]).astype(np.int64)
+_LUT = np.concatenate([np.flatnonzero(np.unpackbits(np.array([v], np.uint8))) for v in range(256)]).astype(np.int64)
+
+
 def bits_csr(packed: np.ndarray, n_bits: int = N_BITS) -> tuple[np.ndarray, np.ndarray]:
-    """Set-bit indices of packed fingerprints as CSR: (idx int64, off int64 (n + 1))."""
+    """Set-bit indices of packed (big-endian) fingerprints as CSR: (idx int64 ascending within
+    a row, off int64 (n + 1)). Works on the non-zero bytes through a 256-entry table."""
     a = np.asarray(packed, np.uint8)
     if a.ndim == 1:
         a = a[None]
-    bits = np.unpackbits(a, axis=1, count=n_bits).astype(bool)
-    rows, cols = np.nonzero(bits)
+    a = a[:, : (n_bits + 7) // 8]
+    rows, cols = np.nonzero(a)
+    vals = a[rows, cols].astype(np.int64)
+    cnt = _POP[vals]
+    total = int(cnt.sum())
+    first = np.repeat(np.cumsum(cnt) - cnt, cnt)
+    within = np.arange(total, dtype=np.int64) - first
+    idx = np.repeat(cols.astype(np.int64) * 8, cnt) + _LUT[np.repeat(_LUT_OFF[vals], cnt) + within]
+    keep = idx < n_bits
+    r = np.repeat(rows, cnt)
+    if not keep.all():
+        idx, r = idx[keep], r[keep]
     off = np.zeros(len(a) + 1, np.int64)
-    np.cumsum(np.bincount(rows, minlength=len(a)), out=off[1:])
-    return cols.astype(np.int64), off
+    np.cumsum(np.bincount(r, minlength=len(a)), out=off[1:])
+    return idx, off
 
 
 def _csr_sum(values: np.ndarray, off: np.ndarray) -> np.ndarray:
@@ -1407,11 +1445,20 @@ class EncoderModel:
         tw = self.net.tower
         out = []
         with torch.no_grad():
+            wt = None
+            if sparse and isinstance(tw[0], torch.nn.Linear):
+                w0 = tw[0].weight
+                key = (w0.data_ptr(), w0._version, str(w0.device))   # stale after an optimiser step
+                cached = getattr(self, "_tower_wt", None)
+                if cached is None or cached[0] != key:
+                    cached = (key, w0.detach().T.contiguous())      # a transposed view is 30x slower
+                    self._tower_wt = cached
+                wt = cached[1]
             for a in range(0, len(packed), batch):
                 pk = np.ascontiguousarray(packed[a:a + batch], np.uint8)
-                if sparse and isinstance(tw[0], torch.nn.Linear):
+                if wt is not None:
                     idx, off = bits_csr(pk, self.spec.n_bits)
-                    h = F.embedding_bag(torch.as_tensor(idx, device=dev), tw[0].weight.T,
+                    h = F.embedding_bag(torch.as_tensor(idx, device=dev), wt,
                                         torch.as_tensor(off[:-1], device=dev), mode="sum")
                     if tw[0].bias is not None:
                         h = h + tw[0].bias
@@ -1573,6 +1620,8 @@ def train(bundle_dir: Path | str, np_fp_path: Path | str, out_dir: Path | str,
     if arm not in ARMS:
         raise ValueError(f"unknown arm {arm!r}; one of {sorted(ARMS)}")
     a = ARMS[arm]
+    if a.get("cfg"):
+        cfg = cfg.replace(**{k: v for k, v in a["cfg"].items() if k not in cfg.overrides()})
     hours = cfg.enc_hours if hours is None else float(hours)
     seed = cfg.seed if seed is None else int(seed)
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
@@ -1585,6 +1634,13 @@ def train(bundle_dir: Path | str, np_fp_path: Path | str, out_dir: Path | str,
     np_fp = np.load(np_fp_path, mmap_mode="r")
     if np_fp.shape[0] != bundle.n_np:
         raise ValueError(f"np_fp rows {np_fp.shape[0]} != bundle n_np {bundle.n_np}")
+    if cfg.enc_train_lib_shares:      # resample groups with other library shares (R4 run 2)
+        libs = np.asarray(list(bundle.info.get("libs", [])), dtype=object)
+        names = libs[np.asarray(bundle.g["grp_lib"], np.int64)]
+        bundle.g = dict(bundle.g)
+        bundle.g["grp_w"] = lib_weights(names, np.asarray(bundle.g["grp_struct"]), cfg.enc_train_lib_shares)
+        log.info("library shares replaced: %s", {str(l): round(float(bundle.g["grp_w"][names == l].sum()), 4)
+                                                 for l in libs})
     data = DeviceData(bundle, np_fp, device, cfg)
     packs = bundle.eval_packs()
     if eval_max_mol > 0:
@@ -1614,7 +1670,8 @@ def train(bundle_dir: Path | str, np_fp_path: Path | str, out_dir: Path | str,
            "noise_max": cfg.enc_aug_noise_max, "noise_int_min": cfg.enc_aug_noise_int_min,
            "noise_int_max": cfg.enc_aug_noise_int_max, "inst_drop": cfg.enc_aug_inst_drop}
     n_neg = cfg.enc_n_neg if (a["con_weight"] > 0 or a.get("fpcon_weight", 0) > 0) else 0
-    info = {"arm": arm, **a, "n_params": int(n_params), "device": device, "seed": seed,
+    info = {"arm": arm, **{k: v for k, v in a.items() if k != "cfg"}, "arm_cfg": a.get("cfg", {}),
+            "n_params": int(n_params), "device": device, "seed": seed,
             "bundle": str(bundle_dir), "bundle_info": {k: bundle.info.get(k) for k in
                                                        ("holdout_sha256", "n_np", "n_structures",
                                                         "n_spectra", "n_groups", "created")},
@@ -1812,10 +1869,13 @@ def within_rank_z(values: np.ndarray, groups: np.ndarray, ik14: np.ndarray | Non
     return rank, z
 
 
-def candidate_fps(pool: pd.DataFrame, cfg: Config, db: Any = None) -> np.ndarray:
+def candidate_fps(pool: pd.DataFrame, cfg: Config, db: Any = None,
+                  cache: dict | None = None) -> np.ndarray:
     """Packed Morgan fingerprints (n, 512) of pool rows: NP-tier rows (``np_row`` >= 0) from
     ``np_fp.npy``, other rows from ``chem.morgan_fps`` of their SMILES (std_mol + InChI round
-    trip, as for the training targets); unparseable SMILES give zero rows."""
+    trip, as for the training targets); unparseable SMILES give zero rows. ``cache``: SMILES
+    -> packed fingerprint, read and extended (the stage keeps it in
+    ``state.extras["cand_fp"]`` so that other stages, e.g. a PubChem shortlist, share it)."""
     n = len(pool)
     packed = np.zeros((n, N_BYTES), np.uint8)
     np_row = (pd.to_numeric(pool["np_row"], errors="coerce").fillna(-1).to_numpy(np.int64)
@@ -1830,13 +1890,15 @@ def candidate_fps(pool: pd.DataFrame, cfg: Config, db: Any = None) -> np.ndarray
         from .chem import morgan_fps  # noqa: PLC0415
 
         smi = pool.loc[~has, "smiles"].astype(object).tolist()
-        uniq = sorted({x for x in smi if isinstance(x, str)})
-        fps, _ = morgan_fps(uniq, cfg, n_jobs=max(1, int(getattr(cfg, "n_jobs", 1))))
-        at = {x: i for i, x in enumerate(uniq)}
+        cache = {} if cache is None else cache
+        todo = sorted({x for x in smi if isinstance(x, str) and x not in cache})
+        if todo:
+            fps, _ = morgan_fps(todo, cfg, n_jobs=max(1, int(getattr(cfg, "n_jobs", 1))))
+            cache.update(zip(todo, fps))
         rows = np.flatnonzero(~has)
         for r, x in zip(rows, smi):
             if isinstance(x, str):
-                packed[r] = fps[at[x]]
+                packed[r] = cache[x]
     return packed
 
 
@@ -1905,7 +1967,7 @@ def stage_encoder(state, cfg: Config):
     try:
         model = get_model(cfg)
         enc = model.encode_frame(state.test_df, cfg, state.molecules)
-        packed = candidate_fps(pool, cfg, state.db)
+        packed = candidate_fps(pool, cfg, state.db, state.extras.setdefault("cand_fp", {}))
         feats = pool_features(model, enc, pool, packed, cfg, deadline)
     except Exception:  # noqa: BLE001 - the stage must never stop a submission
         log.warning("encoder stage failed; features left NaN", exc_info=True)

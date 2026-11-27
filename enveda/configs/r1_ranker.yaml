@@ -31,3 +31,7 @@ analog_feat_rank_col: an1_tan_wmean
 # R8 ranker
 rank_model_dir: ranker/v1
 rank_gate: true
+rank_n_trees: 300
+rank_lr: 0.08
+# Kaggle guards (casmi.guards): seconds per molecule before an optional stage is skipped
+guard_stage_budgets: ["r5_pool=15", "fragments=15", "r5_analogs=15", "rank=5"]
