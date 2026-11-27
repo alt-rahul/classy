@@ -72,6 +72,7 @@ __all__ = [
     "fit_calibration",
     "apply_calibration",
     "ranked_predictions",
+    "lib_twin_override",
     "stage_rank",
 ]
 
@@ -550,6 +551,30 @@ def get_model(cfg: Config) -> RankerModel:
     return _MODELS[key]
 
 
+def lib_twin_override(pool: pd.DataFrame, score: np.ndarray, cfg: Config) -> np.ndarray:
+    """LIB rows with a near-identical library spectrum (lib_best_cos >= ``rank_lib_twin_cos``,
+    lib_n_matched >= ``rank_lib_twin_min_matched``) move above every other row of their
+    molecule, ordered by cosine (b1 rule 1, strict). Off when ``rank_lib_twin_cos`` is 0.
+    Why: validation C1 hides the query library's own spectra, so the ranker never sees
+    same-lab twin spectra; C2-PC trains "LIB candidates of a synthetic molecule are wrong" (its
+    truth's spectra are hidden). On train-copy molecules it then ranks a PubChem analog above a
+    cosine-1.0 library match (docs/EXPERIMENTS.md, R8)."""
+    thr = float(cfg.rank_lib_twin_cos)
+    if thr <= 0 or not len(pool) or "lib_best_cos" not in pool.columns:
+        return score
+    cos = pd.to_numeric(pool["lib_best_cos"], errors="coerce").to_numpy(np.float64)
+    nm = (pd.to_numeric(pool["lib_n_matched"], errors="coerce").to_numpy(np.float64)
+          if "lib_n_matched" in pool.columns else np.zeros(len(pool)))
+    hit = (np.nan_to_num(cos, nan=-1.0) >= thr) & (np.nan_to_num(nm, nan=0.0) >= int(cfg.rank_lib_twin_min_matched))
+    if not hit.any():
+        return score
+    out = np.asarray(score, np.float64).copy()
+    g = pool["molecule_id"].astype(str).to_numpy(object)
+    gmax = pd.Series(out).groupby(g).transform("max").to_numpy()
+    out[hit] = gmax[hit] + 1.0 + cos[hit]
+    return out
+
+
 def stage_rank(state: Any, cfg: Config) -> Any:
     """Pipeline stage "rank": ranker score replaces ``score`` (fusion score kept as b1_score)."""
     pool = state.pool
@@ -560,6 +585,7 @@ def stage_rank(state: Any, cfg: Config) -> Any:
     pool = pool.reset_index(drop=True)
     pool["b1_score"] = pd.to_numeric(pool["score"], errors="coerce") if "score" in pool.columns else np.nan
     s = model.score(pool, gate=bool(cfg.rank_gate))
+    s = lib_twin_override(pool, s, cfg)
     pool["rank_score"] = s
     pool["score"] = s
     state.pool = pool

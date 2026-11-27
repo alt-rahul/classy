@@ -44,8 +44,15 @@ nice -n 10 $PY scripts/make_splits.py --queries-only --n-jobs 2
 #      and target fingerprints, 3 cores, <10 GB RAM; needs the WP5 library and WP7 splits
 nice -n 10 $PY -I scripts/train_fpmodel.py --exclude-holdout --resume
 nice -n 10 $PY -I scripts/train_fpmodel.py --all --resume
-# WP10 candidate features         # $PY scripts/build_features.py
-# WP11 ranker                     # $PY scripts/train_ranker.py
+# R5   feature store (fast panel; resumable per cell): about 90 min at 2.4 s per molecule-cell on
+#      a loaded 4-core machine, peak RSS 4.2 GB at batch 25 (use --batch 10 when RAM is short)
+nice -n 10 $PY scripts/build_features.py --config configs/r5_features.yaml --panel fast
+# R8   ranker: out-of-fold ablations and A2 exports (data/processed/ranker/val_preds_<cell>.parquet),
+#      then the shipped 5-seed bag in models/ranker/v1 (one LightGBM thread, about 4 min per variant)
+nice -n 10 $PY scripts/train_ranker.py cv --features data/processed/features/fast --tag r8final \
+    --variants all --reference none --calibrate all --save-oof
+nice -n 10 $PY scripts/train_ranker.py fit --features data/processed/features/fast \
+    --from-cv data/processed/validation/r8_r8final.json --out models/ranker/v1
 # WP14 Kaggle bundle              # $PY scripts/package_kaggle.py
 
 echo "run_all.sh: done"

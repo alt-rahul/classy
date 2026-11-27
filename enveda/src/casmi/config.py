@@ -394,6 +394,8 @@ class Config:
     rank_train_keep: tuple = ("b1_score:60", "an1_tan_wmean:30", "frag_score:30", "doc:20")  # training rows per group: top k by each column ...
     rank_train_random: int = 40              # ... plus this many other rows drawn per group (hash of seed, group, ik14); 0 = all rows
     rank_max_bin: int = 63                   # LightGBM histogram bins
+    rank_lib_twin_cos: float = 0.0           # stage rank: LIB rows with lib_best_cos >= this ... (0 = off)
+    rank_lib_twin_min_matched: int = 8       # ... and lib_n_matched >= this go to the top (near-identical library spectrum)
 
     def __post_init__(self) -> None:
         for f in dataclasses.fields(self):

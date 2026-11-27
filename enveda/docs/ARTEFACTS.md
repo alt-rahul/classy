@@ -539,8 +539,11 @@ of the fast panel interleaved in mass-sorted blocks of 8 molecules): outputs
 (shards 1-4): `ranks_<k>of05.parquet` (per molecule: window sizes by source, truth ranks of every
 model@inst:score over the window and over its NP-tier rows, suffix `:np`),
 `windows_<k>of05.parquet` (per row: molecule_id, set, ik14, src, is_truth, e1_fc / tr_fc
-con, fpcos, bern at tta), `enc_<model>@<inst>_fast_<k>of05.npz`. Shard 0: 304 molecules, 85 min on
-4 CPUs (65 min of it candidate fingerprints, 2.08M unique).
+con, fpcos, bern at tta; 12.3M rows over the 1,500 molecules, 80 MB per shard),
+`enc_<model>@<inst>_fast_<k>of05.npz` (object string arrays: written before the no-pickle fix,
+load only with care; later runs write fixed-width strings). Shard 0: 304 molecules, 85 min on a
+4-CPU kernel (65 min of it candidate fingerprints, 2.08M unique); shards 1-4 on the GPU machine
+36 to 40 min each. Totals: 506 MB under `kaggle_runs/casmi-enc-win-*`.
 
 ### Encoder score cache for R5 / R8: `data/processed/encoder/scores_<cell>.parquet`
 
@@ -566,7 +569,25 @@ Cells C1, C2-NP, C2-PC, C3h of the fast panel (`validation.cell_mask`). Join key
 
 The same features at inference come from stage `encoder` (`casmi.encoder.ENCODER_COLUMNS`: enc_cos,
 enc_ll, enc_con, enc_fpcos, enc_cos_rank, enc_ll_rank, enc_cos_z, enc_ll_z, with ranks and z
-within the actual pool). R4_CACHE_STATUS
+within the actual pool).
+
+Built 2026-11-27 21:32 UTC by `python scripts/eval_encoder.py cache --windows
+data/processed/encoder/kaggle_runs/casmi-enc-win-0/windows data/processed/encoder/kaggle_runs/casmi-enc-win-g/windows
+--primary e1_fc` (156 s, peak RSS 2.8 GB, streamed one shard at a time): full windows (NP + PubChem
+tiers at 10 ppm of the pack's M, plus train-library structures of the bundle universe in neither
+tier) plus the stored b1 pool rows that are in no window (LIB rows of holdout-adjacent train
+structures; `src` lib, window ranks NaN). Coverage: every row of the b1 stored pools and of the
+R5 tables in `data/processed/features/fast/` (C1, C2-NP, C2-PC) is present. The `_tims` columns
+exist only for rows of the b1 stored pools (NaN elsewhere); a full-window pass with both tokens
+is `eval_encoder.py windows --inst tta --inst measured` (code since casmi-encoder-code v9 writes
+both).
+
+| file | rows | molecules | bytes | rows with `_tims` |
+|---|---|---|---|---|
+| `scores_C1.parquet` | 4,522,509 | 713 | 178.0 MB | 297,234 |
+| `scores_C2-NP.parquet` | 6,429,486 | 1,000 | 258.8 MB | 407,051 |
+| `scores_C2-PC.parquet` | 5,869,010 | 500 | 229.1 MB | 213,803 |
+| `scores_C3h.parquet` | 6,429,486 | 1,000 | 258.8 MB | (as C2-NP; truth and C3h neighbours are NOT removed: R8 joins it onto its own C3h pools) |
 
 <!-- R4:end -->
 
@@ -692,4 +713,93 @@ score, p_true, is_truth, source, fold, mkey; top 50 per (molecule, cell), ik14 d
 Kaggle datasets (private): `casmi-r5-code` (src/casmi, scripts, configs, splits; job code for
 the feature builds), `casmi-val-inputs` (validation queries and truth tables, truth_keys,
 train structures.parquet, mkey cache; 82.7 MB).
+
+Fast panel build (2026-11-27, `configs/r5_features.yaml`): 989,171 candidate rows, 2,213 (molecule,
+cell) groups, 214 columns, 255 MB on disk (`np_tims__C1` 28.3 MB, `np_tims__C2-NP` 28.5 MB,
+`np_other__C1` 50.7 MB, `np_other__C2-NP` 84.4 MB, `syn_tims__C2-PC` 61.6 MB). Two builds of the same
+cells are byte-identical (checked on 6 molecules per set, every table and results file).
+
+| file | bytes | sha256 (first 16) | notes |
+|---|---|---|---|
+| `models/ranker/v1/full_seed0..4.txt` | 1,086,661 to 1,087,503 each | `459e86d3120daf38` (seed 0) | LightGBM text, 300 trees, 171 features (b1, priors, fragments, analogs, encoder stubs) |
+| `models/ranker/v1/meta.json` | 5,121 | `a662ee5bc363b326` | features, seeds, calibration coefficients, importance |
+| `data/processed/ranker/val_preds_C1.parquet` | 2,308,712 | `e14ec4107f4a5671` | out-of-fold top 50, p_true |
+| `data/processed/ranker/val_preds_C2-NP.parquet` | 3,206,947 | `fa053115ee3224ee` | |
+| `data/processed/ranker/val_preds_C2-PC.parquet` | 1,473,471 | `57ef91f9c3465545` | |
+
+Kaggle: `casmi-ranker` v1 (models/ranker/v1, 5.4 MB), `casmi-code` (R5/R8 code, version after 2026-11-27 21:30).
 <!-- R5R8:end -->
+
+<!-- R2:extlib:start -->
+## External spectral libraries (R2)
+
+Built by `scripts/build_extlib.py` (stages in its docstring; `casmi.extlib` parsers, filters and
+dedup; stage `lib_ext` in `casmi.libmatch`). Rebuild from public URLs:
+`nice -n 10 python -I scripts/build_extlib.py --stage all --n-jobs 2` (fetch + stage per source,
+then finalize, keys, library, calibrate, evaluate, c2zen, holdout, crosscheck, report), then
+`--stage extonly` and `--stage cleanup`. Measured (shared machine, load 5 to 11 on 4 CPUs): stage
+about 70 min (2026-11-20), finalize 66 s, keys 86 min (146,321 mkeys on 2 cores, cached in
+`mkey_cache.parquet`), library 18 s, calibrate 6 min, evaluate 4.4 min, c2zen 8 s, holdout 15 s;
+peak RSS 2.1 GB (build stages). Raw downloads (2.6 GB) and staged parts (0.8 GB) were deleted by
+`--stage cleanup`; `data/external/extlib/<source>/downloads.json` keeps url, size and sha256 of
+every download, `staging/<source>/stage_info.json` the drop counts.
+
+Sources (per-record `licence` and `source_id` columns in every file; `casmi.extlib.SOURCE_INFO`):
+MassBank 2026.11 (CC BY, CC BY-SA per record), GNPS libraries of type GNPS / IMPORT (CC0 deposits;
+imports keep their licence), GNPS multiplex synthesis library (CC0), MoNA experimental spectra
+(CC BY 4.0 default), MSnLib v8 (CC BY 4.0), Enveda-180 Zenodo (CC BY 4.0), MassSpecGym 1.5 (MIT),
+`taeyangg4/casmi26-extlib-gnps-full` (CC BY-NC-SA, 54 records left after dedup). NIST: any record
+whose provenance names NIST is dropped (MoNA 5,846 dropped); the only NIST-related records kept are
+10 spectra of the host-approved GNPS-NIST14-MATCHES library; no other kept record names NIST in
+sub_lib, source_id, licence, instrument or spectrum id (checked 2026-11-27).
+
+| source | in | after filters | after dedup | structures | new ik14 | new mkey | new in NP | new in PubChem | instruments |
+|---|---|---|---|---|---|---|---|---|---|
+| massbank | 144,692 | 83,388 | 5,251 | 477 | 343 | 342 | 243 | 315 | orbitrap 3,954, qtof 1,296, other 1 |
+| gnps | 956,703 | 661,806 | 3,980 | 1,758 | 1,113 | 943 | 215 | 336 | orbitrap 3,700, qtof 273, other 7 |
+| mona | 1,760,670 | 226,357 | 8,899 | 3,641 | 2,032 | 2,019 | 641 | 1,864 | other 5,784, orbitrap 1,849, qtof 1,266 |
+| msnlib | 560,017 | 482,216 | 444 | 84 | 17 | 17 | 2 | 17 | orbitrap 444 |
+| gnps_multiplex | 493,935 | 451,208 | 365,304 | 142,440 | 139,582 | 138,509 | 1,082 | 10,573 | orbitrap 365,304 |
+| enveda180 | 1,175,202 | 1,143,351 | 68,379 | 20,527 | 3,161 | 3,161 | 6 | 3,065 | timstof 68,379 |
+| massspecgym | 231,104 | 184,762 | 3,411 | 416 | 159 | 30 | 82 | 152 | orbitrap 3,097, qtof 249, other 65 |
+| kaggle_gnpsfull | 198,581 | 193,648 | 54 | 50 | 24 | 24 | 22 | 24 | orbitrap 36, qtof 18 |
+| total | | | 455,722 | 169,116 | 146,321 | 144,944 | 2,191 | 16,240 | |
+
+"Dedup" keeps a spectrum of a train structure only for an (ik14, adduct, instrument family) that
+train lacks and when it is not near-identical (cosine >= 0.99) to a train spectrum of the same
+(ik14, adduct); across sources the first in `SOURCE_ORDER` wins. 95 percent of the new structures
+come from the multiplex synthesis library (combinatorial products, mostly absent from PubChem).
+Crosscheck (`crosscheck.json`): of the public dumps' structures absent from train, ours miss 2,250
+(taeyangg4) and 4,427 (takumuhata); the 7,608 of samartalwar's MassBank set are EI / GC MS1 records
+(not MS2).
+
+| file | bytes | sha256 | notes |
+|---|---|---|---|
+| `data/processed/extlib/library/` | 365,398,107 | `library_info.json` `c74d4b615c3ccf2c20da33ce98925533e18a35713f10089d3c36d2799aeb2b90` | `Library.build(final files, precleaned=True)`: 455,722 spectra, 169,116 structures, 195,313 consensus, 16.4M peaks; `ingest_lib` = `ext_<source>` |
+| `data/processed/extlib/library/ext_structures.parquet` | 5,331,848 | `ff450697c2076461131134a58881dd4277aee35dc89d122a68ce1e4b37395331` | ik14, mkey, in_train, mkey_in_train, in_np, in_pubchem, sources, n_spectra (lib_ext masks) |
+| `data/processed/extlib/structures.parquet` | 9,867,714 | `72b25c25cb58c34a8f14b9d1558773344536a606b63175d84d6cf004189bc9c9` | same columns plus smiles, mkey_status |
+| `data/processed/extlib/extlib_gnps_multiplex.parquet` | 116,485,671 | `559894e5ff8124a8910b84b6d13d3df23cf689fea1e7d0d915df4dd472a11dca` | final file (FINAL_COLUMNS, peaks cleaned, mkey, licence, source_id) |
+| `data/processed/extlib/extlib_enveda180.parquet` | 23,383,763 | `116b65d10843e547d67f48a8ad2697c17159b3ce8cd614bb4378ca183122db1a` | final file |
+| `data/processed/extlib/extlib_mona.parquet` | 2,587,180 | `216cada89efa74775514b30d45281dec373c932d3440192f7f463b135eb7aa28` | final file |
+| `data/processed/extlib/extlib_gnps.parquet` | 1,706,829 | `d2d5c270411b480f58db17e8e329c84eab87e77041c8cf6f3efb4365336bbdd6` | final file |
+| `data/processed/extlib/extlib_massspecgym.parquet` | 823,370 | `67dc9567d65178d6ce4a9e1657384d912191cb2d9c7deb019ec77f6e32cc3629` | final file |
+| `data/processed/extlib/extlib_massbank.parquet` | 664,794 | `23295a559bc984e416686e4f7111c427fe2ba5c6f1fac7d4987e48f3c2e86322` | final file |
+| `data/processed/extlib/extlib_msnlib.parquet` | 131,243 | `7010ad977a3dbed6faf407fb16d4175bc4db7fa79272a91e0fd8ff98916dbd9c` | final file |
+| `data/processed/extlib/extlib_kaggle_gnpsfull.parquet` | 22,921 | `d2a84c566723f68518122d230d0a9339d1b458a7ee52088f929017846f56d0a8` | final file |
+| `data/processed/extlib/holdout_ext.parquet` | 240,586 | `ddef8264418ac357cd53d35699c6a5d1065dcee1e752a5d118feb80d211c9ebb` | per holdout_v1 row: ext_sources_any, n_ext_lib_any, n_ext_spectra_any (staged, pre-dedup), n_ext_lib, n_ext_spectra (final); read by `make_splits.py --v2` (R1) |
+| `data/processed/validation/queries_c2_zen.parquet` | 20,659,857 | `cc72468cee8df8c65ad8482911dd1b61a2555e382f16e4453ccf3d3b123902aa` | C2-ZEN queries (test schema): 1,500 molecules, 3,928 spectra (2.6 per molecule), raw Zenodo peaks with the test cleaning |
+| `data/processed/validation/truth_c2_zen.parquet` | 149,090 | `728fc6797866070d2b5c08eb46901e189f6574bbe5f6a54c0d2a9717d260730a` | TRUTH_COLUMNS; molecules ZE00000..; folds 0-4 (311/287/308/287/307); 1,451 in PubChem, 3 in the NP tier; query_lib `ext_enveda180` |
+| `data/processed/extlib/mkey_cache.parquet` | 2,653,238 | `92dc3dfa7b844d2a624457a81df84bb81ecb57925950f57fb8340ec710487ed5` | mkeys of the 146,321 new SMILES (saves 86 min) |
+| `data/processed/extlib/*.json` | small | | finalize_info, report, calibration (+ calibration_queries.parquet), evaluation, extonly, variants_r2_extlib, crosscheck, c2zen_info, library_build_info, cleanup_info |
+
+holdout_ext coverage (final / any staged): NP-TIMS 90 / 265 of 265 rows, NP-OTHER 433 / 3,146 of
+3,188, SYN-TIMS 312 / 2,924 of 3,001. C2-ZEN and `n_ext_lib` enter `splits/holdout_v2.csv` when
+R1 reruns `scripts/make_splits.py --v2` (not done here: R1 owns the split).
+
+Kaggle: private dataset `ograhulrajkumar/casmi-extlib` version 1 (2026-11-27, 546,371,468
+bytes, 136 files including MANIFEST.json; the contents of `data/processed/extlib/` after cleanup, plus
+`validation/queries_c2_zen.parquet`, `validation/truth_c2_zen.parquet` and
+`provenance/<source>/downloads.json`), mounted at `processed/extlib` (`scripts/package_kaggle.py`
+ARTEFACTS), so the lib_ext stage finds `processed/extlib/library`. Restore locally by
+downloading it into `data/processed/extlib/`.
+<!-- R2:extlib:end -->

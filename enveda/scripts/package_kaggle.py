@@ -55,6 +55,7 @@ ARTEFACTS: dict[str, str] = {
     "processed/db/np": "casmi-db-np",
     "processed/db/pubchem": "casmi-db-pubchem",
     "processed/library": "casmi-library",
+    "processed/extlib": "casmi-extlib",   # R2: external library (stage lib_ext; off in b1)
 }
 # Extra wheel datasets ("owner/slug"); the RDKit wheel is always attached.
 WHEEL_DATASETS: list[str] = []

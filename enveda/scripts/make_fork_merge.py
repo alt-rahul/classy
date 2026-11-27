@@ -237,7 +237,8 @@ def _a2_run():
         (_A2_RUNDIR / d).mkdir(parents=True, exist_ok=True)
     _A2_OUT.mkdir(parents=True, exist_ok=True)
     (_A2_RUNDIR / 'py' / 'a2conf.py').write_bytes(_a2_b64.b64decode(_A2_FILES['a2conf.py']))
-    (_A2_RUNDIR / 'py' / 'a2_merge.py').write_bytes(_a2_b64.b64decode(_A2_FILES['a2_merge.py']))
+    for _n in ('a2_merge.py', 'a2_pipe.py'):
+        (_A2_RUNDIR / 'py' / _n).write_bytes(_a2_b64.b64decode(_A2_FILES[_n]))
     test = _a2_test()
     code = _a2_find(A2_CODE_DATASET, A2_OWNER)
     if code is None or not (code / 'casmi' / '__init__.py').is_file():
@@ -292,9 +293,13 @@ def _a2_run():
     cfg_path.write_text(_a2_yaml.safe_dump(base, sort_keys=False))
     st['config'] = base
     soft = float(A2_CFG['SOFT_FRAC']) * (hard - _a2_time.time())
-    cmd = [_a2_sys.executable, '-m', 'casmi.guards', 'supervise', '--test', str(test), '--config', str(cfg_path),
-           '--out', str(_A2_RUNDIR / 'ours_submission.csv'), '--work-dir', str(_A2_RUNDIR / 'guard'),
-           '--soft', f'{soft:.0f}', '--hard', f'{hard - _a2_time.time():.0f}']
+    st['driver'] = 'casmi.guards supervise' if (code / 'casmi' / 'guards.py').is_file() else 'a2_pipe.py (no casmi.guards)'
+    if (code / 'casmi' / 'guards.py').is_file():
+        cmd = [_a2_sys.executable, '-m', 'casmi.guards', 'supervise', '--test', str(test), '--config', str(cfg_path),
+               '--out', str(_A2_RUNDIR / 'ours_submission.csv'), '--work-dir', str(_A2_RUNDIR / 'guard'),
+               '--soft', f'{soft:.0f}', '--hard', f'{hard - _a2_time.time():.0f}']
+    else:   # older code dataset: plain pipeline.run in one child, killed at the hard deadline
+        cmd = [_a2_sys.executable, str(_A2_RUNDIR / 'py' / 'a2_pipe.py'), str(test), str(cfg_path), str(_A2_RUNDIR / 'guard')]
     ph = _a2_child(cmd, env, hard - _a2_time.time() + 240, 'supervise')
     st.update(supervise=ph)
     rep = _A2_RUNDIR / 'guard' / 'supervise_report.json'
@@ -398,8 +403,39 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import a2conf as fmp
-from casmi import guards, io, metric
+from casmi import io, metric
 from casmi.config import Config
+
+
+def _ok(g, k):
+    return (isinstance(g, list) and 1 <= len(g) <= k and
+            all(isinstance(s, str) and s.strip() and not any(c in s for c in ";,\n\"") for s in g))
+
+
+def read_lists(path, k):
+    df = pd.read_csv(path, dtype=str, keep_default_na=False)
+    out = {}
+    for m, cell in zip(df["molecule_id"], df["smiles"]):
+        g = [s for s in str(cell).split(";") if s.strip()]
+        if _ok(g, k):
+            out[str(m)] = g
+    return out
+
+
+def read_progress(path, k):
+    """Valid lists of the guard's progress JSONL (last line wins; a torn last line is skipped)."""
+    out = {}
+    if not os.path.isfile(path):
+        return out
+    for line in open(path, encoding="utf-8", errors="replace").read().splitlines():
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        for m, g in (d.get("preds") or {}).items():
+            if _ok(g, k):
+                out[str(m)] = list(g)
+    return out
 
 
 def main():
@@ -424,8 +460,8 @@ def main():
     ok = [p for p in rep.get("phases", []) if p.get("phase") == "main" and p.get("status") == "ok"]
     ours = {}
     if ok and os.path.isfile(os.path.join(main_dir, "submission.csv")):
-        ours = guards._read_submission(Path(main_dir) / "submission.csv", k)
-    for m, g in guards.read_progress(os.path.join(main_dir, "progress.jsonl"), k).items():
+        ours = read_lists(os.path.join(main_dir, "submission.csv"), k)
+    for m, g in read_progress(os.path.join(main_dir, "progress.jsonl"), k).items():
         ours.setdefault(m, g)
     bad = set()
     mp = os.path.join(main_dir, "molecules.csv")
@@ -489,6 +525,37 @@ if __name__ == "__main__":   # forkserver workers re-import this file as __mp_ma
 '''
 
 
+PIPE_DRIVER = r'''
+"""A2 fallback child (code dataset without casmi.guards): pipeline.run, guard-like outputs."""
+import json, sys, time
+from pathlib import Path
+
+from casmi import io, pipeline
+from casmi.config import load_config
+
+
+def main():
+    test, cfg_path, work = sys.argv[1:4]
+    out = Path(work) / "main"
+    out.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    cfg = load_config(cfg_path)
+    pipeline.limit_threads(cfg.n_jobs)
+    tdf = io.read_test(test)
+    res = pipeline.run(tdf, cfg)
+    io.write_submission(res.preds, out / "submission.csv", test_df=tdf, max_guesses=cfg.top_k)
+    res.molecules.to_csv(out / "molecules.csv", index=False)
+    wall = round(time.time() - t0, 1)
+    rep = {"n_molecules": len(res.preds), "sources": {"main": len(res.preds)}, "wall_s": wall,
+           "phases": [{"phase": "main", "status": "ok", "rc": 0, "wall_s": wall}]}
+    (Path(work) / "supervise_report.json").write_text(json.dumps(rep))
+
+
+if __name__ == "__main__":
+    main()
+'''
+
+
 def _code(text: str) -> dict:
     return {"cell_type": "code", "execution_count": None, "metadata": {}, "outputs": [],
             "source": text.strip("\n") + "\n"}
@@ -501,7 +568,8 @@ def _md(text: str) -> dict:
 def config_cell(cfg: dict, model: dict | None, artefacts: dict, owner: str, commit: str,
                 tag: str) -> str:
     files = {"a2conf.py": base64.b64encode(PLUGIN.read_bytes()).decode(),
-             "a2_merge.py": base64.b64encode(MERGE_DRIVER.strip("\n").encode() + b"\n").decode()}
+             "a2_merge.py": base64.b64encode(MERGE_DRIVER.strip("\n").encode() + b"\n").decode(),
+             "a2_pipe.py": base64.b64encode(PIPE_DRIVER.strip("\n").encode() + b"\n").decode()}
     return (
         "# ===== A2 (ours) 1/3: settings (generated by scripts/make_fork_merge.py; edit here only) =====\n"
         f"# git {commit}; confidence model {tag} from scripts/sim_fork_merge.py\n"

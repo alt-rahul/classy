@@ -547,7 +547,8 @@ def stage_windows(args, cfg: Config) -> None:
             parts["M"].append(sub.mol["M"].to_numpy(np.float64))
             parts["z"].append(ze.astype(np.float32))
             parts["logits"].append(le.astype(np.float16))
-        save[f"{n}@{inst}"] = {k: np.concatenate(v) for k, v in parts.items()}
+        save[f"{n}@{inst}"] = {k: (np.concatenate(v).astype("U") if k in ("molecule_id", "set", "mkey")
+                                   else np.concatenate(v)) for k, v in parts.items()}   # no object arrays (no pickle)
         log.info("encoded %d molecules with %s@%s (%.0f s)", len(mols), n, inst, time.time() - t0)
     tag = f"{args.shard:02d}of{args.n_shards:02d}"
     for key, d in save.items():
@@ -685,7 +686,7 @@ def stage_cache(args, cfg: Config) -> dict:
                                                   for c, d in gates["cells"].items()}))
     # merged encodings of every model@inst (for stages packs / pools / blend)
     encs: dict = {}
-    for d in dirs:
+    for d in (dirs if args.merge_enc else []):
         for f in sorted(d.glob(f"enc_*_{args.panel}_*of*.npz")):
             key = f.name[len("enc_"):].rsplit(f"_{args.panel}_", 1)[0]
             encs.setdefault(key, []).append(dict(np.load(f)))
@@ -700,36 +701,135 @@ def stage_cache(args, cfg: Config) -> dict:
     files = [p for d in dirs for p in sorted(d.glob("windows_*.parquet"))]
     if not files:
         return gates
-    prim = args.primary[0] if args.primary else None
-    win = pd.concat([pd.read_parquet(p) for p in files], ignore_index=True)
-    win = win.drop_duplicates(["set", "molecule_id", "ik14"]).reset_index(drop=True)
-    if prim is None:
-        prim = sorted({c.split(":")[0] for c in win.columns if ":" in c})[0]
-    win["enc_con"] = win[f"{prim}:con"] if f"{prim}:con" in win.columns else np.float32(np.nan)
-    win["enc_fpcos"] = win[f"{prim}:fpcos"]
-    win["enc_ll"] = win[f"{prim}:bern"]
-    win["enc_cos"] = win["enc_con"] if cfg.enc_cos_score == "con" else win["enc_fpcos"]
-    tims = f"{prim}@measured"                      # measured instrument token (timstof for the TIMS sets)
-    extra_cols = []
-    if f"{tims}:fpcos" in win.columns:
-        win["enc_con_tims"] = win[f"{tims}:con"] if f"{tims}:con" in win.columns else np.float32(np.nan)
-        win["enc_fpcos_tims"] = win[f"{tims}:fpcos"]
-        win["enc_ll_tims"] = win[f"{tims}:bern"]
-        win["enc_cos_tims"] = win["enc_con_tims"] if cfg.enc_cos_score == "con" else win["enc_fpcos_tims"]
-        extra_cols = ["enc_cos_tims", "enc_ll_tims", "enc_con_tims", "enc_fpcos_tims"]
-    gates["cache_model"] = prim
-    gkey = (win["set"].astype(str) + "|" + win["molecule_id"].astype(str)).to_numpy(object)
-    for col in ("enc_cos", "enc_ll"):
-        r, z = within_rank_z(win[col].to_numpy(np.float64), gkey, win["ik14"].astype(str).to_numpy(object))
-        win[f"{col}_wrank"] = r.astype(np.float32)
-        win[f"{col}_wz"] = z.astype(np.float32)
-    mol_cell = {}
-    for c, m in cells.items():
-        mol_cell[c] = set(zip(ranks.loc[m, "set"].astype(str), ranks.loc[m, "molecule_id"].astype(str)))
-    written = _write_cell_files(win, mol_cell, args, extra_cols)
-    gates["cache"] = written
+    gates["cache"] = _cache_rows_streamed(files, ranks, cells, args, cfg)
+    gates["cache_model"] = args.primary[0] if args.primary else None
     (args.work / f"windows_gates_{args.panel}.json").write_text(json.dumps(gates, indent=1))
     return gates
+
+
+CACHE_COLS = ("molecule_id", "cell", "ik14", "enc_cos", "enc_ll", "enc_con", "enc_fpcos", "enc_cos_wrank",
+              "enc_ll_wrank", "enc_cos_wz", "enc_ll_wz", "enc_cos_tims", "enc_ll_tims", "enc_con_tims",
+              "enc_fpcos_tims", "set", "src", "is_truth")
+
+
+def _cache_rows_streamed(files: list[Path], ranks: pd.DataFrame, cells: dict, args, cfg: Config) -> dict:
+    """scores_<cell>.parquet from window shard files, one shard at a time (memory: one shard).
+    Measured-token columns come from the shard (``<prim>@measured:*``) or, failing that, from
+    the stored b1 pool rows (``pool_scores_<run>``); NaN elsewhere."""
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    from casmi.encoder import within_rank_z
+
+    prim = args.primary[0] if args.primary else "e1_fc"
+    tims = f"{prim}@measured"
+    mol_cell = {c: set(zip(ranks.loc[m, "set"].astype(str), ranks.loc[m, "molecule_id"].astype(str)))
+                for c, m in cells.items()}
+    meas = None
+    extra_rows = None          # stored-pool rows that are in no window (LIB rows of structures in neither tier)
+    ps = args.work / f"pool_scores_{args.run}.parquet"
+    tta = f"{prim}@tta"
+    if ps.exists():
+        sc = pd.read_parquet(ps)
+        sc = sc.drop_duplicates(["set", "molecule_id", "ik14"])
+        if f"{tims}:fpcos" in sc.columns:
+            meas = pd.DataFrame({"set": sc["set"].astype(str), "molecule_id": sc["molecule_id"].astype(str),
+                                 "ik14": sc["ik14"].astype(str),
+                                 "m_con": sc[f"{tims}:con"].astype(np.float32) if f"{tims}:con" in sc.columns else np.nan,
+                                 "m_fpcos": sc[f"{tims}:fpcos"].astype(np.float32),
+                                 "m_ll": sc[f"{tims}:bern"].astype(np.float32)})
+        if f"{tta}:fpcos" in sc.columns:
+            extra_rows = pd.DataFrame({"set": sc["set"].astype(str), "molecule_id": sc["molecule_id"].astype(str),
+                                       "ik14": sc["ik14"].astype(str), "is_truth": sc["is_truth"].astype(bool),
+                                       "enc_con": sc[f"{tta}:con"].astype(np.float32) if f"{tta}:con" in sc.columns else np.nan,
+                                       "enc_fpcos": sc[f"{tta}:fpcos"].astype(np.float32),
+                                       "enc_ll": sc[f"{tta}:bern"].astype(np.float32)})
+        del sc
+    schema = pa.schema([("molecule_id", pa.string()), ("cell", pa.string()), ("ik14", pa.string())]
+                       + [(c, pa.float32()) for c in CACHE_COLS if c.startswith("enc_")]
+                       + [("set", pa.string()), ("src", pa.string()), ("is_truth", pa.bool_())])
+    out_dir = paths.PROCESSED / "encoder" if args.cache_dir is None else Path(args.cache_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    writers = {c: pq.ParquetWriter(out_dir / f"scores_{c}.tmp.parquet", schema, compression="zstd")
+               for c in mol_cell}
+    stats = {c: {"rows": 0, "molecules": set(), "tims_rows": 0} for c in mol_cell}
+    seen: set = set()
+    for f in files:
+        cols = ["molecule_id", "set", "ik14", "src", "is_truth", f"{prim}:con", f"{prim}:fpcos", f"{prim}:bern"]
+        have = pq.read_schema(f).names
+        mcols = [c for c in (f"{tims}:con", f"{tims}:fpcos", f"{tims}:bern") if c in have]
+        w = pd.read_parquet(f, columns=[c for c in cols if c in have] + mcols)
+        w["molecule_id"] = w["molecule_id"].astype(str)
+        w["set"] = w["set"].astype(str)
+        keys = set(zip(w["set"], w["molecule_id"]))
+        dup = keys & seen
+        if dup:                                   # a molecule in two shards: keep the first
+            w = w[[k not in dup for k in zip(w["set"], w["molecule_id"])]]
+        seen |= keys
+        w = w.drop_duplicates(["set", "molecule_id", "ik14"]).reset_index(drop=True)
+        d = pd.DataFrame({"molecule_id": w["molecule_id"], "ik14": w["ik14"].astype(str), "set": w["set"],
+                          "src": w["src"].astype(str), "is_truth": w["is_truth"].astype(bool)})
+        d["enc_con"] = w[f"{prim}:con"].astype(np.float32) if f"{prim}:con" in w.columns else np.float32(np.nan)
+        d["enc_fpcos"] = w[f"{prim}:fpcos"].astype(np.float32)
+        d["enc_ll"] = w[f"{prim}:bern"].astype(np.float32)
+        d["enc_cos"] = d["enc_con"] if cfg.enc_cos_score == "con" else d["enc_fpcos"]
+        if mcols:
+            d["enc_con_tims"] = w[f"{tims}:con"].astype(np.float32) if f"{tims}:con" in w.columns else np.float32(np.nan)
+            d["enc_fpcos_tims"] = w[f"{tims}:fpcos"].astype(np.float32)
+            d["enc_ll_tims"] = w[f"{tims}:bern"].astype(np.float32)
+        elif meas is not None:
+            d = d.merge(meas, on=["set", "molecule_id", "ik14"], how="left")
+            d = d.rename(columns={"m_con": "enc_con_tims", "m_fpcos": "enc_fpcos_tims", "m_ll": "enc_ll_tims"})
+        else:
+            for c in ("enc_con_tims", "enc_fpcos_tims", "enc_ll_tims"):
+                d[c] = np.float32(np.nan)
+        d["enc_cos_tims"] = d["enc_con_tims"] if cfg.enc_cos_score == "con" else d["enc_fpcos_tims"]
+        del w
+        gkey = (d["set"] + "|" + d["molecule_id"]).to_numpy(object)
+        for col in ("enc_cos", "enc_ll"):
+            r, z = within_rank_z(d[col].to_numpy(np.float64), gkey, d["ik14"].to_numpy(object))
+            d[f"{col}_wrank"] = r.astype(np.float32)
+            d[f"{col}_wz"] = z.astype(np.float32)
+        if extra_rows is not None:          # append stored-pool rows the windows lack (src "lib")
+            mine = extra_rows[[k in keys for k in zip(extra_rows["set"], extra_rows["molecule_id"])]]
+            have_k = set(zip(d["molecule_id"], d["ik14"]))
+            add = mine[[k not in have_k for k in zip(mine["molecule_id"], mine["ik14"])]].copy()
+            if len(add):
+                add["src"] = "lib"
+                add["enc_cos"] = add["enc_con"] if cfg.enc_cos_score == "con" else add["enc_fpcos"]
+                if meas is not None:
+                    add = add.merge(meas, on=["set", "molecule_id", "ik14"], how="left").rename(
+                        columns={"m_con": "enc_con_tims", "m_fpcos": "enc_fpcos_tims", "m_ll": "enc_ll_tims"})
+                    add["enc_cos_tims"] = add["enc_con_tims"] if cfg.enc_cos_score == "con" else add["enc_fpcos_tims"]
+                for c in CACHE_COLS:
+                    if c not in add.columns and c != "cell":
+                        add[c] = np.float32(np.nan)
+                d = pd.concat([d, add[[c for c in d.columns]]], ignore_index=True)
+        sm = list(zip(d["set"], d["molecule_id"]))
+        for c, ms in mol_cell.items():
+            sel = np.fromiter((x in ms for x in sm), bool, len(sm))
+            x = d.loc[sel]
+            if c in ("C1", "C3h") and args.keep_pubchem > 0:   # NP-tier, train and truth rows + top PubChem
+                x = x[(x["src"] != "pubchem") | x["is_truth"] | (x["enc_cos_wrank"] <= args.keep_pubchem)]
+            x = x.assign(cell=c).sort_values(["set", "molecule_id", "enc_cos_wrank", "ik14"], kind="mergesort")
+            x = x[list(CACHE_COLS)]
+            writers[c].write_table(pa.Table.from_pandas(x, schema=schema, preserve_index=False))
+            stats[c]["rows"] += len(x)
+            stats[c]["molecules"] |= set(x["molecule_id"])
+            stats[c]["tims_rows"] += int(x["enc_cos_tims"].notna().sum())
+        log.info("cache: %s done (%d rows)", f.name, len(d))
+        del d
+    written = {}
+    for c, wr in writers.items():
+        wr.close()
+        tmp = out_dir / f"scores_{c}.tmp.parquet"
+        dst = out_dir / f"scores_{c}.parquet"
+        tmp.replace(dst)
+        written[c] = {"path": str(dst), "rows": stats[c]["rows"], "molecules": len(stats[c]["molecules"]),
+                      "rows_with_tims": stats[c]["tims_rows"], "bytes": int(dst.stat().st_size)}
+        log.info("wrote %s: %d rows, %d molecules, %.1f MB", dst, stats[c]["rows"], len(stats[c]["molecules"]),
+                 dst.stat().st_size / 1e6)
+    return written
 
 
 def _write_cell_files(win: pd.DataFrame, mol_cell: dict, args, extra_cols: list[str]) -> dict:
@@ -922,8 +1022,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", default=None, help="windows: output directory")
     p.add_argument("--windows", nargs="+", default=[], help="cache: window output directories")
     p.add_argument("--cache-dir", default=None, help="cache: where scores_<cell>.parquet go (default PROCESSED/encoder)")
-    p.add_argument("--keep-pubchem", type=int, default=1000,
+    p.add_argument("--keep-pubchem", type=int, default=0,
                    help="cache: C1 and C3h files keep PubChem-only rows down to this window rank (0 = all)")
+    p.add_argument("--merge-enc", action="store_true",
+                   help="cache: also merge the shard encodings into <work>/enc_<model>@<inst>_<panel>.npz (all shards present)")
     p.add_argument("--n-jobs", type=int, default=2)
     p.add_argument("--threads", type=int, default=2)
     args = p.parse_args(argv)

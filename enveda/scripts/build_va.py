@@ -815,6 +815,43 @@ def cell_pool(W: pd.DataFrame, mols: pd.DataFrame, analogs: pd.DataFrame, seeds:
     return P.reset_index(drop=True)
 
 
+def add_gen_rows(P: pd.DataFrame, G: pd.DataFrame) -> pd.DataFrame:
+    """Append GEN candidates of the pool's molecules: a product already in the pool marks that
+    row (``in_gen``, ``gen_n_edits``, ``gen_seed_sim``); the others become tier "gen" rows."""
+    G = G[G["molecule_id"].isin(set(P["molecule_id"]))].copy()
+    G = G.sort_values(["molecule_id", "n_edits", "seed_rank", "ik14"], kind="mergesort")
+    G = G.drop_duplicates(["molecule_id", "ik14"], keep="first")
+    key = P["molecule_id"].astype(str) + "|" + P["ik14"].astype(str)
+    gk = G["molecule_id"].astype(str) + "|" + G["ik14"].astype(str)
+    gi = dict(zip(gk, range(len(G))))
+    idx = np.array([gi.get(k, -1) for k in key])
+    hit = idx >= 0
+    P["in_gen"] = hit
+    for c_src, c_dst in (("n_edits", "gen_n_edits"), ("gen_seed_sim", "gen_seed_sim"), ("n_paths", "gen_n_paths"),
+                         ("gen_seed_hit_rank", "gen_seed_hit_rank")):
+        v = np.full(len(P), np.nan)
+        v[hit] = G[c_src].to_numpy(np.float64)[idx[hit]]
+        P[c_dst] = v
+    new = G[~gk.isin(set(key))].copy()
+    if len(new):
+        add = pd.DataFrame({"set": new["set"].to_numpy(), "cell": new["cell"].to_numpy(),
+                            "molecule_id": new["molecule_id"].to_numpy(), "ik14": new["ik14"].to_numpy(),
+                            "smiles": new["smiles"].to_numpy(), "formula": new["formula"].to_numpy(),
+                            "mono_mass": new["mono_mass"].to_numpy(), "ppm_err": new["ppm_err"].to_numpy(),
+                            "query_mass": new["query_mass"].to_numpy(), "tier": "gen",
+                            "is_truth": new["is_truth"].to_numpy(bool), "from_hit": False, "fp_ok": True,
+                            "enc_con": new["enc_con"].to_numpy(), "enc_fpcos": new["enc_fpcos"].to_numpy(),
+                            "enc_bern": new["enc_bern"].to_numpy(), "tan_truth": new["tan_truth"].to_numpy(),
+                            "in_gen": True, "gen_n_edits": new["n_edits"].to_numpy(np.float64),
+                            "gen_seed_sim": new["gen_seed_sim"].to_numpy(np.float64),
+                            "gen_n_paths": new["n_paths"].to_numpy(np.float64),
+                            "gen_seed_hit_rank": new["gen_seed_hit_rank"].to_numpy(np.float64)})
+        sc = P[["molecule_id", "scope"]].drop_duplicates("molecule_id")
+        add = add.merge(sc, on="molecule_id", how="left")
+        P = pd.concat([P, add], ignore_index=True)
+    return P
+
+
 def stage_pools(args: argparse.Namespace, cfg: Config) -> dict:
     """Local: cell pools from the fetched windows outputs (``--parts`` directories) into
     data/processed/va/pools_<cell>.parquet, window statistics into window_stats.parquet."""
@@ -839,6 +876,9 @@ def stage_pools(args: argparse.Namespace, cfg: Config) -> dict:
         cell = cell.strip()
         sub = W if cell in ("C2", "C2f") else W[W["set"].astype(str).isin(("NP-TIMS", "NP-OTHER"))]
         P = cell_pool(sub, mols, analogs, seeds, hits, rule_rate, cell, cfg)
+        gp = out / f"gen_{cell}.parquet"
+        if cell in ("C3h", "C3e", "C2f") and gp.exists():   # GEN rows (stage gen) as tier "gen"
+            P = add_gen_rows(P, pd.read_parquet(gp))
         P = P.merge(mols[["molecule_id", "fold", "mkey", "fast"]], on="molecule_id", how="left")
         P.to_parquet(out / f"pools_{cell}.parquet", index=False)
         tv = P[(P["tier"].astype(str) == "va") & P["is_truth"].astype(bool)]
@@ -857,6 +897,7 @@ EVAL_FEATURES = (
     "log_va_seed_pubmed", "log_va_seed_sid", "va_seed_np_likeness_f", "va_seed_tier_f", "va_seed_sim_f",
     "va_seed_hit_rank_f", "an_tan_max", "an_tan_sum", "an_tan_top1", "an_best_sim",
     "g_n", "g_max_con_db", "g_max_con_va", "g_gap_con", "g_max_fpcos_db", "g_max_fpcos_va", "g_n_famous",
+    "is_gen", "in_gen_f", "gen_n_edits_f", "gen_seed_sim_f", "gen_n_paths_f", "g_n_gen",
 )
 
 
@@ -905,6 +946,12 @@ def eval_features(P: pd.DataFrame) -> pd.DataFrame:
     f["g_max_fpcos_db"] = fpc.where(dbm).groupby(g).transform("max")
     f["g_max_fpcos_va"] = fpc.where(~dbm).groupby(g).transform("max")
     f["g_n_famous"] = (num("pmid_count").fillna(0) > 0).groupby(g).transform("sum").astype(float)
+    f["is_gen"] = (tier == "gen").astype(float)
+    f["in_gen_f"] = P["in_gen"].astype("boolean").fillna(False).astype(float) if "in_gen" in P else 0.0
+    f["gen_n_edits_f"] = num("gen_n_edits")
+    f["gen_seed_sim_f"] = num("gen_seed_sim")
+    f["gen_n_paths_f"] = num("gen_n_paths")
+    f["g_n_gen"] = f["in_gen_f"].groupby(g).transform("sum")
     return f[list(EVAL_FEATURES)]
 
 
@@ -942,7 +989,11 @@ def stage_evalpools(args: argparse.Namespace, cfg: Config) -> dict:
     F = eval_features(P)
     cellw = {"C2f": 0.62, "C3h": 0.38, "C3e": 0.0}
     res = {}
-    for name, use in (("with_va", np.ones(len(P), bool)), ("no_va", (P["tier"].astype(str) != "va").to_numpy())):
+    tier = P["tier"].astype(str)
+    for name, use in (("with_va", tier.isin(("np", "pubchem", "va")).to_numpy()),
+                      ("with_gen", tier.isin(("np", "pubchem", "gen")).to_numpy()),
+                      ("with_va_gen", np.ones(len(P), bool)),
+                      ("no_va", tier.isin(("np", "pubchem")).to_numpy())):
         Q = P[use].reset_index(drop=True)
         X = F[use].reset_index(drop=True)
         pred = np.full(len(Q), np.nan)
@@ -979,14 +1030,19 @@ def stage_evalpools(args: argparse.Namespace, cfg: Config) -> dict:
                          "top1": round(float(r.loc[r["cell"] == c, "top1"].mean()), 4)}
                      for c in sorted(r["cell"].unique())}
         r.to_parquet(d / f"eval_ranks_{name}.parquet", index=False)
-    vo = P[(P["cell"] == "C3h") & (P["tier"].astype(str) == "va")]
-    for sc in ("enc_con", "enc_fpcos"):
-        r = _mrr(vo, pd.to_numeric(vo[sc], errors="coerce").fillna(-1e9).to_numpy())
-        res[f"C3h_va_only_{sc}"] = round(float(r["rr"].mean()), 4)
+    n3 = int(P.loc[P["cell"] == "C3h", "molecule_id"].nunique())
+    for name, tiers in (("va_only", ("va",)), ("gen_only", ("gen",)), ("va_gen_only", ("va", "gen"))):
+        vo = P[(P["cell"] == "C3h") & P["tier"].astype(str).isin(tiers)]
+        if not len(vo):
+            continue
+        for sc in ("enc_con", "enc_fpcos", "enc_bern"):
+            r = _mrr(vo, pd.to_numeric(vo[sc], errors="coerce").fillna(-1e9).to_numpy())
+            res[f"C3h_{name}_{sc}"] = round(float(r["rr"].sum()) / max(n3, 1), 4)
     # LB-proxy gain under mix A from the class-3 cell and the C2-like cells (C1 + C2-NP + C2-PC)
-    w = res["with_va"]
     n = res["no_va"]
-    res["dP_A_estimate"] = round(0.38 * (w["C3h"]["mrr"] - n.get("C3h", {"mrr": 0.0})["mrr"])
+    for k in ("with_va", "with_gen", "with_va_gen"):
+        w = res[k]
+        res[f"dP_A_{k}"] = round(0.38 * (w["C3h"]["mrr"] - n.get("C3h", {"mrr": 0.0})["mrr"])
                                  + 0.62 * (w["C2f"]["mrr"] - n["C2f"]["mrr"]), 4)
     (d / "eval_summary.json").write_text(json.dumps(res, indent=1) + "\n")
     log.info("evalpools: %s", json.dumps(res))
@@ -1020,7 +1076,7 @@ def stage_gen(args: argparse.Namespace, cfg: Config) -> dict:
         qy, t = V.load_queries(s, val_dir)
         if args.max_mol:
             t = t.sort_values("molecule_id", kind="mergesort").iloc[:args.max_mol]
-        masks = {c: V.cell_mask(t, attrs, c, args.panel) for c in cells}
+        masks = {c: V.cell_mask(t, attrs, "C3e" if c == "C2f" else c, args.panel) for c in cells}
         used = t[np.logical_or.reduce(list(masks.values()))].reset_index(drop=True)
         q = qy[qy["molecule_id"].isin(set(used["molecule_id"]))].reset_index(drop=True)
         mt = mass_tables(q, cfg)[0]
@@ -1037,7 +1093,7 @@ def stage_gen(args: argparse.Namespace, cfg: Config) -> dict:
         hs = {k: g for k, g in h.groupby("molecule_id", sort=True)}
         for c in cells:
             tc = t[masks[c]].reset_index(drop=True)
-            excl = V.exclusions_v2(tc, c, keys, near if c == "C3h" else None)
+            excl = V.exclusions_v2(tc, "C2-NP" if c == "C2f" else c, keys, near if c == "C3h" else None)
             for r in tc.itertuples(index=False):
                 mid = str(r.molecule_id)
                 ex = excl[mid].db_ik14 | excl[mid].group
@@ -1091,9 +1147,11 @@ def stage_gen(args: argparse.Namespace, cfg: Config) -> dict:
                 gd["query_mass"] = M
                 gd["ppm_err"] = (gd["mono_mass"].to_numpy(np.float64) - M) / M * 1e6
                 gd["tier"] = "gen"
-                frames[c].append(gd)
+                if len(gd):
+                    frames[c].append(gd)
             log.info("gen %s %s: %d molecules with products, %.0f s", s, c,
-                     len({f["molecule_id"].iloc[0] for f in frames[c] if f["set"].iloc[0] == s}), time.time() - t0)
+                     len({str(f["molecule_id"].iloc[0]) for f in frames[c] if str(f["set"].iloc[0]) == s}),
+                     time.time() - t0)
     info = {}
     for c, fr in frames.items():
         G = pd.concat(fr, ignore_index=True) if fr else pd.DataFrame()

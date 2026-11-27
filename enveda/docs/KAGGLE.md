@@ -56,6 +56,7 @@ size, sha256, git commit).
 | `ograhulrajkumar/casmi-db-np` | `np.parquet`, `np_fp.npy`, `build_report.json`, `mass_disagreements.csv` (data/processed/db/np) | 2 (R3 prior columns; v1 without) | 473 MB |
 | `ograhulrajkumar/casmi-db-pubchem` | 120 `mass_XXXX.parquet` shards + `_index.json` (data/processed/db/pubchem) | 2 (R3 prior columns; v1 without) | 2.30 GB |
 | `ograhulrajkumar/casmi-library` | data/processed/library (WP5 build 2026-11-20 18:51): peak stores, consensus, meta, structures, `open_index_pos/neg.npz` (R6) | 1 | 1.19 GB |
+| `ograhulrajkumar/casmi-extlib` | data/processed/extlib (R2): `library/` (external index, 455,722 spectra, 169,116 structures, `ext_structures.parquet`), final `extlib_<source>.parquet`, `structures.parquet`, `mkey_cache.parquet`, `holdout_ext.parquet`, reports (calibration, evaluation, extonly, variants), `validation/` C2-ZEN queries + truth, `provenance/` downloads.json per source; mounted at `processed/extlib` (stage `lib_ext`, off in b1) | 1 | 546 MB |
 | `ograhulrajkumar/casmi-extreme-test` | `test.parquet` + `cases.json` from `scripts/make_extreme_test.py` (R9 extremes; debug kernels only) | 1 | 0.3 MB |
 
 Later artefacts (library, models) get their own datasets the same way and one line each in
@@ -179,3 +180,8 @@ code dataset `casmi-encoder-code`, inputs `casmi-encoder-eval` = holdout_v2 + tr
 models from the kernel outputs of casmi-encoder-e1 and casmi-encoder-train): `casmi-enc-win-0`
 (CPU, shard 0 of 5) and `casmi-enc-win-g` (GPU machine, shards 1 to 4 in sequence; the
 fingerprints are CPU-bound, the GPU only runs the encoders).
+
+Encoder checkpoint for inference: dataset `casmi-encoder-models` (private, version 1, 2026-11-27):
+`encoder/v1/encoder_e1_focal_con.pt` (sha256 `fe058f5e...e84398`), the e1 focal_con export; on a
+T4 the NP-TIMS pack (739 queries) encodes in 2.8 s, on 2 shared local CPU cores 1,213 test
+spectra take 75 s with one instrument token and 253 s with tta.

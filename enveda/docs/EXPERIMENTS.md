@@ -387,9 +387,10 @@ Diagnosis (NP-TIMS, 250 molecules, NP-tier pools of the bundle, e1 focal_con, MR
 | train-run focal_con (bundle_v1), tta | 0.543 | 0.541 | 0.480 | 0.560 |
 
 Almost every timsTOF training spectrum is an enveda-180 synthetic compound, so the timstof token
-learned a synthetic-structure prior. NP-OTHER has no timsTOF spectra and is unaffected (measured
-0.534 con). The prior is real and large on SYN-TIMS: over full PubChem windows (shard 0, 103
-C2-PC molecules) the measured token gives con MRR 0.339 / top-200 0.961, tta 0.128 / 0.689. The
+learned a synthetic-structure prior. NP-OTHER has no timsTOF spectra and changes little (fast
+panel con 0.533 measured, 0.526 tta). The prior is real and large on SYN-TIMS: over full PubChem windows (500 fast-panel
+C2-PC molecules, median 10,553 candidates) the measured token gives con MRR 0.383 / top-200
+0.938, tta 0.152 / 0.758. The
 other suspects are small: m/z offset (bundle_v3 vs v1 models within 0.03, either direction),
 query merging (all / groups / singles within 0.015), BCE vs focal + contrastive is a large real
 difference (below). `Config.enc_infer_instrument = "tta"` is the new inference default.
@@ -401,8 +402,9 @@ windows; e1 focal_con unless stated; w = w_obs weighted at alpha(A) 0.796):
 |---|---|---|
 | NP-TIMS C2 over the NP tier, encoder alone | >= 0.50 (debug < 0.45) | tta fpcos 0.532, z(con)+z(fpcos) 0.553 (measured token 0.437) |
 | C2-NP over the NP tier (NP-TIMS + 750 NP-OTHER) | report | tta z-sum 0.535, w 0.527; fpcos 0.505 / w 0.500 |
-| C2-PC over full PubChem windows | MRR >= 0.30, top-200 >= 0.85 | R4_WIN_PC |
-| focal + contrastive beats BCE | both cells | R4_WIN_BCE |
+| C2-PC over full PubChem windows (500 molecules, median 10,553 candidates) | MRR >= 0.30, top-200 >= 0.85 | tta: z-sum 0.165 / top-1 0.088 / top-25 0.462 / top-200 0.748 (fails); measured timstof token: con 0.383 / 0.254 / 0.768 / 0.938 (passes, but it is the enveda-180 prior) |
+| C2-NP over full all-tier windows (NP + PubChem + train, median 5,498) | report | tta z-sum 0.302 (w 0.301), fpcos 0.283; NP-tier rows only 0.535 (w 0.528) |
+| focal + contrastive beats BCE | both cells | yes: C2-NP NP tier fpcos 0.504 vs 0.400 (tta); C2-PC fpcos 0.113 vs 0.031 (tta), 0.293 vs 0.153 (measured); same for the bundle_v1 pair |
 
 P(A) with b1 (`eval_encoder.py blend`): b1's stored fast-panel pools plus w x z-score of the
 encoder within each pool; the score variant (con, fpcos, bern, z(con)+z(fpcos)) and the one weight
@@ -419,8 +421,9 @@ the other half, both ways; reported numbers are the official exact-mkey ranks
 
 C2-PC in the stored pools is optimistic: b1 kept only the top 300 PubChem rows by prior. Over the
 full windows of the same molecules (`eval_encoder.py fullpc`, rows outside the stored pool given
-the highest possible b1 score, ties against the truth) the tta blend gives R4_FULLPC. With that
-correction P(A) of b1_enc_tta is R4_PA_CORR. The one global weight costs C1 (library hits get
+the highest possible b1 score, ties against the truth) the tta blend gives C2-PC 0.129 (top-200 0.740; encoder alone 0.165)
+instead of 0.243. With that correction P(A) of b1_enc_tta is 0.313 - 0.15 x (0.240 - 0.129) =
+0.296, i.e. +0.092 over b1 (a lower bound for the C2-PC part). The one global weight costs C1 (library hits get
 overtaken; -0.076 [-0.181, +0.028]); a ranker with pool context (R8) should not pay it.
 
 Decision (pivot rule): the encoder adds about +0.09 to +0.11 to P(A) over b1 + priors, far above
@@ -437,3 +440,161 @@ CPU inference (2 shared cores): 1,213 visible-test spectra encoded in 75 s with 
 with tta; 10,000 candidates scored in 0.3 s (sparse tower); fingerprints of PubChem candidates
 cost 1.4 ms each on one core (0.6 ms without the InChI round trip, but then 38 percent of the
 fingerprints differ from the training targets' convention).
+
+### 2026-11-27 R5 candidate table, PubChem shortlist, feature store; R8 joint ranker v1
+
+Code: `src/casmi/features.py` (stages `r5_pool`, `r5_analogs`, `r5_features`, `FeatureStore`),
+`src/casmi/ranker.py` (stage `rank`, cross-fitting, gate, calibration), `scripts/build_features.py`,
+`scripts/train_ranker.py`, `configs/r5_features.yaml` (build), `configs/r1_ranker.yaml` (inference).
+Protocol v2, fast panel (NP-TIMS 250, NP-OTHER 750, SYN-TIMS 500; C3h is a structural 0 without a
+generator), mix A unless stated, 90 percent paired bootstrap intervals (1,000 resamples).
+
+Pool and shortlist (per molecule: LIB + NP tier + PubChem at 10 ppm; LIB / NP rows always kept,
+PubChem-only rows kept by top 150 pass-1 analog Tanimoto (fast fingerprints), top 150 weighted
+analog Tanimoto, top 100 documentation prior within the top formula group, top 50 documentation
+prior; encoder top 300 once R4 scores exist):
+
+| set, cell | molecules | full window median | shortlist median (p95) | truth in window | truth kept |
+|---|---|---|---|---|---|
+| NP-TIMS C1 / C2-NP | 250 / 250 | 5,576 (smoke) | 465 (smoke) | 1.000 / 1.000 | 1.000 / 1.000 |
+| NP-OTHER C1 / C2-NP | 463 / 750 | 5,007 / 5,486 | 417 / 436 | 0.961 / 0.963 | 1.000 of those / 1.000 |
+| SYN-TIMS C2-PC | 500 | 10,553 | 458 (665) | 1.000 | 0.904 |
+
+The 48 C2-PC truths the shortlist loses have no close library analog (pass-1 max Tanimoto median
+0.25; full-window analog rank median 1,389): widening the analog criterion to 300 keeps only 5 more.
+They need the encoder criterion. The b1 fusion on the shortlist equals b1 on the full pool (P(A)
+0.2041 vs 0.2040). Build: 1,735 s for the last cell group with batch 10 (2.4 s per molecule-cell
+on the loaded machine, fingerprints dominate: 0.1 ms per PubChem row with 3 processes), peak RSS
+4.2 GB with batch 25 (two builds were OOM-killed by the shared memory cgroup; `build_tables`
+resumes per (set, cell)).
+
+Ranker: LightGBM lambdarank, 300 trees, lr 0.08, 31 leaves, truncation 25, one thread (three
+threads are 9x slower on the loaded machine), training rows per group = truth + top 60 b1 score +
+top 30 analog + top 30 fragment + top 20 prior + 40 hashed others (evaluation on every row), group
+weights = mix-A cell shares (C1 split with C1o, C2-PC capped at 15 percent) x w_fast x w_obs,
+5 folds by holdout fold, one seed per variant (seed noise about 0.006).
+
+| variant (out of fold) | P(A) [90% CI] | P(B) | P(C) | C1 | C1o | C2-NP | C2-PC | vs b1 P(A) |
+|---|---|---|---|---|---|---|---|---|
+| b1 (fusion, full pool) | 0.204 [0.186, 0.221] | 0.198 | 0.244 | 0.824 | 0.871 | 0.213 | 0.000 | - |
+| ranker, b1 features | 0.270 [0.248, 0.291] | 0.244 | 0.329 | 0.750 | 0.833 | 0.447 | 0.053 | |
+| + R3 priors | 0.311 [0.288, 0.331] | 0.277 | 0.373 | 0.758 | 0.840 | 0.443 | 0.327 | |
+| + R7 fragments | 0.407 [0.381, 0.432] | 0.358 | 0.469 | 0.735 | 0.857 | 0.600 | 0.678 | |
+| + R6 analogs (= default, shipped) | 0.482 [0.465, 0.497] | 0.409 | 0.586 | 0.855 | 0.886 | 0.719 | 0.807 | +0.278 |
+| + formula + context ("all") | 0.483 [0.465, 0.498] | 0.410 | 0.587 | 0.858 | 0.891 | 0.720 | 0.808 | |
+| all + rank-1 gate | 0.483 [0.466, 0.498] | 0.410 | 0.587 | 0.858 | 0.891 | 0.720 | 0.809 | |
+| all, C2-PC cap 0.25 | 0.485 [0.469, 0.500] | 0.411 | 0.590 | 0.853 | 0.889 | 0.727 | 0.815 | |
+| all, no SYN groups in training | 0.443 [0.428, 0.457] | 0.377 | 0.544 | 0.900 | 0.884 | 0.725 | 0.483 | |
+
+Drop-one from "all" (paired, mix A): priors -0.020 [-0.027, -0.013] (C2-PC -0.114), fragments
+-0.016 [-0.025, -0.007] (C2-NP -0.044, C2-PC -0.031), analogs -0.069 [-0.096, -0.040] (C2-NP
+-0.101, C2-PC -0.096), formula + context -0.0007 [-0.0041, +0.0025], gate +0.0002 [+0.0000,
++0.0005]. Pivot rule (+0.010): formula + context and the gate are not working and are off in
+`configs/r1_ranker.yaml` (switchable: `rank_groups`, `rank_gate`); priors, fragments and analogs
+stay. Encoder: no scores yet (NaN stubs; `r5_enc_scores_dir` joins `scores_<cell>.parquet` when R4
+writes them). SYN groups (ROADMAP 2.5): leaving them out raises C1 by +0.043 [-0.001, +0.098]
+(mix A, not significant; mix B +0.033 [+0.002, +0.072]) and C2-NP by +0.006 (n.s.) but costs C2-PC
+-0.33 and P(A) -0.040 [-0.050, -0.030]; kept at the 15 percent cap, flagged for the coordinator.
+Gate: flips of the full ranker over the base ranker (b1 + priors + analogs) are right 68 / 90
+(C2-NP), 32 / 39 (C2-PC), 7 / 10 (C1), 8 / 17 (C1o); the fitted threshold (0.017, 60 percent
+precision) keeps nearly all of them. Default model OOF (`r8final`): P(A) 0.483 [0.466, 0.498],
+P(B) 0.410, P(C) 0.585, cells C1 0.861, C1o 0.889, C2-NP 0.718, C2-PC 0.808.
+
+Track A2 subgroup (C2-NP / C2-PC molecule-cells in positive mode only with no LIB candidate at
+lib_best_cos >= 0.7; 742 of 1,500): default model C2-NP MRR 0.717 / top-1 0.655 / top-5 0.784
+(b1 0.469 / 0.354 / 0.609), C2-PC 0.835 / 0.806 / 0.869 (b1 0.050 / 0.014 / 0.079); mix-A part
+0.340 (b1 0.148). Calibrated `p_true` (weighted Platt on rank, score gaps, softmax and molecule
+context, cross-fitted by fold): rank 1 mean p 0.738 vs observed 0.719, top 25 0.0397 vs 0.0402;
+`data/processed/ranker/val_preds_<cell>.parquet`; at inference `state.extras["ranker_preds"]`.
+
+Features that matter (gain share of the shipped bag): analog Tanimoto to the hits, normalised in
+the pool (an_tan_wmax_z 0.14, an_tan_max_z 0.14, an_tan_wmax_rank 0.14, an_tan_wmax_gap 0.05),
+is_np 0.07, pass-1 analog gaps 0.05, synonym and vendor counts 0.04, fragment score gap / formula-
+group z 0.03, b1 score 0.014.
+
+Library-twin failure and guard (R8). On the visible test (400 train copies, every query spectrum
+in the library) the ranker scores MRR 0.936 (b1 1.000): in 39 of its 45 misses the truth is a LIB
+candidate with cosine 1.0 and 8 to 100 matched peaks, ranked below a PubChem-only analog. Cause:
+validation C1 hides the query library's own spectra (no same-lab twins in training) and every C2-PC
+(synthetic) group hides the truth's spectra, so "LIB candidate of a synthetic molecule" is always
+wrong in training (there is no synthetic C1 cell). Guard `rank_lib_twin_cos` 0.99 /
+`rank_lib_twin_min_matched` 8 (b1 rule 1, strict; on in `configs/r1_ranker.yaml`): out of fold
+P(A) 0.4818 vs 0.4828, diff -0.0010 [-0.0018, -0.0003] (C1o +0.010, C2-PC -0.004); looser
+thresholds cost more (0.98 / 6: -0.0035; 0.95 / 4: -0.0087). The proper fix is a training cell
+with same-lab twins and synthetic C1 groups (R1 owner); until then the guard stays switchable.
+
+### 2026-11-27 R2 external spectral libraries: coverage, calibration, LIB integration (not adopted)
+
+Library (docs/ARTEFACTS.md "External spectral libraries (R2)"): 455,722 spectra of 169,116
+structures from 8 sources; 144,944 structures (by mkey) not in train, 138,509 of them from the
+GNPS multiplex synthesis library (combinatorial products, 128k of the new structures are in
+neither the NP tier nor PubChem). Without multiplex the external sources add 6,435 new
+structures. NIST: MoNA records naming NIST dropped (5,846); 10 GNPS-NIST14-MATCHES spectra kept
+(host-approved).
+
+Calibration (`build_extlib.py --stage calibrate`, `calibration.json`, timsTOF train queries, up
+to 3 spectra per molecule, the 7,954 validation ik14 and their mkey aliases excluded):
+- Acceptance definition (truth in train and in the source; source searched alone): gnps, mona,
+  msnlib reach 95 percent rank-1 precision already at cosine 0.30 with 1 matched peak (97.2 /
+  96.8 / 96.7 percent, about 93 percent of queries accepted): with the truth present the
+  source's mass window rarely holds a better match. massbank, massspecgym, kaggle_gnpsfull and
+  multiplex have only 2 to 24 such queries outside the validation set (the 205 massbank queries
+  of the first calibration were almost all NP-TIMS holdout molecules, i.e. tuned on the panel);
+  enveda180 never reaches 95 percent (its final spectra of train structures are other adducts:
+  top-1 39 percent).
+- Gate actually used (`Config.extlib_thresholds`): the same search at the natural presence rate
+  pi (share of windowed timsTOF queries whose truth is in the source: 1.24 / 1.27 / 1.27 percent),
+  precision = pi TPR / (pi TPR + (1 - pi) FPR) with FPR from 6,000 truth-absent queries. At
+  (0.9, 4) precision is only 0.81 / 0.69 / 0.74 (gnps / mona / msnlib); it reaches 95 percent
+  (point estimate, 0 false accepts in 6,000) at gnps (0.95, 2), mona (0.94, 4), msnlib (0.95, 2),
+  i.e. the train rule-1 cosine. The add-one bound is only 0.66 to 0.81 at this sample size.
+  enveda180 has 18 false accepts at (0.95, 4) (same-lab isomers): no gate; the other sources
+  have too few present queries: no gate.
+
+Stage `lib_ext` (configs/r2_extlib.yaml = b1 + lib_ext): external LIB candidates and ext_*
+features (casmi/libmatch.py, appended section). Two fixes found on the way: (1) external
+evidence for the fusion uses same-adduct-family pairs only: deduplication keeps exactly the
+adducts train lacks, so cross-family pairs dominated and their low cosine demoted the truth
+(external-only test, final population: 0.414 with all pairs, 0.448 same-family); (2) R1's
+`validation.fusion_scorer(recompute_prior=True)` does not reproduce stored pools (prior
+recomputed from stored columns differs on 24 percent of NP-TIMS NP/LIB rows; -0.0019 P(A), 165
+molecules changed); `recompute_prior=False` reproduces exactly and is what `--stage variants`
+uses. Reproduction check: the lib_ext pools with external evidence stripped give exactly b1
+(diff 0.0000 [-0.0000, +0.0000]).
+
+Fast panel, paired bootstrap against b1 run at the same code state (`b1_r2base`, P(A) 0.2040
+[0.1861, 0.2210], 557 s, identical to the 2026-11-20 b1 run; `r2_extlib` 649 s, peak RSS 4.7 GB with --batch 5):
+
+| comparison | P(A) | diff [90% CI] | C1 | C1o | C2-NP | C2-PC |
+|---|---|---|---|---|---|---|
+| b1 -> b1 + lib_ext (as run: gate, promote, fail mode cap) | 0.2040 -> 0.2041 | +0.0000 [-0.0004, +0.0006] | 0.0000 | +0.0083 [+0.0000, +0.0235] | +0.0002 [-0.0014, +0.0019] | -0.0001 |
+| fail mode none (rescored pools) | 0.2042 | +0.0001 [-0.0003, +0.0007] | 0.0000 | 0.0000 | +0.0005 | -0.0001 |
+| no promotion / fail mode train (rescored; identical to as run: only 5 rows pass the gate) | 0.2041 | +0.0000 [-0.0004, +0.0006] | 0.0000 | +0.0083 | +0.0002 | -0.0001 |
+
+P(B) 0.1978 -> 0.1978, P(C) 0.2439 -> 0.2439. Unweighted: NP-TIMS C1 0.9421 -> 0.9421 (no
+molecule changes), NP-TIMS C2-NP 0.6742 -> 0.6623 (11 molecules worse, top-1 126 -> 121: external
+decoys with the additive rule 1b), NP-OTHER C1 0.8366 -> 0.8420 (top-1 377 -> 380), NP-OTHER C2-NP
+0.4361 -> 0.4350. Only 5 pool rows passed the gate (1 of them the truth). Library-only check
+(`--stage evaluate`): NP-TIMS C1 0.931 -> 0.929.
+
+R2 acceptance test, NP-OTHER molecules with external spectra, every train spectrum of the
+molecule hidden, external spectra visible (`--stage extonly`, `extonly.json`):
+
+| population | n | b1 MRR / top-1 | b1 + lib_ext MRR / top-1 | library only (`--stage evaluate`) |
+|---|---|---|---|---|
+| independent external spectra (staged, cosine < 0.99 to all their train spectra) | 903 | 0.510 / 0.363 | 0.631 / 0.550 | 0.675 (904) |
+| final deduplicated library (other adducts / instruments only) | 355 | 0.484 / 0.321 | 0.448 / 0.327 | 0.460 |
+
+Verdict (pivot rule: P(A) gain under +0.010): not working by the proxy; lib_ext stays OFF by
+default (b1_library.yaml and the submission configs do not list it). Acceptance: structures not
+in train 144,944 >= 100,000 met (95 percent multiplex); per-source thresholds: met for gnps / mona
+/ msnlib, not computable for the other five sources; NP-TIMS C1 not lower: met (equal); MRR >= 0.80
+on the external-only NP-OTHER test: not met (0.631 pipeline, 0.675 library only). The proxy
+cannot show the main value by construction: its C1 cells hold train molecules (external spectra
+add new adducts at best) and C2 hides the molecule's external spectra too, so a molecule whose
+only public spectra are external has no cell. The external-only test is the cell that measures
+it: +0.121 MRR and +0.19 top-1 on those molecules. The public board measured +0.003 to +0.009 for
+the taeyangg4 / takumuhata overlay, so a real gain of that size (about 1 percent of test
+molecules being class 1 through external spectra only) is plausible and below what the proxy can
+resolve. Next: the ext_* columns as a ranker feature group (R8) and a "class 1 through external
+spectra" cell in the proxy (R1) are the way to use and measure this, not more hand rules.

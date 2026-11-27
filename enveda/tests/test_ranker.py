@@ -98,3 +98,15 @@ def test_model_save_load_score(tmp_path):
     m2 = ranker.RankerModel.load(tmp_path)
     pool = df.drop(columns=["_g", "rcell", "b1_score"])
     assert np.allclose(m.score(pool), m2.score(pool))
+
+
+def test_lib_twin_override_moves_near_identical_lib_match_to_top():
+    pool = pd.DataFrame({"molecule_id": ["A", "A", "A", "B", "B"],
+                         "lib_best_cos": [np.nan, 0.995, 0.9, 0.999, np.nan],
+                         "lib_n_matched": [np.nan, 10, 20, 3, np.nan]})
+    s = np.array([5.0, 1.0, 2.0, 0.0, 1.0])
+    off = ranker.lib_twin_override(pool, s, CFG)
+    assert np.array_equal(off, s)
+    on = ranker.lib_twin_override(pool, s, CFG.replace(rank_lib_twin_cos=0.99, rank_lib_twin_min_matched=8))
+    assert on[1] > on[0] > on[2]          # A: the twin goes first, the rest keep their order
+    assert np.array_equal(on[3:], s[3:])  # B: too few matched peaks

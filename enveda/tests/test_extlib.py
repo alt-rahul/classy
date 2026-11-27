@@ -382,6 +382,10 @@ def test_lib_ext_stage_and_masks(synthetic_train, tmp_path):
         r = pool[(pool["molecule_id"] == mid) & (pool["ik14"] == truth[mid])]
         assert len(r) == 1 and r["ext_best_cos"].iloc[0] > 0.99 and bool(r["ext_pass"].iloc[0])
         assert r["ext_best_source"].iloc[0] == "gnps" and r["lib_best_cos"].iloc[0] > 0.99
+    # cross-family pairs never set the fusion evidence: where only they exist, ext_best_cos is NaN
+    xf = pool[pool["ext_n_refs"].fillna(0) > 0]
+    assert "ext_xfam_cos" in xf.columns
+    assert (xf["ext_best_cos"].notna() | xf["ext_xfam_cos"].notna() | (xf["ext_best_src"] < 0)).all()
     k = before.set_index(["molecule_id", "ik14"])["lib_best_cos"]
     m = pool.set_index(["molecule_id", "ik14"])
     common = k.index.intersection(m.index)

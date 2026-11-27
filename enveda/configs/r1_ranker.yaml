@@ -28,10 +28,16 @@ frag_top_k: 100000
 frag_n_jobs: 3
 analog_feat_n_jobs: 3
 analog_feat_rank_col: an1_tan_wmean
-# R8 ranker
+# R8 ranker. Pivot rule (docs/EXPERIMENTS.md, R8): formula + context features (+0.0007 P(A)) and the
+# rank-1 gate (+0.0002) are below +0.010 and off by default; switch them back on here.
 rank_model_dir: ranker/v1
-rank_gate: true
+rank_groups: [b1, priors, fragments, analogs, encoder]
+rank_gate: false
 rank_n_trees: 300
 rank_lr: 0.08
 # Kaggle guards (casmi.guards): seconds per molecule before an optional stage is skipped
 guard_stage_budgets: ["r5_pool=15", "fragments=15", "r5_analogs=15", "rank=5"]
+# Near-identical library spectrum (cos >= 0.99, >= 8 matched peaks) goes to rank 1 (validation
+# P(A) -0.001 [-0.0018, -0.0003]; guards same-lab twin spectra that validation C1 cannot show)
+rank_lib_twin_cos: 0.99
+rank_lib_twin_min_matched: 8

@@ -554,6 +554,7 @@ pipeline.register_stage("lib", stage_lib)
 # 2. Per molecule: ``search_by_mass`` of the external library at the lib stage's masses and
 #    every (query, reference) spectrum and consensus pair of the candidates (as
 #    ``graded_evidence``), each pair tagged with its source (``ingest_lib`` "ext_<source>").
+#    Only pairs of the query's adduct family count as evidence (``ext_evidence``).
 #    Validation (``state.extras["ext_validation"]`` if present, else ``["validation"]``):
 #    the cell's ``library_mask`` plus, under C2 / C3, every external structure
 #    whose ik14 is in the molecule's group or truth keys or whose mkey is the truth mkey (an
@@ -583,10 +584,12 @@ pipeline.register_stage("lib", stage_lib)
 #   ext_has_tims                            a timsTOF external reference (Enveda-180 Zenodo)
 #   ext_cos_max, ext_ent_max, ext_cons_cos, ext_cons_n_matched, ext_n_matched_best,
 #   ext_cos_max_same_adduct                 Library.search_by_mass output of the external library
-#   ext_best_cos, ext_best_n                best-graded external pair (like lib_graded_cos / _n)
+#   ext_best_cos, ext_best_n                best-graded external pair of the query's adduct family
+#                                           (like lib_graded_cos / _n; spectrum and consensus pairs)
+#   ext_xfam_cos                            best cosine of the cross-family pairs (not used by fusion)
 #   ext_best_src, ext_best_source           its source (index into EXT_SOURCES, -1 other; name)
 #   ext_best_tims                           its reference is timsTOF
-#   ext_cos_n2, ext_cos_n4, ext_cos_n6      best external cosine over pairs with >= k matched peaks
+#   ext_cos_n2, ext_cos_n4, ext_cos_n6      best same-family external cosine over pairs with >= k matched peaks
 #   ext_pass                                source gate passed
 #   ext_pass_cos, ext_pass_n, ext_pass_margin, ext_pass_src   the passing pair (largest cos - gate)
 #   ext_struct_in_train                     the structure has train spectra (by ik14)
@@ -605,7 +608,7 @@ EXT_COLUMNS: tuple[str, ...] = (
     "ext_best_cos", "ext_best_n", "ext_best_src", "ext_best_source", "ext_best_tims",
 ) + tuple(f"ext_cos_n{k}" for k in EXT_KS) + (
     "ext_pass", "ext_pass_cos", "ext_pass_n", "ext_pass_margin", "ext_pass_src",
-    "ext_struct_in_train", "ext_pool_n", "ext_rank", "ext_gap",
+    "ext_struct_in_train", "ext_pool_n", "ext_rank", "ext_gap", "ext_xfam_cos",
 )
 EXT_MERGE_COLUMNS: tuple[str, ...] = EXT_COLUMNS + ("ext_decides", "lib_train_best_cos",
                                                      "lib_train_n_matched")
@@ -648,6 +651,7 @@ def _attach_ext_info(lib: Any, d: Path) -> Any:
                                    dtype=np.int64)
     lib.ext_cons_code = np.asarray([_EXT_LIB_CODE.get(str(x), -1) for x in lib.cons_lib],
                                    dtype=np.int64)
+    lib.ext_spec_family = lib.meta["adduct_family"].astype(object).to_numpy()
     return lib
 
 
@@ -713,10 +717,10 @@ def _ext_mask(lib: Any, mid: str, hooks: Any) -> np.ndarray | None:
 
 
 def _ext_pairs(lib: Any, qs: Any, cand: np.ndarray, ex: np.ndarray | None
-               ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+               ) -> tuple[np.ndarray, ...]:
     """Every (query, reference) spectrum pair and (query, reference) consensus pair of the
     candidates, as in ``graded_evidence``: (owner, cosine, matched peaks, source code,
-    reference is timsTOF)."""
+    reference is timsTOF, same adduct family)."""
     from .library import _expand_ranges
     from .similarity import pair_scores_batch
 
@@ -724,7 +728,8 @@ def _ext_pairs(lib: Any, qs: Any, cand: np.ndarray, ex: np.ndarray | None
     same, cross = float(lcfg.frag_tol_same_da), float(lcfg.frag_tol_cross_da)
     acc: list[tuple] = []
 
-    def run(qstore, q_pol, q_tims, q_fam, rstore, r_rows, r_own, r_pol, r_tims, r_fam, r_code):
+    def run(qstore, q_pol, q_tims, q_fam, rstore, r_rows, r_own, r_pol, r_tims, r_fam, r_code,
+            q_fam_all, r_fam_all):
         pq_l, pr_l, po_l, tol_l = [], [], [], []
         for q in range(len(qstore)):
             if qstore.n_peaks[q] == 0:
@@ -746,7 +751,7 @@ def _ext_pairs(lib: Any, qs: Any, cand: np.ndarray, ex: np.ndarray | None
             qstore.mz, qstore.intensity, qstore.offsets, rstore.mz, rstore.intensity,
             rstore.offsets, pq_, pr_, np.concatenate(tol_l), weighted=lcfg.entropy_weighted)
         acc.append((np.concatenate(po_l), np.asarray(cos, np.float64), np.asarray(ncos, np.float64),
-                    r_code[pr_], r_tims[pr_]))
+                    r_code[pr_], r_tims[pr_], q_fam_all[pq_] == r_fam_all[pr_]))
 
     if cand.size and qs is not None and len(qs):
         refs, own = _expand_ranges(lib.struct_spec[cand, 0], lib.struct_spec[cand, 1])
@@ -755,7 +760,7 @@ def _ext_pairs(lib: Any, qs: Any, cand: np.ndarray, ex: np.ndarray | None
             refs, own = refs[k], own[k]
         q_tims = np.asarray(qs.instrument_family == "timstof", dtype=bool)
         run(qs.store, qs.polarity, q_tims, None, lib.store, refs, own, lib.spec_pol, lib.spec_tims,
-            None, lib.ext_spec_code)
+            None, lib.ext_spec_code, np.asarray(qs.adduct_family, dtype=object), lib.ext_spec_family)
         if len(qs.cons_store):
             cr, cown = _expand_ranges(lib.struct_cons[cand, 0], lib.struct_cons[cand, 1])
             if ex is not None:
@@ -763,27 +768,41 @@ def _ext_pairs(lib: Any, qs: Any, cand: np.ndarray, ex: np.ndarray | None
                 cr, cown = cr[k], cown[k]
             cq_tims = np.asarray(qs.cons_instrument_family == "timstof", dtype=bool)
             run(qs.cons_store, qs.cons_polarity, cq_tims, qs.cons_family, lib.cons_store, cr, cown,
-                lib.cons_pol, lib.cons_tims, lib.cons_family, lib.ext_cons_code)
+                lib.cons_pol, lib.cons_tims, lib.cons_family, lib.ext_cons_code,
+                np.asarray(qs.cons_family, dtype=object), lib.cons_family)
     if not acc:
         z = np.zeros(0)
-        return (z.astype(np.int64), z, z, z.astype(np.int64), z.astype(bool))
-    return tuple(np.concatenate([a[i] for a in acc]) for i in range(5))  # type: ignore[return-value]
+        return (z.astype(np.int64), z, z, z.astype(np.int64), z.astype(bool), z.astype(bool))
+    return tuple(np.concatenate([a[i] for a in acc]) for i in range(6))
 
 
 def ext_evidence(lib: Any, qs: Any, cand: np.ndarray, ex: np.ndarray | None, cfg: Config,
                  gates: dict[int, tuple[float, float]]) -> dict[str, np.ndarray]:
     """Pair-level external evidence per candidate (EXT_COLUMNS ext_best_*, ext_cos_n<k>,
-    ext_pass*, ext_n_sources); ties: higher grade, cosine, matched peaks, lower pair index."""
+    ext_pass*, ext_n_sources, ext_xfam_cos); ties: higher grade, cosine, matched peaks, lower
+    pair index. Only pairs of the same adduct family count for ext_best_*, ext_cos_n<k> and the
+    gate: the deduplication keeps exactly the adducts train lacks, so most external spectra of
+    a train structure are other adducts, and a cross-family cosine is no evidence against the
+    candidate (it would trigger the demotion rule); its best value is ext_xfam_cos."""
     nc = int(np.asarray(cand).size)
     out: dict[str, np.ndarray] = {
         "ext_best_cos": np.full(nc, np.nan), "ext_best_n": np.zeros(nc),
         "ext_best_src": np.full(nc, -1, np.int64), "ext_best_tims": np.zeros(nc, bool),
         "ext_pass": np.zeros(nc, bool), "ext_pass_cos": np.full(nc, np.nan),
         "ext_pass_n": np.zeros(nc), "ext_pass_margin": np.full(nc, np.nan),
-        "ext_pass_src": np.full(nc, -1, np.int64), "ext_n_sources": np.zeros(nc, np.int64)}
+        "ext_pass_src": np.full(nc, -1, np.int64), "ext_n_sources": np.zeros(nc, np.int64),
+        "ext_xfam_cos": np.full(nc, np.nan)}
     for k in EXT_KS:
         out[f"ext_cos_n{k}"] = np.full(nc, np.nan)
-    o, c, n, code, tims = _ext_pairs(lib, qs, np.asarray(cand, np.int64), ex)
+    o, c, n, code, tims, fam = _ext_pairs(lib, qs, np.asarray(cand, np.int64), ex)
+    if o.size and (~fam).any():
+        x = np.full(nc, -np.inf)
+        np.maximum.at(x, o[~fam], np.nan_to_num(c[~fam], nan=-np.inf))
+        out["ext_xfam_cos"] = np.where(np.isfinite(x), x, np.nan)
+    if o.size:
+        pairs_src = np.unique(np.stack([o, code]), axis=1)
+        out["ext_n_sources"] = np.bincount(pairs_src[0], minlength=nc).astype(np.int64)
+    o, c, n, code, tims = o[fam], c[fam], n[fam], code[fam], tims[fam]
     if not o.size:
         return out
     cz = np.nan_to_num(c, nan=-1.0)
@@ -803,8 +822,6 @@ def ext_evidence(lib: Any, qs: Any, cand: np.ndarray, ex: np.ndarray | None, cfg
             m = np.full(nc, -np.inf)
             np.maximum.at(m, o[sel], c[sel])
             out[f"ext_cos_n{k}"] = np.where(np.isfinite(m), m, np.nan)
-    pairs_src = np.unique(np.stack([o, code]), axis=1)
-    out["ext_n_sources"] = np.bincount(pairs_src[0], minlength=nc).astype(np.int64)
     if gates:
         thr_c = np.full(o.size, np.inf)
         thr_k = np.full(o.size, np.inf)
@@ -915,7 +932,7 @@ def ext_candidates(lib: Any, test_df: pd.DataFrame, molecules: pd.DataFrame, cfg
             f[dst] = r[src].to_numpy()
         for c in ("ext_best_cos", "ext_best_n", "ext_best_src", "ext_best_tims", "ext_pass",
                   "ext_pass_cos", "ext_pass_n", "ext_pass_margin", "ext_pass_src",
-                  "ext_n_sources") + tuple(f"ext_cos_n{k}" for k in EXT_KS):
+                  "ext_n_sources", "ext_xfam_cos") + tuple(f"ext_cos_n{k}" for k in EXT_KS):
             f[c] = r[c].to_numpy()
         f["ext_best_source"] = np.asarray([EXT_SOURCES[k] if 0 <= k < len(EXT_SOURCES) else None
                                            for k in f["ext_best_src"]], dtype=object)

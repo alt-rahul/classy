@@ -1428,6 +1428,15 @@ def _strip_ext(p: pd.DataFrame) -> pd.DataFrame:
     q.loc[back, "tier"] = q.loc[back, "db_tier"]
     q["lib_best_cos"] = q["lib_train_best_cos"]
     q["lib_n_matched"] = q["lib_train_n_matched"]
+    # the stored prior of a LIB row is the NP-style prior; a row back to PubChem-only gets the
+    # PubChem prior (recomputed: its inputs pmid_count / n_cids survive in the stored pools)
+    from casmi import fusion
+
+    if back.any():
+        sub = q.loc[back]
+        pc_rows = fusion.candidate_source(sub) == "pubchem"
+        if pc_rows.any():
+            q.loc[sub.index[pc_rows], "prior"] = fusion.prior_score(sub.loc[pc_rows].drop(columns=["prior"]))
     return q.loc[~drop].reset_index(drop=True)
 
 
@@ -1451,7 +1460,9 @@ def stage_variants(cfg: Config, lg, base_tag: str, ext_tag: str, panel: str = "f
     pools = load_pools(pdir)
     kc = load_pool_keys(pdir)
     n0 = len(kc)
-    fuse = fusion_scorer()
+    # keep the stored prior: fusion_scorer(recompute_prior=True) does not reproduce stored pools
+    # (the prior recomputed from stored columns differs on NP / LIB rows), the stored one does
+    fuse = fusion_scorer(recompute_prior=False)
     out: dict[str, Any] = {"base": base_tag, "ext": ext_tag, "panel": panel, "variants": {}}
 
     def summary(rep: dict) -> dict:

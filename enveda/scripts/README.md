@@ -39,3 +39,4 @@ belongs in `src/casmi/`. Other conventions:
 | `evaluate.py` | WP7 | `--config`, `--sets`, `--conditions`, `--tag`: appends to `docs/EXPERIMENTS.md` |
 | `package_kaggle.py` | WP14 | `dist/casmi-artefacts/`, `dist/casmi-code/`, `dist/MANIFEST.json` |
 | `run_all.sh` | all | rebuilds every artefact from raw inputs, in dependency order |
+| `eval_encoder.py` | R4 | encoder evaluation under protocol v2 (packs, stored pools, cross-fitted b1 blend, full windows on Kaggle, C2-PC full-window check) and the score cache `data/processed/encoder/scores_<cell>.parquet` |
