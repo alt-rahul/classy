@@ -288,6 +288,8 @@ def launch_tasks(pc, s, slot, st, busy, busy_lid, budget_s):
     seed = random.randrange(1, 2 ** 31)
     tag = '%s_%d' % (slot, int(time.time()))
     extra = {'mode': 'tasks', 'tasks': tasks, 'lineages': lins, 'min_task_s': pc.get('min_task_s', 30)}
+    if pc.get('local'):
+        return launch_local(pc, s, slot, st, ids, tasks, lins, fresh_used, tag, seed, extra, budget_s)
     text = kernel_text(pc, ids, st, tag, seed, extra)
     acc = pc.get('accelerator')
     r = kapi.kernel_push(slot, slot.replace('-', ' '), text, datasets=['%s/%s' % (kapi.OWNER, pc['dataset'])],
@@ -314,6 +316,62 @@ def launch_tasks(pc, s, slot, st, busy, busy_lid, budget_s):
         slot, ver, pc['_profile'], ('/' + acc) if acc else '', len(tasks), len(ids), len(lins), budget_s / 3600,
         len(fresh_used), json.dumps(narm, sort_keys=True), len(text) // 1024))
     return True
+
+
+def launch_local(pc, s, slot, st, ids, tasks, lins, fresh_used, tag, seed, extra, budget_s):
+    """Run a tasks shard on this machine (pc['workers'] cores, niced); harvested by cmd_poll when outdir/EXIT appears."""
+    outdir = os.path.join(ROOT, 'store', 'local_out', tag)
+    os.makedirs(outdir, exist_ok=True)
+    kc = {'ids': ids, 'budget_s': budget_s, 'workers': int(pc.get('workers', 2)), 'engines': pc['engines'], 'seed': seed,
+          'tag': tag, 'write_every_s': pc.get('write_every_s', 300), 'programs': {k: st[k]['prog'] for k in ids},
+          'bindir': os.path.join(HERE, 'build', 'bin_' + tag), 'build_jobs': 1}
+    kc.update(extra)
+    json.dump(kc, open(os.path.join(outdir, 'cfg.json'), 'w'))
+    cmd = 'nice -n %d %s %s --config %s --input %s %s --out %s > %s 2>&1; echo $? > %s' % (
+        int(pc.get('nice', 5)), sys.executable, os.path.join(HERE, 'runner.py'), os.path.join(outdir, 'cfg.json'), ENGDIR,
+        os.path.join(ROOT, 'data'), outdir, os.path.join(outdir, 'runner.log'), os.path.join(outdir, 'EXIT'))
+    pr = subprocess.Popen(['bash', '-c', cmd], start_new_session=True, stdin=subprocess.DEVNULL,
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    narm = {}
+    for t in tasks:
+        a = '%s@%s' % (t['e'], t['q']); narm[a] = narm.get(a, 0) + 1
+    s['slots'][slot] = {'state': 'running', 'local': True, 'pid': pr.pid, 'outdir': outdir, 'ids': ids, 'lids': sorted(lins),
+                        'tag': tag, 'version': tag.split('_')[-1], 'pushed_at': time.time(), 'running_at': time.time(),
+                        'budget_s': budget_s, 'base_total': sum(st[k]['len'] for k in ids), 'engines': sorted({t['e'] for t in tasks}),
+                        'profile': pc['_profile'], 'workers': kc['workers'], 'mode': 'tasks', 'arms_planned': narm,
+                        'fresh': fresh_used}
+    for k in fresh_used:
+        s.get('fresh', {}).pop(k, None)
+    for k in ids:
+        s['launches'][k] = s['launches'].get(k, 0) + 1
+    mlog('launched %s (local, %d cores, pid %d) [%s]: %d tasks on %d puzzles, budget %.2f h, %d fresh; arms %s' % (
+        slot, kc['workers'], pr.pid, pc['_profile'], len(tasks), len(ids), budget_s / 3600, len(fresh_used),
+        json.dumps(narm, sort_keys=True)))
+    return True
+
+
+def poll_local(cfg, s, slot, sl):
+    """A local slot is done when its EXIT marker exists (or its process is gone well past the budget)."""
+    done = os.path.exists(os.path.join(sl['outdir'], 'EXIT'))
+    if not done:
+        try:
+            os.waitpid(sl['pid'], os.WNOHANG)
+        except (ChildProcessError, OSError):
+            pass
+        alive = os.path.exists('/proc/%d' % sl['pid'])
+        if alive:
+            try: alive = open('/proc/%d/stat' % sl['pid']).read().split(')')[-1].split()[0] != 'Z'
+            except OSError: alive = False
+        done = not alive and time.time() - sl.get('pushed_at', 0) > 120
+    if not done:
+        return
+    P = {p.id: p for p in load_puzzles()}
+    stats = {}
+    try: stats = json.load(open(os.path.join(sl['outdir'], 'stats.json')))
+    except (OSError, ValueError): pass
+    harvest_tasks(cfg, s, slot, sl, 'complete' if stats.get('final') else 'ended', sl['outdir'],
+                  sorted(os.listdir(sl['outdir'])), stats, P)
+    sl['state'] = 'done'; sl['done_at'] = time.time()
 
 
 def launch(cfg, s, slot, st, budget_s=None, profile=None):
@@ -550,6 +608,12 @@ def cmd_poll():
     for slot, sl in sorted(s['slots'].items()):
         if sl.get('state') not in ('pushed', 'queued', 'running'):
             continue
+        if sl.get('local'):
+            try:
+                poll_local(cfg, s, slot, sl)
+            except Exception as e:
+                mlog('local slot %s poll error: %r' % (slot, e))
+            continue
         try:
             r = kapi.kernel_status(slot)
         except kapi.KaggleError as e:
@@ -591,7 +655,19 @@ def cmd_poll():
             save_state(s)
         except kapi.KaggleError as e:
             mlog('dataset update failed: %s' % e)
-    # 3. launch free slots
+    # 3. launch free slots (local slots on this machine are not affected by STOP_LAUNCH; kaggle/STOP_LOCAL holds them)
+    if not os.path.exists(os.path.join(HERE, 'STOP_LOCAL')):
+        for ls in cfg.get('local_slots', []):
+            for i in range(1, int(ls.get('max', 1)) + 1):
+                slot = '%s%02d' % (ls['prefix'], i)
+                if s['slots'].get(slot, {}).get('state') in ('pushed', 'queued', 'running'):
+                    continue
+                try:
+                    launch(cfg, s, slot, st, budget_s=float(ls.get('budget_s', 4 * 3600)), profile=ls['profile'])
+                except Exception as e:
+                    mlog('local launch %s error: %r' % (slot, e))
+                    s['slots'][slot] = {'state': 'push_failed', 'error': repr(e)[:300], 'at': time.time()}
+                save_state(s)
     if os.path.exists(os.path.join(HERE, 'STOP_LAUNCH')):
         return s
     nslots = int(cfg['max_kernels'])

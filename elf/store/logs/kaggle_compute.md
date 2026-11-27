@@ -92,3 +92,13 @@ engines on shards of our store; a local loop harvests their outputs and merges t
 - 2026-11-27 18:57:01 UTC lineage pool: 1478 added from gp_20nov,gp_22nov,gp_frontier,gp_ours,rw_prev,rw_snap,rw_best,own_133862; pool now 1478 lineages on 875 puzzles
 - 2026-11-27 18:57:07 UTC fresh queue seeded: 30 puzzles differ from public_frontier.csv; fresh queue now 30
 - 2026-11-27 19:02:59 UTC dataset versioned ograhulrajkumar/elf-compute with store total 127211 (49 files)
+- 2026-11-27 19:03:53 UTC fleet loop started (pid 3864)
+- 2026-11-27 19:03:54 UTC push elf-c01 FAILED: Maximum batch CPU session count of 5 reached.
+- 2026-11-27 19:03:55 UTC push elf-c02 FAILED: Maximum batch CPU session count of 5 reached.
+- 2026-11-27 19:03:57 UTC push elf-c03 FAILED: Maximum batch CPU session count of 5 reached.
+- 2026-11-27 19:03:58 UTC push elf-c04 FAILED: Maximum batch CPU session count of 5 reached.
+- 2026-11-27 19:03:59 UTC push elf-c05 FAILED: Maximum batch CPU session count of 5 reached.
+- 2026-11-27 19:04:47 UTC launches held (kaggle/STOP_LAUNCH): the account's batch session cap is full with another project's kernels (casmi-*, 7 running since 18:32-18:49); asked the coordinator how to share the slots
+- 2026-11-27 19:08:59 UTC fleet code changed, re-exec
+- 2026-11-27 19:08:59 UTC fleet loop started (pid 3864)
+- 2026-11-27 19:08:59 UTC launched local-01 (local, 2 cores, pid 4169) [tasks_local]: 32 tasks on 21 puzzles, budget 3.00 h, 11 fresh; arms {"rw_sa30@conv_mul": 1, "rw_sa30@fresh": 7, "rw_setwalk30@conv_mul": 3, "rw_setwalk30@fresh": 7, "tw_spare@conv_mul": 6, "tw_spare@fresh": 8}

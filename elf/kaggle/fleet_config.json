@@ -394,6 +394,72 @@
      ]
     }
    ]
+  },
+  "tasks_local": {
+   "mode": "tasks",
+   "budget_s": 16200,
+   "workers": 2,
+   "min_len": 20,
+   "min_task_s": 60,
+   "fresh_runs": 2,
+   "fresh_share": 0.7,
+   "lin_rel": 0.08,
+   "prior_gain": 1.0,
+   "prior_hours": 2.0,
+   "drop_hours": 20,
+   "drop_rate": 0.3,
+   "overfill": 1.1,
+   "max_tasks": 400,
+   "engines": [
+    {
+     "name": "tw_spare",
+     "kind": "elf",
+     "main": "twspare.cpp",
+     "bin": "twspare",
+     "secs": 600,
+     "arg_sets": [
+      "--spare 30 --shrink 0.2 --rb 0.6 --deep 0.2",
+      "--spare 40 --shrink 0.3 --rb 0.85 --deep 0.4"
+     ],
+     "queues": [
+      "fresh",
+      "conv_mul"
+     ]
+    },
+    {
+     "name": "rw_setwalk30",
+     "kind": "bank",
+     "main": "rw_setwalk.cpp",
+     "includes": [
+      "santa.hpp"
+     ],
+     "bin": "rw_setwalk",
+     "slack": 30,
+     "secs": 900,
+     "queues": [
+      "fresh",
+      "conv_mul"
+     ]
+    },
+    {
+     "name": "rw_sa30",
+     "kind": "bank",
+     "main": "rw_sa.cpp",
+     "includes": [
+      "santa.hpp",
+      "search.hpp"
+     ],
+     "bin": "rw_sa",
+     "slack": 30,
+     "secs": 900,
+     "queues": [
+      "fresh",
+      "conv_mul"
+     ]
+    }
+   ],
+   "local": true,
+   "nice": 5
   }
  },
  "slot_profiles": {
@@ -405,5 +471,13 @@
  },
  "budget_min_s": 10800,
  "budget_max_s": 21600,
- "accel_slots": []
+ "accel_slots": [],
+ "local_slots": [
+  {
+   "prefix": "local-",
+   "max": 1,
+   "profile": "tasks_local",
+   "budget_s": 10800
+  }
+ ]
 }
