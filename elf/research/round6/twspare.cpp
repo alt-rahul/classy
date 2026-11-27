@@ -464,7 +464,9 @@ struct Engine {
     // seconds a copy is shrunk greedily (best of 3) and compiled.
     int spare = 0, budgetCur = 0; double shrinkEvery = 0.2; ll stShrink = 0, stShrinkWin = 0, stDrop = 0;
     void dropToBudget() { int tries = 0; while (cost() > best + budgetCur && tries < 64) { tries++; int u = al[rng(nal)]; if (!removable(u) || crit[u] != 0) continue; if (tryRemove(u)) { commitRemove(u); stDrop++; } } zeroed.clear(); }
+    FILE* dumpF = nullptr; int dumpEvery = 25;
     void shrinkCopy() { stShrink++; vector<u64> snap = curSet(); int bc = INT_MAX; vector<u64> bs;
+        if (dumpF && stShrink % dumpEvery == 0) { fprintf(dumpF, "D %s %d %d", P.id.c_str(), best, cost()); for (u64 v : snap) fprintf(dumpF, " %llu", (unsigned long long)v); fprintf(dumpF, "\n"); fflush(dumpF); }
         for (int k = 0; k < 3; k++) { loadSet(snap); pruneAll(-1); if (cost() < bc) { bc = cost(); bs = curSet(); } }
         if (bc < best) { loadSet(bs); int b0 = best; onState(); if (best < b0) stShrinkWin++; }
         loadSet(snap); }
@@ -543,7 +545,7 @@ int main(int argc, char** argv) {
         for (auto& x : p.prog) { u64 a = regs[x[1]], b = regs[x[2]], r = x[0] == '+' ? a + b : x[0] == '-' ? a - b : x[0] == '*' ? a * b : (b ? a / b : 0); regs[x[3]] = r; if (!r) bad = true; if (seen.insert(r).second) S.push_back(r); }
         for (u64 t : p.targets) if (!seen.count(t)) bad = true;
         if (bad || S.size() + p.start.size() > MV - 8) { cerr << p.id << " skipped\n"; continue; }
-        E->T = T; E->big = big; E->rbFrac = rbFrac; E->deepP = deepP; E->cap = cap; E->pu0 = pu0; E->pu1 = pu1; E->cycles = cycles; E->trace = trace; E->spare = spare; E->shrinkEvery = shrinkEv; E->best = p.prog.size(); E->bestProg = p.prog; E->bestSet = S;
+        E->T = T; E->big = big; E->rbFrac = rbFrac; E->deepP = deepP; E->cap = cap; E->pu0 = pu0; E->pu1 = pu1; E->cycles = cycles; E->trace = trace; E->spare = spare; E->shrinkEvery = shrinkEv; if (getenv("TW_DUMP")) E->dumpF = fopen(getenv("TW_DUMP"), "a"); E->best = p.prog.size(); E->bestProg = p.prog; E->bestSet = S;
         E->loadSet(S);
         if (!E->closureOK(-1)) { cerr << p.id << " closure-fail\n"; continue; }
         int c0 = E->cost(); E->pruneAll(-1); E->onState();

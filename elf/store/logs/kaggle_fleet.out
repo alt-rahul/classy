@@ -27,3 +27,14 @@
 - 2026-11-20 21:56:38 UTC harvested elf-c01 v4 [public] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), 10.0 CPU-h, store now 133862
 - 2026-11-20 21:56:40 UTC push elf-c01 FAILED: Maximum batch CPU session count of 5 reached.
 - 2026-11-20 22:01:42 UTC launched elf-c01 v5 [leverB_g]: 40 puzzles (len 206..273, 9913 instr), budget 3.5 h, engines leverB_grun
+- 2026-11-27 19:03:53 UTC fleet loop started (pid 3864)
+- 2026-11-27 19:03:54 UTC push elf-c01 FAILED: Maximum batch CPU session count of 5 reached.
+- 2026-11-27 19:03:55 UTC push elf-c02 FAILED: Maximum batch CPU session count of 5 reached.
+- 2026-11-27 19:03:57 UTC push elf-c03 FAILED: Maximum batch CPU session count of 5 reached.
+- 2026-11-27 19:03:58 UTC push elf-c04 FAILED: Maximum batch CPU session count of 5 reached.
+- 2026-11-27 19:03:59 UTC push elf-c05 FAILED: Maximum batch CPU session count of 5 reached.
+- 2026-11-27 19:08:59 UTC fleet code changed, re-exec
+- 2026-11-27 19:08:59 UTC fleet loop started (pid 3864)
+- 2026-11-27 19:08:59 UTC launched local-01 (local, 2 cores, pid 4169) [tasks_local]: 32 tasks on 21 puzzles, budget 3.00 h, 11 fresh; arms {"rw_sa30@conv_mul": 1, "rw_sa30@fresh": 7, "rw_setwalk30@conv_mul": 3, "rw_setwalk30@fresh": 7, "tw_spare@conv_mul": 6, "tw_spare@fresh": 8}
+- 2026-11-27 19:29:00 UTC fleet code changed, re-exec
+- 2026-11-27 19:29:00 UTC fleet loop started (pid 3864)

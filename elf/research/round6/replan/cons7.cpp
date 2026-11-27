@@ -79,27 +79,47 @@ static int innerRec(const Dict& d, u64 v, int cmax, u64& bx, u64& by, u64& br, c
     }
     return best;
 }
-struct Pend { u64 r, x, y; unsigned char cxy; char sg; double key; };
+struct Pend { u64 r, x, y; unsigned char cxy; char sg; double key; unsigned char off; };
+static int ADD1 = 0, BIGSHIFT = 3, ADDNB = 4;
 // enumerate recipes of T with cost <= cmax. If out==nullptr only the min cost is tracked (cmax shrinks). returns min cost (99 none)
 // nest: also try remainders of chain cost 3 (inD3) and nested product remainders (innerRec) for the cheapest outer pairs.
 static int enumT(u64 T, const Dict& d, int cmax, vector<Rec>* out, int* cntAtMin = nullptr, int nest = 0, Rec* bestOut = nullptr) {
     const vector<E>& e = d.e; size_t n = e.size(); int best = 99, cnt = 0; int L = d.levels;
     vector<size_t> jp(L + 1); for (int l = 0; l <= L; l++) jp[l] = d.lv[l].size();
     vector<Pend> pend;
+    if (ADD1) { // additive recipes T = y (+-) r, y in D_cy near T (no product, no value 1 needed)
+        for (int cy = 0; cy <= L; cy++) {
+            if (cy + 1 > cmax && cy > cmax) break;
+            const auto& A = d.lv[cy]; size_t j = lower_bound(A.begin(), A.end(), make_pair(T, 0u)) - A.begin();
+            int br = cmax - 1 - cy; u64 rmax = br < 0 ? 0 : br == 0 ? d.maxPool : (cy >= 2 ? RMAX : RMAXS); int nb = (cy >= 2 ? NB : NBS) * ADDNB;
+            if (nest && br >= 3) rmax = max(rmax, max(RMAXS, T >> 10));
+            auto tryy = [&](u64 y) {
+                int c; u64 r = 0; char sg = '0';
+                if (y == T) c = cy;
+                else { if (cy + 1 > cmax) return; r = y > T ? y - T : T - y; int cr = d.cost(r); c = cy + cr + 1; sg = y > T ? '-' : '+';
+                    if (c > cmax) { if (nest && cr > L && cy <= 4 && cmax - 1 - cy >= 3 && pend.size() < 4000000) pend.push_back({r, 1, y, (unsigned char)cy, sg, cy * 6.5 + log2((double)r), 1}); return; } }
+                if (out) out->push_back({c, T, 1, y, r, sg});
+                if (c < best) { best = c; cnt = 1; if (!out) cmax = c; if (bestOut) { *bestOut = Rec{c, T, 1, y, r, sg}; cmax = c - 1; } } else if (c == best) cnt++;
+            };
+            int k = 0; for (size_t t = j; t > 0 && k < nb; k++) { --t; u64 y = A[t].first; if (T - y > rmax) break; tryy(y); }
+            k = 0; for (size_t t = j; t < A.size() && k < nb; t++, k++) { u64 y = A[t].first; if (y - T > rmax) break; tryy(y); }
+        }
+    }
     for (size_t i = 0; i < n; i++) {
         u64 x = e[i].v; if (x < 2) continue; if ((u128)x * x > (u128)T * 4) break;
-        u64 q = T / x; int cx = e[i].c; if (cx + 1 > cmax) continue;
+        u64 q = T / x; int cx = e[i].c; if (cx + 1 > cmax) continue; const int mo = x == 1 ? 1 : 2; // mo: ops for (mult +) final add
+
         for (int cy = 0; cy <= L; cy++) {
             if (cx + cy + 1 > cmax) break;
             const auto& A = d.lv[cy]; size_t& j = jp[cy]; while (j > 0 && A[j - 1].first >= q) --j;
-            int br = cmax - 2 - cx - cy; u64 rmax = br < 0 ? 0 : br == 0 ? d.maxPool : (cy >= 2 ? RMAX : RMAXS); int nb = cy >= 2 ? NB : NBS;
+            int br = cmax - mo - cx - cy; u64 rmax = br < 0 ? 0 : br == 0 ? d.maxPool : (cy >= 2 ? RMAX : RMAXS); int nb = cy >= 2 ? NB : NBS;
             if (nest && br >= 3 && cx + cy <= 4) { rmax = max(rmax, max(RMAXS, T >> 10)); }
             auto tryy = [&](u64 y) {
                 if (y < x) return; u128 p = (u128)x * y; if (p > LIM) return;
                 u64 pp = (u64)p; int c; u64 r = 0; char sg = '0';
-                if (pp == T) c = cx + cy + 1;
-                else { if (cx + cy + 2 > cmax) return; r = pp > T ? pp - T : T - pp; int cr = d.cost(r); c = cx + cy + cr + 2; sg = pp > T ? '-' : '+';
-                    if (c > cmax) { if (nest && cr > L && cx + cy <= 4 && cmax - 2 - cx - cy >= 3 && pend.size() < 4000000) pend.push_back({r, x, y, (unsigned char)(cx + cy), sg, (cx + cy) * 6.5 + log2((double)r)}); return; } }
+                if (pp == T) c = x == 1 ? cy : cx + cy + 1;
+                else { if (cx + cy + mo > cmax) return; r = pp > T ? pp - T : T - pp; int cr = d.cost(r); c = cx + cy + cr + mo; sg = pp > T ? '-' : '+';
+                    if (c > cmax) { if (nest && cr > L && cx + cy <= 4 && cmax - mo - cx - cy >= 3 && pend.size() < 4000000) pend.push_back({r, x, y, (unsigned char)(cx + cy), sg, (cx + cy) * 6.5 + log2((double)r), (unsigned char)mo}); return; } }
                 if (out) out->push_back({c, T, x, y, r, sg});
                 if (c < best) { best = c; cnt = 1; if (!out) cmax = c; if (bestOut) { *bestOut = Rec{c, T, x, y, r, sg}; cmax = c - 1; } } else if (c == best) cnt++;
             };
@@ -111,14 +131,14 @@ static int enumT(u64 T, const Dict& d, int cmax, vector<Rec>* out, int* cntAtMin
         sort(pend.begin(), pend.end(), [](const Pend& a, const Pend& b) { return a.key < b.key; });
         int n3 = 0, n4 = 0; int k4 = d.e.size() <= 3000000 ? (int)min<double>(4000, 3e8 / (double)d.e.size()) : K4; bool full = d.e.size() <= 3000000;
         for (auto& pd : pend) {
-            int budget = cmax - 2 - pd.cxy; if (budget < 3) continue;
+            int budget = cmax - pd.off - pd.cxy; if (budget < 3) continue;
             if (n3 < K3 && L == 2 && pd.cxy <= 3) { n3++; u64 a, b; char op;
-                if (inD3(d, pd.r, a, b, op)) { int c = pd.cxy + 5; Rec rc{c, T, pd.x, pd.y, pd.r, pd.sg}; rc.rk = 3; rc.ra = a; rc.rb = b; rc.rop = op;
+                if (inD3(d, pd.r, a, b, op)) { int c = pd.cxy + pd.off + 3; Rec rc{c, T, pd.x, pd.y, pd.r, pd.sg}; rc.rk = 3; rc.ra = a; rc.rb = b; rc.rop = op;
                     if (out) out->push_back(rc); if (c < best) { best = c; cnt = 1; if (!out) cmax = c; } else if (c == best) cnt++; continue; } }
             if (nest >= 2 && n4 < k4 && budget >= 4 && (full || pd.cxy <= 2)) { n4++; u64 ix = 0, iy = 0, ir = 0; char isg = 0; int ci;
                 if (full) { Rec br; ci = enumT(pd.r, d, budget, nullptr, nullptr, 0, &br); if (ci <= budget) { ix = br.x; iy = br.y; ir = br.r; isg = br.sg; } }
                 else ci = innerRec(d, pd.r, budget, ix, iy, ir, isg);
-                if (ci <= budget) { int c = pd.cxy + 2 + ci; Rec rc{c, T, pd.x, pd.y, pd.r, pd.sg}; rc.rk = 4; rc.ix = ix; rc.iy = iy; rc.ir = ir; rc.isg = isg;
+                if (ci <= budget) { int c = pd.cxy + pd.off + ci; Rec rc{c, T, pd.x, pd.y, pd.r, pd.sg}; rc.rk = 4; rc.ix = ix; rc.iy = iy; rc.ir = ir; rc.isg = isg;
                     if (out) out->push_back(rc); if (c < best) { best = c; cnt = 1; if (!out) cmax = c; } else if (c == best) cnt++; } }
             if (n3 >= K3 && n4 >= k4) break;
         }
@@ -136,7 +156,7 @@ static void expandVal(const Dict& d, u64 v, vector<Step>& out, set<u64>& have) {
 }
 static vector<Step> expandRec(const Dict& d, const Rec& r) {
     vector<Step> out; set<u64> have;
-    expandVal(d, r.x, out, have); expandVal(d, r.y, out, have);
+    if (r.x != 1) expandVal(d, r.x, out, have); expandVal(d, r.y, out, have);
     if (r.r && r.rk == 0) expandVal(d, r.r, out, have);
     else if (r.rk == 3) { expandVal(d, r.ra, out, have); expandVal(d, r.rb, out, have); if (have.insert(r.r).second) out.push_back({r.rop, r.ra, r.rb, r.r}); }
     else if (r.rk == 4) { expandVal(d, r.ix, out, have); expandVal(d, r.iy, out, have); if (r.ir) expandVal(d, r.ir, out, have);
@@ -213,12 +233,12 @@ int main(int argc, char** argv) {
     if (argc > 1) CAP = atoi(argv[1]); if (argc > 2) kalt = atoi(argv[2]); if (argc > 3) delta = atoi(argv[3]); if (argc > 4) seed = atoll(argv[4]);
     if (argc > 5) POLICY = atoi(argv[5]); if (argc > 6) look = atoi(argv[6]); if (argc > 7) NB = atoi(argv[7]); if (argc > 8) rbits = atoi(argv[8]);
     if (argc > 9) EXACT = atoi(argv[9]); if (argc > 10) REGCAP = atoi(argv[10]); if (argc > 11) PCAP = atoi(argv[11]); if (argc > 12) W_POT = atof(argv[12]); if (argc > 13) NBS = atoi(argv[13]); if (argc > 14) RMAXS = 1ULL << atoi(argv[14]); if (argc > 15) MAXRAW = atoll(argv[15]); if (argc > 16) RANDTIE = atof(argv[16]); if (argc > 17) NEST = atoi(argv[17]); if (argc > 18) K3 = atoi(argv[18]); if (argc > 19) K4 = atoi(argv[19]);
-    if (argc > 20) POPMODE = atoi(argv[20]); if (argc > 21) LAMBDA = atof(argv[21]); if (argc > 22) PD2 = atoi(argv[22]); if (argc > 23) PDC = atoi(argv[23]); if (argc > 24) PMAXR = atoi(argv[24]); if (argc > 25) PMAXC = atoi(argv[25]); if (argc > 26) PWEXP = atof(argv[26]);
+    if (argc > 20) POPMODE = atoi(argv[20]); if (argc > 21) LAMBDA = atof(argv[21]); if (argc > 22) PD2 = atoi(argv[22]); if (argc > 23) PDC = atoi(argv[23]); if (argc > 24) PMAXR = atoi(argv[24]); if (argc > 25) PMAXC = atoi(argv[25]); if (argc > 26) PWEXP = atof(argv[26]); if (argc > 27) ADD1 = atoi(argv[27]); if (argc > 28) BIGSHIFT = atoi(argv[28]); if (argc > 29) ADDNB = atoi(argv[29]);
     RMAX = 1ULL << rbits; mt19937_64 rng(seed);
     size_t ns, nt, ni; if (scanf("%llu %zu", &LIM, &ns) != 2) return 1;
     State S; vector<u64> sv(ns); for (auto& x : sv) { scanf("%llu", &x); STARTS.insert(x); }
     scanf("%zu", &nt); vector<u64> T(nt); for (auto& x : T) scanf("%llu", &x);
-    BIG = *min_element(T.begin(), T.end()) >> 3;
+    BIG = BIGSHIFT >= 0 ? (*min_element(T.begin(), T.end()) >> BIGSHIFT) : ~0ULL;
     scanf("%zu", &ni); set<u64> known(sv.begin(), sv.end());
     for (u64 v : sv) if (!S.last.count(v)) { S.pool.push_back(v); S.last[v] = 0; S.lu[v] = -1; S.born[v] = -1; }
     for (size_t i = 0; i < ni; i++) { char op[4]; u64 a, b, v; scanf("%s %llu %llu %llu", op, &a, &b, &v); S.steps.push_back({op[0], a, b, v}); known.insert(v);
@@ -242,6 +262,7 @@ int main(int argc, char** argv) {
             int cap = min(gmin - 1, CMAXN);
             for (size_t ti = 0; ti < S.rem.size(); ti++) { int m = enumT(S.rem[ti], d, cap, nullptr, nullptr, NEST); if (m < tmin[ti]) tmin[ti] = m; if (m < gmin) { gmin = m; nestUsed = 1; cap = min(cap, look ? gmin + delta : gmin); } }
         }
+        if (getenv("DBGT")) { fprintf(stderr, "TMIN"); for (size_t ti = 0; ti < S.rem.size(); ti++) fprintf(stderr, " %llu:%d", S.rem[ti], tmin[ti]); fprintf(stderr, " dict %zu levels %d pool %zu\n", d.e.size(), d.levels, S.pool.size()); }
         if (gmin == 99) { // fallback: one more level, last level restricted to values below 8*BIG
             int lv = d.levels + 1; vector<u64> pl = S.pool; if (pl.size() > 60) pl.resize(60);
             buildDict(pl, d, lv, lv, 2000000000, BIG << 3); cm = 2 + 3 * lv;
