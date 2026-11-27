@@ -1,0 +1,33 @@
+# R8 joint ranker v1 (casmi.ranker): the R5 stages (configs/r5_features.yaml), the b1 fusion
+# score as a feature, then the LightGBM lambdarank bag of models/ranker/v1 with the rank-1 gate.
+#   python scripts/predict.py --config configs/r1_ranker.yaml
+# Model: python scripts/train_ranker.py fit --features data/processed/features/fast --gate
+submission_tag: r1_ranker
+pipeline_plugins: [casmi.libmatch, casmi.fragments, casmi.analogs, casmi.features, casmi.ranker]
+pipeline_stages: [mass, pool, lib, features, r5_pool, fragments, r5_analogs, r5_features, score, rank, assemble]
+db_tiers: [np, pubchem]
+n_jobs: 2                 # mkey worker processes
+batch_molecules: 25       # about 10k candidates per molecule before the shortlist
+# b1 library-match settings (configs/b1_library.yaml; fallback fusion and lib_* features)
+lib_mass_tol_ppm: 10.0
+lib_sim: graded
+fusion_lib_cos_min: 0.95
+fusion_lib_min_matched: 4
+fusion_lib_weak: true
+fusion_lib_weak_additive: true
+fusion_lib_weak_weight: 1.0
+fusion_lib_weak_cos_min: 0.5
+fusion_lib_weak_min_matched: 2
+fusion_lib_demote: true
+fusion_lib_demote_cos_max: 0.2
+fusion_lib_demote_factor: 1.0
+# R5 shortlist (PubChem-only rows; LIB / NP / VA / GEN always kept)
+r5_pc_keep: ["enc:300", "prior_fm:100", "doc:50", "an1_max:150", "an1_wmean:150"]
+# R7 fragments on every shortlisted row, R6 structure features on the top 100 by pass-1 analog evidence
+frag_top_k: 100000
+frag_n_jobs: 3
+analog_feat_n_jobs: 3
+analog_feat_rank_col: an1_tan_wmean
+# R8 ranker
+rank_model_dir: ranker/v1
+rank_gate: true

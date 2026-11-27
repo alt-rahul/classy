@@ -297,8 +297,57 @@ def _analog_seeds(files: list[Path], keep: set[str]) -> dict[str, list[tuple[str
     return out
 
 
+# Codes of va_rules() that cover the 45 public derive.py transforms (docs/R13_VA.md): the
+# public-recipe reach is measured on hits made by these rules from COCONUT / LOTUS / train seeds.
+PUBLIC_EQUIV = (
+    "hydroxylation_arom", "hydroxylation_aliph", "x_hydroxylation_CH2CH3_ext", "x_hydroxylation_CH_ext",
+    "O_methylation", "x_O_methylation_ext", "N_methylation", "x_N_methylation_ext", "C_methylation",
+    "x_methoxylation_arom", "O_acetylation", "x_O_acetylation_ext", "N_acetylation", "x_N_acetylation_ext",
+    "malonylation", "x_malonylation_ext", "O_hexosylation", "x_O_hexosylation_ext", "O_pentosylation",
+    "x_O_pentosylation_ext", "O_deoxyhexosylation", "x_O_deoxyhexosylation_ext", "O_glucuronidation",
+    "x_O_glucuronidation_ext", "C_hexosylation", "sulfation", "x_sulfation_ext", "C_prenylation",
+    "O_prenylation", "x_O_prenylation_aliph", "x_O_ethylation", "hydrogenation_CC", "hydrogenation_CO",
+    "x_hydrogenation_CO_ext", "dehydrogenation_CC", "x_dehydrogenation_CC_ext", "dehydrogenation_CO",
+    "x_dehydrogenation_CO_ext", "carboxylation", "x_CH3_to_COOH", "x_amination_arom", "x_chlorination_arom",
+    "coumaroylation", "x_coumaroylation_ext", "x_feruloylation", "caffeoylation", "x_caffeoylation_ext",
+    "x_galloylation", "benzoylation", "x_benzoylation_ext", "O_demethylation", "N_demethylation",
+    "dehydroxylation", "x_dehydroxylation_ext", "deacetylation", "dehexosylation", "depentosylation",
+    "dedeoxyhexosylation", "demalonylation", "desulfation", "deprenylation", "decarboxylation",
+    "x_demethoxylation_arom",
+)
+
+
+def _hit_variants(hits: pd.DataFrame, seeds_p: Path) -> dict[str, pd.DataFrame]:
+    """Hit tables of the reach variants: all; no train_x seeds; base rules (generate.RULES)
+    only; the public recipe (PUBLIC_EQUIV rules on train + COCONUT + LOTUS seeds)."""
+    from casmi import db as cdb
+
+    rid = {r.id: i for i, r in enumerate(va.va_rules())}
+    pub = {rid[x] for x in PUBLIC_EQUIV}
+    nb = va.n_base_rules()
+    sd = pd.read_parquet(seeds_p, columns=["seed_id", "source", "np_row"])
+    src = dict(zip(sd["seed_id"].astype(int), sd["source"].astype(str)))
+    npt = pd.read_parquet(cdb.np_dir() / "np.parquet", columns=["in_coconut", "in_lotus"])
+    col_lotus = (npt["in_coconut"].fillna(False).astype(bool) | npt["in_lotus"].fillna(False).astype(bool)).to_numpy()
+    pub_seed = {int(a) for a, s_, r in zip(sd["seed_id"], sd["source"], sd["np_row"])
+                if s_ != "np" or (0 <= int(r) < len(col_lotus) and col_lotus[int(r)])}
+    rules = [set(map(int, str(x).split(";"))) if isinstance(x, str) and x else {int(y)}
+             for x, y in zip(hits.get("rules", pd.Series([None] * len(hits))), hits["rule"])]
+    sid = hits["seed_id"].astype(int).to_numpy()
+    def m(v: list) -> np.ndarray:
+        return np.asarray(v, dtype=bool).reshape(len(hits))
+
+    out = {"all": hits,
+           "no_train_x": hits[m([src.get(int(x)) != "train_x" for x in sid])],
+           "base_rules": hits[m([min(r) < nb for r in rules])],
+           "public_recipe": hits[m([bool(r & pub) and int(x) in pub_seed for r, x in zip(rules, sid)])],
+           "public_rules_our_seeds": hits[m([bool(r & pub) for r in rules])]}
+    return {k: v.reset_index(drop=True) for k, v in out.items()}
+
+
 def stage_reach(args: argparse.Namespace, cfg: Config) -> dict:
     from casmi import validation as V
+    from casmi.io import mass_tables
     from casmi.splits import load_holdout_v2
 
     t0 = time.time()
@@ -314,10 +363,14 @@ def stage_reach(args: argparse.Namespace, cfg: Config) -> dict:
     cells = [c.strip() for c in args.cells.split(",") if c.strip()]
     tabs, summary = [], {"cells": {}, "hits_file": str(hits_p), "n_hits": int(len(hits)),
                          "gen": bool(args.gen), "panel": args.panel}
+    variants = _hit_variants(hits, seeds_p) if args.variants else {"all": hits}
+    gen_tab = pd.read_parquet(args.gen_table) if args.gen_table else None
     for s in sets:
-        _, t = V.load_queries(s, val_dir)
+        qy, t = V.load_queries(s, val_dir)
         if args.max_mol:
             t = t.sort_values("molecule_id", kind="mergesort").iloc[:args.max_mol]
+        mt = mass_tables(qy[qy["molecule_id"].isin(set(t["molecule_id"]))], cfg)[0]
+        qmass = dict(zip(mt["molecule_id"].astype(str), mt["M"].astype(float)))
         masks = {c: V.cell_mask(t, attrs, c, args.panel) for c in cells}
         used = t[np.logical_or.reduce(list(masks.values()))].reset_index(drop=True)
         if not len(used):
@@ -326,7 +379,7 @@ def stage_reach(args: argparse.Namespace, cfg: Config) -> dict:
         near = V.c3h_neighbours(used, cfg, n_jobs=1, cache_path=val_dir / "c3h_neighbours.parquet") \
             if "C3h" in cells else None
         gen_seeds = None
-        if args.gen:
+        if args.gen and gen_tab is None:
             files = [Path(f) for f in args.analog_hits] if args.analog_hits else \
                 [paths.PROCESSED / "analogs" / f"hits_v1_{V.set_slug(s)}_C2.parquet"]
             gen_seeds = _analog_seeds(files, set(used["molecule_id"].astype(str)))
@@ -344,8 +397,21 @@ def stage_reach(args: argparse.Namespace, cfg: Config) -> dict:
             gs = None
             if gen_seeds is not None:
                 gs = {m: gen_seeds.get(m, []) for m in tc["molecule_id"].astype(str)}
-            tab = va.reach_table(tc, ex, hits, seeds, gen_seeds=gs, truth_ik14=tk, cfg=cfg,
-                                 n_jobs=va.worker_count(args.n_jobs) if args.n_jobs != 1 else 1)
+            tab = va.reach_table(tc, ex, variants["all"], seeds, gen_seeds=gs, truth_ik14=tk, cfg=cfg,
+                                 n_jobs=va.worker_count(args.n_jobs) if args.n_jobs != 1 else 1,
+                                 query_mass=None if args.oracle_formula else qmass)
+            for vname, vh in variants.items():
+                if vname == "all":
+                    continue
+                vt = va.reach_table(tc, ex, vh, seeds, truth_ik14=tk, cfg=cfg)
+                tab[f"va_reach_{vname}"] = vt["va_reach"].to_numpy()
+            if gen_tab is not None:
+                g = gen_tab[gen_tab["cell"] == c].set_index("molecule_id")
+                for col in ("gen_reach", "gen_n_products", "gen_n_seeds", "gen_edits"):
+                    tab[col] = g.reindex(tab["molecule_id"])[col].to_numpy() if col in g else tab[col]
+                tab["gen_reach"] = tab["gen_reach"].fillna(False).astype(bool)
+                tab["reach"] = tab["va_reach"] | tab["gen_reach"]
+            tab["query_mass"] = [qmass.get(m, np.nan) for m in tab["molecule_id"]]
             tab.insert(0, "cell", c)
             tab.insert(1, "set", s)
             tab["mkey"] = tc["mkey"].astype(str).to_numpy()
@@ -713,6 +779,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--seeds", default=None)
     p.add_argument("--va-dir", default=None)
     p.add_argument("--tag", default="v1")
+    p.add_argument("--variants", action="store_true", help="reach: also the rule / seed-source variants")
+    p.add_argument("--gen-table", default=None, help="reach: GEN columns from an earlier reach table")
+    p.add_argument("--oracle-formula", action="store_true", help="reach: GEN at the true formula (old behaviour)")
     p.add_argument("--n-seeds", type=int, default=1500, help="dryrun: sampled seeds")
     p.add_argument("--no-pubchem", action="store_true", help="dryrun: skip the PubChem key set")
     p.add_argument("--scratch", default=None)

@@ -1008,7 +1008,8 @@ def reach_table(molecules: pd.DataFrame, excluded: Mapping[str, Iterable[str]], 
     ik14_group plus every hit with the molecule's mkey). Columns: molecule_id, va_reach,
     va_n_seeds (allowed seeds producing the truth), va_rule (rule code of the preferred one),
     va_n_seeds_all (before the mask), gen_reach, gen_n_products, gen_n_seeds, gen_edits,
-    reach."""
+    reach. ``query_mass``: molecule_id -> query mass M; when given, GEN targets every formula a
+    seed reaches within the mass window (``window_formulas``) instead of the true formula."""
     cfg = cfg or Config()
     sid2ik = dict(zip(seeds["seed_id"].astype(int), seeds["ik14"].astype(str)))
     sid2pri = dict(zip(seeds["seed_id"].astype(int), seeds["pri"].astype(int))) if "pri" in seeds else {}
@@ -1122,9 +1123,13 @@ def summarize_reach(tab: pd.DataFrame) -> dict[str, Any]:
     """Shares of molecules reached (VA, GEN, either) and window statistics when present."""
     n = len(tab)
     out: dict[str, Any] = {"n": int(n)}
-    for c in ("va_reach", "gen_reach", "reach"):
+    for c in ["va_reach", "gen_reach", "reach"] + sorted(c for c in tab.columns if c.startswith("va_reach_")):
         if c in tab.columns and n:
-            out[c] = round(float(tab[c].mean()), 4)
+            out[c] = round(float(tab[c].fillna(False).astype(bool).mean()), 4)
+    if n and "gen_reach" in tab.columns:
+        for c in sorted(c for c in tab.columns if c.startswith("va_reach_")):
+            out["reach_gen_or_" + c[len("va_reach_"):]] = round(float(
+                (tab[c].fillna(False).astype(bool) | tab["gen_reach"].astype(bool)).mean()), 4)
     if "va_window" in tab.columns and n:
         w = tab["va_window"].to_numpy(np.float64)
         out["va_window_median"] = float(np.median(w))

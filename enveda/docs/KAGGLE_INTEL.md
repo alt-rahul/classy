@@ -1,5 +1,8 @@
 # Kaggle competitive intelligence (snapshot 2026-11-20)
 
+Update 2026-11-27: section 11 (delta) supersedes sections 0, 1, 2 and 9 where they differ; the current fork is
+`ograhulrajkumar/casmi26-koushikrudra-0510-kmax1-fork` v1 (section 11.8).
+
 Gathered through the Kaggle API on 2026-11-20 (18:55 to 20:30 UTC). Sources: the full public leaderboard
 download, `kernels/list`, the internal `kernels.KernelsService/ListKernels` (displayed best public score per
 notebook), `kernels/pull` (notebook sources, metadata), dataset metadata and file listings, and the discussion
@@ -384,17 +387,17 @@ step is one or two molecules; reruns of the same code vary by about 0.002).
 |---|---|---|---|
 | 0 | taeyangg4 0.495 | section 2 | 0.495 |
 | 1 | goodpjw2008 `enveda-casmi-stack-aprior-uniq-lb-0-498` | APRIOR: four LightGBM classifiers trained in the notebook on 60k enveda-180 structures (Morgan counts, 22 acid/base SMARTS, 11 descriptors) predict which adducts a structure is recorded with; ranks 2-25 re-sorted by `-1.5 ln(rank) + 0.5 loglik(observed adduct pattern)`. UNIQ 1.1: a structure may be rank 1 of only one test molecule (winner by train-spectrum cosine, else FPNet margin; losers move it to rank 2). ExtLib checks: InChIKey14 identity, 15 ppm exact-mass gate, rank-2 hedge for cosine 0.72-0.80 | 0.498 |
-| 2 | alexchilton arm | APRIOR may change rank 1 (`_AP_KEEP1 = False`) | 0.499 |
+| (2) | alexchilton arm, side branch | APRIOR may change rank 1 (`_AP_KEEP1 = False`); not in the fork, which keeps `_AP_KEEP1 = True` | 0.499 |
 | 3 | omerfarukmerey | FR 3-25 after the P5 tail instead of before | 0.500 |
 | 4 | goodpjw2008 E180X | enveda-180 structures not in COCONUT/LOTUS/NPAtlas go to the end of the list (rank 1 included); other train-only non-NPs to the end of ranks 2-25 | 0.501 |
-| 5 | alexchilton arm | `_AP_KEEP1 = False` on step 4 | 0.505 |
+| (5) | alexchilton arm, side branch | `_AP_KEEP1 = False` on step 4 (+0.004; the same switch on pablodiegoo's 0.506 code: 0) | 0.505 |
 | 6 | kozykappa `casmi26-lb-0-505` | NPX: LightGBM p(natural product), 25k NP-table structures vs 25k enveda-180 synthetics, stereo-free Morgan counts + 19 descriptors; ranks 2-25 by `-1.5 ln r + 0.35 clip(logit p, -4, 4)`; rank 1 swapped only when the leader has p < 0.02 and is in no NP table while a table NP with p > 0.6 sits at ranks 2-5; gated on held-out AUC >= 0.9 and median p >= 0.6 on the 250 np-examples | 0.505 (+0.004 on 0.501) |
 | 7 | ishankarnick `casmi26-lb-0-509-47-7m-virtual-natural-products` | virtual natural-product (VT) tier, section 11.3 | 0.509 (+0.004) |
 | 8 | koushikrudra `lb-0-51-casmi2-kmax-1` | VT `kmax` 10 -> 1 | 0.510 (+0.001) |
 
-In short: +0.009 came from priors that push synthetic-looking (enveda-180-like, non-NP) structures down or let a
-prior touch rank 1 (APRIOR, E180X, NPX, keep1 off), +0.004 to +0.005 from one new candidate source (VT), and +0.002
-from tail ordering. Nothing new touches the 0.465 base. The VT tier was worth more on weaker bases (+0.008 on the
+In short, along the fork's path (steps 1, 3, 4, 6, 7, 8): +0.008 came from priors that push synthetic-looking
+(enveda-180-like, non-NP) structures down (APRIOR + UNIQ, E180X, NPX), +0.005 from one new candidate source (VT with
+kmax 1), and +0.002 from tail ordering. `_AP_KEEP1 = False` (+0.004 on 0.501) is untested on the 0.510 code. Nothing new touches the 0.465 base. The VT tier was worth more on weaker bases (+0.008 on the
 0.492 lineage, +0.002 on 0.495, +0.001 on 0.500, +0.004 on 0.505), i.e. at the noise floor.
 
 ### 11.3 Virtual natural products (VT tier)
@@ -511,12 +514,23 @@ channel with priors (+0.055 measured), forward models (+0.008), the post-base la
   `ishankarnick/casmi26-vt0`, `ishankarnick/casmi26-vtlp`) and the kernel output `popwenman/casmi26-scorer-train-v80`.
   Every attached dataset's latest version predates the original version (the latest is vt0/vtlp of 11-10), so the
   mounts equal the pinned versions; the Docker image is the same digest (`...424d953a4f327b71cacf`) as the original.
-- FORK_RUN_RESULTS
+- Version 1 (code byte-identical, sha256 of the code cells `0bf13e6b6690951a...`, `COMMIT_MODE = 'fast'`): COMPLETE
+  in 544 s on GPU T4 x2, pushed 2026-11-27 18:24 UTC. Valid `submission.csv` (400 unique ids equal to the sample's,
+  25 SMILES each, none empty; the fast commit writes dummy lists, 12 of them touched by the VT smoke). Seen working
+  under our account: RDKit 2026.03.3 wheel, the v80 scorer bundle from the kernel source, the ExtLib overlay
+  (198,464 + 124,160 = 322,624 references after dropping 117 NIST-derived rows), P5 Engine 1 rerun on 12 molecules
+  (0 errors), FR 3-25, APRIOR, UNIQ (both runners), NPX (AUC 1.0, gate passed), E180X dry runs, and the full VT tier
+  on 12 molecules (window median 2,786 rows, 78 s, both scorers, 12 lists changed). The frozen base itself only runs
+  in the scoring rerun; it ran under our account in the 0.495 fork's smoke version (section 9) with the same 11
+  datasets. Log: `data/external/kaggle_notebooks/ograhulrajkumar__casmi26-koushikrudra-0510-kmax1-fork.v1.run.log`.
+  No smoke version was pushed, to save GPU quota; the full-run logs below cover the same code.
 - Gating: `IS_RERUN = KAGGLE_IS_COMPETITION_RERUN or md5(sorted test spectrum ids) != visible hash`,
   `RUN_PIPELINE = IS_RERUN or COMMIT_MODE != 'fast'`; the VT cell uses the same flag and in a rerun keeps the pipeline
   file on any failure. Nothing depends on the author's account, so the scoring rerun runs the full pipeline.
-- Runtime: two public full runs of the same code on the 400 visible molecules (T4 x2) took 14,626 s and 15,098 s
-  (4.1 to 4.2 h): 0.465 base 171 to 176 min (Engine 2 51 min, PubChem channel 54 min, Engine 1 18 min,
+- Runtime: two public full runs of the same pipeline on the 400 visible molecules (T4 x2; nikitayagodintsev v5/v6,
+  ishankarnick v3 with the run-size switch forced to "all molecules", its own measured-library cell in place of the
+  ExtLib cell, and an extra aglycone or multiview cell; logs saved as `*.run.log` next to the notebooks) took 14,626 s
+  and 15,098 s (4.1 to 4.2 h): 0.465 base 171 to 176 min (Engine 2 51 min, PubChem channel 54 min, Engine 1 18 min,
   GLACIER + ICEBERG 36 min, fusion and overlays 9 min), neural scorers and merges 6 min, N-1c network 8 min, ExtLib
   under 1 min, P5 tail 21 min, FR 3-25 1 min, APRIOR 2 min, UNIQ 1 min, NPX 2 min, E180X under 1 min, VT 31 min
   (on all 400 molecules, since all visible molecules have a library match; the hidden test runs it on fewer).
@@ -524,7 +538,7 @@ channel with priors (+0.055 measured), forward models (+0.008), the post-base la
   about 180 min under the 6 h quote; the stage guards (FR 8.2 h, P5 8.6 h, APRIOR/UNIQ/NPX/E180X 8.7 h, VT 8.75 h
   minus 900 s) skip late stages rather than fail. A safe budget for new work is about 120 min.
 - Not submitted. The coordinator submits with `scripts/kaggle_submit.py` (owner `ograhulrajkumar`, slug
-  `casmi26-koushikrudra-0510-kmax1-fork`, version FORK_VERSION).
+  `casmi26-koushikrudra-0510-kmax1-fork`, version 1). Expect a scoring rerun of about 4 to 6 GPU hours.
 
 Components that ship third-party weights or tables without complete training code (reproducibility risk):
 
