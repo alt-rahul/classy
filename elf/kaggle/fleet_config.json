@@ -613,7 +613,7 @@
    "portfolio": [
     {
      "name": "A",
-     "share": 0.4,
+     "share": 0.6,
      "engines": [
       "rw_sa30L",
       "tw_spareL"
@@ -626,7 +626,7 @@
     },
     {
      "name": "B",
-     "share": 0.3,
+     "share": 0.1,
      "engines": [
       "build_tw"
      ],
@@ -778,11 +778,8 @@
   {
    "prefix": "local-",
    "max": 1,
-   "profile": "tasks_local_b",
-   "budget_s": 6300,
-   "once": true,
-   "then": "tasks_local",
-   "then_budget_s": 10800
+   "profile": "tasks_local",
+   "budget_s": 10800
   }
  ],
  "account_cpu_sessions": 5

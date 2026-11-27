@@ -895,6 +895,20 @@ def run_tasks(cfg, dirs, outdir, P, start, bindir):
                 except ValueError: continue
                 if r.get('lid') in need: cfg['lineages'][r['lid']] = {'k': r['k'], 'p': r['p']}
         log('lineages from %s: %d of %d needed' % (lp, len(need & set(cfg['lineages'])), len(need)))
+    if cfg.get('fresh_file') and cfg.get('fresh_engines'):   # puzzles that turned fresh after the push (queued kernels)
+        fp = find_file(dirs, cfg['fresh_file'])
+        try:
+            fq = json.load(open(fp)) if fp else {}
+        except (OSError, ValueError):
+            fq = {}
+        have = {t['k'] for t in cfg['tasks'] if t['q'] == 'fresh'}
+        new = [k for k, t in sorted((fq.get('fresh') or {}).items(), key=lambda x: -x[1])
+               if k in P and k in start and k not in have and len(start[k]) >= int(cfg.get('min_len', 20))]
+        E0 = {e['name']: e for e in cfg['engines']}
+        add = [{'k': k, 'q': 'fresh', 'e': e, 'secs': float(E0[e].get('secs', 1800))} for k in new for e in cfg['fresh_engines'] if e in E0]
+        cfg['tasks'] = add + cfg['tasks']
+        log('fresh queue from %s (written %.1f h after push): %d new fresh puzzles, %d tasks prepended' % (
+            fp, ((fq.get('at') or 0) - float(cfg.get('pushed_at', 0))) / 3600, len(new), len(add)))
     if cfg.get('build_jobs') is None: cfg['build_jobs'] = min(16, os.cpu_count() or 4)
     exes = build_engines(cfg, dirs, bindir)
     E = {e['name']: e for e in cfg['engines'] if e['name'] in exes}

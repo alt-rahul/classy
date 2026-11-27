@@ -123,7 +123,7 @@ def glob_files(d):
     return [os.path.join(d, f) for f in os.listdir(d) if os.path.isfile(os.path.join(d, f)) and not f.startswith('.')]
 
 
-def build_dataset_dir(st):
+def build_dataset_dir(st, state=None):
     if os.path.isdir(DSDIR):
         shutil.rmtree(DSDIR)
     os.makedirs(DSDIR)
@@ -144,6 +144,9 @@ def build_dataset_dir(st):
     lp = os.path.join(ROOT, 'store', 'lineage_pool.jsonl')
     if os.path.exists(lp):   # tasks kernels read lineage programs from here (lineages_file)
         shutil.copy(lp, os.path.join(DSDIR, 'lineage_pool.jsonl'))
+    if state is not None:    # the fresh queue as of this version: long-queued kernels add it at start (fresh_file)
+        with open(os.path.join(DSDIR, 'fresh_queue.json'), 'w') as f:
+            json.dump({'at': time.time(), 'fresh': state.get('fresh', {})}, f)
     vp = os.path.join(HERE, 'build', 'variants.csv')
     if os.path.exists(vp):
         shutil.copy(vp, os.path.join(DSDIR, 'variants.csv'))
@@ -163,7 +166,7 @@ def cmd_dataset(force=False, state=None, quiet_if_same=True):
         if not quiet_if_same:
             print('dataset up to date (total %d)' % tot)
         return False
-    paths = build_dataset_dir(st)
+    paths = build_dataset_dir(st, s)
     slug = cfg['dataset']
     status = kapi.dataset_status(slug)
     if status is None:
@@ -298,7 +301,9 @@ def launch_tasks(pc, s, slot, st, busy, busy_lid, budget_s):
     if pc.get('portfolio'):   # big session: best programs from the dataset's programs.csv (fresh ones embedded),
         ids = sorted(progs)    # lineage programs from its lineage_pool.jsonl
         extra.update({'ids': sorted({t['k'] for t in tasks}), 'lineages': {}, 'lineages_file': 'lineage_pool.jsonl',
-                      'ht_check': pc.get('ht_check', True), 'lin_rel': pc.get('lin_rel', 0.08)})
+                      'ht_check': pc.get('ht_check', True), 'lin_rel': pc.get('lin_rel', 0.08),
+                      'fresh_file': 'fresh_queue.json', 'pushed_at': time.time(),
+                      'fresh_engines': pc['portfolio'][0]['engines'] if 'fresh' in pc['portfolio'][0].get('order', []) else []})
         lins = {t['lid']: None for t in tasks if t.get('lid')}
     if pc.get('local'):
         return launch_local(pc, s, slot, st, ids, tasks, lins, fresh_used, tag, seed, extra, budget_s)

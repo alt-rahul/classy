@@ -166,3 +166,7 @@ Site local:
 - 2026-11-27 22:53:03 UTC fleet loop started (pid 3864)
 - 2026-11-27 22:53:06 UTC launched elf-t01 v1 [tasks_tpu/tpu]: 3543 tasks on 966 puzzles + 1135 lineages, budget 7.83 h, 38 fresh; arms {"build_tw@build": 1453, "rw_sa30L@fresh": 38, "rw_sa30L@lin": 568, "tw_live@conv": 762, "tw_live@mul": 117, "tw_spareL@fresh": 38, "tw_spareL@lin": 567} (112 KB)
 - 2026-11-27 22:53:08 UTC account batch CPU sessions 5/5 in use (casmi-r5-full2-s0,casmi-va-build-0,casmi-va-build-1,casmi-va-build-2,casmi-va-build-3); our slots 0/2; waiting
+- 2026-11-27 22:58:08 UTC fleet code changed, re-exec
+- 2026-11-27 22:58:08 UTC fleet loop started (pid 3864)
+- 2026-11-27 23:05:04 UTC coordinator: arm B (cons7 build + triwalk polish) measured locally +3..+16.5% over the frontier on top-z multiplicative/mixed puzzles (research/round7/sweep1.log); local arm-B pilot cancelled (local slot stays on tasks_local). elf-t01 keeps its embedded mix (tasks cannot be changed without losing the queued TPU slot); the next TPU sessions use A 60% / B 10% (top-z diversity probe) / C 30%.
+- 2026-11-27 23:06:24 UTC dataset versioned ograhulrajkumar/elf-compute with store total 127167 (57 files)
