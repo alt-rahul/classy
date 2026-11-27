@@ -42,3 +42,17 @@ m60 0003 0016 0088 0089 0106 0111.
 - Frontier recipe profile (40-bit 0010): most targets are T = x*y +- r with x, y 20-bit HUBS (reach 2-9, 0 private ops)
   and r a pool value: 2 private ops per target. Random pools never give such exact hits (probability ~1e-5 per target),
   so these hubs are the product of search, not of a construction rule. Exact products T = a*b: 2 per puzzle.
+- LNS with constructor repair (lns.py: destroy JC(G) for a random group or the reach set of a random hub, re-plan with
+  cons7 over the rest (no liveness) + schedule, accept ties and gains, RANDTIE 0.5 for diversity, triwalk 30 s every
+  8 moves), own lineage of scored_0412: 179 -> 177 in 29 moves / 6 min (the gain came from the polish after tie moves).
+  Without RANDTIE the ties rebuild identical cones (0-4 values differ from the input).
+- Recombination (recomb.py, coordinator request): union of the frontier (172) and our 177/179/181 programs for
+  scored_0412 = 339 values, 1648 recipes. Greedy shrink in random orders: 189-236 (200 orders, unbiased); biased toward
+  keeping frontier/popular values: 187-221. Greedy shrink on a union of DIFFERENT programs is far worse than either
+  parent (it locks in mixed derivations early). CP-SAT (es.solve, 60 s, frontier hint, ub 172): 172 feasible, bound 55.
+- LNS from the FRONTIER (the community recipe "re-plan part + short polish"):
+  * scored_0412 (172), ties only: 63 moves / 14 min: 38 ties, 25 worse (new = JC+1..+4), 0 gains; 7 polishes found nothing.
+  * scored_0010 (174), SA variant (SLACK 1, accept +1 with p 0.25 while within best+2): walks 174-176, every polish returns
+    to 174; after 80 moves the current program differs from the frontier in 23 values. 0 gains.
+  * Exact recombination of the frontier with 4 drifted 174-lineages (union 207 values, 928 recipes): CP-SAT OPTIMAL 174
+    (proved: no shorter program inside the union).

@@ -1,0 +1,170 @@
+scored_0010 start 174 frontier 174
+   0     7s G2 jc 9 new 10 -> cur 174 best 174 drift 0 
+   1    19s G3 jc 12 new 15 -> cur 174 best 174 drift 0 
+   2    40s G8 jc 20 new 21 -> cur 174 best 174 drift 0 
+   3    50s G4 jc 11 new 11 -> cur 174 best 174 drift 2 ACC
+   4    58s G3 jc 10 new 10 -> cur 174 best 174 drift 3 ACC
+   5    73s G4 jc 14 new 15 -> cur 174 best 174 drift 3 
+   6    87s G5 jc 13 new 13 -> cur 174 best 174 drift 3 ACC
+   7   134s G8 jc 17 new 17 -> cur 174 best 174 drift 4 ACC
+   8   148s G6 jc 16 new 16 -> cur 174 best 174 drift 5 ACC
+   9   163s G5 jc 13 new 14 -> cur 174 best 174 drift 5 
+  10   170s G3 jc 9 new 9 -> cur 174 best 174 drift 5 ACC
+  11   185s G5 jc 13 new 14 -> cur 174 best 174 drift 5 
+  12   191s G6 jc 7 new 7 -> cur 174 best 174 drift 5 ACC
+  13   205s G5 jc 13 new 14 -> cur 175 best 174 drift 6 UP
+  14   238s G7 jc 28 new 30 -> cur 175 best 174 drift 6 
+  15   284s G8 jc 15 new 16 -> cur 176 best 174 drift 13 UP
+  16   296s G3 jc 12 new 15 -> cur 176 best 174 drift 13 
+  17   301s G2 jc 8 new 8 -> cur 176 best 174 drift 9 ACC
+  18   310s G6 jc 10 new 10 -> cur 176 best 174 drift 11 ACC
+  19   318s G3 jc 10 new 10 -> cur 176 best 174 drift 11 ACC
+  20   344s G8 jc 22 new 24 -> cur 176 best 174 drift 11 
+  21   392s G9 jc 34 new 38 -> cur 176 best 174 drift 11 
+  22   400s G8 jc 10 new 10 -> cur 176 best 174 drift 10 ACC
+  23   441s G6 jc 14 new 14 -> cur 174 best 174 drift 13 ACC polish 176->174
+  24   452s G8 jc 13 new 13 -> cur 174 best 174 drift 13 ACC
+  25   460s G4 jc 8 new 8 -> cur 174 best 174 drift 11 ACC
+  26   474s G6 jc 14 new 14 -> cur 174 best 174 drift 11 ACC
+  27   479s G2 jc 6 new 6 -> cur 174 best 174 drift 11 ACC
+  28   485s G2 jc 7 new 8 -> cur 175 best 174 drift 14 UP
+  29   492s G2 jc 7 new 8 -> cur 175 best 174 drift 14 
+  30   537s G10 jc 38 new 41 -> cur 175 best 174 drift 14 
+  31   572s G2 jc 7 new 7 -> cur 174 best 174 drift 9 ACC polish 175->174
+  32   581s G4 jc 13 new 13 -> cur 174 best 174 drift 9 ACC
+  33   586s G2 jc 4 new 4 -> cur 174 best 174 drift 9 ACC
+  34   590s G3 jc 4 new 4 -> cur 174 best 174 drift 9 ACC
+  35   595s G2 jc 7 new 8 -> cur 174 best 174 drift 9 
+  36   600s G2 jc 4 new 5 -> cur 174 best 174 drift 9 
+  37   610s G6 jc 13 new 13 -> cur 174 best 174 drift 9 ACC
+  38   630s G5 jc 16 new 18 -> cur 174 best 174 drift 9 
+  39   676s G5 jc 13 new 14 -> cur 174 best 174 drift 9 
+  40   689s G5 jc 13 new 13 -> cur 174 best 174 drift 9 ACC
+  41   695s G4 jc 7 new 7 -> cur 174 best 174 drift 9 ACC
+  42   705s G4 jc 10 new 11 -> cur 174 best 174 drift 9 
+  43   710s G2 jc 6 new 6 -> cur 174 best 174 drift 9 ACC
+  44   719s G4 jc 12 new 12 -> cur 174 best 174 drift 9 ACC
+  45   727s G2 jc 9 new 10 -> cur 174 best 174 drift 9 
+  46   736s G4 jc 10 new 10 -> cur 174 best 174 drift 11 ACC
+  47   786s G6 jc 16 new 17 -> cur 174 best 174 drift 18 UP polish 175->174
+  48   792s G3 jc 6 new 6 -> cur 174 best 174 drift 17 ACC
+  49   805s G6 jc 16 new 16 -> cur 174 best 174 drift 17 ACC
+  50   810s G2 jc 6 new 6 -> cur 174 best 174 drift 17 ACC
+  51   816s G2 jc 4 new 5 -> cur 174 best 174 drift 17 
+  52   825s G4 jc 7 new 7 -> cur 174 best 174 drift 17 ACC
+  53   847s G8 jc 22 new 23 -> cur 174 best 174 drift 17 
+  54   867s G8 jc 18 new 19 -> cur 174 best 174 drift 17 
+  55   903s G2 jc 7 new 7 -> cur 174 best 174 drift 17 ACC
+  56   910s G4 jc 8 new 8 -> cur 174 best 174 drift 17 ACC
+  57   914s G3 jc 5 new 5 -> cur 174 best 174 drift 16 ACC
+  58   921s G3 jc 7 new 8 -> cur 174 best 174 drift 16 
+  59   927s G3 jc 8 new 8 -> cur 174 best 174 drift 17 ACC
+  60   941s G4 jc 14 new 15 -> cur 174 best 174 drift 17 
+  61   945s G3 jc 6 new 6 -> cur 174 best 174 drift 17 ACC
+  62   959s G8 jc 19 new 19 -> cur 174 best 174 drift 17 ACC
+  63   994s G2 jc 6 new 6 -> cur 174 best 174 drift 17 ACC
+  64  1005s G6 jc 16 new 16 -> cur 174 best 174 drift 18 ACC
+  65  1010s G2 jc 4 new 5 -> cur 175 best 174 drift 21 UP
+  66  1016s G6 jc 8 new 8 -> cur 175 best 174 drift 21 ACC
+  67  1024s G6 jc 11 new 11 -> cur 175 best 174 drift 21 ACC
+  68  1030s G3 jc 5 new 5 -> cur 175 best 174 drift 21 ACC
+  69  1045s G5 jc 14 new 14 -> cur 175 best 174 drift 21 ACC
+  70  1054s G8 jc 9 new 9 -> cur 175 best 174 drift 20 ACC
+  71  1090s G4 jc 6 new 6 -> cur 174 best 174 drift 15 ACC polish 175->174
+  72  1107s G8 jc 16 new 16 -> cur 174 best 174 drift 15 ACC
+  73  1115s G6 jc 10 new 10 -> cur 174 best 174 drift 16 ACC
+  74  1127s G8 jc 15 new 15 -> cur 174 best 174 drift 16 ACC
+  75  1144s G8 jc 19 new 19 -> cur 174 best 174 drift 16 ACC
+  76  1158s G5 jc 13 new 14 -> cur 174 best 174 drift 16 
+  77  1173s G6 jc 13 new 14 -> cur 174 best 174 drift 16 
+  78  1183s G3 jc 13 new 14 -> cur 175 best 174 drift 23 UP
+  79  1219s G4 jc 7 new 7 -> cur 175 best 174 drift 23 ACC
+  80  1225s G3 jc 7 new 9 -> cur 175 best 174 drift 23 
+  81  1231s G4 jc 5 new 5 -> cur 175 best 174 drift 23 ACC
+  82  1236s G2 jc 6 new 6 -> cur 175 best 174 drift 23 ACC
+  83  1342s G6 jc 8 new 8 -> cur 175 best 174 drift 22 ACC
+  84  1363s G8 jc 22 new 22 -> cur 175 best 174 drift 21 ACC
+  85  1373s G4 jc 11 new 11 -> cur 175 best 174 drift 20 ACC
+  86  1393s G8 jc 19 new 20 -> cur 175 best 174 drift 20 
+  87  1444s G6 jc 18 new 19 -> cur 175 best 174 drift 23 UP polish 176->175
+  88  1452s G2 jc 7 new 8 -> cur 176 best 174 drift 27 UP
+  89  1457s G2 jc 7 new 7 -> cur 176 best 174 drift 28 ACC
+  90  1472s G4 jc 17 new 18 -> cur 177 best 174 drift 30 UP
+  91  1477s G4 jc 6 new 6 -> cur 177 best 174 drift 29 ACC
+  92  1483s G2 jc 8 new 8 -> cur 177 best 174 drift 30 ACC
+  93  1494s G3 jc 9 new 9 -> cur 177 best 174 drift 29 ACC
+  94  1499s G2 jc 6 new 6 -> cur 177 best 174 drift 29 ACC
+  95  1538s G3 jc 12 new 12 -> cur 176 best 174 drift 27 ACC polish 177->176
+  96  1549s G6 jc 10 new 10 -> cur 176 best 174 drift 26 ACC
+  97  1555s G4 jc 6 new 6 -> cur 176 best 174 drift 27 ACC
+  98  1562s G3 jc 5 new 5 -> cur 176 best 174 drift 27 ACC
+  99  1575s G6 jc 12 new 14 -> cur 176 best 174 drift 27 
+ 100  1580s G2 jc 4 new 5 -> cur 177 best 174 drift 30 UP
+ 101  1589s G4 jc 8 new 8 -> cur 177 best 174 drift 30 ACC
+ 102  1601s G3 jc 12 new 14 -> cur 177 best 174 drift 30 
+ 103  1639s G6 jc 7 new 7 -> cur 176 best 174 drift 29 ACC polish 177->176
+ 104  1654s G4 jc 16 new 17 -> cur 176 best 174 drift 29 
+ 105  1664s G6 jc 11 new 11 -> cur 176 best 174 drift 28 ACC
+ 106  1673s G4 jc 12 new 12 -> cur 176 best 174 drift 29 ACC
+ 107  1679s G3 jc 7 new 7 -> cur 176 best 174 drift 29 ACC
+ 108  1690s G6 jc 13 new 13 -> cur 176 best 174 drift 30 ACC
+ 109  1694s G2 jc 7 new 7 -> cur 176 best 174 drift 29 ACC
+ 110  1700s G2 jc 6 new 8 -> cur 176 best 174 drift 29 
+ 111  1764s G8 jc 32 new 33 -> cur 175 best 174 drift 26  polish 176->175
+ 112  1769s G2 jc 7 new 7 -> cur 175 best 174 drift 26 ACC
+ 113  1780s G6 jc 15 new 16 -> cur 175 best 174 drift 26 
+ 114  1791s G4 jc 15 new 15 -> cur 175 best 174 drift 26 ACC
+ 115  1798s G4 jc 8 new 8 -> cur 175 best 174 drift 26 ACC
+ 116  1802s G2 jc 5 new 5 -> cur 175 best 174 drift 27 ACC
+ 117  1808s G2 jc 4 new 5 -> cur 175 best 174 drift 27 
+ 118  1815s G3 jc 9 new 10 -> cur 175 best 174 drift 27 
+ 119  1850s G4 jc 6 new 6 -> cur 175 best 174 drift 27 ACC
+ 120  1852s G3 jc 3 new 3 -> cur 175 best 174 drift 27 ACC
+ 121  1874s G6 jc 21 new 24 -> cur 175 best 174 drift 27 
+ 122  1886s G6 jc 17 new 17 -> cur 175 best 174 drift 27 ACC
+ 123  1889s G4 jc 1 new 1 -> cur 175 best 174 drift 27 ACC
+ 124  1894s G3 jc 9 new 9 -> cur 175 best 174 drift 27 ACC
+ 125  1925s G7 jc 28 new 31 -> cur 175 best 174 drift 27 
+ 126  1944s G6 jc 19 new 22 -> cur 175 best 174 drift 27 
+ 127  1992s G8 jc 20 new 20 -> cur 175 best 174 drift 27 ACC
+ 128  2003s G4 jc 11 new 11 -> cur 175 best 174 drift 26 ACC
+ 129  2009s G2 jc 7 new 8 -> cur 175 best 174 drift 26 
+ 130  2018s G4 jc 12 new 12 -> cur 175 best 174 drift 27 ACC
+ 131  2025s G3 jc 10 new 10 -> cur 175 best 174 drift 27 ACC
+ 132  2041s G4 jc 17 new 20 -> cur 175 best 174 drift 27 
+ 133  2045s G2 jc 4 new 4 -> cur 175 best 174 drift 27 ACC
+ 134  2055s G6 jc 12 new 12 -> cur 175 best 174 drift 27 ACC
+ 135  2106s G6 jc 20 new 22 -> cur 175 best 174 drift 27 
+ 136  2111s G2 jc 7 new 7 -> cur 175 best 174 drift 27 ACC
+ 137  2129s G8 jc 22 new 23 -> cur 176 best 174 drift 28 UP
+ 138  2136s G6 jc 5 new 5 -> cur 176 best 174 drift 28 ACC
+ 139  2150s G4 jc 16 new 16 -> cur 176 best 174 drift 27 ACC
+ 140  2156s G4 jc 9 new 9 -> cur 176 best 174 drift 27 ACC
+ 141  2161s G2 jc 7 new 7 -> cur 176 best 174 drift 27 ACC
+ 142  2167s G4 jc 8 new 8 -> cur 176 best 174 drift 27 ACC
+ 143  2216s G5 jc 19 new 20 -> cur 175 best 174 drift 25  polish 176->175
+ 144  2222s G2 jc 8 new 8 -> cur 175 best 174 drift 25 ACC
+ 145  2226s G2 jc 5 new 5 -> cur 175 best 174 drift 25 ACC
+ 146  2232s G3 jc 9 new 9 -> cur 175 best 174 drift 25 ACC
+ 147  2238s G2 jc 7 new 8 -> cur 176 best 174 drift 28 UP
+ 148  2250s G4 jc 14 new 16 -> cur 176 best 174 drift 28 
+ 149  2256s G3 jc 7 new 7 -> cur 176 best 174 drift 28 ACC
+ 150  2258s G3 jc 3 new 3 -> cur 176 best 174 drift 28 ACC
+ 151  2295s G4 jc 10 new 10 -> cur 175 best 174 drift 29 ACC polish 176->175
+ 152  2314s G8 jc 23 new 23 -> cur 175 best 174 drift 29 ACC
+ 153  2320s G3 jc 6 new 6 -> cur 175 best 174 drift 29 ACC
+ 154  2324s G2 jc 6 new 7 -> cur 175 best 174 drift 29 
+ 155  2339s G4 jc 14 new 16 -> cur 175 best 174 drift 29 
+ 156  2343s G3 jc 4 new 4 -> cur 175 best 174 drift 29 ACC
+ 157  2352s G3 jc 12 new 12 -> cur 175 best 174 drift 28 ACC
+ 158  2362s G4 jc 13 new 13 -> cur 175 best 174 drift 29 ACC
+ 159  2398s G3 jc 7 new 7 -> cur 175 best 174 drift 29 ACC
+ 160  2409s G6 jc 12 new 12 -> cur 175 best 174 drift 29 ACC
+ 161  2423s G6 jc 15 new 17 -> cur 175 best 174 drift 29 
+ 162  2446s G5 jc 21 new 23 -> cur 175 best 174 drift 29 
+ 163  2453s G4 jc 9 new 9 -> cur 175 best 174 drift 29 ACC
+ 164  2463s G6 jc 13 new 13 -> cur 175 best 174 drift 30 ACC
+ 165  2465s G3 jc 3 new 3 -> cur 175 best 174 drift 30 ACC
+ 166  2478s G6 jc 19 new 19 -> cur 175 best 174 drift 30 ACC
+ 167  2515s G4 jc 7 new 7 -> cur 175 best 174 drift 30 ACC
+ 168  2524s G3 jc 9 new 10 -> cur 175 best 174 drift 30 

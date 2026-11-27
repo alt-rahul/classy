@@ -12,6 +12,7 @@ else:
         r=json.loads(ln)
         if r['k']==pid and (cur is None or len(r['p'])<len(cur)): cur=r['p']
 F=frontier(pid)[1]; print(pid,'start',len(cur),'frontier',F,flush=True); t00=time.time()
+best_len=len(cur); best_prog=cur; fvals=set(v for _,_,_,v in values(p,frontier(pid)[0]))
 T=[t for t in p.targets if t not in p.sv]
 for it in range(iters):
     nodes,order=dag(p,cur); R=reach(p,nodes)
@@ -22,12 +23,16 @@ for it in range(iters):
     else: G=rnd.sample(T,s)
     res,pr=run_group(pid,G,extra,seed=it+1,prog=cur)
     acc=''
-    if pr and len(pr)<=len(cur):
-        acc='ACC' if len(pr)==len(cur) else 'IMPROVED'
+    pacc=float(os.environ.get('PACC','0'))
+    if pr and (len(pr)<=len(cur) or (len(pr)==len(cur)+1 and len(cur)<=best_len+2 and rnd.random()<pacc)):
+        acc='ACC' if len(pr)==len(cur) else 'IMPROVED' if len(pr)<len(cur) else 'UP'
         cur=pr
+    if len(cur)<best_len: best_len=len(cur); best_prog=cur
     if pe and (it+1)%pe==0:
         pp=polish(p,cur,secs=30,seed=it); 
         if len(pp)<len(cur): acc+=' polish %d->%d'%(len(cur),len(pp)); cur=pp
-    print('%4d %5.0fs G%d jc %s new %s -> cur %d %s'%(it,time.time()-t00,len(G),res.get('jc'),res.get('new'),len(cur),acc),flush=True)
+    drift=len(set(v for _,_,_,v in values(p,cur))-fvals)
+    print('%4d %5.0fs G%d jc %s new %s -> cur %d best %d drift %d %s'%(it,time.time()-t00,len(G),res.get('jc'),res.get('new'),len(cur),best_len,drift,acc),flush=True)
     if acc and 'IMPROVED' in acc or 'polish' in acc: lineage(pid,cur,'lns')
     if len(cur)<F and maybe_store(pid,cur): print('STORED',len(cur),flush=True)
+    if (it+1)%10==0: json.dump(cur,open('lns_state_%s.json'%pid,'w'))
