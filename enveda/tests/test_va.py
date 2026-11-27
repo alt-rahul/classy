@@ -295,3 +295,46 @@ def test_window_formulas_no_oracle():
     f = va.window_formulas(["OC(=O)c1ccc(O)cc1O"], 182.0579, Config())   # C7H6O4 + 2 x CH2
     assert "C9H10O4" in f and all(isinstance(x, str) for x in f)
     assert va.window_formulas(["not a smiles"], 182.0579) == []
+
+
+def test_cell_pool_masks(monkeypatch):
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import build_va
+
+    # one molecule; truth TAAA (DB row), seeds S0 (truth itself) and S1 (allowed)
+    W = pd.DataFrame({
+        "set": "NP-TIMS", "molecule_id": "m1", "scope": "all", "query_mass": 200.0,
+        "ik14": ["TAAAAAAAAAAAAA", "NEARAAAAAAAAAA", "VAOKAAAAAAAAAA", "VASDAAAAAAAAAA", "TAAAAAAAAAAAAA"],
+        "smiles": ["C", "C", "C", "C", "C"], "tier": ["np", "pubchem", "va", "va", "va"],
+        "is_truth": [True, False, False, False, True], "from_hit": [False, False, False, False, True],
+        "hit_seeds": ["", "", "", "", "0;1"], "tan_truth": [1.0, 0.8, 0.3, 0.4, 1.0],
+        "va_seed_ik14": [None, None, "S1AAAAAAAAAAAA", "TAAAAAAAAAAAAA", None],
+        "va_n_seeds": [np.nan, np.nan, 1, 1, np.nan], "an_tan": [np.zeros(0, np.uint8)] * 5,
+    })
+    for c in ("va_seed_id", "va_rule", "va_n_pairs", "va_rule_np_rate", "va_seed_np_row", "va_seed_mass",
+              "va_seed_n_spectra", "va_seed_sid_count", "va_seed_pubmed_count", "va_seed_np_likeness"):
+        W[c] = np.nan
+    for c in ("va_rule_name", "va_seed_tier", "va_seed_in_train"):
+        W[c] = None
+    mols = pd.DataFrame({"molecule_id": ["m1"], "mkey": ["TAAAAAAAAAAAAA"], "ik14": ["TAAAAAAAAAAAAA"],
+                         "truth_ik14": ["TAAAAAAAAAAAAA"]})
+    seeds = pd.DataFrame({"seed_id": [0, 1], "ik14": ["TAAAAAAAAAAAAA", "S1AAAAAAAAAAAA"], "pri": [0, 1],
+                          "source": ["np", "train"], "np_row": [0, -1], "mono_mass": [200.0, 186.0],
+                          "in_train": [True, True], "n_spectra": [1, 2], "sid_count": [5, -1],
+                          "pubmed_count": [-1, 3], "np_likeness": [0.5, 0.1]}).set_index("seed_id", drop=False)
+    hits = pd.DataFrame({"seed_id": [0, 1], "ik14": ["TAAAAAAAAAAAAA"] * 2, "rule": [3, 5]})
+    analogs = pd.DataFrame(columns=["molecule_id", "hit_rank", "ik14", "smiles", "sim"])
+    monkeypatch.setattr(build_va, "_cell_exclusions",
+                        lambda m, cell: {"m1": frozenset() if cell.startswith("C2") else frozenset({"TAAAAAAAAAAAAA"})})
+    cfg = Config()
+    p3 = build_va.cell_pool(W, mols, analogs, seeds, hits, np.zeros(107), "C3h", cfg)
+    assert set(zip(p3["tier"], p3["ik14"])) == {("va", "VAOKAAAAAAAAAA"), ("va", "TAAAAAAAAAAAAA")}
+    t = p3[p3["is_truth"]].iloc[0]
+    assert t["va_seed_id"] == 1 and t["va_rule"] == 5 and t["va_n_seeds"] == 1 and t["va_seed_tier"] == "train"
+    pe = build_va.cell_pool(W, mols, analogs, seeds, hits, np.zeros(107), "C3e", cfg)
+    assert ("pubchem", "NEARAAAAAAAAAA") in set(zip(pe["tier"], pe["ik14"]))   # C3e keeps near neighbours
+    p2 = build_va.cell_pool(W, mols, analogs, seeds, hits, np.zeros(107), "C2", cfg)
+    assert set(p2["tier"]) == {"va"} and not p2["is_truth"].any() and len(p2) == 2

@@ -368,8 +368,11 @@ def _a2_merge():
     if not st['changed_lists']:
         st['status'] = 'no list changed: fork submission kept'
         return
+    tmp = _A2_WORK / 'submission.csv.a2_tmp'          # /tmp is another filesystem: stage next to the target
+    _a2_shutil.copyfile(out, tmp)
+    assert tmp.read_bytes() == out.read_bytes(), 'staged copy differs'
     (_A2_WORK / 'submission_pre_a2.csv').write_bytes(before)
-    _a2_os.replace(out, sub)
+    _a2_os.replace(tmp, sub)
     st['status'] = 'applied'
 
 
@@ -653,9 +656,7 @@ def write(a: argparse.Namespace, own: str, check: bool) -> tuple[Path, dict, dic
     for bad in ("/home/", "/root/"):
         if bad in "".join(_src(c) for c in nb["cells"][-4:]):
             kc.die(f"appended cells would contain a local path ({bad})")
-    if "—" in text[-200000:]:
-        pass  # the fork's own cells may contain em-dashes; ours must not (checked below)
-    if any("—" in _src(c) for c in nb["cells"][-4:]):
+    if any("\u2014" in _src(c) for c in nb["cells"][-4:]):   # the fork's own cells may have them
         kc.die("appended cells contain an em-dash")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     path = OUT_DIR / f"{SLUG}.ipynb"
