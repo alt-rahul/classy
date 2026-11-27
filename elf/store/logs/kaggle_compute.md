@@ -105,3 +105,6 @@ engines on shards of our store; a local loop harvests their outputs and merges t
 - 2026-11-27 19:29:00 UTC fleet code changed, re-exec
 - 2026-11-27 19:29:00 UTC fleet loop started (pid 3864)
 - 2026-11-27 19:29:18 UTC user decision (via coordinator): Santa capped at 2 Kaggle batch CPU slots (max_kernels 2), launched only when the whole account has a free batch session (account_cpu_sessions counts every running/queued CPU kernel of the account, ours and casmi's); casmi kernels are never touched; TPU only after asking. STOP_LAUNCH removed. Local slot (2 cores) keeps running tw_spare / rw_setwalk30 / rw_sa30 on fresh + conv_mul.
+- 2026-11-27 19:34:00 UTC fleet code changed, re-exec
+- 2026-11-27 19:34:00 UTC fleet loop started (pid 3864)
+- 2026-11-27 19:34:06 UTC account batch CPU sessions 5/5 in use (casmi-enc-win-0,casmi-va-build-0,casmi-va-build-1,casmi-va-build-2,casmi-va-build-3); our slots 0/2; waiting

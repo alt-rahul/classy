@@ -38,3 +38,6 @@
 - 2026-11-27 19:08:59 UTC launched local-01 (local, 2 cores, pid 4169) [tasks_local]: 32 tasks on 21 puzzles, budget 3.00 h, 11 fresh; arms {"rw_sa30@conv_mul": 1, "rw_sa30@fresh": 7, "rw_setwalk30@conv_mul": 3, "rw_setwalk30@fresh": 7, "tw_spare@conv_mul": 6, "tw_spare@fresh": 8}
 - 2026-11-27 19:29:00 UTC fleet code changed, re-exec
 - 2026-11-27 19:29:00 UTC fleet loop started (pid 3864)
+- 2026-11-27 19:34:00 UTC fleet code changed, re-exec
+- 2026-11-27 19:34:00 UTC fleet loop started (pid 3864)
+- 2026-11-27 19:34:06 UTC account batch CPU sessions 5/5 in use (casmi-enc-win-0,casmi-va-build-0,casmi-va-build-1,casmi-va-build-2,casmi-va-build-3); our slots 0/2; waiting
