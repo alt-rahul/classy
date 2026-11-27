@@ -183,18 +183,20 @@ def build_tasks(cfg, s, st, P, busy_k, busy_lid, budget_s, rng=None):
         live = [(e, q) for e, q in rest if queues[q]]
         if not live: break
         e, q = max(live, key=lambda a: sample_rate(s, '%s@%s' % a, a0, h0, rng))
-        if q == 'lin':
-            r = queues[q].pop(0)
-            tasks.append({'k': r['k'], 'q': 'lin', 'e': e, 'secs': secs_of(e), 'lid': r['lid']})
-            lineages[r['lid']] = {'k': r['k'], 'p': r['p']}
-        else:
-            k = queues[q].pop(0)
-            if k in taken_k: continue
-            taken_k.add(k)
-            for qq in ('conv', 'conv_mul'):
-                if qq != q and k in queues[qq]: queues[qq].remove(k)
-            tasks.append({'k': k, 'q': q, 'e': e, 'secs': secs_of(e)})
-        used += secs_of(e)
+        chunk = 0.0   # one pick buys about chunk_s CPU-seconds of the arm (several tasks for a short engine)
+        while chunk < float(cfg.get('chunk_s', 900)) * 0.99 and queues[q] and len(tasks) < max_tasks:
+            if q == 'lin':
+                r = queues[q].pop(0)
+                tasks.append({'k': r['k'], 'q': 'lin', 'e': e, 'secs': secs_of(e), 'lid': r['lid']})
+                lineages[r['lid']] = {'k': r['k'], 'p': r['p']}
+            else:
+                k = queues[q].pop(0)
+                if k in taken_k: continue
+                taken_k.add(k)
+                for qq in ('conv', 'conv_mul'):
+                    if qq != q and k in queues[qq]: queues[qq].remove(k)
+                tasks.append({'k': k, 'q': q, 'e': e, 'secs': secs_of(e)})
+            used += secs_of(e); chunk += secs_of(e)
     progs = {t['k']: st[t['k']]['prog'] for t in tasks}
     return tasks, progs, lineages, fresh_used
 
