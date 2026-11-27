@@ -114,3 +114,5 @@ engines on shards of our store; a local loop harvests their outputs and merges t
 - 2026-11-27 19:49:18 UTC fleet loop started (pid 3864)
 - 2026-11-27 19:49:18 UTC fresh: 6 puzzles changed since last look (scored_0178,scored_0276,scored_0374,scored_0383,scored_0609,scored_0649); fresh queue now 24
 - 2026-11-27 19:49:24 UTC account batch CPU sessions 5/5 in use (casmi-enc-win-0,casmi-va-build-0,casmi-va-build-1,casmi-va-build-2,casmi-va-build-3); our slots 0/2; waiting
+- 2026-11-27 19:54:24 UTC fleet code changed, re-exec
+- 2026-11-27 19:54:24 UTC fleet loop started (pid 3864)

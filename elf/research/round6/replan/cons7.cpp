@@ -262,7 +262,7 @@ int main(int argc, char** argv) {
             int cap = min(gmin - 1, CMAXN);
             for (size_t ti = 0; ti < S.rem.size(); ti++) { int m = enumT(S.rem[ti], d, cap, nullptr, nullptr, NEST); if (m < tmin[ti]) tmin[ti] = m; if (m < gmin) { gmin = m; nestUsed = 1; cap = min(cap, look ? gmin + delta : gmin); } }
         }
-        if (getenv("DBGT")) { fprintf(stderr, "TMIN"); for (size_t ti = 0; ti < S.rem.size(); ti++) fprintf(stderr, " %llu:%d", S.rem[ti], tmin[ti]); fprintf(stderr, " dict %zu levels %d pool %zu\n", d.e.size(), d.levels, S.pool.size()); }
+        if (getenv("DBGT")) { fprintf(stderr, "TMIN"); for (size_t ti = 0; ti < S.rem.size(); ti++) fprintf(stderr, " %llu:%d", S.rem[ti], tmin[ti]); fprintf(stderr, " dict %zu levels %d pool %zu\n", d.e.size(), d.levels, S.pool.size());  if (getenv("DBGP")) { fprintf(stderr, "POOL"); for (u64 v : S.pool) fprintf(stderr, " %llu", v); fprintf(stderr, "\n"); } }
         if (gmin == 99) { // fallback: one more level, last level restricted to values below 8*BIG
             int lv = d.levels + 1; vector<u64> pl = S.pool; if (pl.size() > 60) pl.resize(60);
             buildDict(pl, d, lv, lv, 2000000000, BIG << 3); cm = 2 + 3 * lv;
