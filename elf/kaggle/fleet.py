@@ -555,6 +555,12 @@ def harvest_tasks(cfg, s, slot, sl, status, dest, names, stats, P):
         t['lin_gain'] += v.get('lin_gain', 0); t['kernels'] += 1; cpu += v.get('cpu_s', 0.0)
     for a, m in merged_arm.items():
         queues.arm_stats(s, a)['merged'] += m
+    # per-site totals as well (a local core-hour is a full core; a Kaggle vCPU-hour is a hyperthread, about 0.6 core)
+    site = s.setdefault('arms_site', {}).setdefault('local' if sl.get('local') else (sl.get('accelerator') or 'kaggle'), {})
+    for a, v in (stats.get('arms') or {}).items():
+        t = site.setdefault(a, {'runs': 0, 'cpu_s': 0.0, 'kgain': 0, 'merged': 0.0, 'lin_gain': 0, 'kernels': 0})
+        t['runs'] += v.get('runs', 0); t['cpu_s'] += v.get('cpu_s', 0.0); t['kgain'] += v.get('gain', 0)
+        t['lin_gain'] += v.get('lin_gain', 0); t['kernels'] += 1; t['merged'] += merged_arm.get(a, 0.0)
     cov2 = s.setdefault('cov2', {})
     for k, sec in (stats.get('spent_s') or {}).items():
         cov2[k] = cov2.get(k, 0.0) + float(sec)
@@ -597,7 +603,58 @@ def write_arms_table(s, force=False):
     if not force and time.time() - s.get('table_at', 0) < 3600: return
     s['table_at'] = time.time()
     with open(LOG, 'a') as f:
-        f.write('\n#### Arms at %s UTC (store %d)\n%s\n\n' % (now(), store_total(load_store()), queues.arms_table(s)))
+        f.write('\n#### Arms at %s UTC (store %d), all sites\n%s\n' % (now(), store_total(load_store()), queues.arms_table(s)))
+        for site, arms in sorted(s.get('arms_site', {}).items()):
+            f.write('\nSite %s:\n%s\n' % (site, queues.arms_table({'arms': arms})))
+        f.write('\n')
+
+
+def account_cpu_sessions(s):
+    """Running / queued batch CPU kernels on the whole Kaggle account (ours and other projects'), by checking every
+    kernel run in the last 13 h. Accelerator kernels (GPU / TPU, from their metadata) have their own limits and are not
+    counted. A kernel whose metadata cannot be read counts as CPU. Returns (count, slugs) or (None, error)."""
+    import datetime
+    try:
+        ks = kapi.list_my_kernels()
+    except kapi.KaggleError as e:
+        return None, str(e)[:200]
+    meta = s.setdefault('kmeta', {})
+    cutoff = time.time() - 13 * 3600
+    slugs = {}
+    for k in ks or []:
+        ref = k.get('ref') or ''
+        slug = ref.split('/')[-1]
+        if not slug or ref.split('/')[0] != kapi.OWNER:
+            continue
+        try:
+            t = datetime.datetime.fromisoformat(k.get('lastRunTime', '').replace('Z', '+00:00')).timestamp()
+        except ValueError:
+            t = time.time()
+        if t >= cutoff:
+            slugs[slug] = k.get('lastRunTime', '')
+    for slot, sl in s['slots'].items():   # our own pushes that the listing may not show yet
+        if sl.get('state') in ('pushed', 'queued', 'running') and not sl.get('local'):
+            slugs.setdefault(slot, 'ours-%s' % sl.get('version'))
+    n, names = 0, []
+    for slug, when in sorted(slugs.items()):
+        try:
+            stt = kapi.kernel_status(slug).get('status')
+        except kapi.KaggleError:
+            stt = 'unknown'
+        if stt not in ('running', 'queued', 'unknown'):
+            continue
+        key = '%s@%s' % (slug, when)
+        if key not in meta:
+            try:
+                d = kapi.call('GET', '/kernels/pull?userName=%s&kernelSlug=%s' % (kapi.OWNER, slug)).get('metadata', {})
+                meta[key] = 'tpu' if d.get('enableTpu') else 'gpu' if d.get('enableGpu') else 'cpu'
+            except kapi.KaggleError:
+                meta[key] = 'cpu?'
+        if meta[key].startswith('cpu'):
+            n += 1; names.append(slug)
+    if len(meta) > 400:
+        for key in list(meta)[:len(meta) - 300]: meta.pop(key)
+    return n, names
 
 
 def cmd_poll():
@@ -671,6 +728,20 @@ def cmd_poll():
     if os.path.exists(os.path.join(HERE, 'STOP_LAUNCH')):
         return s
     nslots = int(cfg['max_kernels'])
+    ours = sum(1 for sl in s['slots'].values() if sl.get('state') in ('pushed', 'queued', 'running')
+               and not sl.get('local') and not sl.get('accelerator'))
+    if ours >= nslots:
+        return s
+    n_acc, names = account_cpu_sessions(s)
+    cap = int(cfg.get('account_cpu_sessions', 5))
+    if n_acc is None:
+        mlog('account session count failed (%s); no launch this cycle' % names); return s
+    room = min(nslots - ours, cap - n_acc)
+    if room <= 0:
+        if s.get('last_full_log', 0) < time.time() - 3600:
+            mlog('account batch CPU sessions %d/%d in use (%s); our slots %d/%d; waiting' % (n_acc, cap, ','.join(names), ours, nslots))
+            s['last_full_log'] = time.time()
+        return s
     free = []
     for i in range(1, nslots + 1):
         slot = '%s%02d' % (cfg['slot_prefix'], i)
@@ -683,6 +754,7 @@ def cmd_poll():
             if time.time() - sl.get('at', 0) < wait:
                 continue
         free.append(slot)
+    free = free[:room]
     # several free slots at once (a fresh start): stagger the budgets over [budget_min, budget_max] so that later
     # relaunches spread out and a slot frees up about every hour for the fresh queue
     b0, b1 = float(cfg.get('budget_min_s', cfg['budget_s'])), float(cfg.get('budget_max_s', cfg['budget_s']))
