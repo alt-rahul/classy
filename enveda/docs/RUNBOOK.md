@@ -41,3 +41,11 @@ Rules that bite:
 - Validate and fit rankers on NP-like structures only (enveda-np-examples masks first); random synthetic timsTOF holdouts mis-rank pipelines.
 - Never prune the pool by a library-similarity signal before ranking.
 - Public board is about 125 molecules: differences under 0.01 are noise.
+
+## Standing orders update (2026-11-27)
+
+- Use Fable agents sparingly (expensive): only for genuinely hard design questions. Opus agents implement.
+- No trivial submissions: submit only when the expected board score beats our best board score (or when a submission is needed to validate the LB proxy on a new component class).
+- Pivot rule: anything that, after testing, improves the LB proxy P(A) by less than +0.010 is "not working": keep it switchable but off, and pivot effort elsewhere.
+- Use every resource: Kaggle notebooks (public code, datasets), Kaggle CPU/GPU kernels, the web (papers, GitHub, public team logs), external data allowed by the host.
+- Board state 2026-11-27: top 0.562; public notebooks about 0.509-0.515. Ours: fork 0.495, own pipeline b1 0.207 (proxy predicted 0.204: local validation trusted).
