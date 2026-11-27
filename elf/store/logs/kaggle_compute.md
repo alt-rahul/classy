@@ -170,3 +170,28 @@ Site local:
 - 2026-11-27 22:58:08 UTC fleet loop started (pid 3864)
 - 2026-11-27 23:05:04 UTC coordinator: arm B (cons7 build + triwalk polish) measured locally +3..+16.5% over the frontier on top-z multiplicative/mixed puzzles (research/round7/sweep1.log); local arm-B pilot cancelled (local slot stays on tasks_local). elf-t01 keeps its embedded mix (tasks cannot be changed without losing the queued TPU slot); the next TPU sessions use A 60% / B 10% (top-z diversity probe) / C 30%.
 - 2026-11-27 23:06:24 UTC dataset versioned ograhulrajkumar/elf-compute with store total 127167 (57 files)
+- 2026-11-27 23:08:13 UTC fleet code changed, re-exec
+- 2026-11-27 23:08:13 UTC fleet loop started (pid 3864)
+
+#### Arms at 2026-11-27 23:13:16 UTC (store 127167), all sites
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| rw_sa30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_sa30 | fresh | 1 | 1.8 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | fresh | 1 | 1.8 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_mul | 1 | 0.6 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 1 | 1.3 | 0.0 | 0.00 | 0 | 0 |
+| all | all | | 6.0 | 0.0 | 0.00 | | |
+
+Site local:
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| rw_sa30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_sa30 | fresh | 1 | 1.8 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | fresh | 1 | 1.8 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_mul | 1 | 0.6 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 1 | 1.3 | 0.0 | 0.00 | 0 | 0 |
+| all | all | | 6.0 | 0.0 | 0.00 | | |
+
