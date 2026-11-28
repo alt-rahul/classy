@@ -7,29 +7,39 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-11-
 
 | Item | Value |
 |---|---|
-| Store (`store/best.json`, 1,000 validated programs) | **127,160** |
+| Store (`store/best.json`, 1,000 validated programs) | **127,086** (last public refresh before the pause) |
 | Best Kaggle submission | 133,862 (2026-11-20, ref 58636021). Nothing submitted since. |
 | Leaderboard (28 Nov 00:10) | #1 123,941 (Amin Eb), #10 125,235, #25 ~126,330, #50 ~126,890, #100 ~127,120 |
-| Where 127,160 would rank | about 100-110 |
-| Gap to #10 | ~1,925, and the #10 line drops ~490 per day (public frontier ~370 per day) |
+| Where 127,086 would rank | about 100 |
+| Gap to #10 | ~1,850, and the #10 line drops ~490 per day (public frontier ~370 per day) |
 | Our own gains on top of the public frontier | **0** so far (all movement since 27 Nov came from merging public programs) |
 
-Running / queued on Kaggle at pause (private, outputs stay on Kaggle and are harvested on resume):
-- `elf-c01` (v6, CPU, 202 lineage tasks, 4.5 h, launched 23:33 UTC) and `elf-c02` (v3, CPU, 12 fresh tasks, 4.5 h, 23:48 UTC).
-- `elf-t01` (TPU v5e-8 host CPUs, 7.83 h budget, 3,543 tasks over arms A/B/C, pushed 22:53 UTC, queued for TPU capacity).
-  The weekly TPU quota (20 h) reset at 2026-11-28 00:00 UTC.
+Running / queued on Kaggle at pause (private, internet off; outputs stay on Kaggle and are harvested on resume):
+- `elf-c01` v6 (CPU, 202 lineage tasks, 4.5 h, ends ~04:15 UTC) and `elf-c02` v3 (CPU, 6 fresh puzzles / 12 tasks,
+  ends ~04:30 UTC; it got few tasks because the queued TPU kernel held most puzzles; fixed: a kernel still queued after
+  15 min no longer holds puzzles).
+- `elf-t01` v1 (TPU v5e-8 host CPUs, 7.83 h budget, 3,543 tasks: 40% long spare annealing on fresh + lineages, 30%
+  fresh builds + polish, 30% triwalk sweep by residual z; queued since 22:53 UTC; cannot be re-mixed without losing its
+  queue place). It logs nproc / RAM / lscpu at start (core count still unknown). TPU quota: 0 of 20 h used this week,
+  next refresh 2026-12-05 00:00 UTC. The next TPU session is set to 60% annealing, 10% builds, 30% sweep.
+- Nothing has been launched since 23:49 UTC.
 
-Stopped at pause: the compute agent, the local fleet loop (`kaggle/fleet.py loop`) and local runner, the hourly public
-refresh (`src/refresh_loop.sh`), all local experiments. The submit daemon has been off since 20 Nov.
-The compute agent's own final fleet notes are in `store/logs/kaggle_compute.md` (last section).
+Stopped at pause: the compute agent, the local fleet loop (`kaggle/fleet.py loop`) and local runner (shard 2 harvested,
+0 gain), the hourly public refresh (`src/refresh_loop.sh`), all local experiments. The submit daemon has been off since
+20 Nov. `kaggle/STOP`, `STOP_LAUNCH`, `STOP_LOCAL`, `STOP_ACCEL` are set, so nothing new launches.
+The compute agent's final fleet notes are in `store/logs/kaggle_compute.md` (last section). Fleet code: `kaggle/fleet.py`,
+`kaggle/queues.py`, `kaggle/runner.py`, `kaggle/fleet_config.json`; lineage pool `store/lineage_pool.jsonl` (1,478
+alternative programs on 875 puzzles); fresh queue at pause: 50 puzzles (46 from goodpjw2008's 00:43 update).
 
 ## 2. How to resume
 
 ```
 cd /home/user/classy/elf
-nohup bash src/refresh_loop.sh > /dev/null 2>&1 &                                   # hourly merge of openly licensed public programs
-nohup python3 kaggle/fleet.py loop --every 300 >> store/logs/kaggle_fleet.out 2>&1 &  # harvests elf-c01/c02/t01, then launches
-python3 kaggle/fleet.py status                                                      # slots, arms, per-arm gains
+python3 kaggle/fleet.py poll && python3 kaggle/fleet.py arms     # harvest only (safe while the STOP files exist)
+nohup bash src/refresh_loop.sh > /dev/null 2>&1 &                 # hourly merge of openly licensed public programs
+rm -f kaggle/STOP kaggle/STOP_LAUNCH kaggle/STOP_LOCAL kaggle/STOP_ACCEL
+nohup python3 kaggle/fleet.py loop --every 300 >> store/logs/kaggle_fleet.out 2>&1 &   # full fleet (launches again)
+python3 kaggle/fleet.py status                                    # slots, arms, per-arm gains
 ```
 Then: read the per-arm results of `elf-t01` (TPU) and `elf-c01/c02` in `store/logs/kaggle_compute.md`; that decides
 whether compute on the public engines pays at all (see section 6).
@@ -65,7 +75,7 @@ Do not restart `src/submit_daemon.sh` (no automatic submissions).
 | 20 Nov | Public merges + our LNS/fleet (4 submissions 133,977 -> 133,862) | 133,862 |
 | 20-27 Nov | Paused | |
 | 27 Nov 18:15 | Merge of public frontier (ishankarnick +6,622 et al.) | 127,239 |
-| 28 Nov 00:10 | Hourly public merges | 127,160 |
+| 28 Nov 00:50 | Hourly public merges (pause) | 127,086 |
 
 ## 5. What was tried (results, verdicts)
 
@@ -101,8 +111,11 @@ Round 8 (`research/round8/NOTES.md`): our triwalk is byte-identical to the lates
 clock: +5%. A 2x speed-up needs a rewrite of tryRemove / rebuildMove; deferred until compute shows triwalk yields.
 
 Kaggle fleet (`kaggle/`, `store/logs/kaggle_compute.md`): Thompson-sampling fleet over (engine, queue) arms.
-Local shard 1 (27 Nov 19:09-22:09, 2 cores): tw_spare, rw_setwalk30, rw_sa30 on fresh and multiplicative queues:
-0 merged in 6.0 CPU-h. Kaggle CPU: blocked all evening by casmi holding 5/5 sessions; 2 slots freed at 23:33.
+Local shards 1-2 (27 Nov 19:09 - 28 Nov 00:50, 2 cores): 0 merged in 11.2 CPU-h. Per arm (fresh / multiplicative
+converged): rw_setwalk30 (900 s) 4.0 / 0.3 h, rw_sa30 (900 s) 3.3 / 0.3 h, tw_spare (600 s) 2.5 / 0.6 h; tw_polish@lin
+(60 s) 0.3 h (15 lineages walked to equal-length variants). All 0. Kaggle CPU: blocked 18:30-23:30 by casmi holding 5/5
+sessions; 2 slots freed at 23:33. Kaggle GPU sessions were checked and skipped: only 4 vCPUs (2 physical cores), the
+same CPU as a batch CPU session.
 
 ## 6. What we learned (read before planning the next step)
 

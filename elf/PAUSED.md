@@ -19,7 +19,7 @@ Research notes to pick up from: research/round5/constructor/NOTES.md, research/r
 - Kaggle fleet: kaggle/STOP_LAUNCH present; last week's sessions harvested (lever B 0.6 per CPU-h, public engines 0): both retired.
 
 ## Paused again 2026-11-28 ~00:50 UTC (user: wrap up, session usage too high)
-- Store 127,160 (public frontier via hourly merges; our own gains on top: 0). Nothing submitted since 20 Nov (133,862).
+- Store 127,086 (public frontier via hourly merges; our own gains on top: 0). Nothing submitted since 20 Nov (133,862).
 - Stopped: compute agent, local fleet loop and runner, refresh_loop.sh, all local experiments. Submit daemon stays off.
 - Still on Kaggle (private, harvest on resume): elf-c01 v6 and elf-c02 v3 (CPU, 4.5 h, end ~04:00-04:20 UTC);
   elf-t01 (TPU, 7.83 h, queued for capacity since 22:53 UTC).
