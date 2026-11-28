@@ -18,6 +18,7 @@ Read this file first when resuming. The other docs are linked where they matter:
 | 3 | b1: library match + NP/PubChem prior | P(A) 0.204 | 0.207 | The v2 proxy P(A) matched the board at this level. |
 | 4 | fork of public koushikrudra 0.510 kmax1 | claimed 0.510 | pending | Base for Track A2 merges. |
 | 5 | R8 joint LambdaRank ranker (own pipeline) | P(A) 0.483 | **0.346** | **The proxy overestimated by 0.137.** See section 3. |
+| 6 | A2 v5: #4's fork + R8 top-1 at rank 2 (p >= 0.2) in the weak group | sim central +0.018 over the fork (optimistic) | pending | #6 - #4 = the merge gain. |
 
 ## 3. The most important lesson so far: the C2-PC cell does not transfer
 
@@ -56,7 +57,7 @@ Pivot rule (user, 2026-11-27): anything under +0.010 on the proxy after testing 
 
 ## 5. Submission decision taken at pause
 
-Rule written before the #5 score (RUNBOOK, "Pending submission decision"): d = board(#5) / 0.483 = 0.346 / 0.483 = 0.72, so submit v5 (our top-1 at rank 2 when p >= 0.2; the fork's rank 1 never changes) and not v4 (replaces the fork's rank 1 when p >= 0.6). The outcome is in SUBMISSIONS.md (row 6 if it went in at pause time). Compare it with #4 to read the merge gain directly.
+Rule written before the #5 score (RUNBOOK, "Pending submission decision"): d = board(#5) / 0.483 = 0.346 / 0.483 = 0.72, so submit v5 (our top-1 at rank 2 when p >= 0.2; the fork's rank 1 never changes) and not v4 (replaces the fork's rank 1 when p >= 0.6). Submitted as #6 (casmi26-a2-fork-merge v5, ref 59027277, 2026-11-28 ~00:57 UTC). Compare its score with #4 (same fork, no merge) to read the merge gain directly: #6 - #4 >= +0.010 means the weak-group merge is real.
 
 ## 6. What is running or parked on Kaggle (all private)
 
