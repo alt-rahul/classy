@@ -227,3 +227,69 @@ Site local:
 - 2026-11-28 00:24:25 UTC fleet code changed, re-exec
 - 2026-11-28 00:24:25 UTC fleet loop started (pid 3864)
 - 2026-11-28 00:49:29 UTC fresh: 46 puzzles changed since last look (scored_0031,scored_0055,scored_0076,scored_0094,scored_0138,scored_0159,scored_0160,scored_0170,scored_0193,scored_0208,scored_0220,scored_0226...); fresh queue now 50
+- 2026-11-28 00:58:28 UTC harvested local-01 v1795817525 [tasks_local] (ended): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 15 updated (+0), 5.2 CPU-h, store now 127086; arms rw_sa30@fresh 0/1.5h, rw_setwalk30@fresh 0/2.3h, tw_polish@lin 0/0.3h, tw_spare@fresh 0/1.2h
+
+#### Arms at 2026-11-28 00:58:28 UTC (store 127086), all sites
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| rw_sa30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_sa30 | fresh | 2 | 3.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | fresh | 2 | 4.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_polish | lin | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_mul | 1 | 0.6 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 2 | 2.5 | 0.0 | 0.00 | 0 | 0 |
+| all | all | | 11.2 | 0.0 | 0.00 | | |
+
+Site local:
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| rw_sa30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_sa30 | fresh | 2 | 3.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | fresh | 2 | 4.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_polish | lin | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_mul | 1 | 0.6 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 2 | 2.5 | 0.0 | 0.00 | 0 | 0 |
+| all | all | | 11.2 | 0.0 | 0.00 | | |
+
+
+## Session end 2026-11-28 01:05 UTC (user ended the session)
+
+**Measured so far: 0 merged instructions in 11.2 CPU-h**, all local, 2 full cores. No Kaggle kernel of this fleet has been harvested yet. The store is 127,086; it moved only through public refreshes.
+
+| engine | queue | CPU-h | merged |
+|---|---|---|---|
+| rw_sa30 (900 s) | fresh / conv_mul | 3.3 / 0.3 | 0 / 0 |
+| rw_setwalk30 (900 s) | fresh / conv_mul | 4.0 / 0.3 | 0 / 0 |
+| tw_spare (600 s) | fresh / conv_mul | 2.5 / 0.6 | 0 / 0 |
+| tw_polish (60 s) | lin | 0.3 | 0 (15 lineages walked to equal-length variants) |
+
+No arm has 20 CPU-h yet, so none is dropped. Coordinator, local arm B (cons7 build + triwalk polish): +3% to +16.5% over the frontier on top-z puzzles (research/round7/sweep1.log).
+
+**State on Kaggle.** Everything is private and internet is off. Nothing was launched after 23:49.
+- elf-c01 v6 [tasks], CPU: running since 23:33, 4.5 h budget, ends about 04:15. 202 lineage tasks (tw_polish / tw_spare / tw_anneal / rw_setwalk30 @lin), cycled until the budget ends.
+- elf-c02 v3 [tasks], CPU: running since 23:48, ends about 04:30. 6 fresh puzzles x 12 tasks, cycled.
+- elf-t01 v1 [tasks_tpu], TpuV5E8: queued for TPU capacity since 22:53. Runs 7.83 h once started, with the portfolio A 40 / B 30 / C 30 as pushed. TPU quota is 0 of 20 h used; next refresh 2026-12-05 00:00 UTC.
+- Local: fleet loop stopped; shard 2 stopped and harvested. STOP, STOP_LAUNCH, STOP_LOCAL and STOP_ACCEL are set in kaggle/.
+
+**Harvest later.** Harvest only; the STOP_* files block all launches:
+    cd /home/user/classy/elf && python3 kaggle/fleet.py poll && python3 kaggle/fleet.py arms
+Run this after about 04:30 for elf-c01/c02, and after elf-t01 completes. Check its status with
+    python3 -c "import sys; sys.path.insert(0,'kaggle'); import kapi; print(kapi.kernel_status('elf-t01'))"
+Restart the fleet:
+    rm -f kaggle/STOP kaggle/STOP_LAUNCH kaggle/STOP_LOCAL kaggle/STOP_ACCEL
+    nohup python3 kaggle/fleet.py loop --every 300 >> store/logs/kaggle_fleet.out 2>&1 &
+Keep kaggle/STOP_ACCEL if no new TPU session should be pushed after elf-t01. Keep kaggle/STOP_LOCAL to keep local cores free.
+
+**Open issues.**
+- casmi contention: the user's casmi project held all 5 batch CPU sessions from 18:30 to 23:30. The rule is max 2 Santa slots, only into free account room (account_cpu_sessions); casmi kernels are never touched.
+- Local cores: the 4-core local config (tasks_local workers 4, nice 10) was blocked by the permission classifier. Local stays at 2 workers unless the user approves it directly.
+- TPU: only 1 TPU batch session is allowed. The 1-minute probe was deleted to make room (DeleteKernel RPC; the API exposes no session id to cancel). elf-t01 had been queued about 2 h at the end of the session, so its nproc is still unknown. It is logged in its stats.json `hw` field at harvest.
+- A kernel queued for more than 15 min no longer holds its puzzles. Next TPU sessions also pick up the dataset's current fresh_queue.json at start; elf-t01 predates this.
+
+**Next steps.**
+1. Harvest elf-c01/c02/t01 and judge the arms on the TPU per-arm numbers. Drop arms below 0.3/CPU-h after 20 CPU-h.
+2. Give CPU slots the fresh queue (50 waiting, including 46 from goodpjw2008's 00:43 update) and the lineages.
+3. Next TPU portfolio is A 60 / B 10 / C 30 (already in fleet_config.json).
+4. Add new public programs that tie or nearly tie (not only strictly shorter ones) from the hourly refresh to the lineage pool.
