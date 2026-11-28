@@ -129,9 +129,12 @@ COUNT_PRIORS: tuple[str, ...] = ("lg_sid", "lg_pmid", "lg_syn", "lg_pcpat", "lg_
 
 _B1 = (
     # what the b1 fusion reads: source, mass error, NP-tier prior and its inputs, library match
-    "is_lib", "is_np", "is_pc_only", "is_va", "is_gen", "in_pubchem", "abs_ppm_err", "ppm_err",
+    # (in_coconut / in_npatlas / in_lotus / in_pubchemlite / in_pubchem are left out: object-typed in
+    # most batches of the 2026-11-27 builds, so absent or NaN in 97 percent of the stored rows;
+    # is_np / is_pc_only and the prior carry them)
+    "is_lib", "is_np", "is_pc_only", "is_va", "is_gen", "abs_ppm_err", "ppm_err",
     "prior", "prior_z", "prior_rank", "prior_gap", "b1_score",
-    "in_coconut", "in_npatlas", "in_lotus", "in_pubchemlite", "coconut_annotation_level",
+    "coconut_annotation_level",
     "coconut_np_likeness", "n_organisms", "n_citations", "n_collections", "pubmed_count",
     "patent_count", "anno_type_count", "lg_pmid", "lg_ncid",
     "ctx_n_pool", "ctx_n_np", "ctx_n_pc", "ctx_n_lib", "ctx_n_va", "ctx_n_sl", "ctx_np_best_prior",
@@ -853,6 +856,11 @@ class FeatureStore:
             if c in _KEEP_TEXT or c in cols:
                 continue
             s = p[c]
+            if s.dtype == object:   # boolean flags that lost their dtype in a concat (None / bool)
+                nn = s.dropna()
+                if len(nn) and all(isinstance(x, (bool, np.bool_)) for x in nn.iloc[:1000]):
+                    s = s.map(lambda x: np.nan if x is None or (isinstance(x, float) and np.isnan(x))
+                              else float(bool(x)))
             if pd.api.types.is_bool_dtype(s) or pd.api.types.is_numeric_dtype(s):
                 try:
                     v = s.to_numpy(dtype=np.float64, na_value=np.nan)
