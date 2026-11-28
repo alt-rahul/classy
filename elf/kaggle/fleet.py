@@ -654,7 +654,9 @@ def write_arms_table(s, force=False):
     import queues
     if not s.get('arms'): return
     if not force and time.time() - s.get('table_at', 0) < 3600: return
-    s['table_at'] = time.time()
+    sig = round(sum(t.get('cpu_s', 0.0) for t in s['arms'].values()))
+    if not force and sig == s.get('table_sig'): return   # nothing harvested since the last table
+    s['table_at'] = time.time(); s['table_sig'] = sig
     with open(LOG, 'a') as f:
         f.write('\n#### Arms at %s UTC (store %d), all sites\n%s\n' % (now(), store_total(load_store()), queues.arms_table(s)))
         for site, arms in sorted(s.get('arms_site', {}).items()):
