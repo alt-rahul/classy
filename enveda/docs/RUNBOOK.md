@@ -49,3 +49,12 @@ Rules that bite:
 - Pivot rule: anything that, after testing, improves the LB proxy P(A) by less than +0.010 is "not working": keep it switchable but off, and pivot effort elsewhere.
 - Use every resource: Kaggle notebooks (public code, datasets), Kaggle CPU/GPU kernels, the web (papers, GitHub, public team logs), external data allowed by the host.
 - Board state 2026-11-27: top 0.562; public notebooks about 0.509-0.515. Ours: fork 0.495, own pipeline b1 0.207 (proxy predicted 0.204: local validation trusted).
+
+## Pending submission decision (2026-11-28 00:40 UTC)
+
+Two merge kernels (fork 0.510 + R8 ranker, `casmi26-a2-fork-merge`) are ready or building:
+- v4: "b, else a" - replace the fork's rank 1 in the weak group when R8 p_true >= 0.6, else put our top-1 at rank 2 when p >= 0.1. Simulator central +0.039 (pessimistic +0.021), but +0.018 at d=0.7 and +0.002 at d=0.5.
+- v5: "a" - our top-1 at rank 2 when p >= 0.2 (rank 1 never changes). Central +0.018, never below +0.002 in the grid.
+
+d = share of validation hits that hold on the board, read from #5 (R8 alone, P(A) 0.483): d is about board(#5) / 0.483.
+Rule: d >= 0.85 -> submit v4; 0.6 <= d < 0.85 -> submit v5; d < 0.6 -> submit neither, fix transfer first (the C2-PC weighting is the suspect).
