@@ -495,24 +495,27 @@ def stage_valpack(args: argparse.Namespace, cfg: Config) -> dict:
 
 
 def _shortlist(df: pd.DataFrame, keep: int) -> np.ndarray:
-    """Rows kept per molecule window (union of top lists; see docs/R13_VA.md)."""
+    """Rows of a molecule window that pass the shortlist (union of top lists, chosen without
+    looking at the truth; docs/R13_VA.md). Ties broken by enc_con."""
     n = len(df)
     sel = np.zeros(n, bool)
     va_ = (df["tier"].astype(str) == "va").to_numpy()
     db_ = ~va_
+    con = df["enc_con"].to_numpy(np.float64)
+    con = np.where(np.isfinite(con), con, -1e9)
 
     def top(score: np.ndarray, mask: np.ndarray, k: int) -> None:
         idx = np.flatnonzero(mask & np.isfinite(score))
         if len(idx):
-            sel[idx[np.argsort(-score[idx], kind="stable")[:k]]] = True
+            o = np.lexsort((-con[idx], -score[idx]))
+            sel[idx[o[:k]]] = True
 
     for c, k in (("enc_con", keep), ("enc_fpcos", keep), ("enc_bern", keep * 2 // 3)):
         sc = df[c].to_numpy(np.float64)
         top(sc, np.ones(n, bool), k)
         top(sc, va_, keep * 2 // 3)
-    top(pd.to_numeric(df["va_n_seeds"], errors="coerce").to_numpy(np.float64), va_, 30)
+    top(pd.to_numeric(df["va_n_seeds"], errors="coerce").to_numpy(np.float64), va_, keep)
     top(pd.to_numeric(df["pmid_count"], errors="coerce").to_numpy(np.float64), db_, 50)
-    sel |= df["is_truth"].to_numpy(bool)
     return sel
 
 
@@ -655,9 +658,11 @@ def stage_windows(args: argparse.Namespace, cfg: Config) -> dict:
                         st[f"n_{tname}"] = int((tier == tname).sum())
                         st[f"n_{tname}_narrow"] = int(((tier == tname) & narrow).sum())
                     st["n_truth_rows"] = int(w["is_truth"].sum())
-                    keep = _shortlist(w, args.keep)
+                    w["in_short"] = _shortlist(w, args.keep)
+                    keep = w["in_short"].to_numpy(bool) | w["is_truth"].to_numpy(bool)
+                    st["n_truth_short"] = int((w["in_short"] & w["is_truth"]).sum())
                     cols = [c for c in (*WIN_COLUMNS_DB, *va.LOOKUP_COLUMNS) if c in w.columns]
-                    sw = w.loc[keep, cols + ["from_hit", "is_truth", "hit_seeds", "fp_ok", "enc_con", "enc_fpcos",
+                    sw = w.loc[keep, cols + ["from_hit", "is_truth", "in_short", "hit_seeds", "fp_ok", "enc_con", "enc_fpcos",
                                              "enc_bern", "enc_con_rank_all", "enc_fpcos_rank_all", "enc_bern_rank_all",
                                              "enc_con_rank_va", "enc_fpcos_rank_va", "enc_bern_rank_va",
                                              "tan_truth", "an_tan"]].copy()
@@ -731,6 +736,8 @@ def cell_pool(W: pd.DataFrame, mols: pd.DataFrame, analogs: pd.DataFrame, seeds:
     from_hit = W["from_hit"].to_numpy(bool)
     ex_row = np.fromiter((k in excl.get(m, ()) for m, k in zip(mid, ik)), bool, len(W))
     keep = np.ones(len(W), bool)
+    if "in_short" in W.columns:                # truth rows outside the truth-blind shortlist: not retrieved
+        keep &= W["in_short"].astype("boolean").fillna(True).to_numpy(bool)
     if cell == "C2":
         keep &= is_va                          # VA distractors (and novel truth tautomers) for C1/C2 groups
         keep &= ~from_hit                      # the truth itself is a DB structure in C2
@@ -1233,7 +1240,8 @@ def stage_jobs(args: argparse.Namespace, cfg: Config) -> int:
         parts.append(f'"$KS_{s.upper().replace("-", "_")}"')
     cmd = ('python "$CODE/scripts/build_va.py" merge --parts ' + " ".join(parts) +
            ' --inputs "$DS_CASMI_VA_INPUTS" --out "$WORK/va" --hits-out "$WORK/va_holdout_hits.parquet"'
-           + (f" --min-n-seeds {args.min_n_seeds}" if args.min_n_seeds > 1 else ""))
+           + (f" --min-n-seeds {args.min_n_seeds}" if args.min_n_seeds > 1 else "")
+           + (" --drop-sources " + " ".join(args.drop_sources) if args.drop_sources else ""))
     return kaggle_job.main(["push", "--slug", f"{args.slug_prefix}-merge", *base, *srcs, "--cmd", cmd])
 
 

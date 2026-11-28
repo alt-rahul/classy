@@ -168,11 +168,12 @@ arm and 0.57 s for the contrastive arm with 48 negatives, i.e. about 470 queries
 | casmi-encoder-train v1 | bce, focal_con | 0.08 (smoke, 300-molecule eval subsets) | COMPLETE, 545 / 504 steps | 6.8 min notebook |
 | casmi-encoder-train v2 | bce, focal_con | 4.5 (bundle_v1) | COMPLETE 2026-11-20, 32,351 / 27,654 steps; outputs in `data/processed/encoder/kaggle_runs/casmi-encoder-train/` | 4.6 h |
 | casmi-encoder-e1 v1 | bce, focal_con | 6.0 (bundle_v3: m/z offset, mkey structures) | COMPLETE 2026-11-21, 42,336 / 38,873 steps; `kaggle_runs/casmi-encoder-e1/` | 6.2 h |
-| casmi-encoder-e2 v1 (E1 run 2, not R14's E2) | fc_instdrop, fc_instdrop_np | 5.0 (bundle_v3) | pushed 2026-11-27 18:47 UTC | |
+| casmi-encoder-e2 v1 (E1 run 2, not R14's E2) | fc_instdrop, fc_instdrop_np | 5.0 (bundle_v3) | COMPLETE 2026-11-28 00:05 UTC, 32,860 / 34,398 steps; `kaggle_runs/casmi-encoder-e2/` | 5.3 h |
 
 GPU quota: `kernels.KernelsApiService/GetAcceleratorQuotaStatistics` (empty body) returns
 `gpuQuota.timeUsed` / `totalTimeAllowed` (108,000 s = 30 h per week) and `quotaRefreshTime`
-(weekly, Saturday 00:00 UTC). On 2026-11-27 18:45 UTC: 539 s used this week. Two GPU sessions
+(weekly, Saturday 00:00 UTC). On 2026-11-27 18:45 UTC: 539 s used this week; on 2026-11-28
+00:08 UTC (after the reset, with E1 run 2 and the GPU window job finished): 0 of 108,000 s. Two GPU sessions
 (T4 x2 training plus a GPU job) ran at the same time; four `casmi-va-build` CPU kernels plus one
 more CPU kernel filled the CPU limit (five concurrent sessions).
 

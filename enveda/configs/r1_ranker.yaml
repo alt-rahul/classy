@@ -41,3 +41,7 @@ guard_stage_budgets: ["r5_pool=15", "fragments=15", "r5_analogs=15", "rank=5"]
 # P(A) -0.001 [-0.0018, -0.0003]; guards same-lab twin spectra that validation C1 cannot show)
 rank_lib_twin_cos: 0.99
 rank_lib_twin_min_matched: 8
+# R4 encoder: off (pivot rule; P(A) +0.0096 [+0.0035, +0.0162] with features + shortlist, docs/EXPERIMENTS.md).
+# On: r5_enc_scores_dir: encoder (validation joins data/processed/encoder/scores_<cell>.parquet) and the
+# "encoder" stage before r5_pool at inference (casmi.encoder plugin, enc_model_path).
+r5_enc_scores_dir: ""

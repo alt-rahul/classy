@@ -506,6 +506,7 @@ metadata in `_kernel_source.txt`, `_kernel_meta.json`; run log `<kernel>.txt`):
 |---|---|---|---|
 | `casmi-encoder-train` v2 (bundle_v1, 4.5 h per arm) | `encoder/{bce,focal_con}/`: encoder_<arm>.pt, train_log.csv, eval.jsonl, summary.json, stdout.log | bce `549c50cec6aeb5c6`, focal_con `39a5690ecbc2e119` | 90,206,684 / 109,097,779 |
 | `casmi-encoder-e1` v1 (bundle_v3, 6.0 h per arm) | same layout | bce `ee5f37a86510a87f`, focal_con `fe058f5ecf1820fc` | 90,206,684 / 109,097,779 |
+| `casmi-encoder-e2` v1 (E1 run 2, bundle_v3, 5.0 h per arm) | `encoder/{fc_instdrop,fc_instdrop_np}/` | fc_instdrop `598a9daa51bf5dfb`, fc_instdrop_np `443d853790a67fac` | 109,098,125 / 109,098,900 |
 | `elf-c01` .. `elf-c05` | NOT CASMI: Santa 2026 program-shortening runs (competition source `santa-2026`, dataset `elf-compute`, configs `scored_NNNN` = Santa puzzle ids); improved.csv, stats.json, logs. Kept for the record only, never reused | | about 1.2 MB |
 
 Selected checkpoint: `models/encoder/v1/encoder_e1_focal_con.pt` (copy of the casmi-encoder-e1

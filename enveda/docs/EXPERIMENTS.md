@@ -433,6 +433,21 @@ x2): `fc_instdrop` (focal_con + instrument token replaced by "other" for half of
 `fc_instdrop_np` (+ enveda-180 sampling share 0.20 -> 0.08 moved to NP-like libraries, 64
 negatives). Kill or keep by the same NP-TIMS / C2-PC / P(A) measurements.
 
+Run 2 result (COMPLETE 2026-11-28 00:05 UTC; 32,860 / 34,398 steps; in-kernel evaluation of the
+full bundle packs with tta; e1 focal_con on the same packs with tta for reference):
+
+| model | NP-TIMS con / fpcos / bern | NP-OTHER (3,000) con / fpcos / bern |
+|---|---|---|
+| e1 focal_con (shipped v1) | 0.507 / 0.532 / 0.463 | 0.525 / 0.497 / 0.421 |
+| fc_instdrop | 0.512 / 0.561 / 0.492 | 0.532 / 0.511 / 0.430 |
+| fc_instdrop_np | 0.535 / 0.539 / 0.479 | 0.517 / 0.500 / 0.432 |
+
+fc_instdrop is a small, consistent gain (+0.03 fpcos on NP-TIMS, about 1 standard error; +0.01 to
++0.015 on NP-OTHER, about 2 standard errors); moving sampling share to NP libraries plus 64
+negatives does not help NP-OTHER. Not adopted yet: it needs the full-window pass and the blend
+(`eval_encoder.py windows --model ...=encoder_fc_instdrop.pt --inst tta --inst measured`, then
+`pools`, `blend`, `fullpc`; about 2.5 h of Kaggle CPU or GPU machine) before it replaces v1.
+
 Risk for R8: the timstof token's C2-PC gain (+0.20 on stored pools) is an enveda-180 structure
 prior. It transfers to the hidden test only if its PubChem-only class-2 molecules resemble
 enveda-180 compounds; the tta columns are the safe default, the `_tims` columns an ablation.
@@ -611,3 +626,12 @@ default model's fold models applied to the blind tables; mix-A weighted MRR):
 The blind gain on C2-NP (+0.153) is below the real gain (+0.505): the audit passes. About a third of
 the ranker's C2-NP score survives without spectra (a better-learned prior than b1's); the C2-PC
 score is spectral (analogs, fragments). Blind build: 3,120 s, peak RSS 6.6 GB at batch 6.
+
+R4 encoder in R8 (2026-11-28; `data/processed/encoder/scores_<cell>.parquet`, e1 focal_con, every
+shortlist row covered). As ranking features on the unchanged shortlist: P(A) 0.4909 vs 0.4822,
++0.0087 [+0.0028, +0.0147]. With the `enc:300` shortlist criterion as well (SYN-TIMS rebuilt; C2-PC
+truth kept 0.904 -> 0.936, shortlist median 458 -> 692): P(A) 0.4924 vs 0.4828, +0.0096 [+0.0035,
++0.0162]; P(B) +0.0070 [+0.0020, +0.0121]; cells C1 +0.003 (n.s.), C2-NP +0.022 [+0.007, +0.039],
+C2-PC +0.016 [+0.004, +0.029]. Below the +0.010 pivot bar: off (`r5_enc_scores_dir: ""` in both
+configs), switchable. Truth rank by encoder cosine alone inside the shortlist: median 7 (NP-TIMS) to
+27 (SYN-TIMS).

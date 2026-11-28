@@ -69,8 +69,18 @@ def load(features_dir: Path, cfg, lg):
     from casmi.features import load_tables
     from casmi.ranker import prepare_table
 
+    import pyarrow.parquet as pq
+
+    from casmi.features import feature_columns, group_features
+
     t0 = time.perf_counter()
-    df = load_tables(features_dir)
+    first = next(p for p in sorted(features_dir.glob("*__*.parquet"))
+                 if not p.stem.endswith(("__pools", "__results")))
+    have = pq.read_schema(first).names
+    want = [c for c in ID if c in have] + ["db_tier", "source", "lib_pool_best", "is_pc_only", "ctx_n_sl"]
+    want += feature_columns(list(group_features()), have)
+    want = list(dict.fromkeys(c for c in want if c in have))
+    df = load_tables(features_dir, columns=want)
     df = prepare_table(df)
     parts = [pd.read_parquet(p) for p in sorted(features_dir.glob("*__results.parquet"))]
     parts = [p for p in parts if len(p)]
@@ -85,11 +95,17 @@ def load(features_dir: Path, cfg, lg):
     return df, base
 
 
+EVAL_MASK = None   # optional bool per row of the loaded table: rows that are evaluated
+
+
 def evaluate_scores(df, score, base, b1_struct, cfg, kc, n_jobs):
     from casmi.validation import ranks_from_pools, rescore_table
 
     pools = df[["set", "cell", "molecule_id", "ik14", "smiles", "is_truth", "source_rank",
                 "abs_ppm_err"]].assign(_s=np.asarray(score, np.float64))
+    if EVAL_MASK is not None and len(EVAL_MASK) == len(pools):
+        pools = pools[EVAL_MASK]
+        base = base[base["mkey"].astype(str).isin(set(df.loc[EVAL_MASK, "mkey"].astype(str)))]
     ranks = ranks_from_pools(pools, cfg, "_s", exact=True, n_jobs=n_jobs, fallback=base, key_cache=kc)
     t = rescore_table(base, ranks)
     if b1_struct is not None and len(b1_struct):
@@ -199,11 +215,15 @@ def cmd_cv(args, cfg, lg) -> int:
     attrs = v2_attributes(ho2)
     meta = load_holdout_v2_meta(args.holdout_v2)
     df, base = load(args.features, cfg, lg)
+    if args.eval_panel_only and args.panel == "fast":
+        global EVAL_MASK
+        EVAL_MASK = df["mkey"].astype(str).map(attrs["fast"]).fillna(False).astype(bool).to_numpy()
+        lg.info("evaluating the fast-panel rows only: %d of %d", int(EVAL_MASK.sum()), len(df))
     b1 = pd.read_parquet(args.val_dir / f"results_v2_{args.b1}.parquet")
     b1_struct = b1[b1["structural"].astype(bool) & b1["cell"].isin(["C3h", "C3e"])]
     groups = df.groupby("_g").agg(rcell=("rcell", "first"), mkey=("mkey", "first"),
                                   fold=("fold", "first"), set=("set", "first"))
-    gw = group_weights(groups, attrs, cfg, meta)
+    gw = group_weights(groups, attrs, cfg, meta, panel=args.train_panel)
     gw = gw / gw[gw > 0].mean()
     folds = df["fold"].to_numpy()
     kc_dir = args.features
@@ -228,7 +248,7 @@ def cmd_cv(args, cfg, lg) -> int:
         if "pc_cap" in opts or "mix" in opts:
             c2 = cfg.replace(rank_pc_weight_cap=opts.get("pc_cap", cfg.rank_pc_weight_cap),
                              rank_mix=opts.get("mix", cfg.rank_mix))
-            vgw = group_weights(groups, attrs, c2, meta)
+            vgw = group_weights(groups, attrs, c2, meta, panel=args.train_panel)
             vgw = vgw / vgw[vgw > 0].mean()
         if opts.get("no_syn"):
             train_groups = (groups["rcell"] != "C2-PC").to_numpy()
@@ -371,7 +391,7 @@ def cmd_fit(args, cfg, lg) -> int:
     df, base = load(args.features, cfg, lg)
     groups = df.groupby("_g").agg(rcell=("rcell", "first"), mkey=("mkey", "first"),
                                   fold=("fold", "first"))
-    gw = group_weights(groups, attrs, cfg, meta)
+    gw = group_weights(groups, attrs, cfg, meta, panel=args.train_panel)
     gw = gw / gw[gw > 0].mean()
     avail = list(df.columns)
     grp = list(args.groups or cfg.rank_groups)
@@ -446,6 +466,8 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--holdout-v2", type=Path, default=paths.SPLITS / "holdout_v2.csv")
         p.add_argument("--val-dir", type=Path, default=paths.PROCESSED / "validation")
         p.add_argument("--panel", choices=["fast", "full"], default="fast")
+        p.add_argument("--train-panel", choices=["fast", "full"], default="fast",
+                       help="group weights: fast (w_fast re-weighting) or full (every molecule 1)")
         p.add_argument("--n-trees", type=int, default=None)
         p.add_argument("--seeds", type=int, default=None)
         p.add_argument("--set", action="append", default=[], metavar="KEY=YAML",
@@ -461,6 +483,8 @@ def main(argv: list[str] | None = None) -> int:
     cv.add_argument("--preds-dir", type=Path, default=paths.PROCESSED / "ranker")
     cv.add_argument("--nolib-cos", type=float, default=0.7, help="subgroup: no LIB match at or above this")
     cv.add_argument("--blind-features", type=Path, default=None, help="spectrum-blind feature tables (audit)")
+    cv.add_argument("--eval-panel-only", action="store_true",
+                    help="score only the --panel fast molecules (training still uses every group)")
     cv.add_argument("--blind-variants", nargs="+", default=["all"])
     ft = sub.choices["fit"]
     ft.add_argument("--groups", nargs="+", default=None)

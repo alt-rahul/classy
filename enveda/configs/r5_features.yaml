@@ -29,3 +29,7 @@ frag_top_k: 100000
 frag_n_jobs: 3
 analog_feat_n_jobs: 3
 analog_feat_rank_col: an1_tan_wmean
+# R4 encoder: off (pivot rule; P(A) +0.0096 [+0.0035, +0.0162] with features + shortlist, docs/EXPERIMENTS.md).
+# On: r5_enc_scores_dir: encoder (validation joins data/processed/encoder/scores_<cell>.parquet) and the
+# "encoder" stage before r5_pool at inference (casmi.encoder plugin, enc_model_path).
+r5_enc_scores_dir: ""

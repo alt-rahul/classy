@@ -105,9 +105,11 @@ def prepare_table(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def group_weights(groups: pd.DataFrame, attrs: pd.DataFrame, cfg: Config,
-                  meta: Mapping[str, Any] | None = None, mix: str | None = None) -> np.ndarray:
+                  meta: Mapping[str, Any] | None = None, mix: str | None = None,
+                  panel: str = "fast") -> np.ndarray:
     """Weight per group. ``groups``: one row per group with ``rcell`` and ``mkey``; ``attrs``:
-    ``validation.v2_attributes`` (index mkey: w_fast, pmid_count)."""
+    ``validation.v2_attributes`` (index mkey: w_fast, pmid_count). ``panel`` "full": every
+    molecule weighs 1 before w_obs (w_fast is 0 off the fast panel and only re-weights it)."""
     from .splits import w_obs_weights
     from .validation import W_OBS_CELLS, v2_mixes
 
@@ -127,6 +129,8 @@ def group_weights(groups: pd.DataFrame, attrs: pd.DataFrame, cfg: Config,
     a = attrs.reindex(groups["mkey"].astype(str))
     wf = a["w_fast"].astype(float).fillna(1.0).to_numpy(np.float64) if "w_fast" in a.columns \
         else np.ones(len(groups))
+    if panel == "full":
+        wf = np.ones(len(groups))
     wo = w_obs_weights(a["pmid_count"].to_numpy(), alpha)
     rc = groups["rcell"].astype(object).to_numpy(object)
     w = wf * np.where(np.isin(rc, list(W_OBS_CELLS)), wo, 1.0)

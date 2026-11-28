@@ -468,12 +468,21 @@ def _analog_hits(state: Any, cfg: Config, ids: Sequence[str]) -> dict[str, pd.Da
                 mask = hooks.library_mask(lib, m)
             except Exception:  # noqa: BLE001 - the guard still applies its own mask
                 log.exception("features: validation library_mask failed for %s", m)
+        # validation.library_guard masks the union over hooks.active (the whole batch) on every
+        # open search; narrowing it to this molecule keeps its exclusions exact and makes the
+        # hits independent of the batch (validation only; nothing is masked at inference)
+        prev = getattr(hooks, "active", None) if hooks is not None else None
         try:
+            if prev is not None:
+                hooks.active = (m,)
             qs = prepare_queries(sub, lib.cfg, M=M if np.isfinite(M) else None)
             ex[m] = search_hits(lib, qs, cfg, M=M, exclude_mask=mask)
         except Exception:  # noqa: BLE001 - analog evidence is optional
             log.exception("features: analog search failed for %s", m)
             ex[m] = None
+        finally:
+            if prev is not None:
+                hooks.active = prev
     return ex
 
 
