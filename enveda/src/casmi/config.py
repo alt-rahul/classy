@@ -375,6 +375,8 @@ class Config:
     r5_va_keep: int = 0                      # VA-tier rows kept per molecule by pass-1 score (0 = all)
     r5_enc_scores_dir: str = "encoder"       # validation: PROCESSED/<this>/scores_<cell>.parquet joined when present ("" = off)
     r5_store_float32: bool = True            # feature tables: numeric features as float32
+    r5_encoder: bool = False                 # r5_pool scores enc_cos (fpcos) / enc_ll (bern) itself with the cfg.enc_model_path encoder
+    r5_enc_fast_fp: bool = True              # ... on the pass-1 fingerprints (non-NP rows unstandardised); False: chem.fp_mol for them
 
     # --- Joint ranker (ROADMAP R8; casmi.ranker, scripts/train_ranker.py, stage "rank") ---
     rank_model_dir: str = "ranker/v1"        # stage "rank": model directory, relative = under MODELS

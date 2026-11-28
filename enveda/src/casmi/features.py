@@ -97,6 +97,7 @@ __all__ = [
     "pass1_fingerprints",
     "doc_prior",
     "formula_evidence",
+    "encoder_scores",
     "parse_keep",
     "shortlist_mask",
     "within_group",
@@ -540,6 +541,45 @@ def _encoder_columns(pool: pd.DataFrame, extras: Mapping[str, Any], cfg: Config)
     return out
 
 
+def encoder_scores(test_df: pd.DataFrame, molecules: pd.DataFrame, mol_ids: np.ndarray,
+                   packed: np.ndarray, cfg: Config) -> dict[str, np.ndarray]:
+    """``enc_cos`` (fpcos: cosine between the encoder's predicted fingerprint probabilities and
+    the candidate bits) and ``enc_ll`` (Bernoulli log-likelihood, probabilities clipped to
+    [fp_prob_min, fp_prob_max]) for every row; the same formulas as ``EncoderModel.score``
+    without the molecule tower. Queries are encoded once per molecule with
+    ``cfg.enc_infer_instrument`` (tta). Any failure leaves NaN (logged)."""
+    n = len(mol_ids)
+    out = {c: np.full(n, np.nan) for c in ENC_COLUMNS}
+    if not n or not cfg.enc_model_path:
+        return out
+    try:
+        from .encoder import bits_csr, get_model
+
+        model = get_model(cfg)
+        enc = model.encode_frame(test_df, cfg, molecules)
+    except Exception:  # noqa: BLE001 - encoder features are optional
+        log.warning("features: encoder unavailable; enc_* left NaN", exc_info=True)
+        return out
+    row_of = {str(m): i for i, m in enumerate(enc["molecule_id"])}
+    idx, off = bits_csr(packed, model.spec.n_bits)
+    nb = np.sqrt(np.diff(off).astype(np.float64))
+    mids = np.asarray(mol_ids, dtype=object)
+    uniq, groups = _groups(mids)
+    for m, rows in zip(uniq, groups):
+        i = row_of.get(str(m))
+        if i is None:
+            continue
+        p = np.asarray(enc["proba"][i], np.float64)
+        pc = np.clip(p, cfg.fp_prob_min, cfg.fp_prob_max)
+        w = np.log(pc) - np.log1p(-pc)
+        a, b = off[rows], off[rows + 1]
+        cs_w = np.concatenate([[0.0], np.cumsum(w[idx])])
+        cs_p = np.concatenate([[0.0], np.cumsum(p[idx])])
+        out["enc_ll"][rows] = (cs_w[b] - cs_w[a]) + float(np.log1p(-pc).sum())
+        out["enc_cos"][rows] = (cs_p[b] - cs_p[a]) / np.maximum(nb[rows] * np.linalg.norm(p), 1e-12)
+    return out
+
+
 _ENC_TABLES: dict[tuple, pd.DataFrame | None] = {}
 
 
@@ -650,14 +690,25 @@ def stage_r5_pool(state: Any, cfg: Config) -> Any:
     # formula evidence and formula context
     new.update(formula_evidence(pool, state.test_df, cfg))
     new["doc"] = doc_prior(pool)
-    # encoder (stage columns, validation files, or NaN stubs)
-    new.update(_encoder_columns(pool, state.extras, cfg))
-    # analog hits and pass-1 analog Tanimoto
+    # analog hits and pass-1 fingerprints
     uniq, idxs = _groups(mids)
     hits = _analog_hits(state, cfg, list(uniq))
     t_fp = time.perf_counter()
     fp, ok = pass1_fingerprints(pool, cfg, db=state.db)
     t_fp = time.perf_counter() - t_fp
+    # encoder: an encoder stage's columns, validation files, this stage's own scoring, or NaN
+    encc = _encoder_columns(pool, state.extras, cfg)
+    t_enc = 0.0
+    if cfg.r5_encoder and np.isnan(encc["enc_cos"]).all():
+        t_enc = time.perf_counter()
+        efp = fp
+        if not cfg.r5_enc_fast_fp:
+            from .encoder import candidate_fps
+
+            efp = candidate_fps(pool, cfg, state.db, state.extras.setdefault("cand_fp", {}))
+        encc = encoder_scores(state.test_df, state.molecules, mids, efp, cfg)
+        t_enc = time.perf_counter() - t_enc
+    new.update(encc)
     an = {c: np.full(n0, np.nan) for c in ("an1_tan_max", "an1_tan_wmax", "an1_tan_wmean")}
     for m, rows in zip(uniq, idxs):
         r = _analog_pass1(fp[rows], ok[rows], hits.get(m), cfg)
@@ -703,8 +754,8 @@ def stage_r5_pool(state: Any, cfg: Config) -> Any:
         ids = state.molecules["molecule_id"].astype(str)
         state.molecules["r5_n_full"] = ids.map(full).fillna(0).astype(np.int64).to_numpy()
         state.molecules["r5_n_kept"] = ids.map(kept).fillna(0).astype(np.int64).to_numpy()
-    log.info("r5_pool: %d -> %d rows (%d molecules), fingerprints %.1f s, total %.1f s", n0,
-             len(pool), len(uniq), t_fp, time.perf_counter() - t0)
+    log.info("r5_pool: %d -> %d rows (%d molecules), fingerprints %.1f s, encoder %.1f s, total %.1f s",
+             n0, len(pool), len(uniq), t_fp, t_enc, time.perf_counter() - t0)
     return state
 
 

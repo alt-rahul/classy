@@ -1,0 +1,37 @@
+# R5 feature store v2 (ranker v2 / casmi-inference v5): as configs/r5_features.yaml plus the R4 e1
+# encoder (enc_cos = fpcos, enc_ll = bern; tta instrument tokens) and its top-300 PubChem shortlist
+# criterion. Validation reads R4's cache data/processed/encoder/scores_<cell>.parquet (fp_mol
+# fingerprints, the same scores within 0.006); inference scores in r5_pool with fp_mol fingerprints
+# (the fast-fingerprint shortcut failed: Spearman 0.954 to 0.992, docs/EXPERIMENTS.md).
+#   nice -n 10 python scripts/build_features.py --config configs/r5_features_v2.yaml --tag v2
+submission_tag: r5_features_v2
+pipeline_plugins: [casmi.libmatch, casmi.fragments, casmi.analogs, casmi.features]
+pipeline_stages: [mass, pool, lib, features, r5_pool, fragments, r5_analogs, r5_features, score, assemble]
+db_tiers: [np, pubchem]
+n_jobs: 3                 # mkey and fp_mol worker processes
+batch_molecules: 25       # about 10k candidates per molecule before the shortlist
+# b1 library-match settings (configs/b1_library.yaml; fallback fusion and lib_* features)
+lib_mass_tol_ppm: 10.0
+lib_sim: graded
+fusion_lib_cos_min: 0.95
+fusion_lib_min_matched: 4
+fusion_lib_weak: true
+fusion_lib_weak_additive: true
+fusion_lib_weak_weight: 1.0
+fusion_lib_weak_cos_min: 0.5
+fusion_lib_weak_min_matched: 2
+fusion_lib_demote: true
+fusion_lib_demote_cos_max: 0.2
+fusion_lib_demote_factor: 1.0
+# R5 shortlist (PubChem-only rows; LIB / NP / VA / GEN always kept)
+r5_pc_keep: ["enc:300", "prior_fm:100", "doc:50", "an1_max:150", "an1_wmean:150"]
+# R7 fragments on every shortlisted row, R6 structure features on the top 100 by pass-1 analog evidence
+frag_top_k: 100000
+frag_n_jobs: 3
+analog_feat_n_jobs: 3
+analog_feat_rank_col: an1_tan_wmean
+# R4 encoder on (validation: cache files; inference: r5_pool scores with fp_mol fingerprints)
+r5_enc_scores_dir: encoder
+r5_encoder: true
+r5_enc_fast_fp: false
+enc_model_path: encoder/v1/encoder_e1_focal_con.pt

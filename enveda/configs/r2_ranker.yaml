@@ -1,0 +1,47 @@
+# R8 joint ranker v2 (casmi.ranker; casmi-inference v5): the R5 v2 stages (configs/r5_features_v2.yaml,
+# R4 e1 encoder on), b1 fusion score as a feature, LightGBM lambdarank bag of models/ranker/v2.
+#   python scripts/predict.py --config configs/r2_ranker.yaml
+submission_tag: r2_ranker
+pipeline_plugins: [casmi.libmatch, casmi.fragments, casmi.analogs, casmi.features, casmi.ranker]
+pipeline_stages: [mass, pool, lib, features, r5_pool, fragments, r5_analogs, r5_features, score, rank, assemble]
+db_tiers: [np, pubchem]
+n_jobs: 3                 # mkey and fp_mol worker processes
+batch_molecules: 25       # about 10k candidates per molecule before the shortlist
+# b1 library-match settings (configs/b1_library.yaml; fallback fusion and lib_* features)
+lib_mass_tol_ppm: 10.0
+lib_sim: graded
+fusion_lib_cos_min: 0.95
+fusion_lib_min_matched: 4
+fusion_lib_weak: true
+fusion_lib_weak_additive: true
+fusion_lib_weak_weight: 1.0
+fusion_lib_weak_cos_min: 0.5
+fusion_lib_weak_min_matched: 2
+fusion_lib_demote: true
+fusion_lib_demote_cos_max: 0.2
+fusion_lib_demote_factor: 1.0
+# R5 shortlist (PubChem-only rows; LIB / NP / VA / GEN always kept)
+r5_pc_keep: ["enc:300", "prior_fm:100", "doc:50", "an1_max:150", "an1_wmean:150"]
+# R7 fragments on every shortlisted row, R6 structure features on the top 100 by pass-1 analog evidence
+frag_top_k: 100000
+frag_n_jobs: 3
+analog_feat_n_jobs: 3
+analog_feat_rank_col: an1_tan_wmean
+# R8 ranker. Pivot rule (docs/EXPERIMENTS.md, R8): formula + context features (+0.0007 P(A)) and the
+# rank-1 gate (+0.0002) are below +0.010 and off by default; switch them back on here.
+rank_model_dir: ranker/v2
+rank_groups: [b1, priors, fragments, analogs, encoder]
+rank_gate: false
+rank_n_trees: 300
+rank_lr: 0.08
+# Kaggle guards (casmi.guards): seconds per molecule before an optional stage is skipped
+guard_stage_budgets: ["r5_pool=15", "fragments=15", "r5_analogs=15", "rank=5"]
+# Near-identical library spectrum (cos >= 0.99, >= 8 matched peaks) goes to rank 1 (validation
+# P(A) -0.001 [-0.0018, -0.0003]; guards same-lab twin spectra that validation C1 cannot show)
+rank_lib_twin_cos: 0.99
+rank_lib_twin_min_matched: 8
+# R4 encoder on (inference: r5_pool scores with fp_mol fingerprints; validation: cache files)
+r5_enc_scores_dir: encoder
+r5_encoder: true
+r5_enc_fast_fp: false
+enc_model_path: encoder/v1/encoder_e1_focal_con.pt
