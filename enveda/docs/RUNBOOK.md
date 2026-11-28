@@ -58,3 +58,5 @@ Two merge kernels (fork 0.510 + R8 ranker, `casmi26-a2-fork-merge`) are ready or
 
 d = share of validation hits that hold on the board, read from #5 (R8 alone, P(A) 0.483): d is about board(#5) / 0.483.
 Rule: d >= 0.85 -> submit v4; 0.6 <= d < 0.85 -> submit v5; d < 0.6 -> submit neither, fix transfer first (the C2-PC weighting is the suspect).
+
+Outcome (2026-11-28 00:54 UTC): #5 scored 0.346, d = 0.72, so v5 is the choice. Note: the gap is almost entirely the C2-PC cell (docs/PROGRESS.md section 3), so the simulator's numbers for both kernels are optimistic; re-run them without C2-PC before any further merge decision.

@@ -805,3 +805,19 @@ bytes, 136 files including MANIFEST.json; the contents of `data/processed/extlib
 ARTEFACTS), so the lib_ext stage finds `processed/extlib/library`. Restore locally by
 downloading it into `data/processed/extlib/`.
 <!-- R2:extlib:end -->
+
+## Virtual-analog tier (R13)
+
+Design, public comparison and pool schema: `docs/R13_VA.md`.
+
+| artefact | where | size | notes |
+|---|---|---|---|
+| VA inputs (1,094,128 seeds, train / holdout keys) | `data/processed/va_inputs/`, Kaggle `casmi-va-inputs` v2 | 49 MB | `build_va.py inputs --all-train` |
+| shard builds | Kaggle kernels `casmi-va-build-0..3` (CPU, 4.5 to 5.4 h each) | 4 x 708 MB | 103.5M products, 98.6M unique per shard, 879 seeds failed, none cut |
+| VA tier v1 | Kaggle dataset `casmi-db-va` v1 (private), output of kernel `casmi-va-build-merge` | 2,348,658,226 bytes (shards 2,302,288,075) | 86,013,802 rows, 120 shards of 10 Da, rows whose only seeds are train_x dropped; `_index.json` (rule table and statistics) sha256 of the local copy below differs only by the `local_compact_copy` block |
+| local compact copy | `data/processed/db/va/` | 105 MB | only rows with n_seeds >= 2 (2,198,678 rows, 63 MB) + `seeds.parquet` (sha256 6e412183...) + `_index.json` (sha256 28b0f2a1..., `local_compact_copy` records the filter). The full tier lives only on Kaggle |
+| holdout hits | `data/processed/validation/va_holdout_hits.parquet` | 0.3 MB | 17,708 rows, 2,628 holdout mkeys (sha256 c1c205bc...) |
+| validation pack | `data/processed/va/valpack/`, Kaggle `casmi-va-val` v1 | 19 MB | molecules, queries, top-20 analog hits |
+| reach tables | `data/processed/validation/va_reach_v2.{parquet,json}`, `va_reach_gen_v2.*` | small | section 5 of R13_VA.md |
+| GEN candidates (fast panel) | `data/processed/va/gen_{C3h,C3e,C2f}.parquet` | about 40 MB | stage `gen` |
+| scored pools | `data/processed/va/pools_{C3h,C3e,C2,C2f}.parquet`, `window_stats.parquet` | see R13_VA.md | stage `windows` (Kaggle `casmi-va-build-win-0..3`) then `pools` |

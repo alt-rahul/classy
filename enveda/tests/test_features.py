@@ -104,3 +104,29 @@ def test_store_roundtrip(tmp_path):
     assert t["doc"].dtype == np.float32
     t2 = features.load_tables(tmp_path, columns=["molecule_id", "doc", "missing_col"])
     assert t2["missing_col"].isna().all()
+
+
+def test_encoder_scores_match_encoder_model_score(monkeypatch):
+    from types import SimpleNamespace
+
+    from casmi import encoder
+
+    rng = np.random.default_rng(1)
+    n_bits = 4096
+    proba = {m: rng.uniform(0.001, 0.999, n_bits) for m in ("A", "B")}
+    fake = SimpleNamespace(spec=SimpleNamespace(n_bits=n_bits))
+    fake.encode_frame = lambda df, cfg, mols: {"molecule_id": np.array(["A", "B"]), "z": np.zeros((2, 4)),
+                                               "proba": np.stack([proba["A"], proba["B"]])}
+    monkeypatch.setattr(encoder, "get_model", lambda cfg: fake)
+    bits = (rng.random((6, n_bits)) < 0.02)
+    packed = np.packbits(bits, axis=1)
+    mids = np.array(["A", "A", "B", "B", "B", "C"], dtype=object)
+    cfg = CFG.replace(enc_model_path="x.pt")
+    out = features.encoder_scores(pd.DataFrame(), pd.DataFrame(), mids, packed, cfg)
+    for i, m in enumerate(mids):
+        if m == "C":
+            assert np.isnan(out["enc_cos"][i])
+            continue
+        ref = encoder.EncoderModel.score(fake, np.zeros(4, np.float32), proba[m], packed[i:i + 1], cfg, cand_emb=np.zeros((1, 4)))
+        assert np.isclose(out["enc_cos"][i], ref["fpcos"][0])
+        assert np.isclose(out["enc_ll"][i], ref["bern"][0])

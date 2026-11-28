@@ -635,3 +635,52 @@ truth kept 0.904 -> 0.936, shortlist median 458 -> 692): P(A) 0.4924 vs 0.4828, 
 C2-PC +0.016 [+0.004, +0.029]. Below the +0.010 pivot bar: off (`r5_enc_scores_dir: ""` in both
 configs), switchable. Truth rank by encoder cosine alone inside the shortlist: median 7 (NP-TIMS) to
 27 (SYN-TIMS).
+
+### R8 state at pause (2026-11-28)
+
+Numbers (fast panel, mix A, paired 90 percent intervals):
+- v1 (shipped as casmi-inference v4, submission #5): P(A) 0.483 [0.466, 0.498], vs b1 +0.279 [+0.259, +0.300].
+- R4 e1 encoder: features only +0.0087 [+0.0028, +0.0147]; features + `enc:300` shortlist +0.0096 [+0.0035, +0.0162] (C2-NP +0.022, C2-PC +0.016, A2 subgroup +0.0134 [+0.0071, +0.0202]). Coordinator decision: ON in the next build (v2 / casmi-inference v5).
+- Fast-fingerprint shortcut for the encoder: FAILED (6 molecules, 41,772 PubChem rows: 47 to 84 percent identical fingerprints, Spearman 0.954 to 0.992, top-300 overlap 0.58 to 1.00): keep fp_mol (`r5_enc_fast_fp: false`). `features.encoder_scores` with fp_mol reproduces R4's cache within 0.006.
+- Full-panel retrain, preliminary (fast + Kaggle shard 0, no encoder, fast-panel evaluation): P(A) 0.4899 vs 0.4828, +0.0071 [+0.0000, +0.0138] (C2-NP +0.021, C2-PC +0.013, C1 -0.006 n.s.).
+
+Done: R5 / R8 v1 shipped; encoder join and its in-pipeline scorer (`r5_encoder`, off by default in
+Config, on in `configs/r5_features_v2.yaml` and `configs/r2_ranker.yaml`); `casmi-enc-e1-model`
+dataset (models/encoder/v1); full-panel training weights (`--train-panel full`) and fast-only
+evaluation (`--eval-panel-only`); exact per-molecule analog masks in validation builds (the
+library guard masked the union over the batch; tables built before 2026-11-28 00:05 carry that
+batch-dependent pessimism); FeatureStore keeps object-typed boolean flags as floats; the five NP
+membership flags left the b1 group (absent in 97 percent of stored rows; v1 never split on them).
+
+Not done: v2 fast-panel rebuild (NP-TIMS C1, C2-NP and SYN-TIMS C2-PC finished in
+`data/processed/features/fast/v2/`; NP-OTHER C1 / C2-NP missing); encoder features for the
+full-panel shard molecules (`scripts/augment_encoder.py`, not run); full-panel retrain with the
+encoder; ranker v2 fit, val_preds v2, casmi-inference v5. Nothing submitted.
+
+Kaggle: `casmi-r5-full2-s0` COMPLETE (fetched to `data/processed/features/full_kaggle/s0_raw/`,
+12,871 s); `casmi-r5-full2-s1` RUNNING (pushed 2026-11-27 23:4x, expect about 3.6 h).
+
+Resume (from enveda/):
+
+    python scripts/kaggle_job.py fetch --slug casmi-r5-full2-s1 --dest data/processed/features/full_kaggle/s1_raw
+    nice -n 10 python scripts/build_features.py --config configs/r5_features_v2.yaml --panel fast --tag v2 --batch 10
+    for s in s0 s1; do nice -n 10 python scripts/augment_encoder.py --config configs/r5_features_v2.yaml \
+        --src data/processed/features/full_kaggle/${s}_raw/features/$s --out data/processed/features/full_kaggle/${s}_enc \
+        --skip-molecules-of data/processed/features/fast --n-jobs 2; done
+    python scripts/merge_feature_tables.py data/processed/features/fast/v2 data/processed/features/full_v2 \
+        data/processed/features/full_kaggle/s0_enc data/processed/features/full_kaggle/s1_enc
+    nice -n 10 python scripts/train_ranker.py cv --config configs/r2_ranker.yaml --features data/processed/features/fast/v2 \
+        --tag r8v2fast --variants all --reference none --calibrate all --save-oof
+    nice -n 10 python scripts/train_ranker.py cv --config configs/r2_ranker.yaml --features data/processed/features/full_v2 \
+        --tag r8v2full --variants all --reference none --calibrate all --train-panel full --panel fast --eval-panel-only
+    python scripts/evaluate.py --compare r8final_all r8v2fast_all ; python scripts/evaluate.py --compare r8v2fast_all r8v2full_all
+    # ship the full-panel model only if it beats the fast-only v2 by >= +0.010; then
+    nice -n 10 python scripts/train_ranker.py fit --config configs/r2_ranker.yaml --features <chosen dir> \
+        --from-cv data/processed/validation/r8_<tag>.json --out models/ranker/v2 [--train-panel full]
+    python scripts/predict.py --config configs/r2_ranker.yaml     # local runtime and bytes
+    python scripts/kaggle_publish.py --name casmi-code --src src/casmi=casmi --src configs=configs --src pyproject.toml --message "R8 v2"
+    python scripts/kaggle_publish.py --name casmi-ranker --src models/ranker/v2 --message "R8 v2"   # or a new slug for v2
+    python scripts/package_kaggle.py push --config r2_ranker --artefact models/ranker/v2=casmi-ranker \
+        --artefact models/encoder/v1=casmi-enc-e1-model --wait --fetch   # drop processed/extlib until casmi-extlib exists
+
+`--calibrate all` writes `data/processed/ranker/val_preds_<cell>.parquet` (A2) from that run's OOF scores.

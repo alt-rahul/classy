@@ -111,6 +111,77 @@ Columns:
 GEN reach is measured without the true formula: targets are every formula a seed reaches with
 up to two edits inside the 10 ppm window of M (`va.window_formulas`).
 
-## 5. Results
+## 5. Results (2026-11-27 / 28)
 
-(filled below by the run of 2026-11-27)
+Tier (`casmi-db-va` v1, private, 2,348,658,226 bytes; 4 build kernels of 4.5 to 5.4 h, merge 7 min):
+
+| quantity | value |
+|---|---|
+| seeds processed | 1,094,128 (879 failed to prepare, none cut by the 60 s limit) |
+| products (per seed, after filters) | 103.5M, of which 99.4M novel (1.5M are NP-tier, 3.9M PubChem structures) |
+| tier rows after cross-seed dedupe | 98.6M; 86,013,802 after dropping rows made only by train_x seeds |
+| n_seeds | 83.8M rows (97.4 percent) have one seed; 2.2M have two or more |
+| rows whose preferred rule is an extension rule | 22.8 percent |
+| most productive rules (novel rows) | move_OH_aliph 8.8M, hydroxylation_aliph 6.8M, dehydrogenation_CC 6.5M, carbonyl_insertion 6.3M |
+| size vs public | 1.8x the public 47.7M rows (public keeps PubChem products, we do not) |
+
+Reach (truth made by an allowed seed; full C3 panel, 250 NP-TIMS + 3,000 NP-OTHER; table
+`data/processed/validation/va_reach_v2.parquet`):
+
+| variant | C3h | C3e | C3h NP-TIMS / NP-OTHER |
+|---|---|---|---|
+| VA, our tier | **0.586** | **0.712** | 0.916 / 0.559 |
+| GEN only (2 edits, 20 analog seeds, no oracle formula) | 0.232 | 0.308 | 0.532 / 0.207 |
+| VA + GEN | **0.601** | **0.719** | 0.932 / 0.573 |
+| VA without train_x seeds | 0.586 | 0.712 | identical: train_x rows dropped from the tier |
+| VA, base 74 rules only | 0.555 | 0.677 | extension rules add +3.1 / +3.5 points |
+| public recipe (public-equivalent rules on train + COCONUT + LOTUS seeds) | 0.435 | 0.556 | an upper bound for casmi26-vt0 on our molecules |
+| public rules on all our seeds | 0.514 | 0.649 | |
+| VA with n_seeds >= 2 | 0.431 | 0.577 | 74 percent of the reach in 2.6 percent of the rows |
+
+Acceptance (reach): C3h 0.601 >= 0.25 and C3e 0.719 >= 0.45: passed. Our tier reaches 15
+points more C3h truths than the public recipe. Reached C3h truths have a median of 3 allowed
+seeds while 97 percent of tier rows have 1: `va_n_seeds` is the strongest provenance feature
+(risk: holdout truths are known NPs in dense families; a novel test NP may have fewer parents).
+
+GEN candidates on the fast panel (`gen_<cell>.parquet`): C3h 606 of 1,000 molecules have
+products (131,223 rows), truth among them for 280; ranking GEN rows alone by `enc_bern` gives a
+C3h MRR of 0.174 over the 1,000 molecules (0.154 fpcos, 0.128 con); C3e 0.208. This is the
+ceiling for a ranker that knows a molecule is class 3; the joint pool is pending.
+
+Pending (windows kernels): VA window sizes (10 ppm and -3..+4.6 ppm), scored pools, the
+stand-in ranker (C3h MRR, C2f loss, P(A) estimate) and therefore the pivot check (C3h MRR >=
+0.08, P(A) gain >= +0.010).
+
+## 6. State at pause (2026-11-28 00:55 UTC)
+
+- Running on Kaggle: `casmi-va-build-win-0` and `casmi-va-build-win-1` (version 1, pushed
+  00:09 UTC, 4 CPUs each, budget 10.5 h, timeout 12 h; expected finish about 02:30 to 03:30
+  UTC). Shards 2 and 3 were never pushed (Kaggle CPU session limit of 5 was full; the local
+  retry loop was stopped for the pause).
+- Done: tier published, local compact copy (`data/processed/db/va`, n_seeds >= 2 only), hit
+  table, reach v2, GEN candidates for C3h / C3e / C2f on the fast panel, valpack (`casmi-va-val`
+  v1), code dataset `casmi-job-code` v4 (holds the windows stage).
+
+Resume:
+
+    # 1. push the missing windows shards (retries while the session limit is full)
+    python scripts/build_va.py jobs --n-shards 4 --windows --only-shards 2 3 --budget-h 10.5 --timeout-hours 12
+    # 2. when all four are COMPLETE, fetch only the windows outputs
+    for i in 0 1 2 3; do python scripts/kaggle_job.py fetch --slug casmi-va-build-win-$i --include "windows/*"; done
+    # 3. pools (local, 1 core), then the stand-in ranker
+    python scripts/build_va.py pools --parts dist/kaggle/output/casmi-va-build-win-0 dist/kaggle/output/casmi-va-build-win-1 \
+        dist/kaggle/output/casmi-va-build-win-2 dist/kaggle/output/casmi-va-build-win-3 \
+        --va-dir dist/kaggle/output/casmi-va-build-merge/va --cells C3h,C3e,C2,C2f
+    python scripts/build_va.py evalpools
+    # 4. pivot check on eval_summary.json: C3h MRR (with_va_gen) >= 0.08 and dP_A >= +0.010, else
+    #    report that the tier is not working and stop
+
+Shards 0 and 1 alone hold half of every set (molecule index % 4 in {0, 1}), enough for a first
+estimate if 2 and 3 are late. `--va-dir` only needs `_index.json` (kept in
+`dist/kaggle/output/casmi-va-build-merge/va/`) for the rule NP rates.
+
+Next after the pools land: R8 scores the VA rows as tier "va" (and GEN rows as tier "gen") and
+measures P(A) on C3h / C3e; the stand-in ranker only bounds it. Context from A2: our ranker's
+top-1 is never correct on reconstructed C3h (mean p1 0.42), and about 21 of the 31 weak-group
+molecules the fork misses are class 3, so this tier is the main remaining lever.

@@ -1,0 +1,97 @@
+# Progress log and lessons (state at pause, 2026-11-28 ~01:00 UTC)
+
+Read this file first when resuming. The other docs are linked where they matter: `ROADMAP.md` is the binding plan, `SUBMISSIONS.md` the submission log, `EXPERIMENTS.md` the numbers, `ARTEFACTS.md` the data/model inventory, `KAGGLE_INTEL.md` the public intel, `R13_VA.md` the class-3 tier, `RUNBOOK.md` the standing orders.
+
+## 1. Where we stand
+
+- Competition: Enveda CASMI 2026 (`enveda-CASMI26-molecule-id-mass-spectra`), MRR@25 on the tautomer-canonical InChIKey14, hidden test about 400 NP-like timsTOF molecules (public board about 125 of them, so 1 molecule at rank 1 is about 0.008).
+- Deadlines: merger / new-entrant 2026-12-07 23:59 UTC; final 2026-12-14 23:59 UTC. Final selection: 2 submissions.
+- Board on 2026-11-27: leader 0.562 (pjmathematician), gold line 0.522 (rank 22), public notebooks 0.509 to 0.515 (about 900 teams near 0.509).
+- Our best scored: 0.495 (#2, unchanged public fork). #4 (unchanged fork of the 0.510 public notebook) was still scoring at pause time (more than 6 h, normal for that notebook).
+
+## 2. Submissions so far
+
+| # | what | local estimate | board | lesson |
+|---|---|---|---|---|
+| 1 | b0: NP-tier prior only | none | 0.154 | Prior alone is weak. v1 validation said 0.82 on NP-TIMS: v1 validation was useless (fixed by R1 v2). |
+| 2 | fork of public taeyangg4 0.495 | n/a | 0.495 | Public forks reproduce. |
+| 3 | b1: library match + NP/PubChem prior | P(A) 0.204 | 0.207 | The v2 proxy P(A) matched the board at this level. |
+| 4 | fork of public koushikrudra 0.510 kmax1 | claimed 0.510 | pending | Base for Track A2 merges. |
+| 5 | R8 joint LambdaRank ranker (own pipeline) | P(A) 0.483 | **0.346** | **The proxy overestimated by 0.137.** See section 3. |
+
+## 3. The most important lesson so far: the C2-PC cell does not transfer
+
+- R8 per-cell MRR (fast panel, out of fold): C1 0.861, C2-NP 0.718, C2-PC 0.808, C3 0 (structural). With mix A (C1 0.17, C2-NP 0.30, C2-PC 0.15, C3 0.38): 0.146 + 0.215 + 0.121 + 0 = 0.483.
+- Board 0.346. Setting C2-PC to b1's level (about 0.05) gives about 0.37, close to the board. So almost the whole gap is the C2-PC cell.
+- Why: C2-PC is built from enveda-180 synthetic compounds (SYN-TIMS). That library is combinatorial (amide couplings, sulfonamides, reductive aminations), so every held-out molecule has near-twins in train, and the R6 analog features score it at 0.81 MRR. The hidden test is NP-like; its PubChem-only class-2 molecules have no such twins. Also note: the visible test.parquet (400 molecules) is entirely enveda-180, so it is not representative of the hidden test either.
+- Consequences:
+  1. Before trusting any P(A) number again, rebuild C2-PC from NP-like structures that are in PubChem but not in the NP tier and have no other public spectra (for example NP-OTHER / enveda-np-examples structures outside the NP tier), or set its weight to 0 and report P(A) with C2-PC removed as the primary number (call it P(A0)).
+  2. Re-check the R8 training mix: the 15% synthetic training groups (kept because P(A) dropped 0.040 without them) were justified by the C2-PC cell; removing them raised C1 by +0.043. Re-evaluate them under P(A0).
+  3. The A2 merge simulator's estimates are inflated for the same reason (about half of variant b's central gain came from C2-PC). Re-run it under P(A0) (C2-PC cell dropped) before choosing between v4 and v5.
+  4. A rough calibration for now: board is about 0.72 x P(A) for the R8 ranker, and about 1.0 x P(A) for b1.
+
+## 4. Components: measured value and verdict
+
+Pivot rule (user, 2026-11-27): anything under +0.010 on the proxy after testing is "not working": keep it switchable but off, and pivot. Numbers are P(A) (mix A, w_obs) unless stated, with paired 90% bootstrap intervals.
+
+| component | owner | result | verdict |
+|---|---|---|---|
+| Validation v2 (cells C1 / C2-NP / C2-PC / C3h, w_obs, mix A) | R1 | predicted b1 0.204 vs board 0.207 | keep, but fix C2-PC (section 3) |
+| Library match (b1) | WP8 | 0.204 (board 0.207) | base of everything |
+| PubChem document priors (R3) | R3 | +0.041 inside the ranker (0.270 -> 0.311); drop-one -0.020 | ON |
+| MetFrag-lite fragment features (R7) | R7 | +0.096 inside the ranker (0.311 -> 0.407); drop-one -0.016 | ON |
+| Analog features (R6) | R6 | +0.075 inside the ranker (0.407 -> 0.482); drop-one -0.069; likely concentrated on C2-PC (combinatorial twins), which does not transfer - not yet split per cell | ON, re-measure under P(A0) |
+| LambdaRank joint ranker (R5 + R8) | R8 | 0.483 proxy, board 0.346 (b1 0.207: +0.139 on the board) | ON, our own pipeline base |
+| Formula / context features | R8 | +0.0007 | OFF (pivot) |
+| Rank-1 gate | R8 | +0.0002 | OFF (pivot) |
+| Library-twin guard (cos >= 0.99, >= 8 peaks) | R8 | -0.001 P(A); visible test 0.936 -> 0.990 | ON (decided) |
+| Contrastive peak-token encoder E1 (R4, Kaggle GPU) | R4 | +0.09 to +0.11 over b1; inside the ranker +0.0096 [+0.0035, +0.0162], +0.013 in the positive no-library subgroup | ON in the next ranker build (cheap, tested); e2 run dropped |
+| Encoder timstof instrument token | R4 | acts as an enveda-180 prior; C1 falls -0.167 | use tta (average of other tokens) |
+| External spectral libraries (R2, 145k new structures, 8 sources, no NIST beyond the approved set) | R2 | +0.0000 [-0.0004, +0.0006]; NP-OTHER off-holdout 0.510 -> 0.631 but invisible to the proxy | OFF (pivot); public overlay of this kind measured +0.003 to +0.009 on the board |
+| DreaMS embeddings | - | about 145 spectra/s, no accuracy gain | dropped, files deleted |
+| CPU MLP fingerprint model (WP9) | - | superseded by the encoder | dropped |
+| Fork + our pipeline merge, b1 candidates at ranks 4..11 (A2 v3) | A2 | simulator +0.001 | not submitted |
+| Fork + R8 merge (A2 v4 / v5) | A2 | simulator central +0.039 (v4) / +0.018 (v5), inflated by C2-PC | v5 chosen by the rule in RUNBOOK (section 5) |
+| Virtual-analog tier for class 3 (R13) | R13 | build done, scoring kernels running | pending: the main remaining lever |
+
+## 5. Submission decision taken at pause
+
+Rule written before the #5 score (RUNBOOK, "Pending submission decision"): d = board(#5) / 0.483 = 0.346 / 0.483 = 0.72, so submit v5 (our top-1 at rank 2 when p >= 0.2; the fork's rank 1 never changes) and not v4 (replaces the fork's rank 1 when p >= 0.6). The outcome is in SUBMISSIONS.md (row 6 if it went in at pause time). Compare it with #4 to read the merge gain directly.
+
+## 6. What is running or parked on Kaggle (all private)
+
+- Datasets: casmi-code (v4 has R8), casmi-job-code, casmi-db-np, casmi-db-pubchem, casmi-library, casmi-extlib (v1, 546 MB), casmi-ranker (v1), casmi-encoder-models, casmi-db-va / casmi-va-inputs (R13), casmi-extreme-test, casmi-probe.
+- Kernels: casmi-inference (v4 = R8, submitted as #5), casmi26-koushikrudra-0510-kmax1-fork (v1, #4), casmi26-a2-fork-merge (v3 b1 merge; v4 "b, else a"; v5 "a"), casmi-encoder-train / -e1 / -e2 (done), casmi-va-build-* (done), casmi-va-build-win-0..3 (R13 windows, running about 10.5 h from 2026-11-28 00:10 UTC), R8 full-panel feature build shard 1 (running, ETA about 03:15 UTC).
+- `elf-c01` to `elf-c05` (dataset `elf-compute`) are not CASMI jobs (a Santa 2026 runner on the same account); leave them alone.
+- GPU quota reset to 30 h on 2026-11-28; at most 2 GPU sessions at once.
+
+## 7. Next steps, in priority order
+
+1. Read #4 and #6 (v5 merge) scores. If v5 beats #4 by >= 0.010, the merge works on the board; if not, the weak-group gain is not real and A2 merges stop.
+2. Fix validation (section 3): P(A0) without C2-PC, or a new NP-like C2-PC cell. Re-score R8 v1, the synthetic-group decision, the analog features and the A2 merge variants under it. This must happen before any other decision.
+3. Class 3 (biggest lever): R13 pools -> R8 scores VA rows as tier "va" -> P on C3h/C3e. About 21 of the 31 weak-group molecules the fork misses are class 3; our ranker's top-1 is never right on reconstructed C3h (mean p1 0.42). +0.010 on the board needs about 12% exact top-1 on them. If the one-edit tier cannot reach that, consider a Fable consult on class-3 generation (the one design question still worth it).
+4. R8 v5: encoder ON + full-panel retrain, packaged as casmi-inference v5 (not submitted); then a merge kernel on top of it.
+5. Final selection plan (ROADMAP 4.4): Final 1 = best merge; Final 2 = best own-pipeline-heavy variant, or the plain fork if ours is more than 0.02 below it on 12-12.
+
+## 8. Failures and what they taught us
+
+- v1 validation (random synthetic holdouts) rated a prior-only baseline 0.82 that scored 0.154: validate on NP-like structures, weight by obscurity (w_obs).
+- v2 validation's C2-PC cell (synthetic enveda-180) overstated the ranker by 0.12: a cell must match the hidden test's chemistry, not just its novelty class.
+- The official metric strips stereo BEFORE tautomer canonicalisation; we had it the other way round until we pulled the metric notebook. Always pull the official code.
+- The given precursor_error_ppm is wrong for 52,460 formate spectra; positive-mode train fragments read +0.5 mDa high; train has no spectrum_id / molecule_id columns.
+- OOM kills from parallel agents on a 15 GB machine (make_splits, PubChem priors, WP8 eval, R2 keys): every job over 2 GB needs a free-memory check, and heavy jobs belong on Kaggle CPU kernels.
+- Kaggle: the official CLI 2.x talks to api.kaggle.com, which the proxy does not authenticate; our scripts call www.kaggle.com/api/v1 RPCs. GPU sessions are capped at 2; a code dataset missing a module (casmi.guards) or a cross-filesystem rename failed kernel versions silently, so every merge kernel validates its file and falls back to the fork's output.
+- Public-notebook tricks (virtual NP tier, NP-likeness prior, adduct priors) are each worth +0.001 to +0.004 on the board; tuning-level work cannot close the 0.05 gap to the leader.
+
+## 9. Open questions for the user
+
+- ICEBERG atlas (spectrum simulation, likely +0.005 to +0.020 as an isomer tie-breaker): registering needs an email address; not done without the user's OK.
+- Probe submissions to estimate the class mix (would directly fix the proxy weights).
+- Publishing code after the deadline if we place (host rule for prizes).
+
+## 10. How to resume
+
+1. `cd enveda && python scripts/kaggle_submit.py --status` (fills scores into SUBMISSIONS.md), then `--check` before any submission (55-minute gap, 5 per UTC day).
+2. Fetch running Kaggle outputs: R13 windows (see R13_VA.md "State at pause"), R8 full-panel shard 1 (see EXPERIMENTS.md "R8 state at pause").
+3. Start with step 2 of section 7 (validation fix); spawn Opus agents per package with docs/AGENT_RULES.md; Fable only for the class-3 design question.
+4. Commit WIP often (the stop hook demands a clean tree); push only to `claude/elegant-cannon-rwqfym`.

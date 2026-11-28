@@ -1213,6 +1213,8 @@ def stage_jobs(args: argparse.Namespace, cfg: Config) -> int:
         ms = f"{args.slug_prefix}-merge"
         ks = "KS_" + ms.upper().replace("-", "_")
         for i in range(args.n_shards):
+            if args.only_shards and i not in args.only_shards:
+                continue
             cmd = ('python "$CODE/scripts/build_va.py" windows --valpack "$DS_CASMI_VA_VAL" '
                    f'--va-dir "${ks}/va" --hits "${ks}/va_holdout_hits.parquet" '
                    '--np-dir "$DS_CASMI_DB_NP" --pubchem-dir "$DS_CASMI_DB_PUBCHEM" '
@@ -1290,6 +1292,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--timeout-hours", type=float, default=12.0)
     p.add_argument("--merge", action="store_true", help="jobs: push the merge kernel instead")
     p.add_argument("--windows", action="store_true", help="jobs: push the windows kernels instead")
+    p.add_argument("--only-shards", type=int, nargs="*", default=[], help="jobs --windows: push only these shards")
     p.add_argument("--valpack", default=None, help="windows: valpack directory")
     p.add_argument("--np-dir", default=None, help="windows: NP tier directory (np.parquet, np_fp.npy)")
     p.add_argument("--encoder", default=None, help="windows: encoder checkpoint (.pt)")

@@ -31,12 +31,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--config", type=Path, default=paths.ROOT / "configs" / "r5_features_v2.yaml")
     ap.add_argument("--val-dir", type=Path, default=paths.PROCESSED / "validation")
     ap.add_argument("--chunk", type=int, default=150, help="molecules per scoring chunk")
+    ap.add_argument("--n-jobs", type=int, default=None, help="fp_mol worker processes (Config.n_jobs)")
     ap.add_argument("--skip-molecules-of", type=Path, default=None,
                     help="feature dir whose molecules are skipped (rows dropped), e.g. the fast panel")
     args = ap.parse_args(argv)
     lg = get_logger("augment_encoder")
     log_run(lg, args)
     cfg = load_config(args.config)
+    if args.n_jobs is not None:
+        cfg = cfg.replace(n_jobs=args.n_jobs)
     from casmi import db as cdb, io
     from casmi.encoder import candidate_fps
     from casmi.features import ENC_COLUMNS, encoder_scores, within_group
