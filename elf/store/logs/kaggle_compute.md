@@ -200,3 +200,27 @@ Site local:
 - 2026-11-27 23:48:41 UTC launched elf-c02 v3 [tasks]: 12 tasks on 6 puzzles + 0 lineages, budget 4.50 h, 6 fresh; arms {"rw_sa30@fresh": 3, "rw_setwalk30@fresh": 4, "tw_anneal@fresh": 4, "tw_spare@fresh": 1} (58 KB)
 - 2026-11-27 23:53:41 UTC fleet code changed, re-exec
 - 2026-11-27 23:53:41 UTC fleet loop started (pid 3864)
+- 2026-11-28 00:09:24 UTC dataset versioned ograhulrajkumar/elf-compute with store total 127160 (57 files)
+
+#### Arms at 2026-11-28 00:14:24 UTC (store 127160), all sites
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| rw_sa30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_sa30 | fresh | 1 | 1.8 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | fresh | 1 | 1.8 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_mul | 1 | 0.6 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 1 | 1.3 | 0.0 | 0.00 | 0 | 0 |
+| all | all | | 6.0 | 0.0 | 0.00 | | |
+
+Site local:
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| rw_sa30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_sa30 | fresh | 1 | 1.8 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | fresh | 1 | 1.8 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_mul | 1 | 0.6 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 1 | 1.3 | 0.0 | 0.00 | 0 | 0 |
+| all | all | | 6.0 | 0.0 | 0.00 | | |
+
