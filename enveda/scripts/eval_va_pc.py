@@ -599,6 +599,205 @@ def stage_score(a: argparse.Namespace) -> int:
 
 
 # ======================================================================================
+# eval (local): with / without VA-PC rows, fixed E2 weights and cross-fitted refits
+# ======================================================================================
+
+RAW = ["molecule_id", "ik14", "virtual", "is_truth", "n_seeds", "n_pairs", "tb", "rate", "ppm",
+       "enc_con", "enc_fpcos", "enc_bern", "pc"]
+WIN = (-4.0, 8.0)
+
+
+def _raw_pc(R: pd.DataFrame, pub: np.ndarray, rate: np.ndarray, world: str) -> pd.DataFrame:
+    """VA-PC rows as raw score inputs: world "m" = masked counts (C3h), "full" = all seeds (C2)."""
+    s = R["n_seeds_m" if world == "m" else "n_seeds"].to_numpy(np.float64)
+    pp = R["n_pairs_m" if world == "m" else "n_pairs"].to_numpy(np.float64)
+    keep = (s >= 2) & (R["ppm"].to_numpy() >= WIN[0]) & (R["ppm"].to_numpy() <= WIN[1])
+    R = R[keep]
+    sid, rl = R["seed_id"].to_numpy(np.int64), R["rule"].to_numpy(np.int64)
+    D = pd.DataFrame({"molecule_id": R["molecule_id"].astype(str).to_numpy(), "ik14": R["ik14"].astype(str).to_numpy(),
+                      "virtual": False, "is_truth": R["is_truth"].to_numpy(bool), "n_seeds": s[keep],
+                      "n_pairs": pp[keep],
+                      "tb": np.log1p(np.maximum(pub[np.clip(sid, 0, len(pub) - 1)], 0.0)),
+                      "rate": np.where(rl >= 0, rate[np.clip(rl, 0, len(rate) - 1)], np.nan),
+                      "ppm": R["ppm"].to_numpy(np.float64), "pc": 1.0})
+    for k in ("con", "fpcos", "bern"):
+        D[f"enc_{k}"] = R[f"enc_{k}"].to_numpy(np.float64) if f"enc_{k}" in R else np.nan
+    D["tan_truth"] = R["tan_truth"].to_numpy(np.float64) if "tan_truth" in R else np.nan
+    D["excl"] = R["excl"].to_numpy(bool) if "excl" in R else False
+    return D
+
+
+def _raw_compact(W: pd.DataFrame, pub: np.ndarray, rate: np.ndarray) -> pd.DataFrame:
+    s = W["n_seeds_m"].to_numpy(np.float64)
+    keep = (s >= 2) & (W["ppm"].to_numpy() >= WIN[0]) & (W["ppm"].to_numpy() <= WIN[1])
+    W = W[keep]
+    sid, rl = W["seed_id"].to_numpy(np.int64), W["rule"].to_numpy(np.int64)
+    D = pd.DataFrame({"molecule_id": W["molecule_id"].astype(str).to_numpy(), "ik14": W["ik14"].astype(str).to_numpy(),
+                      "virtual": False, "is_truth": W["is_truth"].to_numpy(bool), "n_seeds": s[keep],
+                      "n_pairs": W["n_pairs_m"].to_numpy(np.float64),
+                      "tb": np.log1p(np.maximum(pub[np.clip(sid, 0, len(pub) - 1)], 0.0)),
+                      "rate": np.where(rl >= 0, rate[np.clip(rl, 0, len(rate) - 1)], np.nan),
+                      "ppm": W["ppm"].to_numpy(np.float64), "pc": 0.0})
+    for k in ("con", "fpcos", "bern"):
+        D[f"enc_{k}"] = W[f"enc_{k}"].to_numpy(np.float64) if f"enc_{k}" in W else np.nan
+    return D
+
+
+def _near(D: pd.DataFrame) -> np.ndarray:
+    """VA-PC rows that are known C3h neighbours of the truth (Tanimoto >= 0.75 or an excluded
+    key) and not the truth itself: absent in a strict C3h world."""
+    nb = (D["tan_truth"].to_numpy(np.float64) >= THR) | D["excl"].to_numpy(bool)
+    return nb & ~D["is_truth"].to_numpy(bool)
+
+
+def _feats(D: pd.DataFrame, rate_fill: float) -> pd.DataFrame:
+    import fit_va_score as fv
+
+    D = D.sort_values(["molecule_id", "virtual", "ik14"], kind="mergesort").reset_index(drop=True)
+    return fv.add_features(D, rate_fill)
+
+
+def _sizes(D: pd.DataFrame, mols: np.ndarray, pc: bool | None = None) -> dict:
+    x = D if pc is None else D[(D["pc"] > 0) == pc]
+    n = x.groupby("molecule_id").size().reindex(mols, fill_value=0).to_numpy()
+    return {"median": float(np.median(n)), "mean": round(float(n.mean()), 1), "p90": float(np.percentile(n, 90)),
+            "share_nonzero": round(float((n > 0).mean()), 3)}
+
+
+def _xfit(D_fit: pd.DataFrame, cols: tuple, fold: dict, apply: dict[str, pd.DataFrame]
+          ) -> tuple[dict[str, np.ndarray], np.ndarray, list]:
+    """Cross-fitted conditional logit: weights fitted on D_fit without fold f score the rows of
+    fold f of every frame in ``apply``; also the all-data weights."""
+    import fit_va_score as fv
+
+    X = D_fit[list(cols)].to_numpy(np.float64)
+    y = D_fit["is_truth"].to_numpy()
+    mid = D_fit["molecule_id"].to_numpy()
+    fo = D_fit["molecule_id"].map(fold).to_numpy()
+    out = {k: np.zeros(len(v)) for k, v in apply.items()}
+    fos = {k: v["molecule_id"].map(fold).to_numpy() for k, v in apply.items()}
+    ws = []
+    for f in sorted(set(fold.values())):
+        w = fv.fit_clogit(X[fo != f], y[fo != f], mid[fo != f])
+        ws.append(w)
+        for k, v in apply.items():
+            sel = fos[k] == f
+            out[k][sel] = v.loc[sel, list(cols)].to_numpy(np.float64) @ w
+    wall = fv.fit_clogit(X, y, mid)
+    return out, wall, ws
+
+
+def stage_eval(a: argparse.Namespace) -> int:
+    from casmi import va
+
+    import fit_va_score as fv
+
+    log = _log()
+    t0 = time.time()
+    Q = pd.read_parquet(OUT / "queries.parquet")
+    fold = dict(zip(Q["molecule_id"].astype(str), Q["fold"].astype(int)))
+    tier = va.VATier(paths.PROCESSED / "db" / "va")
+    pub = tier.seeds()["pubmed_count"].astype(np.float64)
+    rate = np.asarray(tier.rule_np_rate(), np.float64)
+    A = pd.read_parquet(VS / "windows.parquet")
+    rate_fill = float(np.nanmedian(A["rate_c3h"].to_numpy()))
+    c3 = Q.loc[Q["set"] == "C3h", "molecule_id"].astype(str).to_numpy()
+    R = pd.read_parquet(OUT / "rows_pc_scored.parquet")
+    R["molecule_id"] = R["molecule_id"].astype(str)
+    rep: dict = {"window_ppm": list(WIN), "rate_fill": rate_fill, "n": Q["set"].value_counts().to_dict()}
+    JOINT, FAM = fv.SETS["joint"], fv.FAMILY
+    # ---------------- C3h: base windows (E2) and with VA-PC decoys
+    D0r = fv.world_rows(A, "c3h", WIN[0], WIN[1], rate_fill)
+    base = D0r[[c for c in RAW if c in D0r]].assign(pc=0.0)
+    base["rate"] = D0r["rate"].to_numpy()
+    pc3 = _raw_pc(R[R["molecule_id"].isin(set(c3))], pub, rate, "m")
+    pc3_nb = pc3[~_near(pc3)]
+    frames = {"base": _feats(base, rate_fill),
+              "pc_all": _feats(pd.concat([base, pc3[RAW]], ignore_index=True), rate_fill),
+              "pc_nbrm": _feats(pd.concat([base, pc3_nb[RAW]], ignore_index=True), rate_fill)}
+    pcfull = _raw_pc(R[R["molecule_id"].isin(set(c3))], pub, rate, "full")
+    rep["c3h_window_rows"] = {"compact_masked": _sizes(frames["base"], c3),
+                              "pc_masked": _sizes(frames["pc_all"], c3, True),
+                              "pc_masked_nbrm": _sizes(frames["pc_nbrm"], c3, True),
+                              "pc_full_counts": _sizes(pcfull.assign(pc=1.0), c3, True),
+                              "pc_truth_rows_c3h": int(pc3["is_truth"].sum())}
+    log.info("C3h window rows: %s", rep["c3h_window_rows"])
+    C3: dict = {}
+    for cols_name, cols in (("joint", JOINT), ("family", FAM), ("n_seeds", ("ls",))):
+        oof_b, w_b, _ = _xfit(frames["base"], cols, fold, frames)
+        r = {"weights_base": dict(zip(cols, np.round(w_b, 4).tolist()))}
+        for k, D in frames.items():
+            r[f"fixed_{k}"] = fv.rank_metrics(D, oof_b[k], c3)
+        for k in ("pc_all", "pc_nbrm"):
+            oof_r, w_r, _ = _xfit(frames[k], cols, fold, {k: frames[k]})
+            r[f"refit_{k}"] = fv.rank_metrics(frames[k], oof_r[k], c3)
+            r[f"weights_refit_{k}"] = dict(zip(cols, np.round(w_r, 4).tolist()))
+        C3[cols_name] = r
+        log.info("C3h %s: %s", cols_name, {k: v for k, v in r.items() if not k.startswith("weights")})
+    rep["c3h"] = C3
+    # ---------------- PC queries: compact rows (masked) + VA-PC rows (masked)
+    Wc = pd.read_parquet(OUT / "compact_pc_scored.parquet")
+    Wc["molecule_id"] = Wc["molecule_id"].astype(str)
+    PCQ: dict = {}
+    wts = {}
+    for cols_name, cols in (("joint", JOINT), ("family", FAM), ("n_seeds", ("ls",))):
+        wts[(cols_name, "base")] = fv.fit_clogit(frames["base"][list(cols)].to_numpy(np.float64),
+                                                 frames["base"]["is_truth"].to_numpy(),
+                                                 frames["base"]["molecule_id"].to_numpy())
+        for k in ("pc_all", "pc_nbrm"):
+            wts[(cols_name, k)] = fv.fit_clogit(frames[k][list(cols)].to_numpy(np.float64),
+                                                frames[k]["is_truth"].to_numpy(), frames[k]["molecule_id"].to_numpy())
+    subsets = {"PC-syn NP-like": Q[(Q["set"] == "PC-syn") & Q["np_like"].astype(bool)],
+               "PC-syn all (np_score > 0)": Q[Q["set"] == "PC-syn"],
+               "PC-train NP-like (encoder-leaky)": Q[Q["set"] == "PC-train"]}
+    Rq = R[R["molecule_id"].isin(set(Q.loc[Q["set"] != "C3h", "molecule_id"].astype(str)))]
+    pcq = _raw_pc(Rq, pub, rate, "m")
+    pcq_nb = pcq[~_near(pcq)]
+    cq = _raw_compact(Wc, pub, rate)
+    fr_q = {"without_pc": _feats(cq, rate_fill), "with_pc": _feats(pd.concat([cq, pcq[RAW]], ignore_index=True), rate_fill),
+            "with_pc_nbrm": _feats(pd.concat([cq, pcq_nb[RAW]], ignore_index=True), rate_fill)}
+    for name, S in subsets.items():
+        mols = S["molecule_id"].astype(str).to_numpy()
+        r = {"n": len(mols), "rows_compact": _sizes(fr_q["without_pc"], mols),
+             "rows_pc": _sizes(fr_q["with_pc"], mols, True)}
+        for fk, D in fr_q.items():
+            Dm = D[D["molecule_id"].isin(set(mols))]
+            for (cols_name, wk), w in wts.items():
+                if fk == "without_pc" and wk != "base":
+                    continue
+                if fk == "with_pc_nbrm" and wk == "pc_all":
+                    continue
+                if fk == "with_pc" and wk == "pc_nbrm":
+                    continue
+                cols = JOINT if cols_name == "joint" else FAM if cols_name == "family" else ("ls",)
+                r[f"{fk}|{cols_name}|w_{wk}"] = fv.rank_metrics(Dm, Dm[list(cols)].to_numpy(np.float64) @ w, mols)
+        PCQ[name] = r
+        log.info("%s: %s", name, {k: v for k, v in r.items() if "|joint|" in k or "|family|" in k})
+    rep["pc_queries"] = PCQ
+    # ---------------- mixture refit with a VA-PC indicator (C3h + PC-syn, cross-fitted by fold)
+    mix: dict = {}
+    syn = Q.loc[Q["set"] == "PC-syn", "molecule_id"].astype(str).to_numpy()
+    Dsyn = fr_q["with_pc"][fr_q["with_pc"]["molecule_id"].isin(set(syn))].reset_index(drop=True)
+    for k in ("pc_all",):
+        Dmix = pd.concat([frames[k], Dsyn], ignore_index=True)
+        for cols_name, cols in (("joint", JOINT), ("joint+pc", (*JOINT, "pc"))):
+            oof, w, _ = _xfit(Dmix, cols, fold, {"c3h": frames[k], "syn": Dsyn})
+            npl = Q.loc[(Q["set"] == "PC-syn") & Q["np_like"].astype(bool), "molecule_id"].astype(str).to_numpy()
+            mix[f"{k}|{cols_name}"] = {"weights": dict(zip(cols, np.round(w, 4).tolist())),
+                                       "c3h": fv.rank_metrics(frames[k], oof["c3h"], c3),
+                                       "pc_syn_all": fv.rank_metrics(Dsyn, oof["syn"], syn),
+                                       "pc_syn_np_like": fv.rank_metrics(Dsyn[Dsyn["molecule_id"].isin(set(npl))],
+                                                                         oof["syn"][Dsyn["molecule_id"].isin(set(npl)).to_numpy()],
+                                                                         npl)}
+            log.info("mix %s %s: %s", k, cols_name, {kk: v for kk, v in mix[f"{k}|{cols_name}"].items() if kk != "weights"})
+    rep["mixture_refit"] = mix
+    rep["seconds"] = round(time.time() - t0, 1)
+    (OUT / "eval_report.json").write_text(json.dumps(rep, indent=1) + "\n")
+    log.info("wrote %s (%.0f s)", OUT / "eval_report.json", time.time() - t0)
+    return 0
+
+
+# ======================================================================================
 # main
 # ======================================================================================
 
