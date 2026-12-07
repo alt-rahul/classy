@@ -265,3 +265,12 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - VA-PC: add back the 3.9M one-edit products that are PubChem compounds. Expected +0.004; offline go/kill test running.
   - E4-both (rank-1 promotion at p >= 0.7) waits for tau.
   - Central stack about +0.014 public; P(>= +0.010) about 0.25.
+- 09:35 UTC NLC arm ready: casmi26-0527-nlc v1.
+  - Smoke run COMPLETE in 2,842 s.
+  - Validated: 400 rows, ids match, 1-25 guesses, no NaN.
+  - The [nlc] line shows rank1_changed 0.
+  - Not copied from the third-party bundle: the pip RDKit install (subprocess), the OMP/MKL environment overrides, the private catalogue fill and the base64 loader. Nothing malicious found.
+  - Stacked variants built (not pushed): casmi26-0527-va-joint-nlc, casmi26-0527-va-joint2-nlc.
+  - Submit command: kaggle_submit.py --kernel casmi26-0527-nlc --version 1 --config nlc_c2_weak_tail.
+  - No slots left today (5 used); the next window opens 12-08 00:00 UTC.
+- 12-08 candidates, more than 5, to be ranked once #7 to #11 read: va-nw + va-nw-ctl (pair), nlc, rrf-nw2, va-insert-r3, va-joint2 (h >= 1), E4 (h >= 2), T1 merge (c <= 0.001).
