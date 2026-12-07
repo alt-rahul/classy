@@ -325,3 +325,9 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
     - (b) The VA-NW pair (ARM v3 / CONTROL v3) still measures non-weak hits cleanly, since both carry the same weak inserts. But neither is a finals candidate while its weak branch inserts at rank 2.
     - (c) E4-both (a rank 1/2 swap) and VA-NW rank 2 at p >= 0.5 need re-pricing with a non-empty rank 2.
   - Waiting on S9 (methane control), S10 (joint) and S11 (W4-a).
+- 12:40 UTC kernels: bank v1 RUNNING since 12:20 (full pipeline, 400 molecules; it will report run time per stage). VA-NW ARM v3 RUNNING since 12:38, after a delete and re-push; CONTROL v3 COMPLETE and validated.
+  - Control at the real thresholds, on the placeholder (drug-like): weak 34/270 fire at p >= 0.10; non-weak 0 at rank 2, 14 at rank 3. n_seeds = 1 is 80% of the fired top rows under E5.
+  - v4 notebooks are built, not pushed, waiting on S9: weak rank 3 (rows 2-3 at ranks 4-5) or weak off, each with an NLC stack.
+  - Lessons:
+    - The stuck queue (a slot is free but the kernel stays QUEUED) happened 5 times today. Delete and re-push at once has worked within 1-2 min each time; waiting has not.
+    - Kaggle returns HTTP 429 when several loops poll. Poll every 180 s at most.
