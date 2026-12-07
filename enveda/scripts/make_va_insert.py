@@ -933,7 +933,9 @@ def write(a: argparse.Namespace) -> tuple[Path, dict]:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     path = OUT_DIR / f"{a.slug}.ipynb"
     path.write_text(json.dumps(nb, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    kc.say(f"wrote {path.relative_to(ROOT)}: {len(nb['cells'])} cells (fork unchanged + 1), config {cfg}")
+    ed = nb["metadata"]["va_insert"]["edited_fork_cells"]
+    kc.say(f"wrote {path.relative_to(ROOT)}: {len(nb['cells'])} cells (fork + 1; edited fork cells {ed}, "
+           f"COMMIT_MODE {nb['metadata']['va_insert']['commit_mode']}), config {cfg}")
     return path, cfg
 
 
