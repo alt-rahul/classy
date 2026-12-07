@@ -99,3 +99,20 @@ def test_glft_external_primary_and_pending(tmp_path, monkeypatch):
     assert a["hj_dreams_glft"]["all"]["gained"] == 1          # W 1 / 1: the truth at base 3 first in both -> rank 1
     assert a["hj_dreams_glft_w05"]["all"]["r1_changed"] == 0  # W 0.5 / 0.5 is not enough to pass a leader ranked 2nd
     assert rep["notes"]["decision"]["hj_dreams_glft_w05_mlock50"]["board"] in (True, False)
+
+
+def test_glft_fold_models_form_one_family(tmp_path, monkeypatch):
+    B = _bank(tmp_path)
+    monkeypatch.setattr(eb, "load_bank", lambda d, bank="auto": B)
+    sc = _scores(tmp_path, B)
+    for name, top in (("gf0", 2), ("gf1", 2)):
+        rows = [{"molecule_id": "m1", "mkey": B.key[s], "score": (5.0 if i == top else -float(i))}
+                for i, s in enumerate(B.lists["m1"])]
+        pd.DataFrame(rows).to_parquet(tmp_path / f"{name}.parquet", index=False)
+    rep = eh.run(tmp_path, sc, n_boot=100, ext={"gf0": tmp_path / "gf0.parquet", "gf1": tmp_path / "gf1.parquet"})
+    assert rep["notes"]["glft_models"] == ["gf0", "gf1"] and rep["notes"]["glft_active_lists"] == 1
+    assert rep["arms"]["hj_dreams_glft"]["all"]["gained"] == 1
+    assert rep["notes"]["decision"]["hj_dreams_glft_w05_mlock50"]["board"] in (True, False)
+    # one fold only: the family is that fold
+    rep = eh.run(tmp_path, sc, n_boot=100, ext={"gf1": tmp_path / "gf1.parquet"})
+    assert rep["notes"]["glft_models"] == ["gf1"]

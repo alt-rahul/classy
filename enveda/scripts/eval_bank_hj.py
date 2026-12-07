@@ -25,7 +25,8 @@ Arms:
     hj_fwd0.5 / 0.25  DreaMS W 1, forward-MS2 W 0.5 / 0.25 (rank 1 free; _mlock50 variants)
 Pre-registered primaries (step 1 on hukumjailer's OOF pool, docs/W2_HJ_RRF.md; accepted by the coordinator 12-07):
 hj_free (the recipe), hj_dreams_w05, hj_dreams_mlock50, and (added 12-07, before any bank data) hj_dreams_glft_w05_mlock50 = DreaMS W 0.5 + W1's
-GLACIER-ft W 0.5 (--ext glft=PATH), quantile lock q 0.5, lists without >= 2 GLACIER-ft scores DreaMS-only; its free
+GLACIER-ft W 0.5 (--ext glft=PATH; or, as the board arm casmi26-0527-swap-dreams-glft scores it, both fold
+checkpoints --ext gf0=glbank_gl_ft0.parquet --ext gf1=glbank_gl_ft.parquet, family = mean within-list z), quantile lock q 0.5, lists without >= 2 GLACIER-ft scores DreaMS-only; its free
 version hj_dreams_glft_w05 is reported; everything else is exploratory. Board rule (fixed before the
 bank landed): delta >= +0.005 against the fork's final lists, paired 90% CI lower bound > 0, and NP-stratum 90% CI
 lower bound >= -0.005, NP = 'npq' (top quarter by NP_Score; the bank truth's np_like (n 15) and in_np (n 9) are
@@ -372,7 +373,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--md", type=Path, default=None)
     ap.add_argument("--ext", action="append", default=[],
                     help="NAME=PATH: an external scorer parquet (molecule_id, mkey / ik14 / smiles, score); glft = W1's "
-                         "GLACIER-ft for primary 4 (a missing file leaves its rows 'pending')")
+                         "GLACIER-ft for primary 4, or gf0 / gf1 = its fold-0 / fold-1 checkpoints (the board arm's "
+                         "family); a missing file leaves its rows 'pending'")
     a = ap.parse_args(argv)
     ext = {}
     for e in a.ext:

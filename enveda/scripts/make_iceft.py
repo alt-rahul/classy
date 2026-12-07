@@ -38,7 +38,7 @@ Commands::
     python scripts/make_iceft.py push --arm iceft [--wait-slot] [--wait --fetch]
     python scripts/make_iceft.py status|wait|fetch|check --arm iceft [--tag v1]
     python scripts/make_iceft.py bank-notebook | bank-push [--wait-slot] [--wait] | bank-fetch | bank-scores | bank-eval
-    python scripts/make_iceft.py bank-after         # wait for casmi26-0527-bank-v1 COMPLETE, then bank-push --wait-slot
+    python scripts/make_iceft.py bank-after         # local wait (wait_bank_local.py, no API) for bank-v1, then bank-push --wait-slot
                                                     # --wait --fetch (fetch also runs bank-scores and bank-eval)
     python scripts/make_iceft.py np-notebook | np-push [--wait --fetch] | np-wait | np-fetch | np-eval [--tag v1]
 
@@ -1146,7 +1146,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--ref", default=None, help="reference output dir for the diff (default: the swap arm's v1 output)")
     p.add_argument("--yield-to", default="", help="push: first wait until these slugs (comma-separated) are pushed")
     p.add_argument("--yield-max-s", type=float, default=5 * 3600.0)
+    p.add_argument("--poll-s", type=float, default=300.0, help="Kaggle status poll interval (>= 300 s since the 12-07 429 storm)")
     a = p.parse_args(argv)
+    a.poll_s = max(300.0, a.poll_s)
     if a.cmd == "notebook":
         write(a.arm, a.ck)
         return 0
@@ -1166,7 +1168,7 @@ def main(argv: list[str] | None = None) -> int:
                 return 0
             a.cmd = "np-wait"
         if a.cmd == "np-wait":
-            st = wait(NPJOB["slug"])
+            st = wait(NPJOB["slug"], a.poll_s)
             if st != "COMPLETE" or not a.fetch:
                 return 0 if st == "COMPLETE" else 1
             a.cmd = "np-fetch"
@@ -1181,24 +1183,18 @@ def main(argv: list[str] | None = None) -> int:
         bank_eval()
         return 0
     if a.cmd == "bank-after":
-        # wait (poll every 300 s) until the bank kernel's output exists, then re-exec bank-push in a fresh process
-        # (so a checkpoint pinned in CKPTS meanwhile is picked up)
-        own, slug = BANK["bank_kernel"].split("/")
-        t0, last = time.time(), None
-        while time.time() - t0 < 16 * 3600:
-            try:
-                st = kc.kernel_status(own, slug)[0] or "QUEUED"
-            except kc.KaggleError as exc:
-                st = f"absent ({str(exc)[:40]})"
-            if st != last:
-                kc.say(f"  {time.strftime('%H:%M:%S', time.gmtime())} bank kernel {slug}: {st}")
-                last = st
-            if st == "COMPLETE":
-                import os
-                os.execv(sys.executable, [sys.executable, str(Path(__file__).resolve()), "bank-push", "--wait-slot",
-                                          "--wait", "--fetch", "--tag", a.tag])
-            time.sleep(300)
-        kc.die("bank kernel not complete after 16 h")
+        # NO Kaggle API polling of bank-v1 (coordinator rule after the 12-07 429 storm): main runs the only poller and
+        # fetcher; scripts/wait_bank_local.py waits on its log locally. Then re-exec bank-push in a fresh process (so a
+        # checkpoint pinned in CKPTS meanwhile is picked up).
+        import os
+        import subprocess
+        rc = subprocess.run([sys.executable, str(ROOT / "scripts" / "wait_bank_local.py"), "--every", "120",
+                             "--max-h", "16"]).returncode
+        kc.say(f"  {time.strftime('%H:%M:%S', time.gmtime())} bank-v1 local wait rc={rc}")
+        if rc != 0:
+            kc.die(f"bank-v1 output not available (wait_bank_local rc={rc})")
+        os.execv(sys.executable, [sys.executable, str(Path(__file__).resolve()), "bank-push", "--wait-slot", "--wait",
+                                  "--fetch", "--tag", a.tag, "--poll-s", str(a.poll_s)])
     bank = a.cmd.startswith("bank-")
     slug = BANK["slug"] if bank else ARMS[a.arm]["slug"]
     if a.cmd in ("push", "bank-push"):
@@ -1212,7 +1208,7 @@ def main(argv: list[str] | None = None) -> int:
             minutes = ARMS[a.arm]["minutes"]
         yield_to([s for s in a.yield_to.split(",") if s], a.yield_max_s)
         if a.wait_slot:
-            wait_slot()
+            wait_slot(a.poll_s)
         elif len(_busy()) >= 2:
             kc.die("both GPU slots are busy (use --wait-slot)")
         lease = _lease(slug, minutes)
@@ -1226,7 +1222,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         a.cmd = "bank-wait" if bank else "wait"
     if a.cmd in ("wait", "bank-wait"):
-        st = wait(slug)
+        st = wait(slug, a.poll_s)
         if st != "COMPLETE" or not a.fetch:
             return 0 if st == "COMPLETE" else 1
         a.cmd = "bank-fetch" if bank else "fetch"

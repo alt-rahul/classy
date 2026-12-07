@@ -570,8 +570,15 @@ EXTRA = re.compile(r"^(e004_candidate_inputs\.json|pc_lists\.json|eng_lists\.jso
 
 
 def fetch_extra(own: str, kernel: str, dest: Path) -> Path:
-    """Read-only: the pre-cut candidate pool files of a fork bank run (not in make_rrf_bank's KEEP list)."""
+    """Read-only: the pre-cut candidate pool files of a fork bank run (not in make_rrf_bank's KEEP list).
+
+    One listing call, no polling, and only after main's single bank fetcher has landed the run locally (12-07 rule:
+    no agent polls casmi26-0527-bank-v1 through the API)."""
     import requests
+    landed = FETCH_DIR / f"{kernel}_v1" / "bank_lists_final.csv"
+    log = ROOT / "logs" / "rrf_push_bank_v1.log"
+    if not (landed.is_file() and log.is_file() and "--- wait exited rc=0" in log.read_text(errors="replace")):
+        kc.die(f"fetch-extra: {kernel} has not landed locally yet (python scripts/wait_bank_local.py); not calling the API")
     dest.mkdir(parents=True, exist_ok=True)
     token, n = "", 0
     while True:
