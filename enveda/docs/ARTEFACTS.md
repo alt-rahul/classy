@@ -889,6 +889,18 @@ rank-2 gain, Kaggle cost inputs). Not deployed: `configs/va_score.yaml` and casm
 | `scored.parquet` | 162,812,962 | `1e0e06089fcc51ff` | 4,516,449 rows of the 1,000-molecule subset with C3h counts, virtual truths, tb, rate, encoder scores |
 | `score_info.json` | 120 | `38f00a2db5208203` | fingerprint count and time of `full_score` (3,468 s on 3 processes) |
 | `e5_report.json` | 17,583 | `d744b6d3f69bed2f` | E5 metrics: single tier, two tiers, calibration, rank-2 gain, window sizes, cost inputs |
+| `batches/scored_b000..b044.parquet` + `score_info_b*.json` | 435,522,534 (90 files) | per file | the other 2,250 C3h molecules (10,806,402 rows), `full_score --batch 50`, one checkpoint per batch |
+| `e5_ckpt/fold0..4.json`, `all.json` | 11,140 (6 files) | - | per-fold weights of `e5_fit` (reused on a restart when the input files are unchanged) |
+| `e5_fit_report.json` | 8,267 | `7cf18a37134bcd82` | final E5 fit on all 3,250 molecules: top-1 0.3145 / top-5 0.3935 / MRR 0.3496 vs E2 0.280 / 0.3348 / 0.3042; calibration, rank-2 gain |
+| `e5_calib_rows.parquet` | 289,983 | `fbf4572482c8b029` | per molecule of the C3h 60 / C2 40 mix: best row, calibration features, OOF p |
+| `../gain_nw_report.json` | 7,251 | `83842eaecd58b563` | VA-NW gain check (non-weak fork q 0.6, r2 0.15, r3 0.03; rank 2 at p >= 0.5, rank 3 at 0.10..0.5) for E2 and E5 |
+
+Deployed: `configs/va_score_e5.yaml` (3,018 bytes, sha256 `d2b29b39f1e17778`; `one_flag: true`, `min_seeds: 1`) in
+Kaggle dataset `casmi-code` version 6 (private, 80,240,180 bytes, of which 78 MB is another agent's
+`scripts/class3_probes/_out`). `configs/va_score.yaml` and the v5 behaviour are unchanged
+(`tests/test_va_score.py::test_v5_outputs_byte_identical` against `tests/data/va_score_v5_ref.py`, the v5 file).
+Windows on Kaggle: `casmi.va_score.load_windows(VATier("/kaggle/input/casmi-db-va"), masses)` (dataset
+`casmi-db-va` v1, 2,348,658,226 bytes).
 <!-- E5:va_reach:end -->
 
 <!-- BANK:v1:start -->
