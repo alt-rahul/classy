@@ -737,3 +737,22 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - At 20:27 full_push.py applied the stuck-queue rule (try 2 of 2; no more re-pushes). The new push is still QUEUED at 21:05 with bank-v1 COMPLETE, so none of our casmi kernels is running. W8's casmi26-iceft-bank (pushed 20:58) is QUEUED too.
   - Likely cause: the account's 2 GPU sessions are held outside our view (the elf-* project, which we must not list or touch, or an interactive session), or Kaggle T4 congestion. Asked the user to check the account's active sessions.
   - Impact: slot 4 (full stack) and any slot-5 DreaMS arm need a GPU session. Slots 1-3 (swap, nlc-swap, swap-fix) are already validated and unaffected.
+- 21:15 UTC BANK V1 FIRST TABLE (W5, docs/BANK_RESULTS_1207.md; bank_all_eval.json in the bank output dir).
+  - The fork on the bank: MRR@25 0.603, top-1 0.515, recall@25 0.792. npq = the top quarter by NP_Score (n 100, median -0.71). Offline lists reproduce the kernel's 400/400.
+  - Deltas vs the fork, with 90% CI and the npq delta:
+    - nlc -0.0006 [-0.0015, +0.0002]; 0 changes on npq.
+    - wtr +0.0113 [+0.0069, +0.0161], weak lists only; npq +0.0019 (CI includes 0).
+    - swap_a15 (our slot 1) +0.0025 [-0.0008, +0.0067], +2 / -0.
+    - swap_ab (sanpier arms a + b, cap 15) +0.0124 [+0.0051, +0.0209], npq +0.0230 [+0.0042, +0.0460], +9 / -0.
+    - arb_k5_lm065 +0.0112 [+0.0063, +0.0175], +9 / -0.
+    - w4a +0.0157 [+0.0087, +0.0235]; w4b +0.0249.
+    - learned reranker (CV by molecule) ltr_plr +0.096, ltr_plr_lock +0.035. Its top features are v10 / v9 ranks.
+  - RED FLAG, board calibration: w4a is +0.016 on the bank (npq +0.022) but -0.004 on the board (#11 = 0.523).
+    - The arms that gain most here (LTR, w4b, arbiter) all mean "trust the fork's v9 / v10 scorers more", the same family as w4a.
+    - Hypothesis: some fork scorers saw bank molecules (Enveda extras) in training, which inflates every arm that trusts them.
+    - W5 asked for: a leakage check of the bank against v9 / v10 / v11 / cp training data (static review only); per-scorer bank vs out-of-fold MRR; gated arms re-scored without the suspect scorers; and a board-calibration section.
+    - Until then no bank gain counts toward a board slot on its own. The DreaMS verdict is less exposed: DreaMS is an outside model, and a leaky fork baseline makes its delta conservative, unless DreaMS also trained on the extras.
+- 21:15 UTC SESSION SQUEEZE. All 5 account CPU sessions are busy, only 2 ours (w13-dreams-window-both, w8-iceft-np-cpu). Both GPU sessions are busy, none ours.
+  - Blocked: W2's w2-hjbank-cpu (DreaMS verdict), W1's glbank parts (GLACIER-ft), the full stack and W8's casmi26-iceft-bank (GPU).
+  - Done: asked W8 to cancel its NP CPU kernel unless about to finish; W1 to pause and push a single part after W2 starts.
+  - Likely cause: the elf-* project (which we never list or touch) or an interactive session. Surfaced to the user.
