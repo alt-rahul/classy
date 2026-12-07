@@ -70,9 +70,15 @@ SPLITS = ("all", "weak", "nonweak", "lib", "ice_blind", "ice_covered")
 BOARD_LISTS = 400                     # the swap / arbiter caps are per 400 lists (the hidden test)
 BASE_FILES = ("submission_pre_rrf.csv", "submission_pre_nlc.csv", "submission_pre_c2probe.csv", "submission.csv")
 GATE_DELTA = 0.005                    # docs/PORTFOLIO.md: a bank gain >= +0.005 with a 90% CI above 0
-CAVEAT = ("bank v1 is drug-like (NP_Score median -1.46), unlike the natural-product-heavy test; the fork's scorers "
-          "may have seen bank-like structures in training. A bank gain is a weed-out filter (kill when clearly "
-          "negative), not a guarantee of a board gain.")
+CAVEATS = {
+    "v1": ("bank v1 is drug-like (392 of 400 Enveda-180 structures, NP_Score median -1.46), unlike the "
+           "natural-product-heavy test. A bank gain is a weed-out filter (kill when clearly negative), not a guarantee "
+           "of a board gain."),
+    "np": ("the NP bank is the 250 enveda-np-examples with their spectra removed from train in the kernel, but the "
+           "fork's scorers were trained with them in the data, so scorer-driven arms read as an upper bound; the 30 "
+           "answers with linked external reference spectra are dropped. A bank gain is a weed-out filter (kill when "
+           "clearly negative), not a guarantee of a board gain."),
+}
 Z90 = 1.6448536269514722
 
 
@@ -871,7 +877,7 @@ def evaluate(B: Bank, arms: dict[str, Arm], n_boot: int = 5000, log=print) -> di
            "base_file": B.base_file, "n": len(B.mids), "n_lists": len(B.lists),
            "groups": dict(collections.Counter(B.group(m) for m in B.mids)),
            "ice_blind": sum(m in B.blind for m in B.mids), "e160_status": B.e160.get("status"),
-           "caveat": CAVEAT, "notes": B.info.get("notes", []), "dumps": B.info.get("dumps", {})}
+           "caveat": CAVEATS.get(B.bank, CAVEATS["v1"]), "swap_impl": swap_cell()[1], "notes": B.info.get("notes", []), "dumps": B.info.get("dumps", {})}
     rep["recall"] = recall(B)
     rep["arms"] = {}
     for name, arm in arms.items():
@@ -968,11 +974,15 @@ def render_md(rep: dict) -> str:
         lm = rep["ltr_model"]
         out.append(f"Full-fit models in `{lm.get('dir_out', '')}` ({lm.get('bytes')}); LightGBM top gain: "
                    + ", ".join(f"{a} {b:g}" for a, b in (lm.get("lgb_top_gain") or [])[:8]))
-    sw = {n: {k: v for k, v in r["notes"].items() if k.startswith(("swap_", "arb"))}
-          for n, r in rep["arms"].items() if r.get("notes") and any(k.startswith(("swap_a", "swap_b", "arb")) for k in r["notes"])}
+    sw = {n: {k: v for k, v in r["notes"].items() if k.startswith(("swap_a", "swap_b", "swap_skipped", "arb"))}
+          for n, r in rep["arms"].items()
+          if r.get("notes") and any(k.startswith(("swap_a", "swap_b", "swap_skipped", "arb")) for k in r["notes"])}
     if sw:
         out.append("")
-        out.append("Gate statistics: " + "; ".join(f"{n}: {json.dumps(v, default=str)}" for n, v in sw.items()))
+        out.append(f"Gate statistics (swap: {rep.get('swap_impl')}):")
+        out.append("")
+        for n, v in sw.items():
+            out.append(f"- {n}: {json.dumps(v, default=str)}")
     out.append("")
     out.append(f"Caveat: {rep['caveat']}")
     return "\n".join(out) + "\n"

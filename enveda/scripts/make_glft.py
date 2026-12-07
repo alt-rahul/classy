@@ -56,11 +56,16 @@ OWNER = "ograhulrajkumar"
 SWAP_SLUG = "casmi26-0527-swap"
 SWAP_CODE_SHA = "596f4f3d6b4ee64b"          # casmi26-0527-swap v1 as pushed 2026-12-07 14:17 UTC
 E160_VAR = "_E160_CELL35_Z"
-FT_KERNEL = "hukumjailer/casmi26-timstof-glacier-fold0"
-FT_FILE = "glacier_timstof_fold1.pt"
-FT_SHA256 = "6bc19582030711c61520c9334be2fa63180d1cbd8ec924017072c8f7f53b7fdb"   # downloaded and hashed 12-07 14:33
+# Checkpoints (downloaded, hashed and compared with ckpt/glacier.pt via torch.load(weights_only=True) on 12-07)
+CKPTS = {
+    "ft": {"kernel": "hukumjailer/casmi26-timstof-glacier-fold0", "file": "glacier_timstof_fold1.pt",
+           "sha256": "6bc19582030711c61520c9334be2fa63180d1cbd8ec924017072c8f7f53b7fdb"},
+    "pn": {"kernel": "hukumjailer/casmi26-glacier-posneg-fold0", "file": "glacier_posneg_fold0.pt",
+           "sha256": "c9bb58594512ce5db325662e033f258fb10d6aef41921332349134f8dce91528"},
+}
 
-ARM = {"slug": "casmi26-0527-swap-glft", "title": "CASMI26 0527 swap glft", "minutes": 60}
+ARMS = {"glft": {"slug": "casmi26-0527-swap-glft", "title": "CASMI26 0527 swap glft", "minutes": 60, "ckpt": "ft"},
+        "glpn": {"slug": "casmi26-0527-swap-glpn", "title": "CASMI26 0527 swap glpn", "minutes": 60, "ckpt": "pn"}}
 BANK = {"slug": "casmi26-glft-bank", "title": "CASMI26 glft bank", "minutes": 30,
         "bank_kernel": f"{OWNER}/casmi26-0527-bank", "bank_dataset": f"{OWNER}/casmi-bank-v1"}
 
@@ -87,13 +92,13 @@ def _code(text: str, cid: str) -> dict:
 
 GLFT_CELL = r'''
 # ===== ours (W1 GL-ft): fine-tuned GLACIER checkpoint for the e160 cell (scripts/make_glft.py) =====
-# File: kernel output hukumjailer/casmi26-timstof-glacier-fold0, glacier_timstof_fold1.pt = GLACIER (MIT, MassSpecGym)
-# fine-tuned on positive train.parquet spectra (no NIST rows) by that notebook's train_timstof_glacier.py. Same 41
+# File: kernel output __KERNEL__, __FILE__ = GLACIER (MIT, MassSpecGym)
+# fine-tuned on train.parquet spectra (no NIST rows) by that notebook's own trainer. Same 41
 # hyper_parameters and 264 state_dict tensors as ckpt/glacier.pt. This cell wraps gl_fuse.run_gl so that both e160
 # call sites pass '--ckpt <file>' to gl_runner.py. Fail-closed: missing file, other sha256, other hyper_parameters or
 # tensor shapes -> run_gl stays stock (the commit run raises, the scoring rerun goes on with stock GLACIER).
 GLFT_ON = True
-GLFT_FILE = 'glacier_timstof_fold1.pt'
+GLFT_FILE = '__FILE__'
 GLFT_SHA256 = '__SHA__'
 GLFT_STATE = {'status': 'init'}
 
@@ -185,7 +190,7 @@ def swap_notebook(refresh: bool = False) -> tuple[dict, dict]:
     return nb, meta
 
 
-def build() -> dict:
+def build(arm: str) -> dict:
     nb, _ = swap_notebook()
     out = json.loads(json.dumps(nb))
     for c in out["cells"]:
@@ -195,8 +200,9 @@ def build() -> dict:
     idx = [i for i, c in enumerate(out["cells"]) if c["cell_type"] == "code" and f"{E160_VAR} = '" in _src(c)]
     assert len(idx) == 1, idx
     i = idx[0]
-    sha = FT_SHA256
-    cell = GLFT_CELL.replace("__SHA__", sha)
+    ck = CKPTS[ARMS[arm]["ckpt"]]
+    sha = ck["sha256"]
+    cell = GLFT_CELL.replace("__SHA__", sha).replace("__FILE__", ck["file"]).replace("__KERNEL__", ck["kernel"])
     for t in (cell, GLFT_POST):
         compile(t, "glft", "exec")
         for bad in ("/home/", "/root/", chr(0x2014)):
@@ -207,13 +213,13 @@ def build() -> dict:
     assert [_src(c) for c in rest] == [_src(c) for c in nb["cells"]], "only the two inserted cells may differ"
     out.setdefault("metadata", {})["w1_glft"] = {
         "base": f"{OWNER}/{SWAP_SLUG} (code sha256 {code_sha(nb)[:16]})", "inserted": [i, i + 2],
-        "ckpt": f"{FT_KERNEL} {FT_FILE} sha256 {sha}"}
+        "ckpt": f"{ck['kernel']} {ck['file']} sha256 {sha}"}
     return out
 
 
-def write() -> Path:
-    nb = build()
-    p = OUT_DIR / f"{ARM['slug']}.ipynb"
+def write(arm: str) -> Path:
+    nb = build(arm)
+    p = OUT_DIR / f"{ARMS[arm]['slug']}.ipynb"
     p.write_text(json.dumps(nb, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     kc.say(f"wrote {p.relative_to(ROOT)}: {len(nb['cells'])} cells, code sha256 {code_sha(nb)[:16]}, "
            f"{p.stat().st_size / 1e6:.2f} MB")
@@ -408,16 +414,18 @@ from pathlib import Path
 import pandas as pd
 T0 = time.time()
 INP, W = Path('/kaggle/input'), Path('/kaggle/working')
-GLFT_SHA256 = '__SHA__'
+CKPTS = __CKPTS__
 first = lambda it: sorted(it, key=lambda p: len(str(p)))[0]
 test_p = first(INP.rglob('bank_test.parquet'))
 sub_p = first([p for p in INP.rglob('submission.csv') if 'casmi26-0527-bank' in str(p)])
 gl_pkg = first([p for p in INP.rglob('gl_runner.py') if 'glacier' in str(p).lower()]).parent
 ice_pkg = first([p for p in INP.rglob('fuse.py') if 'iceberg' in str(p).lower()]).parent
-ck = first(INP.rglob('glacier_timstof_fold1.pt'))
-h = hashlib.sha256(open(ck, 'rb').read()).hexdigest()
-assert h == GLFT_SHA256, h
-print('[bank-glft] inputs', dict(test=str(test_p), sub=str(sub_p), gl_pkg=str(gl_pkg), ice_pkg=str(ice_pkg), ckpt=str(ck)), flush=True)
+ckf = {}
+for name, (fn, sha) in CKPTS.items():
+    ckf[name] = first(INP.rglob(fn))
+    h = hashlib.sha256(open(ckf[name], 'rb').read()).hexdigest()
+    assert h == sha, (name, h)
+print('[bank-glft] inputs', dict(test=str(test_p), sub=str(sub_p), gl_pkg=str(gl_pkg), ice_pkg=str(ice_pkg), ckpts={k: str(v) for k, v in ckf.items()}), flush=True)
 for p in (str(gl_pkg), str(ice_pkg)):
     if p not in sys.path:
         sys.path.insert(0, p)
@@ -505,7 +513,7 @@ stg = W / 'gl_stage'
 xargs = list(stage(ice_pkg, stg, '/kaggle/input'))
 dev = 'cuda'
 res = {}
-for name, extra in (('gl_stock', []), ('gl_ft', ['--ckpt', str(ck)])):
+for name, extra in [('gl_stock', [])] + [(n, ['--ckpt', str(p)]) for n, p in ckf.items()]:
     t1 = time.time()
     res[name] = gl_fuse.run_gl(str(gl_pkg), gl_items, workdir=str(W / name), device=dev, budget_s=3600.0,
                                site=str(W / 'ice_site'), wheels=str(stg / 'wheels'), extra_args=xargs + extra)
@@ -513,24 +521,23 @@ for name, extra in (('gl_stock', []), ('gl_ft', ['--ckpt', str(ck)])):
 rows = []
 for m, cands in lists.items():
     for r, s in enumerate(cands, 1):
-        rows.append(dict(molecule_id=m, rank=r, smiles=s, gl_stock=(res['gl_stock'].get(m) or {}).get(s),
-                         gl_ft=(res['gl_ft'].get(m) or {}).get(s), n_gl_spectra=nspec.get(m, 0)))
+        rows.append(dict(molecule_id=m, rank=r, smiles=s, n_gl_spectra=nspec.get(m, 0),
+                         **{n: (res[n].get(m) or {}).get(s) for n in res}))
 out = pd.DataFrame(rows)
 out.to_parquet(W / 'glft_bank_raw.parquet', index=False)
 meta = {}
-for name in ('gl_stock', 'gl_ft'):
+for name in res:
     mp = W / name / 'gl_out.json.meta.json'
     meta[name] = {k: v for k, v in (json.load(open(mp)) if mp.is_file() else {}).items() if k not in ('log_tail', 'errors')}
-meta.update(rows=len(out), scored_stock=int(out.gl_stock.notna().sum()), scored_ft=int(out.gl_ft.notna().sum()),
-            ckpt_sha256=h, seconds=round(time.time() - T0, 1))
+meta.update(rows=len(out), scored={n: int(out[n].notna().sum()) for n in res}, seconds=round(time.time() - T0, 1))
 json.dump(meta, open(W / 'glft_bank_meta.json', 'w'), indent=1, default=str)
 print('[bank-glft] done', json.dumps(meta, default=str), flush=True)
-assert meta['scored_stock'] > 0 and meta['scored_ft'] > 0
+assert all(v > 0 for v in meta['scored'].values()), meta['scored']
 '''
 
 
 def bank_build() -> dict:
-    text = BANK_CELL.replace("__SHA__", FT_SHA256)
+    text = BANK_CELL.replace("__CKPTS__", repr({"gl_" + k: (v["file"], v["sha256"]) for k, v in CKPTS.items()}))
     compile(text, "bank_glft", "exec")
     for bad in ("/home/", "/root/", chr(0x2014)):
         assert bad not in text, bad
@@ -556,10 +563,11 @@ def bank_scores(tag: str = "v1") -> Path:
     df["ik14"] = [ik14(s) for s in df.smiles]
     dest = ROOT / "data" / "processed" / "glft" / "bank_gl_scores.parquet"
     dest.parent.mkdir(parents=True, exist_ok=True)
-    df[["molecule_id", "rank", "smiles", "metric_key", "ik14", "gl_ft", "gl_stock", "n_gl_spectra"]].to_parquet(dest, index=False)
-    kc.say(f"wrote {dest.relative_to(ROOT)}: {len(df)} rows, {df.molecule_id.nunique()} molecules, "
-           f"ft scored {int(df.gl_ft.notna().sum())}, stock scored {int(df.gl_stock.notna().sum())}, "
-           f"no key {int(df.metric_key.isna().sum())}")
+    cols = ["molecule_id", "rank", "smiles", "metric_key", "ik14", "gl_ft", "gl_pn", "gl_stock", "n_gl_spectra"]
+    df[cols].to_parquet(dest, index=False)
+    kc.say(f"wrote {dest.relative_to(ROOT)}: {len(df)} rows, {df.molecule_id.nunique()} molecules, scored "
+           + ", ".join(f"{c} {int(df[c].notna().sum())}" for c in ("gl_ft", "gl_pn", "gl_stock"))
+           + f", no key {int(df.metric_key.isna().sum())}")
     return dest
 
 
@@ -573,10 +581,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--wait", action="store_true")
     p.add_argument("--fetch", action="store_true")
     p.add_argument("--tag", default="v1")
+    p.add_argument("--arm", default="glft", choices=tuple(ARMS))
     p.add_argument("--ref", default=None, help="reference output dir for the diff (default: own fetch of the swap arm)")
     a = p.parse_args(argv)
     if a.cmd == "notebook":
-        write()
+        write(a.arm)
         return 0
     if a.cmd == "bank-notebook":
         bank_build()
@@ -584,27 +593,28 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "bank-scores":
         bank_scores(a.tag)
         return 0
-    slug = BANK["slug"] if a.cmd.startswith("bank-") else ARM["slug"]
+    arm = ARMS[a.arm]
+    slug = BANK["slug"] if a.cmd.startswith("bank-") else arm["slug"]
     if a.cmd in ("push", "bank-push"):
         if a.cmd == "push":
-            nb = json.loads(write().read_text(encoding="utf-8"))
+            nb = json.loads(write(a.arm).read_text(encoding="utf-8"))
             _, meta = swap_notebook()
-            kernels = list(meta.get("kernelDataSources") or []) + [FT_KERNEL]
+            kernels = list(meta.get("kernelDataSources") or []) + [CKPTS[arm["ckpt"]]["kernel"]]
             datasets = None
         else:
             nb = bank_build()
             _, meta = swap_notebook()
-            kernels = [BANK["bank_kernel"], FT_KERNEL]
+            kernels = [BANK["bank_kernel"]] + [v["kernel"] for v in CKPTS.values()]
             datasets = [BANK["bank_dataset"], "ahmedberatozer/casmi26-glacier", "ahmedberatozer/casmi26-iceberg",
                         "metric/rdkit-2026-3-3-wheel"]
         if a.wait_slot:
             wait_slot()
         elif len(_busy()) >= 2:
             kc.die("both GPU slots are busy (use --wait-slot)")
-        lease = _lease(slug, BANK["minutes"] if a.cmd == "bank-push" else ARM["minutes"])
+        lease = _lease(slug, BANK["minutes"] if a.cmd == "bank-push" else arm["minutes"])
         kc.say(f"lease {lease.relative_to(ROOT)}: {lease.read_text().strip()}")
         try:
-            title = BANK["title"] if a.cmd == "bank-push" else ARM["title"]
+            title = BANK["title"] if a.cmd == "bank-push" else arm["title"]
             save(slug, title, nb, meta, kernels, datasets)
         except BaseException:
             lease.unlink(missing_ok=True)

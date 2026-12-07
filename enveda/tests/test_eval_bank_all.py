@@ -357,7 +357,7 @@ def test_main_end_to_end(dump, ext_file, tmp_path, monkeypatch):
     text = md.read_text()
     for name in rep["arms"]:
         assert f"| {name} |" in text
-    assert "—" not in text and "Caveat" in text
+    assert chr(0x2014) not in text and "Caveat" in text
     assert rep["recall"]["splits"]["all"]["n"] == N_MOL and rep["ltr_model"]["rows"] > 0
     assert rep["arms"]["swap_a15"]["notes"]["swap_impl"].startswith("sanpier cell 41 verbatim")
 
@@ -388,6 +388,6 @@ def test_pick_bank_by_ids():
 
 
 def test_no_em_dash_in_the_script():
-    assert "—" not in (ROOT / "scripts" / "eval_bank_all.py").read_text(encoding="utf-8")
-    assert "—" not in Path(__file__).read_text(encoding="utf-8")
+    assert chr(0x2014) not in (ROOT / "scripts" / "eval_bank_all.py").read_text(encoding="utf-8")
+    assert chr(0x2014) not in Path(__file__).read_text(encoding="utf-8")
     assert not math.isnan(eb.Z90)
