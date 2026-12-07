@@ -12,7 +12,9 @@ Kill test as in docs/W9_ISDB.md: share of all molecules whose truth is NOT in th
 
 ## Method
 
-Window kernel (scripts/make_dreams_rescue.py, CPU, private, internet off, slugs w13-dreams-window-v1 / -np):
+Window kernel (scripts/make_dreams_rescue.py, CPU, private, internet off; run as w13-dreams-window-both, version 1
+pushed 2026-12-07 17:41 UTC: bank v1 first, then bank np, in one session because the account's 5 batch CPU sessions
+were full):
 
 - Target T = median neutral mass over the molecule's spectra (precursor m/z and adduct), corrected Tc = T * (1 - 1.5e-6)
   (the instrument offset with the sign the fork's dual-sync cell gets wrong, docs/W10_FIX.md).

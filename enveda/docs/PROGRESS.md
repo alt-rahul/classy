@@ -653,3 +653,14 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Under Kaggle HTTP 429 (five agents poll bank-v1), gpu_slots reported "busy 0/2" while bank-v1 was RUNNING, because unreadable statuses were treated as not busy. A pusher could then over-push.
   - Fixed: a 404 (deleted kernel) is skipped; any other unreadable status (429, 5xx, timeout) counts as busy (UNKNOWN). Checked with a stubbed API.
   - Pollers on bank-v1 now: main's fetcher, W2's bank chain, W5's watcher, W8 bank-after and W1 gate-wait. All are at 180 s or slower, so no action needed.
+- 17:55 UTC W12 DONE (docs/W12_DREAMS.md). DreaMS-only RRF hardened.
+  - Nested CV (20 x 5 query-grouped folds) on the OOF pool: optimism at most 0.004. B3 nested +0.028 (W x lock grid) against in-sample +0.028; B1 nested +0.048.
+  - Per-stratum switches never help (dropped). The lock transfers only as a runtime quantile: an absolute threshold set on drug-like queries locks only 21% of NP lists and brings the NP loss back.
+  - Setting: DreaMS-only (dg0 + dg1), K 10, W 0.5, HJ_MODE mlock, HJ_MLOCK_Q 0.5.
+    - B3: +0.022 [+0.015, +0.029]; positive-mode NP +0.013 [+0.002, +0.025]; undocumented +0.035; negative +0.037. B1: +0.035.
+    - Without the lock, positive-mode NP is +0.006 [-0.007, +0.019].
+    - Expected: bank +0.01 to +0.02; board +0.005 to +0.010.
+  - Runtime: fail-closed. The cell sits after the swap cell (after dedup in swap-fix), refuses to start after 8.6 h, has its own 30 min deadline, restores submission.csv byte for byte on any error, and costs about 1-3 min on a T4.
+  - Arms built and tested, not pushed: dist/kaggle/dreams/casmi26-0527-{swap,nlc-swap,swap-fix}-dreams.ipynb.
+  - Slot-5 plan: casmi26-0527-swap-dreams (clean attribution against slot 1), pushed only if the bank rule passes. The 01:10 bank check-in (trig_016zboxib5hJSZWjQxsS5tKR) now carries the exact judge and push commands.
+  - Note: W12's "free variant needs no extra GPU run" holds only for the bank evaluation. On the board each variant is its own notebook version and needs its own commit run.
