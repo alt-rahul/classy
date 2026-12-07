@@ -36,8 +36,11 @@ def test_parse_time_variants():
 def test_pacing_gap_and_daily_cap():
     now = dt.datetime(2026, 11, 20, 12, 0, 0, tzinfo=UTC)
     assert kaggle_submit.pacing([], now)["wait_s"] == 0
+    # the 55-minute gap was lifted by the user on 2026-12-07 (MIN_GAP_S = 0): a submission
+    # 30 minutes ago no longer blocks; only the 5-per-UTC-day cap applies
     p = kaggle_submit.pacing(_subs("2026-11-20T11:30:00Z"), now)
-    assert p["wait_s"] == pytest.approx(25 * 60)
+    assert p["wait_s"] == pytest.approx(max(0, kaggle_submit.MIN_GAP_S - 30 * 60))
+    assert p["wait_s"] == 0
     p = kaggle_submit.pacing(_subs("2026-11-20T11:05:00Z"), now)
     assert p["wait_s"] == 0 and p["n_today"] == 1
     five = _subs(*[f"2026-11-20T0{h}:00:00Z" for h in range(1, 6)])

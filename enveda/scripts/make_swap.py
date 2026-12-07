@@ -94,7 +94,7 @@ def _sanpier() -> dict:
 CAP_LINE = "C2_CAP = {'a': 15, 'b': 15, 'c': 25}.get(C2_ARM, 25)"
 AB_PATCHES = (   # arms a and b both write, each with sanpier's own cap (their domains are disjoint: ICE-blind / covered)
     ("C2_ARM = 'a'\n", "C2_ARM = 'ab'   # ours (variant): arms a and b both write, each capped as below\n"),
-    (CAP_LINE + "\n", "C2_CAPS = {'a': 15, 'b': 15, 'c': 25}   # ours (variant): per-arm caps\nC2_CAP = 15\n"),
+    (CAP_LINE, "C2_CAPS = {'a': 15, 'b': 15, 'c': 25}   # ours (variant): per-arm caps\nC2_CAP = 15"),
     ("        assert C2_ARM in ('a', 'b', 'c'), C2_ARM\n", "        assert C2_ARM in ('a', 'b', 'c', 'ab'), C2_ARM\n"),
     ("                if arm == C2_ARM or not rerun:\n", "                if arm in C2_ARM or not rerun:\n"),
     ("            fires[arm], stats[arm] = e[:C2_CAP], dict(s, eligible=len(e), fired=min(len(e), C2_CAP))\n",

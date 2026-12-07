@@ -462,3 +462,10 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
     - W7 (Opus): spectral library expansion for class-1 rank-1 hits (MoNA non-NIST, MassIVE timsTOF, PlaSMA, MSnLib and others).
   - W1 and W2 will also write bank score files for the harness.
   - Agents running: 9 (RRF, VA, W1-W7).
+- 15:40 UTC VA agent DONE.
+  - The full stack is built: dist/kaggle/va_insert/full/casmi26-0527-va-nw-nlc-swap.ipynb. Cell 36 = e160 with sanpier's export line; NLC at 40; VA at 41; the swap last at 42. Hash-pinned against sanpier.
+  - A guard in the VA cell: if an inserted VA string has a score in any of the four scorer dicts (rare, but possible), the list is restored to the fork's, so a VA row can never be a swap challenger.
+  - Bug fixed: `push --nb` read its settings from the last cell, which would have mounted the wrong VA dataset.
+  - A detached pusher (logs/va_nw_full_pusher.log) pushes the full stack once swap and nlc-swap have left the queue and a GPU slot is free. It takes and releases the lease, and re-pushes at most twice if the kernel stays stuck.
+  - Fallback va-nw-nlc v1 is RUNNING.
+  - Test fix: test_pacing_gap_and_daily_cap now expects MIN_GAP_S = 0 (the user lifted the gap).
