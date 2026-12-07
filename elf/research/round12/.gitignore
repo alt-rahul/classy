@@ -1,0 +1,13 @@
+# large data and binaries (rebuild with the scripts)
+*.feat
+*.bin
+*.npy
+*.npz
+*.pkl
+learn/data/
+speed/prof/*.out
+accept/src/tw_acc
+learn/tw_learn
+lineage/tw_inst
+lineage/tw_lin
+speed/bin

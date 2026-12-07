@@ -229,6 +229,14 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
     >= 3x, then steer the fleet with it.
   - `think/` (Fable): first-principles analysis of how top teams can be 2,000+ ahead; up to five concrete proposals
     with kill tests.
+- User decisions (7 Dec ~14:35 UTC): (1) Kaggle GPU approved (T4 x2, 30 h/week) -> round 12 `gpu/` agent (Opus):
+  CUDA triwalk-style annealer, one chain per warp, host-side register check; tests on private `elf-g*` kernels,
+  <= 6 GPU-h this week; PASS at >= 10x a CPU core-hour, KILL < 3x. (2) Santa may use every free Kaggle CPU session
+  (up to 5) when casmi is not using it: `max_kernels` 5, slots c03-c05 on profile `tasks` with 4 h budgets
+  (`slot_budget_s`, new in `kaggle/fleet.py`) so freed room returns to casmi quickly; casmi kernels never touched.
+  (3) Resubmit whenever the store beats our best Kaggle score: `src/resubmit_loop.sh` (hourly; submits only if
+  valid, strictly better, nothing pending and >= 300 min since the last submission; stop with `src/STOP_RESUBMIT`;
+  log `store/logs/resubmit_loop.log`). This replaces the old "no automatic submissions" rule.
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.
@@ -321,7 +329,7 @@ python3 kaggle/fleet.py status                                    # slots, arms,
 ```
 Then: read the per-arm results of `elf-t01` (TPU) and `elf-c01/c02` in `store/logs/kaggle_compute.md`; that decides
 whether compute on the public engines pays at all (see section 6).
-Do not restart `src/submit_daemon.sh` (no automatic submissions).
+Do not restart `src/submit_daemon.sh`; automatic resubmission now runs only via `src/resubmit_loop.sh` (user-approved 7 Dec: resubmit whenever the store beats our best Kaggle score).
 
 ## 3. Standing decisions and constraints (from the user, or from the permission system)
 
