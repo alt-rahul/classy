@@ -83,11 +83,12 @@ def test_window_rows_masked_counts_and_preferred_seed():
     assert (a.n_seeds, a.n_pairs, a.n_seeds_m, a.n_pairs_m) == (3, 4, 2, 2)
     assert a.seed_id == 1 and a.rule == 3                               # lowest priority among allowed seeds
     r2 = R[(R["molecule_id"] == "m2")].set_index("ik14")
-    assert r2.loc["AAAAAAAAAAAAAA", "seed_id"] == 2 or r2.loc["AAAAAAAAAAAAAA", "n_seeds_m"] == 3
+    assert (r2.loc["AAAAAAAAAAAAAA", "seed_id"], r2.loc["AAAAAAAAAAAAAA", "rule"]) == (2, 5)
+    assert r2.loc["AAAAAAAAAAAAAA", "n_seeds_m"] == 3
     assert r2.loc["DDDDDDDDDDDDDD", "is_truth"]                         # own truth key kept although train
     assert not r1["is_truth"].any()
-    # 300.001 is +3.3 ppm away from the candidate side: outside a [-4, 2] window
-    R2 = vp.window_rows(P, Q.iloc[:1], {"m1": []}, pri, None, lo_ppm=-4.0, hi_ppm=2.0)
+    # the 300.001 row sits at (300 - 300.001) / 300.001 x 1e6 = -3.3 ppm: outside a [-3, 8] window
+    R2 = vp.window_rows(P, Q.iloc[:1], {"m1": []}, pri, None, lo_ppm=-3.0, hi_ppm=8.0)
     assert "BBBBBBBBBBBBBB" not in set(R2["ik14"])
 
 

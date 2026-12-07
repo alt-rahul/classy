@@ -346,6 +346,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--version-tag", default="latest")
     p.add_argument("--yield-to", default="", help="comma-separated slugs that go first: wait until one is pushed")
     p.add_argument("--yield-max-s", type=float, default=3600.0, help="give up yielding after this long")
+    p.add_argument("--yield-versions", default="", help="slug=N,...: wait until every slug has version >= N")
+    p.add_argument("--yield-until", default="", help="UTC deadline for --yield-versions, e.g. 2026-12-07T16:00:00Z")
     a = p.parse_args(argv)
     if a.cmd == "notebook":
         write()

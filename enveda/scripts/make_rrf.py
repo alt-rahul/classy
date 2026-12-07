@@ -318,6 +318,27 @@ def _save(body: dict, a: argparse.Namespace, own: str) -> dict:
         kc.say(f"  yielding to {yields} (not pushed yet) - check again in {a.retry_every_s:.0f} s "
                f"({time.time() - t_try:.0f} s waited); GPU kernels: {gpu_sessions(own)}")
         time.sleep(a.retry_every_s)
+    vreq = {}
+    for part in str(getattr(a, "yield_versions", "") or "").split(","):
+        if "=" in part:
+            slug, n = part.split("=")
+            vreq[slug.strip()] = int(n)
+    until = getattr(a, "yield_until", "") or ""
+    t_until = (time.mktime(time.strptime(until, "%Y-%m-%dT%H:%M:%SZ")) - time.timezone) if until else t_try + 3600.0
+    while vreq and time.time() < t_until:
+        cur = {}
+        for slug in vreq:
+            try:
+                cur[slug] = int(kc.get_v1("kernels/pull", {"userName": own, "kernelSlug": slug})["metadata"]
+                                .get("currentVersionNumber") or 0)
+            except (kc.KaggleError, KeyError, TypeError, ValueError):
+                cur[slug] = 0
+        if all(cur[sl] >= n for sl, n in vreq.items()):
+            kc.say(f"  versions {cur} reach {vreq} - going ahead")
+            break
+        kc.say(f"  yielding for versions {vreq} (now {cur}, until {until or '1 h'}) - check again in "
+               f"{a.retry_every_s:.0f} s ({time.time() - t_try:.0f} s waited)")
+        time.sleep(a.retry_every_s)
     while True:
         d = kc.rpc("kernels.KernelsApiService", "SaveKernel", body, timeout=300)
         problems = {k: d.get(k) for k in ("error", "invalidTags", "invalidDatasetSources",
@@ -378,7 +399,7 @@ def wait_requeue(own: str, slug: str, body: dict, a: argparse.Namespace, ver, me
                 t_q = time.time()
                 continue
             time.sleep(30)
-            d = _save(body, argparse.Namespace(**{**vars(a), "yield_to": ""}), own)   # a re-create does not yield
+            d = _save(body, argparse.Namespace(**{**vars(a), "yield_to": "", "yield_versions": ""}), own)  # no yield
             ver = d.get("versionNumber")
             _log_push(a, d, meta, own)
             t_q, last = time.time(), None
@@ -495,6 +516,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--max-requeue", type=int, default=3)
     p.add_argument("--yield-to", default="", help="comma-separated slugs that go first: wait until one is pushed")
     p.add_argument("--yield-max-s", type=float, default=3600.0, help="give up yielding after this long")
+    p.add_argument("--yield-versions", default="", help="slug=N,...: wait until every slug has version >= N")
+    p.add_argument("--yield-until", default="", help="UTC deadline for --yield-versions, e.g. 2026-12-07T16:00:00Z")
     p.add_argument("--version-tag", default="latest")
     a = p.parse_args(argv)
     if a.cmd == "pull-fork":
