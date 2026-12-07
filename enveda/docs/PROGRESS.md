@@ -511,3 +511,4 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
 - 14:47 UTC (clock checked) CORRECTION: the entries labelled 14:30 to 16:25 above were written between about 14:13 and 14:47 UTC. Their labels were estimates, not clock readings; their order is right.
   - Bank v1 is armed: casmi26-0527-bank-v1 (dataset casmi-bank-v1 READY, 400 molecules / 1,294 spectra, the full nlc-swap stack with dumps). It pushes after nlc-swap is RUNNING and a slot frees. Bank-np is built as an optional second run.
   - GPU at 14:47: swap (since about 14:17) and va-nw-nlc (since about 14:14) are both RUNNING. The nlc-swap pusher is armed.
+- 14:48 UTC check: #11 (W4-a, submitted 07:04) is still PENDING (7.7 h). The VA-NW pair is COMPLETE and validated (read at 14:50 above); the va-nw-nlc stack is RUNNING. Next check at about 15:33.
