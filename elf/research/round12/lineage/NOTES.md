@@ -60,3 +60,12 @@ frontier program, at equal CPU with generation charged to the lineage arm?
   p90 0.74 (min 0.38). Share of frontier values kept: median 0.76, min 0.56.
 - Strictly shorter found while generating: 1 (scored_0758 97 -> 96, valid, `found/gen_scored_0758_96.json`).
 - Arm F round 0: 24 runs x 180 CPU-s, 0 improvements.
+- Context (public history, hist.pkl from round 11, 107 versions 25 Nov - 7 Dec 11:00): of the 24 puzzles, 6 never
+  changed since 25 Nov and only 2 changed after 3 Dec (0558 on 3 Dec, 0716 on 7 Dec); the public frontier on these shared
+  puzzles has nearly stalled. So the stock frontier rate here is well below "1 per 40 CPU-min" (arm F: 0 in 40 runs =
+  2.0 CPU-h by 20:40). 0758's public length has been 97 since 29 Nov; our generator's 96 is new.
+- 21:02 arm L run 1 on 0758 (best-length lineage, J 0.48 to the frontier) also reached 96: a different program from
+  the generator's 96 (J 0.43 between them, J 0.43 to the frontier). Valid. Score so far: F 0 in 43 runs; L: G 1 + runs 1.
+- Half time (21:32, rounds 0-1 done, 2.4 CPU-h per arm): F 0 improvements in 48 runs; L 2 runs below the store (generator
+  0758 96, lineage run 0758 96), 1 puzzle, 1 instruction. L runs from +1 lineages that reached the store length (not
+  counted): 0102 113 -> 112, 0367 107 -> 106.

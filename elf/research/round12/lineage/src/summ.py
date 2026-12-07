@@ -7,10 +7,10 @@ sys.path.insert(0, '/home/user/classy/elf/research/round12/lineage/src')
 import lin2in
 D = '/home/user/classy/elf/research/round12/lineage'; O = sys.argv[1] if len(sys.argv) > 1 else D + '/h2h'
 front = lin2in.front; n0 = {k: len(v) for k, v in front.items()}
-cpu = collections.defaultdict(float); nsteps = collections.Counter()
+cpu = collections.defaultdict(float); armcpu = collections.defaultdict(float); nsteps = collections.Counter()
 for l in open(O + '/cpu.tsv'):
-    name, t, _ = l.rstrip('\n').split('\t'); u, s = map(float, t.split()); arm = 'L' if name[0] in 'GL' else 'F'
-    cpu[arm] += u + s; cpu[name[0]] += u + s; nsteps[name[0]] += 1
+    name, t, _ = l.rstrip('\n').split('\t'); u, s = map(float, t.split())
+    armcpu['L' if name[0] in 'GL' else 'F'] += u + s; cpu[name[0]] += u + s; nsteps[name[0]] += 1
 def prog_blocks(fn):
     L = open(fn).read().split('\n'); out = []
     for i, l in enumerate(L):
@@ -37,8 +37,9 @@ for arm, pat in (('F', '/F/log_*_*.txt'), ('L', '/L/log_*_*.txt'), ('G', '/L/glo
         os.makedirs(D + '/found', exist_ok=True); fn = D + '/found/%s_%s.json' % (os.path.basename(O.rstrip('/')), arm)
         json.dump(found, open(fn, 'w')); res[arm]['found'] = {k: len(v) for k, v in found.items()}
 for arm in ('F', 'L', 'G'):
-    r = res[arm]; c = cpu[arm] if arm != 'G' else cpu['G']
+    r = res[arm]; c = cpu[arm]
     print('%s runs %3d cpu %.2f h  wins %d instr %d BEST-events %d puzzles %d best-gain %d  per CPU-h: wins %.2f instr %.2f  %s' % (
         arm, r['runs'], c / 3600, r['wins'], r['instr'], r['events'], r['puzzles'], r['best_gain'], r['wins'] / max(c / 3600, 1e-9), r['instr'] / max(c / 3600, 1e-9), ' '.join(r['rows'])))
-print('arm L total (generation G + lineage runs): cpu %.2f h, wins %d (G %d + runs %d), instr %d' % (cpu['L'] / 3600, res['L']['wins'] + res['G']['wins'], res['G']['wins'], res['L']['wins'], res['L']['instr'] + res['G']['instr']))
+print('arm F total: cpu %.2f h' % (armcpu['F'] / 3600))
+print('arm L total (generation G + lineage runs): cpu %.2f h, wins %d (G %d + runs %d), instr %d' % (armcpu['L'] / 3600, res['L']['wins'] + res['G']['wins'], res['G']['wins'], res['L']['wins'], res['L']['instr'] + res['G']['instr']))
 print('steps', dict(nsteps))

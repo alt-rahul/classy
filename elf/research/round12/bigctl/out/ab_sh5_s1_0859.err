@@ -22,3 +22,5 @@
   t 100.0 pUp 0.00092 cost 223 best 218 cand 1602 tri 230
   t 105.0 pUp 0.00079 cost 221 best 218 cand 1619 tri 231
   t 110.0 pUp 0.00068 cost 221 best 218 cand 1628 tri 231
+  t 115.0 pUp 0.00058 cost 222 best 218 cand 1630 tri 231
+scored_0859 prog 218 set 218 tri 239 cand 1603 crit0 150 | prop/s 39448 U/s 39439 swap/s 2791 up/s 181 clos/s 320390(320390) rebuilds 517 sched 1 fail 0 rb 339495/4231/4230/523 rbT 70.5 deep 16641/910/909 deepT 22.7 f 37370,23013,12331,5400,541 back 0 schedT 0.00 strong 0/0 strongT 0.00 walls 0 -> scored_0859 218 -> 218

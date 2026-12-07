@@ -359,6 +359,18 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   best level); time at the best level does not pay (4-8x more of it lost 19%); anything that limits height or
   turnover cuts descents. ~4.1 CPU-h. With learn and proxy, this closes acceptance / proposal / gating work on the
   stock move set.
+- Round 12 bigctl verdict (Opus, `research/round12/bigctl/NOTES.md`): weak PASS for the regcheck patch; large programs
+  barely descend. Large-program control: 12 random-like puzzles (today >= 200) from their 20 Nov store programs
+  (git 531da57), slack 5-24 each, 170 total (control.json, in/). 12 x 2 seeds x 120 CPU-s: old check 0 / 24 runs,
+  patched 4, strongshare 0.5 3, --cap 1 4 (11 vs 0 over 72 vs 24 runs; P(old = 0 | equal rates) = 0.042; bootstrap 5%
+  lower bound on the ratio 2.0). But the absolute yield is ~0.15 instructions per 120 s run (~4.4 per CPU-h, fresh
+  runs 1.6), ~75x lower than the 20 Nov pure control (~340 per CPU-h), all from 4 of 12 puzzles; in the cold half the
+  walk is >= 3 above its best 56-70% of the time and ~2/3 of CPU goes to rebuild moves. Run length 120 / 300 / 900 s
+  equal per CPU within noise. Recommended: keep shipped defaults; no tuning resolvable (1.3x needs ~25 CPU-h per arm).
+  The 30% big_rand share rests on the public under-running these puzzles, not on our engine descending there.
+  Follow-up launched: `research/round12/decomp/` (Opus): anneal sub-problems (a window of targets, with every value
+  the rest of the program needs given as a free start value) with the unmodified engine at its efficient size,
+  then splice and re-schedule; measured on this control.
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.

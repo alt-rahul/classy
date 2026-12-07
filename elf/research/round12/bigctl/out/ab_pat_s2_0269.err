@@ -1,0 +1,26 @@
+# nice -n 15 /home/user/classy/elf/research/round12/bigctl/bin/twx --cpu --time 120 --seed 2 --rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --ev --trace 24 < in/scored_0269.txt
+  t 0.0 pUp 0.02000 cost 270 best 270 cand 2010 tri 287
+  t 5.0 pUp 0.01715 cost 284 best 270 cand 2050 tri 308
+  t 10.0 pUp 0.01471 cost 276 best 270 cand 1939 tri 290
+  t 15.0 pUp 0.01261 cost 279 best 270 cand 2053 tri 297
+  t 20.0 pUp 0.01081 cost 280 best 270 cand 2031 tri 298
+  t 25.0 pUp 0.00927 cost 278 best 270 cand 1923 tri 295
+  t 30.0 pUp 0.00795 cost 277 best 270 cand 2014 tri 298
+  t 35.0 pUp 0.00682 cost 277 best 270 cand 2008 tri 296
+  t 40.0 pUp 0.00585 cost 274 best 270 cand 1939 tri 288
+  t 45.0 pUp 0.00501 cost 275 best 270 cand 2029 tri 294
+  t 50.0 pUp 0.00430 cost 272 best 270 cand 1868 tri 285
+  t 55.0 pUp 0.00369 cost 272 best 270 cand 1870 tri 285
+  t 60.0 pUp 0.00316 cost 271 best 270 cand 1888 tri 285
+  t 65.0 pUp 0.00271 cost 272 best 270 cand 1926 tri 286
+  t 70.0 pUp 0.00233 cost 272 best 270 cand 1904 tri 284
+  t 75.0 pUp 0.00199 cost 273 best 270 cand 1894 tri 286
+  t 80.0 pUp 0.00171 cost 271 best 270 cand 1866 tri 283
+  t 85.0 pUp 0.00147 cost 273 best 270 cand 1923 tri 288
+  t 90.0 pUp 0.00126 cost 272 best 270 cand 1925 tri 287
+  t 95.0 pUp 0.00108 cost 274 best 270 cand 1931 tri 288
+  t 100.0 pUp 0.00092 cost 273 best 270 cand 1919 tri 288
+  t 105.0 pUp 0.00079 cost 270 best 270 cand 1892 tri 281
+  t 110.0 pUp 0.00068 cost 271 best 270 cand 1856 tri 283
+  t 115.0 pUp 0.00058 cost 272 best 270 cand 1873 tri 287
+scored_0269 prog 270 set 270 tri 287 cand 2010 crit0 189 | prop/s 28741 U/s 28731 swap/s 1665 up/s 146 clos/s 204968(204968) rebuilds 200 sched 69 fail 69 rb 247831/3449/3449/736 rbT 77.4 deep 16111/1158/1158 deepT 27.9 f 16750,15745,10290,6616,6193 back 61 schedT 0.14 strong 69/8 strongT 9.15 walls 0 -> scored_0269 270 -> 270

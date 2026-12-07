@@ -94,3 +94,16 @@ ab_cap1_s2_0784|bin/twx|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose -
 ab_cap1_s2_0848|bin/twx|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --ev --trace 24 --cap 1|in/scored_0848.txt|2|120
 ab_cap1_s2_0859|bin/twx|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --ev --trace 24 --cap 1|in/scored_0859.txt|2|120
 ab_cap1_s2_0932|bin/twx|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --ev --trace 24 --cap 1|in/scored_0932.txt|2|120
+
+rl900_s11_0104|bin/twx|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --ev --trace 48|in/scored_0104.txt|11|900
+rl900_s11_0269|bin/twx|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --ev --trace 48|in/scored_0269.txt|11|900
+rl900_s11_0655|bin/twx|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --ev --trace 48|in/scored_0655.txt|11|900
+rl900_s11_0771|bin/twx|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --ev --trace 48|in/scored_0771.txt|11|900
+rl300_s21_0104|bin/twx|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --ev --trace 48|in/scored_0104.txt|21|300
+rl300_s21_0269|bin/twx|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --ev --trace 48|in/scored_0269.txt|21|300
+rl300_s21_0655|bin/twx|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --ev --trace 48|in/scored_0655.txt|21|300
+rl300_s21_0771|bin/twx|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --ev --trace 48|in/scored_0771.txt|21|300
+rl300_s22_0104|bin/twx|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --ev --trace 48|in/scored_0104.txt|22|300
+rl300_s22_0269|bin/twx|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --ev --trace 48|in/scored_0269.txt|22|300
+rl300_s22_0655|bin/twx|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --ev --trace 48|in/scored_0655.txt|22|300
+rl300_s22_0771|bin/twx|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --ev --trace 48|in/scored_0771.txt|22|300

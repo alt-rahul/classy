@@ -21,3 +21,6 @@
   t 95.0 pUp 0.00108 cost 228 best 226 cand 1321 tri 232
   t 100.0 pUp 0.00092 cost 228 best 226 cand 1284 tri 231
   t 105.0 pUp 0.00079 cost 230 best 226 cand 1340 tri 233
+  t 110.0 pUp 0.00068 cost 229 best 226 cand 1313 tri 232
+  t 115.0 pUp 0.00058 cost 228 best 226 cand 1280 tri 230
+scored_0932 prog 226 set 226 tri 232 cand 1346 crit0 151 | prop/s 33608 U/s 33552 swap/s 2425 up/s 156 clos/s 313398(313398) rebuilds 163 sched 4 fail 4 rb 298780/2744/2744/429 rbT 75.4 deep 16029/1480/1480 deepT 30.9 f 27891,16602,10635,6815,5610 back 1 schedT 0.01 strong 4/3 strongT 0.14 walls 0 -> scored_0932 226 -> 226

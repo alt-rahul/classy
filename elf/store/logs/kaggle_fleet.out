@@ -224,3 +224,10 @@
 - 2026-12-07 20:28:21 UTC fresh: 1 puzzles changed since last look (scored_0898); fresh queue now 24
 - 2026-12-07 20:28:24 UTC launched elf-t01 v3 [tasks_tpu/tpu]: 411 tasks on 93 puzzles + 317 lineages, budget 7.83 h, 0 fresh; arms {"build_tw@build": 11, "tw_live@big_rand": 57, "tw_live@conv_pure": 10, "tw_live@lin": 22, "tw_live@mul": 6, "tw_live@replay_180": 200, "tw_live@replay_3600": 10, "tw_live@replay_600": 60, "tw_rex@conv_pure": 3, "tw_rex@lin": 8, "tw_rex@mul": 2, "tw_rex@replay_3600": 10, "tw_spareL@conv_pure": 3, "tw_spareL@lin": 7, "tw_spareL@mul": 2} (58 KB)
 - 2026-12-07 20:28:34 UTC launched elf-c03 v3 [tasks]: 12 tasks on 12 puzzles + 0 lineages, budget 4.00 h, 0 fresh; arms {"tw_anneal@big_rand": 12} (68 KB)
+- 2026-12-07 20:54:36 UTC dataset versioned ograhulrajkumar/elf-compute with store total 125046 (58 files)
+- 2026-12-07 21:09:52 UTC fresh: 1 puzzles changed since last look (scored_0516); fresh queue now 25
+- 2026-12-07 21:09:56 UTC account batch CPU sessions 5/5 in use (elf-c01,elf-c02,elf-c03,w13-dreams-window-both,w2-hjbank-cpu); our slots 3/5; waiting
+- 2026-12-07 21:20:10 UTC launched elf-c04 v3 [tasks]: 67 tasks on 38 puzzles + 29 lineages, budget 4.00 h, 0 fresh; arms {"tw_anneal@big_rand": 12, "tw_anneal@conv_pure": 5, "tw_anneal@lin": 2, "tw_anneal_s@conv_mul": 8, "tw_anneal_s@conv_pure": 1, "tw_anneal_s@lin": 10, "tw_rex@conv_mul": 2, "tw_rex@conv_pure": 4, "tw_rex@lin": 11, "tw_spare@conv_pure": 6, "tw_spare@lin": 6} (94 KB)
+- 2026-12-07 21:56:27 UTC dataset versioned ograhulrajkumar/elf-compute with store total 125044 (58 files)
+- 2026-12-07 22:11:44 UTC fresh: 2 puzzles changed since last look (scored_0026,scored_0516); fresh queue now 26
+- 2026-12-07 22:11:48 UTC account batch CPU sessions 5/5 in use (elf-c01,elf-c02,elf-c03,elf-c04,w13-dreams-window-both); our slots 4/5; waiting

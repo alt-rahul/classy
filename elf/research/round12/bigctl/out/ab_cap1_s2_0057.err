@@ -1,0 +1,26 @@
+# nice -n 15 /home/user/classy/elf/research/round12/bigctl/bin/twx --cpu --time 120 --seed 2 --rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --ev --trace 24 --cap 1 < in/scored_0057.txt
+  t 0.0 pUp 0.02000 cost 213 best 213 cand 1464 tri 229
+  t 5.0 pUp 0.01715 cost 221 best 213 cand 1560 tri 239
+  t 10.0 pUp 0.01471 cost 217 best 213 cand 1212 tri 226
+  t 15.0 pUp 0.01261 cost 218 best 213 cand 1278 tri 227
+  t 20.0 pUp 0.01081 cost 219 best 213 cand 1280 tri 230
+  t 25.0 pUp 0.00927 cost 219 best 213 cand 1236 tri 228
+  t 30.0 pUp 0.00795 cost 216 best 213 cand 1310 tri 226
+  t 35.0 pUp 0.00682 cost 220 best 213 cand 1379 tri 233
+  t 40.0 pUp 0.00585 cost 219 best 213 cand 1245 tri 227
+  t 45.0 pUp 0.00501 cost 219 best 213 cand 1237 tri 226
+  t 50.0 pUp 0.00430 cost 217 best 213 cand 1219 tri 224
+  t 55.0 pUp 0.00369 cost 215 best 213 cand 1183 tri 222
+  t 60.0 pUp 0.00316 cost 215 best 213 cand 1490 tri 226
+  t 65.0 pUp 0.00271 cost 218 best 213 cand 1468 tri 229
+  t 70.0 pUp 0.00233 cost 215 best 213 cand 1206 tri 224
+  t 75.0 pUp 0.00199 cost 216 best 213 cand 1209 tri 225
+  t 80.0 pUp 0.00171 cost 215 best 213 cand 1194 tri 223
+  t 85.0 pUp 0.00147 cost 215 best 213 cand 1209 tri 222
+  t 90.0 pUp 0.00126 cost 216 best 213 cand 1209 tri 225
+  t 95.0 pUp 0.00108 cost 216 best 213 cand 1227 tri 224
+  t 100.0 pUp 0.00092 cost 215 best 213 cand 1219 tri 223
+  t 105.0 pUp 0.00079 cost 217 best 213 cand 1218 tri 228
+  t 110.0 pUp 0.00068 cost 215 best 213 cand 1193 tri 223
+  t 115.0 pUp 0.00058 cost 215 best 213 cand 1193 tri 222
+scored_0057 prog 213 set 213 tri 229 cand 1464 crit0 144 | prop/s 47269 U/s 47118 swap/s 3496 up/s 219 clos/s 315910(315910) rebuilds 635 sched 13 fail 10 rb 420828/4444/4444/686 rbT 74.6 deep 22742/1820/1820 deepT 22.4 f 41701,27021,17135,11745,637 back 0 schedT 0.02 strong 10/10 strongT 0.01 walls 0 -> scored_0057 213 -> 213
