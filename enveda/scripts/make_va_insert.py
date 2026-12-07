@@ -16,7 +16,9 @@ cell unchanged, ONE code cell appended. The cell
    top row at rank 2 / 3 when p >= VA_T; 'replace' puts it at rank 1 when p >= max(0.5, VA_T1)
    (the fork's rank 1 moves to 2), else at rank 2 when p >= VA_T2; 'control2' (displacement
    control) puts methane at rank 2 on exactly the molecules whose list 'rank2' changes. ik14
-   de-duplication against the fork's list, 25 kept;
+   de-duplication against the fork's list, 25 kept. ``VA_E4_P`` (E4-both, off by default) first
+   moves the top row to rank 1 when its E5 joint p >= VA_E4_P (weak group; VA-NW group only for
+   the fork's own VT / AN2 insert key or no library hit >= VA_E4_NW_LIB);
 5. validates the result (same ids and order, 1 to 25 entries, rank 1 unchanged outside
    'replace' decisions) and replaces submission.csv atomically; any exception, a 20-minute
    budget overrun or a failed check keeps the fork's file byte for byte.
@@ -35,6 +37,8 @@ Commands::
     python scripts/make_va_insert.py pull-fork --base e160           # pull only, nothing pushed
     python scripts/make_va_insert.py notebook --base e160 --plain --slug casmi26-e160-fork
     python scripts/make_va_insert.py notebook --base e160 --slug casmi26-e160-va-joint --score joint --t 0.1
+    python scripts/make_va_insert.py notebook --score joint --score-config configs/va_score_e5.yaml \
+        --min-seeds 1 --nw --e4-p 0.7                                # E4-both on top of VA-NW (E5 p)
 
 ``--base`` picks the base notebook (``BASES``): '0527' (default, our fork above) or 'e160' (jnliang's
 public 0.526 e160, the parent of 0.527; same cells except the analog TOP_NEIGHBOURS lines).
@@ -129,6 +133,13 @@ DEFAULT_CFG = {
     "VA_NW_CONTROL": False,        # control arm: methane (VA_CONTROL_SMILES) at exactly the non-weak positions VA-NW writes
     "VA_WEAK_EXTRA": 0,            # weak lists: VA rows 2..1+k at the ranks right below the row-1 insert (row 4: k = 2)
     "VA_UNIQUE_KEYS": True,        # a VA key is written for one test molecule only (highest p first)
+    # E4-both (docs/FABLE_LEVERS_1207C.md row 2): the VA top row to rank 1 (the fork's leader to rank 2) when its joint
+    # p >= VA_E4_P under the E5 config (configs/va_score_e5.yaml; other configs, the 'nseeds' fallback and a fused top
+    # row other than the joint one: no promotion), in the weak group, and in the VA-NW group only when the key is the
+    # fork's own VT / AN2 insert (ranks 1-2 of its final list, absent from submission_before_vt.csv) or the molecule
+    # has no library hit >= VA_E4_NW_LIB; None: off (rank 1 never changes outside VA_MODE 'replace')
+    "VA_E4_P": None,
+    "VA_E4_NW_LIB": 0.5,
 }
 
 
@@ -1213,6 +1224,8 @@ def _va_run():
     st['tier_shards'] = len(tier.files)
     mode = str(VA_MODE)
     assert mode in ('rank2', 'rank3', 'replace', 'control2'), mode
+    t_e4 = None if VA_E4_P is None else float(VA_E4_P)
+    assert t_e4 is None or not (bool(VA_NW_CONTROL) or mode == 'control2'), 'VA_E4_P with a control arm'
     t_ins = 0.0 if exercise else float(VA_T)
     t_rep = 0.0 if exercise else max(0.5, float(VA_T1))
     t_fb = (0.0 if exercise else float(VA_T2)) if VA_T2 is not None else None
@@ -1271,7 +1284,7 @@ def _va_run():
         ready[m] = (M, w, p, js)
     # va-joint2: ICEBERG + GLACIER re-order the joint top K of the molecules that pass the insert threshold
     # (p stays the joint p); fail closed to the joint order
-    fwd_rows, fstat = [], _va_coll.Counter()
+    fwd_rows, fstat, fwd_top = [], _va_coll.Counter(), set()
     if bool(VA_FWD) and not fwd_on:
         st['fwd'] = {'status': f'skipped: notebook elapsed {el / 3600:.2f} h > {float(VA_FWD_SKIP_AFTER_S) / 3600:.2f} h'}
     if fwd_on and kind == 'joint':
@@ -1298,6 +1311,7 @@ def _va_run():
                 fstat['reordered'] += 1
                 if order[0] != 0:
                     fstat['top_changed'] += 1
+                    fwd_top.add(m)
                 w = w.iloc[order + list(range(k, len(w)))]
                 ready[m] = (M, w, p, js[order + list(range(k, len(w)))] if len(js) == len(w) else js)
             for pos, i in enumerate(order):
@@ -1311,6 +1325,29 @@ def _va_run():
     used, written, extra_todo = {}, {}, []
     ctl_nw = bool(VA_NW_CONTROL)
     keys_of = lambda L: [_va_ik14(x) for x in L]
+    # E4-both: on only with joint p under the E5 config; the fork's own VT / AN2 insert keys of a molecule = keys at
+    # ranks 1-2 of its final list (submission_pre_strat.csv, else submission.csv at cell entry) that its
+    # submission_before_vt.csv list lacks (an AN2 key moved up from lower in that list is not caught)
+    e4_on, e4_done, e4c = False, set(), _va_coll.Counter()
+    if t_e4 is not None:
+        e4_why = ('on' if kind == 'joint' and _va_os.path.basename(score_conf) == 'va_score_e5.yaml' else
+                  f'off: needs the joint score under va_score_e5.yaml (score {kind}, config {score_conf})')
+        e4_on = e4_why == 'on'
+        st['e4'] = {'p': t_e4, 'nw_lib': float(VA_E4_NW_LIB), 'status': e4_why}
+        _rd = lambda q: dict(pd.read_csv(q, dtype=str, keep_default_na=False).iloc[:, :2].values)
+        _bv_p = _va_os.path.join(work, 'submission_before_vt.csv')
+        e4_fin = _rd(strat_sub) if _va_os.path.isfile(strat_sub) else dict(zip(ids, sub.smiles))
+        e4_bv = _rd(_bv_p) if e4_on and _va_os.path.isfile(_bv_p) else None
+        st['e4'].update(final_list=('submission_pre_strat.csv' if _va_os.path.isfile(strat_sub) else 'submission.csv'),
+                        before_vt=e4_bv is not None)
+
+        def fork_ins(m):
+            if e4_bv is None or m not in e4_bv:
+                return set()
+            ref = {_va_ik14(t) for t in str(e4_bv[m]).split(';') if t}
+            return {k for k in (_va_ik14(t) for t in str(e4_fin.get(m, '')).split(';')[:2] if t) if k not in ref}
+    e4_extra = {'rank2': 2, 'rank3': 3}.get(mode)      # weak VA rows 2.. stay right below the fork's leader
+    e4_lib = float(VA_E4_NW_LIB)
     for m in (sorted(ready, key=lambda m: -ready[m][2]) if uniq else list(ready)):
         M, w, p, js = ready[m]
         _va_check_time()
@@ -1320,8 +1357,29 @@ def _va_run():
         L = lists[m]
         br = branch[m]
         claim = False
+        e4_by = None
+        if e4_on and p >= t_e4 and js is not None and m not in fwd_top and ik != _va_ik14(L[0]):
+            if br == 'weak':
+                e4_by = 'weak'
+            elif ik in fork_ins(m):
+                e4_by = 'vt_insert'
+            elif not lmx.get(m, 0.0) >= e4_lib:
+                e4_by = 'no_lib_hit'
+            else:
+                e4c['nonweak_blocked'] += 1
         if uniq and ik is not None and used.get(ik, m) != m:
             act = 'dup_key' if br == 'weak' else 'nw_dup_key'
+        elif e4_by is not None:
+            # E4-both: the VA top row to rank 1, the fork's list in order below it (its leader at rank 2)
+            out, how = _va_place(L, smi, ik, 1)
+            new[m], claim = out, True
+            act = ('e4_rank1_' if br == 'weak' else 'nw_e4_rank1_') + how
+            replaced.add(m)
+            e4_done.add(m)
+            e4c[e4_by] += 1
+            written.setdefault(m, []).append(ik)
+            if br == 'weak' and e4_extra is not None:
+                extra_todo.append((m, e4_extra))
         elif br == 'nonweak':
             # VA-NW: v at rank 1-2 left; p >= t2 rank 2, t3 <= p < t2 rank 3 (moved up when lower); rank 1 never changes
             keys = keys_of(L)
@@ -1440,6 +1498,10 @@ def _va_run():
                            'below': a_nw.count('below_threshold'), 'dup_key': a_nw.count('dup_key')}
         nw['nonweak']['changed_by_polarity'] = dict(_va_coll.Counter(
             pol.get(m) for m in changed if branch.get(m) == 'nonweak'))
+        if e4_on:
+            nw['placement']['e4_rank1'] = sum(1 for a in a_nw if a.startswith('e4_rank1_'))
+    if 'e4' in st:
+        st['e4'].update(promoted=len(e4_done), by=dict(e4c))
     # checks: same ids and order, 1..25 entries, no empty / separator-bearing entry, rank 1 kept unless replaced
     res = pd.DataFrame({'molecule_id': sub.molecule_id, 'smiles': [';'.join(new[m]) for m in ids]})
     assert len(res) == len(sub) and list(res.molecule_id) == list(sub.molecule_id), 'ids / order'
@@ -1453,7 +1515,8 @@ def _va_run():
             assert L == lists[m], f'list outside the eligible set changed {m}'
     _wk = _va_coll.Counter(k for v in written.values() for k in set(v))
     assert not uniq or all(c == 1 for c in _wk.values()), 'a VA key written for two molecules'
-    assert not any(branch.get(m) == 'nonweak' for m in replaced), 'non-weak rank 1 replaced'
+    assert not any(branch.get(m) == 'nonweak' for m in replaced - e4_done), 'non-weak rank 1 replaced'
+    assert all(_va_ik14(new[m][1]) == _va_ik14(lists[m][0]) for m in e4_done), 'E4: the fork leader not at rank 2'
     st['rank1_changed'] = sum(1 for m in ids if lists[m] and new[m][0] != lists[m][0])
     assert open(sub_path, 'rb').read() == before, 'submission.csv changed while the cell ran'
     for d in dec:
@@ -1493,7 +1556,8 @@ VA_STATE['config'] = {'mode': VA_MODE, 'score': VA_SCORE, 't': VA_T, 't1': VA_T1
                       'min_seeds': VA_MIN_SEEDS, 'fwd': VA_FWD, 'fwd_k': VA_FWD_K, 'fwd_w': list(VA_FWD_W),
                       'score_config': VA_SCORE_CONFIG, 'dataset': VA_DATASET, 'nw': VA_NW, 'nw_t2': VA_NW_T2,
                       'nw_t3': VA_NW_T3, 'nw_lib_tau': VA_NW_LIB_TAU, 'nw_control': VA_NW_CONTROL,
-                      'weak_extra': VA_WEAK_EXTRA, 'unique_keys': VA_UNIQUE_KEYS}
+                      'weak_extra': VA_WEAK_EXTRA, 'unique_keys': VA_UNIQUE_KEYS, 'e4_p': VA_E4_P,
+                      'e4_nw_lib': VA_E4_NW_LIB}
 try:
     with open(_va_os.path.join(_VA_WORK, 'va_insert_report.json'), 'w') as _va_fh:
         _va_json.dump(VA_STATE, _va_fh, indent=1, default=str)
@@ -1516,6 +1580,9 @@ if VA_NW:
           'exercise': VA_STATE.get('exercise'), 'elapsed_h_at_entry': (VA_STATE.get('session') or {}).get('elapsed_h_at_entry'),
           'nw': VA_STATE.get('nw'), 'weak_extra': VA_STATE.get('weak_extra'), 'changed': VA_STATE.get('changed'),
           'rank1_changed': VA_STATE.get('rank1_changed')}, default=str)[:4000], flush=True)
+if VA_E4_P is not None:
+    print('[va-e4]', _va_json.dumps({'status': VA_STATE.get('status'), 'e4': VA_STATE.get('e4'),
+          'rank1_changed': VA_STATE.get('rank1_changed')}, default=str)[:2000], flush=True)
 print('[va-insert]', _va_json.dumps({k: VA_STATE.get(k) for k in ('status', 'session', 'rerun', 'exercise', 'molecules', 'weak',
       'fork_weak_group', 'eligible', 'actions', 'changed', 'rank1_changed', 'inserted_n_seeds', 'p_quantiles', 'ranked',
       'nw', 'weak_extra', 'seconds')},
@@ -1588,9 +1655,15 @@ def _cfg(a: argparse.Namespace) -> dict:
     if getattr(a, "nw_control", False):
         cfg["VA_NW_CONTROL"] = True
     for k, v in (("VA_NW_T2", getattr(a, "nw_t2", None)), ("VA_NW_T3", getattr(a, "nw_t3", None)),
-                 ("VA_WEAK_EXTRA", getattr(a, "weak_extra", None))):
+                 ("VA_WEAK_EXTRA", getattr(a, "weak_extra", None)), ("VA_E4_P", getattr(a, "e4_p", None)),
+                 ("VA_E4_NW_LIB", getattr(a, "e4_nw_lib", None))):
         if v is not None:
             cfg[k] = v
+    if cfg["VA_E4_P"] is not None:
+        if cfg["VA_NW_CONTROL"] or cfg["VA_MODE"] == "control2":
+            kc.die("--e4-p does not go with a control arm (--nw-control / --mode control2)")
+        if cfg["VA_SCORE"] != "joint" or os.path.basename(str(cfg["VA_SCORE_CONFIG"])) != "va_score_e5.yaml":
+            kc.die("--e4-p needs --score joint --score-config configs/va_score_e5.yaml (the E5 p)")
     if a.win:
         lo, hi = (float(x) for x in a.win.split(","))
         cfg["VA_WIN_PPM"] = (lo, hi)
@@ -1743,7 +1816,8 @@ def push(a: argparse.Namespace) -> int:
         fh.write(json.dumps({"slug": a.slug, "base": a.base, "version": ver, "session": d.get("kernelSessionId"),
                              "cfg": {k: cfg.get(k) for k in ("VA_MODE", "VA_T", "VA_T1", "VA_T2", "VA_WIN_PPM", "VA_SCORE",
                                                              "VA_MIN_SEEDS", "VA_FWD", "VA_DATASET", "VA_SCORE_CONFIG",
-                                                             "VA_NW", "VA_NW_CONTROL", "VA_WEAK_EXTRA")},
+                                                             "VA_NW", "VA_NW_CONTROL", "VA_WEAK_EXTRA", "VA_E4_P",
+                                                             "VA_E4_NW_LIB")},
                              "datasets": datasets,
                              "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, default=str) + "\n")
     kc.say(f"  {len(datasets)} datasets, kernel sources {meta['kernelDataSources']}, GPU {body['machineShape']}, "
@@ -1835,6 +1909,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--nw-t2", type=float, default=None, help="VA_NW_T2 (non-weak rank 2 threshold)")
     p.add_argument("--nw-t3", type=float, default=None, help="VA_NW_T3 (non-weak rank 3 threshold)")
     p.add_argument("--weak-extra", type=int, default=None, help="VA_WEAK_EXTRA: VA rows 2.. below the weak row-1 insert")
+    p.add_argument("--e4-p", type=float, default=None, help="E4-both: VA_E4_P, rank-1 promotion at E5 p >= this (0.7); "
+                   "needs --score joint --score-config configs/va_score_e5.yaml")
+    p.add_argument("--e4-nw-lib", type=float, default=None, help="VA_E4_NW_LIB: non-weak E4 without a fork VT / AN2 "
+                   "insert of the key only when library_max < this (0.5)")
     p.add_argument("--fwd-budget", type=float, default=None, help="VA_FWD_BUDGET_S (guard of the ICEBERG + GLACIER step)")
     p.add_argument("--joint-budget", type=float, default=None, help="VA_JOINT_BUDGET_S (joint-score child)")
     p.add_argument("--min-seeds", type=int, default=None, help="VA_MIN_SEEDS (E5: 1)")

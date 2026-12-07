@@ -551,3 +551,154 @@ def test_nw_fwd_skips_negative_only(tmp_path, monkeypatch):
     assert st["nw"]["fwd_todo"] == {"weak": 1, "nonweak": 2, "negative_only_skipped": 2}
     assert st["fwd"]["molecules"] == 3 and st["fwd"]["covered"] == 3
     _check_invariants(work)
+
+
+# E4-both (docs/FABLE_LEVERS_1207C.md row 2): rank-1 promotion at E5 joint p >= VA_E4_P in both groups
+_E5 = {"VA_SCORE": "joint", "VA_SCORE_CONFIG": "configs/va_score_e5.yaml"}
+
+
+def _e4_layout(tmp: Path) -> tuple[Path, Path, Path]:
+    """_nw_layout with the joint stub (p 0.9 everywhere) and an E5 config: m1 weak, top B (CCCCO); m2 non-weak,
+    library 0.2, I; m4 non-weak, library 0.5, H; m5 I again (duplicate key); m6 non-weak, library 0.4, J1 already at
+    rank 2."""
+    work, inp, comp = _nw_layout(tmp)
+    _joint_layout(inp, fail=False)
+    (inp / "casmi-code" / "configs" / "va_score_e5.yaml").write_text("weights: {ls: 1.0}\n")
+    return work, inp, comp
+
+
+def _e4_check(work: Path, off: dict[str, list[str]], promoted: set[str]) -> None:
+    """Promoted lists = the E4-off lists with ranks 1 and 2 swapped (the fork's leader at rank 2); others as off;
+    the library-protected m3 untouched; a VA key written for one molecule only."""
+    from collections import Counter
+
+    L, base = _lists(work), _base_lists()
+    for m in base:
+        if m in promoted:
+            assert L[m] == [off[m][1], off[m][0]] + off[m][2:] and L[m][1] == base[m][0], (m, L[m], off[m])
+        else:
+            assert L[m] == off[m], (m, L[m], off[m])
+    assert L["m3"] == base["m3"]
+    dec = json.loads((work / "va_insert_decisions.json").read_text())
+    n = Counter(k for d in dec for k in set(d.get("written") or []))
+    assert n and all(c == 1 for c in n.values()), n
+
+
+def test_e4_both_promotes_in_both_groups(tmp_path, monkeypatch):
+    pytest.importorskip("rdkit")
+    pytest.importorskip("torch")
+    work, inp, comp = _e4_layout(tmp_path)
+    before = (work / "submission.csv").read_bytes()
+    cfg = dict(VA_T=0.5, VA_NW=True, VA_WEAK_EXTRA=2, **_E5)
+    st0 = _run(work, inp, comp, monkeypatch, **cfg)                       # E4 off: the VA-NW v3 placement
+    off = _lists(work)
+    assert st0["rank1_changed"] == 0 and "e4" not in st0
+    assert off["m1"] == ["c1ccccc1", "CCCCO", "CCCCCO", "CCCCCCO", "CC", "CCC"]
+    (work / "submission.csv").write_bytes(before)
+    st = _run(work, inp, comp, monkeypatch, VA_E4_P=0.7, **cfg)
+    assert st["status"] == "applied" and st["rank1_changed"] == 3, st
+    # m1 weak; m2 / m6 library < 0.5 (m6: J1 moved up from rank 2); m4 library 0.5 and H not the fork's insert: rank 2
+    _e4_check(work, off, {"m1", "m2", "m6"})
+    L = _lists(work)
+    assert L["m1"] == ["CCCCO", "c1ccccc1", "CCCCCO", "CCCCCCO", "CC", "CCC"]    # weak rows 2-3 below the leader
+    assert L["m4"] == ["CS", _H, "CCS", "CCCS", "CCCCS", _G] and L["m6"] == [_J1, "CCl", "CCCl"]
+    assert st["e4"] == {"p": 0.7, "nw_lib": 0.5, "status": "on", "final_list": "submission.csv", "before_vt": False,
+                        "promoted": 3, "by": {"weak": 1, "no_lib_hit": 2, "nonweak_blocked": 1}}
+    assert st["nw"]["placement"]["e4_rank1"] == 2 and "e4_rank1" not in st0["nw"]["placement"]
+    dec = {d["molecule_id"]: d["action"] for d in json.loads((work / "va_insert_decisions.json").read_text())}
+    assert dec == {"m1": "e4_rank1_inserted", "m2": "nw_e4_rank1_inserted", "m4": "nw_rank2_inserted",
+                   "m5": "nw_dup_key", "m6": "nw_e4_rank1_moved"}
+    rep = json.loads((work / "va_insert_report.json").read_text())
+    assert rep["config"]["e4_p"] == 0.7 and rep["config"]["e4_nw_lib"] == 0.5
+    # threshold: p 0.9 < 0.95, nothing promoted
+    (work / "submission.csv").write_bytes(before)
+    st = _run(work, inp, comp, monkeypatch, VA_E4_P=0.95, **cfg)
+    assert st["rank1_changed"] == 0 and st["e4"]["promoted"] == 0 and _lists(work) == off
+
+
+def test_e4_nonweak_fork_vt_insert_key(tmp_path, monkeypatch):
+    """m4 (library 0.5): promoted only when H is the fork's own VT / AN2 insert, i.e. at ranks 1-2 of its final list
+    (submission_pre_strat.csv when present) and absent from its submission_before_vt.csv list."""
+    pytest.importorskip("rdkit")
+    pytest.importorskip("torch")
+    work, inp, comp = _e4_layout(tmp_path)
+    before = (work / "submission.csv").read_bytes()
+    cfg = dict(VA_T=0.5, VA_NW=True, VA_E4_P=0.7, **_E5)
+    strat = dict(_NW_BASE, m4=f"CS;{_H};CCS;CCCS")
+    pd.DataFrame({"molecule_id": list(strat), "smiles": list(strat.values())}).to_csv(
+        work / "submission_pre_strat.csv", index=False)
+    bv = dict(_NW_BASE, m4="CS;CCS;CCCS")
+    pd.DataFrame({"molecule_id": list(bv), "smiles": list(bv.values())}).to_csv(
+        work / "submission_before_vt.csv", index=False)
+    st = _run(work, inp, comp, monkeypatch, **cfg)
+    assert st["e4"]["final_list"] == "submission_pre_strat.csv" and st["e4"]["before_vt"]
+    assert st["e4"]["by"] == {"weak": 1, "no_lib_hit": 2, "vt_insert": 1}
+    assert _lists(work)["m4"] == [_H, "CS", "CCS", "CCCS", "CCCCS", _G]
+    # H already in the before_vt list: not the fork's insert, VA-NW rank 2
+    (work / "submission.csv").write_bytes(before)
+    bv["m4"] = f"CS;CCS;CCCS;{_H}"
+    pd.DataFrame({"molecule_id": list(bv), "smiles": list(bv.values())}).to_csv(
+        work / "submission_before_vt.csv", index=False)
+    st = _run(work, inp, comp, monkeypatch, **cfg)
+    assert st["e4"]["by"]["nonweak_blocked"] == 1 and _lists(work)["m4"] == ["CS", _H, "CCS", "CCCS", "CCCCS", _G]
+    # no pre_strat file: the final list is submission.csv, whose ranks 1-2 (CS, CCS) are in before_vt
+    (work / "submission.csv").write_bytes(before)
+    os.remove(work / "submission_pre_strat.csv")
+    bv["m4"] = "CS;CCS;CCCS"
+    pd.DataFrame({"molecule_id": list(bv), "smiles": list(bv.values())}).to_csv(
+        work / "submission_before_vt.csv", index=False)
+    st = _run(work, inp, comp, monkeypatch, **cfg)
+    assert st["e4"]["final_list"] == "submission.csv" and st["e4"]["by"]["nonweak_blocked"] == 1
+    assert _lists(work)["m4"][:2] == ["CS", _H]
+
+
+def test_e4_needs_e5_joint_p(tmp_path, monkeypatch):
+    """No promotion with the n_seeds p, the v5 config, the late (v5) path or a fused top row other than the joint one."""
+    pytest.importorskip("rdkit")
+    pytest.importorskip("torch")
+    pytest.importorskip("packaging")
+    work, inp, comp = _layout(tmp_path)
+    before = (work / "submission.csv").read_bytes()
+    st = _run(work, inp, comp, monkeypatch, VA_T=0.5, VA_E4_P=0.7)               # n_seeds p 0.73
+    assert st["e4"]["status"].startswith("off: needs the joint score") and st["rank1_changed"] == 0
+    assert _lists(work)["m1"] == ["c1ccccc1", "OCC(O)c1ccccc1O", "CC", "CCC"]
+    _joint_layout(inp, fail=False)
+    (work / "submission.csv").write_bytes(before)
+    st = _run(work, inp, comp, monkeypatch, VA_T=0.5, VA_E4_P=0.7, VA_SCORE="joint")     # v5 config
+    assert st["e4"]["status"].startswith("off") and st["rank1_changed"] == 0
+    (inp / "casmi-code" / "configs" / "va_score_e5.yaml").write_text("weights: {ls: 1.0}\n")
+    (work / "submission.csv").write_bytes(before)
+    st = _run(work, inp, comp, monkeypatch, elapsed_h=8.1, VA_T=0.5, VA_E4_P=0.7, **_E5)  # late path: v5 config
+    assert st["session"]["late_path"] and st["e4"]["status"].startswith("off") and st["rank1_changed"] == 0
+    (work / "submission.csv").write_bytes(before)
+    st = _run(work, inp, comp, monkeypatch, VA_T=0.5, VA_E4_P=0.7, **_E5)
+    assert st["e4"]["status"] == "on" and _lists(work)["m1"] == ["CCCCO", "c1ccccc1", "CC", "CCC"]
+    # ICEBERG moves D to the top: the joint p is not the fused row's, no promotion
+    _fwd_layout(inp)
+    (work / "submission.csv").write_bytes(before)
+    st = _run(work, inp, comp, monkeypatch, VA_T=0.5, VA_E4_P=0.7, VA_FWD=True, **_E5)
+    assert st["fwd"]["fused"]["top_changed"] == 1 and st["e4"]["promoted"] == 0 and st["rank1_changed"] == 0
+    assert _lists(work)["m1"] == ["c1ccccc1", "CCCCCCO", "CC", "CCC"]
+
+
+def test_e4_with_a_control_arm_is_refused(tmp_path, monkeypatch):
+    import argparse
+
+    pytest.importorskip("rdkit")
+    work, inp, comp = _nw_layout(tmp_path)
+    before = (work / "submission.csv").read_bytes()
+    for extra in ({"VA_NW": True, "VA_NW_CONTROL": True}, {"VA_MODE": "control2"}):
+        st = _run(work, inp, comp, monkeypatch, VA_T=0.5, VA_E4_P=0.7, **extra)
+        assert st["status"].startswith("failed") and "VA_E4_P with a control arm" in st["error"]
+        assert (work / "submission.csv").read_bytes() == before
+    # build time: the CLI refuses the same and a non-E5 score
+    ns = {"mode": None, "t": None, "t1": None, "t2": None, "score": "joint", "budget": None, "win": None,
+          "no_exercise": False, "score_config": "configs/va_score_e5.yaml", "e4_p": 0.7}
+    cfg = mvi._cfg(argparse.Namespace(**ns, nw=True))
+    assert cfg["VA_E4_P"] == 0.7 and cfg["VA_E4_NW_LIB"] == 0.5 and cfg["VA_NW"] and cfg["VA_WEAK_EXTRA"] == 2
+    for bad in ({"nw_control": True}, {"mode": "control2"}, {"score": "nseeds"},
+                {"score_config": "configs/va_score.yaml"}):
+        with pytest.raises(SystemExit):
+            mvi._cfg(argparse.Namespace(**{**ns, **bad}))
+    src = mvi.cell_source(dict(mvi.DEFAULT_CFG), MODEL)
+    assert "VA_E4_P = None" in src and "VA_E4_NW_LIB = 0.5" in src
