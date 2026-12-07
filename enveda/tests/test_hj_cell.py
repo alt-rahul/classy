@@ -191,7 +191,8 @@ def test_driver_margin_lock(tmp_path, stubbed):
     st = H._hj_run({"HJ_MODE": "mlock", "HJ_MLOCK_THR": 1.0}, work=str(tmp_path), is_rerun=True,
                    test_path=str(tmp_path / "test.parquet"), fork_state=fork)
     assert st["status"] == "applied", st
-    assert st["fork_scorers"] == ["v10"] and st["mlock"] == {"thr": 1.0, "locked": 1}
+    assert st["fork_scorers"] == ["v10"] and st["mlock"]["thr"] == 1.0 and st["mlock"]["locked"] == 1
+    assert st["mlock"]["q"] is None
     out = pd.read_csv(tmp_path / "submission.csv", dtype=str, keep_default_na=False)
     m1 = out.smiles[0].split(";")
     assert m1[0] == lists["m1"][0] and m1[1] == lists["m1"][2]      # rank 1 kept, the challenger second
@@ -223,3 +224,36 @@ def test_driver_dreams_only_half_weight(tmp_path, stubbed):
     assert out.smiles[1].split(";")[0] == lists["m2"][0]
     for a, b in zip(sub.smiles, out.smiles):
         assert sorted(a.split(";")) == sorted(b.split(";"))
+
+
+def test_quantile_helper_matches_numpy():
+    import numpy as np
+    v = [0.3, -1.0, 2.5, 0.0, 1.1, None, float("nan")]
+    ok = [x for x in v if x is not None and x == x]
+    for q in (0.0, 0.25, 0.5, 0.75, 1.0):
+        assert abs(H._hj_quantile(v, q) - float(np.quantile(ok, q))) < 1e-12
+    assert H._hj_quantile([], 0.5) is None
+
+
+def test_driver_margin_lock_quantile_mode(tmp_path, stubbed):
+    lists = _lists()
+    sub = _setup(tmp_path, lists, {"m3": 0.9})
+    stubbed["fn"] = lambda ls: _stub_scores(ls, {"m1": 2, "m2": 1})
+    fork = {"_v10_out": {"m1": {s: (10.0 if i == 0 else -float(i)) for i, s in enumerate(lists["m1"])},
+                         "m2": {s: (1.0 if i < 2 else -float(i)) for i, s in enumerate(lists["m2"])}}}
+    # q 0.5 over this run's two eligible lists (margins 2.16 and 0): threshold = their mean, m1 locked
+    st = H._hj_run({"HJ_MODE": "mlock", "HJ_MLOCK_Q": 0.5, "HJ_MLOCK_THR": 99.0}, work=str(tmp_path), is_rerun=True,
+                   test_path=str(tmp_path / "test.parquet"), fork_state=fork)
+    assert st["status"] == "applied", st
+    assert st["mlock"]["q"] == 0.5 and 1.0 < st["mlock"]["thr"] < 1.2 and st["mlock"]["locked"] == 1
+    out = pd.read_csv(tmp_path / "submission.csv", dtype=str, keep_default_na=False)
+    assert out.smiles[0].split(";")[0] == lists["m1"][0] and out.smiles[1].split(";")[0] == lists["m2"][1]
+    # q 0: every eligible list locked; a bad q fails closed
+    _setup(tmp_path, lists, {"m3": 0.9})
+    st = H._hj_run({"HJ_MODE": "mlock", "HJ_MLOCK_Q": 0.0}, work=str(tmp_path), is_rerun=True,
+                   test_path=str(tmp_path / "test.parquet"), fork_state=fork)
+    assert st["mlock"]["locked"] == 2 and st["r1_changed"]["mlock"] == 0
+    _setup(tmp_path, lists, {"m3": 0.9})
+    st = H._hj_run({"HJ_MODE": "mlock", "HJ_MLOCK_Q": 1.5}, work=str(tmp_path), is_rerun=True,
+                   test_path=str(tmp_path / "test.parquet"), fork_state=fork)
+    assert st["status"].startswith("kept") and (tmp_path / "submission.csv").read_bytes() == sub.to_csv(index=False).encode()

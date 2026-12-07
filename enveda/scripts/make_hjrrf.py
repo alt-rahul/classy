@@ -13,9 +13,11 @@ Arms (private, GPU T4, internet off, the fork's Docker image and data sources + 
     hjrrf-c   casmi26-0527-swap-hjrrf-c   HJ_MODE 'agree'  conservative: rank 1 changes only when both scorers
                                                            put the fused leader first
     hjrrf-m   casmi26-0527-swap-hjrrf-m   HJ_MODE 'mlock'  free, but rank 1 kept where the fork's top-1 margin
-                                                           (six e160 scorers, mean z gap) >= --mlock-thr
+                                                           (six e160 scorers, mean z gap) >= the --mlock-q quantile
+                                                           of this run's eligible lists (or the absolute --mlock-thr)
 Every arm writes submission_hj_free.csv and submission_hj_agree.csv as well (and submission_hj_mlock.csv when
---mlock-thr is given), submission.csv per mode; one run can be submitted under any policy with kaggle_submit --file.
+--mlock-q / --mlock-thr is given), submission.csv per mode; one run can be submitted under any policy with
+kaggle_submit --file.
 
 Bank scoring (CPU, no GPU lease): ``--arm bank`` / ``bank-np`` score every list of a labelled-bank run and write
 hj_*.parquet for scripts/eval_bank_hj.py (the arms replayed: free, agree, lock, margin lock) and eval_bank_all --ext.
@@ -27,7 +29,7 @@ Standalone CPU test (no GPU lease; slug outside the casmi* namespace that script
 
 Commands::
 
-    python scripts/make_hjrrf.py notebook --arm hjrrf|hjrrf-c|hjrrf-m|test|bank [--mlock-thr X] [--w-dreams 0.5 --w-fwd 0]
+    python scripts/make_hjrrf.py notebook --arm hjrrf|hjrrf-c|hjrrf-m|test|bank [--mlock-q 0.5 | --mlock-thr X] [--w-dreams 0.5 --w-fwd 0]
     python scripts/make_hjrrf.py push --arm hjrrf [--wait --fetch]      # GPU lease protocol for the arms
     python scripts/make_hjrrf.py status|fetch|check --arm hjrrf [--version-tag v1]
 """
@@ -522,6 +524,9 @@ def main(argv: list[str] | None = None) -> int:
                    help="HJ_MLOCK_THR for the GPU arms (fork top-1 margin above which rank 1 is kept; from "
                         "scripts/eval_bank_hj.py): every arm then also writes submission_hj_mlock.csv, and arm "
                         "hjrrf-m submits it as submission.csv")
+    p.add_argument("--mlock-q", type=float, default=None,
+                   help="HJ_MLOCK_Q for the GPU arms (quantile mode, preferred over --mlock-thr: rank 1 kept where the "
+                        "fork margin >= the q-quantile of the run's eligible lists, computed at runtime; 0.5 = upper half)")
     p.add_argument("--w-dreams", type=float, default=None, help="HJ_W['dreams'] for the GPU arms (default 1)")
     p.add_argument("--w-fwd", type=float, default=None,
                    help="HJ_W['fwd'] for the GPU arms (default 1); 0 drops the forward-MS2 family (DreaMS-only)")
@@ -536,8 +541,15 @@ def main(argv: list[str] | None = None) -> int:
     if a.mlock_thr is not None:
         for arm in ARMS.values():
             arm["cfg"]["HJ_MLOCK_THR"] = float(a.mlock_thr)
-    if a.arm == "hjrrf-m" and ARMS["hjrrf-m"]["cfg"].get("HJ_MLOCK_THR") is None and a.cmd in ("notebook", "push"):
-        p.error("--arm hjrrf-m needs --mlock-thr")
+    if a.mlock_q is not None:
+        if not 0.0 <= a.mlock_q <= 1.0:
+            p.error("--mlock-q must be in [0, 1]")
+        for arm in ARMS.values():
+            arm["cfg"]["HJ_MLOCK_Q"] = float(a.mlock_q)
+    cfg_m = ARMS["hjrrf-m"]["cfg"]
+    if (a.arm == "hjrrf-m" and cfg_m.get("HJ_MLOCK_THR") is None and cfg_m.get("HJ_MLOCK_Q") is None
+            and a.cmd in ("notebook", "push")):
+        p.error("--arm hjrrf-m needs --mlock-q (preferred) or --mlock-thr")
     a.yield_to, a.yield_versions, a.yield_until, a.yield_max_s = "", "", "", 0.0
     if a.cmd == "notebook":
         write(a.arm)

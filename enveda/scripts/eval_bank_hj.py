@@ -13,9 +13,12 @@ Arms:
     hj_free           the recipe (rank 1 free); the arm casmi26-0527-swap-hjrrf
     hj_agree          rank 1 changes only when the fused leader is first in both families; casmi26-0527-swap-hjrrf-c
     hj_lock           rank 1 always kept, ranks 2-25 by the fused score
-    hj_mlockNN        rank 1 kept on the NN % of eligible lists with the highest fork top-1 margin, free elsewhere.
-                      Margin = mean over the fork's six e160 scorers (v10, v9, cp, v11, ice, gl; B.scores) of
-                      z(rank 1) - z(rank 2), z within the list; lists with no scorer scoring both count as margin 0.
+    hj_mlock_qNN      quantile mode (the cell's HJ_MLOCK_Q = 0.NN): rank 1 kept where the fork top-1 margin is at or
+                      above the 0.NN-quantile of the margins of this run's eligible lists (q 0.25 locks 75 %), free
+                      elsewhere. Margin = hj_cell._hj_fork_margin: mean over the fork's six e160 scorers (v10, v9, cp,
+                      v11, ice, gl; B.scores) of z(rank 1) - z(rank 2) within the list; 0 where none scores both.
+    hj_mlock_x50      absolute mode (HJ_MLOCK_THR), cross-fitted: each half of the molecules gets the median margin of
+                      the other half as its fixed threshold (how a threshold fitted elsewhere transfers)
     hj_lmlock50       rank 1 kept where library_max >= 0.50, free elsewhere
     hj_dreams / hj_fwd one family only (rank 1 free); _agree, _mlock50, _w05 (W 0.5), _w05_mlock50 variants
     hj_free_w05       both families at W 0.5
@@ -23,7 +26,8 @@ Arms:
 Pre-registered primaries (step 1 on hukumjailer's OOF pool, docs/W2_HJ_RRF.md; accepted by the coordinator 12-07):
 hj_free (the recipe), hj_dreams_w05, hj_dreams_mlock50; everything else is exploratory. Board rule (fixed before the
 bank landed): delta >= +0.005 against the fork's final lists, paired 90% CI lower bound > 0, and NP-stratum 90% CI
-lower bound >= -0.005 (NP = the bank truth's np_like flag; 'npq' = top quarter by NP_Score, reported only).
+lower bound >= -0.005, NP = 'npq' (top quarter by NP_Score; the bank truth's np_like (n 15) and in_np (n 9) are
+reported as information only).
     stack / stack+hj_* the bank run's own final lists (bank_lists_final.csv: fork, NLC, sanpier's swap; replayed in
                       the kernel, so no third-party code runs here) and the HJ arms after them; judged against the fork
 
@@ -133,11 +137,12 @@ def arm_lists(lists: dict, fused: dict, pick) -> dict:
 
 PRIMARIES = ("hj_free", "hj_dreams_w05", "hj_dreams_mlock50")
 RULE = {"delta_min": 0.005, "ci_lo_min": 0.0, "np_ci_lo_min": -0.005}   # coordinator's bank v1 rule, fixed 12-07
+NP_CLAUSE = "npq"   # coordinator 12-07: the NP clause is carried by npq (top quarter by NP_Score), not np (n 15)
 
 
 def np_strata(B) -> dict[str, set]:
-    """NP strata of the bank from its truth table: 'np' = np_like (the bank's own NP flag; small on v1) and 'npq' =
-    the top quarter by NP_Score (auxiliary, larger)."""
+    """NP strata of the bank from its truth table: 'npq' = the top quarter by NP_Score (carries the rule's NP clause;
+    about 100 molecules on v1); 'np' = np_like and 'in_np' = in LOTUS / NPAtlas (information only; 15 and 9 on v1)."""
     import pandas as pd
     try:
         t = pd.read_parquet(B.truth_path)
@@ -147,6 +152,8 @@ def np_strata(B) -> dict[str, set]:
     out = {}
     if "np_like" in t.columns:
         out["np"] = set(t.molecule_id[t.np_like.astype(bool)].astype(str))
+    if "in_np" in t.columns:
+        out["in_np"] = set(t.molecule_id[t.in_np.astype(bool)].astype(str))
     if "np_score" in t.columns and len(t):
         q = float(t.np_score.quantile(0.75))
         out["npq"] = set(t.molecule_id[t.np_score >= q].astype(str))
@@ -174,12 +181,13 @@ def judge_subsets(B, new: dict, sets: dict, n_boot: int) -> dict:
 
 
 def decide(r: dict) -> dict:
-    """The fixed bank v1 rule: delta >= +0.005, CI lower bound > 0, NP-stratum CI lower bound >= -0.005."""
-    a, n = r.get("all") or {}, r.get("np") or {}
+    """The fixed bank v1 rule: delta >= +0.005, CI lower bound > 0, NP-stratum (npq) CI lower bound >= -0.005."""
+    a, n = r.get("all") or {}, r.get(NP_CLAUSE) or {}
     ok_d = a.get("delta", -1) >= RULE["delta_min"]
     ok_ci = (a.get("ci90") or [-1, -1])[0] > RULE["ci_lo_min"]
     ok_np = n.get("n", 0) > 0 and (n.get("ci90") or [-1, -1])[0] >= RULE["np_ci_lo_min"]
-    return {"delta": a.get("delta"), "ci90": a.get("ci90"), "np_n": n.get("n"), "np_ci90": n.get("ci90"),
+    return {"delta": a.get("delta"), "ci90": a.get("ci90"), "np_stratum": NP_CLAUSE, "np_n": n.get("n"),
+            "np_ci90": n.get("ci90"),
             "pass_delta": ok_d, "pass_ci": ok_ci, "pass_np": ok_np, "board": bool(ok_d and ok_ci and ok_np)}
 
 
@@ -195,12 +203,17 @@ def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 500
     def margins_of(lists, elig):
         return {m: fork_margin(lists[m], m, B.scores) for m in elig}
 
-    def qthr(vals, share_locked):
-        v = sorted(vals)
-        if not v or share_locked <= 0:
-            return math.inf
-        i = max(0, min(len(v) - 1, int(math.floor((1.0 - share_locked) * len(v)))))
-        return v[i]
+    def lock_by(fz, lists, mg, thr):
+        return arm_lists(lists, fz, lambda m, v: v[2] if mg[m] >= thr else v[0])
+
+    def crossfit(fz, lists, mg, q):
+        """Absolute-threshold mode, honestly: each half of the molecules gets the q-quantile of the OTHER half's
+        margins (a threshold fitted elsewhere, as an absolute HJ_MLOCK_THR would be)."""
+        ms = sorted(mg)
+        half = {m: i % 2 for i, m in enumerate(ms)}
+        thr = {h: H._hj_quantile([mg[m] for m in ms if half[m] != h], q) for h in (0, 1)}
+        thr = {h: (math.inf if t is None else t) for h, t in thr.items()}
+        return arm_lists(lists, fz, lambda m, v: v[2] if mg[m] >= thr[half[m]] else v[0]), thr
 
     def family_of(prefix, lists):
         elig = eligible_of(lists)
@@ -208,33 +221,39 @@ def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 500
         mg = margins_of(lists, elig)
         notes[prefix + "eligible"] = len(elig)
         notes[prefix + "family_cover"] = {f: sum(1 for m in elig if f in fz[m][3]["fams"]) for f, _ in FAMS}
-        notes[prefix + "margin_quantiles"] = [round(sorted(mg.values())[int(q * (len(mg) - 1))], 4)
-                                              for q in (0.1, 0.25, 0.5, 0.75, 0.9)] if mg else []
+        qt = {q: H._hj_quantile(mg.values(), q) for q in (0.1, 0.25, 0.5, 0.75, 0.9)}
+        notes[prefix + "margin_quantiles"] = {str(q): (None if t is None else round(t, 4)) for q, t in qt.items()}
+        t50 = math.inf if qt[0.5] is None else qt[0.5]
         arms = {
             "hj_free": arm_lists(lists, fz, lambda m, v: v[0]),
             "hj_agree": arm_lists(lists, fz, lambda m, v: v[1]),
             "hj_lock": arm_lists(lists, fz, lambda m, v: v[2]),
             "hj_lmlock50": arm_lists(lists, fz, lambda m, v: v[2] if B.lm.get(m, 0.0) >= 0.50 else v[0]),
         }
-        for share in (0.25, 0.50, 0.75):
-            t = qthr(mg.values(), share)
-            notes[f"{prefix}mlock{int(share * 100)}_threshold"] = round(t, 4) if math.isfinite(t) else None
-            arms[f"hj_mlock{int(share * 100)}"] = arm_lists(lists, fz, lambda m, v, t=t: v[2] if mg[m] >= t else v[0])
-        t50 = qthr(mg.values(), 0.50)
+        # quantile mode (HJ_MLOCK_Q = q: lock where margin >= the q-quantile of this run's eligible lists)
+        for q in (0.25, 0.5, 0.75):
+            t = math.inf if qt[q] is None else qt[q]
+            arms[f"hj_mlock_q{int(q * 100)}"] = lock_by(fz, lists, mg, t)
+        arms["hj_mlock_x50"], tx = crossfit(fz, lists, mg, 0.5)
+        notes[prefix + "x50_thresholds"] = {str(h): round(t, 4) for h, t in tx.items() if math.isfinite(t)}
         for f, names in FAMS:
             one = fuse_all(lists, elig, S, B.key, fams=((f, names),), w=(1.0,))
             arms[f"hj_{f}"] = arm_lists(lists, one, lambda m, v: v[0])
             arms[f"hj_{f}_agree"] = arm_lists(lists, one, lambda m, v: v[1])
-            arms[f"hj_{f}_mlock50"] = arm_lists(lists, one, lambda m, v: v[2] if mg[m] >= t50 else v[0])
+            arms[f"hj_{f}_mlock50"] = lock_by(one, lists, mg, t50)          # = quantile mode q 0.5 (a primary for dreams)
+            for q in (0.25, 0.75):
+                t = math.inf if qt[q] is None else qt[q]
+                arms[f"hj_{f}_mlock_q{int(q * 100)}"] = lock_by(one, lists, mg, t)
+            arms[f"hj_{f}_mlock_x50"], _ = crossfit(one, lists, mg, 0.5)
             one5 = fuse_all(lists, elig, S, B.key, fams=((f, names),), w=(0.5,))
             arms[f"hj_{f}_w05"] = arm_lists(lists, one5, lambda m, v: v[0])
-            arms[f"hj_{f}_w05_mlock50"] = arm_lists(lists, one5, lambda m, v: v[2] if mg[m] >= t50 else v[0])
+            arms[f"hj_{f}_w05_mlock50"] = lock_by(one5, lists, mg, t50)
         half = fuse_all(lists, elig, S, B.key, w=(0.5, 0.5))
         arms["hj_free_w05"] = arm_lists(lists, half, lambda m, v: v[0])
         for wf in (0.5, 0.25):
             dw = fuse_all(lists, elig, S, B.key, w=(1.0, wf))
             arms[f"hj_fwd{wf:g}"] = arm_lists(lists, dw, lambda m, v: v[0])
-            arms[f"hj_fwd{wf:g}_mlock50"] = arm_lists(lists, dw, lambda m, v: v[2] if mg[m] >= t50 else v[0])
+            arms[f"hj_fwd{wf:g}_mlock50"] = lock_by(dw, lists, mg, t50)
         return {prefix + n: L for n, L in arms.items()}
 
     arms = family_of("", base)
@@ -245,8 +264,8 @@ def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 500
         notes["stack_lists_differing"] = sum(stack[m] != base[m] for m in base)
         arms["stack"] = stack
         for n, L in family_of("stack+", stack).items():
-            if n in ("stack+hj_free", "stack+hj_agree", "stack+hj_lock", "stack+hj_mlock50", "stack+hj_dreams_w05",
-                     "stack+hj_dreams_mlock50", "stack+hj_dreams_w05_mlock50"):
+            if n in ("stack+hj_free", "stack+hj_agree", "stack+hj_lock", "stack+hj_mlock_q50", "stack+hj_dreams_w05",
+                     "stack+hj_dreams_mlock50", "stack+hj_dreams_w05_mlock50", "stack+hj_dreams_mlock_x50"):
                 arms[n] = L
     np_sets = np_strata(B)
     notes["np_strata"] = {k: len(v) for k, v in np_sets.items()}
@@ -273,7 +292,7 @@ def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 500
     return {"bank_dir": str(bank_dir), "scores": str(scores_path), "notes": notes, "arms": res}
 
 
-def markdown(rep: dict, splits=("all", "np", "npq", "nonweak", "weak", "lib")) -> str:
+def markdown(rep: dict, splits=("all", "npq", "np", "in_np", "nonweak", "weak", "lib")) -> str:
     out = ["| arm | split | n | base MRR | arm MRR | delta | 90% CI | r1 changed | gained | lost | verdict |",
            "|---|---|---|---|---|---|---|---|---|---|---|"]
     for n, r in rep["arms"].items():
@@ -287,8 +306,8 @@ def markdown(rep: dict, splits=("all", "np", "npq", "nonweak", "weak", "lib")) -
                        f"[{lo:+.4f}, {hi:+.4f}] | {x['r1_changed']} | {x['gained']} | {x['lost']} | {v} |")
     dec = (rep.get("notes") or {}).get("decision") or {}
     if dec:
-        out += ["", "Decision rule (delta >= +0.005, 90% CI lower > 0, NP CI lower >= -0.005):", "",
-                "| primary | delta | 90% CI | NP n | NP 90% CI | board |", "|---|---|---|---|---|---|"]
+        out += ["", f"Decision rule (delta >= +0.005, 90% CI lower > 0, {NP_CLAUSE} 90% CI lower >= -0.005):", "",
+                f"| primary | delta | 90% CI | {NP_CLAUSE} n | {NP_CLAUSE} 90% CI | board |", "|---|---|---|---|---|---|"]
         for n, d in dec.items():
             out.append(f"| {n} | {d['delta']} | {d['ci90']} | {d['np_n']} | {d['np_ci90']} | "
                        f"{'YES' if d['board'] else 'no'} |")

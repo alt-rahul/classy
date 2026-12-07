@@ -53,7 +53,7 @@ def test_arms_on_a_synthetic_bank(tmp_path, monkeypatch):
     lock = a["hj_lock"]["all"]
     assert (lock["gained"], lock["lost"], lock["r1_changed"]) == (0, 0, 0)
     # m2 has the larger fork margin: the top half locked keeps its truth at rank 1, m1 still gains
-    ml = a["hj_mlock50"]["all"]
+    ml = a["hj_mlock_q50"]["all"]
     assert (ml["gained"], ml["lost"]) == (1, 0)
     assert a["hj_agree"]["all"]["gained"] == 1 and a["hj_agree"]["all"]["lost"] == 1
     # NP stratum = m1 (np_like): the free arm gains there
@@ -64,7 +64,12 @@ def test_arms_on_a_synthetic_bank(tmp_path, monkeypatch):
     # m1 +2/3, m2 -1/2, m3 0: delta +0.056 passes, the CI (3 molecules) does not
     assert d["hj_free"]["pass_np"] and d["hj_free"]["pass_delta"] and not d["hj_free"]["pass_ci"]
     assert not d["hj_free"]["board"]
-    assert "Decision rule" in eh.markdown(rep)
+    assert "Decision rule" in eh.markdown(rep) and d["hj_free"]["np_stratum"] == "npq"
+    # cross-fit absolute mode: each half takes the other's median (one list each): m1 (0.71) < m2's 2.46 -> free,
+    # m2 (2.46) >= m1's 0.71 -> locked
+    x = a["hj_mlock_x50"]["all"]
+    assert (x["gained"], x["lost"]) == (1, 0)
+    assert a["hj_dreams_mlock50"]["all"]["lost"] == 0
 
 
 def test_fork_margin_and_key_fallback():

@@ -18,10 +18,12 @@
 # scored candidates is inactive (constant term). Rank-1 policies:
 #   'free'  : sort by s (the recipe, ungated);
 #   'agree' : ranks 2..n sorted by s; the leader changes only when s's new leader is first in BOTH active families;
-#   'mlock' : 'free', but rank 1 is kept (ranks 2..n by s) where the fork's top-1 margin >= HJ_MLOCK_THR. Margin =
-#             mean over the fork's six e160 scorers (sanpier's _C2_E160_STATE export: v10, v9, cp, v11, ice, gl) of
+#   'mlock' : 'free', but rank 1 is kept (ranks 2..n by s) where the fork's top-1 margin >= a threshold: with
+#             HJ_MLOCK_Q (quantile mode, preferred) the q-quantile of the margins of the lists eligible in THIS run,
+#             computed at runtime (q 0.5: the upper half locked); else the absolute HJ_MLOCK_THR. Margin = mean over
+#             the fork's six e160 scorers (sanpier's _C2_E160_STATE export: v10, v9, cp, v11, ice, gl) of
 #             z(rank 1) - z(rank 2) within the list (0 where no scorer scores both). Needs that export; else fails
-#             closed. submission_hj_mlock.csv is written whenever the export and a threshold exist.
+#             closed. submission_hj_mlock.csv is written whenever the export and a threshold or quantile exist.
 # Groups: 'lib' (library_max >= HJ_LIB_TAU) never touched; every other list (weak included) follows the policy.
 # Fail-closed: any exception, missing model or spectra, budget or session guard keeps submission.csv byte for byte.
 # The commit run (12 smoke lists, all library hits) lifts the library guard when HJ_COMMIT_EXERCISE so the whole
@@ -51,6 +53,7 @@ HJ_DEFAULTS = {
     'HJ_COMMIT_EXERCISE': True,
     'HJ_DEVICE': 'auto',
     'HJ_MLOCK_THR': None,
+    'HJ_MLOCK_Q': None,
 }
 _HJ_FORK_KEYS = {'v10': '_v10_out', 'v9': '_v9_out', 'cp': '_cp_out', 'v11': '_v11_out', 'ice': '_ice_out',
                  'gl': '_gl_out'}
@@ -163,6 +166,18 @@ def _hj_fork_margin(cands, mid, fork_scores):
         if z[0] is not None and z[1] is not None:
             gaps.append(z[0] - z[1])
     return sum(gaps) / len(gaps) if gaps else 0.0
+
+
+def _hj_quantile(vals, q):
+    """q-quantile of the finite values, linear interpolation (numpy's default); None when empty. Shared with
+    scripts/eval_bank_hj.py."""
+    v = sorted(x for x in vals if x is not None and _hj_math.isfinite(x))
+    if not v:
+        return None
+    pos = min(1.0, max(0.0, float(q))) * (len(v) - 1)
+    lo = int(_hj_math.floor(pos))
+    hi = min(lo + 1, len(v) - 1)
+    return v[lo] + (pos - lo) * (v[hi] - v[lo])
 
 
 def _hj_fork_scores(state):
@@ -559,10 +574,14 @@ def _hj_apply(cfg, work, is_rerun, lib_extra, nb_t0, test_path, st, fork_state=N
         raise ValueError(f'HJ_MODE {mode!r}')
     fork_scores = _hj_fork_scores(fork_state)
     thr = _hj_num(cfg.get('HJ_MLOCK_THR'))
+    q_lock = _hj_num(cfg.get('HJ_MLOCK_Q'))
+    if q_lock is not None and not 0.0 <= q_lock <= 1.0:
+        raise ValueError(f'HJ_MLOCK_Q {q_lock!r}')
     st['fork_scorers'] = sorted(fork_scores) if fork_scores else []
-    if mode == 'mlock' and (fork_scores is None or thr is None):
-        raise _HJFail('mlock needs the e160 export (_C2_E160_STATE) and HJ_MLOCK_THR')
-    pols = ('free', 'agree') + (('mlock',) if fork_scores is not None and thr is not None else ())
+    has_lock = fork_scores is not None and (thr is not None or q_lock is not None)
+    if mode == 'mlock' and not has_lock:
+        raise _HJFail('mlock needs the e160 export (_C2_E160_STATE) and HJ_MLOCK_Q or HJ_MLOCK_THR')
+    pols = ('free', 'agree') + (('mlock',) if has_lock else ())
     sub_path = _hj_os.path.join(work, 'submission.csv')
     st['sha_before'] = _hj_sha(sub_path)
     _hj_shutil.copyfile(sub_path, _hj_os.path.join(work, 'submission_pre_hj.csv'))
@@ -613,6 +632,15 @@ def _hj_apply(cfg, work, is_rerun, lib_extra, nb_t0, test_path, st, fork_state=N
     new = {nm: [] for nm in pols}
     touched = {nm: set() for nm in pols}
     cnt, moves, n_locked = {}, [], 0
+    margins = {}
+    if 'mlock' in pols:
+        margins = {m: _hj_fork_margin(c, m, fork_scores) for m, c in lists.items()}
+        if q_lock is not None:
+            thr = _hj_quantile(margins.values(), q_lock)
+            if thr is None:
+                raise _HJFail('no finite fork margin for the quantile lock')
+        st['mlock'] = {'q': q_lock, 'thr': round(thr, 6), 'margin_quantiles': [
+            None if (x := _hj_quantile(margins.values(), qq)) is None else round(x, 4) for qq in (0.1, 0.25, 0.5, 0.75, 0.9)]}
 
     def bump(key):
         cnt[key] = cnt.get(key, 0) + 1
@@ -625,7 +653,7 @@ def _hj_apply(cfg, work, is_rerun, lib_extra, nb_t0, test_path, st, fork_state=N
         free, agree, info = _hj_list(cands, mid, scores, fams, fam_w, k, w_base)
         outs = {'free': free, 'agree': agree}
         if 'mlock' in pols:
-            locked = _hj_fork_margin(cands, mid, fork_scores) >= thr
+            locked = margins[mid] >= thr
             n_locked += locked
             outs['mlock'] = [cands[0]] + [t for t in free if t != cands[0]] if locked else free
         bump(f'active{info["active"]}')
@@ -650,7 +678,7 @@ def _hj_apply(cfg, work, is_rerun, lib_extra, nb_t0, test_path, st, fork_state=N
     st['r1_changed'] = {nm: cnt.get(f'r1_changed_{nm}', 0) for nm in pols}
     st['reordered'] = {nm: cnt.get(f'reordered_{nm}', 0) for nm in pols}
     if 'mlock' in pols:
-        st['mlock'] = {'thr': thr, 'locked': n_locked}
+        st['mlock']['locked'] = n_locked
     st['r1_from_pos'] = sorted(m['from_pos'] for m in moves)
     st['leader_moves'] = moves[:60]
     if not touched[mode]:

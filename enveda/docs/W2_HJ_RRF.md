@@ -20,8 +20,8 @@ kernels.
 - Bank v1 decides (coordinator: no GPU push before it). Pre-registered primaries for `scripts/eval_bank_hj.py`
   (accepted 12-07): hj_free (the recipe), hj_dreams_w05, hj_dreams_mlock50. Board rule, fixed before the bank
   landed: delta >= +0.005 against the fork's final lists, paired 90% CI lower bound > 0, NP-stratum CI lower bound
-  >= -0.005 (bank v1 NP = np_like, only 15 molecules; npq = top quarter by NP_Score, reported only). Otherwise the
-  best secondary is reported, not boarded.
+  >= -0.005 with NP = npq (top quarter of the bank by NP_Score, about 100 molecules; coordinator 12-07; np_like, 15
+  molecules, and in_np, 9, are information only). Otherwise the best secondary is reported, not boarded.
 
 ## 1. Step 1: labelled evidence
 
@@ -125,7 +125,9 @@ licences), with the usual caveat that the weights are someone else's until we re
 - Fusion per list: z per model, family = mean z of its fold models, rank 1..m, unscored at (m + 1) / 2;
   `s = 1/(K + pos) + W_dreams/(K + r_dreams) + W_fwd/(K + r_fwd)`, K = 10, W = 1 (step 1 decides).
 - Policies: `free` (the recipe; rank 1 can change), `agree` (ranks 2-25 the same; rank 1 changes only when the
-  fused leader is first in both families) and `mlock` (free, but rank 1 kept where the fork's top-1 margin >=
+  fused leader is first in both families) and `mlock` (free, but rank 1 kept where the fork's top-1 margin >= a
+  threshold: `HJ_MLOCK_Q` = q, the q-quantile of the margins of this run's eligible lists computed at runtime
+  (preferred: an absolute threshold fitted on the bank need not transfer to the hidden test), or the absolute
   `HJ_MLOCK_THR`; margin = mean over the fork's six e160 scorers of z(rank 1) - z(rank 2) within the list, read from
   sanpier's `_C2_E160_STATE` export that the swap arm already carries; mlock fails closed without it). Every run
   writes `submission_hj_free.csv`, `submission_hj_agree.csv` and, with a threshold, `submission_hj_mlock.csv`, so one
@@ -177,8 +179,10 @@ within-list z over that union) and `hj_<col>.parquet` (molecule_id, smiles, scor
 Verdict script: `python scripts/eval_bank_hj.py dist/kaggle/output/casmi26-0527-bank-v1_<tag>
 dist/kaggle/output/w2-hjbank-cpu_<tag>/hj_bank_scores.parquet --md <out.md>` replays the cell's own fusion
 (`hj_cell._hj_list`, `_hj_fork_margin`) on the bank's fork lists and judges with `eval_bank_all.judge` (MRR delta,
-paired bootstrap 90% CI, rank-1 gained / lost, per split): hj_free, hj_agree, hj_lock, hj_mlock25/50/75 (rank 1
-kept on the 25 / 50 / 75 % of lists with the highest fork margin; the absolute thresholds are printed),
-hj_lmlock50, single families, W 0.5, and the same after the bank run's own final lists (fork + NLC + swap,
-`bank_lists_final.csv`). The harness's single-scorer `ext:` arms cannot express the two-family recipe, hence this
+paired bootstrap 90% CI, rank-1 gained / lost, per split): hj_free, hj_agree, hj_lock, hj_mlock_q25/q50/q75 (quantile mode,
+HJ_MLOCK_Q = 0.25 / 0.5 / 0.75), hj_mlock_x50 (absolute mode, cross-fitted: each half of the molecules takes the
+other half's median margin as a fixed threshold), hj_lmlock50, single families (free, agree, mlock q 0.5 / q 0.25 /
+q 0.75 / x50, W 0.5, W 0.5 + mlock q 0.5), forward-MS2 down-weighted (0.5, 0.25), and a subset after the bank run's
+own final lists (fork + NLC + swap, `bank_lists_final.csv`). Splits: all, npq, np, in_np, weak, nonweak, lib; the
+decision table applies the fixed rule to the three primaries. The harness's single-scorer `ext:` arms cannot express the two-family recipe, hence this
 script; no third-party code runs in it.
