@@ -435,8 +435,8 @@ def save(slug: str, title: str, nb: dict, datasets: list[str], kernels: list[str
         problems = {k: d.get(k) for k in ("error", "invalidTags", "invalidDatasetSources", "invalidCompetitionSources",
                                            "invalidKernelSources") if d.get(k)}
         if "session count" in str(problems.get("error", "")).lower() and time.time() - t0 < 6 * 3600:
-            kc.say(f"  {problems['error']} (slot taken meanwhile) - retry in 180 s")
-            time.sleep(180)
+            kc.say(f"  {problems['error']} (slot taken meanwhile) - retry in 300 s")
+            time.sleep(300)
             if gpu:
                 wait_slot()
             continue
@@ -1054,7 +1054,7 @@ def bank_lists_eval(tag: str = "v1", n_boot: int = 5000, raw: Path | None = None
 # (scripts/gpu_slots.py does not count it).
 NPJOB = {"slug": "w8-iceft-np-cpu", "title": "W8 iceft np cpu", "chunk": 20,
          "datasets": {"np": f"{OWNER}/casmi-bank-np-v1", "drug": f"{OWNER}/casmi-bank-v1"},
-         "phase_s": {"np": 4.5 * 3600, "drug": 8.0 * 3600},          # cumulative deadlines from the kernel start
+         "phase_s": {"np": 4.0 * 3600, "drug": 8.0 * 3600},          # cumulative deadlines from the kernel start
          "recipe": {"np": dict(npop=10, nsim=20, nnp=10), "drug": dict(npop=5, nsim=10, nnp=0)}}
 NP_BANKS = {"np": ROOT / "data" / "processed" / "bank_np", "drug": ROOT / "data" / "processed" / "bank"}
 ICE_COV = ("[M+H]+", "[M+Na]+")
