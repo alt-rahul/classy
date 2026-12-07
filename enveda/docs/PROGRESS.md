@@ -209,3 +209,5 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Stock ICEBERG + GLACIER on the joint window's top 10 passes on NP-TIMS: +0.0168 top-1 (CI +0.006 to +0.030), 9 gained, 0 lost. All 3,250 C3h: 0.280 -> 0.296.
   - Fusion: 1.374 joint + 0.893 z_ice + 0.687 z_gl.
   - Decision: it becomes va-joint v2 (the fork already loads both models; about 15-20 GPU min at rerun) only if the board shows VA hits (h >= 1). Check the rerun runtime against the 9 h limit first.
+- #11 submitted 07:05 UTC (ref 59480158): casmi26-0527-rrf-nw v1 (W4-a). The pre-RRF list is byte-identical to the fork. This is the day's 5th submission.
+  - Queue for 12-08 (5 slots from 00:00 UTC): rrf-nw2 (ungated, running), VA rank3 (validated), then arms chosen per the readout plan once #7-#11 score.
