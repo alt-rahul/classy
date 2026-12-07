@@ -529,8 +529,11 @@ def _ng_run(cfg, work='/kaggle/working', g=None):
         budget = min(float(cfg['NEGL_BUDGET_S']), left_h * 3600.0 - 60.0)
         if budget < 120.0:
             raise _NgAbort(f'budget {budget:.0f} s')
-        import torch
-        dev = 'cuda' if torch.cuda.is_available() else 'cpu'
+        try:
+            import torch
+            dev = 'cuda' if torch.cuda.is_available() else 'cpu'
+        except Exception:
+            dev = 'cpu'
         items = _ng_items(test, dict(list(cands.items()) + list(probe.items())))
         gl, sa = _ng_score(items, cfg, work, dev, budget)
         audit['scoring'] = sa

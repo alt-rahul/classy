@@ -368,8 +368,41 @@ def fix4_pre_uniq(nb: dict) -> dict:
     return out
 
 
-FIXES = {1: fix1_sign, 2: fix2_adducts, 3: fix3_dedup, 4: fix4_pre_uniq}
-ORDER = (1, 2, 4, 3)       # content-located, so the order only fixes the metadata; 3 last (it inserts near the end)
+# --- hypothesis toggles from the mass-gate audit (gate_audit; OFF in both pushed arms) ----------------------------
+
+VT_CFG_OLD = "VT_CFG = {'BUDGET_S': 6000, "
+VT_ERR = (-2.3, 5.3)       # vt_core default (-3.0, 4.6) shifted +0.7 ppm, same width: np-examples truths out 3.2% -> 2.0%
+
+
+def fix5_vt_window(nb: dict, lo: float = VT_ERR[0], hi: float = VT_ERR[1]) -> dict:
+    """Cell 33 (packed): VT_CFG gains ERR_LO / ERR_HI (vt_runner and vt_core read them from the cfg over their
+    defaults -3.0 / 4.6), so the generated-tier window is centred on the measured timsTOF offset."""
+    out = json.loads(json.dumps(nb))
+    i = _one(out, VT_CFG_OLD, packed=True)
+    s = _src(out["cells"][i])
+    body = unpack_v66ag(s)
+    assert "'ERR_LO'" not in body.split("VT_SMOKE_N")[0]
+    new = f"VT_CFG = {{'ERR_LO': {lo}, 'ERR_HI': {hi}, 'BUDGET_S': 6000, "
+    out["cells"][i]["source"] = repack_v66ag(s, _replace_once(body, VT_CFG_OLD, new),
+                                             f"VT window ERR_LO/ERR_HI {lo}/{hi} ppm (vt_core default -3.0/4.6).")
+    return out
+
+
+MASS_OLD = "MASS_CENTER, MASS_FREE, MASS_FULL, MASS_W = -1.5, 3.0, 8.0, 0.15"
+
+
+def fix6_mass_free(nb: dict, free: float = 4.0) -> dict:
+    """Cell 1 (plain config): MASS_FREE 3.0 -> ``free`` (V8 prior penalises np-examples truths 5.6% -> 1.6% at 4.0;
+    the same global is the runner tolerance of the mass rank-1 rule and the N-1c guard)."""
+    out = json.loads(json.dumps(nb))
+    i = _one(out, MASS_OLD, packed=False)
+    out["cells"][i]["source"] = _replace_once(_src(out["cells"][i]), MASS_OLD,
+                                              f"MASS_CENTER, MASS_FREE, MASS_FULL, MASS_W = -1.5, {free}, 8.0, 0.15")
+    return out
+
+
+FIXES = {1: fix1_sign, 2: fix2_adducts, 3: fix3_dedup, 4: fix4_pre_uniq, 5: fix5_vt_window, 6: fix6_mass_free}
+ORDER = (1, 2, 4, 5, 6, 3)  # content-located, so the order only fixes the metadata; 3 last (it inserts near the end)
 
 ARMS = {"fix": {"slug": "casmi26-0527-swap-fix", "title": "CASMI26 0527 swap fix", "fixes": (1, 2, 3, 4)},
         "fix1": {"slug": "casmi26-0527-swap-fix1", "title": "CASMI26 0527 swap fix1", "fixes": (1,)}}

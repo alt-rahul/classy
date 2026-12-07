@@ -147,7 +147,7 @@ def test_arms_and_toggles(swap_nb):
     same = [i for i, (a, b) in enumerate(zip(swap_nb["cells"], rest)) if mf._src(a) != mf._src(b)]
     assert same == [16, 17, 21]
     for t in (mf.SIGN_NEW, mf.ADDUCT_NEW, mf.DEDUP_CELL, mf.PREUNIQ_CELL, mf.UNIQ_WRITE_NEW):
-        assert "—" not in t
+        assert "\u2014" not in t
 
 
 # --- inserted cells on a fake working dir ---------------------------------------------------------------------
@@ -213,3 +213,19 @@ def test_verify_sign_on_train():
     assert np_["dual"] == 98 and np_["shipped"]["outside_pct"] == 32.7 and np_["fixed"]["outside_pct"] == 4.1
     assert e180["shipped"]["outside_pct"] > 40 and e180["fixed"]["outside_pct"] < 1
     assert np_["fixed"]["median_signed_ppm"] > np_["shipped"]["median_signed_ppm"]
+
+
+@need
+def test_hypothesis_toggles_5_6_off_in_arms(swap_nb):
+    assert all(5 not in a["fixes"] and 6 not in a["fixes"] for a in mf.ARMS.values())
+    out = mf.fix5_vt_window(swap_nb)
+    assert _changed(swap_nb, out) == [33]
+    d = _diff(_dec(swap_nb["cells"][33]), _dec(out["cells"][33]))
+    assert len(d) == 2 and d[1].startswith("+VT_CFG = {'ERR_LO': -2.3, 'ERR_HI': 5.3, 'BUDGET_S': 6000, ")
+    assert d[0][1:] == d[1][1:].replace("'ERR_LO': -2.3, 'ERR_HI': 5.3, ", "")
+    out = mf.fix6_mass_free(swap_nb)
+    assert _changed(swap_nb, out) == [1]
+    assert _diff(_dec(swap_nb["cells"][1]), _dec(out["cells"][1]))[1].startswith(
+        "+MASS_CENTER, MASS_FREE, MASS_FULL, MASS_W = -1.5, 4.0, 8.0, 0.15")
+    both = mf.apply_fixes(swap_nb, (1, 2, 3, 4, 5, 6))
+    assert _changed(swap_nb, both) == [1, 16, 17, 21, 22, 34, 41]

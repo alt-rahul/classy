@@ -6,10 +6,11 @@ with the cell inserted right after the swap cell, before the proof cell. Kernel 
 GLACIER-PosNeg fine-tune (kernel output, checkpoint sha256 pinned in CKPTS); the fold-1 run is added when it is public
 and pinned.
 
-Bank job (kernel casmi26-w6-negl-bank, CPU, no GPU lease): GLACIER-PosNeg scores of the bank items built by
-scripts/negl_bank_inputs.py (private dataset casmi-w6-negl-bank: the negative spectra of every bank molecule, the
-truth plus same-formula decoys, later the fork's own bank lists); ``bank-scores`` writes W5's external-scorer parquets
-(molecule_id, mkey, score) for scripts/eval_bank_all.py --ext and a standalone report.
+Bank job (kernel w6-negl-bank-cpu, CPU, no GPU lease; no "casmi" prefix, so scripts/gpu_slots.py does not count
+it): GLACIER-PosNeg scores of the bank items built by scripts/negl_bank_inputs.py (private dataset
+casmi-w6-negl-bank: the negative spectra of every bank molecule, the truth plus same-formula decoys, later the fork's
+own bank lists); ``bank-scores`` writes W5's external-scorer parquets (molecule_id, mkey, score) for
+scripts/eval_bank_all.py --ext and a standalone report.
 
 Commands::
 
@@ -49,7 +50,7 @@ CKPTS = {   # file -> (kernel source, sha256); downloaded and compared with the 
                                 "c9bb58594512ce5db325662e033f258fb10d6aef41921332349134f8dce91528"),
 }
 ARM = {"slug": "casmi26-0527-swap-negl", "title": "CASMI26 0527 swap negl", "minutes": 75}
-BANK = {"slug": "casmi26-w6-negl-bank", "title": "CASMI26 w6 negl bank", "dataset": "casmi-w6-negl-bank",
+BANK = {"slug": "w6-negl-bank-cpu", "title": "W6 negl bank cpu", "dataset": "casmi-w6-negl-bank",
         "budget_s": 6 * 3600.0}
 BANK_IN = ROOT / "data" / "processed" / "negl" / "bank_inputs"
 BANK_OUT = ROOT / "data" / "processed" / "negl"
@@ -84,7 +85,7 @@ def _ckpt_map() -> dict:
 
 def cell_source() -> str:
     src = CELL_PY.read_text(encoding="utf-8")
-    assert "—" not in src
+    assert "\u2014" not in src
     return src.rstrip("\n") + "\n\n" + CALL.replace("__CKPTS__", repr(_ckpt_map())).strip("\n") + "\n"
 
 
@@ -397,13 +398,19 @@ def bank_scores(tag: str) -> int:
                 hw = honest.groupby(["molecule_id", "mkey"], as_index=False).score.max()
                 hw.to_parquet(BANK_OUT / f"negl_{bank}_{ck}_honest.parquet", index=False)
             for name, sub in (("all", gb), ("honest", honest)):
-                res = collections.defaultdict(list)
+                res, pairs = collections.defaultdict(list), collections.Counter()
                 for (mid, pol), gm in sub.groupby(["molecule_id", "polarity"]):
                     t = gm[gm.is_truth]
                     if t.empty:
                         continue
                     ts = t.score.max()
                     others = gm[~gm.is_truth].groupby("mkey").score.max()
+                    sd = float(gm.groupby("mkey").score.max().std(ddof=0)) or 1.0
+                    for o in others:                                # the cell's rank-1 gate as a pairwise call
+                        d = ts - o
+                        for thr in (0.02, 0.05, 0.10):
+                            if abs(d) >= thr and abs(d) / sd >= 1.0:
+                                pairs[(thr, d > 0)] += 1
                     r = 1 + int((others >= ts).sum())
                     rr = 1.0 / (1 + int((others > ts).sum()) + 0.5 * int((others == ts).sum()))
                     res[pol].append((r, len(others) + 1, rr))
@@ -414,6 +421,10 @@ def bank_scores(tag: str) -> int:
                                                                           for _, n, _ in v) / len(v), 4),
                                                        med_cands=sorted(n for _, n, _ in v)[len(v) // 2])
                                               for k, v in res.items() if v}
+                rep[f"{ck}/{bank}/{name}"]["gate_pairs"] = {
+                    f"d>={thr}&z>=1": dict(n=pairs[(thr, True)] + pairs[(thr, False)],
+                                           truth_higher=round(pairs[(thr, True)] / max(1, pairs[(thr, True)] + pairs[(thr, False)]), 4))
+                    for thr in (0.02, 0.05, 0.10)}
     (BANK_OUT / "bank_gl_posneg_report.json").write_text(json.dumps(rep, indent=1))
     print(json.dumps(rep, indent=1))
     return 0

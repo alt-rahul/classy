@@ -555,3 +555,13 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Rank-1 rule, analog and fragment tolerances: fine.
   - Conclusion: only fixes 1 and 2 are real; both are in swap-fix.
   - Push order: swap-fix after bank-v1 starts, then fix1. The local re-implementation of cell 16 reproduces the fork's smoke output on 400 of 400 lists.
+- 15:30 UTC readouts:
+  - W9 ISDB-RESCUE KILLED at its step-1 test (docs/W9_ISDB.md). Truths missing from the list but inside the ISDB top 10: np-examples 0.0%, NP-OTHER 1.07%, bank 0.0% (bar 3%). Public value under +0.001.
+    - The ISDB dataset's own README reports a board loss (0.459 -> 0.450).
+    - Reverse use (ISDB score as a rerank feature; top-1 with a margin of 0.2 or more is right 23 of 25 on np-examples) is parked. Its ext score files are in data/processed/isdb/ for the bank harness.
+  - casmi26-0527-swap v1 COMPLETE and validated (48 min). The commit is a dry run, byte-identical to the fork; 0 fires on the 12 smoke molecules. 12-08 slot 1 is ready.
+  - casmi26-0527-nlc-swap v1 pushed at 15:06 and RUNNING. bank-v1 goes next.
+  - swap-b kill rule changed: "0 fires on the commit" is dropped, since the commit is a smoke dry run. Kept: more than 20 fires, and bank precision under 0.65.
+  - Disk: only 990 MB was free. Freed about 4.2 GB:
+    - stale 11-18 scratch (wp7, wp9) and W7's untrusted downloads;
+    - the fork output's four 533 MB spectral arrays (re-fetchable).
