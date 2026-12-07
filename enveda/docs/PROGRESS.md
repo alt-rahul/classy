@@ -307,3 +307,10 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
     - Eligible on the placeholder: weak 270, non-weak 118 (26 negative-only, 92 dual).
     - v5 scores n_seeds = 1 rows as -inf, so v3 (E5) is the board version.
   - Risk to watch: the #8 to #11 arms carry the older VA cells (session end 8.9 h, no entry guards). If the fork's scoring rerun is close to 9 h, they may time out where #7 does not. The new builds stop every step at 8.75 h.
+- 11:30 UTC VA-PC KILLED offline (ARTEFACTS.md "VA-PC offline test", commit cacf38b). It fails both go conditions:
+  - PubChem-only NP-like top-1 is 0.019, against 0.10 needed. Reach is only 0.147; a leak-free full-joint estimate is 0.062.
+  - The added rows are strong decoys: C3h top-1 falls from 0.280 to 0.242-0.246, against an allowed 0.01. No n_seeds gate passes.
+  - The public VT pc rows: a median of 1 per window, 81-84% already in our rebuild, and they reach 0.26% of the PC-train truths.
+  - Source (b) was built on 3 Kaggle CPU kernels (25.8M seed-rule pairs, 1.06M PubChem rows).
+  - Nothing in the VA cell changes.
+  - Lesson: PubChem-only structures sit too far from their one-edit families to be found by family completion. The PubChem channel (25 slots) remains their only route.
