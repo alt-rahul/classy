@@ -1163,3 +1163,17 @@ Kill test for FABLE_GOLD lever 5 (docs/W9_ISDB.md): KILLED, no Kaggle artefact m
 | `data/processed/isdb/kill_v2all.json`, `kill_v2all_molecules.parquet` | | | `scripts/eval_isdb.py --tag v2all` |
 | `data/processed/isdb/ext_isdb_{bank,bank_np,np_tims,np_other}.parquet` | | | molecule_id, key, score: `eval_bank_all.py --ext` format |
 <!-- W9ISDB:end -->
+
+## W6 NEG-GL: GLACIER-PosNeg on negative-only lists (2026-12-07)
+
+See docs/W6_NEGATIVE.md. Kaggle (all private): dataset `ograhulrajkumar/casmi-w6-negl-bank` v1 (negl_items.json +
+negl_items_manifest.json), CPU kernel `w6-negl-bank-cpu`, GPU arm `casmi26-0527-swap-negl`. Kernel source
+`hukumjailer/casmi26-glacier-posneg-fold0`, `glacier_posneg_fold0.pt` sha256 `c9bb58594512ce5db325662e033f258fb10d6aef41921332349134f8dce91528`.
+
+| file | bytes | sha256 (first 16) | notes |
+|---|---|---|---|
+| `data/processed/negl/bank_inputs/negl_items.json` | 2,326,340 | `2629fe01b3679118` | `scripts/negl_bank_inputs.py`: 222 runner items (negative spectra, truth + same-formula decoys) |
+| `data/processed/negl/bank_inputs/cands.parquet` | 358,308 | `6b65bf9363baf207` | bank, molecule_id, smiles, is_truth, source, mkey, fold, polarity |
+| `data/external/dmitriigluzdov_identity_folds/structures.parquet` | 23,795,229 | `7c16c4968a15956e` | copy of dataset `dmitriigluzdov/casmi26-identity-disjoint-validation-folds` (fold map) |
+| `data/processed/negl/negl_{bank,banknp}_glacier_posneg_fold0[_honest].parquet` | | | molecule_id, mkey, score: `eval_bank_all.py --ext` format (`make_negl.py bank-scores`) |
+<!-- W6NEGL:end -->

@@ -44,3 +44,13 @@ Several agents push Kaggle GPU kernels at the same time, and Kaggle gives us abo
 - Never delete or re-push another agent's kernel. Delete and re-push your own only if it stays QUEUED for more than 5 min while `gpu_slots.py` shows a free slot.
 - CPU kernels (no GPU) do not need a lease. Prefer CPU when the work allows it.
 - Main-session GPU priority when slots are contended: board arms for the next submission slots first, then measurement runs (the bank), then exploration.
+
+## GPU budget (from 2026-12-07 15:35 UTC, binding until the 12-12 weekly reset)
+About 14 of the weekly 30 GPU hours are used, and the quota resets on Saturday 12-12. Before the bank v1 verdict (about 21:00 UTC), only these GPU runs are allowed:
+- casmi26-0527-nlc-swap;
+- casmi26-0527-bank-v1;
+- the full stack (casmi26-0527-va-nw-nlc-swap);
+- casmi26-0527-swap-fix.
+Every other arm: build and test it, but do NOT push it. After the verdict, the main session names which arms run.
+
+Short scoring jobs (under 20 min of GPU) that score the bank's lists for the harness are allowed once the bank output exists. Prefer CPU kernels wherever they are fast enough.
