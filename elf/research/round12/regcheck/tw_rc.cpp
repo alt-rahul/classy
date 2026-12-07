@@ -478,9 +478,10 @@ struct Engine {
     // Annealing over the same state (sc: order + one derivation per value) with the round 12 regwall moves (fit48 / land48 core,
     // own code): a smooth energy (steep above the limit, 6^(L - C) within 6 below it), moves focused on the values alive across
     // the fullest steps (drag a value with its operand / reader chain, shift a value or a reader inside its window, switch the
-    // derivation of a reader). It draws from its own stream srng, so the walk's rng is never touched.
+    // derivation of a reader). It draws from its own stream srng, so the walk's rng is never touched. Its CPU is capped at
+    // strongShare of the engine's lifetime (plus 1 s), so a run that keeps meeting real walls cannot spend more than that on it.
     Rng srng{0x2545F4914F6CDD1DULL}; int sL[MV + 1], sDD[MV + 2], sOpos[MV]; double sW[MV + 2]; vector<int> sCand, sHs, sSegA, sSegB, sSaved; char sFlag[MV + 1] = {};
-    ll stStrong = 0, stStrongOk = 0; double strongTime = 0;
+    ll stStrong = 0, stStrongOk = 0, stStrongCap = 0; double strongTime = 0, strongShare = 0.25, tBorn = now();
     double sEval(int& peakL, int& over) {
         int n = sc.seq.size(); memset(lastU, 255, sizeof lastU);
         for (int i = 0; i < n; i++) { int x = sc.seq[i]; idxOf[x] = i; lastU[sc.da[x]] = i; lastU[sc.db[x]] = i; }
@@ -566,7 +567,8 @@ struct Engine {
         return false;
     }
     bool strongSchedule(vector<array<int, 4>>& out, ll iters) {   // warm start from the order schedule() left (sc), else a fresh closure order
-        stStrong++; double t0 = now(); Rng keep = rng; rng = srng; bool ok = (int)sc.seq.size() == nal - nStart || initSchedule(); srng = rng; rng = keep;
+        double t0 = now(); if (strongTime > strongShare * (t0 - tBorn) + 1.0) { stStrongCap++; return false; }
+        stStrong++; Rng keep = rng; rng = srng; bool ok = (int)sc.seq.size() == nal - nStart || initSchedule(); srng = rng; rng = keep;
         ok = ok && strongOrder(iters) && emitSchedule(out); strongTime += now() - t0; if (ok) stStrongOk++; return ok;
     }
     vector<u64> orderedSet() const { vector<u64> r; for (int x : sc.seq) r.push_back(val[x]); return r; }
@@ -972,6 +974,7 @@ int main(int argc, char** argv) {
         E->loadSet(S);
         if (!E->closureOK(-1)) { cerr << p.id << " closure-fail\n"; continue; }
         if (!recheck.empty()) {   // offline re-check of dumped sets with the engine's own scheduler: schedule(o, rT, rI), reps times
+            E->strongShare = 1e18;   // no CPU cap offline
             ifstream fin(recheck); string line; Rng r0 = rng;
             while (getline(fin, line)) { istringstream is(line); string tag, id; long long k; double tt; int c, b, n; if (!(is >> tag >> id >> k >> tt >> c >> b >> n) || id != p.id || n == 0) continue;
                 vector<u64> v(n); for (auto& x : v) is >> x; if ((int)v.size() != n) continue;
@@ -998,7 +1001,7 @@ int main(int argc, char** argv) {
         if (verbose) { double tr = max(1e-9, dt); cerr << "RCSTAT " << p.id << " dt " << fixed << setprecision(1) << dt << " swaps " << E->stSwap << " swap/s " << (ll)(E->stSwap / tr) << " cp " << E->stCP << " chk " << E->stChk << " fail " << E->stChkFail
             << " retry " << E->stChkRetry << " retryOk " << E->stChkRetryOk << " hold " << E->stChkHold << " back " << E->stBack << " wasted " << setprecision(1) << E->tWasted << " (" << setprecision(3) << E->tWasted / tr << ")"
             << " retryT " << setprecision(2) << E->retryTime << " osFail " << E->stOsFail << " osRetryOk " << E->stOsRetryOk << " osT " << E->osTime << " down " << E->stDown << " schedT " << E->schedTime
-            << " minJfeas " << setprecision(4) << E->minJfeas << " minJvis " << E->minJvis << " meanJ " << (E->nJ ? E->sumJ / E->nJ : 1.0) << " walls " << E->walls.size() << " strong " << E->stStrong << "/" << E->stStrongOk << " strongT " << setprecision(2) << E->strongTime << "\n"; }
+            << " minJfeas " << setprecision(4) << E->minJfeas << " minJvis " << E->minJvis << " meanJ " << (E->nJ ? E->sumJ / E->nJ : 1.0) << " walls " << E->walls.size() << " strong " << E->stStrong << "/" << E->stStrongOk << " capped " << E->stStrongCap << " strongT " << setprecision(2) << E->strongTime << "\n"; }
         for (auto& w : E->walls) { cout << "W " << p.id << " " << w.c << " " << w.v.size(); for (u64 x : w.v) cout << " " << x; cout << "\n"; } cout.flush();
         if (E->best < (int)p.prog.size()) {
             cout << "R " << p.id << " " << p.prog.size() << " " << E->bestProg.size() << "\n";

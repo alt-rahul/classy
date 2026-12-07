@@ -97,3 +97,44 @@ Picked with `mk_front.py` (class 'rand', length >= 200 in store/best.json, 132 c
 - On 0209 the shared layer is rigid at every temperature both engines visit (stock up to +19: at most 6 of 91 shared values
   replaced; tw_rex's hottest replica, mean +10, at most 8). On 0719 / 0939 the hot phase does turn over 14-17 shared
   values, but the walk returns to within +1 with at most 4-10 replaced.
+
+### Batch 2 (20 Nov control, 6 puzzles x 60 CPU-s, seed 1)
+- Two more variants with known counts (pfloor002 75, ccap8 60): with 8 variants P1 rho = **-0.64** (bootstrap 90%
+  [-0.81, -0.24]); `reg_sh` +0.52; the circular start-relative version +0.90. Verdict unchanged: KILL.
+- Direct win-count A/B of the fast production engines at equal CPU (wins, not proxy): fast stock (`tw_fpx`) 37, tw_rex
+  (`tw_rexpx`, tasks-profile args) 25, tw_spare (`twspare_px`, `--spare 40 --shrink 0.3 --rb 0.85 --deep 0.4`) 16
+  (per puzzle: stock 6/4/3/15/3/6, rex 4/3/3/7/4/4, spare 3/2/2/9/0/0). tw_rex 0.68x stock, tw_spare 0.43x
+  (noise about +-6 per arm). Caveat: 60 s is far below tw_rex's design length (1800 s; each replica gets 10 s and the
+  ladder never anneals), so this is not a verdict on tw_rex in production, but it is no support for it either.
+  (tw_inst-based stock in the same setting: 26; the fast engine does ~2x the work per CPU-s.)
+
+## Verdict and what it means
+- KILL: the shared-layer turnover proxy (states within +1 of the best that replaced >= 5 of the incumbent's shared values,
+  per CPU-s) ranks engine variants against their win counts with Spearman -0.77 / -0.64 (20 Nov, 6 / 8 variants) and -0.37
+  (28 Nov, 6 variants). No secondary reaches 0.7 on both controls. It is dominated by time spent at low excess, which
+  weak-descent walks have more of. A count of states cannot see descent ability, and descent ability is what separates
+  the variants with known win counts.
+- No CPU budget makes it separate what win counts separate (P1 orders 17-42% of the >= 1.4x pairs correctly at 6 CPU-min per
+  variant; wins on the stale control give Spearman 0.87 with the known counts at the same 6 CPU-min).
+- Practical consequence: for variants of the same moves (acceptance, schedule, replica exchange) the 20 Nov control is
+  already a cheap, reliable A/B (6-12 CPU-min per variant per seed); what is not known is whether its ranking transfers
+  to the frontier. A state-statistic gate does not answer that question.
+- tw_rex on the frontier (descriptive): reaches states within +1 that replaced >= 5 shared values on 3 of 4 programs
+  (max 10 of 100 on 0719; 15 such snapshots at the best level there), stock on 2 of 4 (max 9); 0 wins for both. Not a
+  prototype trigger: the proxy is killed, and on the stale control tw_rex wins less than stock at equal CPU (25 vs 37).
+- No prototype built (step 4 needs a positive tw_rex or a valid proxy). No strictly shorter program found; `found/` empty.
+
+## CPU used
+Engine runs: 110 completed (102 x 60 s on the controls, 8 x 150 s on the frontier) = 122 CPU-min, plus ~5 CPU-min of
+runs aborted while adding set storage, plus ~5 CPU-min of analysis: about 2.2 CPU-h (validation part ~1.5 CPU-h). Two
+workers at nice 15 at most.
+
+## Files
+- `src/mk_twpx.py` -> `src/tw_px.cpp`; `src/mk_fast.py` -> `src/tw_fpx.cpp`, `src/twspare_px.cpp`, `src/tw_rexpx.cpp`
+  (build: `g++ -std=c++17 -O3 -march=native -o bin/NAME src/NAME.cpp`; binaries in `bin/`, git-ignored).
+- `pxan.py`, `pxlib.py`, `pxnov.py` (proxy computation), `runq.py` + `jobs_*.txt` (queues), `pxsum.py`, `valid.py`,
+  `boot.py`, `cpu_need.py`, `fail_mode.py`, `front_sum.py`, `known.py`, `mk_front.py` (frontier inputs in `inputs/`),
+  `rig_check.py` (shared vs empirical rigid), `e6check.py` (think E6/E7 dumps: max shared replaced at excess <= 1 is
+  2-4 on random-like frontier programs).
+- `runs/CONTROL/VARIANT/s1/`: engine logs and outputs (small); per-run snapshot rows and sets in `*.npz` (git-ignored,
+  33 MB in total).

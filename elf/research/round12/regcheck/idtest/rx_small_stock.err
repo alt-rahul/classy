@@ -1,0 +1,2 @@
+scored_0071 prog 113 set 113 tri 116 cand 583 crit0 45 | prop/s 850661 U/s 844111 swap/s 70679 up/s 6209 clos/s 4132808(4132798) rebuilds 19 sched 1 fail 0 rb 6250/270/270/40 rbT 0.0 deep 79/46/46 deepT 0.0 f 345,131,46,7,0 back 0 schedT 0.00
+  rex R 6 xevery 4000 rounds 4 it/s 999990 crossings 0 recfail 0 | pUp 0.00030 0.00075 0.00189 0.00475 0.01194 0.03000 | acc 1.00 1.00 1.00 0.00 0.00 | mean cost-best 1.5 1.8 1.8 3.2 5.8 9.0 | end 113 114 115 116 120 125 | explore 14 24 of 113 | records -> scored_0071 113 -> 113

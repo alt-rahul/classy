@@ -324,6 +324,15 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   refresh 12 Dec) and a one-cell Colab bundle `research/round12/gpu/gpu_colab.zip` (colab/run_colab.py: compiles
   for the detected GPU, device invariant check must say `0 bad`, throughput vs stock on the same machine, validated
   yield on the 20 Nov control). Kill rule unchanged: PASS >= 10x a CPU core-hour, KILL < 3x after optimising deep.
+- Round 12 proxy verdict (Opus, `research/round12/proxy/NOTES.md`): KILL. "States within +1 of best that replaced
+  >= 5 shared values, per CPU-s" ranks variants roughly opposite to their wins: Spearman -0.77 (6 variants) / -0.64
+  (8) on the 20 Nov control, -0.37 on 28 Nov; best secondary +0.52 / +0.58. Cause: the count is driven by time at
+  excess <= 1; bad descenders (no deep, no rebuild, one-value rebuild) sit there 23-38% of the time in one distant
+  basin, stock only 12-14% (mean excess ~3.6). Useful by-product: win counts on the 20 Nov control already rank
+  variants with Spearman 0.87 at 6 CPU-min per variant, so the stale control is a cheap, reliable A/B for variants
+  with the same moves (frontier transfer unknown). tw_rex on 4 random-like frontier programs (150 CPU-s per arm):
+  0 wins either engine. Fast-engine win A/B on the 20 Nov control (6 puzzles x 60 s): stock 37, tw_rex 25 (0.68x),
+  tw_spare 16 (0.43x), noise +-6, at far below their design lengths (1800 s / 600 s). ~2.2 CPU-h.
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.

@@ -1,3 +1,4 @@
 BEST 90 t 11.7877 dist0 58 maxC 99 accSinceBest 123920 pUp 0.00968962 from 0 exH 0 exLen 0 distB 58 dwell 1193166 ctx swap w=46 prune=1
 BEST 89 t 14.8523 dist0 56 maxC 98 accSinceBest 26397 pUp 0.0080255 from 0 exH 0 exLen 0 distB 23 dwell 327755 ctx swap w=373 prune=1
 BEST 88 t 19.4933 dist0 56 maxC 97 accSinceBest 45238 pUp 0.00603316 from 0 exH 0 exLen 0 distB 33 dwell 563133 ctx swap w=19556 prune=2
+scored_0831 prog 91 set 91 tri 92 cand 493 crit0 33 | prop/s 122620 U/s 120450 swap/s 8008 up/s 513 clos/s 547318(547318) rebuilds 1879 sched 3 fail 0 rb 531452/17060/17060/1512 rbT 16.1 deep 3426/2592/2592 deepT 3.5 f 19775,6059,1329,251,32 back 0 schedT 0.00 -> scored_0831 91 -> 88 | prop 7357366 acc 528397 up 30823 restarts 0 rets 0 tabu 0 cpu 60.00

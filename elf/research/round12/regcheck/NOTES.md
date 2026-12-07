@@ -51,3 +51,20 @@ Offline re-check of the 905 failed sets (every one dumped):
   needs 49 by regwall): strong 1M 0/4.
 => False-negative rate of the cheap check: >= 72% of its failures (lower bound, every one proven by a valid program). The
    rollback throws away 86% of the walk on these programs. Dropped c < best states in stock: 0 (the walk never gets there).
+
+## Task 2: variant V1 = strong retry on failure (tw_rc --strongchk 100000 --strongos 1000000 --walls 8), same 6 programs
+| puzzle | swap/s stock -> V1 | checks failed (cheap) | fixed by strong | rollbacks stock -> V1 | thrown away stock -> V1 | strong CPU-s | kept excess-0 / +1 check states stock -> V1 | min J kept |
+|---|---|---|---|---|---|---|---|---|
+| scored_0002 | 2796 -> 2815 | 192 | 147 | 171 -> 45 | 96% -> 26% | 9.1 | 6/12 -> 14/144 | 0.689 -> 0.682 |
+| scored_0004 | 3293 -> 3675 | 246 | 235 | 298 -> 11 | 74% -> 2% | 2.2 | 125/93 -> 147/192 | 0.671 -> 0.664 |
+| scored_0167 | 2611 -> 2454 | 143 | 73 | 118 -> 70 | 98% -> 59% | 10.1 | 3/9 -> 5/79 | 0.698 -> 0.686 |
+| scored_0255 | 1630 -> 1630 | 86 | 2 | 76 -> 84 | 99% -> 99.6% | 11.6 | 0/0 -> 1/1 | - -> 0.782 |
+| scored_0612 | 2119 -> 2128 | 103 | 28 | 119 -> 75 | 99.7% -> 73% | 10.2 | 0/0 -> 5/26 | - -> 0.704 |
+| scored_0748 | 4662 -> 4749 | 228 | 197 | 123 -> 31 | 49% -> 16% | 5.2 | 0/0 -> 24/185 | - -> 0.694 |
+| total (900 CPU-s each) | 2852 -> 2909 | 998 | 682 (68%) | 905 -> 316 (-65%) | 86% -> 46% | 48.4 (5.4%) | 134/114 -> 196/627 (3.3x) | |
+- Events (strictly shorter): 0 in both arms. c < best states reached: 0 in both arms (no D lines, no walls): at these budgets the
+  walk never got below the frontier, so "dropped wins" = 0 / 0.
+- Throughput: swaps per CPU-s +2% overall (the strong calls cost 5.4% of the time, the 589 avoided loadSet rollbacks pay for it).
+- Distance: the minimum Jaccard to the start among kept states at excess <= +1 moves only from ~0.69 to ~0.68: without the
+  rollbacks the walk stays in the same cloud around the frontier program (round 12 think E6/E7), it just keeps its states.
+- scored_0255 stays a real wall (strong fixes 2 of 86; land48 0 of 8): the check is right there.

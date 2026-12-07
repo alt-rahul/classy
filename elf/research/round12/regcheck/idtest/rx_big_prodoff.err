@@ -1,0 +1,2 @@
+scored_0002 prog 230 set 230 tri 236 cand 1413 crit0 161 | prop/s 846221 U/s 844481 swap/s 66329 up/s 5809 clos/s 5445375(5445365) rebuilds 9 sched 3 fail 2 rb 6250/183/183/18 rbT 0.0 deep 437/61/61 deepT 0.0 f 628,411,226,150,103 back 1 schedT 0.00
+  rex R 6 xevery 4000 rounds 4 it/s 999990 crossings 0 recfail 0 strong 0/0 strongT 0.00 | pUp 0.00030 0.00075 0.00189 0.00475 0.01194 0.03000 | acc 0.50 0.50 0.00 0.50 0.50 | mean cost-best 1.2 2.5 1.5 2.5 4.0 10.0 | end 230 232 232 231 232 236 | explore 38 43 of 230 | records -> scored_0002 230 -> 230

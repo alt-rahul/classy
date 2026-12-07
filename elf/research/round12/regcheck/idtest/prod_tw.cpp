@@ -1,12 +1,13 @@
 // Modified by us (2026-12-07): the deep step's std::sort is replaced by an equivalent LSD radix sort (radixSort); outputs are identical.
 // Modified by us (2026-12-07): hot-path speed-ups, outputs identical: sparse reset of the bits_ bloom filter, one hash per S1 put, reused scratch buffers, flat users lists in annealOrder (ideas from johntaylorai's triwalk2.cpp, CC0); ours: tryRemove decides the outcome order-free from kids lists and partner pairs (original order rerun on success), division-free divisibility tests, resizable prefetched S1 table, packed and prefetched pair table, monotone lower_bound in the deep step.
 // Modified by us (2026-12-07, round 12): about 1.5x faster again, outputs identical (same rng stream, same accepted states): cached failure certificates (traps) answer most failing tryRemove calls, kept valid by per-slot change clocks (trapFails, checked against the full test under -DCHECKFAST); S1(K) build with branch-free rows, an 8-slot-per-cache-line membership table and whole-array clears on big builds; the deep step sorts only the values <= X (plus the 4 smallest above X) with an 8-bit LSD radix sort (radixSortN, replaces radixSort); the K-inverse candidates (invDK) come from a vectorised kernel (AVX-512 or AVX2 by compile target, scalar otherwise) in the original order.
-// Modified by us (2026-12-07, round 12 regcheck): the 48-register checks no longer trust a single short schedule() run. When the
+// Modified by us (2026-12-07, round 12 regcheck): the 48-register checks no longer trust one short schedule() run. When the
 // periodic check (programs with >= 150 values) or onState's schedule fails, a stronger scheduler (strongSchedule: order + derivation
-// annealing with a smooth energy and moves focused on the fullest steps, own rng stream) gets --strong / --strongos iterations
-// before the walk rolls back or drops the state; a shorter set that still does not fit is kept (up to --walls) and printed at the
-// end as "W id cost n v1 .. vn" for an offline landing step. Nothing changes while the cheap checks pass: the walk's rng stream
-// is untouched and programs with < 150 values only differ when onState's schedule fails. --strong 0 --strongos 0 --walls 0 = before.
+// annealing with a smooth energy and moves focused on the fullest steps, own rng stream srng) gets --strong (default 100000) /
+// --strongos (default 1000000) iterations before the walk rolls back or drops the state. A shorter set that still does not fit
+// is kept (--walls, default 8) and printed at the end as "W id cost n v1 .. vn" for an offline landing step. The equal-length end
+// state (V block) gets the same retry (--strong iterations). While the cheap checks pass nothing changes (the walk's rng stream is
+// untouched); --strong 0 --strongos 0 --walls 0 gives the previous behaviour.
 // triwalk: annealing over VALUE SETS instead of programs.
 // A state is only the set V of values a program computes. a+b=c and a*b=c inside V are "triples": any two members give the third
 // (c=a+b, a=c-b, b=c-a; c=a*b, a=c/b, b=c/a), so V is a valid program iff the triple closure of the starting values is V.
@@ -858,8 +859,9 @@ struct Engine {
     }
     // shorter sets that no scheduler fitted into the registers ("walls"), smallest cost first, printed at the end as W lines
     struct Wall { int c; u64 h; vector<u64> v; }; vector<Wall> walls; int wallMax = 8; ll strongChk = 100000, strongOs = 1000000;
-    void addWall(int c, vector<u64> v) {
-        vector<u64> k = v; sort(k.begin(), k.end()); u64 h = 1469598103934665603ULL; for (u64 x : k) { h ^= x; h *= 1099511628211ULL; h ^= h >> 29; }
+    void addWall(int c) {
+        vector<u64> v = (int)sc.seq.size() == nal - nStart ? orderedSet() : curSet(), k = v; sort(k.begin(), k.end());
+        u64 h = 1469598103934665603ULL; for (u64 x : k) { h ^= x; h *= 1099511628211ULL; h ^= h >> 29; }
         for (auto& w : walls) if (w.h == h) return;
         walls.push_back({c, h, move(v)}); sort(walls.begin(), walls.end(), [](const Wall& a, const Wall& b) { return a.c < b.c; });
         if ((int)walls.size() > wallMax) walls.pop_back();
@@ -869,7 +871,7 @@ struct Engine {
         if (c < best) {
             vector<array<int, 4>> out;
             if (schedule(out, 3, 60000) || (strongOs > 0 && strongSchedule(out, strongOs))) { best = c; bestProg = out; bestSet = orderedSet(); stDown++; feasSet = bestSet; }
-            else if (wallMax > 0) addWall(c, (int)sc.seq.size() == nal - nStart ? orderedSet() : curSet());
+            else if (wallMax > 0) addWall(c);
         }
     }
     double pu0 = 0, pu1 = 0; int cycles = 1, trace = 0, chkEvery = 0, chkIters = 4000; ll stBack = 0;
@@ -930,7 +932,7 @@ int main(int argc, char** argv) {
     for (int i = 1; i < argc; i++) { string a = argv[i];
         if (a == "--time") tper = atof(argv[++i]); else if (a == "--seed") seed = atoll(argv[++i]); else if (a == "--T") T = atof(argv[++i]);
         else if (a == "--cap") cap = atoi(argv[++i]); else if (a == "--reset") reset = atof(argv[++i]); else if (a == "--verbose") verbose = 1; else if (a == "--cpu") CPU_CLOCK = true;
-        else if (a == "--pu0") pu0 = atof(argv[++i]); else if (a == "--pu1") pu1 = atof(argv[++i]); else if (a == "--big") big = atof(argv[++i]); else if (a == "--rb") rbFrac = atof(argv[++i]); else if (a == "--deep") deepP = atof(argv[++i]); else if (a == "--cycles") cycles = atoi(argv[++i]); else if (a == "--trace") trace = atoi(argv[++i]);
+        else if (a == "--pu0") pu0 = atof(argv[++i]); else if (a == "--pu1") pu1 = atof(argv[++i]); else if (a == "--big") big = atof(argv[++i]); else if (a == "--rb") rbFrac = atof(argv[++i]); else if (a == "--deep") deepP = atof(argv[++i]); else if (a == "--cycles") cycles = atoi(argv[++i]); else if (a == "--trace") trace = atoi(argv[++i]); 
         else if (a == "--strong") strongChk = atoll(argv[++i]); else if (a == "--strongos") strongOs = atoll(argv[++i]); else if (a == "--walls") wallMax = atoi(argv[++i]); }
     ios::sync_with_stdio(false);
     Puzzle p; u64 idx = 0;
@@ -951,7 +953,7 @@ int main(int argc, char** argv) {
         E->run(tper, reset);
         // equal-length end state (for the archive / the next round)
         if (E->best == (int)p.prog.size()) { for (int k = 0; k < 2 && E->endProg.empty(); k++) { if (k) E->loadSet(E->feasSet.empty() ? E->bestSet : E->feasSet); E->pruneAll(-1);
-            vector<array<int, 4>> o; if (E->cost() <= E->best && E->schedule(o, 2, 20000) && (int)o.size() <= E->best) E->endProg = o; } }
+            vector<array<int, 4>> o; if (E->cost() <= E->best && (E->schedule(o, 2, 20000) || (E->strongChk > 0 && E->strongSchedule(o, E->strongChk))) && (int)o.size() <= E->best) E->endProg = o; } }
         double dt = now() - t0;
         if (verbose) cerr << p.id << " prog " << p.prog.size() << " set " << c0 << " tri " << tri0 << " cand " << cand0 << " crit0 " << z << " | prop/s " << (ll)(E->stProp / dt) << " U/s " << (ll)(E->stU / dt) << " swap/s " << (ll)(E->stSwap / dt)
             << " up/s " << (ll)(E->stUp / dt) << " clos/s " << (ll)(E->stClos / dt) << "(" << (ll)(E->stClos2 / dt) << ")" << " rebuilds " << E->stReb << " sched " << E->stSched << " fail " << E->stSchedFail << " rb " << E->stRb << "/" << E->stRbHit << "/" << E->stRbAcc << "/" << E->stRbGain << " rbT " << fixed << setprecision(1) << E->rbTime << " deep " << E->stDeep << "/" << E->stDeepHit << "/" << E->stDeepAcc << " deepT " << E->deepTime << " f " << E->lastF[2] << "," << E->lastF[3] << "," << E->lastF[4] << "," << E->lastF[5] << "," << E->lastF[6] << " back " << E->stBack << " schedT " << fixed << setprecision(2) << E->schedTime << " strong " << E->stStrong << "/" << E->stStrongOk << " strongT " << E->strongTime << " walls " << E->walls.size() << " ->";

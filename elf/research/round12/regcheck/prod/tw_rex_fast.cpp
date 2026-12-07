@@ -24,9 +24,10 @@
 // Modified by us (2026-12-07, round 12 regcheck): the 48-register checks no longer trust one short schedule() run. When the
 // periodic check (programs with >= 150 values) or onState's schedule fails, a stronger scheduler (strongSchedule: order + derivation
 // annealing with a smooth energy and moves focused on the fullest steps, own rng stream srng) gets --strong (default 100000) /
-// --strongos (default 1000000) iterations before the walk rolls back or drops the state. A shorter set that still does not fit is
-// kept (--walls, default 8) and printed at the end as "W id cost n v1 .. vn" for an offline landing step. While the cheap checks
-// pass nothing changes (the walk's rng stream is untouched); --strong 0 --strongos 0 --walls 0 gives the previous behaviour.
+// --strongos (default 1000000) iterations before the walk rolls back or drops the state (its CPU is capped at --strongshare,
+// default 0.25, of the run plus 1 s; tw_rex: of each replica's share). A shorter set that still does not fit is kept (--walls, default 8) and printed at the end as "W id cost n v1 .. vn" for an offline landing step. The equal-length end
+// state (V block) gets the same retry (--strong iterations). While the cheap checks pass nothing changes (the walk's rng stream is
+// untouched); --strong 0 --strongos 0 --walls 0 gives the previous behaviour.
 // triwalk: annealing over VALUE SETS instead of programs.
 // A state is only the set V of values a program computes. a+b=c and a*b=c inside V are "triples": any two members give the third
 // (c=a+b, a=c-b, b=c-a; c=a*b, a=c/b, b=c/a), so V is a valid program iff the triple closure of the starting values is V.
@@ -508,9 +509,10 @@ struct Engine {
     // Annealing over the same state (sc: order + one derivation per value) with the round 12 regwall moves (fit48 / land48 core,
     // own code): a smooth energy (steep above the limit, 6^(L - C) within 6 below it), moves focused on the values alive across
     // the fullest steps (drag a value with its operand / reader chain, shift a value or a reader inside its window, switch the
-    // derivation of a reader). It draws from its own stream srng, so the walk's rng is never touched.
+    // derivation of a reader). It draws from its own stream srng, so the walk's rng is never touched. Its CPU is capped at
+    // strongShare of the engine's lifetime (plus 1 s), so a run that keeps meeting real walls cannot spend more than that on it.
     Rng srng{0x2545F4914F6CDD1DULL}; int sL[MV + 1], sDD[MV + 2], sOpos[MV]; double sW[MV + 2]; vector<int> sCand, sHs, sSegA, sSegB, sSaved; char sFlag[MV + 1] = {};
-    ll stStrong = 0, stStrongOk = 0; double strongTime = 0;
+    ll stStrong = 0, stStrongOk = 0, stStrongCap = 0; double strongTime = 0, strongShare = 0.25, tBorn = now();
     double sEval(int& peakL, int& over) {
         int n = sc.seq.size(); memset(lastU, 255, sizeof lastU);
         for (int i = 0; i < n; i++) { int x = sc.seq[i]; idxOf[x] = i; lastU[sc.da[x]] = i; lastU[sc.db[x]] = i; }
@@ -596,7 +598,8 @@ struct Engine {
         return false;
     }
     bool strongSchedule(vector<array<int, 4>>& out, ll iters) {   // warm start from the order schedule() left (sc), else a fresh closure order
-        stStrong++; double t0 = now(); Rng keep = rng; rng = srng; bool ok = (int)sc.seq.size() == nal - nStart || initSchedule(); srng = rng; rng = keep;
+        double t0 = now(); if (strongTime > strongShare * (t0 - tBorn) + 1.0) { stStrongCap++; return false; }
+        stStrong++; Rng keep = rng; rng = srng; bool ok = (int)sc.seq.size() == nal - nStart || initSchedule(); srng = rng; rng = keep;
         ok = ok && strongOrder(iters) && emitSchedule(out); strongTime += now() - t0; if (ok) stStrongOk++; return ok;
     }
     vector<u64> orderedSet() const { vector<u64> r; for (int x : sc.seq) r.push_back(val[x]); return r; }
@@ -966,7 +969,7 @@ struct Engine {
 
 int main(int argc, char** argv) {
     double tper = 10, T = 0.25; u64 seed = 1; int cap = 2, verbose = 0, trace = 0; double big = 0, rbFrac = 0, deepP = 0;
-    ll strongChk = 100000, strongOs = 1000000; int wallMax = 8;
+    ll strongChk = 100000, strongOs = 1000000; int wallMax = 8; double strongShare = 0.25;
     int R = 6, chkCold = 2, dumpFail = 0, adapt = 1; double pmin = 3e-4, pmax = 3e-2, rbHot = -1, eta = 0.05; ll xevery = 4000;
     for (int i = 1; i < argc; i++) { string a = argv[i];
         auto nx = [&]() -> const char* { if (i + 1 >= argc) { cerr << "missing value for " << a << "\n"; exit(2); } return argv[++i]; };
@@ -976,7 +979,7 @@ int main(int argc, char** argv) {
         else if (a == "--reps") R = atoi(nx()); else if (a == "--pmin") pmin = atof(nx()); else if (a == "--pmax") pmax = atof(nx());
         else if (a == "--xevery") xevery = atoll(nx()); else if (a == "--chkcold") chkCold = atoi(nx()); else if (a == "--rbhot") rbHot = atof(nx());
         else if (a == "--dumpfail") dumpFail = atoi(nx()); else if (a == "--adapt") adapt = atoi(nx()); else if (a == "--eta") eta = atof(nx());
-        else if (a == "--strong") strongChk = atoll(nx()); else if (a == "--strongos") strongOs = atoll(nx()); else if (a == "--walls") wallMax = atoi(nx());
+        else if (a == "--strong") strongChk = atoll(nx()); else if (a == "--strongos") strongOs = atoll(nx()); else if (a == "--walls") wallMax = atoi(nx()); else if (a == "--strongshare") strongShare = atof(nx());
         else if (a == "--pu0" || a == "--pu1" || a == "--reset" || a == "--cycles") nx();   // triwalk schedule options: no meaning here (fixed ladder)
         else cerr << "tw_rex: unknown option " << a << " ignored\n"; }
     R = max(1, min(R, 64)); xevery = max(xevery, 64LL); if (pmin <= 0 || pmax < pmin) { cerr << "tw_rex: need 0 < pmin <= pmax\n"; return 2; }
@@ -1003,7 +1006,7 @@ int main(int argc, char** argv) {
             if (r == 0) { e->rng.s = (seed * 0x9E3779B97F4A7C15ULL) ^ (hash<string>{}(p.id) + idx - 1); if (!e->rng.s) e->rng.s = 1; for (int i = 0; i < 10; i++) e->rng.next(); }
 #endif
             e->T = T; e->big = big; e->rbFrac = rbFrac; e->deepP = deepP; e->cap = cap; e->pu0 = pmax; e->pu1 = pmin; e->dumpFail = dumpFail;
-            e->strongChk = strongChk; e->strongOs = strongOs; e->wallMax = wallMax; e->srng.s = e->rng.s ^ 0x9E3779B97F4A7C15ULL;
+            e->strongShare = strongShare / R; e->strongChk = strongChk; e->strongOs = strongOs; e->wallMax = wallMax; e->srng.s = e->rng.s ^ 0x9E3779B97F4A7C15ULL;
             e->best = best; e->bestProg = bestProg; e->bestSet = S; e->s0 = S; sort(e->s0.begin(), e->s0.end());
             e->loadSet(S);
             if (r == 0) { if (!e->closureOK(-1)) { cerr << p.id << " closure-fail\n"; fail = true; break; } c0 = e->cost(); }
@@ -1060,9 +1063,9 @@ int main(int argc, char** argv) {
         if (best == (int)p.prog.size()) {
             vector<int> ord(R); iota(ord.begin(), ord.end(), 0); sort(ord.begin(), ord.end(), [&](int a, int b) { int ca = E[a]->cost(), cb = E[b]->cost(); return ca != cb ? ca < cb : lad[a] < lad[b]; });
             for (int r : ord) { Engine& e = *E[r]; e.best = best; e.pruneAll(-1); vector<array<int, 4>> o;
-                if (e.cost() <= best && e.schedule(o, 2, 20000) && (int)o.size() <= best) { endProg = o; break; } }
+                if (e.cost() <= best && (e.schedule(o, 2, 20000) || (e.strongChk > 0 && e.strongSchedule(o, e.strongChk))) && (int)o.size() <= best) { endProg = o; break; } }
             if (endProg.empty()) { Engine& e = *E[rep[0]]; e.loadSet(e.feasSet.empty() ? e.bestSet : e.feasSet); e.pruneAll(-1); vector<array<int, 4>> o;
-                if (e.cost() <= best && e.schedule(o, 2, 20000) && (int)o.size() <= best) endProg = o; }
+                if (e.cost() <= best && (e.schedule(o, 2, 20000) || (e.strongChk > 0 && e.strongSchedule(o, e.strongChk))) && (int)o.size() <= best) endProg = o; }
         }
         double dt = now() - t0;
         if (verbose) {
