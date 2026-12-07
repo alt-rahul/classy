@@ -6,6 +6,8 @@
 // --stall accepted moves without a cost decrease. Without --gen the walk is the stock walk (moves unchanged in both modes).
 // --emit: also emit during the walk (checked every 64 iterations, >= --egap accepted moves apart) whenever cost <= start + 1 and
 // Jaccard to the start <= --jmax; every emitted lineage must also have Jaccard <= --jdiv to all earlier ones of the run.
+// --tabu q: repulsion from the start program: a swap candidate that is a value of the start program is skipped with
+// probability q, and (q >= 0.5) the rebuild move never adds one; values once left stay out, so the walk drifts away.
 // Modified by us (2026-12-07, research/round11/xcone): copy of research/round10/learn/tw_inst.cpp (same search) that also dumps
 // value-set variants: --dump FILE writes the current set whenever cost == best and >= --dgap accepted moves passed since the
 // last dump (--dump1 FILE: the same at best + 1, own counter); --dmax N ends the run after N dumps at best. Dumping uses no
@@ -512,7 +514,7 @@ struct Engine {
             u64 X = val[x]; const Dv dX = avd[apos[x]]; int nh = 0; int nOK = 0;
             auto offer = [&](u64 w1, u64 w2, int gg) {   // w2 == 0: single new value
                 if (nh > 400) return; nh++;
-                if (w1 == X || w2 == X) return; int s1_ = look(w1); if (s1_ >= 0 && !gone[s1_]) return; if (w2) { int s2_ = look(w2); if (s2_ >= 0 && !gone[s2_]) return; }
+                if (w1 == X || w2 == X) return; if (gTabu >= 0.5 && (S0n.count(w1) || (w2 && S0n.count(w2)))) return; int s1_ = look(w1); if (s1_ >= 0 && !gone[s1_]) return; if (w2) { int s2_ = look(w2); if (s2_ >= 0 && !gone[s2_]) return; }
                 if (s1_ >= 0 && gone[s1_] && w2 && look(w2) >= 0 && gone[look(w2)]) return;   // the old way
                 if (!inS1K(w1)) return;
                 if (gg == 3 && !inS1K(w2)) return;
@@ -538,7 +540,7 @@ struct Engine {
                 auto inK = [&](u64 v) { int z = look(v); return z >= 0 && vis[z]; };
                 int bestN = lim + 1, ties = 0, checks = 0;
                 auto take = [&](initializer_list<u64> l) {   // values needed; those in K are free, others must be in S1(K) unless listed last (the product)
-                    u64 nv[4]; int n = 0; size_t i = 0; for (u64 v : l) { i++; if (v == X) return; if (inK(v)) continue; if (look(v) >= 0 && !gone[look(v)]) return; if (find(nv, nv + n, v) != nv + n) continue; if (i < l.size() && !inS1K(v)) return; nv[n++] = v; }
+                    u64 nv[4]; int n = 0; size_t i = 0; for (u64 v : l) { i++; if (v == X) return; if (inK(v)) continue; if (gTabu >= 0.5 && S0n.count(v)) return; if (look(v) >= 0 && !gone[look(v)]) return; if (find(nv, nv + n, v) != nv + n) continue; if (i < l.size() && !inS1K(v)) return; nv[n++] = v; }
                     if (n > lim || n > bestN) return;
                     bool old = true; for (int k = 0; k < n; k++) if (look(nv[k]) < 0) old = false; if (old) return;
                     if (n < bestN) { bestN = n; ties = 0; } if (rng(++ties) == 0) Wn.assign(nv, nv + n); };
@@ -555,7 +557,7 @@ struct Engine {
                 if (lim >= 3 && X < (1ULL << 40)) for (int rep = 0; rep < 6; rep++) { int ia = rng(nk); u64 a = kv[ia];
                     invD(X, dX, a, kd[ia], L, [&](u64 y) { if (look(y) >= 0) return;
                         if (rep < 2) { const Dv dy = mkDv(y); for (u64 w1 : s1) invX(y, dy, w1, L, [&](u64 w2) { if (w2 != w1 && bit(w2) && checks < 20000) { checks++; take({w1, w2, y}); } }); }
-                        else { const Dv dy = mkDv(y); for (int r2 = 0; r2 < 12; r2++) { int ib = rng(nk); invD(y, dy, kv[ib], kd[ib], L, [&](u64 z) { if (look(z) >= 0) return; const Dv dz = mkDv(z); for (int j = 0; j < nk; j++) invD(z, dz, kv[j], kd[j], L, [&](u64 w1) { if (bit(w1) && checks < 20000) { checks++; if (inS1K(w1)) { u64 nv[3] = {w1, z, y}; bool bad = false; for (u64 v : nv) if (v == X || (look(v) >= 0 && !gone[look(v)])) bad = true; if (bad) return; bool old = true; for (u64 v : nv) if (look(v) < 0) old = false; if (old || 3 > lim || 3 > bestN) return; if (3 < bestN) { bestN = 3; ties = 0; } if (rng(++ties) == 0) Wn.assign(nv, nv + 3); } } }); }); } } }); }
+                        else { const Dv dy = mkDv(y); for (int r2 = 0; r2 < 12; r2++) { int ib = rng(nk); invD(y, dy, kv[ib], kd[ib], L, [&](u64 z) { if (look(z) >= 0) return; const Dv dz = mkDv(z); for (int j = 0; j < nk; j++) invD(z, dz, kv[j], kd[j], L, [&](u64 w1) { if (bit(w1) && checks < 20000) { checks++; if (inS1K(w1)) { u64 nv[3] = {w1, z, y}; bool bad = false; for (u64 v : nv) if (v == X || (look(v) >= 0 && !gone[look(v)]) || (gTabu >= 0.5 && look(v) < 0 && S0n.count(v))) bad = true; if (bad) return; bool old = true; for (u64 v : nv) if (look(v) < 0) old = false; if (old || 3 > lim || 3 > bestN) return; if (3 < bestN) { bestN = 3; ties = 0; } if (rng(++ties) == 0) Wn.assign(nv, nv + 3); } } }); }); } } }); }
                 if (!Wn.empty() && bestN <= lim) { found = true; g = bestN; stDeepHit++; } else Wn.clear();
                 deepTime += now() - td0;
             }
@@ -604,7 +606,7 @@ struct Engine {
         if (dump1F && c == best + 1 && nAcc - lastDump1 >= dgap) { writeSet(dump1F, "u", ndump1); lastDump1 = nAcc; ndump1++; } }
     // ---- lineage generator (ours, round 12)
     bool gen = false; double gPh = 0.005, gPc = 0.0005, gJh = 0.7, gJmax = 0.75, gHeatMax = 60, gCool = 20, gQuench = 20; int gCapH = 99, gCapC = 99, gLmax = 1000, gBest0 = 0, gRe = 0; ll gStall = 4000;
-    unordered_set<u64> S0n, linPrev; vector<unordered_set<u64>> lins; bool gEmit = false; double gJdiv = 1.0; ll gGap = 500, lastTry = -(1LL << 40); vector<u64> landSet; int nLin = 0, nLand = 0, nCyc = 0, gFail = 0, maxCyc = 0; FILE* linF = nullptr;
+    unordered_set<u64> S0n, linPrev; vector<unordered_set<u64>> lins; bool gEmit = false; double gJdiv = 1.0, gTabu = 0; ll gGap = 500, lastTry = -(1LL << 40); vector<u64> landSet; int nLin = 0, nLand = 0, nCyc = 0, gFail = 0, maxCyc = 0; FILE* linF = nullptr;
     double jacTo(const unordered_set<u64>& R) const { if (R.empty()) return 0; int in = 0, n = 0; for (int i = 0; i < nal; i++) if (!isS[al[i]]) { n++; if (R.count(av[i])) in++; } return (double)in / (n + (int)R.size() - in); }
     void land(double tNow, bool quench = true) {
         pruneAll(-1); int c = cost(); double J = jacTo(S0n), Jp = jacTo(linPrev), Ja = 0; for (auto& R : lins) Ja = max(Ja, jacTo(R)); if (quench) nLand++; lastTry = nAcc;
@@ -643,6 +645,7 @@ struct Engine {
             u64 w = pt.cand[rng(pt.cand.size())];
             if (big > 0 && rng.u() < big) for (int q = 0; q < 5; q++) { u64 w2 = pt.cand[rng(pt.cand.size())]; if (w2 > w) w = w2; }
             if (w == 1 || look(w) >= 0) continue;
+            if (gTabu > 0 && S0n.count(w) && rng.u() < gTabu) continue;
             stProp++;
             enumerate(w);
             bool der = false; for (int i = 0; i < nrel; i++) if (rel[i].k < 4) { der = true; break; }
@@ -679,7 +682,7 @@ struct Engine {
 };
 
 int main(int argc, char** argv) {
-    double tper = 10, T = 0.25, reset = 5; u64 seed = 1; int cap = 2, verbose = 0, cycles = 1, trace = 0; double pu0 = 0, pu1 = 1e-5, big = 0, rbFrac = 0, deepP = 0; string dumpPath, dump1Path; ll dgap = 2000; int dmax = 0; bool gen = false; double gPh = 0.005, gPc = 0.0005, gJh = 0.7, gJmax = 0.75, gHeat = 60, gCool = 20, gQuench = 20; int gCapH = 99, gCapC = 99, gLmax = 1000, gRe = 0; ll gStall = 4000; string linPath; bool gEmit = false; double gJdiv = 1.0; ll gGap = 500;
+    double tper = 10, T = 0.25, reset = 5; u64 seed = 1; int cap = 2, verbose = 0, cycles = 1, trace = 0; double pu0 = 0, pu1 = 1e-5, big = 0, rbFrac = 0, deepP = 0; string dumpPath, dump1Path; ll dgap = 2000; int dmax = 0; bool gen = false; double gPh = 0.005, gPc = 0.0005, gJh = 0.7, gJmax = 0.75, gHeat = 60, gCool = 20, gQuench = 20; int gCapH = 99, gCapC = 99, gLmax = 1000, gRe = 0; ll gStall = 4000; string linPath; bool gEmit = false; double gJdiv = 1.0, gTabu = 0; ll gGap = 500;
     for (int i = 1; i < argc; i++) { string a = argv[i];
         if (a == "--time") tper = atof(argv[++i]); else if (a == "--seed") seed = atoll(argv[++i]); else if (a == "--T") T = atof(argv[++i]);
         else if (a == "--cap") cap = atoi(argv[++i]); else if (a == "--reset") reset = atof(argv[++i]); else if (a == "--verbose") verbose = 1; else if (a == "--cpu") CPU_CLOCK = true;
@@ -688,7 +691,7 @@ int main(int argc, char** argv) {
         else if (a == "--gen") gen = true; else if (a == "--ph") gPh = atof(argv[++i]); else if (a == "--pc") gPc = atof(argv[++i]); else if (a == "--jh") gJh = atof(argv[++i]); else if (a == "--jmax") gJmax = atof(argv[++i]);
         else if (a == "--theat") gHeat = atof(argv[++i]); else if (a == "--tcool") gCool = atof(argv[++i]); else if (a == "--tquench") gQuench = atof(argv[++i]); else if (a == "--caph") gCapH = atoi(argv[++i]); else if (a == "--capc") gCapC = atoi(argv[++i]);
         else if (a == "--lmax") gLmax = atoi(argv[++i]); else if (a == "--stall") gStall = atoll(argv[++i]); else if (a == "--relin") gRe = atoi(argv[++i]); else if (a == "--lin") linPath = argv[++i];
-        else if (a == "--emit") gEmit = true; else if (a == "--jdiv") gJdiv = atof(argv[++i]); else if (a == "--egap") gGap = atoll(argv[++i]); }
+        else if (a == "--emit") gEmit = true; else if (a == "--jdiv") gJdiv = atof(argv[++i]); else if (a == "--egap") gGap = atoll(argv[++i]); else if (a == "--tabu") gTabu = atof(argv[++i]); }
     FILE* linF = linPath.empty() ? nullptr : fopen(linPath.c_str(), "a");
     FILE* dumpF = dumpPath.empty() ? nullptr : fopen(dumpPath.c_str(), "a"); FILE* dump1F = dump1Path.empty() ? nullptr : fopen(dump1Path.c_str(), "a");
     ios::sync_with_stdio(false);
@@ -702,7 +705,7 @@ int main(int argc, char** argv) {
         for (u64 t : p.targets) if (!seen.count(t)) bad = true;
         if (bad || S.size() + p.start.size() > MV - 8) { cerr << p.id << " skipped\n"; continue; }
         E->T = T; E->big = big; E->rbFrac = rbFrac; E->deepP = deepP; E->cap = cap; E->pu0 = pu0; E->pu1 = pu1; E->cycles = cycles; E->trace = trace; E->best = p.prog.size(); E->bestProg = p.prog; E->bestSet = S; E->dumpF = dumpF; E->dump1F = dump1F; E->dgap = dgap; E->dmax = dmax; E->seedTag = seed;
-        E->gen = gen; E->gPh = gPh; E->gPc = gPc; E->gJh = gJh; E->gJmax = gJmax; E->gHeatMax = gHeat; E->gCool = gCool; E->gQuench = gQuench; E->gCapH = gCapH; E->gCapC = gCapC; E->gLmax = gLmax; E->gStall = gStall; E->gRe = gRe; E->linF = linF; E->gEmit = gEmit; E->gJdiv = gJdiv; E->gGap = gGap;
+        E->gen = gen; E->gPh = gPh; E->gPc = gPc; E->gJh = gJh; E->gJmax = gJmax; E->gHeatMax = gHeat; E->gCool = gCool; E->gQuench = gQuench; E->gCapH = gCapH; E->gCapC = gCapC; E->gLmax = gLmax; E->gStall = gStall; E->gRe = gRe; E->linF = linF; E->gEmit = gEmit; E->gJdiv = gJdiv; E->gGap = gGap; E->gTabu = gTabu;
         E->gBest0 = p.prog.size(); E->S0n.insert(S.begin(), S.end()); E->landSet = S;
         E->loadSet(S); E->S0.insert(S.begin(), S.end()); E->S0.insert(p.start.begin(), p.start.end()); E->S0.insert(1); E->tStart = now(); E->maxC = E->cost();
         if (!E->closureOK(-1)) { cerr << p.id << " closure-fail\n"; continue; }
