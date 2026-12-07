@@ -377,6 +377,12 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   of bronze. Leaderboard 23:37 UTC (4,918 teams): #1 122,523, #10 123,558, gold cutoff (#19) 123,881, silver (#245)
   125,027, bronze (#491) 125,043; 119 teams tie at 125,042 (the public frontier). 125,040 = rank ~326 (bronze);
   silver needs 13 more, gold 1,159, top 10 1,482. User goal (7 Dec 23:40): at least gold.
+- 8 Dec ~00:00 UTC: a teammate is joining the team; their Kaggle account is to be used only for compute. This
+  environment holds one Kaggle credential (www.kaggle.com, Authorization = the user's), so the teammate's account
+  needs either a separate controller setup or teammate-run notebooks (asked the user). Only the username constant
+  kaggle/kapi.py OWNER is account-specific in the fleet code. New agents: `research/round12/scout/` (Opus: recent
+  public engines and register-fitting tools, measured on the 20 Nov and bigctl controls) and `research/round13/`
+  (Fable strategist: next 2-3 step-change bets, especially coherent added-group generators for large programs).
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.
