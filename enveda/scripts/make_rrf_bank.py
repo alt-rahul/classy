@@ -1,4 +1,15 @@
-"""W4 bank kernel: the patched 0.527 fork run on the labelled bank (dataset casmi-bank-v1) instead of the test.
+"""W4 bank kernel: the patched 0.527 fork run on a labelled bank instead of the test.
+
+``--bank np`` (default; kernel casmi26-0527-bank-np, dataset casmi-bank-np-v1 from ``scripts/build_bank.py np``): the
+250 enveda-np-examples (589 spectra in the test format) with their structures' spectra removed from train.parquet in
+the kernel (the 265 InChIKey14 of bank_exclude_ik14.txt: 57,273 rows of every library), so every train-built library
+misses them (class-2 simulation on Enveda timsTOF NPs). NPX (cell 22) and NPF (cell 23) still read the example
+metadata (ingest_lib, InChIKey14, SMILES; no spectra) of the full file, as on the board; NPX's table holds a bank
+answer only if it is a natural-product table entry. External libraries are not filtered (hits flagged in the
+truth: ext_gnps_full 76, ext_knowledge_ext_ref 30; the latter are linked to train SIDs in the frozen pipeline's
+external reference cache, so scripts/eval_arbiter_bank.py drops them by default).
+
+``--bank v1`` (kernel casmi26-0527-bank, dataset casmi-bank-v1):
 
 The bank (400 out-of-train timsTOF molecules, 1,294 spectra, test schema; 392 are drug-like Enveda-180 Zenodo
 structures, so bank numbers are an UPPER BOUND on the fork scorers' strength for NPs) answers what the board
@@ -24,9 +35,9 @@ This kernel is never submitted and the bank is never attached to an arm kernel.
 
 Commands::
 
-    python scripts/make_rrf_bank.py notebook
-    python scripts/make_rrf_bank.py push [--wait --fetch]
-    python scripts/make_rrf_bank.py status | fetch [--version-tag v1]
+    python scripts/make_rrf_bank.py notebook [--bank np|v1]
+    python scripts/make_rrf_bank.py push [--bank np] [--wait --fetch]
+    python scripts/make_rrf_bank.py status | fetch [--bank np] [--version-tag v1]
 """
 
 from __future__ import annotations
@@ -46,13 +57,22 @@ import kaggle_common as kc  # noqa: E402
 import make_rrf as mr  # noqa: E402
 
 ROOT = kc.ENV_ROOT
-SLUG = "casmi26-0527-bank"
-TITLE = "CASMI26 0527 bank"
-BANK_DATASET = "ograhulrajkumar/casmi-bank-v1"
+BANKS = {   # --bank: np (default; the 250 enveda-np-examples, their spectra out of train) or v1 (400 drug-like)
+    "np": {"slug": "casmi26-0527-bank-np", "title": "CASMI26 0527 bank np", "dataset": "ograhulrajkumar/casmi-bank-np-v1"},
+    "v1": {"slug": "casmi26-0527-bank", "title": "CASMI26 0527 bank", "dataset": "ograhulrajkumar/casmi-bank-v1"},
+}
+BANK = "np"
+SLUG, TITLE, BANK_DATASET = (BANKS[BANK][k] for k in ("slug", "title", "dataset"))
+
+
+def use_bank(kind: str) -> None:
+    global BANK, SLUG, TITLE, BANK_DATASET
+    BANK = kind
+    SLUG, TITLE, BANK_DATASET = (BANKS[kind][k] for k in ("slug", "title", "dataset"))
 PINNED_INDEX = 6
 
 BANK_SETUP = r'''
-# ===== Ours (W4 bank) 1/2: this notebook runs on the labelled bank (casmi-bank-v1), never on the test =====
+# ===== Ours (W4 bank) 1/2: this notebook runs on a labelled bank (casmi-bank-np-v1 / casmi-bank-v1), never on the test =====
 # The bank test / sample go to /kaggle/working/bank-mass-spectra (train.parquet: a symlink to the competition's, as the frozen
 # pipeline's smoke_comp). Every stage takes its scoring-rerun path (KAGGLE_IS_COMPETITION_RERUN=1). Searches of
 # /kaggle/input that return the competition's test.parquet / sample_submission.csv return the bank copies instead
@@ -60,7 +80,7 @@ BANK_SETUP = r'''
 BANK_MODE = True
 import os as _bk_os, glob as _bk_glob, pathlib as _bk_pl, shutil as _bk_sh
 _bk_hits = sorted(_bk_glob.glob('/kaggle/input/**/bank_test.parquet', recursive=True), key=len)
-assert _bk_hits, 'attach the bank dataset (casmi-bank-v1)'
+assert _bk_hits, 'attach the bank dataset (casmi-bank-np-v1 or casmi-bank-v1)'
 _BK_DIR = _bk_os.path.dirname(_bk_hits[0])
 _BK_COMP_SRC = next(p for p in ('/kaggle/input/competitions/enveda-CASMI26-molecule-id-mass-spectra',
                                 '/kaggle/input/enveda-CASMI26-molecule-id-mass-spectra',
@@ -70,18 +90,62 @@ BANK_COMP = '/kaggle/working/bank-mass-spectra'   # 'mass-spectra' in the name: 
 _bk_os.makedirs(BANK_COMP, exist_ok=True)
 _bk_sh.copyfile(_BK_DIR + '/bank_test.parquet', BANK_COMP + '/test.parquet')
 _bk_sh.copyfile(_BK_DIR + '/bank_sample_submission.csv', BANK_COMP + '/sample_submission.csv')
-if not _bk_os.path.lexists(BANK_COMP + '/train.parquet'):
-    _bk_os.symlink(_BK_COMP_SRC + '/train.parquet', BANK_COMP + '/train.parquet')
+# NP bank (bank_exclude_ik14.txt in the bank dataset): the bank structures' spectra leave the library. Every train row
+# whose InChIKey14 is listed (the bank structures and the train structures sharing their metric key) is dropped from
+# a copy of train.parquet in /tmp/bank-train (outside the output); BANK_COMP/train.parquet points to it and searches
+# that return the competition's train.parquet return it too. Every train-built library (the frozen pipeline's
+# spectrum cache, the analog library, D-L1 anchors, UNIQ, VT parent spectra, E180X sets, the member keys) reads this
+# copy. NPX / NPF read only (ingest_lib, inchikey14, smiles) of the full file (BANK_META_TRAIN, cells 22-23).
+_BK_TRAIN_SRC = _BK_COMP_SRC + '/train.parquet'
+_BK_EXCL = _BK_DIR + '/bank_exclude_ik14.txt'
+BANK_NP = _bk_os.path.isfile(_BK_EXCL)
+_BK_NAMES = ('test.parquet', 'sample_submission.csv') + (('train.parquet',) if BANK_NP else ())
+_bk_train_info = {}
+if BANK_NP:
+    import collections as _bk_col, time as _bk_time
+    import pyarrow as _bk_pa, pyarrow.compute as _bk_pc, pyarrow.parquet as _bk_pq
+    _bk_t0 = _bk_time.time()
+    _bk_x = sorted({_l.strip() for _l in open(_BK_EXCL) if _l.strip()})
+    assert len(_bk_x) >= 250 and all(len(_k) == 14 for _k in _bk_x), len(_bk_x)
+    _bk_dst = '/tmp/bank-train/train.parquet'
+    _bk_os.makedirs('/tmp/bank-train', exist_ok=True)
+    _bk_pf = _bk_pq.ParquetFile(_BK_TRAIN_SRC)
+    _bk_vs = _bk_pa.array(_bk_x, type=_bk_pa.string())
+    _bk_drop, _bk_nin, _bk_nout = _bk_col.Counter(), 0, 0
+    with _bk_pq.ParquetWriter(_bk_dst + '.part', _bk_pf.schema_arrow, compression='zstd') as _bk_w:
+        for _bk_i in range(_bk_pf.num_row_groups):
+            _bk_tb = _bk_pf.read_row_group(_bk_i)
+            _bk_m = _bk_pc.fill_null(_bk_pc.is_in(_bk_tb['inchikey14'], value_set=_bk_vs), False)
+            _bk_drop.update(_bk_tb.filter(_bk_m)['ingest_lib'].to_pylist())
+            _bk_keep = _bk_tb.filter(_bk_pc.invert(_bk_m))
+            _bk_w.write_table(_bk_keep)
+            _bk_nin += _bk_tb.num_rows
+            _bk_nout += _bk_keep.num_rows
+            del _bk_tb, _bk_keep, _bk_m
+    _bk_os.replace(_bk_dst + '.part', _bk_dst)
+    _bk_chk = _bk_pq.read_table(_bk_dst, columns=['inchikey14', 'ingest_lib'])
+    assert _bk_chk.num_rows == _bk_nout == _bk_nin - sum(_bk_drop.values()) and _bk_nin == _bk_pf.metadata.num_rows
+    assert not _bk_pc.any(_bk_pc.is_in(_bk_chk['inchikey14'], value_set=_bk_vs)).as_py(), 'bank structure left in train'
+    assert _bk_drop.get('enveda-np-examples', 0) > 0 and _bk_pq.read_schema(_bk_dst) == _bk_pf.schema_arrow
+    del _bk_chk
+    if _bk_os.path.lexists(BANK_COMP + '/train.parquet'):
+        _bk_os.remove(BANK_COMP + '/train.parquet')
+    _bk_os.symlink(_bk_dst, BANK_COMP + '/train.parquet')
+    _bk_os.environ.update(BANK_META_TRAIN=_BK_TRAIN_SRC, BANK_EXCLUDE_FILE=_BK_EXCL)
+    _bk_train_info = {'rows_in': _bk_nin, 'rows_out': _bk_nout, 'dropped_by_lib': dict(_bk_drop),
+                      'exclude_ik14': len(_bk_x), 'seconds': round(_bk_time.time() - _bk_t0, 1)}
+elif not _bk_os.path.lexists(BANK_COMP + '/train.parquet'):
+    _bk_os.symlink(_BK_TRAIN_SRC, BANK_COMP + '/train.parquet')
 _bk_os.environ.update(KAGGLE_IS_COMPETITION_RERUN='1', BANK_COMP=BANK_COMP,
                       CASMI_TEST_PATH=BANK_COMP + '/test.parquet', CASMI_SAMPLE_PATH=BANK_COMP + '/sample_submission.csv')
-_BK_MAP = {_bk_os.path.realpath(_BK_COMP_SRC + '/' + n): BANK_COMP + '/' + n for n in ('test.parquet', 'sample_submission.csv')}
+_BK_MAP = {_bk_os.path.realpath(_BK_COMP_SRC + '/' + n): BANK_COMP + '/' + n for n in _BK_NAMES}
 _BK_COUNT = {'redirected': 0}
 
 
 def _bk_map(p):
     try:
         s = _bk_os.fspath(p)
-        if not isinstance(s, str) or _bk_os.path.basename(s) not in ('test.parquet', 'sample_submission.csv'):
+        if not isinstance(s, str) or _bk_os.path.basename(s) not in _BK_NAMES:
             return p
         t = _BK_MAP.get(_bk_os.path.realpath(s))
     except Exception:
@@ -116,14 +180,15 @@ if not getattr(_bk_glob, '_bk_patched', False):
 # still be the competition's file.
 _bk_key = lambda p: ('mass-spectra' not in str(p).lower(), len(str(p)))
 _bk_check = {}
-for _bk_n in ('test.parquet', 'sample_submission.csv'):
+for _bk_n in _BK_NAMES:
     for _bk_how, _bk_hits in (('glob', _bk_glob.glob('/kaggle/input/**/' + _bk_n, recursive=True)),
                               ('rglob', _bk_pl.Path('/kaggle/input').rglob(_bk_n))):
         _bk_hits = [str(p) for p in _bk_hits if 'sample_submission' not in str(p).split('/')]
         assert _bk_hits and sorted(_bk_hits, key=_bk_key)[0] == BANK_COMP + '/' + _bk_n, (_bk_n, _bk_how, _bk_hits)
         assert not any(_bk_os.path.realpath(p) in _BK_MAP for p in _bk_hits), (_bk_n, _bk_how, _bk_hits)
         _bk_check[_bk_n + ' ' + _bk_how] = len(_bk_hits)
-print('[bank] setup:', {'bank_dir': _BK_DIR, 'comp': BANK_COMP, 'test_hits': _bk_check,
+print('[bank] setup:', {'bank_dir': _BK_DIR, 'comp': BANK_COMP, 'np_bank': BANK_NP, 'hits': _bk_check,
+                        'train': _bk_train_info or 'symlink to the competition file',
                         'bank_files': sorted(_bk_os.listdir(_BK_DIR))}, flush=True)
 '''
 
@@ -155,12 +220,50 @@ LISTS_BLOCK = """\
 
 FIND_ANCHOR = "def find(pattern):\n    hits = sorted(glob.glob(f'/kaggle/input/**/{pattern}', recursive=True), key=len)\n"
 FIND_NEW = ("def find(pattern):\n"
-            "    if os.environ.get('BANK_COMP') and pattern in ('test.parquet', 'sample_submission.csv'):   # ours: W4 bank\n"
+            "    if os.environ.get('BANK_COMP') and pattern in ('test.parquet', 'sample_submission.csv', 'train.parquet'):   # ours: W4 bank\n"
             "        return os.path.join(os.environ['BANK_COMP'], pattern)\n"
             "    hits = sorted(glob.glob(f'/kaggle/input/**/{pattern}', recursive=True), key=len)\n")
 PREFLIGHT_ANCHOR = "    assert comp in {f'/kaggle/input/{slug}', f'/kaggle/input/competitions/{slug}'}\n"
 PREFLIGHT_NEW = ("    assert comp in {f'/kaggle/input/{slug}', f'/kaggle/input/competitions/{slug}'} or \\\n"
                  "        comp == os.path.realpath(os.environ.get('BANK_COMP') or '/nonexistent')   # ours: W4 bank\n")
+
+
+NPX_INDEX, NPF_INDEX = 22, 23
+NPX_PATCHES = (
+    ("    tbl = pq.read_table(train_path, columns=['ingest_lib', 'inchikey14', 'normalized_smiles'])\n",
+     "    tbl = pq.read_table(__import__('os').environ.get('BANK_META_TRAIN') or train_path, columns=['ingest_lib', 'inchikey14', 'normalized_smiles'])   # ours (NP bank): metadata of the full file\n"),
+    ("    nat = nat[~nat['ik14'].isin(set(ex['inchikey14']))]\n",
+     "    _bk_nat_all = set(nat['ik14'])   # ours (NP bank)\n    nat = nat[~nat['ik14'].isin(set(ex['inchikey14']))]\n"),
+    ("    table = set(nat['ik14']) | set(ex['inchikey14'])\n",
+     "    table = set(nat['ik14']) | set(ex['inchikey14'])\n"
+     "    _bk_xf = __import__('os').environ.get('BANK_EXCLUDE_FILE')   # ours (NP bank): a bank answer is in the table only as a test answer would be\n"
+     "    if _bk_xf:\n"
+     "        _bk_x = {_l.strip() for _l in open(_bk_xf) if _l.strip()}\n"
+     "        table = (table - _bk_x) | (_bk_x & _bk_nat_all)\n"),
+)
+NPF_PATCHES = (
+    ('    tr = pq.read_table(train_path, columns=["ingest_lib", "inchikey14"]).to_pandas()\n',
+     '    tr = pq.read_table(__import__("os").environ.get("BANK_META_TRAIN") or train_path, columns=["ingest_lib", "inchikey14"]).to_pandas()   # ours (NP bank): metadata of the full file\n'),
+)
+
+
+def patch_v66ag_cell(cell_src: str, patches, note: str) -> str:
+    """Unpack a V66AG packed cell, apply exact one-time replacements (each a no-op unless the NP bank's env is set),
+    repack."""
+    _, body = _unpack_v66ag(cell_src)
+    new = body
+    for old, rep_ in patches:
+        assert new.count(old) == 1, old[:60]
+        new = new.replace(old, rep_)
+    compile(new, "v66ag_np_patched", "exec")
+    packed = base64.b85encode(lzma.compress(new.encode("utf-8"))).decode()
+    h = hashlib.sha256(new.encode("utf-8")).hexdigest()
+    first = cell_src.split("\n")[0]
+    return (f"{first}\n# ours (NP bank): {note} (scripts/make_rrf_bank.py; unchanged behaviour without BANK_META_TRAIN).\n"
+            "import base64 as _v66ag_b64, lzma as _v66ag_lz, hashlib as _v66ag_hash\n"
+            f"_v66ag_body = _v66ag_lz.decompress(_v66ag_b64.b85decode('{packed}'))\n"
+            f"assert _v66ag_hash.sha256(_v66ag_body).hexdigest() == '{h}'\n"
+            f"exec(compile(_v66ag_body, 'v66ag_source_cell_{first.split('cell ')[1].split(',')[0]}', 'exec'), globals())\n")
 
 
 def bank_lists_patch(src: str) -> str:
@@ -235,11 +338,20 @@ def build() -> dict:
     pin = cells[PINNED_INDEX]
     assert "Pinned sources" in _unpack_v66ag(pin["source"])[1].split("\n")[0]
     pin["source"] = patch_pinned_cell(pin["source"])
+    patched = [PINNED_INDEX, mr.E160_INDEX]
+    if BANK == "np":
+        for i, pt, note in ((NPX_INDEX, NPX_PATCHES, "NPX reads the example metadata of the full train.parquet and keeps "
+                             "bank answers out of its table unless a natural product"),
+                            (NPF_INDEX, NPF_PATCHES, "NPF reads the example metadata of the full train.parquet")):
+            assert ("NPX" if i == NPX_INDEX else "NPF") in _unpack_v66ag(cells[i]["source"])[1].split("\n")[0]
+            cells[i]["source"] = patch_v66ag_cell(cells[i]["source"], pt, note)
+            patched.append(i)
     cells.insert(3, mr._code(BANK_OVERRIDE, "w4-bank-override"))   # after cell 2 (session)
     cells.insert(2, mr._code(BANK_SETUP, "w4-bank-setup"))         # before cell 2
     assert "NB_T0 = time.time()" in _unpack_v66ag(cells[3]["source"])[1]
-    nb["metadata"]["w4_rrf"]["bank"] = {"dataset": BANK_DATASET, "inserted": ["w4-bank-setup (2)", "w4-bank-override (4)"],
-                                        "patched_fork_cells": [PINNED_INDEX, mr.E160_INDEX]}
+    nb["metadata"]["w4_rrf"]["bank"] = {"bank": BANK, "dataset": BANK_DATASET,
+                                        "inserted": ["w4-bank-setup (2)", "w4-bank-override (4)"],
+                                        "patched_fork_cells": sorted(patched)}
     for c in cells:
         if c["cell_type"] == "code":
             compile(mr._src(c), c.get("id", "?"), "exec")
@@ -336,6 +448,7 @@ def fetch(own: str, tag: str) -> Path:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("cmd", choices=("notebook", "push", "wait", "status", "fetch"))
+    p.add_argument("--bank", choices=tuple(BANKS), default="np")
     p.add_argument("--owner", default=None)
     p.add_argument("--retry-gpu-s", type=float, default=8 * 3600.0)
     p.add_argument("--retry-every-s", type=float, default=300.0)
@@ -350,6 +463,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--yield-versions", default="", help="slug=N,...: wait until every slug has version >= N")
     p.add_argument("--yield-until", default="", help="UTC deadline for --yield-versions, e.g. 2026-12-07T16:00:00Z")
     a = p.parse_args(argv)
+    use_bank(a.bank)
     if a.cmd == "notebook":
         write()
         return 0

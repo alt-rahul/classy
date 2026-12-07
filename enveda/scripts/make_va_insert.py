@@ -1475,6 +1475,33 @@ def _va_run():
         new[m] = L
     if k_extra > 0:
         st['weak_extra'] = dict(ex, k=k_extra)
+    # swap guard (begin): the swap cell stacked after this one (sanpier 0.531, rank-1 swap) takes a challenger only from
+    # strings the e160 cell scored for that molecule (V10, V9, CP, V11 dicts keyed by SMILES; exported as
+    # _C2_E160_STATE). A string we inserted is normally absent there; if one is present, the list is taken back.
+    _sw = globals().get('_C2_E160_STATE')
+    if isinstance(_sw, dict):
+        _sd = [d if isinstance(d, dict) else {} for d in (_sw.get(n) for n in ('_v10_out', '_v9_out', '_cp_out', '_v11_out'))]
+        sg = _va_coll.Counter()
+        for m in ids:
+            if new[m] == lists[m]:
+                continue
+            sg['changed'] += 1
+            _old = set(lists[m])
+            _hit = [s for s in new[m] if s not in _old and any(isinstance(d.get(m), dict) and s in d[m] for d in _sd)]
+            if not _hit:
+                continue
+            sg['reverted'] += 1
+            new[m] = list(lists[m])
+            written.pop(m, None)
+            replaced.discard(m)
+            e4_done.discard(m)
+            for d in dec:
+                if d['molecule_id'] == m:
+                    acts[d['action']] = acts.get(d['action'], 0) - 1
+                    d['action_before_guard'], d['action'] = d['action'], 'swap_scored_kept'
+                    acts['swap_scored_kept'] = acts.get('swap_scored_kept', 0) + 1
+        st['swap_guard'] = dict(sg, checked=True)
+    # swap guard (end)
     _va_check_time()
     if kind == 'joint':
         st['ranked'] = dict(rk)
@@ -1588,7 +1615,7 @@ if VA_E4_P is not None:
           'rank1_changed': VA_STATE.get('rank1_changed')}, default=str)[:2000], flush=True)
 print('[va-insert]', _va_json.dumps({k: VA_STATE.get(k) for k in ('status', 'session', 'rerun', 'exercise', 'molecules', 'weak',
       'fork_weak_group', 'eligible', 'actions', 'changed', 'rank1_changed', 'inserted_n_seeds', 'p_quantiles', 'ranked',
-      'nw', 'weak_extra', 'seconds')},
+      'nw', 'weak_extra', 'swap_guard', 'seconds')},
       default=str), flush=True)
 '''
 
@@ -1725,7 +1752,8 @@ def _nb_cfg(nb: dict) -> dict:
     import ast
 
     cfg = {}
-    for line in _src(nb["cells"][-1]).splitlines():
+    cells = [c for c in nb["cells"] if c.get("id") == "va-insert"] or nb["cells"][-1:]   # a swap cell may follow it
+    for line in _src(cells[-1]).splitlines():
         k, sep, v = line.partition(" = ")
         if sep and k in DEFAULT_CFG:
             cfg[k] = ast.literal_eval(v)
@@ -1768,6 +1796,60 @@ def write(a: argparse.Namespace) -> tuple[Path, dict]:
     kc.say(f"wrote {path.relative_to(ROOT)}: {len(nb['cells'])} cells ({base} base + 1; edited base cells {ed}, "
            f"COMMIT_MODE {nb['metadata']['va_insert']['commit_mode']}), config {cfg}")
     return path, cfg
+
+
+SWAP_GUARD_ANCHOR = "    _va_check_time()\n    if kind == 'joint':\n        st['ranked'] = dict(rk)\n"
+
+
+def swap_guard_block() -> str:
+    """The VA cell's swap guard (from '# swap guard (begin)' to '# swap guard (end)', whole lines)."""
+    a = VA_CELL.index("    # swap guard (begin)")
+    b = VA_CELL.index("    # swap guard (end)\n") + len("    # swap guard (end)\n")
+    assert VA_CELL[b:].startswith(SWAP_GUARD_ANCHOR)
+    return VA_CELL[a:b]
+
+
+def stack_swap(nb: dict) -> dict:
+    """The full stack: a built VA notebook (base cells + the 'va-insert' cell last, or the NLC stack of one from
+    scripts/make_nlc_cell.py stack) plus sanpier's 0.531 rank-1 swap, from scripts/make_swap.py's checked pieces:
+    the one export line in the packed e160 cell's ``finally:`` block (cell 36) and the swap cell (sha256 pinned)
+    appended LAST, after NLC and the VA insert. Every other cell unchanged, except that the VA cell gets the swap
+    guard block (``swap_guard_block``) if it was built before it. VA-inserted rows cannot be swap challengers: a
+    challenger needs a finite V10 / V9 / CP / V11 score, those dicts hold only strings the e160 cell scored (its
+    top-25 lists and the AN2 pick, before our cell runs), and the guard takes back any VA list that inserted one."""
+    import make_swap as ms
+
+    out = json.loads(json.dumps(nb))
+    vi = out.get("metadata", {}).get("va_insert") or {}
+    base = vi.get("base", "0527")
+    assert base == "0527" and vi.get("appended") == 1, (base, vi.get("appended"))
+    nb_base, _ = fork_notebook(base=base)
+    n = len(nb_base["cells"])
+    assert out["cells"][-1].get("id") == "va-insert", "the VA cell must be last before the swap"
+    assert not any(c.get("id") == ms.SWAP_CELL_ID for c in out["cells"]), "already has the swap cell"
+    i = ms.mr.E160_INDEX
+    out["cells"][i]["source"] = ms.patch_e160_cell(_src(out["cells"][i]))
+    out["cells"].append(ms.mr._code(ms.swap_cell_source(), ms.SWAP_CELL_ID))
+    changed = [j for j in range(n) if _src(out["cells"][j]) != _src(nb_base["cells"][j])]
+    assert changed == [i], changed
+    va = n + [c.get("id") for c in out["cells"][n:]].index("va-insert")
+    old_va, guard = _src(out["cells"][va]), swap_guard_block()
+    if guard not in old_va:
+        assert old_va.count(SWAP_GUARD_ANCHOR) == 1, "VA cell: swap guard anchor"
+        out["cells"][va]["source"] = old_va.replace(SWAP_GUARD_ANCHOR, guard + SWAP_GUARD_ANCHOR)
+    assert _src(out["cells"][va]).replace(guard, "") == _src(nb["cells"][va]).replace(guard, "")
+    assert [_src(c) for c in out["cells"][n:va]] == [_src(c) for c in nb["cells"][n:va]], "NLC cell changed"
+    assert _src(out["cells"][-1]) == ms.swap_cell_source()
+    vi["edited_fork_cells"] = sorted(set(vi.get("edited_fork_cells") or []) | {i})
+    vi["swap_guard"] = True
+    out["metadata"]["swap"] = {"swap_cell_index": len(out["cells"]) - 1, "patched_fork_cells": [i],
+                               "swap_cell_sha256": ms.SWAP_CELL_SHA, "stacked_on": [c.get("id") for c in out["cells"][n:-1]],
+                               "source": "sanpier/casmi26-lb-0-531-neural-rank-1-swap cell 41 verbatim + e160 export line "
+                                         "(scripts/make_swap.py)", "git": _git_commit()}
+    for c in out["cells"]:
+        if c["cell_type"] == "code":
+            compile(_src(c), c.get("id") or "cell", "exec")
+    return out
 
 
 def push(a: argparse.Namespace) -> int:
@@ -1851,7 +1933,8 @@ def fetch(own: str, tag: str, slug: str = SLUG) -> Path:
 
     dest = ROOT / "dist" / "kaggle" / "output" / f"{slug}_{tag}"
     dest.mkdir(parents=True, exist_ok=True)
-    keep = re.compile(r"^(submission[^/]*\.csv|va_insert_[a-z]+\.json|va_joint\w*\.(json|csv|log)|000-v66ag-proof\.json)$")
+    keep = re.compile(r"^(submission[^/]*\.csv|va_insert_[a-z]+\.json|va_joint\w*\.(json|csv|log)|000-v66ag-proof\.json|"
+                      r"c2\w*_audit\.json|c2_real_dryrun\.csv|nlc\w*\.json)$")
     token, n, log_text = "", 0, None
     while True:
         body = {"userName": own, "kernelSlug": slug, "pageSize": 200}
@@ -1875,7 +1958,7 @@ def fetch(own: str, tag: str, slug: str = SLUG) -> Path:
     (dest / f"{slug}.log.txt").write_text("\n".join(lines) + "\n")
     kc.say(f"fetched {n} files and {len(lines)} log lines into {dest.relative_to(ROOT)}")
     for line in lines:
-        if "[va-insert]" in line or "[strat]" in line:
+        if "[va-insert]" in line or "[strat]" in line or "[c2" in line:
             kc.say("  " + line[:1500])
     sub = dest / "submission.csv"
     if sub.is_file():
@@ -1898,7 +1981,9 @@ def local(a: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("cmd", choices=("calibrate", "notebook", "push", "status", "fetch", "local", "pull-fork", "cancel"))
+    p.add_argument("cmd", choices=("calibrate", "notebook", "push", "status", "fetch", "local", "pull-fork", "cancel",
+                                   "stack-swap"))
+    p.add_argument("--out", default=None, help="stack-swap: output notebook (default <nb stem>-swap.ipynb next to it)")
     p.add_argument("--session", type=int, default=None, help="cancel: kernelSessionId from dist/kaggle/va_insert/pushes.jsonl")
     p.add_argument("--owner", default=None)
     p.add_argument("--n-jobs", type=int, default=3)
@@ -1961,6 +2046,18 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if a.cmd == "notebook":
         write(a)
+        return 0
+    if a.cmd == "stack-swap":
+        if not a.nb:
+            kc.die("stack-swap needs --nb (a built VA notebook, or its NLC stack)")
+        src = Path(a.nb)
+        out = stack_swap(json.loads(src.read_text(encoding="utf-8")))
+        dest = Path(a.out) if a.out else src.with_name(f"{src.stem}-swap.ipynb")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(json.dumps(out, indent=1, ensure_ascii=True) + "\n", encoding="utf-8")
+        kc.say(f"wrote {dest}: {len(out['cells'])} cells, swap cell last, e160 cell {out['metadata']['swap']['patched_fork_cells']} "
+               f"patched; push with: python scripts/make_va_insert.py push --nb {dest} --slug {dest.stem} "
+               f"--extra-datasets casmi-code,casmi-encoder-models --wait --fetch")
         return 0
     if a.cmd == "push":
         return push(a)

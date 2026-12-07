@@ -24,7 +24,8 @@ dry run ok ... would fire N`` itself.
 Commands::
 
     python scripts/make_swap.py notebook --arm swap|nlc-swap
-    python scripts/make_swap.py push --arm swap [--wait --fetch] [--yield-to SLUG]
+    python scripts/make_swap.py push --arm swap [--wait --fetch] [--after SLUG,SLUG]
+    python scripts/make_swap.py wait --arm swap --fetch [--version-tag v1]
     python scripts/make_swap.py status|fetch|check --arm swap [--version-tag v1]
 """
 
@@ -241,9 +242,29 @@ def wait_requeue(own: str, arm: str, body: dict, a: argparse.Namespace, ver):
         time.sleep(max(180.0, a.poll_s))
 
 
+def _after(own: str, slugs: list[str], a: argparse.Namespace) -> None:
+    """Wait (polling every >= 180 s, at most ``--retry-gpu-s``) until one of ``slugs`` is in a terminal state."""
+    t0 = time.time()
+    while time.time() - t0 < a.retry_gpu_s:
+        st = {}
+        for s in slugs:
+            try:
+                st[s] = kc.kernel_status(own, s)[0] or "QUEUED"
+            except kc.KaggleError as exc:
+                st[s] = f"? ({exc})"
+        done = [s for s, x in st.items() if x in ("COMPLETE", "ERROR", "CANCEL_ACKNOWLEDGED")]
+        if done:
+            kc.say(f"  {done} finished ({st}) - pushing")
+            return
+        kc.say(f"  waiting for one of {st} to finish ({time.time() - t0:.0f} s)")
+        time.sleep(max(180.0, a.poll_s))
+
+
 def push(a: argparse.Namespace) -> int:
     own = kc.owner(a.owner)
     body, meta, nb = _body(a.arm, own)
+    if a.after:
+        _after(own, [x for x in a.after.split(",") if x], a)
     kc.say(f"GPU kernels now: {mr.gpu_sessions(own)}")
     d = mr._save(body, a, own)
     ver = d.get("versionNumber")
@@ -368,7 +389,7 @@ def check(arm: str, dest: Path) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("cmd", choices=("notebook", "push", "status", "fetch", "check"))
+    p.add_argument("cmd", choices=("notebook", "push", "wait", "status", "fetch", "check"))
     p.add_argument("--arm", required=True, choices=tuple(ARMS))
     p.add_argument("--owner", default=None)
     p.add_argument("--retry-gpu-s", type=float, default=8 * 3600.0)
@@ -384,6 +405,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--yield-max-s", type=float, default=3600.0)
     p.add_argument("--yield-versions", default="")
     p.add_argument("--yield-until", default="")
+    p.add_argument("--after", default="", help="push: first wait until one of these slugs is COMPLETE / ERROR")
     a = p.parse_args(argv)
     if a.cmd == "notebook":
         write(a.arm)
@@ -391,6 +413,17 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "push":
         return push(a)
     own = kc.owner(a.owner)
+    if a.cmd == "wait":     # resume watching the pushed kernel (never pushes unless a requeue is due)
+        body, _, _ = _body(a.arm, own)
+        st, ver = wait_requeue(own, a.arm, body, a, "current")
+        kc.say(f"kernel {own}/{ARMS[a.arm]['slug']}: {st}")
+        if a.fetch and st == "COMPLETE":
+            try:
+                v = kc.get_v1("kernels/pull", {"userName": own, "kernelSlug": ARMS[a.arm]["slug"]})["metadata"]["currentVersionNumber"]
+            except (kc.KaggleError, KeyError):
+                v = a.version_tag
+            return check(a.arm, fetch(own, a.arm, f"v{v}"))
+        return 0 if st == "COMPLETE" else 1
     if a.cmd == "status":
         kc.say(f"{own}/{ARMS[a.arm]['slug']}: {kc.kernel_status(own, ARMS[a.arm]['slug'])}")
         return 0

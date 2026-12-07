@@ -546,6 +546,157 @@ def build(a: argparse.Namespace) -> None:
 
 
 # --------------------------------------------------------------------------------------
+# NP bank: the 250 enveda-np-examples as a test set (their spectra leave the library in the kernel)
+# --------------------------------------------------------------------------------------
+
+NP_SEED = "casmi-bank-np-v1"
+
+
+def build_np(a: argparse.Namespace) -> None:
+    """The np-example spectra in the test schema (test adducts only; k spectra per molecule drawn from the public
+    test's spectra-per-molecule pmf, picked greedily for new polarity / CE class / adduct as in ``build``; m/z and
+    precursor m/z rounded half-up to 4 decimals and CE strings comma-separated as in the test), plus
+    ``bank_exclude_ik14.txt``: every train InChIKey14 whose metric key or InChIKey14 is a bank structure's. The bank
+    kernel drops those rows from its copy of train.parquet, so no library (the fork's train-built libraries and the
+    frozen pipeline's spectrum cache) holds a bank structure's spectrum: a class-2 setting on real Enveda timsTOF NPs.
+    External libraries are not filtered; their hits are flagged in the truth (``ext_*``)."""
+    global SEED
+    SEED = NP_SEED                                   # ids from their own namespace (_hex / _u read SEED)
+    t0 = time.perf_counter()
+    out = paths.ensure_dir(Path(a.out))
+    test = pd.read_parquet(paths.TEST_PARQUET)
+    vocab = sorted(set(test["adduct"]))
+    test_ids, test_sids = set(test["molecule_id"]), set(test["spectrum_id"])
+    pmf = test.groupby("molecule_id").size().value_counts().sort_index()
+    pmf = pmf / pmf.sum()
+    min_peaks = int(test["ms2_mzs"].map(len).min())
+    tr = pq.read_table(paths.TRAIN_PARQUET, filters=[("ingest_lib", "==", "enveda-np-examples")]).to_pandas()
+    st = pd.read_parquet(paths.PROCESSED / "train" / "structures.parquet",
+                         columns=["ik14", "mkey", "formula", "mono_mass", "smiles", "in_np", "in_pubchem", "np_score"])
+    ex_ik = set(tr["inchikey14"])
+    exs = st[st["ik14"].isin(ex_ik)].set_index("ik14")
+    assert set(exs.index) == ex_ik and exs["mkey"].notna().all()
+    bank_mk = set(exs["mkey"])
+    excl = sorted(set(st.loc[st["mkey"].isin(bank_mk) | st["ik14"].isin(ex_ik), "ik14"]))
+    info: dict = {"source": "train.parquet ingest_lib == enveda-np-examples", "adduct_vocab": vocab,
+                  "np_rows": int(len(tr)), "np_structures": len(ex_ik), "min_peaks": min_peaks,
+                  "exclude_ik14": len(excl), "exclude_extra_same_mkey": len(set(excl) - ex_ik)}
+    tm = pq.read_table(paths.TRAIN_PARQUET, columns=["ingest_lib", "inchikey14"]).to_pandas()
+    gone = tm[tm["inchikey14"].isin(set(excl))]
+    info["train_rows_removed"] = int(len(gone))
+    info["train_rows_removed_by_lib"] = gone["ingest_lib"].value_counts().to_dict()
+    del tm, gone
+    rows = []
+    for i, r in enumerate(tr.itertuples(index=False)):
+        if r.adduct not in vocab:
+            continue
+        prec = float(round_half_up(float(r.precursor_mz)))
+        mz = round_half_up(np.asarray(r.ms2_mzs, np.float64))
+        it = np.asarray(r.ms2_normalized_intensities, np.float64)
+        ok = np.isfinite(mz) & np.isfinite(it) & (it > 0) & (mz > 0) & (mz <= prec + a.cut)
+        mz, it = mz[ok], it[ok]
+        if len(mz) < min_peaks:
+            continue
+        o = np.argsort(mz, kind="mergesort")
+        mz, it = mz[o], it[o]
+        top = float(it.max())
+        ev = None if r.collision_energy_ev is None else sorted(abs(float(x)) for x in r.collision_energy_ev)
+        rows.append({"sid": f"np{i:05d}", "ik14": r.inchikey14, "mkey": exs.loc[r.inchikey14, "mkey"],
+                     "adduct": r.adduct, "mode": r.ionization_mode, "precursor_mz": prec, "ce_ev": ev,
+                     "ce_orig": str(r.collision_energy_orig).replace(";", ","), "ce_units": r.collision_energy_orig_units,
+                     "ce_cls": ce_class(ev), "mz": mz.tolist(), "it": (it / top).tolist(),
+                     "bpi": float(r.base_peak_intensity) * top, "inst": r.instrument_type})
+    sp = pd.DataFrame(rows)
+    sp["adduct_rank"] = sp["adduct"].map(CORE_ADDUCTS).fillna(1).astype(int)
+    info["spectra_kept"] = int(len(sp))
+    mids, used = {}, set(test_ids)
+    for m in sorted(sp["mkey"].unique()):
+        salt = 0
+        while ("m_" + _hex(m, 6, "mol", str(salt))) in used:
+            salt += 1
+        mids[m] = "m_" + _hex(m, 6, "mol", str(salt))
+        used.add(mids[m])
+    sused = set(test_sids)
+
+    def sid_of(k: str) -> str:
+        salt = 0
+        while ("s_" + _hex(k, 8, "spec", str(salt))) in sused:
+            salt += 1
+        sused.add("s_" + _hex(k, 8, "spec", str(salt)))
+        return "s_" + _hex(k, 8, "spec", str(salt))
+
+    ks = pmf.index.to_numpy()
+    qrows, nav = [], {}
+    for m, c in sp.groupby("mkey", sort=True):
+        c = c.reset_index(drop=True)
+        nav[m] = len(c)
+        u = _u(m, "k")
+        k = int(ks[min(np.searchsorted(np.cumsum(pmf.to_numpy()), u, side="right"), len(ks) - 1)])
+        k = max(1, min(k, len(c)))
+        for i in sorted(_pick(c, k), key=lambda i: c.loc[i, "sid"]):
+            p = c.loc[i]
+            qrows.append({"molecule_id": mids[m], "spectrum_id": sid_of(p["sid"]), "ms2_mzs": p["mz"],
+                          "ms2_normalized_intensities": p["it"], "base_peak_intensity": float(p["bpi"]),
+                          "adduct": p["adduct"], "ionization_mode": p["mode"], "instrument_type": p["inst"],
+                          "precursor_mz": float(p["precursor_mz"]), "collision_energy_orig": p["ce_orig"],
+                          "collision_energy_ev": p["ce_ev"], "collision_energy_orig_units": p["ce_units"]})
+    q = pd.DataFrame(qrows, columns=list(TEST_COLUMNS)).sort_values(["molecule_id", "spectrum_id"], kind="mergesort")
+    q = q.reset_index(drop=True)
+    tschema = pq.read_schema(paths.TEST_PARQUET)
+    schema = pa.schema([tschema.field(c) for c in TEST_COLUMNS])
+    pq.write_table(pa.Table.from_pandas(q, schema=schema, preserve_index=False), out / "bank_test.parquet")
+    back = pq.read_schema(out / "bank_test.parquet")
+    assert back.names == tschema.names and all(back.field(f.name).type == f.type for f in tschema)
+    bp = pd.read_parquet(out / "bank_test.parquet")
+    assert list(bp.dtypes.astype(str)) == list(test.dtypes.astype(str)), (bp.dtypes, test.dtypes)
+    assert bp["spectrum_id"].is_unique and not set(bp["molecule_id"]) & test_ids and not set(bp["spectrum_id"]) & test_sids
+    assert set(bp["adduct"]) <= set(vocab) and (bp["instrument_type"] == "timsTOF").all()
+
+    # external libraries (not filtered in the kernel): which bank structures they hold, by InChIKey14 or metric key
+    ext = {}
+    lib_dir = Path(a.lib_dir) if a.lib_dir else None
+    for name, rel, col in (("gnps_full", "taeyangg4/casmi26-extlib-gnps-full/ext_meta.parquet", "inchikey14"),
+                           ("knowledge_ext_ref", "dmitriigluzdov/casmi26-natural-product-knowledge-table/"
+                            "external_reference_spectra/external_structure_coverage.parquet", "scorer_key"),
+                           ("dreams_enveda180", "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets/"
+                            "hengck23-dreams-enveda-casmi26/Enveda180_DreaMS_index.parquet", "inchikey14")):
+        p = lib_dir / rel if lib_dir else None
+        if p is None or not p.is_file():
+            ext[name] = None
+            continue
+        ks_ = set(pd.read_parquet(p, columns=[col])[col].dropna().astype(str).str[:14])
+        ext[name] = ks_
+    exm = exs.reset_index().drop_duplicates("mkey").set_index("mkey")
+    sel = sorted(mids)
+    truth = pd.DataFrame({
+        "molecule_id": [mids[m] for m in sel], "smiles": [exm.loc[m, "smiles"] for m in sel], "ik14": sel,
+        "ik14_plain": [exm.loc[m, "ik14"] for m in sel], "source": "enveda-np-examples",
+        "np_score": [float(exm.loc[m, "np_score"]) for m in sel], "in_np": [bool(exm.loc[m, "in_np"]) for m in sel],
+        "in_pubchem": [bool(exm.loc[m, "in_pubchem"]) for m in sel], "formula": [exm.loc[m, "formula"] for m in sel],
+        "mono_mass": [float(exm.loc[m, "mono_mass"]) for m in sel],
+        "n_spectra": [int((bp["molecule_id"] == mids[m]).sum()) for m in sel], "n_available": [nav[m] for m in sel]})
+    for name, ks_ in ext.items():
+        truth[f"ext_{name}"] = None if ks_ is None else [(m in ks_) or (exm.loc[m, "ik14"] in ks_) for m in sel]
+    truth = truth.sort_values("molecule_id", kind="mergesort").reset_index(drop=True)
+    truth.to_parquet(out / "bank_truth.parquet", index=False)
+    pd.DataFrame({"molecule_id": truth["molecule_id"], "smiles": ";".join(["CCO"] * 25)}).to_csv(
+        out / "bank_sample_submission.csv", index=False)
+    (out / "bank_exclude_ik14.txt").write_text("\n".join(excl) + "\n")
+    info.update({
+        "molecules": int(len(truth)), "spectra": int(len(bp)),
+        "spectra_per_molecule": bp.groupby("molecule_id").size().value_counts().sort_index().to_dict(),
+        "adducts": bp["adduct"].value_counts().to_dict(), "modes": bp["ionization_mode"].value_counts().to_dict(),
+        "negative_only_molecules": int((bp.groupby("molecule_id")["ionization_mode"].agg(set) == {"negative"}).sum()),
+        "both_modes_molecules": int((bp.groupby("molecule_id")["ionization_mode"].nunique() > 1).sum()),
+        "ext_hits": {k: (None if v is None else int(truth[f"ext_{k}"].sum())) for k, v in ext.items()},
+        "seconds": round(time.perf_counter() - t0, 1)})
+    for f in ("bank_test.parquet", "bank_truth.parquet", "bank_sample_submission.csv", "bank_exclude_ik14.txt"):
+        info[f"sha256_{f}"] = hashlib.sha256((out / f).read_bytes()).hexdigest()
+    (out / "bank_info.json").write_text(json.dumps(info, indent=2, default=str))
+    print(json.dumps(info, indent=2, default=str))
+
+
+# --------------------------------------------------------------------------------------
 # score a run
 # --------------------------------------------------------------------------------------
 
@@ -586,6 +737,10 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--np-like-min", type=float, default=0.0)
     f = sub.add_parser("fetch")
     f.add_argument("--out-raw", default=str(OUT / "zen_raw_subset.jsonl.gz"))
+    n = sub.add_parser("np")
+    n.add_argument("--out", default=str(paths.PROCESSED / "bank_np"))
+    n.add_argument("--lib-dir", default=None, help="dir with <owner>/<slug>/<file> library files (ext_* flags)")
+    n.add_argument("--cut", type=float, default=2.5)
     s = sub.add_parser("score")
     s.add_argument("--preds", required=True)
     s.add_argument("--out", default=str(OUT))
@@ -593,7 +748,7 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     if a.cmd == "fetch":
         paths.ensure_dir(Path(a.out_raw).parent)
-    {"build": build, "score": score, "fetch": fetch}[a.cmd](a)
+    {"build": build, "score": score, "fetch": fetch, "np": build_np}[a.cmd](a)
     return 0
 
 

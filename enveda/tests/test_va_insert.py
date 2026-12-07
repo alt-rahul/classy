@@ -53,12 +53,13 @@ def _layout(tmp: Path) -> tuple[Path, Path, Path]:
     return work, inp, comp
 
 
-def _run(work: Path, inp: Path, comp: Path, monkeypatch, elapsed_h: float | None = None, **cfg) -> dict:
+def _run(work: Path, inp: Path, comp: Path, monkeypatch, elapsed_h: float | None = None, glob: dict | None = None,
+         **cfg) -> dict:
     c = dict(mvi.DEFAULT_CFG, **cfg)
     monkeypatch.setenv("VA_WORK_DIR", str(work))
     monkeypatch.setenv("VA_INPUT_DIR", str(inp))
     monkeypatch.delenv("KAGGLE_IS_COMPETITION_RERUN", raising=False)
-    g = {"__name__": "__main__", "IS_RERUN": True, "COMP": comp}
+    g = {"__name__": "__main__", "IS_RERUN": True, "COMP": comp, **(glob or {})}
     if elapsed_h is not None:                      # the fork's NB_T0: notebook start
         import time
         g["NB_T0"] = time.time() - elapsed_h * 3600
@@ -725,3 +726,75 @@ def test_nw_weak_rank3_rows_4_5_and_weak_off(tmp_path, monkeypatch):
     dec = json.loads((work / "va_insert_decisions.json").read_text())
     assert {d["branch"] for d in dec} == {"nonweak"}
     _check_invariants(work)
+
+
+def test_swap_guard_takes_back_e160_scored_inserts(tmp_path, monkeypatch):
+    """The swap cell (stacked last) takes challengers only from strings the e160 cell scored. With its export present,
+    a VA list that inserted such a string is taken back whole (weak extra rows included); a moved row (the fork's
+    own string) is kept; without the export nothing changes."""
+    pytest.importorskip("rdkit")
+    work, inp, comp = _nw_layout(tmp_path)
+    before = (work / "submission.csv").read_bytes()
+    cfg = dict(VA_MODE="rank3", VA_T=0.1, VA_NW=True, VA_WEAK_EXTRA=2)
+    st = _run(work, inp, comp, monkeypatch, **cfg)
+    plain = _lists(work)
+    assert "swap_guard" not in st and plain["m2"] == ["CN", _I, "CCN", "CCCN"]
+    (work / "submission.csv").write_bytes(before)
+    S = {"_v10_out": {"m2": {_I: 0.4, "CN": 0.1}, "m4": {_G: 0.9}}, "_v9_out": {"m1": {"CCCCCO": 1.0}},
+         "_cp_out": None, "_v11_out": {}, "_audit": {"status": "applied"}}
+    st = _run(work, inp, comp, monkeypatch, glob={"_C2_E160_STATE": S}, **cfg)
+    L, base = _lists(work), _base_lists()
+    assert L["m1"] == base["m1"] and L["m2"] == base["m2"]                    # inserted strings e160 scored: taken back
+    assert L["m4"] == plain["m4"] == ["CS", "CCS", _G, "CCCS", "CCCCS"]       # moved: the fork's own string, kept
+    assert {m: L[m] for m in L if m not in ("m1", "m2")} == {m: plain[m] for m in plain if m not in ("m1", "m2")}
+    assert st["swap_guard"] == {"changed": 3, "reverted": 2, "checked": True}
+    assert st["actions"]["swap_scored_kept"] == 2 and st["changed"] == 1
+    dec = {d["molecule_id"]: d for d in json.loads((work / "va_insert_decisions.json").read_text())}
+    assert dec["m2"]["action"] == "swap_scored_kept" and dec["m2"]["action_before_guard"] == "nw_rank2_inserted"
+    assert dec["m1"]["written"] is None and dec["m2"]["written"] is None
+    _check_invariants(work)
+
+
+def _fake_stack_parts(monkeypatch):
+    """A 3-cell stand-in base (cell 1 = 'e160'), make_swap's patch / cell / sha replaced by stubs."""
+    import make_swap as ms
+
+    nb0 = {"cells": [{"cell_type": "markdown", "source": "# base", "metadata": {}, "id": "c00"},
+                      {"cell_type": "code", "source": "E160 = 1\n", "metadata": {}, "id": "c01",
+                       "outputs": [], "execution_count": None},
+                      {"cell_type": "code", "source": "STRAT = 1\n", "metadata": {}, "id": "c02",
+                       "outputs": [], "execution_count": None}],
+            "metadata": {}, "nbformat": 4, "nbformat_minor": 5}
+    monkeypatch.setattr(mvi, "fork_notebook", lambda refresh=False, base="0527": (json.loads(json.dumps(nb0)), {}))
+    monkeypatch.setattr(ms.mr, "E160_INDEX", 1)
+    monkeypatch.setattr(ms, "patch_e160_cell", lambda src: src + "EXPORT = 1\n")
+    monkeypatch.setattr(ms, "swap_cell_source", lambda: "SWAP = 1\n")
+    return nb0
+
+
+def test_stack_swap_appends_swap_last_and_guards_the_va_cell(monkeypatch):
+    base = _fake_stack_parts(monkeypatch)
+    old_cell = mvi.cell_source(dict(mvi.DEFAULT_CFG), MODEL).replace(mvi.swap_guard_block(), "")
+    assert mvi.SWAP_GUARD_ANCHOR in old_cell and "swap guard" not in old_cell     # a VA cell built before the guard
+    nb = json.loads(json.dumps(base))
+    nb["cells"] += [{"cell_type": "code", "source": "NLC = 1\n", "metadata": {}, "id": "nlc-rerank"},
+                    {"cell_type": "code", "source": old_cell, "metadata": {}, "id": "va-insert"}]
+    nb["metadata"]["va_insert"] = {"base": "0527", "appended": 1, "edited_fork_cells": []}
+    out = mvi.stack_swap(nb)
+    ids = [c["id"] for c in out["cells"]]
+    assert ids == ["c00", "c01", "c02", "nlc-rerank", "va-insert", "c2-swap"]
+    src = [mvi._src(c) for c in out["cells"]]
+    assert src[1] == "E160 = 1\nEXPORT = 1\n" and src[0] == "# base" and src[2] == "STRAT = 1\n"
+    assert src[3] == "NLC = 1\n" and src[5] == "SWAP = 1\n"
+    assert src[4] == mvi.cell_source(dict(mvi.DEFAULT_CFG), MODEL)               # = a VA cell built with the guard
+    assert out["metadata"]["va_insert"]["edited_fork_cells"] == [1] and out["metadata"]["va_insert"]["swap_guard"]
+    assert out["metadata"]["swap"]["stacked_on"] == ["nlc-rerank", "va-insert"]
+    assert mvi._nb_cfg(out)["VA_DATASET"] == mvi.DEFAULT_CFG["VA_DATASET"]        # read from the VA cell, not the last
+    assert mvi._src(nb["cells"][4]) == old_cell                                    # input untouched
+    with pytest.raises(AssertionError):
+        mvi.stack_swap(out)                                                        # already stacked
+    bad = json.loads(json.dumps(nb))
+    bad["cells"][2]["source"] = "STRAT = 2\n"
+    with pytest.raises(AssertionError):
+        mvi.stack_swap(bad)                                                        # another base cell changed
+
