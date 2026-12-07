@@ -73,8 +73,9 @@ ARMS = {"glall": {"slug": "casmi26-0527-swap-glall", "title": "CASMI26 0527 swap
         "glpn": {"slug": "casmi26-0527-swap-glpn", "title": "CASMI26 0527 swap glpn", "minutes": 60, "ckpt": "pn",
                  "mode": "dropin"}}
 # GPU budget (docs/AGENT_RULES.md, 12-07 15:35): bank scoring jobs under 20 min -> stock vs GL-ALL only, capped passes
-BANK = {"slug": "casmi26-glft-bank", "title": "CASMI26 glft bank", "minutes": 20, "passes": ("gl_stock", "gl_all"),
-        "pass_budget_s": 420, "bank_kernel": f"{OWNER}/casmi26-0527-bank-v1", "bank_dataset": f"{OWNER}/casmi-bank-v1"}
+# 12-07 18:00: GL-ALL killed by the NP gate (section 10 of the doc); W2 wants GLACIER-ft (timsTOF fold-1 file) + stock
+BANK = {"slug": "casmi26-glft-bank", "title": "CASMI26 glft bank", "minutes": 20, "passes": ("gl_ft", "gl_stock"),
+        "pass_budget_s": 480, "bank_kernel": f"{OWNER}/casmi26-0527-bank-v1", "bank_dataset": f"{OWNER}/casmi-bank-v1"}
 
 KEEP = re.compile(r"^(submission\.csv|submission_pre_(e160|strat|overlay|c2a?)\.csv|c2_real_dryrun\.csv|"
                   r"c2a?_real_audit\.json|glft_audit\.json|glall_(swap5_)?audit\.json|e160_[a-z0-9_]+_audit\.json|000-v66ag-proof\.json|"
@@ -894,7 +895,8 @@ stg = W / 'gl_stage'
 xargs = list(stage(ice_pkg, stg, '/kaggle/input'))
 dev = '__DEVICE__'
 res = {}
-assert _glall_setup(gl_pkg, W), _GLALL['status']
+if 'gl_all' in BANK_PASSES:
+    assert _glall_setup(gl_pkg, W), _GLALL['status']
 all_items = _glall_passthrough(items_all)
 nspec_all = {it['mid']: len(it['spectra']) for it in all_items}
 prev = {m for m, n in nspec.items() if n}
@@ -982,11 +984,15 @@ def bank_scores(tag: str = "v1") -> Path:
     kc.say(f"wrote {dest.relative_to(ROOT)}: {len(df)} rows, {df.molecule_id.nunique()} molecules, scored "
            + ", ".join(f"{c} {int(df[c].notna().sum())}" for c in sc)
            + f", no key {int(df.metric_key.isna().sum())}")
+    src_ck = {"gl_ft": "glacier_timstof_fold1.pt (hukumjailer/casmi26-timstof-glacier-fold0), H1N1 inputs",
+              "gl_stock": "stock ckpt/glacier.pt (ahmedberatozer/casmi26-glacier), H1N1 inputs",
+              "gl_pn": "glacier_posneg_fold0.pt, H1N1 inputs", "gl_all": "glacier_posneg_fold0.pt, GL-ALL inputs"}
     for c in sc:                                                    # W5 --ext format: molecule_id, mkey, score
         w5 = (df[df[c].notna() & df.metric_key.notna()].rename(columns={"metric_key": "mkey", c: "score"})
               .groupby(["molecule_id", "mkey"], as_index=False).score.max())
         w5.to_parquet(dest.parent / f"glbank_{c}.parquet", index=False)
-        kc.say(f"  W5 format: glbank_{c}.parquet {len(w5)} rows")
+        kc.say(f"  W5 format: data/processed/glft/glbank_{c}.parquet {len(w5)} rows, {w5.molecule_id.nunique()} molecules "
+               f"({src_ck.get(c, c)})")
     return dest
 
 
@@ -1310,7 +1316,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if a.cmd == "bank-cpu-push":                                    # CPU parts: no GPU quota, no lease
         _, meta = swap_notebook()
-        kernels = [BANK["bank_kernel"], CKPTS["pn"]["kernel"]]
+        kernels = [BANK["bank_kernel"]] + [v["kernel"] for k, v in CKPTS.items()
+                                           if "gl_" + k in BANK["passes"] or (k == "pn" and "gl_all" in BANK["passes"])]
         datasets = [BANK["bank_dataset"], "ahmedberatozer/casmi26-glacier", "ahmedberatozer/casmi26-iceberg",
                     "metric/rdkit-2026-3-3-wheel"]
         for i in range(BANK_CPU["nparts"]):

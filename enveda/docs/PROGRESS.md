@@ -669,3 +669,16 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - It is pre-registered as bank primary 4: DreaMS W 0.5 + GLACIER-ft W 0.5, mlock q 0.5, falling back to DreaMS-only where GLACIER-ft has no score. Its free version is reported too.
   - W1 delivers GLACIER-ft bank scores for the fork's list members (data/processed/glft/) on bank landing.
   - W12 re-tasked: a compliant reproduction plan for DreaMS-GINE in our own account (finals eligibility), a full-train notebook (built, not pushed), and judging on bank v1 against the fold ensemble. GPU after the 12-12 reset unless the budget allows earlier.
+- 18:10 UTC primary 4 on the OOF pool (B3, paired 90%, 1,045 queries). It is the LEAD candidate:
+
+  | variant | all | NP (711) | pos-NP (495) | rank 1 +/- |
+  |---|---|---|---|---|
+  | DreaMS 0.5 + GLACIER-ft 0.5, mlock q 0.5 | +0.037 [+0.029, +0.046] | +0.038 [+0.027, +0.049] | +0.043 [+0.029, +0.057] | +58 / -15 |
+  | same, free | +0.039 [+0.030, +0.049] | +0.035 [+0.022, +0.048] | +0.039 | +79 / -31 |
+  | DreaMS 0.5 alone, mlock q 0.5 | +0.023 [+0.016, +0.030] | +0.018 [+0.010, +0.027] | +0.014 | |
+  | DreaMS 1 + GLACIER-ft 1, mlock q 0.5 | +0.043 [+0.032, +0.054] | +0.038 | | +86 / -32 |
+
+  - B1: +0.057 locked / +0.068 free.
+  - GLACIER-ft scores at least 2 candidates on 728 of 1,045 lists. Uncovered lists (all of negative mode) fall back to DreaMS-only, and the cell already does this.
+  - Caveat: the pool's GLACIER-ft scored only DreaMS's own top 25.
+  - Board arm casmi26-0527-swap-dreams-glft is being built by W2 with W1's GL-runner path (GLACIER-ft as an RRF voter, not inside cell 36). Not pushed before the bank verdict. Slot 5 on 12-08 goes to whichever of primary 4 / DreaMS-only passes the bank rule with the larger delta.

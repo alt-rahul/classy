@@ -24,7 +24,9 @@ Arms:
     hj_free_w05       both families at W 0.5
     hj_fwd0.5 / 0.25  DreaMS W 1, forward-MS2 W 0.5 / 0.25 (rank 1 free; _mlock50 variants)
 Pre-registered primaries (step 1 on hukumjailer's OOF pool, docs/W2_HJ_RRF.md; accepted by the coordinator 12-07):
-hj_free (the recipe), hj_dreams_w05, hj_dreams_mlock50; everything else is exploratory. Board rule (fixed before the
+hj_free (the recipe), hj_dreams_w05, hj_dreams_mlock50, and (added 12-07, before any bank data) hj_dreams_glft_w05_mlock50 = DreaMS W 0.5 + W1's
+GLACIER-ft W 0.5 (--ext glft=PATH), quantile lock q 0.5, lists without >= 2 GLACIER-ft scores DreaMS-only; its free
+version hj_dreams_glft_w05 is reported; everything else is exploratory. Board rule (fixed before the
 bank landed): delta >= +0.005 against the fork's final lists, paired 90% CI lower bound > 0, and NP-stratum 90% CI
 lower bound >= -0.005, NP = 'npq' (top quarter by NP_Score; the bank truth's np_like (n 15) and in_np (n 9) are
 reported as information only).
@@ -33,7 +35,8 @@ reported as information only).
 
 Usage::
 
-    python scripts/eval_bank_hj.py BANK_DIR HJ_SCORES [--bank v1] [--boot 5000] [--md out.md] [--out out.json]
+    python scripts/eval_bank_hj.py BANK_DIR HJ_SCORES [--ext glft=PATH] [--bank v1] [--boot 5000] [--md out.md]
+                                  [--out out.json]
 """
 from __future__ import annotations
 
@@ -135,7 +138,8 @@ def arm_lists(lists: dict, fused: dict, pick) -> dict:
     return out
 
 
-PRIMARIES = ("hj_free", "hj_dreams_w05", "hj_dreams_mlock50")
+PRIMARIES = ("hj_free", "hj_dreams_w05", "hj_dreams_mlock50", "hj_dreams_glft_w05_mlock50")
+GLFT = ("glft", ("glft",))   # W1's GLACIER-ft, an external parquet (--ext glft=PATH): one model, one family
 RULE = {"delta_min": 0.005, "ci_lo_min": 0.0, "np_ci_lo_min": -0.005}   # coordinator's bank v1 rule, fixed 12-07
 NP_CLAUSE = "npq"   # coordinator 12-07: the NP clause is carried by npq (top quarter by NP_Score), not np (n 15)
 
@@ -191,9 +195,24 @@ def decide(r: dict) -> dict:
             "pass_delta": ok_d, "pass_ci": ok_ci, "pass_np": ok_np, "board": bool(ok_d and ok_ci and ok_np)}
 
 
-def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 5000) -> dict:
+def add_ext(S: dict, name: str, path: Path) -> int:
+    """An external scorer parquet (eval_bank_all.load_ext: molecule_id, mkey / ik14 / smiles, score) as model
+    ``name`` of S, looked up by metric key (list_scores' fallback). Returns the molecules covered."""
+    E = eb.load_ext(Path(path))
+    S[name] = {m: {"#key": dict(d)} for m, d in E.items()}
+    return len(E)
+
+
+def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 5000,
+        ext: dict | None = None) -> dict:
     B = eb.load_bank(bank_dir, bank)
     S = load_scores(scores_path)
+    ext_notes = {}
+    for name, path in (ext or {}).items():
+        if Path(path).is_file():
+            ext_notes[name] = {"path": str(path), "molecules": add_ext(S, name, path)}
+        else:
+            ext_notes[name] = {"path": str(path), "missing": True}
     base = {m: B.lists[m] for m in B.mids if m in B.lists}
     res, notes = {}, {}
 
@@ -248,6 +267,18 @@ def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 500
             one5 = fuse_all(lists, elig, S, B.key, fams=((f, names),), w=(0.5,))
             arms[f"hj_{f}_w05"] = arm_lists(lists, one5, lambda m, v: v[0])
             arms[f"hj_{f}_w05_mlock50"] = lock_by(one5, lists, mg, t50)
+        if "glft" in S:   # primary 4: DreaMS W 0.5 + GLACIER-ft W 0.5 (lists GLACIER-ft does not cover: DreaMS only)
+            dg = (FAMS[0], GLFT)
+            fg = fuse_all(lists, elig, S, B.key, fams=dg, w=(0.5, 0.5))
+            notes[prefix + "glft_active_lists"] = sum(1 for m in elig if "glft" in fg[m][3]["fams"])
+            arms["hj_dreams_glft_w05"] = arm_lists(lists, fg, lambda m, v: v[0])
+            arms["hj_dreams_glft_w05_mlock50"] = lock_by(fg, lists, mg, t50)
+            arms["hj_dreams_glft_w05_mlock_x50"], _ = crossfit(fg, lists, mg, 0.5)
+            g1 = fuse_all(lists, elig, S, B.key, fams=dg, w=(1.0, 1.0))
+            arms["hj_dreams_glft"] = arm_lists(lists, g1, lambda m, v: v[0])
+            arms["hj_dreams_glft_mlock50"] = lock_by(g1, lists, mg, t50)
+            go = fuse_all(lists, elig, S, B.key, fams=(GLFT,), w=(0.5,))
+            arms["hj_glft_w05"] = arm_lists(lists, go, lambda m, v: v[0])
         half = fuse_all(lists, elig, S, B.key, w=(0.5, 0.5))
         arms["hj_free_w05"] = arm_lists(lists, half, lambda m, v: v[0])
         for wf in (0.5, 0.25):
@@ -272,7 +303,9 @@ def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 500
     for n, L in arms.items():
         res[n] = eb.judge(B, L, n_boot)
         res[n].update(judge_subsets(B, L, np_sets, n_boot))
-    notes["decision"] = {n: decide(res[n]) for n in PRIMARIES if n in res}
+    notes["ext"] = ext_notes
+    notes["decision"] = {n: (decide(res[n]) if n in res else {"board": "pending", "why": "no scores for this arm "
+                             "(an --ext file missing?)"}) for n in PRIMARIES}
     # rank-1 changes by base position of the new leader, free arm, all molecules
     pos = {}
     for m in B.mids:
@@ -309,6 +342,9 @@ def markdown(rep: dict, splits=("all", "npq", "np", "in_np", "nonweak", "weak", 
         out += ["", f"Decision rule (delta >= +0.005, 90% CI lower > 0, {NP_CLAUSE} 90% CI lower >= -0.005):", "",
                 f"| primary | delta | 90% CI | {NP_CLAUSE} n | {NP_CLAUSE} 90% CI | board |", "|---|---|---|---|---|---|"]
         for n, d in dec.items():
+            if d.get("board") == "pending":
+                out.append(f"| {n} | pending | | | | pending ({d.get('why')}) |")
+                continue
             out.append(f"| {n} | {d['delta']} | {d['ci90']} | {d['np_n']} | {d['np_ci90']} | "
                        f"{'YES' if d['board'] else 'no'} |")
     return "\n".join(out) + "\n"
@@ -322,8 +358,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--boot", type=int, default=5000)
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--md", type=Path, default=None)
+    ap.add_argument("--ext", action="append", default=[],
+                    help="NAME=PATH: an external scorer parquet (molecule_id, mkey / ik14 / smiles, score); glft = W1's "
+                         "GLACIER-ft for primary 4 (a missing file leaves its rows 'pending')")
     a = ap.parse_args(argv)
-    rep = run(a.bank_dir, a.scores, a.bank, a.boot)
+    ext = {}
+    for e in a.ext:
+        n, _, pth = e.partition("=")
+        if not n or not pth:
+            ap.error(f"--ext {e!r}: NAME=PATH")
+        ext[n] = Path(pth)
+    rep = run(a.bank_dir, a.scores, a.bank, a.boot, ext)
     out = a.out or (a.bank_dir / "bank_hj_eval.json")
     out.write_text(json.dumps(rep, indent=1))
     md = markdown(rep)
