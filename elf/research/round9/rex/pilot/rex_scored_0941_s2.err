@@ -1,0 +1,17 @@
+  t 1.3 best 227 cost-by-ladder 228 228 228 229 231 239 rep 1 0 3 2 4 5
+  t 11.1 best 227 cost-by-ladder 227 229 228 227 232 241 rep 0 2 4 1 5 3
+  t 20.4 best 227 cost-by-ladder 228 229 228 230 232 248 rep 2 1 0 4 5 3
+  t 31.3 best 227 cost-by-ladder 227 229 227 233 228 244 rep 1 4 2 5 3 0
+  t 40.5 best 227 cost-by-ladder 228 228 231 232 233 235 rep 5 3 2 4 0 1
+  t 50.2 best 227 cost-by-ladder 228 229 229 231 235 231 rep 3 5 4 2 1 0
+  t 60.6 best 227 cost-by-ladder 227 227 230 230 235 239 rep 2 0 4 3 5 1
+  t 71.2 best 227 cost-by-ladder 228 227 229 233 232 247 rep 3 2 4 0 5 1
+  t 81.1 best 227 cost-by-ladder 227 229 229 230 232 243 rep 0 4 3 2 5 1
+  t 90.1 best 227 cost-by-ladder 227 228 228 229 235 236 rep 2 0 4 3 1 5
+  t 100.8 best 227 cost-by-ladder 227 228 229 230 230 239 rep 2 4 0 3 5 1
+  t 110.9 best 227 cost-by-ladder 227 228 230 235 237 244 rep 2 0 4 3 5 1
+  t 120.2 best 227 cost-by-ladder 227 227 230 235 239 239 rep 0 2 4 1 5 3
+  t 130.3 best 227 cost-by-ladder 227 229 229 232 235 245 rep 2 4 0 5 3 1
+  t 140.8 best 227 cost-by-ladder 228 229 229 237 233 236 rep 0 4 2 3 5 1
+scored_0941 prog 227 set 227 tri 238 cand 1530 crit0 159 | prop/s 15729 U/s 15717 swap/s 1019 up/s 145 clos/s 110275(110275) rebuilds 160 sched 86 fail 58 rb 172537/4436/4435/573 rbT 48.7 deep 8164/793/793 deepT 14.8 f 14576,9969,5504,1075,99 back 58 schedT 0.14
+  rex R 6 xevery 4000 rounds 115 it/s 18403 crossings 8 recfail 0 | pUp 0.00030 0.00127 0.00564 0.01212 0.02183 0.03000 | acc 0.57 0.56 0.34 0.40 0.29 | mean cost-best 0.7 1.2 2.3 4.5 7.4 12.3 | end 228 228 230 233 231 233 | explore 38 38 of 227 | records -> scored_0941 227 -> 227

@@ -1,0 +1,16 @@
+  t 0.0 pUp 0.02000 cost 177 best 177 cand 1182 tri 179
+  t 10.0 pUp 0.01564 cost 187 best 177 cand 1294 tri 195
+  t 20.0 pUp 0.01223 cost 190 best 177 cand 1326 tri 204
+  t 30.0 pUp 0.00956 cost 185 best 177 cand 1272 tri 192
+  t 40.0 pUp 0.00748 cost 184 best 177 cand 1255 tri 190
+  t 50.0 pUp 0.00585 cost 187 best 177 cand 1300 tri 194
+  t 60.0 pUp 0.00457 cost 186 best 177 cand 1275 tri 194
+  t 70.0 pUp 0.00358 cost 183 best 177 cand 1246 tri 186
+  t 80.0 pUp 0.00280 cost 188 best 177 cand 1322 tri 195
+  t 90.0 pUp 0.00219 cost 183 best 177 cand 1254 tri 188
+  t 100.0 pUp 0.00171 cost 182 best 177 cand 1211 tri 185
+  t 110.0 pUp 0.00134 cost 183 best 177 cand 1238 tri 188
+  t 120.0 pUp 0.00105 cost 183 best 177 cand 1238 tri 186
+  t 130.0 pUp 0.00082 cost 182 best 177 cand 1218 tri 185
+  t 140.0 pUp 0.00064 cost 182 best 177 cand 1241 tri 186
+scored_0026 prog 177 set 177 tri 179 cand 1182 crit0 105 | prop/s 22698 U/s 22691 swap/s 1361 up/s 106 clos/s 133031(133031) rebuilds 146 sched 2 fail 0 rb 245252/4249/4249/613 rbT 40.1 deep 5310/667/667 deepT 14.0 f 20598,9403,3009,707,99 back 0 schedT 0.00 | explore 29 32 of 177 -> scored_0026 177 -> 177

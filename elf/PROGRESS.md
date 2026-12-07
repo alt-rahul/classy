@@ -136,6 +136,18 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   proves small windows infeasible, larger ones time out). The bottleneck is exactly one register: freeing any one of
   ~20-30 long-lived values would fit. Store unchanged. Reusable tool: `fit48.py PID --prog|--steps|--values FILE
   [--offer --tag regwall:<src>]`, `walk.py ... --chains --offer`.
+- Divisor-lattice exact exchange (theory backup, `research/round9/lattice/`, Opus): KILLED. Positive control failed on
+  6 of 6 multiplicative hard puzzles (kill rule: more than half of 10): from weak programs 21-30% above the store,
+  neither the global CP-SAT model (145-370k directed recipes after restricting additive triples to ones touching an
+  anchor; the literal spec gives 2-15M) nor an exact LNS over the same universe came within 2% (1 instruction gained
+  in total, 240 s each). Reasons: the universe built around a weak program holds only 35-70% of the stored program's
+  non-target values (the two share 0-4); multiplicative programs are additive webs over small/medium constants, not
+  divisor-lattice products (real non-target divisors are 15-20 of 40-60 values; divu.py's 62% counted targets and
+  small constants); the universe is dense even 1-2 steps out (4-13k values), so it cannot be cut to CP-SAT size
+  without becoming local (SX's failure). Pipeline sanity check passed (a degraded stored program recovers 73 -> 67
+  in 60 s). The public LNS takes 0855 from 74 to 71 in 5 s by swapping 16 values out and 13 in. ~1.3 CPU-h.
+  Code: `lat.py` (standalone; `--lns` for the exact LNS), `control.py`, `cover2.py`; raw logs `control_runs.jsonl`,
+  `control.log`, `cover2.log`. The agent's REPORT.md write was refused by the harness; not written on its behalf.
 
 ## 2. How to resume
 
