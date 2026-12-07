@@ -133,6 +133,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--k", type=float, default=10.0)
     ap.add_argument("--ws", default="0.3,0.5,1")
     ap.add_argument("--n-jobs", type=int, default=4)
+    ap.add_argument("--wtr-ws", default="0.5,1,1.5", help="WTR weights for the weak-tail section")
+    ap.add_argument("--no-weak-tail", action="store_true")
     a = ap.parse_args(argv)
 
     R = load_rrf()
@@ -233,6 +235,10 @@ def main(argv: list[str] | None = None) -> int:
                 **cnt}
     rep["rrf"] = arms
 
+    # 4. weak tail (docs/FABLE_LEVERS_1207C.md 10.3): WTR alone, NLC alone, NLC then WTR, on the weak lists
+    if not a.no_weak_tail:
+        rep["weak_tail"] = weak_tail(a, d, mids, grp, final, lm, scores, fams, key, tkey, base_rr)
+
     out = d / "w4_bank_eval.json"
     out.write_text(json.dumps(rep, indent=1, default=float) + "\n")
     f = lambda x: "  -  " if x is None else f"{x:.4f}"  # noqa: E731
@@ -252,8 +258,85 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{name:14s} {r['mrr']:7.4f} {r['delta']:+8.4f} {ci:>19s} {r['delta_nonweak']:+8.4f} "
               f"{r['improved']:3d}/{r['worsened']:<3d} {r['reordered']:5d} {r['leader_changed']:4d} "
               f"{r['leader_won']:3d} {r['leader_lost']:4d} {r['gate']:4d}")
+    for name, r in (rep.get("weak_tail") or {}).items():
+        if name == "coverage":
+            print("weak-list score coverage:", r)
+            continue
+        ci = f"[{r['delta_ci95'][0]:+.4f},{r['delta_ci95'][1]:+.4f}]"
+        print(f"{name:16s} weak n={r['n']:3d} MRR {r['mrr']:.4f} delta {r['delta']:+.4f} {ci} "
+              f"+/- {r['improved']}/{r['worsened']} changed {r['changed']} rank1 changed {r['rank1_changed']}")
     print(f"wrote {out}")
     return 0
+
+
+def weak_tail(a, d, mids, grp, final, lm, scores, fams, key, tkey, base_rr) -> dict:
+    """WTR (scripts/wtr_cell.py) alone, NLC (scripts/nlc_cell.py, its own library_max < 0.50 gate) alone, and NLC
+    then WTR, as the cells run in the scoring rerun; MRR over the weak group (the lists WTR may touch)."""
+    W = _load_cell("wtr_cell_eval", "wtr_cell.py")
+    N = _load_cell("nlc_cell_eval", "nlc_cell.py")
+    weak = [m for m in mids if grp[m] == "weak"]
+    fcache: dict = {}
+    # coverage: the share of weak-list candidates each scorer scored (cell 36 scores the post-overlay top 25)
+    cov = {}
+    for nm in sorted(scores):
+        tot = hit = 0
+        for m in weak:
+            dm = scores[nm].get(m) or {}
+            tot += len(final[m])
+            hit += sum(_finite(dm.get(s_)) for s_ in final[m])
+        cov[nm] = round(hit / max(1, tot), 3)
+    # NLC on every list its own gate admits (as the cell: library_max < NLC_LM_CAP, >= 2 candidates)
+    test_df = pd.read_parquet(a.test)
+    raw = N._nlc_raw_views(test_df)
+    cap, lam = float(N.NLC_DEFAULTS["NLC_LM_CAP"]), float(N.NLC_DEFAULTS["NLC_LAMBDA"])
+    after_nlc = {}
+    for m in mids:
+        L = final[m]
+        if lm.get(m) is None or not lm[m] < cap or len(L) < 2:
+            after_nlc[m] = L
+            continue
+        views, _, _ = N._nlc_build_positive_views(raw.get(m, []), allow_proxy=True)
+        sc = [N._nlc_score_candidate(s_, views) for s_ in L]
+        forms = [N._nlc_formula(s_, fcache) for s_ in L]
+        after_nlc[m], _ = N._nlc_rerank_full_groups(L, forms, sc, lam=lam)
+    forms_of = lambda L: W._wtr_formulas(L, fcache)  # noqa: E731
+
+    def arm(lists_in, use_wtr, w):
+        rr, changed, r1 = {}, 0, 0
+        for m in weak:
+            L0 = final[m]
+            L = lists_in[m]
+            if use_wtr and 3 <= len(L) <= 25:
+                L, _ = W._wtr_list(L, forms_of(L), m, scores, fams, a.k, w)
+            rr[m] = rr_of([key.get(s_) for s_ in L], tkey[m])
+            changed += L != L0
+            r1 += bool(L0) and L[0] != L0[0]
+        diffs = [rr[m] - base_rr[m] for m in weak]
+        return {"n": len(weak), "mrr": sum(rr.values()) / max(1, len(weak)),
+                "delta": sum(diffs) / max(1, len(weak)), "delta_ci95": boot_ci(diffs),
+                "improved": sum(x > 1e-12 for x in diffs), "worsened": sum(x < -1e-12 for x in diffs),
+                "changed": changed, "rank1_changed": r1}
+
+    out = {"coverage": cov, "NLC": arm(after_nlc, False, 0.0)}
+    for w in [float(x) for x in a.wtr_ws.split(",")]:
+        out[f"WTR@w{w:g}"] = arm(final, True, w)
+        out[f"NLC+WTR@w{w:g}"] = arm(after_nlc, True, w)
+    return out
+
+
+def _load_cell(name: str, fn: str):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / fn)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _finite(x) -> bool:
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        return False
+    return v == v and v not in (float("inf"), float("-inf"))
 
 
 if __name__ == "__main__":

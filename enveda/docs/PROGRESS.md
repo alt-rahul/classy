@@ -358,3 +358,9 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
     - B = A + VA-NW at the selected placement, plus gated extras.
   - New lever (the weak tail holds answers): a rank-1-locked, same-formula reorder of weak ranks 2-25 by the fork's six scorers. The RRF agent is building it; it goes to the board on 12-09 if NLC >= 0.529.
   - Correction to the doc: VA-PC was already killed offline, so it is dropped from the 12-09 list.
+- 13:20 UTC WTR (weak-tail reorder) cell built and tested (17 tests), not pushed. Notebook dist/kaggle/wtr/casmi26-0527-nlc-wtr.ipynb: fork + NLC (byte-identical) + WTR.
+  - It runs after NLC and fuses NLC's order with the two scorer families by RRF (K = 10, W = 1). It acts only inside same-formula blocks of the fork's weak group, with rank 1 locked; lists with library_max >= 0.825 are skipped. It fails closed.
+  - Main risk: the fork's scorers run on the post-overlay top 25, while weak lists are the restored pre-overlay lists, so scorer coverage there is unknown. The bank eval will report NLC alone, WTR alone and NLC then WTR on weak-like lists.
+  - Gate for the board (12-09): NLC >= 0.529, and bank coverage adequate.
+- E4 non-weak notebook built (dist/kaggle/va_insert/nw_v4_noweak_e4/), not pushed; gate h_nw >= 2.
+- The NLC + VA-NW stack (casmi26-0527-va-nw-nlc) is chained behind the v4-noweak pair; expected complete by about 18:00 UTC.
