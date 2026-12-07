@@ -457,3 +457,5 @@ Site tpu:
 - 2026-12-07 03:43:45 UTC STOP file found, fleet loop exits
 - 2026-12-07 03:46:24 UTC push elf-t01 FAILED: Maximum batch TPU session count of 1 reached.
 - 2026-12-07 03:46:39 UTC fleet loop started (pid 16084)
+- 2026-12-07 04:11:44 UTC fleet code changed, re-exec
+- 2026-12-07 04:11:44 UTC fleet loop started (pid 16084)

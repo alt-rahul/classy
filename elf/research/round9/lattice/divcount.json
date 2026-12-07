@@ -1,0 +1,4342 @@
+[
+{
+"id": "scored_0045",
+"fam": "shared",
+"ndiv": 604,
+"len": 151,
+"vals": 151,
+"isdiv": 39,
+"targets": 32,
+"digits": 13
+},
+{
+"id": "scored_0969",
+"fam": "shared",
+"ndiv": 642,
+"len": 141,
+"vals": 141,
+"isdiv": 39,
+"targets": 29,
+"digits": 14
+},
+{
+"id": "scored_0879",
+"fam": "multiplicative",
+"ndiv": 507,
+"len": 96,
+"vals": 96,
+"isdiv": 40,
+"targets": 29,
+"digits": 12
+},
+{
+"id": "scored_0407",
+"fam": "shared",
+"ndiv": 933,
+"len": 149,
+"vals": 149,
+"isdiv": 47,
+"targets": 32,
+"digits": 13
+},
+{
+"id": "scored_0458",
+"fam": "shared",
+"ndiv": 799,
+"len": 137,
+"vals": 137,
+"isdiv": 44,
+"targets": 30,
+"digits": 14
+},
+{
+"id": "scored_0335",
+"fam": "shared",
+"ndiv": 3574,
+"len": 173,
+"vals": 173,
+"isdiv": 65,
+"targets": 32,
+"digits": 15
+},
+{
+"id": "scored_0440",
+"fam": "shared",
+"ndiv": 860,
+"len": 171,
+"vals": 171,
+"isdiv": 40,
+"targets": 32,
+"digits": 15
+},
+{
+"id": "scored_0632",
+"fam": "shared",
+"ndiv": 2199,
+"len": 170,
+"vals": 170,
+"isdiv": 63,
+"targets": 31,
+"digits": 16
+},
+{
+"id": "scored_0336",
+"fam": "shared",
+"ndiv": 2082,
+"len": 143,
+"vals": 143,
+"isdiv": 53,
+"targets": 32,
+"digits": 13
+},
+{
+"id": "scored_0078",
+"fam": "multiplicative",
+"ndiv": 834,
+"len": 98,
+"vals": 98,
+"isdiv": 45,
+"targets": 31,
+"digits": 10
+},
+{
+"id": "scored_0891",
+"fam": "multiplicative",
+"ndiv": 644,
+"len": 101,
+"vals": 101,
+"isdiv": 43,
+"targets": 32,
+"digits": 12
+},
+{
+"id": "scored_0872",
+"fam": "multiplicative",
+"ndiv": 620,
+"len": 97,
+"vals": 97,
+"isdiv": 42,
+"targets": 31,
+"digits": 11
+},
+{
+"id": "scored_0351",
+"fam": "shared",
+"ndiv": 1354,
+"len": 144,
+"vals": 144,
+"isdiv": 54,
+"targets": 32,
+"digits": 14
+},
+{
+"id": "scored_0497",
+"fam": "shared",
+"ndiv": 789,
+"len": 162,
+"vals": 162,
+"isdiv": 47,
+"targets": 30,
+"digits": 15
+},
+{
+"id": "scored_0694",
+"fam": "shared",
+"ndiv": 9563,
+"len": 145,
+"vals": 145,
+"isdiv": 58,
+"targets": 31,
+"digits": 16
+},
+{
+"id": "scored_0325",
+"fam": "multiplicative",
+"ndiv": 631,
+"len": 100,
+"vals": 100,
+"isdiv": 45,
+"targets": 29,
+"digits": 15
+},
+{
+"id": "scored_0039",
+"fam": "shared",
+"ndiv": 658,
+"len": 102,
+"vals": 102,
+"isdiv": 40,
+"targets": 30,
+"digits": 11
+},
+{
+"id": "scored_0118",
+"fam": "shared",
+"ndiv": 4496,
+"len": 95,
+"vals": 95,
+"isdiv": 54,
+"targets": 28,
+"digits": 17
+},
+{
+"id": "scored_0062",
+"fam": "shared",
+"ndiv": 1041,
+"len": 139,
+"vals": 139,
+"isdiv": 49,
+"targets": 28,
+"digits": 15
+},
+{
+"id": "scored_0739",
+"fam": "shared",
+"ndiv": 1097,
+"len": 139,
+"vals": 139,
+"isdiv": 58,
+"targets": 30,
+"digits": 12
+},
+{
+"id": "scored_0640",
+"fam": "shared",
+"ndiv": 813,
+"len": 187,
+"vals": 187,
+"isdiv": 39,
+"targets": 28,
+"digits": 18
+},
+{
+"id": "scored_0580",
+"fam": "shared",
+"ndiv": 1956,
+"len": 205,
+"vals": 205,
+"isdiv": 61,
+"targets": 31,
+"digits": 18
+},
+{
+"id": "scored_0963",
+"fam": "shared",
+"ndiv": 1217,
+"len": 108,
+"vals": 108,
+"isdiv": 53,
+"targets": 29,
+"digits": 17
+},
+{
+"id": "scored_0592",
+"fam": "shared",
+"ndiv": 1192,
+"len": 186,
+"vals": 186,
+"isdiv": 43,
+"targets": 28,
+"digits": 18
+},
+{
+"id": "scored_0287",
+"fam": "shared",
+"ndiv": 1466,
+"len": 176,
+"vals": 176,
+"isdiv": 60,
+"targets": 32,
+"digits": 17
+},
+{
+"id": "scored_0757",
+"fam": "shared",
+"ndiv": 1573,
+"len": 118,
+"vals": 118,
+"isdiv": 49,
+"targets": 31,
+"digits": 15
+},
+{
+"id": "scored_0574",
+"fam": "multiplicative",
+"ndiv": 862,
+"len": 93,
+"vals": 93,
+"isdiv": 48,
+"targets": 30,
+"digits": 12
+},
+{
+"id": "scored_0132",
+"fam": "shared",
+"ndiv": 2662,
+"len": 91,
+"vals": 91,
+"isdiv": 56,
+"targets": 28,
+"digits": 17
+},
+{
+"id": "scored_0563",
+"fam": "multiplicative",
+"ndiv": 772,
+"len": 95,
+"vals": 95,
+"isdiv": 57,
+"targets": 29,
+"digits": 13
+},
+{
+"id": "scored_0558",
+"fam": "shared",
+"ndiv": 4015,
+"len": 104,
+"vals": 104,
+"isdiv": 63,
+"targets": 30,
+"digits": 17
+},
+{
+"id": "scored_0624",
+"fam": "shared",
+"ndiv": 1441,
+"len": 99,
+"vals": 99,
+"isdiv": 51,
+"targets": 29,
+"digits": 17
+},
+{
+"id": "scored_0993",
+"fam": "shared",
+"ndiv": 4350,
+"len": 195,
+"vals": 195,
+"isdiv": 52,
+"targets": 30,
+"digits": 18
+},
+{
+"id": "scored_0270",
+"fam": "multiplicative",
+"ndiv": 630,
+"len": 105,
+"vals": 105,
+"isdiv": 49,
+"targets": 32,
+"digits": 14
+},
+{
+"id": "scored_0494",
+"fam": "shared",
+"ndiv": 3018,
+"len": 199,
+"vals": 199,
+"isdiv": 57,
+"targets": 32,
+"digits": 18
+},
+{
+"id": "scored_0164",
+"fam": "shared",
+"ndiv": 4155,
+"len": 108,
+"vals": 108,
+"isdiv": 67,
+"targets": 30,
+"digits": 17
+},
+{
+"id": "scored_0889",
+"fam": "shared",
+"ndiv": 835,
+"len": 97,
+"vals": 97,
+"isdiv": 54,
+"targets": 30,
+"digits": 12
+},
+{
+"id": "scored_0662",
+"fam": "shared",
+"ndiv": 1079,
+"len": 154,
+"vals": 154,
+"isdiv": 43,
+"targets": 29,
+"digits": 15
+},
+{
+"id": "scored_0160",
+"fam": "shared",
+"ndiv": 928,
+"len": 172,
+"vals": 172,
+"isdiv": 46,
+"targets": 28,
+"digits": 18
+},
+{
+"id": "scored_0488",
+"fam": "shared",
+"ndiv": 2422,
+"len": 121,
+"vals": 121,
+"isdiv": 68,
+"targets": 32,
+"digits": 17
+},
+{
+"id": "scored_0939",
+"fam": "shared",
+"ndiv": 3257,
+"len": 207,
+"vals": 207,
+"isdiv": 49,
+"targets": 32,
+"digits": 18
+},
+{
+"id": "scored_0516",
+"fam": "shared",
+"ndiv": 1420,
+"len": 141,
+"vals": 141,
+"isdiv": 48,
+"targets": 31,
+"digits": 15
+},
+{
+"id": "scored_0999",
+"fam": "multiplicative",
+"ndiv": 1281,
+"len": 95,
+"vals": 95,
+"isdiv": 60,
+"targets": 29,
+"digits": 15
+},
+{
+"id": "scored_0225",
+"fam": "multiplicative",
+"ndiv": 679,
+"len": 97,
+"vals": 97,
+"isdiv": 48,
+"targets": 30,
+"digits": 12
+},
+{
+"id": "scored_0319",
+"fam": "shared",
+"ndiv": 1122,
+"len": 200,
+"vals": 200,
+"isdiv": 48,
+"targets": 31,
+"digits": 18
+},
+{
+"id": "scored_0991",
+"fam": "shared",
+"ndiv": 2604,
+"len": 157,
+"vals": 157,
+"isdiv": 48,
+"targets": 29,
+"digits": 15
+},
+{
+"id": "scored_0827",
+"fam": "shared",
+"ndiv": 1518,
+"len": 167,
+"vals": 167,
+"isdiv": 55,
+"targets": 32,
+"digits": 17
+},
+{
+"id": "scored_0601",
+"fam": "shared",
+"ndiv": 689,
+"len": 106,
+"vals": 106,
+"isdiv": 44,
+"targets": 29,
+"digits": 14
+},
+{
+"id": "scored_0235",
+"fam": "shared",
+"ndiv": 991,
+"len": 184,
+"vals": 184,
+"isdiv": 42,
+"targets": 30,
+"digits": 18
+},
+{
+"id": "scored_0543",
+"fam": "multiplicative",
+"ndiv": 631,
+"len": 89,
+"vals": 89,
+"isdiv": 46,
+"targets": 30,
+"digits": 10
+},
+{
+"id": "scored_0198",
+"fam": "shared",
+"ndiv": 2105,
+"len": 190,
+"vals": 190,
+"isdiv": 50,
+"targets": 30,
+"digits": 18
+},
+{
+"id": "scored_0048",
+"fam": "shared",
+"ndiv": 1290,
+"len": 129,
+"vals": 129,
+"isdiv": 42,
+"targets": 30,
+"digits": 13
+},
+{
+"id": "scored_0830",
+"fam": "multiplicative",
+"ndiv": 1793,
+"len": 91,
+"vals": 91,
+"isdiv": 55,
+"targets": 28,
+"digits": 15
+},
+{
+"id": "scored_0110",
+"fam": "shared",
+"ndiv": 1007,
+"len": 152,
+"vals": 152,
+"isdiv": 44,
+"targets": 28,
+"digits": 15
+},
+{
+"id": "scored_0899",
+"fam": "shared",
+"ndiv": 925,
+"len": 196,
+"vals": 196,
+"isdiv": 53,
+"targets": 32,
+"digits": 18
+},
+{
+"id": "scored_0240",
+"fam": "shared",
+"ndiv": 2846,
+"len": 100,
+"vals": 100,
+"isdiv": 65,
+"targets": 30,
+"digits": 17
+},
+{
+"id": "scored_0199",
+"fam": "multiplicative",
+"ndiv": 636,
+"len": 88,
+"vals": 88,
+"isdiv": 39,
+"targets": 28,
+"digits": 12
+},
+{
+"id": "scored_0373",
+"fam": "shared",
+"ndiv": 734,
+"len": 193,
+"vals": 193,
+"isdiv": 40,
+"targets": 30,
+"digits": 18
+},
+{
+"id": "scored_0148",
+"fam": "shared",
+"ndiv": 1049,
+"len": 157,
+"vals": 157,
+"isdiv": 52,
+"targets": 29,
+"digits": 15
+},
+{
+"id": "scored_0374",
+"fam": "shared",
+"ndiv": 1593,
+"len": 193,
+"vals": 193,
+"isdiv": 47,
+"targets": 32,
+"digits": 18
+},
+{
+"id": "scored_0170",
+"fam": "shared",
+"ndiv": 1589,
+"len": 200,
+"vals": 200,
+"isdiv": 53,
+"targets": 32,
+"digits": 18
+},
+{
+"id": "scored_0622",
+"fam": "shared",
+"ndiv": 1570,
+"len": 154,
+"vals": 154,
+"isdiv": 52,
+"targets": 30,
+"digits": 15
+},
+{
+"id": "scored_0337",
+"fam": "shared",
+"ndiv": 5864,
+"len": 107,
+"vals": 107,
+"isdiv": 65,
+"targets": 32,
+"digits": 16
+},
+{
+"id": "scored_0328",
+"fam": "shared",
+"ndiv": 4203,
+"len": 197,
+"vals": 197,
+"isdiv": 68,
+"targets": 32,
+"digits": 18
+},
+{
+"id": "scored_0138",
+"fam": "multiplicative",
+"ndiv": 806,
+"len": 86,
+"vals": 86,
+"isdiv": 42,
+"targets": 29,
+"digits": 10
+},
+{
+"id": "scored_0268",
+"fam": "shared",
+"ndiv": 1014,
+"len": 183,
+"vals": 183,
+"isdiv": 46,
+"targets": 29,
+"digits": 18
+},
+{
+"id": "scored_0079",
+"fam": "shared",
+"ndiv": 4724,
+"len": 128,
+"vals": 128,
+"isdiv": 67,
+"targets": 32,
+"digits": 18
+},
+{
+"id": "scored_0505",
+"fam": "shared",
+"ndiv": 1840,
+"len": 103,
+"vals": 103,
+"isdiv": 56,
+"targets": 28,
+"digits": 17
+},
+{
+"id": "scored_0254",
+"fam": "shared",
+"ndiv": 1567,
+"len": 200,
+"vals": 200,
+"isdiv": 48,
+"targets": 32,
+"digits": 18
+},
+{
+"id": "scored_0424",
+"fam": "shared",
+"ndiv": 767,
+"len": 193,
+"vals": 193,
+"isdiv": 49,
+"targets": 31,
+"digits": 18
+},
+{
+"id": "scored_0203",
+"fam": "shared",
+"ndiv": 1975,
+"len": 188,
+"vals": 188,
+"isdiv": 52,
+"targets": 29,
+"digits": 18
+},
+{
+"id": "scored_0618",
+"fam": "shared",
+"ndiv": 932,
+"len": 97,
+"vals": 97,
+"isdiv": 48,
+"targets": 28,
+"digits": 13
+},
+{
+"id": "scored_0205",
+"fam": "shared",
+"ndiv": 2053,
+"len": 117,
+"vals": 117,
+"isdiv": 60,
+"targets": 31,
+"digits": 16
+},
+{
+"id": "scored_0265",
+"fam": "shared",
+"ndiv": 1496,
+"len": 175,
+"vals": 175,
+"isdiv": 47,
+"targets": 29,
+"digits": 18
+},
+{
+"id": "scored_0429",
+"fam": "multiplicative",
+"ndiv": 846,
+"len": 101,
+"vals": 101,
+"isdiv": 50,
+"targets": 32,
+"digits": 13
+},
+{
+"id": "scored_0864",
+"fam": "shared",
+"ndiv": 995,
+"len": 167,
+"vals": 167,
+"isdiv": 42,
+"targets": 28,
+"digits": 18
+},
+{
+"id": "scored_0251",
+"fam": "shared",
+"ndiv": 1348,
+"len": 191,
+"vals": 191,
+"isdiv": 48,
+"targets": 31,
+"digits": 18
+},
+{
+"id": "scored_0236",
+"fam": "shared",
+"ndiv": 780,
+"len": 100,
+"vals": 100,
+"isdiv": 43,
+"targets": 28,
+"digits": 14
+},
+{
+"id": "scored_0652",
+"fam": "multiplicative",
+"ndiv": 1237,
+"len": 87,
+"vals": 87,
+"isdiv": 52,
+"targets": 31,
+"digits": 11
+},
+{
+"id": "scored_0428",
+"fam": "shared",
+"ndiv": 972,
+"len": 186,
+"vals": 186,
+"isdiv": 47,
+"targets": 31,
+"digits": 18
+},
+{
+"id": "scored_0625",
+"fam": "multiplicative",
+"ndiv": 1166,
+"len": 86,
+"vals": 86,
+"isdiv": 46,
+"targets": 28,
+"digits": 12
+},
+{
+"id": "scored_0666",
+"fam": "shared",
+"ndiv": 1408,
+"len": 138,
+"vals": 138,
+"isdiv": 46,
+"targets": 30,
+"digits": 12
+},
+{
+"id": "scored_0752",
+"fam": "multiplicative",
+"ndiv": 859,
+"len": 87,
+"vals": 87,
+"isdiv": 45,
+"targets": 29,
+"digits": 12
+},
+{
+"id": "scored_0815",
+"fam": "shared",
+"ndiv": 2527,
+"len": 186,
+"vals": 186,
+"isdiv": 54,
+"targets": 29,
+"digits": 18
+},
+{
+"id": "scored_0761",
+"fam": "multiplicative",
+"ndiv": 627,
+"len": 87,
+"vals": 87,
+"isdiv": 49,
+"targets": 31,
+"digits": 11
+},
+{
+"id": "scored_0188",
+"fam": "multiplicative",
+"ndiv": 603,
+"len": 87,
+"vals": 87,
+"isdiv": 46,
+"targets": 30,
+"digits": 10
+},
+{
+"id": "scored_0391",
+"fam": "shared",
+"ndiv": 1006,
+"len": 183,
+"vals": 183,
+"isdiv": 46,
+"targets": 29,
+"digits": 18
+},
+{
+"id": "scored_0463",
+"fam": "shared",
+"ndiv": 1363,
+"len": 95,
+"vals": 95,
+"isdiv": 55,
+"targets": 31,
+"digits": 12
+},
+{
+"id": "scored_0476",
+"fam": "shared",
+"ndiv": 1193,
+"len": 190,
+"vals": 190,
+"isdiv": 51,
+"targets": 32,
+"digits": 18
+},
+{
+"id": "scored_0713",
+"fam": "multiplicative",
+"ndiv": 1518,
+"len": 90,
+"vals": 90,
+"isdiv": 40,
+"targets": 30,
+"digits": 11
+},
+{
+"id": "scored_0135",
+"fam": "multiplicative",
+"ndiv": 673,
+"len": 85,
+"vals": 85,
+"isdiv": 40,
+"targets": 30,
+"digits": 12
+},
+{
+"id": "scored_0052",
+"fam": "multiplicative",
+"ndiv": 1603,
+"len": 97,
+"vals": 97,
+"isdiv": 59,
+"targets": 31,
+"digits": 13
+},
+{
+"id": "scored_0131",
+"fam": "multiplicative",
+"ndiv": 1235,
+"len": 87,
+"vals": 87,
+"isdiv": 48,
+"targets": 30,
+"digits": 12
+},
+{
+"id": "scored_0223",
+"fam": "shared",
+"ndiv": 1294,
+"len": 185,
+"vals": 185,
+"isdiv": 48,
+"targets": 31,
+"digits": 18
+},
+{
+"id": "scored_0243",
+"fam": "shared",
+"ndiv": 4158,
+"len": 102,
+"vals": 102,
+"isdiv": 60,
+"targets": 30,
+"digits": 17
+},
+{
+"id": "scored_0226",
+"fam": "shared",
+"ndiv": 1786,
+"len": 107,
+"vals": 107,
+"isdiv": 53,
+"targets": 28,
+"digits": 14
+},
+{
+"id": "scored_0462",
+"fam": "shared",
+"ndiv": 1535,
+"len": 104,
+"vals": 104,
+"isdiv": 62,
+"targets": 29,
+"digits": 14
+},
+{
+"id": "scored_0978",
+"fam": "shared",
+"ndiv": 551,
+"len": 93,
+"vals": 93,
+"isdiv": 50,
+"targets": 30,
+"digits": 11
+},
+{
+"id": "scored_0347",
+"fam": "shared",
+"ndiv": 1746,
+"len": 94,
+"vals": 94,
+"isdiv": 57,
+"targets": 28,
+"digits": 17
+},
+{
+"id": "scored_0085",
+"fam": "multiplicative",
+"ndiv": 866,
+"len": 85,
+"vals": 85,
+"isdiv": 42,
+"targets": 31,
+"digits": 12
+},
+{
+"id": "scored_0817",
+"fam": "shared",
+"ndiv": 623,
+"len": 151,
+"vals": 151,
+"isdiv": 43,
+"targets": 28,
+"digits": 15
+},
+{
+"id": "scored_0947",
+"fam": "multiplicative",
+"ndiv": 609,
+"len": 83,
+"vals": 83,
+"isdiv": 40,
+"targets": 30,
+"digits": 11
+},
+{
+"id": "scored_0006",
+"fam": "multiplicative",
+"ndiv": 1877,
+"len": 107,
+"vals": 107,
+"isdiv": 61,
+"targets": 32,
+"digits": 16
+},
+{
+"id": "scored_0080",
+"fam": "shared",
+"ndiv": 1046,
+"len": 139,
+"vals": 139,
+"isdiv": 50,
+"targets": 30,
+"digits": 12
+},
+{
+"id": "scored_0172",
+"fam": "shared",
+"ndiv": 2429,
+"len": 147,
+"vals": 147,
+"isdiv": 60,
+"targets": 28,
+"digits": 15
+},
+{
+"id": "scored_0967",
+"fam": "shared",
+"ndiv": 1508,
+"len": 95,
+"vals": 95,
+"isdiv": 52,
+"targets": 28,
+"digits": 13
+},
+{
+"id": "scored_0547",
+"fam": "shared",
+"ndiv": 1118,
+"len": 97,
+"vals": 97,
+"isdiv": 56,
+"targets": 30,
+"digits": 15
+},
+{
+"id": "scored_0591",
+"fam": "shared",
+"ndiv": 747,
+"len": 111,
+"vals": 111,
+"isdiv": 59,
+"targets": 31,
+"digits": 15
+},
+{
+"id": "scored_0332",
+"fam": "shared",
+"ndiv": 1109,
+"len": 132,
+"vals": 132,
+"isdiv": 44,
+"targets": 28,
+"digits": 16
+},
+{
+"id": "scored_0871",
+"fam": "shared",
+"ndiv": 1106,
+"len": 99,
+"vals": 99,
+"isdiv": 47,
+"targets": 28,
+"digits": 13
+},
+{
+"id": "scored_0434",
+"fam": "shared",
+"ndiv": 841,
+"len": 96,
+"vals": 96,
+"isdiv": 56,
+"targets": 29,
+"digits": 13
+},
+{
+"id": "scored_0474",
+"fam": "multiplicative",
+"ndiv": 501,
+"len": 79,
+"vals": 79,
+"isdiv": 43,
+"targets": 28,
+"digits": 11
+},
+{
+"id": "scored_0895",
+"fam": "shared",
+"ndiv": 1409,
+"len": 106,
+"vals": 106,
+"isdiv": 58,
+"targets": 29,
+"digits": 15
+},
+{
+"id": "scored_0360",
+"fam": "shared",
+"ndiv": 1046,
+"len": 114,
+"vals": 114,
+"isdiv": 60,
+"targets": 32,
+"digits": 14
+},
+{
+"id": "scored_0816",
+"fam": "multiplicative",
+"ndiv": 1786,
+"len": 94,
+"vals": 94,
+"isdiv": 66,
+"targets": 30,
+"digits": 13
+},
+{
+"id": "scored_0404",
+"fam": "multiplicative",
+"ndiv": 821,
+"len": 94,
+"vals": 94,
+"isdiv": 49,
+"targets": 32,
+"digits": 12
+},
+{
+"id": "scored_0615",
+"fam": "shared",
+"ndiv": 674,
+"len": 100,
+"vals": 100,
+"isdiv": 50,
+"targets": 30,
+"digits": 13
+},
+{
+"id": "scored_0081",
+"fam": "shared",
+"ndiv": 1073,
+"len": 110,
+"vals": 110,
+"isdiv": 63,
+"targets": 29,
+"digits": 15
+},
+{
+"id": "scored_0367",
+"fam": "shared",
+"ndiv": 1458,
+"len": 106,
+"vals": 106,
+"isdiv": 50,
+"targets": 30,
+"digits": 14
+},
+{
+"id": "scored_0975",
+"fam": "shared",
+"ndiv": 1880,
+"len": 102,
+"vals": 102,
+"isdiv": 59,
+"targets": 32,
+"digits": 17
+},
+{
+"id": "scored_0924",
+"fam": "shared",
+"ndiv": 1427,
+"len": 101,
+"vals": 101,
+"isdiv": 64,
+"targets": 32,
+"digits": 15
+},
+{
+"id": "scored_0467",
+"fam": "multiplicative",
+"ndiv": 693,
+"len": 85,
+"vals": 85,
+"isdiv": 44,
+"targets": 31,
+"digits": 9
+},
+{
+"id": "scored_0142",
+"fam": "shared",
+"ndiv": 824,
+"len": 105,
+"vals": 105,
+"isdiv": 53,
+"targets": 28,
+"digits": 12
+},
+{
+"id": "scored_0835",
+"fam": "shared",
+"ndiv": 2111,
+"len": 98,
+"vals": 98,
+"isdiv": 58,
+"targets": 28,
+"digits": 14
+},
+{
+"id": "scored_0343",
+"fam": "shared",
+"ndiv": 1076,
+"len": 99,
+"vals": 99,
+"isdiv": 58,
+"targets": 28,
+"digits": 13
+},
+{
+"id": "scored_0749",
+"fam": "shared",
+"ndiv": 1060,
+"len": 81,
+"vals": 81,
+"isdiv": 40,
+"targets": 28,
+"digits": 11
+},
+{
+"id": "scored_0549",
+"fam": "shared",
+"ndiv": 1034,
+"len": 101,
+"vals": 101,
+"isdiv": 48,
+"targets": 29,
+"digits": 15
+},
+{
+"id": "scored_0187",
+"fam": "multiplicative",
+"ndiv": 1035,
+"len": 85,
+"vals": 85,
+"isdiv": 55,
+"targets": 31,
+"digits": 12
+},
+{
+"id": "scored_0259",
+"fam": "multiplicative",
+"ndiv": 2309,
+"len": 98,
+"vals": 98,
+"isdiv": 57,
+"targets": 32,
+"digits": 14
+},
+{
+"id": "scored_0686",
+"fam": "multiplicative",
+"ndiv": 1186,
+"len": 85,
+"vals": 85,
+"isdiv": 44,
+"targets": 29,
+"digits": 12
+},
+{
+"id": "scored_0831",
+"fam": "multiplicative",
+"ndiv": 1109,
+"len": 83,
+"vals": 83,
+"isdiv": 51,
+"targets": 30,
+"digits": 12
+},
+{
+"id": "scored_0783",
+"fam": "shared",
+"ndiv": 1030,
+"len": 100,
+"vals": 100,
+"isdiv": 50,
+"targets": 30,
+"digits": 12
+},
+{
+"id": "scored_0274",
+"fam": "shared",
+"ndiv": 1026,
+"len": 129,
+"vals": 129,
+"isdiv": 62,
+"targets": 32,
+"digits": 17
+},
+{
+"id": "scored_0267",
+"fam": "shared",
+"ndiv": 2390,
+"len": 103,
+"vals": 103,
+"isdiv": 66,
+"targets": 32,
+"digits": 16
+},
+{
+"id": "scored_0329",
+"fam": "shared",
+"ndiv": 4037,
+"len": 110,
+"vals": 110,
+"isdiv": 54,
+"targets": 30,
+"digits": 15
+},
+{
+"id": "scored_0430",
+"fam": "multiplicative",
+"ndiv": 634,
+"len": 81,
+"vals": 81,
+"isdiv": 49,
+"targets": 29,
+"digits": 11
+},
+{
+"id": "scored_0297",
+"fam": "shared",
+"ndiv": 5045,
+"len": 110,
+"vals": 110,
+"isdiv": 63,
+"targets": 31,
+"digits": 13
+},
+{
+"id": "scored_0743",
+"fam": "multiplicative",
+"ndiv": 1876,
+"len": 93,
+"vals": 93,
+"isdiv": 64,
+"targets": 32,
+"digits": 11
+},
+{
+"id": "scored_0602",
+"fam": "multiplicative",
+"ndiv": 1759,
+"len": 91,
+"vals": 91,
+"isdiv": 65,
+"targets": 29,
+"digits": 14
+},
+{
+"id": "scored_0533",
+"fam": "shared",
+"ndiv": 765,
+"len": 102,
+"vals": 102,
+"isdiv": 43,
+"targets": 30,
+"digits": 14
+},
+{
+"id": "scored_0510",
+"fam": "multiplicative",
+"ndiv": 528,
+"len": 81,
+"vals": 81,
+"isdiv": 38,
+"targets": 28,
+"digits": 10
+},
+{
+"id": "scored_0562",
+"fam": "multiplicative",
+"ndiv": 1087,
+"len": 82,
+"vals": 82,
+"isdiv": 49,
+"targets": 30,
+"digits": 10
+},
+{
+"id": "scored_0825",
+"fam": "shared",
+"ndiv": 1122,
+"len": 108,
+"vals": 108,
+"isdiv": 50,
+"targets": 31,
+"digits": 14
+},
+{
+"id": "scored_0888",
+"fam": "shared",
+"ndiv": 1760,
+"len": 111,
+"vals": 111,
+"isdiv": 52,
+"targets": 31,
+"digits": 15
+},
+{
+"id": "scored_0153",
+"fam": "multiplicative",
+"ndiv": 1076,
+"len": 91,
+"vals": 91,
+"isdiv": 55,
+"targets": 28,
+"digits": 14
+},
+{
+"id": "scored_0821",
+"fam": "multiplicative",
+"ndiv": 2712,
+"len": 89,
+"vals": 89,
+"isdiv": 57,
+"targets": 31,
+"digits": 10
+},
+{
+"id": "scored_0256",
+"fam": "multiplicative",
+"ndiv": 485,
+"len": 77,
+"vals": 77,
+"isdiv": 34,
+"targets": 28,
+"digits": 9
+},
+{
+"id": "scored_0456",
+"fam": "shared",
+"ndiv": 2111,
+"len": 102,
+"vals": 102,
+"isdiv": 63,
+"targets": 30,
+"digits": 16
+},
+{
+"id": "scored_0246",
+"fam": "shared",
+"ndiv": 755,
+"len": 108,
+"vals": 108,
+"isdiv": 45,
+"targets": 28,
+"digits": 17
+},
+{
+"id": "scored_0178",
+"fam": "multiplicative",
+"ndiv": 5636,
+"len": 97,
+"vals": 97,
+"isdiv": 57,
+"targets": 32,
+"digits": 14
+},
+{
+"id": "scored_0377",
+"fam": "multiplicative",
+"ndiv": 959,
+"len": 80,
+"vals": 80,
+"isdiv": 42,
+"targets": 30,
+"digits": 12
+},
+{
+"id": "scored_0546",
+"fam": "shared",
+"ndiv": 954,
+"len": 137,
+"vals": 137,
+"isdiv": 45,
+"targets": 30,
+"digits": 12
+},
+{
+"id": "scored_0152",
+"fam": "shared",
+"ndiv": 1835,
+"len": 103,
+"vals": 103,
+"isdiv": 51,
+"targets": 32,
+"digits": 16
+},
+{
+"id": "scored_0787",
+"fam": "shared",
+"ndiv": 1966,
+"len": 89,
+"vals": 89,
+"isdiv": 50,
+"targets": 28,
+"digits": 14
+},
+{
+"id": "scored_0758",
+"fam": "shared",
+"ndiv": 734,
+"len": 97,
+"vals": 97,
+"isdiv": 42,
+"targets": 28,
+"digits": 11
+},
+{
+"id": "scored_0071",
+"fam": "shared",
+"ndiv": 1828,
+"len": 101,
+"vals": 101,
+"isdiv": 47,
+"targets": 31,
+"digits": 13
+},
+{
+"id": "scored_0459",
+"fam": "multiplicative",
+"ndiv": 632,
+"len": 78,
+"vals": 78,
+"isdiv": 39,
+"targets": 29,
+"digits": 9
+},
+{
+"id": "scored_0512",
+"fam": "shared",
+"ndiv": 2362,
+"len": 117,
+"vals": 117,
+"isdiv": 67,
+"targets": 32,
+"digits": 17
+},
+{
+"id": "scored_0210",
+"fam": "multiplicative",
+"ndiv": 518,
+"len": 82,
+"vals": 82,
+"isdiv": 48,
+"targets": 32,
+"digits": 10
+},
+{
+"id": "scored_0220",
+"fam": "shared",
+"ndiv": 781,
+"len": 99,
+"vals": 99,
+"isdiv": 54,
+"targets": 31,
+"digits": 13
+},
+{
+"id": "scored_0641",
+"fam": "shared",
+"ndiv": 1991,
+"len": 102,
+"vals": 102,
+"isdiv": 51,
+"targets": 31,
+"digits": 15
+},
+{
+"id": "scored_0785",
+"fam": "shared",
+"ndiv": 1149,
+"len": 94,
+"vals": 94,
+"isdiv": 54,
+"targets": 29,
+"digits": 13
+},
+{
+"id": "scored_0973",
+"fam": "shared",
+"ndiv": 558,
+"len": 96,
+"vals": 96,
+"isdiv": 52,
+"targets": 29,
+"digits": 12
+},
+{
+"id": "scored_0642",
+"fam": "shared",
+"ndiv": 506,
+"len": 108,
+"vals": 108,
+"isdiv": 43,
+"targets": 31,
+"digits": 13
+},
+{
+"id": "scored_0586",
+"fam": "multiplicative",
+"ndiv": 724,
+"len": 78,
+"vals": 78,
+"isdiv": 41,
+"targets": 30,
+"digits": 10
+},
+{
+"id": "scored_0304",
+"fam": "shared",
+"ndiv": 3327,
+"len": 119,
+"vals": 119,
+"isdiv": 71,
+"targets": 32,
+"digits": 18
+},
+{
+"id": "scored_0202",
+"fam": "shared",
+"ndiv": 1751,
+"len": 108,
+"vals": 108,
+"isdiv": 59,
+"targets": 32,
+"digits": 16
+},
+{
+"id": "scored_0943",
+"fam": "multiplicative",
+"ndiv": 631,
+"len": 81,
+"vals": 81,
+"isdiv": 41,
+"targets": 28,
+"digits": 10
+},
+{
+"id": "scored_0435",
+"fam": "shared",
+"ndiv": 2141,
+"len": 115,
+"vals": 115,
+"isdiv": 61,
+"targets": 29,
+"digits": 18
+},
+{
+"id": "scored_0669",
+"fam": "shared",
+"ndiv": 3058,
+"len": 107,
+"vals": 107,
+"isdiv": 72,
+"targets": 32,
+"digits": 18
+},
+{
+"id": "scored_0649",
+"fam": "shared",
+"ndiv": 861,
+"len": 106,
+"vals": 106,
+"isdiv": 49,
+"targets": 32,
+"digits": 11
+},
+{
+"id": "scored_0778",
+"fam": "shared",
+"ndiv": 2105,
+"len": 109,
+"vals": 109,
+"isdiv": 58,
+"targets": 30,
+"digits": 16
+},
+{
+"id": "scored_0927",
+"fam": "shared",
+"ndiv": 3679,
+"len": 115,
+"vals": 115,
+"isdiv": 65,
+"targets": 31,
+"digits": 16
+},
+{
+"id": "scored_0097",
+"fam": "multiplicative",
+"ndiv": 1146,
+"len": 86,
+"vals": 86,
+"isdiv": 53,
+"targets": 30,
+"digits": 10
+},
+{
+"id": "scored_0769",
+"fam": "shared",
+"ndiv": 3236,
+"len": 95,
+"vals": 95,
+"isdiv": 60,
+"targets": 30,
+"digits": 17
+},
+{
+"id": "scored_0008",
+"fam": "shared",
+"ndiv": 2436,
+"len": 102,
+"vals": 102,
+"isdiv": 60,
+"targets": 28,
+"digits": 17
+},
+{
+"id": "scored_0716",
+"fam": "shared",
+"ndiv": 701,
+"len": 105,
+"vals": 105,
+"isdiv": 38,
+"targets": 32,
+"digits": 14
+},
+{
+"id": "scored_0607",
+"fam": "shared",
+"ndiv": 1282,
+"len": 102,
+"vals": 102,
+"isdiv": 58,
+"targets": 28,
+"digits": 14
+},
+{
+"id": "scored_0737",
+"fam": "shared",
+"ndiv": 1010,
+"len": 101,
+"vals": 101,
+"isdiv": 52,
+"targets": 30,
+"digits": 13
+},
+{
+"id": "scored_0539",
+"fam": "shared",
+"ndiv": 870,
+"len": 83,
+"vals": 83,
+"isdiv": 50,
+"targets": 28,
+"digits": 11
+},
+{
+"id": "scored_0064",
+"fam": "shared",
+"ndiv": 1639,
+"len": 107,
+"vals": 107,
+"isdiv": 62,
+"targets": 32,
+"digits": 15
+},
+{
+"id": "scored_0311",
+"fam": "multiplicative",
+"ndiv": 560,
+"len": 96,
+"vals": 96,
+"isdiv": 51,
+"targets": 32,
+"digits": 16
+},
+{
+"id": "scored_0811",
+"fam": "multiplicative",
+"ndiv": 462,
+"len": 78,
+"vals": 78,
+"isdiv": 39,
+"targets": 28,
+"digits": 9
+},
+{
+"id": "scored_0247",
+"fam": "shared",
+"ndiv": 1568,
+"len": 104,
+"vals": 104,
+"isdiv": 52,
+"targets": 28,
+"digits": 17
+},
+{
+"id": "scored_0501",
+"fam": "shared",
+"ndiv": 5995,
+"len": 107,
+"vals": 107,
+"isdiv": 56,
+"targets": 29,
+"digits": 18
+},
+{
+"id": "scored_0471",
+"fam": "shared",
+"ndiv": 1237,
+"len": 89,
+"vals": 89,
+"isdiv": 47,
+"targets": 28,
+"digits": 14
+},
+{
+"id": "scored_0077",
+"fam": "shared",
+"ndiv": 1456,
+"len": 95,
+"vals": 95,
+"isdiv": 61,
+"targets": 30,
+"digits": 15
+},
+{
+"id": "scored_0812",
+"fam": "shared",
+"ndiv": 2056,
+"len": 92,
+"vals": 92,
+"isdiv": 46,
+"targets": 28,
+"digits": 12
+},
+{
+"id": "scored_0295",
+"fam": "shared",
+"ndiv": 3829,
+"len": 106,
+"vals": 106,
+"isdiv": 57,
+"targets": 31,
+"digits": 16
+},
+{
+"id": "scored_0479",
+"fam": "shared",
+"ndiv": 1773,
+"len": 104,
+"vals": 104,
+"isdiv": 57,
+"targets": 32,
+"digits": 14
+},
+{
+"id": "scored_0436",
+"fam": "multiplicative",
+"ndiv": 2936,
+"len": 105,
+"vals": 105,
+"isdiv": 65,
+"targets": 32,
+"digits": 16
+},
+{
+"id": "scored_0704",
+"fam": "shared",
+"ndiv": 741,
+"len": 107,
+"vals": 107,
+"isdiv": 57,
+"targets": 31,
+"digits": 14
+},
+{
+"id": "scored_0266",
+"fam": "shared",
+"ndiv": 2011,
+"len": 99,
+"vals": 99,
+"isdiv": 57,
+"targets": 28,
+"digits": 14
+},
+{
+"id": "scored_0101",
+"fam": "shared",
+"ndiv": 1417,
+"len": 108,
+"vals": 108,
+"isdiv": 56,
+"targets": 32,
+"digits": 13
+},
+{
+"id": "scored_0708",
+"fam": "shared",
+"ndiv": 1165,
+"len": 140,
+"vals": 140,
+"isdiv": 56,
+"targets": 31,
+"digits": 12
+},
+{
+"id": "scored_0653",
+"fam": "shared",
+"ndiv": 1898,
+"len": 128,
+"vals": 128,
+"isdiv": 67,
+"targets": 32,
+"digits": 16
+},
+{
+"id": "scored_0984",
+"fam": "shared",
+"ndiv": 1069,
+"len": 113,
+"vals": 113,
+"isdiv": 55,
+"targets": 30,
+"digits": 15
+},
+{
+"id": "scored_0260",
+"fam": "multiplicative",
+"ndiv": 1075,
+"len": 81,
+"vals": 81,
+"isdiv": 51,
+"targets": 32,
+"digits": 11
+},
+{
+"id": "scored_0684",
+"fam": "multiplicative",
+"ndiv": 3521,
+"len": 93,
+"vals": 93,
+"isdiv": 66,
+"targets": 30,
+"digits": 15
+},
+{
+"id": "scored_0589",
+"fam": "multiplicative",
+"ndiv": 593,
+"len": 77,
+"vals": 77,
+"isdiv": 48,
+"targets": 28,
+"digits": 10
+},
+{
+"id": "scored_0710",
+"fam": "shared",
+"ndiv": 4811,
+"len": 100,
+"vals": 100,
+"isdiv": 59,
+"targets": 29,
+"digits": 14
+},
+{
+"id": "scored_0372",
+"fam": "shared",
+"ndiv": 1853,
+"len": 100,
+"vals": 100,
+"isdiv": 53,
+"targets": 29,
+"digits": 14
+},
+{
+"id": "scored_0449",
+"fam": "multiplicative",
+"ndiv": 1174,
+"len": 84,
+"vals": 84,
+"isdiv": 47,
+"targets": 29,
+"digits": 12
+},
+{
+"id": "scored_0746",
+"fam": "shared",
+"ndiv": 1821,
+"len": 112,
+"vals": 112,
+"isdiv": 62,
+"targets": 31,
+"digits": 17
+},
+{
+"id": "scored_0767",
+"fam": "shared",
+"ndiv": 1453,
+"len": 100,
+"vals": 100,
+"isdiv": 56,
+"targets": 28,
+"digits": 13
+},
+{
+"id": "scored_0406",
+"fam": "shared",
+"ndiv": 5199,
+"len": 111,
+"vals": 111,
+"isdiv": 68,
+"targets": 31,
+"digits": 16
+},
+{
+"id": "scored_0379",
+"fam": "shared",
+"ndiv": 2972,
+"len": 103,
+"vals": 103,
+"isdiv": 49,
+"targets": 32,
+"digits": 13
+},
+{
+"id": "scored_0451",
+"fam": "shared",
+"ndiv": 1258,
+"len": 104,
+"vals": 104,
+"isdiv": 50,
+"targets": 31,
+"digits": 14
+},
+{
+"id": "scored_0214",
+"fam": "shared",
+"ndiv": 2471,
+"len": 123,
+"vals": 123,
+"isdiv": 71,
+"targets": 31,
+"digits": 18
+},
+{
+"id": "scored_0657",
+"fam": "multiplicative",
+"ndiv": 478,
+"len": 87,
+"vals": 87,
+"isdiv": 48,
+"targets": 31,
+"digits": 10
+},
+{
+"id": "scored_0169",
+"fam": "multiplicative",
+"ndiv": 887,
+"len": 92,
+"vals": 92,
+"isdiv": 57,
+"targets": 31,
+"digits": 12
+},
+{
+"id": "scored_0127",
+"fam": "multiplicative",
+"ndiv": 1701,
+"len": 95,
+"vals": 95,
+"isdiv": 54,
+"targets": 32,
+"digits": 17
+},
+{
+"id": "scored_0213",
+"fam": "multiplicative",
+"ndiv": 764,
+"len": 94,
+"vals": 94,
+"isdiv": 45,
+"targets": 30,
+"digits": 17
+},
+{
+"id": "scored_0575",
+"fam": "multiplicative",
+"ndiv": 8763,
+"len": 100,
+"vals": 100,
+"isdiv": 60,
+"targets": 30,
+"digits": 18
+},
+{
+"id": "scored_0674",
+"fam": "multiplicative",
+"ndiv": 1021,
+"len": 101,
+"vals": 101,
+"isdiv": 53,
+"targets": 29,
+"digits": 17
+},
+{
+"id": "scored_0904",
+"fam": "multiplicative",
+"ndiv": 3183,
+"len": 106,
+"vals": 106,
+"isdiv": 71,
+"targets": 32,
+"digits": 18
+},
+{
+"id": "scored_0509",
+"fam": "shared",
+"ndiv": 1473,
+"len": 114,
+"vals": 114,
+"isdiv": 63,
+"targets": 31,
+"digits": 14
+},
+{
+"id": "scored_0726",
+"fam": "shared",
+"ndiv": 1692,
+"len": 139,
+"vals": 139,
+"isdiv": 51,
+"targets": 29,
+"digits": 12
+},
+{
+"id": "scored_0949",
+"fam": "multiplicative",
+"ndiv": 824,
+"len": 78,
+"vals": 78,
+"isdiv": 44,
+"targets": 32,
+"digits": 9
+},
+{
+"id": "scored_0503",
+"fam": "multiplicative",
+"ndiv": 533,
+"len": 76,
+"vals": 76,
+"isdiv": 40,
+"targets": 28,
+"digits": 11
+},
+{
+"id": "scored_0960",
+"fam": "shared",
+"ndiv": 2743,
+"len": 107,
+"vals": 107,
+"isdiv": 59,
+"targets": 31,
+"digits": 13
+},
+{
+"id": "scored_0116",
+"fam": "multiplicative",
+"ndiv": 1441,
+"len": 80,
+"vals": 80,
+"isdiv": 55,
+"targets": 28,
+"digits": 12
+},
+{
+"id": "scored_0852",
+"fam": "shared",
+"ndiv": 1127,
+"len": 115,
+"vals": 115,
+"isdiv": 48,
+"targets": 29,
+"digits": 18
+},
+{
+"id": "scored_0886",
+"fam": "shared",
+"ndiv": 4491,
+"len": 116,
+"vals": 116,
+"isdiv": 66,
+"targets": 32,
+"digits": 17
+},
+{
+"id": "scored_0018",
+"fam": "shared",
+"ndiv": 1211,
+"len": 108,
+"vals": 108,
+"isdiv": 69,
+"targets": 30,
+"digits": 13
+},
+{
+"id": "scored_0147",
+"fam": "multiplicative",
+"ndiv": 2331,
+"len": 87,
+"vals": 87,
+"isdiv": 58,
+"targets": 32,
+"digits": 12
+},
+{
+"id": "scored_0316",
+"fam": "shared",
+"ndiv": 1354,
+"len": 99,
+"vals": 99,
+"isdiv": 52,
+"targets": 28,
+"digits": 15
+},
+{
+"id": "scored_0735",
+"fam": "shared",
+"ndiv": 1432,
+"len": 97,
+"vals": 97,
+"isdiv": 60,
+"targets": 31,
+"digits": 16
+},
+{
+"id": "scored_0806",
+"fam": "multiplicative",
+"ndiv": 982,
+"len": 81,
+"vals": 81,
+"isdiv": 44,
+"targets": 28,
+"digits": 11
+},
+{
+"id": "scored_0070",
+"fam": "shared",
+"ndiv": 3542,
+"len": 113,
+"vals": 113,
+"isdiv": 60,
+"targets": 29,
+"digits": 18
+},
+{
+"id": "scored_0919",
+"fam": "shared",
+"ndiv": 2220,
+"len": 117,
+"vals": 117,
+"isdiv": 71,
+"targets": 32,
+"digits": 18
+},
+{
+"id": "scored_0156",
+"fam": "shared",
+"ndiv": 2737,
+"len": 108,
+"vals": 108,
+"isdiv": 61,
+"targets": 29,
+"digits": 15
+},
+{
+"id": "scored_0750",
+"fam": "shared",
+"ndiv": 2882,
+"len": 99,
+"vals": 99,
+"isdiv": 61,
+"targets": 30,
+"digits": 15
+},
+{
+"id": "scored_0184",
+"fam": "shared",
+"ndiv": 1416,
+"len": 110,
+"vals": 110,
+"isdiv": 63,
+"targets": 32,
+"digits": 15
+},
+{
+"id": "scored_0495",
+"fam": "multiplicative",
+"ndiv": 500,
+"len": 94,
+"vals": 94,
+"isdiv": 52,
+"targets": 31,
+"digits": 14
+},
+{
+"id": "scored_0197",
+"fam": "shared",
+"ndiv": 2310,
+"len": 104,
+"vals": 104,
+"isdiv": 59,
+"targets": 31,
+"digits": 13
+},
+{
+"id": "scored_0025",
+"fam": "shared",
+"ndiv": 4405,
+"len": 114,
+"vals": 114,
+"isdiv": 70,
+"targets": 31,
+"digits": 14
+},
+{
+"id": "scored_0099",
+"fam": "shared",
+"ndiv": 1543,
+"len": 118,
+"vals": 118,
+"isdiv": 65,
+"targets": 31,
+"digits": 17
+},
+{
+"id": "scored_0486",
+"fam": "shared",
+"ndiv": 2852,
+"len": 95,
+"vals": 95,
+"isdiv": 55,
+"targets": 28,
+"digits": 15
+},
+{
+"id": "scored_0453",
+"fam": "shared",
+"ndiv": 2983,
+"len": 106,
+"vals": 106,
+"isdiv": 65,
+"targets": 32,
+"digits": 18
+},
+{
+"id": "scored_0524",
+"fam": "shared",
+"ndiv": 1057,
+"len": 106,
+"vals": 106,
+"isdiv": 53,
+"targets": 31,
+"digits": 17
+},
+{
+"id": "scored_0385",
+"fam": "shared",
+"ndiv": 12040,
+"len": 109,
+"vals": 109,
+"isdiv": 62,
+"targets": 28,
+"digits": 18
+},
+{
+"id": "scored_0561",
+"fam": "multiplicative",
+"ndiv": 2198,
+"len": 88,
+"vals": 88,
+"isdiv": 57,
+"targets": 32,
+"digits": 12
+},
+{
+"id": "scored_0804",
+"fam": "shared",
+"ndiv": 1727,
+"len": 100,
+"vals": 100,
+"isdiv": 57,
+"targets": 32,
+"digits": 11
+},
+{
+"id": "scored_0073",
+"fam": "shared",
+"ndiv": 3106,
+"len": 108,
+"vals": 108,
+"isdiv": 59,
+"targets": 31,
+"digits": 14
+},
+{
+"id": "scored_0228",
+"fam": "shared",
+"ndiv": 2032,
+"len": 100,
+"vals": 100,
+"isdiv": 54,
+"targets": 29,
+"digits": 18
+},
+{
+"id": "scored_0525",
+"fam": "shared",
+"ndiv": 2381,
+"len": 98,
+"vals": 98,
+"isdiv": 54,
+"targets": 28,
+"digits": 14
+},
+{
+"id": "scored_0278",
+"fam": "multiplicative",
+"ndiv": 467,
+"len": 74,
+"vals": 74,
+"isdiv": 41,
+"targets": 28,
+"digits": 11
+},
+{
+"id": "scored_0390",
+"fam": "multiplicative",
+"ndiv": 999,
+"len": 89,
+"vals": 89,
+"isdiv": 45,
+"targets": 29,
+"digits": 13
+},
+{
+"id": "scored_0341",
+"fam": "shared",
+"ndiv": 2256,
+"len": 112,
+"vals": 112,
+"isdiv": 62,
+"targets": 32,
+"digits": 14
+},
+{
+"id": "scored_0022",
+"fam": "shared",
+"ndiv": 3704,
+"len": 100,
+"vals": 100,
+"isdiv": 69,
+"targets": 31,
+"digits": 16
+},
+{
+"id": "scored_0966",
+"fam": "multiplicative",
+"ndiv": 561,
+"len": 78,
+"vals": 78,
+"isdiv": 49,
+"targets": 30,
+"digits": 10
+},
+{
+"id": "scored_0423",
+"fam": "multiplicative",
+"ndiv": 1042,
+"len": 82,
+"vals": 82,
+"isdiv": 51,
+"targets": 28,
+"digits": 12
+},
+{
+"id": "scored_0326",
+"fam": "shared",
+"ndiv": 1897,
+"len": 120,
+"vals": 120,
+"isdiv": 62,
+"targets": 31,
+"digits": 15
+},
+{
+"id": "scored_0648",
+"fam": "multiplicative",
+"ndiv": 1753,
+"len": 89,
+"vals": 89,
+"isdiv": 51,
+"targets": 30,
+"digits": 13
+},
+{
+"id": "scored_0366",
+"fam": "shared",
+"ndiv": 1235,
+"len": 104,
+"vals": 104,
+"isdiv": 58,
+"targets": 30,
+"digits": 13
+},
+{
+"id": "scored_0072",
+"fam": "shared",
+"ndiv": 9319,
+"len": 99,
+"vals": 99,
+"isdiv": 60,
+"targets": 28,
+"digits": 17
+},
+{
+"id": "scored_0569",
+"fam": "shared",
+"ndiv": 5160,
+"len": 110,
+"vals": 110,
+"isdiv": 64,
+"targets": 29,
+"digits": 18
+},
+{
+"id": "scored_0035",
+"fam": "shared",
+"ndiv": 1901,
+"len": 99,
+"vals": 99,
+"isdiv": 69,
+"targets": 30,
+"digits": 14
+},
+{
+"id": "scored_0577",
+"fam": "shared",
+"ndiv": 2792,
+"len": 115,
+"vals": 115,
+"isdiv": 60,
+"targets": 31,
+"digits": 18
+},
+{
+"id": "scored_0961",
+"fam": "shared",
+"ndiv": 999,
+"len": 101,
+"vals": 101,
+"isdiv": 46,
+"targets": 28,
+"digits": 15
+},
+{
+"id": "scored_0741",
+"fam": "shared",
+"ndiv": 671,
+"len": 113,
+"vals": 113,
+"isdiv": 53,
+"targets": 32,
+"digits": 14
+},
+{
+"id": "scored_0760",
+"fam": "shared",
+"ndiv": 1036,
+"len": 97,
+"vals": 97,
+"isdiv": 56,
+"targets": 29,
+"digits": 15
+},
+{
+"id": "scored_0418",
+"fam": "shared",
+"ndiv": 1582,
+"len": 107,
+"vals": 107,
+"isdiv": 61,
+"targets": 31,
+"digits": 13
+},
+{
+"id": "scored_0171",
+"fam": "shared",
+"ndiv": 1441,
+"len": 107,
+"vals": 107,
+"isdiv": 54,
+"targets": 30,
+"digits": 14
+},
+{
+"id": "scored_0309",
+"fam": "shared",
+"ndiv": 7139,
+"len": 108,
+"vals": 108,
+"isdiv": 68,
+"targets": 31,
+"digits": 16
+},
+{
+"id": "scored_0177",
+"fam": "shared",
+"ndiv": 7078,
+"len": 103,
+"vals": 103,
+"isdiv": 65,
+"targets": 30,
+"digits": 18
+},
+{
+"id": "scored_0683",
+"fam": "shared",
+"ndiv": 1561,
+"len": 116,
+"vals": 116,
+"isdiv": 59,
+"targets": 30,
+"digits": 15
+},
+{
+"id": "scored_0779",
+"fam": "shared",
+"ndiv": 1955,
+"len": 111,
+"vals": 111,
+"isdiv": 55,
+"targets": 28,
+"digits": 17
+},
+{
+"id": "scored_0732",
+"fam": "shared",
+"ndiv": 1888,
+"len": 106,
+"vals": 106,
+"isdiv": 65,
+"targets": 31,
+"digits": 13
+},
+{
+"id": "scored_0420",
+"fam": "shared",
+"ndiv": 3403,
+"len": 119,
+"vals": 119,
+"isdiv": 57,
+"targets": 31,
+"digits": 16
+},
+{
+"id": "scored_0339",
+"fam": "multiplicative",
+"ndiv": 812,
+"len": 82,
+"vals": 82,
+"isdiv": 52,
+"targets": 32,
+"digits": 10
+},
+{
+"id": "scored_0598",
+"fam": "multiplicative",
+"ndiv": 662,
+"len": 74,
+"vals": 74,
+"isdiv": 46,
+"targets": 28,
+"digits": 10
+},
+{
+"id": "scored_0356",
+"fam": "multiplicative",
+"ndiv": 532,
+"len": 76,
+"vals": 76,
+"isdiv": 43,
+"targets": 32,
+"digits": 11
+},
+{
+"id": "scored_0219",
+"fam": "shared",
+"ndiv": 912,
+"len": 106,
+"vals": 106,
+"isdiv": 55,
+"targets": 31,
+"digits": 14
+},
+{
+"id": "scored_0588",
+"fam": "shared",
+"ndiv": 1032,
+"len": 126,
+"vals": 126,
+"isdiv": 48,
+"targets": 28,
+"digits": 12
+},
+{
+"id": "scored_0361",
+"fam": "shared",
+"ndiv": 3760,
+"len": 125,
+"vals": 125,
+"isdiv": 64,
+"targets": 32,
+"digits": 18
+},
+{
+"id": "scored_0772",
+"fam": "shared",
+"ndiv": 1030,
+"len": 105,
+"vals": 105,
+"isdiv": 59,
+"targets": 31,
+"digits": 13
+},
+{
+"id": "scored_0823",
+"fam": "shared",
+"ndiv": 1714,
+"len": 121,
+"vals": 121,
+"isdiv": 58,
+"targets": 32,
+"digits": 17
+},
+{
+"id": "scored_0529",
+"fam": "shared",
+"ndiv": 1111,
+"len": 113,
+"vals": 113,
+"isdiv": 52,
+"targets": 30,
+"digits": 18
+},
+{
+"id": "scored_0659",
+"fam": "multiplicative",
+"ndiv": 742,
+"len": 78,
+"vals": 78,
+"isdiv": 48,
+"targets": 32,
+"digits": 10
+},
+{
+"id": "scored_0809",
+"fam": "shared",
+"ndiv": 3191,
+"len": 107,
+"vals": 107,
+"isdiv": 57,
+"targets": 31,
+"digits": 16
+},
+{
+"id": "scored_0176",
+"fam": "shared",
+"ndiv": 1052,
+"len": 97,
+"vals": 97,
+"isdiv": 51,
+"targets": 28,
+"digits": 13
+},
+{
+"id": "scored_0032",
+"fam": "shared",
+"ndiv": 1447,
+"len": 97,
+"vals": 97,
+"isdiv": 54,
+"targets": 29,
+"digits": 13
+},
+{
+"id": "scored_0646",
+"fam": "shared",
+"ndiv": 1383,
+"len": 121,
+"vals": 121,
+"isdiv": 56,
+"targets": 32,
+"digits": 17
+},
+{
+"id": "scored_0668",
+"fam": "shared",
+"ndiv": 1323,
+"len": 99,
+"vals": 99,
+"isdiv": 57,
+"targets": 28,
+"digits": 15
+},
+{
+"id": "scored_0392",
+"fam": "shared",
+"ndiv": 2489,
+"len": 93,
+"vals": 93,
+"isdiv": 55,
+"targets": 28,
+"digits": 15
+},
+{
+"id": "scored_0616",
+"fam": "shared",
+"ndiv": 2991,
+"len": 111,
+"vals": 111,
+"isdiv": 52,
+"targets": 28,
+"digits": 18
+},
+{
+"id": "scored_0987",
+"fam": "shared",
+"ndiv": 10425,
+"len": 104,
+"vals": 104,
+"isdiv": 71,
+"targets": 28,
+"digits": 17
+},
+{
+"id": "scored_0506",
+"fam": "shared",
+"ndiv": 1176,
+"len": 103,
+"vals": 103,
+"isdiv": 57,
+"targets": 31,
+"digits": 13
+},
+{
+"id": "scored_0768",
+"fam": "multiplicative",
+"ndiv": 741,
+"len": 92,
+"vals": 92,
+"isdiv": 45,
+"targets": 29,
+"digits": 16
+},
+{
+"id": "scored_0623",
+"fam": "multiplicative",
+"ndiv": 555,
+"len": 71,
+"vals": 71,
+"isdiv": 47,
+"targets": 29,
+"digits": 10
+},
+{
+"id": "scored_0841",
+"fam": "shared",
+"ndiv": 2500,
+"len": 114,
+"vals": 114,
+"isdiv": 56,
+"targets": 30,
+"digits": 18
+},
+{
+"id": "scored_0519",
+"fam": "multiplicative",
+"ndiv": 721,
+"len": 81,
+"vals": 81,
+"isdiv": 55,
+"targets": 32,
+"digits": 10
+},
+{
+"id": "scored_0431",
+"fam": "multiplicative",
+"ndiv": 953,
+"len": 75,
+"vals": 75,
+"isdiv": 38,
+"targets": 28,
+"digits": 11
+},
+{
+"id": "scored_0180",
+"fam": "multiplicative",
+"ndiv": 569,
+"len": 77,
+"vals": 77,
+"isdiv": 45,
+"targets": 32,
+"digits": 10
+},
+{
+"id": "scored_0245",
+"fam": "shared",
+"ndiv": 641,
+"len": 101,
+"vals": 101,
+"isdiv": 57,
+"targets": 32,
+"digits": 11
+},
+{
+"id": "scored_0192",
+"fam": "shared",
+"ndiv": 3191,
+"len": 111,
+"vals": 111,
+"isdiv": 69,
+"targets": 31,
+"digits": 17
+},
+{
+"id": "scored_0354",
+"fam": "shared",
+"ndiv": 1845,
+"len": 114,
+"vals": 114,
+"isdiv": 57,
+"targets": 31,
+"digits": 17
+},
+{
+"id": "scored_0995",
+"fam": "shared",
+"ndiv": 1502,
+"len": 115,
+"vals": 115,
+"isdiv": 56,
+"targets": 32,
+"digits": 16
+},
+{
+"id": "scored_0955",
+"fam": "multiplicative",
+"ndiv": 943,
+"len": 77,
+"vals": 77,
+"isdiv": 47,
+"targets": 32,
+"digits": 9
+},
+{
+"id": "scored_0532",
+"fam": "multiplicative",
+"ndiv": 768,
+"len": 72,
+"vals": 72,
+"isdiv": 51,
+"targets": 31,
+"digits": 10
+},
+{
+"id": "scored_0753",
+"fam": "multiplicative",
+"ndiv": 1325,
+"len": 83,
+"vals": 83,
+"isdiv": 50,
+"targets": 29,
+"digits": 12
+},
+{
+"id": "scored_0907",
+"fam": "shared",
+"ndiv": 2598,
+"len": 103,
+"vals": 103,
+"isdiv": 54,
+"targets": 32,
+"digits": 14
+},
+{
+"id": "scored_0567",
+"fam": "multiplicative",
+"ndiv": 3496,
+"len": 95,
+"vals": 95,
+"isdiv": 57,
+"targets": 30,
+"digits": 15
+},
+{
+"id": "scored_0330",
+"fam": "shared",
+"ndiv": 8419,
+"len": 117,
+"vals": 117,
+"isdiv": 69,
+"targets": 30,
+"digits": 18
+},
+{
+"id": "scored_0298",
+"fam": "shared",
+"ndiv": 1190,
+"len": 88,
+"vals": 88,
+"isdiv": 56,
+"targets": 29,
+"digits": 11
+},
+{
+"id": "scored_0395",
+"fam": "multiplicative",
+"ndiv": 381,
+"len": 79,
+"vals": 79,
+"isdiv": 50,
+"targets": 32,
+"digits": 9
+},
+{
+"id": "scored_0717",
+"fam": "shared",
+"ndiv": 1060,
+"len": 105,
+"vals": 105,
+"isdiv": 57,
+"targets": 32,
+"digits": 13
+},
+{
+"id": "scored_0358",
+"fam": "shared",
+"ndiv": 2098,
+"len": 114,
+"vals": 114,
+"isdiv": 49,
+"targets": 29,
+"digits": 17
+},
+{
+"id": "scored_0595",
+"fam": "shared",
+"ndiv": 714,
+"len": 93,
+"vals": 93,
+"isdiv": 47,
+"targets": 28,
+"digits": 13
+},
+{
+"id": "scored_0930",
+"fam": "multiplicative",
+"ndiv": 723,
+"len": 76,
+"vals": 76,
+"isdiv": 49,
+"targets": 31,
+"digits": 10
+},
+{
+"id": "scored_0747",
+"fam": "shared",
+"ndiv": 780,
+"len": 138,
+"vals": 138,
+"isdiv": 49,
+"targets": 31,
+"digits": 12
+},
+{
+"id": "scored_0522",
+"fam": "multiplicative",
+"ndiv": 499,
+"len": 80,
+"vals": 80,
+"isdiv": 40,
+"targets": 28,
+"digits": 15
+},
+{
+"id": "scored_0305",
+"fam": "shared",
+"ndiv": 1917,
+"len": 117,
+"vals": 117,
+"isdiv": 53,
+"targets": 31,
+"digits": 18
+},
+{
+"id": "scored_0414",
+"fam": "shared",
+"ndiv": 1632,
+"len": 103,
+"vals": 103,
+"isdiv": 59,
+"targets": 32,
+"digits": 15
+},
+{
+"id": "scored_0881",
+"fam": "multiplicative",
+"ndiv": 2799,
+"len": 78,
+"vals": 78,
+"isdiv": 48,
+"targets": 30,
+"digits": 12
+},
+{
+"id": "scored_0933",
+"fam": "shared",
+"ndiv": 2948,
+"len": 110,
+"vals": 110,
+"isdiv": 63,
+"targets": 28,
+"digits": 17
+},
+{
+"id": "scored_0469",
+"fam": "multiplicative",
+"ndiv": 586,
+"len": 78,
+"vals": 78,
+"isdiv": 43,
+"targets": 28,
+"digits": 10
+},
+{
+"id": "scored_0884",
+"fam": "shared",
+"ndiv": 1291,
+"len": 96,
+"vals": 96,
+"isdiv": 55,
+"targets": 32,
+"digits": 13
+},
+{
+"id": "scored_0144",
+"fam": "shared",
+"ndiv": 1093,
+"len": 104,
+"vals": 104,
+"isdiv": 57,
+"targets": 32,
+"digits": 11
+},
+{
+"id": "scored_0284",
+"fam": "shared",
+"ndiv": 2849,
+"len": 115,
+"vals": 115,
+"isdiv": 68,
+"targets": 32,
+"digits": 15
+},
+{
+"id": "scored_0890",
+"fam": "multiplicative",
+"ndiv": 946,
+"len": 80,
+"vals": 80,
+"isdiv": 48,
+"targets": 28,
+"digits": 13
+},
+{
+"id": "scored_0805",
+"fam": "shared",
+"ndiv": 1531,
+"len": 108,
+"vals": 108,
+"isdiv": 57,
+"targets": 28,
+"digits": 18
+},
+{
+"id": "scored_0125",
+"fam": "shared",
+"ndiv": 3933,
+"len": 95,
+"vals": 95,
+"isdiv": 62,
+"targets": 29,
+"digits": 14
+},
+{
+"id": "scored_0707",
+"fam": "multiplicative",
+"ndiv": 736,
+"len": 79,
+"vals": 79,
+"isdiv": 48,
+"targets": 32,
+"digits": 9
+},
+{
+"id": "scored_0553",
+"fam": "shared",
+"ndiv": 1972,
+"len": 123,
+"vals": 123,
+"isdiv": 68,
+"targets": 31,
+"digits": 18
+},
+{
+"id": "scored_0102",
+"fam": "shared",
+"ndiv": 3014,
+"len": 112,
+"vals": 112,
+"isdiv": 58,
+"targets": 28,
+"digits": 17
+},
+{
+"id": "scored_0302",
+"fam": "shared",
+"ndiv": 2365,
+"len": 115,
+"vals": 115,
+"isdiv": 52,
+"targets": 28,
+"digits": 18
+},
+{
+"id": "scored_0555",
+"fam": "shared",
+"ndiv": 2518,
+"len": 103,
+"vals": 103,
+"isdiv": 69,
+"targets": 30,
+"digits": 15
+},
+{
+"id": "scored_0627",
+"fam": "shared",
+"ndiv": 1378,
+"len": 107,
+"vals": 107,
+"isdiv": 62,
+"targets": 31,
+"digits": 16
+},
+{
+"id": "scored_0792",
+"fam": "shared",
+"ndiv": 1607,
+"len": 107,
+"vals": 107,
+"isdiv": 62,
+"targets": 31,
+"digits": 16
+},
+{
+"id": "scored_0186",
+"fam": "shared",
+"ndiv": 1631,
+"len": 107,
+"vals": 107,
+"isdiv": 58,
+"targets": 30,
+"digits": 17
+},
+{
+"id": "scored_0770",
+"fam": "shared",
+"ndiv": 5438,
+"len": 109,
+"vals": 109,
+"isdiv": 67,
+"targets": 29,
+"digits": 17
+},
+{
+"id": "scored_0665",
+"fam": "multiplicative",
+"ndiv": 828,
+"len": 84,
+"vals": 84,
+"isdiv": 55,
+"targets": 29,
+"digits": 10
+},
+{
+"id": "scored_0896",
+"fam": "shared",
+"ndiv": 2248,
+"len": 127,
+"vals": 127,
+"isdiv": 60,
+"targets": 31,
+"digits": 18
+},
+{
+"id": "scored_0631",
+"fam": "shared",
+"ndiv": 743,
+"len": 102,
+"vals": 102,
+"isdiv": 43,
+"targets": 28,
+"digits": 17
+},
+{
+"id": "scored_0727",
+"fam": "multiplicative",
+"ndiv": 1607,
+"len": 72,
+"vals": 72,
+"isdiv": 43,
+"targets": 28,
+"digits": 11
+},
+{
+"id": "scored_0699",
+"fam": "shared",
+"ndiv": 1067,
+"len": 113,
+"vals": 113,
+"isdiv": 52,
+"targets": 29,
+"digits": 14
+},
+{
+"id": "scored_0718",
+"fam": "shared",
+"ndiv": 2023,
+"len": 108,
+"vals": 108,
+"isdiv": 61,
+"targets": 31,
+"digits": 15
+},
+{
+"id": "scored_0951",
+"fam": "multiplicative",
+"ndiv": 715,
+"len": 81,
+"vals": 81,
+"isdiv": 45,
+"targets": 29,
+"digits": 13
+},
+{
+"id": "scored_0162",
+"fam": "shared",
+"ndiv": 2677,
+"len": 131,
+"vals": 131,
+"isdiv": 57,
+"targets": 32,
+"digits": 18
+},
+{
+"id": "scored_0068",
+"fam": "shared",
+"ndiv": 2931,
+"len": 114,
+"vals": 114,
+"isdiv": 61,
+"targets": 30,
+"digits": 17
+},
+{
+"id": "scored_0909",
+"fam": "shared",
+"ndiv": 1398,
+"len": 111,
+"vals": 111,
+"isdiv": 46,
+"targets": 28,
+"digits": 18
+},
+{
+"id": "scored_0028",
+"fam": "shared",
+"ndiv": 1442,
+"len": 117,
+"vals": 117,
+"isdiv": 59,
+"targets": 32,
+"digits": 18
+},
+{
+"id": "scored_0093",
+"fam": "shared",
+"ndiv": 2260,
+"len": 96,
+"vals": 96,
+"isdiv": 57,
+"targets": 31,
+"digits": 14
+},
+{
+"id": "scored_0421",
+"fam": "shared",
+"ndiv": 3184,
+"len": 109,
+"vals": 109,
+"isdiv": 54,
+"targets": 29,
+"digits": 17
+},
+{
+"id": "scored_0696",
+"fam": "multiplicative",
+"ndiv": 501,
+"len": 71,
+"vals": 71,
+"isdiv": 37,
+"targets": 29,
+"digits": 8
+},
+{
+"id": "scored_0997",
+"fam": "shared",
+"ndiv": 3115,
+"len": 102,
+"vals": 102,
+"isdiv": 55,
+"targets": 30,
+"digits": 15
+},
+{
+"id": "scored_0651",
+"fam": "shared",
+"ndiv": 2676,
+"len": 119,
+"vals": 119,
+"isdiv": 57,
+"targets": 31,
+"digits": 18
+},
+{
+"id": "scored_0730",
+"fam": "shared",
+"ndiv": 960,
+"len": 104,
+"vals": 104,
+"isdiv": 58,
+"targets": 31,
+"digits": 16
+},
+{
+"id": "scored_0327",
+"fam": "shared",
+"ndiv": 1222,
+"len": 109,
+"vals": 109,
+"isdiv": 60,
+"targets": 31,
+"digits": 14
+},
+{
+"id": "scored_0362",
+"fam": "shared",
+"ndiv": 3975,
+"len": 95,
+"vals": 95,
+"isdiv": 63,
+"targets": 28,
+"digits": 15
+},
+{
+"id": "scored_0596",
+"fam": "shared",
+"ndiv": 2362,
+"len": 92,
+"vals": 92,
+"isdiv": 52,
+"targets": 28,
+"digits": 18
+},
+{
+"id": "scored_0994",
+"fam": "shared",
+"ndiv": 3488,
+"len": 117,
+"vals": 117,
+"isdiv": 61,
+"targets": 32,
+"digits": 16
+},
+{
+"id": "scored_0542",
+"fam": "multiplicative",
+"ndiv": 810,
+"len": 96,
+"vals": 96,
+"isdiv": 52,
+"targets": 32,
+"digits": 11
+},
+{
+"id": "scored_0286",
+"fam": "shared",
+"ndiv": 1858,
+"len": 108,
+"vals": 108,
+"isdiv": 62,
+"targets": 31,
+"digits": 15
+},
+{
+"id": "scored_0394",
+"fam": "shared",
+"ndiv": 2321,
+"len": 113,
+"vals": 113,
+"isdiv": 66,
+"targets": 32,
+"digits": 14
+},
+{
+"id": "scored_0976",
+"fam": "shared",
+"ndiv": 1896,
+"len": 95,
+"vals": 95,
+"isdiv": 58,
+"targets": 28,
+"digits": 14
+},
+{
+"id": "scored_0639",
+"fam": "shared",
+"ndiv": 3074,
+"len": 98,
+"vals": 98,
+"isdiv": 63,
+"targets": 30,
+"digits": 13
+},
+{
+"id": "scored_0191",
+"fam": "shared",
+"ndiv": 999,
+"len": 100,
+"vals": 100,
+"isdiv": 46,
+"targets": 29,
+"digits": 17
+},
+{
+"id": "scored_0568",
+"fam": "shared",
+"ndiv": 1620,
+"len": 101,
+"vals": 101,
+"isdiv": 54,
+"targets": 29,
+"digits": 15
+},
+{
+"id": "scored_0371",
+"fam": "shared",
+"ndiv": 3998,
+"len": 108,
+"vals": 108,
+"isdiv": 54,
+"targets": 31,
+"digits": 15
+},
+{
+"id": "scored_0545",
+"fam": "shared",
+"ndiv": 957,
+"len": 99,
+"vals": 99,
+"isdiv": 52,
+"targets": 30,
+"digits": 12
+},
+{
+"id": "scored_0086",
+"fam": "multiplicative",
+"ndiv": 607,
+"len": 95,
+"vals": 95,
+"isdiv": 54,
+"targets": 31,
+"digits": 12
+},
+{
+"id": "scored_0722",
+"fam": "shared",
+"ndiv": 1393,
+"len": 114,
+"vals": 114,
+"isdiv": 56,
+"targets": 32,
+"digits": 17
+},
+{
+"id": "scored_0950",
+"fam": "shared",
+"ndiv": 674,
+"len": 107,
+"vals": 107,
+"isdiv": 57,
+"targets": 31,
+"digits": 13
+},
+{
+"id": "scored_0801",
+"fam": "multiplicative",
+"ndiv": 713,
+"len": 90,
+"vals": 90,
+"isdiv": 47,
+"targets": 29,
+"digits": 12
+},
+{
+"id": "scored_0432",
+"fam": "shared",
+"ndiv": 1479,
+"len": 106,
+"vals": 106,
+"isdiv": 56,
+"targets": 28,
+"digits": 15
+},
+{
+"id": "scored_0523",
+"fam": "shared",
+"ndiv": 4558,
+"len": 101,
+"vals": 101,
+"isdiv": 59,
+"targets": 30,
+"digits": 13
+},
+{
+"id": "scored_0427",
+"fam": "shared",
+"ndiv": 1679,
+"len": 113,
+"vals": 113,
+"isdiv": 56,
+"targets": 32,
+"digits": 18
+},
+{
+"id": "scored_0954",
+"fam": "multiplicative",
+"ndiv": 677,
+"len": 70,
+"vals": 70,
+"isdiv": 45,
+"targets": 30,
+"digits": 8
+},
+{
+"id": "scored_0323",
+"fam": "shared",
+"ndiv": 2156,
+"len": 115,
+"vals": 115,
+"isdiv": 60,
+"targets": 32,
+"digits": 16
+},
+{
+"id": "scored_0136",
+"fam": "shared",
+"ndiv": 2494,
+"len": 95,
+"vals": 95,
+"isdiv": 45,
+"targets": 28,
+"digits": 18
+},
+{
+"id": "scored_0550",
+"fam": "multiplicative",
+"ndiv": 630,
+"len": 87,
+"vals": 87,
+"isdiv": 43,
+"targets": 29,
+"digits": 16
+},
+{
+"id": "scored_0499",
+"fam": "shared",
+"ndiv": 4309,
+"len": 109,
+"vals": 109,
+"isdiv": 58,
+"targets": 30,
+"digits": 18
+},
+{
+"id": "scored_0869",
+"fam": "shared",
+"ndiv": 1093,
+"len": 100,
+"vals": 100,
+"isdiv": 50,
+"targets": 28,
+"digits": 14
+},
+{
+"id": "scored_0942",
+"fam": "shared",
+"ndiv": 1743,
+"len": 108,
+"vals": 108,
+"isdiv": 54,
+"targets": 31,
+"digits": 18
+},
+{
+"id": "scored_0457",
+"fam": "shared",
+"ndiv": 3731,
+"len": 109,
+"vals": 109,
+"isdiv": 61,
+"targets": 30,
+"digits": 16
+},
+{
+"id": "scored_0938",
+"fam": "multiplicative",
+"ndiv": 4132,
+"len": 99,
+"vals": 99,
+"isdiv": 57,
+"targets": 32,
+"digits": 16
+},
+{
+"id": "scored_0929",
+"fam": "shared",
+"ndiv": 2779,
+"len": 107,
+"vals": 107,
+"isdiv": 62,
+"targets": 32,
+"digits": 15
+},
+{
+"id": "scored_0723",
+"fam": "multiplicative",
+"ndiv": 1370,
+"len": 86,
+"vals": 86,
+"isdiv": 53,
+"targets": 31,
+"digits": 13
+},
+{
+"id": "scored_0359",
+"fam": "shared",
+"ndiv": 1255,
+"len": 102,
+"vals": 102,
+"isdiv": 56,
+"targets": 32,
+"digits": 11
+},
+{
+"id": "scored_0280",
+"fam": "shared",
+"ndiv": 3952,
+"len": 109,
+"vals": 109,
+"isdiv": 64,
+"targets": 31,
+"digits": 18
+},
+{
+"id": "scored_0643",
+"fam": "shared",
+"ndiv": 1147,
+"len": 120,
+"vals": 120,
+"isdiv": 54,
+"targets": 32,
+"digits": 18
+},
+{
+"id": "scored_0862",
+"fam": "shared",
+"ndiv": 3151,
+"len": 104,
+"vals": 104,
+"isdiv": 63,
+"targets": 32,
+"digits": 17
+},
+{
+"id": "scored_0697",
+"fam": "shared",
+"ndiv": 1620,
+"len": 93,
+"vals": 93,
+"isdiv": 57,
+"targets": 28,
+"digits": 14
+},
+{
+"id": "scored_0464",
+"fam": "multiplicative",
+"ndiv": 1173,
+"len": 71,
+"vals": 71,
+"isdiv": 41,
+"targets": 29,
+"digits": 10
+},
+{
+"id": "scored_0534",
+"fam": "shared",
+"ndiv": 2779,
+"len": 104,
+"vals": 104,
+"isdiv": 54,
+"targets": 28,
+"digits": 15
+},
+{
+"id": "scored_0310",
+"fam": "shared",
+"ndiv": 593,
+"len": 103,
+"vals": 103,
+"isdiv": 50,
+"targets": 32,
+"digits": 13
+},
+{
+"id": "scored_0925",
+"fam": "shared",
+"ndiv": 2329,
+"len": 113,
+"vals": 113,
+"isdiv": 56,
+"targets": 29,
+"digits": 18
+},
+{
+"id": "scored_0496",
+"fam": "shared",
+"ndiv": 1666,
+"len": 104,
+"vals": 104,
+"isdiv": 51,
+"targets": 29,
+"digits": 14
+},
+{
+"id": "scored_0227",
+"fam": "shared",
+"ndiv": 1629,
+"len": 109,
+"vals": 109,
+"isdiv": 54,
+"targets": 31,
+"digits": 17
+},
+{
+"id": "scored_0200",
+"fam": "shared",
+"ndiv": 6343,
+"len": 98,
+"vals": 98,
+"isdiv": 65,
+"targets": 28,
+"digits": 17
+},
+{
+"id": "scored_0109",
+"fam": "shared",
+"ndiv": 1910,
+"len": 108,
+"vals": 108,
+"isdiv": 60,
+"targets": 29,
+"digits": 15
+},
+{
+"id": "scored_0439",
+"fam": "shared",
+"ndiv": 1496,
+"len": 113,
+"vals": 113,
+"isdiv": 58,
+"targets": 32,
+"digits": 18
+},
+{
+"id": "scored_0044",
+"fam": "multiplicative",
+"ndiv": 928,
+"len": 71,
+"vals": 71,
+"isdiv": 48,
+"targets": 30,
+"digits": 9
+},
+{
+"id": "scored_0307",
+"fam": "shared",
+"ndiv": 6053,
+"len": 94,
+"vals": 94,
+"isdiv": 65,
+"targets": 28,
+"digits": 17
+},
+{
+"id": "scored_0570",
+"fam": "multiplicative",
+"ndiv": 1399,
+"len": 77,
+"vals": 77,
+"isdiv": 56,
+"targets": 30,
+"digits": 11
+},
+{
+"id": "scored_0498",
+"fam": "shared",
+"ndiv": 1444,
+"len": 113,
+"vals": 113,
+"isdiv": 59,
+"targets": 32,
+"digits": 18
+},
+{
+"id": "scored_0011",
+"fam": "shared",
+"ndiv": 3890,
+"len": 104,
+"vals": 104,
+"isdiv": 65,
+"targets": 28,
+"digits": 18
+},
+{
+"id": "scored_0675",
+"fam": "shared",
+"ndiv": 828,
+"len": 112,
+"vals": 112,
+"isdiv": 46,
+"targets": 30,
+"digits": 16
+},
+{
+"id": "scored_0364",
+"fam": "shared",
+"ndiv": 4941,
+"len": 115,
+"vals": 115,
+"isdiv": 60,
+"targets": 32,
+"digits": 17
+},
+{
+"id": "scored_0053",
+"fam": "shared",
+"ndiv": 10331,
+"len": 107,
+"vals": 107,
+"isdiv": 69,
+"targets": 30,
+"digits": 18
+},
+{
+"id": "scored_0277",
+"fam": "shared",
+"ndiv": 949,
+"len": 107,
+"vals": 107,
+"isdiv": 53,
+"targets": 31,
+"digits": 16
+},
+{
+"id": "scored_0736",
+"fam": "shared",
+"ndiv": 3357,
+"len": 108,
+"vals": 108,
+"isdiv": 59,
+"targets": 30,
+"digits": 18
+},
+{
+"id": "scored_0800",
+"fam": "multiplicative",
+"ndiv": 625,
+"len": 70,
+"vals": 70,
+"isdiv": 44,
+"targets": 29,
+"digits": 9
+},
+{
+"id": "scored_0189",
+"fam": "shared",
+"ndiv": 1772,
+"len": 111,
+"vals": 111,
+"isdiv": 56,
+"targets": 30,
+"digits": 18
+},
+{
+"id": "scored_0775",
+"fam": "shared",
+"ndiv": 11767,
+"len": 111,
+"vals": 111,
+"isdiv": 65,
+"targets": 32,
+"digits": 18
+},
+{
+"id": "scored_0216",
+"fam": "shared",
+"ndiv": 1634,
+"len": 109,
+"vals": 109,
+"isdiv": 55,
+"targets": 30,
+"digits": 18
+},
+{
+"id": "scored_0063",
+"fam": "shared",
+"ndiv": 1256,
+"len": 100,
+"vals": 100,
+"isdiv": 67,
+"targets": 31,
+"digits": 13
+},
+{
+"id": "scored_0604",
+"fam": "shared",
+"ndiv": 2062,
+"len": 104,
+"vals": 104,
+"isdiv": 64,
+"targets": 31,
+"digits": 16
+},
+{
+"id": "scored_0613",
+"fam": "shared",
+"ndiv": 1542,
+"len": 89,
+"vals": 89,
+"isdiv": 53,
+"targets": 29,
+"digits": 12
+},
+{
+"id": "scored_0617",
+"fam": "shared",
+"ndiv": 1020,
+"len": 90,
+"vals": 90,
+"isdiv": 54,
+"targets": 29,
+"digits": 13
+},
+{
+"id": "scored_0709",
+"fam": "shared",
+"ndiv": 2358,
+"len": 99,
+"vals": 99,
+"isdiv": 61,
+"targets": 30,
+"digits": 18
+},
+{
+"id": "scored_0855",
+"fam": "multiplicative",
+"ndiv": 434,
+"len": 61,
+"vals": 61,
+"isdiv": 36,
+"targets": 28,
+"digits": 8
+},
+{
+"id": "scored_0894",
+"fam": "shared",
+"ndiv": 2597,
+"len": 105,
+"vals": 105,
+"isdiv": 64,
+"targets": 32,
+"digits": 14
+},
+{
+"id": "scored_0143",
+"fam": "shared",
+"ndiv": 1842,
+"len": 112,
+"vals": 112,
+"isdiv": 62,
+"targets": 31,
+"digits": 18
+},
+{
+"id": "scored_0500",
+"fam": "multiplicative",
+"ndiv": 721,
+"len": 75,
+"vals": 75,
+"isdiv": 45,
+"targets": 28,
+"digits": 15
+},
+{
+"id": "scored_0599",
+"fam": "shared",
+"ndiv": 4937,
+"len": 115,
+"vals": 115,
+"isdiv": 62,
+"targets": 32,
+"digits": 18
+},
+{
+"id": "scored_0402",
+"fam": "multiplicative",
+"ndiv": 584,
+"len": 82,
+"vals": 82,
+"isdiv": 44,
+"targets": 31,
+"digits": 14
+},
+{
+"id": "scored_0082",
+"fam": "shared",
+"ndiv": 3452,
+"len": 92,
+"vals": 92,
+"isdiv": 52,
+"targets": 29,
+"digits": 18
+},
+{
+"id": "scored_0340",
+"fam": "shared",
+"ndiv": 4046,
+"len": 95,
+"vals": 95,
+"isdiv": 69,
+"targets": 30,
+"digits": 14
+},
+{
+"id": "scored_0738",
+"fam": "shared",
+"ndiv": 2144,
+"len": 96,
+"vals": 96,
+"isdiv": 59,
+"targets": 28,
+"digits": 14
+},
+{
+"id": "scored_0355",
+"fam": "shared",
+"ndiv": 979,
+"len": 103,
+"vals": 103,
+"isdiv": 59,
+"targets": 29,
+"digits": 12
+},
+{
+"id": "scored_0603",
+"fam": "shared",
+"ndiv": 2347,
+"len": 115,
+"vals": 115,
+"isdiv": 65,
+"targets": 32,
+"digits": 14
+},
+{
+"id": "scored_0846",
+"fam": "multiplicative",
+"ndiv": 1246,
+"len": 87,
+"vals": 87,
+"isdiv": 57,
+"targets": 29,
+"digits": 12
+},
+{
+"id": "scored_0988",
+"fam": "shared",
+"ndiv": 1156,
+"len": 110,
+"vals": 110,
+"isdiv": 49,
+"targets": 32,
+"digits": 16
+},
+{
+"id": "scored_0578",
+"fam": "shared",
+"ndiv": 1643,
+"len": 96,
+"vals": 96,
+"isdiv": 56,
+"targets": 30,
+"digits": 15
+},
+{
+"id": "scored_0695",
+"fam": "multiplicative",
+"ndiv": 705,
+"len": 100,
+"vals": 100,
+"isdiv": 50,
+"targets": 31,
+"digits": 12
+},
+{
+"id": "scored_0755",
+"fam": "multiplicative",
+"ndiv": 3478,
+"len": 91,
+"vals": 91,
+"isdiv": 65,
+"targets": 32,
+"digits": 14
+},
+{
+"id": "scored_0590",
+"fam": "shared",
+"ndiv": 1252,
+"len": 106,
+"vals": 106,
+"isdiv": 52,
+"targets": 29,
+"digits": 16
+},
+{
+"id": "scored_0175",
+"fam": "multiplicative",
+"ndiv": 1019,
+"len": 89,
+"vals": 89,
+"isdiv": 50,
+"targets": 29,
+"digits": 11
+},
+{
+"id": "scored_0554",
+"fam": "shared",
+"ndiv": 1096,
+"len": 95,
+"vals": 95,
+"isdiv": 56,
+"targets": 29,
+"digits": 11
+},
+{
+"id": "scored_0027",
+"fam": "multiplicative",
+"ndiv": 952,
+"len": 99,
+"vals": 99,
+"isdiv": 52,
+"targets": 32,
+"digits": 11
+}
+]

@@ -19,7 +19,7 @@ import bz2, csv, datetime, hashlib, io, json, lzma, os, re, shutil, subprocess, 
 import zipfile, zlib
 from collections import Counter
 sys.path.insert(0, os.path.dirname(__file__))
-from common import ROOT, load_puzzles, load_store, save_store, offer
+from common import ROOT, load_puzzles, load_store, save_store, offer, check
 
 API = 'https://www.kaggle.com/api/v1'
 ALLOWED = {'Apache 2.0', 'CC0: Public Domain', 'CC BY-SA 4.0', 'CC BY 4.0', 'MIT', 'Attribution 4.0 International (CC BY 4.0)'}
@@ -53,6 +53,44 @@ CACHE_TTL = 24 * 3600        # everything is rescanned after 24-48 h (spread per
 KCALL_GAP = 0.5              # seconds between notebook output listings
 PARSER = 2                   # bump when parsing changes so cached sources are read again
 csv.field_size_limit(16 * MAX_CELL)
+# Lead ledger: shortest valid PUBLIC program length per puzzle (seen since 7 Dec; seeded from the store's public-tagged
+# entries, our own entries seeded as ties). Our lead on a puzzle = ledger len - store len.
+LEDGER_PATH = os.path.join(ROOT, 'store', 'public_best.json')
+LEDGER = {}
+LED_KEEP = 3                 # shortest raw candidates per puzzle per file checked against the ledger
+
+
+def load_ledger(st):
+    try:
+        return json.load(open(LEDGER_PATH))
+    except (OSError, ValueError):
+        now = int(time.time())
+        return {k: {'len': v['len'], 'src': v.get('tag', '') if str(v.get('tag', '')).startswith('pub')
+                    else 'assumed tie (seed 7 Dec)', 'at': now} for k, v in st.items()}
+
+
+def save_ledger():
+    tmp = LEDGER_PATH + '.tmp'
+    with open(tmp, 'w') as fh:
+        json.dump(LEDGER, fh, separators=(',', ':'), sort_keys=True)
+    os.replace(tmp, LEDGER_PATH)
+
+
+def update_ledger(P, sink, tag):
+    n = 0
+    for pid, lst in sink.led.items():
+        if pid not in P:
+            continue
+        for raw in sorted(lst, key=len):
+            cur = LEDGER.get(pid, {}).get('len', 1 << 30)
+            if len(raw) >= cur:
+                break
+            prog = normalize(raw)
+            if prog is None or check(P[pid], prog):
+                continue
+            LEDGER[pid] = {'len': len(prog), 'src': tag, 'at': int(time.time())}; n += 1
+            break
+    return n
 
 
 def get(url, out=None, max_time=60, max_bytes=None):
@@ -154,10 +192,14 @@ class Sink:
     """Collects, per puzzle, the distinct programs shorter than the store from one file."""
 
     def __init__(self, st):
-        self.st, self.n, self.cands = st, 0, {}
+        self.st, self.n, self.cands, self.led = st, 0, {}, {}
 
     def __call__(self, pid, lst):
         self.n += 1
+        if len(lst) < LEDGER.get(pid, {}).get('len', 1 << 30):   # candidate for the public-best ledger
+            l = self.led.setdefault(pid, [])
+            if len(l) < LED_KEEP or len(lst) < max(len(x) for x in l):
+                l.append(lst); l.sort(key=len); del l[LED_KEEP:]
         cur = self.st.get(pid)
         if cur is not None and len(lst) >= cur['len']:
             return
@@ -459,6 +501,7 @@ def main(argv):
     for p in puzzles:   # some files key programs by sha256 of the puzzle as compact JSON [starting_values, targets, limit]
         pids[hashlib.sha256(json.dumps([p.sv, p.targets, p.limit], separators=(',', ':')).encode()).hexdigest()] = p.id
     st = load_store()
+    LEDGER.clear(); LEDGER.update(load_ledger(st))
     before = sum(v['len'] for v in st.values())
     cache = load_cache()
     use = {} if nocache else cache
@@ -469,12 +512,14 @@ def main(argv):
         if dry:
             return
         save_store(st)
+        save_ledger()
         save_cache({**cache, **done})
 
     def merge_files(files, tag_of, label):
         wins = gain = 0
         for name, sink in files.items():
             w, g = merge(st, P, sink, tag_of(name))
+            tot['ledger'] += update_ledger(P, sink, tag_of(name))
             wins, gain = wins + w, gain + g
             tot['files'] += 1
             tot['programs'] += sink.n
@@ -605,6 +650,9 @@ def main(argv):
     if tot['gain']:
         save_store(st)
         print('saved')
+    save_ledger()
+    lead = sum(max(0, LEDGER[k]['len'] - v['len']) for k, v in st.items() if k in LEDGER)
+    print(f'ledger: {tot["ledger"]} public-best updates; our lead over the public: {lead} instructions')
     save_cache({**cache, **done})
 
 

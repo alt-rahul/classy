@@ -1,4 +1,14 @@
 // Modified by us (2026-12-07): the deep step's std::sort is replaced by an equivalent LSD radix sort (radixSort); outputs are identical.
+// Modified by us (2026-12-07, research/round9/p1, "P1 step 0"): a strictly shorter set that fails the normal schedule
+// (3 x 60,000 steps) gets one heavy schedule (--heavy TRIES --hiters STEPS, once per distinct set, capped by --hfrac), and
+// every such event is logged to stderr (P1EV / P1SUM lines; --bestlog adds a P1BEST line per new best; --evdump FILE appends
+// the event's value set as a JSON line). Optional per-swap
+// feasibility check (--chk N --chkit I --warm --chkrb --chkregs R: walk where R registers suffice, improvements still at 48).
+// --live [--reff R --lsit I --ovslope S --ovbase B --ovlam L --linit TRIES ITERS]: register pressure inside every swap (P1 steps 1-3,
+// see liveCheck / ovCap).
+// With --heavy 0 (and no --evlog/--bestlog/--evdump/--chk/--chkit/--warm/--chkrb/--chkregs/--live) the program behaves exactly like triwalk.cpp; with the defaults it differs
+// only after the first event. Original: goodpjw2008, Kaggle notebook santa-2026-dag-lns-programs, Apache License 2.0
+// (see THIRD_PARTY.md); this file is a modified version of that work.
 // triwalk: annealing over VALUE SETS instead of programs.
 // A state is only the set V of values a program computes. a+b=c and a*b=c inside V are "triples": any two members give the third
 // (c=a+b, a=c-b, b=c-a; c=a*b, a=c/b, b=c/a), so V is a valid program iff the triple closure of the starting values is V.
@@ -263,8 +273,8 @@ struct Engine {
         return ov;
     }
     bool annealOrder(int iters) {
-        int n = sc.seq.size(); int cur = overflow(P.regs); if (!cur) return true;
-        for (int i = 0; i < n; i++) idxOf[sc.seq[i]] = i; for (int s : startSlots) idxOf[s] = -1;
+        int n = sc.seq.size(); int cur = overflow(rLim); if (cur < ovMin) ovMin = cur; ovLast = 0; if (!cur) return true;
+        for (int i = 0; i < n; i++) idxOf[sc.seq[i]] = i; for (int s : startSlots) idxOf[s] = -1; if (exclSlot >= 0) idxOf[exclSlot] = 1 << 29;
         vector<vector<int>> users(MV); for (int x : sc.seq) { users[sc.da[x]].push_back(x); if (sc.db[x] != sc.da[x]) users[sc.db[x]].push_back(x); }
         auto rmUser = [&](int p, int x) { auto& v = users[p]; for (size_t i = 0; i < v.size(); i++) if (v[i] == x) { v[i] = v.back(); v.pop_back(); return; } };
         double Ts = 1.5;
@@ -275,8 +285,8 @@ struct Engine {
                 auto& I = inc[x]; if (I.size() < 2) continue; int t = I[rng(I.size())]; int a = ta[t], b = tb[t], c = tc[t], p, q, op;
                 if (a == b) { if (c != x) continue; p = q = a; op = opOf(tt[t], 0); } else if (c == x) { p = a; q = b; op = opOf(tt[t], 0); } else { p = c; q = a == x ? b : a; op = opOf(tt[t], 1); }
                 if (idxOf[p] >= i || idxOf[q] >= i || (p == sc.da[x] && q == sc.db[x])) continue;
-                int oa = sc.da[x], ob = sc.db[x], oo = sc.op[x]; sc.da[x] = p; sc.db[x] = q; sc.op[x] = op; int c2 = overflow(P.regs);
-                if (c2 <= cur || rng.u() < exp((cur - c2) / T)) { cur = c2; rmUser(oa, x); if (ob != oa) rmUser(ob, x); users[p].push_back(x); if (q != p) users[q].push_back(x); if (!cur) return true; }
+                int oa = sc.da[x], ob = sc.db[x], oo = sc.op[x]; sc.da[x] = p; sc.db[x] = q; sc.op[x] = op; int c2 = overflow(rLim);
+                if (c2 <= cur || rng.u() < exp((cur - c2) / T)) { cur = c2; if (cur < ovMin) ovMin = cur; rmUser(oa, x); if (ob != oa) rmUser(ob, x); users[p].push_back(x); if (q != p) users[q].push_back(x); if (!cur) return true; }
                 else { sc.da[x] = oa; sc.db[x] = ob; sc.op[x] = oo; }
                 continue;
             }
@@ -284,11 +294,11 @@ struct Engine {
             if (hi <= lo) continue;
             int j = lo + rng(hi - lo + 1); if (j == i) continue;
             auto mv = [&](int f, int t) { if (f < t) rotate(sc.seq.begin() + f, sc.seq.begin() + f + 1, sc.seq.begin() + t + 1); else rotate(sc.seq.begin() + t, sc.seq.begin() + f, sc.seq.begin() + f + 1); };
-            mv(i, j); int c2 = overflow(P.regs);
-            if (c2 <= cur || rng.u() < exp((cur - c2) / T)) { cur = c2; for (int k = min(i, j); k <= max(i, j); k++) idxOf[sc.seq[k]] = k; if (!cur) return true; }
+            mv(i, j); int c2 = overflow(rLim);
+            if (c2 <= cur || rng.u() < exp((cur - c2) / T)) { cur = c2; if (cur < ovMin) ovMin = cur; for (int k = min(i, j); k <= max(i, j); k++) idxOf[sc.seq[k]] = k; if (!cur) return true; }
             else mv(j, i);
         }
-        return false;
+        ovLast = cur; return false;
     }
     bool emitSchedule(vector<array<int, 4>>& out) {
         int n = sc.seq.size(); memset(lastU, 255, sizeof lastU);
@@ -306,13 +316,71 @@ struct Engine {
         }
         return true;
     }
-    double schedTime = 0;
+    // P1 additions: ovMin = smallest overflow annealOrder saw since the last reset, ovLast = its final overflow; exclSlot = a value
+    // that annealOrder must not use as an operand (live mode); rLim = register limit of the scheduler (P.regs except in feasCheck
+    // with --chkregs and in live mode)
+    double schedTime = 0; int ovMin = INT_MAX, ovLast = 0, exclSlot = -1; int rLim = 48;
     bool schedule(vector<array<int, 4>>& out, int tries, int iters) {
         stSched++; double t0 = now(); bool ok = false;
-        for (int i = 0; i < tries && !ok; i++) if (initSchedule() && (overflow(P.regs) == 0 || annealOrder(iters)) && emitSchedule(out)) ok = true;
+        for (int i = 0; i < tries && !ok; i++) if (initSchedule() && (overflow(rLim) == 0 || annealOrder(iters)) && emitSchedule(out)) ok = true;
         schedTime += now() - t0; if (!ok) stSchedFail++; return ok;
     }
     vector<u64> orderedSet() const { vector<u64> r; for (int x : sc.seq) r.push_back(val[x]); return r; }
+    // ---------------------------------------------------------------- P1 steps 1-3 (--live): register pressure inside the move
+    // The live schedule is kept as warm state: posv (order) and pda/pdb/pop_ (one derivation per value) of the last accepted
+    // schedule. Every swap / up-move is re-scheduled from that warm state before it is committed (guided closure keeping the
+    // old derivations where they still exist, then at most lsIters annealOrder steps at rEff registers) and rejected if the
+    // overflow exceeds ovCap(cost - best). Accepted rebuild moves are checked after the fact and undone by loadSet(feasSet).
+    int live = 0, rEff = 47, lsIters = 300, liveInitTries = 4, liveInitIters = 1000000; double ovSlope = 1.0, ovLam = 0; int ovBase = 0, ovCur = 0, ovInit = -1;
+    ll stLive = 0, stLiveRej = 0, stLiveRb = 0, stLiveFeas = 0; double liveTime = 0;
+    int pda[MV], pdb[MV]; uint8_t pop_[MV];
+    bool liveInit(int excl) {   // initSchedule without slot excl, preferring the remembered derivation of each value
+        sc.seq.clear(); typedef pair<double, int> PD; priority_queue<PD, vector<PD>, greater<PD>> pq; vector<char> inq(MV, 0), done(MV, 0);
+        int anyS = startSlots[0]; if (excl >= 0) inq[excl] = 1;
+        auto pushReady = [&](int v) { for (int t : inc[v]) { int a = ta[t], b = tb[t], c = tc[t];
+            if (a == b) { if (a == v && !inq[c]) { inq[c] = 1; pq.push({posv[c], c}); } continue; }
+            int cnt = done[a] + done[b] + done[c]; if (cnt != 2) continue; int th = !done[a] ? a : !done[b] ? b : c; if (!inq[th]) { inq[th] = 1; pq.push({posv[th], th}); } } };
+        for (int s : startSlots) { done[s] = 1; inq[s] = 1; }
+        for (int s : startSlots) pushReady(s);
+        if (one >= 0 && !isS[one] && one != excl) { if (!inq[one]) { inq[one] = 1; pq.push({posv[one], one}); } }
+        while (!pq.empty()) {
+            int x = pq.top().second; pq.pop(); bool ok = false, kept = false;
+            if (x == one) { sc.da[x] = sc.db[x] = anyS; sc.op[x] = '/'; ok = true; }
+            int nd = 0;
+            for (int t : inc[x]) { int a = ta[t], b = tb[t], c = tc[t], p = -1, q = -1, op = 0;
+                if (a == b) { if (c != x || !done[a]) continue; p = q = a; op = opOf(tt[t], 0); }
+                else if (c == x) { if (!done[a] || !done[b]) continue; p = a; q = b; op = opOf(tt[t], 0); }
+                else { int o = a == x ? b : a; if (!done[c] || !done[o]) continue; p = c; q = o; op = opOf(tt[t], 1); }
+                if (p == pda[x] && q == pdb[x] && op == pop_[x]) { sc.da[x] = p; sc.db[x] = q; sc.op[x] = op; ok = kept = true; break; }
+                if (rng(++nd) == 0) { sc.da[x] = p; sc.db[x] = q; sc.op[x] = op; ok = true; } }
+            (void)kept; if (!ok) return false;
+            done[x] = 1; sc.seq.push_back(x); pushReady(x);
+        }
+        return (int)sc.seq.size() == nal - nStart - (excl >= 0 ? 1 : 0);
+    }
+    int liveCheck(int excl) {   // overflow at rEff of the warm re-schedule of the current set without excl
+        stLive++; double t0 = now(); int ov;
+        if (!liveInit(excl)) ov = 1 << 20;
+        else { rLim = rEff; exclSlot = excl; ov = overflow(rLim); if (ov > 0 && lsIters > 0) { annealOrder(lsIters); ov = ovLast; } rLim = P.regs; exclSlot = -1; }
+        liveTime += now() - t0; return ov;
+    }
+    void liveKeep() {   // the schedule in sc becomes the warm state
+        for (size_t k = 0; k < sc.seq.size(); k++) { int x = sc.seq[k]; posv[x] = k; pda[x] = sc.da[x]; pdb[x] = sc.db[x]; pop_[x] = sc.op[x]; }
+    }
+    // allowed overflow at cost c: ovBase + ovSlope * (c - best), and never less than the current state's (a ratchet: from an
+    // infeasible state, moves may not make it worse); below best there is no check (onState schedules at 48 registers)
+    int ovCap(int c) const { int d = c - best; if (d < 0) return INT_MAX; return max(ovCur, ovBase + (int)(ovSlope * d)); }
+    bool ovAccept(int ov, int cap) { return ov <= cap || (ovLam > 0 && rng.u() < exp(-ovLam * (ov - cap))); }
+    void liveReset() { int ov = liveCheck(-1); liveKeep(); ovCur = ov; if (!ov) { feasSet = posvSet(); } }   // after loadSet
+    void liveStart() {   // warm state for the first move: the best of liveInitTries heavy schedules at rEff
+        memset(pda, 255, sizeof pda); memset(pdb, 255, sizeof pdb); memset(pop_, 0, sizeof pop_);
+        double t0 = now(); Sch bestSc; int bestOv = INT_MAX; rLim = rEff;
+        for (int k = 0; k < liveInitTries && bestOv > 0; k++) { if (!initSchedule()) continue; int ov = overflow(rLim); if (ov > 0) { annealOrder(liveInitIters); ov = ovLast; } if (ov < bestOv) { bestOv = ov; bestSc = sc; } }
+        rLim = P.regs; liveTime += now() - t0;
+        if (bestOv == INT_MAX) { liveReset(); ovInit = ovCur; return; }
+        sc = bestSc; liveKeep(); ovCur = ovInit = bestOv;
+    }
+    vector<u64> posvSet() const { vector<pair<double, u64>> r; for (int i = 0; i < nal; i++) if (!isS[al[i]]) r.push_back({posv[al[i]], av[i]}); sort(r.begin(), r.end()); vector<u64> o; for (auto& p : r) o.push_back(p.second); return o; }
     // ---------------------------------------------------------------- walk
     vector<u64> bestSet, feasSet, endSet; vector<array<int, 4>> endProg; int best = 0; vector<array<int, 4>> bestProg;
     void loadSet(const vector<u64>& S) {
@@ -463,17 +531,47 @@ struct Engine {
         stRbAcc++; if (!Wn.empty()) stDeepAcc++; int r2 = pruneZeroed(-1); if (net - r2 < 0) { stRbGain++; }
         onState(); return true;
     }
+    // P1 step 0: strictly shorter set, normal schedule failed -> one heavy schedule per distinct set (hash of the sorted values)
+    int hvTries = 8, hvIters = 1000000, evLog = 0, bestLog = 0; double hvFrac = 1.0, hvTime = 0, tRun0 = -1; string evDump;
+    void dumpSet(int c, const char* res) {   // one JSON line per unique event: the value set (non-start values), for offline schedulers
+        if (evDump.empty()) return;
+        ofstream f(evDump, ios::app); f << "{\"id\": \"" << P.id << "\", \"c\": " << c << ", \"best\": " << best << ", \"res\": \"" << res << "\", \"values\": [";
+        bool first = true; for (u64 v : curSet()) { f << (first ? "" : ", ") << v; first = false; } f << "]}\n"; }
+    void logBest(int c, const char* via) { if (bestLog) cerr << "P1BEST " << P.id << " " << c << " t " << fixed << setprecision(1) << (tRun0 >= 0 ? now() - tRun0 : 0.0) << " " << via << "\n"; }
+    ll evN = 0, evDup = 0, evRescued = 0, evSkip = 0; unordered_set<u64> evSeen;
+    void heavyRescue(int c, vector<array<int, 4>>& out) {
+        int ov0 = ovMin; vector<u64> cs = curSet(); sort(cs.begin(), cs.end());
+        u64 h = 1469598103934665603ULL; for (u64 v : cs) h = (h ^ v) * 1099511628211ULL;
+        if (!evSeen.insert(h).second) { evDup++; return; }
+        evN++; double te = tRun0 >= 0 ? now() - tRun0 : 0;
+        if (hvTries <= 0 || hvTime > hvFrac * te) {
+            if (hvTries > 0) evSkip++;
+            if (evLog) cerr << "P1EV " << P.id << " n " << evN << " c " << c << " best " << best << " ov " << ov0 << " heavy " << (hvTries > 0 ? "SKIP" : "OFF") << " t " << fixed << setprecision(1) << te << "\n";
+            dumpSet(c, hvTries > 0 ? "skip" : "off"); return; }
+        double th = now(); ovMin = INT_MAX; bool ok = schedule(out, hvTries, hvIters); double dt = now() - th; hvTime += dt;
+        cerr << "P1EV " << P.id << " n " << evN << " c " << c << " best " << best << " ov " << ov0 << " heavy " << (ok ? "OK" : "FAIL") << " hov " << (ok ? 0 : ovMin)
+             << " ht " << fixed << setprecision(2) << dt << " t " << setprecision(1) << te << "\n";
+        dumpSet(c, ok ? "ok" : "fail");
+        if (ok) { evRescued++; best = c; bestProg = out; bestSet = orderedSet(); stDown++; feasSet = bestSet; logBest(c, "heavy"); }
+    }
     void onState() {
         int c = cost();
         if (c < best) {
-            vector<array<int, 4>> out;
-            if (schedule(out, 3, 60000)) { best = c; bestProg = out; bestSet = orderedSet(); stDown++; feasSet = bestSet; }
+            vector<array<int, 4>> out; ovMin = INT_MAX;
+            if (schedule(out, 3, 60000)) { best = c; bestProg = out; bestSet = orderedSet(); stDown++; feasSet = bestSet; logBest(c, "normal"); }
+            else if (hvTries > 0 || evLog) heavyRescue(c, out);
+            if (live && best > c && tRun0 >= 0 && !feasSet.empty()) { stLiveRb++; loadSet(feasSet); liveReset(); }   // live mode: never walk on below best without a schedule
         }
     }
-    double pu0 = 0, pu1 = 0; int cycles = 1, trace = 0, chkEvery = 0, chkIters = 4000; ll stBack = 0;
+    double pu0 = 0, pu1 = 0; int cycles = 1, trace = 0, chkEvery = 0, chkIters = 4000; ll stBack = 0; int chkSet = -1, warm = 0, chkRb = 0, chkRegs = 0;
+    void feasCheck() {
+        vector<array<int, 4>> o2; rLim = chkRegs > 0 ? chkRegs : P.regs; bool okc = schedule(o2, 1, chkIters); rLim = P.regs;
+        if (okc) { feasSet = orderedSet(); if (warm) for (size_t k = 0; k < sc.seq.size(); k++) posv[sc.seq[k]] = k; } else { stBack++; loadSet(feasSet); }
+    }
     void run(double secs, double resetEvery) {
         double t0 = now(), tReset = t0, pUpCur = 0; int cyc = 0, lastTr = -1; memset(mark, 0, sizeof mark); memset(mark2, 0, sizeof mark2); memset(mark3, 255, sizeof mark3);
-        const double pUp0 = exp(-1.0 / T); feasSet = bestSet; if (nal >= 150) chkEvery = 400;
+        const double pUp0 = exp(-1.0 / T); feasSet = bestSet; tRun0 = t0; if (chkSet >= 0) chkEvery = chkSet; else if (nal >= 150) chkEvery = 400;
+        if (live) { chkEvery = 0; liveStart(); }
         for (ll it = 0;; it++) {
             if ((it & 63) == 0) { double t = now(); if (t - t0 > secs) break;
                 if (pu0 > 0) {   // annealing cycles: up-move probability decays geometrically from pu0 to pu1
@@ -484,7 +582,9 @@ struct Engine {
                 } else if (t - tReset > resetEvery) { tReset = t; loadSet(chkEvery ? feasSet : bestSet); } }
             if (pt.cand.empty()) { break; }
             if (pt.used > pt.mask * 0.6) rebuildPairs();
-            if (rbFrac > 0 && (it & 15) == 0 && rbTime < rbFrac * (now() - t0)) { double tb0 = now(); rebuildMove(); rbTime += now() - tb0; if (pt.used > pt.mask * 0.6) rebuildPairs(); }
+            if (rbFrac > 0 && (it & 15) == 0 && rbTime < rbFrac * (now() - t0)) { double tb0 = now(); bool rbAcc = rebuildMove(); rbTime += now() - tb0; if (pt.used > pt.mask * 0.6) rebuildPairs();
+                if (rbAcc && chkRb && chkEvery > 0 && cost() <= best + 1) feasCheck();
+                if (rbAcc && live) { int cap = ovCap(cost()); if (cap != INT_MAX) { int ov = liveCheck(-1); if (!ovAccept(ov, cap)) { stLiveRb++; loadSet(feasSet); liveReset(); } else { liveKeep(); ovCur = ov; if (!ov) { stLiveFeas++; feasSet = posvSet(); } } } } }
             u64 w = pt.cand[rng(pt.cand.size())];
             if (big > 0 && rng.u() < big) for (int q = 0; q < 5; q++) { u64 w2 = pt.cand[rng(pt.cand.size())]; if (w2 > w) w = w2; }
             if (w == 1 || look(w) >= 0) continue;
@@ -510,14 +610,17 @@ struct Engine {
               posv[s] = um < 1e17 ? (rng(2) ? um - 1e-3 * rng.u() : pm + (um - pm) * rng.u()) : pm + 1e-3 * rng.u(); }
             if (!U.empty()) { stU++; for (size_t i = U.size(); i > 1; i--) swap(U[i - 1], U[rng(i)]); for (int x : U) if (crit[x] == 0 && tryRemove(x)) { u = x; break; } }
             if (u < 0 && !upOK) { delLight(s); zeroed.clear(); continue; }
+            bool liveFeas = false;
+            if (live) { int cNew = cost() - (u >= 0 ? 1 : 0), cap = ovCap(cNew);
+                if (cap != INT_MAX) { int ov = liveCheck(u); if (!ovAccept(ov, cap)) { stLiveRej++; delLight(s); zeroed.clear(); continue; } liveKeep(); ovCur = ov; liveFeas = ov == 0; } }
             pairs<true>(w);
             if (u >= 0) {
                 stSwap++; commitRemove(u); accSince++;
                 int r = pruneZeroed(s);
                 if (accSince % critFull == 0) r += pruneAll(s);
                 if (r) onState();
-                if (chkEvery > 0 && accSince % chkEvery == 0 && cost() <= best + 1) {   // stay where a 48-register schedule exists
-                    vector<array<int, 4>> o2; if (schedule(o2, 1, chkIters)) feasSet = orderedSet(); else { stBack++; loadSet(feasSet); } }
+                if (liveFeas) { stLiveFeas++; feasSet = posvSet(); }
+                if (chkEvery > 0 && accSince % chkEvery == 0 && cost() <= best + 1) feasCheck();   // stay where a 48-register schedule exists
             } else { stUp++; zeroed.clear(); }
         }
     }
@@ -525,10 +628,15 @@ struct Engine {
 
 int main(int argc, char** argv) {
     double tper = 10, T = 0.25, reset = 5; u64 seed = 1; int cap = 2, verbose = 0, cycles = 1, trace = 0; double pu0 = 0, pu1 = 1e-5, big = 0, rbFrac = 0, deepP = 0;
+    string evDump; int hvTries = 8, hvIters = 1000000, evLog = 0, bestLog = 0, chkSet = -1, chkIters = 4000, warm = 0, chkRb = 0, chkRegs = 0, live = 0, rEff = 47, lsIters = 300, ovBase = 0, liveInitTries = 4, liveInitIters = 1000000; double hvFrac = 1.0, ovSlope = 1.0, ovLam = 0;
     for (int i = 1; i < argc; i++) { string a = argv[i];
         if (a == "--time") tper = atof(argv[++i]); else if (a == "--seed") seed = atoll(argv[++i]); else if (a == "--T") T = atof(argv[++i]);
         else if (a == "--cap") cap = atoi(argv[++i]); else if (a == "--reset") reset = atof(argv[++i]); else if (a == "--verbose") verbose = 1; else if (a == "--cpu") CPU_CLOCK = true;
-        else if (a == "--pu0") pu0 = atof(argv[++i]); else if (a == "--pu1") pu1 = atof(argv[++i]); else if (a == "--big") big = atof(argv[++i]); else if (a == "--rb") rbFrac = atof(argv[++i]); else if (a == "--deep") deepP = atof(argv[++i]); else if (a == "--cycles") cycles = atoi(argv[++i]); else if (a == "--trace") trace = atoi(argv[++i]); }
+        else if (a == "--pu0") pu0 = atof(argv[++i]); else if (a == "--pu1") pu1 = atof(argv[++i]); else if (a == "--big") big = atof(argv[++i]); else if (a == "--rb") rbFrac = atof(argv[++i]); else if (a == "--deep") deepP = atof(argv[++i]); else if (a == "--cycles") cycles = atoi(argv[++i]); else if (a == "--trace") trace = atoi(argv[++i]);
+        else if (a == "--heavy") hvTries = atoi(argv[++i]); else if (a == "--hiters") hvIters = atoi(argv[++i]); else if (a == "--hfrac") hvFrac = atof(argv[++i]); else if (a == "--evlog") evLog = 1; else if (a == "--bestlog") bestLog = 1; else if (a == "--evdump") evDump = argv[++i];
+        else if (a == "--chk") chkSet = atoi(argv[++i]); else if (a == "--chkit") chkIters = atoi(argv[++i]); else if (a == "--warm") warm = 1; else if (a == "--chkrb") chkRb = 1; else if (a == "--chkregs") chkRegs = atoi(argv[++i]);
+        else if (a == "--live") live = 1; else if (a == "--reff") rEff = atoi(argv[++i]); else if (a == "--lsit") lsIters = atoi(argv[++i]); else if (a == "--ovslope") ovSlope = atof(argv[++i]); else if (a == "--ovbase") ovBase = atoi(argv[++i]); else if (a == "--ovlam") ovLam = atof(argv[++i]);
+        else if (a == "--linit") { liveInitTries = atoi(argv[++i]); liveInitIters = atoi(argv[++i]); } }
     ios::sync_with_stdio(false);
     Puzzle p; u64 idx = 0;
     while (readPuzzle(cin, p)) {
@@ -540,6 +648,7 @@ int main(int argc, char** argv) {
         for (u64 t : p.targets) if (!seen.count(t)) bad = true;
         if (bad || S.size() + p.start.size() > MV - 8) { cerr << p.id << " skipped\n"; continue; }
         E->T = T; E->big = big; E->rbFrac = rbFrac; E->deepP = deepP; E->cap = cap; E->pu0 = pu0; E->pu1 = pu1; E->cycles = cycles; E->trace = trace; E->best = p.prog.size(); E->bestProg = p.prog; E->bestSet = S;
+        E->hvTries = hvTries; E->hvIters = hvIters; E->hvFrac = hvFrac; E->evLog = evLog; E->bestLog = bestLog; E->evDump = evDump; E->chkSet = chkSet; E->chkIters = chkIters; E->warm = warm; E->chkRb = chkRb; E->chkRegs = chkRegs; E->rLim = p.regs; E->live = live; E->rEff = rEff; E->lsIters = lsIters; E->ovSlope = ovSlope; E->ovBase = ovBase; E->ovLam = ovLam; E->liveInitTries = liveInitTries; E->liveInitIters = liveInitIters;
         E->loadSet(S);
         if (!E->closureOK(-1)) { cerr << p.id << " closure-fail\n"; continue; }
         int c0 = E->cost(); E->pruneAll(-1); E->onState();
@@ -552,6 +661,8 @@ int main(int argc, char** argv) {
         if (verbose) cerr << p.id << " prog " << p.prog.size() << " set " << c0 << " tri " << tri0 << " cand " << cand0 << " crit0 " << z << " | prop/s " << (ll)(E->stProp / dt) << " U/s " << (ll)(E->stU / dt) << " swap/s " << (ll)(E->stSwap / dt)
             << " up/s " << (ll)(E->stUp / dt) << " clos/s " << (ll)(E->stClos / dt) << "(" << (ll)(E->stClos2 / dt) << ")" << " rebuilds " << E->stReb << " sched " << E->stSched << " fail " << E->stSchedFail << " rb " << E->stRb << "/" << E->stRbHit << "/" << E->stRbAcc << "/" << E->stRbGain << " rbT " << fixed << setprecision(1) << E->rbTime << " deep " << E->stDeep << "/" << E->stDeepHit << "/" << E->stDeepAcc << " deepT " << E->deepTime << " f " << E->lastF[2] << "," << E->lastF[3] << "," << E->lastF[4] << "," << E->lastF[5] << "," << E->lastF[6] << " back " << E->stBack << " schedT " << fixed << setprecision(2) << E->schedTime << " ->";
         cerr << " " << p.id << " " << p.prog.size() << " -> " << E->best << "\n";
+        if (live) cerr << "P1LIVE " << p.id << " rEff " << E->rEff << " ovInit " << E->ovInit << " ovEnd " << E->ovCur << " checks " << E->stLive << " rejected " << E->stLiveRej << " rb-undo " << E->stLiveRb << " feas " << E->stLiveFeas << " liveT " << fixed << setprecision(1) << E->liveTime << "\n";
+        if (E->evN || E->evDup) cerr << "P1SUM " << p.id << " events " << E->evN << " dup " << E->evDup << " rescued " << E->evRescued << " skipped " << E->evSkip << " heavyT " << fixed << setprecision(1) << E->hvTime << " runT " << dt << "\n";
         if (E->best < (int)p.prog.size()) {
             cout << "R " << p.id << " " << p.prog.size() << " " << E->bestProg.size() << "\n";
             for (auto& x : E->bestProg) cout << (char)x[0] << " " << x[1] << " " << x[2] << " " << x[3] << "\n";

@@ -1,0 +1,15 @@
+TPU session, current config (cut at ~2 h, 400 CPU-h): 3233 tasks planned, first 400 CPU-h = 2500 tasks
+   CPU-h by class: {'pure': 257.2, 'rand': 115.5, 'small': 27.2}
+   CPU-h by arm:   {'tw_live@replay': 180.0, 'tw_spareL@conv_pure': 58.0, 'tw_spareL@fresh': 1.0, 'tw_spareL@lin': 159.2, 'tw_spareL@mul': 1.8}
+TPU session without the B1 part: 1613 tasks planned, first 400 CPU-h = 1600 tasks
+   CPU-h by class: {'rand': 139.2, 'pure': 212.0, 'small': 48.8}
+   CPU-h by arm:   {'tw_spareL@conv': 128.8, 'tw_spareL@conv_pure': 75.2, 'tw_spareL@fresh': 1.0, 'tw_spareL@lin': 159.2, 'tw_spareL@mul': 35.8}
+same list, first 1,600 CPU-h (four sessions if nothing changed in between): 1613 tasks planned, first 403 CPU-h = 1613 tasks
+   CPU-h by class: {'rand': 139.2, 'pure': 212.0, 'small': 52.0}
+   CPU-h by arm:   {'tw_spareL@conv': 131.8, 'tw_spareL@conv_pure': 75.2, 'tw_spareL@fresh': 1.0, 'tw_spareL@lin': 159.2, 'tw_spareL@mul': 36.0}
+CPU kernel (4 cores x 11 h), seed 1: 502 tasks planned, first 44 CPU-h = 387 tasks
+   CPU-h by class: {'rand': 4.5, 'pure': 34.5, 'small': 5.0}
+   CPU-h by arm:   {'tw_anneal@conv': 0.8, 'tw_anneal@conv_mul': 1.0, 'tw_anneal@conv_pure': 9.5, 'tw_anneal@fresh': 1.0, 'tw_anneal@lin': 9.2, 'tw_anneal_s@conv_mul': 1.5, 'tw_anneal_s@conv_pure': 4.5, 'tw_anneal_s@fresh': 0.1, 'tw_anneal_s@lin': 5.8, 'tw_spare@conv_mul': 1.7, 'tw_spare@conv_pure': 8.0, 'tw_spare@fresh': 0.3, 'tw_spare@lin': 0.7}
+CPU kernel (4 cores x 11 h), seed 2: 531 tasks planned, first 44 CPU-h = 437 tasks
+   CPU-h by class: {'rand': 4.7, 'pure': 33.9, 'small': 5.3}
+   CPU-h by arm:   {'tw_anneal@conv': 0.5, 'tw_anneal@conv_mul': 1.0, 'tw_anneal@conv_pure': 4.8, 'tw_anneal@fresh': 0.8, 'tw_anneal@lin': 12.2, 'tw_anneal_s@conv': 0.5, 'tw_anneal_s@conv_mul': 2.0, 'tw_anneal_s@conv_pure': 7.0, 'tw_anneal_s@fresh': 0.1, 'tw_anneal_s@lin': 5.5, 'tw_spare@conv_mul': 1.0, 'tw_spare@conv_pure': 8.3, 'tw_spare@fresh': 0.3}

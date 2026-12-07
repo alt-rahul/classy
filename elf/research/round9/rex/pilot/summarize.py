@@ -26,13 +26,19 @@ for err in sorted(glob.glob(os.path.join(HERE, '*_s*.err'))):
     if arm == 'tw':   # time at which each best first appears in the trace
         seen = {}; [seen.setdefault(int(b), float(t)) for t, b in re.findall(r't ([\d.]+) pUp \S+ cost \d+ best (\d+)', txt)]
         rec = ' '.join('%.0fs:%d' % (t, b) for b, t in sorted(seen.items(), key=lambda x: x[1]) if b < n0)
-    rows.setdefault(pid, {}).setdefault(arm, {})[int(seed)] = (n0, final, rec)
-print('%-12s %5s %5s | %-14s | %-14s | rex records (time s: length @ ladder index)' % ('puzzle', 'start', 'now', 'triwalk s1/s2', 'tw_rex s1/s2'))
-tot = {'tw': 0, 'rex': 0}
+    ex = re.search(r'explore (\d+) (\d+) of', txt); ex = (int(ex.group(1)), int(ex.group(2))) if ex else (-1, -1)
+    rows.setdefault(pid, {}).setdefault(arm, {})[int(seed)] = (n0, final, rec, ex)
+print('%-12s %5s %5s | %-14s | %-14s | %-17s | %-17s | rex records (time s: length @ ladder index)' % ('puzzle', 'start', 'now', 'triwalk s1/s2', 'tw_rex s1/s2', 'tw explore s1/s2', 'rex explore s1/s2'))
+tot = {'tw': 0, 'rex': 0}; ex_tot = {'tw': [0, 0, 0], 'rex': [0, 0, 0]}
 for pid in sorted(rows):
     r = rows[pid]; n0 = next(iter(next(iter(r.values())).values()))[0]
     cell = lambda a: '/'.join(str(r.get(a, {}).get(s, (0, '-'))[1]) for s in (1, 2))
     for a in tot: tot[a] += sum(n0 - v[1] for v in r.get(a, {}).values())
-    print('%-12s %5d %5d | %-14s | %-14s | %s' % (pid, n0, store[pid]['len'], cell('tw'), cell('rex'),
+    exc = lambda a: '/'.join('%d,%d' % r.get(a, {}).get(s, (0, 0, '', (-1, -1)))[3] for s in (1, 2))
+    for a in ex_tot:
+        for v in r.get(a, {}).values(): ex_tot[a][0] += v[3][0]; ex_tot[a][1] += v[3][1]; ex_tot[a][2] += 1
+    print('%-12s %5d %5d | %-14s | %-14s | %-17s | %-17s | %s' % (pid, n0, store[pid]['len'], cell('tw'), cell('rex'), exc('tw'), exc('rex'),
           ' ; '.join(r.get('rex', {}).get(s, (0, 0, ''))[2] for s in (1, 2))))
 print('total gain: triwalk %d, tw_rex %d; invalid blocks %d' % (tot['tw'], tot['rex'], bad))
+for a in ex_tot:
+    n = max(ex_tot[a][2], 1); print('%s: mean max new values at cost <= best %.1f, <= best+1 %.1f (%d runs)' % (a, ex_tot[a][0] / n, ex_tot[a][1] / n, ex_tot[a][2]))

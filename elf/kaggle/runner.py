@@ -755,9 +755,12 @@ class TaskRun:
         with self.lock:
             if self.hot: return self.hot.pop(0)
             if not self.tasks: return None
-            if self.i >= len(self.tasks): self.i = 0; self.cycle += 1
-            t = self.tasks[self.i]; self.i += 1
-            return t
+            for _ in range(len(self.tasks) + 1):
+                if self.i >= len(self.tasks): self.i = 0; self.cycle += 1
+                t = self.tasks[self.i]; self.i += 1
+                if self.cycle > 0 and t.get('nohot'): continue   # benchmark tasks (replay) run once per session
+                return t
+            return None
 
     def start_prog(self, t, rng):
         with self.lock:

@@ -1,0 +1,38 @@
+policy                                              lead at deadline            gross gain pure share
+                                                     p10 / p50 / p90       p10 / p50 / p90
+(a) current config                                 64 /  116 /  201      144 /  236 /  369        84%
+(b) proposed (pure 95%, rand late probe)           65 /  117 /  203      137 /  225 /  354        95%
+(c) proposed, but random-like 70% in last 14 d     64 /  117 /  203      136 /  226 /  360        90%
+(d) random-like 70% from now                       58 /  106 /  186      125 /  216 /  351        79%
+(b+) proposed, new engine first passes x1.8        91 /  152 /  239      201 /  307 /  436        93%
+
+public frontier on 28 Jan: p10 123076  p50 123906  p90 124650   (releases per run: mean 1.40, P(none) 0.27)
+#10 on 28 Jan:            p10 121141  p50 121759  p90 122256
+gold line on 28 Jan:      p10 121871  p50 122427  p90 122850
+lead needed for #10: p10 1513 p50 2144 p90 2802; for gold: p10 731 p50 1471 p90 2219
+(a) current config                             final score p10 122976 p50 123783 p90 124514 | P(lead > silver margin) 0.95  P(gold) 0.000  P(top 10) 0.000  max lead/need10 0.20
+(b) proposed (pure 95%, rand late probe)       final score p10 122971 p50 123780 p90 124509 | P(lead > silver margin) 0.95  P(gold) 0.000  P(top 10) 0.000  max lead/need10 0.18
+(c) proposed, but random-like 70% in last 14 d final score p10 122976 p50 123778 p90 124512 | P(lead > silver margin) 0.95  P(gold) 0.000  P(top 10) 0.000  max lead/need10 0.20
+(d) random-like 70% from now                   final score p10 122981 p50 123790 p90 124525 | P(lead > silver margin) 0.94  P(gold) 0.000  P(top 10) 0.000  max lead/need10 0.23
+(b+) proposed, new engine first passes x1.8    final score p10 122942 p50 123744 p90 124471 | P(lead > silver margin) 0.99  P(gold) 0.000  P(top 10) 0.000  max lead/need10 0.21
+
+what drives the lead under (b) (rank correlation):
+  y_pure        +0.16
+  age           +0.40
+  alpha         -0.29
+  cap_pure      +0.38
+  q_pure        +0.08
+  tpu_sessions  +0.03
+  cpu_runs      +0.04
+  ev_day        -0.39
+  sel           -0.21
+  t0            -0.14
+  dump_rate     -0.04
+  y_rand        +0.04
+  n releases    -0.10
+  no release    (a) current config                         lead p10 66 p50 122 p90 218
+  no release    (b) proposed (pure 95%, rand late probe)   lead p10 67 p50 123 p90 217
+  >= 1 release  (a) current config                         lead p10 64 p50 114 p90 194
+  >= 1 release  (b) proposed (pure 95%, rand late probe)   lead p10 65 p50 115 p90 196
+
+our best submission 133,862 would be rank 2988 of 4776 on 7 Dec; the store (125,076) rank 250

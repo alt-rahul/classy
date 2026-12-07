@@ -1,0 +1,25 @@
+retention to the deadline of a gain made on day d (mean over draws; day 0 = 7 Dec, day 52 = 28 Jan)
+gain                             d=0    d=14    d=28    d=38    d=45    d=50
+pure, converged/lineage         0.43    0.59    0.74    0.85    0.92    0.98
+pure, fresh public version      0.24    0.41    0.60    0.75    0.87    0.96
+random-like, converged          0.10    0.21    0.39    0.59    0.78    0.93
+random-like, fresh              0.03    0.10    0.24    0.45    0.67    0.89
+
+durable yield per CPU-h for the next CPU-hour today (gross now x retention from day 0), median and 10-90% range
+  pure converged, first pass                 0.058 (0.023-0.136)
+  pure, fresh version (0.4 CPU-h per pass)   0.103 (0.026-0.239)
+  random-like converged                      0.001 (0.000-0.004)
+  random-like, fresh version                 0.001 (0.000-0.007)
+  random-like converged, made on day 45      0.010 (0.003-0.025)
+  random-like fresh, made on day 45          0.056 (0.020-0.102)
+
+scenario checks: lead p50 (p10-p90) under (a) current and (b) proposed
+  base                                                       a  116 ( 64-201)   b  117 ( 65-203)
+  slow decay (alpha 0.4), no pure cap                        a  372 (184-765)   b  471 (228-980)
+  no decay at all (alpha -> 0.01), no cap  [the "0.13/CPU-h" plan] a 1358 (635-2887)   b 2043 (938-4380)
+  today as soft as 28 Nov (age 1)                            a  152 ( 86-245)   b  145 ( 80-235)
+  today much harder (age 0.2)                                a   67 ( 44-102)   b   70 ( 45-112)
+  random-like yield 5x measured                              a  152 ( 86-258)   b  138 ( 77-231)
+  random-like yield 5x and no release                        a  160 ( 86-283)   b  145 ( 79-251)
+  1 TPU session per week                                     a  104 ( 58-179)   b  105 ( 58-181)
+  10 TPU sessions per week                                   a  124 ( 68-211)   b  123 ( 69-211)

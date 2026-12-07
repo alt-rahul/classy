@@ -1,0 +1,12 @@
+state keys ['dataset', 'slots', 'coverage', 'launches', 'gains', 'history', 'engine_totals', 'total_gain', 'total_cpu_s', 'profile_totals', 'profile_fail', 'lever_done', 'seen', 'fresh', 'kmeta', 'last_full_log', 'arms', 'arms_site', 'cov2', 'table_at', 'table_sig', 'accel_hours', 'accel_quota']
+lineage pool 3586 close (<= +1) 637 by class {'pure': '430 (68%)', 'rand': '98 (15%)', 'small': '109 (17%)'} untried 505
+  close lineages by tries: [(0, 505), (1, 106), (2, 22), (3, 4)]
+  replay entries Counter({('b1', 180): 1200, ('b1', 600): 360, ('b1', 3600): 60})
+fresh queue 4 {'rand': '4 (100%)'}
+puzzles (len >= 20) by class {'pure': '418 (43%)', 'rand': '459 (47%)', 'small': '99 (10%)'}  instructions {'rand': 79868, 'pure': 42259, 'small': 2949}
+  coverage so far (CPU-h per puzzle, fleet cov2): rand 0.46 puzzles 459
+  coverage so far (CPU-h per puzzle, fleet cov2): pure 0.44 puzzles 418
+  coverage so far (CPU-h per puzzle, fleet cov2): small 0.53 puzzles 99
+arms {'tw_spare@fresh': (3.7, 0.0, 0), 'rw_sa30@fresh': (7.7, 0.0, 0), 'rw_setwalk30@fresh': (10.0, 0.0, 0), 'tw_spare@conv_mul': (0.6, 0.0, 0), 'rw_setwalk30@conv_mul': (0.3, 0.0, 0), 'rw_sa30@conv_mul': (0.3, 0.0, 0), 'tw_polish@lin': (4.4, 0.0, 0), 'tw_spare@lin': (5.7, 0.0, 0), 'tw_anneal@lin': (6.3, 5.0, 5), 'rw_setwalk30@lin': (2.3, 0.0, 0), 'tw_anneal@fresh': (6.8, 2.0, 3), 'build_tw@build': (103.6, 4.0, 4), 'tw_live@conv': (113.0, 22.0, 30), 'tw_live@mul': (13.5, 3.0, 3), 'tw_spareL@fresh': (28.0, 7.0, 9), 'rw_sa30L@fresh': (25.3, 0.0, 0), 'tw_live@build': (1.3, 0.0, 0), 'rw_sa30L@lin': (52.0, 0.0, 0), 'tw_spareL@lin': (61.3, 7.0, 7), 'tw_anneal@conv_mul': (0.3, 0.0, 0)}
+slots {"elf-c01": {"version": 7, "profile": "tasks"}, "elf-c02": {"version": 4, "profile": "tasks"}, "elf-c03": {}, "elf-c04": {}, "elf-c05": {}, "local-01": {"version": "1796611583", "profile": "tasks_local"}, "elf-t01": {"version": 2, "profile": "tasks_tpu"}, "elf-probe-tpu": {}}
+public events 1-4 Dec by class (puzzles): {'pure': '14 (25%)', 'rand': '41 (75%)'}

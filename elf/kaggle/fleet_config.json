@@ -296,8 +296,8 @@
    "lin_rel": 0.0,
    "prior_gain": 1.0,
    "prior_hours": 2.0,
-   "drop_hours": 20,
-   "drop_rate": 0.3,
+   "drop_hours": 60,
+   "drop_rate": 0.02,
    "overfill": 1.2,
    "max_tasks": 1200,
    "engines": [
@@ -374,7 +374,10 @@
     "conv_pure": 1.0,
     "conv_mul": 0.5,
     "conv": 0.1
-   }
+   },
+   "skip_classes": [
+    "small"
+   ]
   },
   "tasks_local": {
    "mode": "tasks",
@@ -387,8 +390,8 @@
    "lin_rel": 0.0,
    "prior_gain": 1.0,
    "prior_hours": 2.0,
-   "drop_hours": 20,
-   "drop_rate": 0.3,
+   "drop_hours": 60,
+   "drop_rate": 0.02,
    "overfill": 1.1,
    "max_tasks": 1200,
    "engines": [
@@ -467,7 +470,10 @@
     "conv_pure": 1.0,
     "conv_mul": 0.5,
     "conv": 0.1
-   }
+   },
+   "skip_classes": [
+    "small"
+   ]
   },
   "tasks_tpu": {
    "mode": "tasks",
@@ -512,6 +518,65 @@
       "0.0005"
      ],
      "queues": []
+    },
+    {
+     "name": "cons7",
+     "kind": "elf",
+     "main": "cons7.cpp",
+     "bin": "cons7",
+     "queues": []
+    },
+    {
+     "name": "build_tw",
+     "kind": "build",
+     "cons_kind": "cons7",
+     "cons": "cons7",
+     "cons_args": [
+      "42",
+      "0",
+      "0",
+      "1",
+      "1",
+      "0",
+      "6",
+      "34",
+      "1",
+      "47",
+      "200",
+      "0.02",
+      "8",
+      "40",
+      "8000000",
+      "0",
+      "2",
+      "3000",
+      "40",
+      "0",
+      "0.5",
+      "1",
+      "1",
+      "4000",
+      "20000",
+      "0",
+      "1",
+      "-1",
+      "4"
+     ],
+     "cons_timeout": 600,
+     "main": "triwalk.cpp",
+     "bin": "triwalk",
+     "polish_args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--pu0",
+      "0.02",
+      "--pu1",
+      "0.0005"
+     ],
+     "secs": 1500,
+     "queues": []
     }
    ],
    "portfolio": [
@@ -528,31 +593,47 @@
      "first": true
     },
     {
-     "name": "A",
-     "share": 0.3,
+     "name": "P",
+     "share": 0.75,
      "engines": [
+      "tw_live",
+      "tw_live",
       "tw_spareL"
      ],
      "order": [
       "fresh",
       "lin",
-      "zpure",
-      "z"
+      "zpure"
      ]
     },
     {
-     "name": "C",
-     "share": 0.7,
+     "name": "B",
+     "share": 0.15,
+     "engines": [
+      "build_tw"
+     ],
+     "order": [
+      "build"
+     ],
+     "hot_e": "tw_live",
+     "fams": [
+      "multiplicative"
+     ],
+     "pure": true
+    },
+    {
+     "name": "D",
+     "share": 0.1,
      "engines": [
       "tw_live"
      ],
      "order": [
-      "lin",
-      "fresh",
-      "zpure",
-      "z"
+      "zrand"
      ]
     }
+   ],
+   "skip_classes": [
+    "small"
    ]
   },
   "tasks_local_b": {

@@ -150,7 +150,12 @@ def chain_exchanges(sv, vals, alts, targets, limit, pairs, W=None):
         miss = [v for v in vals if v not in C and v not in (w1, w2)]
         if not miss:
             continue   # both removable at once: shorter set (left to the caller)
-        cand2 = candidates_for(miss[0], C, limit) - S
+        # an orphan that reads w2 directly fixes the candidates for its replacement x2
+        d2 = [mm for mm in miss if any(w2 in (a, b) and (a in C or a == w2) and (b in C or b == w2)
+                                       for op, a, b in alts[mm])]
+        if not d2:
+            continue
+        cand2 = candidates_for(d2[0], C, limit) - S
         seen1 = set()
         for x2 in cand2:
             if in_l1(x2, C):

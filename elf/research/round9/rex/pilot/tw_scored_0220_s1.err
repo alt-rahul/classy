@@ -1,21 +1,13 @@
   t 0.0 pUp 0.02000 cost 106 best 106 cand 565 tri 108
-  t 10.0 pUp 0.01663 cost 117 best 106 cand 866 tri 128
-  t 20.0 pUp 0.01383 cost 115 best 106 cand 814 tri 126
-  t 30.0 pUp 0.01150 cost 116 best 106 cand 859 tri 127
-  t 40.0 pUp 0.00956 cost 113 best 106 cand 816 tri 122
-  t 50.0 pUp 0.00795 cost 115 best 106 cand 811 tri 125
-  t 60.0 pUp 0.00661 cost 112 best 106 cand 781 tri 119
-  t 70.0 pUp 0.00550 cost 113 best 106 cand 812 tri 120
-  t 80.0 pUp 0.00457 cost 112 best 106 cand 786 tri 120
-  t 90.0 pUp 0.00380 cost 114 best 106 cand 785 tri 124
-  t 100.0 pUp 0.00316 cost 109 best 106 cand 725 tri 114
-  t 110.0 pUp 0.00263 cost 109 best 106 cand 756 tri 116
-  t 120.0 pUp 0.00219 cost 110 best 106 cand 772 tri 116
-  t 130.0 pUp 0.00182 cost 110 best 106 cand 749 tri 116
-  t 140.0 pUp 0.00151 cost 108 best 106 cand 739 tri 115
-  t 150.0 pUp 0.00126 cost 108 best 106 cand 734 tri 116
-  t 160.0 pUp 0.00105 cost 110 best 106 cand 785 tri 120
-  t 170.0 pUp 0.00087 cost 110 best 106 cand 771 tri 116
-  t 180.0 pUp 0.00072 cost 110 best 106 cand 789 tri 117
-  t 190.0 pUp 0.00060 cost 112 best 106 cand 833 tri 123
-scored_0220 prog 106 set 106 tri 108 cand 565 crit0 37 | prop/s 47079 U/s 45966 swap/s 2223 up/s 213 clos/s 239963(239963) rebuilds 1219 sched 1 fail 0 rb 670992/13173/13173/1953 rbT 28.9 deep 3822/1529/1529 deepT 3.8 f 30682,7245,2065,814,48 back 0 schedT 0.00 -> scored_0220 106 -> 106
+  t 10.0 pUp 0.01564 cost 115 best 106 cand 687 tri 118
+  t 20.0 pUp 0.01223 cost 109 best 106 cand 642 tri 115
+  t 30.0 pUp 0.00956 cost 111 best 106 cand 644 tri 118
+  t 40.0 pUp 0.00748 cost 108 best 106 cand 635 tri 114
+  t 50.0 pUp 0.00585 cost 108 best 106 cand 612 tri 113
+  t 60.0 pUp 0.00457 cost 107 best 106 cand 609 tri 110
+  t 70.0 pUp 0.00358 cost 107 best 106 cand 617 tri 110
+  t 80.0 pUp 0.00280 cost 108 best 106 cand 666 tri 112
+  t 90.0 pUp 0.00219 cost 109 best 105 cand 659 tri 113
+  t 100.0 pUp 0.00171 cost 106 best 105 cand 615 tri 111
+  t 110.0 pUp 0.00134 cost 107 best 105 cand 620 tri 109
+  t 120.0 pUp 0.00105 cost 107 best 105 cand 664 tri 109

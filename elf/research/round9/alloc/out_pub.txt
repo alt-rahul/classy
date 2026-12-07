@@ -1,0 +1,41 @@
+totals {'bd31540': 133977, '667991c': 127239, '1d32806': 127086, '301a3d6': 125081, 'HEAD': 125076}
+class                   n     len  share | 20-27Nov 27-28Nov 28N-7Dec | per puzzle 28Nov-7Dec: mean  P>=1  P>=2  P>=3  P>=5
+indep12                88   13623  10.9% |   -3.81%    0.00%   -2.06% |   3.26  0.77  0.65  0.56  0.34   drop 287
+indep15                74   15196  12.1% |   -3.35%   -0.05%   -1.94% |   4.05  0.86  0.72  0.64  0.43   drop 300
+indep18                60   14641  11.7% |   -2.75%   -0.04%   -2.37% |   5.93  0.97  0.90  0.82  0.75   drop 356
+mixed-rand            148   24375  19.5% |   -6.28%   -0.22%   -2.24% |   3.78  0.80  0.67  0.58  0.37   drop 559
+shared-rand            67   10791   8.6% |   -5.63%   -0.30%   -1.94% |   3.18  0.70  0.58  0.48  0.30   drop 213
+multiplicative-rand     2     186   0.1% |   -2.11%    0.00%    0.00% |   0.00  0.00  0.00  0.00  0.00   drop 0
+mixed-pure             53    6059   4.8% |   -7.06%   -0.10%   -0.69% |   0.79  0.28  0.19  0.15  0.04   drop 42
+shared-pure           248   26144  20.9% |   -5.45%   -0.11%   -0.74% |   0.79  0.35  0.19  0.12  0.05   drop 195
+multiplicative-pure   117   10056   8.0% |   -6.93%   -0.13%   -0.41% |   0.35  0.26  0.06  0.02  0.00   drop 41
+small                 123    2949   2.4% |   -2.77%   -0.03%   -0.07% |   0.02  0.02  0.00  0.00  0.00   drop 2
+
+events 6033 2026-11-19 11:30:30 2026-12-04 12:53:40
+public instructions per day by class and period (event log; 30 Nov = one release, Su-YongAn)
+class                 11-19..11-21  11-21..11-24  11-24..11-27  11-27..11-30  11-30..12-01  12-01..12-05
+indep12                       42.5         146.3          34.0           6.3         219.0           2.2
+indep15                       43.5         138.0          35.7          16.0         268.0           0.5
+indep18                       41.5          96.0          38.3          15.0         321.0           2.0
+mixed-rand                   175.0         502.7          35.0          94.7         302.0           5.5
+shared-rand                  151.0         187.0          16.7          51.3         118.0           0.8
+multiplicative-rand            2.5           0.7           0.7           0.0           0.0           0.0
+mixed-pure                   346.0         130.7          14.0          13.7          15.0           0.5
+shared-pure                 1166.5         377.3          76.3          77.7          50.0           3.5
+multiplicative-pure          227.0         163.0          50.0          30.0          24.0           0.0
+small                         56.0          16.7           8.7           0.7           0.0           0.0
+all                         2251.5        1758.3         309.3         305.3        1317.0          15.0
+share rand-like:          0.20          0.61          0.52          0.60          0.93          0.73
+event size distribution 24 Nov - 4 Dec without 30 Nov: [(1, 920), (2, 188), (3, 74), (4, 49), (5, 39)]
+event sizes on 30 Nov: [(1, 121), (2, 60), (3, 33), (4, 47), (5, 31), (6, 26), (7, 22), (8, 36)]
+30 Nov release (Su-YongAn, -1,3xx): share of puzzles hit / mean drop on hit, by class
+  indep12              0.66  3.78
+  indep15              0.81  4.47
+  indep18              0.92  5.84
+  mixed-rand           0.59  3.43
+  shared-rand          0.49  3.58
+  multiplicative-rand  0.00  0.00
+  mixed-pure           0.13  2.14
+  shared-pure          0.12  1.72
+  multiplicative-pure  0.11  1.85
+  small                0.00  0.00

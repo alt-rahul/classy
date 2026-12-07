@@ -1,0 +1,50 @@
+gains on 28 puzzles, 56 instructions, 434 CPU-h
+
+puzzle       class                   engine base  ours pub7 retained pub drop  public reached our length on
+scored_0702  indep15                tw_live  205   204  198       0        6  11-30
+scored_0877  indep6                 tw_live   51    50   50       0        0  12-07
+scored_0833  mixed-pure             tw_live  108   106  105       0        3  11-29
+scored_0105  mixed-rand             tw_live  144   142  141       0        3  11-30
+scored_0441  mixed-rand             tw_live  167   166  158       0        9  11-30
+scored_0429  multiplicative-pure    tw_live  103   101  101       0        2  11-30
+scored_0713  multiplicative-pure    tw_live   94    91   90       0        4  11-29
+scored_0131  multiplicative-pure   build_tw   88    87   87       0        1  11-30
+scored_0686  multiplicative-pure   build_tw   86    85   85       0        1  11-30
+scored_0547  shared-pure          tw_spareL  101    97   97       0        4  12-07
+scored_0716  shared-pure          tw_anneal  110   107  105       0        5  11-30
+scored_0226  shared-pure            tw_live  113   108  107       0        4  11-29
+scored_0812  shared-pure          tw_spareL   95    94   92       0        3  11-29
+scored_0329  shared-pure          tw_spareL  113   112  110       0        3  11-28
+scored_0071  shared-pure          tw_spareL  106   103  101       0        5  11-28
+scored_0835  shared-pure            tw_live  100    99   98       0        2  11-29
+scored_0205  shared-pure            tw_live  122   121  117       0        5  11-29
+scored_0081  shared-pure            tw_live  115   113  110       0        5  11-30
+scored_0895  shared-pure            tw_live  112   110  106       0        6  11-30
+scored_0758  shared-pure          tw_spareL  102    97   97       0        5  11-29
+scored_0778  shared-pure            tw_live  113   111  109       0        4  11-29
+scored_0601  shared-pure            tw_live  108   107  106       0        2  11-28
+scored_0717  shared-pure          tw_spareL  108   106  105       0        3  12-07
+scored_0220  shared-pure            tw_live  106   104   99       0        6  11-30
+scored_0967  shared-pure            tw_live   99    96   95       0        3  11-28
+scored_0451  shared-pure            tw_live  108   106  104       0        4  11-30
+scored_0372  shared-pure            tw_live  103   102  100       0        3  11-30
+scored_0048  shared-rand            tw_live  136   135  129       0        7  11-30
+
+class                  CPU-h  puzz  hits  gross   gross/h retained  durable/h  survival
+indep12                 19.7    46     0      0     0.000        0      0.000         -
+indep15                 18.6    47     1      1     0.054        0      0.000      0.00
+indep18                 12.7    31     0      0     0.000        0      0.000         -
+mixed-rand              98.4   145     2      3     0.030        0      0.000      0.00
+shared-rand             48.5    57     1      1     0.021        0      0.000      0.00
+mixed-pure              16.9    23     1      2     0.119        0      0.000      0.00
+shared-pure            103.6   120    18     41     0.396        0      0.000      0.00
+multiplicative-pure     55.8    57     4      7     0.126        0      0.000      0.00
+small                   50.9    57     0      0     0.000        0      0.000         -
+== rand                197.8   326     4      5     0.025        0      0.000      0.00
+== pure                176.2   200    23     50     0.284        0      0.000      0.00
+== small                50.9    57     0      0     0.000        0      0.000         -
+== all                 425.0   583    27     55     0.129        0      0.000      0.00
+
+clean sub-sample: one 1800 s tw_live run per puzzle (TPU, z order), 28 Nov frontier
+  rand   runs  52  hits  0 (0%)  gross  0 = 0.000 per CPU-h  retained 0  | public dropped on 88% of these puzzles, mean 4.65
+  pure   runs  18  hits  4 (22%)  gross  8 = 0.889 per CPU-h  retained 0  | public dropped on 72% of these puzzles, mean 2.11

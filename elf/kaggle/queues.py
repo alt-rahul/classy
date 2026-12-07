@@ -40,6 +40,12 @@ def pclass(p, f):
     return 'rand' if any(c.get(k, 0) >= 12 for k in (12, 15, 18)) else 'pure'
 
 
+def skipped(cfg, st, P, fam):
+    """Puzzles whose class is in cfg['skip_classes'] (e.g. 'small': 51 CPU-h, 0 hits in the 28 Nov run)."""
+    sk = set(cfg.get('skip_classes') or [])
+    return {k for k in st if k in P and pclass(P[k], fam.get(k)) in sk} if sk else set()
+
+
 def zscores():
     """Residual z of each puzzle's frontier length against a per-family size regression (kaggle/residuals.json, from
     research/round6): high z = longer than its size predicts. Used as the tie-breaker inside a queue."""
@@ -173,6 +179,7 @@ def build_tasks(cfg, s, st, P, busy_k, busy_lid, budget_s, rng=None):
     cap = budget_s * workers * float(cfg.get('overfill', 1.2))
     max_tasks = int(cfg.get('max_tasks', 400)); minlen = int(cfg.get('min_len', 20))
     fam = families()
+    busy_k = set(busy_k) | skipped(cfg, st, P, fam)
     tasks, used, fresh_used, taken_k = [], 0.0, [], set(busy_k)
 
     def secs_of(e):
@@ -193,7 +200,7 @@ def build_tasks(cfg, s, st, P, busy_k, busy_lid, budget_s, rng=None):
     # 2. the other queues
     cov = s.get('cov2', {})
     maxex = float(cfg.get('lin_rel', 0.08))
-    pool = [r for r in load_pool() if r['lid'] not in busy_lid and r['k'] in st
+    pool = [r for r in load_pool() if r['lid'] not in busy_lid and r['k'] in st and r['k'] not in busy_k
             and 0 <= r['len'] - st[r['k']]['len'] <= max(1, maxex * st[r['k']]['len']) and r['len'] >= minlen]
     pool.sort(key=lambda r: (r.get('tries', 0), r['len'] - st[r['k']]['len'], -Z.get(r['k'], 0.0), rng.random()))
     conv_all = [k for k in st if st[k]['len'] >= minlen and k not in taken_k]
@@ -251,14 +258,15 @@ def build_portfolio(cfg, s, st, P, busy_k, busy_lid, budget_s, workers, rng=None
     rng = rng or random.Random()
     E = {e['name']: e for e in cfg['engines']}
     Z = zscores(); fam = families()
+    busy_k = set(busy_k) | skipped(cfg, st, P, fam)
     minlen = int(cfg.get('min_len', 20)); maxex = float(cfg.get('lin_rel', 0.08))
     cap = budget_s * workers * float(cfg.get('overfill', 1.15))
     tasks, fresh_used, covered = [], [], set(busy_k)
     lineages = {}
     fresh = [k for t, z, k in sorted(((t, Z.get(k, 0.0), k) for k, t in s.get('fresh', {}).items()
                                       if k in st and k not in busy_k), reverse=True)]
-    pool = [r for r in load_pool() if r['lid'] not in busy_lid and r['k'] in st and r['len'] >= minlen
-            and 0 <= r['len'] - st[r['k']]['len'] <= max(1, maxex * st[r['k']]['len'])]
+    pool = [r for r in load_pool() if r['lid'] not in busy_lid and r['k'] in st and r['k'] not in busy_k
+            and r['len'] >= minlen and 0 <= r['len'] - st[r['k']]['len'] <= max(1, maxex * st[r['k']]['len'])]
     pool.sort(key=lambda r: (r.get('tries', 0), r['len'] - st[r['k']]['len'], -Z.get(r['k'], 0.0), rng.random()))
     byz = sorted((k for k in st if st[k]['len'] >= minlen), key=lambda k: (-Z.get(k, -9.0), -st[k]['len'], k))
     parts = []
@@ -291,13 +299,25 @@ def build_portfolio(cfg, s, st, P, busy_k, busy_lid, budget_s, workers, rng=None
             elif src == 'lin':
                 while pool and used < budget:
                     r = pool.pop(0); add(r['k'], 'lin', r['lid']); lineages[r['lid']] = None
-            elif src in ('z', 'zpure'):   # zpure: pure structured puzzles only, longest first (z does not predict there)
-                seq = byz if src == 'z' else sorted((k for k in byz if pclass(P[k], fam.get(k)) == 'pure'), key=lambda k: (-st[k]['len'], k))
+            elif src in ('z', 'zpure', 'zrand'):   # zpure: pure structured only, longest first (z does not predict there)
+                if src == 'z': seq = byz
+                elif src == 'zpure': seq = sorted((k for k in byz if pclass(P[k], fam.get(k)) == 'pure'), key=lambda k: (-st[k]['len'], k))
+                else: seq = [k for k in byz if pclass(P[k], fam.get(k)) == 'rand']   # random-like probe, by residual z
                 for k in seq:
                     if used >= budget: break
                     if k in covered: continue
                     covered.add(k); add(k, 'mul' if fam.get(k) == 'multiplicative' else ('conv_pure' if src == 'zpure' else 'conv'))
             elif src == 'build':
+                if part.get('fams'):   # restricted builds, e.g. multiplicative pure only (3 of 59 won, 43 within 1)
+                    pref = [k for k in byz if fam.get(k) in part['fams'] and k not in busy_k
+                            and (not part.get('pure') or pclass(P[k], fam.get(k)) == 'pure')]
+                    rounds = 0
+                    while used < budget and pref and rounds < 4:
+                        for k in pref:
+                            if used >= budget: break
+                            add(k, 'build')
+                        rounds += 1
+                    continue
                 pref = [k for k in byz if fam.get(k) in ('mixed', 'multiplicative')]
                 if part.get('fam_rr'):   # alternate the families (each in z order) instead of one global z order
                     fl = [[k for k in pref if fam.get(k) == f] for f in ('mixed', 'multiplicative')]
@@ -315,6 +335,22 @@ def build_portfolio(cfg, s, st, P, busy_k, busy_lid, budget_s, workers, rng=None
                         if used >= budget: break
                         add(k, 'build')
                     rounds += 1
+    # a part that ran out of work (one task per puzzle / lineage) caps the others, so that the list keeps the shares
+    # when the runner cycles it (otherwise the first part takes every puzzle and later parts fill the rest)
+    if cfg.get('keep_shares', True):
+        body = [i for i, part in enumerate(cfg['portfolio']) if not part.get('first') and parts[i][1]]
+        if body:
+            scale = min(sum(t['secs'] for t in parts[i][1]) / parts[i][0] for i in body)
+            for i in body:
+                lim, acc, keep = parts[i][0] * scale * 1.0001, 0.0, []
+                for t in parts[i][1]:
+                    if acc + t['secs'] > lim and keep: break
+                    keep.append(t); acc += t['secs']
+                parts[i][1][:] = keep
+            kept = {t['k'] for i in body for t in parts[i][1]} | {t['k'] for i, part in enumerate(cfg['portfolio']) if part.get('first') for t in parts[i][1]}
+            fresh_used = [k for k in fresh_used if k in kept or st[k]['len'] < minlen]
+            keep_lid = {t.get('lid') for _, ts in parts for t in ts}
+            lineages = {lid: v for lid, v in lineages.items() if lid in keep_lid}
     # interleave the parts so that every prefix of the list keeps the shares (the session may have fewer workers
     # than planned, and workers take tasks in list order)
     out, spent, idx = [], [0.0] * len(parts), [0] * len(parts)

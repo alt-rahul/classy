@@ -9,6 +9,8 @@
 //    between --pmin and --pmax; every --xevery loop iterations per replica, neighbours (k, k+1) (even / odd pairs alternately)
 //    exchange with probability min(1, (p_k / p_{k+1})^(E_{k+1} - E_k)), E = cost = |V \ starts| (beta = -ln pUp, i.e.
 //    pUp = exp(-1/T)). An exchange swaps the pUp assignment of the two replicas, not their states.
+//  - adaptive ladder (--adapt 1, default): the ends stay at pmin / pmax, the gaps in beta move towards equal exchange acceptance;
+//  - exploration probe (instrumentation, no rng): most values outside the input set in a visited state of cost <= best (+1).
 //  - a record (cost below the global best) is checked with triwalk's 48-register schedule(out, 3, 60000) in the replica that
 //    found it; the best schedulable program over all replicas is kept.
 // Input and output as triwalk: P blocks on stdin; per puzzle at most one block on stdout at the end, "R id n_old n_new" (strictly
@@ -497,6 +499,12 @@ struct Engine {
     double pu0 = 0, pu1 = 0; int cycles = 1, trace = 0, chkEvery = 0, chkIters = 4000; ll stBack = 0;
     // ---------------------------------------------------------------- rex: triwalk's run() as startRun() + step()
     ll it = 0; double tRun = 0, pUpCur = 0, rbFracLast = -1; bool chkOn = true;
+    // exploration probe (instrumentation, no rng): largest number of values outside the input set s0 in a visited state of cost
+    // <= best (maxNew[0]) or <= best + 1 (maxNew[1]); sampled every 64 iterations
+    vector<u64> s0; int maxNew[2] = {0, 0};
+    void probe() { int c = cost(); if (c > best + 1 || s0.empty()) return; int n = 0;
+        for (int i = 0; i < nal; i++) if (!isS[al[i]] && !binary_search(s0.begin(), s0.end(), av[i])) n++;
+        if (c <= best) maxNew[0] = max(maxNew[0], n); maxNew[1] = max(maxNew[1], n); }
     void startRun() {   // what run() did before its loop
         memset(mark, 0, sizeof mark); memset(mark2, 0, sizeof mark2); memset(mark3, 255, sizeof mark3);
         feasSet = bestSet; if (nal >= 150) chkEvery = 400; it = 0; tRun = 0; rbTime = 0; rbFracLast = rbFrac;
@@ -509,7 +517,7 @@ struct Engine {
         if (rbFrac != rbFracLast) { rbTime = rbFrac * tRun; rbFracLast = rbFrac; }   // new share (ladder-dependent --rbhot): no catch-up burst
         bool alive_ = true;
         for (ll k = 0; k < nIter; k++, it++) {
-            if ((it & 63) == 0 && (STOP || now() > deadline)) break;
+            if ((it & 63) == 0) { if (STOP || now() > deadline) break; probe(); }
             if (pt.cand.empty()) { alive_ = false; break; }
             if (pt.used > pt.mask * 0.6) rebuildPairs();
             if (rbFrac > 0 && (it & 15) == 0 && rbTime < rbFrac * (tr0 + now() - ts)) { double tb0 = now(); rebuildMove(); rbTime += now() - tb0; if (pt.used > pt.mask * 0.6) rebuildPairs(); }
@@ -555,7 +563,7 @@ struct Engine {
 
 int main(int argc, char** argv) {
     double tper = 10, T = 0.25; u64 seed = 1; int cap = 2, verbose = 0, trace = 0; double big = 0, rbFrac = 0, deepP = 0;
-    int R = 6, chkCold = 2, dumpFail = 0; double pmin = 3e-4, pmax = 3e-2, rbHot = -1; ll xevery = 4000;
+    int R = 6, chkCold = 2, dumpFail = 0, adapt = 1; double pmin = 3e-4, pmax = 3e-2, rbHot = -1, eta = 0.05; ll xevery = 4000;
     for (int i = 1; i < argc; i++) { string a = argv[i];
         auto nx = [&]() -> const char* { if (i + 1 >= argc) { cerr << "missing value for " << a << "\n"; exit(2); } return argv[++i]; };
         if (a == "--time") tper = atof(nx()); else if (a == "--seed") seed = atoll(nx()); else if (a == "--T") T = atof(nx());
@@ -563,16 +571,17 @@ int main(int argc, char** argv) {
         else if (a == "--big") big = atof(nx()); else if (a == "--rb") rbFrac = atof(nx()); else if (a == "--deep") deepP = atof(nx()); else if (a == "--trace") trace = atoi(nx());
         else if (a == "--reps") R = atoi(nx()); else if (a == "--pmin") pmin = atof(nx()); else if (a == "--pmax") pmax = atof(nx());
         else if (a == "--xevery") xevery = atoll(nx()); else if (a == "--chkcold") chkCold = atoi(nx()); else if (a == "--rbhot") rbHot = atof(nx());
-        else if (a == "--dumpfail") dumpFail = atoi(nx());
+        else if (a == "--dumpfail") dumpFail = atoi(nx()); else if (a == "--adapt") adapt = atoi(nx()); else if (a == "--eta") eta = atof(nx());
         else if (a == "--pu0" || a == "--pu1" || a == "--reset" || a == "--cycles") nx();   // triwalk schedule options: no meaning here (fixed ladder)
         else cerr << "tw_rex: unknown option " << a << " ignored\n"; }
     R = max(1, min(R, 64)); xevery = max(xevery, 64LL); if (pmin <= 0 || pmax < pmin) { cerr << "tw_rex: need 0 < pmin <= pmax\n"; return 2; }
-    vector<double> pk(R); for (int k = 0; k < R; k++) pk[k] = R == 1 ? pmin : pmin * pow(pmax / pmin, k / (R - 1.0));
+    vector<double> pk0(R); for (int k = 0; k < R; k++) pk0[k] = R == 1 ? pmin : pmin * pow(pmax / pmin, k / (R - 1.0));
     signal(SIGTERM, onSignal); signal(SIGINT, onSignal);
     ios::sync_with_stdio(false);
     Puzzle p; u64 idx = 0;
     while (readPuzzle(cin, p)) {
         const u64 base = (seed * 0x9E3779B97F4A7C15ULL) ^ (hash<string>{}(p.id) + idx++);
+        vector<double> pk = pk0;   // the ladder (adapted per puzzle)
         double t0 = now();
         vector<u64> regs(p.regs, 0), S; for (size_t i = 0; i < p.start.size(); i++) regs[i] = p.start[i];
         bool bad = false; set<u64> seen(p.start.begin(), p.start.end());
@@ -589,7 +598,7 @@ int main(int argc, char** argv) {
             if (r == 0) { e->rng.s = (seed * 0x9E3779B97F4A7C15ULL) ^ (hash<string>{}(p.id) + idx - 1); if (!e->rng.s) e->rng.s = 1; for (int i = 0; i < 10; i++) e->rng.next(); }
 #endif
             e->T = T; e->big = big; e->rbFrac = rbFrac; e->deepP = deepP; e->cap = cap; e->pu0 = pmax; e->pu1 = pmin; e->dumpFail = dumpFail;
-            e->best = best; e->bestProg = bestProg; e->bestSet = S;
+            e->best = best; e->bestProg = bestProg; e->bestSet = S; e->s0 = S; sort(e->s0.begin(), e->s0.end());
             e->loadSet(S);
             if (r == 0) { if (!e->closureOK(-1)) { cerr << p.id << " closure-fail\n"; fail = true; break; } c0 = e->cost(); }
             e->pruneAll(-1); e->onState();
@@ -602,6 +611,9 @@ int main(int argc, char** argv) {
         // ---- replica exchange
         vector<int> lad(R), rep(R), dir(R, 0); iota(lad.begin(), lad.end(), 0); iota(rep.begin(), rep.end(), 0);
         vector<ll> xTry(R, 0), xAcc(R, 0); vector<double> cSum(R, 0); vector<char> dead(R, 0); int nAlive = R; ll rounds = 0, cross = 0;
+        // adaptive ladder (--adapt 1): beta_k = -ln p_k with fixed ends; the gaps g_k = beta_k - beta_{k+1} move (in log) towards equal
+        // exchange acceptance: log g_k += eta * (A_k - mean A), A_k an EMA of the Metropolis acceptance probability of pair k
+        const double b0 = -log(pmin), G = log(pmax / pmin); vector<double> lg(max(R - 1, 1), log(max(G, 1e-12) / max(R - 1, 1))), aE(max(R - 1, 1), -1);
         vector<array<double, 3>> recs;   // time, cost, ladder index of the finder
         Rng xr{splitmix(base ^ 0x5851F42D4C957F2DULL) | 1};
 #ifdef EQUIV   // ... and the budget starts after the init, where triwalk's run() starts its clock (2 clock calls before step())
@@ -622,7 +634,14 @@ int main(int argc, char** argv) {
             for (int k = round & 1; k + 1 < R; k += 2) {   // Metropolis exchange of neighbouring temperatures
                 int a = rep[k], b = rep[k + 1]; if (dead[a] || dead[b]) continue;
                 int dE = E[b]->cost() - E[a]->cost(); xTry[k]++;
-                if (dE <= 0 || xr.u() < pow(pk[k] / pk[k + 1], dE)) { swap(rep[k], rep[k + 1]); lad[a] = k + 1; lad[b] = k; xAcc[k]++; }
+                double pa = dE <= 0 ? 1.0 : pow(pk[k] / pk[k + 1], dE); aE[k] = aE[k] < 0 ? pa : 0.9 * aE[k] + 0.1 * pa;
+                if (dE <= 0 || xr.u() < pa) { swap(rep[k], rep[k + 1]); lad[a] = k + 1; lad[b] = k; xAcc[k]++; }
+            }
+            if (adapt && R > 2 && round >= 20 && G > 0) {
+                double m = 0; for (int k = 0; k + 1 < R; k++) m += aE[k]; m /= R - 1;
+                double sg = 0; for (int k = 0; k + 1 < R; k++) { lg[k] += max(-0.05, min(0.05, eta * (aE[k] - m))); sg += exp(lg[k]); }
+                double sh = log(G / sg), bk = b0; for (int k = 0; k + 1 < R; k++) { lg[k] += sh; pk[k] = exp(-bk); bk -= exp(lg[k]); }
+                pk[R - 1] = pmax;
             }
             rounds++; for (int k = 0; k < R; k++) cSum[k] += E[rep[k]]->cost() - best;
             if (R > 1) { if (dir[rep[0]] == 2) cross++; dir[rep[0]] = 1; if (dir[rep[R - 1]] == 1) cross++; dir[rep[R - 1]] = 2; }
@@ -653,6 +672,7 @@ int main(int argc, char** argv) {
             cerr << " | acc"; for (int k = 0; k + 1 < R; k++) cerr << " " << setprecision(2) << (xTry[k] ? (double)xAcc[k] / xTry[k] : 0.0);
             cerr << " | mean cost-best"; for (int k = 0; k < R; k++) cerr << " " << setprecision(1) << (rounds ? cSum[k] / rounds : 0.0);
             cerr << " | end"; for (int k = 0; k < R; k++) cerr << " " << E[rep[k]]->cost();
+            { int m0 = 0, m1 = 0; for (auto& e : E) { m0 = max(m0, e->maxNew[0]); m1 = max(m1, e->maxNew[1]); } cerr << " | explore " << m0 << " " << m1 << " of " << S.size(); }
             cerr << " | records"; for (auto& q : recs) cerr << " " << setprecision(0) << q[0] << "s:" << (int)q[1] << "@" << (int)q[2];
             cerr << " ->";
         }

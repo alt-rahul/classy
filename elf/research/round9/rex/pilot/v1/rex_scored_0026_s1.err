@@ -1,0 +1,22 @@
+  t 0.9 best 177 cost-by-ladder 177 177 181 180 181 183 rep 1 0 3 2 4 5
+  t 10.7 best 177 cost-by-ladder 178 178 179 179 184 190 rep 4 0 1 3 2 5
+  t 20.2 best 177 cost-by-ladder 178 180 182 182 180 189 rep 4 2 3 1 0 5
+  t 30.9 best 177 cost-by-ladder 178 179 178 180 184 190 rep 0 1 2 3 4 5
+  t 40.5 best 177 cost-by-ladder 178 178 179 181 181 198 rep 3 2 0 4 1 5
+  t 50.4 best 177 cost-by-ladder 179 178 179 183 185 194 rep 2 0 1 3 4 5
+  t 60.4 best 177 cost-by-ladder 179 179 179 184 187 196 rep 3 1 4 2 0 5
+  t 70.6 best 177 cost-by-ladder 179 178 179 180 183 200 rep 1 3 4 0 2 5
+  t 80.7 best 177 cost-by-ladder 179 179 178 182 183 202 rep 1 2 3 4 0 5
+  t 90.9 best 177 cost-by-ladder 178 179 179 180 183 196 rep 2 4 3 1 0 5
+  t 100.6 best 177 cost-by-ladder 179 179 179 178 184 198 rep 3 4 1 2 0 5
+  t 110.9 best 177 cost-by-ladder 179 179 179 185 185 197 rep 3 2 1 0 4 5
+  t 120.6 best 177 cost-by-ladder 179 179 180 183 183 204 rep 2 3 1 4 0 5
+  t 130.5 best 177 cost-by-ladder 178 179 179 181 183 194 rep 2 1 4 3 0 5
+  t 140.1 best 177 cost-by-ladder 178 179 180 180 183 197 rep 2 3 0 4 1 5
+  t 150.7 best 177 cost-by-ladder 179 179 179 183 186 196 rep 4 2 3 1 0 5
+  t 160.3 best 177 cost-by-ladder 179 179 178 179 186 193 rep 4 2 3 0 1 5
+  t 170.4 best 177 cost-by-ladder 178 181 178 182 183 198 rep 3 4 2 0 1 5
+  t 180.2 best 177 cost-by-ladder 177 179 178 182 182 191 rep 3 4 2 0 1 5
+  t 190.9 best 177 cost-by-ladder 179 179 180 180 183 195 rep 4 1 2 3 0 5
+scored_0026 prog 177 set 177 tri 179 cand 1182 crit0 105 | prop/s 22196 U/s 22144 swap/s 1435 up/s 172 clos/s 132235(132235) rebuilds 321 sched 87 fail 0 rb 324217/10631/10631/1279 rbT 57.9 deep 7944/1026/1026 deepT 20.6 f 28230,11672,3953,611,194 back 0 schedT 0.00
+  rex R 6 xevery 4000 rounds 216 it/s 25936 crossings 0 recfail 0 | pUp 0.00030 0.00075 0.00189 0.00475 0.01194 0.03000 | acc 0.77 0.64 0.46 0.26 0.00 | mean cost-best 1.5 1.8 2.4 3.6 6.4 19.3 | end 178 178 178 178 182 193 | records -> scored_0026 177 -> 177

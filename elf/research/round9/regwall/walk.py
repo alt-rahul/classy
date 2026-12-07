@@ -75,6 +75,72 @@ def relevant(p, order, rec, nreg=48):
     return [v for v in sorted(rel, key=lambda x: -rel[x]) if v not in T and v not in set(p.sv)]
 
 
+def targeted(p, order, rec, nreg=48, maxlate=3):
+    """Exchanges aimed at the values alive across EVERY overflow step (the bottleneck): for such a
+    value x, its readers after the last overflow step and the other operands of those readers.
+    Returns [(w, x, late_readers)] with w the value to exchange."""
+    last, readers = {}, {}
+    for i, v in enumerate(order):
+        _, a, b = rec[v]
+        for x in {a, b}:
+            last[x] = i
+            readers.setdefault(x, []).append(i)
+    alive = set(v for v in p.sv if v in last)
+    common_alive, steps = None, []
+    for i, v in enumerate(order):
+        _, a, b = rec[v]
+        for x in {a, b}:
+            if last[x] == i:
+                alive.discard(x)
+        if len(alive) + 1 > nreg:
+            steps.append(i)
+            common_alive = set(alive) if common_alive is None else common_alive & alive
+        if last.get(v, -1) > i:
+            alive.add(v)
+    if not steps:
+        return []
+    hi = steps[-1]
+    T = set(p.targets)
+    S = set(p.sv)
+    out = []
+    for x in common_alive:
+        late = [order[j] for j in readers[x] if j > hi]
+        if not late or len(late) > maxlate:
+            continue
+        ws = set()
+        for r in late:
+            if r not in T:
+                ws.add(r)
+            for y in rec[r][1:]:
+                if y != x and y not in T and y not in S:
+                    ws.add(y)
+        for w in ws:
+            out.append((w, x, late))
+    return out
+
+
+def all_recipes_one(v, pool, limit):
+    """recipes a op b = v with a, b in pool (a set)."""
+    out = []
+    for b in pool:
+        if b == v:
+            continue
+        a_ = v - b
+        if a_ >= b and a_ in pool and a_ != v:
+            out.append(('+', a_, b))
+        a_ = v + b
+        if a_ in pool:
+            out.append(('-', a_, b))
+        if v % b == 0:
+            a_ = v // b
+            if a_ >= b and a_ in pool and a_ != v:
+                out.append(('*', a_, b))
+        a_ = v * b
+        if a_ <= limit and a_ in pool and a_ != v:
+            out.append(('/', a_, b))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('pid'); ap.add_argument('steps')
@@ -112,19 +178,51 @@ def main():
         calts = all_recipes(p.sv, cvals, p.limit)
         rel = relevant(p, co, crc)
         rnd.shuffle(rel)
+        # bottleneck-targeted exchanges first (all of them, no per-value cap)
+        tg = targeted(p, co, crc)
+        rnd.shuffle(tg)
+        tmap = {}
+        for w, x, late in tg:
+            tmap.setdefault(w, []).append((x, late))
+        order_w = list(tmap) + [w for w in rel if w not in tmap]
         nbest = None
         improved = False
         nn = 0
         W = l1_witness(set(p.sv) | set(cvals), p.limit) if a.chains else None
-        for w in rel:
+        for w in order_w:
             cands = [({w_: w2}, newv) for w_, w2, newv in single_exchanges(p.sv, cvals, calts, T, p.limit, restrict={w})]
-            if a.chains:
-                pairs = [(x, w) for x in set(crc[w][1:]) if x in calts and x not in T]
-                pairs += [(w, r) for r in cvals if r not in T and w in crc[r][1:]]
-                cands += [({w1: x1, w2: x2}, newv) for w1, w2, x1, x2, newv in
+            if w in tmap:
+                # keep exchanges after which some late reader of a bottleneck value no longer
+                # has to read it (it is removed or has a recipe without it)
+                keep = []
+                for repl, newv in cands:
+                    nv = set(newv) | set(p.sv)
+                    ok = False
+                    for x, late in tmap[w]:
+                        for r in late:
+                            if r not in nv:
+                                ok = True
+                            elif any(x not in (aa, bb) and aa in nv and bb in nv
+                                     for op, aa, bb in all_recipes_one(r, nv, p.limit)):
+                                ok = True
+                    if ok:
+                        keep.append((repl, newv))
+                rest = [c for c in cands if c not in keep]
+                rnd.shuffle(keep)
+                rnd.shuffle(rest)
+                cands = keep + rest          # all of them, the targeted ones first
+                if a.chains:                 # 2-for-2 only around the bottleneck (slow in Python)
+                    pairs = [(x, w) for x in set(crc[w][1:]) if x in calts and x not in T]
+                    pairs += [(w, r) for r in cvals if r not in T and w in crc[r][1:]]
+                    ch = [({w1: x1, w2: x2}, newv) for w1, w2, x1, x2, newv in
                           chain_exchanges(p.sv, cvals, calts, T, p.limit, pairs, W)]
-            rnd.shuffle(cands)
-            for repl, newv in cands[:a.per_w]:
+                    rnd.shuffle(ch)
+                    cands += ch
+                cap = len(cands)
+            else:
+                rnd.shuffle(cands)
+                cap = a.per_w
+            for repl, newv in cands[:cap]:
                 fs = frozenset(newv)
                 if fs in seen:
                     continue

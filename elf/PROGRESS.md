@@ -96,6 +96,33 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
     (`research/round9/lattice/`; positive control from a weak program first).
   - Not built: P2 plateau potential (register slack at 46 as a tie-breaker, then a learned model on state features);
     CP-SAT local branching over triwalk's candidates. Revisit if P1 / replica exchange show the walk is the bottleneck.
+- Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
+  - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
+    reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.
+  - Gross yield 28 Nov: pure structured 0.28 per CPU-h, random-like 0.025, small 0 (51 CPU-h).
+  - Modelled retention to the deadline: gain made today 0.43 (pure) / 0.10 (random-like); made on 21 Jan 0.92 / 0.78.
+  - Projection (median, 10-90%): final lead ~117 (65-203), final ~123,780; #10 projected ~121,760 (needs a lead of
+    ~2,100), gold ~122,430 (~1,470). Top 10 and gold in 0 of 4,000 draws; silver ~85-90%, but only if the merged
+    store is submitted (our best submission is 133,862, rank ~2,988). Allocation barely moves this (yield decays
+    ~CPU^-0.76, measured by other teams; ours is unmeasured). Routes to top 10: a new method or a team merge before
+    21 Jan, both the user's call.
+  - Config faults found and fixed (verified by replaying `queues.py` read-only, `simq.py`):
+    1. `drop_rate` 0.3 was above every arm's yield (CPU kernels would have been left with no arms after 20 CPU-h):
+       now 0.02 with `drop_hours` 60.
+    2. TPU portfolio: part A (tw_spareL) took every puzzle and lineage, so the 70% tw_live part got 0 tasks. New
+       `keep_shares` step in `build_portfolio` caps parts at the share of the part that ran out of work. Portfolio
+       now: R (B1, first), P 75% (tw_live x2 + tw_spareL; fresh, lineages, pure longest first), B 15% (cons7 builds
+       on multiplicative pure, `fams`/`pure` options; 43 of 59 such builds landed within 1 and 3 won), D 10%
+       (random-like probe, new `zrand` source). Dry run: one cycle = 248 CPU-h, shares hold, runner cycles it.
+    3. `skip_classes: ["small"]` (11-12% of CPU at yield 0) in all task profiles.
+  - B1 cut from 180 to 60 CPU-h: 10 pure + 10 random-like puzzles with the largest public drops
+    (`research/round9/replay/b1_keep20.json`; the others retagged `b1x` in the pool). The runner now runs `nohot`
+    (benchmark) tasks only in the first cycle of the list.
+  - Lead ledger: `src/refresh_public.py` now keeps the shortest valid public program length per puzzle in
+    `store/public_best.json` (seeded from the store; our 21 own-tagged entries seeded as ties) and prints our lead
+    over the public each run. Next: credit fleet arms with retained lead instead of merged gain.
+  - Not done yet: tagging tasks by pass number to measure our own yield decay (first 3-5 TPU sessions); budget_s
+    6,900 if v2 is cut at ~2 h again.
 
 ## 2. How to resume
 
