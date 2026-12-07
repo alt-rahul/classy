@@ -265,6 +265,62 @@ def r8_report(r8: pd.DataFrame, fcol: str, w_obs: pd.Series | None) -> dict:
     return rep
 
 
+LF_WEIGHTS = (0.1, 0.2, 0.3, 0.5, 0.75, 1.0)
+
+
+def listfuse_report(r8: pd.DataFrame, fcol: str) -> dict:
+    """The X1 harness numbers (scripts/eval_listfuse.py) for the fwd scorer: same lists (R8
+    out of fold, C1 + C2-NP, top 25 = val_preds ranks 1-25), same within-list z rank (NaN ->
+    z 0, ties by base position), k-RRF arms a (rank 1 fixed) / b (ungated) at k 5, 10, 20, and
+    the weighted form 1/(10+pos) + w/(10+r_fwd) for w in LF_WEIGHTS, both arms."""
+    import eval_listfuse as L  # noqa: PLC0415
+
+    t = r8[r8["cell"].isin(L.CELLS) & (r8["rank"] <= L.TOPN)].copy()
+    t["g"] = pd.factorize(t["cell"].astype(str) + "|" + t["molecule_id"].astype(str))[0]
+    t = t.rename(columns={"rank": "pos", "is_truth": "truth"})
+    t = t.sort_values(["g", "pos"], kind="mergesort").reset_index(drop=True)
+    t["fwd"] = t[fcol].astype(np.float64)
+    groups = t.groupby("g").agg(cell=("cell", "first"), set=("set", "first"))
+    base = L.per_group(t, t["pos"].to_numpy(), groups)
+    r_fwd = L.list_rank(t, L.zlist(t, "fwd"))
+    alone = L.per_group(t, r_fwd, groups)
+    out: dict = {"n_lists": int(len(groups)), "coverage": float(t["fwd"].notna().mean()),
+                 "scorer_alone": {}, "base": {}}
+    for name, m in [("all", np.ones(len(groups), bool))] + [
+            (c, (groups["cell"] == c).to_numpy()) for c in sorted(groups["cell"].unique())] + [
+            (f"{c}/{s}", ((groups["cell"] == c) & (groups["set"] == s)).to_numpy())
+            for c, s in sorted(set(zip(groups["cell"], groups["set"])))]:
+        out["scorer_alone"][name] = {"mrr": round(float(alone["rr"][m].mean()), 4),
+                                     "top1": round(float(alone["top1"][m].mean()), 4)}
+        out["base"][name] = {"mrr": round(float(base["rr"][m].mean()), 4),
+                             "top1": round(float(base["top1"][m].mean()), 4)}
+    pos = t["pos"].to_numpy(np.float64)
+    gg = t["g"].to_numpy()
+
+    def newpos(f: np.ndarray) -> np.ndarray:
+        o = np.lexsort((pos, -f, gg))
+        npos = np.empty(len(t), np.int64)
+        npos[o] = pd.Series(gg[o]).groupby(gg[o]).cumcount().to_numpy() + 1
+        return npos
+
+    def summ(pg: pd.DataFrame, n_boot: int) -> dict:
+        res = {"all": L.summarise(base, pg, n_boot, 20261118)}
+        for c in sorted(groups["cell"].unique()):
+            m = (groups["cell"] == c).to_numpy()
+            res[c] = L.summarise(base[m], pg[m], n_boot, 20261118)
+        return res
+
+    for k in (5.0, 10.0, 20.0):
+        for arm in ("a", "b"):
+            out[f"k{k:g}_{arm}"] = summ(L.per_group(t, L.fuse(t, [r_fwd], k, arm), groups), 1000)
+    for w in LF_WEIGHTS:
+        f = 1.0 / (K_RRF + pos) + w / (K_RRF + r_fwd)
+        for arm in ("a", "b"):
+            ff = np.where(pos == 1, np.inf, f) if arm == "a" else f
+            out[f"w{w:g}_{arm}"] = summ(L.per_group(t, newpos(ff), groups), 300)
+    return out
+
+
 def cmd_report(args: argparse.Namespace) -> None:
     data = args.data
     out: dict = {"scores": str(args.scores)}
@@ -284,6 +340,7 @@ def cmd_report(args: argparse.Namespace) -> None:
     main_col = args.main or fwd_cols[0]
     out["main_col"] = main_col
     out["r8"] = r8_report(r8, main_col, w_obs)
+    out["listfuse"] = listfuse_report(r8, main_col)
     out["r8_by_col_c2np"] = {}
     for c in fwd_cols:
         d = r8[r8["cell"] == "C2-NP"]
@@ -318,6 +375,20 @@ def print_report(rep: dict) -> None:
                   f"[{x['d_mrr_ci90'][0]:+.4f}, {x['d_mrr_ci90'][1]:+.4f}] changed "
                   f"{x['leaders_changed']} right {x['changed_right']} lost {x['changed_lost_truth']}"
                   f" prec {x['changed_precision']:.2f}")
+    lf = rep.get("listfuse")
+    if lf:
+        print(f"\n== X1 harness lists (eval_listfuse: R8 OOF C1 + C2-NP top 25), {lf['n_lists']} "
+              f"lists, coverage {lf['coverage']:.3f} ==")
+        for name, v in lf["scorer_alone"].items():
+            b = lf["base"][name]
+            print(f"  {name:16s} fwd alone MRR {v['mrr']:.4f} top1 {v['top1']:.4f} | base MRR "
+                  f"{b['mrr']:.4f} top1 {b['top1']:.4f}")
+        for key in [k for k in lf if k.startswith(("k", "w"))]:
+            r = lf[key]
+            print(f"  {key:8s} all {r['all']['gain']:+.4f} {r['all']['gain_ci90']} prec "
+                  f"{r['all']['prec_wl']} chg {r['all']['r1_changed']:.3f} | C1 "
+                  f"{r['C1']['gain']:+.4f} | C2-NP {r['C2-NP']['gain']:+.4f} prec "
+                  f"{r['C2-NP']['prec_wl']}")
     print("\n== C2-NP in-list fwd alone by score column ==")
     for c, v in rep["r8_by_col_c2np"].items():
         print("  " + c + "  " + "  ".join(f"{s}: MRR {x['fwd_alone_mrr']:.3f} top1 "
