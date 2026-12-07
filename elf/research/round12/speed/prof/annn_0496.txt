@@ -1,0 +1,1901 @@
+--------------------------------------------------------------------------------
+Profile data file 'cgn_0496.out' (creator: callgrind-3.22.0)
+--------------------------------------------------------------------------------
+I1 cache: 
+D1 cache: 
+LL cache: 
+Timerange: Basic block 0 - 177961665
+Trigger: Program termination
+Profiled target:  ../bin/triwalk_newg --time 0.5 --seed 1 --rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 (PID 18345, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir                   
+--------------------------------------------------------------------------------
+958,240,852 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                    file:function
+--------------------------------------------------------------------------------
+214,875,637 (22.42%)  /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::rebuildMove() [clone .isra.0] [/home/user/classy/elf/research/round12/speed/bin/triwalk_newg]
+172,703,315 (18.02%)  /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::rebuildMove()::{lambda(unsigned long long)#2}::operator()(unsigned long long) const [/home/user/classy/elf/research/round12/speed/bin/triwalk_newg]
+ 95,112,203 ( 9.93%)  /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::enumerate(unsigned long long) [/home/user/classy/elf/research/round12/speed/bin/triwalk_newg]
+ 94,203,932 ( 9.83%)  /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::trapFails(int) [/home/user/classy/elf/research/round12/speed/bin/triwalk_newg]
+ 80,046,014 ( 8.35%)  /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::rebuildMove()::{lambda(unsigned long long)#5}::operator()(unsigned long long) const [/home/user/classy/elf/research/round12/speed/bin/triwalk_newg]
+ 41,798,200 ( 4.36%)  /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::run(double, double) [/home/user/classy/elf/research/round12/speed/bin/triwalk_newg]
+ 35,825,146 ( 3.74%)  /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::tryRemove(int) [/home/user/classy/elf/research/round12/speed/bin/triwalk_newg]
+ 30,969,079 ( 3.23%)  /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::rebuildMove()::{lambda(unsigned long long)#5}::operator()(unsigned long long) const::{lambda(unsigned long long)#2}::operator()(unsigned long long) const::{lambda(unsigned long long)#1}::operator()(unsigned long long) const [/home/user/classy/elf/research/round12/speed/bin/triwalk_newg]
+ 25,934,881 ( 2.71%)  /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::commitRemove(int) [/home/user/classy/elf/research/round12/speed/bin/triwalk_newg]
+ 23,066,483 ( 2.41%)  /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::rebuildMove()::{lambda(unsigned long long, unsigned long)#1}::operator()(unsigned long long, unsigned long) const [/home/user/classy/elf/research/round12/speed/bin/triwalk_newg]
+ 22,895,208 ( 2.39%)  /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:void Engine::pairs<true>(unsigned long long) [/home/user/classy/elf/research/round12/speed/bin/triwalk_newg]
+ 14,918,998 ( 1.56%)  /usr/lib/gcc/x86_64-linux-gnu/13/include/avxintrin.h:Engine::rebuildMove() [clone .isra.0]
+ 10,916,021 ( 1.14%)  /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::addTri(int, int, int, int) [/home/user/classy/elf/research/round12/speed/bin/triwalk_newg]
+ 10,190,204 ( 1.06%)  /usr/include/x86_64-linux-gnu/bits/string_fortified.h:Engine::rebuildMove() [clone .isra.0]
+  9,827,567 ( 1.03%)  /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::delLight(int) [/home/user/classy/elf/research/round12/speed/bin/triwalk_newg]
+  8,769,930 ( 0.92%)  /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:radixSortN(unsigned long long*, unsigned long) [/home/user/classy/elf/research/round12/speed/bin/triwalk_newg]
+  8,408,030 ( 0.88%)  /usr/lib/gcc/x86_64-linux-gnu/13/include/avx2intrin.h:Engine::rebuildMove() [clone .isra.0]
+  4,841,502 ( 0.51%)  ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  4,733,524 ( 0.49%)  /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::kidsOp(int, int, bool) [/home/user/classy/elf/research/round12/speed/bin/triwalk_newg]
+  3,947,482 ( 0.41%)  /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::rebuildMove()::{lambda(unsigned long long, unsigned long long, int)#1}::operator()(unsigned long long, unsigned long long, int) const [/home/user/classy/elf/research/round12/speed/bin/triwalk_newg]
+  3,845,176 ( 0.40%)  /usr/include/c++/13/bits/stl_vector.h:void Engine::pairs<true>(unsigned long long)
+  3,500,124 ( 0.37%)  /usr/include/c++/13/bits/stl_vector.h:Engine::commitRemove(int)
+  3,430,131 ( 0.36%)  /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::rebuildMove()::{lambda(unsigned long long)#5}::operator()(unsigned long long) const::{lambda(unsigned long long)#2}::operator()(unsigned long long) const [/home/user/classy/elf/research/round12/speed/bin/triwalk_newg]
+  3,304,843 ( 0.34%)  /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::setSup(int, int) [/home/user/classy/elf/research/round12/speed/bin/triwalk_newg]
+  3,096,315 ( 0.32%)  /usr/include/c++/13/bits/stl_vector.h:Engine::rebuildMove() [clone .isra.0]
+  2,612,391 ( 0.27%)  /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::addLight(unsigned long long) [/home/user/classy/elf/research/round12/speed/bin/triwalk_newg]
+  2,457,650 ( 0.26%)  /usr/include/c++/13/bits/stl_algobase.h:std::vector<PairTable::Ent, std::allocator<PairTable::Ent> >::_M_fill_assign(unsigned long, PairTable::Ent const&)
+  2,415,314 ( 0.25%)  /usr/include/c++/13/bits/stl_vector.h:Engine::run(double, double)
+  2,279,854 ( 0.24%)  /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::rebuildMove()::{lambda(std::initializer_list<unsigned long long>)#1}::operator()(std::initializer_list<unsigned long long>) const [/home/user/classy/elf/research/round12/speed/bin/triwalk_newg]
+  2,204,383 ( 0.23%)  /usr/include/c++/13/bits/stl_vector.h:Engine::addTri(int, int, int, int)
+  1,579,589 ( 0.16%)  /usr/include/c++/13/bits/stl_vector.h:Engine::delLight(int)
+  1,501,949 ( 0.16%)  /usr/include/c++/13/bits/stl_vector.h:Engine::trapFails(int)
+  1,271,812 ( 0.13%)  /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::loadSet(std::vector<unsigned long long, std::allocator<unsigned long long> > const&) [/home/user/classy/elf/research/round12/speed/bin/triwalk_newg]
+    929,305 ( 0.10%)  /usr/include/c++/13/bits/stl_vector.h:Engine::tryRemove(int)
+    513,146 ( 0.05%)  /usr/include/c++/13/bits/stl_iterator.h:Engine::run(double, double)
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: /usr/lib/gcc/x86_64-linux-gnu/13/include/avxintrin.h
+--------------------------------------------------------------------------------
+Ir                 
+
+-- line 909 ----------------------------------------
+        .           _mm256_storeu_ps (float *__P, __m256 __A)
+        .           {
+        .             *(__m256_u *)__P = __A;
+        .           }
+        .           
+        .           extern __inline __m256i __attribute__((__gnu_inline__, __always_inline__, __artificial__))
+        .           _mm256_load_si256 (__m256i const *__P)
+        .           {
+4,554,362 ( 0.48%)    return *__P;
+        .           }
+        .           
+        .           extern __inline void __attribute__((__gnu_inline__, __always_inline__, __artificial__))
+        .           _mm256_store_si256 (__m256i *__P, __m256i __A)
+        .           {
+        .             *__P = __A;
+        .           }
+        .           
+-- line 925 ----------------------------------------
+-- line 1190 ----------------------------------------
+        .           _mm256_testnzc_si256 (__m256i __M, __m256i __V)
+        .           {
+        .             return __builtin_ia32_ptestnzc256 ((__v4di)__M, (__v4di)__V);
+        .           }
+        .           
+        .           extern __inline int __attribute__((__gnu_inline__, __always_inline__, __artificial__))
+        .           _mm256_movemask_pd (__m256d __A)
+        .           {
+8,775,482 ( 0.92%)    return __builtin_ia32_movmskpd256 ((__v4df)__A);
+        .           }
+        .           
+        .           extern __inline int __attribute__((__gnu_inline__, __always_inline__, __artificial__))
+        .           _mm256_movemask_ps (__m256 __A)
+        .           {
+        .             return __builtin_ia32_movmskps256 ((__v8sf)__A);
+        .           }
+        .           
+-- line 1206 ----------------------------------------
+-- line 1352 ----------------------------------------
+        .           			  __A, __A, __A, __A, __A, __A, __A, __A,
+        .           			  __A, __A, __A, __A, __A, __A, __A, __A,
+        .           			  __A, __A, __A, __A, __A, __A, __A, __A);
+        .           }
+        .           
+        .           extern __inline __m256i __attribute__((__gnu_inline__, __always_inline__, __artificial__))
+        .           _mm256_set1_epi64x (long long __A)
+        .           {
+2,356,576 ( 0.25%)    return __extension__ (__m256i)(__v4di){ __A, __A, __A, __A };
+        .           }
+        .           
+        .           /* Create vectors of elements in the reversed order from the
+        .              _mm256_set_XXX functions.  */
+        .           
+        .           extern __inline __m256d __attribute__((__gnu_inline__, __always_inline__, __artificial__))
+        .           _mm256_setr_pd (double __A, double __B, double __C, double __D)
+        .           {
+-- line 1368 ----------------------------------------
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: /usr/include/x86_64-linux-gnu/bits/string_fortified.h
+--------------------------------------------------------------------------------
+Ir                  
+
+-- line 21 ----------------------------------------
+         .           #ifndef _STRING_H
+         .           # error "Never use <bits/string_fortified.h> directly; include <string.h> instead."
+         .           #endif
+         .           
+         .           __fortify_function void *
+         .           __NTH (memcpy (void *__restrict __dest, const void *__restrict __src,
+         .           	       size_t __len))
+         .           {
+     7,437 ( 0.00%)    return __builtin___memcpy_chk (__dest, __src, __len,
+        87 ( 0.00%)  => ???:0x000000000010a430 (2x)
+     2,334 ( 0.00%)  				 __glibc_objsize0 (__dest));
+         .           }
+         .           
+         .           __fortify_function void *
+         .           __NTH (memmove (void *__dest, const void *__src, size_t __len))
+         .           {
+         .             return __builtin___memmove_chk (__dest, __src, __len,
+         .           				  __glibc_objsize0 (__dest));
+         .           }
+-- line 38 ----------------------------------------
+-- line 51 ----------------------------------------
+         .           /* The first two tests here help to catch a somewhat common problem
+         .              where the second and third parameter are transposed.  This is
+         .              especially problematic if the intended fill value is zero.  In this
+         .              case no work is done at all.  We detect these problems by referring
+         .              non-existing functions.  */
+         .           __fortify_function void *
+         .           __NTH (memset (void *__dest, int __ch, size_t __len))
+         .           {
+10,444,099 ( 1.09%)    return __builtin___memset_chk (__dest, __ch, __len,
+        49 ( 0.00%)  => ???:0x000000000010a380 (2x)
+         .           				 __glibc_objsize0 (__dest));
+         .           }
+         .           
+         .           #ifdef __USE_MISC
+         .           # include <bits/strings_fortified.h>
+         .           
+         .           void __explicit_bzero_chk (void *__dest, size_t __len, size_t __destlen)
+         .             __THROW __nonnull ((1)) __fortified_attr_access (__write_only__, 1, 2);
+-- line 67 ----------------------------------------
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: /usr/include/c++/13/bits/stl_iterator.h
+--------------------------------------------------------------------------------
+Ir                 
+
+-- line 1068 ----------------------------------------
+        .           #if __cplusplus > 201703L && __cpp_lib_concepts
+        .                 using iterator_concept = std::__detail::__iter_concept<_Iterator>;
+        .           #endif
+        .           
+        .                 _GLIBCXX_CONSTEXPR __normal_iterator() _GLIBCXX_NOEXCEPT
+        .                 : _M_current(_Iterator()) { }
+        .           
+        .                 explicit _GLIBCXX20_CONSTEXPR
+       95 ( 0.00%)        __normal_iterator(const _Iterator& __i) _GLIBCXX_NOEXCEPT
+1,777,606 ( 0.19%)        : _M_current(__i) { }
+        .           
+        .                 // Allow iterator to const_iterator conversion
+        .           #if __cplusplus >= 201103L
+        .                 template<typename _Iter, typename = __convertible_from<_Iter>>
+        .           	_GLIBCXX20_CONSTEXPR
+        .           	__normal_iterator(const __normal_iterator<_Iter, _Container>& __i)
+        .           	noexcept
+        .           #else
+-- line 1085 ----------------------------------------
+-- line 1101 ----------------------------------------
+        .           
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 pointer
+        .                 operator->() const _GLIBCXX_NOEXCEPT
+        .                 { return _M_current; }
+        .           
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 __normal_iterator&
+      192 ( 0.00%)        operator++() _GLIBCXX_NOEXCEPT
+        .                 {
+    5,409 ( 0.00%)  	++_M_current;
+      157 ( 0.00%)  	return *this;
+        .                 }
+        .           
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 __normal_iterator
+        .                 operator++(int) _GLIBCXX_NOEXCEPT
+        .                 { return __normal_iterator(_M_current++); }
+        .           
+        .                 // Bidirectional iterator requirements
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 __normal_iterator&
+      340 ( 0.00%)        operator--() _GLIBCXX_NOEXCEPT
+        .                 {
+      831 ( 0.00%)  	--_M_current;
+        .           	return *this;
+        .                 }
+        .           
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 __normal_iterator
+        .                 operator--(int) _GLIBCXX_NOEXCEPT
+        .                 { return __normal_iterator(_M_current--); }
+        .           
+-- line 1133 ----------------------------------------
+-- line 1135 ----------------------------------------
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 reference
+        .                 operator[](difference_type __n) const _GLIBCXX_NOEXCEPT
+        .                 { return _M_current[__n]; }
+        .           
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 __normal_iterator&
+        .                 operator+=(difference_type __n) _GLIBCXX_NOEXCEPT
+   16,605 ( 0.00%)        { _M_current += __n; return *this; }
+        .           
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 __normal_iterator
+        1 ( 0.00%)        operator+(difference_type __n) const _GLIBCXX_NOEXCEPT
+    3,312 ( 0.00%)        { return __normal_iterator(_M_current + __n); }
+        .           
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 __normal_iterator&
+        .                 operator-=(difference_type __n) _GLIBCXX_NOEXCEPT
+        .                 { _M_current -= __n; return *this; }
+        .           
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 __normal_iterator
+-- line 1156 ----------------------------------------
+-- line 1329 ----------------------------------------
+        .               { return __lhs.base() - __rhs.base(); }
+        .           
+        .             template<typename _Iterator, typename _Container>
+        .               _GLIBCXX_NODISCARD _GLIBCXX20_CONSTEXPR
+        .               inline typename __normal_iterator<_Iterator, _Container>::difference_type
+        .               operator-(const __normal_iterator<_Iterator, _Container>& __lhs,
+        .           	      const __normal_iterator<_Iterator, _Container>& __rhs)
+        .               _GLIBCXX_NOEXCEPT
+    9,513 ( 0.00%)      { return __lhs.base() - __rhs.base(); }
+        .           
+        .             template<typename _Iterator, typename _Container>
+        .               _GLIBCXX_NODISCARD _GLIBCXX20_CONSTEXPR
+        .               inline __normal_iterator<_Iterator, _Container>
+        .               operator+(typename __normal_iterator<_Iterator, _Container>::difference_type
+        .           	      __n, const __normal_iterator<_Iterator, _Container>& __i)
+        .               _GLIBCXX_NOEXCEPT
+        .               { return __normal_iterator<_Iterator, _Container>(__i.base() + __n); }
+-- line 1345 ----------------------------------------
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp
+--------------------------------------------------------------------------------
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@ WARNING @@ WARNING @@ WARNING @@ WARNING @@ WARNING @@ WARNING @@ WARNING @@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@ Source file '/home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp' is more recent than input file 'cgn_0496.out'.
+@ Annotations may not be correct.
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+Ir                  
+
+-- line 8 ----------------------------------------
+         .           // is no longer needed. Candidates w are kept incrementally in a pair table (counts of every y+z, |y-z|, y*z, y/z over V).
+         .           // Input: our P-block text format (src/pfmt.py); output: R blocks for strictly shorter, register-feasible programs.
+         .           #include <bits/stdc++.h>
+         .           #include <immintrin.h>
+         .           using namespace std;
+         .           typedef unsigned long long u64; typedef long long ll;
+         .           static bool CPU_CLOCK = false;
+         .           #ifdef VIRT
+    26,999 ( 0.00%)  static long long VCLK = 0; static inline double now() { return (VCLK++) * 1e-4; }
+         .           #else
+         .           static inline double now() { timespec t; clock_gettime(CPU_CLOCK ? CLOCK_PROCESS_CPUTIME_ID : CLOCK_MONOTONIC, &t); return t.tv_sec + 1e-9 * t.tv_nsec; }
+         .           #endif
+ 3,248,439 ( 0.34%)  struct Rng { u64 s; u64 next() { s ^= s << 13; s ^= s >> 7; s ^= s << 17; return s; } u64 operator()(u64 n) { return (u64)(((unsigned __int128)next() * n) >> 64); } double u() { return (next() >> 11) * 0x1.0p-53; } } rng{88172645463325252ULL};
+         5 ( 0.00%)  struct Puzzle { string id; vector<u64> start, targets; u64 L; int regs; vector<array<int, 4>> prog; };
+         .           static bool readPuzzle(istream& in, Puzzle& p) {
+        14 ( 0.00%)      string tag; if (!(in >> tag) || tag != "P") return false;
+     7,731 ( 0.00%)  => ???:0x000000000010a4e0 (2x)
+        25 ( 0.00%)      int k, m; in >> p.id >> k; p.start.resize(k); for (auto& x : p.start) in >> x;
+     1,799 ( 0.00%)  => ???:0x000000000010a390 (1x)
+     1,464 ( 0.00%)  => ???:0x000000000010a4e0 (1x)
+        97 ( 0.00%)      in >> m; p.targets.resize(m); for (auto& x : p.targets) in >> x;
+       535 ( 0.00%)  => ???:0x000000000010a390 (1x)
+         6 ( 0.00%)      int n; in >> p.L >> p.regs >> n; p.prog.resize(n);
+     1,112 ( 0.00%)  => ???:0x000000000010a390 (2x)
+     1,462 ( 0.00%)      for (auto& x : p.prog) { string op; in >> op >> x[1] >> x[2] >> x[3]; x[0] = op[0]; }
+   163,860 ( 0.02%)  => ???:0x000000000010a390 (312x)
+    34,736 ( 0.00%)  => ???:0x000000000010a4e0 (104x)
+         .               return true;
+         .           }
+         .           static const int MV = 512, MT = 1 << 14, HC = 4096;
+         .           // LSD radix sort of u64 (11-bit digits, only as many passes as the largest value needs); same result as std::sort
+         .           static void radixSort(vector<u64>& v) {
+         .               size_t n = v.size(); if (n < 64) { sort(v.begin(), v.end()); return; }
+         .               static vector<u64> tmp; tmp.resize(n); u64 orv = 0; for (u64 x : v) orv |= x;
+         .               int bits = 64 - __builtin_clzll(orv | 1); u64* src = v.data(); u64* dst = tmp.data(); int passes = 0;
+         .               for (int sh = 0; sh < bits; sh += 11) { uint32_t cnt[2048] = {0};
+         .                   for (size_t i = 0; i < n; i++) cnt[(src[i] >> sh) & 2047]++;
+         .                   uint32_t sum = 0; for (int d = 0; d < 2048; d++) { uint32_t c = cnt[d]; cnt[d] = sum; sum += c; }
+         .                   for (size_t i = 0; i < n; i++) dst[cnt[(src[i] >> sh) & 2047]++] = src[i];
+         .                   swap(src, dst); passes++; }
+         .               if (passes & 1) memcpy(v.data(), tmp.data(), n * sizeof(u64));
+         .           }
+       252 ( 0.00%)  static void radixSortN(u64* v, size_t n) {   // LSD radix sort of a raw array, 8-bit digits, all counts in one pass; same result as std::sort
+        28 ( 0.00%)      if (n < 64) { sort(v, v + n); return; }
+   123,738 ( 0.01%)      static vector<u64> tmp; if (tmp.size() < n) tmp.resize(n); u64 orv = 0; for (size_t i = 0; i < n; i++) orv |= v[i];
+        78 ( 0.00%)  => ???:0x000000000010a440 (1x)
+        23 ( 0.00%)  => ???:0x000000000010a580 (1x)
+         8 ( 0.00%)  => ???:0x000000000010a3a0 (1x)
+       182 ( 0.00%)      int np = (64 - __builtin_clzll(orv | 1) + 7) / 8; static uint32_t cnt[8][256]; memset(cnt, 0, sizeof(uint32_t) * 256 * np);
+    58,128 ( 0.01%)      for (size_t i = 0; i < n; i++) { u64 x = v[i]; for (int p = 0; p < np; p++) cnt[p][(x >> (8 * p)) & 255]++; }
+ 2,962,168 ( 0.31%)      u64* src = v; u64* dst = tmp.data(); int passes = 0;
+   688,352 ( 0.07%)      for (int p = 0; p < np; p++) { uint32_t* c = cnt[p]; bool one = false; for (int d = 0; d < 256; d++) if (c[d] == n) { one = true; break; } if (one) continue;   // constant digit
+ 4,936,760 ( 0.52%)          uint32_t sum = 0; for (int d = 0; d < 256; d++) { uint32_t t = c[d]; c[d] = sum; sum += t; }
+       112 ( 0.00%)          int sh = 8 * p; for (size_t i = 0; i < n; i++) { u64 x = src[i]; dst[c[(x >> sh) & 255]++] = x; }
+        56 ( 0.00%)          swap(src, dst); passes++; }
+       154 ( 0.00%)      if (passes & 1) memcpy(v, tmp.data(), n * sizeof(u64));
+42,294,286 ( 4.41%)  }
+         .           static inline u64 hsh(u64 v) { return v * 0x9E3779B97F4A7C15ULL; }
+         .           // exact divisibility without a hardware divide (Granlund-Montgomery): d = 2^k * o, o odd, inv = o^-1 mod 2^64, lim = (2^64-1)/o;
+         .           // d | n  <=>  the low k bits of n are 0 and (n >> k) * inv (mod 2^64) <= lim, and then that product is n / d
+ 1,727,894 ( 0.18%)  struct Dv { u64 inv, lim; u64 kmask; int k; };
+36,169,735 ( 3.77%)  static inline Dv mkDv(u64 d) { Dv r; r.k = __builtin_ctzll(d); u64 o = d >> r.k, x = o; for (int i = 0; i < 5; i++) x *= 2 - o * x; r.inv = x; r.lim = ~0ULL / o; r.kmask = (1ULL << r.k) - 1; return r; }
+16,263,075 ( 1.70%)  static inline bool dvd(u64 n, const Dv& v, u64& q) { if (n & v.kmask) return false; u64 t = (n >> v.k) * v.inv; if (t > v.lim) return false; q = t; return true; }
+         .           static inline bool mulLE(u64 x, u64 a, u64 L) { return (unsigned __int128)x * a <= L; }   // x <= L / a for a >= 1
+         .           
+         .           struct U64Buf {   // fixed-capacity u64 list (s1): no capacity checks on push
+         5 ( 0.00%)      u64* p = nullptr; size_t n = 0;
+       312 ( 0.00%)  => ???:0x000000000010a4f0 (1x)
+         2 ( 0.00%)      explicit U64Buf(size_t cap) { p = (u64*)malloc(cap * sizeof(u64)); }
+        74 ( 0.00%)  => ???:0x000000000010a4b0 (1x)
+         .               ~U64Buf() { free(p); }
+       277 ( 0.00%)      U64Buf(const U64Buf&) = delete; U64Buf& operator=(const U64Buf&) = delete;
+       314 ( 0.00%)      size_t size() const { return n; } bool empty() const { return !n; } void clear() { n = 0; }
+         .               u64* begin() const { return p; } u64* end() const { return p + n; } u64& operator[](size_t i) const { return p[i]; }
+         .           };
+         .           // mask of the 8 slots of a 64-byte bucket equal to v
+         .           static inline unsigned eq8(const u64* q, u64 v) {
+         .           #if defined(__AVX512F__)
+         .               return _mm512_cmpeq_epu64_mask(_mm512_load_si512((const void*)q), _mm512_set1_epi64((long long)v));
+         .           #elif defined(__AVX2__)
+         .               __m256i vv = _mm256_set1_epi64x((long long)v);
+         .               unsigned a = _mm256_movemask_pd(_mm256_castsi256_pd(_mm256_cmpeq_epi64(_mm256_load_si256((const __m256i*)q), vv)));
+ 4,387,741 ( 0.46%)      unsigned b = _mm256_movemask_pd(_mm256_castsi256_pd(_mm256_cmpeq_epi64(_mm256_load_si256((const __m256i*)(q + 4)), vv)));
+         .               return a | b << 4;
+         .           #elif defined(__SSE4_1__)
+         .               __m128i vv = _mm_set1_epi64x((long long)v); unsigned m = 0;
+         .               for (int i = 0; i < 4; i++) m |= (unsigned)_mm_movemask_pd(_mm_castsi128_pd(_mm_cmpeq_epi64(_mm_load_si128((const __m128i*)(q + 2 * i)), vv))) << (2 * i);
+         .               return m;
+         .           #else
+         .               unsigned m = 0; for (int i = 0; i < 8; i++) m |= (unsigned)(q[i] == v) << i; return m;
+         .           #endif
+         .           }
+         3 ( 0.00%)  
+         .           struct PairTable {   // value -> number of relations with pairs of V; candidates = values with count >= 2
+         .               struct Ent { u64 key; int cnt, pos; };   // one 16-byte slot instead of three parallel arrays (same probing)
+        72 ( 0.00%)      int bits = 0; u64 mask = 0; vector<Ent> tab; size_t used = 0; vector<u64> cand;
+11,917,906 ( 1.24%)      void init(int b) { bits = b; mask = (1ULL << b) - 1; tab.assign(mask + 1, Ent{0, 0, -1}); used = 0; cand.clear(); }
+ 3,528,309 ( 0.37%)      inline size_t find(u64 v) const { size_t i = hsh(v) >> (64 - bits); while (tab[i].key && tab[i].key != v) i = (i + 1) & mask; return i; }
+         .               inline void prefetch(u64 v) const { __builtin_prefetch(&tab[hsh(v) >> (64 - bits)], 1); }
+   626,212 ( 0.07%)      inline void inc(u64 v) {
+ 3,251,214 ( 0.34%)          size_t i = find(v); Ent& e = tab[i]; if (!e.key) { e.key = v; used++; }
+         .                   if (++e.cnt == 2) { e.pos = cand.size(); cand.push_back(v); }
+         .               }
+         .               inline void dec(u64 v) {
+ 2,917,237 ( 0.30%)          size_t i = find(v); Ent& e = tab[i];
+         .                   if (--e.cnt == 1) { int p = e.pos; u64 last = cand.back(); cand.pop_back(); if (last != v) { cand[p] = last; tab[find(last)].pos = p; } e.pos = -1; }
+         .               }
+         .           };
+     7,688 ( 0.00%)  
+         .           struct Engine {
+         .               const Puzzle& P; u64 L;
+         .               u64 val[MV]; bool alive[MV], isS[MV], isT[MV]; int apos[MV], al[MV]; u64 av[MV]; Dv avd[MV]; int nal = 0; vector<int> freeS; int nStart = 0, one = -1;
+         .               u64 hk[HC]; int16_t hv[HC];
+         .               int16_t ta[MT], tb[MT], tc[MT], tx[MT]; uint8_t tt[MT]; int16_t tpa[MT], tpb[MT], tpc[MT]; vector<int> freeT; int tHigh = 0, nTri = 0;
+         .               uint8_t smask[MT];    // bit 0/1/2: sup[ta/tb/tc[t]] == t (kept in step with every write of sup[] by setSup and addTri)
+         .               // incP: parallel to inc[x], the two partners p | q << 16 that derive x in that triple (SENT, SENT: none); positions 0..3 inline
+         .               // (unused ones hold SENTP), the rest in incPV[x]. kids[v]: the values y != v whose support triple sup[y] contains v (what
+         .               // tryRemove(v) marks lost first); kc[v] of them, the first 4 inline (unused ones hold SENT), the rest in kidsV[v].
+         .               static constexpr uint32_t SENTP = (uint32_t)MV | (uint32_t)MV << 16;
+   720,260 ( 0.08%)      uint32_t incPA[MV][4]; vector<uint32_t> incPV[MV]; int16_t kidsA[MV][4]; int kc[MV]; vector<int16_t> kidsV[MV];
+    28,566 ( 0.00%)      inline uint32_t getP(int x, int p) const { return p < 4 ? incPA[x][p] : incPV[x][p - 4]; }
+   563,145 ( 0.06%)      inline void setP(int x, int p, uint32_t v) { if (p < 4) incPA[x][p] = v; else incPV[x][p - 4] = v; }
+    80,362 ( 0.01%)      inline void pushP(int x, int p, uint32_t v) { if (p < 4) incPA[x][p] = v; else incPV[x].push_back(v); }   // p = new last position
+   978,842 ( 0.10%)      inline void popP(int x, int p) { if (p < 4) incPA[x][p] = SENTP; else incPV[x].pop_back(); }               // p = old last position
+ 1,051,638 ( 0.11%)      inline int getK(int v, int j) const { return j < 4 ? kidsA[v][j] : kidsV[v][j - 4]; }
+ 2,069,486 ( 0.22%)      inline void kidAdd(int v, int y) { int k = kc[v]++; if (k < 4) kidsA[v][k] = y; else kidsV[v].push_back(y); }
+   499,266 ( 0.05%)      inline void kidDel(int v, int y) { int n = kc[v], j = 0; while (j < n && getK(v, j) != y) j++; if (j == n) return;
+   506,410 ( 0.05%)          int last = getK(v, n - 1); if (j < 4) kidsA[v][j] = last; else kidsV[v][j - 4] = last;
+         .                   if (n - 1 < 4) kidsA[v][n - 1] = SENT; else kidsV[v].pop_back(); kc[v] = n - 1; }
+         .               static constexpr int SENT = MV;   // a slot that is always lost
+         .               vector<int> inc[MV]; int deg[MV], crit[MV]; PairTable pt;
+         .               vector<int> zeroed;   // values worth testing for removal after a move
+         .               int sup[MV];          // acyclic choice of one deriving triple per value (-1 for starts and 1)
+         .               // failure certificates of tryRemove (see trapFails): chg[x] = clock of the last event that can make x derivable in a new way
+         .               // (a triple added to x, x born / died, x's support set to none); trapB[u] = cached trap of u, valid as of clock trapT[u]
+   656,887 ( 0.07%)      u64 clk = 1, chg[MV], trapT[MV], trapB[MV][8]; int nGone = 0, propS = -1;
+         .               inline void bump(int x) { chg[x] = ++clk; }
+         .               ll stProp = 0, stU = 0, stSwap = 0, stUp = 0, stClos = 0, stClos2 = 0, stDown = 0, stReb = 0, stSched = 0, stSchedFail = 0;
+     1,418 ( 0.00%)  
+         .               Engine(const Puzzle& p) : P(p), L(p.L) {
+     2,050 ( 0.00%)          memset(hk, 0, sizeof hk); memset(alive, 0, sizeof alive); memset(isS, 0, sizeof isS); memset(isT, 0, sizeof isT);
+       586 ( 0.00%)          for (int i = MV - 1; i >= 0; i--) freeS.push_back(i);
+    65,538 ( 0.01%)          for (int i = 0; i < MV; i++) { kc[i] = 0; for (int j = 0; j < 4; j++) { incPA[i][j] = SENTP; kidsA[i][j] = SENT; } }   // sentinels: branch-free blocks of 4 below
+         .                   for (int i = MT - 1; i >= 0; i--) freeT.push_back(i);
+         1 ( 0.00%)          memset(deg, 0, sizeof deg); memset(crit, 0, sizeof crit);
+         8 ( 0.00%)          memset(chg, 0, sizeof chg); memset(trapT, 0, sizeof trapT); memset(sup, 255, sizeof sup); memset(smask, 0, sizeof smask); memset(lost, 0, sizeof lost); lost[SENT] = true;
+       401 ( 0.00%)  => ???:0x000000000010a400 (1x)
+        11 ( 0.00%)          bits_.assign((1ULL << BB) >> 6, 0); bitsBlk.assign((1ULL << BB) >> 12, 0); s1k = (u64*)aligned_alloc(64, sizeof(u64) << SBX); memset(s1k, 0, sizeof(u64) << SBX);
+ 1,289,969 ( 0.13%)      }
+   766,785 ( 0.08%)      inline int tbits(int t, int y) const { return (ta[t] == y) | (tb[t] == y) << 1 | (tc[t] == y) << 2; }
+ 2,033,205 ( 0.21%)      inline void kidsOp(int t, int y, bool add) {   // y is (add) / is no longer (remove) a kid of every other distinct member of t
+ 2,330,166 ( 0.24%)          int a = ta[t], b = tb[t], c = tc[t], m[3], nm = 0; m[nm++] = a; if (b != a) m[nm++] = b; if (c != a && c != b) m[nm++] = c;
+   511,190 ( 0.05%)          for (int i = 0; i < nm; i++) if (m[i] != y) { if (add) kidAdd(m[i], y); else kidDel(m[i], y); }
+         .               }
+    93,210 ( 0.01%)      inline void supKids(int t, int m, bool add) {   // kids of the members whose smask bit (in m) is set
+   156,313 ( 0.02%)          int a = ta[t], b = tb[t], c = tc[t];
+    12,337 ( 0.00%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::kidsOp(int, int, bool) (190x)
+   187,332 ( 0.02%)          if (m & (a == b ? 3 : 1)) kidsOp(t, a, add);
+   698,633 ( 0.07%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::kidsOp(int, int, bool) (8,029x)
+   482,041 ( 0.05%)          if (b != a && (m & 2)) kidsOp(t, b, add);
+ 1,637,346 ( 0.17%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::kidsOp(int, int, bool) (11,505x)
+         .                   if (c != a && c != b && (m & 4)) kidsOp(t, c, add);
+   157,232 ( 0.02%)      }
+   452,130 ( 0.05%)      inline void setSup(int y, int t) {
+    47,086 ( 0.00%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::kidsOp(int, int, bool) (383x)
+   472,997 ( 0.05%)          int o = sup[y]; if (o >= 0) { int bt = smask[o] & tbits(o, y); if (bt) { smask[o] &= ~bt; kidsOp(o, y, false); } }
+ 1,700,611 ( 0.18%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::kidsOp(int, int, bool) (19,654x)
+    78,616 ( 0.01%)          sup[y] = t; if (t < 0) bump(y); if (t >= 0) { int bt = tbits(t, y); if (bt && !(smask[t] & bt)) { smask[t] |= bt; kidsOp(t, y, true); } }
+         .               }
+   491,642 ( 0.05%)      inline uint32_t pqOf(int t, int x) const {
+   292,482 ( 0.03%)          int a = ta[t], b = tb[t], c = tc[t];
+ 1,348,904 ( 0.14%)          if (a == b) return c == x ? (uint32_t)a | (uint32_t)a << 16 : (uint32_t)SENT | (uint32_t)SENT << 16;
+         .                   return x == a ? (uint32_t)b | (uint32_t)c << 16 : x == b ? (uint32_t)a | (uint32_t)c << 16 : (uint32_t)a | (uint32_t)b << 16;
+29,353,594 ( 3.06%)      }
+   102,476 ( 0.01%)      inline int look(u64 v) const { size_t i = hsh(v) >> 52; while (hk[i]) { if (hk[i] == v) return hv[i]; i = (i + 1) & (HC - 1); } return -1; }
+         .               void hput(u64 v, int s) { size_t i = hsh(v) >> 52; while (hk[i]) i = (i + 1) & (HC - 1); hk[i] = v; hv[i] = s; }
+    82,037 ( 0.01%)      void hdel(u64 v) {
+         .                   size_t i = hsh(v) >> 52; while (hk[i] != v) i = (i + 1) & (HC - 1);
+   104,842 ( 0.01%)          size_t j = i;
+    19,879 ( 0.00%)          for (;;) { j = (j + 1) & (HC - 1); if (!hk[j]) break; size_t k = hsh(hk[j]) >> 52; if (((j - k) & (HC - 1)) >= ((j - i) & (HC - 1))) { hk[i] = hk[j]; hv[i] = hv[j]; i = j; } }
+         .                   hk[i] = 0;
+ 7,311,903 ( 0.76%)      }
+   980,852 ( 0.10%)      inline bool fre(int x) const { return isS[x] || x == one; }
+   217,104 ( 0.02%)      inline bool derives(int t, int x) const { return ta[t] != tb[t] || tc[t] == x; }
+         .               int sole(int x) const { for (int t : inc[x]) if (derives(t, x)) return t; return -1; }
+    59,913 ( 0.01%)      inline void critAdd(int t, int x, int d) {
+   356,530 ( 0.04%)          int a = ta[t], b = tb[t], c = tc[t];
+   429,118 ( 0.04%)          if (a != x) crit[a] += d;
+   266,668 ( 0.03%)          if (b != x && b != a) crit[b] += d;
+         .                   if (c != x) crit[c] += d;
+   542,172 ( 0.06%)      }
+   180,724 ( 0.02%)      void addTri(int a, int b, int c, int type) {
+   450,027 ( 0.05%)          int t = freeT.back(); freeT.pop_back(); tHigh = max(tHigh, t + 1); nTri++;
+   907,767 ( 0.09%)          int D[3], nd = 0; if (a == b) D[nd++] = c; else { D[0] = a; D[1] = b; D[2] = c; nd = 3; }
+   451,810 ( 0.05%)          for (int i = 0; i < nd; i++) if (!fre(D[i]) && deg[D[i]] == 1) critAdd(sole(D[i]), D[i], -1);
+   541,517 ( 0.06%)          ta[t] = a; tb[t] = b; tc[t] = c; tt[t] = type; tx[t] = a ^ b ^ c; bump(a); bump(b); bump(c);
+   136,015 ( 0.01%)          smask[t] = (sup[a] == t) | (sup[b] == t) << 1 | (sup[c] == t) << 2; if (smask[t]) supKids(t, smask[t], true);
+   221,108 ( 0.02%)          tpa[t] = inc[a].size(); pushP(a, tpa[t], pqOf(t, a)); inc[a].push_back(t);
+   135,716 ( 0.01%)          if (b != a) { tpb[t] = inc[b].size(); pushP(b, tpb[t], pqOf(t, b)); inc[b].push_back(t); }
+ 1,409,623 ( 0.15%)          tpc[t] = inc[c].size(); pushP(c, tpc[t], pqOf(t, c)); inc[c].push_back(t);
+   496,991 ( 0.05%)          for (int i = 0; i < nd; i++) { deg[D[i]]++; if (!fre(D[i]) && deg[D[i]] == 1) critAdd(t, D[i], +1); }
+         .               }
+   667,185 ( 0.07%)      inline void unlinkAt(int x, int p) {
+    50,074 ( 0.01%)          int l = inc[x].back(); inc[x].pop_back(); int n = inc[x].size(); uint32_t lp = getP(x, n); popP(x, n); if (p == n) return;
+         .                   inc[x][p] = l; setP(x, p, lp); if (ta[l] == x) tpa[l] = p; else if (tb[l] == x) tpb[l] = p; else tpc[l] = p;
+         .               }
+   360,560 ( 0.04%)      void delTri(int t) {
+   213,296 ( 0.02%)          int a = ta[t], b = tb[t], c = tc[t];
+   548,346 ( 0.06%)          int D[3], nd = 0; if (a == b) D[nd++] = c; else { D[0] = a; D[1] = b; D[2] = c; nd = 3; }
+   174,944 ( 0.02%)          for (int i = 0; i < nd; i++) if (!fre(D[i]) && deg[D[i]] == 1) critAdd(t, D[i], -1);
+   357,014 ( 0.04%)          if (smask[t]) { supKids(t, smask[t], false); smask[t] = 0; }
+ 1,860,434 ( 0.19%)          unlinkAt(a, tpa[t]); if (b != a) unlinkAt(b, tpb[t]); unlinkAt(c, tpc[t]);
+    45,070 ( 0.00%)          for (int i = 0; i < nd; i++) { deg[D[i]]--; if (!fre(D[i]) && deg[D[i]] == 1) critAdd(sole(D[i]), D[i], +1); }
+         .                   freeT.push_back(t); nTri--;
+         .               }
+         .               // triples of value w (not in V) with pairs of V: (y slot, z slot, kind): 0 y+w=z, 1 y+z=w, 2 y*w=z, 3 y*z=w, 4 w+w=z, 5 w*w=z
+         .               struct Rel { int y, z, k; };
+   175,472 ( 0.02%)      Rel rel[4 * MV]; int nrel = 0;
+   109,710 ( 0.01%)      void enumerate(u64 w) {
+ 7,481,763 ( 0.78%)          nrel = 0; u64 Lw = L / w; int z;
+ 4,929,270 ( 0.51%)          for (int i = 0; i < nal; i++) {
+ 7,574,749 ( 0.79%)              u64 y = av[i]; int s = al[i];
+ 4,929,270 ( 0.51%)              if (y <= L - w && (z = look(w + y)) >= 0) rel[nrel++] = {s, z, 0};
+ 2,303,870 ( 0.24%)              if (w > y) {
+ 2,464,394 ( 0.26%)                  u64 d = w - y;
+ 4,944,451 ( 0.52%)                  if (d >= y && (z = look(d)) >= 0) rel[nrel++] = {s, z, 1};
+         .                           if (y > 1) { u64 q; if (dvd(w, avd[i], q) && q >= y && (z = look(q)) >= 0) rel[nrel++] = {s, z, 3}; }
+18,727,461 ( 1.95%)              }
+         .                       if (w > 1 && y > 1 && y <= Lw && (z = look(w * y)) >= 0) rel[nrel++] = {s, z, 2};
+    95,550 ( 0.01%)          }
+   163,039 ( 0.02%)          if (w <= L - w && (z = look(w + w)) >= 0) rel[nrel++] = {-1, z, 4};
+   109,670 ( 0.01%)          if (w <= Lw && w > 1 && (z = look(w * w)) >= 0) rel[nrel++] = {-1, z, 5};
+         .               }
+   139,853 ( 0.01%)      // put value into V (slot, hash, triples); pair table not touched
+   319,800 ( 0.03%)      int addLight(u64 w) {   // uses rel[] from enumerate(w)
+    39,974 ( 0.00%)          int s = freeS.back(); freeS.pop_back(); val[s] = w; alive[s] = true; apos[s] = nal; al[nal] = s; av[nal] = w; avd[nal] = mkDv(w); nal++; hput(w, s); deg[s] = 0; crit[s] = 0; inc[s].clear(); bump(s);
+   345,805 ( 0.04%)          if (w == 1) one = s;
+   544,107 ( 0.06%)          for (int i = 0; i < nrel; i++) { auto& r = rel[i];
+       588 ( 0.00%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::addTri(int, int, int, int) (2x)
+   101,723 ( 0.01%)              switch (r.k) { case 0: addTri(r.y, s, r.z, 0); break; case 1: addTri(r.y, r.z, s, 0); break; case 2: addTri(r.y, s, r.z, 1); break;
+ 3,054,292 ( 0.32%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::addTri(int, int, int, int) (9,033x)
+         .                                      case 3: addTri(r.y, r.z, s, 1); break; case 4: addTri(s, s, r.z, 0); break; case 5: addTri(s, s, r.z, 1); break; } }
+   139,853 ( 0.01%)          return s;
+   337,943 ( 0.04%)      }
+   443,849 ( 0.05%)      void delLight(int s) {
+   159,757 ( 0.02%)          while (!inc[s].empty()) delTri(inc[s].back());
+    59,637 ( 0.01%)          hdel(val[s]); int p = apos[s]; nal--; if (p != nal) { al[p] = al[nal]; av[p] = av[nal]; avd[p] = avd[nal]; apos[al[p]] = p; }
+   218,669 ( 0.02%)          alive[s] = false; bump(s); freeS.push_back(s); if (s == one) one = -1;
+         .               }
+    21,312 ( 0.00%)      u64 pairV[4 * MV + 4];
+    35,320 ( 0.00%)      template <bool ADD> inline void pairs(u64 w) {   // all relations of w with the current V (w itself must be in V)
+ 2,991,608 ( 0.31%)          u64 Lw = L / w; const Dv& dw = avd[apos[look(w)]]; int np = 0;
+ 1,386,698 ( 0.14%)          auto f = [&](u64 r) { pairV[np++] = r; };   // collected first, then applied in the same order with the table slots prefetched
+   455,127 ( 0.05%)          for (int i = 0; i < nal; i++) {
+ 1,830,449 ( 0.19%)              u64 y = av[i];
+ 1,371,802 ( 0.14%)              if (y <= L - w) f(w + y);
+ 1,593,030 ( 0.17%)              if (y <= Lw) f(w * y);
+ 1,124,349 ( 0.12%)              if (w > y) { f(w - y); u64 q; if (dvd(w, avd[i], q)) f(q); }
+         .                       else if (y > w) { f(y - w); u64 q; if (dvd(y, dw, q)) f(q); }
+    17,854 ( 0.00%)          }
+    84,632 ( 0.01%)          if (!(w & 1)) f(w >> 1);
+ 8,099,975 ( 0.85%)          u64 r = (u64)sqrtl((long double)w); if (r * r == w && r > 1) f(r);
+    17,760 ( 0.00%)          const int D = 8; for (int k = 0; k < np; k++) { if (k + D < np) pt.prefetch(pairV[k + D]); if (ADD) pt.inc(pairV[k]); else pt.dec(pairV[k]); }
+         .               }
+       149 ( 0.00%)      void rebuildPairs() {
+         8 ( 0.00%)          int b = 14; while ((1ULL << b) < (size_t)nal * nal * 5) b++;
+        14 ( 0.00%)          pt.init(min(b, 20)); stReb++;
+     6,333 ( 0.00%)          int n = nal;
+         .                   for (nal = 0; nal < n;) { u64 w = av[nal]; nal++; pairs<true>(w); }
+         .               }
+    12,411 ( 0.00%)      void addFull(u64 w) { enumerate(w); addLight(w); pairs<true>(w); }
+ 1,314,127 ( 0.14%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::delLight(int) (1,773x)
+     3,373 ( 0.00%)      void delFull(int s) { pairs<false>(val[s]); delLight(s); }
+         .               int cost() const { return nal - nStart; }
+         .               // closure of the starting values without slot u covers everything else?
+         .               int16_t rem_[MT]; uint8_t tk[MT]; bool vis[MV]; int que[MV];
+         1 ( 0.00%)      bool closureOK(int u) {
+         2 ( 0.00%)          stClos++;
+         .                   memcpy(rem_, tx, sizeof(int16_t) * tHigh); memset(tk, 0, tHigh); memset(vis, 0, sizeof vis);
+         .                   if (u >= 0) vis[u] = true;
+        29 ( 0.00%)          int qh = 0, qt = 0;
+         9 ( 0.00%)          for (int i = 0; i < nStart; i++) { int s = startSlots[i]; vis[s] = true; que[qt++] = s; }
+       324 ( 0.00%)          if (one >= 0 && one != u && !vis[one]) { vis[one] = true; que[qt++] = one; }
+       216 ( 0.00%)          while (qh < qt) {
+     1,401 ( 0.00%)              int v = que[qh++];
+         .                       for (int t : inc[v]) {
+     1,675 ( 0.00%)                  int th;
+     2,727 ( 0.00%)                  if (ta[t] == tb[t]) { if (ta[t] != v) continue; th = tc[t]; }
+       749 ( 0.00%)                  else { rem_[t] ^= v; if (++tk[t] != 2) continue; th = rem_[t]; }
+         .                           if (!vis[th]) { vis[th] = true; que[qt++] = th; }
+         .                       }
+         3 ( 0.00%)          }
+         .                   return qt == nal - (u >= 0 ? 1 : 0);
+         .               }
+       870 ( 0.00%)      void buildSupport() {
+         4 ( 0.00%)          for (int i = 0; i < nal; i++) setSup(al[i], -1);
+        68 ( 0.00%)          int qt = 0; memset(vis, 0, sizeof vis); memcpy(rem_, tx, sizeof(int16_t) * tHigh); memset(tk, 0, tHigh);
+        14 ( 0.00%)          for (int s : startSlots) { vis[s] = true; que[qt++] = s; }
+     1,080 ( 0.00%)          if (one >= 0 && !vis[one]) { vis[one] = true; que[qt++] = one; }
+     6,132 ( 0.00%)          for (int h = 0; h < qt; h++) { int v = que[h];
+     9,996 ( 0.00%)              for (int t : inc[v]) { int th;
+     1,498 ( 0.00%)                  if (ta[t] == tb[t]) { if (ta[t] != v) continue; th = tc[t]; } else { rem_[t] ^= v; if (++tk[t] != 2) continue; th = rem_[t]; }
+         .                           if (!vis[th]) { vis[th] = true; setSup(th, t); que[qt++] = th; } } }
+         .               }
+         .               // remove-test of u on the support DAG: mark everything supported through u as lost, then try to re-derive it without u
+         .               bool lost[MV + 1], gone[MV] = {}; int L1[MV + 8], Q1[MV], nL1 = 0; int nsX[MV], nsT[MV], nns = 0;   // ns = (value, new support) pairs
+    29,343 ( 0.00%)      inline bool partnersOK(int t, int x) const {   // can t derive x from non-lost values?
+    40,846 ( 0.00%)          int a = ta[t], b = tb[t], c = tc[t];
+ 2,754,624 ( 0.29%)          if (a == b) return c == x && !lost[a];
+         .                   return (a == x || !lost[a]) && (b == x || !lost[b]) && (c == x || !lost[c]);
+         .               }
+         .               int freeX = -1;
+         .               // A trap of u is a non-empty set S of values (none of them a start, 1 without support, freeX or gone) such that every deriving
+         .               // pair of every member of S meets S, u, a gone value or SENT. Then no member of S can be re-derived without u, so u cannot be
+         .               // removed: along the (acyclic) supports a member outside the lost set would lead back to a member without support. The
+         .               // property depends only on the triples, so a cached trap stays valid until a triple is added to a member, a member dies or
+         .               // loses its support, or freeX / a gone value is a member; such members are re-checked (all members if some became
+         .               // available), the trap is closed again from there, and whatever stays lost is the new trap. An empty result means no
+         .               // certificate: the full test below runs. The answer is always the same as the full test's (checked under -DCHECKFAST).
+         .               int TL[MV + 8], CL[MV + 8];
+ 7,980,868 ( 0.83%)      inline bool pairFree(int x) const {   // has x a deriving pair with both partners not lost?
+ 2,854,816 ( 0.30%)          int bad = 1; for (int j = 0; j < 4; j++) { uint32_t pq = incPA[x][j]; bad &= lost[pq & 0xffff] | lost[pq >> 16]; }
+         .                   if (bad) for (int j = 0, n = (int)inc[x].size() - 4; j < n; j++) { uint32_t pq = incPV[x][j]; bad &= lost[pq & 0xffff] | lost[pq >> 16]; }
+         .                   return !bad;
+ 1,053,216 ( 0.11%)      }
+   438,616 ( 0.05%)      bool trapFails(int u) {
+   525,936 ( 0.05%)          u64 T = trapT[u]; if (!T) return false;
+12,935,686 ( 1.35%)          int n = 0, nc = 0; bool full = false; lost[u] = true;
+ 4,327,938 ( 0.45%)          for (int w = 0; w < 8; w++) for (u64 m = trapB[u][w]; m; m &= m - 1) { int x = w * 64 + __builtin_ctzll(m);
+ 2,885,592 ( 0.30%)              if (lost[x]) continue;                           // gone
+ 5,458,960 ( 0.57%)              if (x == freeX) { full = true; continue; }
+ 5,743,140 ( 0.60%)              if (chg[x] > T) { if (!alive[x]) continue; if (sup[x] < 0) { full = true; continue; } CL[nc++] = x; }
+   736,696 ( 0.08%)              lost[x] = true; TL[n++] = x; }
+   182,314 ( 0.02%)          if (propS >= 0 && !lost[propS]) { lost[propS] = true; TL[n++] = propS; CL[nc++] = propS; }
+   398,790 ( 0.04%)          if (full) { nc = n; memcpy(CL, TL, n * sizeof(int)); }
+ 3,060,608 ( 0.32%)          int got = 0, nq = 0;
+   241,500 ( 0.03%)          for (int i = 0; i < nc; i++) { int x = CL[i]; if (!lost[x] || !pairFree(x)) continue;
+ 1,497,489 ( 0.16%)              lost[x] = false; got++; Q1[nq++] = x;
+ 6,241,305 ( 0.65%)              while (nq) { int v = Q1[--nq];
+11,558,169 ( 1.21%)                  for (int t : inc[v]) { int a = ta[t], b = tb[t], c = tc[t];
+   354,341 ( 0.04%)                      for (int y : {a, b, c}) if (y != v && y != u && lost[y] && !gone[y] && partnersOK(t, y)) { lost[y] = false; got++; Q1[nq++] = y; } } } }
+15,394,773 ( 1.61%)          bool cert = got < n;
+ 7,488,949 ( 0.78%)          if (cert && !nGone) { u64* B = trapB[u]; memset(B, 0, 8 * sizeof(u64)); for (int i = 0; i < n; i++) { int x = TL[i]; if (lost[x]) B[x >> 6] |= 1ULL << (x & 63); } trapT[u] = clk; }
+    87,656 ( 0.01%)          for (int i = 0; i < n; i++) lost[TL[i]] = false;
+         .                   lost[u] = false;
+   789,912 ( 0.08%)          return cert;
+         .               }
+    14,046 ( 0.00%)      void storeTrap(int u) {   // after a failed full test: the values still lost form a trap of u
+ 1,931,302 ( 0.20%)          u64* B = trapB[u]; memset(B, 0, 8 * sizeof(u64));
+     9,364 ( 0.00%)          for (int i = 1; i < nL1; i++) { int x = L1[i]; if (lost[x]) B[x >> 6] |= 1ULL << (x & 63); }
+         .                   trapT[u] = clk;
+   965,448 ( 0.10%)      }
+   438,840 ( 0.05%)      bool tryRemove(int u) {
+         .                   stClos++;
+         .                   stClos2++;
+         .           #ifdef CHECKFAST
+         .                   bool tf = trapFails(u);
+         .                   if (tf && fullRemove(u)) { fprintf(stderr, "CHECKFAST trap mismatch\n"); abort(); }
+         .                   if (tf) return false;
+         .                   return fullRemove(u);
+         .               }
+         .               bool fullRemove(int u) {
+   348,667 ( 0.04%)  #else
+96,476,121 (10.07%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::trapFails(int) (87,768x)
+         .                   if (trapFails(u)) return false;
+         .           #endif
+         .                   // the outcome does not depend on the order of the work (the re-derived set is a closure), so it is first decided with the
+    29,620 ( 0.00%)          // kids lists and the partner pairs; only a success (~2% of calls) reruns the original order to get ns exactly as before
+         .                   nL1 = 0; L1[nL1++] = u; lost[u] = true;
+   673,886 ( 0.07%)          // (the first 4 entries of each list are inline and padded with the always-lost SENT, so short lists need no branches)
+12,537,254 ( 1.31%)          for (int h = 0; h < nL1; h++) { int v = L1[h];
+   782,921 ( 0.08%)              for (int j = 0; j < 4; j++) { int y = kidsA[v][j]; int nw = !lost[y] & (y != freeX); lost[y] |= nw; L1[nL1] = y; nL1 += nw; }
+    47,377 ( 0.00%)              for (int j = 4; j < kc[v]; j++) { int y = kidsV[v][j - 4]; int nw = !lost[y] & (y != freeX); lost[y] |= nw; L1[nL1] = y; nL1 += nw; } }
+ 1,523,953 ( 0.16%)          { int need = nL1 - 1, got = 0, nq = 0;
+ 4,384,048 ( 0.46%)            for (int i = 1; i < nL1; i++) { int x = L1[i]; if (!lost[x]) continue;
+ 1,462,922 ( 0.15%)                int bad = 1; for (int j = 0; j < 4; j++) { uint32_t pq = incPA[x][j]; bad &= lost[pq & 0xffff] | lost[pq >> 16]; }
+         .                         if (bad) for (int j = 0, n = (int)inc[x].size() - 4; j < n; j++) { uint32_t pq = incPV[x][j]; bad &= lost[pq & 0xffff] | lost[pq >> 16]; }
+    55,091 ( 0.01%)                bool any = !bad;
+   296,409 ( 0.03%)                if (any) { lost[x] = false; got++; Q1[nq++] = x; }
+ 1,226,073 ( 0.13%)                while (nq) { int v = Q1[--nq];
+ 2,396,637 ( 0.25%)                    for (int t : inc[v]) { int a = ta[t], b = tb[t], c = tc[t];
+    36,472 ( 0.00%)                        for (int y : {a, b, c}) if (y != v && y != u && lost[y] && !gone[y] && partnersOK(t, y)) { lost[y] = false; got++; Q1[nq++] = y; } } } }
+ 1,105,595 ( 0.12%)            if (got != need && !nGone) storeTrap(u);
+         .                     for (int i = 0; i < nL1; i++) lost[L1[i]] = false;
+         .           #ifdef CHECKFAST
+         .                     if ((got == need) != exactRemove(u)) { fprintf(stderr, "CHECKFAST mismatch\n"); abort(); }
+    13,324 ( 0.00%)  #endif
+         .                     if (got != need) return false; }
+   789,912 ( 0.08%)          return exactRemove(u);
+         .               }
+    14,430 ( 0.00%)      bool exactRemove(int u) {   // the original remove-test, in the original order
+   127,825 ( 0.01%)          nL1 = 0; nns = 0; L1[nL1++] = u; lost[u] = true;
+   532,306 ( 0.06%)          for (int h = 0; h < nL1; h++) { int v = L1[h];   // smask bit set <=> sup[member] == t, so only support triples are opened
+   124,887 ( 0.01%)              for (int t : inc[v]) { int m = smask[t]; if (!m) continue;
+   220,418 ( 0.02%)                  if (m & 1) { int a = ta[t]; if (a != v && !lost[a] && a != freeX) { lost[a] = true; L1[nL1++] = a; } }
+   416,198 ( 0.04%)                  if (m & 2) { int b = tb[t]; if (b != v && !lost[b] && b != freeX) { lost[b] = true; L1[nL1++] = b; } }
+     2,405 ( 0.00%)                  if (m & 4) { int c = tc[t]; if (c != v && !lost[c] && c != freeX) { lost[c] = true; L1[nL1++] = c; } } } }
+   181,888 ( 0.02%)          int need = nL1 - 1, nq = 0;
+   102,575 ( 0.01%)          for (int i = 1; i < nL1; i++) { int x = L1[i]; if (!lost[x]) continue;
+   132,152 ( 0.01%)              for (int t : inc[x]) if (partnersOK(t, x)) { lost[x] = false; nsX[nns] = x; nsT[nns++] = t; Q1[nq++] = x; break; }
+   629,380 ( 0.07%)              while (nq) { int v = Q1[--nq];
+ 1,224,971 ( 0.13%)                  for (int t : inc[v]) { int a = ta[t], b = tb[t], c = tc[t];
+     4,810 ( 0.00%)                      for (int y : {a, b, c}) if (y != v && y != u && lost[y] && !gone[y] && partnersOK(t, y)) { lost[y] = false; nsX[nns] = y; nsT[nns++] = t; Q1[nq++] = y; } } } }
+   183,589 ( 0.02%)          bool ok = nns == need;
+         .                   for (int i = 0; i < nL1; i++) lost[L1[i]] = false;
+         .                   return ok;
+    26,595 ( 0.00%)      }
+   270,054 ( 0.03%)      void commitRemove(int u) {   // after a successful tryRemove(u)
+   164,889 ( 0.02%)          auto touch = [&](int t) { if (t < 0) return; for (int y : {ta[t], tb[t], tc[t]}) zeroed.push_back(y); };
+     3,546 ( 0.00%)          for (int i = 0; i < nns; i++) { int x = nsX[i]; touch(sup[x]); setSup(x, nsT[i]); }
+    12,411 ( 0.00%)          touch(sup[u]); delFull(u);
+         .               }
+ 1,088,992 ( 0.11%)      vector<int> startSlots;
+         .               inline bool removable(int u) const { return !isS[u] && !isT[u]; }
+         .               // ---------------------------------------------------------------- scheduling
+         .               // State of the scheduler: an order of all non-start values plus one derivation per value (both operands earlier in the order).
+         .               // Annealing moves: relocate a value inside its precedence window, or switch its derivation. Cost = register overflow.
+         .               double posv[MV];
+         .               struct Sch { vector<int> seq; int da[MV], db[MV]; uint8_t op[MV]; } sc;
+         .               vector<array<int, 3>> ders[MV];   // (a, b, op) of a value
+       396 ( 0.00%)      int idxOf[MV], lastU[MV]; vector<int> die_; vector<int> users[MV];   // users lists of annealOrder, reused across calls
+        13 ( 0.00%)      static inline int opOf(int t2, int kind) { return t2 == 0 ? (kind == 0 ? '+' : '-') : (kind == 0 ? '*' : '/'); }
+        33 ( 0.00%)      bool initSchedule() {   // guided closure: smallest position first among the derivable values
+         2 ( 0.00%)          sc.seq.clear(); typedef pair<double, int> PD; priority_queue<PD, vector<PD>, greater<PD>> pq; char inq[MV] = {}, done[MV] = {};
+     2,912 ( 0.00%)          int anyS = startSlots[0];
+       724 ( 0.00%)          auto pushReady = [&](int v) { for (int t : inc[v]) { int a = ta[t], b = tb[t], c = tc[t];
+     4,616 ( 0.00%)              if (a == b) { if (a == v && !inq[c]) { inq[c] = 1; pq.push({posv[c], c}); } continue; }
+        29 ( 0.00%)              int cnt = done[a] + done[b] + done[c]; if (cnt != 2) continue; int th = !done[a] ? a : !done[b] ? b : c; if (!inq[th]) { inq[th] = 1; pq.push({posv[th], th}); } } };
+        28 ( 0.00%)          for (int s : startSlots) { done[s] = 1; inq[s] = 1; }
+         3 ( 0.00%)          for (int s : startSlots) pushReady(s);
+       210 ( 0.00%)          if (one >= 0 && !isS[one]) { if (!inq[one]) { inq[one] = 1; pq.push({posv[one], one}); } }
+       312 ( 0.00%)          while (!pq.empty()) {
+       312 ( 0.00%)              int x = pq.top().second; pq.pop(); bool ok = false;
+       104 ( 0.00%)              if (x == one) { sc.da[x] = sc.db[x] = anyS; sc.op[x] = '/'; ok = true; }
+     3,223 ( 0.00%)              int nd = 0;
+       650 ( 0.00%)              for (int t : inc[x]) { int a = ta[t], b = tb[t], c = tc[t], p = -1, q = -1, op = 0;
+     1,147 ( 0.00%)                  if (a == b) { if (c != x || !done[a]) continue; p = q = a; op = opOf(tt[t], 0); }
+     1,093 ( 0.00%)                  else if (c == x) { if (!done[a] || !done[b]) continue; p = a; q = b; op = opOf(tt[t], 0); }
+     1,702 ( 0.00%)                  else { int o = a == x ? b : a; if (!done[c] || !done[o]) continue; p = c; q = o; op = opOf(tt[t], 1); }
+       208 ( 0.00%)                  if (rng(++nd) == 0) { sc.da[x] = p; sc.db[x] = q; sc.op[x] = op; ok = true; } }
+       112 ( 0.00%)              if (!ok) return false;
+         .                       done[x] = 1; sc.seq.push_back(x); pushReady(x);
+         4 ( 0.00%)          }
+        12 ( 0.00%)          return (int)sc.seq.size() == nal - nStart;
+         .               }
+         6 ( 0.00%)      int overflow(int limit) {   // sum over steps of max(0, registers needed - limit), weighted
+         1 ( 0.00%)          int n = sc.seq.size(); if ((int)die_.size() < n + 1) die_.assign(n + 1, 0);
+       939 ( 0.00%)          memset(lastU, 255, sizeof lastU);
+         3 ( 0.00%)          for (int i = 0; i < n; i++) { int x = sc.seq[i]; lastU[sc.da[x]] = i; lastU[sc.db[x]] = i; }
+        40 ( 0.00%)          std::fill(die_.begin(), die_.begin() + n + 1, 0); int cur = 0, ov = 0;
+     1,717 ( 0.00%)          for (int s : startSlots) if (lastU[s] >= 0) { cur++; die_[lastU[s]]++; }
+         .                   for (int i = 0; i < n; i++) { int x = sc.seq[i]; int need = cur - die_[i] + 1; if (need > limit) ov += (need - limit); cur -= die_[i]; if (lastU[x] > i) { cur++; die_[lastU[x]]++; } }
+         .                   return ov;
+         .               }
+         .               bool annealOrder(int iters) {
+         .                   int n = sc.seq.size(); int cur = overflow(P.regs); if (!cur) return true;
+         .                   for (int i = 0; i < n; i++) idxOf[sc.seq[i]] = i; for (int s : startSlots) idxOf[s] = -1;
+         .                   for (auto& v : users) v.clear(); for (int x : sc.seq) { users[sc.da[x]].push_back(x); if (sc.db[x] != sc.da[x]) users[sc.db[x]].push_back(x); }
+         .                   auto rmUser = [&](int p, int x) { auto& v = users[p]; for (size_t i = 0; i < v.size(); i++) if (v[i] == x) { v[i] = v.back(); v.pop_back(); return; } };
+-- line 444 ----------------------------------------
+-- line 461 ----------------------------------------
+         .                       auto mv = [&](int f, int t) { if (f < t) rotate(sc.seq.begin() + f, sc.seq.begin() + f + 1, sc.seq.begin() + t + 1); else rotate(sc.seq.begin() + t, sc.seq.begin() + f, sc.seq.begin() + f + 1); };
+         .                       mv(i, j); int c2 = overflow(P.regs);
+         .                       if (c2 <= cur || rng.u() < exp((cur - c2) / T)) { cur = c2; for (int k = min(i, j); k <= max(i, j); k++) idxOf[sc.seq[k]] = k; if (!cur) return true; }
+         .                       else mv(j, i);
+         .                   }
+         .                   return false;
+         .               }
+         .               bool emitSchedule(vector<array<int, 4>>& out) {
+       940 ( 0.00%)          int n = sc.seq.size(); memset(lastU, 255, sizeof lastU);
+         2 ( 0.00%)          for (int i = 0; i < n; i++) { int x = sc.seq[i]; lastU[sc.da[x]] = i; lastU[sc.db[x]] = i; }
+        61 ( 0.00%)          vector<int> reg(MV, -1), occ(P.regs, -1);
+         .                   for (int k = 0; k < (int)P.start.size(); k++) { int s = look(P.start[k]); if (reg[s] < 0 && lastU[s] >= 0) { reg[s] = k; occ[k] = s; } }
+       315 ( 0.00%)          out.clear();
+       936 ( 0.00%)          for (int i = 0; i < n; i++) {
+       294 ( 0.00%)              int x = sc.seq[i], a = sc.da[x], b = sc.db[x], r1 = reg[a], r2 = reg[b];
+       331 ( 0.00%)              if (lastU[a] == i) occ[r1] = -1;
+    12,109 ( 0.00%)              if (lastU[b] == i) occ[r2] = -1;
+         .                       int d = -1; for (int r = 0; r < P.regs; r++) if (occ[r] < 0) { d = r; break; }
+     1,298 ( 0.00%)              if (d < 0) return false;
+         .                       out.push_back({sc.op[x], r1, r2, d}); reg[x] = d; if (lastU[x] > i) occ[d] = x;
+         .                   }
+         .                   return true;
+         .               }
+        15 ( 0.00%)      double schedTime = 0;
+         1 ( 0.00%)      bool schedule(vector<array<int, 4>>& out, int tries, int iters) {
+        20 ( 0.00%)          stSched++; double t0 = now(); bool ok = false;
+    41,198 ( 0.00%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::initSchedule() (1x)
+         6 ( 0.00%)          for (int i = 0; i < tries && !ok; i++) if (initSchedule() && (overflow(P.regs) == 0 || annealOrder(iters)) && emitSchedule(out)) ok = true;
+        12 ( 0.00%)          schedTime += now() - t0; if (!ok) stSchedFail++; return ok;
+         .               }
+         .               vector<u64> orderedSet() const { vector<u64> r; for (int x : sc.seq) r.push_back(val[x]); return r; }
+         .               // ---------------------------------------------------------------- walk
+        20 ( 0.00%)      vector<u64> bestSet, feasSet, endSet; vector<array<int, 4>> endProg; int best = 0; vector<array<int, 4>> bestProg;
+       899 ( 0.00%)      void loadSet(const vector<u64>& S) {
+    45,792 ( 0.00%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::delLight(int) (111x)
+         4 ( 0.00%)          while (nal) { int s = al[nal - 1]; delLight(s); }
+     1,664 ( 0.00%)          memset(isS, 0, sizeof isS); memset(isT, 0, sizeof isT); nStart = 0; startSlots.clear(); one = -1;
+   526,924 ( 0.05%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::enumerate(unsigned long long) (208x)
+   166,130 ( 0.02%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::addLight(unsigned long long) (208x)
+         .                   auto put = [&](u64 v) { int s = look(v); if (s >= 0) return s; enumerate(v); return addLight(v); };
+       105 ( 0.00%)          // starts first; flags are set before triples exist so crit bookkeeping stays consistent
+       776 ( 0.00%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::addLight(unsigned long long) (8x)
+         .                   for (u64 v : P.start) if (look(v) < 0) { nrel = 0; int s = addLight(v); isS[s] = true; startSlots.push_back(s); nStart++; }
+        50 ( 0.00%)          // triples among the starts themselves
+        78 ( 0.00%)          { vector<u64> st; for (int s : startSlots) st.push_back(val[s]);
+       544 ( 0.00%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::delLight(int) (8x)
+         2 ( 0.00%)            while (nal) delLight(al[nal - 1]);
+       116 ( 0.00%)            startSlots.clear(); nStart = 0;
+        54 ( 0.00%)            for (u64 v : st) { int s = freeS.back(); isS[s] = true; enumerate(v); int s2 = addLight(v); assert(s == s2); startSlots.push_back(s2); nStart++; } }
+     1,884 ( 0.00%)          for (int i = 0; i < nal; i++) posv[al[i]] = -1;
+       416 ( 0.00%)          { int ix = 0; for (u64 v : S) if (look(v) < 0) { int sl = put(v); posv[sl] = ix++; } }
+        10 ( 0.00%)          for (u64 t : P.targets) { int s = look(t); assert(s >= 0); isT[s] = true; }
+        22 ( 0.00%)          rebuildPairs(); zeroed.clear(); memset(lost, 0, sizeof lost); lost[SENT] = true; buildSupport();
+       978 ( 0.00%)      }
+         .               vector<u64> curSet() const { vector<u64> r; for (int i = 0; i < nal; i++) if (!isS[al[i]]) r.push_back(av[i]); return r; }
+         .               int mark[MV], mark2[MV], mark3[MV], ep = 0; vector<int> lst, U;
+         .               double T = 0.25, big = 0, rbFrac = 0; int cap = 2; int critFull = 64;
+         .               vector<vector<u64>> plateau; int plateauMax = 0;
+         .               ll accSince = 0;
+         .               int pruneZeroed(int keep) {   // drop values that became unneeded; returns number removed
+   150,611 ( 0.02%)          int removed = 0;
+   294,432 ( 0.03%)          while (!zeroed.empty()) {
+   533,502 ( 0.06%)              int j = rng(zeroed.size()); int u = zeroed[j]; zeroed[j] = zeroed.back(); zeroed.pop_back();
+   138,994 ( 0.01%)              if (u == keep || !alive[u] || !removable(u) || crit[u] != 0) continue;
+16,722,695 ( 1.75%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::tryRemove(int) (23,763x)
+ 1,317,268 ( 0.14%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::commitRemove(int) (85x)
+         .                       if (tryRemove(u)) { commitRemove(u); removed++; }
+         .                   }
+         .                   return removed;
+         .               }
+       378 ( 0.00%)      vector<int> pruneBuf;
+       135 ( 0.00%)      int pruneAll(int keep) {
+    31,867 ( 0.00%)          int removed = 0; bool ch = true;
+     5,528 ( 0.00%)          while (ch) { ch = false; vector<int>& o = pruneBuf; o.clear(); for (int i = 0; i < nal; i++) if (removable(al[i]) && crit[al[i]] == 0 && al[i] != keep) o.push_back(al[i]);
+    19,262 ( 0.00%)              for (size_t i = o.size(); i > 1; i--) swap(o[i - 1], o[rng(i)]);
+ 1,523,700 ( 0.16%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::tryRemove(int) (1,273x)
+   227,707 ( 0.02%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::commitRemove(int) (14x)
+         .                       for (int u : o) if (alive[u] && crit[u] == 0 && tryRemove(u)) { commitRemove(u); removed++; ch = true; } }
+       243 ( 0.00%)          zeroed.clear(); return removed;
+         .               }
+         .               // ---------------------------------------------------------------- rebuild of one value with up to two new values
+         .               vector<u64> bits_; vector<uint8_t> bitsBlk; U64Buf s1{(size_t)2 * MV * (MV + 1) + 64}; vector<u64> sorted_, hiBuf; double deepP = 0.2, deepTime = 0; ll stDeep = 0, stDeepHit = 0, stDeepAcc = 0, lastF[8] = {}; ll stRb = 0, stRbHit = 0, stRbAcc = 0, stRbGain = 0; double rbTime = 0;
+56,687,479 ( 5.92%)      static const int BB = 21;
+         .               inline bool bit(u64 v) const { u64 h = hsh(v) >> (64 - BB); return bits_[h >> 6] >> (h & 63) & 1; }
+         .               // S1(K) as a set: open addressing over 64-byte buckets of 8 slots (2^sb slots), sb sized from nk and doubled when it gets 5/8
+         .               // full (membership and the order of s1 do not depend on the table; the original 2^18-slot table stopped accepting after
+         .               // (2^18)*3/4 values, kept as S1CAP)
+   471,547 ( 0.05%)      u64 kv[MV]; int nk = 0; static const int SB = 18, SBX = 19; static const size_t S1CAP = (1u << SB) * 3 / 4; int sb = 12; u64* s1k = nullptr; bool bloomAll = false;
+   996,262 ( 0.10%)      inline bool s1hasH(u64 v, u64 h) const { size_t mb = ((size_t)1 << (sb - 3)) - 1, b = h >> (64 - sb + 3);
+       142 ( 0.00%)          for (;;) { const u64* q = s1k + (b << 3); if (eq8(q, v)) return true; if (eq8(q, 0)) return false; b = (b + 1) & mb; } }
+         .               inline void s1ins(u64 v, u64 h) { size_t mb = ((size_t)1 << (sb - 3)) - 1, b = h >> (64 - sb + 3);
+         .                   for (;;) { u64* q = s1k + (b << 3); unsigned e = eq8(q, 0); if (e) { q[__builtin_ctz(e)] = v; return; } b = (b + 1) & mb; } }
+10,802,330 ( 1.13%)      inline bool s1putNew(u64 v, u64 h) {   // insert v unless present; true if it was new
+21,095,431 ( 2.20%)          size_t mb = ((size_t)1 << (sb - 3)) - 1, b = h >> (64 - sb + 3);
+14,175,479 ( 1.48%)          for (;;) { u64* q = s1k + (b << 3); if (eq8(q, v)) return false; unsigned e = eq8(q, 0);
+   641,684 ( 0.07%)              if (e) { q[__builtin_ctz(e)] = v; return true; } b = (b + 1) & mb; } }
+         .               void s1clear() { memset(s1k, 0, sizeof(u64) << sb); }   // the table is sized from nk, so it is never sparse
+         .               template <class F> static inline void inv(u64 x, u64 a, u64 L, F f) {   // all w with x derivable from (w, a) in one triple
+         .                   if (x > a) f(x - a); else if (a > x) f(a - x);
+         .                   if (x <= L - a) f(x + a);
+         .                   if (a > 1) { u64 q = x / a; if (q * a == x) f(q); if (a > x && a % x == 0) f(a / x); if (x <= L / a) f(x * a); }
+         .               }
+    59,036 ( 0.01%)      // the same, same call order, with the divisors' Dv precomputed (dx for x, da for a) instead of hardware divides
+18,477,389 ( 1.93%)      template <class F> static inline void invD(u64 x, const Dv& dx, u64 a, const Dv& da, u64 L, F f) {
+ 2,202,174 ( 0.23%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::rebuildMove()::{lambda(unsigned long long)#5}::operator()(unsigned long long) const::{lambda(unsigned long long)#2}::operator()(unsigned long long) const::{lambda(unsigned long long)#1}::operator()(unsigned long long) const (56,060x)
+20,452,822 ( 2.13%)          if (x > a) f(x - a); else if (a > x) f(a - x);
+ 2,200,488 ( 0.23%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::rebuildMove()::{lambda(unsigned long long)#5}::operator()(unsigned long long) const::{lambda(unsigned long long)#2}::operator()(unsigned long long) const::{lambda(unsigned long long)#1}::operator()(unsigned long long) const (56,055x)
+26,542,324 ( 2.77%)          if (x <= L - a) f(x + a);
+   305,751 ( 0.03%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::rebuildMove()::{lambda(unsigned long long)#5}::operator()(unsigned long long) const::{lambda(unsigned long long)#2}::operator()(unsigned long long) const::{lambda(unsigned long long)#1}::operator()(unsigned long long) const (7,773x)
+         .                   if (a > 1) { u64 q; if (dvd(x, da, q)) f(q); if (a > x && dvd(a, dx, q)) f(q); if (mulLE(x, a, L)) f(x * a); }
+         .               }
+         .               // the same with only dx precomputed: x / a is computed only when a <= x (for a > x it is 0 and 0 * a != x as x >= 1)
+ 6,439,432 ( 0.67%)      template <class F> static inline void invX(u64 x, const Dv& dx, u64 a, u64 L, F f) {
+ 7,915,398 ( 0.83%)          if (x > a) f(x - a); else if (a > x) f(a - x);
+16,844,990 ( 1.76%)          if (x <= L - a) f(x + a);
+    13,363 ( 0.00%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::rebuildMove()::{lambda(unsigned long long)#5}::operator()(unsigned long long) const::{lambda(unsigned long long)#1}::operator()(unsigned long long) const (520x)
+         .                   if (a > 1) { u64 q; if (a <= x) { q = x / a; if (q * a == x) f(q); } else if (dvd(a, dx, q)) f(q); if (mulLE(x, a, L)) f(x * a); }
+   694,582 ( 0.07%)      }
+         .               inline bool inS1K(u64 w) const { u64 h = hsh(w), hb = h >> (64 - BB); return (bits_[hb >> 6] >> (hb & 63) & 1) && s1hasH(w, h); }
+         .               static const int PFD = 16; u64 rowV[4 * MV + 8], rowH[4 * MV + 8], kl[MV];
+    19,916 ( 0.00%)      Dv kd[MV]; vector<int> Rm, qu, added; vector<pair<int, int>> undo; vector<u64> Wn;   // scratch of rebuildMove, reused
+     1,532 ( 0.00%)      bool rebuildMove() {
+     6,224 ( 0.00%)          stRb++;
+         .                   int x; do x = al[rng(nal)]; while (fre(x));
+     1,532 ( 0.00%)          // what becomes removable if x were free?
+    44,400 ( 0.00%)          Rm.clear(); undo.clear(); qu.clear(); freeX = x;
+     1,532 ( 0.00%)          auto pushT = [&](int t) { if (t < 0) return; int m[3] = {ta[t], tb[t], tc[t]}; for (int y : m) if (y != x) qu.push_back(y); };
+    27,476 ( 0.00%)          pushT(sup[x]);
+    36,618 ( 0.00%)          while (!qu.empty() && Rm.size() < 6) {
+    12,206 ( 0.00%)              int j = rng(qu.size()), r = qu[j]; qu[j] = qu.back(); qu.pop_back();
+    31,597 ( 0.00%)              if (gone[r] || !removable(r)) continue;
+11,359,886 ( 1.19%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::tryRemove(int) (4,644x)
+         .                       if (tryRemove(r)) { for (int i = 0; i < nns; i++) { int y = nsX[i]; undo.push_back({y, sup[y]}); pushT(sup[y]); setSup(y, nsT[i]); } pushT(sup[r]); gone[r] = lost[r] = true; nGone++; Rm.push_back(r); }
+     7,660 ( 0.00%)          }
+     7,660 ( 0.00%)          int f = Rm.size(); bool found = false; u64 W1 = 0, W2 = 0; int g = 0; Wn.clear();
+     5,069 ( 0.00%)          bool up1 = cost() + 1 <= best + cap;
+         .                   if (f >= 2 || (f == 1 && up1 && rng(4) == 0)) {
+       284 ( 0.00%)              // K = values derivable without x
+     4,260 ( 0.00%)              memcpy(rem_, tx, sizeof(int16_t) * tHigh); memset(tk, 0, tHigh); memset(vis, 0, sizeof vis); int qh = 0, qt = 0;
+     1,136 ( 0.00%)              for (int s : startSlots) { vis[s] = true; que[qt++] = s; }
+    77,060 ( 0.01%)              if (one >= 0 && !vis[one] && !gone[one] && one != x) { vis[one] = true; que[qt++] = one; }
+   836,483 ( 0.09%)              while (qh < qt) { int v = que[qh++];
+   182,289 ( 0.02%)                  for (int t : inc[v]) { int th; if (ta[t] == tb[t]) { if (ta[t] != v) continue; th = tc[t]; } else { rem_[t] ^= v; if (++tk[t] != 2) continue; th = rem_[t]; }
+   155,114 ( 0.02%)                      if (!vis[th] && th != x && !gone[th]) { vis[th] = true; que[qt++] = th; } } }
+         .                       nk = qt; for (int i = 0; i < qt; i++) { kv[i] = val[que[i]]; kd[i] = avd[apos[que[i]]]; }
+   436,138 ( 0.05%)              // sparse reset: only the 512-byte blocks written by the previous build are cleared
+     2,758 ( 0.00%)              if (bloomAll) memset(bits_.data(), 0, bits_.size() * sizeof(u64));   // a big build marks every block: clear all at once
+   108,736 ( 0.01%)              else for (size_t b = 0; b < bitsBlk.size(); b++) if (bitsBlk[b]) { bitsBlk[b] = 0; memset(&bits_[b << 6], 0, 64 * sizeof(u64)); }
+       710 ( 0.00%)              bloomAll = (size_t)nk * (nk + 1) * 2 > 8192;
+   308,098 ( 0.03%)              s1clear(); s1.clear(); { int b = 12; while (b < SBX && ((size_t)1 << b) < (size_t)nk * (nk + 1) * 2) b++; sb = b; }
+ 4,231,810 ( 0.44%)              for (int j = 0; j < nk; j++) kl[j] = L / kv[j];
+ 4,231,810 ( 0.44%)              size_t growAt = ((size_t)5 << sb) / 8;
+10,156,344 ( 1.06%)              for (int i = 0; i < nk; i++) { u64 y = kv[i]; int nr = 0; const u64 Ly = L - y; const bool y1 = y > 1;   // one row of values, then put in the same order
+ 6,770,896 ( 0.71%)                  for (int j = 0; j <= i; j++) { u64 z = kv[j];   // branch-free: each candidate is written, then kept by advancing nr
+ 7,617,258 ( 0.79%)                      rowV[nr] = y + z; nr += z <= Ly;
+13,541,792 ( 1.41%)                      rowV[nr] = y * z; nr += (z > 1) & y1 & (y <= kl[j]);
+ 3,061,179 ( 0.32%)                      bool gt = y > z; u64 big = gt ? y : z, sm = gt ? z : y; const Dv& d = gt ? kd[j] : kd[i];
+32,170,908 ( 3.36%)                      rowV[nr] = big - sm; nr += y != z;
+25,956,416 ( 2.71%)                      u64 t = (big >> d.k) * d.inv; rowV[nr] = t; nr += (y != z) & (sm > 1) & ((big & d.kmask) == 0) & (t <= d.lim); }
+ 4,320,932 ( 0.45%)                  for (int k = 0; k < nr; k++) rowH[k] = hsh(rowV[k]);
+10,091,585 ( 1.05%)                  for (int k = 0; k < nr; k++) { if (k + PFD < nr) { u64 h = rowH[k + PFD]; __builtin_prefetch(&bits_[h >> (64 - BB + 6)], 1); __builtin_prefetch(s1k + ((h >> (64 - sb + 3)) << 3), 1); }
+ 4,036,634 ( 0.42%)                      u64 v = rowV[k], h = rowH[k], hb = h >> (64 - BB); bits_[hb >> 6] |= 1ULL << (hb & 63); if (!bloomAll) bitsBlk[hb >> 12] = 1;
+     2,414 ( 0.00%)                      if (s1.n > S1CAP || !s1putNew(v, h)) continue;
+   430,856 ( 0.04%)                      s1.p[s1.n++] = v;
+   324,098 ( 0.03%)                      if (s1.n > growAt && sb < SBX) { s1clear(); sb++; growAt = ((size_t)5 << sb) / 8; for (size_t q = 0; q < s1.n; q++) s1ins(s1.p[q], hsh(s1.p[q])); } } }
+   485,681 ( 0.05%)              u64 X = val[x]; const Dv dX = avd[apos[x]]; int nh = 0; int nOK = 0;
+     2,492 ( 0.00%)              auto offer = [&](u64 w1, u64 w2, int gg) {   // w2 == 0: single new value
+         .                           if (nh > 400) return; nh++;
+    10,356 ( 0.00%)                  if (w1 == X || w2 == X) return; int s1_ = look(w1); if (s1_ >= 0 && !gone[s1_]) return; if (w2) { int s2_ = look(w2); if (s2_ >= 0 && !gone[s2_]) return; }
+       194 ( 0.00%)                  if (s1_ >= 0 && gone[s1_] && w2 && look(w2) >= 0 && gone[look(w2)]) return;   // the old way
+     3,558 ( 0.00%)                  if (!inS1K(w1)) return;
+     8,782 ( 0.00%)                  if (gg == 3 && !inS1K(w2)) return;
+   272,060 ( 0.03%)                  int real = (gg == 3 ? 2 : gg);
+   195,330 ( 0.02%)                  if (real > f + (up1 ? 1 : 0)) return;
+    23,862 ( 0.00%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::rebuildMove()::{lambda(unsigned long long, unsigned long long, int)#1}::operator()(unsigned long long, unsigned long long, int) const (286x)
+       298 ( 0.00%)                  if (!found || real < g || (real == g && rng(++nOK) == 0)) { if (!found || real < g) nOK = 1; found = true; W1 = w1; W2 = w2; g = real; }
+       412 ( 0.00%)              };
+       135 ( 0.00%)              for (int i = 0; i < nk; i++) invD(X, dX, kv[i], kd[i], L, [&](u64 w) { if (bit(w)) offer(w, 0, 1); });
+   161,380 ( 0.02%)              if (!found || g > 1) {
+35,049,810 ( 3.66%)                  if (f >= 2 || up1) {
+ 4,369,230 ( 0.46%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::rebuildMove()::{lambda(unsigned long long, unsigned long long, int)#1}::operator()(unsigned long long, unsigned long long, int) const (49,046x)
+       270 ( 0.00%)                      int off = rng(nk);
+ 7,203,209 ( 0.75%)                      for (int ii = 0; ii < nk && nh < 400; ii++) { int i = ii + off; if (i >= nk) i -= nk;
+   549,560 ( 0.06%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::rebuildMove()::{lambda(unsigned long long, unsigned long long, int)#1}::operator()(unsigned long long, unsigned long long, int) const (4,720x)
+         .                                   invD(X, dX, kv[i], kd[i], L, [&](u64 w2) { if (w2 == X || look(w2) >= 0) return; const Dv d2 = mkDv(w2); for (int j = 0; j < nk; j++) invD(w2, d2, kv[j], kd[j], L, [&](u64 w1) { if (bit(w1)) offer(w1, w2, 2); }); }); }
+         .                               size_t ns1 = s1.size(), o2 = ns1 ? rng(ns1) : 0;
+         .                               for (size_t q = 0; q < ns1 && nh < 400; q++) { u64 w1 = s1[q + o2 < ns1 ? q + o2 : q + o2 - ns1]; invX(X, dX, w1, L, [&](u64 w2) { if (bit(w2) && w2 != w1) offer(w1, w2, 3); }); }
+       682 ( 0.00%)                  }
+       680 ( 0.00%)              }
+        14 ( 0.00%)              // three or four new values: product near-misses x = A*B +- R and sampled longer chains
+         .                       int lim = f + (up1 ? 1 : 0); lastF[min(f, 7)]++;
+         .                       if (!found && lim >= 3 && f >= 2 && rng.u() < deepP) {
+         .                           stDeep++; double td0 = now();
+        70 ( 0.00%)                  // sorted_ = the values <= X of S1(K) u K in increasing order, then the (up to) 4 smallest values > X; nb = |S1(K) u K|.
+       122 ( 0.00%)                  // Only these positions are ever read below (X / B <= X / 2 for B >= 2, so every lower_bound is <= nlo and its window
+   471,603 ( 0.05%)  => /usr/include/c++/13/bits/stl_vector.h:std::vector<unsigned long long, std::allocator<unsigned long long> >::resize(unsigned long) (6x)
+         .                           // ends by nlo + 3; the stride loop stops at the first value > X), so the result is that of sorting the whole union.
+ 2,194,858 ( 0.23%)                  size_t nlo = 0, nhi = 0; u64 h4[4]; int nh4 = 0;
+     6,138 ( 0.00%)                  { size_t cap = s1.size() + nk; if (sorted_.size() < cap + 4) sorted_.resize(cap + 4); if (hiBuf.size() < cap) hiBuf.resize(cap);
+   461,947 ( 0.05%)                    u64* lo = sorted_.data(); u64* hi = hiBuf.data();
+       140 ( 0.00%)                    for (u64 v : s1) { lo[nlo] = v; hi[nhi] = v; bool b = v <= X; nlo += b; nhi += !b; }
+ 8,926,067 ( 0.93%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:radixSortN(unsigned long long*, unsigned long) (14x)
+       196 ( 0.00%)  => ???:0x000000000010a430 (14x)
+   869,330 ( 0.09%)                    for (int i = 0; i < nk; i++) { u64 v = kv[i]; if (inS1K(v)) continue; lo[nlo] = v; hi[nhi] = v; bool b = v <= X; nlo += b; nhi += !b; }
+        70 ( 0.00%)                    for (size_t k = 0; k < nhi; k++) { u64 v = hi[k]; if (nh4 == 4 && v >= h4[3]) continue; int p = nh4 < 4 ? nh4++ : 3; while (p > 0 && h4[p - 1] > v) { h4[p] = h4[p - 1]; p--; } h4[p] = v; }
+   232,785 ( 0.02%)                    radixSortN(lo, nlo); for (int k = 0; k < nh4; k++) lo[nlo + k] = h4[k]; }
+   588,053 ( 0.06%)                  auto inK = [&](u64 v) { int z = look(v); return z >= 0 && vis[z]; };
+       376 ( 0.00%)                  int bestN = lim + 1, ties = 0, checks = 0;
+     1,083 ( 0.00%)                  auto take = [&](initializer_list<u64> l) {   // values needed; those in K are free, others must be in S1(K) unless listed last (the product)
+   171,172 ( 0.02%)                      u64 nv[4]; int n = 0; size_t i = 0; for (u64 v : l) { i++; if (v == X) return; if (inK(v)) continue; if (look(v) >= 0 && !gone[look(v)]) return; if (find(nv, nv + n, v) != nv + n) continue; if (i < l.size() && !inS1K(v)) return; nv[n++] = v; }
+         .                               if (n > lim || n > bestN) return;
+       270 ( 0.00%)                      bool old = true; for (int k = 0; k < n; k++) if (look(nv[k]) < 0) old = false; if (old) return;
+   818,480 ( 0.09%)                      if (n < bestN) { bestN = n; ties = 0; } if (rng(++ties) == 0) Wn.assign(nv, nv + n); };
+12,773,532 ( 1.33%)                  // A*B +- R with B in K or S1, A near X/B in S1+K, R in K or S1
+ 2,211,787 ( 0.23%)                  size_t nb = nlo + nhi; size_t st = nb > 6000 ? nb / 6000 : 1, o = rng(st);
+   736,726 ( 0.08%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::rebuildMove()::{lambda(std::initializer_list<unsigned long long>)#1}::operator()(std::initializer_list<unsigned long long>) const (2,868x)
+    28,938 ( 0.00%)                  auto tryBc = [&](u64 B, size_t c) {   // c = lower_bound(sorted_, X / B)
+   494,476 ( 0.05%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::rebuildMove()::{lambda(unsigned long long, unsigned long)#1}::operator()(unsigned long long, unsigned long) const (1,258x)
+         .                               for (int d = -3; d <= 3; d++) { ll ix = (ll)c + d; if (ix < 0 || ix >= (ll)nb) continue; u64 A = sorted_[ix]; if (A < 2 || !mulLE(A, B, L)) continue; u64 Pp = A * B; if (Pp == X || Pp == 0) continue; u64 R = Pp > X ? Pp - X : X - Pp;
+   864,062 ( 0.09%)                          if (R != X && (inK(R) || bit(R)) && checks < 20000) { checks++; take({A, B, R, Pp}); } } };
+ 1,399,046 ( 0.15%)                  for (int i = 0; i < nk; i++) { u64 B = kv[i]; if (B < 2 || B > X) continue; tryBc(B, lower_bound(sorted_.begin(), sorted_.begin() + nlo, X / B) - sorted_.begin()); }
+23,308,733 ( 2.43%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::rebuildMove()::{lambda(unsigned long long, unsigned long)#1}::operator()(unsigned long long, unsigned long) const (61,702x)
+         .                           // B ascends along sorted_, so X / B descends and its lower_bound only moves left; B > X ends the loop (no effect)
+       980 ( 0.00%)                  for (size_t i = o, cp = nlo; i < nb && checks < 20000; i += st) { if (i >= nlo) break; u64 B = sorted_[i]; if (B < 2) continue; if (B > X) break;
+     4,678 ( 0.00%)                      u64 q = X / B; while (cp > 0 && sorted_[cp - 1] >= q) cp--; tryBc(B, cp); }
+24,683,777 ( 2.58%)                  // (w1 op w2) op a for sampled a; ((w1 op c) op b) op a for sampled a
+       329 ( 0.00%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::rebuildMove()::{lambda(std::initializer_list<unsigned long long>)#1}::operator()(std::initializer_list<unsigned long long>) const (2x)
+29,004,930 ( 3.03%)                  if (lim >= 3 && X < (1ULL << 40)) for (int rep = 0; rep < 6; rep++) { int ia = rng(nk); u64 a = kv[ia];
+        76 ( 0.00%)                      invD(X, dX, a, kd[ia], L, [&](u64 y) { if (look(y) >= 0) return;
+        70 ( 0.00%)                          if (rep < 2) { const Dv dy = mkDv(y); for (u64 w1 : s1) invX(y, dy, w1, L, [&](u64 w2) { if (w2 != w1 && bit(w2) && checks < 20000) { checks++; take({w1, w2, y}); } }); }
+         .                                   else { const Dv dy = mkDv(y); for (int r2 = 0; r2 < 12; r2++) { int ib = rng(nk); invD(y, dy, kv[ib], kd[ib], L, [&](u64 z) { if (look(z) >= 0) return; const Dv dz = mkDv(z); for (int j = 0; j < nk; j++) invD(z, dz, kv[j], kd[j], L, [&](u64 w1) { if (bit(w1) && checks < 20000) { checks++; if (inS1K(w1)) { u64 nv[3] = {w1, z, y}; bool bad = false; for (u64 v : nv) if (v == X || (look(v) >= 0 && !gone[look(v)])) bad = true; if (bad) return; bool old = true; for (u64 v : nv) if (look(v) < 0) old = false; if (old || 3 > lim || 3 > bestN) return; if (3 < bestN) { bestN = 3; ties = 0; } if (rng(++ties) == 0) Wn.assign(nv, nv + 3); } } }); }); } } }); }
+         .                           if (!Wn.empty() && bestN <= lim) { found = true; g = bestN; stDeepHit++; } else Wn.clear();
+         .                           deepTime += now() - td0;
+     6,491 ( 0.00%)              }
+     8,833 ( 0.00%)          }
+     1,532 ( 0.00%)          // restore
+     1,532 ( 0.00%)          for (size_t i = undo.size(); i-- > 0;) setSup(undo[i].first, undo[i].second);
+     3,064 ( 0.00%)          for (int r : Rm) gone[r] = lost[r] = false;
+        72 ( 0.00%)          nGone = 0;
+         .                   freeX = -1;
+         .                   if (!found) return false;
+     6,598 ( 0.00%)          stRbHit++;
+   495,297 ( 0.05%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::enumerate(unsigned long long) (109x)
+    85,288 ( 0.01%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::addLight(unsigned long long) (109x)
+     3,482 ( 0.00%)          // apply for real: add the new values, then remove what became unnecessary
+ 1,560,687 ( 0.16%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:void Engine::pairs<true>(unsigned long long) (109x)
+       444 ( 0.00%)          added.clear(); zeroed.clear();
+   413,750 ( 0.04%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::rebuildMove()::{lambda(unsigned long long)#6}::operator()(unsigned long long) const (27x)
+       619 ( 0.00%)          auto addReal = [&](u64 w) { if (look(w) >= 0) return; enumerate(w); int s = addLight(w); int sp = -1, nd = 0; for (int t : inc[s]) if (derives(t, s) && rng(++nd) == 0) sp = t; setSup(s, sp);
+ 1,768,571 ( 0.18%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::rebuildMove()::{lambda(unsigned long long)#6}::operator()(unsigned long long) const (121x)
+       144 ( 0.00%)              posv[s] = posv[x] - 1e-3 * (1 + rng.u()); if (sup[s] < 0) { delLight(s); return; } pairs<true>(w); added.push_back(s); };
+       144 ( 0.00%)          if (!Wn.empty()) { for (u64 w : Wn) addReal(w); if ((int)added.size() < (int)Wn.size()) { /* some value could not be derived in this order */ for (u64 w : Wn) if (look(w) < 0) addReal(w); } }
+     3,044 ( 0.00%)          else { addReal(W1); if (W2) addReal(W2); }
+   276,652 ( 0.03%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::tryRemove(int) (148x)
+ 1,697,361 ( 0.18%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::commitRemove(int) (118x)
+       144 ( 0.00%)          if (nal >= MV - 4) return false;
+       216 ( 0.00%)          int removed = 0;
+       522 ( 0.00%)          for (int r : Rm) if (alive[r] && removable(r) && find(added.begin(), added.end(), r) == added.end() && crit[r] == 0 && tryRemove(r)) { commitRemove(r); removed++; }
+       155 ( 0.00%)          int net = (int)added.size() - removed;
+     1,872 ( 0.00%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::onState() (72x)
+    16,852 ( 0.00%)          if (net > (up1 ? 1 : 0)) { for (size_t i = added.size(); i-- > 0;) if (alive[added[i]] && tryRemove(added[i])) commitRemove(added[i]); zeroed.clear(); return false; }
+     1,661 ( 0.00%)          stRbAcc++; if (!Wn.empty()) stDeepAcc++; int r2 = pruneZeroed(-1); if (net - r2 < 0) { stRbGain++; }
+         .                   onState(); return true;
+       302 ( 0.00%)      }
+         .               void onState() {
+         .                   int c = cost();
+         .                   if (c < best) {
+     1,661 ( 0.00%)              vector<array<int, 4>> out;
+         .                       if (schedule(out, 3, 60000)) { best = c; bestProg = out; bestSet = orderedSet(); stDown++; feasSet = bestSet; }
+        17 ( 0.00%)          }
+         .               }
+        12 ( 0.00%)      double pu0 = 0, pu1 = 0; int cycles = 1, trace = 0, chkEvery = 0, chkIters = 4000; ll stBack = 0;
+       358 ( 0.00%)  => /usr/include/c++/13/bits/vector.tcc:std::vector<unsigned long long, std::allocator<unsigned long long> >::operator=(std::vector<unsigned long long, std::allocator<unsigned long long> > const&) [clone .isra.0] (1x)
+        60 ( 0.00%)  => ???:0x000000000010a560 (1x)
+    24,512 ( 0.00%)      void run(double secs, double resetEvery) {
+    50,946 ( 0.01%)          double t0 = now(), tReset = t0, pUpCur = 0; int cyc = 0, lastTr = -1; memset(mark, 0, sizeof mark); memset(mark2, 0, sizeof mark2); memset(mark3, 255, sizeof mark3);
+     1,532 ( 0.00%)          const double pUp0 = exp(-1.0 / T); feasSet = bestSet; if (nal >= 150) chkEvery = 400;
+     3,447 ( 0.00%)          for (ll it = 0;; it++) {
+       766 ( 0.00%)              if ((it & 63) == 0) { double t = now(); if (t - t0 > secs) break;
+     2,681 ( 0.00%)                  if (pu0 > 0) {   // annealing cycles: up-move probability decays geometrically from pu0 to pu1
+    50,556 ( 0.01%)  => ???:0x000000000010a540 (383x)
+     1,532 ( 0.00%)                      double f = (t - t0) / secs * cycles; int c = min((int)f, cycles - 1); f = min(1.0, f - c);
+         .                               if (c != cyc) { cyc = c; loadSet(bestSet); }
+    73,536 ( 0.01%)                      pUpCur = pu0 * pow(pu1 / pu0, f);
+   318,656 ( 0.03%)                      if (trace) { int tr = (int)((t - t0) / secs * trace); if (tr != lastTr) { lastTr = tr; cerr << "  t " << fixed << setprecision(1) << t - t0 << " pUp " << setprecision(5) << pUpCur << " cost " << cost() << " best " << best << " cand " << pt.cand.size() << " tri " << nTri << "\n"; } }
+   183,840 ( 0.02%)                  } else if (t - tReset > resetEvery) { tReset = t; loadSet(chkEvery ? feasSet : bestSet); } }
+595,520,591 (62.15%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::rebuildMove() [clone .isra.0] (1,532x)
+    24,512 ( 0.00%)              if (pt.cand.empty()) { break; }
+    98,048 ( 0.01%)              if (pt.used > pt.mask * 0.6) rebuildPairs();
+    54,748 ( 0.01%)              if (rbFrac > 0 && (it & 15) == 0 && rbTime < rbFrac * (now() - t0)) { double tb0 = now(); rebuildMove(); rbTime += now() - tb0; if (pt.used > pt.mask * 0.6) rebuildPairs(); }
+    21,617 ( 0.00%)              u64 w = pt.cand[rng(pt.cand.size())];
+    64,851 ( 0.01%)              if (big > 0 && rng.u() < big) for (int q = 0; q < 5; q++) { u64 w2 = pt.cand[rng(pt.cand.size())]; if (w2 > w) w = w2; }
+94,089,982 ( 9.82%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::enumerate(unsigned long long) (21,617x)
+   216,194 ( 0.02%)              if (w == 1 || look(w) >= 0) continue;
+    43,228 ( 0.00%)              stProp++;
+   129,684 ( 0.01%)              enumerate(w);
+         .                       bool der = false; for (int i = 0; i < nrel; i++) if (rel[i].k < 4) { der = true; break; }
+    43,228 ( 0.00%)              if (!der || nrel < 2) continue;
+   346,514 ( 0.04%)              if (nal >= MV - 2 || nTri + nrel > MT - 8) continue;
+ 1,850,401 ( 0.19%)              // values that w helps: the partners in their current support may become unnecessary
+   837,770 ( 0.09%)              lst.clear(); U.clear(); ep++;
+         .                       auto gain = [&](int x) { if (fre(x) || mark[x] == ep) return; mark[x] = ep;
+17,349,970 ( 1.81%)                  int t = sup[x]; for (int p : {ta[t], tb[t], tc[t]}) if (p != x && removable(p) && mark2[p] != ep) { mark2[p] = ep; lst.push_back(p); } };
+   145,386 ( 0.02%)              for (int i = 0; i < nrel; i++) { auto& r = rel[i]; if (r.k < 4) { gain(r.y); gain(r.z); } else gain(r.z); }
+    70,770 ( 0.01%)              // hard filter: p may still be the only way to somebody that w does not help
+         .                       for (int p : lst) { int c = crit[p]; if (c) for (int t : inc[p]) { for (int x : {ta[t], tb[t], tc[t]}) if (x != p && !fre(x) && deg[x] == 1 && mark[x] == ep && derives(t, x) && mark3[x] != p) { mark3[x] = p; c--; } } for (int t : inc[p]) for (int x : {ta[t], tb[t], tc[t]}) mark3[x] = -1; if (c <= 0) U.push_back(p); }
+   117,924 ( 0.01%)              bool upOK = pu0 > 0 ? rng.u() < pUpCur : (cost() + 1 <= best + cap && rng.u() < pUp0);
+18,011,169 ( 1.88%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::addLight(unsigned long long) (19,654x)
+   876,573 ( 0.09%)              if (U.empty() && !upOK) continue;
+ 5,081,430 ( 0.53%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::setSup(int, int) (19,654x)
+   314,464 ( 0.03%)              zeroed.clear();
+   992,812 ( 0.10%)              int s = addLight(w); int u = -1;
+   135,113 ( 0.01%)              { int sp = -1, nd = 0; for (int t : inc[s]) if (derives(t, s) && rng(++nd) == 0) sp = t; setSup(s, sp);
+ 1,547,005 ( 0.16%)                double pm = -1, um = 1e18; for (int y : {ta[sup[s]], tb[sup[s]], tc[sup[s]]}) if (y != s) pm = max(pm, posv[y]);
+103,254,121 (10.78%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::tryRemove(int) (57,608x)
+   150,629 ( 0.02%)                for (int t : inc[s]) for (int y : {ta[t], tb[t], tc[t]}) if (y != s && posv[y] > pm) um = min(um, posv[y]);
+12,091,714 ( 1.26%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::delLight(int) (17,987x)
+     6,555 ( 0.00%)                posv[s] = um < 1e17 ? (rng(2) ? um - 1e-3 * rng.u() : pm + (um - pm) * rng.u()) : pm + 1e-3 * rng.u(); }
+25,215,040 ( 2.63%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:void Engine::pairs<true>(unsigned long long) (1,667x)
+     4,662 ( 0.00%)              if (!U.empty()) { stU++; for (size_t i = U.size(); i > 1; i--) swap(U[i - 1], U[rng(i)]); propS = s; for (int x : U) if (crit[x] == 0 && tryRemove(x)) { u = x; break; } propS = -1; }
+    10,878 ( 0.00%)              if (u < 0 && !upOK) { delLight(s); zeroed.clear(); continue; }
+27,693,917 ( 2.89%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::commitRemove(int) (1,554x)
+         .                       pairs<true>(w);
+     9,420 ( 0.00%)              if (u >= 0) {
+ 1,609,958 ( 0.17%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::pruneAll(int) (24x)
+     3,342 ( 0.00%)                  stSwap++; commitRemove(u); accSince++;
+     2,028 ( 0.00%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::onState() (78x)
+     4,662 ( 0.00%)                  int r = pruneZeroed(s);
+         .                           if (accSince % critFull == 0) r += pruneAll(s);
+       113 ( 0.00%)                  if (r) onState();
+    24,512 ( 0.00%)                  if (chkEvery > 0 && accSince % chkEvery == 0 && cost() <= best + 1) {   // stay where a 48-register schedule exists
+        11 ( 0.00%)                      vector<array<int, 4>> o2; if (schedule(o2, 1, chkIters)) feasSet = orderedSet(); else { stBack++; loadSet(feasSet); } }
+         .                       } else { stUp++; zeroed.clear(); }
+         .                   }
+        17 ( 0.00%)      }
+        20 ( 0.00%)  };
+        48 ( 0.00%)  
+         6 ( 0.00%)  int main(int argc, char** argv) {
+        44 ( 0.00%)      double tper = 10, T = 0.25, reset = 5; u64 seed = 1; int cap = 2, verbose = 0, cycles = 1, trace = 0; double pu0 = 0, pu1 = 1e-5, big = 0, rbFrac = 0, deepP = 0;
+       330 ( 0.00%)  => /usr/include/c++/13/bits/basic_string.h:bool std::operator==<char, std::char_traits<char>, std::allocator<char> >(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, char const*) (8x)
+        60 ( 0.00%)      for (int i = 1; i < argc; i++) { string a = argv[i];
+       549 ( 0.00%)  => /usr/include/c++/13/bits/basic_string.h:bool std::operator==<char, std::char_traits<char>, std::allocator<char> >(std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, char const*) (12x)
+         2 ( 0.00%)          if (a == "--time") tper = atof(argv[++i]); else if (a == "--seed") seed = atoll(argv[++i]); else if (a == "--T") T = atof(argv[++i]);
+    16,129 ( 0.00%)  => ???:0x000000000010a330 (1x)
+         2 ( 0.00%)          else if (a == "--cap") cap = atoi(argv[++i]); else if (a == "--reset") reset = atof(argv[++i]); else if (a == "--verbose") verbose = 1; else if (a == "--cpu") CPU_CLOCK = true;
+         .                   else if (a == "--pu0") pu0 = atof(argv[++i]); else if (a == "--pu1") pu1 = atof(argv[++i]); else if (a == "--big") big = atof(argv[++i]); else if (a == "--rb") rbFrac = atof(argv[++i]); else if (a == "--deep") deepP = atof(argv[++i]); else if (a == "--cycles") cycles = atoi(argv[++i]); else if (a == "--trace") trace = atoi(argv[++i]); }
+        14 ( 0.00%)      ios::sync_with_stdio(false);
+         .               Puzzle p; u64 idx = 0;
+        28 ( 0.00%)      while (readPuzzle(cin, p)) {
+         1 ( 0.00%)          rng.s = (seed * 0x9E3779B97F4A7C15ULL) ^ (hash<string>{}(p.id) + idx++); if (!rng.s) rng.s = 1; for (int i = 0; i < 10; i++) rng.next();
+     2,352 ( 0.00%)          auto E = make_unique<Engine>(p); double t0 = now();
+       206 ( 0.00%)          vector<u64> regs(p.regs, 0), S; for (size_t i = 0; i < p.start.size(); i++) regs[i] = p.start[i];
+         5 ( 0.00%)          bool bad = false; set<u64> seen(p.start.begin(), p.start.end());
+        27 ( 0.00%)          for (auto& x : p.prog) { u64 a = regs[x[1]], b = regs[x[2]], r = x[0] == '+' ? a + b : x[0] == '-' ? a - b : x[0] == '*' ? a * b : (b ? a / b : 0); regs[x[3]] = r; if (!r) bad = true; if (seen.insert(r).second) S.push_back(r); }
+       694 ( 0.00%)  => /usr/include/c++/13/bits/vector.tcc:std::vector<std::array<int, 4ul>, std::allocator<std::array<int, 4ul> > >::operator=(std::vector<std::array<int, 4ul>, std::allocator<std::array<int, 4ul> > > const&) [clone .isra.0] (1x)
+       632 ( 0.00%)  => /usr/include/c++/13/bits/vector.tcc:std::vector<unsigned long long, std::allocator<unsigned long long> >::operator=(std::vector<unsigned long long, std::allocator<unsigned long long> > const&) [clone .isra.0] (1x)
+         3 ( 0.00%)          for (u64 t : p.targets) if (!seen.count(t)) bad = true;
+ 1,285,756 ( 0.13%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::loadSet(std::vector<unsigned long long, std::allocator<unsigned long long> > const&) (1x)
+         2 ( 0.00%)          if (bad || S.size() + p.start.size() > MV - 8) { cerr << p.id << " skipped\n"; continue; }
+         6 ( 0.00%)          E->T = T; E->big = big; E->rbFrac = rbFrac; E->deepP = deepP; E->cap = cap; E->pu0 = pu0; E->pu1 = pu1; E->cycles = cycles; E->trace = trace; E->best = p.prog.size(); E->bestProg = p.prog; E->bestSet = S;
+   129,051 ( 0.01%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::pruneAll(int) (1x)
+        26 ( 0.00%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::onState() (1x)
+       547 ( 0.00%)          E->loadSet(S);
+         5 ( 0.00%)          if (!E->closureOK(-1)) { cerr << p.id << " closure-fail\n"; continue; }
+947,820,980 (98.91%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::run(double, double) (1x)
+         .                   int c0 = E->cost(); E->pruneAll(-1); E->onState();
+        35 ( 0.00%)          int tri0 = E->nTri, cand0 = E->pt.cand.size(); int z = 0; for (int i = 0; i < E->nal; i++) if (E->removable(E->al[i]) && E->crit[E->al[i]] == 0) z++;
+ 1,408,860 ( 0.15%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::loadSet(std::vector<unsigned long long, std::allocator<unsigned long long> > const&) (1x)
+   120,374 ( 0.01%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::pruneAll(int) (2x)
+        21 ( 0.00%)          E->run(tper, reset);
+    66,270 ( 0.01%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Engine::schedule(std::vector<std::array<int, 4ul>, std::allocator<std::array<int, 4ul> > >&, int, int) (1x)
+       652 ( 0.00%)  => /usr/include/c++/13/bits/vector.tcc:std::vector<std::array<int, 4ul>, std::allocator<std::array<int, 4ul> > >::operator=(std::vector<std::array<int, 4ul>, std::allocator<std::array<int, 4ul> > > const&) [clone .isra.0] (1x)
+       227 ( 0.00%)  => /usr/include/c++/13/bits/stl_vector.h:std::vector<std::array<int, 4ul>, std::allocator<std::array<int, 4ul> > >::~vector() (2x)
+         .                   // equal-length end state (for the archive / the next round)
+       523 ( 0.00%)          if (E->best == (int)p.prog.size()) { for (int k = 0; k < 2 && E->endProg.empty(); k++) { if (k) E->loadSet(E->feasSet.empty() ? E->bestSet : E->feasSet); E->pruneAll(-1);
+       532 ( 0.00%)              vector<array<int, 4>> o; if (E->cost() <= E->best && E->schedule(o, 2, 20000) && (int)o.size() <= E->best) E->endProg = o; } }
+     2,584 ( 0.00%)  => ???:0x000000000010a530 (1x)
+     2,420 ( 0.00%)  => ???:0x000000000010a450 (1x)
+       103 ( 0.00%)  => /usr/include/c++/13/bits/stl_vector.h:std::vector<unsigned long long, std::allocator<unsigned long long> >::~vector() (1x)
+         2 ( 0.00%)          double dt = now() - t0;
+         .                   { vector<u64> cs = E->curSet(); sort(cs.begin(), cs.end()); u64 h = 1469598103934665603ULL; for (u64 v : cs) h = (h ^ v) * 1099511628211ULL;
+         7 ( 0.00%)            u64 hb = 7; for (u64 v : E->bestSet) hb = (hb ^ v) * 1099511628211ULL; cerr << "EQ " << rng.s << " " << h << " " << E->cost() << " " << hb << "\n"; }
+       676 ( 0.00%)  => ???:0x000000000010a530 (1x)
+       516 ( 0.00%)  => ???:0x000000000010a450 (1x)
+         2 ( 0.00%)          if (verbose) cerr << p.id << " prog " << p.prog.size() << " set " << c0 << " tri " << tri0 << " cand " << cand0 << " crit0 " << z << " | prop/s " << (ll)(E->stProp / dt) << " U/s " << (ll)(E->stU / dt) << " swap/s " << (ll)(E->stSwap / dt)
+         .                       << " up/s " << (ll)(E->stUp / dt) << " clos/s " << (ll)(E->stClos / dt) << "(" << (ll)(E->stClos2 / dt) << ")" << " rebuilds " << E->stReb << " sched " << E->stSched << " fail " << E->stSchedFail << " rb " << E->stRb << "/" << E->stRbHit << "/" << E->stRbAcc << "/" << E->stRbGain << " rbT " << fixed << setprecision(1) << E->rbTime << " deep " << E->stDeep << "/" << E->stDeepHit << "/" << E->stDeepAcc << " deepT " << E->deepTime << " f " << E->lastF[2] << "," << E->lastF[3] << "," << E->lastF[4] << "," << E->lastF[5] << "," << E->lastF[6] << " back " << E->stBack << " schedT " << fixed << setprecision(2) << E->schedTime << " ->";
+         .                   cerr << " " << p.id << " " << p.prog.size() << " -> " << E->best << "\n";
+         .                   if (E->best < (int)p.prog.size()) {
+         4 ( 0.00%)              cout << "R " << p.id << " " << p.prog.size() << " " << E->bestProg.size() << "\n";
+        10 ( 0.00%)              for (auto& x : E->bestProg) cout << (char)x[0] << " " << x[1] << " " << x[2] << " " << x[3] << "\n";
+       525 ( 0.00%)  => ???:0x000000000010a450 (2x)
+     1,668 ( 0.00%)              cout.flush();
+   114,158 ( 0.01%)  => ???:0x000000000010a530 (312x)
+         3 ( 0.00%)          } else if (!E->endProg.empty() && E->endProg.size() <= p.prog.size()) {   // "R" if it is even shorter, "V" for an equal-length variant
+       231 ( 0.00%)  => ???:0x000000000010a3e0 (1x)
+         .                       cout << (E->endProg.size() < p.prog.size() ? "R " : "V ") << p.id << " " << p.prog.size() << " " << E->endProg.size() << "\n";
+         7 ( 0.00%)              for (auto& x : E->endProg) cout << (char)x[0] << " " << x[1] << " " << x[2] << " " << x[3] << "\n";
+    75,084 ( 0.01%)  => /usr/include/c++/13/bits/unique_ptr.h:std::unique_ptr<Engine, std::default_delete<Engine> >::~unique_ptr() (1x)
+       206 ( 0.00%)  => /usr/include/c++/13/bits/stl_vector.h:std::vector<unsigned long long, std::allocator<unsigned long long> >::~vector() (2x)
+        16 ( 0.00%)              cout.flush();
+       438 ( 0.00%)  => /home/user/classy/elf/research/round12/speed/gen/triwalk_newv.cpp:Puzzle::~Puzzle() (1x)
+         .                   }
+         .               }
+         .           }
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: /usr/include/c++/13/bits/stl_algobase.h
+--------------------------------------------------------------------------------
+Ir                 
+
+-- line 230 ----------------------------------------
+        .             template<typename _Tp>
+        .               _GLIBCXX14_CONSTEXPR
+        .               inline const _Tp&
+        .               min(const _Tp& __a, const _Tp& __b)
+        .               {
+        .                 // concept requirements
+        .                 __glibcxx_function_requires(_LessThanComparableConcept<_Tp>)
+        .                 //return __b < __a ? __b : __a;
+    1,216 ( 0.00%)        if (__b < __a)
+        .           	return __b;
+      383 ( 0.00%)        return __a;
+        .               }
+        .           
+        .             /**
+        .              *  @brief This does what you think it does.
+        .              *  @ingroup sorting_algorithms
+        .              *  @param  __a  A thing of arbitrary type.
+        .              *  @param  __b  Another thing of arbitrary type.
+        .              *  @return   The greater of the parameters.
+-- line 248 ----------------------------------------
+-- line 254 ----------------------------------------
+        .             template<typename _Tp>
+        .               _GLIBCXX14_CONSTEXPR
+        .               inline const _Tp&
+        .               max(const _Tp& __a, const _Tp& __b)
+        .               {
+        .                 // concept requirements
+        .                 __glibcxx_function_requires(_LessThanComparableConcept<_Tp>)
+        .                 //return  __a < __b ? __b : __a;
+  241,688 ( 0.03%)        if (__a < __b)
+        .           	return __b;
+   19,654 ( 0.00%)        return __a;
+        .               }
+        .           
+        .             /**
+        .              *  @brief This does what you think it does.
+        .              *  @ingroup sorting_algorithms
+        .              *  @param  __a  A thing of arbitrary type.
+        .              *  @param  __b  Another thing of arbitrary type.
+        .              *  @param  __comp  A @link comparison_functors comparison functor@endlink.
+-- line 272 ----------------------------------------
+-- line 415 ----------------------------------------
+        .           	      ++__result;
+        .           	    }
+        .           	  return __result;
+        .           	}
+        .           
+        .                 template<typename _Tp, typename _Up>
+        .           	static void
+        .           	__assign_one(_Tp* __to, _Up* __from)
+        2 ( 0.00%)  	{ *__to = std::move(*__from); }
+        .               };
+        .           #endif
+        .           
+        .             template<bool _IsMove>
+        .               struct __copy_move<_IsMove, true, random_access_iterator_tag>
+        .               {
+        .                 template<typename _Tp, typename _Up>
+        .           	_GLIBCXX20_CONSTEXPR
+        .           	static _Up*
+        .           	__copy_m(_Tp* __first, _Tp* __last, _Up* __result)
+        .           	{
+        7 ( 0.00%)  	  const ptrdiff_t _Num = __last - __first;
+       50 ( 0.00%)  	  if (__builtin_expect(_Num > 1, true))
+       73 ( 0.00%)  	    __builtin_memmove(__result, __first, sizeof(_Tp) * _Num);
+      230 ( 0.00%)  => ???:0x000000000010a520 (2x)
+        7 ( 0.00%)  	  else if (_Num == 1)
+        .           	    std::__copy_move<_IsMove, false, random_access_iterator_tag>::
+        .           	      __assign_one(__result, __first);
+       20 ( 0.00%)  	  return __result + _Num;
+        .           	}
+        .               };
+        .           
+        .           _GLIBCXX_BEGIN_NAMESPACE_CONTAINER
+        .           
+        .             template<typename _Tp, typename _Ref, typename _Ptr>
+        .               struct _Deque_iterator;
+        .           
+-- line 449 ----------------------------------------
+-- line 738 ----------------------------------------
+        .             template<bool _IsMove>
+        .               struct __copy_move_backward<_IsMove, true, random_access_iterator_tag>
+        .               {
+        .                 template<typename _Tp, typename _Up>
+        .           	_GLIBCXX20_CONSTEXPR
+        .           	static _Up*
+        .           	__copy_move_b(_Tp* __first, _Tp* __last, _Up* __result)
+        .           	{
+        4 ( 0.00%)  	  const ptrdiff_t _Num = __last - __first;
+        4 ( 0.00%)  	  if (__builtin_expect(_Num > 1, true))
+       10 ( 0.00%)  	    __builtin_memmove(__result - _Num, __first, sizeof(_Tp) * _Num);
+       13 ( 0.00%)  => ???:0x000000000010a520 (1x)
+        1 ( 0.00%)  	  else if (_Num == 1)
+        .           	    std::__copy_move<_IsMove, false, random_access_iterator_tag>::
+        .           	      __assign_one(__result - 1, __first);
+        .           	  return __result - _Num;
+        .           	}
+        .               };
+        .           
+        .             template<bool _IsMove, typename _BI1, typename _BI2>
+        .               _GLIBCXX20_CONSTEXPR
+-- line 757 ----------------------------------------
+-- line 910 ----------------------------------------
+        .           
+        .             template<typename _ForwardIterator, typename _Tp>
+        .               _GLIBCXX20_CONSTEXPR
+        .               inline typename
+        .               __gnu_cxx::__enable_if<!__is_scalar<_Tp>::__value, void>::__type
+        .               __fill_a1(_ForwardIterator __first, _ForwardIterator __last,
+        .           	      const _Tp& __value)
+        .               {
+1,474,890 ( 0.15%)        for (; __first != __last; ++__first)
+  983,246 ( 0.10%)  	*__first = __value;
+        .               }
+        .           
+        .             template<typename _ForwardIterator, typename _Tp>
+        .               _GLIBCXX20_CONSTEXPR
+        .               inline typename
+        .               __gnu_cxx::__enable_if<__is_scalar<_Tp>::__value, void>::__type
+        .               __fill_a1(_ForwardIterator __first, _ForwardIterator __last,
+        .           	      const _Tp& __value)
+        .               {
+        1 ( 0.00%)        const _Tp __tmp = __value;
+       51 ( 0.00%)        for (; __first != __last; ++__first)
+      333 ( 0.00%)  	*__first = __tmp;
+   80,142 ( 0.01%)  => ???:0x000000000010a380 (5x)
+        .               }
+        .           
+        .             // Specialization: for char types we can use memset.
+        .             template<typename _Tp>
+        .               _GLIBCXX20_CONSTEXPR
+        .               inline typename
+        .               __gnu_cxx::__enable_if<__is_byte<_Tp>::__value, void>::__type
+        .               __fill_a1(_Tp* __first, _Tp* __last, const _Tp& __c)
+-- line 939 ----------------------------------------
+-- line 943 ----------------------------------------
+        .                 if (std::is_constant_evaluated())
+        .           	{
+        .           	  for (; __first != __last; ++__first)
+        .           	    *__first = __tmp;
+        .           	  return;
+        .           	}
+        .           #endif
+        .                 if (const size_t __len = __last - __first)
+        8 ( 0.00%)  	__builtin_memset(__first, static_cast<unsigned char>(__tmp), __len);
+    8,256 ( 0.00%)  => ???:0x000000000010a380 (2x)
+        .               }
+        .           
+        .             template<typename _Ite, typename _Cont, typename _Tp>
+        .               _GLIBCXX20_CONSTEXPR
+        .               inline void
+        .               __fill_a1(::__gnu_cxx::__normal_iterator<_Ite, _Cont> __first,
+        .           	      ::__gnu_cxx::__normal_iterator<_Ite, _Cont> __last,
+        .           	      const _Tp& __value)
+-- line 959 ----------------------------------------
+-- line 1115 ----------------------------------------
+        .               _GLIBCXX20_CONSTEXPR
+        .               inline _OutputIterator
+        .               __fill_n_a(_OutputIterator __first, _Size __n, const _Tp& __value,
+        .           	       std::random_access_iterator_tag)
+        .               {
+        .           #if __cplusplus >= 201103L
+        .                 static_assert(is_integral<_Size>{}, "fill_n must pass integral size");
+        .           #endif
+       38 ( 0.00%)        if (__n <= 0)
+        .           	return __first;
+        .           
+        .                 __glibcxx_requires_can_increment(__first, __n);
+        .           
+       33 ( 0.00%)        std::__fill_a(__first, __first + __n, __value);
+        6 ( 0.00%)        return __first + __n;
+        .               }
+        .           
+        .             /**
+        .              *  @brief Fills the range [first,first+n) with copies of value.
+        .              *  @ingroup mutating_algorithms
+        .              *  @param  __first  An output iterator.
+        .              *  @param  __n      The count of copies to perform.
+        .              *  @param  __value  A reference-to-const of arbitrary type.
+-- line 1137 ----------------------------------------
+-- line 1457 ----------------------------------------
+        .               _GLIBCXX20_CONSTEXPR
+        .               _ForwardIterator
+        .               __lower_bound(_ForwardIterator __first, _ForwardIterator __last,
+        .           		  const _Tp& __val, _Compare __comp)
+        .               {
+        .                 typedef typename iterator_traits<_ForwardIterator>::difference_type
+        .           	_DistanceType;
+        .           
+    2,516 ( 0.00%)        _DistanceType __len = std::distance(__first, __last);
+        .           
+   58,440 ( 0.01%)        while (__len > 0)
+        .           	{
+   33,210 ( 0.00%)  	  _DistanceType __half = __len >> 1;
+        .           	  _ForwardIterator __middle = __first;
+        .           	  std::advance(__middle, __half);
+   33,210 ( 0.00%)  	  if (__comp(__middle, __val))
+        .           	    {
+        .           	      __first = __middle;
+        .           	      ++__first;
+   10,508 ( 0.00%)  	      __len = __len - __half - 1;
+        .           	    }
+        .           	  else
+        .           	    __len = __half;
+        .           	}
+        .                 return __first;
+        .               }
+        .           
+        .             /**
+-- line 1484 ----------------------------------------
+-- line 1510 ----------------------------------------
+        .           
+        .             /// This is a helper function for the sort routines and for random.tcc.
+        .             //  Precondition: __n > 0.
+        .             template<typename _Tp>
+        .               inline _GLIBCXX_CONSTEXPR _Tp
+        .               __lg(_Tp __n)
+        .               {
+        .           #if __cplusplus >= 201402L
+        3 ( 0.00%)        return std::__bit_width(make_unsigned_t<_Tp>(__n)) - 1;
+        .           #else
+        .                 // Use +__n so it promotes to at least int.
+        .                 return (sizeof(+__n) * __CHAR_BIT__ - 1)
+        .           	       - (sizeof(+__n) == sizeof(long long)
+        .           		    ? __builtin_clzll(+__n)
+        .           		    : (sizeof(+__n) == sizeof(long)
+        .           			 ? __builtin_clzl(+__n)
+        .           			 : __builtin_clz(+__n)));
+-- line 1526 ----------------------------------------
+-- line 2060 ----------------------------------------
+        .             /// This is an overload used by find algos for the RAI case.
+        .             template<typename _RandomAccessIterator, typename _Predicate>
+        .               _GLIBCXX20_CONSTEXPR
+        .               _RandomAccessIterator
+        .               __find_if(_RandomAccessIterator __first, _RandomAccessIterator __last,
+        .           	      _Predicate __pred, random_access_iterator_tag)
+        .               {
+        .                 typename iterator_traits<_RandomAccessIterator>::difference_type
+   99,733 ( 0.01%)  	__trip_count = (__last - __first) >> 2;
+        .           
+  133,577 ( 0.01%)        for (; __trip_count > 0; --__trip_count)
+        .           	{
+       16 ( 0.00%)  	  if (__pred(__first))
+        .           	    return __first;
+        .           	  ++__first;
+        .           
+       16 ( 0.00%)  	  if (__pred(__first))
+        .           	    return __first;
+        .           	  ++__first;
+        .           
+       16 ( 0.00%)  	  if (__pred(__first))
+        .           	    return __first;
+        .           	  ++__first;
+        .           
+       16 ( 0.00%)  	  if (__pred(__first))
+        .           	    return __first;
+        .           	  ++__first;
+        .           	}
+        .           
+  190,824 ( 0.02%)        switch (__last - __first)
+        .           	{
+        .           	case 3:
+      130 ( 0.00%)  	  if (__pred(__first))
+        .           	    return __first;
+       57 ( 0.00%)  	  ++__first;
+        .           	  // FALLTHRU
+        .           	case 2:
+    4,700 ( 0.00%)  	  if (__pred(__first))
+        .           	    return __first;
+    4,562 ( 0.00%)  	  ++__first;
+        .           	  // FALLTHRU
+        .           	case 1:
+   35,638 ( 0.00%)  	  if (__pred(__first))
+        .           	    return __first;
+        .           	  ++__first;
+        .           	  // FALLTHRU
+        .           	case 0:
+        .           	default:
+        .           	  return __last;
+        .           	}
+        .               }
+-- line 2110 ----------------------------------------
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: /usr/include/c++/13/bits/stl_vector.h
+--------------------------------------------------------------------------------
+Ir                 
+
+-- line 91 ----------------------------------------
+        .           
+        .                 struct _Vector_impl_data
+        .                 {
+        .           	pointer _M_start;
+        .           	pointer _M_finish;
+        .           	pointer _M_end_of_storage;
+        .           
+        .           	_GLIBCXX20_CONSTEXPR
+        1 ( 0.00%)  	_Vector_impl_data() _GLIBCXX_NOEXCEPT
+    2,655 ( 0.00%)  	: _M_start(), _M_finish(), _M_end_of_storage()
+        .           	{ }
+        .           
+        .           #if __cplusplus >= 201103L
+        .           	_GLIBCXX20_CONSTEXPR
+        .           	_Vector_impl_data(_Vector_impl_data&& __x) noexcept
+        .           	: _M_start(__x._M_start), _M_finish(__x._M_finish),
+        .           	  _M_end_of_storage(__x._M_end_of_storage)
+        .           	{ __x._M_start = __x._M_finish = __x._M_end_of_storage = pointer(); }
+        .           #endif
+        .           
+        .           	_GLIBCXX20_CONSTEXPR
+        .           	void
+        .           	_M_copy_data(_Vector_impl_data const& __x) _GLIBCXX_NOEXCEPT
+        .           	{
+       12 ( 0.00%)  	  _M_start = __x._M_start;
+        6 ( 0.00%)  	  _M_finish = __x._M_finish;
+       12 ( 0.00%)  	  _M_end_of_storage = __x._M_end_of_storage;
+        .           	}
+        .           
+        .           	_GLIBCXX20_CONSTEXPR
+        .           	void
+        .           	_M_swap_data(_Vector_impl_data& __x) _GLIBCXX_NOEXCEPT
+        .           	{
+        .           	  // Do not use std::swap(_M_start, __x._M_start), etc as it loses
+        .           	  // information used by TBAA.
+-- line 125 ----------------------------------------
+-- line 362 ----------------------------------------
+        .                 : _M_impl(_Tp_alloc_type(__a), std::move(__x._M_impl))
+        .                 { }
+        .           #endif
+        .           
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 ~_Vector_base() _GLIBCXX_NOEXCEPT
+        .                 {
+        .           	_M_deallocate(_M_impl._M_start,
+    3,192 ( 0.00%)  		      _M_impl._M_end_of_storage - _M_impl._M_start);
+        .                 }
+        .           
+        .               public:
+        .                 _Vector_impl _M_impl;
+        .           
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 pointer
+        .                 _M_allocate(size_t __n)
+        .                 {
+        .           	typedef __gnu_cxx::__alloc_traits<_Tp_alloc_type> _Tr;
+    1,456 ( 0.00%)  	return __n != 0 ? _Tr::allocate(_M_impl, __n) : pointer();
+        .                 }
+        .           
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 void
+        .                 _M_deallocate(pointer __p, size_t __n)
+        .                 {
+        .           	typedef __gnu_cxx::__alloc_traits<_Tp_alloc_type> _Tr;
+    5,799 ( 0.00%)  	if (__p)
+        .           	  _Tr::deallocate(_M_impl, __p, __n);
+        .                 }
+        .           
+        .               protected:
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 void
+        .                 _M_create_storage(size_t __n)
+        .                 {
+        3 ( 0.00%)  	this->_M_impl._M_start = this->_M_allocate(__n);
+        .           	this->_M_impl._M_finish = this->_M_impl._M_start;
+       13 ( 0.00%)  	this->_M_impl._M_end_of_storage = this->_M_impl._M_start + __n;
+        .                 }
+        .               };
+        .           
+        .             /**
+        .              *  @brief A standard container which offers fixed time access to
+        .              *  individual elements in any order.
+        .              *
+        .              *  @ingroup sequences
+-- line 408 ----------------------------------------
+-- line 725 ----------------------------------------
+        .           
+        .                 /**
+        .                  *  The dtor only erases the elements, and note that if the
+        .                  *  elements themselves are pointers, the pointed-to memory is
+        .                  *  not touched in any way.  Managing the pointer is the user's
+        .                  *  responsibility.
+        .                  */
+        .                 _GLIBCXX20_CONSTEXPR
+        6 ( 0.00%)        ~vector() _GLIBCXX_NOEXCEPT
+        .                 {
+        2 ( 0.00%)  	std::_Destroy(this->_M_impl._M_start, this->_M_impl._M_finish,
+        .           		      _M_get_Tp_allocator());
+        .           	_GLIBCXX_ASAN_ANNOTATE_BEFORE_DEALLOC;
+        1 ( 0.00%)        }
+        .           
+        .                 /**
+        .                  *  @brief  %Vector assignment operator.
+        .                  *  @param  __x  A %vector of identical element and allocator types.
+        .                  *
+        .                  *  All the elements of @a __x are copied, but any unused capacity in
+        .                  *  @a __x will not be copied.
+        .                  *
+-- line 746 ----------------------------------------
+-- line 801 ----------------------------------------
+        .                  *  This function fills a %vector with @a __n copies of the given
+        .                  *  value.  Note that the assignment completely changes the
+        .                  *  %vector and that the resulting %vector's size is the same as
+        .                  *  the number of elements assigned.
+        .                  */
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 void
+        .                 assign(size_type __n, const value_type& __val)
+       45 ( 0.00%)        { _M_fill_assign(__n, __val); }
+1,967,078 ( 0.21%)  => /usr/include/c++/13/bits/vector.tcc:std::vector<PairTable::Ent, std::allocator<PairTable::Ent> >::_M_fill_assign(unsigned long, PairTable::Ent const&) (6x)
+        .           
+        .                 /**
+        .                  *  @brief  Assigns a range to a %vector.
+        .                  *  @param  __first  An input iterator.
+        .                  *  @param  __last   An input iterator.
+        .                  *
+        .                  *  This function fills a %vector with copies of the elements in the
+        .                  *  range [__first,__last).
+-- line 817 ----------------------------------------
+-- line 821 ----------------------------------------
+        .                  *  of elements assigned.
+        .                  */
+        .           #if __cplusplus >= 201103L
+        .                 template<typename _InputIterator,
+        .           	       typename = std::_RequireInputIter<_InputIterator>>
+        .           	_GLIBCXX20_CONSTEXPR
+        .           	void
+        .           	assign(_InputIterator __first, _InputIterator __last)
+       42 ( 0.00%)  	{ _M_assign_aux(__first, __last, std::__iterator_category(__first)); }
+    1,088 ( 0.00%)  => /usr/include/c++/13/bits/vector.tcc:void std::vector<unsigned long long, std::allocator<unsigned long long> >::_M_assign_aux<unsigned long long*>(unsigned long long*, unsigned long long*, std::forward_iterator_tag) [clone .isra.0] (14x)
+        .           #else
+        .                 template<typename _InputIterator>
+        .           	void
+        .           	assign(_InputIterator __first, _InputIterator __last)
+        .           	{
+        .           	  // Check whether it's an integral type.  If so, it's not an iterator.
+        .           	  typedef typename std::__is_integer<_InputIterator>::__type _Integral;
+        .           	  _M_assign_dispatch(__first, __last, _Integral());
+-- line 837 ----------------------------------------
+-- line 984 ----------------------------------------
+        .                 crend() const noexcept
+        .                 { return const_reverse_iterator(begin()); }
+        .           #endif
+        .           
+        .                 // [23.2.4.2] capacity
+        .                 /**  Returns the number of elements in the %vector.  */
+        .                 _GLIBCXX_NODISCARD _GLIBCXX20_CONSTEXPR
+        .                 size_type
+       14 ( 0.00%)        size() const _GLIBCXX_NOEXCEPT
+4,537,998 ( 0.47%)        { return size_type(this->_M_impl._M_finish - this->_M_impl._M_start); }
+        .           
+        .                 /**  Returns the size() of the largest possible %vector.  */
+        .                 _GLIBCXX_NODISCARD _GLIBCXX20_CONSTEXPR
+        .                 size_type
+        .                 max_size() const _GLIBCXX_NOEXCEPT
+        .                 { return _S_max_size(_M_get_Tp_allocator()); }
+        .           
+        .           #if __cplusplus >= 201103L
+-- line 1001 ----------------------------------------
+-- line 1005 ----------------------------------------
+        .                  *
+        .                  *  This function will %resize the %vector to the specified
+        .                  *  number of elements.  If the number is smaller than the
+        .                  *  %vector's current size the %vector is truncated, otherwise
+        .                  *  default constructed elements are appended.
+        .                  */
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 void
+       60 ( 0.00%)        resize(size_type __new_size)
+        .                 {
+       18 ( 0.00%)  	if (__new_size > size())
+       30 ( 0.00%)  	  _M_default_append(__new_size - size());
+      776 ( 0.00%)  => /usr/include/c++/13/bits/vector.tcc:std::vector<std::array<int, 4ul>, std::allocator<std::array<int, 4ul> > >::_M_default_append(unsigned long) (1x)
+      592 ( 0.00%)  => /usr/include/c++/13/bits/vector.tcc:std::vector<unsigned long long, std::allocator<unsigned long long> >::_M_default_append(unsigned long) (2x)
+        .           	else if (__new_size < size())
+        .           	  _M_erase_at_end(this->_M_impl._M_start + __new_size);
+       48 ( 0.00%)        }
+        .           
+        .                 /**
+        .                  *  @brief  Resizes the %vector to the specified number of elements.
+        .                  *  @param  __new_size  Number of elements the %vector should contain.
+        .                  *  @param  __x  Data with which new elements should be populated.
+        .                  *
+        .                  *  This function will %resize the %vector to the specified
+        .                  *  number of elements.  If the number is smaller than the
+-- line 1027 ----------------------------------------
+-- line 1072 ----------------------------------------
+        .                 /**
+        .                  *  Returns the total number of elements that the %vector can
+        .                  *  hold before needing to allocate more memory.
+        .                  */
+        .                 _GLIBCXX_NODISCARD _GLIBCXX20_CONSTEXPR
+        .                 size_type
+        .                 capacity() const _GLIBCXX_NOEXCEPT
+        .                 { return size_type(this->_M_impl._M_end_of_storage
+       99 ( 0.00%)  			 - this->_M_impl._M_start); }
+        .           
+        .                 /**
+        .                  *  Returns true if the %vector is empty.  (Thus begin() would
+        .                  *  equal end().)
+        .                  */
+        .                 _GLIBCXX_NODISCARD _GLIBCXX20_CONSTEXPR
+        .                 bool
+        .                 empty() const _GLIBCXX_NOEXCEPT
+-- line 1088 ----------------------------------------
+-- line 1121 ----------------------------------------
+        .                  *  out_of_range lookups are not defined. (For checked lookups
+        .                  *  see at().)
+        .                  */
+        .                 _GLIBCXX_NODISCARD _GLIBCXX20_CONSTEXPR
+        .                 reference
+        .                 operator[](size_type __n) _GLIBCXX_NOEXCEPT
+        .                 {
+        .           	__glibcxx_requires_subscript(__n);
+2,848,774 ( 0.30%)  	return *(this->_M_impl._M_start + __n);
+        .                 }
+        .           
+        .                 /**
+        .                  *  @brief  Subscript access to the data contained in the %vector.
+        .                  *  @param __n The index of the element for which data should be
+        .                  *  accessed.
+        .                  *  @return  Read-only (constant) reference to data.
+        .                  *
+-- line 1137 ----------------------------------------
+-- line 1140 ----------------------------------------
+        .                  *  out_of_range lookups are not defined. (For checked lookups
+        .                  *  see at().)
+        .                  */
+        .                 _GLIBCXX_NODISCARD _GLIBCXX20_CONSTEXPR
+        .                 const_reference
+        .                 operator[](size_type __n) const _GLIBCXX_NOEXCEPT
+        .                 {
+        .           	__glibcxx_requires_subscript(__n);
+7,516,831 ( 0.78%)  	return *(this->_M_impl._M_start + __n);
+        .                 }
+        .           
+        .               protected:
+        .                 /// Safety check used only from at().
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 void
+        .                 _M_range_check(size_type __n) const
+        .                 {
+-- line 1156 ----------------------------------------
+-- line 1253 ----------------------------------------
+        .                 // data access
+        .                 /**
+        .                  *   Returns a pointer such that [data(), data() + size()) is a valid
+        .                  *   range.  For a non-empty %vector, data() == &front().
+        .                  */
+        .                 _GLIBCXX_NODISCARD _GLIBCXX20_CONSTEXPR
+        .                 _Tp*
+        .                 data() _GLIBCXX_NOEXCEPT
+       26 ( 0.00%)        { return _M_data_ptr(this->_M_impl._M_start); }
+        .           
+        .                 _GLIBCXX_NODISCARD _GLIBCXX20_CONSTEXPR
+        .                 const _Tp*
+        .                 data() const _GLIBCXX_NOEXCEPT
+        .                 { return _M_data_ptr(this->_M_impl._M_start); }
+        .           
+        .                 // [23.2.4.3] modifiers
+        .                 /**
+-- line 1269 ----------------------------------------
+-- line 1275 ----------------------------------------
+        .                  *  to it.  Due to the nature of a %vector this operation can be
+        .                  *  done in constant time if the %vector has preallocated space
+        .                  *  available.
+        .                  */
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 void
+        .                 push_back(const value_type& __x)
+        .                 {
+1,708,566 ( 0.18%)  	if (this->_M_impl._M_finish != this->_M_impl._M_end_of_storage)
+        .           	  {
+        .           	    _GLIBCXX_ASAN_ANNOTATE_GROW(1);
+        .           	    _Alloc_traits::construct(this->_M_impl, this->_M_impl._M_finish,
+        .           				     __x);
+1,362,928 ( 0.14%)  	    ++this->_M_impl._M_finish;
+        .           	    _GLIBCXX_ASAN_ANNOTATE_GREW(1);
+        .           	  }
+        .           	else
+    3,898 ( 0.00%)  	  _M_realloc_insert(end(), __x);
+    2,761 ( 0.00%)  => /usr/include/c++/13/bits/vector.tcc:void std::vector<int, std::allocator<int> >::_M_realloc_insert<int const&>(__gnu_cxx::__normal_iterator<int*, std::vector<int, std::allocator<int> > >, int const&) (10x)
+        .                 }
+        .           
+        .           #if __cplusplus >= 201103L
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 void
+        .                 push_back(value_type&& __x)
+        .                 { emplace_back(std::move(__x)); }
+        .           
+-- line 1300 ----------------------------------------
+-- line 1317 ----------------------------------------
+        .                  *  data is needed, it should be retrieved before pop_back() is
+        .                  *  called.
+        .                  */
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 void
+        .                 pop_back() _GLIBCXX_NOEXCEPT
+        .                 {
+        .           	__glibcxx_requires_nonempty();
+1,205,787 ( 0.13%)  	--this->_M_impl._M_finish;
+        .           	_Alloc_traits::destroy(this->_M_impl, this->_M_impl._M_finish);
+        .           	_GLIBCXX_ASAN_ANNOTATE_SHRINK(1);
+   53,075 ( 0.01%)        }
+        .           
+        .           #if __cplusplus >= 201103L
+        .                 /**
+        .                  *  @brief  Inserts an object in %vector before specified iterator.
+        .                  *  @param  __position  A const_iterator into the %vector.
+        .                  *  @param  __args  Arguments.
+        .                  *  @return  An iterator that points to the inserted data.
+        .                  *
+-- line 1336 ----------------------------------------
+-- line 1598 ----------------------------------------
+        .                  *  Erases all the elements.  Note that this function only erases the
+        .                  *  elements, and that if the elements themselves are pointers, the
+        .                  *  pointed-to memory is not touched in any way.  Managing the pointer is
+        .                  *  the user's responsibility.
+        .                  */
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 void
+        .                 clear() _GLIBCXX_NOEXCEPT
+  148,826 ( 0.02%)        { _M_erase_at_end(this->_M_impl._M_start); }
+        .           
+        .               protected:
+        .                 /**
+        .                  *  Memory expansion handler.  Uses the member allocation function to
+        .                  *  obtain @a n bytes of memory, and then copies [first,last) into it.
+        .                  */
+        .                 template<typename _ForwardIterator>
+        .           	_GLIBCXX20_CONSTEXPR
+-- line 1614 ----------------------------------------
+-- line 1698 ----------------------------------------
+        .           	}
+        .           
+        .                 // Called by the first initialize_dispatch above and by the
+        .                 // vector(n,value,a) constructor.
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 void
+        .                 _M_fill_initialize(size_type __n, const value_type& __value)
+        .                 {
+        3 ( 0.00%)  	this->_M_impl._M_finish =
+        .           	  std::__uninitialized_fill_n_a(this->_M_impl._M_start, __n, __value,
+        .           					_M_get_Tp_allocator());
+        .                 }
+        .           
+        .           #if __cplusplus >= 201103L
+        .                 // Called by the vector(n) constructor.
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 void
+-- line 1714 ----------------------------------------
+-- line 1890 ----------------------------------------
+        .                 { return _M_insert_rval(__position, std::move(__v)); }
+        .           #endif
+        .           
+        .                 // Called by _M_fill_insert, _M_insert_aux etc.
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 size_type
+        .                 _M_check_len(size_type __n, const char* __s) const
+        .                 {
+    2,994 ( 0.00%)  	if (max_size() - size() < __n)
+        .           	  __throw_length_error(__N(__s));
+        .           
+      672 ( 0.00%)  	const size_type __len = size() + (std::max)(size(), __n);
+    4,719 ( 0.00%)  	return (__len < size() || __len > max_size()) ? max_size() : __len;
+        .                 }
+        .           
+        .                 // Called by constructors to check initial size.
+        .                 static _GLIBCXX20_CONSTEXPR size_type
+        .                 _S_check_init_len(size_type __n, const allocator_type& __a)
+        .                 {
+       23 ( 0.00%)  	if (__n > _S_max_size(_Tp_alloc_type(__a)))
+        .           	  __throw_length_error(
+        .           	      __N("cannot create std::vector larger than max_size()"));
+        .           	return __n;
+        .                 }
+        .           
+        .                 static _GLIBCXX20_CONSTEXPR size_type
+        .                 _S_max_size(const _Tp_alloc_type& __a) _GLIBCXX_NOEXCEPT
+        .                 {
+-- line 1917 ----------------------------------------
+-- line 1925 ----------------------------------------
+        .                 }
+        .           
+        .                 // Internal erase functions follow.
+        .           
+        .                 // Called by erase(q1,q2), clear(), resize(), _M_fill_assign,
+        .                 // _M_assign_aux.
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 void
+    1,532 ( 0.00%)        _M_erase_at_end(pointer __pos) _GLIBCXX_NOEXCEPT
+        .                 {
+  232,657 ( 0.02%)  	if (size_type __n = this->_M_impl._M_finish - __pos)
+        .           	  {
+        .           	    std::_Destroy(__pos, this->_M_impl._M_finish,
+        .           			  _M_get_Tp_allocator());
+   41,958 ( 0.00%)  	    this->_M_impl._M_finish = __pos;
+        .           	    _GLIBCXX_ASAN_ANNOTATE_SHRINK(__n);
+        .           	  }
+        .                 }
+        .           
+        .                 _GLIBCXX20_CONSTEXPR
+        .                 iterator
+        .                 _M_erase(iterator __position);
+        .           
+-- line 1947 ----------------------------------------
+
+--------------------------------------------------------------------------------
+-- Auto-annotated source: /usr/lib/gcc/x86_64-linux-gnu/13/include/avx2intrin.h
+--------------------------------------------------------------------------------
+Ir                 
+
+-- line 246 ----------------------------------------
+        .           {
+        .             return (__m256i) ((__v8si)__A == (__v8si)__B);
+        .           }
+        .           
+        .           extern __inline __m256i
+        .           __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
+        .           _mm256_cmpeq_epi64 (__m256i __A, __m256i __B)
+        .           {
+9,039,392 ( 0.94%)    return (__m256i) ((__v4di)__A == (__v4di)__B);
+        .           }
+        .           
+        .           extern __inline __m256i
+        .           __attribute__ ((__gnu_inline__, __always_inline__, __artificial__))
+        .           _mm256_cmpgt_epi8 (__m256i __A, __m256i __B)
+        .           {
+        .             return (__m256i) ((__v32qs)__A > (__v32qs)__B);
+        .           }
+-- line 262 ----------------------------------------
+
+--------------------------------------------------------------------------------
+The following files chosen for auto-annotation could not be found:
+--------------------------------------------------------------------------------
+  ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S
+
+--------------------------------------------------------------------------------
+Ir                   
+--------------------------------------------------------------------------------
+948,793,386 (99.01%)  events annotated
+

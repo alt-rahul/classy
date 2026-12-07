@@ -411,7 +411,13 @@
     "small",
     "rand"
    ],
-   "demote_resid": -0.5
+   "demote_resid": -0.5,
+   "big_rand": {
+    "min_len": 200,
+    "share": 0.3,
+    "engine": "tw_anneal",
+    "secs": 1800
+   }
   },
   "tasks_local": {
    "mode": "tasks",
@@ -541,7 +547,13 @@
     "small",
     "rand"
    ],
-   "demote_resid": -0.5
+   "demote_resid": -0.5,
+   "big_rand": {
+    "min_len": 200,
+    "share": 0.3,
+    "engine": "tw_anneal",
+    "secs": 1800
+   }
   },
   "tasks_tpu": {
    "mode": "tasks",
@@ -688,7 +700,7 @@
     },
     {
      "name": "P",
-     "share": 0.75,
+     "share": 0.5,
      "engines": [
       "tw_live",
       "tw_rex",
@@ -719,13 +731,14 @@
     },
     {
      "name": "D",
-     "share": 0.1,
+     "share": 0.3,
      "engines": [
       "tw_live"
      ],
      "order": [
-      "zrand"
-     ]
+      "bigrand"
+     ],
+     "min_len": 200
     }
    ],
    "skip_classes": [

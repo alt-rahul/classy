@@ -17,3 +17,28 @@ frontier program, at equal CPU with generation charged to the lineage arm?
   J 0.65 in < 2 s; the quench lands at +2 most of the time (2 of 8 cycles at +1, J 0.73-0.75). Slow and +2-sticky.
 - pilot B (0022, continuous walk, pUp 0.005, cost cap best+2, emit at cost <= best+1 when J <= 0.75 and J <= 0.85 to
   every earlier lineage, >= 500 accepted moves apart): 130 lineages in 60 CPU-s, all at best+1, J 0.72-0.75.
+- pilot C (cap best+3): 25 lineages / 60 s; D (pUp 0.002, cap +2): 53 / 60 s; all at best+1, J 0.64-0.75. The capped
+  walk is a stationary cloud around the frontier: J does not fall with time (mean J per 10 s window 0.70-0.74 over 60 s).
+  No best-length lineage (ex 0) at J <= 0.75 on 0022.
+- Reference: public close lineages (store/lineage_pool.jsonl, within 1 of best) on shared pure puzzles have J to today's
+  frontier mostly 0.3-0.6 (273 entries; on our 24 puzzles 30 entries, J 0.20-0.89, median ~0.42). So the cloud
+  lineages (J ~0.7) are much closer to the frontier than the public lineages tw_anneal@lin walked.
+- pilot E/F (repulsion tabu on frontier values, cap +2): the walk freezes at +2 (J 0.757 constant): 0 lineages.
+- pilot G (hot: pUp 0.02 uncapped until J <= 0.45, cool to 3e-4 over 20 s, quench): lands at +2 / +3 with J 0.48-0.50.
+- pilot H (G + tabu): lands at +12, J 0.22. Tabu dropped.
+- pilots I/J/K/M (0022; hot heat to J <= 0.5-0.55, then a record-to-record band descent, cost cap = lowest cost
+  since the descent began + 1..2, pUp 0.002-0.005, 30 s, then quench): land at +2 (J 0.49), +3 (J 0.50), +4 (J 0.51),
+  +4 (J 0.42). Distant states (J ~0.5) only land at +2..+4 within 30-60 CPU-s; states at <= +1 all have J >= 0.64.
+- pilot B / P on 0302, 0643, 0967 (60 CPU-s each). B (cloud, cap +2): 73 (2 at best length), 3, 45 lineages, min J
+  0.62 / 0.65 / 0.71. P (hybrid cycles: heat pUp 0.01 cap +5 until J <= 0.6 or 5 s, cool 0.01 -> 0.0005 over 10 s cap +3,
+  quench 3 s / 2,000 moves, emission on all the time): 116 / 15 / 78 lineages, all +1, J min 0.55 / 0.58 / 0.57,
+  median ~0.60 on 0302. P chosen as the generator.
+
+## Head-to-head design (launched 7 Dec 15:12 UTC, `src/h2h.sh h2h`)
+- Arm F: 4 stock runs of 180 CPU-s (tw_anneal_s) from the frontier snapshot per puzzle, seeds 1-4.
+- Arm L: 1 generator run of 180 CPU-s (P settings, `h2h/GEN.txt`, seed 1) + 3 stock runs of 180 CPU-s from 3 lineages
+  (`src/sel.py`: valid, excess <= 1, best length first, then lowest J, pairwise J <= 0.85), seeds 1-3.
+  Both arms: 24 x 720 = 17,280 CPU-s = 4.8 CPU-h. Order: round r = 0..3, puzzle by puzzle, F(r) then L(r); round 0 of L
+  is the generation, so at every round boundary both arms have spent the same CPU.
+- Counted: wins = runs ending shorter than the store snapshot; instructions below the snapshot; per puzzle best gain
+  (`src/summ.py h2h`). Generation finds count for L. Generation stats: `src/gstats.py h2h`.

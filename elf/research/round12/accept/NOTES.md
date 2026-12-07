@@ -21,6 +21,24 @@ KILL: nothing reaches 1.3x.
 - `run_ctl.sh OUT SEED TIME INDIR [flags]`, `summ.py DIR...`. Build: `g++ -std=c++17 -O3 -march=native -o src/tw_acc src/tw_acc.cpp`.
 
 ## Results
+Stock reference on the 20 Nov control (60 CPU-s per puzzle): round 10 seed 1 = 76 and 70, seed 2 = 60 (`research/round10/learn/c20_stock`).
+This folder: `ctl/stock` seed 1 = 72 (with --stat).
+
+### Walk statistics, stock seed 1 (`python3 statsumm.py ctl/stock 1`)
+- Proposals by excess (cost - best): Q0 (pUp 0.02-0.008) mostly 2-7 (best level 0.9%); Q1 2-5 (1.3%); Q2 1-4 (5.4%);
+  Q3 1-3 (4.7%). Ups per quarter 183k / 87k / 37k / 15k.
+- 60 new bests: 53 swap, 7 rebuild. The walk was AT the best level (cost == best) right before the improving move in
+  about half of them (median excess at the move 0, quartiles 0-1, max 5); median maxC since the previous best +10
+  (quartiles 6-12); new best differs from the previous best set in median 30 values (quartiles 18-38).
+- Excursions above the best level: 3,182 of height 1 (mean 118 proposals), 1,072 of height 2, ..., ~330 of height >= 8
+  (lengths 30k-1.2M proposals). Productive (ended in a new best): heights 1-7 = 26, height >= 8: 1 (h=20).
+- New bests by pUp: 33 at pUp > 0.008 (Q0), 13 in Q1, ~9 in Q2, ~5 in Q3, although the best level gets 0.9% of Q0
+  proposals and 5% of Q2/Q3 proposals: best-level time right after a decorrelating excursion is what pays (plus depletion
+  of the stale programs).
+- Added flag `--z0 z` from this (src/tw_acc.cpp after the first screen line; `src/tw_acc_v1.cpp` is the version before):
+  at cost <= best the scheduled up-move probability is multiplied by z, so the walk stays longer on the best level.
+  BEST lines gained "dwell" (proposals since arriving at the best level).
+
 Status at handback (7 Dec ~14:50): INCOMPLETE, no verdict. Only the stock seed-1 control run with --stat
 (`ctl/stock/`, started 14:46 via `run_ctl.sh ctl/stock 1 60 .../in20 --stat`, nohup, nice 15) had been started; no variant screened.
 - Smoke test (3 CPU-s, scored_0940 from 20 Nov, seed 1, one run each, noise only): stock 127->124, ccap 4 ->127, pfloor 0.002 ->125,

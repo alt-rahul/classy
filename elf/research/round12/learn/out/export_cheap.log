@@ -1,0 +1,20 @@
+  compact all cands              pos  11963 base 0.0125 lift@5/10/20%: 5.46 3.92 2.75
+  compact remOK                  pos   3268 base 0.0460 lift@5/10/20%: 2.64 2.08 1.66
+  compact not remOK              pos   8695 base 0.0098 lift@5/10/20%: 6.51 4.56 3.08
+  compact pure remOK             pos   1700 base 0.0304 lift@5/10/20%: 3.77 2.86 2.13
+  compact rand remOK             pos   1567 base 0.1037 lift@5/10/20%: 1.39 1.22 1.14
+  compact corpus all             pos   6770 base 0.0123 lift@5/10/20%: 6.47 4.50 3.02
+  compact pub all                pos   4858 base 0.0124 lift@5/10/20%: 4.26 3.19 2.41
+  compact synB all               pos     50 base 0.0206 lift@5/10/20%: 1.58 1.59 1.69
+  compact synS all               pos    285 base 0.0190 lift@5/10/20%: 2.62 2.96 2.10
+  compact corpus remOK           pos   1323 base 0.0259 lift@5/10/20%: 4.25 3.15 2.29
+  compact pub remOK              pos   1794 base 0.0974 lift@5/10/20%: 1.55 1.35 1.23
+  compact synB remOK             pos     20 base 0.1613 lift@5/10/20%: 0.00 0.41 0.92
+  compact synS remOK             pos    131 base 0.0912 lift@5/10/20%: 1.28 1.20 1.17
+score (odds ratio vs base) quantiles 10/25/50/75/90/95/99: [0.3  0.39 0.57 1.   2.1  3.14 8.05]
+  biasc 1.00: mean accept 0.628, share of accepted that is remOK 0.077 (uniform 0.074), positives rate among accepted / base 1.35
+  biasc 0.50: mean accept 0.392, share of accepted that is remOK 0.077 (uniform 0.074), positives rate among accepted / base 1.73
+  biasc 0.33: mean accept 0.284, share of accepted that is remOK 0.076 (uniform 0.074), positives rate among accepted / base 2.01
+  biasc 0.20: mean accept 0.186, share of accepted that is remOK 0.074 (uniform 0.074), positives rate among accepted / base 2.37
+  biasc 0.10: mean accept 0.099, share of accepted that is remOK 0.074 (uniform 0.074), positives rate among accepted / base 2.87
+nodes 1740

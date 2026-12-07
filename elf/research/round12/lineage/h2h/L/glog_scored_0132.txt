@@ -1,0 +1,24 @@
+LAND cyc 0 cost 94 ex 3 J 0.652 Jprev 0.000 Jall 0.000 Q maxEx 5 t 11.1
+LAND cyc 1 cost 94 ex 3 J 0.652 Jprev 0.000 Jall 0.000 Q maxEx 5 t 21.5
+LAND cyc 2 cost 94 ex 3 J 0.682 Jprev 0.000 Jall 0.000 Q maxEx 5 t 31.8
+LAND cyc 3 cost 94 ex 3 J 0.568 Jprev 0.000 Jall 0.000 Q maxEx 5 t 42.7
+LAND cyc 4 cost 93 ex 2 J 0.643 Jprev 0.000 Jall 0.000 Q maxEx 4 t 53.4
+LAND cyc 5 cost 92 ex 1 J 0.694 Jprev 0.000 Jall 0.000 E maxEx 5 t 60.7 LIN
+LAND cyc 5 cost 92 ex 1 J 0.679 Jprev 0.840 Jall 0.840 E maxEx 5 t 63.1 LIN
+LAND cyc 5 cost 93 ex 2 J 0.628 Jprev 0.869 Jall 0.869 Q maxEx 5 t 63.8
+LAND cyc 6 cost 92 ex 1 J 0.605 Jprev 0.643 Jall 0.658 E maxEx 4 t 69.3 LIN
+LAND cyc 6 cost 93 ex 2 J 0.600 Jprev 0.779 Jall 0.779 Q maxEx 4 t 74.5
+LAND cyc 7 cost 92 ex 1 J 0.679 Jprev 0.559 Jall 0.628 E maxEx 3 t 82.2 LIN
+LAND cyc 7 cost 93 ex 2 J 0.643 Jprev 0.697 Jall 0.697 Q maxEx 3 t 85.1
+LAND cyc 8 cost 92 ex 1 J 0.605 Jprev 0.704 Jall 0.704 E maxEx 5 t 93.9 LIN
+LAND cyc 8 cost 92 ex 1 J 0.605 Jprev 0.840 Jall 0.840 E maxEx 5 t 94.5 LIN
+LAND cyc 8 cost 92 ex 1 J 0.619 Jprev 0.897 Jall 0.897 Q maxEx 5 t 95.3
+LAND cyc 9 cost 93 ex 2 J 0.546 Jprev 0.796 Jall 0.796 Q maxEx 4 t 105.8
+LAND cyc 10 cost 94 ex 3 J 0.516 Jprev 0.706 Jall 0.706 Q maxEx 3 t 116.0
+LAND cyc 11 cost 93 ex 2 J 0.546 Jprev 0.745 Jall 0.745 Q maxEx 4 t 126.4
+LAND cyc 12 cost 94 ex 3 J 0.542 Jprev 0.676 Jall 0.691 Q maxEx 3 t 136.7
+LAND cyc 13 cost 94 ex 3 J 0.542 Jprev 0.706 Jall 0.706 Q maxEx 3 t 147.0
+LAND cyc 14 cost 94 ex 3 J 0.542 Jprev 0.706 Jall 0.706 Q maxEx 3 t 157.3
+LAND cyc 15 cost 94 ex 3 J 0.529 Jprev 0.676 Jall 0.706 Q maxEx 3 t 167.6
+LAND cyc 16 cost 94 ex 3 J 0.555 Jprev 0.722 Jall 0.738 Q maxEx 3 t 177.8
+scored_0132 prog 91 set 91 tri 92 cand 489 crit0 26 | prop/s 115530 U/s 113413 swap/s 5714 up/s 21 clos/s 461657(461657) rebuilds 770 sched 7 fail 0 rb 1517068/43327/43327/499 rbT 57.7 deep 9620/4384/4384 deepT 10.1 f 92700,14020,5512,3,0 back 0 schedT 0.00 -> scored_0132 91 -> 91 dumps 0 dumps1 0 lands 17 lins 6 acc 1075871 cpu 180.00

@@ -1,0 +1,16 @@
+ccap2 1 60 /home/user/classy/elf/research/round10/learn/in20 --stat --ccap 2
+ccap4 1 60 /home/user/classy/elf/research/round10/learn/in20 --stat --ccap 4
+ccap8 1 60 /home/user/classy/elf/research/round10/learn/in20 --stat --ccap 8
+pfloor002 1 60 /home/user/classy/elf/research/round10/learn/in20 --stat --pfloor 0.002
+z0p1 1 60 /home/user/classy/elf/research/round10/learn/in20 --stat --z0 0.1
+z0p01 1 60 /home/user/classy/elf/research/round10/learn/in20 --stat --z0 0.01
+thr1r5 1 60 /home/user/classy/elf/research/round10/learn/in20 --stat --thr 1 --ret 5
+thr2r5 1 60 /home/user/classy/elf/research/round10/learn/in20 --stat --thr 2 --ret 5
+thr3r5 1 60 /home/user/classy/elf/research/round10/learn/in20 --stat --thr 3 --ret 5
+lahc1e5 1 60 /home/user/classy/elf/research/round10/learn/in20 --stat --lahc 100000 --lahch 20 --lahcp 1
+lahc1e6 1 60 /home/user/classy/elf/research/round10/learn/in20 --stat --lahc 1000000 --lahch 20 --lahcp 1
+rs5e5m0 1 60 /home/user/classy/elf/research/round10/learn/in20 --stat --rs 500000 --rsmode 0
+rs5e5m1 1 60 /home/user/classy/elf/research/round10/learn/in20 --stat --rs 500000 --rsmode 1
+tabu1e4 1 60 /home/user/classy/elf/research/round10/learn/in20 --stat --tabu 10000
+tabu1e5 1 60 /home/user/classy/elf/research/round10/learn/in20 --stat --tabu 100000
+stock 3 60 /home/user/classy/elf/research/round10/learn/in20 --stat

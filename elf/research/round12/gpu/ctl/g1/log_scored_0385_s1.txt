@@ -1,0 +1,3 @@
+BEST 114 t 5.20114 dist0 39 maxC 134 accSinceBest 49091 ctx swap w=4702667773 prune=1
+BEST 113 t 8.66209 dist0 41 maxC 132 accSinceBest 29937 ctx rb f=2 g=1 add=1 rem=2 prune=0 deep=0 X=11736782398 new: 11736782400
+scored_0385 prog 115 set 115 tri 125 cand 905 crit0 44 | prop/s 103458 U/s 96364 swap/s 6512 up/s 480 clos/s 417181(417181) accGG 9947,0,0,0 accG 9947,0,0,0 rebuilds 605 sched 2 fail 0 rb 437116/9947/9947/978 rbT 20.9 deep 0/0/0 deepT 0.0 f 44910,12170,4441,682,124 back 0 schedT 0.00 -> scored_0385 115 -> 113

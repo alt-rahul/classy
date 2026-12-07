@@ -584,7 +584,7 @@ struct Engine {
     }
     double pu0 = 0, pu1 = 0; int cycles = 1, trace = 0, chkEvery = 0, chkIters = 4000; ll stBack = 0;
     // ---------------------------------------------------------------- learned proposal (round 12)
-    static const int NF = 27; int fmark[MV] = {}, fep = 0; vector<u64> tsort; int blT = 0;
+    static const int NF = 28; int fmark[MV] = {}, fep = 0; vector<u64> tsort; int blT = 0;
     FILE* trajF = nullptr; ll tgap = 2000, lastTraj = 0; u64 seedTag = 0;
     double biasP = 0, biasC = 1; ll stRej = 0, stBias = 0; Rng rng2{0x1234567887654321ULL};
     void calcU() {   // values that w helps: the partners in their current support may become unnecessary (uses rel[] of enumerate(w))
@@ -612,7 +612,7 @@ struct Engine {
         f[0] = b; f[1] = b - blT; f[2] = nrel; f[3] = k[0]; f[4] = k[1]; f[5] = k[2]; f[6] = k[3]; f[7] = k[4] + k[5];
         f[8] = nT; f[9] = nTd; f[10] = nD1; f[11] = lst.size(); f[12] = U.size(); f[13] = mxK; f[14] = nM ? (float)sK / nM : 0; f[15] = mnD == 99 ? 0 : mnD;
         f[16] = min(16, (int)__builtin_ctzll(w)); f[17] = bl(dn) - b; f[18] = nDiv; f[19] = nSt; f[20] = nM; f[21] = cost(); f[22] = pt.cand.size();
-        f[23] = mxB - b; f[24] = mnB - b; f[25] = nT1; f[26] = nM ? (float)sI / nM : 0;
+        f[23] = mxB - b; f[24] = mnB - b; f[25] = nT1; f[26] = nM ? (float)sI / nM : 0; f[27] = pt.tab[pt.find(w)].cnt;
     }
     void featDump(FILE* out, const unordered_set<u64>& N, int idx) {   // one row per proposable candidate: idx, label, remOK, features
         vector<u64> cands = pt.cand; float row[3 + NF]; memset(mark, 0, sizeof mark); memset(mark2, 0, sizeof mark2); memset(mark3, 255, sizeof mark3); ep = 0;
@@ -626,7 +626,16 @@ struct Engine {
             row[0] = idx; row[1] = N.count(w); row[2] = ok; fwrite(row, sizeof(float), 3 + NF, out); }
     }
     void writeTraj(char tag) { fprintf(trajF, "%c %s %llu %lld %d %d", tag, P.id.c_str(), (unsigned long long)seedTag, nAcc, cost(), best); for (int i = 0; i < nal; i++) if (!isS[al[i]]) fprintf(trajF, " %llu", (unsigned long long)av[i]); fprintf(trajF, "\n"); }
-    double score(const float* f);
+    double scoreF(const float* f); double scoreC(const float* f); int bmode = 0; double upBias = 0, upMean = 0.3;
+    // score cache: direct-mapped on the value; an entry is valid while the pair count of w is unchanged and it is younger than scAge accepted moves
+    struct SC { u64 key; int cnt; float sc; ll at; }; static const int SCB = 15; vector<SC> scTab = vector<SC>(1 << SCB, SC{0, 0, 0, 0}); ll scAge = 2000, stHit = 0;
+    inline SC& scSlot(u64 w) { return scTab[hsh(w) >> (64 - SCB)]; }
+    void cheapFeats(u64 w, float* f) {   // the features known before enumerate(w); the rest are 0 as in training
+        memset(f, 0, sizeof(float) * NF); int b = bl(w);
+        auto it = lower_bound(tsort.begin(), tsort.end(), w); u64 dn = ~0ULL; if (it != tsort.end()) dn = *it - w; if (it != tsort.begin()) dn = min(dn, w - *(it - 1));
+        int nDiv = 0; if (w >= 3) for (u64 t : tsort) if (t % w == 0) nDiv++;
+        f[0] = b; f[1] = b - blT; f[16] = min(16, (int)__builtin_ctzll(w)); f[17] = bl(dn) - b; f[18] = nDiv; f[21] = cost(); f[22] = pt.cand.size(); f[27] = pt.tab[pt.find(w)].cnt;
+    }
     void run(double secs, double resetEvery) {
         double t0 = now(), tReset = t0, pUpCur = 0; int cyc = 0, lastTr = -1; memset(mark, 0, sizeof mark); memset(mark2, 0, sizeof mark2); memset(mark3, 255, sizeof mark3);
         const double pUp0 = exp(-1.0 / T); feasSet = bestSet; if (nal >= 150) chkEvery = 400;
@@ -642,17 +651,25 @@ struct Engine {
             if (trajF && nAcc - lastTraj >= tgap) { writeTraj('S'); lastTraj = nAcc; }
             if (pt.used > pt.mask * 0.6) rebuildPairs();
             if (rbFrac > 0 && (it & 15) == 0 && rbTime < rbFrac * (now() - t0)) { double tb0 = now(); rebuildMove(); rbTime += now() - tb0; if (pt.used > pt.mask * 0.6) rebuildPairs(); }
-            u64 w = pt.cand[rng(pt.cand.size())];
+            u64 w;
+            resample:   // a proposal rejected by the learned filter is redrawn within the same iteration (the rebuild cadence per proposal stays as in stock)
+            w = pt.cand[rng(pt.cand.size())];
             if (big > 0 && rng.u() < big) for (int q = 0; q < 5; q++) { u64 w2 = pt.cand[rng(pt.cand.size())]; if (w2 > w) w = w2; }
             if (w == 1 || look(w) >= 0) continue;
+            bool filt = biasP > 0 && rng2.u() < biasP, scored = false;
+            if (filt) { stBias++; SC& e = scSlot(w); int cn = pt.tab[pt.find(w)].cnt;
+                if (e.key == w && e.cnt == cn && nAcc - e.at < scAge) { stHit++; scored = true; if (rng2.u() >= e.sc * biasC) { stRej++; goto resample; } }
+                else if (bmode == 1) { float f[NF]; cheapFeats(w, f); e.key = w; e.cnt = cn; e.at = nAcc; e.sc = scoreC(f); scored = true; if (rng2.u() >= e.sc * biasC) { stRej++; goto resample; } } }
             stProp++;
             enumerate(w);
             bool der = false; for (int i = 0; i < nrel; i++) if (rel[i].k < 4) { der = true; break; }
             if (!der || nrel < 2) continue;
             if (nal >= MV - 2 || nTri + nrel > MT - 8) continue;
             calcU();
-            if (biasP > 0 && rng2.u() < biasP) { float f[NF]; feats(w, f); stBias++; if (rng2.u() >= score(f) * biasC) { stRej++; continue; } }
-            bool upOK = pu0 > 0 ? rng.u() < pUpCur : (cost() + 1 <= best + cap && rng.u() < pUp0);
+            if (filt && !scored) { float f[NF]; feats(w, f); SC& e = scSlot(w); e.key = w; e.cnt = nrel; e.at = nAcc; e.sc = scoreF(f); if (rng2.u() >= e.sc * biasC) { stRej++; goto resample; } }
+            double upMult = 1;   // --upbias c: the up-move probability of w is scaled by min(1, c * score) / (running mean of that), total up rate ~unchanged
+            if (upBias > 0) { float f[NF]; feats(w, f); double a = min(1.0, upBias * scoreF(f)); upMean += 0.001 * (a - upMean); upMult = a / upMean; }
+            bool upOK = pu0 > 0 ? rng.u() < pUpCur * upMult : (cost() + 1 <= best + cap && rng.u() < pUp0);
             if (U.empty() && !upOK) continue;
             zeroed.clear();
             int s = addLight(w); int u = -1;
@@ -675,15 +692,16 @@ struct Engine {
     }
 };
 
-#include "model.inc"
+#include "model_full.inc"
+#include "model_cheap.inc"
 int main(int argc, char** argv) {
-    string featPath, trajPath; ll tgap = 2000; double biasP = 0, biasC = 1;
+    string featPath, trajPath; ll tgap = 2000; double biasP = 0, biasC = 1; int bmode = 0; ll scAge = 2000; double upBias = 0;
     double tper = 10, T = 0.25, reset = 5; u64 seed = 1; int cap = 2, verbose = 0, cycles = 1, trace = 0; double pu0 = 0, pu1 = 1e-5, big = 0, rbFrac = 0, deepP = 0;
     for (int i = 1; i < argc; i++) { string a = argv[i];
         if (a == "--time") tper = atof(argv[++i]); else if (a == "--seed") seed = atoll(argv[++i]); else if (a == "--T") T = atof(argv[++i]);
         else if (a == "--cap") cap = atoi(argv[++i]); else if (a == "--reset") reset = atof(argv[++i]); else if (a == "--verbose") verbose = 1; else if (a == "--cpu") CPU_CLOCK = true;
         else if (a == "--pu0") pu0 = atof(argv[++i]); else if (a == "--pu1") pu1 = atof(argv[++i]); else if (a == "--big") big = atof(argv[++i]); else if (a == "--rb") rbFrac = atof(argv[++i]); else if (a == "--deep") deepP = atof(argv[++i]); else if (a == "--cycles") cycles = atoi(argv[++i]); else if (a == "--trace") trace = atoi(argv[++i]);
-        else if (a == "--feat") featPath = argv[++i]; else if (a == "--traj") trajPath = argv[++i]; else if (a == "--tgap") tgap = atoll(argv[++i]); else if (a == "--bias") biasP = atof(argv[++i]); else if (a == "--biasc") biasC = atof(argv[++i]); }
+        else if (a == "--feat") featPath = argv[++i]; else if (a == "--traj") trajPath = argv[++i]; else if (a == "--tgap") tgap = atoll(argv[++i]); else if (a == "--bias") biasP = atof(argv[++i]); else if (a == "--biasc") biasC = atof(argv[++i]); else if (a == "--bmode") bmode = atoi(argv[++i]); else if (a == "--scage") scAge = atoll(argv[++i]); else if (a == "--upbias") upBias = atof(argv[++i]); }
     if (!featPath.empty()) {   // feature mode: records "Q id k starts m targets L regs nS S... nN N..." -> binary rows
         FILE* fo = fopen(featPath.c_str(), "wb"); string tag; int idx = 0;
         while (cin >> tag && tag == "Q") { Puzzle p; int k, m, nS, nN; cin >> p.id >> k; p.start.resize(k); for (auto& x : p.start) cin >> x; cin >> m; p.targets.resize(m); for (auto& x : p.targets) cin >> x;
@@ -705,7 +723,7 @@ int main(int argc, char** argv) {
         for (auto& x : p.prog) { u64 a = regs[x[1]], b = regs[x[2]], r = x[0] == '+' ? a + b : x[0] == '-' ? a - b : x[0] == '*' ? a * b : (b ? a / b : 0); regs[x[3]] = r; if (!r) bad = true; if (seen.insert(r).second) S.push_back(r); }
         for (u64 t : p.targets) if (!seen.count(t)) bad = true;
         if (bad || S.size() + p.start.size() > MV - 8) { cerr << p.id << " skipped\n"; continue; }
-        E->T = T; E->big = big; E->rbFrac = rbFrac; E->deepP = deepP; E->cap = cap; E->pu0 = pu0; E->pu1 = pu1; E->cycles = cycles; E->trace = trace; E->best = p.prog.size(); E->bestProg = p.prog; E->bestSet = S; E->trajF = trajF; E->tgap = tgap; E->seedTag = seed; E->biasP = biasP; E->biasC = biasC; E->initFeat();
+        E->T = T; E->big = big; E->rbFrac = rbFrac; E->deepP = deepP; E->cap = cap; E->pu0 = pu0; E->pu1 = pu1; E->cycles = cycles; E->trace = trace; E->best = p.prog.size(); E->bestProg = p.prog; E->bestSet = S; E->trajF = trajF; E->tgap = tgap; E->seedTag = seed; E->biasP = biasP; E->biasC = biasC; E->bmode = bmode; E->scAge = scAge; E->upBias = upBias; E->initFeat();
         E->loadSet(S); E->S0.insert(S.begin(), S.end()); E->S0.insert(p.start.begin(), p.start.end()); E->S0.insert(1); E->tStart = now(); E->maxC = E->cost();
         if (!E->closureOK(-1)) { cerr << p.id << " closure-fail\n"; continue; }
         int c0 = E->cost(); E->pruneAll(-1); E->onState();
@@ -716,7 +734,7 @@ int main(int argc, char** argv) {
             vector<array<int, 4>> o; if (E->cost() <= E->best && E->schedule(o, 2, 20000) && (int)o.size() <= E->best) E->endProg = o; } }
         double dt = now() - t0;
         if (verbose) cerr << p.id << " prog " << p.prog.size() << " set " << c0 << " tri " << tri0 << " cand " << cand0 << " crit0 " << z << " | prop/s " << (ll)(E->stProp / dt) << " U/s " << (ll)(E->stU / dt) << " swap/s " << (ll)(E->stSwap / dt)
-            << " up/s " << (ll)(E->stUp / dt) << " clos/s " << (ll)(E->stClos / dt) << "(" << (ll)(E->stClos2 / dt) << ")" << " rebuilds " << E->stReb << " sched " << E->stSched << " fail " << E->stSchedFail << " rb " << E->stRb << "/" << E->stRbHit << "/" << E->stRbAcc << "/" << E->stRbGain << " rbT " << fixed << setprecision(1) << E->rbTime << " deep " << E->stDeep << "/" << E->stDeepHit << "/" << E->stDeepAcc << " deepT " << E->deepTime << " f " << E->lastF[2] << "," << E->lastF[3] << "," << E->lastF[4] << "," << E->lastF[5] << "," << E->lastF[6] << " back " << E->stBack << " schedT " << fixed << setprecision(2) << E->schedTime << " bias " << E->stBias << "/" << E->stRej << " ->";
+            << " up/s " << (ll)(E->stUp / dt) << " clos/s " << (ll)(E->stClos / dt) << "(" << (ll)(E->stClos2 / dt) << ")" << " rebuilds " << E->stReb << " sched " << E->stSched << " fail " << E->stSchedFail << " rb " << E->stRb << "/" << E->stRbHit << "/" << E->stRbAcc << "/" << E->stRbGain << " rbT " << fixed << setprecision(1) << E->rbTime << " deep " << E->stDeep << "/" << E->stDeepHit << "/" << E->stDeepAcc << " deepT " << E->deepTime << " f " << E->lastF[2] << "," << E->lastF[3] << "," << E->lastF[4] << "," << E->lastF[5] << "," << E->lastF[6] << " back " << E->stBack << " schedT " << fixed << setprecision(2) << E->schedTime << " bias " << E->stBias << "/" << E->stRej << "/" << E->stHit << " upMean " << E->upMean << " ->";
         cerr << " " << p.id << " " << p.prog.size() << " -> " << E->best << "\n";
         if (E->best < (int)p.prog.size()) {
             cout << "R " << p.id << " " << p.prog.size() << " " << E->bestProg.size() << "\n";

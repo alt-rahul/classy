@@ -106,7 +106,42 @@ def peak_of(sv, steps):
     return None
 
 
+def values_to_steps(p, vals):
+    """A valid step list for a value set (values only): repeatedly derive any value whose recipe
+    a op b uses values already available (starts first)."""
+    have = set(p.sv)
+    left = [v for v in dict.fromkeys(vals) if v not in have]
+    S = set(left) | have
+    out = []
+    while left:
+        nxt = []
+        for v in left:
+            r = None
+            for b in have:
+                if v - b in have and v - b >= 1: r = ('+', v - b, b); break
+                if v + b in S and v + b in have: r = ('-', v + b, b); break
+                if v % b == 0 and v // b in have and b > 1 and v // b > 1: r = ('*', v // b, b); break
+                if v * b <= p.limit and v * b in have and b > 1: r = ('/', v * b, b); break
+                if v == 1: r = ('/', b, b); break
+            if r is None:
+                nxt.append(v)
+            else:
+                out.append((v,) + r); have.add(v)
+        if len(nxt) == len(left):
+            raise SystemExit('value set not derivable: %d values stuck' % len(nxt))
+        left = nxt
+    return out
+
+
 def load_input(p, a, st):
+    if a.values:
+        txt = open(a.values).read().strip()
+        if txt.startswith('['):
+            vals = json.loads(txt)
+        else:   # tw_dump / fleet line "id tag n v1 .. vn" (first line for this puzzle)
+            ln = [l for l in txt.split('\n') if l.split()[0] == p.id][0].split()
+            vals = [int(x) for x in ln[3:]]
+        return values_to_steps(p, vals)
     if a.store:
         return prog_steps(p.sv, st[p.id]['prog'], 48)
     if a.prog:
@@ -150,6 +185,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('pid')
     ap.add_argument('--steps'); ap.add_argument('--prog'); ap.add_argument('--store', action='store_true')
+    ap.add_argument('--values', help='JSON list of values, or a tw_dump/fleet line "id tag n v1..vn"')
     ap.add_argument('--nreg-in', type=int, default=64)
     ap.add_argument('--lt', type=int, default=None)
     ap.add_argument('--secs', type=float, default=120)
@@ -177,7 +213,7 @@ def main():
     pk, M, new, err, wall = run(p, steps, lt, args)
     if not a.quiet:
         for ln in err.strip().split('\n'):
-            if 'NEW BEST' in ln or ln.startswith('round') or 'done' in ln:
+            if 'NEW BEST' in ln or ln.startswith('round') or 'done' in ln or ln.startswith('[') or ln.startswith('walk'):
                 print('  ' + ln.strip())
     print('%s: land48 peak %d with %d values (cap %d), %.0f s' % (p.id, pk, M, lt, wall))
     if a.save_best:

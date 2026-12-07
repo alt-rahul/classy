@@ -1,0 +1,4 @@
+BEST 88 t 13.5881 dist0 42 maxC 105 accSinceBest 114277 ctx swap w=1672640 prune=2
+BEST 87 t 14.1031 dist0 49 maxC 98 accSinceBest 5170 ctx swap w=147 prune=1
+BEST 86 t 25.5849 dist0 48 maxC 99 accSinceBest 95545 ctx swap w=31 prune=1
+scored_0749 prog 89 set 89 tri 96 cand 589 crit0 33 | prop/s 141016 U/s 111292 swap/s 6581 up/s 475 clos/s 525427(525427) rebuilds 919 sched 3 fail 0 rb 767616/32261/32261/1918 rbT 11.1 deep 976/940/940 deepT 0.9 f 15568,2182,230,29,6 back 0 schedT 0.00 bias 33733041/30539473/31971837 -> scored_0749 89 -> 86

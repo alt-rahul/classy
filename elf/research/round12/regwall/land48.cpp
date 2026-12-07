@@ -36,7 +36,8 @@ static double LAMBDA = 30.0, BASE = 6.0;
 static mt19937_64 rng;
 static inline int rndi(int n) { return (int)(rng() % (u64)n); }
 static inline double rndu() { return (rng() >> 11) * (1.0 / 9007199254740992.0); }
-static double now_s() { return chrono::duration<double>(chrono::steady_clock::now().time_since_epoch()).count(); }
+// budgets are in CPU seconds of this process (the machine is shared; wall time is not a fair clock)
+static double now_s() { timespec ts; clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &ts); return ts.tv_sec + ts.tv_nsec * 1e-9; }
 
 // ---------------------------------------------------------------- node universe of a round
 static int N;                                  // nodes: 0..K0-1 starts, then computed
@@ -162,15 +163,16 @@ static bool check_state(const char* where) {
 // ---------------------------------------------------------------- recipe move with (de)activation
 static vector<int> sv_ord, sv_ridx; static vector<char> sv_act;
 static vector<char> inCone; static vector<int> cone;
-static int coneRoot;
+static int coneRoot, banNode = -1;
 static bool need(int x, int depth) {
     if (x < K0 || act[x] || inCone[x]) return x != coneRoot;
-    if (depth > 3) return false;
+    if (depth > 3 || alts[x].empty()) return false;
     // prefer a recipe whose operands are all present (starts / active / already in cone), not the root
     vector<int> opts;
     for (int r = 0; r < (int)alts[x].size(); r++) {
         const Rec& q = alts[x][r];
         if (q.a == coneRoot || q.b == coneRoot) continue;
+        if (q.a == banNode || q.b == banNode) continue;
         bool ok = (q.a < K0 || act[q.a] || inCone[q.a] == 1) && (q.b < K0 || act[q.b] || inCone[q.b] == 1);
         if (ok) opts.push_back(r);
     }
@@ -178,7 +180,7 @@ static bool need(int x, int depth) {
     if (!opts.empty()) ridx[x] = opts[rndi((int)opts.size())];
     else {
         const Rec& q = rec(x);
-        if (q.a == coneRoot || q.b == coneRoot) { inCone[x] = 0; return false; }
+        if (q.a == coneRoot || q.b == coneRoot || q.a == banNode || q.b == banNode) { inCone[x] = 0; return false; }
         for (int y : {q.a, q.b}) {
             if (y >= K0 && inCone[y] == 2) { inCone[x] = 0; return false; }
             if (!need(y, depth + 1)) { inCone[x] = 0; return false; }
@@ -189,8 +191,10 @@ static bool need(int x, int depth) {
 }
 static vector<char> rmFlag;
 // switch active node u to recipe nr; returns false (state unchanged) if impossible
+static void save_state() { sv_ord = ord; sv_ridx = ridx; sv_act = act; }
+static int keepPosP = 50;   // percent: keep the reader near its position
+// switch active node u to recipe nr (no save; on false the caller restores with recipe_undo)
 static bool recipe_switch(int u, int nr) {
-    sv_ord = ord; sv_ridx = ridx; sv_act = act;
     int p = pos[u];
     int oldr = ridx[u];
     ridx[u] = nr;
@@ -199,20 +203,20 @@ static bool recipe_switch(int u, int nr) {
     bool ok = true;
     for (int y : {q.a, q.b}) if (!need(y, 0)) { ok = false; break; }
     for (int x : cone) inCone[x] = 0;
-    if (!ok) { ridx = sv_ridx; for (int x : cone) inCone[x] = 0; return false; }
+    if (!ok) return false;
     // insertion window (coordinates of ord without u)
     int loO = -1;
     auto upd = [&](int y) { if (y >= K0 && act[y]) { if (y == u) loO = INT_MAX; else loO = max(loO, pos[y]); } };
     upd(q.a); upd(q.b);
     for (int x : cone) { const Rec& r = rec(x); upd(r.a); upd(r.b); }
-    if (loO == INT_MAX) { ridx = sv_ridx; return false; }
+    if (loO == INT_MAX) return false;
     int lo = (loO > p ? loO - 1 : loO) + 1;
     int hi = M - 1;   // insertion index in ord-without-u (size M-1): 0..M-1
     for (int w : users[u]) hi = min(hi, pos[w] - 1);
-    if (lo > hi) { ridx = sv_ridx; return false; }
+    if (lo > hi) return false;
     int t2;
     int pp = min(max(p, lo), hi);
-    if (rndi(2)) t2 = pp; else t2 = lo + rndi(hi - lo + 1);
+    if (rndi(100) < keepPosP) t2 = pp; else t2 = lo + rndi(hi - lo + 1);
     // build the new order
     vector<int> no; no.reserve(M + cone.size());
     for (int t = 0; t < M; t++) {
@@ -244,6 +248,102 @@ static bool recipe_switch(int u, int nr) {
     return true;
 }
 static void recipe_undo() { ord = sv_ord; ridx = sv_ridx; act = sv_act; rebuild_pos(); rebuild_users(); }
+// switch every active reader of x positioned after 'after' to a recipe that does not read x
+static vector<int> rdTmp, optTmp;
+// exchange: retire the non-target value x by switching all its readers to recipes that read only
+// starts / active values / ONE common inactive value w whose own recipe reads starts / active values
+// (not x). Length stays equal (x out, w in) or drops (no w needed, or x's operands die too).
+static inline bool activatable(int w, int x) {
+    for (const Rec& q : alts[w]) if (q.a != x && q.b != x && (q.a < K0 || act[q.a]) && (q.b < K0 || act[q.b])) return true;
+    return false;
+}
+static u64 xchTry = 0, xchFeas = 0;
+static bool exchange(int x) {
+    if (x < K0 || !act[x] || is_target[x]) return false;
+    vector<int> R = users[x];
+    if (R.empty() || R.size() > 4) return false;
+    sort(R.begin(), R.end(), [](int a, int b) { return pos[a] < pos[b]; });
+    xchTry++;
+    // per reader: options (recipe, new node or -1)
+    vector<vector<pair<int, int>>> opt(R.size());
+    unordered_map<int, int> cntW;
+    for (size_t i = 0; i < R.size(); i++) {
+        int v = R[i];
+        unordered_set<int> ws;
+        for (int r = 0; r < (int)alts[v].size(); r++) {
+            const Rec& q = alts[v][r];
+            if (q.a == x || q.b == x) continue;
+            int nw = -1, bad = 0;
+            for (int y : {q.a, q.b}) {
+                if (y < K0 || act[y]) continue;
+                if (nw >= 0 && nw != y) { bad = 1; break; }
+                nw = y;
+            }
+            if (bad) continue;
+            if (nw >= 0 && !activatable(nw, x)) continue;
+            opt[i].push_back({r, nw});
+            if (nw >= 0) ws.insert(nw);
+        }
+        if (opt[i].empty()) return false;
+        for (int w : ws) cntW[w]++;
+    }
+    // readers that can do without a new value
+    vector<char> free_(R.size(), 0); int nFree = 0;
+    for (size_t i = 0; i < R.size(); i++) for (auto& o : opt[i]) if (o.second < 0) { free_[i] = 1; nFree++; break; }
+    vector<int> Wc;
+    for (auto& kv : cntW) { int need_ = 0; for (size_t i = 0; i < R.size(); i++) if (!free_[i]) need_++; (void)need_; }
+    for (auto& kv : cntW) {
+        bool ok = true;
+        for (size_t i = 0; i < R.size() && ok; i++) {
+            if (free_[i]) continue;
+            bool has = false; for (auto& o : opt[i]) if (o.second == kv.first) { has = true; break; }
+            ok = has;
+        }
+        if (ok) Wc.push_back(kv.first);
+    }
+    int w = -2;
+    if (nFree == (int)R.size() && (Wc.empty() || rndi(4) == 0)) w = -1;
+    else if (!Wc.empty()) w = Wc[rndi((int)Wc.size())];
+    else return false;
+    xchFeas++;
+    banNode = x;
+    for (size_t i = 0; i < R.size(); i++) {
+        int v = R[i];
+        vector<int> ch;
+        for (auto& o : opt[i]) if (o.second == -1 || o.second == w) ch.push_back(o.first);
+        // prefer the option that uses w when w was chosen (otherwise w may stay unused)
+        int r = ch[rndi((int)ch.size())];
+        if (!act[v]) { banNode = -1; return false; }
+        if (!recipe_switch(v, r)) { banNode = -1; return false; }
+    }
+    banNode = -1;
+    return !act[x];
+}
+static bool retire(int x, int after) {
+    rdTmp.clear();
+    for (int w : users[x]) if (pos[w] > after) rdTmp.push_back(w);
+    if (rdTmp.empty()) return false;
+    sort(rdTmp.begin(), rdTmp.end(), [](int a, int b) { return pos[a] < pos[b]; });
+    vector<int> rd = rdTmp;
+    for (int v : rd) {
+        if (!act[v]) return false;
+        bool reads = false; { const Rec& q = rec(v); reads = (q.a == x || q.b == x); }
+        if (!reads) continue;
+        optTmp.clear(); int nAct = 0;
+        for (int r = 0; r < (int)alts[v].size(); r++) {
+            const Rec& q = alts[v][r];
+            if (q.a == x || q.b == x) continue;
+            bool pres = (q.a < K0 || act[q.a]) && (q.b < K0 || act[q.b]);
+            optTmp.push_back(r * 2 + (pres ? 1 : 0)); if (pres) nAct++;
+        }
+        if (optTmp.empty()) return false;
+        int pick = -1;
+        if (nAct > 0 && rndi(10) < 6) { int c = rndi(nAct); for (int o : optTmp) if ((o & 1) && c-- == 0) { pick = o >> 1; break; } }
+        else pick = optTmp[rndi((int)optTmp.size())] >> 1;
+        if (!recipe_switch(v, pick)) return false;
+    }
+    return true;
+}
 
 // ---------------------------------------------------------------- building a round's universe
 struct State { vector<u64> ordv; vector<Rec> recv; /* recipes by value */ vector<pair<char, pair<u64, u64>>> rv; };
@@ -339,7 +439,6 @@ static bool build_universe(const vector<u64>& activeOrd, const vector<array<u64,
         vector<int> opts;
         for (int r = 0; r < (int)alts[x].size(); r++) { const Rec& q = alts[x][r]; if ((q.a < K0 || act[q.a]) && (q.b < K0 || act[q.b])) opts.push_back(r); }
         ridx[x] = opts.empty() ? (alts[x].empty() ? 0 : rndi((int)alts[x].size())) : opts[rndi((int)opts.size())];
-        if (alts[x].empty()) alts[x].push_back({'+', 0, 0});   // never usable (dummy); inactive forever
     }
     pos.assign(N, -1); users.assign(N, {});
     stp.assign(N, 0); lastu.assign(N, -1); diff_.assign(N + 2, 0); live.assign(N + 2, 0);
@@ -351,11 +450,12 @@ static bool build_universe(const vector<u64>& activeOrd, const vector<array<u64,
         for (int x = K0; x < N; x++) if (act[x] && !is_target[x] && users[x].empty()) { act[x] = 0; ch = true; }
         if (ch) { vector<int> no; for (int x : ord) if (act[x]) no.push_back(x); ord.swap(no); rebuild_pos(); rebuild_users(); }
     }
-    return check_state("build");
+    return activeOrd.empty() ? true : check_state("build");
 }
 
 // spares: values w not in the set, derivable in one step from the set, that give some value v of the
 // set a new recipe (v = w op y). Scored by how hot the helped values are.
+static bool spareLog = true;
 static vector<u64> make_spares(const vector<u64>& setv, const vector<int>& hotw, int K, double randFrac) {
     // setv: starts + active values; hotw[i]: weight of setv[i] (0 = none)
     unordered_set<u64> S(setv.begin(), setv.end());
@@ -396,101 +496,61 @@ static vector<u64> make_spares(const vector<u64>& setv, const vector<int>& hotw,
     vector<u64> rest; for (int i = nTop; i < (int)cand.size(); i++) rest.push_back(cand[i].second);
     shuffle(rest.begin(), rest.end(), rng);
     for (u64 w : rest) { if ((int)out.size() >= K) break; out.push_back(w); }
-    fprintf(stderr, "  spares: %zu candidates, took %zu\n", cand.size(), out.size());
+    if (spareLog) fprintf(stderr, "  spares: %zu candidates, took %zu\n", cand.size(), out.size());
     return out;
 }
 
-// ---------------------------------------------------------------- main
-int main(int argc, char** argv) {
-    double secs = 60, roundSecs = 20, T0 = 3.0, T1 = 0.05, randFrac = 0.3; int cycles = 4, dragp = 25, recp = 40, nspare = 120, remat = 0, logl = 1;
-    u64 seed = 1; int debug = 0;
-    for (int i = 1; i < argc; i++) {
-        string a = argv[i];
-        auto nx = [&]() { return string(argv[++i]); };
-        if (a == "--secs") secs = stod(nx()); else if (a == "--round") roundSecs = stod(nx());
-        else if (a == "--seed") seed = stoull(nx()); else if (a == "--spares") nspare = stoi(nx());
-        else if (a == "--lambda") LAMBDA = stod(nx()); else if (a == "--T0") T0 = stod(nx()); else if (a == "--T1") T1 = stod(nx());
-        else if (a == "--cycles") cycles = stoi(nx()); else if (a == "--dragp") dragp = stoi(nx()); else if (a == "--recp") recp = stoi(nx());
-        else if (a == "--remat") remat = stoi(nx()); else if (a == "--nreg") NREG = stoi(nx()); else if (a == "--log") logl = stoi(nx());
-        else if (a == "--base") BASE = stod(nx()); else if (a == "--randfrac") randFrac = stod(nx()); else if (a == "--debug") debug = stoi(nx());
-    }
-    C = NREG - 1;
-    rng.seed(seed * 0x9E3779B97F4A7C15ULL + 777);
-    int k, nt, n;
-    if (!(cin >> LIM >> k >> nt >> Lt)) return 1;
-    startv.resize(k); for (auto& x : startv) cin >> x;
-    targetv.resize(nt); for (auto& x : targetv) cin >> x;
-    cin >> n;
-    vector<u64> curOrd; vector<array<u64, 3>> curRec; vector<char> curOp;
-    {
-        unordered_set<u64> seenv(startv.begin(), startv.end());
-        for (int i = 0; i < n; i++) {
-            u64 v, a, b; string op; cin >> v >> op >> a >> b;
-            if (seenv.count(v)) continue;     // repeats / starts dropped (first derivation kept)
-            seenv.insert(v);
-            curOrd.push_back(v); curRec.push_back({v, a, b}); curOp.push_back(op[0]);
+
+// quench after a compound move: move each changed node (new or re-wired) to its best position in its
+// window (up to 48 probes), quenchQ passes. recipe_undo restores everything if the move is rejected.
+static int quenchQ = 0;
+static Ev quench(Ev cur) {
+    vector<int> ch;
+    for (int x = K0; x < N; x++) if (act[x] && (!sv_act[x] || ridx[x] != sv_ridx[x])) ch.push_back(x);
+    for (int rep = 0; rep < quenchQ; rep++) for (int u : ch) {
+        if (!act[u]) continue;
+        int t = pos[u], lo = lo_of(u), hi = hi_of(u);
+        if (hi <= lo) continue;
+        int bestT = t; double bestE = cur.E;
+        int span = hi - lo + 1, st = max(1, span / 48);
+        for (int t2 = lo + rndi(st); t2 <= hi; t2 += st) {
+            if (t2 == t) continue;
+            shift(t, t2); Ev e = eval(); if (e.E < bestE) { bestE = e.E; bestT = t2; } shift(t2, t);
         }
+        if (bestT != t) shift(t, bestT);
+        cur = eval();
     }
-    wtab.assign(4096, 0.0);
-    for (int x = 0; x < (int)wtab.size(); x++) {
-        if (x > C) wtab[x] = 40.0 * (x - C) + 20.0 * (x - C) * (x - C);
-        else wtab[x] = pow(BASE, (double)(x - C)) * (x >= C - 6 ? 1.0 : 0.0);
-    }
-    double tStart = now_s();
-    // global best (M <= Lt)
-    struct Snap { int peak = 1 << 30, over = 1 << 30, npeak = 1 << 30, M = 0; double E = 1e300; vector<u64> o; vector<array<u64, 3>> r; vector<char> op; };
-    Snap gbest;
-    auto keyLess = [](int p1, int o1, int n1, double e1, int p2, int o2, int n2, double e2) {
-        if (p1 != p2) return p1 < p2; if (o1 != o2) return o1 < o2; if (n1 != n2) return n1 < n2; return e1 < e2; };
-    vector<u64> spares, clones;
-    int round = 0;
-    vector<int> hotNodesPrev;
-    while (now_s() - tStart < secs) {
-        // hot weights from the current state (needs a universe: on round 0 build without spares first)
-        if (!build_universe(curOrd, curRec, curOp, {}, {})) return 3;
-        Ev e0 = eval();
-        vector<u64> setv; vector<int> hotw;
-        {
-            vector<int> hot(N, 0);
-            for (int i = 0; i < M; i++) if (live[i] + 1 > NREG - 1) {     // at or above the cap (peak steps)
-                int sev = live[i] + 1 > NREG ? 3 : 1;
-                for (int x = 0; x < N; x++) {
-                    int s = x < K0 ? -1 : stp[x];
-                    if (s == -2) continue;
-                    if (s < i && lastu[x] > i) {
-                        hot[x] += sev;
-                        for (int w : users[x]) if (stp[w] > i) hot[w] += sev;    // late readers
-                    }
-                }
-            }
-            for (int x = 0; x < N; x++) { setv.push_back(val[x]); hotw.push_back(min(hot[x], 20)); }
-            if (remat > 0) {   // clones of the hottest non-start values
-                vector<pair<int, int>> hs; for (int x = K0; x < N; x++) if (hot[x] > 0 && !is_target[x]) hs.push_back({-hot[x] + rndi(3), x});
-                sort(hs.begin(), hs.end()); clones.clear();
-                for (int i = 0; i < (int)hs.size() && (int)clones.size() < remat; i++) clones.push_back(val[hs[i].second]);
-            }
-        }
-        if (logl) fprintf(stderr, "round %d t=%.1f: M=%d peak=%d over=%d npeak=%d\n", round, now_s() - tStart, M, e0.peak, e0.over, e0.npeak);
-        spares = nspare > 0 ? make_spares(setv, hotw, nspare, randFrac) : vector<u64>();
-        if (!build_universe(curOrd, curRec, curOp, spares, clones)) return 3;
-        vector<int> multi;
+    return eval();
+}
+
+// ---------------------------------------------------------------- annealer (order + recipe + implied set)
+struct SAParams { double secs = 1; double T0 = 3, T1 = 0.05; int cycles = 2; double lam0 = 0, lam1 = 0; int dragp = 25, recp = 40, debug = 0; u64 maxIt = 0; bool stopOnFit = true; int drift = -1; };
+struct SAStats { u64 it = 0, acc = 0, nrec = 0, nrecOk = 0, nact = 0, ncomp = 0, ncompOk = 0, ncompAcc = 0; };
+static SAStats sast;
+static bool keyLess(int p1, int o1, int n1, double e1, int p2, int o2, int n2, double e2) {
+    if (p1 != p2) return p1 < p2; if (o1 != o2) return o1 < o2; if (n1 != n2) return n1 < n2; return e1 < e2; }
+// Runs from the current state. Leaves the state at the best state with M <= Lt (if any) and returns it.
+static bool sa_run(const SAParams& P, Ev& bestOut) {
         Ev cur = eval();
         Ev best = cur; vector<int> best_ord = ord, best_ridx = ridx; vector<char> best_act = act; bool bestValid = (M <= Lt);
         if (!bestValid) best.E = 1e300;
-        double rEnd = min(now_s() + roundSecs, tStart + secs), rT0 = now_s();
-        u64 it = 0, acc = 0, nrec = 0, nrecOk = 0, nact = 0;
+        bool improved = false; int startPeak = bestValid ? cur.peak : 1 << 30, startOver = bestValid ? cur.over : 1 << 30;
+        double rT0 = now_s(), rEnd = rT0 + P.secs;
+        double T0 = P.T0, T1 = P.T1, lam0 = P.lam0, lam1 = P.lam1; int cycles = P.cycles, dragp = P.dragp, recp = P.recp, debug = P.debug;
+        u64 it = 0, acc = 0, nrec = 0, nrecOk = 0, nact = 0, ncomp = 0, ncompOk = 0, ncompAcc = 0;
         vector<int> cand, hs;
         double T = T0;
         bool found = false;
         while (true) {
             if ((it & 1023) == 0) {
                 double tn = now_s();
-                if (tn >= rEnd) break;
-                double frac = (tn - rT0) / max(1e-9, rEnd - rT0);
+                if (tn >= rEnd || (P.maxIt && it >= P.maxIt)) break;
+                double frac = P.maxIt ? (double)it / P.maxIt : (tn - rT0) / max(1e-9, rEnd - rT0);
                 double cyc = fmod(frac * cycles, 1.0);
                 T = T0 * pow(T1 / T0, cyc);
-                if (bestValid && best.peak <= NREG) { found = true; break; }
-                if (debug && !check_state("loop")) return 5;
+                if (lam0 > 0) { LAMBDA = lam0 * pow(lam1 / lam0, cyc); cur = eval(); }
+                if (P.stopOnFit && bestValid && best.peak <= NREG) { found = true; break; }
+                if (debug && !check_state("loop")) exit(5);
             }
             it++;
             int mv = rndi(100);
@@ -561,6 +621,40 @@ int main(int argc, char** argv) {
             } else {
                 // recipe move
                 int nr = -1; int kind = rndi(10);
+                if (kind >= 7 && focus < 0) {
+                    int x = ord[rndi(M)];
+                    nrec++; ncomp++;
+                    save_state();
+                    if (!exchange(x)) { recipe_undo(); continue; }
+                    nrecOk++; ncompOk++;
+                    Ev ne = quenchQ ? quench(eval()) : eval();
+                    double dE = ne.E - cur.E;
+                    if (dE <= 0 || rndu() < exp(-dE / T)) { cur = ne; acc++; ncompAcc++; }
+                    else { recipe_undo(); eval(); continue; }
+                    goto accepted;
+                }
+                if (kind >= 7 && focus >= 0) {
+                    // compound: retire a value alive across the focus from its late readers (kind 7-8),
+                    // or from all its readers (kind 9: the value drops out if it is not a target)
+                    cand.clear();
+                    for (int x = 0; x < N; x++) {
+                        if (x >= K0 && !act[x]) continue;
+                        int s = x < K0 ? -1 : stp[x];
+                        if (s < focus && lastu[x] > focus) cand.push_back(x);
+                    }
+                    if (cand.empty()) continue;
+                    int x = cand[rndi((int)cand.size())];
+                    nrec++; ncomp++;
+                    save_state();
+                    bool okm = (kind == 9 || rndi(3) != 0) ? exchange(x) : retire(x, focus);
+                    if (!okm) { recipe_undo(); continue; }
+                    nrecOk++; ncompOk++;
+                    Ev ne = quenchQ ? quench(eval()) : eval();
+                    double dE = ne.E - cur.E;
+                    if (dE <= 0 || rndu() < exp(-dE / T)) { cur = ne; acc++; ncompAcc++; }
+                    else { recipe_undo(); eval(); continue; }
+                    goto accepted;
+                }
                 if (kind < 4 && focus >= 0) {
                     cand.clear();
                     for (int x = 0; x < N; x++) {
@@ -584,43 +678,426 @@ int main(int argc, char** argv) {
                 }
                 if (nr < 0) { int R = (int)alts[u].size(); nr = rndi(R - 1); if (nr >= ridx[u]) nr++; }
                 nrec++;
-                if (!recipe_switch(u, nr)) continue;
+                save_state();
+                if (!recipe_switch(u, nr)) { recipe_undo(); continue; }
                 nrecOk++;
                 Ev ne = eval();
                 double dE = ne.E - cur.E;
                 if (dE <= 0 || rndu() < exp(-dE / T)) { cur = ne; acc++; }
                 else { recipe_undo(); eval(); continue; }
             }
+            accepted:
             // accepted: best tracking (only M <= Lt)
             if (M <= Lt && (!bestValid || keyLess(cur.peak, cur.over, cur.npeak, cur.E, best.peak, best.over, best.npeak, best.E))) {
-                best = cur; best_ord = ord; best_ridx = ridx; best_act = act; bestValid = true;
+                best = cur; best_ord = ord; best_ridx = ridx; best_act = act; if (!bestValid || cur.peak < startPeak || (cur.peak == startPeak && cur.over < startOver)) improved = true; bestValid = true;
             }
         }
-        // round result: carry the end state if it respects the cap, else the round best
-        auto snapshot = [&](vector<u64>& o, vector<array<u64, 3>>& r, vector<char>& op) {
-            o.clear(); r.clear(); op.clear();
-            for (int x : ord) { const Rec& q = rec(x); o.push_back(val[x]); r.push_back({val[x], val[q.a], val[q.b]}); op.push_back(q.op); }
-        };
-        if (bestValid) {
-            vector<int> eo = ord, er = ridx; vector<char> ea = act; Ev ec = cur;
-            ord = best_ord; ridx = best_ridx; act = best_act; rebuild_pos(); rebuild_users();
-            Ev bchk = eval();
-            if (!check_state("best")) return 6;
-            if (keyLess(bchk.peak, bchk.over, bchk.npeak, bchk.E, gbest.peak, gbest.over, gbest.npeak, gbest.E)) {
-                gbest.peak = bchk.peak; gbest.over = bchk.over; gbest.npeak = bchk.npeak; gbest.E = bchk.E; gbest.M = M;
-                snapshot(gbest.o, gbest.r, gbest.op);
-                // clones: give them distinct identity in output (same value; the python side handles repeats)
-                fprintf(stderr, "  NEW BEST t=%.1f round %d: peak %d over %d npeak %d M %d (Lt %d)\n", now_s() - tStart, round, bchk.peak, bchk.over, bchk.npeak, M, Lt);
+        sast.it += it; sast.acc += acc; sast.nrec += nrec; sast.nrecOk += nrecOk; sast.nact += nact; sast.ncomp += ncomp; sast.ncompOk += ncompOk; sast.ncompAcc += ncompAcc;
+        (void)found;
+        if (!bestValid) return false;
+        // drift: end in the final state (plateau walk across rounds) when it is close to the best
+        // (only when the run did not improve on its start, so the caller's best tracking stays exact)
+        if (P.drift >= 0 && !improved && M <= Lt && cur.peak == best.peak && cur.over <= best.over + P.drift) { bestOut = eval(); return true; }
+        ord = best_ord; ridx = best_ridx; act = best_act; rebuild_pos(); rebuild_users();
+        bestOut = eval();
+        return true;
+}
+
+// ---------------------------------------------------------------- set walk: inject + exact collapse
+// rho[x] bit j (j = node - K0): x stays derivable when node j is removed (least fixed point over the
+// recipes of the present nodes; the bit-parallel removability of Ross Wade's "Theorem 5" as used in
+// xinzex's notebook, own implementation).
+static const int RW = 8;   // up to 512 computed nodes
+typedef array<u64, RW> Bits;
+static vector<Bits> rho;
+static vector<char> present;
+static void compute_rho(const vector<int>& sweepOrd) {
+    int m = N - K0;
+    Bits all; for (int w = 0; w < RW; w++) { int rem = m - w * 64; all[w] = rem >= 64 ? ~0ULL : (rem > 0 ? ((1ULL << rem) - 1) : 0ULL); }
+    rho.assign(N, Bits{});
+    for (int i = 0; i < K0; i++) rho[i] = all;
+    for (bool ch = true; ch;) {
+        ch = false;
+        for (int c : sweepOrd) {
+            if (!present[c]) continue;
+            int bc = c - K0;
+            for (const Rec& r : alts[c]) {
+                if (!present[r.a] || !present[r.b]) continue;
+                for (int w = 0; w < RW; w++) {
+                    u64 nw = rho[r.a][w] & rho[r.b][w];
+                    if (w == (bc >> 6)) nw &= ~(1ULL << (bc & 63));
+                    if (nw & ~rho[c][w]) { rho[c][w] |= nw; ch = true; }
+                }
             }
-            // next round starts from: end state if valid and not much worse, else best
-            if (ec.E < 1e299 && (int)eo.size() <= Lt && rndi(2)) { ord = eo; ridx = er; act = ea; rebuild_pos(); rebuild_users(); eval(); }
-            snapshot(curOrd, curRec, curOp);
         }
-        if (logl) fprintf(stderr, "  round %d done: it=%llu acc=%llu rec %llu/%llu act-moves %llu  best peak %d over %d np %d\n", round,
-                          (unsigned long long)it, (unsigned long long)acc, (unsigned long long)nrecOk, (unsigned long long)nrec, (unsigned long long)nact,
-                          best.peak, best.over, best.npeak);
-        round++;
-        if (found || (gbest.peak <= NREG)) break;
+    }
+}
+static vector<int> removable_list(const vector<int>& sweepOrd) {
+    compute_rho(sweepOrd);
+    Bits ok; for (int w = 0; w < RW; w++) ok[w] = ~0ULL;
+    int m = N - K0;
+    for (int c = K0; c < N; c++) {
+        if (!present[c]) continue;
+        int bc = c - K0;
+        // every present node must stay derivable; c itself is excused
+        for (int w = 0; w < RW; w++) { u64 x = rho[c][w]; if (w == (bc >> 6)) x |= (1ULL << (bc & 63)); ok[w] &= x; }
+    }
+    vector<int> out;
+    for (int c = K0; c < N; c++) {
+        int bc = c - K0;
+        if (bc >= m || !present[c] || is_target[c]) continue;
+        if ((ok[bc >> 6] >> (bc & 63)) & 1ULL) out.push_back(c);
+    }
+    return out;
+}
+static bool all_derivable(const vector<int>& sweepOrd) {
+    compute_rho(sweepOrd);
+    for (int c = K0; c < N; c++) if (present[c]) { bool any = false; for (int w = 0; w < RW; w++) if (rho[c][w]) any = true; if (!any) return false; }
+    return true;
+}
+
+// warm order for the present set: greedy topological order by priority; keeps a node's current recipe
+// when its operands are already placed, otherwise a random placed recipe.
+static bool warm_order(const vector<double>& prio) {
+    vector<char> placed(N, 0);
+    for (int i = 0; i < K0; i++) placed[i] = 1;
+    vector<int> left; for (int c = K0; c < N; c++) if (present[c]) left.push_back(c);
+    ord.clear();
+    vector<int> opts;
+    while (!left.empty()) {
+        int bi = -1; double bp = 1e300;
+        for (int j = 0; j < (int)left.size(); j++) {
+            int c = left[j];
+            if (prio[c] >= bp) continue;
+            bool rd = false;
+            for (const Rec& r : alts[c]) if (placed[r.a] && placed[r.b] && present[r.a] && present[r.b]) { rd = true; break; }
+            if (rd) { bi = j; bp = prio[c]; }
+        }
+        if (bi < 0) return false;
+        int c = left[bi]; left[bi] = left.back(); left.pop_back();
+        const Rec& cr = rec(c);
+        if (!(placed[cr.a] && placed[cr.b] && present[cr.a] && present[cr.b])) {
+            opts.clear();
+            for (int r = 0; r < (int)alts[c].size(); r++) { const Rec& q = alts[c][r]; if (placed[q.a] && placed[q.b] && present[q.a] && present[q.b]) opts.push_back(r); }
+            ridx[c] = opts[rndi((int)opts.size())];
+        }
+        placed[c] = 1; ord.push_back(c);
+    }
+    for (int c = 0; c < N; c++) act[c] = (c >= K0 && present[c]) ? 1 : 0;
+    rebuild_pos(); rebuild_users();
+    // prune nodes without readers (cannot happen after a full collapse, but be safe)
+    for (bool ch = true; ch;) {
+        ch = false;
+        for (int x : ord) if (!is_target[x] && users[x].empty()) { act[x] = 0; present[x] = 0; ch = true; }
+        if (ch) { vector<int> no; for (int x : ord) if (act[x]) no.push_back(x); ord.swap(no); rebuild_pos(); rebuild_users(); }
+    }
+    return true;
+}
+
+// demand-driven order ("nothing is computed until something needs it"): targets in the order of
+// prio (plus noise), each computed by a depth-first walk over recipes; a recipe whose operands are
+// already computed is preferred, then the current recipe, then fewer missing operands. Operands that
+// need more work are computed first (Sethi-Ullman flavour, by a cheap size estimate).
+static vector<char> dd_done, dd_prog;
+static vector<int> dd_ord;
+static int dd_budget;
+static bool dd_compute(int v, int depth) {
+    if (v < K0 || dd_done[v]) return true;
+    if (dd_prog[v] || depth > 400 || --dd_budget < 0) return false;
+    dd_prog[v] = 1;
+    // candidate recipes ranked
+    vector<pair<double, int>> rk;
+    for (int r = 0; r < (int)alts[v].size(); r++) {
+        const Rec& q = alts[v][r];
+        if (!present[q.a] || !present[q.b]) continue;
+        if ((q.a >= K0 && dd_prog[q.a]) || (q.b >= K0 && dd_prog[q.b])) continue;
+        int miss = (q.a >= K0 && !dd_done[q.a]) + (q.b >= K0 && q.b != q.a && !dd_done[q.b]);
+        double sc = miss * 10 + (r == ridx[v] ? -3 : 0) + rndu() * 4;
+        rk.push_back({sc, r});
+    }
+    sort(rk.begin(), rk.end());
+    for (auto& pr : rk) {
+        const Rec& q = alts[v][pr.second];
+        size_t mark = dd_ord.size();
+        int x = q.a, y = q.b;
+        if (rndi(2)) swap(x, y);
+        bool ok = dd_compute(x, depth + 1) && dd_compute(y, depth + 1);
+        if (ok) { ridx[v] = pr.second; dd_prog[v] = 0; dd_done[v] = 1; dd_ord.push_back(v); return true; }
+        // roll back what this attempt computed
+        for (size_t i = mark; i < dd_ord.size(); i++) dd_done[dd_ord[i]] = 0;
+        dd_ord.resize(mark);
+    }
+    dd_prog[v] = 0;
+    return false;
+}
+static bool demand_order(const vector<double>& prio, double noise) {
+    dd_done.assign(N, 0); dd_prog.assign(N, 0); dd_ord.clear(); dd_budget = 200000;
+    vector<pair<double, int>> tg;
+    for (int c = K0; c < N; c++) if (present[c] && is_target[c]) tg.push_back({prio[c] + noise * rndu(), c});
+    sort(tg.begin(), tg.end());
+    for (auto& t : tg) if (!dd_compute(t.second, 0)) return false;
+    ord = dd_ord;
+    for (int c = 0; c < N; c++) act[c] = 0;
+    for (int x : ord) act[x] = 1;
+    rebuild_pos(); rebuild_users();
+    return true;
+}
+
+// hotness of the current scheduled state, by node: values alive across steps at or above the cap,
+// and their readers after such a step.
+static vector<int> hotness() {
+    vector<int> hot(N, 0);
+    for (int i = 0; i < M; i++) if (live[i] + 1 >= NREG) {
+        int sev = live[i] + 1 > NREG ? 3 : 1;
+        for (int x = 0; x < N; x++) {
+            int s = x < K0 ? -1 : stp[x];
+            if (s == -2) continue;
+            if (s < i && lastu[x] > i) { hot[x] += sev; for (int w : users[x]) if (stp[w] > i) hot[w] += sev; }
+        }
+    }
+    return hot;
+}
+
+static void snapshot(vector<u64>& o, vector<array<u64, 3>>& r, vector<char>& op) {
+    o.clear(); r.clear(); op.clear();
+    for (int x : ord) { const Rec& q = rec(x); o.push_back(val[x]); r.push_back({val[x], val[q.a], val[q.b]}); op.push_back(q.op); }
+}
+static u64 set_hash(const vector<u64>& o) {
+    vector<u64> v = o; sort(v.begin(), v.end()); u64 h = 1469598103934665603ULL;
+    for (u64 x : v) { h ^= x + 0x9E3779B97F4A7C15ULL + (h << 6) + (h >> 2); h *= 1099511628211ULL; }
+    return h;
+}
+
+// ---------------------------------------------------------------- main
+int main(int argc, char** argv) {
+    double secs = 60, roundSecs = 20, randFrac = 0.3; int nspare = 120, remat = 0, logl = 1;
+    u64 seed = 1; string mode = "walk", setsPath, refPath; int nStarts = 6, chain = 0;
+    SAParams SP; SP.secs = 20; SP.cycles = 4; SP.T0 = 3; SP.T1 = 0.05;
+    double evalSecs = 0.6, firstSecs = 20, Tw = 20; int kmax = 6, evalCycles = 2; double hotBias = 4, injBias = 0.3;
+    for (int i = 1; i < argc; i++) {
+        string a = argv[i];
+        auto nx = [&]() { return string(argv[++i]); };
+        if (a == "--secs") secs = stod(nx()); else if (a == "--round") roundSecs = stod(nx());
+        else if (a == "--seed") seed = stoull(nx()); else if (a == "--spares") nspare = stoi(nx());
+        else if (a == "--lambda") LAMBDA = stod(nx()); else if (a == "--T0") SP.T0 = stod(nx()); else if (a == "--T1") SP.T1 = stod(nx());
+        else if (a == "--cycles") SP.cycles = stoi(nx()); else if (a == "--dragp") SP.dragp = stoi(nx()); else if (a == "--recp") SP.recp = stoi(nx());
+        else if (a == "--remat") remat = stoi(nx()); else if (a == "--nreg") NREG = stoi(nx()); else if (a == "--log") logl = stoi(nx());
+        else if (a == "--lam0") SP.lam0 = stod(nx()); else if (a == "--lam1") SP.lam1 = stod(nx()); else if (a == "--keeppos") keepPosP = stoi(nx());
+        else if (a == "--base") BASE = stod(nx()); else if (a == "--randfrac") randFrac = stod(nx()); else if (a == "--debug") SP.debug = stoi(nx());
+        else if (a == "--mode") mode = nx(); else if (a == "--eval") evalSecs = stod(nx()); else if (a == "--first") firstSecs = stod(nx());
+        else if (a == "--Tw") Tw = stod(nx()); else if (a == "--kmax") kmax = stoi(nx()); else if (a == "--evalcycles") evalCycles = stoi(nx());
+        else if (a == "--ref") refPath = nx(); else if (a == "--chain") chain = stoi(nx());
+        else if (a == "--sets") setsPath = nx(); else if (a == "--starts") nStarts = stoi(nx());
+        else if (a == "--hotbias") hotBias = stod(nx()); else if (a == "--injbias") injBias = stod(nx());
+        else if (a == "--drift") SP.drift = stoi(nx());
+        else if (a == "--quench") quenchQ = stoi(nx());
+    }
+    C = NREG - 1;
+    rng.seed(seed * 0x9E3779B97F4A7C15ULL + 777);
+    int k, nt, n;
+    if (!(cin >> LIM >> k >> nt >> Lt)) return 1;
+    startv.resize(k); for (auto& x : startv) cin >> x;
+    targetv.resize(nt); for (auto& x : targetv) cin >> x;
+    cin >> n;
+    vector<u64> curOrd; vector<array<u64, 3>> curRec; vector<char> curOp;
+    {
+        unordered_set<u64> seenv(startv.begin(), startv.end());
+        for (int i = 0; i < n; i++) {
+            u64 v, a, b; string op; cin >> v >> op >> a >> b;
+            if (seenv.count(v)) continue;     // repeats / starts dropped (first derivation kept)
+            seenv.insert(v);
+            curOrd.push_back(v); curRec.push_back({v, a, b}); curOp.push_back(op[0]);
+        }
+    }
+    wtab.assign(4096, 0.0);
+    for (int x = 0; x < (int)wtab.size(); x++) {
+        if (x > C) wtab[x] = 40.0 * (x - C) + 20.0 * (x - C) * (x - C);
+        else wtab[x] = pow(BASE, (double)(x - C)) * (x >= C - 6 ? 1.0 : 0.0);
+    }
+    double tStart = now_s();
+    unordered_set<u64> inputSet(curOrd.begin(), curOrd.end());
+    struct Snap { int peak = 1 << 30, over = 1 << 30, npeak = 1 << 30, M = 0; double E = 1e300; vector<u64> o; vector<array<u64, 3>> r; vector<char> op; };
+    Snap gbest;
+    auto take_best = [&](const Ev& e, const char* tag) {
+        if (keyLess(e.peak, e.over, e.npeak, e.E, gbest.peak, gbest.over, gbest.npeak, gbest.E)) {
+            gbest.peak = e.peak; gbest.over = e.over; gbest.npeak = e.npeak; gbest.E = e.E; gbest.M = M;
+            snapshot(gbest.o, gbest.r, gbest.op);
+            int same = 0; for (int x : ord) if (inputSet.count(val[x])) same++;
+            fprintf(stderr, "  NEW BEST t=%.1f %s: peak %d over %d npeak %d M %d (Lt %d) shared-with-input %d\n", now_s() - tStart, tag, e.peak, e.over, e.npeak, M, Lt, same);
+        }
+    };
+    auto shared = [&]() { int same = 0; for (int x : ord) if (inputSet.count(val[x])) same++; return same; };
+
+    if (mode == "batch") {
+        // score value sets from a file (tw_dump format: "id tag n v1 .. vn", values in a valid order)
+        ifstream fin(setsPath);
+        unordered_map<u64, double> chainPos; unordered_map<u64, pair<char, pair<u64, u64>>> chainRec;
+        if (!refPath.empty()) {   // reference schedule ("v op a b" lines) for the chain warm start
+            ifstream rf(refPath); u64 v, a, b; string op; int t = 0;
+            while (rf >> v >> op >> a >> b) { chainPos[v] = t++; chainRec[v] = {op[0], {a, b}}; }
+        }
+        string line; int idx = 0; Ev bestE; bestE.E = 1e300; bestE.peak = 1 << 30; bestE.over = 1 << 30; bestE.npeak = 1 << 30;
+        while (getline(fin, line) && now_s() - tStart < secs) {
+            istringstream is(line); string id, tag; int nv; if (!(is >> id >> tag >> nv)) continue;
+            vector<u64> vs(nv); for (auto& x : vs) is >> x;
+            if (!build_universe({}, {}, {}, vs, {})) return 3;
+            present.assign(N, 1);
+            vector<double> prio(N, 1e9); for (int i = 0; i < nv; i++) { auto it = vidx.find(vs[i]); if (it != vidx.end()) prio[it->second] = i; }
+            // starts: the given order (Kahn by prio) and demand-driven orders; keep the best by energy, then anneal
+            LAMBDA = 1000;
+            vector<int> bo, br; vector<char> ba; double bE = 1e300; int bM = 0;
+            // chain warm start: positions of the previous set's best schedule; new values just before
+            // their first possible reader
+            vector<double> cprio(N, 1e9);
+            if (!chainPos.empty()) {
+                for (int c = K0; c < N; c++) { auto it = chainPos.find(val[c]); if (it != chainPos.end()) cprio[c] = it->second; }
+                for (int c = K0; c < N; c++) if (cprio[c] >= 1e9) {
+                    double mn = 1e9;
+                    for (auto& pr : readUse[c]) if (cprio[pr.first] < 1e9) mn = min(mn, cprio[pr.first]);
+                    cprio[c] = mn < 1e9 ? mn - 0.5 : 1e8;
+                }
+                // recipes: keep the previous recipe when its operands exist
+                for (int c = K0; c < N; c++) { auto it = chainRec.find(val[c]); if (it == chainRec.end()) continue;
+                    for (int r = 0; r < (int)alts[c].size(); r++) { const Rec& q = alts[c][r];
+                        if (q.op == it->second.first && ((val[q.a] == it->second.second.first && val[q.b] == it->second.second.second) ||
+                            (val[q.b] == it->second.second.first && val[q.a] == it->second.second.second))) { ridx[c] = r; break; } } }
+            }
+            for (int st = (chainPos.empty() ? 0 : -1); st < nStarts; st++) {
+                bool okc = st == -1 ? warm_order(cprio) : st == 0 ? warm_order(prio) : demand_order(prio, st == 1 ? 0.0 : (double)nv * 0.3);
+                if (!okc) continue;
+                Ev e0 = eval();
+                if (e0.E < bE) { bE = e0.E; bo = ord; br = ridx; ba = act; bM = M; }
+            }
+            if (bE >= 1e300) { printf("SET %d %s FAIL\n", idx++, tag.c_str()); continue; }
+            ord = bo; ridx = br; act = ba; rebuild_pos(); rebuild_users(); (void)bM;
+            Ev e; SAParams P = SP; P.secs = evalSecs; P.cycles = evalCycles; P.lam0 = 0;
+            bool ok = sa_run(P, e);
+            int cnt = M;
+            printf("SET %d %s n %d M %d peak %d over %d npeak %d E %.2f\n", idx, tag.c_str(), nv, cnt, ok ? e.peak : -1, ok ? e.over : -1, ok ? e.npeak : -1, ok ? e.E : -1.0);
+            fflush(stdout);
+            if (ok && M <= Lt) take_best(e, tag.c_str());
+            if (ok && chain) { chainPos.clear(); chainRec.clear(); for (int x : ord) { chainPos[val[x]] = pos[x]; const Rec& q = rec(x); chainRec[val[x]] = {q.op, {val[q.a], val[q.b]}}; } }
+            idx++;
+            if (gbest.peak <= NREG) break;
+        }
+    } else if (mode == "super") {
+        int round = 0;
+        vector<u64> spares, clones;
+        while (now_s() - tStart < secs) {
+            if (!build_universe(curOrd, curRec, curOp, {}, {})) return 3;
+            Ev e0 = eval();
+            vector<int> hot = hotness();
+            vector<u64> setv; vector<int> hotw;
+            for (int x = 0; x < N; x++) { setv.push_back(val[x]); hotw.push_back(min(hot[x], 20)); }
+            if (remat > 0) {
+                vector<pair<int, int>> hs; for (int x = K0; x < N; x++) if (hot[x] > 0 && !is_target[x]) hs.push_back({-hot[x] + rndi(3), x});
+                sort(hs.begin(), hs.end()); clones.clear();
+                for (int i = 0; i < (int)hs.size() && (int)clones.size() < remat; i++) clones.push_back(val[hs[i].second]);
+            }
+            if (logl) fprintf(stderr, "round %d t=%.1f: M=%d peak=%d over=%d npeak=%d\n", round, now_s() - tStart, M, e0.peak, e0.over, e0.npeak);
+            spares = nspare > 0 ? make_spares(setv, hotw, nspare, randFrac) : vector<u64>();
+            if (!build_universe(curOrd, curRec, curOp, spares, clones)) return 3;
+            SAParams P = SP; P.secs = min(roundSecs, secs - (now_s() - tStart));
+            Ev b;
+            if (sa_run(P, b)) { take_best(b, "super"); snapshot(curOrd, curRec, curOp); }
+            if (logl) fprintf(stderr, "  round %d done: best peak %d over %d np %d M %d shared %d | it %llu rec %llu/%llu comp %llu/%llu/%llu\n", round, b.peak, b.over, b.npeak, M, shared(),
+                              (unsigned long long)sast.it, (unsigned long long)sast.nrecOk, (unsigned long long)sast.nrec, (unsigned long long)sast.ncomp, (unsigned long long)sast.ncompOk, (unsigned long long)sast.ncompAcc);
+            round++;
+            if (gbest.peak <= NREG) break;
+        }
+    } else {
+        // ---- set walk
+        spareLog = false;
+        if (!build_universe(curOrd, curRec, curOp, {}, {})) return 3;
+        SAParams P0 = SP; P0.secs = firstSecs; P0.cycles = max(2, SP.cycles);
+        Ev curE;
+        if (!sa_run(P0, curE)) return 4;
+        take_best(curE, "first");
+        snapshot(curOrd, curRec, curOp);
+        fprintf(stderr, "walk start: peak %d over %d npeak %d E %.2f M %d\n", curE.peak, curE.over, curE.npeak, curE.E, M);
+        unordered_map<u64, double> seen;
+        seen[set_hash(curOrd)] = curE.E;
+        u64 nprop = 0, nrej_len = 0, nrej_same = 0, nrej_seen = 0, nevals = 0, nacc = 0, nfail = 0;
+        double lastLog = now_s();
+        while (now_s() - tStart < secs && gbest.peak > NREG) {
+            // current state universe (no spares) for hotness and candidates
+            if (!build_universe(curOrd, curRec, curOp, {}, {})) return 3;
+            eval();
+            vector<int> hot = hotness();
+            unordered_map<u64, int> hotByVal; for (int x = 0; x < N; x++) if (hot[x]) hotByVal[val[x]] = hot[x];
+            unordered_map<u64, double> prioByVal; for (int x = K0; x < N; x++) prioByVal[val[x]] = pos[x];
+            vector<u64> setv; vector<int> hotw;
+            for (int x = 0; x < N; x++) { setv.push_back(val[x]); hotw.push_back(min(hot[x], 20)); }
+            // injection candidates (scored by hotness of the helped values)
+            int kk = 1 + (int)(-log(1.0 - rndu() * 0.999) * (kmax / 3.0)); kk = min(kk, kmax);
+            vector<u64> inj = make_spares(setv, hotw, kk, randFrac);
+            nprop++;
+            if (inj.empty()) { nfail++; continue; }
+            if (!build_universe(curOrd, curRec, curOp, inj, {})) return 3;
+            present.assign(N, 1);   // set + injected
+            vector<int> sweep = ord; { vector<char> inO(N, 0); for (int x : ord) inO[x] = 1; for (int c = K0; c < N; c++) if (!inO[c]) sweep.push_back(c); }
+            // injected values sit after their operands in the sweep (they are derivable from the set)
+            int nInit = 0; for (int c = K0; c < N; c++) nInit++;
+            vector<char> isInj(N, 0); for (u64 w : inj) { auto it = vidx.find(w); if (it != vidx.end()) isInj[it->second] = 1; }
+            // collapse: remove removable values one at a time, biased to hot ones, away from injected ones
+            int cnt = nInit;
+            while (true) {
+                vector<int> R = removable_list(sweep);
+                if (SP.debug >= 2) fprintf(stderr, "dbg collapse cnt %d removable %zu (inj %zu)\n", cnt, R.size(), inj.size());
+                if (R.empty()) break;
+                double tot = 0; vector<double> wv(R.size());
+                for (size_t i = 0; i < R.size(); i++) {
+                    int c = R[i]; auto it = hotByVal.find(val[c]);
+                    double w = 1.0 + hotBias * (it != hotByVal.end() ? min(it->second, 10) : 0);
+                    if (isInj[c]) w *= injBias;
+                    wv[i] = w; tot += w;
+                }
+                double r = rndu() * tot; size_t pick = 0;
+                for (; pick + 1 < R.size(); pick++) { r -= wv[pick]; if (r <= 0) break; }
+                present[R[pick]] = 0; cnt--;
+            }
+            if (cnt > Lt) { nrej_len++; continue; }
+            // new set
+            vector<u64> nv; for (int c = K0; c < N; c++) if (present[c]) nv.push_back(val[c]);
+            u64 h = set_hash(nv);
+            if (h == set_hash(curOrd)) { nrej_same++; continue; }
+            // warm order: old position for kept values, new values just before their first possible reader
+            vector<double> prio(N, 1e9);
+            for (int c = K0; c < N; c++) { auto it = prioByVal.find(val[c]); if (it != prioByVal.end()) prio[c] = it->second; }
+            for (int c = K0; c < N; c++) if (present[c] && prio[c] >= 1e9) {
+                double mn = 1e9;
+                for (auto& pr : readUse[c]) if (present[pr.first] && prio[pr.first] < 1e9) mn = min(mn, prio[pr.first]);
+                prio[c] = mn < 1e9 ? mn - 0.5 : 1e8;
+            }
+            if (!warm_order(prio)) { nfail++; continue; }
+            if (SP.debug && !check_state("warm")) return 7;
+            double cachedE = 0; bool wasSeen = false;
+            { auto it = seen.find(h); if (it != seen.end()) { wasSeen = true; cachedE = it->second; } }
+            Ev ne; bool ok;
+            if (wasSeen && rndi(4) != 0) { nrej_seen++; ne.E = cachedE; ok = false; }
+            else {
+                SAParams P = SP; P.secs = evalSecs; P.cycles = evalCycles; P.lam0 = 0; double sv = LAMBDA; LAMBDA = 1000;
+                ok = sa_run(P, ne); LAMBDA = sv; nevals++;
+                if (ok) { seen[h] = min(ne.E, wasSeen ? cachedE : 1e300); }
+            }
+            if (ok) {
+                if (ne.peak <= NREG) { take_best(ne, "walk"); break; }
+                bool accept = ne.E <= curE.E || rndu() < exp(-(ne.E - curE.E) / Tw);
+                if (accept) {
+                    nacc++; curE = ne; snapshot(curOrd, curRec, curOp);
+                    take_best(ne, "walk");
+                }
+            }
+            if (logl && now_s() - lastLog > 30) {
+                lastLog = now_s();
+                fprintf(stderr, "[%.0fs] prop %llu evals %llu acc %llu rej(len %llu same %llu seen %llu fail %llu) | cur peak %d over %d np %d E %.1f shared %d | best peak %d over %d np %d\n",
+                        now_s() - tStart, (unsigned long long)nprop, (unsigned long long)nevals, (unsigned long long)nacc, (unsigned long long)nrej_len,
+                        (unsigned long long)nrej_same, (unsigned long long)nrej_seen, (unsigned long long)nfail, curE.peak, curE.over, curE.npeak, curE.E,
+                        (int)count_if(curOrd.begin(), curOrd.end(), [&](u64 v) { return inputSet.count(v) > 0; }), gbest.peak, gbest.over, gbest.npeak);
+            }
+        }
+        fprintf(stderr, "walk end: prop %llu evals %llu acc %llu rej(len %llu same %llu seen %llu fail %llu)\n", (unsigned long long)nprop, (unsigned long long)nevals,
+                (unsigned long long)nacc, (unsigned long long)nrej_len, (unsigned long long)nrej_same, (unsigned long long)nrej_seen, (unsigned long long)nfail);
     }
     printf("RESULT %d %d %d %d %.4f\n", gbest.peak, gbest.M, gbest.over, gbest.npeak, gbest.E);
     for (size_t i = 0; i < gbest.o.size(); i++) printf("%llu %c %llu %llu\n", (unsigned long long)gbest.o[i], gbest.op[i], (unsigned long long)gbest.r[i][1], (unsigned long long)gbest.r[i][2]);

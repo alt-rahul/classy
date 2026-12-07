@@ -246,6 +246,22 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   and profile key `demote_resid` -0.5 (profiles `tasks`, `tasks_local`) put those puzzles last in `conv_pure`
   (164 of 301 today; they still run when the queue empties). Re-measure hits per CPU-h by residual group after
   ~100 CPU-h of `conv_pure`.
+- Round 12 think verdict (Fable, `research/round12/think/NOTES.md`): KILL for a 2,000-instruction lever from first
+  principles; nothing shorter found. Independent puzzles obey L = T b / log2(5T) within ~2% (7.2 bits per
+  instruction; frontier at 70-74% of a counting bound); targets are uniform random (no planted structure). The walk
+  never touches the shared layer (96 of 139 non-target values rigid on scored_0010; Jaccard to start 0.70-0.78 all
+  run), while 41% of public wins replace >= 10 shared values. Basin hopping by single knock-outs (e8/tw_bh.cpp),
+  colder schedules, shorter cycles, recomputation / register relaxation, small-constant layer, alternative arithmetic
+  forms: all killed. Compute law (Su-YongAn): gain ~ CPU^0.24, so +2,000 needs ~280k CPU-h against our ~36k; a 2x
+  engine is worth 1.18x. Only routes to 2,000 by that arithmetic: a team merger before 21 Jan or 100k+ CPU-h.
+  PROMISING (allocation): random-like programs of length >= 200 (132 puzzles, 29.6k instructions, 23.8% of score)
+  get 2.3% of goodpjw's public runs with no lower per-run win rate, and catch up 3x slower; our `skip_classes`
+  removed exactly them. Applied (7 Dec ~16:10 UTC): `kaggle/queues.py` reserved queue `big_rand` (profile key
+  `big_rand` {min_len 200, share 0.3, engine tw_anneal, secs 1800} in `tasks` / `tasks_local`; 32 tasks = 16
+  CPU-h per CPU kernel) and portfolio source `bigrand` (TPU part D, share 0.3, P cut to 0.5, cycled up to 6 seeds).
+  Kill test: < 0.005 merged per CPU-h after 100 CPU-h. Fixed on the way: TPU part D ('zrand') had been empty since
+  'rand' joined skip_classes. Side output: think/variants/equal_length_variants.json (11 validated equal-length
+  programs). Next from this verdict: a shared-layer turnover proxy as a gate for engine variants, then tw_rex on it.
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.

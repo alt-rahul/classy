@@ -1,6 +1,6 @@
 import numpy as np, json, sys, collections
-NF = 27
-FN = ['bl','bl_rel','nrel','k_sub','k_add','k_div','k_mul','k_sq','nTrel','nTd','nD1','lst','U','mxK','avK','mnD','ctz','dnear','nDiv','nSt','nM','cost','ncand','mxB','mnB','nT1','avI']
+NF = 28
+FN = ['bl','bl_rel','nrel','k_sub','k_add','k_div','k_mul','k_sq','nTrel','nTd','nD1','lst','U','mxK','avK','mnD','ctz','dnear','nDiv','nSt','nM','cost','ncand','mxB','mnB','nT1','avI','cnt']
 def load(name):
     X = np.fromfile('data/%s.feat' % name, dtype=np.float32).reshape(-1, 3 + NF)
     meta = json.load(open('data/%s.meta.json' % name))

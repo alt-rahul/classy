@@ -1,0 +1,58 @@
+# round 12 regwall: landing value sets that are shorter than the store but do not fit 48 registers
+
+(work in progress; results at the bottom)
+
+## Sources and licences
+- viktorbarbarich dataset `santa-2026-value-graph-lns-programs` (Kaggle API: CC0, v105, 7 Dec 13:07): best_programs.csv,
+  rescheduled_programs.csv. Scanned: 0 programs shorter than our store (all valid at 48).
+- viktorbarbarich notebook `two-free-points-fit-it-into-48-registers` (v110, Apache 2.0 by Kaggle default): still only the
+  two CHALLENGE sets (scored_0450 258, scored_0774 258); 0774 is landed (store 258). Same 0450 set as
+  `research/round9/regwall/sets/scored_0450_258_vb.json`.
+- zhurunda dataset `santa-2026-register-wall-audit` (Kaggle API: CC0, v19): best_programs.csv / submission.csv; 0 programs
+  shorter than our store.
+- xinzex notebook `santa-2026-cross-cone-cascade-lb-125-061` (Apache 2.0): read in full (cell 9, t5_sva_demo.cpp). Idea used
+  (own implementation, not compiled from theirs): exact bit-parallel removability (Ross Wade "Theorem 5": rho[x] bit j = x
+  stays derivable without j, least fixed point) for collapse after injecting spare values.
+- Notebooks read for known cases (Apache 2.0): jinusun register-wall atlas (scored_0129 255-sets, since landed by ozertuu),
+  joeqrq "The Register Wall", avazaku "Live Range Compactor" (scored_0470 239, scored_0129 255 at 49, scored_0051 260 at 51;
+  0051 and 0129 graphs never released and both now equal the store), georgymamarin, vijaikm (no sets).
+- Our own: research/round9/regwall (fit48, sets, walk results: 0774 and 0470 stalled at 49 x 4 steps).
+
+## Known open cases (store at 7 Dec 14:40)
+| puzzle | set | store | need before |
+|---|---|---|---|
+| scored_0450 | 258 (viktorbarbarich CHALLENGE) | 259 | 50 (fit48: 14 steps, excess 39) |
+| scored_0470 | 239 (store program minus the repeat of 63814) | 240 | 49 (fit48: 5 steps) |
+| scored_0774 | 258 (viktorbarbarich) | 258 (landed by xinzex/viktor) | positive control |
+
+## Tools (this folder)
+- `land48.cpp` / `land48_bin`: order + recipe annealer (fit48 core) with modes
+  - `--mode super`: superset annealing (spare values inactive; a recipe switch activates them; values without readers drop
+    out; length cap Lt with penalty) - exploratory;
+  - `--mode walk`: set walk, inject + exact collapse (removability) + warm-start annealing;
+  - `--mode batch --sets FILE`: score many value sets (tw_dump format), chained warm start (--chain 1, --ref FILE) plus
+    demand-driven cold starts;
+  - `--remat R`: clones of the R hottest values (rematerialisation; only useful for sets 2+ shorter than the store).
+- `land.py`: wrapper (input from steps / program / store), register allocation with repeat-aware instances, validation with
+  src/validate.py, writes found/<pid>.json.
+- `batch.py`: score a tw_dump file of sets.
+- `twalk.py`: register-guided walk: tw_dump trajectory (registers relaxed to 64) -> batch scoring -> move to the best set.
+- `scan_csv.py`: find programs in a public CSV that are shorter than the store but fail only at 48 registers.
+
+## Fleet recipe: a "landing" step for walk output (not applied; kaggle/ is outside this folder)
+Today triwalk drops every shorter set that its own scheduler cannot fit: `onState()` in
+kaggle/engines/tri/triwalk.cpp (about line 572) does `if (c < best) { if (schedule(out, 3, 60000)) {...} }` and a failed
+schedule is lost. Proposed change, three small parts:
+1. triwalk.cpp: keep a small wall bank. In `onState()`, when `c < best` and `schedule(...)` fails, store
+   `{c, orderedSet()}` (dedupe by a hash of the value set, keep at most 8, smallest c first). At the end of the run, next to the
+   R/V blocks, print one line per bank entry: `W <pid> <c> <n> v1 .. vn` (values in the walk's order; starts excluded).
+2. kaggle/runner.py: in `parse_elf`, collect `W` lines and write them to the kernel output as `walls.txt` in the tw_dump
+   line format that land.py reads: `<pid> w<c> <n> v1 .. vn`.
+3. Local landing job (CPU, nice 15), per wall line, cheapest first:
+   - triage: `python3 research/round12/regwall/batch.py <pid> walls_<pid>.txt --eval 0.6 --lt <c>` (about 1 CPU-s per set) and keep sets
+     at 49 registers with small overflow;
+   - land: `nice -n 15 python3 research/round12/regwall/land.py <pid> --values walls_<pid>.txt --lt <c> --secs 600
+     --round 30 --spares 300 --lam 200 --extra "--mode super --T0 20 --drift 2 --quench 1"`;
+   - only when c <= store - 2: add `--lt <store-1> --remat 6` (each clone costs one instruction);
+   - land.py validates with src/validate.py at 48 registers and writes found/<pid>.json only if strictly shorter
+     than the store.

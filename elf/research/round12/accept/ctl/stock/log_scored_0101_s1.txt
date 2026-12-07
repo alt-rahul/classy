@@ -4,3 +4,13 @@ BEST 120 t 29.5177 dist0 76 maxC 130 accSinceBest 18563 pUp 0.00325763 from 0 ex
 BEST 119 t 29.6635 dist0 75 maxC 123 accSinceBest 423 pUp 0.00322844 from 0 exH 0 exLen 0 distB 11 ctx swap w=67661660 prune=1
 BEST 118 t 30.0912 dist0 74 maxC 124 accSinceBest 1604 pUp 0.0031447 from 0 exH 0 exLen 0 distB 18 ctx swap w=306333 prune=1
 BEST 117 t 30.4974 dist0 76 maxC 124 accSinceBest 1935 pUp 0.00306711 from 0 exH 0 exLen 0 distB 30 ctx swap w=1288947 prune=1
+BEST 116 t 49.9281 dist0 79 maxC 127 accSinceBest 106745 pUp 0.000928815 from 0 exH 0 exLen 0 distB 68 ctx rb f=3 g=2 add=2 rem=3 prune=0 deep=0 X=6336954357 new: 949 6333231216
+BEST 115 t 52.9724 dist0 78 maxC 122 accSinceBest 13784 pUp 0.000770227 from 0 exH 0 exLen 0 distB 37 ctx swap w=4033497 prune=1
+BEST 114 t 53.3948 dist0 77 maxC 121 accSinceBest 1595 pUp 0.000750562 from 0 exH 0 exLen 0 distB 10 ctx rb f=4 g=3 add=3 rem=4 prune=0 deep=1 X=6336954357 new: 949 6673584 6333231216
+BEST 113 t 58.6911 dist0 75 maxC 121 accSinceBest 26154 pUp 0.000541927 from 0 exH 0 exLen 0 distB 37 ctx swap w=4585780 prune=1
+scored_0101 prog 123 set 123 tri 125 cand 713 crit0 60 | prop/s 74081 U/s 73305 swap/s 4862 up/s 316 clos/s 448098(448098) rebuilds 571 sched 10 fail 0 rb 320652/12887/12887/1027 rbT 20.6 deep 4161/1964/1964 deepT 5.2 f 19626,6910,2049,288,47 back 0 schedT 0.00 -> scored_0101 123 -> 113 | prop 4445029 acc 323636 up 18991 restarts 0 rets 0 tabu 0 cpu 60.00
+STATQ 0 props 896362 ups 10306 excess: 0:58 1:2305 2:31396 3:83487 4:146183 5:174912 6:166328 7:125139 8:81228 9:41156 10:22420 11:12063 12:5384 13:2451 14:987 15:432 16:248 17:172 18:13
+STATQ 1 props 1120005 ups 5525 excess: 0:41507 1:132256 2:206729 3:203884 4:173441 5:137729 6:99772 7:69073 8:35298 9:14271 10:3878 11:1522 12:449 13:196
+STATQ 2 props 1129835 ups 2155 excess: 0:10004 1:69626 2:250181 3:415731 4:273174 5:92104 6:16184 7:2024 8:553 9:88 10:166
+STATQ 3 props 1298827 ups 1005 excess: 0:65507 1:226397 2:622648 3:277634 4:90045 5:14937 6:1414 7:245
+STATEX ret: 1:127/150 2:47/671 3:27/3246 4:22/7820 5:18/14399 6:17/10919 7:7/202651 8:3/51840 9:1/85891 10:1/263387 11:1/75524 16:1/1334 18:1/1455808 prod: open: 4:1

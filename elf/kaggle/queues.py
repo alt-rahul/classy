@@ -197,11 +197,27 @@ def build_tasks(cfg, s, st, P, busy_k, busy_lid, budget_s, rng=None):
     cap = budget_s * workers * float(cfg.get('overfill', 1.2))
     max_tasks = int(cfg.get('max_tasks', 400)); minlen = int(cfg.get('min_len', 20))
     fam = families()
+    busy0 = set(busy_k)
     busy_k = set(busy_k) | skipped(cfg, st, P, fam)
     tasks, used, fresh_used, taken_k = [], 0.0, [], set(busy_k)
 
     def secs_of(e):
         return float(E[e].get('secs', 600))
+
+    # 0. round 12 think: random-like programs of >= big_rand.min_len get a fixed share of the kernel even though their
+    # class is skipped (the public gives them ~1/10 of their score share and they catch up 3x slower;
+    # research/round12/think). Long runs: large programs do not descend in 60 s.
+    br = cfg.get('big_rand') or {}
+    if float(br.get('share', 0)) > 0 and br.get('engine') in E:
+        cov0 = s.get('cov2', {})
+        bq = [k for k in st if k in P and k not in busy0 and st[k]['len'] >= int(br.get('min_len', 200))
+              and pclass(P[k], fam.get(k)) == 'rand']
+        bq.sort(key=lambda k: (int(cov0.get(k, 0.0) // 1800), -st[k]['len'], k))
+        bcap, bsecs = cap * float(br['share']), float(br.get('secs', secs_of(br['engine'])))
+        while bq and used < bcap and len(tasks) < max_tasks:
+            k = bq.pop(0)
+            tasks.append({'k': k, 'q': 'big_rand', 'e': br['engine'], 'secs': bsecs}); used += bsecs
+            taken_k.add(k); busy_k.add(k)
 
     # 1. fresh: newest change first, fresh_runs distinct engines each (Thompson ranked), at most fresh_share of capacity
     farms = [e for e, q in arms if q == 'fresh']
@@ -279,7 +295,9 @@ def build_portfolio(cfg, s, st, P, busy_k, busy_lid, budget_s, workers, rng=None
     rng = rng or random.Random()
     E = {e['name']: e for e in cfg['engines']}
     Z = zscores(); fam = families()
+    busy0 = set(busy_k)
     busy_k = set(busy_k) | skipped(cfg, st, P, fam)
+    skipset = busy_k - busy0
     minlen = int(cfg.get('min_len', 20)); maxex = float(cfg.get('lin_rel', 0.08))
     cap = budget_s * workers * float(cfg.get('overfill', 1.15))
     tasks, fresh_used, covered = [], [], set(busy_k)
@@ -320,6 +338,17 @@ def build_portfolio(cfg, s, st, P, busy_k, busy_lid, budget_s, workers, rng=None
             elif src == 'lin':
                 while pool and used < budget:
                     r = pool.pop(0); add(r['k'], 'lin', r['lid']); lineages[r['lid']] = None
+            elif src == 'bigrand':   # round 12 think: random-like programs >= min_len, even when 'rand' is skipped
+                seq = sorted((k for k in st if k in P and k not in busy0 and st[k]['len'] >= int(part.get('min_len', 200))
+                              and pclass(P[k], fam.get(k)) == 'rand'), key=lambda k: (-st[k]['len'], k))
+                seq = [k for k in seq if k not in covered or k not in busy0 and k in skipset]
+                rounds = 0   # cycle with new seeds (independent runs) until the part's budget is used
+                while seq and used < budget and rounds < int(part.get('rounds', 6)):
+                    for k in seq:
+                        if used >= budget: break
+                        add(k, 'big_rand')
+                    rounds += 1
+                covered.update(seq)
             elif src in ('z', 'zpure', 'zrand'):   # zpure: pure structured only, longest first (z does not predict there)
                 if src == 'z': seq = byz
                 elif src == 'zpure': seq = sorted((k for k in byz if pclass(P[k], fam.get(k)) == 'pure'), key=lambda k: (-st[k]['len'], k))

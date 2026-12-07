@@ -1,0 +1,6 @@
+BEST 105 t 4.61362 dist0 51 maxC 120 accSinceBest 37536 ctx rb f=2 g=1 add=1 rem=2 prune=1 deep=0 X=2477 new: 2479
+BEST 104 t 6.84778 dist0 47 maxC 119 accSinceBest 17256 ctx swap w=984 prune=3
+BEST 103 t 17.055 dist0 60 maxC 117 accSinceBest 73612 ctx swap w=176 prune=1
+BEST 102 t 21.3907 dist0 63 maxC 113 accSinceBest 30878 ctx swap w=4209 prune=1
+BEST 101 t 45.0418 dist0 62 maxC 112 accSinceBest 180659 ctx rb f=3 g=2 add=2 rem=3 prune=0 deep=0 X=719360044 new: 143872000 719360000
+scored_0785 prog 106 set 106 tri 109 cand 642 crit0 46 | prop/s 89957 U/s 89211 swap/s 6799 up/s 391 clos/s 497457(497457) accGG 8390,10153,979,0 accG 8390,11132,0,0 rebuilds 1914 sched 5 fail 0 rb 394828/19522/19522/1003 rbT 15.8 deep 0/0/0 deepT 0.0 f 21262,7033,857,55,3 back 0 schedT 0.00 -> scored_0785 106 -> 101

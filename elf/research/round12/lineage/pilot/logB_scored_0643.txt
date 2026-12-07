@@ -1,0 +1,4 @@
+LAND cyc 0 cost 121 ex 1 J 0.746 Jprev 0.000 Jall 0.000 E maxEx 2 t 0.4 LIN
+LAND cyc 0 cost 121 ex 1 J 0.651 Jprev 0.716 Jall 0.716 E maxEx 2 t 1.5 LIN
+LAND cyc 0 cost 121 ex 1 J 0.674 Jprev 0.833 Jall 0.833 E maxEx 2 t 1.8 LIN
+scored_0643 prog 120 set 120 tri 125 cand 812 crit0 39 | prop/s 113987 U/s 110868 swap/s 3775 up/s 1 clos/s 473100(473100) rebuilds 7 sched 4 fail 0 rb 478743/9879/9879/12 rbT 16.7 deep 3121/992/992 deepT 2.2 f 22777,3928,3931,11,0 back 0 schedT 0.00 -> scored_0643 120 -> 120 dumps 0 dumps1 0 lands 0 lins 3 acc 236527 cpu 60.00

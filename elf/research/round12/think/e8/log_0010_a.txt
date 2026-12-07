@@ -1,0 +1,22 @@
+BH step 1 victim 458262388425 dead -1 kicks 770 bottom 99 tmin -1 rej base+0 J 1 t 3.00209
+BH step 2 victim 1991539 dead -1 kicks 2278 bottom 99 tmin -1 rej base+0 J 1 t 6.00471
+BH step 3 victim 30415173633 dead 0.171136 kicks 44 bottom 2 tmin 0.195899 rej base+0 J 1 t 9.00597
+BH step 4 victim 643334183 dead -1 kicks 1907 bottom 99 tmin -1 rej base+0 J 1 t 12.0096
+BH step 5 victim 121660694532 dead 0.0236998 kicks 17 bottom 2 tmin 0.0237118 rej base+0 J 1 t 15.0112
+BH step 6 victim 834404435351 dead -1 kicks 1022 bottom 99 tmin -1 rej base+0 J 1 t 18.0131
+BH step 7 victim 16731 dead -1 kicks 2485 bottom 99 tmin -1 rej base+0 J 1 t 21.0158
+BH step 8 victim 40277080 dead 1.64708 kicks 747 bottom 2 tmin 1.65469 rej base+0 J 1 t 24.0178
+BH step 9 victim 256 dead -1 kicks 2550 bottom 99 tmin -1 rej base+0 J 1 t 27.021
+BH step 10 victim 683633590101 dead 1.69268 kicks 933 bottom 2 tmin 1.89794 rej base+0 J 1 t 30.0223
+BH step 11 victim 272 dead 0.387003 kicks 335 bottom 1 tmin 0.393485 rej base+0 J 1 t 33.0253
+BH step 12 victim 1575 dead -1 kicks 3121 bottom 99 tmin -1 rej base+0 J 1 t 36.0272
+BH step 13 victim 2153175 dead 1.84491 kicks 1527 bottom 2 tmin 1.84925 rej base+0 J 1 t 39.0283
+BH step 14 victim 20868715950 dead 0.307865 kicks 67 bottom 1 tmin 0.308255 rej base+0 J 1 t 42.0302
+BH step 15 victim 652179234025 dead 0.18117 kicks 61 bottom 1 tmin 0.181184 rej base+0 J 1 t 45.0319
+BH step 16 victim 4616931 dead -1 kicks 3308 bottom 99 tmin -1 rej base+0 J 1 t 48.0336
+BH step 17 victim 16776192 dead -1 kicks 1002 bottom 99 tmin -1 rej base+0 J 1 t 51.0356
+BH step 18 victim 378465743147 dead 0.0843732 kicks 32 bottom 1 tmin 0.0843909 rej base+0 J 1 t 54.0378
+BH step 19 victim 206989899264 dead 0.0419536 kicks 18 bottom 1 tmin 0.0600262 rej base+0 J 1 t 57.0395
+BH step 20 victim 641843833128 dead 0.00784546 kicks 6 bottom 1 tmin 0.0643218 rej base+0 J 1 t 60.0413
+BHSUM steps 20 acc 0 hist 1:6 2:5 99:9 finalJ 1 base+0
+scored_0010 prog 170 set 170 tri 177 cand 1038 crit0 103 | prop/s 84982 U/s 84938 swap/s 6631 up/s 389 clos/s 514646(514646) rebuilds 160 sched 1 fail 0 rb 19029/727/727/73 rbT 2.6 deep 435/99/99 deepT 0.9 f 1533,708,202,33,4 back 0 schedT 0.00 -> scored_0010 170 -> 170

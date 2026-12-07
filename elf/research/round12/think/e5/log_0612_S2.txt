@@ -1,0 +1,13 @@
+  t 0.0 pUp 0.00100 cost 256 best 256 cand 1741 tri 268
+  t 5.0 pUp 0.00078 cost 257 best 256 cand 1761 tri 271
+  t 10.0 pUp 0.00061 cost 257 best 256 cand 1741 tri 268
+  t 15.0 pUp 0.00047 cost 258 best 256 cand 1781 tri 270
+  t 20.0 pUp 0.00037 cost 258 best 256 cand 1781 tri 276
+  t 25.0 pUp 0.00029 cost 258 best 256 cand 1766 tri 271
+  t 30.0 pUp 0.00022 cost 258 best 256 cand 1792 tri 272
+  t 35.0 pUp 0.00017 cost 258 best 256 cand 1777 tri 273
+  t 40.0 pUp 0.00014 cost 258 best 256 cand 1784 tri 271
+  t 45.0 pUp 0.00011 cost 258 best 256 cand 1774 tri 270
+  t 50.0 pUp 0.00008 cost 258 best 256 cand 1773 tri 272
+  t 55.0 pUp 0.00006 cost 258 best 256 cand 1791 tri 273
+scored_0612 prog 256 set 256 tri 268 cand 1741 crit0 183 | prop/s 18348 U/s 18264 swap/s 994 up/s 5 clos/s 104795(104795) rebuilds 11 sched 8 fail 7 rb 80758/608/608/11 rbT 41.6 deep 5071/286/286 deepT 14.3 f 6595,3931,4235,2802,1715 back 7 schedT 0.02 -> scored_0612 256 -> 256

@@ -1,0 +1,6 @@
+scored_0749 prog 89 set 89 tri 96 cand 589 crit0 33 | prop/s 145398 U/s 137108 swap/s 9067 up/s 60 clos/s 669255(669255) rebuilds 147 sched 1 fail 0 rb 624652/20900/20900/458 rbT 9.0 deep 158/128/128 deepT 0.2 f 20245,334,59,0,0 back 0 schedT 0.00 -> scored_0749 89 -> 89 | prop 8724144 acc 568581 up 3614 restarts 0 rets 0 tabu 0 cpu 60.00
+STATQ 0 props 2261190 ups 3614 excess: 0:22018 1:258001 2:1981171
+STATQ 1 props 2204541 ups 0 excess: 2:2204541
+STATQ 2 props 2083922 ups 0 excess: 2:2083922
+STATQ 3 props 2174491 ups 0 excess: 2:2174491
+STATEX ret: 1:95/32 2:212/4795 prod: open: 2:1

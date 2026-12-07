@@ -582,6 +582,8 @@ struct Engine {
     ll lahcL = 0; int lahcH = 0, lahcP = 0; vector<int> lahc;   // --lahc L: late acceptance over L proposals, history starts at cost + lahcH
     ll rsN = 0; int rsMode = 0, rsK = 1; ll snapGap = 2000, lastSnapAcc = -(1LL << 60); vector<vector<u64>> snaps;   // --rs N: restart after N proposals without a new best
     double retEvery = 0;               // --ret S: return to the best set every S seconds
+    double z0 = 1;                     // --z0 z: at cost <= best the scheduled up-move probability is multiplied by z (sticky best level)
+    ll lvl0Since = 0;                  // stats: proposal index when the walk last arrived at the best level
     ll tabuT = 0, stTabu = 0; static const int TB = 16; vector<u64> tabK; vector<ll> tabP;   // --tabu T: no re-adding for T proposals
     inline void tabPut(u64 v) { size_t i = hsh(v) >> (64 - TB); tabK[i] = v; tabP[i] = stProp; }
     inline bool tabHit(u64 v) const { size_t i = hsh(v) >> (64 - TB); return tabK[i] == v && stProp - tabP[i] < tabuT; }
@@ -593,7 +595,7 @@ struct Engine {
     ll hq[4][64] = {}, exRet[64] = {}, exProd[64] = {}, exOpen[64] = {}, exLenRet[64] = {}, upsQ[4] = {};
     inline void trackCost() { int c = cost(); if (c == lastC) return; lastC = c; int e = c - best;
         if (!inEx) { if (e > 0) { inEx = true; exStart = stProp; exMax = e; } }
-        else { if (e > exMax) exMax = e; if (e <= 0) { exRet[min(exMax, 63)]++; exLenRet[min(exMax, 63)] += stProp - exStart; inEx = false; } } }
+        else { if (e > exMax) exMax = e; if (e <= 0) { exRet[min(exMax, 63)]++; exLenRet[min(exMax, 63)] += stProp - exStart; inEx = false; lvl0Since = stProp; } } }
     void onState() {
         int c = cost();
         if (c < best) {
@@ -601,9 +603,9 @@ struct Engine {
             if (!schedule(out, 3, 60000)) { cerr << "REGFAIL " << c << " t " << now() - tStart << "\n"; return; }
             { int d0 = 0; for (int i = 0; i < nal; i++) if (!S0.count(val[al[i]])) d0++;
               int dB = 0; { unordered_set<u64> B(bestSet.begin(), bestSet.end()); for (int i = 0; i < nal; i++) if (!isS[al[i]] && !B.count(val[al[i]])) dB++; }
-              cerr << "BEST " << c << " t " << now() - tStart << " dist0 " << d0 << " maxC " << maxC << " accSinceBest " << nAcc - nAccBest << " pUp " << pUpNow << " from " << lastC - best << " exH " << (inEx ? exMax : 0) << " exLen " << (inEx ? stProp - exStart : 0) << " distB " << dB << " ctx " << ctx << "\n"; maxC = c; nAccBest = nAcc; }
+              cerr << "BEST " << c << " t " << now() - tStart << " dist0 " << d0 << " maxC " << maxC << " accSinceBest " << nAcc - nAccBest << " pUp " << pUpNow << " from " << lastC - best << " exH " << (inEx ? exMax : 0) << " exLen " << (inEx ? stProp - exStart : 0) << " distB " << dB << " dwell " << (inEx ? -1 : stProp - lvl0Since) << " ctx " << ctx << "\n"; maxC = c; nAccBest = nAcc; }
             { best = c; bestProg = out; bestSet = orderedSet(); stDown++; feasSet = bestSet; }
-            if (inEx) exProd[min(exMax, 63)]++; inEx = false; lastC = c; lastBestProp = stProp; snaps.clear(); lastSnapAcc = -(1LL << 60);
+            if (inEx) exProd[min(exMax, 63)]++; inEx = false; lastC = c; lastBestProp = stProp; lvl0Since = stProp; snaps.clear(); lastSnapAcc = -(1LL << 60);
         }
     }
     double pu0 = 0, pu1 = 0; int cycles = 1, trace = 0, chkEvery = 0, chkIters = 4000; ll stBack = 0;
@@ -652,7 +654,8 @@ struct Engine {
             bool upOK;
             if (thrD >= 0) upOK = cost() + 1 <= best + thrD && (thrP >= 1 || rng.u() < thrP);
             else if (lahcL) upOK = cost() + 1 <= ceilC && (!lahcP || rng.u() < pUpCur);
-            else { upOK = pu0 > 0 ? rng.u() < pUpCur : (cost() + 1 <= best + cap && rng.u() < pUp0); if (ccap >= 0 && cost() + 1 > best + ccap) upOK = false; }
+            else { double pz = pUpCur; if (z0 != 1 && cost() <= best) pz *= z0;
+                upOK = pu0 > 0 ? rng.u() < pz : (cost() + 1 <= best + cap && rng.u() < pUp0); if (ccap >= 0 && cost() + 1 > best + ccap) upOK = false; }
             if (U.empty() && !upOK) continue;
             zeroed.clear();
             int s = addLight(w); int u = -1;
@@ -677,7 +680,7 @@ struct Engine {
 };
 
 int main(int argc, char** argv) {
-    struct Xo { int ccap = -1; double pfloor = 0; int thrD = -1; double thrP = 1; ll lahcL = 0; int lahcH = 0, lahcP = 0; ll rsN = 0; int rsMode = 0, rsK = 1; ll snapGap = 2000; double retEvery = 0; ll tabuT = 0; int stat = 0; } X;
+    struct Xo { int ccap = -1; double pfloor = 0; int thrD = -1; double thrP = 1; ll lahcL = 0; int lahcH = 0, lahcP = 0; ll rsN = 0; int rsMode = 0, rsK = 1; ll snapGap = 2000; double retEvery = 0; ll tabuT = 0; int stat = 0; double z0 = 1; } X;
     double tper = 10, T = 0.25, reset = 5; u64 seed = 1; int cap = 2, verbose = 0, cycles = 1, trace = 0; double pu0 = 0, pu1 = 1e-5, big = 0, rbFrac = 0, deepP = 0;
     for (int i = 1; i < argc; i++) { string a = argv[i];
         if (a == "--time") tper = atof(argv[++i]); else if (a == "--seed") seed = atoll(argv[++i]); else if (a == "--T") T = atof(argv[++i]);
@@ -686,7 +689,7 @@ int main(int argc, char** argv) {
         else if (a == "--ccap") X.ccap = atoi(argv[++i]); else if (a == "--pfloor") X.pfloor = atof(argv[++i]); else if (a == "--thr") X.thrD = atoi(argv[++i]); else if (a == "--thrp") X.thrP = atof(argv[++i]);
         else if (a == "--lahc") X.lahcL = atoll(argv[++i]); else if (a == "--lahch") X.lahcH = atoi(argv[++i]); else if (a == "--lahcp") X.lahcP = atoi(argv[++i]);
         else if (a == "--rs") X.rsN = atoll(argv[++i]); else if (a == "--rsmode") X.rsMode = atoi(argv[++i]); else if (a == "--rsk") X.rsK = atoi(argv[++i]); else if (a == "--snapgap") X.snapGap = atoll(argv[++i]);
-        else if (a == "--ret") X.retEvery = atof(argv[++i]); else if (a == "--tabu") X.tabuT = atoll(argv[++i]); else if (a == "--stat") X.stat = 1;
+        else if (a == "--ret") X.retEvery = atof(argv[++i]); else if (a == "--tabu") X.tabuT = atoll(argv[++i]); else if (a == "--z0") X.z0 = atof(argv[++i]); else if (a == "--stat") X.stat = 1;
         else { cerr << "unknown flag " << a << "\n"; return 2; } }
     ios::sync_with_stdio(false);
     Puzzle p; u64 idx = 0;
@@ -699,7 +702,7 @@ int main(int argc, char** argv) {
         for (u64 t : p.targets) if (!seen.count(t)) bad = true;
         if (bad || S.size() + p.start.size() > MV - 8) { cerr << p.id << " skipped\n"; continue; }
         E->T = T; E->big = big; E->rbFrac = rbFrac; E->deepP = deepP; E->cap = cap; E->pu0 = pu0; E->pu1 = pu1; E->cycles = cycles; E->trace = trace;
-        E->ccap = X.ccap; E->pfloor = X.pfloor; E->thrD = X.thrD; E->thrP = X.thrP; E->lahcL = X.lahcL; E->lahcH = X.lahcH; E->lahcP = X.lahcP; E->rsN = X.rsN; E->rsMode = X.rsMode; E->rsK = X.rsK; E->snapGap = X.snapGap; E->retEvery = X.retEvery; E->tabuT = X.tabuT; E->stat = X.stat;
+        E->ccap = X.ccap; E->pfloor = X.pfloor; E->thrD = X.thrD; E->thrP = X.thrP; E->lahcL = X.lahcL; E->lahcH = X.lahcH; E->lahcP = X.lahcP; E->rsN = X.rsN; E->rsMode = X.rsMode; E->rsK = X.rsK; E->snapGap = X.snapGap; E->retEvery = X.retEvery; E->tabuT = X.tabuT; E->stat = X.stat; E->z0 = X.z0;
         E->best = p.prog.size(); E->bestProg = p.prog; E->bestSet = S;
         E->loadSet(S); E->S0.insert(S.begin(), S.end()); E->S0.insert(p.start.begin(), p.start.end()); E->S0.insert(1); E->tStart = now(); E->maxC = E->cost();
         if (!E->closureOK(-1)) { cerr << p.id << " closure-fail\n"; continue; }
