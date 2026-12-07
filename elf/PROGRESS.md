@@ -383,6 +383,15 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   kaggle/kapi.py OWNER is account-specific in the fleet code. New agents: `research/round12/scout/` (Opus: recent
   public engines and register-fitting tools, measured on the 20 Nov and bigctl controls) and `research/round13/`
   (Fable strategist: next 2-3 step-change bets, especially coherent added-group generators for large programs).
+- Teammate controller (8 Dec ~00:00 UTC, user-approved): new personal cloud environment "Elf teammate Kaggle"
+  (env_01QAKjtMxY3smSxUZpnrcJuo; hosts www.kaggle.com, storage.googleapis.com) holds only the teammate's Kaggle key,
+  and a second session (session_019wgmNAvmrQcYYVFopaoVNH, branch claude/teammate-fleet) runs the same fleet on the
+  teammate's account: `KAGGLE_OWNER=<teammate> FLEET_CONFIG=kaggle/fleet_config.teammate.json
+  FLEET_STATE=store/kaggle_state_teammate.json` (5 CPU slots, TPU slot, no local slots), plus the GPU test elf-g01.
+  It never submits. Programs flow both ways through git: `src/peer_sync_loop.sh <peer> <own> <session>` (hourly:
+  src/sync_peer.py re-validates and merges the peer branch's store/best.json, then commits and pushes our own);
+  running here for peer claude/teammate-fleet (log store/logs/peer_sync.log). Handoff: `TEAMMATE_SESSION.md`. One
+  environment = one Kaggle identity because the proxy overwrites the Authorization header for www.kaggle.com.
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.
