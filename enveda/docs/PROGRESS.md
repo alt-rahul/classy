@@ -274,3 +274,11 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Submit command: kaggle_submit.py --kernel casmi26-0527-nlc --version 1 --config nlc_c2_weak_tail.
   - No slots left today (5 used); the next window opens 12-08 00:00 UTC.
 - 12-08 candidates, more than 5, to be ranked once #7 to #11 read: va-nw + va-nw-ctl (pair), nlc, rrf-nw2, va-insert-r3, va-joint2 (h >= 1), E4 (h >= 2), T1 merge (c <= 0.001).
+- 10:03 UTC check: #7 to #11 still PENDING (#7 about 7 h). Next check 11:04.
+  - Kernels:
+    - va-nw-ctl v1 RUNNING since 09:38;
+    - va-nw ARM v1 stuck in the queue since 09:36, to be re-pushed at 10:05 if still queued;
+    - v2 of both (v5 limited to n_seeds >= 2, configs/va_score.yaml, casmi-db-va-compact) is set to push automatically after each v1.
+    - The bank waits until both VA-NW slugs reach v2 (or 16:00 UTC).
+    - VA-PC enumeration runs as 3 Kaggle CPU kernels (casmi-vapc-enum-0/1/2).
+  - GPU quota: 7.5 h of 30 h used this week.
