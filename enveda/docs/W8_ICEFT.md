@@ -137,6 +137,10 @@ and diffs against the swap v1 output (rank-1 / top-5 / any change, ICE score pai
   no NP output. Re-push NP-only (`np-push --only np`, NP deadline 4 h) armed behind W1's w1-glbank-cpu-p0 push line
   in logs/w1/bank_chain3.log (local wait, scratchpad np_after_w1.sh); CPU-limit retries every 300 s.
 - 21:20 UTC: list-level board-rule view added (section 8).
+- 21:48 UTC: coordinator GPU priority change (W5: the drug-like bank over-reads any added or strengthened scorer
+  vote; GL-ALL drug +0.049, NP flat). casmi26-iceft-bank DELETED while QUEUED (never ran), lease removed. Re-push
+  only when told (after swap-b and the DreaMS slot-5 arm): `python scripts/make_iceft.py bank-push --wait-slot
+  --wait --fetch --poll-s 300`. The NP-only CPU run is the decisive read for ICE-FT.
 
 ## 8. List-level view (board rule) on bank v1
 

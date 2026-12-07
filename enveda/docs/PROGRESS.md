@@ -792,3 +792,4 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Asked W8 to delete its QUEUED casmi26-iceft-bank (a drug read the bank over-reads), so swap-b is first in line.
   - GPU order: swap-b, then the DreaMS arm by verdict.
   - Expected swap-b board: swap (about 0.531) plus about +0.003 to +0.008, if arm b transfers like arm a.
+- 21:52 UTC W8: ICE-FT drop-in KILLED (pivot rule). W8's e160 step-6 replay reproduces the bank's e160 output on 400/400 lists. In it, even sign-flipping ICE moves the final-list MRR by only -0.0018, because ICE only reorders ranks 2-25 inside same-formula groups. So no fine-tuned ICE can reach +0.005 through e160. casmi26-iceft-bank deleted while QUEUED (never ran); the NP-only CPU re-push is cancelled.
