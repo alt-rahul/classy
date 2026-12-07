@@ -518,3 +518,10 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Kill: 0 or more than 20 fires on the run, or arm b bank precision under 0.65 (eval_arbiter_bank.py "swap_b_kill").
   - The bank default truth is now v1. 87 tests pass.
   - It goes to the board only after the bank v1 verdict.
+- 15:00 UTC W10 CONFIRMS the cell-16 sign bug with its own code on train.parquet:
+  - np-examples: 98 of 250 molecules are dual-mode. Truth outside the 3.0 ppm gate: shipped 32.7%, fixed 4.1%, no scale 4.1%.
+  - enveda-180: 56,047 dual-mode molecules. Outside: shipped 47.1%, fixed 0.1%.
+  - Median signed error: shipped -2.96 ppm, fixed +0.04 ppm.
+  - The instrument offset per spectrum is -1.7 to -1.9 ppm.
+  - DOUBLE DOWN: W10 builds swap-fix and fix-1-only (high GPU priority, right after the bank), then audits EVERY ppm / Da gate in the fork against the measured offset (candidate retrieval, formula, library precursor, ExtLib, analog, FC/NPX/NPF, GL/ICE filters). Any gate that loses more than about 2% of truths becomes a patch.
+  - Plan: swap-fix becomes 12-08 slot 4 if validated by 00:00 UTC.

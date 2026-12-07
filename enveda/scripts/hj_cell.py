@@ -204,8 +204,12 @@ def _hj_import(dirs, work):
     try:
         for name in ('gine_encoder', 'dreams_backbone', 'dreams_gine_model', 'forward_ms2_model'):
             m0 = _hj_sys.modules.get(name)
-            if m0 is not None and _hj_os.path.dirname(_hj_os.path.abspath(getattr(m0, '__file__', '') or '')) != code:
-                raise _HJFail(f'module name {name} already taken by {getattr(m0, "__file__", "?")}')
+            if m0 is not None:   # imported before (an earlier call): reuse only if it is the pinned source
+                f0 = getattr(m0, '__file__', '') or ''
+                if not (f0 and _hj_os.path.isfile(f0) and _hj_sha_file(f0) == _HJ_CODE_PINS[name + '.py']):
+                    raise _HJFail(f'module name {name} already taken by {f0 or "?"}')
+                mods[name] = m0
+                continue
             mods[name] = importlib.import_module(name)
     finally:
         while code in _hj_sys.path:

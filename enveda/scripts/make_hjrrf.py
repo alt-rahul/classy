@@ -193,13 +193,30 @@ from pathlib import Path
 import pandas as pd
 NB_T0 = time.time()
 test_p = sorted(Path('/kaggle/input').rglob('bank_test.parquet'), key=lambda p: len(str(p)))[0]
-cands = [p for n in ('submission_pre_rrf.csv', 'submission_pre_hj.csv', 'submission.csv')
-         for p in sorted(Path('/kaggle/input').rglob(n), key=lambda p: len(str(p))) if 'bank' in str(p)]
-lists_p = cands[0]
-sub = pd.read_csv(lists_p, dtype=str, keep_default_na=False)
-LISTS = {str(m): [t for t in str(s).split(';') if t] for m, s in zip(sub.molecule_id, sub.smiles)}
-LISTS = {m: c for m, c in LISTS.items() if 2 <= len(c) <= 25}
-print('bank test', test_p, 'lists', lists_p, len(LISTS), flush=True)
+# every stage's lists of the bank run (the harness reads submission_pre_rrf.csv first and replays the later
+# stages offline): candidates = the ordered union over the files, base_pos = position in that union
+_names = ('submission_pre_rrf.csv', 'bank_lists_final.csv', 'submission.csv', 'bank_lists_nlc.csv',
+          'bank_lists_fork.csv', 'submission_pre_nlc.csv', 'submission_pre_c2probe.csv', 'submission_pre_strat.csv',
+          'submission_pre_e160.csv', 'submission_pre_overlay.csv', 'submission_pre_hj.csv')
+LIST_FILES = []
+for _n in _names:
+    _h = [p for p in sorted(Path('/kaggle/input').rglob(_n), key=lambda p: len(str(p))) if 'bank' in str(p)]
+    if _h:
+        LIST_FILES.append(_h[0])
+assert LIST_FILES, 'no list file of the bank run under /kaggle/input'
+LISTS = {}
+for _p in LIST_FILES:
+    _sub = pd.read_csv(_p, dtype=str, keep_default_na=False)
+    if not {'molecule_id', 'smiles'} <= set(_sub.columns):
+        continue
+    for _m, _s in zip(_sub.molecule_id, _sub.smiles):
+        _cl = LISTS.setdefault(str(_m), [])
+        for _t in str(_s).split(';'):
+            if _t and _t not in _cl:
+                _cl.append(_t)
+LISTS = {m: c for m, c in LISTS.items() if len(c) >= 2}
+print('bank test', test_p, 'list files', [str(p) for p in LIST_FILES], len(LISTS), 'lists',
+      sum(map(len, LISTS.values())), 'candidates', flush=True)
 """
     c4 = """\
 import json as _j
@@ -388,9 +405,26 @@ def fetch(own: str, arm: str, tag: str) -> Path:
     (dest / f"{slug}.log.txt").write_text("\n".join(lines) + "\n")
     kc.say(f"fetched {n} files and {len(lines)} log lines into {dest.relative_to(ROOT)}")
     for line in lines:
-        if line.startswith(("[hj]", "[test]", "[c2", "[strat]")):
+        if line.startswith(("[hj]", "[hjbank]", "[test]", "[c2", "[strat]")):
             kc.say("  " + line[:1500])
+    if arm in BANKS:
+        add_mkey(dest)
     return dest
+
+
+def add_mkey(dest: Path) -> None:
+    """Bank scores: add the metric key (casmi.metric.mkeys: stereo-free InChIKey14) as column mkey to
+    hj_bank_scores.parquet and every hj_<col>.parquet, the key scripts/eval_bank_all.py load_ext reads first."""
+    import pandas as pd
+    from casmi.metric import mkeys
+    files = sorted(dest.glob("hj_*.parquet"))
+    smi = sorted({s for f in files for s in pd.read_parquet(f, columns=["smiles"]).smiles.astype(str) if s})
+    km = dict(zip(smi, mkeys(smi, n_jobs=4)))
+    for f in files:
+        df = pd.read_parquet(f)
+        df["mkey"] = [km.get(str(s)) for s in df.smiles]
+        df.to_parquet(f, index=False)
+    kc.say(f"mkey added to {len(files)} parquet files ({sum(v is None for v in km.values())} of {len(km)} SMILES unkeyed)")
 
 
 def _lists(p: Path) -> dict[str, list[str]]:

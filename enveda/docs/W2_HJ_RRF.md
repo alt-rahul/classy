@@ -1,0 +1,104 @@
+# W2: hukumjailer fold-honest scorers in k = 10 rank fusion (the "Need luck." recipe)
+
+Agent W2, 2026-12-07. Arm `casmi26-0527-swap-hjrrf` (and the conservative `-c`) = our 0.527 fork + sanpier's swap
+cell + one cell that reorders every non-library final list by
+`1/(10 + base_pos) + 1/(10 + r_dreams) + 1/(10 + r_fwd)`.
+Code: `scripts/hj_cell.py` (the cell), `scripts/make_hjrrf.py` (builder, push, fetch, check, bank scoring),
+`tests/test_hj_cell.py`. Third-party code was read as text only on this machine; it ran only inside our Kaggle
+kernels.
+
+## 0. Answer first
+
+(filled in below as the measurements land)
+
+## 1. Step 1: labelled evidence
+
+### 1.1 What hukumjailer published
+
+- `hukumjailer/casmi26-phase4-oof-meta-ranker` v7 (GPU, 46 min): output = the fitted stackers (CatBoost / LightGBM,
+  5 folds, with and without priors), `ablation_report.json`, `msagg_ref_pack.npz` and the module sources.
+  **The OOF candidate table itself (32,497 rows, 1,045 queries, per-channel scores + truth) is built in memory and
+  not written.** No earlier output, dataset or other kernel of the author holds it.
+- Their log (ablation report): pool = DreaMS-GINE top-40 of a +-15 ppm window over LOTUS / NPAtlas + fold
+  structures, 2 x 600 stratified queries of identity folds 0 and 1 (70 % documented NP, 30 % undocumented), each
+  channel fold-honest (fold-k model on fold-k queries). Truth in the 40-pool: 91.1 %. Single channels, MRR@25 over all
+  1,045 queries: GLACIER-ft 0.604, DreaMS-GINE 0.542, forward-MS2 0.318, MS-AGG library neighbour 0.298;
+  stack of 54 features 0.706 (0.667 without the 4 popularity priors).
+- Fold kernels (outputs read: configs, split audits, training results): DreaMS-GINE fold 0 val MRR@25 0.642 (2,000
+  identity-fold-0 queries, SWA), forward-MS2 fold 0 composite MRR 0.554 (neg NP 0.574, Na/K 0.476, pos NP 0.597).
+
+### 1.2 The pool, regenerated
+
+Our private CPU kernel `ograhulrajkumar/w2-hjpool-cpu` (slug outside `casmi*` so that `scripts/gpu_slots.py` does
+not count it) runs hukumjailer's phase-4 notebook v7 verbatim (cells 1-2, same data sources and the same six
+kernel sources) plus one patch cell that inserts, right after the OOF table is built, a dump of the table
+(`oof_pool.parquet`) and the query strata (`q_meta.json`) and returns before the stacker fits.
+Evaluation: `<scratchpad>/w2hj/code/eval_pool.py` (our code, data only).
+
+Base proxies (the pool has no public-pipeline position; these are the closest stand-ins it supports):
+- **B1**: OOF LightGBM lambdarank (5 folds by query) on every non-channel feature: the 4 priors, MS-AGG library
+  neighbours, MAGMa / MS2Analyzer physics, mass / formula, query context. No DreaMS, GLACIER or forward-MS2 input
+  (the 4 DreaMS-derived Tanimoto columns and `magma_glacier_rank_delta` excluded).
+- **B3**: B1 + stock GLACIER (the fork's base also carries stock GLACIER / ICEBERG and four jnliang scorers).
+- **B2**: priors only (in LOTUS / NPAtlas, then log references).
+List = base top 25 of the 40-pool; RRF ranks the channels inside that list (unscored at the median rank).
+
+(results: section 1.3)
+
+## 2. Eligibility (static reading of the trainers)
+
+| model (kernel, version read) | weights from | training data | NIST | code |
+|---|---|---|---|---|
+| forward-MS2 fold 0 / fold 1 (`casmi26-forward-ms2-alladduct-fold0` v4 / `-fold1` v3) | from scratch ("external_weights": NONE) | `train.parquet` rows of identity folds != k (dmitriigluzdov folds), np-examples panel keys excluded; NP keys from the LOTUS / NPAtlas knowledge table (sampling only) | regex `\bnist\b` over ingest_lib, mode, instrument, adduct asserted 0; compliance PASS | `train_forward_ms2.py` (24.7 KB) + `forward_ms2_model.py` + `gine_encoder.py` in the outputs; notebook public |
+| DreaMS-GINE fold 0 (`casmi26-dreams-gine-fold0` v2) | warm start from `casmi26-dreams-v2-isomer-hardened-dual-encoder` v1, itself from `casmi26-dreams-v1-multifp-dual-encoder` v3, itself from the official DreaMS SSL checkpoint (Zenodo 10997887, sha256 4b73da58..., via `ahmedberatozer/casmi26-dreams-ssl-readiness-v1`) | `train.parquet` (2,390,383 kept spectra; fold 0 = 55,107 molecules held out), panel keys excluded | regex over every string column; 0 rows removed; compliance PASS at every step | prepare + train scripts in every kernel of the chain; all public |
+| DreaMS-GINE fold 1 (`casmi26-dreams-gine-fold1` v4) | warm start from `casmi26-dreams-v3-fold1-isomer-hardened` v1, itself from the DreaMS SSL checkpoint | same, fold 1 held out | same | same |
+
+- `train.parquet` itself: no row of ours names NIST in any string column (checked: ingest_lib, instrument_type,
+  adduct_orig, collision_energy_orig(_units), ionization_mode: 0 matches; the 11 libraries are enveda-180,
+  pluskal_ms2, riken, gnps, massbank, mona, spectraverse, msdial, drug_plus, enveda-np-examples, masaryk). The
+  trainers' NIST filter is therefore vacuous but present. There is no provenance column that would let anyone drop
+  more rows; nothing beyond the competition file and the three dmitriigluzdov tables enters training.
+- DreaMS: host-approved model (KAGGLE_INTEL 5); code pinned to pluskal-lab/DreaMS commit dbec3a0b (MIT); weights
+  CC-BY-4.0, self-supervised on GeMS (unannotated MassIVE spectra). Its pretraining config lists a NIST20 / MoNA
+  probing set for validation metrics only (no gradient into the backbone); the host's DreaMS approval covers it.
+- The enveda-np-examples (the 250 "panel" structures) are excluded from every fit, so the NP bank is honest for
+  these models too.
+- Licence: the hukumjailer notebooks state none; public Kaggle notebooks are Apache 2.0 by Kaggle's default. Parts:
+  DreaMS code MIT, DreaMS weights CC-BY-4.0, GLACIER MIT. Data tables: dmitriigluzdov datasets "Other (specified in
+  description)" (LOTUS CC0, NPAtlas CC BY-NC).
+- Reproducibility: complete public training code for every link of both chains (5 trainers for DreaMS-GINE, 1 per
+  forward fold). For a final, the safe route is to re-run the two forward trainers (about 1.1 h each on a T4) and the
+  fold-1 DreaMS chain (SSL -> v3 -> GINE) under our account and mount our own outputs.
+
+**Verdict: eligible** (no NIST rows, nothing trained on NIST, public and complete training code, permissive
+licences), with the usual caveat that the weights are someone else's until we re-run the trainers.
+
+## 3. The cell (`scripts/hj_cell.py`)
+
+- Scoring: the four models are found under `/kaggle/input` by directory name (`dreams_gine_scorer`,
+  `dreams_gine_fold1_scorer`, `forward_ms2_fold0_scorer`, `forward_ms2_fold1_scorer`), accepted only when
+  `config.json` and every model source match pinned sha256; the sources are copied to `hj_code/` and imported.
+  Inference follows hukumjailer's `run_phase4_oof.py`: DreaMS score = mean over the molecule's spectra (at most 6,
+  highest base peak first) of cos(z_spec, z_mol) / temperature + fp_weight * fp agreement; forward score = mean of
+  0.5 (0.7 entropy + 0.3 cosine) on the fragment and neutral-loss grids. GPU if available (fp16 autocast), CPU
+  retry per model on error, CPU fallback when no GPU.
+- Fusion per list: z per model, family = mean z of its fold models, rank 1..m, unscored at (m + 1) / 2;
+  `s = 1/(K + pos) + W_dreams/(K + r_dreams) + W_fwd/(K + r_fwd)`, K = 10, W = 1 (step 1 decides).
+- Policies: `free` (the recipe; rank 1 can change) and `agree` (ranks 2-25 the same; rank 1 changes only when the
+  fused leader is first in both families).
+- Guards: library lists (library_max >= 0.825, from frozen_candidate_evidence + LIB_MAX) untouched; lists with
+  fewer than 2 or more than 25 candidates untouched; each family must cover >= 50 % of the eligible lists; every
+  rewritten list is asserted to be a permutation of its original and every other list byte-identical; any error,
+  missing model / spectra, the 1,800 s budget or the 8.6 h session guard leaves submission.csv as it was
+  (restored from an in-memory snapshot). The commit run lifts the library guard (the 12 smoke lists are all
+  library lists) and raises on failure, as W4's cell does.
+- Outputs: `submission_pre_hj.csv`, `submission_hj_free.csv`, `submission_hj_agree.csv`, `hj_scores.json`,
+  `hj_audit.json` (rank-1 changes of both policies, their base positions, coverage, timings).
+- Mount safety: the fork's one broad `final_model.pt` search (`_seed_folders`, cell 9) also matches the DreaMS-GINE
+  directories (they hold `config_used.json`), but it ranks `casmi26-scorer-train-v80` first and the fork mounts it,
+  so its choice is unchanged; every other lookup is path-qualified or hash-pinned. The check compares
+  `submission_pre_hj.csv` with the swap arm's output.
+
+## 4. Runs
+
+(filled in below)

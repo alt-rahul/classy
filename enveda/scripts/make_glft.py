@@ -36,11 +36,13 @@ Private kernels, GPU T4, internet off, the fork's Docker image. Never submits. G
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
 import re
 import sys
 import time
+import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -64,13 +66,17 @@ CKPTS = {
            "sha256": "c9bb58594512ce5db325662e033f258fb10d6aef41921332349134f8dce91528"},
 }
 
-ARMS = {"glft": {"slug": "casmi26-0527-swap-glft", "title": "CASMI26 0527 swap glft", "minutes": 60, "ckpt": "ft"},
-        "glpn": {"slug": "casmi26-0527-swap-glpn", "title": "CASMI26 0527 swap glpn", "minutes": 60, "ckpt": "pn"}}
+ARMS = {"glall": {"slug": "casmi26-0527-swap-glall", "title": "CASMI26 0527 swap glall", "minutes": 60, "ckpt": "pn",
+                  "mode": "all"},
+        "glft": {"slug": "casmi26-0527-swap-glft", "title": "CASMI26 0527 swap glft", "minutes": 60, "ckpt": "ft",
+                 "mode": "dropin"},
+        "glpn": {"slug": "casmi26-0527-swap-glpn", "title": "CASMI26 0527 swap glpn", "minutes": 60, "ckpt": "pn",
+                 "mode": "dropin"}}
 BANK = {"slug": "casmi26-glft-bank", "title": "CASMI26 glft bank", "minutes": 30,
         "bank_kernel": f"{OWNER}/casmi26-0527-bank", "bank_dataset": f"{OWNER}/casmi-bank-v1"}
 
 KEEP = re.compile(r"^(submission\.csv|submission_pre_(e160|strat|overlay|c2a?)\.csv|c2_real_dryrun\.csv|"
-                  r"c2a?_real_audit\.json|glft_audit\.json|e160_[a-z0-9_]+_audit\.json|000-v66ag-proof\.json|"
+                  r"c2a?_real_audit\.json|glft_audit\.json|glall_(swap5_)?audit\.json|e160_[a-z0-9_]+_audit\.json|000-v66ag-proof\.json|"
                   r"gl_work/gl_out\.json(\.meta\.json)?|ice_work/ice_out\.json\.meta\.json|glft_bank_[a-z_]+\.(parquet|json))$")
 
 
@@ -177,6 +183,327 @@ except Exception as _glft_e2:
 '''
 
 
+# --- GL-ALL: GLACIER-PosNeg on every test adduct, patched into cell 36 (patch_gl) -------------------------------
+
+# Module-level code inserted into the e160 source right before ``def _run_e143():`` (and exec'd by the bank job). Its
+# own imports only, so it runs in either context.
+GLALL_HELPERS = r'''
+# ===== ours (W1 GL-ALL; scripts/make_glft.py patch_gl) =====
+# GLACIER-PosNeg: kernel output hukumjailer/casmi26-glacier-posneg-fold0, glacier_posneg_fold0.pt = stock GLACIER (MIT,
+# MassSpecGym) fine-tuned by that notebook's train_glacier_posneg.py on train.parquet over the 10 test adducts (no NIST
+# rows; identity fold 0 held out). Run through gl_runner.py --ckpt on every spectrum whose adduct the trainer's
+# ADDUCT_MAP knows (both polarities; copied below), instead of the H1N1 [M+H]+ policy; positive spectra get the
+# trainer's -0.000548 Da shift. The runner is staged with ONE change: is_covered() accepts exactly those adducts.
+# Lists with no ICE and no H1N1 GLACIER spectrum before (newly covered) are fused in step 6 with
+# GL .30, V10 .34, V9 .15, CP (V7 CrossPhys) .11, V11 .10, rank 1 locked, as the other branches.
+# Any setup failure (file, sha256, hyper_parameters, tensor shapes, runner anchors) or an all-null run -> the stock
+# H1N1 path, unchanged.
+_GLALL_ON = True
+_GLALL_FILE = '__FILE__'
+_GLALL_SHA256 = '__SHA__'
+_GLALL_ELECTRON = 0.000548579909                     # = train_glacier_posneg.py ELECTRON_MASS
+_GLALL_MAP = {                                        # = train_glacier_posneg.py ADDUCT_MAP
+    '[M-H]-': '[M-H]-', '[M+Cl]-': '[M+Cl]-', '[M-H2O-H]-': '[M-H2O-H]-', '[M-H-H2O]-': '[M-H2O-H]-',
+    '[M+CHO2]-': '[M+CHO2]-', '[M+CH2O2-H]-': '[M+CHO2]-', '[M+FA-H]-': '[M+CHO2]-', '[M+HCOO]-': '[M+CHO2]-',
+    '[M+Na]+': '[M+Na]+', '[M+K]+': '[M+K]+', '[M+H]+': '[M+H]+', '[M+NH4]+': '[M+NH4]+',
+    '[M-H2O+H]+': '[M-H2O+H]+', '[M+H-H2O]+': '[M-H2O+H]+', '[M-2H2O+H]+': '[M-H4O2+H]+',
+    '[M-H4O2+H]+': '[M-H4O2+H]+', '[M+H-2H2O]+': '[M-H4O2+H]+'}
+_GLALL_NEG = frozenset(('[M-H]-', '[M+Cl]-', '[M-H2O-H]-', '[M+CHO2]-'))   # = trainer NEG_ADDUCTS (no shift)
+_GLALL_LAMS_NEW = (0.30, 0.34, 0.15, 0.11, 0.10)    # GL, V10, V9, CP (V7 CrossPhys), V11
+_GLALL_RUNNER_COV = "COV = ('[M+H]+', '[M+Na]+')\n"
+_GLALL_RUNNER_OLD = "    return bool(pos and sp.get('adduct') in COV)\n"
+_GLALL_RUNNER_NEW = "    return bool(sp.get('adduct') in GLALL_COV)  # ours (W1 GL-ALL): the PosNeg trainer's adducts, both polarities\n"
+_GLALL = {'status': 'init', 'prev': frozenset(), 'new': frozenset()}
+
+
+def _glall_setup(gl_pkg, root):
+    import hashlib, shutil
+    from pathlib import Path
+    st = _GLALL
+    if st['status'] != 'init':
+        return st['status'] == 'applied'
+    try:
+        if not _GLALL_ON:
+            raise RuntimeError('off')
+        hits = sorted(Path('/kaggle/input').rglob(_GLALL_FILE), key=lambda p: len(str(p)))
+        if not hits:
+            raise FileNotFoundError(_GLALL_FILE)
+        ck, pkg = hits[0], Path(str(gl_pkg))
+        h = hashlib.sha256()
+        with open(ck, 'rb') as fh:
+            for b in iter(lambda: fh.read(1 << 22), b''):
+                h.update(b)
+        if h.hexdigest() != _GLALL_SHA256:
+            raise ValueError('sha256 ' + h.hexdigest()[:16])
+        import torch
+        a = torch.load(str(pkg / 'ckpt' / 'glacier.pt'), map_location='cpu', weights_only=True)
+        b = torch.load(str(ck), map_location='cpu', weights_only=True)
+        hp = lambda c: {k: v for k, v in dict(c['hyper_parameters']).items() if not str(k).startswith('_')}
+        shp = lambda c: {k: (tuple(v.shape), str(v.dtype)) for k, v in c['state_dict'].items()}
+        same = hp(a) == hp(b) and shp(a) == shp(b)
+        del a, b
+        if not same:
+            raise ValueError('hyper_parameters or tensor shapes differ from ckpt/glacier.pt')
+        txt = (pkg / 'gl_runner.py').read_text()
+        if txt.count(_GLALL_RUNNER_OLD) != 1 or txt.count(_GLALL_RUNNER_COV) != 1:
+            raise ValueError('gl_runner.py anchors not found')
+        cov = sorted(set(_GLALL_MAP.values()))
+        txt = txt.replace(_GLALL_RUNNER_OLD, _GLALL_RUNNER_NEW).replace(
+            _GLALL_RUNNER_COV, _GLALL_RUNNER_COV + 'GLALL_COV = frozenset(' + repr(cov) + ')\n')
+        compile(txt, 'gl_runner_glall.py', 'exec')
+        stg = Path(str(root)) / 'glall_pkg'
+        shutil.rmtree(stg, ignore_errors=True)
+        stg.mkdir(parents=True)
+        for e in pkg.iterdir():
+            if e.name != 'gl_runner.py':
+                (stg / e.name).symlink_to(e, target_is_directory=e.is_dir())
+        (stg / 'gl_runner.py').write_text(txt)
+        st.update(status='applied', ckpt=str(ck), pkg=str(stg), sha256=h.hexdigest())
+    except Exception as e:
+        st['status'] = ('fallback: ' + repr(e))[:300]
+    print('[glall] setup', {k: v for k, v in st.items() if k in ('status', 'ckpt', 'pkg')}, flush=True)
+    return st['status'] == 'applied'
+
+
+def _glall_passthrough(items_all):
+    """Runner items -> the same molecules with every spectrum of a mapped adduct (mapped name; positive: m/z and
+    precursor - 0.000548 Da, as the trainer did for its positive Enveda spectra); unmapped adducts dropped."""
+    out = []
+    for ia in items_all:
+        sp = []
+        for s in ia.get('spectra') or []:
+            ad = _GLALL_MAP.get(str(s.get('adduct') or '').strip())
+            if ad is None:
+                continue
+            s2 = dict(s, adduct=ad)
+            if ad not in _GLALL_NEG:
+                s2['mz'] = [float(m) - _GLALL_ELECTRON for m in (s.get('mz') or [])]
+                s2['prec'] = float(s['prec']) - _GLALL_ELECTRON
+            sp.append(s2)
+        out.append(dict(ia, spectra=sp))
+    return out
+
+
+def _glall_items(gl_items_h1n1, items_all, audit, gl_pkg, root):
+    """Called in step 5 after the stock H1N1 items are built: the GL-ALL items (lists with H1N1 GLACIER spectra
+    first, so a binding budget costs the new lists first) or, on any setup failure, the H1N1 items unchanged."""
+    prev = frozenset(it['mid'] for it in gl_items_h1n1 if it.get('spectra'))
+    _GLALL['h1n1_items'] = gl_items_h1n1
+    if not _glall_setup(gl_pkg, root):
+        audit['glall'] = {'status': _GLALL['status']}
+        return gl_items_h1n1
+    allx = _glall_passthrough(items_all)
+    first = [it for it in allx if it['mid'] in prev]
+    rest = [it for it in allx if it['mid'] not in prev]
+    new = frozenset(it['mid'] for it in rest if it['spectra'])
+    _GLALL.update(prev=prev, new=new)
+    audit['glall'] = {'status': 'applied', 'mols_prev': len(prev), 'mols_new': len(new),
+                      'spectra': sum(len(it['spectra']) for it in allx),
+                      'spectra_neg': sum(1 for it in allx for s in it['spectra'] if s['adduct'] in _GLALL_NEG)}
+    return first + rest
+
+
+def _glall_run_gl(fn, pkg_dir, items, *args, extra_args=(), budget_s=240.0, **kw):
+    """Replaces the two e160 calls of gl_fuse.run_gl. GL-ALL applied: staged runner + --ckpt PosNeg, budget re-derived
+    from NB_T0 at call time exactly as the cell derives _bgt (rerun only); an all-null result falls back to the stock
+    H1N1 run (budget again from NB_T0). Not applied: the stock call, unchanged."""
+    import os, time
+    if _GLALL.get('status') != 'applied':
+        return fn(pkg_dir, items, *args, extra_args=extra_args, budget_s=budget_s, **kw)
+    rerun = bool(os.getenv('KAGGLE_IS_COMPETITION_RERUN')) or bool(globals().get('IS_RERUN', False))
+    nb_t0 = globals().get('NB_T0', None)
+
+    def _bgt(b):
+        if rerun and isinstance(nb_t0, (int, float)):
+            left = 8.75 * 3600.0 - (time.time() - float(nb_t0)) - 300.0
+            return min(float(b), max(120.0, (left - 360.0) * 0.45))
+        return float(b)
+    b1 = _bgt(budget_s)
+    t0 = time.time()
+    out = fn(_GLALL['pkg'], items, *args, extra_args=list(extra_args) + ['--ckpt', _GLALL['ckpt']], budget_s=b1, **kw)
+    scored = {m for m, d in (out or {}).items() if isinstance(d, dict) and any(v is not None for v in d.values())}
+    _GLALL.update(budget_s=round(b1, 1), seconds=round(time.time() - t0, 1), n_scored=len(scored),
+                  n_scored_new=len(scored & _GLALL['new']), n_scored_prev=len(scored & _GLALL['prev']))
+    if not scored and any(it.get('spectra') for it in items):
+        _GLALL['status'] = 'fallback: GL-ALL run scored nothing'
+        _GLALL['new'] = frozenset()
+        print('[glall] run scored nothing -> stock H1N1 GLACIER run', flush=True)
+        return fn(pkg_dir, _GLALL.get('h1n1_items', items), *args, extra_args=extra_args, budget_s=_bgt(budget_s), **kw)
+    print('[glall] run', {k: _GLALL.get(k) for k in ('budget_s', 'seconds', 'n_scored', 'n_scored_prev', 'n_scored_new')}, flush=True)
+    return out
+'''
+
+# exact anchors in the packed e160 source (sha256 767b33c3bba141b2 after the swap's export line); each must occur once
+GLALL_A_DEF = "\ndef _run_e143():\n"
+GLALL_A_ITEMS = "            _gl_items, _audit['gl_h1n1'] = _fw_gl_items_h1n1(_items, _items_all)\n"
+GLALL_R_ITEMS = GLALL_A_ITEMS + (
+    "            _gl_items = _glall_items(_gl_items, _items_all, _audit, _gl_pkg, _root)  # ours (W1 GL-ALL)\n")
+GLALL_A_RUN = "_gl_fuse.run_gl("                     # twice (sites at cell lines 784 and 789)
+GLALL_R_RUN = "_glall_run_gl(_gl_fuse.run_gl, "
+GLALL_A_STEP6 = "            elif _has_g:\n"
+GLALL_R_STEP6 = (
+    "            elif _has_g and _mid in _GLALL.get('new', ()):  # ours (W1 GL-ALL): newly covered list, no ICE\n"
+    "                _sdicts, _lams = [_gd, _v10d, _v9d, _cd, _v11d], list(_GLALL_LAMS_NEW); "
+    "_audit['n_glall_fused'] = _audit.get('n_glall_fused', 0) + 1\n" + GLALL_A_STEP6)
+GLALL_A_FINALLY = "    finally:\n        globals()['_C2_E160_STATE'] = "
+GLALL_R_FINALLY = (
+    "    finally:\n"
+    "        if _GLALL.get('new') and isinstance(locals().get('_gl_out'), dict):  # ours (W1 GL-ALL): the swap state sees\n"
+    "            _GLALL['gl_out_full'] = _gl_out                                    # the stock GLACIER coverage (5-of-5 rule\n"
+    "            _gl_out = {_k: _v for _k, _v in _gl_out.items() if _k not in _GLALL['new']}  # in the cell after the swap)\n"
+    "        globals()['_C2_E160_STATE'] = ")
+
+GLALL_POST = r'''
+# ===== ours (W1 GL-ALL): audit of the GLACIER-PosNeg step (reads state only; lists unchanged) =====
+try:
+    import json as _glall_json, os as _glall_os
+    _glall_w = str(globals().get('ROOT', '/kaggle/working'))
+    _glall_m = _glall_os.path.join(_glall_w, 'gl_work', 'gl_out.json.meta.json')
+    _glall_meta = _glall_json.load(open(_glall_m)) if _glall_os.path.isfile(_glall_m) else {}
+    _glall_a = dict(state={k: (len(v) if isinstance(v, (set, frozenset, dict, list)) else v) for k, v in _GLALL.items()},
+                    e160={k: (_C2_E160_STATE.get('_audit') or {}).get(k) for k in ('status', 'n_ice_scored', 'n_gl_scored', 'n_pos_fused', 'n_neg_fused', 'n_glall_fused', 'n_5p_reranked', 'glall')} if isinstance(globals().get('_C2_E160_STATE'), dict) else None,
+                    gl_meta={k: _glall_meta.get(k) for k in ('status', 'n_mols', 'n_mols_covered', 'n_mols_scored', 'n_cands', 'n_scored', 'seconds', 'pred_per_s', 't_load')})
+    _glall_json.dump(_glall_a, open(_glall_os.path.join(_glall_w, 'glall_audit.json'), 'w'), indent=1, default=str)
+    print('[glall] audit', _glall_json.dumps(_glall_a, default=str), flush=True)
+except Exception as _glall_e:
+    print('[glall] audit failed', repr(_glall_e), flush=True)
+'''
+
+GLALL_SWAP5 = r'''
+# ===== ours (W1 GL-ALL): swap arm a on newly GLACIER-covered lists needs GLACIER to agree too (5 of 5) =====
+# The swap cell above saw those lists as ICE-blind (stock coverage) and fired on 4 of 4 jnliang scorers. Here a fired
+# list that GL-ALL newly covers keeps its swap only if GLACIER-PosNeg also scores the challenger above the old leader
+# (both finite); otherwise its pre-swap list (submission_pre_c2probe.csv) comes back. Commit run: dry run, log only.
+GLALL_SWAP5 = True
+
+
+def _glall_swap5(work='/kaggle/working'):
+    import json, math, os
+    import pandas as pd
+    rerun = bool(os.getenv('KAGGLE_IS_COMPETITION_RERUN')) or bool(globals().get('IS_RERUN', False))
+    st = globals().get('_GLALL') or {}
+    new, gl = st.get('new') or frozenset(), st.get('gl_out_full') or {}
+    ap = os.path.join(work, 'c2a_real_audit.json')
+    res = dict(rerun=rerun, new_lists=len(new))
+    if not new or not os.path.isfile(ap):
+        res['status'] = 'nothing to check'
+    else:
+        audit = json.load(open(ap))
+        fired = audit.get('fired') or []
+        fin = lambda x: isinstance(x, (int, float)) and math.isfinite(x)
+        veto = []
+        for e in fired:
+            if e['mid'] in new:
+                d = gl.get(e['mid']) or {}
+                a, b = d.get(e['chal']), d.get(e['lead'])
+                if not (fin(a) and fin(b) and a > b):
+                    veto.append(e['mid'])
+        res.update(fired=len(fired), fired_new=sum(e['mid'] in new for e in fired), vetoed=len(veto), veto=veto,
+                   written=audit.get('written'))
+        pre = os.path.join(work, 'submission_pre_c2probe.csv')
+        if rerun and veto and audit.get('written') and os.path.isfile(pre):
+            sp = os.path.join(work, 'submission.csv')
+            sub = pd.read_csv(sp, dtype=str, keep_default_na=False)
+            old = dict(pd.read_csv(pre, dtype=str, keep_default_na=False).iloc[:, :2].values)
+            vs = set(veto)
+            out = [old[m] if m in vs else x for m, x in zip(sub.molecule_id.astype(str), sub.smiles)]
+            n = sum(a != b for a, b in zip(out, sub.smiles))
+            assert n == len(vs), (n, len(vs))
+            sub.assign(smiles=out).to_csv(sp + '.glall_tmp', index=False)
+            os.replace(sp + '.glall_tmp', sp)
+            res['status'] = f'reverted {n}'
+        else:
+            res['status'] = 'dry run' if not rerun else 'no change'
+    json.dump(res, open(os.path.join(work, 'glall_swap5_audit.json'), 'w'), indent=1, default=str)
+    print('[glall] swap 5-of-5', json.dumps(res, default=str), flush=True)
+
+
+if GLALL_SWAP5:
+    try:
+        _glall_swap5(str(globals().get('ROOT', '/kaggle/working')))
+    except Exception:
+        import traceback as _glall_tb
+        _glall_tb.print_exc()
+        if not (bool(__import__('os').getenv('KAGGLE_IS_COMPETITION_RERUN')) or bool(globals().get('IS_RERUN', False))):
+            raise
+        print('[glall] swap 5-of-5 failed: submission.csv as the swap left it', flush=True)
+'''
+
+
+def glall_helpers(ckpt: str = "pn") -> str:
+    ck = CKPTS[ckpt]
+    return GLALL_HELPERS.replace("__FILE__", ck["file"]).replace("__SHA__", ck["sha256"])
+
+
+def unpack_e160(cell_src: str) -> str:
+    m = re.search(rf"^{E160_VAR} = '([A-Za-z0-9+/=]+)'$", cell_src, re.M)
+    assert m, "e160 blob not found"
+    return zlib.decompress(base64.b64decode(m.group(1))).decode("utf-8")
+
+
+def repack_e160(cell_src: str, new_src: str, note: str) -> str:
+    compile(new_src, "e160_patched", "exec")
+    blob = base64.b64encode(zlib.compress(new_src.encode("utf-8"), 9)).decode()
+    assert zlib.decompress(base64.b64decode(blob)).decode("utf-8") == new_src
+    lines = cell_src.split("\n")
+    i = [j for j, ln in enumerate(lines) if ln.startswith(f"{E160_VAR} = '")]
+    assert len(i) == 1
+    lines[i[0]] = f"{E160_VAR} = '{blob}'"
+    lines.insert(1, note)
+    return "\n".join(lines)
+
+
+def patch_e160_source(src: str, ckpt: str = "pn") -> str:
+    """GL-ALL source patch of the e160 cell (anchors asserted; run_ice and everything else untouched)."""
+    assert "_GLALL_ON" not in src, "already patched"
+    for a, n in ((GLALL_A_DEF, 1), (GLALL_A_ITEMS, 1), (GLALL_A_RUN, 2), (GLALL_A_STEP6, 1)):
+        assert src.count(a) == n, (a, src.count(a))
+    out = src.replace(GLALL_A_DEF, "\n" + glall_helpers(ckpt).strip("\n") + "\n\n" + GLALL_A_DEF, 1)
+    out = out.replace(GLALL_A_ITEMS, GLALL_R_ITEMS).replace(GLALL_A_RUN, GLALL_R_RUN).replace(GLALL_A_STEP6, GLALL_R_STEP6)
+    if src.count(GLALL_A_FINALLY) == 1:              # the swap's export line is there: give it the stock coverage
+        out = out.replace(GLALL_A_FINALLY, GLALL_R_FINALLY)
+    compile(out, "e160_glall", "exec")
+    return out
+
+
+def patch_gl(nb: dict, ckpt: str = "pn") -> dict:
+    """GL-ALL patch of a fork-lineage notebook (returns a new notebook; W8 composes FT-PAIR from it).
+
+    1. cell 36 (the packed e160 cell): GLACIER-PosNeg on every mapped adduct (``patch_e160_source``); its
+       ``_ice_fuse.run_ice(`` calls are not touched, so a run_ice patch can be applied on top (unpack again);
+    2. a cell right after it: ``glall_audit.json``;
+    3. if the swap cell (id ``c2-swap`` / ``def _c2_run(``) is present: a cell right after it with the 5-of-5 rule.
+    Needs the checkpoint's kernel source (``CKPTS[ckpt]['kernel']``) in the kernel's kernelDataSources."""
+    out = json.loads(json.dumps(nb))
+    for c in out["cells"]:
+        c["source"] = _src(c)
+    idx = [i for i, c in enumerate(out["cells"]) if c["cell_type"] == "code" and f"{E160_VAR} = '" in c["source"]]
+    assert len(idx) == 1, idx
+    i = idx[0]
+    cell = out["cells"][i]
+    src = unpack_e160(cell["source"])
+    new_src = patch_e160_source(src, ckpt)
+    h0, h1 = (hashlib.sha256(x.encode()).hexdigest()[:16] for x in (src, new_src))
+    cell["source"] = repack_e160(cell["source"], new_src,
+                                 f"# ours (W1 GL-ALL): packed source = the previous one (sha256 {h0}) plus the GL-ALL patch "
+                                 f"(GLACIER-PosNeg {CKPTS[ckpt]['file']} on every mapped adduct; sha256 {h1}; "
+                                 f"scripts/make_glft.py patch_gl)")
+    for t in (GLALL_POST, GLALL_SWAP5, glall_helpers(ckpt)):
+        compile(t, "glall", "exec")
+        for bad in ("/home/", "/root/", chr(0x2014)):
+            assert bad not in t, bad
+    out["cells"].insert(i + 1, _code(GLALL_POST, "w1-glall-audit"))
+    sw = [j for j, c in enumerate(out["cells"]) if c["cell_type"] == "code" and
+          (c.get("id") == "c2-swap" or "def _c2_run(" in c["source"])]
+    if sw:
+        assert len(sw) == 1, sw
+        out["cells"].insert(sw[0] + 1, _code(GLALL_SWAP5, "w1-glall-swap5"))
+    out.setdefault("metadata", {})["w1_glall"] = {"ckpt": f"{CKPTS[ckpt]['kernel']} {CKPTS[ckpt]['file']} sha256 "
+                                                          f"{CKPTS[ckpt]['sha256']}", "e160_src_sha256": [h0, h1],
+                                                  "swap5_cell": bool(sw)}
+    return out
+
+
 def swap_notebook(refresh: bool = False) -> tuple[dict, dict]:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     nb_p, meta_p = OUT_DIR / "swap_base.ipynb", OUT_DIR / "swap_base.meta.json"
@@ -192,6 +519,8 @@ def swap_notebook(refresh: bool = False) -> tuple[dict, dict]:
 
 def build(arm: str) -> dict:
     nb, _ = swap_notebook()
+    if ARMS[arm]["mode"] == "all":
+        return build_all(nb, ARMS[arm]["ckpt"])
     out = json.loads(json.dumps(nb))
     for c in out["cells"]:
         if c["cell_type"] == "code":
@@ -214,6 +543,28 @@ def build(arm: str) -> dict:
     out.setdefault("metadata", {})["w1_glft"] = {
         "base": f"{OWNER}/{SWAP_SLUG} (code sha256 {code_sha(nb)[:16]})", "inserted": [i, i + 2],
         "ckpt": f"{ck['kernel']} {ck['file']} sha256 {sha}"}
+    return out
+
+
+def build_all(nb: dict, ckpt: str) -> dict:
+    """GL-ALL arm: patch_gl on the pulled swap notebook; checks that only the e160 cell changed and two cells were
+    inserted (audit after e160, 5-of-5 rule after the swap cell)."""
+    out = patch_gl(nb, ckpt)
+    for c in out["cells"]:
+        if c["cell_type"] == "code":
+            c["outputs"], c["execution_count"] = [], None
+    ids = [c.get("id") for c in out["cells"]]
+    assert ids.count("w1-glall-audit") == 1 and ids.count("w1-glall-swap5") == 1, ids
+    kept = [c for c in out["cells"] if c.get("id") not in ("w1-glall-audit", "w1-glall-swap5")]
+    assert len(kept) == len(nb["cells"])
+    diff = [i for i, (a, b) in enumerate(zip(kept, nb["cells"])) if _src(a) != _src(b)]
+    assert len(diff) == 1 and E160_VAR in _src(nb["cells"][diff[0]]), diff
+    i = diff[0]
+    assert ids.index("w1-glall-audit") == i + 1 and ids[ids.index("w1-glall-swap5") - 1] == "c2-swap", ids
+    new_src = unpack_e160(_src(out["cells"][i]))
+    old_src = unpack_e160(_src(nb["cells"][i]))
+    assert new_src == patch_e160_source(old_src, ckpt)
+    out["metadata"]["w1_glall"]["base"] = f"{OWNER}/{SWAP_SLUG} (code sha256 {code_sha(nb)[:16]})"
     return out
 
 
@@ -329,7 +680,7 @@ def fetch(slug: str, dest: Path, keep: re.Pattern = KEEP) -> Path:
     (dest / f"{slug}.log.txt").write_text("\n".join(lines) + "\n")
     kc.say(f"fetched {n} files and {len(lines)} log lines into {dest.relative_to(ROOT)}")
     for line in lines:
-        if line.startswith(("[glft]", "[c2a]", "[strat]")):
+        if line.startswith(("[glft]", "[glall]", "[c2a]", "[strat]", "[e160")):
             kc.say("  " + line[:600])
     return dest
 
@@ -361,14 +712,23 @@ def check(dest: Path, ref: Path | None) -> int:
             and shape["guesses_max"] <= 25 and nan == 0 and shape["columns"] == ["molecule_id", "smiles"])
     kc.say(f"validation {shape} -> {'OK' if good else 'FAIL'}")
     ok &= good
-    aud = dest / "glft_audit.json"
-    if aud.is_file():
+    aud, aud_all = dest / "glft_audit.json", dest / "glall_audit.json"
+    if aud_all.is_file():
+        a = json.loads(aud_all.read_text())
+        st = a.get("state") or {}
+        kc.say(f"glall_audit: status {st.get('status')}, prev {st.get('prev')}, new {st.get('new')}, n_scored "
+               f"{st.get('n_scored')} (prev {st.get('n_scored_prev')}, new {st.get('n_scored_new')}), budget "
+               f"{st.get('budget_s')} s, GL {st.get('seconds')} s, e160 {a.get('e160')}, gl_meta {a.get('gl_meta')}")
+        ok &= st.get("status") == "applied" and (st.get("n_scored") or 0) >= 1
+        s5 = dest / "glall_swap5_audit.json"
+        kc.say(f"glall_swap5_audit: {json.loads(s5.read_text()) if s5.is_file() else 'missing'}")
+    elif aud.is_file():
         a = json.loads(aud.read_text())
         kc.say(f"glft_audit: setup {a.get('setup', {}).get('status')}, calls {a.get('setup', {}).get('calls')}, "
                f"n_changed {a.get('setup', {}).get('n_changed')}, gl_meta {a.get('gl_meta')}")
         ok &= a.get("setup", {}).get("status") == "applied" and a.get("setup", {}).get("calls", 0) >= 1
     else:
-        kc.say("FAIL: no glft_audit.json")
+        kc.say("FAIL: no glft_audit.json / glall_audit.json")
         ok = False
     for p in sorted(dest.glob("e160_*_audit.json")):
         e = json.loads(p.read_text())
