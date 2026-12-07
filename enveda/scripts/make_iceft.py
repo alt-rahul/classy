@@ -52,6 +52,7 @@ import argparse
 import base64
 import hashlib
 import json
+import math
 import re
 import sys
 import time
@@ -836,6 +837,118 @@ def bank_eval(boot: int = 2000, seed: int = 20261207, data_dir: Path | None = No
     return out
 
 
+
+
+# --- list-level replay of e160 step 6 (board rule) ----------------------------------------------------------------
+# Own implementation of the documented algorithm (no third-party code runs): e160 step 6 keeps rank 1 and re-sorts each
+# same-formula group of ranks 2-25 by z(1 / (i + 2)) + sum_k lam_k * z(scorer_k) (z within the group, ddof 1, missing
+# -> 0, a scorer counts when >= 2 members have a value; when >= 2 scorers count, fused values compared on a 1e-9
+# grid; stable). Scorer sets / weights: ice+gl [ice, gl, v10, v9, cp, v11] 0.25 0.25 0.22 0.10 0.10 0.08; ice only
+# 0.34 0.26 0.14 0.14 0.12; gl only the same with gl; neither [v10, v9, cp, v11] 0.48 0.22 0.16 0.14.
+
+def _zg(vals):
+    ok = [v is not None and math.isfinite(v) for v in vals]
+    xs = [v for v, o in zip(vals, ok) if o]
+    if len(xs) < 2:
+        return [0.0] * len(vals)
+    mu = sum(xs) / len(xs)
+    sd = math.sqrt(sum((x - mu) ** 2 for x in xs) / (len(xs) - 1))
+    if not sd > 0:
+        return [0.0] * len(vals)
+    return [(v - mu) / sd if o else 0.0 for v, o in zip(vals, ok)]
+
+
+def _num(v):
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        return None
+    return x if math.isfinite(x) else None
+
+
+def _rerank_groups(smis, formulas, dicts, lams, tie_eps=1e-9, min_covered=2):
+    n = len(smis)
+    order = list(range(n))
+    use = [(d, float(l)) for d, l in zip(dicts, lams) if d]
+    if not n or not use:
+        return order
+    groups = {}
+    for i in range(n):
+        groups.setdefault(formulas[i], []).append(i)
+    for idx in groups.values():
+        if len(idx) < 2:
+            continue
+        cols = [([_num(d.get(smis[i])) for i in idx], lam) for d, lam in use]
+        cols = [(v, lam, sum(x is not None for x in v)) for v, lam in cols]
+        if not any(c >= max(2, min_covered) for _, _, c in cols):
+            continue
+        fused = _zg([1.0 / (i + 2) for i in idx])
+        n_act = 0
+        for v, lam, c in cols:
+            if c >= 2:
+                fused = [a + lam * b for a, b in zip(fused, _zg(v))]
+                n_act += 1
+        if n_act >= 2 and tie_eps > 0:
+            fused = [round(x / tie_eps) for x in fused]
+        new = [idx[k] for k in sorted(range(len(idx)), key=lambda k: (-fused[k], k))]
+        for slot, src in zip(idx, new):
+            order[slot] = src
+    return order
+
+
+def e160_replay(state: dict, ice: dict, form: dict) -> dict[str, list[str]]:
+    """{mid: e160 step 6 output top 25} from the bank run's bank_e160_state.json (pre-step-6 top 25, the six scorer
+    dicts) with ``ice`` ({mid: {smiles: score}}) as the ICEBERG scorer. ``form``: SMILES -> formula."""
+    from rdkit import Chem, RDLogger
+    from rdkit.Chem import rdMolDescriptors
+    RDLogger.DisableLog("rdApp.*")
+
+    def fm(x):
+        if x not in form or form[x] is None:
+            m = Chem.MolFromSmiles(x)
+            form[x] = rdMolDescriptors.CalcMolFormula(m) if m is not None else ""
+        return form[x] or ""
+    sc = state["scorers"]
+    out = {}
+    for mid, top in state["top25_by_mid"].items():
+        top = list(top)[:25]
+        if not state["ice_cands_by_mid"].get(mid) or len(top) < 3:
+            out[mid] = top
+            continue
+        i_d, g_d = ice.get(mid) or {}, sc["gl"].get(mid) or {}
+        rest4 = [sc[k].get(mid) or {} for k in ("v10", "v9", "cp", "v11")]
+        has_i = any(_num(v) is not None for v in i_d.values())
+        has_g = any(_num(v) is not None for v in g_d.values())
+        if has_i and has_g:
+            dicts, lams = [i_d, g_d] + rest4, [0.25, 0.25, 0.22, 0.10, 0.10, 0.08]
+        elif has_i or has_g:
+            dicts, lams = [i_d if has_i else g_d] + rest4, [0.34, 0.26, 0.14, 0.14, 0.12]
+        else:
+            dicts, lams = rest4, [0.48, 0.22, 0.16, 0.14]
+        rest = top[1:]
+        o = _rerank_groups(rest, [fm(x) for x in rest], dicts, lams)
+        out[mid] = [top[0]] + [rest[i] for i in o]
+    return out
+
+
+def transport(final: list[str], stock: list[str], ft: list[str]) -> list[str]:
+    """Carry the ICE-FT reordering (stock replay -> fine-tuned replay, a permutation inside ranks 2-25) onto a later
+    list: the moved items keep the slots they hold in ``final`` and take the fine-tuned relative order; final rank 1
+    never moves (e160 locks it)."""
+    if stock == ft:
+        return list(final)
+    moved = {x for i, (a, b) in enumerate(zip(stock, ft)) if a != b for x in (a, b)}
+    slots = [i for i, x in enumerate(final) if x in moved and i > 0]
+    if len(slots) < 2:
+        return list(final)
+    keep = {final[i] for i in slots}
+    order = [x for x in ft if x in keep]
+    if len(order) != len(slots):
+        return list(final)
+    new = list(final)
+    for i, x in zip(slots, order):
+        new[i] = x
+    return new
 
 # --- NP / drug same-formula job (CPU) -----------------------------------------------------------------------------
 # The bank v1 run is the drug bank (392 of 400 molecules enveda180, out of train); the test is NP-heavy, so ICE-FT is

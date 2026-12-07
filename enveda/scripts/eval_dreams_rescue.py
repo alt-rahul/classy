@@ -16,7 +16,8 @@ evidence, the extra pool files), in the DB window (pool / PubChem rows |ppm_c| <
 metric keys. Kill statistic (docs/W9_ISDB.md): truth not in the final top 25 AND DreaMS top 10 (also top 3, top 1),
 as a share of all molecules; bar 3 %.
 
-Gated insert: the DreaMS top 1 of the window, when not in the final list, inserted at rank k (2, 3, 5) when its margin
+Tail fill: the last j (1, 2, 3, 5) slots of the final list replaced by the DreaMS top-j window candidates that are not
+listed (rescues into ranks 21-25; pushes out truths ranked there). Gated insert: the DreaMS top 1 of the window, when not in the final list, inserted at rank k (2, 3, 5) when its margin
 is high: margin A = z(top 1) - z(top 2), margin B = z(top 1) - max z of the listed candidates (z over the window).
 Counts fires, truth hits, truths pushed down / out, and the MRR@25 delta (paired bootstrap 90 %).
 
@@ -229,6 +230,11 @@ def strata(B, tdf: pd.DataFrame) -> dict[str, set]:
     npl = {str(m) for m, v in zip(tdf.molecule_id, tdf.get("np_like", pd.Series(False, index=tdf.index))) if bool(v)}
     out = {"all": mids, "np_like": mids & npl, "drug": mids - npl, "neg_any": mids & neg_any,
            "neg_only": mids & neg_only, "pos_only": mids - neg_any}
+    if "np_score" in tdf.columns and len(tdf):   # npq: top quarter by NP_Score (eval_bank_hj.np_strata, coordinator 12-07)
+        q = float(tdf.np_score.quantile(0.75))
+        out["npq"] = mids & set(tdf.molecule_id[tdf.np_score >= q].astype(str))
+    if "in_np" in tdf.columns:
+        out["in_np"] = mids & set(tdf.molecule_id[tdf.in_np.astype(bool)].astype(str))
     for gname in ("lib", "weak", "nonweak"):
         out[gname] = {m for m in mids if B.group(m) == gname}
     return out
@@ -263,7 +269,7 @@ def bank_eval(a: argparse.Namespace) -> dict:
     P = pd.DataFrame(per).set_index("molecule_id")
     P["lost"] = P.r_final.isna()
     # DreaMS rank among window keys NOT in the final list (an insert can only bring a non-listed candidate)
-    nl_rank = {}
+    nl_rank, nl_keys = {}, {}
     ins_rows = []
     for m, g in w.groupby("molecule_id", sort=True):
         if m not in P.index:
@@ -282,6 +288,7 @@ def bank_eval(a: argparse.Namespace) -> dict:
                 cand.append((mk, smi, z))
         tk = B.tkey.get(m)
         nl = [c[0] for c in cand]
+        nl_keys[m] = nl
         nl_rank[m] = nl.index(tk) + 1 if tk in nl else None
         if not seen:
             continue
@@ -314,13 +321,16 @@ def bank_eval(a: argparse.Namespace) -> dict:
                  lost_not_window=int((~lost.in_window).sum()),
                  dreams_top1_all=int((sub.dreams_rank == 1).sum()), dreams_top10_all=int((sub.dreams_rank <= 10).sum()),
                  mrr_final=float(base_rr[sub.index].mean()))
-        for k in (1, 3, 10):
+        for k in (1, 3, 10, 25):
             d[f"rescue_top{k}"] = int((lost.dreams_rank <= k).sum())
             d[f"rescue_top{k}_nonlisted"] = int((lost.dreams_rank_nonlisted <= k).sum())
             d[f"rescue_top{k}_in_pool"] = int(((lost.dreams_rank <= k) & lost.in_pool).sum())
             d[f"rescue_top{k}_window_only"] = int(((lost.dreams_rank <= k) & ~lost.in_pool).sum())
         d["share_rescue_top10"] = round(d["rescue_top10"] / n, 4)
         d["share_rescue_top3"] = round(d["rescue_top3"] / n, 4)
+        for k in (1, 10, 25):
+            d[f"lost_share_rescue_top{k}"] = round(d[f"rescue_top{k}"] / max(1, len(lost)), 4)
+            d[f"lost_share_rescue_top{k}_nonlisted"] = round(d[f"rescue_top{k}_nonlisted"] / max(1, len(lost)), 4)
         out["strata"][sn] = d
     # gated insert simulation
     for mname in ("marginA", "marginB"):
@@ -349,6 +359,31 @@ def bank_eval(a: argparse.Namespace) -> dict:
                     res[sn] = dict(fires=len(fire), truth=int(fire.d1_truth.sum()), pushed_down=pushed, pushed_out=out_,
                                    dmrr=round(float(dd.mean()), 4) if len(dd) else None, ci90=[round(lo, 4), round(hi, 4)])
                 out["insert"][f"{mname}>={thr}@k{k}"] = res
+    # tail fill: the last j slots of the final list replaced by the DreaMS top-j NOT-listed candidates (every molecule)
+    out["tail"] = {}
+    for j in (1, 2, 3, 5):
+        res = {}
+        for sn, mids in S.items():
+            idx = P.index[P.index.isin(mids) & P.scored]
+            dd, gained, lost_ = [], 0, 0
+            for m in idx:
+                r = P.loc[m, "r_final"]
+                r = None if r is None or pd.isna(r) else int(r)
+                old = 1.0 / r if r else 0.0
+                if r is not None and r <= 25 - j:
+                    new = old
+                else:
+                    add = (nl_keys.get(m) or [])[:j]
+                    tk = B.tkey.get(m)
+                    new = 1.0 / (25 - j + 1 + add.index(tk)) if tk in add else 0.0
+                    gained += int(new > 0 and old == 0)
+                    lost_ += int(old > 0 and new == 0)
+                dd.append(new - old)
+            dd = np.asarray(dd)
+            lo, hi = boot(dd)
+            res[sn] = dict(n=len(idx), rescued=gained, pushed_out=lost_, dmrr=round(float(dd.mean()), 5) if len(dd) else None,
+                           ci90=[round(lo, 5), round(hi, 5)])
+        out["tail"][f"last{j}"] = res
     # precision of the DreaMS top 1 (any, listed or not) by margin, for reference
     prec = {}
     for thr in MARGINS:

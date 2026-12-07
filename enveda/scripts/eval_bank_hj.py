@@ -206,6 +206,37 @@ def decide(r: dict) -> dict:
             "pass_delta": ok_d, "pass_ci": ok_ci, "pass_np": ok_np, "board": bool(ok_d and ok_ci and ok_np)}
 
 
+# Tiebreak (coordinator 12-07 20:05, after W1's NP same-formula gate: GLACIER-ft +0.021, se 0.039): primary 4 beats
+# DreaMS-only only if it passes the rule AND its npq MRR is not below DreaMS-only's by more than 0.005. Comparator =
+# the same arm without GLACIER-ft (first entry; W12's DreaMS-only arm for the locked one); the others are reported.
+TIEBREAK = {"hj_dreams_glft_w05_mlock50": ("hj_dreams_w05_mlock50", "hj_dreams_mlock50"),
+            "hj_dreams_glft_w05": ("hj_dreams_w05",)}
+TIEBREAK_NPQ_MIN = -0.005
+
+
+def tiebreak(res: dict) -> dict:
+    out = {}
+    for arm, comps in TIEBREAK.items():
+        if arm not in res:
+            out[arm] = {"status": "pending"}
+            continue
+        n4 = res[arm].get(NP_CLAUSE) or {}
+        rows = {}
+        for c in comps:
+            nc = (res.get(c) or {}).get(NP_CLAUSE) or {}
+            if not nc.get("n") or not n4.get("n"):
+                continue
+            d_np = round(float(n4["mrr"]) - float(nc["mrr"]), 4)
+            rows[c] = {"npq_mrr_diff": d_np, "all_mrr_diff": round(float(res[arm]["all"]["mrr"])
+                                                                    - float(res[c]["all"]["mrr"]), 4),
+                       "npq_ok": d_np >= TIEBREAK_NPQ_MIN}
+        passes = bool(decide(res[arm])["board"])
+        first = rows.get(comps[0])
+        out[arm] = {"passes_rule": passes, "vs": rows, "comparator": comps[0],
+                    "beats_dreams_only": bool(passes and first is not None and first["npq_ok"])}
+    return out
+
+
 def add_ext(S: dict, name: str, path: Path) -> int:
     """An external scorer parquet (eval_bank_all.load_ext: molecule_id, mkey / ik14 / smiles, score) as model
     ``name`` of S, looked up by metric key (list_scores' fallback). Returns the molecules covered."""
@@ -319,6 +350,7 @@ def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 500
     notes["ext"] = ext_notes
     notes["decision"] = {n: (decide(res[n]) if n in res else {"board": "pending", "why": "no scores for this arm "
                              "(an --ext file missing?)"}) for n in PRIMARIES}
+    notes["tiebreak"] = tiebreak(res)
     # rank-1 changes by base position of the new leader, free arm, all molecules
     pos = {}
     for m in B.mids:
@@ -360,6 +392,19 @@ def markdown(rep: dict, splits=("all", "npq", "np", "in_np", "nonweak", "weak", 
                 continue
             out.append(f"| {n} | {d['delta']} | {d['ci90']} | {d['np_n']} | {d['np_ci90']} | "
                        f"{'YES' if d['board'] else 'no'} |")
+    tb = (rep.get("notes") or {}).get("tiebreak") or {}
+    if tb:
+        out += ["", f"Tiebreak (primary 4 beats DreaMS-only only if it passes the rule and its {NP_CLAUSE} MRR is not "
+                f"below DreaMS-only's by more than {-TIEBREAK_NPQ_MIN}):", "",
+                f"| arm | passes rule | vs | {NP_CLAUSE} MRR diff | all MRR diff | beats DreaMS-only |",
+                "|---|---|---|---|---|---|"]
+        for n, t in tb.items():
+            if t.get("status") == "pending":
+                out.append(f"| {n} | pending | | | | pending |")
+                continue
+            for c, r in t["vs"].items():
+                out.append(f"| {n} | {t['passes_rule']} | {c} | {r['npq_mrr_diff']:+.4f} | {r['all_mrr_diff']:+.4f} | "
+                           f"{t['beats_dreams_only'] if c == t['comparator'] else '-'} |")
     return "\n".join(out) + "\n"
 
 

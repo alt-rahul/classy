@@ -78,7 +78,8 @@ ARMS = {"glall": {"slug": "casmi26-0527-swap-glall", "title": "CASMI26 0527 swap
                  "mode": "dropin"}}
 # GPU budget (docs/AGENT_RULES.md, 12-07 15:35): bank scoring jobs under 20 min -> stock vs GL-ALL only, capped passes
 # 12-07 18:00: GL-ALL killed by the NP gate (section 10 of the doc); W2 wants GLACIER-ft (timsTOF fold-1 file) + stock
-BANK = {"slug": "casmi26-glft-bank", "title": "CASMI26 glft bank", "minutes": 20, "passes": ("gl_ft0", "gl_ft", "gl_stock"),
+# 12-07 21:00: bank landed, CPU sessions contended -> only the two timsTOF files W2 / W5 wait on (stock dropped for speed)
+BANK = {"slug": "casmi26-glft-bank", "title": "CASMI26 glft bank", "minutes": 20, "passes": ("gl_ft0", "gl_ft"),
         "pass_budget_s": 360, "policy": "pool", "e160_extra": False, "bank_kernel": f"{OWNER}/casmi26-0527-bank-v1", "bank_dataset": f"{OWNER}/casmi-bank-v1"}
 
 KEEP = re.compile(r"^(submission\.csv|submission_pre_(e160|strat|overlay|c2a?)\.csv|c2_real_dryrun\.csv|"

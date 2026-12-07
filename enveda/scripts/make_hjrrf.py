@@ -441,6 +441,16 @@ def wait(own: str, slug: str, a: argparse.Namespace) -> str:
         except kc.KaggleError as exc:
             st, msg = "UNKNOWN", str(exc)
         st = st or "QUEUED"
+        if st == "UNKNOWN" and slug in {b["slug"] for b in BANKS.values()}:
+            # GetKernelSessionStatus can 429 while ListKernelSessionOutput answers (12-07): a bank kernel's scores
+            # file in the output listing means the run finished (bank slugs are pushed once per bank)
+            try:
+                d = kc.rpc("kernels.KernelsApiService", "ListKernelSessionOutput",
+                           {"userName": own, "kernelSlug": slug, "pageSize": 200})
+                if "hj_bank_scores.parquet" in {f.get("fileName") for f in d.get("files") or []}:
+                    st, msg = "COMPLETE", "(from the output listing; the status call failed)"
+            except kc.KaggleError:
+                pass
         if st != last:
             kc.say(f"  kernel {own}/{slug}: {st} after {time.time() - t0:.0f} s {msg}".rstrip())
             last = st

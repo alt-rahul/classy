@@ -11,7 +11,8 @@ lists + dumps -> new lists; each reuses the cell's own functions) and reports pe
 - rank-1 changes (by metric key), truths gained / lost at rank 1, precision gained / (gained + lost) with a Wilson
   90% interval;
 - the same split by group: weak (cell 37's _weak_group), nonweak, lib (library_max >= 0.825, library-protected),
-  ice_blind (neither ICEBERG nor GLACIER scored a candidate), ice_covered;
+  ice_blind (neither ICEBERG nor GLACIER scored a candidate), ice_covered, npq (the top quarter of the evaluated
+  truths by NP_Score, when the truth has an np_score column: the most test-like slice of a drug-like bank);
 - candidate recall: the share of truths in the final 25, at rank 1, in the pre-overlay lists, in the top 25 the
   scorers saw, in the frozen candidate pool, and per layer file.
 
@@ -66,7 +67,7 @@ LIB_TAU = 0.825
 SCORERS = ("v10", "v9", "cp", "v11", "ice", "gl")
 NEURAL = ("v10", "v9", "cp", "v11")
 FAMILIES = (("fwd", ("v10", "v9", "ice", "gl")), ("x", ("v11", "cp")))
-SPLITS = ("all", "weak", "nonweak", "lib", "ice_blind", "ice_covered")
+SPLITS = ("all", "weak", "nonweak", "lib", "ice_blind", "ice_covered", "npq")
 BOARD_LISTS = 400                     # the swap / arbiter caps are per 400 lists (the hidden test)
 BASE_FILES = ("submission_pre_rrf.csv", "bank_lists_fork.csv", "submission_pre_nlc.csv", "submission_pre_c2probe.csv",
               "submission.csv")
@@ -158,6 +159,7 @@ class Bank:
     ext: dict[str, dict[str, dict[str, float]]] = field(default_factory=dict)
     info: dict = field(default_factory=dict)
     cache: dict = field(default_factory=dict)
+    npq: set = field(default_factory=set)  # top quarter of the evaluated truths by NP_Score
 
     def group(self, m: str) -> str:
         return "lib" if self.lm.get(m, 0.0) >= LIB_TAU else ("weak" if m in self.weak else "nonweak")
@@ -169,6 +171,8 @@ class Bank:
             return m in self.blind
         if s == "ice_covered":
             return m not in self.blind
+        if s == "npq":
+            return m in self.npq
         return self.group(m) == s
 
 
@@ -308,6 +312,13 @@ def load_bank(d: Path, bank: str = "auto", truth: Path | None = None, test: Path
              e160=e160, layers=layers, top25=top25, pool=pool)
     for name, p in (ext or {}).items():
         B.ext[name] = load_ext(p, keyfn, n_jobs)
+    if "np_score" in tdf.columns:
+        nps = pd.Series(pd.to_numeric(tdf.np_score, errors="coerce").values, index=tdf.molecule_id.astype(str)).dropna()
+        if len(nps):
+            thr = float(nps.quantile(0.75))
+            B.npq = {m for m, v in nps.items() if v >= thr}
+            notes.append(f"npq split: top quarter by NP_Score (>= {thr:.2f}, n {len(B.npq)}; median of all "
+                         f"{float(nps.median()):.2f}, of npq {float(nps[nps >= thr].median()):.2f})")
     B.info["notes"] = notes
     B.info["dumps"] = dump_summary(d)
     B.info["stages"] = stage_times(d)
@@ -1076,6 +1087,23 @@ def render_md(rep: dict) -> str:
             x = S.get(s) or {}
             cells.append("-" if not x.get("n") else f"{x['delta']:+.4f} (+{x['gained']}/-{x['lost']})")
         out.append(f"| {name} | " + " | ".join(cells) + " |")
+    ci_sp = [s for s in ("npq", "weak", "nonweak", "lib", "ice_blind") if rep["recall"]["splits"].get(s, {}).get("n")]
+    if ci_sp:
+        out.append("")
+        out.append("Split deltas with paired bootstrap 90% CI and verdict (npq = top quarter by NP_Score):")
+        out.append("")
+        out.append("| arm | " + " | ".join(f"{s} (n {rep['recall']['splits'][s]['n']})" for s in ci_sp) + " |")
+        out.append("|---|" + "---|" * len(ci_sp))
+        for name, r in rep["arms"].items():
+            S = r.get("splits")
+            if not S:
+                continue
+            cells = []
+            for s in ci_sp:
+                x = S.get(s) or {}
+                cells.append("-" if not x.get("n") else
+                             f"{x['delta']:+.4f} [{x['ci90'][0]:+.4f}, {x['ci90'][1]:+.4f}] {verdict(x)}")
+            out.append(f"| {name} | " + " | ".join(cells) + " |")
     ltr = {n: r["notes"]["ltr"] for n, r in rep["arms"].items() if (r.get("notes") or {}).get("ltr")}
     if ltr:
         out.append("")
