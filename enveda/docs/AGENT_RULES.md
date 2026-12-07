@@ -35,3 +35,12 @@ Several agents work in this repo at the same time on one machine. Follow these r
 
 ## Report
 End with a report under 350 words: files created or modified, acceptance results with real numbers, deviations from the plan and why, and anything the next WPs must know.
+
+## GPU leases (from 2026-12-07 15:00 UTC)
+
+Several agents push Kaggle GPU kernels at the same time, and Kaggle gives us about 2 concurrent GPU sessions.
+- Before any GPU push, run `python scripts/gpu_slots.py --free`. Exit code 1 means both slots are busy: wait, polling at most every 180 s.
+- Write `logs/gpu_lease/<slug>` (one line: agent, push time UTC, expected minutes) before the push. Delete it when the kernel ends.
+- Never delete or re-push another agent's kernel. Delete and re-push your own only if it stays QUEUED for more than 5 min while `gpu_slots.py` shows a free slot.
+- CPU kernels (no GPU) do not need a lease. Prefer CPU when the work allows it.
+- Main-session GPU priority when slots are contended: board arms for the next submission slots first, then measurement runs (the bank), then exploration.

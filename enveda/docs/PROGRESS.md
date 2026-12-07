@@ -438,3 +438,17 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
       - the swap extension (arm b on ICE-covered lists, or our 5-of-6 gate) if the bank measures precision of 0.75 or more;
       - W4-a + swap if S11 >= 0.529;
       - NLC + WTR if NLC reads well.
+- 15:05 UTC USER: the goal is gold (0.541) or top 10 (about 0.552), with 7 days left. "Brute-force" with maximum parallel throughput, using all resources.
+  - Gap: +0.014 to gold, +0.025 to top 10.
+  - Main thrust, from the leader intel (FABLE_INTEL_1207 section 3): own fold-honest candidate scorers fine-tuned on timsTOF train data, applied list-wide with rank 1 open.
+    - "Need luck." 0.561 uses RRF k = 10 of the base position and 2 learned scorers.
+    - SpectraAI went 0.524 to 0.544 with one fine-tuned forward model.
+    - The public line (our fork) does the opposite: rank 1 locked, same-formula groups only.
+  - Wave launched (4 new agents, alongside the RRF and VA agents):
+    - W1 (Opus): GLACIER fine-tuned drop-in in the fork's own GL step (arm casmi26-0527-swap-glft), plus an ICE-blind coverage analysis and a coverage-widening arm if it fits in 9 h.
+    - W2 (Opus): hukumjailer fold-honest scorers (DreaMS-GINE, forward-MS2) in RRF with the base (arm casmi26-0527-swap-hjrrf). Measured first on their 1,045-query OOF pool; NIST eligibility check.
+    - W3 (Fable): gold-recipe research (docs/FABLE_GOLD_1207.md). Pretrained scorers with code, top-40 disclosures, headroom per class, day-by-day probe plan.
+    - W4 (Fable): static audit of the fork for upside (docs/FABLE_AUDIT_1207.md): unused signals, fragile gates, bugs, InChIKey14 duplicates.
+  - GPU coordination: scripts/gpu_slots.py, and docs/AGENT_RULES.md "GPU leases" (max 2 of ours at once; lease files in logs/gpu_lease/).
+    - Priority: swap and nlc-swap, then the full stack, then W1/W2 arms, then the bank (demoted to overnight only).
+  - At 15:00 both slots are busy: casmi26-0527-swap (RRF agent) and casmi26-0527-va-nw-nlc (VA agent).
