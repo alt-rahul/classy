@@ -222,11 +222,13 @@ def test_build_on_other_base_keeps_base_cells(monkeypatch):
                        "metadata": {}}],
             "metadata": {}, "nbformat": 4, "nbformat_minor": 5}
     seen = []
-    monkeypatch.setattr(mvi, "fork_notebook", lambda refresh=False, base="0527": (seen.append(base) or base_nb(), {}))
 
-    def base_nb():
-        return json.loads(json.dumps(base))
+    def fake_fork_notebook(refresh=False, base="0527"):
+        seen.append(base)
+        return json.loads(json.dumps(base_nb)), {}
 
+    base_nb = base
+    monkeypatch.setattr(mvi, "fork_notebook", fake_fork_notebook)
     plain = mvi.build(dict(mvi.DEFAULT_CFG), MODEL, base="e160", plain=True)
     assert seen == ["e160"] and len(plain["cells"]) == 2
     assert mvi.code_sha(plain) == mvi.code_sha(base) and plain["cells"][1]["outputs"] == []
