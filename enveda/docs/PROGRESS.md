@@ -314,3 +314,14 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Source (b) was built on 3 Kaggle CPU kernels (25.8M seed-rule pairs, 1.06M PubChem rows).
   - Nothing in the VA cell changes.
   - Lesson: PubChem-only structures sit too far from their one-edit families to be found by family completion. The PubChem channel (25 slots) remains their only route.
+- 12:10 UTC READOUT (partial): S7 = 0.527, S8 = 0.524.
+  - Step 0: S7 = 0.527, so the fork reproduces on our account. It scored within about 9 h of submission, queue included.
+  - n = S8 - S7 = d - c = -0.003.
+  - The rank-2 rule "d > 3c" would need c < -0.0015, which is impossible. So the weak-group VA insert at rank 2 is DEAD whatever S9 reads.
+  - Weak placement becomes rank 3, or no insert. S9 gives h, and from it the rank-3 decision.
+  - The weak rank-2 slot is not empty: about 2 public weak answers sit there (c about 0.003, n2w = c x 744 about 2.2), against the "tail is empty" prior.
+  - Consequences:
+    - (a) va-insert-r3 is the relevant weak arm.
+    - (b) The VA-NW pair (ARM v3 / CONTROL v3) still measures non-weak hits cleanly, since both carry the same weak inserts. But neither is a finals candidate while its weak branch inserts at rank 2.
+    - (c) E4-both (a rank 1/2 swap) and VA-NW rank 2 at p >= 0.5 need re-pricing with a non-empty rank 2.
+  - Waiting on S9 (methane control), S10 (joint) and S11 (W4-a).
