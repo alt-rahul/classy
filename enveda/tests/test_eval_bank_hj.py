@@ -139,3 +139,23 @@ def test_harm_rule_and_v109_strata(tmp_path, monkeypatch):
     assert set(rep["notes"]["decision_harm"]) == set(eh.REPORT_ARMS)
     assert rep["notes"]["decision_harm"]["hj_dreams_glft_w05_mlock50"]["board"] == "pending"
     assert rep["arms"]["hj_free"]["v109_both"]["n"] == 1 and "Amended rule" in eh.markdown(rep)
+
+
+def test_redundant_vote_control(tmp_path, monkeypatch):
+    B = _bank(tmp_path)
+    monkeypatch.setattr(eb, "load_bank", lambda d, bank="auto": B)
+    sc = _scores(tmp_path, B)
+    rep = eh.run(tmp_path, sc, n_boot=100)
+    assert all(d["board"] == "pending" for d in rep["notes"]["decision_ctl"].values())
+    # stock GLACIER: the base order (a redundant vote) -> its arms equal the fork's lists; DreaMS (m1: truth first)
+    rows = [{"molecule_id": m, "mkey": B.key[s], "score": -float(i)} for m, L in B.lists.items() for i, s in enumerate(L)]
+    pd.DataFrame(rows).to_parquet(tmp_path / "glst.parquet", index=False)
+    rep = eh.run(tmp_path, sc, n_boot=100, ext={"glst": tmp_path / "glst.parquet"})
+    a = rep["arms"]
+    assert a["ctl_glst_w05"]["all"]["r1_changed"] == 0 and a["ctl_glst_mlock50"]["all"]["r1_changed"] == 0
+    vc = rep["notes"]["vs_control"]["hj_dreams_mlock50"]
+    assert vc["all"]["n"] == 3 and abs(vc["all"]["diff"] - a["hj_dreams_mlock50"]["all"]["delta"]) < 1e-4
+    d = rep["notes"]["decision_ctl"]
+    assert d["hj_dreams_mlock50"]["control"] == "ctl_glst_mlock50" and d["hj_dreams_mlock50"]["board"] in (True, False)
+    assert d["hj_dreams_glft_w05_mlock50"]["board"] == "pending"      # no GLACIER-ft file
+    assert "Redundant-vote control" in eh.markdown(rep)

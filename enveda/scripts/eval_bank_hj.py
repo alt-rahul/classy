@@ -34,7 +34,10 @@ reported as information only). Amended 12-07 21:30 for DreaMS arms, before the b
 flatters v10 / v9, so it is a HARM FILTER): delta >= 0 with 90% CI lower >= -0.005, npq delta >= -0.005 with npq CI
 lower >= -0.010 (notes.decision_harm; both verdicts are reported). Tiebreak: primary 4 beats DreaMS-only only if it
 passes and its npq MRR is not below the same arm without GLACIER-ft by more than 0.005 (notes.tiebreak). Extra
-splits v109_both / v109_one / v109_none: whether v10 and v9 rank the fork's rank 1 first (where DreaMS's changes
+REDUNDANT-VOTE CONTROL (12-07, before the bank numbers): --ext glst=glbank_gl_stock.parquet (W1, stock GLACIER);
+each DreaMS arm minus the same arm with stock GLACIER in DreaMS's place (identical W, K, q, lock), paired; pass =
+diff >= +0.005, CI lower > 0, npq paired CI lower >= -0.010 (notes.decision_ctl); primary 4 minus DreaMS + stock
+GLACIER. Extra splits v109_both / v109_one / v109_none: whether v10 and v9 rank the fork's rank 1 first (where DreaMS's changes
 land relative to the fork's confident scorers).
     stack / stack+hj_* the bank run's own final lists (bank_lists_final.csv: fork, NLC, sanpier's swap; replayed in
                       the kernel, so no third-party code runs here) and the HJ arms after them; judged against the fork
@@ -147,6 +150,47 @@ def arm_lists(lists: dict, fused: dict, pick) -> dict:
 PRIMARIES = ("hj_free", "hj_dreams_w05", "hj_dreams_mlock50", "hj_dreams_glft_w05_mlock50")
 GLFT = ("glft", ("glft",))   # W1's GLACIER-ft, an external parquet (--ext glft=PATH): one model, one family
 GLFT_FOLDS = ("glft", ("gf0", "gf1"))   # as the board arm: --ext gf0=glbank_gl_ft0 --ext gf1=glbank_gl_ft (mean z)
+
+
+GLST = ("glst", ("glst",))   # stock GLACIER (W1's glbank_gl_stock.parquet, --ext glst=PATH): the redundant-vote control
+# Redundant-vote control (coordinator 12-07, before the bank numbers; W5: any extra RRF vote gains on this bank, stock
+# GLACIER as an extra vote +0.023 at W 0.5): each arm is judged PAIRED against the same arm with stock GLACIER in
+# DreaMS's place (identical W, K, quantile lock); primary 4 against DreaMS + stock GLACIER.
+CONTROLS = {"hj_dreams_w05": "ctl_glst_w05", "hj_dreams_w05_mlock50": "ctl_glst_w05_mlock50",
+            "hj_dreams_mlock50": "ctl_glst_mlock50", "hj_dreams_glft_w05_mlock50": "ctl_dreams_glst_w05_mlock50",
+            "hj_dreams_glft_w05": "ctl_dreams_glst_w05"}
+RULE_CTL = {"delta_min": 0.005, "ci_lo_min": 0.0, "np_ci_lo_min": -0.010}
+
+
+def paired_vs(B, arm: dict, ctl: dict, sets: dict, n_boot: int) -> dict:
+    """arm minus control, per molecule (reciprocal rank), paired bootstrap 90% CI; on all molecules and each set."""
+    import numpy as np
+    out = {}
+    for name, ms in (("all", set(B.mids)),) + tuple(sets.items()):
+        ms = [m for m in B.mids if m in ms]
+        if not ms:
+            out[name] = {"n": 0}
+            continue
+        a = np.array([eb.rr(B, arm.get(m, B.lists[m]), m) for m in ms])
+        c = np.array([eb.rr(B, ctl.get(m, B.lists[m]), m) for m in ms])
+        d = a - c
+        r1a = [eb._k1(B, arm.get(m, B.lists[m])) for m in ms]
+        r1c = [eb._k1(B, ctl.get(m, B.lists[m])) for m in ms]
+        out[name] = {"n": len(ms), "arm_mrr": round(float(a.mean()), 5), "ctl_mrr": round(float(c.mean()), 5),
+                     "diff": round(float(d.mean()), 5), "ci90": [round(x, 5) for x in eb.boot_ci(d, n_boot)],
+                     "r1_differs": int(sum(x != y for x, y in zip(r1a, r1c))),
+                     "arm_only_top1": int(((a == 1.0) & (c < 1.0)).sum()), "ctl_only_top1": int(((c == 1.0) & (a < 1.0)).sum())}
+    return out
+
+
+def decide_ctl(p: dict) -> dict:
+    a, n = p.get("all") or {}, p.get(NP_CLAUSE) or {}
+    ok_d = a.get("diff", -1) >= RULE_CTL["delta_min"]
+    ok_ci = (a.get("ci90") or [-1, -1])[0] > RULE_CTL["ci_lo_min"]
+    ok_np = n.get("n", 0) > 0 and (n.get("ci90") or [-1, -1])[0] >= RULE_CTL["np_ci_lo_min"]
+    return {"diff": a.get("diff"), "ci90": a.get("ci90"), "np_n": n.get("n"), "np_diff": n.get("diff"),
+            "np_ci90": n.get("ci90"), "pass_diff": ok_d, "pass_ci": ok_ci, "pass_np": ok_np,
+            "board": bool(ok_d and ok_ci and ok_np)}
 
 
 def glft_family(S: dict):
@@ -366,6 +410,17 @@ def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 500
             arms["hj_dreams_glft_mlock50"] = lock_by(g1, lists, mg, t50)
             go = fuse_all(lists, elig, S, B.key, fams=(gfam,), w=(0.5,))
             arms["hj_glft_w05"] = arm_lists(lists, go, lambda m, v: v[0])
+        if "glst" in S:   # redundant-vote control (12-07): stock GLACIER in DreaMS's place, same W, K, q and lock
+            notes[prefix + "glst_active_lists"] = sum(
+                1 for m, v in fuse_all(lists, elig, S, B.key, fams=(GLST,), w=(0.5,)).items() if "glst" in v[3]["fams"])
+            c5 = fuse_all(lists, elig, S, B.key, fams=(GLST,), w=(0.5,))
+            arms["ctl_glst_w05"] = arm_lists(lists, c5, lambda m, v: v[0])
+            arms["ctl_glst_w05_mlock50"] = lock_by(c5, lists, mg, t50)
+            c1 = fuse_all(lists, elig, S, B.key, fams=(GLST,), w=(1.0,))
+            arms["ctl_glst_mlock50"] = lock_by(c1, lists, mg, t50)
+            cd = fuse_all(lists, elig, S, B.key, fams=(FAMS[0], GLST), w=(0.5, 0.5))
+            arms["ctl_dreams_glst_w05"] = arm_lists(lists, cd, lambda m, v: v[0])
+            arms["ctl_dreams_glst_w05_mlock50"] = lock_by(cd, lists, mg, t50)
         half = fuse_all(lists, elig, S, B.key, w=(0.5, 0.5))
         arms["hj_free_w05"] = arm_lists(lists, half, lambda m, v: v[0])
         for wf in (0.5, 0.25):
@@ -393,6 +448,12 @@ def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 500
     for n, L in arms.items():
         res[n] = eb.judge(B, L, n_boot)
         res[n].update(judge_subsets(B, L, np_sets, n_boot))
+    ctl_sets = {k: v for k, v in np_sets.items() if k in (NP_CLAUSE, "np", "v109_both", "v109_one", "v109_none")}
+    notes["vs_control"] = {n: paired_vs(B, arms[n], arms[c], ctl_sets, n_boot)
+                           for n, c in CONTROLS.items() if n in arms and c in arms}
+    notes["decision_ctl"] = {n: (dict(decide_ctl(notes["vs_control"][n]), control=c) if n in notes["vs_control"] else
+                                 {"board": "pending", "control": c, "why": "arm or control missing (--ext glst / glft?)"})
+                             for n, c in CONTROLS.items()}
     notes["ext"] = ext_notes
     notes["decision"] = {n: (decide(res[n]) if n in res else {"board": "pending", "why": "no scores for this arm "
                              "(an --ext file missing?)"}) for n in PRIMARIES}
@@ -454,6 +515,26 @@ def markdown(rep: dict, splits=("all", "npq", "np", "in_np", "v109_both", "v109_
                 continue
             out.append(f"| {n} | {d['delta']} | {d['ci90']} | {d['np_n']} | {d['np_delta']} | {d['np_ci90']} | "
                        f"{'YES' if d['board'] else 'no'} |")
+    dc = (rep.get("notes") or {}).get("decision_ctl") or {}
+    if dc:
+        out += ["", (f"Redundant-vote control (12-07): arm minus the same arm with stock GLACIER in DreaMS's place, paired; "
+                     f"pass = diff >= +0.005, 90% CI lower > 0, {NP_CLAUSE} paired CI lower >= -0.010:"), "",
+                f"| arm | control | diff | 90% CI | {NP_CLAUSE} n | {NP_CLAUSE} diff | {NP_CLAUSE} 90% CI | pass |",
+                "|---|---|---|---|---|---|---|---|"]
+        for n, d in dc.items():
+            if d.get("board") == "pending":
+                out.append(f"| {n} | {d.get('control')} | pending | | | | | pending |")
+                continue
+            out.append(f"| {n} | {d['control']} | {d['diff']} | {d['ci90']} | {d['np_n']} | {d['np_diff']} | "
+                       f"{d['np_ci90']} | {'YES' if d['board'] else 'no'} |")
+        vc = (rep.get("notes") or {}).get("vs_control") or {}
+        if vc:
+            out += ["", ("Paired arm minus control by split (n, diff, 90% CI, rank 1 differs, arm-only / control-only "
+                         "top 1):"), ""]
+            for n, sp in vc.items():
+                out.append(f"- {n}: " + "; ".join(
+                    f"{k} n {v['n']} {v['diff']:+.4f} [{v['ci90'][0]:+.4f}, {v['ci90'][1]:+.4f}] r1 {v['r1_differs']} "
+                    f"+{v['arm_only_top1']}/-{v['ctl_only_top1']}" for k, v in sp.items() if v.get("n")))
     tb = (rep.get("notes") or {}).get("tiebreak") or {}
     if tb:
         out += ["", (f"Tiebreak (primary 4 beats DreaMS-only only if it passes the rule and its {NP_CLAUSE} MRR is "
