@@ -26,8 +26,8 @@ import kapi  # noqa: E402
 from common import load_puzzles, load_store, save_store, offer, check  # noqa: E402
 
 csv.field_size_limit(10 ** 9)
-CFG = os.path.join(HERE, 'fleet_config.json')
-STATE = os.path.join(ROOT, 'store', 'kaggle_state.json')
+CFG = os.environ.get('FLEET_CONFIG') or os.path.join(HERE, 'fleet_config.json')   # teammate controller: fleet_config.teammate.json
+STATE = os.environ.get('FLEET_STATE') or os.path.join(ROOT, 'store', 'kaggle_state.json')   # teammate: kaggle_state_teammate.json
 LOG = os.path.join(ROOT, 'store', 'logs', 'kaggle_compute.md')
 OUT = os.path.join(ROOT, 'store', 'kaggle_out')
 DSDIR = os.path.join(HERE, 'build', 'dataset')
@@ -895,7 +895,7 @@ def cmd_status():
 
 
 def code_mtime():
-    return max(os.path.getmtime(os.path.join(HERE, f)) for f in ('fleet.py', 'kapi.py', 'queues.py', 'fleet_config.json'))
+    return max(os.path.getmtime(p) for p in [os.path.join(HERE, f) for f in ('fleet.py', 'kapi.py', 'queues.py')] + [CFG])
 
 
 def cmd_loop(every):

@@ -1,0 +1,882 @@
+{
+ "dataset": "elf-compute",
+ "dataset_title": "elf compute",
+ "slot_prefix": "elf-c",
+ "max_kernels": 5,
+ "workers": 4,
+ "budget_s": 9000,
+ "puzzles_per_kernel": 30,
+ "min_len": 80,
+ "len_power": 1.0,
+ "gain_bonus": 0.5,
+ "write_every_s": 300,
+ "dataset_every_s": 3600,
+ "random_engine": true,
+ "engines": [
+  {
+   "name": "elfopt",
+   "kind": "elf",
+   "main": "elfopt_v.cpp",
+   "time": 45,
+   "args": [
+    "--kicks",
+    "1000",
+    "--kslack",
+    "2",
+    "--emit-plateau",
+    "1"
+   ],
+   "weight": 3
+  },
+  {
+   "name": "recomb",
+   "kind": "recomb",
+   "main": "elfopt_v.cpp",
+   "time": 15,
+   "cp": 25,
+   "weight": 2,
+   "args": [
+    "--emit-plateau",
+    "1"
+   ]
+  },
+  {
+   "name": "wj_anneal",
+   "kind": "wj",
+   "main": "anneal.cpp",
+   "rounds": 1000,
+   "weight": 1,
+   "includes": [
+    "common.inc",
+    "compact.inc",
+    "cross.inc",
+    "recipe_lookup.inc",
+    "fast_perturb.inc",
+    "main.inc"
+   ]
+  },
+  {
+   "name": "wj_anneal_seeded",
+   "kind": "wj",
+   "main": "anneal_seeded.cpp",
+   "rounds": 700,
+   "weight": 1,
+   "seeded": true,
+   "includes": [
+    "common.inc",
+    "compact.inc",
+    "cross.inc",
+    "recipe_lookup.inc",
+    "fast_perturb.inc",
+    "main.inc"
+   ]
+  },
+  {
+   "name": "wj_incremental",
+   "kind": "wj",
+   "main": "incremental.cpp",
+   "rounds": 1000,
+   "weight": 1,
+   "includes": [
+    "common.inc",
+    "compact.inc",
+    "cross.inc",
+    "cache_lookup.inc",
+    "cache_perturb.inc",
+    "main.inc"
+   ]
+  },
+  {
+   "name": "wj_incremental_seeded",
+   "kind": "wj",
+   "main": "incremental_seeded.cpp",
+   "rounds": 700,
+   "weight": 1,
+   "seeded": true,
+   "includes": [
+    "common.inc",
+    "compact.inc",
+    "cross.inc",
+    "cache_lookup.inc",
+    "cache_perturb.inc",
+    "main.inc"
+   ]
+  },
+  {
+   "name": "wj_compact_rotate",
+   "kind": "wj",
+   "main": "compact_rotate.cpp",
+   "rounds": 300,
+   "weight": 1,
+   "includes": [
+    "common.inc",
+    "neutral.inc",
+    "compact.inc",
+    "cross.inc",
+    "main.inc"
+   ]
+  },
+  {
+   "name": "wj_quartet",
+   "kind": "wj",
+   "main": "quartet.cpp",
+   "rounds": 1000,
+   "weight": 1,
+   "includes": [
+    "common.inc",
+    "compact.inc",
+    "main.inc"
+   ]
+  },
+  {
+   "name": "wj_anneal_div",
+   "kind": "wj",
+   "main": "anneal_div.cpp",
+   "rounds": 1000,
+   "weight": 1,
+   "seeded": true,
+   "includes": [
+    "common.inc",
+    "compact.inc",
+    "cross.inc",
+    "recipe_lookup.inc",
+    "fast_perturb.inc",
+    "main.inc"
+   ]
+  },
+  {
+   "name": "wj_incremental_div",
+   "kind": "wj",
+   "main": "incremental_div.cpp",
+   "rounds": 1000,
+   "weight": 1,
+   "seeded": true,
+   "includes": [
+    "common.inc",
+    "compact.inc",
+    "cross.inc",
+    "cache_lookup.inc",
+    "cache_perturb.inc",
+    "main.inc"
+   ]
+  }
+ ],
+ "max_len": 180,
+ "adaptive": false,
+ "band_edges": [
+  60,
+  100,
+  140,
+  180,
+  220
+ ],
+ "band_prior_gain": 1,
+ "band_prior_hours": 20,
+ "pseudo_coverage_s": 1800,
+ "profiles": {
+  "public": {},
+  "leverB_g": {
+   "mode": "pydriver",
+   "budget_s": 12600,
+   "puzzles_per_kernel": 40,
+   "workers": 4,
+   "builds": [
+    [
+     "gcc",
+     "-O3",
+     "-march=native",
+     "-shared",
+     "-fPIC",
+     "-o",
+     "src/core.so",
+     "src/core.c"
+    ],
+    [
+     "g++",
+     "-O3",
+     "-march=native",
+     "-o",
+     "research/round4/beyond/wide2",
+     "research/round4/beyond/wide2.cpp"
+    ],
+    [
+     "g++",
+     "-O3",
+     "-march=native",
+     "-o",
+     "research/round4/beyond/sched",
+     "research/round4/beyond/sched.cpp"
+    ]
+   ],
+   "driver": {
+    "cwd": "research/round4/beyond",
+    "script": "grun.py",
+    "name": "leverB_grun",
+    "args": [
+     "{tag}",
+     "8",
+     "{workers}",
+     "{idsfile}",
+     "8",
+     "10"
+    ]
+   },
+   "lever_key": "grun",
+   "id_lists": [
+    "research/round4/beyond/ids_50all.txt",
+    "research/round4/beyond/ids_60all.txt"
+   ],
+   "skip_runs": [
+    "research/round4/beyond/runs_g50.jsonl",
+    "research/round4/beyond/runs_g60.jsonl"
+   ],
+   "then": "leverB_j"
+  },
+  "leverB_j": {
+   "mode": "pydriver",
+   "budget_s": 12600,
+   "puzzles_per_kernel": 40,
+   "workers": 4,
+   "builds": [
+    [
+     "gcc",
+     "-O3",
+     "-march=native",
+     "-shared",
+     "-fPIC",
+     "-o",
+     "src/core.so",
+     "src/core.c"
+    ],
+    [
+     "g++",
+     "-O3",
+     "-march=native",
+     "-o",
+     "research/round4/beyond/wide2",
+     "research/round4/beyond/wide2.cpp"
+    ],
+    [
+     "g++",
+     "-O3",
+     "-march=native",
+     "-o",
+     "research/round4/beyond/sched",
+     "research/round4/beyond/sched.cpp"
+    ]
+   ],
+   "driver": {
+    "cwd": "research/round4/beyond",
+    "script": "jrun.py",
+    "name": "leverB_jrun",
+    "args": [
+     "{tag}",
+     "8",
+     "{workers}",
+     "{idsfile}"
+    ]
+   },
+   "lever_key": "jrun60",
+   "id_lists": [
+    "research/round4/beyond/ids_60all.txt"
+   ],
+   "skip_runs": [
+    "research/round4/beyond/runs_j60.jsonl"
+   ],
+   "then": "public"
+  },
+  "tasks": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 20,
+   "min_task_s": 60,
+   "fresh_runs": 2,
+   "fresh_share": 0.6,
+   "lin_rel": 0.0,
+   "prior_gain": 1.0,
+   "prior_hours": 2.0,
+   "drop_hours": 60,
+   "drop_rate": 0.02,
+   "overfill": 1.2,
+   "max_tasks": 1200,
+   "engines": [
+    {
+     "name": "tw_anneal",
+     "kind": "elf",
+     "main": "triwalk.cpp",
+     "bin": "triwalk",
+     "secs": 900,
+     "args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--pu0",
+      "0.02",
+      "--pu1",
+      "0.0005"
+     ],
+     "queues": [
+      "fresh",
+      "lin",
+      "conv_mul",
+      "conv_pure",
+      "conv"
+     ]
+    },
+    {
+     "name": "tw_spare",
+     "kind": "elf",
+     "main": "twspare.cpp",
+     "bin": "twspare",
+     "secs": 600,
+     "arg_sets": [
+      "--spare 30 --shrink 0.2 --rb 0.6 --deep 0.2",
+      "--spare 40 --shrink 0.3 --rb 0.85 --deep 0.4"
+     ],
+     "queues": [
+      "fresh",
+      "lin",
+      "conv_mul",
+      "conv_pure",
+      "conv"
+     ]
+    },
+    {
+     "name": "tw_anneal_s",
+     "kind": "elf",
+     "main": "triwalk.cpp",
+     "bin": "triwalk",
+     "secs": 180,
+     "args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--pu0",
+      "0.02",
+      "--pu1",
+      "0.0005"
+     ],
+     "queues": [
+      "fresh",
+      "lin",
+      "conv_mul",
+      "conv_pure",
+      "conv"
+     ]
+    },
+    {
+     "name": "tw_rex",
+     "kind": "elf",
+     "main": "tw_rex_fast.cpp",
+     "bin": "tw_rex",
+     "secs": 1800,
+     "args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--reps",
+      "6",
+      "--pmin",
+      "0.0003",
+      "--pmax",
+      "0.03",
+      "--xevery",
+      "4000",
+      "--chkcold",
+      "2",
+      "--adapt",
+      "1"
+     ],
+     "queues": [
+      "fresh",
+      "lin",
+      "conv_mul",
+      "conv_pure",
+      "conv"
+     ]
+    }
+   ],
+   "queue_prior": {
+    "fresh": 1.0,
+    "lin": 1.0,
+    "conv_pure": 1.0,
+    "conv_mul": 0.5,
+    "conv": 0.1
+   },
+   "skip_classes": [
+    "small",
+    "rand"
+   ],
+   "demote_resid": -0.5,
+   "big_rand": {
+    "min_len": 200,
+    "share": 0.3,
+    "engine": "tw_anneal",
+    "secs": 1800
+   }
+  },
+  "tasks_local": {
+   "mode": "tasks",
+   "budget_s": 16200,
+   "workers": 2,
+   "min_len": 20,
+   "min_task_s": 60,
+   "fresh_runs": 2,
+   "fresh_share": 0.7,
+   "lin_rel": 0.0,
+   "prior_gain": 1.0,
+   "prior_hours": 2.0,
+   "drop_hours": 60,
+   "drop_rate": 0.02,
+   "overfill": 1.1,
+   "max_tasks": 1200,
+   "engines": [
+    {
+     "name": "tw_anneal",
+     "kind": "elf",
+     "main": "triwalk.cpp",
+     "bin": "triwalk",
+     "secs": 900,
+     "args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--pu0",
+      "0.02",
+      "--pu1",
+      "0.0005"
+     ],
+     "queues": [
+      "fresh",
+      "lin",
+      "conv_mul",
+      "conv_pure",
+      "conv"
+     ]
+    },
+    {
+     "name": "tw_spare",
+     "kind": "elf",
+     "main": "twspare.cpp",
+     "bin": "twspare",
+     "secs": 600,
+     "arg_sets": [
+      "--spare 30 --shrink 0.2 --rb 0.6 --deep 0.2",
+      "--spare 40 --shrink 0.3 --rb 0.85 --deep 0.4"
+     ],
+     "queues": [
+      "fresh",
+      "lin",
+      "conv_mul",
+      "conv_pure",
+      "conv"
+     ]
+    },
+    {
+     "name": "tw_anneal_s",
+     "kind": "elf",
+     "main": "triwalk.cpp",
+     "bin": "triwalk",
+     "secs": 180,
+     "args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--pu0",
+      "0.02",
+      "--pu1",
+      "0.0005"
+     ],
+     "queues": [
+      "fresh",
+      "lin",
+      "conv_mul",
+      "conv_pure",
+      "conv"
+     ]
+    },
+    {
+     "name": "tw_rex",
+     "kind": "elf",
+     "main": "tw_rex_fast.cpp",
+     "bin": "tw_rex",
+     "secs": 1800,
+     "args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--reps",
+      "6",
+      "--pmin",
+      "0.0003",
+      "--pmax",
+      "0.03",
+      "--xevery",
+      "4000",
+      "--chkcold",
+      "2",
+      "--adapt",
+      "1"
+     ],
+     "queues": [
+      "fresh",
+      "lin",
+      "conv_mul",
+      "conv_pure",
+      "conv"
+     ]
+    }
+   ],
+   "local": true,
+   "nice": 5,
+   "queue_prior": {
+    "fresh": 1.0,
+    "lin": 1.0,
+    "conv_pure": 1.0,
+    "conv_mul": 0.5,
+    "conv": 0.1
+   },
+   "skip_classes": [
+    "small",
+    "rand"
+   ],
+   "demote_resid": -0.5,
+   "big_rand": {
+    "min_len": 200,
+    "share": 0.3,
+    "engine": "tw_anneal",
+    "secs": 1800
+   }
+  },
+  "tasks_tpu": {
+   "mode": "tasks",
+   "accelerator": "tpu",
+   "workers": "auto",
+   "auto_workers": 224,
+   "ht_check": true,
+   "ht_min_gain": 1.05,
+   "budget_s": 28200,
+   "min_len": 20,
+   "min_task_s": 120,
+   "lin_rel": 0.0,
+   "overfill": 1.15,
+   "write_every_s": 600,
+   "engines": [
+    {
+     "name": "tw_spareL",
+     "kind": "elf",
+     "main": "twspare.cpp",
+     "bin": "twspare",
+     "secs": 900,
+     "arg_sets": [
+      "--spare 30 --shrink 0.2 --rb 0.6 --deep 0.2",
+      "--spare 40 --shrink 0.3 --rb 0.85 --deep 0.4"
+     ],
+     "queues": []
+    },
+    {
+     "name": "tw_live",
+     "kind": "elf",
+     "main": "triwalk.cpp",
+     "bin": "triwalk",
+     "secs": 600,
+     "args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--pu0",
+      "0.02",
+      "--pu1",
+      "0.0005"
+     ],
+     "queues": []
+    },
+    {
+     "name": "cons7",
+     "kind": "elf",
+     "main": "cons7.cpp",
+     "bin": "cons7",
+     "queues": []
+    },
+    {
+     "name": "build_tw",
+     "kind": "build",
+     "cons_kind": "cons7",
+     "cons": "cons7",
+     "cons_args": [
+      "42",
+      "0",
+      "0",
+      "1",
+      "1",
+      "0",
+      "6",
+      "34",
+      "1",
+      "47",
+      "200",
+      "0.02",
+      "8",
+      "40",
+      "8000000",
+      "0",
+      "2",
+      "3000",
+      "40",
+      "0",
+      "0.5",
+      "1",
+      "1",
+      "4000",
+      "20000",
+      "0",
+      "1",
+      "-1",
+      "4"
+     ],
+     "cons_timeout": 600,
+     "main": "triwalk.cpp",
+     "bin": "triwalk",
+     "polish_args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--pu0",
+      "0.02",
+      "--pu1",
+      "0.0005"
+     ],
+     "secs": 1500,
+     "queues": []
+    },
+    {
+     "name": "tw_rex",
+     "kind": "elf",
+     "main": "tw_rex_fast.cpp",
+     "bin": "tw_rex",
+     "secs": 1800,
+     "args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--reps",
+      "6",
+      "--pmin",
+      "0.0003",
+      "--pmax",
+      "0.03",
+      "--xevery",
+      "4000",
+      "--chkcold",
+      "2",
+      "--adapt",
+      "1"
+     ],
+     "queues": []
+    }
+   ],
+   "portfolio": [
+    {
+     "name": "R",
+     "share": 0.05,
+     "engines": [
+      "tw_live"
+     ],
+     "order": [
+      "replay"
+     ],
+     "replay_tag": "b1",
+     "first": true
+    },
+    {
+     "name": "P",
+     "share": 0.5,
+     "engines": [
+      "tw_live",
+      "tw_rex",
+      "tw_live",
+      "tw_spareL",
+      "tw_live"
+     ],
+     "order": [
+      "fresh",
+      "lin",
+      "zpure"
+     ]
+    },
+    {
+     "name": "B",
+     "share": 0.15,
+     "engines": [
+      "build_tw"
+     ],
+     "order": [
+      "build"
+     ],
+     "hot_e": "tw_live",
+     "fams": [
+      "multiplicative"
+     ],
+     "pure": true
+    },
+    {
+     "name": "D",
+     "share": 0.3,
+     "engines": [
+      "tw_live"
+     ],
+     "order": [
+      "bigrand"
+     ],
+     "min_len": 200
+    }
+   ],
+   "skip_classes": [
+    "small",
+    "rand"
+   ]
+  },
+  "tasks_local_b": {
+   "mode": "tasks",
+   "local": true,
+   "workers": 2,
+   "auto_workers": 2,
+   "nice": 5,
+   "budget_s": 6300,
+   "min_len": 20,
+   "min_task_s": 120,
+   "lin_rel": 0.0,
+   "overfill": 1.0,
+   "write_every_s": 300,
+   "engines": [
+    {
+     "name": "cons7",
+     "kind": "elf",
+     "main": "cons7.cpp",
+     "bin": "cons7",
+     "queues": []
+    },
+    {
+     "name": "build_tw",
+     "kind": "build",
+     "cons_kind": "cons7",
+     "cons": "cons7",
+     "cons_args": [
+      "42",
+      "0",
+      "0",
+      "1",
+      "1",
+      "0",
+      "6",
+      "34",
+      "1",
+      "47",
+      "200",
+      "0.02",
+      "8",
+      "40",
+      "8000000",
+      "0",
+      "2",
+      "3000",
+      "40",
+      "0",
+      "0.5",
+      "1",
+      "1",
+      "4000",
+      "20000",
+      "0",
+      "1",
+      "-1",
+      "4"
+     ],
+     "cons_timeout": 600,
+     "main": "triwalk.cpp",
+     "bin": "triwalk",
+     "polish_args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--pu0",
+      "0.02",
+      "--pu1",
+      "0.0005"
+     ],
+     "secs": 1500,
+     "queues": []
+    },
+    {
+     "name": "tw_live",
+     "kind": "elf",
+     "main": "triwalk.cpp",
+     "bin": "triwalk",
+     "secs": 1800,
+     "args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--pu0",
+      "0.02",
+      "--pu1",
+      "0.0005"
+     ],
+     "queues": []
+    }
+   ],
+   "portfolio": [
+    {
+     "name": "B",
+     "share": 1.0,
+     "engines": [
+      "build_tw"
+     ],
+     "order": [
+      "build"
+     ],
+     "hot_e": "tw_live",
+     "pref_share": 1.0,
+     "fam_rr": true
+    }
+   ]
+  }
+ },
+ "slot_profiles": {
+  "elf-c01": "tasks",
+  "elf-c02": "tasks",
+  "elf-c03": "tasks",
+  "elf-c04": "tasks",
+  "elf-c05": "tasks"
+ },
+ "budget_min_s": 39600,
+ "budget_max_s": 39600,
+ "accel_slots": [
+  {
+   "prefix": "elf-t",
+   "max": 1,
+   "accelerator": "tpu",
+   "profile": "tasks_tpu",
+   "weekly_hours": 20,
+   "reserve_hours": 0.5,
+   "budget_s": 28200,
+   "min_budget_s": 7200
+  }
+ ],
+ "local_slots": [],
+ "account_cpu_sessions": 5,
+ "lin_rel": 0.0,
+ "slot_budget_s": {}
+}

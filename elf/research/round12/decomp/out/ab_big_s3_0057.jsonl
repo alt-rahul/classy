@@ -6,3 +6,8 @@
 {"w": 5, "sel": "rand", "ws": 100, "tw": 30.0, "nW": 22, "nX": 105, "nF": 108, "cur": 213, "ecpu": 30.01, "blocks": [], "scpu": 0.0, "t": 160.1, "len": 213}
 {"w": 6, "sel": "rand", "ws": 100, "tw": 20.0, "nW": 21, "nX": 103, "nF": 110, "cur": 213, "ecpu": 20.02, "blocks": [], "scpu": 0.0, "t": 180.1, "len": 213}
 {"w": 7, "sel": "rand", "ws": 130, "tw": 20.0, "nW": 27, "nX": 136, "nF": 77, "cur": 213, "ecpu": 20.0, "blocks": [], "scpu": 0.0, "t": 200.1, "len": 213}
+{"w": 8, "sel": "rand", "ws": 130, "tw": 30.0, "nW": 26, "nX": 131, "nF": 82, "cur": 213, "ecpu": 30.02, "blocks": [], "scpu": 0.0, "t": 230.2, "len": 213}
+{"w": 9, "sel": "rand", "ws": 100, "tw": 30.0, "nW": 23, "nX": 102, "nF": 111, "cur": 213, "ecpu": 30.0, "blocks": [], "scpu": 0.0, "t": 260.1, "len": 213}
+{"w": 10, "sel": "rand", "ws": 130, "tw": 30.0, "nW": 25, "nX": 131, "nF": 82, "cur": 213, "ecpu": 30.02, "blocks": [], "scpu": 0.0, "t": 290.2, "len": 213}
+{"w": 11, "sel": "rand", "ws": 130, "tw": 20.0, "nW": 27, "nX": 147, "nF": 66, "cur": 213, "ecpu": 8.84, "blocks": [], "scpu": 0.0, "t": 299.0, "len": 213}
+{"summary": {"pid": "scored_0057", "tag": "ab_big_s3_0057", "start": 213, "final": 213, "gain": 0, "windows": 12, "drifts": 2, "cpu": 299.0, "args": {"pid": "scored_0057", "inp": "/home/user/classy/elf/research/round12/bigctl/in/scored_0057.txt", "store": false, "budget": 300.0, "seed": 3, "wsize": "100,130", "select": "rand", "tw": "20,30", "drift": 1, "eargs": "--rb 0.3", "tag": "ab_big_s3_0057", "schedreps": 3}}}

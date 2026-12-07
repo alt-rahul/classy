@@ -5,7 +5,8 @@ Never add an auth header here and never print or store credentials. Everything t
 import json, os, subprocess, tempfile, time
 
 API = 'https://www.kaggle.com/api/v1'
-OWNER = 'ograhulrajkumar'
+# The account the proxy's credential belongs to. A second controller session (teammate account, 8 Dec) sets KAGGLE_OWNER.
+OWNER = os.environ.get('KAGGLE_OWNER') or 'ograhulrajkumar'
 
 
 class KaggleError(RuntimeError):
