@@ -140,3 +140,75 @@ def test_control2_same_molecules_as_rank2(tmp_path, monkeypatch):
     assert changed(Lc) == changed(L2) == {"m1"}
     dec = json.loads((work / "va_insert_decisions.json").read_text())
     assert [d["action"] for d in dec] == ["control2_inserted"]
+
+
+_STUB = '''
+import numpy as np
+
+
+class _Conf:
+    weights = {"ls": 1.0}
+    calib_coef = {"gap": 1.0}
+
+
+class VAScorer:
+    def __init__(self):
+        self.conf = _Conf()
+
+    @classmethod
+    def from_files(cls, ckpt, conf, device="auto", n_jobs=1):
+        return cls()
+
+    def encode(self, spec):
+        return int(spec["molecule_id"].nunique())
+
+    def prefetch(self, smiles):
+        pass
+
+    def score(self, g, m):
+        if FAIL:
+            raise RuntimeError("stub failure")
+        return -g["n_seeds"].to_numpy(float)          # reverse of the n_seeds order
+
+    def p_top(self, g, s):
+        return 0.9
+'''
+
+
+def _joint_layout(inp: Path, fail: bool) -> None:
+    code = inp / "casmi-code"
+    (code / "casmi").mkdir(parents=True, exist_ok=True)
+    (code / "configs").mkdir(parents=True, exist_ok=True)
+    (code / "casmi" / "__init__.py").write_text("")
+    (code / "casmi" / "va_score.py").write_text(f"FAIL = {fail}\n" + _STUB)
+    (code / "configs" / "va_score.yaml").write_text("weights: {ls: 1.0}\n")
+    enc = inp / "casmi-encoder-models" / "encoder" / "v1"
+    enc.mkdir(parents=True, exist_ok=True)
+    (enc / "encoder_e1_focal_con.pt").write_bytes(b"stub")
+
+
+def test_joint_score_reorders_window(tmp_path, monkeypatch):
+    pytest.importorskip("rdkit")
+    pytest.importorskip("torch")
+    work, inp, comp = _layout(tmp_path)
+    _joint_layout(inp, fail=False)
+    st = _run(work, inp, comp, monkeypatch, VA_T=0.0, VA_SCORE="joint")
+    assert st["joint"]["status"] == "ok", st["joint"]
+    assert st["ranked"] == {"joint": 1} and st["status"] == "applied"
+    # n_seeds order A(5), D, C, B; the stub prefers fewer seeds, ties keep the n_seeds order: D first
+    assert _lists(work)["m1"] == ["c1ccccc1", "CCCCCCO", "CC", "CCC"]
+    dec = json.loads((work / "va_insert_decisions.json").read_text())
+    assert dec[0]["p"] == 0.9 and dec[0]["s1"] == 2
+    assert (work / "va_joint_child_status.json").is_file()
+
+
+def test_joint_failure_falls_back_to_nseeds(tmp_path, monkeypatch):
+    pytest.importorskip("rdkit")
+    pytest.importorskip("torch")
+    work, inp, comp = _layout(tmp_path)
+    _joint_layout(inp, fail=True)
+    st = _run(work, inp, comp, monkeypatch, VA_T=0.0, VA_SCORE="joint")
+    assert st["joint"]["status"].startswith("failed") and st["ranked"] == {"nseeds_fallback": 1}
+    assert _lists(work)["m1"] == ["c1ccccc1", "OCC(O)c1ccccc1O", "CC", "CCC"]
+    st = _run(work, inp, comp, monkeypatch, VA_T=0.0, VA_SCORE="joint", VA_JOINT_FALLBACK="skip")
+    assert st["ranked"] == {"skipped": 1} and st["actions"].get("joint_missing") == 1

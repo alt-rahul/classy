@@ -399,6 +399,35 @@ class Config:
     rank_lib_twin_cos: float = 0.0           # stage rank: LIB rows with lib_best_cos >= this ... (0 = off)
     rank_lib_twin_min_matched: int = 8       # ... and lib_n_matched >= this go to the top (near-identical library spectrum)
 
+    # --- Forward MS/MS model (FABLE_INTEL_1207 X3; casmi.fwdmodel, scripts/train_fwdmodel.py) ---
+    fwd_model_path: str = "fwd/v1/fwd_model.npz"   # relative = under MODELS
+    fwd_n_bins: int = 1500                   # nominal-mass bins (m/z / fwd_bin_scale, rounded)
+    fwd_bin_scale: float = 1.0005            # removes the typical organic mass defect per Da
+    fwd_fp_bits: int = 4096                  # Morgan count fingerprint of chem.fp_mol
+    fwd_fp_radius: int = 2
+    fwd_hidden: int = 1536
+    fwd_blocks: int = 4
+    fwd_meta_hidden: int = 128
+    fwd_dropout: float = 0.2
+    fwd_sigma_da: float = 0.01               # scoring: defect kernel width in Da (0 = binned cosine)
+    fwd_inst: str = "measured"               # scoring: instrument input ("measured" or a family name)
+    fwd_device: str = "auto"                 # cuda when available, else numpy on CPU
+    fwd_batch: int = 4096                    # pairs per forward batch (CPU: at most 512)
+    fwd_time_budget_s: float = 600.0         # score_lists: stop (NaN) after this many seconds
+    fwd_train_lib_shares: tuple = (("enveda-180", 0.30), ("gnps", 0.18), ("riken", 0.12),
+                                   ("pluskal_ms2", 0.10), ("mona", 0.08), ("msdial", 0.06),
+                                   ("massbank", 0.06), ("spectraverse", 0.06),
+                                   ("drug_plus", 0.03), ("masaryk", 0.01))
+    fwd_train_np_boost: float = 1.5          # sampling weight factor for NP-tier structures
+    fwd_train_batch: int = 1024
+    fwd_train_lr: float = 1e-3
+    fwd_train_wd: float = 0.01
+    fwd_train_minutes: float = 40.0          # schedule length is fixed from the speed of the first 300 steps
+    fwd_train_max_steps: int = 60000
+    fwd_train_warmup: int = 1000
+    fwd_defect_weight: float = 0.5           # loss weight of the defect Huber term (unit 0.01 Da)
+    fwd_val_mod: int = 50                    # structures with hash % mod == 0: monitoring only
+
     def __post_init__(self) -> None:
         for f in dataclasses.fields(self):
             value = _coerce(f.name, f.default, getattr(self, f.name))

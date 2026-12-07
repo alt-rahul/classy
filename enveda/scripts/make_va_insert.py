@@ -82,6 +82,14 @@ DEFAULT_CFG = {
     "VA_DATASET": VA_DATASET,
     "VA_OWNER": FORK_OWNER,
     "VA_CONTROL_SMILES": ("C", "O=C=O", "N#N"),   # control2: never a test answer (test molecules are > 100 Da)
+    # E2 joint score (VA_SCORE = 'joint'): casmi.va_score.VAScorer from the code dataset in a child process
+    "VA_SCORE": "nseeds",          # 'nseeds' (E1 ordering) | 'joint' (family terms + encoder z inside the window)
+    "VA_CODE_DATASET": "casmi-code",
+    "VA_SCORE_CONFIG": "configs/va_score.yaml",   # relative to the code dataset
+    "VA_ENC_DATASETS": ("casmi-encoder-models", "casmi-enc-e1-model"),
+    "VA_ENC_FILE": "encoder_e1_focal_con.pt",
+    "VA_JOINT_BUDGET_S": 900,      # child (encode + fingerprints + scores); molecules it misses use the fallback
+    "VA_JOINT_FALLBACK": "nseeds",  # joint unavailable for a molecule: 'nseeds' ordering or 'skip' (no insert)
 }
 
 
@@ -600,8 +608,8 @@ class _VATier:
         import pandas as pd
         if b not in self.cache:
             p = self.files.get(b)
-            self.cache[b] = (pd.read_parquet(p, columns=['ik14', 'smiles', 'mono_mass', 'seed_id', 'n_seeds', 'n_pairs'])
-                             if p else None)
+            self.cache[b] = (pd.read_parquet(p, columns=['ik14', 'smiles', 'mono_mass', 'seed_id', 'rule', 'n_seeds',
+                                                         'n_pairs']) if p else None)
         return self.cache[b]
 
     def window(self, lo, hi):
@@ -639,6 +647,197 @@ def _va_rank(tier, M):
     x = [_va_math.log(s1), min(s1 - s2, 8.0), _va_math.log(s1 / max(s2, 1.0))]
     z = VA_MODEL['intercept'] + sum(c * v for c, v in zip(VA_MODEL['coef'], x))
     return w, 1.0 / (1.0 + _va_math.exp(-max(-50.0, min(50.0, z))))
+
+
+def _va_find_ds(slug, pred):
+    """Mount directory of an attached dataset (any Kaggle layout) that satisfies pred(dir)."""
+    for d in (_va_os.path.join(_VA_INPUT, slug), _va_os.path.join(_VA_INPUT, 'datasets', VA_OWNER, slug)):
+        if _va_os.path.isdir(d) and pred(d):
+            return d
+    hits = []
+    for dp, dn, fn in _va_os.walk(_VA_INPUT, followlinks=True):
+        if _va_os.path.basename(dp).lower() == str(slug).lower() and pred(dp):
+            hits.append(dp)
+        if dp[len(_VA_INPUT):].count(_va_os.sep) >= 4:
+            dn[:] = []
+        dn.sort()
+    return sorted(hits, key=lambda p: (len(p), p))[0] if hits else None
+
+
+def _va_find_file(root, name, max_depth=6):
+    for dp, dn, fn in _va_os.walk(root, followlinks=True):
+        if name in fn:
+            return _va_os.path.join(dp, name)
+        if dp[len(root):].count(_va_os.sep) >= max_depth:
+            dn[:] = []
+        dn.sort()
+    return None
+
+
+_VA_JOINT_CHILD = """
+import json, os, sys, time, traceback
+t0 = time.time()
+rd, budget, ckpt, conf = sys.argv[1], float(sys.argv[2]), sys.argv[3], sys.argv[4]
+st = {'status': 'started'}
+try:
+    import numpy as np
+    import pandas as pd
+    import torch
+    torch.set_num_threads(max(1, os.cpu_count() or 1))
+    from casmi.va_score import VAScorer
+    rows = pd.read_parquet(os.path.join(rd, 'rows.parquet'))
+    spec = pd.read_parquet(os.path.join(rd, 'spectra.parquet'))
+    nj = max(1, min(4, os.cpu_count() or 1))
+    try:
+        sc = VAScorer.from_files(ckpt, conf, device=os.environ.get('VA_JOINT_DEVICE', 'auto'), n_jobs=nj)
+        st['encoded'] = sc.encode(spec)
+        st['device'] = 'cuda' if torch.cuda.is_available() and os.environ.get('VA_JOINT_DEVICE', 'auto') != 'cpu' else 'cpu'
+    except Exception as e:
+        st['gpu_error'] = repr(e)[:300]
+        sc = VAScorer.from_files(ckpt, conf, device='cpu', n_jobs=nj)
+        st['encoded'] = sc.encode(spec)
+        st['device'] = 'cpu (fallback)'
+    st['encode_s'] = round(time.time() - t0, 1)
+    sc.prefetch(rows['smiles'].astype(str).unique().tolist())
+    st['fp_s'] = round(time.time() - t0, 1)
+    st['weights'] = dict(sc.conf.weights)
+    st['has_calib'] = bool(sc.conf.calib_coef)
+    out, ptop = [], {}
+    for m, g in rows.groupby('molecule_id', sort=False):
+        if time.time() - t0 > budget:
+            st['stopped_at_budget'] = True
+            break
+        g = g.sort_values('ri').reset_index(drop=True)
+        s = sc.score(g, m)
+        out.append(pd.DataFrame({'molecule_id': m, 'ri': g['ri'].to_numpy(), 'score': np.asarray(s, float)}))
+        try:
+            ptop[m] = float(sc.p_top(g, s))
+        except Exception:
+            pass
+    pd.concat(out, ignore_index=True).to_parquet(os.path.join(rd, 'scores.parquet'), index=False)
+    with open(os.path.join(rd, 'ptop.json'), 'w') as fh:
+        json.dump(ptop, fh)
+    st['scored'] = len(out)
+    st['status'] = 'ok'
+except Exception:
+    st['status'] = 'error'
+    st['error'] = traceback.format_exc()[-1500:]
+st['seconds'] = round(time.time() - t0, 1)
+with open(os.path.join(rd, 'child_status.json'), 'w') as fh:
+    json.dump(st, fh)
+"""
+
+
+def _va_joint(wins, comp, st, t_sess):
+    """E2 joint scores for every window: molecule_id -> (row order best first, p or None). Runs
+    casmi.va_score in a child process (the fork keeps a module named casmi in /kaggle/working);
+    any failure returns what was scored (possibly nothing) and the caller falls back."""
+    import subprocess as _sp
+    import sys as _sys
+    import tempfile as _tf
+    import glob as _glob
+    import numpy as np
+    import pandas as pd
+    js = st.setdefault('joint', {})
+    t0 = _va_time.time()
+    left = min(float(VA_JOINT_BUDGET_S), float(VA_BUDGET_S) - (t0 - _VA_T0) - 120.0,
+               float(VA_SESSION_END_S) - (t0 - t_sess) - 300.0)
+    js['budget_s'] = round(left, 1)
+    if left < 60.0:
+        js['status'] = 'skipped: no time left'
+        return {}
+    rd = None
+    try:
+        code = _va_find_ds(VA_CODE_DATASET, lambda d: _va_os.path.isfile(_va_os.path.join(d, 'casmi', '__init__.py')))
+        assert code is not None, f'code dataset {VA_CODE_DATASET} not attached'
+        conf = _va_os.path.join(code, VA_SCORE_CONFIG)
+        assert _va_os.path.isfile(conf), f'{VA_SCORE_CONFIG} missing in {code}'
+        ckpt = None
+        for slug in VA_ENC_DATASETS:
+            d = _va_find_ds(slug, lambda d: True)
+            ckpt = _va_find_file(d, VA_ENC_FILE) if d else None
+            if ckpt:
+                break
+        ckpt = ckpt or _va_find_file(_VA_INPUT, VA_ENC_FILE)
+        assert ckpt, f'encoder checkpoint {VA_ENC_FILE} not attached'
+        js.update(code=code, ckpt=ckpt)
+        rd = _tf.mkdtemp(prefix='va_joint_')
+        parts = []
+        for m, (M, w, _p) in wins.items():
+            mm = w.mono_mass.to_numpy(np.float64)
+            parts.append(pd.DataFrame({'molecule_id': m, 'ri': np.arange(len(w), dtype=np.int64),
+                                       'smiles': w.smiles.astype(str).to_numpy(), 'n_seeds': w.n_seeds.to_numpy(),
+                                       'n_pairs': w.n_pairs.to_numpy(), 'rule': w.rule.to_numpy(np.int64),
+                                       'tb': w.tb.to_numpy(np.float64), 'ppm': (M - mm) / mm * 1e6}))
+        pd.concat(parts, ignore_index=True).to_parquet(_va_os.path.join(rd, 'rows.parquet'), index=False)
+        t = pd.read_parquet(_va_os.path.join(comp, 'test.parquet'))
+        t[t.molecule_id.astype(str).isin(set(wins))].to_parquet(_va_os.path.join(rd, 'spectra.parquet'), index=False)
+        child = _va_os.path.join(rd, 'va_joint_child.py')
+        with open(child, 'w') as fh:
+            fh.write(_VA_JOINT_CHILD)
+        env = dict(_va_os.environ)
+        for k in ('PYTHONPATH', 'PYTHONHOME', 'PYTHONSTARTUP'):
+            env.pop(k, None)
+        env.update({'PYTHONPATH': code, 'CASMI_ROOT': rd, 'CASMI_CONFIGS': _va_os.path.dirname(conf),
+                    'NUMBA_CACHE_DIR': _va_os.path.join(rd, 'numba'), 'PYTHONHASHSEED': '0',
+                    'PYTHONUNBUFFERED': '1', 'PYTHONNOUSERSITE': '1'})
+        probe = [_sys.executable, '-c', 'import rdkit, torch, yaml, casmi.va_score; print(rdkit.__version__, torch.__version__)']
+        chk = _sp.run(probe, capture_output=True, text=True, cwd=rd, env=env, timeout=300)
+        if chk.returncode != 0 and 'rdkit' in (chk.stderr or ''):
+            tag = f'cp{_sys.version_info.major}{_sys.version_info.minor}'
+            whl = sorted(x for x in _glob.glob(_va_os.path.join(_VA_INPUT, '**', 'rdkit-*.whl'), recursive=True) if tag in x)
+            if whl:
+                r = _sp.run([_sys.executable, '-m', 'pip', 'install', '-q', '--no-index', '--no-deps', whl[-1]],
+                            capture_output=True, text=True, timeout=600)
+                js['rdkit_install'] = [r.returncode, (r.stderr or '')[-300:]]
+                chk = _sp.run(probe, capture_output=True, text=True, cwd=rd, env=env, timeout=300)
+        js['child_versions'] = (chk.stdout or '').strip() or (chk.stderr or '')[-400:]
+        assert chk.returncode == 0, 'child cannot import rdkit / torch / casmi.va_score'
+        left = min(left, float(VA_BUDGET_S) - (_va_time.time() - _VA_T0) - 90.0)
+        with open(_va_os.path.join(rd, 'child.log'), 'wb') as lf:
+            _sp.run([_sys.executable, child, rd, str(max(30.0, left - 60.0)), ckpt, conf], stdout=lf, stderr=_sp.STDOUT,
+                    cwd=rd, env=env, timeout=max(60.0, left))
+        cs_p = _va_os.path.join(rd, 'child_status.json')
+        cs = _va_json.load(open(cs_p)) if _va_os.path.isfile(cs_p) else {'status': 'no status file'}
+        js['child'] = cs
+        sp = _va_os.path.join(rd, 'scores.parquet')
+        if not _va_os.path.isfile(sp):
+            js['status'] = 'failed: ' + str(cs.get('status'))
+            js['log_tail'] = open(_va_os.path.join(rd, 'child.log'), errors='replace').read()[-1500:]
+            return {}
+        sc = pd.read_parquet(sp)
+        pt = _va_json.load(open(_va_os.path.join(rd, 'ptop.json'))) if cs.get('has_calib') else {}
+        out = {}
+        for m, g in sc.groupby('molecule_id', sort=False):
+            m = str(m)
+            if m not in wins:
+                continue
+            g = g.sort_values('ri')
+            s = g.score.to_numpy(np.float64)
+            if len(s) != len(wins[m][1]) or not np.isfinite(s).any():
+                continue
+            order = np.argsort(-np.where(np.isfinite(s), s, -np.inf), kind='mergesort')   # ties keep the n_seeds order
+            out[m] = (order, pt.get(m))
+        js['scored'] = len(out)
+        js['status'] = 'ok' if len(out) == len(wins) else f'partial {len(out)}/{len(wins)}'
+        return out
+    except _sp.TimeoutExpired:
+        js['status'] = 'timeout'
+        return {}
+    except Exception:
+        js['status'] = 'failed'
+        js['error'] = _va_tb.format_exc()[-1500:]
+        return {}
+    finally:
+        js['seconds'] = round(_va_time.time() - t0, 1)
+        if rd:
+            try:
+                import shutil as _sh
+                for f in ('child.log', 'child_status.json'):
+                    if _va_os.path.isfile(_va_os.path.join(rd, f)):
+                        _sh.copy2(_va_os.path.join(rd, f), _va_os.path.join(_VA_WORK, 'va_joint_' + f))
+            except Exception:
+                pass
 
 
 _va_key_cache = {}
@@ -716,6 +915,7 @@ def _va_run():
     t_fb = (0.0 if exercise else float(VA_T2)) if VA_T2 is not None else None
     new, acts, dec, ps = dict(lists), {}, [], []
     replaced = set()
+    wins = {}
     for m in elig:
         _va_check_time()
         M = mass.get(m)
@@ -726,6 +926,25 @@ def _va_run():
         if w is None:
             acts['no_candidate'] = acts.get('no_candidate', 0) + 1
             continue
+        wins[m] = (M, w, p)
+    kind = str(VA_SCORE)
+    assert kind in ('nseeds', 'joint'), kind
+    joint = _va_joint(wins, comp, st, t_sess) if kind == 'joint' and wins else {}
+    rk = _va_coll.Counter()
+    for m, (M, w, p) in wins.items():
+        _va_check_time()
+        if kind == 'joint':
+            j = joint.get(m)
+            if j is not None:
+                w = w.iloc[j[0]]
+                p = float(j[1]) if j[1] is not None else p
+                rk['joint'] += 1
+            elif str(VA_JOINT_FALLBACK) == 'skip':
+                rk['skipped'] += 1
+                acts['joint_missing'] = acts.get('joint_missing', 0) + 1
+                continue
+            else:
+                rk['nseeds_fallback'] += 1
         ps.append(p)
         smi, ik = str(w.smiles.iloc[0]), _va_ik14(str(w.smiles.iloc[0]))
         s1, s2 = int(w.n_seeds.iloc[0]), int(w.n_seeds.iloc[1]) if len(w) > 1 else 0
@@ -760,6 +979,8 @@ def _va_run():
         dec.append({'molecule_id': m, 'mass': round(M, 5), 'n_window': int(len(w)), 's1': s1, 's2': s2,
                     'p': round(p, 4), 'action': act, 'ik14': ik if isinstance(ik, str) else None})
     _va_check_time()
+    if kind == 'joint':
+        st['ranked'] = dict(rk)
     st['actions'] = acts
     st['p_quantiles'] = [round(float(v), 4) for v in np.quantile(ps, [0.1, 0.5, 0.9, 1.0])] if ps else None
     changed = [m for m in ids if new[m] != lists[m]]
@@ -807,14 +1028,19 @@ except Exception as _va_exc:
     except Exception:
         pass
 VA_STATE['seconds'] = round(_va_time.time() - _VA_T0, 1)
-VA_STATE['config'] = {'mode': VA_MODE, 't': VA_T, 't1': VA_T1, 't2': VA_T2, 'win_ppm': list(VA_WIN_PPM), 'min_seeds': VA_MIN_SEEDS}
+VA_STATE['config'] = {'mode': VA_MODE, 'score': VA_SCORE, 't': VA_T, 't1': VA_T1, 't2': VA_T2, 'win_ppm': list(VA_WIN_PPM),
+                      'min_seeds': VA_MIN_SEEDS}
 try:
     with open(_va_os.path.join(_VA_WORK, 'va_insert_report.json'), 'w') as _va_fh:
         _va_json.dump(VA_STATE, _va_fh, indent=1, default=str)
 except Exception:
     _va_tb.print_exc()
+if 'joint' in VA_STATE:
+    print('[va-joint]', _va_json.dumps({k: v for k, v in VA_STATE['joint'].items() if k != 'child'}, default=str)[:3000],
+          _va_json.dumps((VA_STATE['joint'].get('child') or {}), default=str)[:1500], flush=True)
 print('[va-insert]', _va_json.dumps({k: VA_STATE.get(k) for k in ('status', 'rerun', 'exercise', 'molecules', 'weak',
-      'fork_weak_group', 'eligible', 'actions', 'changed', 'rank1_changed', 'inserted_n_seeds', 'p_quantiles', 'seconds')},
+      'fork_weak_group', 'eligible', 'actions', 'changed', 'rank1_changed', 'inserted_n_seeds', 'p_quantiles', 'ranked',
+      'seconds')},
       default=str), flush=True)
 '''
 
@@ -869,7 +1095,8 @@ def fork_notebook(refresh: bool = False) -> tuple[dict, dict]:
 
 def _cfg(a: argparse.Namespace) -> dict:
     cfg = dict(DEFAULT_CFG)
-    for k, v in (("VA_MODE", a.mode), ("VA_T", a.t), ("VA_T1", a.t1), ("VA_T2", a.t2)):
+    for k, v in (("VA_MODE", a.mode), ("VA_T", a.t), ("VA_T1", a.t1), ("VA_T2", a.t2), ("VA_SCORE", a.score),
+                 ("VA_BUDGET_S", a.budget)):
         if v is not None:
             cfg[k] = v
     if a.win:
@@ -950,6 +1177,12 @@ def push(a: argparse.Namespace) -> int:
     datasets = list(meta["datasetDataSources"])
     if f"{own}/{VA_DATASET}" not in datasets:
         datasets.append(f"{own}/{VA_DATASET}")
+    for ds in [x.strip() for x in a.extra_datasets.split(",") if x.strip()]:
+        ref = ds if "/" in ds else f"{own}/{ds}"
+        if kc.dataset_status(*ref.split("/", 1)) != "READY":
+            kc.die(f"dataset {ref} is not READY")
+        if ref not in datasets:
+            datasets.append(ref)
     # Kaggle derives a new kernel's slug from its title: "CASMI26 0527 VA insert r3" -> casmi26-0527-va-insert-r3
     title = TITLE + a.slug[len(SLUG):].replace("-", " ") if a.slug.startswith(SLUG) else a.slug
     body = {"slug": f"{own}/{a.slug}", "newTitle": title, "text": json.dumps(nb), "language": "python",
@@ -1058,6 +1291,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--n-jobs", type=int, default=3)
     p.add_argument("--mode", default=None, choices=("rank2", "rank3", "replace", "control2"))
     p.add_argument("--slug", default=SLUG, help="kernel slug (one per E1 arm)")
+    p.add_argument("--score", default=None, choices=("nseeds", "joint"), help="VA row ordering (E1 / E2)")
+    p.add_argument("--budget", type=float, default=None, help="VA_BUDGET_S of the appended cell")
+    p.add_argument("--extra-datasets", default="", help="comma-separated datasets to attach besides the fork's and ours")
     p.add_argument("--t", type=float, default=None)
     p.add_argument("--t1", type=float, default=None)
     p.add_argument("--t2", type=float, default=None)

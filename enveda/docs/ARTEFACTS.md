@@ -821,3 +821,19 @@ Design, public comparison and pool schema: `docs/R13_VA.md`.
 | reach tables | `data/processed/validation/va_reach_v2.{parquet,json}`, `va_reach_gen_v2.*` | small | section 5 of R13_VA.md |
 | GEN candidates (fast panel) | `data/processed/va/gen_{C3h,C3e,C2f}.parquet` | about 40 MB | stage `gen` |
 | scored pools | `data/processed/va/pools_{C3h,C3e,C2,C2f}.parquet`, `window_stats.parquet` | see R13_VA.md | stage `windows` (Kaggle `casmi-va-build-win-0..3`) then `pools` |
+
+<!-- X1:listfuse:start -->
+## X1 list-wide rank fusion, offline check (2026-12-07)
+
+`python scripts/eval_listfuse.py --oof-nofrag <oof npy>` (53 to 63 s, peak RSS 1.1 GB). Bases: R8 v1 OOF
+(`data/processed/features/fast/oof_r8final_all.npy`), R8 retrained without the fragment group (no encoder either:
+`train_ranker.py cv --variants all-fragments --save-oof`, 198 s, OOF kept in the session scratchpad only) and the
+stored b1 `score`; scorers: `frag_score` and encoder e1 (`scores_<cell>.parquet`). Top 25 from the OOF array is
+identical to `val_preds_<cell>.parquet` ranks 1-25 (42,817 rows checked).
+
+| file | bytes | sha256 (first 16) | notes |
+|---|---|---|---|
+| `data/processed/listfuse/offline.json` | 85,341 | `7b215176a806447a` | per base, scorer set, k (5 / 10 / 20) and arm (a / b): MRR, gain + paired 90 % CI, top-1, leader changes, wins / losses, per cell and cell / set |
+
+Verdict: arm (b) killed on every base, arm (a) killed on R8 and R8 without fragments (see the X1 report).
+<!-- X1:listfuse:end -->
