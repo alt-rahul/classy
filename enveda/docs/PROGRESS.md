@@ -233,3 +233,9 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
     - On an overrun the fork's own file is kept. VA_SESSION_END_S is now 8.5 h for any va-joint rebuild.
   - elf-c01 / elf-c02 (RUNNING since 02:35) are CPU kernels for another competition (santa-2026), not this project. They hold no GPU slot; do not touch them.
   - A Fable frontier refresh was started on public notebooks since 03:40 UTC (incl. one titled "neutral-loss-rrf-535" and alexchilton's 79-arm log). Output: docs/PUBLIC_FRONTIER_1207B.md.
+- 09:00 UTC frontier refresh B (docs/PUBLIC_FRONTIER_1207B.md).
+  - No public notebook is at 0.528 or more.
+  - One real signal: ctfxiao's C2 cell (a weak same-formula rerank of ranks 2-25 by neutral-loss consistency, rank 1 locked) is worth +0.003 on the omer 0.524 code, against a same-account control.
+  - The "535" title is unscored; alexchilton 79 arms has no new results. Elsewhere, the de novo rank-3 insert and the final-list RRF are both neutral (0.522 = base).
+  - Medal lines at 08:10 UTC: gold 0.541, silver 0.526, bronze 0.524. 0.527 is ranks 121-283, so gold needs +0.014.
+  - Action: an Opus agent is building casmi26-0527-nlc (the C2 cell on our fork, catalogue fill disabled, with guards) and a stackable cell that runs before the VA insert. Expected +0.002 alone, which is under the pivot line, so it is kept only as a nearly free component to stack.
