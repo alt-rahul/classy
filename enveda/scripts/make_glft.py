@@ -607,14 +607,17 @@ def _lease(slug: str, minutes: int) -> Path:
     return p
 
 
-def save(slug: str, title: str, nb: dict, meta: dict, kernels: list[str], datasets: list[str] | None = None) -> dict:
+def save(slug: str, title: str, nb: dict, meta: dict, kernels: list[str], datasets: list[str] | None = None,
+         gpu: bool = True) -> dict:
     body = {"slug": f"{OWNER}/{slug}", "newTitle": title, "text": json.dumps(nb), "language": "python",
-            "kernelType": "notebook", "isPrivate": True, "enableGpu": True, "enableTpu": False,
+            "kernelType": "notebook", "isPrivate": True, "enableGpu": gpu, "enableTpu": False,
             "enableInternet": False,
             "datasetDataSources": list(datasets if datasets is not None else meta["datasetDataSources"]),
             "competitionDataSources": list(meta.get("competitionDataSources") or [kc.COMPETITION]),
             "kernelDataSources": kernels, "modelDataSources": [], "categoryIds": [],
             "machineShape": meta.get("machineShape") or "NvidiaTeslaT4"}
+    if not gpu:
+        body.pop("machineShape")
     if meta.get("dockerImage"):
         body["dockerImage"] = meta["dockerImage"]
     d = kc.rpc("kernels.KernelsApiService", "SaveKernel", body, timeout=300)
@@ -879,6 +882,8 @@ lists = {m: c for m, c in lists.items() if c}
 final_rank = {m: {s: r for r, s in enumerate(c, 1)} for m, c in lists.items()}
 e160_rank = {m: {s: r for r, s in enumerate(c, 1)} for m, c in e160_groups.items()}
 lists = {m: list(dict.fromkeys(c + [s for s in e160_groups.get(m, []) if s])) for m, c in lists.items()}
+PART, NPARTS = __PART__, __NPARTS__                    # CPU variant: molecules split into NPARTS kernels
+lists = {m: c for i, (m, c) in enumerate(sorted(lists.items())) if i % NPARTS == PART}
 items_cov = ice_fuse.build_ice_input(test, lists, covered_only=True)
 items_all = ice_fuse.build_ice_input(test, lists, covered_only=False)
 gl_items = h1n1(items_cov, items_all)
@@ -887,7 +892,7 @@ print('[bank-glft] molecules', len(lists), 'candidates', sum(map(len, lists.valu
       sum(1 for v in nspec.values() if v), flush=True)
 stg = W / 'gl_stage'
 xargs = list(stage(ice_pkg, stg, '/kaggle/input'))
-dev = 'cuda'
+dev = '__DEVICE__'
 res = {}
 assert _glall_setup(gl_pkg, W), _GLALL['status']
 all_items = _glall_passthrough(items_all)
@@ -921,13 +926,21 @@ for name in res:
 meta.update(rows=len(out), scored={n: int(out[n].notna().sum()) for n in res}, seconds=round(time.time() - T0, 1))
 json.dump(meta, open(W / 'glft_bank_meta.json', 'w'), indent=1, default=str)
 print('[bank-glft] done', json.dumps(meta, default=str), flush=True)
-assert all(v > 0 for v in meta['scored'].values()), meta['scored']
+assert all(v > 0 for n, v in meta['scored'].items() if n == 'gl_all' or any(nspec.values())), meta['scored']
 '''
 
 
-def bank_build() -> dict:
+BANK_CPU = {"slug": "w1-glbank-cpu-p{part}", "title": "W1 glbank cpu p{part}", "nparts": 3, "pass_budget_s": 4.5 * 3600}
+
+
+def bank_build(part: int | None = None) -> dict:
+    """GPU job (part None) or CPU part ``part`` of BANK_CPU['nparts'] (no GPU quota; same cell, device cpu)."""
+    cpu = part is not None
     text = BANK_CELL.replace("__CKPTS__", repr({"gl_" + k: (v["file"], v["sha256"]) for k, v in CKPTS.items()}))
-    text = text.replace("__PASSES__", repr(tuple(BANK["passes"]))).replace("__BUDGET__", repr(BANK["pass_budget_s"]))
+    text = text.replace("__PASSES__", repr(tuple(BANK["passes"]))).replace(
+        "__BUDGET__", repr(BANK_CPU["pass_budget_s"] if cpu else BANK["pass_budget_s"]))
+    text = text.replace("__DEVICE__", "cpu" if cpu else "cuda").replace("__PART__", str(part or 0)).replace(
+        "__NPARTS__", str(BANK_CPU["nparts"] if cpu else 1))
     text = text.replace("__BANK_SLUG__", BANK["bank_kernel"].split("/")[1])
     text = text.replace("__GLALL_HELPERS__", glall_helpers("pn").strip("\n"))
     compile(text, "bank_glft", "exec")
@@ -936,7 +949,7 @@ def bank_build() -> dict:
     nb = {"cells": [_code(text, "w1-glft-bank")], "metadata": {"kernelspec": {"display_name": "Python 3",
                                                                                 "language": "python", "name": "python3"}},
           "nbformat": 4, "nbformat_minor": 4}
-    p = OUT_DIR / f"{BANK['slug']}.ipynb"
+    p = OUT_DIR / f"{BANK_CPU['slug'].format(part=part) if cpu else BANK['slug']}.ipynb"
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(nb, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     kc.say(f"wrote {p.relative_to(ROOT)}")
@@ -949,8 +962,15 @@ def bank_scores(tag: str = "v1") -> Path:
     import pandas as pd
     sys.path.insert(0, str(ROOT / "src"))
     from casmi.metric import ik14, mkey
-    src = FETCH_DIR / f"{BANK['slug']}_{tag}" / "glft_bank_raw.parquet"
-    df = pd.read_parquet(src)
+    srcs = [FETCH_DIR / f"{BANK['slug']}_{tag}" / "glft_bank_raw.parquet"]
+    if not srcs[0].is_file():                                       # the CPU parts
+        srcs = [FETCH_DIR / f"{BANK_CPU['slug'].format(part=i)}_{tag}" / "glft_bank_raw.parquet"
+                for i in range(BANK_CPU["nparts"])]
+    missing = [str(x) for x in srcs if not x.is_file()]
+    if missing:
+        kc.die(f"missing {missing}")
+    df = pd.concat([pd.read_parquet(x) for x in srcs], ignore_index=True)
+    assert not df.duplicated(["molecule_id", "smiles"]).any()
     df["metric_key"] = [mkey(s) for s in df.smiles]
     df["ik14"] = [ik14(s) for s in df.smiles]
     dest = ROOT / "data" / "processed" / "glft" / "bank_gl_scores.parquet"
@@ -962,6 +982,11 @@ def bank_scores(tag: str = "v1") -> Path:
     kc.say(f"wrote {dest.relative_to(ROOT)}: {len(df)} rows, {df.molecule_id.nunique()} molecules, scored "
            + ", ".join(f"{c} {int(df[c].notna().sum())}" for c in sc)
            + f", no key {int(df.metric_key.isna().sum())}")
+    for c in sc:                                                    # W5 --ext format: molecule_id, mkey, score
+        w5 = (df[df[c].notna() & df.metric_key.notna()].rename(columns={"metric_key": "mkey", c: "score"})
+              .groupby(["molecule_id", "mkey"], as_index=False).score.max())
+        w5.to_parquet(dest.parent / f"glbank_{c}.parquet", index=False)
+        kc.say(f"  W5 format: glbank_{c}.parquet {len(w5)} rows")
     return dest
 
 
@@ -970,7 +995,7 @@ def bank_scores(tag: str = "v1") -> Path:
 # isomers, + 10 most similar NP-tier isomers on the NP bank); positive spectra by adduct group ('h' = [M+H]+,
 # 'nak' = [M+Na]+ / [M+K]+); negative-mode numbers come from W6's run (data/processed/negl). CPU kernels (no GPU
 # quota; no "casmi" prefix, so gpu_slots.py does not count them).
-GATE = {"dataset": "casmi-w1-glgate", "parts": ("np", "drug1", "drug2"), "budget_s": 4.5 * 3600.0}
+GATE = {"dataset": "casmi-w1-glgate", "parts": ("np", "drug1", "drug2", "drug3"), "budget_s": 4.5 * 3600.0}
 GATE_IN = ROOT / "data" / "processed" / "glft" / "gate_inputs"
 GATE_OUT = ROOT / "data" / "processed" / "glft"
 GATE_GROUPS = {"h": ("[M+H]+",), "nak": ("[M+Na]+", "[M+K]+")}
@@ -1038,7 +1063,7 @@ def gate_inputs(npop: int = 15, nsim: int = 25, nnp: int = 10) -> dict:
                         if k and k not in seen:
                             seen.add(k)
                             cands.append((s, False, "np_sim"))
-            part = "np" if bank == "banknp" else ("drug1" if i % 2 == 0 else "drug2")
+            part = "np" if bank == "banknp" else f"drug{i % 3 + 1}"
             for name, sp in gs.items():
                 parts[part].append(dict(mid=f"{bank}:{mid}:{name}", spectra=sp, cands=[c[0] for c in cands]))
                 st["items"] += 1
@@ -1232,7 +1257,8 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("cmd", choices=("notebook", "push", "status", "wait", "fetch", "check",
                                    "bank-notebook", "bank-push", "bank-wait", "bank-fetch", "bank-scores",
-                                   "gate-inputs", "gate-publish", "gate-notebook", "gate-push", "gate-wait", "gate-report"))
+                                   "gate-inputs", "gate-publish", "gate-notebook", "gate-push", "gate-wait", "gate-report",
+                                   "bank-cpu-notebook", "bank-cpu-push", "bank-cpu-wait"))
     p.add_argument("--parts", default=",".join(GATE["parts"]))
     p.add_argument("--message", default="W1 GL-ALL gate items")
     p.add_argument("--wait-slot", action="store_true", help="poll gpu_slots (every 180 s) until a slot is free")
@@ -1272,6 +1298,30 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "gate-report":
         gate_report(a.tag)
         return 0
+    if a.cmd == "bank-cpu-notebook":
+        for i in range(BANK_CPU["nparts"]):
+            bank_build(i)
+        return 0
+    if a.cmd == "bank-cpu-push":                                    # CPU parts: no GPU quota, no lease
+        _, meta = swap_notebook()
+        kernels = [BANK["bank_kernel"], CKPTS["pn"]["kernel"]]
+        datasets = [BANK["bank_dataset"], "ahmedberatozer/casmi26-glacier", "ahmedberatozer/casmi26-iceberg",
+                    "metric/rdkit-2026-3-3-wheel"]
+        for i in range(BANK_CPU["nparts"]):
+            slug, title = BANK_CPU["slug"].format(part=i), BANK_CPU["title"].format(part=i)
+            save(slug, title, bank_build(i), meta, kernels, datasets, gpu=False)
+        return 0
+    if a.cmd == "bank-cpu-wait":
+        bad = 0
+        for i in range(BANK_CPU["nparts"]):
+            slug = BANK_CPU["slug"].format(part=i)
+            st = wait(slug)
+            if st == "COMPLETE":
+                fetch(slug, FETCH_DIR / f"{slug}_{a.tag}")
+            bad += st != "COMPLETE"
+        if not bad:
+            bank_scores(a.tag)
+        return 1 if bad else 0
     if a.cmd == "bank-notebook":
         bank_build()
         return 0

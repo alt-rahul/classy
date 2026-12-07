@@ -598,3 +598,8 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - The RRF agent's watcher stops at 16:47; a detached waiter (PID 29092) re-attaches at about 16:51 and fetches to dist/kaggle/output/casmi26-0527-bank-v1_v1. Bank check-in scheduled for 01:10 UTC (resume W5 for docs/BANK_RESULTS_1207.md).
   - The 00:02 trigger's slots 1-4 do not depend on the bank; slot 5 waits for the verdict.
   - Arbiter bar 0.80 now in scripts/eval_arbiter_bank.py.
+- 16:05 UTC RRF agent hand-back. casmi26-0527-swap v1 and casmi26-0527-nlc-swap v1 are both COMPLETE.
+  - Main re-validated both in a separate command: 400 rows, ids equal to sample_submission, 1-25 SMILES, no NaN. 12-08 slots 1 and 2 are ready.
+  - Both commits are smoke dry runs that fire 0 swaps (1 ICE-blind smoke list, no isomer). NLC changed 4 smoke lists, rank 1 never.
+  - swap-b is built (dist/kaggle/swap/casmi26-0527-swap-b.ipynb) but not pushed. Arm b writes only on 6-of-6 agreement, cap 10. Kill rules: more than 20 fires on the check, or bank precision under 0.65 (eval_arbiter_bank.py "swap_b_kill").
+  - make_swap.add_swap(nb, arm, cap, at, bank) works on any notebook of the fork lineage. bank-np (casmi26-0527-bank-np) is built as an optional second bank run.
