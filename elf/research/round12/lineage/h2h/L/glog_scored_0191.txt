@@ -35,3 +35,6 @@ LAND cyc 5 cost 101 ex 1 J 0.733 Jprev 0.741 Jall 0.836 E maxEx 3 t 60.0 LIN
 LAND cyc 5 cost 101 ex 1 J 0.661 Jprev 0.726 Jall 0.772 E maxEx 3 t 60.9 LIN
 LAND cyc 5 cost 101 ex 1 J 0.748 Jprev 0.616 Jall 0.757 E maxEx 3 t 62.5 LIN
 LAND cyc 5 cost 103 ex 3 J 0.692 Jprev 0.632 Jall 0.759 Q maxEx 3 t 63.2
+LAND cyc 6 cost 101 ex 1 J 0.608 Jprev 0.603 Jall 0.836 E maxEx 5 t 73.3 LIN
+LAND cyc 6 cost 101 ex 1 J 0.595 Jprev 0.788 Jall 0.870 Q maxEx 5 t 73.8
+LAND cyc 7 cost 103 ex 3 J 0.735 Jprev 0.659 Jall 0.789 Q maxEx 3 t 84.1
