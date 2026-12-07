@@ -96,6 +96,14 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
     (`research/round9/lattice/`; positive control from a weak program first).
   - Not built: P2 plateau potential (register slack at 46 as a tie-breaker, then a learned model on state features);
     CP-SAT local branching over triwalk's candidates. Revisit if P1 / replica exchange show the walk is the bottleneck.
+- Local replay verdict (7 Dec 08:10 UTC, `research/round9/replay/`): 2.5 h of tw_live from the 27 Nov programs of
+  4 independent puzzles the public later took down by 6-7 each: 0239 167 -> 167, 0702 205 -> 205, 0848 242 -> 242,
+  0107 236 -> 236 (10 CPU-h, 0 recovered; after the first heating the walk stays 4-13 above its start). Decision rule
+  applied: random-like puzzles are out of our compute. `skip_classes` is now ["small", "rand"] in tasks, tasks_local
+  and tasks_tpu (backup `fleet_config.before_norand.json` in the scratchpad); the 10 random-like B1 replay entries are
+  retagged `b1r` (40 CPU-h saved; pool backup `lineage_pool.before_norand.jsonl`). Next TPU session: 294 CPU-h of
+  planned tasks, all pure structured (B1 pure 40, lineages 108, conv_pure 76, multiplicative 29, builds 42); the runner
+  cycles the list with new seeds after that. Store 125,065 at 08:00, #10 123,582 (gap 1,483), lead over public 0.
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.

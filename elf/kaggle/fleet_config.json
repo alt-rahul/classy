@@ -408,7 +408,8 @@
     "conv": 0.1
    },
    "skip_classes": [
-    "small"
+    "small",
+    "rand"
    ]
   },
   "tasks_local": {
@@ -536,7 +537,8 @@
     "conv": 0.1
    },
    "skip_classes": [
-    "small"
+    "small",
+    "rand"
    ]
   },
   "tasks_tpu": {
@@ -725,7 +727,8 @@
     }
    ],
    "skip_classes": [
-    "small"
+    "small",
+    "rand"
    ]
   },
   "tasks_local_b": {

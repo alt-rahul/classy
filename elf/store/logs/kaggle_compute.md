@@ -467,3 +467,6 @@ Site tpu:
 - 2026-12-07 06:19:19 UTC fleet code changed, re-exec
 - 2026-12-07 06:19:19 UTC fleet loop started (pid 16084)
 - 2026-12-07 06:20:03 UTC dataset versioned ograhulrajkumar/elf-compute with store total 125071 (58 files)
+- 2026-12-07 06:40:06 UTC fresh: 3 puzzles changed since last look (scored_0688,scored_0700,scored_0885); fresh queue now 10
+- 2026-12-07 07:20:53 UTC dataset versioned ograhulrajkumar/elf-compute with store total 125068 (58 files)
+- 2026-12-07 07:40:55 UTC fresh: 3 puzzles changed since last look (scored_0531,scored_0920,scored_0990); fresh queue now 13

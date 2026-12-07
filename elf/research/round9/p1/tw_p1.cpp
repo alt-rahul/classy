@@ -371,14 +371,25 @@ struct Engine {
     // infeasible state, moves may not make it worse); below best there is no check (onState schedules at 48 registers)
     int ovCap(int c) const { int d = c - best; if (d < 0) return INT_MAX; return max(ovCur, ovBase + (int)(ovSlope * d)); }
     bool ovAccept(int ov, int cap) { return ov <= cap || (ovLam > 0 && rng.u() < exp(-ovLam * (ov - cap))); }
-    void liveReset() { int ov = liveCheck(-1); liveKeep(); ovCur = ov; if (!ov) { feasSet = posvSet(); } }   // after loadSet
+    // warm state of feasSet, by value (slots change on loadSet): order and remembered derivation of every value
+    struct WarmE { u64 v, a, b; uint8_t op; }; vector<WarmE> feasWarm;
+    void saveWarm() {
+        vector<pair<double, int>> o; for (int i = 0; i < nal; i++) if (!isS[al[i]]) o.push_back({posv[al[i]], al[i]}); sort(o.begin(), o.end());
+        feasWarm.clear(); for (auto& [pv, x] : o) { (void)pv; int a = pda[x], b = pdb[x]; bool ok = a >= 0 && b >= 0 && alive[a] && alive[b];
+            feasWarm.push_back({val[x], ok ? val[a] : 0, ok ? val[b] : 0, ok ? pop_[x] : (uint8_t)0}); }
+    }
+    void restoreWarm() {
+        for (size_t k = 0; k < feasWarm.size(); k++) { auto& e = feasWarm[k]; int x = look(e.v); if (x < 0) continue;
+            posv[x] = k; pda[x] = e.a ? look(e.a) : -1; pdb[x] = e.b ? look(e.b) : -1; pop_[x] = e.op; }
+    }
+    void liveReset() { restoreWarm(); int ov = liveCheck(-1); liveKeep(); ovCur = ov; }   // after loadSet(feasSet)
     void liveStart() {   // warm state for the first move: the best of liveInitTries heavy schedules at rEff
         memset(pda, 255, sizeof pda); memset(pdb, 255, sizeof pdb); memset(pop_, 0, sizeof pop_);
         double t0 = now(); Sch bestSc; int bestOv = INT_MAX; rLim = rEff;
         for (int k = 0; k < liveInitTries && bestOv > 0; k++) { if (!initSchedule()) continue; int ov = overflow(rLim); if (ov > 0) { annealOrder(liveInitIters); ov = ovLast; } if (ov < bestOv) { bestOv = ov; bestSc = sc; } }
         rLim = P.regs; liveTime += now() - t0;
-        if (bestOv == INT_MAX) { liveReset(); ovInit = ovCur; return; }
-        sc = bestSc; liveKeep(); ovCur = ovInit = bestOv;
+        if (bestOv == INT_MAX) { int ov = liveCheck(-1); liveKeep(); ovCur = ovInit = ov; saveWarm(); return; }
+        sc = bestSc; liveKeep(); ovCur = ovInit = bestOv; saveWarm();
     }
     vector<u64> posvSet() const { vector<pair<double, u64>> r; for (int i = 0; i < nal; i++) if (!isS[al[i]]) r.push_back({posv[al[i]], av[i]}); sort(r.begin(), r.end()); vector<u64> o; for (auto& p : r) o.push_back(p.second); return o; }
     // ---------------------------------------------------------------- walk
@@ -552,13 +563,13 @@ struct Engine {
         cerr << "P1EV " << P.id << " n " << evN << " c " << c << " best " << best << " ov " << ov0 << " heavy " << (ok ? "OK" : "FAIL") << " hov " << (ok ? 0 : ovMin)
              << " ht " << fixed << setprecision(2) << dt << " t " << setprecision(1) << te << "\n";
         dumpSet(c, ok ? "ok" : "fail");
-        if (ok) { evRescued++; best = c; bestProg = out; bestSet = orderedSet(); stDown++; feasSet = bestSet; logBest(c, "heavy"); }
+        if (ok) { evRescued++; best = c; bestProg = out; bestSet = orderedSet(); stDown++; feasSet = bestSet; logBest(c, "heavy"); if (live && tRun0 >= 0) saveWarm(); }
     }
     void onState() {
         int c = cost();
         if (c < best) {
             vector<array<int, 4>> out; ovMin = INT_MAX;
-            if (schedule(out, 3, 60000)) { best = c; bestProg = out; bestSet = orderedSet(); stDown++; feasSet = bestSet; logBest(c, "normal"); }
+            if (schedule(out, 3, 60000)) { best = c; bestProg = out; bestSet = orderedSet(); stDown++; feasSet = bestSet; logBest(c, "normal"); if (live && tRun0 >= 0) saveWarm(); }
             else if (hvTries > 0 || evLog) heavyRescue(c, out);
             if (live && best > c && tRun0 >= 0 && !feasSet.empty()) { stLiveRb++; loadSet(feasSet); liveReset(); }   // live mode: never walk on below best without a schedule
         }
@@ -584,7 +595,7 @@ struct Engine {
             if (pt.used > pt.mask * 0.6) rebuildPairs();
             if (rbFrac > 0 && (it & 15) == 0 && rbTime < rbFrac * (now() - t0)) { double tb0 = now(); bool rbAcc = rebuildMove(); rbTime += now() - tb0; if (pt.used > pt.mask * 0.6) rebuildPairs();
                 if (rbAcc && chkRb && chkEvery > 0 && cost() <= best + 1) feasCheck();
-                if (rbAcc && live) { int cap = ovCap(cost()); if (cap != INT_MAX) { int ov = liveCheck(-1); if (!ovAccept(ov, cap)) { stLiveRb++; loadSet(feasSet); liveReset(); } else { liveKeep(); ovCur = ov; if (!ov) { stLiveFeas++; feasSet = posvSet(); } } } } }
+                if (rbAcc && live) { int cap = ovCap(cost()); if (cap != INT_MAX) { int ov = liveCheck(-1); if (!ovAccept(ov, cap)) { stLiveRb++; loadSet(feasSet); liveReset(); } else { liveKeep(); ovCur = ov; if (!ov) { stLiveFeas++; feasSet = posvSet(); saveWarm(); } } } } }
             u64 w = pt.cand[rng(pt.cand.size())];
             if (big > 0 && rng.u() < big) for (int q = 0; q < 5; q++) { u64 w2 = pt.cand[rng(pt.cand.size())]; if (w2 > w) w = w2; }
             if (w == 1 || look(w) >= 0) continue;
@@ -619,7 +630,7 @@ struct Engine {
                 int r = pruneZeroed(s);
                 if (accSince % critFull == 0) r += pruneAll(s);
                 if (r) onState();
-                if (liveFeas) { stLiveFeas++; feasSet = posvSet(); }
+                if (liveFeas) { stLiveFeas++; feasSet = posvSet(); saveWarm(); }
                 if (chkEvery > 0 && accSince % chkEvery == 0 && cost() <= best + 1) feasCheck();   // stay where a 48-register schedule exists
             } else { stUp++; zeroed.clear(); }
         }
