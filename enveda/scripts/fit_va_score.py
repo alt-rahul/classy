@@ -606,6 +606,74 @@ def insert_gains(M: pd.DataFrame) -> list[dict]:
 
 
 # ======================================================================================
+# gain_nw: VA-NW, the insert outside the weak group (rank 2 / rank 3 placement, rank 1 kept)
+# ======================================================================================
+
+NW_SCENARIOS = {   # non-weak fork: q rank-1 precision, r2 / r3 truth at rank 2 / 3 (FABLE_LEVERS_1207C row 1)
+    "central": dict(q=0.6, r2=0.15, r3=0.03, a3=0.02, transfer=1.0),
+    "pessimistic": dict(q=0.6, r2=0.15, r3=0.03, a3=0.05, transfer=0.5),
+    "pessimistic_a3_0.15": dict(q=0.6, r2=0.15, r3=0.03, a3=0.15, transfer=0.5),
+    "failure": dict(q=0.6, r2=0.15, r3=0.03, a3=0.02, transfer=0.0),
+}
+
+
+def nonweak_gain(M: pd.DataFrame, sc: dict, t2: float = 0.5, t3: float = 0.10, vt_overlap: float = 0.0
+                 ) -> dict:
+    """Expected change of reciprocal rank per molecule when our VA top row goes to rank 2
+    (p >= t2) or rank 3 (t3 <= p < t2) of a non-weak fork list; rank 1 never changes.
+    c = transfer x [our top row correct]. Class 3 (C3h world): rank 2 gains c(1 - a3)/2,
+    rank 3 gains c(1 - a3)/3; when our row is wrong, the fork's rank-2 / rank-3 answers move
+    down one place: - r2/6 - r3/12 (rank 2), - r3/12 (rank 3). ``vt_overlap``: share of our
+    correct rows that the fork already holds at ranks 3-10 (taken at rank 5: the gain is then
+    1/2 - 1/5 or 1/3 - 1/5). Class 2 (C2 world, our row never correct): the losses only."""
+    p = M["p"].to_numpy(np.float64)
+    c = M["y"].to_numpy(np.float64) * sc["transfer"]
+    r2 = p >= t2
+    r3 = (p >= t3) & ~r2
+    base2, base3 = 0.5 - vt_overlap * 0.2, 1 / 3 - vt_overlap * 0.2
+    g = np.where(r2, c * (1 - sc["a3"]) * base2 - (1 - c) * (sc["r2"] / 6 + sc["r3"] / 12),
+                 np.where(r3, c * (1 - sc["a3"]) * base3 - (1 - c) * sc["r3"] / 12, 0.0))
+    out = {}
+    for w, cls in (("c3h", "class3"), ("c2", "class2")):
+        f = (M["world"] == w).to_numpy()
+        out[cls] = {"gain_per_molecule": round(float(g[f].mean()), 5),
+                    "fire_rank2": round(float(r2[f].mean()), 4), "fire_rank3": round(float(r3[f].mean()), 4),
+                    "precision_rank2": round(float(M["y"].to_numpy()[f & r2].mean()), 3) if (f & r2).any() else None,
+                    "precision_rank3": round(float(M["y"].to_numpy()[f & r3].mean()), 3) if (f & r3).any() else None,
+                    "n": int(f.sum())}
+    return out
+
+
+def stage_gain_nw(a: argparse.Namespace) -> int:
+    """VA-NW gain check on the cross-fitted calibration rows: E2 (calib_rows.parquet, -4..+8
+    ppm) and E5 (full/e5_calib_rows.parquet when present). Writes gain_nw_report.json."""
+    log = _log()
+    sets = {}
+    C = pd.read_parquet(OUT / "calib_rows.parquet")
+    sets["E2"] = C[C["window"] == E2_KEY].reset_index(drop=True)
+    if (FULL_DIR / "e5_calib_rows.parquet").exists():
+        sets["E5"] = pd.read_parquet(FULL_DIR / "e5_calib_rows.parquet")
+    rep: dict = {"rule": "rank 2 if p >= 0.5, rank 3 if 0.10 <= p < 0.5, rank 1 unchanged",
+                 "scenarios": NW_SCENARIOS}
+    for name, M in sets.items():
+        R = {}
+        for sn, sc in NW_SCENARIOS.items():
+            R[sn] = nonweak_gain(M, sc)
+            R[sn + "+vt_overlap_0.3"] = nonweak_gain(M, sc, vt_overlap=0.3)
+        # public board units for the doc's central eligible mix (20 class-3, 35 class-2 public molecules)
+        for sn in list(R):
+            R[sn]["board_20c3_35c2"] = round((20 * R[sn]["class3"]["gain_per_molecule"] +
+                                              35 * R[sn]["class2"]["gain_per_molecule"]) / 124, 5)
+        rep[name] = R
+        for sn, r in R.items():
+            log.info("%s %-30s class3 %+.4f class2 %+.4f board %+.5f", name, sn, r["class3"]["gain_per_molecule"],
+                     r["class2"]["gain_per_molecule"], r["board_20c3_35c2"])
+    (OUT / "gain_nw_report.json").write_text(json.dumps(rep, indent=1) + "\n")
+    log.info("wrote %s", OUT / "gain_nw_report.json")
+    return 0
+
+
+# ======================================================================================
 # e4: rank-1 replacement under strong agreement, against our R8 top-1 as the fork leader
 # ======================================================================================
 
@@ -1520,7 +1588,7 @@ def stage_export(a: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("stage", choices=["encode", "windows", "fit", "calib", "e4", "export", "full_windows",
-                                     "full_score", "full_fit", "e5_fit"])
+                                     "full_score", "full_fit", "e5_fit", "gain_nw"])
     p.add_argument("--window", default="[-10,10]", help="export: evaluation window key of fit_report.json")
     p.add_argument("--model", default="joint", help="export: feature set (fit_va_score.SETS)")
     p.add_argument("--oof-model", default="joint", help="fit: feature set whose OOF scores feed calib / e4")
@@ -1541,7 +1609,7 @@ def main(argv: list[str] | None = None) -> int:
     log_run(_log(), a)
     return {"encode": stage_encode, "windows": stage_windows, "fit": stage_fit, "calib": stage_calib,
             "e4": stage_e4, "export": stage_export, "full_windows": stage_full_windows,
-            "full_score": stage_full_score, "full_fit": stage_full_fit, "e5_fit": stage_e5_fit}[a.stage](a)
+            "full_score": stage_full_score, "full_fit": stage_full_fit, "e5_fit": stage_e5_fit, "gain_nw": stage_gain_nw}[a.stage](a)
 
 
 if __name__ == "__main__":
