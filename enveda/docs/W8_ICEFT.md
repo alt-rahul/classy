@@ -129,3 +129,25 @@ and diffs against the swap v1 output (rank-1 / top-5 / any change, ICE score pai
   `scripts/wait_bank_local.py` (main's fetch log) and then execs `bank-push --wait-slot --wait --fetch --poll-s 300`;
   every make_iceft poll is now at least 300 s (`--poll-s`); the NP waiter was restarted as `np-wait --fetch`.
   hukumjailer ICEBERG-PosNeg is not checked again until the storm ends (it was still RUNNING at 17:06).
+- 20:56 UTC: bank v1 landed (main fetched dist/kaggle/output/casmi26-0527-bank-v1_vcurrent; _v1 symlinked at 20:58).
+  Stock ICE on the bank: 378 molecules, 9,813 candidates, 575 s on T4. 20:58: casmi26-iceft-bank v1 pushed (T4,
+  private, lease 20 min); QUEUED behind GPU sessions, left queued as asked.
+- 21:06 UTC: CPU sessions full (5/5); coordinator asked to free mine for W2's critical path. w8-iceft-np-cpu v1
+  DELETED (own kernel; CancelKernelSession needs a session id that SaveKernel never returned, by slug it is 403):
+  no NP output. Re-push NP-only (`np-push --only np`, NP deadline 4 h) armed behind W1's w1-glbank-cpu-p0 push line
+  in logs/w1/bank_chain3.log (local wait, scratchpad np_after_w1.sh); CPU-limit retries every 300 s.
+- 21:20 UTC: list-level board-rule view added (section 8).
+
+## 8. List-level view (board rule) on bank v1
+
+- e160 step 6 replayed in our own code (`e160_input`, `e160_replay`, `_rerank_groups`): step 6's input is rebuilt
+  exactly from the e160 output (each formula group's slots refilled in `ice_cands_by_mid` order). Check: the stock
+  replay equals the run's own e160 output (submission_pre_strat.csv) on 400 / 400 lists, while the rebuilt input
+  differs from the output on 400 / 400 (the replay is not trivial).
+- The fine-tuned replay's permutation (ranks 2-25 only, rank 1 locked) is carried onto the fork's final lists
+  (`transport`), judged by eval_bank_all.judge (splits all / npq / weak / nonweak / ice_covered) and W2's fixed rule
+  (eval_bank_hj.decide: delta >= +0.005, CI lower > 0, npq CI lower >= -0.005). `bank-fetch` runs it after the kill
+  test; alone: `python scripts/make_iceft.py bank-lists`. Output data/processed/iceft/bank_lists_eval.json.
+- Scale check (synthetic, before the fine-tuned scores exist): ICE scores sign-flipped (the most extreme change)
+  move bank MRR by -0.0039 at the e160 stage and -0.0018 on the final lists (377 lists changed, 0 rank-1 changes).
+  ICE only reorders ranks 2-25 of same-formula groups, so ICE-FT alone cannot plausibly reach the +0.005 board bar.

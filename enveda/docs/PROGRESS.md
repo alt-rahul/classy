@@ -757,3 +757,22 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Done: asked W8 to cancel its NP CPU kernel unless about to finish; W1 to pause and push a single part after W2 starts.
   - Likely cause: the elf-* project (which we never list or touch) or an interactive session. Surfaced to the user.
 - 21:10 UTC W8 deleted its own w8-iceft-np-cpu at 21:06 (the cancel API needs a session id). W2's w2-hjbank-cpu was then pushed into the freed CPU session. Next: W1's single part w1-glbank-cpu-p0 (about 45-55 min), then W8's NP-only re-push. The GPU queue is unchanged.
+- 21:30 UTC W5 LEAKAGE / CALIBRATION AUDIT.
+  - Static leakage check of v9 / v10 / v11 / cp is not possible (jnliang publishes no training lists or code). The bank shares 0 molecules with train (275,775 structures) and 0 with the public test truths.
+  - Scorer standalone top-1 on the bank (n 317, truth in list): v10 0.760, v9 0.748, v11 0.612, gl 0.545, cp 0.514, ice 0.507; the fork itself 0.650.
+    - v10's own NP hold-out top-1 is about 0.65. A memorised scorer looks different (about 0.89-0.97), so this is not memorisation.
+    - It is a domain match: the drug-like bank resembles about 30% of train (Enveda-180 chemistry). ICE / GL never saw Enveda data and are weaker than the fork on the bank; on the board the order is reversed.
+  - Learned-reranker audit: fake-truth control gives -0.009 / +0.011 (noise), so no pipeline leak. But sorting by v10 alone gives +0.076 and by v9 alone +0.069, so the reranker's +0.09 is "sort by v10 / v9", the W4-a family.
+  - Calibration points:
+    - W4-a: bank +0.016, board -0.004.
+    - Six-scorer mean-z in same-formula groups (rank 1 locked): bank +0.020, board +0.002.
+    - So bank gains on scorer-trust arms run 5-10x the board's, or flip sign.
+  - DECISIONS:
+    - Learned reranker (ltr_*) KILLED as a board arm. Arbiter and w4b are not promotable on bank evidence.
+    - The bank is a HARM FILTER from now on, not a gain gate.
+    - DreaMS rule AMENDED now, BEFORE W2's DreaMS bank numbers exist, because the bank's fork baseline is inflated by v10 / v9 on drug-like chemistry, which makes a gain gate biased against an outside scorer. A DreaMS arm takes slot 5 if all of:
+      - bank MRR delta >= 0 with 90% CI lower >= -0.005;
+      - npq delta >= -0.005 and npq CI lower >= -0.010;
+      - the OOF-pool evidence stands (B3 +0.037 [+0.029, +0.046] for primary 4; +0.022 for DreaMS-only).
+      The primary-4 vs DreaMS-only npq tiebreak is unchanged.
+  - W5 is re-scoring swap_ab, wtr and the arbiter without v10, v9, the jnliang four, or ice / gl, and listing which scorers back each rank-1 change.
