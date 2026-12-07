@@ -257,3 +257,11 @@ def test_driver_margin_lock_quantile_mode(tmp_path, stubbed):
     st = H._hj_run({"HJ_MODE": "mlock", "HJ_MLOCK_Q": 1.5}, work=str(tmp_path), is_rerun=True,
                    test_path=str(tmp_path / "test.parquet"), fork_state=fork)
     assert st["status"].startswith("kept") and (tmp_path / "submission.csv").read_bytes() == sub.to_csv(index=False).encode()
+
+
+def test_needed_modules_follow_the_families():
+    assert H._hj_needed_modules({"dg0": "a", "dg1": "b"}) == ["gine_encoder", "dreams_backbone", "dreams_gine_model"]
+    assert H._hj_needed_modules({"fw0": "a"}) == ["gine_encoder", "forward_ms2_model"]
+    assert H._hj_needed_modules({"dg0": "a", "fw1": "b"}) == ["gine_encoder", "dreams_backbone", "dreams_gine_model",
+                                                              "forward_ms2_model"]
+    assert set(n + ".py" for n in H._hj_needed_modules({"dg0": 1, "fw0": 1})) == set(H._HJ_CODE_PINS)

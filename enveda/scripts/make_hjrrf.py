@@ -169,17 +169,29 @@ sub = pd.read_csv(fork_out / 'submission.csv', dtype=str, keep_default_na=False)
 sub['smiles'] = [';'.join(rng.sample(pool, 25)) for _ in range(len(sub))]
 sub.to_csv(B / 'submission.csv', index=False)
 pd.DataFrame({'molecule_id': sub.molecule_id, 'library_max': 0.0}).to_parquet(B / 'frozen_candidate_evidence.parquet', index=False)
+C = Path('/kaggle/working/t400c'); C.mkdir(parents=True, exist_ok=True)
+shutil.copyfile(B / 'submission.csv', C / 'submission.csv')
+shutil.copyfile(B / 'frozen_candidate_evidence.parquet', C / 'frozen_candidate_evidence.parquet')
+FORK_STATE = {'_v10_out': {m: {t: rng.random() for t in str(x).split(';')} for m, x in zip(sub.molecule_id, sub.smiles)},
+              '_gl_out': {m: {t: rng.random() for t in str(x).split(';')} for m, x in zip(sub.molecule_id, sub.smiles)}}
 print('pool', len(pool), 'lists', len(sub), flush=True)
 """
     c4 = """\
+# C first (fresh process: imports only the DreaMS sources): DreaMS-only, W 0.5, margin lock in quantile mode q 0.5
+_cfg_c = dict({_k: globals()[_k] for _k in HJ_DEFAULTS}, HJ_MODE='mlock', HJ_W={'dreams': 0.5},
+              HJ_FAMILIES=(('dreams', ('dg0', 'dg1')),), HJ_MLOCK_Q=0.5)
+st_c = _hj_run(_cfg_c, work=str(C), is_rerun=True, nb_t0=NB_T0, test_path=str(COMP / 'test.parquet'),
+               fork_state=FORK_STATE)
 st_a = _hj_run({_k: globals()[_k] for _k in HJ_DEFAULTS}, work=str(A), is_rerun=False, nb_t0=NB_T0,
                test_path=str(COMP / 'test.parquet'))
 st_b = _hj_run({_k: globals()[_k] for _k in HJ_DEFAULTS}, work=str(B), is_rerun=True, nb_t0=NB_T0,
                test_path=str(COMP / 'test.parquet'))
-for nm, stx in (('A', st_a), ('B', st_b)):
+for nm, stx in (('A', st_a), ('B', st_b), ('C', st_c)):
     print('[test]', nm, stx['status'], stx.get('device'), stx.get('model_seconds'), stx.get('r1_changed'),
-          stx.get('cover_dreams'), stx.get('cover_fwd'), stx.get('seconds'), flush=True)
-assert st_a['status'] == 'applied' and st_b['status'] == 'applied'
+          stx.get('cover_dreams'), stx.get('cover_fwd'), stx.get('mlock'), stx.get('seconds'), flush=True)
+assert st_a['status'] == 'applied' and st_b['status'] == 'applied' and st_c['status'] == 'applied'
+assert sorted(st_c['model_seconds']) == ['dg0', 'dg1'] and 'cover_fwd' not in st_c
+assert 150 <= st_c['mlock']['locked'] <= 250, st_c['mlock']
 """
     cells = [mr._code(c1, "w2-t1"), mr._code(c2, "w2-t2"), mr._code(head + "\n\n" + body, "w2-t3"),
              mr._code(c4, "w2-t4")]
@@ -384,7 +396,7 @@ def wait(own: str, slug: str, a: argparse.Namespace) -> str:
         time.sleep(max(180.0, a.poll_s))
 
 
-KEEP = re.compile(r"^(?:t12/|t400/)?(submission[^/]*\.csv|hj_[a-z0-9_]*\.(?:json|parquet)|c2[a-z_]*\.(json|csv)|"
+KEEP = re.compile(r"^(?:t12/|t400/|t400c/)?(submission[^/]*\.csv|hj_[a-z0-9_]*\.(?:json|parquet)|c2[a-z_]*\.(json|csv)|"
                   r"e160_[a-z0-9_]+_audit\.json|000-v66ag-proof\.json)$")
 
 
@@ -459,7 +471,7 @@ def check(arm: str, dest: Path) -> int:
         return 0 if ok else 1
     if arm == "test":
         ok = True
-        for sub in ("t12", "t400"):
+        for sub in ("t12", "t400", "t400c"):
             p = dest / sub / "hj_audit.json"
             if p.is_file():
                 au = json.loads(p.read_text())

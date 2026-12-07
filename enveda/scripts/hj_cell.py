@@ -226,13 +226,26 @@ def _hj_model_dirs(cfg, input_root='/kaggle/input'):
     return out
 
 
+def _hj_needed_modules(dirs):
+    """The model sources the found models need: gine_encoder always, the DreaMS pair for 'dg*', forward-MS2 for 'fw*'."""
+    need = ['gine_encoder']
+    if any(str(k).startswith('dg') for k in dirs):
+        need += ['dreams_backbone', 'dreams_gine_model']
+    if any(str(k).startswith('fw') for k in dirs):
+        need += ['forward_ms2_model']
+    return need
+
+
 def _hj_import(dirs, work):
-    """Copy the pinned sources into work/hj_code and import them (gine_encoder, dreams_backbone, dreams_gine_model,
-    forward_ms2_model). Fails closed if any is missing, mismatched or shadowed by a different module."""
+    """Copy the pinned sources the models in ``dirs`` need into work/hj_code and import them (_hj_needed_modules).
+    Fails closed if any is missing, mismatched or shadowed by a different module."""
     import importlib
     code = _hj_os.path.join(work, 'hj_code')
     _hj_os.makedirs(code, exist_ok=True)
+    need = _hj_needed_modules(dirs)
     for fname, h in _HJ_CODE_PINS.items():
+        if fname[:-3] not in need:
+            continue
         src = next((_hj_os.path.join(d, fname) for _, d in sorted(dirs.items())
                     if _hj_os.path.isfile(_hj_os.path.join(d, fname))), None)
         if src is None:
@@ -244,7 +257,7 @@ def _hj_import(dirs, work):
     mods = {}
     _hj_sys.path.insert(0, code)
     try:
-        for name in ('gine_encoder', 'dreams_backbone', 'dreams_gine_model', 'forward_ms2_model'):
+        for name in need:
             m0 = _hj_sys.modules.get(name)
             if m0 is not None:   # imported before (an earlier call): reuse only if it is the pinned source
                 f0 = getattr(m0, '__file__', '') or ''
@@ -492,7 +505,8 @@ def _hj_score_fwd(d, mods, lists, specs, feats, device, deadline):
 def _hj_score(lists, test_path, cfg, deadline, work, st):
     """Score every list with every model found. Returns model -> molecule_id -> {smiles: score}."""
     import torch
-    dirs = _hj_model_dirs(cfg)
+    used = {str(nm) for _, names in cfg['HJ_FAMILIES'] for nm in names}   # only the models a family uses
+    dirs = {k: d for k, d in _hj_model_dirs(cfg).items() if k in used}
     st['model_dirs'] = dirs
     if not dirs:
         raise _HJFail('no hukumjailer model directory found under /kaggle/input')

@@ -8,9 +8,9 @@ Inputs (both fetched when bank v1 lands; nothing third-party runs here):
 
 The fusion is W2's own (scripts/eval_bank_hj.py fuse_all -> scripts/hj_cell.py _hj_list, imported, not copied):
 s = 1/(K + pos) + W/(K + r_family), K = 10, on the lists the cell touches (library_max < 0.825, 2-25 entries).
-Margin lock = hj_cell._hj_fork_margin (mean over the fork's six e160 scorers of z(rank 1) - z(rank 2)); a lock share
-s keeps rank 1 on the s of eligible lists with the largest margin (threshold = eval_bank_hj's quantile rule, printed
-as the HJ_MLOCK_THR to build with).
+Margin lock = hj_cell._hj_fork_margin (mean over the fork's six e160 scorers of z(rank 1) - z(rank 2)) in the cell's
+quantile mode: rank 1 kept where the margin >= hj_cell._hj_quantile(eligible margins, HJ_MLOCK_Q) (q 0.5 locks the
+upper half; the threshold is printed for reference only, the arms compute it at runtime).
 
 Sections:
     folds    DreaMS-GINE fold 0 / fold 1 / mean of both (bank v1 is outside both training folds): standalone order
@@ -48,29 +48,31 @@ import eval_bank_hj as ebh  # noqa: E402  (W2's; imported read-only)
 LIB_TAU = 0.825
 DREAMS = (("dreams", ("dg0", "dg1")),)
 BOTH = ebh.FAMS
-# name -> (families, weights, lock share); W12's robust setting first, then W2's pre-registered primaries
-ROBUST = "w12_dreams_w05_mlock50"
+# name -> (families, weights, HJ_MLOCK_Q or None = free); W12's robust setting first, then W2's primaries.
+# Quantile mode as the cell computes it (hj_cell._hj_quantile over the eligible lists' fork margins; q 0.5 locks the
+# upper half). hj_dreams_w05 (primary 2) is also the robust setting's no-lock fallback.
+ROBUST = "w12_dreams_w05_mlock_q50"
 ARMS = {
     ROBUST: (DREAMS, (0.5,), 0.50),
-    "w12_dreams_w05_free": (DREAMS, (0.5,), 0.0),          # the robust setting's fallback (no lock)
-    "hj_free": (BOTH, (1.0, 1.0), 0.0),                     # primary 1: the recipe
-    "hj_dreams_w05": (DREAMS, (0.5,), 0.0),                 # primary 2 (same as the fallback, W2's name)
+    "hj_free": (BOTH, (1.0, 1.0), None),                    # primary 1: the recipe
+    "hj_dreams_w05": (DREAMS, (0.5,), None),                # primary 2
     "hj_dreams_mlock50": (DREAMS, (1.0,), 0.50),            # primary 3
+    "w12_dreams_w05_mlock_q25": (DREAMS, (0.5,), 0.25),     # exploratory: lock three quarters
+    "w12_dreams_w025": (DREAMS, (0.25,), None),             # exploratory: the most conservative weight
 }
 FOLD_SETS = {"dg0": (("dreams", ("dg0",)),), "dg1": (("dreams", ("dg1",)),), "dg01": DREAMS}
 SPLITS = ("all", "npq", "np", "drug", "neg", "pos", "lib", "nonlib")
-RULE = {"delta": 0.005, "npq_lo": -0.005, "npq_share": 0.25}
+RULE = {"delta": 0.005, "npq_lo": -0.005}
 
 
 # --- helpers ----------------------------------------------------------------------------------------------------
 
-def qthr(vals, share: float) -> float:
-    """eval_bank_hj's quantile rule: the (1 - share) quantile of the eligible lists' margins (inf for share 0)."""
-    v = sorted(vals)
-    if not v or share <= 0:
+def qthr(vals, q) -> float:
+    """The cell's quantile-mode threshold (hj_cell._hj_quantile, HJ_MLOCK_Q = q); inf = no lock (q None)."""
+    if q is None:
         return math.inf
-    i = max(0, min(len(v) - 1, int(math.floor((1.0 - share) * len(v)))))
-    return v[i]
+    t = ebh.H._hj_quantile(list(vals), q)
+    return math.inf if t is None else t
 
 
 def eligible(B, lists: dict) -> set[str]:
@@ -93,17 +95,9 @@ def np_ids(B) -> set[str]:
     return set(m[flag])
 
 
-def npq_ids(B, share: float = RULE["npq_share"]) -> set[str]:
-    """The top ``share`` of the bank's molecules by NP_Score (np_score of the truth table; ties by molecule id)."""
-    import pandas as pd
-    t = pd.read_parquet(B.truth_path)
-    if "np_score" not in t.columns:
-        return set()
-    t = t.assign(molecule_id=t.molecule_id.astype(str))
-    t = t[t.molecule_id.isin(set(B.mids))].sort_values(["np_score", "molecule_id"], ascending=[False, True],
-                                                        kind="mergesort")
-    k = int(round(share * len(t)))
-    return set(t.molecule_id.head(k))
+def npq_ids(B) -> set[str]:
+    """'npq' exactly as W2's eval_bank_hj.np_strata defines it (np_score >= its 0.75 quantile over the bank)."""
+    return set(ebh.np_strata(B).get("npq") or set())
 
 
 def split_ids(B) -> dict[str, list[str]]:
@@ -142,10 +136,10 @@ def rule(r: dict) -> str:
     return "BOARD" if ok else "no"
 
 
-def arm(B, S, lists: dict, fams, w, share: float, margins: dict) -> tuple[dict, dict]:
+def arm(B, S, lists: dict, fams, w, q, margins: dict) -> tuple[dict, dict]:
     elig = eligible(B, lists)
     fz = ebh.fuse_all(lists, elig, S, B.key, fams=fams, w=w)
-    t = qthr([margins[m] for m in elig], share)
+    t = qthr([margins[m] for m in elig], q)
     out = ebh.arm_lists(lists, fz, lambda m, v: v[2] if margins[m] >= t else v[0])
     info = {"eligible": len(elig), "thr": (round(t, 4) if math.isfinite(t) else None),
             "locked": int(sum(margins[m] >= t for m in elig))}
@@ -202,6 +196,7 @@ def lock_diag(B, S, lists: dict, margins: dict, w: float) -> dict:
            "margin_quantiles": [round(float(x), 4) for x in np.quantile(mg, [0.1, 0.25, 0.5, 0.75, 0.9])]}
     fz = ebh.fuse_all(lists, set(ms), S, B.key, fams=DREAMS, w=(w,))
     t = qthr(mg.tolist(), 0.5)
+    out["fork_top1_high_vs_low_half"] = [round(float(top1[mg >= t].mean()), 3), round(float(top1[mg < t].mean()), 3)]
     for half, sel in (("high", mg >= t), ("low", mg < t)):
         g = l_ = ch = 0
         for m, s in zip(ms, sel):
@@ -264,7 +259,7 @@ def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 500
     L_rrf, L_one = {}, {}
     for k, fams in FOLD_SETS.items():
         L_one[k] = standalone(B, S, base, fams)
-        L_rrf[k], info = arm(B, S, base, fams, (w_rob,), 0.0, margins)
+        L_rrf[k], info = arm(B, S, base, fams, (w_rob,), None, margins)
         folds[f"standalone_{k}"] = judge_splits(B, L_one[k], {"all": sp["all"], "npq": sp["npq"]}, n_boot)
         folds[f"rrf_w{w_rob:g}_{k}"] = judge_splits(B, L_rrf[k], {"all": sp["all"], "npq": sp["npq"]}, n_boot)
     for a_, b_ in (("dg01", "dg0"), ("dg01", "dg1"), ("dg0", "dg1")):
@@ -273,8 +268,8 @@ def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 500
     rep["folds"] = folds
     # arms on the fork's final lists
     arms, infos = {}, {}
-    for name, (fams, w, share) in ARMS.items():
-        L, info = arm(B, S, base, fams, w, share, margins)
+    for name, (fams, w, q) in ARMS.items():
+        L, info = arm(B, S, base, fams, w, q, margins)
         infos[name] = info
         arms[name] = judge_splits(B, L, sp, n_boot)
         arms[name]["rule"] = rule(arms[name])
@@ -288,8 +283,8 @@ def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 500
         BS = dataclasses.replace(B, lists=dict(B.lists, **stack), cache={})
         ms_ = {m: ebh.fork_margin(L, m, B.scores) for m, L in stack.items()}
         st_arms = {}
-        for name, (fams, w, share) in ARMS.items():
-            L, info = arm(BS, S, stack, fams, w, share, ms_)
+        for name, (fams, w, q) in ARMS.items():
+            L, info = arm(BS, S, stack, fams, w, q, ms_)
             st_arms[name] = judge_splits(BS, L, sp, n_boot)
             st_arms[name]["rule"] = rule(st_arms[name])
             st_arms[name]["info"] = info

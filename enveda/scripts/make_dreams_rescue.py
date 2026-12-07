@@ -28,6 +28,7 @@ Commands::
     python scripts/make_dreams_rescue.py notebook --bank v1 [--max-mols 4]
     python scripts/make_dreams_rescue.py push --bank v1 [--max-mols 4] [--wait --fetch]
     python scripts/make_dreams_rescue.py status|fetch --bank v1 [--version-tag v2]
+    python scripts/make_dreams_rescue.py fetch-extra --kernel casmi26-0527-bank-v1 --version-tag v1   # pre-cut pools
 """
 
 from __future__ import annotations
@@ -42,6 +43,28 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kaggle_common as kc  # noqa: E402
+
+
+def _retrying_429(fn, what, retries=4):
+    """kc._retrying, but an HTTP 429 waits 180 s before the next try (the project's 429 rule)."""
+    import requests
+    for attempt in range(retries + 1):
+        try:
+            r = fn()
+        except (requests.ConnectionError, requests.Timeout) as exc:
+            if attempt == retries:
+                raise kc.KaggleError(f"{what}: {type(exc).__name__}: {exc}") from None
+            delay = 30.0
+        else:
+            if r.status_code not in (429, 500, 502, 503, 504) or attempt == retries:
+                return r
+            delay = 180.0 if r.status_code == 429 else 30.0
+        kc.say(f"  {what}: retry in {delay:.0f} s")
+        time.sleep(delay)
+    raise AssertionError("unreachable")
+
+
+kc._retrying = _retrying_429
 
 ROOT = kc.ENV_ROOT
 HERE = Path(__file__).resolve().parent
@@ -63,6 +86,7 @@ W13_DEFAULTS = {
     "W13_PPM_NP": 15.0,          # LOTUS / NPAtlas knowledge table half-width (the fork's LOTUS fill)
     "W13_SCALE": 1.0 + (-1.5) * 1e-6,   # corrected timsTOF scale (W10: the sign the fork's cell 16 got wrong)
     "W13_MAX_MOLS": 0,           # 0 = every bank molecule; > 0 = test run on the first N (hash order)
+    "W13_SHARD": "0/1",          # "i/n": molecules i, i+n, i+2n, ... of the hash order (continuation runs)
     "W13_END_S": 10.75 * 3600,   # stop starting chunks so that the session ends well under Kaggle's 12 h
     "W13_CHUNK": 60000,          # candidates per scoring chunk
     "W13_WORKERS": 4,            # featurisation processes
@@ -123,6 +147,8 @@ te['nm'] = [((float(p) * abs(_W13_ADD[a][2]) - _W13_ADD[a][1]) / _W13_ADD[a][0])
             for p, a in zip(te.precursor_mz, te.adduct.astype(str).str.strip())]
 TG = te[np.isfinite(te.nm)].groupby('molecule_id').nm.median()
 MIDS = sorted(TG.index.astype(str), key=lambda m: _wh.md5(m.encode()).hexdigest())
+_wsi, _wsn = (int(x) for x in str(W13_SHARD).split('/'))
+MIDS = MIDS[_wsi::_wsn]
 if int(W13_MAX_MOLS) > 0:
     MIDS = MIDS[:int(W13_MAX_MOLS)]
 print('[w13] molecules', len(MIDS), 'of', te.molecule_id.nunique(), flush=True)
@@ -509,20 +535,51 @@ def fetch(own: str, bank: str, tag: str) -> Path:
     return dest
 
 
+EXTRA = re.compile(r"^(e004_candidate_inputs\.json|pc_lists\.json|eng_lists\.json|vt_lists\.json|uniq_fp_lists\.json|"
+                   r"outsider_ours\.parquet|outsider_public\.parquet|rank2_overlay\.json|candidate_audit\.json)$")
+
+
+def fetch_extra(own: str, kernel: str, dest: Path) -> Path:
+    """Read-only: the pre-cut candidate pool files of a fork bank run (not in make_rrf_bank's KEEP list)."""
+    import requests
+    dest.mkdir(parents=True, exist_ok=True)
+    token, n = "", 0
+    while True:
+        body = {"userName": own, "kernelSlug": kernel, "pageSize": 200}
+        if token:
+            body["pageToken"] = token
+        d = kc.rpc("kernels.KernelsApiService", "ListKernelSessionOutput", body)
+        for f in d.get("files", []) or []:
+            name = f.get("fileName") or ""
+            if EXTRA.match(name):
+                r = requests.get(f["url"], timeout=600)
+                if r.status_code < 400:
+                    (dest / name).write_bytes(r.content)
+                    n += 1
+        token = d.get("nextPageToken") or ""
+        if not token:
+            break
+    kc.say(f"fetched {n} pre-cut pool files of {own}/{kernel} into {dest}")
+    return dest
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("cmd", choices=("notebook", "push", "status", "wait", "fetch"))
+    p.add_argument("cmd", choices=("notebook", "push", "status", "wait", "fetch", "fetch-extra"))
+    p.add_argument("--kernel", default="casmi26-0527-bank-v1", help="fetch-extra: the bank run kernel")
+    p.add_argument("--dest", default=None, help="fetch-extra: destination (default <bank output>/w13extra)")
     p.add_argument("--bank", choices=tuple(BANKS), default="v1")
     p.add_argument("--owner", default=None)
     p.add_argument("--max-mols", type=int, default=0)
     p.add_argument("--end-h", type=float, default=None, help="W13_END_S in hours")
+    p.add_argument("--shard", default="0/1", help="W13_SHARD i/n")
     p.add_argument("--wait", action="store_true")
     p.add_argument("--fetch", action="store_true")
     p.add_argument("--poll-s", type=float, default=180.0)
     p.add_argument("--timeout", type=float, default=13 * 3600.0)
     p.add_argument("--version-tag", default="latest")
     a = p.parse_args(argv)
-    cfg = {"W13_MAX_MOLS": int(a.max_mols)}
+    cfg = {"W13_MAX_MOLS": int(a.max_mols), "W13_SHARD": str(a.shard)}
     if a.end_h is not None:
         cfg["W13_END_S"] = float(a.end_h) * 3600.0
     if a.cmd == "notebook":
@@ -531,6 +588,10 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "push":
         return push(a.bank, cfg, a)
     own = kc.owner(a.owner)
+    if a.cmd == "fetch-extra":
+        dest = Path(a.dest) if a.dest else FETCH_DIR / f"{a.kernel}_{a.version_tag}" / "w13extra"
+        fetch_extra(own, a.kernel, dest)
+        return 0
     slug = BANKS[a.bank]["slug"]
     if a.cmd == "status":
         kc.say(f"{own}/{slug}: {kc.kernel_status(own, slug)}")
