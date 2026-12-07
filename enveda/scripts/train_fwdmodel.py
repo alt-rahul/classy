@@ -112,6 +112,12 @@ def main(argv: list[str] | None = None) -> Path:
                            z["val"].astype(np.float32), z["desc"].astype(np.float32),
                            z["ok"].astype(bool))
         in_np, ik14 = z["in_np"].astype(bool), z["ik14"].astype(str)
+        import pandas as pd  # noqa: PLC0415
+
+        bik = pd.read_parquet(args.bundle / "structures.parquet", columns=["ik14"])["ik14"]
+        if len(bik) != len(ik14) or not (bik.astype(str).to_numpy() == ik14).all():
+            raise SystemExit("train_struct.npz rows do not match the bundle's structures "
+                             "(wrong bundle version?)")
     if len(sf) <= int(arrays["spec_struct"].max()):
         raise SystemExit("structure features do not cover the bundle structures")
     st = arrays["spec_struct"].astype(np.int64)

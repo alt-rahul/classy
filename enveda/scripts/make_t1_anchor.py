@@ -782,7 +782,7 @@ def _rank_rows(rows: pd.DataFrame, w: dict) -> pd.DataFrame:
 
 def _metrics(ranked: pd.DataFrame, n_all: int, weak_ids: set, mode: str) -> dict:
     g = ranked[ranked["mode"] == mode]
-    per = g.groupby("q").agg(n=("ik14", "size"), hit_r=("r", lambda s: 0), cos=("cos", "max"))
+    per = g.groupby("q").agg(n=("ik14", "size"), cos=("cos", "max"))
     tr = g[g["truth"]].groupby("q")["r"].min()
     per["truth_r"] = tr.reindex(per.index).fillna(0).astype(int)
     per["weak"] = [q in weak_ids for q in per.index]
@@ -840,12 +840,15 @@ def mock(a: argparse.Namespace) -> int:
     top1, conf1, ok1 = _pipeline_lists("C1")
     top2, conf2, ok2 = _pipeline_lists("C2-NP")
 
-    def anchors_for(world: dict[str, str], k: int) -> dict[str, list[tuple[str, int]]]:
-        out = {}
+    strict: dict[str, set] = {}
+
+    def anchors_for(name: str, world: dict[str, str], k: int) -> dict[str, list[tuple[str, int]]]:
+        out, st = {}, set()
         for mid in ids:
             w = world[mid]
             if w == "oracle":
                 out[mid] = [(smi[mid], 1)]
+                st.add(mid)
                 continue
             lst, conf = (top1, conf1) if w == "C1" else (top2, conf2)
             cand = lst.get(mid, [])
@@ -854,16 +857,19 @@ def mock(a: argparse.Namespace) -> int:
             if not cand or not (conf.get(mid, 0.0) >= 0.825 or mid in has_neg):
                 continue      # in the weak group of its world: not an anchor
             out[mid] = [(s, r + 1) for r, s in enumerate(cand[:k])]
+            if conf.get(mid, 0.0) >= 0.825:
+                st.add(mid)
+        strict[name] = st
         return out
 
-    modes: dict[str, dict] = {"oracle": anchors_for({i: "oracle" for i in ids}, 1),
-                              "pipe_C1": anchors_for({i: "C1" for i in ids}, 1),
-                              "pipe_C2": anchors_for({i: "C2" for i in ids}, 1),
-                              "pipe_C1_k3": anchors_for({i: "C1" for i in ids}, 3)}
+    modes: dict[str, dict] = {"oracle": anchors_for("oracle", {i: "oracle" for i in ids}, 1),
+                              "pipe_C1": anchors_for("pipe_C1", {i: "C1" for i in ids}, 1),
+                              "pipe_C2": anchors_for("pipe_C2", {i: "C2" for i in ids}, 1),
+                              "pipe_C1_k3": anchors_for("pipe_C1_k3", {i: "C1" for i in ids}, 3)}
     rng = np.random.default_rng(20261207)
     for s in range(a.mix_draws):
         w = rng.choice(["C1", "C2", "C3"], size=len(ids), p=[0.16, 0.38, 0.46])
-        modes[f"pipe_mix{s}"] = anchors_for(dict(zip(ids, w)), 1)
+        modes[f"pipe_mix{s}"] = anchors_for(f"pipe_mix{s}", dict(zip(ids, w)), 1)
     pkg = L["T1_PKG"]
     rows = []
     for mode, anc in modes.items():
@@ -876,7 +882,7 @@ def mock(a: argparse.Namespace) -> int:
                 rows.append({"mode": mode, "q": qid, "ik14": c["ik14"], "truth": c["ik14"] in truth[qid],
                              "fa": c["fa"], "fsh": c["fsh"], "prior": c["prior"], "nsrc": c["nsrc"], "cos": c["cos"],
                              "arank": c["arank"], "ppm": c["ppm"],
-                             "strict": any(conf1.get(x, 0) >= 0.825 for x in c["anchors"]) if mode != "oracle" else True})
+                             "strict": any(x in strict[mode] for x in c["anchors"])})
         log.info("mode %s: anchors %d, queries with a source %d, rows so far %d (%.0f s)", mode, len(anc), n_fire_src,
                  len(rows), time.time() - t0)
     R = pd.DataFrame(rows)
