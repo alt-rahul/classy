@@ -1132,7 +1132,8 @@ def render_md(rep: dict) -> str:
             f"{a} {'' if b is None else f'(to {b:g} min) '}{c:.0f} s" for a, b, c in st[:12]))
     out.append("")
     out.append(f"Caveat: {rep['caveat']}")
-    return "\n".join(out) + "\n"
+    # kernel cell labels (stage times) can carry dashes the repo style bans
+    return ("\n".join(out) + "\n").replace(chr(0x2014), "-").replace(chr(0x2013), "-")
 
 
 def main(argv: list[str] | None = None) -> int:

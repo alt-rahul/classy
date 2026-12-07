@@ -1,3 +1,14 @@
+# Bank v1 results (2026-12-07)
+
+Harness: `nice -n 10 python scripts/eval_bank_all.py dist/kaggle/output/casmi26-0527-bank-v1_v1 --md docs/BANK_RESULTS_1207.md`
+(4.95 h bank run, landed 20:56 UTC; JSON in the run dir as `bank_all_eval.json`; LTR models in its `ltr/`).
+
+CAVEAT: bank v1 is drug-like (NP_Score median -1.46; even the npq quarter has median -0.71), unlike the NP-heavy
+test. A bank gain is a weed-out filter (kill when clearly negative), not a guarantee; see the board calibration at
+the end: scorer-trusting list reorders over-read the board by about +0.02.
+
+## Harness report
+
 Bank `v1` run `casmi26-0527-bank-v1_v1`, base `submission_pre_rrf.csv`: 400 molecules (lists 400; weak 268, nonweak 79, lib 53, ICE-blind 21), e160 status 'applied'. Fork MRR@25 0.6028, top-1 0.515, recall@25 0.792.
 - note: library_max as e160 uses it (frozen evidence max LIB_MAX) from bank_dump.json
 - note: weak flags from the kernel dump (268); recomputed 268, agree on 400 of 400 lists
@@ -131,6 +142,119 @@ Gate statistics (swap: sanpier cell 41 verbatim (sha256 d89dd2323e1c1b3e)):
 
 Offline arms against the kernel's own lists (fidelity): {"nlc": {"file": "bank_lists_nlc.csv", "lists": 400, "identical": 400, "differ": []}, "nlc+swap_a15": {"file": "bank_lists_final.csv", "lists": 400, "identical": 400, "differ": []}, "swap_eligible": {"impl": "sanpier cell 41 verbatim (sha256 d89dd2323e1c1b3e)", "a": {"kernel": 12, "offline": 12, "both": 12}, "b": {"kernel": 49, "offline": 49, "both": 49}}, "weak_group": {"kernel": 268, "recomputed": 268, "both": 268}, "nlc_gate": {"kernel": 143, "offline": 143, "both": 143}}
 
-Stage times, top 12 of 45 (total 4.95 h): cell 8: # Upstream V66AG code cell 8, stored losslessly to fit the source-size 11485 s; cell 32: # Upstream V66AG code cell 31, stored losslessly to fit the source-siz 2514 s; cell 35: # Cell 36: e160_0524_strat_k1_6p_h1n1 — Exact 0.524 Vanilla FC + AN2 + 1343 s; cell 17: # Upstream V66AG code cell 17, stored losslessly to fit the source-siz 1206 s; cell 31: import collections, json, math, os, time 443 s; cell 14: # Upstream V66AG code cell 14, stored losslessly to fit the source-siz 288 s; cell 19: # Upstream V66AG code cell 19, stored losslessly to fit the source-siz 114 s; cell 21: # Upstream V66AG code cell 21, stored losslessly to fit the source-siz 97 s; cell 22: # Upstream V66AG code cell 22, stored losslessly to fit the source-siz 82 s; cell 18: # Upstream V66AG code cell 18, stored losslessly to fit the source-siz 73 s; cell 16: # Upstream V66AG code cell 16, stored losslessly to fit the source-siz 63 s; cell 20: # Upstream V66AG code cell 20, stored losslessly to fit the source-siz 45 s
+Stage times, top 12 of 45 (total 4.95 h): cell 8: # Upstream V66AG code cell 8, stored losslessly to fit the source-size 11485 s; cell 32: # Upstream V66AG code cell 31, stored losslessly to fit the source-siz 2514 s; cell 35: # Cell 36: e160_0524_strat_k1_6p_h1n1 - Exact 0.524 Vanilla FC + AN2 + 1343 s; cell 17: # Upstream V66AG code cell 17, stored losslessly to fit the source-siz 1206 s; cell 31: import collections, json, math, os, time 443 s; cell 14: # Upstream V66AG code cell 14, stored losslessly to fit the source-siz 288 s; cell 19: # Upstream V66AG code cell 19, stored losslessly to fit the source-siz 114 s; cell 21: # Upstream V66AG code cell 21, stored losslessly to fit the source-siz 97 s; cell 22: # Upstream V66AG code cell 22, stored losslessly to fit the source-siz 82 s; cell 18: # Upstream V66AG code cell 18, stored losslessly to fit the source-siz 73 s; cell 16: # Upstream V66AG code cell 16, stored losslessly to fit the source-siz 63 s; cell 20: # Upstream V66AG code cell 20, stored losslessly to fit the source-siz 45 s
 
 Caveat: bank v1 is drug-like (392 of 400 Enveda-180 structures, NP_Score median -1.46), unlike the natural-product-heavy test. A bank gain is a weed-out filter (kill when clearly negative), not a guarantee of a board gain.
+
+## Audit (W5, 21:10 UTC): is the bank telling the truth about scorer-trusting arms?
+
+Scripts (scratchpad, not in the repo): `ltr_audit.py` (single-scorer sorts, fusion baselines, fake-truth control),
+`scorer_honesty.py` (per-scorer in-list strength), `ablate.py` (gated arms re-scored with scorers removed). All use
+`scripts/eval_bank_all.py` on `dist/kaggle/output/casmi26-0527-bank-v1_v1`.
+
+### A1. The learned reranker is real on the bank, and it is mostly "sort by v10 / v9"
+
+- Fake-truth control (each truth replaced by a random candidate of its list, same features, same 5-fold CV):
+  pairwise logistic -0.0086, LightGBM +0.0111 on a fake-truth base of 0.1485. Noise level: the features and the
+  CV do not leak the truth.
+- LightGBM top gain: v10_rank, v9_rank, v10_dlead, v11_dlead, pos.
+- One scorer alone, as a sort of the fork's list (bank, all 400; npq = top quarter by NP_Score):
+
+| sort by | rank 1 free: dMRR [90% CI] | r1 +/- | npq | rank 1 locked: dMRR [90% CI] |
+|---|---|---|---|---|
+| v10 | +0.0764 [+0.0482, +0.1050] | +71/-36 | +0.0848 | +0.0328 [+0.0243, +0.0413] |
+| v9 | +0.0685 [+0.0383, +0.0987] | +75/-44 | +0.0765 | +0.0343 [+0.0255, +0.0430] |
+| v11 | -0.0086 [-0.0384, +0.0202] | +52/-64 | +0.0010 | +0.0192 [+0.0113, +0.0273] |
+| cp | -0.0575 [-0.0880, -0.0273] | +44/-87 | -0.0320 | +0.0139 [+0.0069, +0.0207] |
+| ice | -0.0855 [-0.1171, -0.0545] | +40/-89 | -0.0806 | +0.0065 [+0.0000, +0.0132] |
+| gl | -0.0596 [-0.0890, -0.0317] | +41/-78 | -0.0899 | +0.0066 [-0.0012, +0.0144] |
+| mean z of the 6 | +0.0627 [+0.0363, +0.0891] | +64/-37 | +0.0657 | +0.0302 [+0.0220, +0.0387] |
+| mean z of the 6, same-formula blocks only | +0.0297 [+0.0059, +0.0556] | +45/-37 | +0.0379 | +0.0197 [+0.0129, +0.0267] |
+| RRF K 10 of base position and mean z | +0.0688 [+0.0527, +0.0853] | +39/-3 | +0.0903 | - |
+
+### A2. Leakage of bank v1 against the fork scorers' training data (static review only)
+
+- The fork mounts `jnliang/casmi26-scorer-v10-fwdfrag`, `-v9-fwdfrag`, `-v11-isomercross`, `-v7-crossphys` (cp).
+  These datasets have no description, and no jnliang training notebook is public, so no training list exists to
+  compute an InChIKey14 overlap per scorer.
+- Kit docstrings (read, not run): v11 "trained strictly on REAL MEASURED same-formula structural isomers inside
+  train.parquet (242,829 CV-train mols)"; v10 / v9 quote a "TimNP-CV-500" hold-out. No kit names the Enveda-180
+  Zenodo extras the bank was drawn from.
+- Checkable: the bank shares 0 of 400 molecules with the 275,775 train structures (InChIKey14 and metric key) and
+  0 with the public test truths.
+- Verdict: leakage can be neither confirmed nor excluded statically.
+
+### A3. Scorer honesty: no memorisation signature, but a domain lift
+
+W2's out-of-fold pool (1,045 queries) carries no v9 / v10 / v11 / cp column, so the comparison is made against
+the scorers' own held-out numbers. In-list top-1 inside the fork's 25 on the bank lists that hold the truth
+(n 317; every truth sits in a same-formula isomer group):
+
+| | v10 | v9 | v11 | cp | gl | ice | fork |
+|---|---|---|---|---|---|---|---|
+| top-1 | 0.760 | 0.748 | 0.612 | 0.514 | 0.545 | 0.507 | 0.650 |
+| MRR | 0.857 | 0.847 | 0.750 | 0.688 | 0.694 | 0.661 | 0.761 |
+
+- v10's self-reported hold-out top-1 on timsTOF NPs is about 0.65 (175 errors in 500).
+- Memorised molecules score near 0.9 to 0.97: the fold-safe FPNet gets 97% seen vs 68% unseen, and the v4g
+  FPNet 89% on its own training fold.
+- So v10 / v9 are about +0.1 top-1 stronger on the drug-like bank than on held-out NPs, and not at the memorised
+  level. That is consistent with a domain match: train is about 30% Enveda-180 drug-like chemistry.
+- ICE and GL (MassSpecGym, never saw Enveda) are below the fork on the bank. The board shows the opposite order
+  (ICE / GL lock arms moved the board).
+
+### A4. Gated arms re-scored with scorers removed (dMRR [90% CI], rank-1 truths +gained/-lost)
+
+| arm | all 6 | without v10 | without v9 | without v10, v9 | without v10, v9, v11, cp | without ice, gl |
+|---|---|---|---|---|---|---|
+| swap_ab | +0.0124 [+0.0050, +0.0209] +9/-0 | inert | inert | inert | inert | +0.0122 [+0.0057, +0.0196] +9/-0 |
+| swap_a15 | +0.0025 [-0.0008, +0.0066] +2/-0 | inert | inert | inert | inert | +0.0122 (arm a then covers every list) |
+| wtr | +0.0113 [+0.0070, +0.0161] | +0.0104 | +0.0112 | +0.0093 [+0.0055, +0.0136] | +0.0044 [+0.0018, +0.0073] | +0.0136 |
+| arb_k5_lm065 | +0.0112 [+0.0063, +0.0175] +9/-0 | +0.0075 +6/-0 | +0.0075 +6/-0 | +0.0075 [+0.0025, +0.0125] +6/-0 | inert (fewer than 4 scorers) | +0.0112 +9/-0 |
+| arb_k5 | +0.0037 [+0.0000, +0.0088] +4/-1 | +0.0037 +3/-0 | +0.0037 +3/-0 | +0.0037 +3/-0 | inert | +0.0025 +4/-2 |
+| w4a | +0.0157 [+0.0088, +0.0234] +6/-1 | +0.0145 | +0.0152 | +0.0123 [+0.0060, +0.0190] | +0.0040 [+0.0015, +0.0068] | +0.0184 |
+| w4b | +0.0249 [+0.0136, +0.0369] +15/-3 | +0.0245 | +0.0246 | +0.0211 | +0.0053 [-0.0014, +0.0123] | +0.0288 |
+| ltr_plr_lock | +0.0351 [+0.0273, +0.0431] | +0.0345 | +0.0332 | +0.0238 [+0.0175, +0.0304] | +0.0132 [+0.0082, +0.0185] | +0.0349 |
+| ltr_plr | +0.0957 [+0.0760, +0.1157] +51/-4 | +0.0937 | +0.0898 | +0.0745 +42/-3 | +0.0483 [+0.0331, +0.0637] +32/-4 | +0.0940 |
+| ltr_lgbm_lock | +0.0343 [+0.0259, +0.0426] | +0.0337 | +0.0342 | +0.0213 | +0.0162 [+0.0106, +0.0217] | +0.0349 |
+
+Which scorers back each rank-1 change (scorer prefers the new leader over the old one / both scored):
+
+| arm | lists | v10 | v9 | cp | v11 | ice | gl |
+|---|---|---|---|---|---|---|---|
+| swap_ab | 27 | 27/27 | 27/27 | 27/27 | 27/27 | 15/15 | 15/15 |
+| swap_a15 | 12 | 12/12 | 12/12 | 12/12 | 12/12 | - | - |
+| arb_k5_lm065 | 15 | 15/15 | 15/15 | 15/15 | 15/15 | 12/12 | 12/12 |
+| arb_k5 | 10 | 9/10 | 10/10 | 10/10 | 9/10 | 8/9 | 9/9 |
+| w4a | 9 | 8/9 | 7/9 | 8/9 | 7/9 | 7/8 | 4/8 |
+| w4b | 32 | 30/32 | 29/32 | 25/32 | 29/32 | 12/17 | 10/17 |
+| ltr_plr | 112 | 110/112 | 109/112 | 96/112 | 106/112 | 73/92 | 67/92 |
+
+Reading:
+- The swap needs both v10 and v9 (it is inert without either) and fires only on unanimous lists.
+- The arbiter at ceiling 0.65 survives without v10 and v9 (+0.0075, +6/-0) but needs four scorers.
+- WTR keeps most of its gain without v10 / v9; its npq gain is about 0 under every ablation.
+- Every learned reranker variant keeps a gain with all four jnliang scorers removed (lock +0.013). So the base
+  order itself is weak on this bank, not just the jnliang trust.
+
+## Board calibration
+
+| arm | bank dMRR [90% CI] | bank npq | board | bank minus board |
+|---|---|---|---|---|
+| W4-a RRF (w4a) | +0.0157 [+0.0087, +0.0235] | +0.0217 | 0.523 vs 0.527 = -0.004 (#11) | +0.020 |
+| sanpier swap arm a (swap_a15; 12 fired, +2/-0) | +0.0025 [-0.0008, +0.0067] | +0.0120 | +0.004 (sanpier, 0.531 vs 0.527) | -0.0015 |
+| six-scorer fusion, same-formula blocks, rank 1 locked | +0.0197 [+0.0129, +0.0267] (on the fork, which already holds e160's fusion) | +0.0223 | +0.002 (0.524 to 0.526, public) | about +0.018 |
+
+What transfers and what does not:
+- A unanimous rank-1 swap transferred: its bank gain was within noise of its board gain.
+- List-wide reorders that trust the scorers did not: bank over board by about +0.02, the size of W4-a's whole bank
+  gain. Rank-1-locked reorders (WTR, ltr_*_lock) sit in the same family as the fusion row.
+
+Verdicts on this evidence:
+- **swap_ab (arm b is new):** worth a board slot. It is the same unanimous gate as arm a, its npq is +0.023
+  [+0.004, +0.046], and it lost no rank-1 truth (+9/-0).
+- **arb_k5_lm065:** second. It survives without v10 / v9 and loses no rank-1 truth (+9/-0).
+- **wtr:** bank-only evidence. It is weak-list only, its npq is flat, and it belongs to the family that over-reads
+  by about +0.02.
+- **ltr_\*:** NOT a DOUBLE lever. It is the W4-a family amplified, and the W4-a bank-to-board gap (+0.020) is the
+  size of ltr_plr_lock without jnliang (+0.013).

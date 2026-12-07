@@ -30,7 +30,12 @@ checkpoints --ext gf0=glbank_gl_ft0.parquet --ext gf1=glbank_gl_ft.parquet, fami
 version hj_dreams_glft_w05 is reported; everything else is exploratory. Board rule (fixed before the
 bank landed): delta >= +0.005 against the fork's final lists, paired 90% CI lower bound > 0, and NP-stratum 90% CI
 lower bound >= -0.005, NP = 'npq' (top quarter by NP_Score; the bank truth's np_like (n 15) and in_np (n 9) are
-reported as information only).
+reported as information only). Amended 12-07 21:30 for DreaMS arms, before the bank numbers existed (the bank
+flatters v10 / v9, so it is a HARM FILTER): delta >= 0 with 90% CI lower >= -0.005, npq delta >= -0.005 with npq CI
+lower >= -0.010 (notes.decision_harm; both verdicts are reported). Tiebreak: primary 4 beats DreaMS-only only if it
+passes and its npq MRR is not below the same arm without GLACIER-ft by more than 0.005 (notes.tiebreak). Extra
+splits v109_both / v109_one / v109_none: whether v10 and v9 rank the fork's rank 1 first (where DreaMS's changes
+land relative to the fork's confident scorers).
     stack / stack+hj_* the bank run's own final lists (bank_lists_final.csv: fork, NLC, sanpier's swap; replayed in
                       the kernel, so no third-party code runs here) and the HJ arms after them; judged against the fork
 
@@ -195,6 +200,43 @@ def judge_subsets(B, new: dict, sets: dict, n_boot: int) -> dict:
     return out
 
 
+def v109_strata(B) -> dict[str, set]:
+    """Where the fork's own strongest scorers are confident: per molecule, does v10 / v9 (the e160 scores in the bank
+    dump) rank the fork's rank 1 first among the list's candidates? 'v109_both' / 'v109_one' / 'v109_none' (a scorer
+    without >= 2 scored candidates counts as not agreeing). W5 (12-07): the bank flatters v10 / v9 (drug-like domain)."""
+    out = {"v109_both": set(), "v109_one": set(), "v109_none": set()}
+    for m in B.mids:
+        L = B.lists.get(m) or []
+        if not L:
+            continue
+        agree = 0
+        for sc in ("v10", "v9"):
+            d = (B.scores.get(sc) or {}).get(m) or {}
+            v = [(float(d[c]), -i, c) for i, c in enumerate(L) if isinstance(d.get(c), (int, float))
+                 and math.isfinite(float(d[c]))]
+            agree += len(v) >= 2 and max(v)[2] == L[0]
+        out[("v109_none", "v109_one", "v109_both")[agree]].add(m)
+    return out
+
+
+# Amended rule for a DreaMS arm (coordinator 12-07 21:30, before the bank numbers existed): the bank is a HARM FILTER
+# (it flatters v10 / v9, so a gain gate is biased against an outside scorer); the OOF-pool evidence stands.
+RULE_HARM = {"delta_min": 0.0, "ci_lo_min": -0.005, "np_delta_min": -0.005, "np_ci_lo_min": -0.010}
+REPORT_ARMS = PRIMARIES + ("hj_dreams_w05_mlock50", "hj_dreams_glft_w05")
+
+
+def decide_harm(r: dict) -> dict:
+    """The amended harm-filter rule: delta >= 0 with 90% CI lower >= -0.005; npq delta >= -0.005 with npq CI lower
+    >= -0.010."""
+    a, n = r.get("all") or {}, r.get(NP_CLAUSE) or {}
+    ok_d = a.get("delta", -1) >= RULE_HARM["delta_min"] and (a.get("ci90") or [-1, -1])[0] >= RULE_HARM["ci_lo_min"]
+    ok_np = (n.get("n", 0) > 0 and n.get("delta", -1) >= RULE_HARM["np_delta_min"]
+             and (n.get("ci90") or [-1, -1])[0] >= RULE_HARM["np_ci_lo_min"])
+    return {"delta": a.get("delta"), "ci90": a.get("ci90"), "np_stratum": NP_CLAUSE, "np_n": n.get("n"),
+            "np_delta": n.get("delta"), "np_ci90": n.get("ci90"), "pass_all": bool(ok_d), "pass_np": bool(ok_np),
+            "board": bool(ok_d and ok_np)}
+
+
 def decide(r: dict) -> dict:
     """The fixed bank v1 rule: delta >= +0.005, CI lower bound > 0, NP-stratum (npq) CI lower bound >= -0.005."""
     a, n = r.get("all") or {}, r.get(NP_CLAUSE) or {}
@@ -230,10 +272,11 @@ def tiebreak(res: dict) -> dict:
             rows[c] = {"npq_mrr_diff": d_np, "all_mrr_diff": round(float(res[arm]["all"]["mrr"])
                                                                     - float(res[c]["all"]["mrr"]), 4),
                        "npq_ok": d_np >= TIEBREAK_NPQ_MIN}
-        passes = bool(decide(res[arm])["board"])
+        passes, harm = bool(decide(res[arm])["board"]), bool(decide_harm(res[arm])["board"])
         first = rows.get(comps[0])
-        out[arm] = {"passes_rule": passes, "vs": rows, "comparator": comps[0],
-                    "beats_dreams_only": bool(passes and first is not None and first["npq_ok"])}
+        npq_ok = first is not None and first["npq_ok"]
+        out[arm] = {"passes_rule": passes, "passes_harm_rule": harm, "vs": rows, "comparator": comps[0],
+                    "beats_dreams_only": bool(passes and npq_ok), "beats_dreams_only_harm": bool(harm and npq_ok)}
     return out
 
 
@@ -344,12 +387,18 @@ def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 500
                 arms[n] = L
     np_sets = np_strata(B)
     notes["np_strata"] = {k: len(v) for k, v in np_sets.items()}
+    vs = v109_strata(B)
+    notes["v109_strata"] = {k: len(v) for k, v in vs.items()}
+    np_sets = dict(np_sets, **vs)
     for n, L in arms.items():
         res[n] = eb.judge(B, L, n_boot)
         res[n].update(judge_subsets(B, L, np_sets, n_boot))
     notes["ext"] = ext_notes
     notes["decision"] = {n: (decide(res[n]) if n in res else {"board": "pending", "why": "no scores for this arm "
                              "(an --ext file missing?)"}) for n in PRIMARIES}
+    notes["decision_harm"] = {n: (decide_harm(res[n]) if n in res else {"board": "pending", "why": "no scores for "
+                                  "this arm (an --ext file missing?)"}) for n in REPORT_ARMS}
+    notes["decision_gain_extra"] = {n: decide(res[n]) for n in REPORT_ARMS if n in res and n not in PRIMARIES}
     notes["tiebreak"] = tiebreak(res)
     # rank-1 changes by base position of the new leader, free arm, all molecules
     pos = {}
@@ -370,7 +419,8 @@ def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 500
     return {"bank_dir": str(bank_dir), "scores": str(scores_path), "notes": notes, "arms": res}
 
 
-def markdown(rep: dict, splits=("all", "npq", "np", "in_np", "nonweak", "weak", "lib")) -> str:
+def markdown(rep: dict, splits=("all", "npq", "np", "in_np", "v109_both", "v109_one", "v109_none", "nonweak", "weak",
+                                 "lib")) -> str:
     out = ["| arm | split | n | base MRR | arm MRR | delta | 90% CI | r1 changed | gained | lost | verdict |",
            "|---|---|---|---|---|---|---|---|---|---|---|"]
     for n, r in rep["arms"].items():
@@ -392,19 +442,32 @@ def markdown(rep: dict, splits=("all", "npq", "np", "in_np", "nonweak", "weak", 
                 continue
             out.append(f"| {n} | {d['delta']} | {d['ci90']} | {d['np_n']} | {d['np_ci90']} | "
                        f"{'YES' if d['board'] else 'no'} |")
+    dh = (rep.get("notes") or {}).get("decision_harm") or {}
+    if dh:
+        out += ["", (f"Amended rule, harm filter (12-07 21:30: delta >= 0 and 90% CI lower >= -0.005; {NP_CLAUSE} "
+                     f"delta >= -0.005 and {NP_CLAUSE} 90% CI lower >= -0.010):"), "",
+                f"| arm | delta | 90% CI | {NP_CLAUSE} n | {NP_CLAUSE} delta | {NP_CLAUSE} 90% CI | pass |",
+                "|---|---|---|---|---|---|---|"]
+        for n, d in dh.items():
+            if d.get("board") == "pending":
+                out.append(f"| {n} | pending | | | | | pending |")
+                continue
+            out.append(f"| {n} | {d['delta']} | {d['ci90']} | {d['np_n']} | {d['np_delta']} | {d['np_ci90']} | "
+                       f"{'YES' if d['board'] else 'no'} |")
     tb = (rep.get("notes") or {}).get("tiebreak") or {}
     if tb:
-        out += ["", f"Tiebreak (primary 4 beats DreaMS-only only if it passes the rule and its {NP_CLAUSE} MRR is not "
-                f"below DreaMS-only's by more than {-TIEBREAK_NPQ_MIN}):", "",
-                f"| arm | passes rule | vs | {NP_CLAUSE} MRR diff | all MRR diff | beats DreaMS-only |",
-                "|---|---|---|---|---|---|"]
+        out += ["", (f"Tiebreak (primary 4 beats DreaMS-only only if it passes the rule and its {NP_CLAUSE} MRR is "
+                     f"not below DreaMS-only's by more than {-TIEBREAK_NPQ_MIN}):"), "",
+                (f"| arm | passes gain rule / harm rule | vs | {NP_CLAUSE} MRR diff | all MRR diff | beats DreaMS-only "
+                 f"(gain / harm) |"), "|---|---|---|---|---|---|"]
         for n, t in tb.items():
             if t.get("status") == "pending":
                 out.append(f"| {n} | pending | | | | pending |")
                 continue
             for c, r in t["vs"].items():
-                out.append(f"| {n} | {t['passes_rule']} | {c} | {r['npq_mrr_diff']:+.4f} | {r['all_mrr_diff']:+.4f} | "
-                           f"{t['beats_dreams_only'] if c == t['comparator'] else '-'} |")
+                win = f"{t['beats_dreams_only']} / {t['beats_dreams_only_harm']}" if c == t["comparator"] else "-"
+                out.append(f"| {n} | {t['passes_rule']} / {t['passes_harm_rule']} | {c} | {r['npq_mrr_diff']:+.4f} | "
+                           f"{r['all_mrr_diff']:+.4f} | {win} |")
     return "\n".join(out) + "\n"
 
 

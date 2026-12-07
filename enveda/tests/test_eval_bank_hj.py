@@ -120,3 +120,22 @@ def test_glft_fold_models_form_one_family(tmp_path, monkeypatch):
     # one fold only: the family is that fold
     rep = eh.run(tmp_path, sc, n_boot=100, ext={"gf1": tmp_path / "gf1.parquet"})
     assert rep["notes"]["glft_models"] == ["gf1"]
+
+
+def test_harm_rule_and_v109_strata(tmp_path, monkeypatch):
+    ok = {"all": {"n": 400, "delta": 0.001, "ci90": [-0.004, 0.006]},
+          "npq": {"n": 100, "delta": -0.004, "ci90": [-0.009, 0.002]}}
+    assert eh.decide_harm(ok)["board"] and not eh.decide(ok)["board"]
+    assert not eh.decide_harm(dict(ok, all={"n": 400, "delta": -0.0001, "ci90": [-0.004, 0.003]}))["board"]
+    assert not eh.decide_harm(dict(ok, all={"n": 400, "delta": 0.002, "ci90": [-0.006, 0.01]}))["board"]
+    assert not eh.decide_harm(dict(ok, npq={"n": 100, "delta": -0.006, "ci90": [-0.009, 0.0]}))["board"]
+    assert not eh.decide_harm(dict(ok, npq={"n": 100, "delta": 0.0, "ci90": [-0.011, 0.01]}))["board"]
+    B = _bank(tmp_path)
+    B.scores["v9"] = {"m1": {s: float(i) for i, s in enumerate(B.lists["m1"])},          # v9 disagrees on m1
+                      "m2": {s: 5.0 - i for i, s in enumerate(B.lists["m2"])}}          # and agrees on m2
+    monkeypatch.setattr(eb, "load_bank", lambda d, bank="auto": B)
+    rep = eh.run(tmp_path, _scores(tmp_path, B), n_boot=100)
+    assert rep["notes"]["v109_strata"] == {"v109_both": 1, "v109_one": 2, "v109_none": 0}
+    assert set(rep["notes"]["decision_harm"]) == set(eh.REPORT_ARMS)
+    assert rep["notes"]["decision_harm"]["hj_dreams_glft_w05_mlock50"]["board"] == "pending"
+    assert rep["arms"]["hj_free"]["v109_both"]["n"] == 1 and "Amended rule" in eh.markdown(rep)

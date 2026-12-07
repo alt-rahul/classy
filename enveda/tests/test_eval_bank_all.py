@@ -348,6 +348,10 @@ def test_main_end_to_end(dump, ext_file, tmp_path, monkeypatch):
     import casmi.metric as cm
     monkeypatch.setattr(cm, "mkeys", lambda smi, n_jobs=None: keyfn(list(smi)))
     md = tmp_path / "res.md"
+    st = dump["dir"] / "bank_stage_times.json"
+    assert not st.exists()
+    # a kernel cell label with a dash the repo style bans must not reach the report
+    st.write_text(json.dumps([{"n": 35, "label": "# Cell 36: e160 " + chr(0x2014) + " strat", "s": 99.0, "ok": True}]))
     rc = eb.main([str(dump["dir"]), "--truth", str(dump["truth"]), "--test", str(dump["test"]),
                   "--ext", f"orc={ext_file}", "--ext-ws", "1", "--boot", "300", "--ltr-repeats", "1",
                   "--md", str(md), "--ltr-save", str(tmp_path / "ltr")])
@@ -357,7 +361,8 @@ def test_main_end_to_end(dump, ext_file, tmp_path, monkeypatch):
     text = md.read_text()
     for name in rep["arms"]:
         assert f"| {name} |" in text
-    assert chr(0x2014) not in text and "Caveat" in text
+    assert chr(0x2014) not in text and "Caveat" in text and "e160 - strat" in text
+    st.unlink()
     assert rep["recall"]["splits"]["all"]["n"] == N_MOL and rep["ltr_model"]["rows"] > 0
     assert rep["arms"]["swap_a15"]["notes"]["swap_impl"].startswith("sanpier cell 41 verbatim")
 
@@ -435,3 +440,18 @@ def test_kernel_tail_dump_and_consistency(dump, tmp_path):
     write("bank_lists_nlc.csv", dict(nlc, **{m0: nlc[m0][::-1]}))
     B2 = eb.load_bank(d, truth=dump["truth"], test=dump["test"], keyfn=keyfn)
     assert eb.consistency(B2, eb.registry(ltr=False))["nlc"]["differ"] == [m0]
+
+
+def test_npq_split(dump, tmp_path):
+    """npq = the top quarter of the evaluated truths by NP_Score, when the truth carries np_score."""
+    t = pd.read_parquet(dump["truth"])
+    t["np_score"] = np.linspace(-3.0, 2.0, len(t))
+    tp = tmp_path / "truth_np.parquet"
+    t.to_parquet(tp)
+    B = eb.load_bank(dump["dir"], truth=tp, test=dump["test"], keyfn=keyfn, n_jobs=1)
+    thr = float(pd.Series(t.np_score.values).quantile(0.75))
+    assert B.npq == set(t.molecule_id[t.np_score >= thr].astype(str))
+    assert 0 < len(B.npq) <= len(t) // 4 + 1
+    assert all(B.in_split(m, "npq") == (m in B.npq) for m in B.mids)
+    j = eb.judge(B, B.lists, 50)
+    assert j["npq"]["n"] == len(B.npq) and j["npq"]["delta"] == 0.0
