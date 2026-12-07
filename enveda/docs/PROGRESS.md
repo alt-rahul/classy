@@ -331,3 +331,12 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Lessons:
     - The stuck queue (a slot is free but the kernel stays QUEUED) happened 5 times today. Delete and re-push at once has worked within 1-2 min each time; waiting has not.
     - Kaggle returns HTTP 429 when several loops poll. Poll every 180 s at most.
+- 12:57 UTC READOUT: S9 = 0.524 (methane control). c = S7 - S9 = 0.003 (n2w about 2.2 public weak answers at fork rank 2). d = S8 - S9 = 0.000, so h = 0: tau under 0.25 at 90%.
+  - The weak-group VA insert (n_seeds order) made NO public hits. The whole -0.003 of #8 is displacement.
+  - This matches the public VT evidence: one-edit completion is worth 0.000 in the weak group and +0.012 outside it.
+  - Decisions:
+    - The VA-NW pair for 12-08 becomes v4-noweak (weak off, non-weak VA-NW unchanged). The ARM vs S7 then reads VA-NW net directly and can be a finals candidate. ARM v3 (weak rank-2 inserts) is cancelled.
+    - E4 for the weak group is off (tau about 0).
+    - The T1 merge at rank 2 is off (c = 0.003 > 0.001).
+    - Weak rank 3 waits for S10: if j > 0, the joint order shows hits and weak rank 3 with E5 comes back as an option.
+  - Pending: S10 (joint), S11 (W4-a).
