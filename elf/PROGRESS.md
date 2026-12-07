@@ -82,6 +82,20 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   The queued v2 could not be replaced (one TPU batch session per account, no cancel API), so B1 runs in v3.
 - Research agents (round 9): theory/slack analysis, other-contest transfer, GPU/large-neighbourhood design, red team
   of our negative results. Reports go to `research/round9/*/`.
+- Transfer (`research/round9/transfer/IDEAS.md`, 7 Dec ~03:45 UTC): no literature construction or contest technique is
+  a 1.4k lever (Yao/Pippenger/Bos-Coster 250+ vs 163 for 30 x 40-bit targets; digit methods ~10 ops per target vs
+  5.38). Every target's exclusive cone is at the exhaustive single-cone floor (5/6/7 at 40/50/60 bits), every pair at
+  or below twice the floor: group rebuilds ("lever B") have ~85 instructions left in total. 99% of accepted states are
+  new (tabu/hashing pointless). Raising registers to 64-200 gives nothing in 75-150 s. New: on 60-bit puzzles 94-98%
+  of feasibility checks fail even 25 swaps from a feasible program, so a shorter set found there is tested once and
+  dropped; a heavy scheduler rescues 16 of 49 failed states. This partly contradicts theory E1-E4 (no descent with
+  400 registers, 0 lost records in 4 min); both used minutes, a gain event needs hours.
+  - Built from it (Opus agents, results pending): P1 register-aware triwalk (`research/round9/p1/`; step 0 = heavy
+    re-schedule of lost shorter sets plus a lost-set counter; kill if < 1 lost set per 2 CPU-h on 60-bit), and the
+    theory's backup, exact CP-SAT exchange over the divisor lattice for multiplicative / smooth shared puzzles
+    (`research/round9/lattice/`; positive control from a weak program first).
+  - Not built: P2 plateau potential (register slack at 46 as a tie-breaker, then a learned model on state features);
+    CP-SAT local branching over triwalk's candidates. Revisit if P1 / replica exchange show the walk is the bottleneck.
 
 ## 2. How to resume
 

@@ -585,6 +585,9 @@ int main(int argc, char** argv) {
         for (int r = 0; r < R; r++) {
             auto e = make_unique<Engine>(p);
             e->rng.s = splitmix(base + (u64)r * 0xD1B54A32D192ED03ULL); if (!e->rng.s) e->rng.s = 1; for (int i = 0; i < 10; i++) e->rng.next();
+#ifdef EQUIV   // equivalence test against triwalk (build both with -DVIRT): replica 0 gets triwalk's rng stream
+            if (r == 0) { e->rng.s = (seed * 0x9E3779B97F4A7C15ULL) ^ (hash<string>{}(p.id) + idx - 1); if (!e->rng.s) e->rng.s = 1; for (int i = 0; i < 10; i++) e->rng.next(); }
+#endif
             e->T = T; e->big = big; e->rbFrac = rbFrac; e->deepP = deepP; e->cap = cap; e->pu0 = pmax; e->pu1 = pmin; e->dumpFail = dumpFail;
             e->best = best; e->bestProg = bestProg; e->bestSet = S;
             e->loadSet(S);
@@ -601,7 +604,11 @@ int main(int argc, char** argv) {
         vector<ll> xTry(R, 0), xAcc(R, 0); vector<double> cSum(R, 0); vector<char> dead(R, 0); int nAlive = R; ll rounds = 0, cross = 0;
         vector<array<double, 3>> recs;   // time, cost, ladder index of the finder
         Rng xr{splitmix(base ^ 0x5851F42D4C957F2DULL) | 1};
+#ifdef EQUIV   // ... and the budget starts after the init, where triwalk's run() starts its clock (2 clock calls before step())
+        const double deadline = now() + tper + 2e-4; int lastTr = -1;
+#else
         const double deadline = t0 + tper; int lastTr = -1;
+#endif
         for (ll round = 0; !STOP && nAlive > 0 && now() < deadline; round++) {
             for (int r = 0; r < R && !STOP; r++) {
                 if (dead[r]) continue;

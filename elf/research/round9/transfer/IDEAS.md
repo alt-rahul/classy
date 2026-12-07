@@ -133,7 +133,7 @@ Reference point: 30 independent 40-bit targets cost 163 instructions on the fron
 | Check every 25 swaps | `tw_chk25`, `ab_*.err` | 94-98% of checks fail on 60-bit programs; no gain in 100 s in either arm (27 Nov programs, 5-7 instructions above today's frontier) |
 | Cone histogram in the walk | `tw_hs.cpp`, `tw_cap.cpp`, `ex_*.err`, `cap_*.err` | cone <= floor always at cost = best |
 | Revisit rate | `tw_rev.cpp`, `rev*.err` | 1-3% revisits |
-| Redundancy bias (prefer swaps that add more triples than they remove) | `tw_beta.cpp`, `ab2_*.err` | pilot, 95 s per arm on 27 Nov programs of two 40-bit puzzles: no arm improved (see file end); uninformative, the bias rejected only 4% of swaps |
+| Redundancy bias (prefer swaps that add more triples than they remove) | `tw_beta.cpp`, `ab2_*.err` | pilot, 95 s per arm (beta 0, +0.7, -0.7) on the 27 Nov programs of scored_0026 (177, now 167) and scored_0754 (167, now 158): no arm improved; uninformative, the bias rejected only 3-10% of swaps |
 
 Lesson for all A/B tests on this problem: 100 s on one core finds nothing even on 10-day-old programs with 7-10
 instructions of known slack. An A/B needs at least 30-60 core-minutes per arm and several puzzles; plan P1 / P2 tests so.
