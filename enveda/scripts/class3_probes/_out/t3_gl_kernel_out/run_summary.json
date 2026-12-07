@@ -1,0 +1,234 @@
+{
+ "tag": "t3_gl",
+ "steps": {
+  "env": {
+   "ok": true,
+   "s": 12.3
+  },
+  "locate": {
+   "ok": true,
+   "s": 6.1
+  },
+  "stage": {
+   "ok": true,
+   "s": 0.0
+  },
+  "check_ckpt": {
+   "ok": true,
+   "s": 1.8
+  },
+  "run_ice": {
+   "ok": true,
+   "s": 717.3
+  },
+  "run_gl_ft": {
+   "ok": true,
+   "s": 293.4
+  },
+  "run_gl_base": {
+   "ok": true,
+   "s": 281.9
+  },
+  "ft_effective": {
+   "ok": true,
+   "s": 0.0
+  },
+  "run_gl_ft_h1n1": {
+   "ok": true,
+   "s": 236.4
+  },
+  "folds": {
+   "ok": true,
+   "s": 1.4
+  },
+  "finish": {
+   "ok": true,
+   "s": 1.7
+  }
+ },
+ "errors": [],
+ "arms": {
+  "ice": {
+   "status": "ok",
+   "n_mols": 1144,
+   "n_mols_covered": 963,
+   "n_mols_scored": 963,
+   "n_cands": 10804,
+   "n_scored": 9174,
+   "n_pred": 24574,
+   "n_pred_fail": 0,
+   "seconds": 705.97,
+   "t_load": 44.52,
+   "pred_per_s": 38.56,
+   "device": "cuda",
+   "rdkit": "2026.03.3",
+   "torch": "2.11.0+cu130",
+   "max_mem_gb": 4.6,
+   "bs_final": null,
+   "wall_s": 716.2,
+   "extra": [],
+   "n_scored_returned": 9174,
+   "errors": [],
+   "log_tail": "{'status': 'ok', 'n_mols': 1144, 'n_mols_covered': 963, 'n_mols_scored': 963, 'n_cands': 10804, 'n_scored': 9174, 'seconds': 705.97, 'pred_per_s': 38.56, 'device': 'cuda', 'rdkit': '2026.03.3', 'max_mem_gb': 4.6}",
+   "sanity": {
+    "covered_mols": 963,
+    "share_covered_cands_scored": 1.0,
+    "mean_truth_z": 1.3615,
+    "n_truth_z": 909
+   }
+  },
+  "gl_ft": {
+   "status": "ok",
+   "n_mols": 1144,
+   "n_mols_covered": 963,
+   "n_mols_scored": 963,
+   "n_cands": 10804,
+   "n_scored": 9174,
+   "n_pred": 24574,
+   "n_pred_fail": 0,
+   "seconds": 288.81,
+   "t_load": 18.8,
+   "pred_per_s": 94.56,
+   "device": "cuda",
+   "rdkit": "2026.03.3",
+   "torch": "2.11.0+cu130",
+   "max_mem_gb": 0.46,
+   "bs_final": 32,
+   "wall_s": 293.0,
+   "extra": [
+    "--ckpt",
+    "/kaggle/input/casmi26-timstof-glacier-fold0/timstof_glacier_fold1/glacier_timstof_fold1.pt"
+   ],
+   "n_scored_returned": 9174,
+   "errors": [],
+   "log_tail": "{'status': 'ok', 'n_mols': 1144, 'n_mols_covered': 963, 'n_mols_scored': 963, 'n_cands': 10804, 'n_scored': 9174, 'seconds': 288.81, 'pred_per_s': 94.56, 'device': 'cuda', 'rdkit': '2026.03.3', 'max_mem_gb': 0.46}",
+   "sanity": {
+    "covered_mols": 963,
+    "share_covered_cands_scored": 1.0,
+    "mean_truth_z": 1.4215,
+    "n_truth_z": 898
+   }
+  },
+  "gl_base": {
+   "status": "ok",
+   "n_mols": 1144,
+   "n_mols_covered": 963,
+   "n_mols_scored": 963,
+   "n_cands": 10804,
+   "n_scored": 9174,
+   "n_pred": 24574,
+   "n_pred_fail": 0,
+   "seconds": 277.37,
+   "t_load": 13.89,
+   "pred_per_s": 96.96,
+   "device": "cuda",
+   "rdkit": "2026.03.3",
+   "torch": "2.11.0+cu130",
+   "max_mem_gb": 0.45,
+   "bs_final": 32,
+   "wall_s": 281.4,
+   "extra": [],
+   "n_scored_returned": 9174,
+   "errors": [],
+   "log_tail": "{'status': 'ok', 'n_mols': 1144, 'n_mols_covered': 963, 'n_mols_scored': 963, 'n_cands': 10804, 'n_scored': 9174, 'seconds': 277.37, 'pred_per_s': 96.96, 'device': 'cuda', 'rdkit': '2026.03.3', 'max_mem_gb': 0.45}",
+   "sanity": {
+    "covered_mols": 963,
+    "share_covered_cands_scored": 1.0,
+    "mean_truth_z": 1.3664,
+    "n_truth_z": 906
+   }
+  },
+  "gl_ft_h1n1": {
+   "status": "ok",
+   "n_mols": 1144,
+   "n_mols_covered": 945,
+   "n_mols_scored": 945,
+   "n_cands": 10804,
+   "n_scored": 8987,
+   "n_pred": 20806,
+   "n_pred_fail": 0,
+   "seconds": 231.91,
+   "t_load": 13.81,
+   "pred_per_s": 99.88,
+   "device": "cuda",
+   "rdkit": "2026.03.3",
+   "torch": "2.11.0+cu130",
+   "max_mem_gb": 0.45,
+   "bs_final": 32,
+   "wall_s": 235.6,
+   "extra": [
+    "--ckpt",
+    "/kaggle/input/casmi26-timstof-glacier-fold0/timstof_glacier_fold1/glacier_timstof_fold1.pt"
+   ],
+   "n_scored_returned": 8987,
+   "errors": [],
+   "log_tail": "{'status': 'ok', 'n_mols': 1144, 'n_mols_covered': 945, 'n_mols_scored': 945, 'n_cands': 10804, 'n_scored': 8987, 'seconds': 231.91, 'pred_per_s': 99.88, 'device': 'cuda', 'rdkit': '2026.03.3', 'max_mem_gb': 0.45}",
+   "sanity": {
+    "covered_mols": 945,
+    "share_covered_cands_scored": 1.0,
+    "mean_truth_z": 1.4973,
+    "n_truth_z": 882
+   }
+  }
+ },
+ "budget_s": 1500.0,
+ "env": {
+  "python": "3.13.16",
+  "torch": "2.11.0+cu130",
+  "cuda": true,
+  "gpus": [
+   "Tesla T4",
+   "Tesla T4"
+  ]
+ },
+ "elapsed_s": 1552.4,
+ "paths": {
+  "gl_pkg": "/kaggle/input/casmi26-glacier",
+  "ice_pkg": "/kaggle/input/casmi26-iceberg",
+  "IN": "/kaggle/input/casmi-t3-gl-inputs",
+  "ckpt": "/kaggle/input/casmi26-timstof-glacier-fold0/timstof_glacier_fold1/glacier_timstof_fold1.pt",
+  "folds": "/kaggle/input/casmi26-identity-disjoint-validation-folds/structures.parquet"
+ },
+ "stage": {
+  "stg": "/tmp/t3gl/ice_stg",
+  "xargs": [
+   "--any-rdkit"
+  ],
+  "wheels": [
+   "einops-0.8.2-py3-none-any.whl.ice",
+   "lightning_utilities-0.15.3-py3-none-any.whl.ice",
+   "pytorch_lightning-2.6.6-py3-none-any.whl.ice",
+   "rdkit-2026.3.3-cp313-cp313-manylinux_2_28_x86_64.whl",
+   "torchmetrics-1.9.0-py3-none-any.whl.ice"
+  ]
+ },
+ "ft": {
+  "ok": true,
+  "hp_equal": true,
+  "keys_shapes_equal": true,
+  "n_tensors": 264,
+  "n_tensors_differ": 185,
+  "sha256": "6bc19582030711c61520c9334be2fa63180d1cbd8ec924017072c8f7f53b7fdb",
+  "bytes": 60522099
+ },
+ "ft_effective": {
+  "n_both": 9174,
+  "n_diff": 8478,
+  "share_diff": 0.9241,
+  "ok": true
+ },
+ "folds": {
+  "n_truth": 1144,
+  "n_missing": 0,
+  "n_ik14_fold_conflicts": 0,
+  "probe_mols_by_fold": {
+   "0": 214,
+   "1": 243,
+   "2": 220,
+   "3": 237,
+   "4": 230
+  },
+  "fold1_np_tims": 39
+ },
+ "done": true
+}
