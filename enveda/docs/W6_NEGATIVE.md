@@ -17,7 +17,9 @@ Kaggle kernels.
   groups: MRR 0.597 (stock) -> 0.728, top-1 0.386 -> 0.580. Same checkpoint format, so the fork's own `gl_runner.py`
   loads it with `--ckpt`.
 - Cell: arm `casmi26-0527-swap-negl` = swap arm v1 (code sha256 596f4f3d6b4ee64b) + one cell after the swap cell
-  (section 3). Expected public effect: 6 to 10 lists reordered in ranks 2-25, 0 to 2 rank-1 changes,
+  (section 3). Built and tested (`dist/kaggle/negl/casmi26-0527-swap-negl.ipynb`), NOT pushed: the GPU budget
+  (AGENT_RULES, 15:35 UTC) holds every other arm until the bank v1 verdict (about 21:00 UTC); a push attempt that was
+  waiting for a slot was stopped before it saved anything. Expected public effect: 6 to 10 lists reordered in ranks 2-25, 0 to 2 rank-1 changes,
   +0.000 to +0.004. Unmeasured until the bank numbers (section 4) land.
 - Overlap: W1's GL-ALL (`scripts/make_glft.py` arm `glall`) runs the same checkpoint on every adduct inside cell 36
   (ranks 2-25 only, rank 1 locked) and adds a 5-of-5 veto to the swap. The two are complementary: this cell adds a
