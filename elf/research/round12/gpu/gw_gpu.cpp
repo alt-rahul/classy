@@ -38,12 +38,12 @@ static std::string readFile(const std::string& f) { std::ifstream in(f, std::ios
 
 int main(int argc, char** argv) {
     std::vector<std::string> mods; int nch = 1024, wpb = 4, check = 0; double secs = 60, slice = 2; i64 props = 5000000; u64 seed = 1;
-    float pu0 = 0.02f, pu1 = 0.0005f; int rbe = 16, g2 = 1; std::string tag = "g"; i64 emu = 0; double runsecs = 0, fill = 1;   // --chains 0: fill x the resident warp count;   // --runsecs S: after the first slice set every run length to S seconds of proposals; --emu K: no GPU, K iterations per chain per slice on the host (tests the driver)
+    float pu0 = 0.02f, pu1 = 0.0005f; int rbe = 16, g2 = 1; std::string tag = "g"; i64 emu = 0; double runsecs = 0, fill = 1; float deep = 0.4f; int dscan = 16384;   // --chains 0: fill x the resident warp count;   // --runsecs S: after the first slice set every run length to S seconds of proposals; --emu K: no GPU, K iterations per chain per slice on the host (tests the driver)
     for (int i = 1; i < argc; i++) { std::string a = argv[i];
         if (a == "--mod") mods.push_back(argv[++i]); else if (a == "--chains") nch = atoi(argv[++i]); else if (a == "--secs") secs = atof(argv[++i]);
         else if (a == "--slice") slice = atof(argv[++i]); else if (a == "--props") props = atoll(argv[++i]); else if (a == "--seed") seed = atoll(argv[++i]);
         else if (a == "--wpb") wpb = atoi(argv[++i]); else if (a == "--check") check = atoi(argv[++i]); else if (a == "--pu0") pu0 = atof(argv[++i]);
-        else if (a == "--pu1") pu1 = atof(argv[++i]); else if (a == "--rbe") rbe = atoi(argv[++i]); else if (a == "--g2") g2 = atoi(argv[++i]); else if (a == "--tag") tag = argv[++i]; else if (a == "--emu") emu = atoll(argv[++i]); else if (a == "--runsecs") runsecs = atof(argv[++i]); else if (a == "--fill") fill = atof(argv[++i]); }
+        else if (a == "--pu1") pu1 = atof(argv[++i]); else if (a == "--rbe") rbe = atoi(argv[++i]); else if (a == "--g2") g2 = atoi(argv[++i]); else if (a == "--tag") tag = argv[++i]; else if (a == "--emu") emu = atoll(argv[++i]); else if (a == "--runsecs") runsecs = atof(argv[++i]); else if (a == "--fill") fill = atof(argv[++i]); else if (a == "--deep") deep = atof(argv[++i]); else if (a == "--dscan") dscan = atoi(argv[++i]); }
     std::vector<Puzzle> P; { Puzzle p; while (readPuzzle(std::cin, p)) P.push_back(p); }
     if (P.empty()) { fprintf(stderr, "no puzzles\n"); return 1; }
     size_t fr = (size_t)8 << 30; unsigned grid = 0; CUfunction fRun = 0; int occ = 0;
@@ -72,13 +72,13 @@ int main(int argc, char** argv) {
     if (nch <= 0) nch = emu ? 16 : std::max(1, (int)(fill * occ * grid));   // grid holds SMs x warps per block here
     // chains: round-robin over puzzles
     std::vector<Chain> H(nch); std::vector<int> pz(nch); std::vector<size_t> poff(nch); size_t pool = 0;
-    ChainParams cp; cp.runLen = props; cp.pu0 = pu0; cp.pu1 = pu1; cp.rbEvery = rbe; cp.g2 = g2;
+    ChainParams cp; cp.runLen = props; cp.pu0 = pu0; cp.pu1 = pu1; cp.rbEvery = rbe; cp.g2 = g2; cp.deep = deep; cp.dscan = dscan;
     int nok = 0;
     for (int c = 0; c < nch; c++) {
         int k = c % P.size(); pz[c] = k;
         if (!setupChain(H[c], P[k], cp, seed * 0x100000001B3ULL + c * 7919 + std::hash<std::string>{}(P[k].id))) { pz[c] = -1; continue; }
         nok++;
-        size_t PT = (size_t)1 << H[c].pbits; poff[c] = pool; pool += PT * 12 + (size_t)H[c].clcap * 8;
+        size_t PT = (size_t)1 << H[c].pbits; poff[c] = pool; pool += PT * 12 + (size_t)H[c].clcap * 8 + (size_t)H[c].svcap * 16;
         pool = (pool + 255) & ~(size_t)255;
     }
     if (pool + nch * sizeof(Chain) > fr * 0.9) { fprintf(stderr, "not enough GPU memory: need %.2f GB\n", (pool + nch * sizeof(Chain)) / 1e9); return 1; }
@@ -89,6 +89,7 @@ int main(int argc, char** argv) {
         if (pz[c] < 0) { memset(&H[c], 0, sizeof(Chain)); H[c].runLen = 1; continue; }   // empty chain: n = 0 values never loads
         size_t PT = (size_t)1 << H[c].pbits;
         H[c].pk = (u64*)(dpool + poff[c]); H[c].pc = (u32*)(dpool + poff[c] + PT * 8); H[c].cl = (u64*)(dpool + poff[c] + PT * 12);
+        H[c].sv = (u64*)(dpool + poff[c] + PT * 12 + (size_t)H[c].clcap * 8); H[c].sv2 = H[c].sv + H[c].svcap;
     }
     // chains that failed setup are skipped by giving the kernel only valid ones: compact
     std::vector<int> map; for (int c = 0; c < nch; c++) if (pz[c] >= 0) map.push_back(c);
@@ -107,8 +108,8 @@ int main(int argc, char** argv) {
     double tCopy = t0;
     // reports of the last copied slice are scheduled on the host while the next slice runs on the GPU
     auto process = [&]() {
-        i64 prop = 0, swaps = 0, ups = 0, rbAcc = 0, rbPh2 = 0, rbCalls = 0, runs = 0, err = 0, rbW1 = 0, rbG2 = 0, tryRem = 0;
-        for (int i = 0; i < n; i++) { Chain& C = R[i]; prop += C.prop; swaps += C.swaps; ups += C.ups; rbAcc += C.rbAcc; rbPh2 += C.rbPh2; rbCalls += C.rbCalls; runs += C.runs; err += C.err != 0; rbW1 += C.rbW1; rbG2 += C.rbG2; tryRem += C.tryRem;
+        i64 prop = 0, swaps = 0, ups = 0, rbAcc = 0, rbPh2 = 0, rbCalls = 0, runs = 0, err = 0, rbW1 = 0, rbG2 = 0, tryRem = 0, dC = 0, dH = 0, dA = 0;
+        for (int i = 0; i < n; i++) { Chain& C = R[i]; dC += C.dCalls; dH += C.dHit; dA += C.dAcc; prop += C.prop; swaps += C.swaps; ups += C.ups; rbAcc += C.rbAcc; rbPh2 += C.rbPh2; rbCalls += C.rbCalls; runs += C.runs; err += C.err != 0; rbW1 += C.rbW1; rbG2 += C.rbG2; tryRem += C.tryRem;
             if (C.repSeq != lastSeq[i]) { lastSeq[i] = C.repSeq; int k = pz[map[i]];
                 if (C.repCost < bestLen[k]) {
                     std::vector<u64> set(C.rep, C.rep + C.repN); std::sort(set.begin(), set.end());
@@ -122,8 +123,8 @@ int main(int argc, char** argv) {
                         std::cout << "R " << P[k].id << " " << P[k].prog.size() << " " << out.size() << "\n"; for (auto& x : out) std::cout << (char)x[0] << " " << x[1] << " " << x[2] << " " << x[3] << "\n"; std::cout.flush();
                     } else { regFail++; failed.insert({k, h}); }
                 } } }
-        fprintf(stderr, "STAT t %.1f slice %d prop %lld prop/s %.0f swaps %lld ups %lld rb %lld/%lld/%lld(%lld,%lld) tryRem/prop %.2f runs %lld err %lld events %d regfail %d sched %d %.1fs\n", tCopy - t0, it, (long long)prop,
-                (prop - propPrev) / std::max(1e-9, tCopy - tPrev), (long long)swaps, (long long)ups, (long long)rbCalls, (long long)rbPh2, (long long)rbAcc, (long long)rbW1, (long long)rbG2, (double)tryRem / std::max<i64>(1, prop), (long long)runs, (long long)err, events, regFail, schedCalls, schedT);
+        fprintf(stderr, "STAT t %.1f slice %d prop %lld prop/s %.0f swaps %lld ups %lld rb %lld/%lld/%lld(%lld,%lld) tryRem/prop %.2f deep %lld/%lld/%lld runs %lld err %lld events %d regfail %d sched %d %.1fs\n", tCopy - t0, it, (long long)prop,
+                (prop - propPrev) / std::max(1e-9, tCopy - tPrev), (long long)swaps, (long long)ups, (long long)rbCalls, (long long)rbPh2, (long long)rbAcc, (long long)rbW1, (long long)rbG2, (double)tryRem / std::max<i64>(1, prop), (long long)dC, (long long)dH, (long long)dA, (long long)runs, (long long)err, events, regFail, schedCalls, schedT);
         propPrev = prop; tPrev = tCopy;
     };
     bool have = false;

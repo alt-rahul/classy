@@ -87,5 +87,5 @@ int main(int argc, char** argv) {
         for (int r = 0; r < reps; r++) { u64 t = 0; for (auto& s : sets) { w = s; u64 t0 = __rdtsc(); fn(w.data(), w.size()); t += __rdtsc() - t0;
                 if (r == 0) { vector<u64> c = s; sort(c.begin(), c.end()); if (c != w) { printf("%s WRONG\n", nm); exit(1); } } } best = min(best, (double)t); }
         printf("  %-10s %.1f cyc/elem\n", nm, best / tot); };
-    bench("radix11", radix11); bench("radix8", radixW<8>); bench("radix8s", radix8s); bench("msd8", msd8); bench("radix11b", radixW<11>); bench("radix8", radixW<8>); bench("radix8s", radix8s); bench("msd8", msd8);
+    for (int q = 0; q < 3; q++) { bench("radix8", radixW<8>); bench("radix11b", radixW<11>); bench("radix10", radixW<10>); }
 }

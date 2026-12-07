@@ -14,7 +14,7 @@ struct FakeDim { unsigned x, y, z; };
 extern FakeDim threadIdx, blockIdx, blockDim;
 unsigned __ballot_sync(unsigned, int); int __any_sync(unsigned, int); int __popc(unsigned);
 int __shfl_xor_sync(unsigned, int, int); int __shfl_up_sync(unsigned, int, int); int __shfl_sync(unsigned, int, int);
-unsigned long long __umul64hi(unsigned long long, unsigned long long); int __ffsll(long long); int __ffs(int);
+unsigned long long __umul64hi(unsigned long long, unsigned long long); int __ffsll(long long); int __ffs(int); int __clzll(long long);
 int atomicAdd(int*, int); unsigned atomicAdd(unsigned*, unsigned); unsigned atomicOr(unsigned*, unsigned); unsigned atomicAnd(unsigned*, unsigned);
 unsigned long long atomicCAS(unsigned long long*, unsigned long long, unsigned long long); int atomicExch(int*, int);
 unsigned long long __ldcg(const unsigned long long*); unsigned __ldcg(const unsigned*); int __ldcg(const int*);

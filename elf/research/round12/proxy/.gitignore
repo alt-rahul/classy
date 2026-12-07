@@ -1,0 +1,11 @@
+# binaries, dumps and large outputs
+bin/
+runs/**/dump*
+runs/**/*.tr*
+*.bin
+*.pkl
+*.gz
+tw_px
+tw_rexpx
+twspare_px
+__pycache__/

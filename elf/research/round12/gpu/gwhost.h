@@ -18,7 +18,7 @@ static bool programValues(const Puzzle& p, std::vector<u64>& S) {
 }
 static int pbitsFor(int n) { int b = 14; while ((1ULL << b) < (u64)n * n * 5) b++; return b > 20 ? 20 : b; }
 
-struct ChainParams { i64 runLen = 5000000; float pu0 = 0.02f, pu1 = 0.0005f; int critFull = 64; int pbits = 0; int rbEvery = 16, cap = 2, offCap = 400, g2 = 1; };
+struct ChainParams { i64 runLen = 5000000; float pu0 = 0.02f, pu1 = 0.0005f; int critFull = 64; int pbits = 0; int rbEvery = 16, cap = 2, offCap = 400, g2 = 1; float deep = 0.4f; int dscan = 16384; };
 
 // fills the puzzle and parameter part of a chain; the walk itself is initialised by Eng::loadInit on the device/host
 static bool setupChain(Chain& C, const Puzzle& p, const ChainParams& cp, u64 seed) {
@@ -32,6 +32,7 @@ static bool setupChain(Chain& C, const Puzzle& p, const ChainParams& cp, u64 see
     C.runLen = cp.runLen; C.pu0 = cp.pu0; C.pu1 = cp.pu1; C.critFull = cp.critFull; C.rbEvery = cp.rbEvery; C.cap = cp.cap; C.offCap = cp.offCap; C.g2 = cp.g2;
     C.pbits = cp.pbits ? cp.pbits : pbitsFor(S.size() + p.start.size() + 16);
     C.clcap = 1 << (C.pbits - 2); C.pthr = (int)(0.6 * (1u << C.pbits));
+    C.deepP = cp.deep; C.dscan = cp.dscan; C.svcap = C.pthr + 4096;   // sv / sv2 buffers: svcap values each (set by the caller)
     C.runProp = cp.runLen;   // the first iteration loads the initial set
     u64 s = seed * 0x9E3779B97F4A7C15ULL + 0x632BE59BD9B4E019ULL; for (int i = 0; i < 20; i++) { s ^= s << 13; s ^= s >> 7; s ^= s << 17; }
     C.rng = s ? s : 1;

@@ -17,7 +17,7 @@ PLANS = {
         {'kind': 'cpu', 'name': 'cpu', 'runs': [('ctl20.txt', 'scored_0071', 45), ('front24a.txt', first_id('front24a.txt'), 45)], 'args': STOCK},
         {'name': 'check', 'build': 'b0', 'defs': ['-DWPB=4', '-DMINB=4'], 'input': 'ctl20.txt', 'args': ['--chains', '160', '--check', '48', '--slice', '2'], 'secs': 25, 'gpus': 1},
         {'name': 'thr0', 'build': 'b0', 'defs': ['-DWPB=4', '-DMINB=4'], 'input': 'ctl20.txt', 'args': ['--chains', '0', '--slice', '2'], 'secs': 30, 'thr': 1,
-         'variants': [{'args': ['--fill', '1']}, {'args': ['--fill', '0.5']}]},
+         'variants': [{'args': ['--fill', '1']}, {'args': ['--fill', '0.5']}, {'args': ['--fill', '1', '--deep', '0']}, {'args': ['--fill', '1', '--rbe', '0']}]},
         {'name': 'thr1', 'build': 'b1', 'defs': ['-DHOTGLOBAL', '-DWPB=8', '-DMINB=3'], 'input': 'ctl20.txt', 'args': ['--chains', '0', '--slice', '2', '--check', '16'], 'secs': 30, 'thr': 1,
          'variants': [{'args': ['--fill', '1']}, {'args': ['--fill', '0.5']}]},
         {'name': 'thr2', 'build': 'b2', 'defs': ['-DWPB=4'], 'input': 'ctl20.txt', 'args': ['--chains', '0', '--slice', '2'], 'secs': 30, 'thr': 1, 'gpus': 1},

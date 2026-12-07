@@ -1,5 +1,6 @@
 // Modified by us (2026-12-07): the deep step's std::sort is replaced by an equivalent LSD radix sort (radixSort); outputs are identical.
 // Modified by us (2026-12-07): hot-path speed-ups, outputs identical: sparse reset of the bits_ bloom filter, one hash per S1 put, reused scratch buffers, flat users lists in annealOrder (ideas from johntaylorai's triwalk2.cpp, CC0); ours: tryRemove decides the outcome order-free from kids lists and partner pairs (original order rerun on success), division-free divisibility tests, resizable prefetched S1 table, packed and prefetched pair table, monotone lower_bound in the deep step.
+// Modified by us (2026-12-07, round 12): about 1.5x faster again, outputs identical (same rng stream, same accepted states): cached failure certificates (traps) answer most failing tryRemove calls, kept valid by per-slot change clocks (trapFails, checked against the full test under -DCHECKFAST); S1(K) build with branch-free rows, an 8-slot-per-cache-line membership table and whole-array clears on big builds; the deep step sorts only the values <= X (plus the 4 smallest above X) with an 8-bit LSD radix sort (radixSortN, replaces radixSort); the K-inverse candidates (invDK) come from a vectorised kernel (AVX-512 or AVX2 by compile target, scalar otherwise) in the original order.
 // triwalk: annealing over VALUE SETS instead of programs.
 // A state is only the set V of values a program computes. a+b=c and a*b=c inside V are "triples": any two members give the third
 // (c=a+b, a=c-b, b=c-a; c=a*b, a=c/b, b=c/a), so V is a valid program iff the triple closure of the starting values is V.
@@ -29,18 +30,6 @@ static bool readPuzzle(istream& in, Puzzle& p) {
     return true;
 }
 static const int MV = 512, MT = 1 << 14, HC = 4096;
-// LSD radix sort of u64 (11-bit digits, only as many passes as the largest value needs); same result as std::sort
-static void radixSort(vector<u64>& v) {
-    size_t n = v.size(); if (n < 64) { sort(v.begin(), v.end()); return; }
-    static vector<u64> tmp; tmp.resize(n); u64 orv = 0; for (u64 x : v) orv |= x;
-    int bits = 64 - __builtin_clzll(orv | 1); u64* src = v.data(); u64* dst = tmp.data(); int passes = 0;
-    for (int sh = 0; sh < bits; sh += 11) { uint32_t cnt[2048] = {0};
-        for (size_t i = 0; i < n; i++) cnt[(src[i] >> sh) & 2047]++;
-        uint32_t sum = 0; for (int d = 0; d < 2048; d++) { uint32_t c = cnt[d]; cnt[d] = sum; sum += c; }
-        for (size_t i = 0; i < n; i++) dst[cnt[(src[i] >> sh) & 2047]++] = src[i];
-        swap(src, dst); passes++; }
-    if (passes & 1) memcpy(v.data(), tmp.data(), n * sizeof(u64));
-}
 static void radixSortN(u64* v, size_t n) {   // LSD radix sort of a raw array, 8-bit digits, all counts in one pass; same result as std::sort
     if (n < 64) { sort(v, v + n); return; }
     static vector<u64> tmp; if (tmp.size() < n) tmp.resize(n); u64 orv = 0; for (size_t i = 0; i < n; i++) orv |= v[i];

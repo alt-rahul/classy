@@ -129,7 +129,7 @@ def run_batch(ex, jobs):
         log('run', ex['name'], 'gpu', g, 'variant', vi, ' '.join(args[1:]).replace(BLD + '/', ''), '<', os.path.basename(inp))
         procs.append((subprocess.Popen(args, stdin=open(inp), stdout=fo, stderr=fe, env=env), fo, fe, g, vi, inp, secs))
     for p, fo, fe, g, vi, inp, secs in procs:
-        try: p.wait(timeout=secs + 600)
+        try: p.wait(timeout=secs + 180)
         except subprocess.TimeoutExpired: p.kill(); log('timeout', ex['name'], g)
         fo.close(); fe.close()
     return [(g, vi, inp) for p, fo, fe, g, vi, inp, secs in procs]

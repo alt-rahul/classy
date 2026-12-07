@@ -46,6 +46,8 @@ DI int popc(u32 x) { return __popc(x); }
 DI int wsum(int v) { for (int o = 16; o; o >>= 1) v += __shfl_xor_sync(0xffffffffu, v, o); return v; }
 DI int wexscan(int v) { int x = v; for (int o = 1; o < 32; o <<= 1) { int y = __shfl_up_sync(0xffffffffu, x, o); if (lane() >= o) x += y; } return x - v; }
 DI int wshfl(int v, int src) { return __shfl_sync(0xffffffffu, v, src); }
+DI int wmin(int v) { for (int o = 16; o; o >>= 1) { int y = __shfl_xor_sync(0xffffffffu, v, o); v = y < v ? y : v; } return v; }
+DI int clz64(u64 x) { return __clzll((long long)x); }
 DI u64 mulhi(u64 a, u64 b) { return __umul64hi(a, b); }
 DI int ctz64(u64 x) { return __ffsll((long long)x) - 1; }
 DI int ctz32(u32 x) { return __ffs((int)x) - 1; }
@@ -68,6 +70,8 @@ inline int popc(u32 x) { return __builtin_popcount(x); }
 inline int wsum(int v) { return v; }
 inline int wexscan(int) { return 0; }
 inline int wshfl(int v, int) { return v; }
+inline int wmin(int v) { return v; }
+inline int clz64(u64 x) { return __builtin_clzll(x); }
 inline u64 mulhi(u64 a, u64 b) { return (u64)(((unsigned __int128)a * b) >> 64); }
 inline int ctz64(u64 x) { return __builtin_ctzll(x); }
 inline int ctz32(u32 x) { return __builtin_ctz(x); }
@@ -87,7 +91,7 @@ struct Chain {
     // puzzle (set by the host)
     u64 L; int nStartV, nTgt, ninit, progLen; u64 startV[8]; u64 tgtV[NV]; u64 initV[NV];
     // run parameters (set by the host)
-    i64 runLen; float pu0, pu1; int critFull; int pbits; int clcap; int pthr; int rbEvery, cap, offCap, g2;
+    i64 runLen; float pu0, pu1; int critFull; int pbits; int clcap; int pthr; int rbEvery, cap, offCap, g2; float deepP; int svcap, dscan;
     // slots
     u64 val[NV]; u8 apos[NV]; u8 al[NV]; u8 freeS[NV]; u64 av[NV], ainv[NV], alim[NV];
     u64 hk[HV]; u8 hs[HV]; u8 bcnt[BLW * 32];
@@ -96,11 +100,13 @@ struct Chain {
     u32 bloom[BLW]; u32 degw[NV / 2]; u16 sup[NV]; u8 flag[NV];
     // pair table (separate global allocation)
     u64* pk; u32* pc; u64* cl; int ncl, used, povf;
+    u64* sv; u64* sv2;   // deep step: sorted S1(V) + K (two buffers of svcap values)
     // scalars of the walk
     int nal, nT, nfree, one, nStart, best, accSince, ep; u64 rng; i64 runProp;
     // statistics
     i64 prop, swaps, ups, tryRem, rebuilds, runs, relOvf, iters, pruned;
     i64 rbCalls, rbPh2, rbHit, rbAcc, rbGain, rbG2, rbW1;
+    i64 dCalls, dHit, dAcc;
     int err;
     // rebuild scratch
     u8 Dl[NV]; u32 undoL[NV]; u64 rbc[RBC];
@@ -130,6 +136,7 @@ struct Eng {
     u64 L; int nal, nT, nfree, one, nStart, ep, nrel, nz, best, accSince, nG; u64 rng, upThr; i64 runProp;
     i64 prop, swaps, ups, tryRem, rebuilds, runs, relOvf, iters, pruned;
     i64 rbCalls, rbPh2, rbHit, rbAcc, rbGain, rbG2, rbW1;
+    i64 dCalls, dHit, dAcc;
 
     // ---------------------------------------------------------------- attach / detach (register copies of the scalars)
     DI void attach(Chain* c, Scr* s, u32* bl, u32* dg, u16* sp, u8* fl) {
@@ -144,6 +151,7 @@ struct Eng {
         prop = C->prop; swaps = C->swaps; ups = C->ups; tryRem = C->tryRem; rebuilds = C->rebuilds; runs = C->runs;
         relOvf = C->relOvf; iters = C->iters; pruned = C->pruned; upThr = 0; nG = 0;
         rbCalls = C->rbCalls; rbPh2 = C->rbPh2; rbHit = C->rbHit; rbAcc = C->rbAcc; rbGain = C->rbGain; rbG2 = C->rbG2; rbW1 = C->rbW1;
+        dCalls = C->dCalls; dHit = C->dHit; dAcc = C->dAcc;
         for (int i = lane(); i < NW; i += WW) S->bG[i] = 0;
         wsync();
     }
@@ -159,6 +167,7 @@ struct Eng {
             C->prop = prop; C->swaps = swaps; C->ups = ups; C->tryRem = tryRem; C->rebuilds = rebuilds; C->runs = runs;
             C->relOvf = relOvf; C->iters = iters; C->pruned = pruned;
             C->rbCalls = rbCalls; C->rbPh2 = rbPh2; C->rbHit = rbHit; C->rbAcc = rbAcc; C->rbGain = rbGain; C->rbG2 = rbG2; C->rbW1 = rbW1;
+            C->dCalls = dCalls; C->dHit = dHit; C->dAcc = dAcc;
         }
         wsync();
     }
@@ -548,6 +557,154 @@ struct Eng {
         return n;
     }
     DI void pushQ(bool p, int x) { pushZ(p, x); }
+    // ---------------------------------------------------------------- deep step (triwalk's: three or four new values)
+    // stock uses S1(K) exactly (sorted list + bloom); here: sorted list of S1(V) (pair-table keys with count >= 1)
+    // plus K, "bit" = pair count >= 1, membership in S1(K) exact through countK. All candidates are checked exactly.
+    static DI int lowerB(const u64* a, int n, u64 v) { int lo = 0, hi = n; while (lo < hi) { int mid = (lo + hi) >> 1; if (a[mid] < v) lo = mid + 1; else hi = mid; } return lo; }
+    // triwalk's invX: all w with x derivable from (w, a) in one triple (plain division for a <= x)
+    static DI int invP(u64 x, u64 xinv, u64 xlim, u64 a, u64 L, u64* o) {
+        int n = 0; u64 q;
+        if (x > a) o[n++] = x - a; else if (a > x) o[n++] = a - x;
+        if (x <= L - a) o[n++] = x + a;
+        if (a > 1) { if (a <= x) { q = x / a; if (q * a == x) o[n++] = q; } else if (dvd(a, x, xinv, xlim, q)) o[n++] = q; if (mulLE(x, a, L)) o[n++] = x * a; }
+        return n;
+    }
+    DI const u64* buildSV(int& nb) {   // sorted unique (pair-table keys with count >= 1) + K, in C->sv or C->sv2
+        u64* A = C->sv; u64* B = C->sv2; int cap = C->svcap, n = 0;
+        u32 PT = 1u << C->pbits;
+        for (u32 i0 = 0; i0 < PT; i0 += WW) { u32 i = i0 + lane(); bool p = false; u64 k = 0;
+            if (i < PT) { k = ldcg(&C->pk[i]); p = k != 0 && (ldcg(&C->pc[i]) & CNTM) >= 1; }
+            u32 m = ballot(p); if (p) { int pos = n + popc(m & ltmask()); if (pos < cap) A[pos] = k; } n += popc(m); }
+        for (int i0 = 0; i0 < nal; i0 += WW) { int i = i0 + lane(); bool p = i < nal && LV(C->al[i]) != 255; u64 v = p ? C->av[i] : 0;
+            u32 m = ballot(p); if (p) { int pos = n + popc(m & ltmask()); if (pos < cap) A[pos] = v; } n += popc(m); }
+        if (n > cap) n = cap;
+        wsync();
+        int bits = 64 - clz64(L | 1);
+        for (int sh = 0; sh < bits; sh += 4) {   // LSD radix sort, 4-bit digits, stable warp scatter
+            int cnt[16];
+#pragma unroll
+            for (int v = 0; v < 16; v++) cnt[v] = 0;
+            for (int i0 = 0; i0 < n; i0 += WW) { int i = i0 + lane(); int d = i < n ? (int)((A[i] >> sh) & 15) : 16;
+#pragma unroll
+                for (int v = 0; v < 16; v++) cnt[v] += popc(ballot(d == v)); }
+            int off[16]; int acc = 0;
+#pragma unroll
+            for (int v = 0; v < 16; v++) { off[v] = acc; acc += cnt[v]; }
+            for (int i0 = 0; i0 < n; i0 += WW) { int i = i0 + lane(); u64 k = i < n ? A[i] : 0; int d = i < n ? (int)((k >> sh) & 15) : 16;
+#pragma unroll
+                for (int v = 0; v < 16; v++) { u32 m = ballot(d == v); if (d == v) B[off[v] + popc(m & ltmask())] = k; off[v] += popc(m); } }
+            wsync();
+            u64* t = A; A = B; B = t;
+        }
+        int u = 0;   // unique: A sorted -> B
+        for (int i0 = 0; i0 < n; i0 += WW) { int i = i0 + lane(); bool p = false; u64 k = 0;
+            if (i < n) { k = A[i]; p = i == 0 || A[i - 1] != k; }
+            u32 m = ballot(p); if (p) B[u + popc(m & ltmask())] = k; u += popc(m); }
+        wsync();
+        nb = u; return B;
+    }
+    // stock's take(): values needed; those in K are free, others must be in S1(K) unless listed last; returns the
+    // number of new values (99: rejected), the new values in nv
+    DI int takeEval(const u64* l, int m, u64 X, int nD, u64* nv) const {
+        int n = 0;
+        for (int i = 0; i < m; i++) { u64 v = l[i];
+            if (v == X) return 99;
+            int s = look(v);
+            if (s >= 0) { if (LV(s) != 255) continue; if (!isGone(s)) return 99; }
+            bool dup = false; for (int k = 0; k < n; k++) if (nv[k] == v) dup = true;
+            if (dup) continue;
+            if (i < m - 1 && countK(v, 1, nD) < 1) return 99;
+            nv[n++] = v; }
+        bool old = true; for (int k = 0; k < n; k++) if (look(nv[k]) < 0) old = false;
+        return old ? 99 : n;
+    }
+    // warp-level reservoir over the candidates of all lanes: smallest n wins, ties uniformly at random
+    DI void offerDeep(int n, const u64* nv, int lim, int& bestN, int& ties) {
+        int mn = wmin(n);
+        if (mn > lim || mn > bestN) return;
+        if (mn < bestN) { bestN = mn; ties = 0; }
+        bool p = n == mn; u32 m = ballot(p); int c = popc(m);
+        ties += c;
+        if ((int)rnd((u32)ties) < c) { int k = (int)rnd((u32)c);
+            if (p && popc(m & ltmask()) == k) { for (int j = 0; j < 4; j++) C->rbc[RBC - 4 + j] = j < n ? nv[j] : 0; }
+            wsync(); }
+    }
+    DI int deepStep(u64 X, u64 xinv, u64 xlim, int lim, int nD) {
+        int nb; const u64* SV = buildSV(nb);
+        int bestN = lim + 1, ties = 0, checks = 0;
+        // A * B +- R with B in K (all) or sampled along the sorted list, A near X / B, R in K or S1
+        for (int pass = 0; pass < 2 && checks < 20000; pass++) {
+            int st = nb > 6000 ? nb / 6000 : 1, o = (int)rnd((u32)st);
+            int cnt = pass == 0 ? nal : (nb - o + st - 1) / st;
+            for (int i0 = 0; i0 < cnt && checks < 20000; i0 += WW) {
+                int i = i0 + lane(); u64 B = 0; bool ok = false;
+                if (i < cnt) { if (pass == 0) { if (LV(C->al[i]) != 255) { B = C->av[i]; ok = true; } } else { B = SV[o + (i64)i * st]; ok = true; } }
+                ok = ok && B >= 2 && B <= X;
+                if (pass == 1 && !wany(ok || (i < cnt && B < 2))) break;   // sorted: everything after exceeds X
+                int c = ok ? lowerB(SV, nb, X / B) : 0;
+                for (int d = -3; d <= 3; d++) {
+                    int n = 99; u64 nv[4];
+                    bool cand = false; u64 A = 0, Pp = 0, R = 0;
+                    if (ok) { i64 ix = (i64)c + d;
+                        if (ix >= 0 && ix < nb) { A = SV[ix];
+                            if (A >= 2 && mulLE(A, B, L)) { Pp = A * B;
+                                if (Pp != X) { R = Pp > X ? Pp - X : X - Pp;
+                                    if (R != X) { int sr = look(R); cand = (sr >= 0 && LV(sr) != 255) || pairCount(R) >= 1; } } } } }
+                    u32 m = ballot(cand); checks += popc(m);
+                    if (cand) { u64 l[4] = {A, B, R, Pp}; n = takeEval(l, 4, X, nD, nv); }
+                    offerDeep(n, nv, lim, bestN, ties);
+                }
+            }
+        }
+        // (w1 op w2) op a and ((w1 op c) op b) op a for sampled a in K
+        if (lim >= 3 && X < (1ULL << 40)) for (int rep = 0; rep < 6; rep++) {
+            int ia = -1; for (int t = 0; t < 64; t++) { int i = (int)rnd((u32)nal); if (LV(C->al[i]) != 255) { ia = i; break; } }
+            if (ia < 0) break;
+            u64 ys[5]; int ny = invC(X, xinv, xlim, C->av[ia], C->ainv[ia], C->alim[ia], L, ys);
+            for (int iy = 0; iy < ny; iy++) { u64 y = ys[iy]; if (look(y) >= 0) continue;
+                u64 yinv, ylim; mkDv(y, yinv, ylim);
+                if (rep < 2) {   // w1 along the sorted list (at most dscan of them, random start), w2 with y = w1 op w2
+                    int span = nb < C->dscan ? nb : C->dscan, o = (int)rnd((u32)(nb ? nb : 1));
+                    for (int j0 = 0; j0 < span && checks < 20000; j0 += WW) {
+                        int j = j0 + lane(); u64 w1 = 0, c2[5]; int n2 = 0;
+                        if (j < span) { int q = o + j; if (q >= nb) q -= nb; w1 = SV[q]; n2 = invP(y, yinv, ylim, w1, L, c2); }
+                        for (int k = 0; k < 5; k++) {
+                            bool cand = k < n2 && c2[k] != w1 && pairCount(c2[k]) >= 1;
+                            u32 m = ballot(cand); checks += popc(m);
+                            int n = 99; u64 nv[4];
+                            if (cand) { u64 l[3] = {w1, c2[k], y}; n = takeEval(l, 3, X, nD, nv); }
+                            offerDeep(n, nv, lim, bestN, ties);
+                        }
+                    }
+                } else {
+                    for (int r2 = 0; r2 < 12; r2++) {
+                        int ib = -1; for (int t = 0; t < 64; t++) { int i = (int)rnd((u32)nal); if (LV(C->al[i]) != 255) { ib = i; break; } }
+                        if (ib < 0) break;
+                        u64 zs[5]; int nz2 = invC(y, yinv, ylim, C->av[ib], C->ainv[ib], C->alim[ib], L, zs);
+                        for (int iz = 0; iz < nz2; iz++) { u64 z = zs[iz]; if (look(z) >= 0) continue;
+                            u64 zinv, zlim; mkDv(z, zinv, zlim);
+                            for (int j0 = 0; j0 < nal && checks < 20000; j0 += WW) {
+                                int j = j0 + lane(); u64 c1[5]; int n1 = 0;
+                                if (j < nal && LV(C->al[j]) != 255) n1 = invC(z, zinv, zlim, C->av[j], C->ainv[j], C->alim[j], L, c1);
+                                for (int k = 0; k < 5; k++) {
+                                    bool cand = k < n1 && pairCount(c1[k]) >= 1;
+                                    u32 m = ballot(cand); checks += popc(m);
+                                    int n = 99; u64 nv[4];
+                                    if (cand && countK(c1[k], 1, nD) >= 1) {   // stock: {w1, z, y}, three new values
+                                        nv[0] = c1[k]; nv[1] = z; nv[2] = y; n = 3;
+                                        for (int h = 0; h < 3; h++) { int sv_ = look(nv[h]); if (nv[h] == X || (sv_ >= 0 && !isGone(sv_))) n = 99; }
+                                        bool old = true; for (int h = 0; h < 3; h++) if (look(nv[h]) < 0) old = false;
+                                        if (old) n = 99; }
+                                    offerDeep(n, nv, lim, bestN, ties);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return bestN <= lim && ties > 0 ? bestN : 0;
+    }
     DI bool rebuildMove() {
         rbCalls++;
         int x; for (int t = 0;; t++) { x = C->al[rnd((u32)nal)]; if (!isFree(x)) break; if (t > 64) return false; }
@@ -582,7 +739,7 @@ struct Eng {
         fH[f < 7 ? f : 7]++;
 #endif
         bool up1 = (nal - nStart) + 1 <= best + C->cap;
-        bool found = false; u64 W1 = 0, W2 = 0;
+        bool found = false; u64 W1 = 0, W2 = 0; u64 Wl[4] = {0, 0, 0, 0}; int nW = 0;
         if (f >= 2 || (f == 1 && up1 && rnd(4) == 0)) {
             rbPh2++;
             tryRemoveT<true>(x, NONE);   // D = what is not derivable without x and the gone values (LV 255)
@@ -635,6 +792,13 @@ struct Eng {
                 wsync();
                 if (npc > 0) { int m = npc < RBC / 2 ? npc : RBC / 2; int k = (int)rnd((u32)m); W1 = C->rbc[2 * k]; W2 = C->rbc[2 * k + 1]; found = true; rbG2++; }
             }
+            // deep step: three or four new values
+            int lim = f + (up1 ? 1 : 0);
+            if (!found && lim >= 3 && f >= 2 && C->deepP > 0.f && (float)(next() >> 40) < C->deepP * 16777216.f) {
+                dCalls++;
+                int g = deepStep(X, xinv, xlim, lim, nD);
+                if (g > 0) { found = true; dHit++; nW = g; for (int j = 0; j < 4; j++) Wl[j] = C->rbc[RBC - 4 + j]; }
+            }
         }
         // restore the tentative removals
         wsync();
@@ -645,19 +809,22 @@ struct Eng {
         if (!found) return false;
         rbHit++;
         // apply: add the new values (w1 first), then remove the values of phase 1 if they are no longer needed
-        nz = 0; int added[2] = {NONE, NONE}, nadd = 0;
-        for (int h = 0; h < 2; h++) {
-            u64 w = h ? W2 : W1; if (!w || look(w) >= 0) continue;
-            enumerate(w);
-            if (nrel > RELMAX || nrel == 0 || nal >= NV - 3 || nT + nrel > NT - 8) break;
-            int s = addLight(w, true);
-            if (sup[s] == 0xFFFF) { rollbackAdd(s); break; }
-            pairsUpd(s, 1); added[nadd++] = s;
-        }
+        bool isDeep = nW > 0;
+        if (!isDeep) { Wl[0] = W1; Wl[1] = W2; nW = W2 ? 2 : 1; }
+        nz = 0; int added[4] = {NONE, NONE, NONE, NONE}, nadd = 0;
+        for (int pass = 0; pass < 2 && nadd < nW; pass++)   // a value whose operands are not there yet is retried once
+            for (int h = 0; h < nW; h++) {
+                u64 w = Wl[h]; if (!w || look(w) >= 0) continue;
+                enumerate(w);
+                if (nrel > RELMAX || nrel == 0 || nal >= NV - 3 || nT + nrel > NT - 8) continue;
+                int s = addLight(w, true);
+                if (sup[s] == 0xFFFF) { rollbackAdd(s); continue; }
+                pairsUpd(s, 1); added[nadd++] = s;
+            }
         int removed = 0;
         for (int k = 0; k < f; k++) {
             int r = gl[k];
-            if (!removable(r) || r == added[0] || r == added[1]) continue;
+            if (!removable(r) || r == added[0] || r == added[1] || r == added[2] || r == added[3]) continue;
             computeC(); if (bitC(r)) continue;
             if (tryRemove(r)) { commitRemove(r); removed++; }
         }
@@ -666,7 +833,7 @@ struct Eng {
             for (int k = nadd - 1; k >= 0; k--) { int s = added[k]; if (removable(s) && tryRemove(s)) commitRemove(s); }
             nz = 0; return false;
         }
-        rbAcc++;
+        rbAcc++; if (isDeep) dAcc++;
         int r2 = pruneZeroed(NONE); if (net - r2 < 0) rbGain++;
         onState();
         return true;
