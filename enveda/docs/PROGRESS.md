@@ -794,3 +794,11 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Expected swap-b board: swap (about 0.531) plus about +0.003 to +0.008, if arm b transfers like arm a.
 - 21:52 UTC W8: ICE-FT drop-in KILLED (pivot rule). W8's e160 step-6 replay reproduces the bank's e160 output on 400/400 lists. In it, even sign-flipping ICE moves the final-list MRR by only -0.0018, because ICE only reorders ranks 2-25 inside same-formula groups. So no fine-tuned ICE can reach +0.005 through e160. casmi26-iceft-bank deleted while QUEUED (never ran); the NP-only CPU re-push is cancelled.
 - 21:19 UTC TIMESTAMP CORRECTION: the entries labelled 21:15 to 21:52 above were actually written between 21:08 and 21:18 UTC; the labels were estimates. Order and content are unchanged. Every DreaMS rule change still predates W2's DreaMS bank numbers: w2-hjbank-cpu was still QUEUED at 21:18.
+- 21:20 UTC W2 OOF-POOL REDUNDANT-VOTE CONTROL (log scratchpad w2hj/pool_ctl.log). Each arm minus a stock-GL (gl_pre_sim) RRF over the same base, same W, K and lock.
+  - B3 (contains stock GL, like the fork; MRR 0.642):
+    - DreaMS 0.5 mlock: +0.018 [+0.010, +0.026], NP (n 711) +0.011 [+0.001, +0.022]. The control alone adds only +0.005 vs base.
+    - DreaMS 1 mlock: +0.024 [+0.012, +0.037], NP +0.015.
+    - Primary 4 vs D.5 + stockGL.5 mlock: +0.011 [+0.005, +0.016], NP +0.013 [+0.006, +0.021], posNP +0.019.
+  - B1 (no stock GL inside): DreaMS 0.5 mlock +0.013 [+0.005, +0.022]; primary 4 only +0.003 [-0.001, +0.008].
+  - So DreaMS carries information beyond a redundant vote on honest train folds, and GLACIER-ft adds beyond stock GL on B3.
+  - eval_bank_hj now has the control arms (ctl_glst_*, ctl_dreams_glst_*) and notes.decision_ctl, fixed before the bank numbers. w2-hjbank-cpu is RUNNING.
