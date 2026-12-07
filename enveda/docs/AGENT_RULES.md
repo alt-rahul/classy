@@ -61,3 +61,4 @@ A sustained HTTP 429 storm hit at about 17:30: six agent processes polled casmi2
 - Only main polls casmi26-0527-bank-v1. Agents wait locally with `python scripts/wait_bank_local.py --every 120` (no API; exits 0 when main's fetch has landed the output in dist/kaggle/output/casmi26-0527-bank-v1_v1).
 - Poll your own kernels no more often than every 300 s. No status checks of third-party kernels while 429s persist.
 - Never poll a kernel another process already watches; share the result through a local file instead.
+- Observed 18:00-20:00: GetKernelSessionStatus kept returning 429 while ListKernelSessionOutput answered. A single no-retry output listing is acceptable for your OWN kernel when its status is unreadable; never loop it.

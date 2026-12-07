@@ -227,7 +227,23 @@ GPU quota). Commands: `gate-inputs`, `gate-publish`, `gate-push`, `gate-wait` (f
 Outputs: `data/processed/glft/glgate_report.json`, `glgate_ranks.parquet`, `glgate_scores.parquet`, and W5 `--ext`
 files `glgate_<bank>_<h|nak>_<gl_all|gl_stock>[_honest].parquet` (molecule_id, mkey, score).
 
-Results: pending (kernels running).
+Results (all four parts, `gate-report v1`; random MRR about 0.10; paired d = GL-ALL - stock over the same molecules):
+
+| subset | group | n | stock GL MRR / top-1 | GL-ALL MRR / top-1 | paired d_mrr (se) | better / worse |
+|---|---|---|---|---|---|---|
+| drug (all honest) | [M+H]+ | 377 | 0.696 / 0.544 | 0.745 / 0.613 | +0.049 (0.014) | 94 / 64 |
+| drug (all honest) | Na / K | 3 | 0.444 / 0.333 | 0.417 / 0.333 | -0.028 (0.028) | 0 / 1 |
+| NP fold 0 (honest) | [M+H]+ | 46 | 0.440 / 0.261 | 0.439 / 0.217 | -0.0005 (0.048) | 21 / 13 |
+| NP fold 0 (honest) | Na / K | 5 | 0.239 / 0.200 | 0.223 / 0.200 | -0.016 (0.011) | 1 / 2 |
+| NP all | [M+H]+ | 207 | 0.498 / 0.329 | 0.496 / 0.300 | -0.0025 (0.022) | 74 / 67 |
+| NP all | Na / K | 25 | 0.180 / 0.080 | 0.236 / 0.160 | +0.056 (0.048) | 9 / 8 |
+
+Negative mode (W6, PosNeg, no stock GLACIER or ICE counterpart): drug 0.628 / 0.471 (n 87), NP fold 0
+0.218 / 0.036 (n 28), NP all 0.235 / 0.067 (n 135).
+
+Verdict: GL-ALL is not better than stock GLACIER on NP positive spectra (fold 0 honest -0.0005, all -0.0025), so by
+the rule GL-ALL is killed and `casmi26-0527-swap-glall` is not submitted (main agreed 12-07 18:00). The gain is on the
+drug side only (+0.049, se 0.014).
 
 
 ### 10a. GLACIER-ft (the pool's timsTOF fine-tunes) vs stock GLACIER
@@ -242,4 +258,20 @@ Kernels `w1-glgate-ft0-cpu`, `w1-glgate-ft-cpu` (CPU, private). Commands `gate-f
 `gate-ft-wait`, `gate-ft-report`. Outputs `data/processed/glft/glgateft_report.json`, `glgateft_ranks.parquet` and
 W5 files `glgate_<bank|banknp>_h_<gl_ft0|gl_ft>_honest.parquet`.
 
-Results: pending (kernels queued behind the CPU session limit).
+Results (`gate-ft-report v1`; NP 393 s / 348 s and drug part 1 about 1,080 s of CPU runner time per file):
+
+| checkpoint | subset ([M+H]+) | n | stock MRR / top-1 | ft MRR / top-1 | paired d_mrr (se) | d_top1 | better / worse |
+|---|---|---|---|---|---|---|---|
+| `glacier_timstof.pt` (fold 0) | NP fold 0 (honest) | 46 | 0.440 / 0.261 | 0.473 / 0.304 | +0.033 (0.060) | +0.043 | 25 / 14 |
+| `glacier_timstof.pt` (fold 0) | drug part 1 (honest) | 129 | 0.707 / 0.543 | 0.801 / 0.698 | +0.094 (0.023) | +0.155 | 37 / 13 |
+| `glacier_timstof_fold1.pt` (fold 1) | NP fold 1 (honest) | 42 | 0.470 / 0.286 | 0.478 / 0.310 | +0.008 (0.049) | +0.024 | 12 / 14 |
+| `glacier_timstof_fold1.pt` (fold 1) | drug part 1 (honest) | 129 | 0.707 / 0.543 | 0.779 / 0.659 | +0.073 (0.024) | +0.116 | 31 / 17 |
+| both, pooled | NP folds 0 + 1 (honest) | 88 | 0.454 / 0.273 | 0.475 / 0.307 | +0.021 (0.039) | +0.034 | 37 / 28 |
+
+Reading: the timsTOF fine-tunes are clearly better than stock GLACIER on drug same-formula sets (+0.07 to +0.09
+MRR, +0.12 to +0.16 top-1) and weakly positive but not significant on NP same-formula sets (pooled +0.021, se
+0.039). Primary 4's NP pool gain (+0.038) therefore does not rest on GLACIER-ft alone (DreaMS and decorrelation
+carry part of it).
+
+API note: from about 18:00 `GetKernelSessionStatus` returned 429 for about 2 h. The four kernels were found
+complete with single no-retry `ListKernelSessionOutput` calls and fetched; all W1 status polling stopped.

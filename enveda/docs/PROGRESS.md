@@ -711,3 +711,11 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Still open: a CPU run with W1's real scorer on the 12 smoke lists, held until the 429 storm passes.
   - Push only after the bank passes primary 4: `python scripts/make_hjrrf.py push --arm dreams-glft --wait --fetch --poll-s 300`.
   - The bank verdict uses both GLACIER-ft folds (`--ext gf0=... --ext gf1=...`); W2's chain runs it automatically after main's fetch.
+- 20:05 UTC W1 GLACIER-ft vs stock GLACIER, same-formula test on [M+H]+ (honest subsets only; random MRR about 0.10).
+  - Drug (out of train): fold-0 ckpt +0.094 MRR (se 0.023), top-1 +0.155; fold-1 ckpt +0.073 (se 0.024). Clear gain.
+  - NP: fold 0 +0.033 (se 0.060, n 46); fold 1 +0.008 (se 0.049, n 42); pooled +0.021 (se 0.039, n 88), better / worse 37 / 28. Positive, not significant.
+  - So primary 4's NP gain (+0.038 in the OOF pool) rests mainly on DreaMS, not on GLACIER-ft. The bank is drug-heavy (np_like n 15), so it will flatter GLACIER-ft.
+  - Slot-5 tiebreak added: primary 4 beats DreaMS-only only if it also passes the rule AND its npq MRR is not below DreaMS-only's by more than 0.005. Otherwise take DreaMS-only.
+  - GL-ALL gate complete (drug parts 2-3): drug [M+H]+ n 377 +0.049 (se 0.014); NP unchanged (fold 0 -0.0005, all -0.0025). The kill stands.
+  - Files: data/processed/glft/glgateft_report.json, glgateft_ranks.parquet, glgate_report.json, glgate_ranks.parquet, glgate_<bank|banknp>_h_<gl_ft0|gl_ft>_honest.parquet.
+  - API note: GetKernelSessionStatus stayed 429 for 2 h while ListKernelSessionOutput answered.
