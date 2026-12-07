@@ -47,6 +47,18 @@ def report(D, cols, k, fold, mols_all, tag, rng):
          "delta": round(d.sum() / mols_all, 4), "ci95": [round(float(np.percentile(bs, q)), 4) for q in (2.5, 97.5)],
          "gained": int((d > 0).sum()), "lost": int((d < 0).sum()), "w": {c: round(float(x), 3) for c, x in zip(cols, w)}}
     print(tag, r, flush=True)
+    r["_hit"] = hit                                    # for the paired comparisons; dropped before writing
+    return r
+
+
+def paired(ha, hb, mols_all, tag, rng):
+    """Arm a minus arm b (each fused with the joint score), paired over the same molecules."""
+    d = (ha - hb.reindex(ha.index)).to_numpy()
+    full = np.r_[d, np.zeros(mols_all - len(d))]
+    bs = [full[rng.integers(0, mols_all, mols_all)].mean() for _ in range(2000)]
+    r = {"delta": round(d.sum() / mols_all, 4), "ci95": [round(float(np.percentile(bs, q)), 4) for q in (2.5, 97.5)],
+         "better": int((d > 0).sum()), "worse": int((d < 0).sum())}
+    print(tag, r, flush=True)
     return r
 
 
@@ -123,9 +135,22 @@ def main():
             n_all = int(round(N_ALL * Ds.molecule_id.nunique() / D.molecule_id.nunique()))
             for n in outs:
                 rep[f"k{k}|{sn}|{n}"] = report(Ds, ["score", f"z_{n}", f"cov_{n}"], k, fold, n_all, f"k{k} {sn} joint+{n}", rng)
+            if "gl_base" in outs:                      # what the fine-tune / the other arms add over stock GLACIER
+                for n in outs:
+                    if n != "gl_base":
+                        rep[f"k{k}|{sn}|paired {n} - gl_base"] = paired(
+                            rep[f"k{k}|{sn}|{n}"]["_hit"], rep[f"k{k}|{sn}|gl_base"]["_hit"], n_all,
+                            f"k{k} {sn} paired {n} - gl_base", rng)
+            if "ice" in outs:                          # ICEBERG + one GLACIER arm (the fork's pairing)
+                for n in outs:
+                    if n.startswith("gl"):
+                        cols = ["score", "z_ice", "cov_ice", f"z_{n}", f"cov_{n}"]
+                        rep[f"k{k}|{sn}|ice+{n}"] = report(Ds, cols, k, fold, n_all, f"k{k} {sn} joint+ice+{n}", rng)
             if len(outs) > 1:
                 cols = ["score"] + [c for n in outs for c in (f"z_{n}", f"cov_{n}")]
                 rep[f"k{k}|{sn}|all_arms"] = report(Ds, cols, k, fold, n_all, f"k{k} {sn} joint+all arms", rng)
+    for r in rep.values():
+        r.pop("_hit", None)
     (OUT / "t3_gl_eval.json").write_text(json.dumps(rep, indent=1) + "\n")
 
 
