@@ -888,3 +888,4 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
 - 22:17 UTC dreams-swapb-last PUSHED (GPU; log logs/dreams_swapb_last_push.log; lease written). It is 12-08 slot 5 in place of nlc-swap: nlc is about 0 on the bank, and the swap-last stack gives the combination a read three days earlier.
   - Attribution stays clean: it differs from swap-dreams only by the swap-b-last pass + LIB-TAIL.
   - nlc-swap is demoted to a later day, if ever.
+- 23:05 UTC SESSIONS still saturated. GPU: swap-dreams (pushed 21:22) and dreams-swapb-last (22:15) are both QUEUED; swap-b had run 21:20-22:10. CPU: W1's w1-glbank-cpu-p0 refused 24 times (21:07-23:02, 'Maximum batch CPU session count of 5'); the only CPU session of ours is W13's window kernel (self-stops about 04:30). The other sessions are outside our kernels. W1 keeps a 300 s CPU retry; no GPU job for GLACIER-ft (only needed for 12-09).
