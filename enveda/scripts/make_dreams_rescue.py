@@ -453,7 +453,7 @@ def _code(text: str, cid: str) -> dict:
 
 
 def _lint(src: str) -> None:
-    for bad in ("/home/", "/root/", "—", "requests", "urllib", "socket", "os.system", "Popen"):
+    for bad in ("/home/", "/root/", "\u2014", "requests", "urllib", "socket", "os.system", "Popen"):
         assert bad not in src, f"cell contains {bad!r}"
     assert not re.search(r"(?<![.\w])(exec|eval)\(", src), "cell calls exec/eval"
 

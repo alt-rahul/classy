@@ -845,4 +845,4 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - NP proxy (W2's pool): rescue share 0.29% (B3) and 0.77% (B1). The gated insert gives dMRR +0.0006.
   - Even meeting the 3% bar would be worth only about +0.006, so the lever cannot reach +0.010.
   - The bank window kernel w13-dreams-window-both (CPU) is still RUNNING and self-stops by about 04:30. Main tried to delete it to free a CPU slot for W1's glbank p0; the permission classifier refused, so it runs to completion. Its poller (PID 20555) fetches on COMPLETE.
-  - If it lands,  (commands in the doc) can record the bank numbers for completeness; there is no action on them.
+  - If it lands, `scripts/eval_dreams_rescue.py bank ...` (commands in the doc) can record the bank numbers for completeness; there is no action on them.
