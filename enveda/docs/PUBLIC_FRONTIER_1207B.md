@@ -64,7 +64,7 @@ unlock, NL = neutral-loss features, AD = adduct widening.
 | kozykappa/casmi26-lb-0-527-6-scorer-fusion-analog-n12 | v36, unchanged | 0.527 | 0.527 | e160 | our base; code hash unchanged | - |
 | dennis6886/casmi26-candidate-rank-stability | v12, unchanged | - | 0.527 | e160 | = base | - |
 | dennis6886/casmi26-spectral-neighbour-reranking | v3 (12-07 07:10), new | none | unscored | dennis6886 0.527 (v12) | `TOP_NEIGHBOURS` 12 -> **13** in the packed `analog_core.py` (sha `391ce69f...`), proof cell renamed; nothing else | none |
-| kchuang/casmi26-nb16-dose-527 | v1 (12-07 08:08), new | 527 (label of the parent) | unscored | kozykappa 0.527 v36 | `ac.TOP_NEIGHBOURS = 16` (one line); md: parent N12 scored 0.527 on team Marlubie (ref 59464788) | none |
+| kchuang/casmi26-nb16-dose-527 | v1 (12-07 08:08), new | 527 (label of the parent) | unscored | kozykappa 0.527 v36 | `ac.TOP_NEIGHBOURS = 16` (one line); md: parent N12 scored 0.527 on team Marlubie (ref 59464788). Not yet in the competition listing; found through the global recent-kernels feed | none |
 | youdian1s/casmi26-a1-b2-adduct-widen-and-rank1-unlock | v1 (12-07 07:06), new | none | unscored | kozykappa 0.527 v36 | (A1) forward-model input no longer positive-only: `[M-H]-`, `[M+Cl]-` take the direct precursor path, `build_ice_input(..., covered_only=False)`; (B2) positive fusion weights ICE/GL 0.25 -> **0.35** each (sum 1.20) and **rank-1 lock removed**: `rerank_multi` runs over all 25 with base `1/(i+1)`, the `_reord[0] == _top25[0]` assert deleted. STRAT still restores the weak group | **R1 unlock, AD** (result not in yet) |
 | swx7ppj/casmi26-neutral-loss-rrf-535 | v1 (12-07 05:17), new | **535** (label, not a score) | unscored | jtheyogi/enveda-casmi26-sota-0515-vt-margin125 (Jaccard 0.99; unscored; ozertuu 0.509 "Sovereign Apex" lineage, no V66AG analog channel, no ICE/GL, no STRAT) | +39 lines and a new module `neutral_loss.py`: mirror each spectrum around its precursor (`2*precursor - mz`), 0.01 Da bins, 20 ppm precursor match, cosine against `train.parquet` spectra of each candidate; the candidate's rank by best positive match enters the stage-4 consensus as a **third RRF vote** (`NEUTRAL_LOSS_WEIGHT = 0.5`, `w/(k + loss_rank)`) and the Variant M tail score | NL, RRF (on a 0.51 base; cannot reach 0.527 by construction) |
 | ozertuu/0-524-casmi26-dual-neural-physical-isomer | v232 (rerun 01:51) | 0.524+ | 0.526 | e160 | byte-identical to the file pulled at 02:44 (= dennis6886 code) | - |
@@ -119,7 +119,7 @@ unlock, NL = neutral-loss features, AD = adduct widening.
 
 - **Rank-2/3 inserts (VA):** aideesis dn-insert is now 0.522 on a 0.522 base (0.000; an earlier version -0.002).
   banany338's table (older bases): analog insert at ranks 3/5/7 as the last step 0.520 = base; AN2 with a wider gate
-  0.517 (-0.004); AN2 "challenger" 0.522 (+0.001 on v214, -0.002 on omer). No public rank-2/3 insert of generated
+  0.517 (-0.004); AN2 "challenger" 0.522 on the v214 logic (0) and 0.522 on omer (-0.002). No public rank-2/3 insert of generated
   structures has scored above its base. The e160 dn arms at weak rank 3 and rank 2 (exp481-483) are still unscored.
   Our methane control (#9) remains the only clean measurement of displacement cost.
 - **RRF / fusion of the fork's scorers (W4):** exp461 (RRF of the final list with a KEEP1 fusion order) is now
@@ -177,7 +177,7 @@ changes such as row 1 and against copying the unlock arm.
 New or refreshed under `data/external/kaggle_notebooks/` (`<owner>__<slug>.ipynb` + `.meta.json`):
 swx7ppj neutral-loss-rrf-535, youdian1s a1-b2, dennis6886 spectral-neighbour-reranking, kchuang nb16-dose-527,
 listenj rdb4 / rdb6 / orderexp, wangmingye0829 v123-jl158, rahulkrttty final-retrieval-fusion,
-rushikeshpundkar notebook9ef1cf0c62, varianceofx frontier-control-524, matterhorn3838 nextgen,
+rushikeshpundkar notebook9ef1cf0c62 (unscored, 105 KB, not read), varianceofx frontier-control-524, matterhorn3838 nextgen,
 hukumjailer glacier-posneg-fold0; refreshed: alexchilton 79-arms, sachchidanandadaki casmi26, ozertuu 0-524,
 davutkursun guarded-overlay-cell (v15), banany338 (both), ctfxiao c2-formal-v2 and c1-clean, aideesis dn-insert,
 nurikw3 frbag-nb12, kozykappa 0.527, dennis6886 candidate-rank-stability.
