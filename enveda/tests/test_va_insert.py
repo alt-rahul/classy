@@ -702,3 +702,26 @@ def test_e4_with_a_control_arm_is_refused(tmp_path, monkeypatch):
             mvi._cfg(argparse.Namespace(**{**ns, **bad}))
     src = mvi.cell_source(dict(mvi.DEFAULT_CFG), MODEL)
     assert "VA_E4_P = None" in src and "VA_E4_NW_LIB = 0.5" in src
+
+
+def test_nw_weak_rank3_rows_4_5_and_weak_off(tmp_path, monkeypatch):
+    """v4: weak branch at rank 3 with VA rows 2-3 at ranks 4-5, non-weak unchanged; VA_WEAK = False: no weak insert."""
+    pytest.importorskip("rdkit")
+    work, inp, comp = _nw_layout(tmp_path)
+    before = (work / "submission.csv").read_bytes()
+    st = _run(work, inp, comp, monkeypatch, VA_MODE="rank3", VA_T=0.1, VA_NW=True, VA_WEAK_EXTRA=2)
+    L, base = _lists(work), _base_lists()
+    assert L["m1"] == ["c1ccccc1", "CC", _A, "CCCCCCO", "CCCCCO", "CCC"]
+    assert L["m2"] == ["CN", _I, "CCN", "CCCN"] and L["m4"] == ["CS", "CCS", _G, "CCCS", "CCCCS"]
+    assert st["weak_extra"] == {"inserted": 2, "k": 2} and st["nw"]["weak"]["actions"] == {"rank3_inserted": 1}
+    _check_invariants(work)
+    (work / "submission.csv").write_bytes(before)
+    st = _run(work, inp, comp, monkeypatch, VA_MODE="rank3", VA_T=0.1, VA_NW=True, VA_WEAK_EXTRA=2, VA_WEAK=False)
+    L = _lists(work)
+    assert L["m1"] == base["m1"] and L["m2"] == ["CN", _I, "CCN", "CCCN"] and L["m4"] == ["CS", "CCS", _G, "CCCS", "CCCCS"]
+    nw = st["nw"]
+    assert nw["eligible_weak"] == 0 and nw["eligible_nonweak"] == 4 and nw["protected"] == 1 and not nw["weak_on"]
+    assert "weak_extra" not in st or st["weak_extra"].get("inserted", 0) == 0
+    dec = json.loads((work / "va_insert_decisions.json").read_text())
+    assert {d["branch"] for d in dec} == {"nonweak"}
+    _check_invariants(work)

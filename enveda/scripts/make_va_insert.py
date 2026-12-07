@@ -132,6 +132,7 @@ DEFAULT_CFG = {
     "VA_NW_LIB_TAU": 0.825,
     "VA_NW_CONTROL": False,        # control arm: methane (VA_CONTROL_SMILES) at exactly the non-weak positions VA-NW writes
     "VA_WEAK_EXTRA": 0,            # weak lists: VA rows 2..1+k at the ranks right below the row-1 insert (row 4: k = 2)
+    "VA_WEAK": True,               # False: no insert at all in the weak group (VA-NW non-weak branch only)
     "VA_UNIQUE_KEYS": True,        # a VA key is written for one test molecule only (highest p first)
     # E4-both (docs/FABLE_LEVERS_1207C.md row 2): the VA top row to rank 1 (the fork's leader to rank 2) when its joint
     # p >= VA_E4_P under the E5 config (configs/va_score_e5.yaml; other configs, the 'nseeds' fallback and a fused top
@@ -1201,10 +1202,11 @@ def _va_run():
         if not lists[m]:
             continue
         if m in weak:
-            branch[m] = 'weak'
+            if bool(VA_WEAK):
+                branch[m] = 'weak'
         elif nw_on and info.get('lm') is not None and not lmx.get(m, 0.0) >= tau_nw:
             branch[m] = 'nonweak'
-        elif exercise and not nw_on:
+        elif exercise and not nw_on and bool(VA_WEAK):
             branch[m] = 'weak'
     elig = [m for m in ids if m in branch]
     st['eligible'] = len(elig)
@@ -1214,7 +1216,8 @@ def _va_run():
                     'nonweak_negative_only': sum(1 for m in nwm if pol.get(m) == 'neg'),
                     'nonweak_dual': sum(1 for m in nwm if pol.get(m) == 'dual'),
                     'nonweak_positive_only': sum(1 for m in nwm if pol.get(m) == 'pos'),
-                    'protected': sum(1 for m in ids if lists[m] and m not in branch),
+                    'protected': sum(1 for m in ids if lists[m] and m not in branch and m not in weak),
+                    'weak_on': bool(VA_WEAK),
                     't2': float(VA_NW_T2), 't3': 0.0 if exercise else float(VA_NW_T3)}
     if not elig:
         st['status'] = 'no eligible molecule: fork submission kept'
@@ -1556,7 +1559,7 @@ VA_STATE['config'] = {'mode': VA_MODE, 'score': VA_SCORE, 't': VA_T, 't1': VA_T1
                       'min_seeds': VA_MIN_SEEDS, 'fwd': VA_FWD, 'fwd_k': VA_FWD_K, 'fwd_w': list(VA_FWD_W),
                       'score_config': VA_SCORE_CONFIG, 'dataset': VA_DATASET, 'nw': VA_NW, 'nw_t2': VA_NW_T2,
                       'nw_t3': VA_NW_T3, 'nw_lib_tau': VA_NW_LIB_TAU, 'nw_control': VA_NW_CONTROL,
-                      'weak_extra': VA_WEAK_EXTRA, 'unique_keys': VA_UNIQUE_KEYS, 'e4_p': VA_E4_P,
+                      'weak_extra': VA_WEAK_EXTRA, 'weak': VA_WEAK, 'unique_keys': VA_UNIQUE_KEYS, 'e4_p': VA_E4_P,
                       'e4_nw_lib': VA_E4_NW_LIB}
 try:
     with open(_va_os.path.join(_VA_WORK, 'va_insert_report.json'), 'w') as _va_fh:
@@ -1654,6 +1657,8 @@ def _cfg(a: argparse.Namespace) -> dict:
         cfg["VA_WEAK_EXTRA"] = 2           # row 4 of docs/FABLE_LEVERS_1207C.md goes with every VA-NW arm
     if getattr(a, "nw_control", False):
         cfg["VA_NW_CONTROL"] = True
+    if getattr(a, "no_weak", False):
+        cfg["VA_WEAK"] = False             # VA-NW only: the weak group keeps the fork's lists
     for k, v in (("VA_NW_T2", getattr(a, "nw_t2", None)), ("VA_NW_T3", getattr(a, "nw_t3", None)),
                  ("VA_WEAK_EXTRA", getattr(a, "weak_extra", None)), ("VA_E4_P", getattr(a, "e4_p", None)),
                  ("VA_E4_NW_LIB", getattr(a, "e4_nw_lib", None))):
@@ -1816,7 +1821,7 @@ def push(a: argparse.Namespace) -> int:
         fh.write(json.dumps({"slug": a.slug, "base": a.base, "version": ver, "session": d.get("kernelSessionId"),
                              "cfg": {k: cfg.get(k) for k in ("VA_MODE", "VA_T", "VA_T1", "VA_T2", "VA_WIN_PPM", "VA_SCORE",
                                                              "VA_MIN_SEEDS", "VA_FWD", "VA_DATASET", "VA_SCORE_CONFIG",
-                                                             "VA_NW", "VA_NW_CONTROL", "VA_WEAK_EXTRA", "VA_E4_P",
+                                                             "VA_NW", "VA_NW_CONTROL", "VA_WEAK_EXTRA", "VA_WEAK", "VA_E4_P",
                                                              "VA_E4_NW_LIB")},
                              "datasets": datasets,
                              "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, default=str) + "\n")
@@ -1908,6 +1913,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--nw-control", action="store_true", help="VA-NW control: methane at exactly the non-weak positions")
     p.add_argument("--nw-t2", type=float, default=None, help="VA_NW_T2 (non-weak rank 2 threshold)")
     p.add_argument("--nw-t3", type=float, default=None, help="VA_NW_T3 (non-weak rank 3 threshold)")
+    p.add_argument("--no-weak", action="store_true", help="VA_WEAK = False: no insert in the weak group")
     p.add_argument("--weak-extra", type=int, default=None, help="VA_WEAK_EXTRA: VA rows 2.. below the weak row-1 insert")
     p.add_argument("--e4-p", type=float, default=None, help="E4-both: VA_E4_P, rank-1 promotion at E5 p >= this (0.7); "
                    "needs --score joint --score-config configs/va_score_e5.yaml")
