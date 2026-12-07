@@ -67,7 +67,8 @@ ARMS = {
             "cfg": {"RRF_MODE": "nonweak", "RRF_W": 1.0}},
     "all": {"slug": "casmi26-0527-rrf-all", "title": "CASMI26 0527 RRF all", "cfg": {"RRF_MODE": "all", "RRF_W": 1.0}},
 }
-GPU_SLUG_PREFIXES = ("casmi26-0527-va", "casmi26-0527-rrf", FORK_SLUG)
+GPU_SLUG_PREFIXES = ("casmi26-0527-va", "casmi26-0527-rrf", "casmi26-0527-bank", FORK_SLUG)
+OWN_SLUGS = {x["slug"] for x in ARMS.values()} | {"casmi26-0527-bank"}   # kernels this agent creates (requeue only these)
 
 # --- cell 36 patch ------------------------------------------------------------------------------------------
 
@@ -135,9 +136,13 @@ def patch_e160_source(src: str) -> str:
     return out
 
 
-def patch_e160_cell(cell_src: str) -> str:
+def patch_e160_cell(cell_src: str, extra=None, extra_note: str = "") -> str:
+    """Unpack cell 36, insert the two dump blocks (plus ``extra(source)`` if given, bank kernel only), repack."""
     blob, src = unpack_e160(cell_src)
     new_src = patch_e160_source(src)
+    if extra is not None:
+        new_src = extra(new_src)
+        compile(new_src, "e160_patched_extra", "exec")
     new_blob = base64.b64encode(zlib.compress(new_src.encode("utf-8"), 9)).decode()
     assert zlib.decompress(base64.b64decode(new_blob)).decode("utf-8") == new_src
     lines = cell_src.split("\n")
@@ -146,7 +151,7 @@ def patch_e160_cell(cell_src: str) -> str:
     lines[i[0]] = f"{E160_VAR} = '{new_blob}'"
     h0, h1 = (hashlib.sha256(x.encode()).hexdigest()[:16] for x in (src, new_src))
     note = (f"# ours (W4): packed source = the fork's (sha256 {h0}) plus two try/except blocks that write "
-            f"w4_scores.json and w4_icegl.json (sha256 {h1}; scripts/make_rrf.py). Lists unchanged.")
+            f"w4_scores.json and w4_icegl.json{extra_note} (sha256 {h1}; scripts/make_rrf.py). Lists unchanged.")
     lines.insert(1, note)
     return "\n".join(lines)
 
@@ -243,7 +248,7 @@ def gpu_sessions(own: str) -> dict[str, str]:
     out = {}
     try:
         ks = kc.rpc("kernels.KernelsApiService", "ListKernels",
-                    {"group": "PROFILE", "user": own, "pageSize": 50, "sortBy": "DATE_RUN"}).get("kernels", [])
+                    {"group": "PROFILE", "user": own, "pageSize": 50, "sortBy": "DATE_CREATED"}).get("kernels", [])
     except kc.KaggleError as exc:
         kc.say(f"  (kernel list failed: {exc})")
         return out
@@ -289,9 +294,30 @@ def push(a: argparse.Namespace) -> int:
     return 0 if st == "COMPLETE" else 1
 
 
+def _own_slugs(own: str) -> set[str] | None:
+    try:
+        ks = kc.rpc("kernels.KernelsApiService", "ListKernels",
+                    {"group": "PROFILE", "user": own, "pageSize": 50, "sortBy": "DATE_CREATED"}).get("kernels", [])
+    except kc.KaggleError as exc:
+        kc.say(f"  (kernel list failed: {exc})")
+        return None
+    return {(k.get("ref") or "").split("/")[-1] for k in ks}
+
+
 def _save(body: dict, a: argparse.Namespace, own: str) -> dict:
-    """SaveKernel, retried while the account's 2 batch GPU sessions are taken."""
+    """SaveKernel, retried while the account's 2 batch GPU sessions are taken. With ``--yield-to``, first wait
+    (at most ``--yield-max-s``) until one of those higher-priority kernels has been pushed, so that this push
+    does not take the slot they are waiting for."""
     t_try = time.time()
+    yields = [s for s in str(getattr(a, "yield_to", "") or "").split(",") if s]
+    while yields and time.time() - t_try < float(getattr(a, "yield_max_s", 0.0)):
+        have = _own_slugs(own)
+        if have is not None and any(s in have for s in yields):
+            kc.say(f"  {[s for s in yields if s in have]} pushed - going ahead")
+            break
+        kc.say(f"  yielding to {yields} (not pushed yet) - check again in {a.retry_every_s:.0f} s "
+               f"({time.time() - t_try:.0f} s waited); GPU kernels: {gpu_sessions(own)}")
+        time.sleep(a.retry_every_s)
     while True:
         d = kc.rpc("kernels.KernelsApiService", "SaveKernel", body, timeout=300)
         problems = {k: d.get(k) for k in ("error", "invalidTags", "invalidDatasetSources",
@@ -309,7 +335,7 @@ def _save(body: dict, a: argparse.Namespace, own: str) -> dict:
 
 
 def _log_push(a: argparse.Namespace, d: dict, meta: dict, own: str) -> None:
-    arm = ARMS[a.arm]
+    arm = ARMS.get(a.arm) or {"slug": str(d.get("ref", "")).split("/")[-1], "cfg": {"bank": True}}
     ver = d.get("versionNumber")
     kc.say(f"pushed {d.get('ref')} version {ver} {d.get('url', '')}")
     with (OUT_DIR / "pushes.jsonl").open("a", encoding="utf-8") as fh:
@@ -328,7 +354,7 @@ def wait_requeue(own: str, slug: str, body: dict, a: argparse.Namespace, ver, me
     """Wait for a terminal status. Kaggle quirk: a pushed GPU kernel can stay QUEUED (empty status) without GPU
     time while counting toward the session cap; after ``--requeue-s`` queued, delete OUR kernel (rrf slugs only)
     and save it again under the same slug (at most ``--max-requeue`` times)."""
-    assert slug in {x["slug"] for x in ARMS.values()}, slug
+    assert slug in OWN_SLUGS, slug
     t0, t_q, last, n_req = time.time(), time.time(), None, 0
     while True:
         try:
@@ -352,7 +378,7 @@ def wait_requeue(own: str, slug: str, body: dict, a: argparse.Namespace, ver, me
                 t_q = time.time()
                 continue
             time.sleep(30)
-            d = _save(body, a, own)
+            d = _save(body, argparse.Namespace(**{**vars(a), "yield_to": ""}), own)   # a re-create does not yield
             ver = d.get("versionNumber")
             _log_push(a, d, meta, own)
             t_q, last = time.time(), None
@@ -467,6 +493,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--timeout", type=float, default=6 * 3600.0)
     p.add_argument("--requeue-s", type=float, default=20 * 60.0, help="queued this long: delete and re-create ours")
     p.add_argument("--max-requeue", type=int, default=3)
+    p.add_argument("--yield-to", default="", help="comma-separated slugs that go first: wait until one is pushed")
+    p.add_argument("--yield-max-s", type=float, default=3600.0, help="give up yielding after this long")
     p.add_argument("--version-tag", default="latest")
     a = p.parse_args(argv)
     if a.cmd == "pull-fork":
