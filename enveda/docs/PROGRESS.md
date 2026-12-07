@@ -424,3 +424,17 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
     4. the full stack (NLC + VA-NW + swap), else va-nw-nlc;
     5. W4-a + swap if S11 >= 0.529, else the VA-NW CONTROL, else NLC v1.
     Re-rate at 17:00-20:00 from the sanpier copies.
+- 14:50 UTC VA-NW v4-noweak pair COMPLETE and validated (ARM casmi26-0527-va-nw v1, CONTROL casmi26-0527-va-nw-ctl v3).
+  - At the rerun thresholds: 0 inserts at rank 2 (max p 0.326), 14 at rank 3 (10 dual, 4 negative-only; 7 of the 14 top rows are n_seeds = 1), 104 below threshold.
+  - On the public 124 that is about 4 rank-3 inserts. Expected gain about +0.002 (a rank-3 hit is 0.0027 public), not resolvable against rerun noise of about 0.002.
+  - DECISION (pivot rule, under +0.010 after testing): the VA-NW ARM and CONTROL get NO separate board slots.
+    - E4-NW is dead (no p >= 0.5 rows at all).
+    - VA-NW stays only as a free rider inside the full stack (NLC + VA-NW + swap); the finals decide on it later.
+    - The VA line of work is closed apart from that stack.
+  - The stack casmi26-0527-va-nw-nlc v1 has been RUNNING since 14:14 (ETA 15:30); it is the fallback for the full stack.
+  - 12-08 plan:
+    - 00:02, back to back: swap, nlc-swap, then the full stack (else va-nw-nlc).
+    - Slots 4-5 are held for later on 12-08, now that there is no time gap. Candidates:
+      - the swap extension (arm b on ICE-covered lists, or our 5-of-6 gate) if the bank measures precision of 0.75 or more;
+      - W4-a + swap if S11 >= 0.529;
+      - NLC + WTR if NLC reads well.
