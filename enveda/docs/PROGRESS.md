@@ -190,3 +190,13 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - n_seeds precision rises with the margin over the second row: 0.03 at margin 0, 0.88 at margin 4 or more.
   - GPU used this week: 4.8 of 30 h.
   - The VA dataset is casmi-db-va-compact v1 (110 MB).
+- Readout and week plan (Fable, docs/FABLE_READOUT_PLAN_1207.md):
+  - Read differences, not scores:
+    - h = (S8 - S9) x 248 VA hits;
+    - c = S7 - S9, the rank-2 displacement cost;
+    - tau = h / 9.3.
+  - Rank 2 beats rank 3 when d > 3c.
+  - The board cannot separate joint from n_seeds; keep joint unless S10 - S8 <= -0.007.
+  - 07:04 slot: hold for rrf-nw (fallback r3 at 20:00).
+  - Schedule: no new mechanism after 12-10; candidates A and B on 12-11, repeated on 12-12; code freeze 12-13 20:00.
+  - Finals: both carry the floor-protected VA insert, on two bases. Final A never touches rank 1; Final B adds one independent mechanism (W4-a, GLACIER-ft or E4).
