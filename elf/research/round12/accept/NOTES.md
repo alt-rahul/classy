@@ -21,4 +21,10 @@ KILL: nothing reaches 1.3x.
 - `run_ctl.sh OUT SEED TIME INDIR [flags]`, `summ.py DIR...`. Build: `g++ -std=c++17 -O3 -march=native -o src/tw_acc src/tw_acc.cpp`.
 
 ## Results
-(in progress)
+Status at handback (7 Dec ~14:50): INCOMPLETE, no verdict. Only the stock seed-1 control run with --stat
+(`ctl/stock/`, started 14:46 via `run_ctl.sh ctl/stock 1 60 .../in20 --stat`, nohup, nice 15) had been started; no variant screened.
+- Smoke test (3 CPU-s, scored_0940 from 20 Nov, seed 1, one run each, noise only): stock 127->124, ccap 4 ->127, pfloor 0.002 ->125,
+  thr 2 + ret 1 ->127, pure lahc 1e5 h8 ->127, hybrid lahc ->125, rs 2e5 ->125, rs mode 1 ->123, tabu 5000 ->124. All flags run.
+- Stock --stat on that 3 s run: the walk's excess (cost - best) is mostly 4-8 in the first quarter, 2-3 in the second, 1-2 in the
+  last two; it is never at best in the last quarter (consistent with "freezes at +1/+2").
+- Next: `queue.sh` (lines "NAME SEED TIME INDIR flags" in queue.txt) for the seed-1 screen, then `summ.py ctl/*`, `statsumm.py ctl/stock 1`.
