@@ -1,0 +1,33 @@
+SUB_PATH = WORK_DIR / "submission.csv"
+with open(SUB_PATH, "w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f)
+    w.writerow(["id", "program"])
+    for pid in PUZZLE_ORDER:
+        w.writerow([pid, json.dumps(LIVE_PROGS[pid], separators=(",", ":"))])
+
+# Re-read from disk and verify every single row
+disk_total, max_ops, max_bytes, max_peak = 0, 0, 0, 0
+seen_ids = set()
+with open(SUB_PATH, newline="", encoding="utf-8") as f:
+    rd = csv.reader(f)
+    assert next(rd) == ["id", "program"]
+    for pid, raw in rd:
+        assert pid in PUZZLES and pid not in seen_ids
+        seen_ids.add(pid)
+        cb = len(raw.encode("utf-8"))
+        assert cb <= 131072
+        max_bytes = max(max_bytes, cb)
+        ok, reason, st = verify_program(PUZZLES[pid], json.loads(raw))
+        assert ok, f"{pid}: {reason}"
+        disk_total += st["length"]
+        max_ops = max(max_ops, st["length"])
+        max_peak = max(max_peak, st["peak_live"])
+
+assert len(seen_ids) == 1000
+sha = hashlib.sha256(SUB_PATH.read_bytes()).hexdigest()
+print(f"wrote {SUB_PATH} ({SUB_PATH.stat().st_size:,} bytes, sha256={sha[:16]}...)")
+print(f"verified: {len(seen_ids)}/1,000 puzzles | total={disk_total:,} ({disk_total - BASE_SCORE:+d} vs {BASE_SCORE:,}) | "
+      f"max_ops={max_ops} | max_peak={max_peak}/48 | max_cell={max_bytes:,}B")
+for pid in PUZZLE_ORDER:
+    if LIVE_STATS[pid]["length"] != BEST_STATS[pid]["length"]:
+        print(f"  changed: {pid}  {BEST_STATS[pid]['length']} -> {LIVE_STATS[pid]['length']} (peak {LIVE_STATS[pid]['peak_live']}/48)")

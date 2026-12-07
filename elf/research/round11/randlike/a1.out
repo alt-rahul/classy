@@ -1,0 +1,39 @@
+rand puzzles 459 improved 368 gain 1745
+gain size hist [(1, 61), (2, 42), (3, 43), (4, 38), (5, 47), (6, 33), (7, 36), (8, 33), (9, 11), (10, 13), (11, 2), (12, 5), (13, 2), (15, 1), (18, 1)]
+  pub:prvsiyan/own_finds.csv                                             puzzles 352 gain 1654
+  pub:ishankarnick/submission.csv                                        puzzles   7 gain   40
+  pub:viktorbarbarich/best_programs.csv                                  puzzles   4 gain   26
+  pub:sefacicek46/best_programs.csv                                      puzzles   2 gain   11
+  pub:alexchilton/rudolph_programs.csv                                   puzzles   1 gain    8
+  pub:goodpjw2008/our_programs.csv                                       puzzles   2 gain    6
+jaccard quartiles [0.077, 0.089, 0.099, 0.117, 0.127, 0.157, 0.193, 0.403, 0.626]
+gain 1-1: n 61  median jac 0.657  median removed 32 added 31
+gain 2-3: n 85  median jac 0.144  median removed 119 added 116
+gain 4-6: n 118  median jac 0.118  median removed 135 added 131
+gain 7-99: n 104  median jac 0.112  median removed 147 added 139
+peak old [(16, 2), (19, 1), (21, 4), (22, 1), (24, 1), (25, 2), (26, 1), (27, 1), (30, 1), (32, 1), (36, 1), (38, 1), (39, 2), (40, 1), (41, 1), (42, 9), (43, 7), (44, 12), (45, 26), (46, 30), (47, 39), (48, 224)]
+peak new [(14, 1), (15, 1), (17, 1), (18, 1), (19, 1), (20, 2), (22, 1), (24, 1), (25, 1), (26, 2), (27, 1), (28, 1), (30, 1), (32, 1), (33, 2), (34, 4), (35, 3), (36, 3), (37, 6), (38, 10), (39, 11), (40, 12), (41, 8), (42, 9), (43, 22), (44, 13), (45, 20), (46, 14), (47, 31), (48, 184)]
+peak all rand now [(12, 2), (13, 1), (14, 1), (15, 3), (17, 1), (18, 2), (19, 1), (20, 3), (22, 1), (24, 1), (25, 1), (26, 3), (27, 2), (28, 1), (29, 2), (30, 1), (32, 2), (33, 4), (34, 5), (35, 4), (36, 5), (37, 7), (38, 10), (39, 13), (40, 12), (41, 9), (42, 11), (43, 23), (44, 19), (45, 25), (46, 23), (47, 41), (48, 220)]
+unchanged rand: n 91 same set 91
+by family/digits:
+   ('independent', 6) n 8 improved 1 gain 1 len_now 320 (0.31%)
+   ('independent', 9) n 12 improved 11 gain 14 len_now 736 (1.87%)
+   ('independent', 12) n 88 improved 68 gain 291 len_now 13619 (2.09%)
+   ('independent', 15) n 74 improved 64 gain 301 len_now 15195 (1.94%)
+   ('independent', 18) n 60 improved 58 gain 357 len_now 14640 (2.38%)
+   ('mixed', 12) n 17 improved 14 gain 57 len_now 2303 (2.42%)
+   ('mixed', 13) n 11 improved 9 gain 44 len_now 1532 (2.79%)
+   ('mixed', 14) n 17 improved 15 gain 50 len_now 2470 (1.98%)
+   ('mixed', 15) n 26 improved 21 gain 113 len_now 4256 (2.59%)
+   ('mixed', 16) n 17 improved 13 gain 61 len_now 2657 (2.24%)
+   ('mixed', 17) n 13 improved 12 gain 70 len_now 2241 (3.03%)
+   ('mixed', 18) n 47 improved 35 gain 169 len_now 8911 (1.86%)
+   ('multiplicative', 16) n 1 improved 0 gain 0 len_now 92 (0.00%)
+   ('multiplicative', 17) n 1 improved 0 gain 0 len_now 94 (0.00%)
+   ('shared', 12) n 8 improved 7 gain 30 len_now 1096 (2.66%)
+   ('shared', 13) n 4 improved 3 gain 10 len_now 572 (1.72%)
+   ('shared', 14) n 3 improved 3 gain 9 len_now 422 (2.09%)
+   ('shared', 15) n 12 improved 8 gain 26 len_now 1858 (1.38%)
+   ('shared', 16) n 5 improved 3 gain 12 len_now 670 (1.76%)
+   ('shared', 17) n 4 improved 0 gain 0 len_now 578 (0.00%)
+   ('shared', 18) n 31 improved 23 gain 130 len_now 5591 (2.27%)

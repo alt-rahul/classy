@@ -1,0 +1,158 @@
+import csv, hashlib, json, os, subprocess, time
+from pathlib import Path
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+csv.field_size_limit(10**9)
+
+def verify_program(puzzle: dict, prog: list):
+    n_regs = puzzle["registers"]
+    limit = puzzle["value_limit"]
+    starts = puzzle["starting_values"]
+    targets = puzzle["targets"]
+    if not isinstance(prog, list) or len(prog) > 4096:
+        return False, "bad length", {}
+
+    regs = [None] * n_regs
+    tok = [None] * n_regs
+    for idx, val in enumerate(starts):
+        regs[idx] = val
+        tok[idx] = ("S", idx)
+
+    seen = set(starts)
+    reads = []
+    for step_idx, ins in enumerate(prog):
+        if not isinstance(ins, list) or len(ins) != 4:
+            return False, f"step {step_idx}: malformed", {}
+        op, i, j, d = ins
+        if not (0 <= i < n_regs and 0 <= j < n_regs and 0 <= d < n_regs):
+            return False, f"step {step_idx}: bad reg", {}
+        a, b = regs[i], regs[j]
+        if a is None or b is None:
+            return False, f"step {step_idx}: unread reg", {}
+        if op == "+":
+            r = a + b
+        elif op == "-":
+            if a <= b:
+                return False, f"step {step_idx}: non-positive sub", {}
+            r = a - b
+        elif op == "*":
+            r = a * b
+        elif op == "/":
+            if b == 0 or a % b != 0:
+                return False, f"step {step_idx}: non-exact div", {}
+            r = a // b
+        else:
+            return False, f"step {step_idx}: bad op", {}
+        if r <= 0 or r > limit:
+            return False, f"step {step_idx}: out of bounds", {}
+        td = ("O", step_idx)
+        reads.append((td, tok[i], tok[j]))
+        regs[d] = r
+        tok[d] = td
+        seen.add(r)
+
+    if any(t not in seen for t in targets):
+        return False, "missing target", {}
+
+    last = {}
+    for idx, (_, ta, tb) in enumerate(reads):
+        last[ta] = idx
+        last[tb] = idx
+    live = {("S", i) for i in range(len(starts)) if last.get(("S", i), -1) >= 0}
+    peak = len(live)
+    for idx, (td, ta, tb) in enumerate(reads):
+        if last.get(ta, -1) == idx:
+            live.discard(ta)
+        if last.get(tb, -1) == idx:
+            live.discard(tb)
+        live.add(td)
+        if len(live) > peak:
+            peak = len(live)
+        if last.get(td, -1) <= idx:
+            live.discard(td)
+
+    uniq = len(seen) - len(set(starts))
+    return True, "ok", {
+        "length": len(prog),
+        "unique_nodes": uniq,
+        "recompute_tax": len(prog) - uniq,
+        "peak_live": peak,
+    }
+
+# Quick sanity check on a toy puzzle
+_toy = {"starting_values": [3, 5], "targets": [16, 1], "value_limit": 100, "registers": 48}
+assert verify_program(_toy, [["+", 0, 1, 2], ["+", 2, 2, 2], ["/", 0, 0, 3]])[0]
+assert not verify_program(_toy, [["/", 1, 0, 2]])[0]
+assert not verify_program(_toy, [["-", 0, 1, 2]])[0]
+
+def discover_inputs():
+    k_in = Path("/kaggle/input")
+    if k_in.is_dir():
+        puz_path = sorted(k_in.rglob("puzzles.csv"))[0]
+        csvs = []
+        for p in sorted(k_in.rglob("*.csv")):
+            if p.name in ("puzzles.csv", "practice_puzzles.csv", "sample_submission.csv"):
+                continue
+            try:
+                with open(p, encoding="utf-8-sig") as f:
+                    if f.readline().strip() == "id,program":
+                        csvs.append(p)
+            except Exception:
+                pass
+        return puz_path, csvs
+    repo = Path.cwd()
+    while not (repo / "puzzles.csv").exists() and repo.parent != repo:
+        repo = repo.parent
+    return repo / "puzzles.csv", [
+        p for p in [
+            repo / "research/public_notebook/study/live125063/ozertuu/submission.csv",
+            repo / "research/public_notebook/study/live125063/goodpjw/submission.csv",
+            repo / "research/public_notebook/study/live125063/alex/submission.csv",
+        ] if p.exists()
+    ]
+
+PUZ_PATH, BASE_CSVS = discover_inputs()
+WORK_DIR = Path("/kaggle/working") if Path("/kaggle/working").is_dir() else Path.cwd()
+WORK_DIR.mkdir(parents=True, exist_ok=True)
+
+PUZZLES, PUZZLE_ORDER = {}, []
+with open(PUZ_PATH, newline="", encoding="utf-8-sig") as f:
+    for r in csv.DictReader(f):
+        pid = r["id"]
+        PUZZLE_ORDER.append(pid)
+        PUZZLES[pid] = {
+            "id": pid,
+            "starting_values": json.loads(r["starting_values"]),
+            "targets": json.loads(r["targets"]),
+            "value_limit": int(r["value_limit"]),
+            "registers": int(r["registers"]),
+        }
+
+t0 = time.perf_counter()
+BEST_PROGS, BEST_STATS = {}, {}
+for csv_path in BASE_CSVS:
+    tot, ok_n = 0, 0
+    with open(csv_path, newline="", encoding="utf-8-sig") as f:
+        for row in csv.DictReader(f):
+            pid = row["id"]
+            if pid not in PUZZLES:
+                continue
+            prog = json.loads(row["program"])
+            ok, _, st = verify_program(PUZZLES[pid], prog)
+            if not ok:
+                continue
+            ok_n += 1
+            tot += st["length"]
+            if pid not in BEST_PROGS or st["length"] < BEST_STATS[pid]["length"]:
+                BEST_PROGS[pid] = prog
+                BEST_STATS[pid] = st
+    if ok_n == 1000:
+        print(f"source: {csv_path.parent.name}/{csv_path.name:28s} -> {tot:,}")
+
+assert len(BEST_PROGS) == 1000
+BASE_SCORE = sum(BEST_STATS[pid]["length"] for pid in PUZZLE_ORDER)
+print(f"baseline: {BASE_SCORE:,} instructions across 1,000 puzzles ({time.perf_counter() - t0:.2f}s)")
+print(f"peak == 48: {sum(s['peak_live'] == 48 for s in BEST_STATS.values())} puzzles | "
+      f"recompute tax > 0: {[pid for pid, s in BEST_STATS.items() if s['recompute_tax'] > 0]}")

@@ -1,0 +1,11 @@
+suyongan programs 1000 total 125303
+30 Nov dump events 298 gain 1210 : identical program to the suyongan file 296 , identical value set 296
+all events identical to suyongan file: 331 gain 1261 credited: [('alexchilton', 302), ('goodpjw2008', 16), ('vibekaggler', 8), ('b05204047elias', 5)]
+frontier version before release: v428 total 126566
+  class rand  puzzles 459  suyongan shorter on 298 by 1208  (step hist [(1, 63), (2, 49), (3, 29), (4, 44), (5, 31), (6, 82)])
+  class pure  puzzles 418  suyongan shorter on  47 by   55  (step hist [(1, 40), (2, 6), (3, 1)])
+  class small puzzles 123  suyongan shorter on   0 by    0  (step hist [])
+random-like events excluding the suyongan release: 345 gain 556 step hist [(1, 247), (2, 45), (3, 18), (4, 22), (5, 13)] median jac 0.653
+  per day: [('11-27', 8), ('11-28', 222), ('11-29', 112), ('11-30', 27), ('12-01', 7), ('12-02', 22), ('12-03', 3), ('12-04', 12), ('12-05', 57), ('12-06', 60), ('12-07', 26)]
+  1-7 Dec (6.46 days): events 142 gain 187 = 28.9 per day; step1 share 0.81; median jac 0.655; credited [('goodpjw2008', 77), ('alexchilton', 41), ('firefir', 12), ('johntaylorai', 5), ('hillsidecollective', 4), ('zhurunda', 2)]
+  1-7 Dec events on puzzles the release had changed: 101 of 142 (release puzzles are 331 of 459 random-like)

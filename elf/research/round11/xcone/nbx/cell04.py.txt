@@ -1,0 +1,91 @@
+rows = []
+for pid in PUZZLE_ORDER:
+    pz, st = PUZZLES[pid], BEST_STATS[pid]
+    tv = pz["targets"]
+    maxB = max(t.bit_length() for t in tv)
+    minB = min(t.bit_length() for t in tv)
+    sumB = sum(t.bit_length() for t in tv)
+    bkt = 40 if maxB <= 44 else (50 if maxB <= 54 else 60)
+    top2 = sum(1 for t in tv if t.bit_length() >= maxB - 1) / len(tv)
+    is_rand = (top2 >= 0.65 and minB >= bkt - 8)
+    fam = f"{bkt}b {'dense-random' if is_rand else 'structured'}"
+    rows.append(dict(pid=pid, S=len(pz["starting_values"]), T=len(tv), L=st["length"],
+                     peak=st["peak_live"], bkt=bkt, is_rand=is_rand, sumB=sumB, fam=fam))
+df = pd.DataFrame(rows)
+
+ols_parts, ols_info = [], {}
+for bkt in (40, 50, 60):
+    sub = df[(df["bkt"] == bkt) & (df["is_rand"])].copy()
+    X = np.column_stack([np.ones(len(sub)), sub["T"], sub["S"], sub["sumB"] - bkt * sub["T"]])
+    y = sub["L"].to_numpy(float)
+    w, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
+    sub["exc"] = y - X @ w
+    ols_info[bkt] = (bkt / w[1], len(sub))
+    ols_parts.append(sub)
+df_ols = pd.concat(ols_parts, ignore_index=True)
+
+# Select all dense-random puzzles with residual >= +2.0 ops for the live C++ pass
+CAND_IDS = df_ols[df_ols["exc"] >= 2.0].sort_values("exc", ascending=False)["pid"].tolist()
+print(f"OLS candidates with residual >= +2.0 ops: {len(CAND_IDS)} puzzles (includes scored_0799: {'scored_0799' in CAND_IDS})")
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 4.3), dpi=150, facecolor="white",
+                               gridspec_kw={"width_ratios": [1.1, 1.0], "wspace": 0.30})
+for ax in (ax1, ax2):
+    ax.set_facecolor("white")
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+
+rng = np.random.default_rng(7)
+ax1.axhline(0.0, color="#999999", lw=0.8, ls=":")
+ax1.axhline(2.0, color="#444444", lw=0.9, ls="--")
+ax1.text(2.38, 2.15, "scan cutoff (+2.0)", ha="right", fontsize=8, color="#333333")
+
+for i, bkt in enumerate((40, 50, 60)):
+    sub = df_ols[df_ols["bkt"] == bkt]
+    xj = i + rng.uniform(-0.18, 0.18, size=len(sub))
+    ax1.scatter(xj, sub["exc"], s=16, color="#999999", alpha=0.55, edgecolors="none")
+    bpo, n_sub = ols_info[bkt]
+    ax1.text(i, -5.2, f"{bkt}b (n={n_sub})\n{bpo:.2f} bits/op", ha="center", va="top", fontsize=8.2, color="#333333")
+
+r799 = df_ols[df_ols["pid"] == "scored_0799"].iloc[0]
+r774 = df_ols[df_ols["pid"] == "scored_0774"].iloc[0]
+ax1.scatter([1.0], [r799["exc"]], s=55, color="#111111", zorder=5)
+ax1.annotate(f"scored_0799 ({r799['exc']:+.2f})", xy=(1.0, r799["exc"]), xytext=(0.22, 3.65),
+             fontsize=8.3, color="#111111",
+             arrowprops=dict(arrowstyle="->", color="#111111", lw=0.9))
+ax1.scatter([2.0], [r774["exc"]], s=55, facecolors="white", edgecolors="#111111", lw=1.4, zorder=5)
+ax1.annotate(f"scored_0774 ({r774['exc']:+.2f})", xy=(2.0, r774["exc"]), xytext=(0.98, -3.55),
+             fontsize=8.3, color="#111111",
+             arrowprops=dict(arrowstyle="->", color="#111111", lw=0.9))
+
+ax1.set_xlim(-0.45, 2.45)
+ax1.set_ylim(-4.9, 4.9)
+ax1.set_xticks([])
+ax1.set_ylabel("L - OLS prediction (ops)", fontsize=9)
+ax1.set_title("OLS residuals on dense-random puzzles (n = 215)", loc="left", fontsize=10)
+ax1.yaxis.grid(True, color="#e8e8e8", lw=0.6)
+ax1.set_axisbelow(True)
+
+fam_order = ["40b structured", "50b structured", "40b dense-random",
+             "60b structured", "50b dense-random", "60b dense-random"]
+fam_stats = [(f, 100.0 * (df[df["fam"] == f]["peak"] == 48).mean(),
+              int((df[df["fam"] == f]["peak"] == 48).sum()), int((df["fam"] == f).sum()))
+             for f in fam_order]
+
+y_pos = np.arange(len(fam_stats))
+colors = ["#222222" if "60b dense" in f else ("#555555" if "50b dense" in f else "#bbbbbb") for f, _, _, _ in fam_stats]
+ax2.barh(y_pos, [p for _, p, _, _ in fam_stats], height=0.58, color=colors)
+for idx, (f, pct, cnt, tot) in enumerate(fam_stats):
+    ax2.text(pct + 2.0, idx, f"{pct:.1f}% ({cnt}/{tot})", va="center", fontsize=8.3, color="#222222")
+ax2.set_yticks(y_pos)
+ax2.set_yticklabels([f for f, _, _, _ in fam_stats], fontsize=8.5)
+ax2.set_xlim(0, 134)
+ax2.set_xticks([0, 20, 40, 60, 80, 100])
+ax2.set_xlabel("% of puzzles with peak_live == 48", fontsize=9)
+ax2.set_title("Share of puzzles pinned at 48 registers (n = 1,000)", loc="left", fontsize=10)
+ax2.xaxis.grid(True, color="#e8e8e8", lw=0.6)
+ax2.set_axisbelow(True)
+
+plt.subplots_adjust(left=0.07, right=0.98, top=0.89, bottom=0.17)
+fig.savefig(WORK_DIR / "fig1_slack_and_regwall.png", dpi=150, facecolor="white")
+plt.show()

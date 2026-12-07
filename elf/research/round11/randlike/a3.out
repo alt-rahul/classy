@@ -1,0 +1,40 @@
+events 676
+Jaccard new vs immediate predecessor   quartiles [0.121, 0.393, 0.684]
+max Jaccard new vs any earlier public   quartiles [0.121, 0.399, 0.683]
+max Jaccard new vs any longer set we hold quartiles [0.114, 0.171, 0.532]  (held before the event: [0.113, 0.167, 0.52] )
+earlier sets per event: public median 2.0 held median 6.0
+
+all: events 676 gain 1817
+  jac to predecessor median 0.393 | max jac to any earlier public 0.399 | to any set we held before 0.167
+  share of new values present in ANY earlier program (union): median 0.602 ; in the single closest: 0.579 ; novel values per event median 55
+  events with <=2 values missing from the closest earlier set (same/near set, i.e. schedule or local win): 0 (gain 0); fully covered by union of earlier sets (pure recombination possible): 0 (gain 0)
+  near (values missing from closest earlier set) quartiles [31.0, 58.5, 131.0]  held-close (jho>=0.6): 141 events  jho>=0.9: 3
+  dup instructions (len - distinct values): old programs with any 2, new 2
+
+alexchilton 30 Nov dump: events 298 gain 1210
+  jac to predecessor median 0.118 | max jac to any earlier public 0.118 | to any set we held before 0.120
+  share of new values present in ANY earlier program (union): median 0.241 ; in the single closest: 0.227 ; novel values per event median 128
+  events with <=2 values missing from the closest earlier set (same/near set, i.e. schedule or local win): 0 (gain 0); fully covered by union of earlier sets (pure recombination possible): 0 (gain 0)
+  near (values missing from closest earlier set) quartiles [103.0, 132.0, 172.0]  held-close (jho>=0.6): 16 events  jho>=0.9: 0
+  dup instructions (len - distinct values): old programs with any 1, new 1
+
+goodpjw2008: events 196 gain 356
+  jac to predecessor median 0.535 | max jac to any earlier public 0.534 | to any set we held before 0.205
+  share of new values present in ANY earlier program (union): median 0.731 ; in the single closest: 0.701 ; novel values per event median 39
+  events with <=2 values missing from the closest earlier set (same/near set, i.e. schedule or local win): 0 (gain 0); fully covered by union of earlier sets (pure recombination possible): 0 (gain 0)
+  near (values missing from closest earlier set) quartiles [29.25, 41.0, 78.75]  held-close (jho>=0.6): 37 events  jho>=0.9: 1
+  dup instructions (len - distinct values): old programs with any 1, new 1
+
+others: events 105 gain 131
+  jac to predecessor median 0.718 | max jac to any earlier public 0.718 | to any set we held before 0.688
+  share of new values present in ANY earlier program (union): median 0.846 ; in the single closest: 0.838 ; novel values per event median 26
+  events with <=2 values missing from the closest earlier set (same/near set, i.e. schedule or local win): 0 (gain 0); fully covered by union of earlier sets (pure recombination possible): 0 (gain 0)
+  near (values missing from closest earlier set) quartiles [22.5, 29.0, 38.0]  held-close (jho>=0.6): 68 events  jho>=0.9: 2
+  dup instructions (len - distinct values): old programs with any 0, new 0
+
+after 1 Dec: events 142 gain 187
+  jac to predecessor median 0.655 | max jac to any earlier public 0.656 | to any set we held before 0.141
+  share of new values present in ANY earlier program (union): median 0.815 ; in the single closest: 0.795 ; novel values per event median 31
+  events with <=2 values missing from the closest earlier set (same/near set, i.e. schedule or local win): 0 (gain 0); fully covered by union of earlier sets (pure recombination possible): 0 (gain 0)
+  near (values missing from closest earlier set) quartiles [26.0, 33.0, 45.5]  held-close (jho>=0.6): 18 events  jho>=0.9: 1
+  dup instructions (len - distinct values): old programs with any 0, new 0

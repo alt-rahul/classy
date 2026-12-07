@@ -1,0 +1,41 @@
+T5_BIN = WORK_DIR / ("t5_sva_demo.exe" if os.name == "nt" else "t5_sva_demo")
+compile_cpp(WORK_DIR / "t5_sva_demo.cpp", T5_BIN)
+
+pz774 = PUZZLES["scored_0774"]
+vik_starts = VIKTOR_0774["start"]
+seen_s, vik_vals = set(vik_starts), []
+for step in VIKTOR_0774["steps"]:
+    if step[0] not in seen_s:
+        seen_s.add(step[0])
+        vik_vals.append(step[0])
+
+SEED_TXT = WORK_DIR / "viktor_0774_seed.txt"
+with open(SEED_TXT, "w", encoding="utf-8") as f:
+    f.write(f"scored_0774 {pz774['value_limit']} {len(vik_starts)}\n")
+    f.write(" ".join(map(str, vik_starts)) + "\n")
+    f.write(f"{len(pz774['targets'])}\n" + " ".join(map(str, pz774["targets"])) + "\n")
+    f.write(f"{len(vik_vals)}\n" + " ".join(map(str, vik_vals)) + "\n")
+
+res_sva = subprocess.run(
+    [str(T5_BIN), "--in", str(SEED_TXT), "--secs", "4", "--spare", "16",
+     "--threads", str(N_THREADS), "--seed", "42"],
+    capture_output=True, text=True, check=True
+)
+print(res_sva.stdout.strip())
+
+# Replay and verify the 258-step 48-register program for scored_0774
+ok774, reason774, st774 = verify_program(pz774, SCORED_0774_258)
+assert ok774 and st774["length"] == 258 and st774["peak_live"] <= 48 and st774["recompute_tax"] == 0, reason774
+
+win_vset = set(replay_map(pz774, SCORED_0774_258).keys()) - set(pz774["starting_values"])
+vik_vset = set(vik_vals)
+jacc = len(vik_vset & win_vset) / len(vik_vset | win_vset)
+
+old_774 = LIVE_STATS["scored_0774"]["length"]
+LIVE_PROGS["scored_0774"] = SCORED_0774_258
+LIVE_STATS["scored_0774"] = st774
+FINAL_SCORE = sum(LIVE_STATS[pid]["length"] for pid in PUZZLE_ORDER)
+
+print(f"\nscored_0774 verified: {old_774} -> {st774['length']} (peak={st774['peak_live']}/48, remats={st774['recompute_tax']})")
+print(f"overlap with Viktor's 258-step set: {len(vik_vset & win_vset)}/258 shared, {len(win_vset - vik_vset)} swapped (Jaccard={jacc:.3f})")
+print(f"total score: {AFTER_CASCADE:,} -> {FINAL_SCORE:,} ({FINAL_SCORE - BASE_SCORE:+d} vs baseline {BASE_SCORE:,})")

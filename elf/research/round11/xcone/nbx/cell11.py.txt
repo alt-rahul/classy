@@ -1,0 +1,57 @@
+def live_curve(starts, steps):
+    last = {}
+    for idx, (_, _, a, b) in enumerate(steps):
+        last[a] = last[b] = idx
+    live = {s for s in starts if last.get(s, -1) >= 0}
+    out = []
+    for idx, (val, _, a, b) in enumerate(steps):
+        if last.get(a, -1) == idx:
+            live.discard(a)
+        if last.get(b, -1) == idx:
+            live.discard(b)
+        live.add(val)
+        out.append(len(live))
+        if last.get(val, -1) <= idx:
+            live.discard(val)
+    return np.array(out)
+
+def live_curve_from_prog(pz, prog):
+    regs = [None] * pz["registers"]
+    for i, v in enumerate(pz["starting_values"]):
+        regs[i] = v
+    steps = []
+    for op, a, b, d in prog:
+        va, vb = regs[a], regs[b]
+        vc = va + vb if op == "+" else va - vb if op == "-" else va * vb if op == "*" else va // vb
+        regs[d] = vc
+        steps.append((vc, op, va, vb))
+    return live_curve(set(pz["starting_values"]), steps)
+
+c_vik = live_curve(set(VIKTOR_0774["start"]), VIKTOR_0774["steps"])
+c_new = live_curve_from_prog(PUZZLES["scored_0774"], SCORED_0774_258)
+xs = np.arange(1, len(c_new) + 1)
+
+fig, ax = plt.subplots(figsize=(11.5, 3.7), dpi=150, facecolor="white")
+ax.set_facecolor("white")
+ax.spines["top"].set_visible(False)
+ax.spines["right"].set_visible(False)
+
+ax.axhline(48, color="#666666", lw=0.9, ls=":")
+ax.text(3, 48.6, "48-register limit", fontsize=8.3, color="#444444")
+
+ax.plot(xs, c_vik, color="#888888", lw=1.4, ls="--", label="Viktor's 258-step DAG (peak 49, 23 steps > 48)")
+ax.fill_between(xs, 48, np.maximum(c_vik, 48), color="#bbbbbb", alpha=0.5)
+ax.plot(xs, c_new, color="#111111", lw=1.7, label="Isomorphic 258-step basin (peak 48, Jaccard 0.836)")
+
+ax.set_xlim(1, 260)
+ax.set_ylim(0, 52.5)
+ax.set_xlabel("instruction step", fontsize=9)
+ax.set_ylabel("live values", fontsize=9)
+ax.set_title("scored_0774: live value count across 258 steps", loc="left", fontsize=10)
+ax.yaxis.grid(True, color="#e8e8e8", lw=0.6)
+ax.set_axisbelow(True)
+ax.legend(frameon=False, loc="lower center", fontsize=8.5)
+
+plt.subplots_adjust(left=0.06, right=0.98, top=0.88, bottom=0.16)
+fig.savefig(WORK_DIR / "fig2_scored_0774_live.png", dpi=150, facecolor="white")
+plt.show()

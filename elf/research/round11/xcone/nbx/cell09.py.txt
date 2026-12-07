@@ -1,0 +1,588 @@
+# Write t5_sva_demo.cpp and Viktor's public scored_0774 258-step seed
+T5_SVA_SRC = r"""// t5_sva_demo.cpp
+// Self-contained C++17/20 Live Demo: Theorem-5 Bit-Parallel Knaster-Tarski
+// Spare-Value Annealing + P1-MITM Private-Cone Basin Hopper (Santa 2026).
+//
+// Key Idea (after Ross Wade's Theorem 5 & Viktor Barbarich's 48-Reg Challenge):
+//   Viktor Barbarich's public 258-step DAG for `scored_0774` is stuck at
+//   peak_live = 49 registers across every pure scheduling order.
+//   To break the 48-register wall WITHOUT sacrificing length 258, we hop across
+//   isomorphic 258-step value-set basins:
+//     1. Swell |V| by injecting cross-linked values from P1(V) up to |V| + spare.
+//     2. Apply private-cone destroy + b<=2 P1-MITM rebuilds inside the hot superset.
+//     3. Evaluate exact acyclic removability rho(v) of ALL N <= 384 nodes at once
+//        via 384-bit Knaster-Tarski fixed-point iteration (Ross Wade Theorem 5):
+//          bit j of rho[u] == 1  <=>  u stays derivable when node j is removed.
+//     4. Collapse back to minimal |V| <= 258 via randomized Theorem-5 drops,
+//        accumulating a diverse basin bank (low Jaccard overlap) for 48-reg packing.
+//
+// Build: g++ -O3 -std=c++20 -fopenmp t5_sva_demo.cpp -o t5_sva_demo
+
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstdint>
+#include <cstring>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <mutex>
+#include <string>
+#include <unordered_set>
+#include <vector>
+#include <omp.h>
+
+using namespace std;
+using u64 = uint64_t;
+using u128 = unsigned __int128;
+
+static constexpr int MAXN = 384;
+
+static inline double nowSec() {
+    using namespace chrono;
+    return duration<double>(steady_clock::now().time_since_epoch()).count();
+}
+static inline u64 mix64(u64 x) {
+    x ^= x >> 30; x *= 0xbf58476d1ce4e5b9ULL;
+    x ^= x >> 27; x *= 0x94d049bb133111ebULL;
+    return x ^ (x >> 31);
+}
+static inline int bitlen64(u64 v) { return v ? (64 - __builtin_clzll(v)) : 0; }
+
+struct Rng {
+    u64 s;
+    explicit Rng(u64 seed = 0x9e3779b97f4a7c15ULL) : s(seed ? seed : 0x9e3779b97f4a7c15ULL) {}
+    inline u64 next() { return mix64(s += 0x9e3779b97f4a7c15ULL); }
+    inline int ri(int n) { return (int)(next() % (u64)n); }
+};
+
+struct Bits384 {
+    u64 w[6];
+    inline void clear() { memset(w, 0, sizeof w); }
+    inline void setAll(int m) {
+        for (int i = 0; i < 6; i++) {
+            int rem = m - i * 64;
+            w[i] = (rem >= 64) ? ~0ULL : (rem > 0 ? ((1ULL << rem) - 1ULL) : 0ULL);
+        }
+    }
+    inline void clrBit(int b) { w[b >> 6] &= ~(1ULL << (b & 63)); }
+    inline bool getBit(int b) const { return (w[b >> 6] >> (b & 63)) & 1ULL; }
+    inline int popcnt() const {
+        int c = 0; for (int i = 0; i < 6; i++) c += __builtin_popcountll(w[i]); return c;
+    }
+};
+
+struct FlatSet64 {
+    vector<u64> tab; vector<int> used; u64 mask = 0;
+    void init(int bits = 18) { size_t sz = 1ULL << bits; tab.assign(sz, 0ULL); used.reserve(sz / 3); mask = sz - 1; }
+    void clear() { for (int i : used) tab[i] = 0ULL; used.clear(); }
+    inline bool insert(u64 k) {
+        if (!k || used.size() * 3 >= tab.size() * 2) return false;
+        size_t p = mix64(k) & mask;
+        while (tab[p]) { if (tab[p] == k) return false; p = (p + 1) & mask; }
+        tab[p] = k; used.push_back((int)p); return true;
+    }
+    inline bool has(u64 k) const {
+        if (!k) return false;
+        size_t p = mix64(k) & mask;
+        while (tab[p]) { if (tab[p] == k) return true; p = (p + 1) & mask; }
+        return false;
+    }
+};
+
+struct OpenMap64 {
+    vector<u64> key; vector<int> val, used; u64 mask = 0;
+    void init(int bits = 11) { size_t sz = 1ULL << bits; key.assign(sz, 0ULL); val.assign(sz, -1); used.clear(); mask = sz - 1; }
+    void clear() { for (int i : used) key[i] = 0ULL; used.clear(); }
+    inline int find(u64 k) const {
+        if (!k) return -1;
+        size_t p = mix64(k) & mask;
+        while (key[p]) { if (key[p] == k) return val[p]; p = (p + 1) & mask; }
+        return -1;
+    }
+    inline bool insert(u64 k, int v) {
+        if (!k) return false;
+        size_t p = mix64(k) & mask;
+        while (key[p]) { if (key[p] == k) return false; p = (p + 1) & mask; }
+        key[p] = k; val[p] = v; used.push_back((int)p); return true;
+    }
+};
+
+struct Triple { int16_t a, b, c; };
+
+struct SVAState {
+    u64 L = 0; int k = 0, N = 0;
+    vector<u64> vals, startsOrig, targetsOrig;
+    vector<uint8_t> isT; unordered_set<u64> tset;
+    OpenMap64 vmap;
+    vector<Triple> trips; vector<vector<int>> inc;
+    Bits384 rho[MAXN], remMask;
+    int nRemovable = 0;
+
+    void init(u64 limit, const vector<u64>& starts, const vector<u64>& targets, const vector<u64>& nonSeeds) {
+        L = limit; startsOrig = starts; targetsOrig = targets;
+        tset.clear(); tset.insert(targets.begin(), targets.end());
+        vmap.init(11); vals.clear(); isT.clear();
+        for (u64 s : starts) if (vmap.find(s) < 0) { vmap.insert(s, (int)vals.size()); vals.push_back(s); isT.push_back(tset.count(s) ? 1 : 0); }
+        k = (int)vals.size();
+        for (u64 v : nonSeeds) if (v >= 1 && v <= L && vmap.find(v) < 0 && (int)vals.size() < MAXN) {
+            vmap.insert(v, (int)vals.size()); vals.push_back(v); isT.push_back(tset.count(v) ? 1 : 0);
+        }
+        N = (int)vals.size();
+        rebuildTriples();
+    }
+    inline int cost() const { return N - k; }
+
+    void rebuildTriples() {
+        trips.clear(); inc.assign(N, {});
+        for (int i = 0; i < N; i++) {
+            u64 a = vals[i];
+            for (int j = i; j < N; j++) {
+                u64 b = vals[j];
+                if (b <= L - a) {
+                    int ci = vmap.find(a + b);
+                    if (ci >= 0 && ci != i && ci != j) {
+                        int tid = (int)trips.size(); trips.push_back({(int16_t)i, (int16_t)j, (int16_t)ci});
+                        inc[i].push_back(tid); if (j != i) inc[j].push_back(tid); inc[ci].push_back(tid);
+                    }
+                }
+                if (a > 1ULL && b > 1ULL && (u128)a * b <= (u128)L) {
+                    int ci = vmap.find(a * b);
+                    if (ci >= 0 && ci != i && ci != j) {
+                        int tid = (int)trips.size(); trips.push_back({(int16_t)i, (int16_t)j, (int16_t)ci});
+                        inc[i].push_back(tid); if (j != i) inc[j].push_back(tid); inc[ci].push_back(tid);
+                    }
+                }
+            }
+        }
+    }
+
+    bool addVal(u64 v) {
+        if (v < 1 || v > L || N >= MAXN || vmap.find(v) >= 0) return false;
+        int u = N++; vals.push_back(v); isT.push_back(tset.count(v) ? 1 : 0);
+        vmap.insert(v, u); inc.emplace_back();
+        auto link = [&](int a, int b, int c) {
+            int tid = (int)trips.size(); trips.push_back({(int16_t)a, (int16_t)b, (int16_t)c});
+            inc[a].push_back(tid); if (b != a) inc[b].push_back(tid); inc[c].push_back(tid);
+        };
+        for (int i = 0; i < u; i++) {
+            u64 a = vals[i];
+            if (a < v) { u64 b = v - a; if (b >= a) { int bi = vmap.find(b); if (bi >= 0 && bi < u && (bi > i || (bi == i && a + a == v))) link(i, bi, u); } }
+            if (v <= L - a) { int ci = vmap.find(a + v); if (ci >= 0 && ci < u && ci != i) link(i, u, ci); }
+            if (a > 1ULL && v % a == 0ULL) { u64 b = v / a; if (b >= a) { int bi = vmap.find(b); if (bi >= 0 && bi < u && (bi > i || (bi == i && a * a == v))) link(i, bi, u); } }
+            if (a > 1ULL && v > 1ULL && (u128)a * v <= (u128)L) { int ci = vmap.find(a * v); if (ci >= 0 && ci < u && ci != i) link(i, u, ci); }
+        }
+        if (v <= L - v) { int ci = vmap.find(v + v); if (ci >= 0 && ci < u) link(u, u, ci); }
+        if (v > 1ULL && (u128)v * v <= (u128)L) { int ci = vmap.find(v * v); if (ci >= 0 && ci < u) link(u, u, ci); }
+        return true;
+    }
+
+    void removeNode(int u) {
+        if (u < k || u >= N) return;
+        int last = N - 1;
+        vals[u] = vals[last]; isT[u] = isT[last];
+        vals.pop_back(); isT.pop_back(); N--;
+        vmap.clear(); for (int i = 0; i < N; i++) vmap.insert(vals[i], i);
+        rebuildTriples();
+    }
+
+    // Theorem 5 (Ross Wade): Exact Bit-Parallel Knaster-Tarski Fixed Point for ALL N nodes at once!
+    void computeRho() {
+        int m = N - k;
+        Bits384 allOnes; allOnes.setAll(m);
+        uint8_t inQ[MAXN]; memset(inQ, 0, N);
+        int q[MAXN * 4], qh = 0, qt = 0;
+        auto pushQ = [&](int x) { if (!inQ[x]) { inQ[x] = 1; q[qt++] = x; if (qt == MAXN * 4) qt = 0; } };
+        for (int i = 0; i < k; i++) { rho[i] = allOnes; pushQ(i); }
+        for (int i = k; i < N; i++) {
+            if (vals[i] == 1ULL && k > 0) { rho[i] = allOnes; rho[i].clrBit(i - k); pushQ(i); }
+            else rho[i].clear();
+        }
+        auto prop = [&](int dst, int s1, int s2) {
+            if (dst < k) return;
+            int bd = dst - k; u64 ch = 0;
+            for (int wi = 0; wi < 6; wi++) {
+                u64 nw = rho[s1].w[wi] & rho[s2].w[wi];
+                if (wi == (bd >> 6)) nw &= ~(1ULL << (bd & 63));
+                u64 diff = nw & ~rho[dst].w[wi];
+                if (diff) { rho[dst].w[wi] |= diff; ch |= diff; }
+            }
+            if (ch) pushQ(dst);
+        };
+        while (qh != qt) {
+            int x = q[qh++]; if (qh == MAXN * 4) qh = 0; inQ[x] = 0;
+            for (int tid : inc[x]) {
+                const auto& tr = trips[tid]; int a = tr.a, b = tr.b, c = tr.c;
+                if (a == b) { if (x == a) prop(c, a, a); }
+                else if (x == a) { prop(c, a, b); prop(b, c, a); }
+                else if (x == b) { prop(c, a, b); prop(a, c, b); }
+                else { prop(a, c, b); prop(b, c, a); }
+            }
+        }
+        remMask = allOnes;
+        for (int u = k; u < N; u++) {
+            int bu = u - k;
+            for (int wi = 0; wi < 6; wi++) {
+                u64 ru = rho[u].w[wi];
+                if (wi == (bu >> 6)) ru |= (1ULL << (bu & 63));
+                remMask.w[wi] &= ru;
+            }
+        }
+        for (int u = k; u < N; u++) if (isT[u]) remMask.clrBit(u - k);
+        nRemovable = remMask.popcnt();
+    }
+
+    bool verifyClosure() const {
+        uint8_t done[MAXN]; memset(done, 0, N);
+        for (int i = 0; i < k; i++) done[i] = 1;
+        int rem = N - k;
+        while (rem > 0) {
+            bool prog = false;
+            for (int u = k; u < N; u++) {
+                if (done[u]) continue;
+                bool ok = (vals[u] == 1ULL && k > 0);
+                if (!ok) for (int tid : inc[u]) {
+                    const auto& tr = trips[tid];
+                    if (tr.a == tr.b) { if (tr.c == u && done[tr.a]) { ok = true; break; } }
+                    else {
+                        int o1, o2;
+                        if (tr.a == u) { o1 = tr.b; o2 = tr.c; }
+                        else if (tr.b == u) { o1 = tr.a; o2 = tr.c; }
+                        else { o1 = tr.a; o2 = tr.b; }
+                        if (done[o1] && done[o2]) { ok = true; break; }
+                    }
+                }
+                if (ok) { done[u] = 1; rem--; prog = true; }
+            }
+            if (!prog) return false;
+        }
+        return true;
+    }
+
+    vector<u64> nonSeedVals() const { return vector<u64>(vals.begin() + k, vals.end()); }
+};
+
+static double jaccard(vector<u64> a, vector<u64> b) {
+    sort(a.begin(), a.end()); sort(b.begin(), b.end());
+    size_t i = 0, j = 0, inter = 0;
+    while (i < a.size() && j < b.size()) {
+        if (a[i] == b[j]) { inter++; i++; j++; }
+        else if (a[i] < b[j]) i++; else j++;
+    }
+    size_t uni = a.size() + b.size() - inter;
+    return uni ? (double)inter / (double)uni : 1.0;
+}
+static u64 setSig(vector<u64> v) {
+    sort(v.begin(), v.end()); u64 h = 0x9e3779b97f4a7c15ULL;
+    for (u64 x : v) h = mix64(h ^ x); return h;
+}
+
+static void buildP1(const SVAState& S, FlatSet64& P1) {
+    P1.clear(); u64 L = S.L; int N = S.N;
+    if (S.k > 0 && S.vmap.find(1ULL) < 0) P1.insert(1ULL);
+    for (int i = 0; i < N; i++) {
+        u64 a = S.vals[i];
+        for (int j = i; j < N; j++) {
+            u64 b = S.vals[j]; u64 hi = max(a, b), lo = min(a, b);
+            if (hi <= L - lo && S.vmap.find(hi + lo) < 0) P1.insert(hi + lo);
+            if (hi > lo && S.vmap.find(hi - lo) < 0) P1.insert(hi - lo);
+            if (lo > 1ULL && (u128)hi * lo <= (u128)L && S.vmap.find(hi * lo) < 0) P1.insert(hi * lo);
+            if (lo > 1ULL && hi % lo == 0ULL && S.vmap.find(hi / lo) < 0) P1.insert(hi / lo);
+        }
+    }
+}
+
+static bool injectUsefulP1(SVAState& S, const FlatSet64& P1, Rng& rng) {
+    if (S.N >= MAXN - 2) return false;
+    u64 L = S.L;
+    for (int tr = 0; tr < 48; tr++) {
+        int u = S.k + rng.ri(S.N - S.k);
+        int ci = rng.ri(S.N); if (ci == u) continue;
+        u64 U = S.vals[u], C = S.vals[ci], cand[6]; int nc = 0;
+        if (U > C) cand[nc++] = U - C;
+        if (C > U) cand[nc++] = C - U;
+        if (U <= L - C) cand[nc++] = U + C;
+        if (C > 1ULL && U % C == 0ULL) cand[nc++] = U / C;
+        if (U > 1ULL && C > U && C % U == 0ULL) cand[nc++] = C / U;
+        if (C > 1ULL && (u128)U * C <= (u128)L) cand[nc++] = U * C;
+        int off = rng.ri(max(1, nc));
+        for (int q = 0; q < nc; q++) {
+            u64 w = cand[(off + q) % nc];
+            if (w >= 1 && w <= L && S.vmap.find(w) < 0 && P1.has(w)) return S.addVal(w);
+        }
+    }
+    return false;
+}
+
+static bool dropOneRemovable(SVAState& S, Rng& rng, int biasMode) {
+    S.computeRho();
+    if (S.nRemovable == 0) return false;
+    int cands[MAXN], nc = 0, m = S.N - S.k;
+    for (int i = 0; i < m; i++) if (S.remMask.getBit(i)) cands[nc++] = S.k + i;
+    if (!nc) return false;
+    int pick = cands[rng.ri(nc)];
+    if (biasMode == 1 && nc > 1) {
+        int bestDeg = (int)S.inc[pick].size();
+        for (int t = 0; t < min(4, nc); t++) {
+            int c = cands[rng.ri(nc)];
+            if ((int)S.inc[c].size() < bestDeg) { bestDeg = (int)S.inc[c].size(); pick = c; }
+        }
+    } else if (biasMode == 2 && nc > 1) {
+        int bestB = bitlen64(S.vals[pick]);
+        for (int t = 0; t < min(4, nc); t++) {
+            int c = cands[rng.ri(nc)];
+            if (bitlen64(S.vals[c]) > bestB) { bestB = bitlen64(S.vals[c]); pick = c; }
+        }
+    }
+    S.removeNode(pick);
+    return true;
+}
+
+// Private-cone destroy + b<=2 P1-MITM rebuild inside the heated spare-value superset
+static bool coneRebuildMove(SVAState& S, Rng& rng, int curBudget, int baseBest) {
+    int m = S.N - S.k; if (m < 8) return false;
+    int pa[MAXN], pb[MAXN], ord[MAXN], osz = 0;
+    uint8_t done[MAXN]; memset(done, 0, S.N);
+    for (int i = 0; i < S.k; i++) done[i] = 1;
+    while (osz < m) {
+        bool prog = false;
+        for (int u = S.k; u < S.N; u++) {
+            if (done[u]) continue;
+            if (S.vals[u] == 1ULL && S.k > 0) { done[u] = 1; pa[u] = pb[u] = 0; ord[osz++] = u; prog = true; continue; }
+            for (int tid : S.inc[u]) {
+                const auto& tr = S.trips[tid]; int o1 = -1, o2 = -1;
+                if (tr.a == tr.b) { if (tr.c == u) o1 = o2 = tr.a; }
+                else if (tr.a == u) { o1 = tr.b; o2 = tr.c; }
+                else if (tr.b == u) { o1 = tr.a; o2 = tr.c; }
+                else { o1 = tr.a; o2 = tr.b; }
+                if (o1 >= 0 && done[o1] && done[o2]) { done[u] = 1; pa[u] = o1; pb[u] = o2; ord[osz++] = u; prog = true; break; }
+            }
+        }
+        if (!prog) return false;
+    }
+    vector<int> cons[MAXN];
+    for (int i = 0; i < osz; i++) { int u = ord[i]; cons[pa[u]].push_back(u); if (pb[u] != pa[u]) cons[pb[u]].push_back(u); }
+
+    uint8_t inR[MAXN]; memset(inR, 0, S.N);
+    vector<int> R;
+    int root = S.k + rng.ri(m); inR[root] = 1; R.push_back(root);
+    int cap = 3 + rng.ri(8);
+    bool ch = true;
+    while (ch && (int)R.size() < cap) {
+        ch = false;
+        for (size_t z = 0; z < R.size() && (int)R.size() < cap; z++) {
+            int x = R[z];
+            for (int p : {pa[x], pb[x]}) {
+                if (p < S.k || inR[p]) continue;
+                bool priv = true;
+                for (int c : cons[p]) if (!inR[c]) { priv = false; break; }
+                if (priv) { inR[p] = 1; R.push_back(p); ch = true; }
+            }
+        }
+    }
+    vector<u64> D, U; FlatSet64 dset; dset.init(11);
+    for (int i = 0; i < S.k; i++) { D.push_back(S.vals[i]); dset.insert(S.vals[i]); }
+    for (int i = 0; i < osz; i++) { int u = ord[i]; if (!inR[u] || S.isT[u]) U.push_back(S.vals[u]); }
+    u64 L = S.L;
+    auto derivable = [&](u64 x) {
+        if (x == 1ULL && S.k > 0) return true;
+        for (u64 a : D) {
+            if (a < x && dset.has(x - a)) return true;
+            if (a > x && dset.has(a - x)) return true;
+            if (a > 1ULL && x % a == 0ULL && dset.has(x / a)) return true;
+            if (a > 1ULL && (u128)a * x <= (u128)L && dset.has(a * x)) return true;
+        }
+        return false;
+    };
+    auto closeU = [&]() {
+        bool pr = true;
+        while (pr && !U.empty()) {
+            pr = false;
+            for (size_t i = 0; i < U.size();) {
+                if (dset.has(U[i])) { U.erase(U.begin() + i); pr = true; }
+                else if (derivable(U[i])) { D.push_back(U[i]); dset.insert(U[i]); U.erase(U.begin() + i); pr = true; }
+                else i++;
+            }
+        }
+    };
+    closeU();
+    int tR = 0; for (int x : R) if (S.isT[x]) tR++;
+    int nonT = (int)R.size() - tR;
+    int budget = min(nonT + max(0, baseBest + curBudget - S.cost()), nonT + 2);
+    if (budget <= 0) return false;
+
+    FlatSet64 P1; P1.init(18); vector<u64> p1v; p1v.reserve(65536);
+    auto addP1 = [&](u64 r) { if (r >= 1 && r <= L && !dset.has(r) && P1.insert(r)) p1v.push_back(r); };
+    if (S.k > 0) addP1(1ULL);
+    for (size_t i = 0; i < D.size() && p1v.size() < 80000; i++) {
+        u64 a = D[i];
+        for (size_t j = i; j < D.size() && p1v.size() < 80000; j++) {
+            u64 b = D[j], hi = max(a, b), lo = min(a, b);
+            if (hi <= L - lo) addP1(hi + lo);
+            if (hi > lo) addP1(hi - lo);
+            if (lo > 1ULL && (u128)hi * lo <= (u128)L) addP1(hi * lo);
+            if (lo > 1ULL && hi % lo == 0ULL) addP1(hi / lo);
+        }
+    }
+    vector<u64> W, br, br2;
+    auto branches = [&](u64 u, vector<u64>& out) {
+        out.clear();
+        for (u64 d : D) {
+            if (u > d) out.push_back(u - d);
+            if (d > u) out.push_back(d - u);
+            if (u <= L - d) out.push_back(u + d);
+            if (d > 1ULL && u % d == 0ULL) out.push_back(u / d);
+            if (u > 1ULL && d > u && d % u == 0ULL) out.push_back(d / u);
+            if (d > 1ULL && (u128)u * d <= (u128)L) out.push_back(u * d);
+        }
+    };
+    while (!U.empty()) {
+        u64 u = U.front(); int nb = min(2, budget - (int)W.size());
+        if (nb <= 0) return false;
+        bool fixed = false;
+        branches(u, br);
+        for (int i = (int)br.size() - 1; i > 0; i--) swap(br[i], br[rng.ri(i + 1)]);
+        for (u64 x : br) if (!dset.has(x) && P1.has(x)) { W.push_back(x); D.push_back(x); dset.insert(x); fixed = true; break; }
+        if (!fixed && nb >= 2) {
+            for (size_t bi = 0; bi < br.size() && bi < 50 && !fixed; bi++) {
+                u64 x = br[bi]; if (dset.has(x)) continue;
+                branches(x, br2);
+                for (u64 y : br2) if (y != x && !dset.has(y) && P1.has(y)) {
+                    W.push_back(y); W.push_back(x); D.push_back(y); dset.insert(y); D.push_back(x); dset.insert(x);
+                    fixed = true; break;
+                }
+            }
+        }
+        if (!fixed && nb >= 2) {
+            int step = max(1, (int)p1v.size() / 12000), off = rng.ri(step);
+            for (size_t i = off; i < p1v.size() && !fixed; i += step) {
+                u64 x = p1v[i]; if (dset.has(x)) continue;
+                u64 c[4]; int nc = 0;
+                if (u > x) c[nc++] = u - x;
+                if (x > u) c[nc++] = x - u;
+                if (x > 1ULL && u % x == 0ULL) c[nc++] = u / x;
+                if (x > 1ULL && (u128)u * x <= (u128)L) c[nc++] = u * x;
+                for (int q = 0; q < nc; q++) if (c[q] >= 1 && !dset.has(c[q]) && P1.has(c[q])) {
+                    W.push_back(x); D.push_back(x); dset.insert(x);
+                    if (c[q] != x) { W.push_back(c[q]); D.push_back(c[q]); dset.insert(c[q]); }
+                    fixed = true; break;
+                }
+            }
+        }
+        if (!fixed) return false;
+        closeU();
+    }
+    if ((int)W.size() > budget) return false;
+    unordered_set<u64> rVals, stSet(S.vals.begin(), S.vals.begin() + S.k);
+    for (int x : R) rVals.insert(S.vals[x]);
+    bool changed = ((int)W.size() < nonT);
+    for (u64 w : W) if (!rVals.count(w)) { changed = true; break; }
+    if (!changed) return false;
+    vector<u64> keep; for (u64 v : D) if (!stSet.count(v)) keep.push_back(v);
+    if ((int)keep.size() + S.k >= MAXN) return false;
+    S.init(S.L, S.startsOrig, S.targetsOrig, keep);
+    return true;
+}
+
+int main(int argc, char** argv) {
+    string inPath; double secs = 10.0; int spare = 16, threads = 4; u64 seed = 42;
+    for (int i = 1; i < argc; i++) {
+        string a = argv[i];
+        if (a == "--in" && i + 1 < argc) inPath = argv[++i];
+        else if (a == "--secs" && i + 1 < argc) secs = stod(argv[++i]);
+        else if (a == "--spare" && i + 1 < argc) spare = stoi(argv[++i]);
+        else if (a == "--threads" && i + 1 < argc) threads = stoi(argv[++i]);
+        else if (a == "--seed" && i + 1 < argc) seed = stoull(argv[++i]);
+    }
+    if (inPath.empty()) { cerr << "Usage: t5_sva_demo --in vset_seed.txt [--secs 10] [--spare 16] [--threads 4]\n"; return 1; }
+    ifstream fin(inPath);
+    string pid; int ns, nt, nv; u64 L;
+    fin >> pid >> L >> ns;
+    vector<u64> starts(ns); for (auto& x : starts) fin >> x;
+    fin >> nt; vector<u64> targets(nt); for (auto& x : targets) fin >> x;
+    fin >> nv; vector<u64> seedV(nv); for (auto& x : seedV) fin >> x;
+
+    omp_set_num_threads(threads);
+    double t0 = nowSec();
+    mutex mtx;
+    unordered_set<u64> bankSigs;
+    vector<vector<u64>> bank;
+    bankSigs.insert(setSig(seedV)); bank.push_back(seedV);
+    long long totMoves = 0, totCone = 0, totRho = 0, totColl = 0;
+    double minJ = 1.0;
+
+    #pragma omp parallel
+    {
+        int tid = omp_get_thread_num();
+        Rng rng(seed ^ ((u64)(tid + 1) * 0x9e3779b97f4a7c15ULL));
+        FlatSet64 P1; P1.init(18);
+        SVAState S; S.init(L, starts, targets, seedV);
+        long long lMoves = 0, lCone = 0, lRho = 0, lColl = 0; double lMinJ = 1.0;
+        int p1Age = 9999; double cycT0 = nowSec(), cycLen = max(3.5, secs / 2.5);
+
+        while (nowSec() - t0 < secs) {
+            double frac = (nowSec() - cycT0) / cycLen;
+            if (frac >= 1.0) {
+                for (int bm = 0; bm < 3; bm++) {
+                    SVAState C = S;
+                    while (dropOneRemovable(C, rng, bm)) lRho++;
+                    lColl++;
+                    if (C.cost() <= nv && C.verifyClosure()) {
+                        auto curV = C.nonSeedVals(); lMinJ = min(lMinJ, jaccard(seedV, curV));
+                        u64 sig = setSig(curV);
+                        lock_guard<mutex> lk(mtx);
+                        if (bankSigs.insert(sig).second) {
+                            bool ok = true; for (const auto& ex : bank) if (jaccard(ex, curV) > 0.94) { ok = false; break; }
+                            if (ok && bank.size() < 64) bank.push_back(curV);
+                        }
+                    }
+                }
+                vector<u64> nextSeed;
+                { lock_guard<mutex> lk(mtx); nextSeed = bank[rng.ri((int)bank.size())]; }
+                S.init(L, starts, targets, nextSeed);
+                cycT0 = nowSec(); p1Age = 9999; frac = 0.0;
+            }
+            int curB = max(0, (int)round(spare * (1.0 - frac)));
+            int cap = nv + curB;
+            if (p1Age >= 24) { buildP1(S, P1); p1Age = 0; }
+            if (rng.ri(100) < 70) {
+                if (injectUsefulP1(S, P1, rng)) { lMoves++; p1Age++; }
+            } else {
+                if (coneRebuildMove(S, rng, curB, nv)) { lMoves++; lCone++; p1Age = 9999; }
+            }
+            int g = 0;
+            while (S.cost() > cap && g++ < 12) { lRho++; if (!dropOneRemovable(S, rng, rng.ri(3))) break; p1Age++; }
+            if (lMoves > 0 && lMoves % 32 == 0) {
+                SVAState C = S; int bm = rng.ri(3);
+                while (dropOneRemovable(C, rng, bm)) lRho++;
+                lColl++;
+                if (C.cost() <= nv && C.verifyClosure()) {
+                    auto curV = C.nonSeedVals(); lMinJ = min(lMinJ, jaccard(seedV, curV));
+                    u64 sig = setSig(curV);
+                    lock_guard<mutex> lk(mtx);
+                    if (bankSigs.insert(sig).second) {
+                        bool ok = true; for (const auto& ex : bank) if (jaccard(ex, curV) > 0.94) { ok = false; break; }
+                        if (ok && bank.size() < 64) bank.push_back(curV);
+                    }
+                }
+            }
+        }
+        #pragma omp critical
+        { totMoves += lMoves; totCone += lCone; totRho += lRho; totColl += lColl; minJ = min(minJ, lMinJ); }
+    }
+    double dt = nowSec() - t0;
+    cout << "[T5-SVA LIVE DEMO] " << pid << " | seed |V|=" << nv
+         << " | spare=" << spare << " | threads=" << threads
+         << " | elapsed=" << fixed << setprecision(2) << dt << "s\n";
+    cout << "  Moves=" << totMoves << " (coneRebuilds=" << totCone << ")"
+         << " | Theorem-5 rho() calls=" << totRho << " (" << setprecision(0) << (totRho / max(0.01, dt)) << "/s)"
+         << " | collapses=" << totColl << "\n";
+    cout << "  Diverse isomorphic |V|=" << nv << " basins discovered=" << (bank.size() - 1)
+         << " | min Jaccard vs Viktor peak-49 seed=" << setprecision(3) << minJ << "\n";
+    return 0;
+}
+"""
+(WORK_DIR / "t5_sva_demo.cpp").write_text(T5_SVA_SRC, encoding="utf-8")
+VIKTOR_0774 = {"start":[286,490,1592],"steps":[[1,"/",1592,1592],[489,"-",490,1],[491,"+",490,1],[1593,"+",1592,1],[2,"-",491,489],[493,"+",491,2],[4,"-",493,489],[16,"*",4,4],[505,"+",489,16],[282,"-",286,4],[787,"+",282,505],[256,"*",16,16],[475,"-",491,16],[512,"+",256,256],[402944,"*",787,512],[143,"/",286,2],[40326,"*",282,143],[443270,"+",40326,402944],[507,"+",505,2],[221,"-",507,286],[1813,"+",1592,221],[1426831,"*",787,1813],[248937,"*",491,507],[248447,"-",248937,490],[100110227968,"*",248447,402944],[41918,"+",1592,40326],[10731008,"*",256,41918],[100099496960,"-",100110227968,10731008],[351832,"*",1592,221],[90068992,"*",256,351832],[90068710,"-",90068992,282],[100009428250,"-",100099496960,90068710],[3632110799460,"*",40326,90068710],[142696552519375750,"*",1426831,100009428250],[50004714125,"/",100009428250,2],[139026,"*",282,493],[142696552519514776,"+",139026,142696552519375750],[65536,"*",256,256],[4294967296,"*",65536,65536],[1069176273764352,"*",248937,4294967296],[4295216233,"+",248937,4294967296],[248655,"-",248937,282],[1069176273764131,"-",1069176273764352,221],[236287956501872951,"*",221,1069176273764131],[564,"+",282,282],[2156,"+",1592,564],[1103872,"*",512,2156],[1104347,"+",475,1103872],[563,"-",2156,1593],[896859,"*",1593,563],[505828476,"*",564,896859],[506932823,"+",1104347,505828476],[145002,"*",286,507],[73506273200646,"*",145002,506932823],[506934979,"+",2156,506932823],[236361462775073597,"+",236287956501872951,73506273200646],[1069176273763567,"-",1069176273764131,564],[1065544162964671,"-",1069176273764131,3632110799460],[538099802297158855,"*",505,1065544162964671],[1069076163535599,"-",1069176273763567,100110227968],[527054548623050307,"*",493,1069076163535599],[1972,"*",4,493],[129236992,"*",65536,1972],[11640245598552064,"*",90068992,129236992],[11640295603266189,"+",11640245598552064,50004714125],[3852203335512147,"*",896859,4295216233],[3852203335513960,"+",1813,3852203335512147],[986164053891573760,"*",256,3852203335513960],[962395,"+",896859,65536],[559451,"-",962395,402944],[558958,"-",559451,493],[624494,"+",65536,558958],[2462,"+",490,1972],[161349632,"*",65536,2462],[405406,"+",402944,2462],[653853,"+",248447,405406],[247884,"-",248447,563],[1278347,"+",624494,653853],[507588832,"+",506934979,653853],[715172507497,"*",559451,1278347],[153552,"-",558958,405406],[715172353945,"-",715172507497,153552],[1751,"-",1972,221],[856239,"*",489,1751],[612358461169512855,"*",715172353945,856239],[857832,"+",1593,856239],[452426,"-",857832,405406],[612358461169060429,"-",612358461169512855,452426],[612358461169060993,"+",564,612358461169060429],[226954240,"*",512,443270],[250368,"*",489,512],[733889219,"+",506934979,226954240],[506934192,"-",506934979,787],[897646,"+",896859,787],[142955442144,"*",282,506934192],[694284,"*",282,2462],[2121115,"+",1426831,694284],[1039346350,"*",490,2121115],[1039970844,"+",624494,1039346350],[763223390485930836,"*",733889219,1039970844],[763223390485478410,"-",763223390485930836,452426],[438948894,"*",489,897646],[897642,"-",897646,4],[438389443,"-",438948894,559451],[438347525,"-",438389443,41918],[143393789669,"+",142955442144,438347525],[1352231,"+",247884,1104347],[1310313,"-",1352231,41918],[187890746722556397,"*",143393789669,1310313],[187890746722556395,"-",187890746722556397,2],[405408,"+",2,405406],[163356721152,"*",402944,405408],[438389664,"+",221,438389443],[438389300,"-",438389443,143],[321729448130632416,"*",733889219,438389664],[321729448129280185,"-",321729448130632416,1352231],[508941063,"+",1352231,507588832],[508938907,"-",508941063,2156],[287041543548,"*",564,508938907],[2209994604,"*",2462,897642],[2209996576,"+",1972,2209994604],[356582134258860032,"*",161349632,2209996576],[356582134258859469,"-",356582134258860032,563],[895670,"-",897642,1972],[3847096323411110,"*",4295216233,895670],[317882351807221306,"-",321729448130632416,3847096323411110],[895666,"-",895670,4],[1793308,"+",897642,895666],[496539,"+",247884,248655],[2210493115,"+",496539,2209996576],[3964094987074420,"*",1793308,2210493115],[1792744,"-",1793308,564],[2487028,"+",1792744,694284],[1102424901560,"*",443270,2487028],[3964094985970548,"-",3964094987074420,1103872],[352618039272889484,"-",356582134258860032,3964094985970548],[538457,"+",41918,496539],[537968,"-",538457,489],[1061837204,"*",1972,538457],[3633172636664,"+",3632110799460,1061837204],[465498068575517200,"*",1061837204,438389300],[453857772972251011,"-",465498068575517200,11640295603266189],[900605365866818976,"*",247884,3633172636664],[648975,"-",896859,247884],[508237807,"+",507588832,648975],[900605365866817163,"-",900605365866818976,1813],[1642329,"+",1103872,538457],[351828,"-",351832,4],[186625,"-",538457,351832],[866200536,"*",2462,351828],[754772,"+",402944,351828],[504404,"-",754772,250368],[828397316916,"*",1642329,504404],[828397319072,"+",2156,828397316916],[183075807514912,"*",221,828397319072],[446056335235551904,"*",538457,828397319072],[52359680949264832,"*",286,183075807514912],[402658,"-",402944,286],[1102425304218,"+",1102424901560,402658],[848245684917554144,"-",900605365866818976,52359680949264832],[4463606,"*",1813,2462],[756585,"+",1813,754772],[133700598,"+",129236992,4463606],[4464097,"+",491,4463606],[368222429862126221,"+",356582134258860032,11640295603266189],[368222430728326757,"+",866200536,368222429862126221],[232750,"*",490,475],[497014,"+",475,496539],[635694,"+",402944,232750],[700805151339557292,"*",635694,1102425304218],[832079751715228296,"*",754772,1102425304218],[700805151340095260,"+",537968,700805151339557292],[163356488402,"-",163356721152,232750],[163357384072,"+",895670,163356488402],[289672635376,"*",538457,537968],[289672386721,"-",289672635376,248655],[218636606670182612,"*",754772,289672386721],[586859036532308833,"+",368222429862126221,218636606670182612],[586859036532309397,"+",564,586859036532308833],[4465848,"+",1751,4464097],[4277472,"-",4464097,186625],[75146049250,"*",402658,186625],[4698598,"+",232750,4465848],[1409579,"-",1642329,232750],[8227245098,"*",1751,4698598],[18794392,"*",4,4698598],[18794883,"+",491,18794392],[8227245241,"+",143,8227245098],[62689669900,"*",143,438389300],[3312766114250578,"*",402658,8227245241],[851558451031804722,"+",3312766114250578,848245684917554144],[289691181604,"+",289672386721,18794883],[2512887096440034,"*",133700598,18794883],[134259556,"+",558958,133700598],[75045452902648,"*",558958,134259556],[75045452904240,"+",1592,75045452902648],[38048044622449680,"*",507,75045452904240],[988676940988013794,"+",986164053891573760,2512887096440034],[289670977142,"-",289672386721,1409579],[413311529986497002,"*",1426831,289670977142],[1675486,"+",1426831,248655],[994620,"*",4,248655],[994130,"-",994620,490],[300336,"-",994620,694284],[988676940988314130,"+",300336,988676940988013794],[1341993,"-",1642329,300336],[152642110003152,"*",300336,508237807],[588315371874900,"*",438389300,1341993],[298275893540574300,"*",507,588315371874900],[298275893539677441,"-",298275893540574300,896859],[434679,"-",994130,559451],[75145614571,"-",75146049250,434679],[29273,"-",434679,405406],[356582134258830759,"-",356582134258860032,29273],[526287,"+",497014,29273],[356582297616214831,"+",163357384072,356582134258830759],[413311529985938044,"-",413311529986497002,558958],[289692077274,"+",895670,289691181604],[227002407374,"-",289692077274,62689669900],[11640522605673563,"+",11640295603266189,227002407374],[250689427576254778,"*",1104347,227002407374],[227004528489,"+",2121115,227002407374],[434415812629878341,"-",446056335235551904,11640522605673563],[1411735,"+",2156,1409579],[871611,"-",1409579,537968],[3486444,"*",4,871611],[152642113489596,"+",3486444,152642110003152],[2630205,"-",3486444,856239],[854083,"-",856239,2156],[4312,"+",2156,2156],[2141076168,"*",496539,4312],[901171,"+",896859,4312],[227005429660,"+",227004528489,901171],[474274582077,"*",526287,901171],[453857298697668934,"-",453857772972251011,474274582077],[564568859716450480,"*",2487028,227005429660],[246686507909229174,"-",564568859716450480,317882351807221306],[356582136399906927,"+",356582134258830759,2141076168],[607271563976161705,"+",250689427576254778,356582136399906927],[3423389,"-",4277472,854083],[459469323344,"*",537968,854083],[459469322853,"-",459469323344,491],[347627597630737005,"*",459469322853,756585],[309579553008287325,"-",347627597630737005,38048044622449680],[1737674023991648,"*",507588832,3423389],[436153486653869989,"+",434415812629878341,1737674023991648],[436153486653869985,"-",436153486653869989,4],[754978103047667340,"*",287041543548,2630205],[754978103047696613,"+",29273,754978103047667340],[832232393828717892,"+",832079751715228296,152642113489596],[106085694186390685,"*",1411735,75145614571],[204704398470,"*",145002,1411735],[204705392600,"+",994130,204704398470],[342981019425803600,"*",1675486,204705392600],[342981019426342057,"+",538457,342981019425803600],[699563317042556888,"+",356582297616214831,342981019426342057],[737611361665006568,"+",38048044622449680,699563317042556888],[106085694185985279,"-",106085694186390685,405406]],"registers":49,"instructions":258}
+SCORED_0774_258 = [["/",0,0,3],["+",3,3,4],["+",4,4,5],["-",0,5,6],["/",0,4,7],["+",2,3,8],["+",1,3,9],["*",5,5,10],["-",1,3,11],["+",10,11,12],["-",9,10,13],["*",4,6,14],["+",4,12,15],["+",6,12,16],["+",2,14,17],["+",4,9,18],["-",15,0,19],["*",9,15,20],["-",20,1,21],["-",20,6,22],["+",2,19,23],["*",10,10,10],["*",10,10,24],["*",0,15,25],["*",24,24,26],["+",20,26,27],["*",4,10,28],["*",28,17,29],["+",13,29,30],["*",20,26,20],["-",20,19,20],["*",19,20,26],["*",16,23,31],["*",6,7,32],["+",2,32,33],["*",16,28,34],["-",34,24,35],["+",34,32,36],["-",14,3,3],["*",3,8,37],["*",14,37,38],["+",38,30,38],["+",17,38,39],["-",39,16,40],["*",6,40,40],["*",25,38,38],["*",28,36,28],["+",38,26,26],["*",10,33,26],["*",1,13,13],["*",21,34,38],["*",2,19,41],["*",10,41,42],["-",42,6,43],["*",43,32,32],["-",20,32,44],["-",37,35,35],["+",43,26,26],["+",39,28,28],["*",12,44,12],["+",14,38,12],["*",5,18,43],["+",1,43,44],["*",6,44,45],["-",38,26,26],["*",31,26,38],["/",26,4,26],["-",43,19,46],["*",11,46,47],["-",20,12,12],["*",18,12,12],["*",6,18,6],["+",37,16,12],["+",38,6,6],["-",35,18,6],["+",24,6,16],["+",34,44,18],["-",6,18,20],["+",21,18,38],["+",39,38,39],["-",18,8,8],["-",47,8,8],["+",16,38,38],["*",35,38,38],["-",38,20,20],["*",20,47,20],["-",20,8,20],["+",31,45,38],["+",14,20,20],["*",1,38,20],["+",16,20,16],["*",28,16,16],["-",16,8,8],["*",37,27,8],["+",23,8,8],["*",23,44,16],["*",24,43,20],["*",42,20,42],["+",16,20,20],["+",26,42,26],["+",6,20,42],["+",9,16,16],["+",13,16,16],["+",46,16,16],["*",6,42,42],["+",2,42,2],["*",5,16,42],["+",9,42,42],["*",10,8,8],["*",20,42,20],["+",8,20,8],["*",11,12,20],["-",20,35,20],["+",40,20,40],["*",46,16,16],["*",5,22,46],["-",46,1,1],["-",46,45,46],["+",8,46,8],["+",19,20,8],["*",28,8,8],["+",7,16,16],["*",15,2,2],["-",12,5,12],["*",44,12,28],["-",40,33,40],["-",20,7,20],["*",15,20,15],["*",7,20,7],["-",7,42,7],["+",43,28,28],["*",24,44,24],["*",24,28,24],["-",24,3,42],["-",21,3,3],["+",30,3,21],["-",21,33,42],["*",40,42,40],["-",40,4,40],["+",22,3,40],["+",33,40,33],["*",43,33,42],["-",12,43,43],["*",20,42,20],["+",32,42,32],["+",28,40,28],["-",7,43,7],["-",43,5,42],["+",12,42,42],["*",28,42,28],["-",28,29,28],["-",24,28,28],["-",42,14,28],["+",45,28,28],["*",36,28,36],["+",29,33,29],["-",29,46,42],["*",15,42,15],["-",33,41,42],["-",15,37,15],["-",37,3,15],["+",39,15,15],["*",46,15,15],["*",0,19,19],["-",41,5,41],["+",26,24,45],["*",44,41,44],["*",10,11,10],["+",45,44,44],["-",1,35,35],["-",34,0,0],["+",0,36,36],["*",42,0,42],["-",42,35,42],["+",13,34,44],["*",36,44,44],["-",33,11,11],["+",11,44,44],["-",29,13,44],["+",17,44,46],["*",42,46,42],["*",25,46,25],["+",1,25,1],["+",31,22,25],["*",25,1,1],["*",33,11,25],["-",25,22,22],["-",8,21,25],["-",42,18,25],["+",14,45,25],["*",4,17,42],["+",37,42,37],["*",40,42,42],["+",38,37,38],["-",22,7,7],["+",7,38,45],["+",34,41,41],["*",28,45,28],["-",28,8,8],["-",35,18,28],["-",47,17,35],["*",11,35,35],["-",35,9,9],["*",41,22,35],["+",25,35,25],["+",23,41,25],["-",41,10,35],["-",35,10,35],["*",29,35,29],["-",12,40,12],["+",38,12,35],["*",39,35,35],["-",35,5,35],["+",10,12,10],["-",21,17,12],["+",26,7,21],["+",17,29,17],["*",25,9,9],["+",33,1,1],["*",33,17,25],["-",25,21,21],["*",37,10,10],["+",35,21,21],["-",9,2,9],["+",4,18,4],["*",34,4,4],["-",43,13,9],["+",4,9,4],["*",30,7,7],["*",3,32,3],["+",2,4,2],["-",24,28,4],["+",42,4,9],["-",44,11,11],["*",27,43,13],["+",13,8,8],["+",1,4,1],["+",2,1,1],["*",0,16,0],["+",39,12,1],["*",5,11,2],["-",2,47,4],["+",15,2,2],["*",14,4,4],["*",4,1,1],["*",36,41,4],["+",28,1,1],["-",20,10,1],["-",3,23,5],["-",1,26,1],["*",19,17,1],["+",2,4,2],["-",3,1,1],["+",1,0,0],["-",22,44,0],["*",31,0,0],["-",0,6,0],["+",7,9,0]]
+print(f"wrote t5_sva_demo.cpp ({len(T5_SVA_SRC.splitlines())} lines)")
