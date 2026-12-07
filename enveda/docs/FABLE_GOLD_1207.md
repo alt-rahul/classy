@@ -35,7 +35,7 @@ The line also moves (+0.0015 per day). Nothing public or disclosed supports a la
   cap `C2B_CAP = 10` lists of 400, separate from arm a's 15.
 - Why: the rank-2 pool is the largest reachable one (about 10 public answers, ceiling +0.040) and the only public
   gain on it so far is arm a (+0.004 from about 5 public fires). About 60 to 70% of non-library lists are
-  ICE-covered and no public arm touches their leader under unanimity. Broad unlocks lost (-0.053 in October,
+  ICE-covered [I] and no public arm touches their leader under unanimity. Broad unlocks lost (-0.053 in October,
   0.448 and 0.359 for rank-1 weights 0.5 and 1.0 [M, adityaraj0612 notebook text]); the capped unanimous form is
   the only one that has ever gained.
 - Assets: none new. `sanpier/casmi26-lb-0-531-neural-rank-1-swap` cell 41 (text copy in the scratchpad:
@@ -159,7 +159,7 @@ T4 cost is for one scoring pass in a notebook with internet off.
 | DreaMS (MIT) | no retrieval gain as backbone (audit) | HF / Zenodo 10997887 | several, one in base assets | minutes | similarity only |
 | SpecBridge (DreaMS to ChemBERTa) | 6.7 corrected | arXiv 2601.17204 was withdrawn by the authors on 2026-03-03 for a preprocessing / evaluation problem [F, arXiv page] | - | - | dead |
 | GLMR | 7.6 corrected | public | - | - | dead |
-| MARASON | 27.8 top-1 on NIST'20 [paper] | ms-pred code, no checkpoint released [F, repo README] | no | - | not usable |
+| MARASON | top-1 18.7 -> 27.8 over ICEBERG [paper abstract] | ms-pred code, no checkpoint released [F, repo README] | no | - | not usable |
 | FraGNNet, ESP, MassFormer | below ICEBERG / GLACIER | public | no | - | superseded |
 | CFM-ID 4 / ISDB-LOTUS | weak as a ranker | precomputed spectra, CC BY | `hemantkumarbk/isdb-np-insilico-msms-library` | CPU | lever 5 (candidate source, not ranker) |
 | FIORA-OS, UltraMS, MS2DeepScore 2 | no retrieval numbers | open | participant packs | minutes | no evidence of board gain |
@@ -261,7 +261,7 @@ B1 = the best of the three 12-08 00:02 slots. Slots used: 5 + 5 + 5 + 5 + 3 to 5
 of about 34; the rest is reserve for failed reruns.
 
 Finals: A = the stack whose rank-1 changes are all capped unanimous swaps (public and private behave alike: each
-fire is one molecule, +-0.0036 on the private 276). B = A + the widest positive rank-1 arm. Do not pick two finals
+fire is one molecule, +-0.0018 on the private 276). B = A + the widest positive rank-1 arm. Do not pick two finals
 that share RRF-OPEN: its sign on the private 69% is the least certain thing here.
 
 Gold checkpoints: by 12-09 evening we need 0.533 or more on the board (swap + one of levers 1 to 3); by 12-10
@@ -289,7 +289,8 @@ Kaggle (read through the API): topics 765672, 765678, 765430, 765609, 765296, 76
 `hemantkumarbk/isdb-np-insilico-msms-library`; notebook sources and logs `hukumjailer/casmi26-glacier-posneg-fold0`,
 `nguyenchicuong/casmi26-glacier-neg-fit-clean`, `adityaraj0612/casmi26-ice-tims-aditya`.
 Web: github.com/coleygroup/ms-pred (README: checkpoints, atlas), arxiv.org/abs/2601.17204 (SpecBridge, withdrawn),
-arxiv.org/abs/2502.17874 (MARASON), arxiv.org/abs/2511.06259 (GLMR), iceberg-ms.mit.edu, zenodo.org/records/14887271.
+arxiv.org/abs/2502.17874 (MARASON), arxiv.org/abs/2511.06259 (GLMR, search result only), iceberg-ms.mit.edu (search result only). Zenodo 14887271 is cited from
+topic 765672 and was not fetched.
 Ours: docs/FABLE_INTEL_1207.md, HARVEST_1207.md, PUBLIC_FRONTIER_1207C.md, FABLE_LEVERS_1207C.md,
 TEST_FORENSICS_1207.md, RESEARCH.md, PROGRESS.md; fork cell 36 (static read).
 Working files: `/tmp/claude-0/-home-user-classy/8ffcbfb4-3034-512a-ab59-ab77701f7727/scratchpad/gold/`.
