@@ -637,3 +637,10 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - One public sanpier + DreaMS RRF (adityaraj0612 exp491; the generic DreaMS alignment, not DreaMS-GINE; no rank-1 lock) is unscored; its page score is due about 22:00 UTC. The same alignment scored 0.505 / 0.458 on the 0.522 code. Check-in at 22:10 reads it.
   - Board: ranks 1-10 from 0.575 to 0.552; gold rank 24 = 0.541; we are rank 381 (29 under silver).
   - Plan change: slot 3 = swap-fix, slot 4 = the full stack (single changes first, for attribution; the three-change stack cannot be attributed). Slot 5: DreaMS only in the margin-locked form with library-matched lists skipped, and only if it passes the bank rule. Trigger updated.
+- 17:25 UTC W10 DONE (docs/W10_FIX.md). casmi26-0527-swap-fix v1 (fixes 1-4) COMPLETE.
+  - Main re-validated it: 400 rows, ids equal, 1-25 SMILES, no NaN. W10 also checked: 0 lists with a duplicate metric key.
+  - Diff vs swap v1: 1 of 400 lists (m_05b52e). It first changes at the dual-sync output (rank 14) and ends at rank 2; the truth's rank is unchanged. Fix 3 (dedup) removed nothing; fix 2 has no visible effect; fix 4 left the weak group at 270.
+  - Fix 1 re-confirmed with W10's own cell-16 maths. Median signed error, unscaled / shipped / fixed: np-examples -1.03 / -2.53 / +0.47 ppm; enveda-180 -1.46 / -2.96 / +0.04 ppm.
+  - 12-08 slot 3 is ready. fix1-only is built, not pushed.
+  - Submit command: `python scripts/kaggle_submit.py --kernel casmi26-0527-swap-fix --version 1 --config swap_fix_1234 ...` (docs/W10_FIX.md).
+  - The full stack was pushed on the freed slot and is QUEUED (slot 4).
