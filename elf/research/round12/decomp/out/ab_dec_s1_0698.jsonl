@@ -1,0 +1,23 @@
+{"w": 0, "sel": "rand", "ws": 70, "tw": 20.0, "nW": 18, "nX": 76, "nF": 149, "cur": 225, "ecpu": 20.0, "blocks": [], "scpu": 0.0, "t": 20.0, "len": 225}
+{"w": 1, "sel": "clus", "ws": 40, "tw": 5.0, "nW": 15, "nX": 53, "nF": 172, "cur": 225, "ecpu": 5.01, "blocks": [["V", 53]], "res": "same", "scpu": 0.0, "t": 25.0, "len": 225}
+{"w": 2, "sel": "clus", "ws": 40, "tw": 20.0, "nW": 11, "nX": 42, "nF": 183, "cur": 225, "ecpu": 20.02, "blocks": [], "scpu": 0.0, "t": 45.0, "len": 225}
+{"w": 3, "sel": "rand", "ws": 40, "tw": 10.0, "nW": 9, "nX": 41, "nF": 184, "cur": 225, "ecpu": 10.02, "blocks": [], "scpu": 0.0, "t": 55.0, "len": 225}
+{"w": 4, "sel": "rand", "ws": 40, "tw": 20.0, "nW": 10, "nX": 41, "nF": 184, "cur": 225, "ecpu": 20.01, "blocks": [], "scpu": 0.0, "t": 75.1, "len": 225}
+{"w": 5, "sel": "clus", "ws": 70, "tw": 20.0, "nW": 19, "nX": 78, "nF": 147, "cur": 225, "ecpu": 20.02, "blocks": [], "scpu": 0.0, "t": 95.1, "len": 225}
+{"w": 6, "sel": "clus", "ws": 100, "tw": 5.0, "nW": 22, "nX": 103, "nF": 122, "cur": 225, "ecpu": 5.01, "blocks": [], "scpu": 0.0, "t": 100.1, "len": 225}
+{"w": 7, "sel": "rand", "ws": 100, "tw": 5.0, "nW": 20, "nX": 104, "nF": 121, "cur": 225, "ecpu": 5.01, "blocks": [], "scpu": 0.0, "t": 105.1, "len": 225}
+{"w": 8, "sel": "clus", "ws": 70, "tw": 20.0, "nW": 19, "nX": 78, "nF": 147, "cur": 225, "ecpu": 20.02, "blocks": [["V", 78]], "res": "same", "scpu": 0.0, "t": 125.1, "len": 225}
+{"w": 9, "sel": "rand", "ws": 70, "tw": 20.0, "nW": 16, "nX": 81, "nF": 144, "cur": 225, "ecpu": 20.01, "blocks": [["V", 81]], "res": "same", "scpu": 0.0, "t": 145.2, "len": 225}
+{"w": 10, "sel": "rand", "ws": 70, "tw": 20.0, "nW": 19, "nX": 76, "nF": 149, "cur": 225, "ecpu": 20.01, "blocks": [], "scpu": 0.0, "t": 165.2, "len": 225}
+{"w": 11, "sel": "rand", "ws": 100, "tw": 20.0, "nW": 20, "nX": 100, "nF": 125, "cur": 225, "ecpu": 20.02, "blocks": [], "scpu": 0.0, "t": 185.2, "len": 225}
+{"w": 12, "sel": "rand", "ws": 100, "tw": 10.0, "nW": 22, "nX": 102, "nF": 123, "cur": 225, "ecpu": 10.02, "blocks": [["V", 102]], "res": "acc 225 -> 225", "scpu": 0.15, "t": 195.4, "len": 225}
+{"w": 13, "sel": "clus", "ws": 100, "tw": 10.0, "nW": 23, "nX": 109, "nF": 116, "cur": 225, "ecpu": 10.01, "blocks": [["V", 109]], "res": "acc 225 -> 225", "scpu": 0.13, "t": 205.5, "len": 225}
+{"w": 14, "sel": "clus", "ws": 40, "tw": 20.0, "nW": 15, "nX": 47, "nF": 178, "cur": 225, "ecpu": 20.02, "blocks": [], "scpu": 0.0, "t": 225.5, "len": 225}
+{"w": 15, "sel": "clus", "ws": 40, "tw": 20.0, "nW": 16, "nX": 54, "nF": 171, "cur": 225, "ecpu": 20.01, "blocks": [["V", 54]], "res": "same", "scpu": 0.0, "t": 245.5, "len": 225}
+{"w": 16, "sel": "clus", "ws": 100, "tw": 20.0, "nW": 24, "nX": 107, "nF": 118, "cur": 225, "ecpu": 20.03, "blocks": [["V", 107]], "res": "same", "scpu": 0.0, "t": 265.6, "len": 225}
+{"w": 17, "sel": "rand", "ws": 100, "tw": 5.0, "nW": 21, "nX": 102, "nF": 123, "cur": 225, "ecpu": 5.01, "blocks": [], "scpu": 0.0, "t": 270.6, "len": 225}
+{"w": 18, "sel": "rand", "ws": 100, "tw": 5.0, "nW": 23, "nX": 107, "nF": 118, "cur": 225, "ecpu": 5.01, "blocks": [], "scpu": 0.0, "t": 275.6, "len": 225}
+{"w": 19, "sel": "clus", "ws": 70, "tw": 10.0, "nW": 15, "nX": 71, "nF": 154, "cur": 225, "ecpu": 10.02, "blocks": [], "scpu": 0.0, "t": 285.6, "len": 225}
+{"w": 20, "sel": "rand", "ws": 70, "tw": 10.0, "nW": 21, "nX": 70, "nF": 155, "cur": 225, "ecpu": 10.01, "blocks": [], "scpu": 0.0, "t": 295.6, "len": 225}
+{"w": 21, "sel": "rand", "ws": 100, "tw": 5.0, "nW": 18, "nX": 109, "nF": 116, "cur": 225, "ecpu": 3.4, "blocks": [["V", 109]], "res": "same", "scpu": 0.0, "t": 299.0, "len": 225}
+{"summary": {"pid": "scored_0698", "tag": "ab_dec_s1_0698", "start": 225, "final": 225, "gain": 0, "windows": 22, "drifts": 2, "cpu": 299.0, "args": {"pid": "scored_0698", "inp": "/home/user/classy/elf/research/round12/bigctl/in/scored_0698.txt", "store": false, "budget": 300.0, "seed": 1, "wsize": "40,70,100", "select": "rand,clus", "tw": "5,10,20", "drift": 1, "eargs": "--rb 0.3", "tag": "ab_dec_s1_0698", "schedreps": 3}}}

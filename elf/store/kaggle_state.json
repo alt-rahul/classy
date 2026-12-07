@@ -1,9 +1,9 @@
 {
  "dataset": {
   "slug": "elf-compute",
-  "total": 125044,
+  "total": 125042,
   "engines": "98923d5483a6",
-  "at": 1796680587.14012,
+  "at": 1796684296.1814911,
   "ref": "ograhulrajkumar/elf-compute"
  },
  "slots": {
@@ -3939,7 +3939,7 @@
   "scored_0023": "b3e0a94605e5",
   "scored_0024": "08144c9186b8",
   "scored_0025": "76b72861cb73",
-  "scored_0026": "cf4fc9999bdb",
+  "scored_0026": "9b50d261c97d",
   "scored_0027": "87169152d662",
   "scored_0028": "c256bae82f1e",
   "scored_0029": "004f11aeab48",
@@ -4813,7 +4813,7 @@
   "scored_0897": "39d70417f731",
   "scored_0898": "806deeb5712a",
   "scored_0899": "aa43f1f4ce96",
-  "scored_0900": "b41c34437787",
+  "scored_0900": "69fb63eb6a0d",
   "scored_0901": "8fd52325a4e8",
   "scored_0902": "eb0da8c7c2b8",
   "scored_0903": "02821d8e220d",
@@ -4941,7 +4941,8 @@
   "scored_0328": 1796674078.8799064,
   "scored_0898": 1796675301.6446977,
   "scored_0516": 1796681504.0884483,
-  "scored_0026": 1796681504.0884483
+  "scored_0026": 1796685210.1018744,
+  "scored_0900": 1796685210.1018744
  },
  "kmeta": {
   "casmi-enc-win-0@2026-11-27T18:39:40.04Z": "cpu",
@@ -5002,9 +5003,10 @@
   "casmi26-0527-swap-b@2026-12-07T21:17:35.647Z": "gpu",
   "casmi26-0527-swap-dreams@2026-12-07T21:22:57.187Z": "gpu",
   "elf-c04@2026-12-07T21:20:11.287Z": "cpu",
-  "casmi26-0527-dreams-swapb-last@2026-12-07T22:17:32.663Z": "gpu"
+  "casmi26-0527-dreams-swapb-last@2026-12-07T22:17:32.663Z": "gpu",
+  "casmi26-0527-swap-dreams@2026-12-07T23:29:55.627Z": "gpu"
  },
- "last_full_log": 1796681508.5237095,
+ "last_full_log": 1796685213.8065882,
  "arms": {
   "tw_spare@fresh": {
    "runs": 23,

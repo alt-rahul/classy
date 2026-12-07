@@ -1,0 +1,26 @@
+# nice -n 15 /home/user/classy/elf/research/round12/decomp/bin/tw --cpu --time 300 --seed 31 --rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --trace 24 < ../bigctl/in/scored_0655.txt
+  t 0.0 pUp 0.02000 cost 255 best 255 cand 1833 tri 274
+  t 12.5 pUp 0.01715 cost 259 best 255 cand 1825 tri 267
+  t 25.0 pUp 0.01471 cost 258 best 255 cand 1849 tri 271
+  t 37.5 pUp 0.01261 cost 263 best 255 cand 1867 tri 278
+  t 50.0 pUp 0.01081 cost 262 best 255 cand 1875 tri 276
+  t 62.5 pUp 0.00927 cost 258 best 255 cand 1780 tri 268
+  t 75.0 pUp 0.00795 cost 260 best 255 cand 1816 tri 271
+  t 87.5 pUp 0.00682 cost 259 best 255 cand 1839 tri 266
+  t 100.0 pUp 0.00585 cost 261 best 255 cand 1911 tri 277
+  t 112.5 pUp 0.00501 cost 263 best 255 cand 1859 tri 274
+  t 125.0 pUp 0.00430 cost 259 best 255 cand 1857 tri 272
+  t 137.5 pUp 0.00369 cost 259 best 255 cand 1791 tri 274
+  t 150.0 pUp 0.00316 cost 259 best 255 cand 1889 tri 269
+  t 162.5 pUp 0.00271 cost 260 best 255 cand 1863 tri 274
+  t 175.0 pUp 0.00233 cost 257 best 255 cand 1770 tri 270
+  t 187.5 pUp 0.00199 cost 256 best 255 cand 1744 tri 264
+  t 200.0 pUp 0.00171 cost 259 best 255 cand 1829 tri 266
+  t 212.5 pUp 0.00147 cost 259 best 255 cand 1789 tri 268
+  t 225.0 pUp 0.00126 cost 257 best 255 cand 1783 tri 271
+  t 237.5 pUp 0.00108 cost 257 best 255 cand 1779 tri 267
+  t 250.0 pUp 0.00092 cost 257 best 255 cand 1776 tri 266
+  t 262.5 pUp 0.00079 cost 257 best 255 cand 1784 tri 267
+  t 275.0 pUp 0.00068 cost 257 best 255 cand 1775 tri 269
+  t 287.5 pUp 0.00058 cost 257 best 255 cand 1805 tri 272
+scored_0655 prog 255 set 255 tri 274 cand 1833 crit0 180 | prop/s 29012 U/s 28974 swap/s 1712 up/s 140 clos/s 246529(246529) rebuilds 408 sched 35 fail 35 rb 625564/5754/5754/868 rbT 211.0 deep 43986/3057/3057 deepT 76.4 f 62460,47717,31310,17733,10890 back 33 schedT 0.06 strong 35/2 strongT 4.35 walls 0 -> scored_0655 255 -> 255

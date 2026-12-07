@@ -1,0 +1,12 @@
+# nice -n 15 /home/user/classy/elf/research/round12/decomp/bin/tw --cpu --time 10 --seed 1 --rb 0.3 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --trace 10 < tmp/sub/0859_w70_1.txt
+  t 0.0 pUp 0.02000 cost 84 best 84 cand 1603 tri 239
+  t 1.0 pUp 0.01383 cost 89 best 84 cand 1650 tri 247
+  t 2.0 pUp 0.00956 cost 89 best 84 cand 1672 tri 245
+  t 3.0 pUp 0.00661 cost 90 best 84 cand 1676 tri 246
+  t 4.0 pUp 0.00457 cost 92 best 84 cand 1681 tri 249
+  t 5.0 pUp 0.00316 cost 87 best 84 cand 1617 tri 242
+  t 6.0 pUp 0.00219 cost 92 best 84 cand 1701 tri 251
+  t 7.0 pUp 0.00151 cost 86 best 84 cand 1642 tri 242
+  t 8.0 pUp 0.00105 cost 86 best 84 cand 1623 tri 241
+  t 9.0 pUp 0.00072 cost 85 best 84 cand 1609 tri 239
+scored_0859 prog 84 set 84 tri 239 cand 1603 crit0 45 | prop/s 215317 U/s 64081 swap/s 8154 up/s 965 clos/s 161731(161731) rebuilds 82 sched 41 fail 0 rb 9773/244/244/38 rbT 3.0 deep 827/42/42 deepT 1.1 f 1360,936,494,281,111 back 0 schedT 0.00 strong 0/0 strongT 0.00 walls 0 -> scored_0859 84 -> 84

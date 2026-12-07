@@ -371,6 +371,12 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   Follow-up launched: `research/round12/decomp/` (Opus): anneal sub-problems (a window of targets, with every value
   the rest of the program needs given as a free start value) with the unmodified engine at its efficient size,
   then splice and re-schedule; measured on this control.
+- Submission (7 Dec 23:38 UTC, ref 59514499): 125,040 (store = public frontier 125,042 merged by refresh_public.py
+  plus our own 2). Earlier today: 125,057 (13:50) and 125,048 (19:40, resubmit loop). Submitted by hand 237 min after
+  the last one (loop gap 300) under the user's "resubmit whenever better" approval, because 125,048 had dropped out
+  of bronze. Leaderboard 23:37 UTC (4,918 teams): #1 122,523, #10 123,558, gold cutoff (#19) 123,881, silver (#245)
+  125,027, bronze (#491) 125,043; 119 teams tie at 125,042 (the public frontier). 125,040 = rank ~326 (bronze);
+  silver needs 13 more, gold 1,159, top 10 1,482. User goal (7 Dec 23:40): at least gold.
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.
