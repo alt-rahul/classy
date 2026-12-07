@@ -1357,17 +1357,34 @@ def stage_e5_fit(a: argparse.Namespace) -> int:
     gf = np.array([fold[x] for x in mols])
     st = np.r_[0, np.cumsum(H["sizes"])]
     has = np.add.reduceat(H["y"].astype(np.int64), st[:-1]) > 0 if len(H["y"]) else np.zeros(0, bool)
+    # per-fold checkpoints (full/e5_ckpt): a restart reuses the weights fitted on the same data
+    CK = FULL_DIR / "e5_ckpt"
+    CK.mkdir(parents=True, exist_ok=True)
+    sig = {"files": [f"{p.name}:{p.stat().st_size}" for p in files], "rows": int(len(H["X"])), "cols": list(cols)}
+
+    def _ck(name: str, sel: np.ndarray) -> np.ndarray:
+        p = CK / f"{name}.json"
+        if p.exists():
+            d = json.loads(p.read_text())
+            if d.get("sig") == sig:
+                log.info("%s: weights from checkpoint %s", name, p)
+                return np.asarray(d["w"], np.float64)
+        r = _rows_of(H["sizes"], sel)
+        wv = fit_clogit_lean(H["X"][r], H["y"][r], H["sizes"][sel])
+        tmp = p.with_name(p.name + ".tmp")
+        tmp.write_text(json.dumps({"sig": sig, "w": wv.tolist()}) + "\n")
+        tmp.replace(p)
+        return wv
+
     oof = np.zeros(len(H["X"]))
     ws = []
     for f in sorted(set(gf)):
-        tr = (gf != f) & has
-        r = _rows_of(H["sizes"], tr)
-        wv = fit_clogit_lean(H["X"][r], H["y"][r], H["sizes"][tr])
+        wv = _ck(f"fold{f}", (gf != f) & has)
         ws.append(wv)
         r = _rows_of(H["sizes"], gf == f)
         oof[r] = _xw(H["X"][r], wv)
         log.info("fold %d: %s (%.0f s)", f, np.round(wv, 3).tolist(), time.time() - t0)
-    wall = fit_clogit_lean(H["X"][_rows_of(H["sizes"], has)], H["y"][_rows_of(H["sizes"], has)], H["sizes"][has])
+    wall = _ck("all", has)
     G = _group_metrics(H["sizes"], H["y"], oof)
     P1 = pd.DataFrame(G, columns=["rr", "t1", "t5", "hit"], index=mols)
     P1["n"] = H["sizes"]
