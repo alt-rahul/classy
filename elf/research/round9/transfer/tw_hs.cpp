@@ -293,7 +293,7 @@ struct Engine {
         }
         return true;
     }
-    double schedTime = 0; unordered_set<u64> failSeen; int minOv = 1 << 30;
+    double schedTime = 0; unordered_set<u64> failSeen; int minOv = 1 << 30; ll exH[3][8][5] = {};
     bool schedule(vector<array<int, 4>>& out, int tries, int iters) {
         stSched++; double t0 = now(); bool ok = false;
         for (int i = 0; i < tries && !ok; i++) if (initSchedule() && (overflow(P.regs) == 0 || annealOrder(iters)) && emitSchedule(out)) ok = true;
@@ -403,6 +403,7 @@ struct Engine {
             }
             // three or four new values: product near-misses x = A*B +- R and sampled longer chains
             int lim = f + (up1 ? 1 : 0); lastF[min(f, 7)]++;
+            { int db = cost() - best; if (db < 0) db = 0; if (db > 2) db = 2; int bb = 64 - __builtin_clzll(val[x]); int bk = bb < 25 ? 0 : bb < 35 ? 1 : bb < 45 ? 2 : bb < 55 ? 3 : 4; exH[db][min(f, 7)][bk]++; }
             if (!found && lim >= 3 && f >= 2 && rng.u() < deepP) {
                 stDeep++; double td0 = now();
                 sorted_ = s1; for (int i = 0; i < nk; i++) sorted_.push_back(kv[i]); sort(sorted_.begin(), sorted_.end()); sorted_.erase(unique(sorted_.begin(), sorted_.end()), sorted_.end());
@@ -545,6 +546,7 @@ int main(int argc, char** argv) {
         if (verbose) cerr << p.id << " prog " << p.prog.size() << " set " << c0 << " tri " << tri0 << " cand " << cand0 << " crit0 " << z << " | prop/s " << (ll)(E->stProp / dt) << " U/s " << (ll)(E->stU / dt) << " swap/s " << (ll)(E->stSwap / dt)
             << " up/s " << (ll)(E->stUp / dt) << " clos/s " << (ll)(E->stClos / dt) << "(" << (ll)(E->stClos2 / dt) << ")" << " rebuilds " << E->stReb << " sched " << E->stSched << " fail " << E->stSchedFail << " rb " << E->stRb << "/" << E->stRbHit << "/" << E->stRbAcc << "/" << E->stRbGain << " rbT " << fixed << setprecision(1) << E->rbTime << " deep " << E->stDeep << "/" << E->stDeepHit << "/" << E->stDeepAcc << " deepT " << E->deepTime << " f " << E->lastF[2] << "," << E->lastF[3] << "," << E->lastF[4] << "," << E->lastF[5] << "," << E->lastF[6] << " back " << E->stBack << " schedT " << fixed << setprecision(2) << E->schedTime << " ->";
         cerr << " " << p.id << " " << p.prog.size() << " -> " << E->best << "\n";
+        for (int d = 0; d < 3; d++) for (int bk = 0; bk < 5; bk++) { cerr << "EX d" << d << " bits" << bk; for (int f = 2; f < 8; f++) cerr << " " << E->exH[d][f][bk]; cerr << "\n"; }
         if (E->best < (int)p.prog.size()) {
             cout << "R " << p.id << " " << p.prog.size() << " " << E->bestProg.size() << "\n";
             for (auto& x : E->bestProg) cout << (char)x[0] << " " << x[1] << " " << x[2] << " " << x[3] << "\n";

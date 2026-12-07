@@ -37,6 +37,7 @@ struct PairTable {   // value -> number of relations with pairs of V; candidates
     }
 };
 
+static int chkOv = 0, chkItOv = 0;
 struct Engine {
     const Puzzle& P; u64 L;
     u64 val[MV]; bool alive[MV], isS[MV], isT[MV]; int apos[MV], al[MV]; u64 av[MV]; int nal = 0; vector<int> freeS; int nStart = 0, one = -1;
@@ -461,7 +462,7 @@ struct Engine {
     double pu0 = 0, pu1 = 0; int cycles = 1, trace = 0, chkEvery = 0, chkIters = 4000; ll stBack = 0;
     void run(double secs, double resetEvery) {
         double t0 = now(), tReset = t0, pUpCur = 0; int cyc = 0, lastTr = -1; memset(mark, 0, sizeof mark); memset(mark2, 0, sizeof mark2); memset(mark3, 255, sizeof mark3);
-        const double pUp0 = exp(-1.0 / T); feasSet = bestSet; if (nal >= 150) chkEvery = 400;
+        const double pUp0 = exp(-1.0 / T); feasSet = bestSet; if (nal >= 150) chkEvery = 400; if (chkOv) chkEvery = chkOv; if (chkItOv) chkIters = chkItOv;
         for (ll it = 0;; it++) {
             if ((it & 63) == 0) { double t = now(); if (t - t0 > secs) break;
                 if (pu0 > 0) {   // annealing cycles: up-move probability decays geometrically from pu0 to pu1
@@ -516,7 +517,7 @@ int main(int argc, char** argv) {
     double tper = 10, T = 0.25, reset = 5; u64 seed = 1; int cap = 2, verbose = 0, cycles = 1, trace = 0; double pu0 = 0, pu1 = 1e-5, big = 0, rbFrac = 0, deepP = 0;
     for (int i = 1; i < argc; i++) { string a = argv[i];
         if (a == "--time") tper = atof(argv[++i]); else if (a == "--seed") seed = atoll(argv[++i]); else if (a == "--T") T = atof(argv[++i]);
-        else if (a == "--cap") cap = atoi(argv[++i]); else if (a == "--reset") reset = atof(argv[++i]); else if (a == "--verbose") verbose = 1; else if (a == "--schedonly") schedOnly = atoi(argv[++i]); else if (a == "--regs") regsOv = atoi(argv[++i]); else if (a == "--iters") schedIters = atoi(argv[++i]); else if (a == "--cpu") CPU_CLOCK = true;
+        else if (a == "--cap") cap = atoi(argv[++i]); else if (a == "--reset") reset = atof(argv[++i]); else if (a == "--verbose") verbose = 1; else if (a == "--chk") chkOv = atoi(argv[++i]); else if (a == "--chkit") chkItOv = atoi(argv[++i]); else if (a == "--schedonly") schedOnly = atoi(argv[++i]); else if (a == "--regs") regsOv = atoi(argv[++i]); else if (a == "--iters") schedIters = atoi(argv[++i]); else if (a == "--cpu") CPU_CLOCK = true;
         else if (a == "--pu0") pu0 = atof(argv[++i]); else if (a == "--pu1") pu1 = atof(argv[++i]); else if (a == "--big") big = atof(argv[++i]); else if (a == "--rb") rbFrac = atof(argv[++i]); else if (a == "--deep") deepP = atof(argv[++i]); else if (a == "--cycles") cycles = atoi(argv[++i]); else if (a == "--trace") trace = atoi(argv[++i]); }
     ios::sync_with_stdio(false);
     Puzzle p; u64 idx = 0;
@@ -536,6 +537,7 @@ int main(int argc, char** argv) {
         int c0 = E->cost(); E->pruneAll(-1); E->onState();
         int tri0 = E->nTri, cand0 = E->pt.cand.size(); int z = 0; for (int i = 0; i < E->nal; i++) if (E->removable(E->al[i]) && E->crit[E->al[i]] == 0) z++;
         E->run(tper, reset);
+        { set<u64> s0(S.begin(), S.end()); int d = 0; for (u64 v : E->feasSet) if (!s0.count(v)) d++; cerr << "DRIFT " << p.id << " feasdrift " << d << " feassize " << E->feasSet.size() << " acc " << E->accSince << " back " << E->stBack << " sched " << E->stSched << " schedT " << E->schedTime << " chk " << E->chkEvery << "\n"; }
         // equal-length end state (for the archive / the next round)
         if (E->best == (int)p.prog.size()) { for (int k = 0; k < 2 && E->endProg.empty(); k++) { if (k) E->loadSet(E->feasSet.empty() ? E->bestSet : E->feasSet); E->pruneAll(-1);
             vector<array<int, 4>> o; if (E->cost() <= E->best && E->schedule(o, 2, 20000) && (int)o.size() <= E->best) E->endProg = o; } }

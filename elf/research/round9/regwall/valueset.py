@@ -76,7 +76,8 @@ def all_recipes(sv, vals, limit):
 
 
 def peak(sv, order, recipe, targets=None):
-    """order: list of computed values; recipe[v] = (op, a, b). Returns (peak need, step of peak)."""
+    """order: list of computed values; recipe[v] = (op, a, b). Returns (peak need, first step at peak,
+    number of steps at peak)."""
     pos = {v: i for i, v in enumerate(order)}
     last = {}
     for i, v in enumerate(order):
@@ -84,17 +85,19 @@ def peak(sv, order, recipe, targets=None):
         last[a] = i
         last[b] = i
     alive = sum(1 for v in set(sv) if v in last)
-    worst, at = 0, -1
+    worst, at, cnt = 0, -1, 0
     for i, v in enumerate(order):
         _, a, b = recipe[v]
         for x in {a, b}:
             if last[x] == i:
                 alive -= 1
         if alive + 1 > worst:
-            worst, at = alive + 1, i
+            worst, at, cnt = alive + 1, i, 1
+        elif alive + 1 == worst:
+            cnt += 1
         if last.get(v, -1) > i:
             alive += 1
-    return worst, at
+    return worst, at, cnt
 
 
 def to_program(sv, order, recipe, nreg=48):

@@ -1,1 +1,33 @@
 == scored_0010
+n=172 starts=2 cost=170 triples=177 valid=1
+directly removable values: 0
+S1 size 30877
+f(x) histogram: 0:74 1:73 2:18 3:4 4:1
+rebuild solutions (<=2 new, any pool): 451519, capped values 0, 1.2s
+single: wins 0 neutral 87 ; (g - f) histogram: 0:87 1:17 9:66
+pairs 14365, demand synergy histogram (f12 - |R1 u R2|): -1:1 0:13745 1:574 2:32 3:12 5:1
+independent-supply pair wins 0 (verified 0), neutral pairs 78, 5.0s, closures 2102171
+hub search: rebuilds tested 451114, hub hits 535443666, hub wins 0, hub neutral 32 (verified equal-cost valid: 32 of first 2000), pairs cached 14365, 75.3s
+TOTAL verified wins 0
+== scored_0879
+n=98 starts=2 cost=96 triples=100 valid=1
+directly removable values: 0
+S1 size 11811
+f(x) histogram: 0:55 1:35 2:5 3:1
+rebuild solutions (<=2 new, any pool): 172874, capped values 0, 0.2s
+single: wins 0 neutral 59 ; (g - f) histogram: 0:59 1:15 9:22
+pairs 4560, demand synergy histogram (f12 - |R1 u R2|): 0:4311 1:248 2:1
+independent-supply pair wins 0 (verified 0), neutral pairs 1, 0.3s, closures 328211
+hub search: rebuilds tested 172652, hub hits 145582387, hub wins 0, hub neutral 4 (verified equal-cost valid: 4 of first 2000), pairs cached 4560, 20.4s
+TOTAL verified wins 0
+== scored_0001
+n=220 starts=4 cost=216 triples=223 valid=1
+directly removable values: 0
+S1 size 54689
+f(x) histogram: 0:101 1:70 2:26 3:13 4:6
+rebuild solutions (<=2 new, any pool): 723714, capped values 0, 3.4s
+single: wins 0 neutral 112 ; (g - f) histogram: 0:112 1:22 9:82
+pairs 23220, demand synergy histogram (f12 - |R1 u R2|): -2:1 -1:6 0:21943 1:1195 2:71 3:4
+independent-supply pair wins 0 (verified 0), neutral pairs 47, 10.3s, closures 4532904
+hub search: rebuilds tested 723214, hub hits 1167488867, hub wins 0, hub neutral 24 (verified equal-cost valid: 24 of first 2000), pairs cached 23220, 208.8s
+TOTAL verified wins 0

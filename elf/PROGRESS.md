@@ -46,6 +46,11 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   (casmi freed room), local 2-core fleet on the annealing arms, hourly public merge running.
 - triwalk: equivalent radix sort shipped (+2-10%); triwalk2 (johntaylorai, CC0) hot-path port, public-merge
   hardening and register-wall landing (3 open value sets 1 shorter needing 49-50 registers) delegated to agents.
+- Parallel/GPU design (`research/round9/parallel/DESIGN.md`): exhaustive joint replacement of 2 existing values = 0
+  wins on 0010/0879/0001 (positive control passes; certifies local optimality only); layer redesign dead by counting;
+  Kaggle GPU sessions are the wrong machine (the 224-thread host is better). Best idea: racing lineage factory +
+  replica exchange (unmeasured). Existing data: of ~308 fleet fresh builds, 98 became lineages (22 within 1% at
+  entry, 38 now within 1 instruction) and were never walked; the close-only lineage filter now queues them.
 - Research agents (round 9): theory/slack analysis, other-contest transfer, GPU/large-neighbourhood design, red team
   of our negative results. Reports go to `research/round9/*/`.
 

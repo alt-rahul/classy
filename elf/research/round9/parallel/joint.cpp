@@ -123,12 +123,14 @@ int main(int argc, char** argv) {
     // shared-hub supply: x1 rebuilt with W1, then x2 through the new values with 0 or 1 more
     t0 = clock(); unordered_multimap<u64, pair<int, int>> ginv; ginv.reserve((size_t)n * n * 6);
     for (int x = nS; x < n; x++) for (int k = 0; k < n; k++) if (k != x) inv(val[x], val[k], [&](u64 y) { if (look(y) < 0) ginv.insert({y, {x, k}}); });
-    long hubHits = 0, hubWins0 = wins, hubNeutral = 0, hubNeutralOK = 0, tested = 0;
+    static set<vector<u64>> ladder[6]; long hubHits = 0, hubWins0 = wins, hubNeutral = 0, hubNeutralOK = 0, tested = 0;
     for (int a = nS; a < n; a++) for (auto& s : sols[a]) { if (s.nw == 0) continue; if (!ingOK(s, K1[a] | R1[a])) { /* must at least be buildable when only a is free */ }
         u64 N[3]; int nn = 0; for (int i = 0; i < s.nw; i++) N[nn++] = s.w[i]; N[nn++] = val[a]; tested++;
         auto consider = [&](int b, int extraIng1, int extraIng2, u64 ynew) {
-            if (b == a || isS[b]) return; hubHits++; PairInfo& p = pinfo(a, b); int tot = s.nw + (ynew ? 1 : 0); if (tot > p.f) return;
+            if (b == a || isS[b]) return; hubHits++; PairInfo& p = pinfo(a, b); int tot = s.nw + (ynew ? 1 : 0); if (tot > p.f + 2) return;
             if (!ingOK(s, p.K)) return; if (extraIng1 >= 0 && !p.K[extraIng1]) return; if (extraIng2 >= 0 && !p.K[extraIng2]) return;
+            { vector<u64> W; for (int i = 0; i < s.nw; i++) W.push_back(s.w[i]); if (ynew) W.push_back(ynew); sort(W.begin(), W.end()); W.push_back(min(val[a], val[b])); W.push_back(max(val[a], val[b])); if (ladder[tot - p.f + 3].size() < 3000000) ladder[tot - p.f + 3].insert(W); }
+            if (tot > p.f) return;
             if (tot == p.f) { vector<u64> W; for (int i = 0; i < s.nw; i++) W.push_back(s.w[i]); if (ynew) W.push_back(ynew); int fc; if (hubNeutral < 2000 && verify(p.R, W, fc) && fc == n - nS) hubNeutralOK++; hubNeutral++; return; }
             vector<u64> W; for (int i = 0; i < s.nw; i++) W.push_back(s.w[i]); if (ynew) W.push_back(ynew); report("hub", a, b, p, W); };
         for (int ni = 0; ni < nn; ni++) { u64 nv = N[ni];
@@ -140,5 +142,6 @@ int main(int argc, char** argv) {
             for (int k = 0; k < n; k++) if (k != a) fwd(nv, val[k], [&](u64 y) { each(y, k); });
             for (int q = 0; q < nn; q++) fwd(nv, N[q], [&](u64 y) { each(y, -1); }); } }
     printf("hub search: rebuilds tested %ld, hub hits %ld, hub wins %ld, hub neutral %ld (verified equal-cost valid: %ld of first 2000), pairs cached %zu, %.1fs\n", tested, hubHits, (long)wins - hubWins0, hubNeutral, hubNeutralOK, npc, (clock() - t0) / CLOCKS_PER_SEC);
+    printf("hub ladder (distinct {W, pair}; new - f12 = -1,0,+1,+2): %zu %zu %zu %zu\n", ladder[2].size(), ladder[3].size(), ladder[4].size(), ladder[5].size());
     printf("TOTAL verified wins %d\n", wins);
 }
