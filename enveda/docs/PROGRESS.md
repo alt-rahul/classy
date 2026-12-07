@@ -469,3 +469,13 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - A detached pusher (logs/va_nw_full_pusher.log) pushes the full stack once swap and nlc-swap have left the queue and a GPU slot is free. It takes and releases the lease, and re-pushes at most twice if the kernel stays stuck.
   - Fallback va-nw-nlc v1 is RUNNING.
   - Test fix: test_pacing_gap_and_daily_cap now expects MIN_GAP_S = 0 (the user lifted the gap).
+- 15:50 UTC W6 interim: the scorer is hukumjailer GLACIER-PosNeg (casmi26-glacier-posneg-fold0).
+  - Stock GLACIER fine-tuned on train.parquet across all 10 adducts. No NIST (the trainer asserts it). Identity-disjoint folds.
+  - Held out, negative NP, 10 same-formula candidates: MRR 0.597 -> 0.728, top-1 0.386 -> 0.580.
+  - Finding: negative-only lists are not priors-only. FPNet, the spectrum model, Engine 1's negative index, ExtLib and MetFrag-lite use negative spectra, and e160 reorders ranks 2-25. But they get no ICE/GL (the 0.50 weight on positive lists), no NLC, and rank 1 has no forward model behind it.
+  - Planned cell (after the swap):
+    - scope: negative-only lists with library_max < 0.825;
+    - ranks 2-25: same-formula reorder with GL-PosNeg added;
+    - rank 1: only with a z-margin >= 1.0, 3 of 4 jnliang scorers agreeing, and no swap fire on that list; cap 6.
+  - Expected +0.000 to +0.004. It will be measured on the bank's 87 negative-spectrum molecules.
+  - Forwarded to W1: compare GL-PosNeg with the timstof fold0 checkpoint as the positive drop-in.
