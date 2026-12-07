@@ -1,0 +1,30 @@
+# Strategy portfolio (explore / double down / kill)
+
+Rule (user, 2026-12-07):
+- An idea that keeps failing after reasonable tuning is KILLED: pivot.
+- An idea that shows a measured gain (board, or the labelled bank) gets 2 or more extra agents at once.
+- New strategies keep being explored in parallel.
+
+Gate for "shows potential":
+- on the board: a gain of +0.002 or more on a single arm;
+- or on the bank: a gain of +0.005 MRR or more with a 90% CI above 0.
+
+Status: EXPLORE (1 agent), DOUBLE (2 or more agents), PARKED (waiting on a gate), KILLED.
+
+| lever | evidence so far | status | agents | next gate |
+|---|---|---|---|---|
+| Sanpier rank-1 swap (ICE-blind lists, 4-scorer unanimity, cap 15) | public 0.527 -> 0.531 on our exact base (one account) | DOUBLE | RRF agent (port + variants a+b, cap 25), VA agent (full stack) | our swap arm on the board 12-08; bank precision |
+| NLC neutral-loss rerank (ctfxiao C2) | public +0.003 on the 0.524 code | EXPLORE | (built: casmi26-0527-nlc v1, nlc-swap) | board 12-08 |
+| Leader recipe: own fold-honest scorers, list-wide RRF, rank 1 open | Need luck 0.561, SpectraAI +0.020 (intel) | EXPLORE | W2 (hukumjailer DreaMS-GINE / fwd-MS2), W1 (GLACIER-ft drop-in) | HJ OOF pool numbers; bank; board |
+| ICE/GL coverage widening | sanpier gain sits on ICE-blind lists | EXPLORE | W1 | cause and count of ICE-blind lists, runtime |
+| Fork code audit (bugs, wasted signal, fragile gates) | none yet | EXPLORE | W4 (Fable) | docs/FABLE_AUDIT_1207.md |
+| Gold recipe research (models with weights, disclosures, headroom) | none yet | EXPLORE | W3 (Fable) | docs/FABLE_GOLD_1207.md |
+| Offline judge: labelled bank (400 out-of-train timsTOF) + unified harness | the bank kernel exists; was deleted mid-run at 13:25 | DOUBLE | RRF agent (bank run), W5 (harness, results) | bank COMPLETE tonight -> docs/BANK_RESULTS_1207.md |
+| Spectral library expansion (class-1 rank-1 hits) | none yet; leaders use MetaSci / TIMS-Bench / Enveda-180 extras | EXPLORE | W7 | inventory of new NP structures |
+| Negative-mode scorer (negative-only lists, 9-15 public) | none yet | EXPLORE | W6 | scorer choice + affected count |
+| Leader arbiter (5-of-6 scorer swap beyond arm a) | Fable +0.004 expected | PARKED | RRF agent | bank precision >= 0.75 |
+| Weak-tail reorder (WTR) | none | PARKED | - | NLC >= 0.529 and bank coverage |
+| W4-a list-wide RRF with the fork's own scorers | #11 pending | PARKED | - | S11 >= 0.529 |
+| VA-NW (non-weak VA insert) | 14 rank-3 inserts, about +0.002 | KILLED as an arm (free rider in the full stack only) | - | - |
+| Weak-group VA insert (any rank, any order) | board h = 0 (#8, #9, #10) | KILLED | - | - |
+| VA-PC, X3 own forward model, T1 merge, cross-lineage hedge | offline kills | KILLED | - | - |

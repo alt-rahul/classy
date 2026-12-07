@@ -452,3 +452,13 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - GPU coordination: scripts/gpu_slots.py, and docs/AGENT_RULES.md "GPU leases" (max 2 of ours at once; lease files in logs/gpu_lease/).
     - Priority: swap and nlc-swap, then the full stack, then W1/W2 arms, then the bank (demoted to overnight only).
   - At 15:00 both slots are busy: casmi26-0527-swap (RRF agent) and casmi26-0527-va-nw-nlc (VA agent).
+- 15:30 UTC USER: pivot on repeated failure; put 2 or more extra agents on anything that shows potential; use as many agents as possible.
+  - docs/PORTFOLIO.md is the live board (EXPLORE / DOUBLE / PARKED / KILLED).
+  - "Shows potential" = +0.002 or more on the board, or +0.005 bank MRR with a 90% CI above 0.
+  - The bank (400 out-of-train timsTOF molecules with truth, through the full fork) is back to HIGH priority as the fast offline judge: GPU order is swap, nlc-swap, the bank, the full stack, then W-arms.
+  - New agents:
+    - W5 (Opus): unified harness scripts/eval_bank_all.py, including candidate recall, a generic external-scorer RRF arm, and docs/BANK_RESULTS_1207.md.
+    - W6 (Opus): a negative-mode scorer for negative-only lists.
+    - W7 (Opus): spectral library expansion for class-1 rank-1 hits (MoNA non-NIST, MassIVE timsTOF, PlaSMA, MSnLib and others).
+  - W1 and W2 will also write bank score files for the harness.
+  - Agents running: 9 (RRF, VA, W1-W7).
