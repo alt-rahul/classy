@@ -661,11 +661,14 @@ def _va_ik14(smi):
 def _va_place(lst, smi, ik, pos):
     """Our structure at rank pos (1-based), the fork's entries in order around it, one per ik14, 25 kept."""
     keys = [_va_ik14(s) for s in lst]
-    if ik in keys[:pos - 1]:
+    if ik in keys[:pos]:
         return list(lst), 'already_above'
+    how = 'inserted'
+    if ik in keys:
+        smi, how = lst[keys.index(ik)], 'moved'     # move the fork's own string for that structure
     rest = [s for s, k in zip(lst, keys) if k != ik]
     out = rest[:pos - 1] + [smi] + rest[pos - 1:]
-    return out[:25], ('moved' if ik in keys else 'inserted')
+    return out[:25], how
 
 
 def _va_run():
@@ -924,7 +927,8 @@ def push(a: argparse.Namespace) -> int:
     datasets = list(meta["datasetDataSources"])
     if f"{own}/{VA_DATASET}" not in datasets:
         datasets.append(f"{own}/{VA_DATASET}")
-    title = TITLE if a.slug == SLUG else "CASMI26 0527 VA " + a.slug.rsplit("-", 1)[-1]
+    # Kaggle derives a new kernel's slug from its title: "CASMI26 0527 VA insert r3" -> casmi26-0527-va-insert-r3
+    title = TITLE + a.slug[len(SLUG):].replace("-", " ") if a.slug.startswith(SLUG) else a.slug
     body = {"slug": f"{own}/{a.slug}", "newTitle": title, "text": json.dumps(nb), "language": "python",
             "kernelType": "notebook", "isPrivate": True, "enableGpu": True, "enableTpu": False,
             "enableInternet": False, "datasetDataSources": datasets,

@@ -119,3 +119,8 @@ Actions on 12-07:
    - ranking by n_seeds alone: top-1 0.206, top-5 0.259, MRR 0.235 over all 3,250.
    Caveat: C3h truths are known NPs (dense families); real novel test molecules may sit in sparser families.
 3. One Opus agent is building `casmi26-0527-va-insert`: the 0.527 fork plus a cell that inserts the top family-completion candidate into weak-group lists, with rank 1 kept unless very confident. This is one board probe.
+
+GPU budget note (12-07):
+- Commits of the 0.527 notebook in its default COMMIT_MODE='smoke' take about 4.2 GPU h each; the weekly quota is 30 h, with at most 2 GPU sessions at once.
+- Arms that differ from an already-validated smoke run only in late-cell constants are committed with COMMIT_MODE='fast' (a few minutes). The scoring rerun runs the full pipeline anyway, because IS_RERUN forces it.
+- Board-probe kernels: casmi26-0527-va-insert (rank2, smoke), -r3 (rank3, fast), -c2 (control: methane at rank 2 on exactly the rank2 molecules, fast).

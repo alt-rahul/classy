@@ -265,16 +265,492 @@ def stage_windows(a: argparse.Namespace) -> int:
     return 0
 
 
+# ======================================================================================
+# fit: cross-fitted conditional logit over the window rows (E2)
+# ======================================================================================
+
+WORLDS = ("c3h", "c3e", "c2")
+ENC = ("con", "fpcos", "bern")
+FAMILY = ("ls", "lpp", "rate", "tb")
+ZS = ("z_con", "z_fpcos", "z_bern")
+PPM = ("ppm", "ppm2")
+SETS = {   # feature subsets compared in the report
+    "n_seeds": ("ls",),
+    "family": FAMILY,
+    "encoder": ZS,
+    "n_seeds+ppm": ("ls", *PPM),
+    "family+ppm": (*FAMILY, *PPM),
+    "ls+z": ("ls", *ZS),
+    "joint": (*FAMILY, *ZS),
+    "joint_no_tb": ("ls", "lpp", "rate", *ZS),
+    "joint+ppm": (*FAMILY, *ZS, *PPM),
+}
+
+
+def world_rows(A: pd.DataFrame, world: str, lo: float, hi: float, rate_fill: float) -> pd.DataFrame:
+    """Candidate rows per molecule in a world: compact rows with >= 2 (effective) seeds inside
+    [lo, hi] ppm of the simulated query mass, plus the virtual truth row in C3h / C3e; z-scores
+    of the encoder inside that window. World c2: full counts, no virtual row, molecules with a
+    truth tautomer among the rows dropped (the E1 calibration world)."""
+    if world == "c2":
+        s, p = A["n_seeds"].to_numpy(), A["n_pairs"].to_numpy()
+        tb, rate = A["tb_c3h"].to_numpy(), A["rate_c3h"].to_numpy()
+        keep = ~A["virtual"].to_numpy()
+    else:
+        s, p = A[f"n_seeds_{world}"].to_numpy(), A[f"n_pairs_{world}"].to_numpy()
+        tb, rate = A[f"tb_{world}"].to_numpy(), A[f"rate_{world}"].to_numpy()
+        keep = np.ones(len(A), bool)
+    ppm = A["ppm"].to_numpy()
+    keep &= (s >= 2) & (ppm >= lo) & (ppm <= hi)
+    D = pd.DataFrame({"molecule_id": A["molecule_id"].to_numpy()[keep], "ik14": A["ik14"].to_numpy()[keep],
+                      "virtual": A["virtual"].to_numpy()[keep], "is_truth": A["is_truth"].to_numpy()[keep],
+                      "n_seeds": s[keep].astype(np.float64), "n_pairs": p[keep].astype(np.float64),
+                      "tb": tb[keep].astype(np.float64), "rate": rate[keep].astype(np.float64),
+                      "ppm": ppm[keep].astype(np.float64)})
+    for k in ENC:
+        D[f"enc_{k}"] = A[f"enc_{k}"].to_numpy(np.float64)[keep]
+    if world == "c2":
+        bad = set(D.loc[D["is_truth"], "molecule_id"])
+        D = D[~D["molecule_id"].isin(bad)].reset_index(drop=True)
+    return add_features(D, rate_fill)
+
+
+def add_features(D: pd.DataFrame, rate_fill: float) -> pd.DataFrame:
+    """Model features (``FEATS``) of window rows grouped by molecule_id (rows of a molecule
+    contiguous or not). Same definitions as ``casmi.va_score.features``."""
+    from casmi import va_score as vs
+
+    return vs.features(D, rate_fill=rate_fill)
+
+
+def _bounds(mid: np.ndarray) -> np.ndarray:
+    return np.flatnonzero(np.r_[True, mid[1:] != mid[:-1], True])
+
+
+def fit_clogit(X: np.ndarray, y: np.ndarray, mid: np.ndarray, l2: float = 1e-3) -> np.ndarray:
+    """Conditional logit: maximise sum over molecules with a correct row of
+    log sum_{correct} exp(s) - log sum_{all} exp(s), s = X w (rows grouped by ``mid``)."""
+    from scipy.optimize import minimize
+
+    o = np.argsort(mid, kind="mergesort")
+    X, y, mid = X[o], y[o].astype(bool), mid[o]
+    b = _bounds(mid)
+    has = np.add.reduceat(y.astype(np.int64), b[:-1]) > 0
+    rows = np.concatenate([np.arange(b0, b1) for b0, b1, h in zip(b[:-1], b[1:], has) if h])
+    X, y, mid = X[rows], y[rows], mid[rows]
+    b = _bounds(mid)
+    starts = b[:-1]
+    gid = np.repeat(np.arange(len(starts)), np.diff(b))
+    n_g = len(starts)
+
+    def f(w):
+        s = X @ w
+        mx = np.maximum.reduceat(s, starts)
+        e = np.exp(s - mx[gid])
+        za = np.add.reduceat(e, starts)
+        et = np.where(y, e, 0.0)
+        zt = np.add.reduceat(et, starts)
+        ll = np.sum(np.log(zt) - np.log(za))
+        pa = e / za[gid]
+        pt = et / zt[gid]
+        g = X.T @ (pt - pa)
+        return -(ll / n_g) + l2 * float(w @ w), -(g / n_g) + 2 * l2 * w
+
+    r = minimize(f, np.zeros(X.shape[1]), jac=True, method="L-BFGS-B")
+    return r.x
+
+
+def _exp_rr(above: int, tie: int, c: int, k: int = 25) -> tuple[float, float, float]:
+    import make_va_insert as vi
+    return vi._exp_rr(above, tie, c, k)
+
+
+def rank_metrics(D: pd.DataFrame, score: np.ndarray, mols: np.ndarray) -> dict:
+    """Mean top-1, top-5 and MRR@25 over ``mols`` (molecules without a correct row count 0);
+    exact ties in random order (expected values)."""
+    rr = t1 = t5 = 0.0
+    mid = D["molecule_id"].to_numpy()
+    y = D["is_truth"].to_numpy(bool)
+    o = np.argsort(mid, kind="mergesort")
+    mid, y, sc = mid[o], y[o], np.asarray(score, np.float64)[o]
+    b = _bounds(mid)
+    n_hit = 0
+    for b0, b1 in zip(b[:-1], b[1:]):
+        yy = y[b0:b1]
+        if not yy.any():
+            continue
+        n_hit += 1
+        ss = sc[b0:b1]
+        best = ss[yy].max()
+        above = int(np.sum(ss > best))
+        tie = ss == best
+        r_, a_, f_ = _exp_rr(above, int(tie.sum()), int((tie & yy).sum()))
+        rr, t1, t5 = rr + r_, t1 + a_, t5 + f_
+    n = len(mols)
+    return {"n": n, "reach": round(n_hit / n, 4), "top1": round(t1 / n, 4), "top5": round(t5 / n, 4),
+            "mrr": round(rr / n, 4)}
+
+
+def baseline_score(D: pd.DataFrame, tb: bool = True) -> np.ndarray:
+    """E1 ordering as one number: n_seeds, then n_pairs, then log1p(seed PubMed) (tb)."""
+    return D["n_seeds"].to_numpy() * 1e7 + np.minimum(D["n_pairs"].to_numpy(), 9999) * 1e2 + \
+        (np.minimum(D["tb"].to_numpy(), 99.0) if tb else 0.0)
+
+
+def stage_fit(a: argparse.Namespace) -> int:
+    log = _log()
+    A = pd.read_parquet(OUT / "windows.parquet")
+    m = pd.read_parquet(OUT / "molecules.parquet")
+    fold = dict(zip(m["molecule_id"].astype(str), m["fold"].astype(int)))
+    rate_fill = float(np.nanmedian(A["rate_c3h"].to_numpy()))
+    report: dict = {"rate_fill": rate_fill, "windows": {}}
+    oof_rows = []
+    for lo, hi in ((-10.0, 10.0), (-4.0, 8.0)):
+        wkey = f"[{lo:g},{hi:g}]"
+        R: dict = {}
+        Ds = {w: world_rows(A, w, lo, hi, rate_fill) for w in WORLDS}
+        mols = m["molecule_id"].astype(str).to_numpy()
+        for w in ("c3h", "c3e"):
+            D = Ds[w]
+            R[w] = {"rows_median": float(D.groupby("molecule_id").size().reindex(mols, fill_value=0).median()),
+                    "n_seeds_tb": rank_metrics(D, baseline_score(D, True), mols),
+                    "n_seeds_no_tb": rank_metrics(D, baseline_score(D, False), mols)}
+        fits: dict = {}
+        for name, cols in SETS.items():
+            Dh = Ds["c3h"]
+            X = Dh[list(cols)].to_numpy(np.float64)
+            fo = np.array([fold[x] for x in Dh["molecule_id"]])
+            oof = {w: np.zeros(len(Ds[w])) for w in WORLDS}
+            ws = []
+            for f in sorted(set(fold.values())):
+                wv = fit_clogit(X[fo != f], Dh["is_truth"].to_numpy()[fo != f], Dh["molecule_id"].to_numpy()[fo != f])
+                ws.append(wv)
+                for w in WORLDS:
+                    Dw = Ds[w]
+                    sel = np.array([fold[x] == f for x in Dw["molecule_id"]])
+                    oof[w][sel] = Dw.loc[sel, list(cols)].to_numpy(np.float64) @ wv
+            wall = fit_clogit(X, Dh["is_truth"].to_numpy(), Dh["molecule_id"].to_numpy())
+            fits[name] = {"cols": list(cols), "w": [round(float(v), 4) for v in wall],
+                          "w_fold_sd": [round(float(v), 4) for v in np.std(ws, axis=0)]}
+            for w in ("c3h", "c3e"):
+                R[w][name] = rank_metrics(Ds[w], oof[w], mols)
+            if name == a.oof_model:
+                for w in WORLDS:
+                    oof_rows.append(Ds[w].assign(world=w, window=wkey, score=oof[w]))
+            log.info("%s %s: C3h %s | C3e %s", wkey, name, R["c3h"][name], R["c3e"][name])
+        R["fits"] = fits
+        report["windows"][wkey] = R
+    out = OUT / "fit_report.json"
+    out.write_text(json.dumps(report, indent=1) + "\n")
+    pd.concat(oof_rows, ignore_index=True).to_parquet(OUT / "oof_scores.parquet", index=False)
+    log.info("wrote %s", out)
+    for wkey, R in report["windows"].items():
+        for w in ("c3h", "c3e"):
+            for k in ("n_seeds_tb", "n_seeds_no_tb", *SETS):
+                log.info("%s %s %-14s %s", wkey, w, k, R[w][k])
+    return 0
+
+
+# ======================================================================================
+# calib: p(top VA row correct) on a weak-group-like mix (C3h 60 / C2-NP 40)
+# ======================================================================================
+
+CALIB_FEATS = ("p_soft", "ls1", "lratio", "gap", "lnw")
+
+
+def top_rows(O: pd.DataFrame, world: str, wkey: str, mols: np.ndarray) -> pd.DataFrame:
+    """Per molecule of ``mols``: the best row of the world's window by the OOF joint score,
+    whether it is correct, and its calibration features (n = 0 when the window is empty)."""
+    from casmi import va_score as vs
+
+    D = O[(O["world"] == world) & (O["window"] == wkey)]
+    groups = {k: g for k, g in D.groupby("molecule_id", sort=True)}
+    rows = []
+    for mid in mols:
+        g = groups.get(mid)
+        r = {"molecule_id": mid, "world": world, "n": 0, "y": 0.0, "s1": 0, "s2max": 0, "s2run": 0}
+        if g is not None and len(g):
+            sc = g["score"].to_numpy(np.float64)
+            o = np.argsort(-sc, kind="mergesort")
+            x = vs.calib_features(g, sc)
+            s = g["n_seeds"].to_numpy()
+            r.update(n=len(g), y=float(g["is_truth"].to_numpy()[o[0]]), s1=int(s[o[0]]),
+                     s2max=int(np.delete(s, o[0]).max()) if len(g) > 1 else 0,
+                     s2run=int(s[o[1]]) if len(g) > 1 else 0, ik14=str(g["ik14"].to_numpy()[o[0]]), **x)
+        rows.append(r)
+    return pd.DataFrame(rows)
+
+
+def _wlogit(X: np.ndarray, y: np.ndarray, w: np.ndarray):
+    from sklearn.linear_model import LogisticRegression
+
+    lr = LogisticRegression(C=10.0, max_iter=5000)
+    ww = w / w.mean()
+    lr.fit(np.r_[X, X], np.r_[np.ones(len(y)), np.zeros(len(y))], sample_weight=np.r_[ww * y, ww * (1 - y)])
+    return lr
+
+
+def mixed_set(O: pd.DataFrame, m: pd.DataFrame, wkey: str, share3: float = 0.6,
+              mols: np.ndarray | None = None) -> pd.DataFrame:
+    """C3h world (class 3, VA may be right) and C2 world (class 2, VA always wrong) molecules
+    with weights share3 / (1 - share3) per cell, E1's mixture; molecules whose C2 window holds
+    a truth tautomer are not in the C2 part."""
+    mols = m["molecule_id"].astype(str).to_numpy() if mols is None else mols
+    c3 = top_rows(O, "c3h", wkey, mols)
+    D2 = O[(O["world"] == "c2") & (O["window"] == wkey)]
+    A_ = pd.read_parquet(OUT / "windows.parquet", columns=["molecule_id", "ppm", "virtual", "is_truth", "n_seeds"])
+    lo, hi = (float(v) for v in wkey.strip("[]").split(","))
+    bad = set(A_.loc[(~A_["virtual"]) & A_["is_truth"] & (A_["n_seeds"] >= 2) & (A_["ppm"] >= lo) & (A_["ppm"] <= hi),
+                     "molecule_id"])
+    c2 = top_rows(O, "c2", wkey, np.array([x for x in mols if x not in bad]))
+    c2["y"] = 0.0
+    del D2
+    c3["w"] = share3 / len(c3)
+    c2["w"] = (1 - share3) / len(c2)
+    fold = dict(zip(m["molecule_id"].astype(str), m["fold"].astype(int)))
+    M = pd.concat([c3, c2], ignore_index=True)
+    M["fold"] = [fold[x] for x in M["molecule_id"]]
+    return M
+
+
+def calibrate_mixed(M: pd.DataFrame) -> tuple[np.ndarray, dict]:
+    """Cross-fitted (by fold) weighted logistic of y on CALIB_FEATS over molecules with a
+    candidate; returns OOF p (0 for empty windows) and the all-data model."""
+    A_ = M[M["n"] > 0]
+    X = A_[list(CALIB_FEATS)].to_numpy(np.float64)
+    y, w, f = A_["y"].to_numpy(), A_["w"].to_numpy(), A_["fold"].to_numpy()
+    oof = np.zeros(len(A_))
+    for k in sorted(set(f)):
+        tr = f != k
+        oof[~tr] = _wlogit(X[tr], y[tr], w[tr]).predict_proba(X[~tr])[:, 1]
+    lr = _wlogit(X, y, w)
+    p = np.zeros(len(M))
+    p[(M["n"] > 0).to_numpy()] = oof
+    return p, {"intercept": float(lr.intercept_[0]), "coef": {k: float(v) for k, v in zip(CALIB_FEATS, lr.coef_[0])}}
+
+
+def reliability(M: pd.DataFrame, p: np.ndarray) -> list[dict]:
+    bins = [0, .05, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1.0001]
+    b = pd.cut(pd.Series(p), bins, right=False)
+    out = []
+    W = M["w"].sum()
+    for iv, idx in pd.Series(np.arange(len(M))).groupby(b, observed=True):
+        g = M.iloc[idx.to_numpy()]
+        pp = p[idx.to_numpy()]
+        out.append({"bin": f"[{iv.left:g},{min(iv.right, 1):g})", "n_c3h": int((g.world == "c3h").sum()),
+                    "n_c2": int((g.world == "c2").sum()), "w_share": round(float(g.w.sum() / W), 4),
+                    "mean_p": round(float(np.average(pp, weights=g.w)), 3),
+                    "observed": round(float(np.average(g.y, weights=g.w)), 3)})
+    return out
+
+
+def precision_curve(M: pd.DataFrame, p: np.ndarray, ts=(0.05, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)
+                    ) -> list[dict]:
+    W = M["w"].sum()
+    out = []
+    for t in ts:
+        f = p >= t
+        sw = float(M["w"][f].sum())
+        out.append({"t": t, "fire_share": round(sw / W, 4), "n_c3h": int((f & (M.world == "c3h")).sum()),
+                    "n_c2": int((f & (M.world == "c2")).sum()),
+                    "precision": round(float(np.sum(M["w"][f] * M["y"][f]) / sw), 3) if sw else None})
+    return out
+
+
+def stage_calib(a: argparse.Namespace) -> int:
+    log = _log()
+    O = pd.read_parquet(OUT / "oof_scores.parquet")
+    m = pd.read_parquet(OUT / "molecules.parquet")
+    rep: dict = {}
+    rows = []
+    for wkey in sorted(O["window"].unique()):
+        M = mixed_set(O, m, wkey, 0.6)
+        p, model = calibrate_mixed(M)
+        M["p"] = p
+        rep[wkey] = {"n_c3h": int((M.world == "c3h").sum()), "n_c2": int((M.world == "c2").sum()),
+                     "model": model, "reliability": reliability(M, p), "precision": precision_curve(M, p)}
+        # the same rule on n_seeds-ordered top rows (E1-like features only) for comparison
+        for k, v in rep[wkey].items():
+            log.info("%s %s: %s", wkey, k, v)
+        rows.append(M.assign(window=wkey))
+    (OUT / "calib_report.json").write_text(json.dumps(rep, indent=1) + "\n")
+    pd.concat(rows, ignore_index=True).to_parquet(OUT / "calib_rows.parquet", index=False)
+    return 0
+
+
+# ======================================================================================
+# e4: rank-1 replacement under strong agreement, against our R8 top-1 as the fork leader
+# ======================================================================================
+
+def r8_leaders() -> pd.DataFrame:
+    """Per fast-panel molecule and world: our R8 list's top 5 (smiles, ik14), the leader's p and
+    whether it is right. C2 world: the C2-NP out-of-fold list as is. C3h world: the same list
+    without the truth and its Tanimoto >= 0.75 neighbours, p recomputed with R8's calibration
+    (``sim_fork_merge.load_r8_records`` logic: molecule-level term back-solved)."""
+    import sim_fork_merge as sfm
+
+    coef = np.asarray(json.loads((paths.MODELS / "ranker" / "v1" / "meta.json").read_text())
+                      ["calibration"]["coef"], np.float64)
+    nb = pd.read_parquet(paths.PROCESSED / "validation" / "c3h_neighbours.parquet")
+    drop: dict = {}
+    for mk, ks in zip(nb["mkey"].astype(str), nb["ik14"].astype(str)):
+        drop.setdefault(mk, set()).update(k for k in ks.split(";") if k)
+    d = pd.read_parquet(paths.PROCESSED / "ranker" / "val_preds_C2-NP.parquet")
+    d = d.sort_values(["set", "molecule_id", "rank"], kind="mergesort")
+    rows = []
+    for (st, mid), g in d.groupby(["set", "molecule_id"], sort=True):
+        tr = g["is_truth"].to_numpy(bool)
+        p = g["p_true"].to_numpy(np.float64)
+        smi, ik = g["smiles"].astype(str).to_numpy(), g["ik14"].astype(str).to_numpy()
+        rows.append({"molecule_id": str(mid), "world": "c2", "p1": float(p[0]), "lead_ok": bool(tr[0]),
+                     "top5_smiles": list(smi[:5]), "top5_ik14": list(ik[:5])})
+        sc = g["score"].to_numpy(np.float64)
+        rk = g["rank"].to_numpy(np.float64)
+        ispc = (g["source"].astype(str).to_numpy() == "pubchem").astype(np.float64)
+        pp = np.clip(p, 1e-12, 1 - 1e-12)
+        Mo = float(np.median(np.log(pp / (1 - pp)) - sfm._calib_partial(sc, rk, ispc, coef)))
+        keep = ~(tr | g["ik14"].astype(str).isin(drop.get(str(g["mkey"].iloc[0]), set())).to_numpy())
+        if keep.any():
+            z = sfm._calib_partial(sc[keep], np.arange(1, keep.sum() + 1, dtype=np.float64), ispc[keep], coef) + Mo
+            q1 = float(1.0 / (1.0 + np.exp(-np.clip(z[0], -35, 35))))
+        else:
+            q1 = 0.0
+        rows.append({"molecule_id": str(mid), "world": "c3h", "p1": q1, "lead_ok": False,
+                     "top5_smiles": list(smi[keep][:5]), "top5_ik14": list(ik[keep][:5])})
+    return pd.DataFrame(rows)
+
+
+def stage_e4(a: argparse.Namespace) -> int:
+    from casmi import chem
+    from casmi import encoder as E
+
+    log = _log()
+    cfg = Config()
+    O = pd.read_parquet(OUT / "oof_scores.parquet")
+    m = pd.read_parquet(OUT / "molecules.parquet")
+    A = pd.read_parquet(OUT / "windows.parquet", columns=["molecule_id", "ik14", "virtual", "enc_con", "enc_fpcos",
+                                                          "enc_bern"])
+    L = r8_leaders()
+    fast = np.array(sorted(L["molecule_id"].unique()))
+    # encoder scores of the leaders' top 5
+    model = E.EncoderModel.load(ENC_PATH, "cpu")
+    enc = np.load(OUT / "enc_c3h_tta.npz", allow_pickle=False)
+    erow = {str(k): i for i, k in enumerate(enc["molecule_id"])}
+    allsmi = sorted({s for v in L["top5_smiles"] for s in v})
+    fp, ok = chem.morgan_fps(allsmi, cfg, n_jobs=a.n_jobs)
+    fpi = {s: i for i, s in enumerate(allsmi)}
+    lead_sc = []
+    for x in L.itertuples(index=False):
+        i = erow[x.molecule_id]
+        idx = [fpi[s] for s in x.top5_smiles]
+        s = model.score(enc["z"][i], 1.0 / (1.0 + np.exp(-enc["logits"][i].astype(np.float64))), fp[idx], cfg)
+        lead_sc.append({k: np.where(ok[idx], np.asarray(s[k], np.float64), np.nan) for k in ("con", "fpcos")})
+    L["sc"] = lead_sc
+    Lk = {(r.molecule_id, r.world): r for r in L.itertuples(index=False)}
+    rep: dict = {}
+    for wkey in sorted(O["window"].unique()):
+        rep[wkey] = {}
+        for share3 in (0.7, 0.6):
+            M = mixed_set(O, m, wkey, share3, mols=fast)
+            # spectrum agreement: VA top row first among {leader top 5, VA top 5} by mean z(con, fpcos)
+            agree = np.zeros(len(M), bool)
+            D = O[(O["window"] == wkey)]
+            groups = {k: g for k, g in D.groupby(["molecule_id", "world"], sort=True)}
+            for j, x in enumerate(M.itertuples(index=False)):
+                g = groups.get((x.molecule_id, x.world))
+                if g is None or not len(g):
+                    continue
+                g = g.sort_values("score", ascending=False, kind="mergesort").head(5)
+                lr = Lk[(x.molecule_id, x.world)]
+                con = np.r_[g["enc_con"].to_numpy(np.float64), lr.sc["con"]]
+                fpc = np.r_[g["enc_fpcos"].to_numpy(np.float64), lr.sc["fpcos"]]
+                from casmi.va_score import window_z
+                zz = (window_z(con) + window_z(fpc)) / 2
+                zz = np.where(np.isfinite(con) & np.isfinite(fpc), zz, -9.0)
+                agree[j] = int(np.argmax(zz)) == 0
+            M["agree"] = agree
+            M["p1"] = [Lk[(x.molecule_id, x.world)].p1 for x in M.itertuples(index=False)]
+            M["lead_ok"] = [Lk[(x.molecule_id, x.world)].lead_ok for x in M.itertuples(index=False)]
+            res = []
+            W = M["w"].sum()
+            for s2col in ("s2max", "s2run"):
+                fam = (M["s1"] >= 3) & (M["s1"] >= 2 * M[s2col]) & (M["n"] > 0)
+                for use_agree in (True, False):
+                    for t in (0.3, 0.5, 0.7, 1.01):
+                        f = (fam & (M["agree"] if use_agree else True) & (M["p1"] < t)).to_numpy()
+                        sw = float(M["w"][f].sum())
+                        prec = float(np.sum(M["w"][f] * M["y"][f]) / sw) if sw else float("nan")
+                        lost = float(np.sum(M["w"][f] * M["lead_ok"][f]) / sw) if sw else float("nan")
+                        res.append({"s2": s2col, "agree": use_agree, "lead_p1_lt": t, "fire": round(sw / W, 4),
+                                    "n_c3h": int((f & (M.world == "c3h")).sum()), "n_c2": int((f & (M.world == "c2")).sum()),
+                                    "precision": round(prec, 3), "leader_right_when_fired": round(lost, 3),
+                                    "net_per_fired": round(prec - lost, 3)})
+            rep[wkey][f"c3h_share_{share3}"] = {"n_c3h": int((M.world == "c3h").sum()), "n_c2": int((M.world == "c2").sum()),
+                                                "rules": res}
+            for r in res:
+                log.info("%s share %.1f %s", wkey, share3, r)
+    (OUT / "e4_report.json").write_text(json.dumps(rep, indent=1) + "\n")
+    return 0
+
+
+# ======================================================================================
+# export: configs/va_score.yaml
+# ======================================================================================
+
+def stage_export(a: argparse.Namespace) -> int:
+    """Write the deployed weights (``--model`` feature set, fitted on all C3h molecules of the
+    ``--window``), the rule NP rates, and the p(top) calibration to configs/va_score.yaml."""
+    from casmi import va
+
+    log = _log()
+    fit = json.loads((OUT / "fit_report.json").read_text())
+    cal = json.loads((OUT / "calib_report.json").read_text())
+    R = fit["windows"][a.window]
+    f = R["fits"][a.model]
+    rate = va.VATier(paths.PROCESSED / "db" / "va").rule_np_rate()
+    lines = [
+        "# Joint score of virtual-analog window rows (casmi.va_score; E2 of docs/FABLE_PLAN_1207.md).",
+        "# Generated by: python scripts/fit_va_score.py export (do not edit by hand).",
+        f"# Fitted: conditional logit on C3h held-out natural products, window {a.window} ppm, feature set '{a.model}'.",
+        f"# Cross-fitted C3h: n_seeds only {R['c3h']['n_seeds_tb']}; joint {R['c3h'][a.model]}.",
+        f"# Cross-fitted C3e: n_seeds only {R['c3e']['n_seeds_tb']}; joint {R['c3e'][a.model]}.",
+        "weights:",
+        *[f"  {k}: {v!r}" for k, v in zip(f["cols"], f["w"])],
+        f"rate_fill: {fit['rate_fill']!r}",
+        "min_seeds: 2",
+        "calibration:   # p(best row correct), logistic on casmi.va_score.calib_features, C3h 60 / C2-NP 40 mix",
+        f"  intercept: {cal[a.window]['model']['intercept']!r}",
+        "  coef:",
+        *[f"    {k}: {v!r}" for k, v in cal[a.window]["model"]["coef"].items()],
+        "rule_np_rate:   # per rule code 0..106: share of the rule's products that are NP-tier structures",
+        *[f"  - {('null' if not np.isfinite(v) else repr(round(float(v), 6)))}" for v in rate],
+        "meta:",
+        f"  window_ppm: {a.window!r}",
+        f"  model: {a.model}",
+        f"  built_utc: '{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}'",
+        f"  encoder: {ENC_PATH.name}",
+        "  encoder_instrument: tta",
+    ]
+    p = paths.CONFIGS / "va_score.yaml"
+    p.write_text("\n".join(lines) + "\n")
+    log.info("wrote %s", p)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("stage", choices=["encode", "windows", "fit", "calib", "e4"])
+    p.add_argument("stage", choices=["encode", "windows", "fit", "calib", "e4", "export"])
+    p.add_argument("--window", default="[-10,10]", help="export: evaluation window key of fit_report.json")
+    p.add_argument("--model", default="joint", help="export: feature set (fit_va_score.SETS)")
+    p.add_argument("--oof-model", default="joint", help="fit: feature set whose OOF scores feed calib / e4")
     p.add_argument("--threads", type=int, default=3)
     p.add_argument("--chunk", type=int, default=250)
     p.add_argument("--n-jobs", type=int, default=3)
     a = p.parse_args(argv)
     from casmi.log import log_run
     log_run(_log(), a)
-    return {"encode": stage_encode, "windows": stage_windows}[a.stage](a)
+    return {"encode": stage_encode, "windows": stage_windows, "fit": stage_fit, "calib": stage_calib,
+            "e4": stage_e4, "export": stage_export}[a.stage](a)
 
 
 if __name__ == "__main__":
