@@ -35,7 +35,7 @@ reported as information only).
 
 Usage::
 
-    python scripts/eval_bank_hj.py BANK_DIR HJ_SCORES [--ext glft=PATH] [--bank v1] [--boot 5000] [--md out.md]
+    python scripts/eval_bank_hj.py BANK_DIR HJ_SCORES [--ext glft=PATH | --ext gf0=PATH --ext gf1=PATH] [--bank v1] [--boot 5000] [--md out.md]
                                   [--out out.json]
 """
 from __future__ import annotations
@@ -140,6 +140,16 @@ def arm_lists(lists: dict, fused: dict, pick) -> dict:
 
 PRIMARIES = ("hj_free", "hj_dreams_w05", "hj_dreams_mlock50", "hj_dreams_glft_w05_mlock50")
 GLFT = ("glft", ("glft",))   # W1's GLACIER-ft, an external parquet (--ext glft=PATH): one model, one family
+GLFT_FOLDS = ("glft", ("gf0", "gf1"))   # as the board arm: --ext gf0=glbank_gl_ft0 --ext gf1=glbank_gl_ft (mean z)
+
+
+def glft_family(S: dict):
+    """The GLACIER-ft family on this run: the fold models gf0 / gf1 (the board arm's family, mean within-list z of
+    the available folds) when either was given, else the single model glft, else None."""
+    folds = tuple(n for n in GLFT_FOLDS[1] if n in S)
+    if folds:
+        return ("glft", folds)
+    return GLFT if "glft" in S else None
 RULE = {"delta_min": 0.005, "ci_lo_min": 0.0, "np_ci_lo_min": -0.005}   # coordinator's bank v1 rule, fixed 12-07
 NP_CLAUSE = "npq"   # coordinator 12-07: the NP clause is carried by npq (top quarter by NP_Score), not np (n 15)
 
@@ -267,8 +277,10 @@ def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 500
             one5 = fuse_all(lists, elig, S, B.key, fams=((f, names),), w=(0.5,))
             arms[f"hj_{f}_w05"] = arm_lists(lists, one5, lambda m, v: v[0])
             arms[f"hj_{f}_w05_mlock50"] = lock_by(one5, lists, mg, t50)
-        if "glft" in S:   # primary 4: DreaMS W 0.5 + GLACIER-ft W 0.5 (lists GLACIER-ft does not cover: DreaMS only)
-            dg = (FAMS[0], GLFT)
+        gfam = glft_family(S)
+        if gfam is not None:   # primary 4: DreaMS W 0.5 + GLACIER-ft W 0.5 (lists GLACIER-ft does not cover: DreaMS only)
+            notes[prefix + "glft_models"] = list(gfam[1])
+            dg = (FAMS[0], gfam)
             fg = fuse_all(lists, elig, S, B.key, fams=dg, w=(0.5, 0.5))
             notes[prefix + "glft_active_lists"] = sum(1 for m in elig if "glft" in fg[m][3]["fams"])
             arms["hj_dreams_glft_w05"] = arm_lists(lists, fg, lambda m, v: v[0])
@@ -277,7 +289,7 @@ def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 500
             g1 = fuse_all(lists, elig, S, B.key, fams=dg, w=(1.0, 1.0))
             arms["hj_dreams_glft"] = arm_lists(lists, g1, lambda m, v: v[0])
             arms["hj_dreams_glft_mlock50"] = lock_by(g1, lists, mg, t50)
-            go = fuse_all(lists, elig, S, B.key, fams=(GLFT,), w=(0.5,))
+            go = fuse_all(lists, elig, S, B.key, fams=(gfam,), w=(0.5,))
             arms["hj_glft_w05"] = arm_lists(lists, go, lambda m, v: v[0])
         half = fuse_all(lists, elig, S, B.key, w=(0.5, 0.5))
         arms["hj_free_w05"] = arm_lists(lists, half, lambda m, v: v[0])

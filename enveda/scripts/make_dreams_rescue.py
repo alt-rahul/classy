@@ -46,8 +46,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kaggle_common as kc  # noqa: E402
 
 
-def _retrying_429(fn, what, retries=4):
-    """kc._retrying, but an HTTP 429 waits 180 s before the next try (the project's 429 rule)."""
+def _retrying_429(fn, what, retries=2):
+    """kc._retrying, but an HTTP 429 waits 300 s before the next try (the project's 429 rule, 12-07 storm)."""
     import requests
     for attempt in range(retries + 1):
         try:
@@ -59,7 +59,7 @@ def _retrying_429(fn, what, retries=4):
         else:
             if r.status_code not in (429, 500, 502, 503, 504) or attempt == retries:
                 return r
-            delay = 180.0 if r.status_code == 429 else 30.0
+            delay = 300.0 if r.status_code == 429 else 30.0
         kc.say(f"  {what}: retry in {delay:.0f} s")
         time.sleep(delay)
     raise AssertionError("unreachable")
