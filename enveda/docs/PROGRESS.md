@@ -140,3 +140,16 @@ Results and decisions, 12-07 morning:
   - scorer design (docs/FABLE_SCORER_1207.md): SpectraAI +0.020 and "Need luck." +0.034 both come from own forward or candidate scorers trained on timsTOF data;
   - public-asset harvest (docs/HARVEST_1207.md);
   - hard-fact window filter for generated candidates (from the forensics agent; docs/TEST_FORENSICS_1207.md).
+
+Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
+
+| line | rank | score |
+|---|---|---|
+| gold | 24 | 0.540 (moving +0.0015 to +0.0018 per day; projected 0.550-0.553 by 12-14) |
+| silver | 351 | 0.526 (285 teams tied at 0.526, ranks 164-448; ties go to the earlier submission) |
+| bronze | 702 | 0.524 |
+| our level | 109-163 | 0.527 (if #7 reproduces) |
+
+- Silver tracks the best public notebook with a lag of one to two days, so holding the public frontier keeps us in silver. Gold needs about +0.025 by the end.
+- No public asset since 12-03 has board evidence of a gain on the 0.527 stack.
+- The best candidate is a public fine-tuned GLACIER (hukumjailer/casmi26-timstof-glacier-fold0; offline isomer rank-1 0.574 -> 0.606). It is planned as a third RRF arm; for a final, retrain the weights ourselves (3.6 h T4).
