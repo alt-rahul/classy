@@ -891,6 +891,283 @@ def stage_full_score(a: argparse.Namespace) -> int:
 
 
 # ======================================================================================
+# full_fit: E5, the n_seeds >= 1 reach extension (one tier, two tiers) on full/scored.parquet
+# ======================================================================================
+
+ONE_INT = ("one_rate", "one_z_con", "one_z_fpcos", "one_z_bern")
+E5_SETS = {   # single-tier feature sets over n_seeds >= 1 windows (``one``: the n_seeds == 1 flag)
+    "n_seeds": ("ls",),
+    "joint": (*FAMILY, *ZS),
+    "joint+one": (*FAMILY, *ZS, "one"),
+    "joint+one+int": (*FAMILY, *ZS, "one", *ONE_INT),
+}
+E5_KEY = "e5[-4,8]"
+E2_KEY = "[-4,8]"
+E5_T = (0.0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5, 1.01)
+KEEP = ["molecule_id", "ik14", "virtual", "is_truth", "n_seeds", "n_pairs"]
+
+
+def e5_rows(A: pd.DataFrame, world: str, min_seeds: int, rate_fill: float) -> pd.DataFrame:
+    """``world_rows`` for the full tier: rows with >= ``min_seeds`` (effective) seeds within
+    E5_WIN, z-scores of the encoder inside that window, plus the n_seeds == 1 flag ``one`` and
+    its interactions (``ONE_INT``)."""
+    if world == "c2":
+        s, p = A["n_seeds"].to_numpy(), A["n_pairs"].to_numpy()
+        keep = ~A["virtual"].to_numpy()
+    else:
+        s, p = A["n_seeds_c3h"].to_numpy(), A["n_pairs_c3h"].to_numpy()
+        keep = np.ones(len(A), bool)
+    ppm = A["ppm"].to_numpy()
+    keep &= (s >= min_seeds) & (ppm >= E5_WIN[0]) & (ppm <= E5_WIN[1])
+    D = pd.DataFrame({"molecule_id": A["molecule_id"].to_numpy()[keep], "ik14": A["ik14"].to_numpy()[keep],
+                      "virtual": A["virtual"].to_numpy()[keep], "is_truth": A["is_truth"].to_numpy()[keep],
+                      "n_seeds": s[keep].astype(np.float64), "n_pairs": p[keep].astype(np.float64),
+                      "tb": A["tb"].to_numpy(np.float64)[keep], "rate": A["rate"].to_numpy(np.float64)[keep],
+                      "ppm": ppm[keep].astype(np.float64)})
+    for k in ENC:
+        D[f"enc_{k}"] = A[f"enc_{k}"].to_numpy(np.float64)[keep]
+    if world == "c2":
+        bad = set(D.loc[D["is_truth"], "molecule_id"])
+        D = D[~D["molecule_id"].isin(bad)].reset_index(drop=True)
+    D = add_features(D, rate_fill)
+    one = (D["n_seeds"].to_numpy() == 1).astype(np.float64)
+    D["one"] = one
+    D["one_rate"] = one * D["rate"].to_numpy()
+    for k in ENC:
+        D[f"one_z_{k}"] = one * D[f"z_{k}"].to_numpy()
+    return D[KEEP + sorted({c for v in E5_SETS.values() for c in v})]
+
+
+def mol_metrics(D: pd.DataFrame, score: np.ndarray) -> pd.DataFrame:
+    """Per molecule with rows: expected rr@25, top-1 and top-5 (exact ties in random order),
+    whether a correct row exists, and the window size."""
+    mid = D["molecule_id"].to_numpy()
+    y = D["is_truth"].to_numpy(bool)
+    o = np.argsort(mid, kind="mergesort")
+    mid, y, sc = mid[o], y[o], np.asarray(score, np.float64)[o]
+    b = _bounds(mid)
+    rows = []
+    for b0, b1 in zip(b[:-1], b[1:]):
+        yy, ss = y[b0:b1], sc[b0:b1]
+        r_ = a_ = f_ = 0.0
+        if yy.any():
+            best = ss[yy].max()
+            tie = ss == best
+            r_, a_, f_ = _exp_rr(int(np.sum(ss > best)), int(tie.sum()), int((tie & yy).sum()))
+        rows.append((mid[b0], b1 - b0, bool(yy.any()), r_, a_, f_))
+    return pd.DataFrame(rows, columns=["molecule_id", "n", "hit", "rr", "t1", "t5"]).set_index("molecule_id")
+
+
+def summarise(P: pd.DataFrame, mols: list[str], ref: pd.DataFrame | None = None) -> dict:
+    """Means over ``mols`` (no window: 0); with ``ref``, the paired top-1 / MRR difference and
+    its standard error."""
+    P = P.reindex(mols).fillna({"n": 0, "hit": False, "rr": 0.0, "t1": 0.0, "t5": 0.0})
+    out = {"n": len(mols), "reach": round(float(P["hit"].astype(bool).mean()), 4),
+           "top1": round(float(P["t1"].mean()), 4), "top5": round(float(P["t5"].mean()), 4),
+           "mrr": round(float(P["rr"].mean()), 4)}
+    if ref is not None:
+        R = ref.reindex(mols).fillna({"rr": 0.0, "t1": 0.0})
+        for k, c in (("top1", "t1"), ("mrr", "rr")):
+            d = P[c].to_numpy() - R[c].to_numpy()
+            out[f"d_{k}"] = round(float(d.mean()), 4)
+            out[f"se_{k}"] = round(float(d.std(ddof=1) / np.sqrt(len(d))), 4)
+    return out
+
+
+def crossfit(Ds: dict[str, pd.DataFrame], cols: tuple[str, ...], fold: dict[str, int]
+             ) -> tuple[dict[str, np.ndarray], np.ndarray]:
+    """Conditional logit fitted on the c3h rows, out of fold by molecule, applied to every
+    world of ``Ds``; also the all-data weights."""
+    Dh = Ds["c3h"]
+    X = Dh[list(cols)].to_numpy(np.float64)
+    y, mid = Dh["is_truth"].to_numpy(), Dh["molecule_id"].to_numpy()
+    fo = {w: D["molecule_id"].map(fold).to_numpy() for w, D in Ds.items()}
+    oof = {w: np.zeros(len(D)) for w, D in Ds.items()}
+    for f in sorted(set(fold.values())):
+        tr = fo["c3h"] != f
+        wv = fit_clogit(X[tr], y[tr], mid[tr])
+        for w, D in Ds.items():
+            sel = fo[w] == f
+            oof[w][sel] = D.loc[sel, list(cols)].to_numpy(np.float64) @ wv
+    return oof, fit_clogit(X, y, mid)
+
+
+def _slim(D: pd.DataFrame, world: str, score: np.ndarray) -> pd.DataFrame:
+    return pd.DataFrame({"molecule_id": D["molecule_id"].to_numpy(), "ik14": D["ik14"].to_numpy(),
+                         "n_seeds": D["n_seeds"].to_numpy(), "is_truth": D["is_truth"].to_numpy(),
+                         "world": world, "window": E5_KEY, "score": score})
+
+
+def calibrate_feats(M: pd.DataFrame, feats: tuple[str, ...]) -> tuple[np.ndarray, dict]:
+    """``calibrate_mixed`` with a chosen feature list."""
+    A_ = M[M["n"] > 0]
+    X = A_[list(feats)].to_numpy(np.float64)
+    y, w, f = A_["y"].to_numpy(), A_["w"].to_numpy(), A_["fold"].to_numpy()
+    oof = np.zeros(len(A_))
+    for k in sorted(set(f)):
+        tr = f != k
+        oof[~tr] = _wlogit(X[tr], y[tr], w[tr]).predict_proba(X[~tr])[:, 1]
+    lr = _wlogit(X, y, w)
+    p = np.zeros(len(M))
+    p[(M["n"] > 0).to_numpy()] = oof
+    return p, {"intercept": float(lr.intercept_[0]), "coef": {k: float(v) for k, v in zip(feats, lr.coef_[0])}}
+
+
+def _gain_at(G: list[dict], mode: str = "rank2", ts=(0.05, 0.1, 0.15, 0.2, 0.3)) -> list[dict]:
+    return [g for g in G if g["mode"] == mode and g["t"] in ts and g["t2"] is None]
+
+
+def _rss_gb() -> float:
+    import resource
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
+
+
+def stage_full_fit(a: argparse.Namespace) -> int:
+    """E5 on the scored subset: (1) single-tier joint score over n_seeds >= 1 windows (C3h,
+    cross-fitted by molecule fold), against E2 on the same molecules; (2) two tiers: E2 on the
+    n_seeds >= 2 window unless it is empty or its calibrated p < t, else the single tier;
+    (3) p(top) calibration on the 60 / 40 C3h / C2 mix and the rank-2 insert gain; (4) window
+    sizes and the Kaggle cost inputs. Writes full/e5_report.json."""
+    import make_va_insert as vi
+
+    log = _log()
+    t0 = time.time()
+    m = pd.read_parquet(OUT / "molecules.parquet")
+    fold = dict(zip(m["molecule_id"].astype(str), m["fold"].astype(int)))
+    rate_fill = float(json.loads((OUT / "fit_report.json").read_text())["rate_fill"])
+    A = pd.read_parquet(FULL_DIR / "scored.parquet")
+    A["molecule_id"] = A["molecule_id"].astype(str)
+    S = sorted(A["molecule_id"].unique().tolist())
+    rep: dict = {"n_mol": len(S), "rows": int(len(A))}
+    # truth tautomers among the real n_seeds >= 1 rows: such molecules leave the C2 world
+    inw = (A["ppm"] >= E5_WIN[0]) & (A["ppm"] <= E5_WIN[1])
+    bad1 = set(A.loc[inw & ~A["virtual"] & A["is_truth"] & (A["n_seeds"] >= 1), "molecule_id"])
+    D1 = {w: e5_rows(A, w, 1, rate_fill) for w in ("c3h", "c2")}
+    D2 = e5_rows(A, "c3h", 2, rate_fill)
+    del A
+    S2 = [x for x in S if x not in bad1]
+    log.info("rows: c3h n>=1 %d, c2 n>=1 %d (%d molecules), c3h n>=2 %d; rss %.1f GB (%.0f s)", len(D1["c3h"]),
+             len(D1["c2"]), len(S2), len(D2), _rss_gb(), time.time() - t0)
+    # window sizes and reach
+    sz = {}
+    for k, D in (("n_seeds>=1", D1["c3h"]), ("n_seeds>=2", D2)):
+        n = D.groupby("molecule_id").size().reindex(S, fill_value=0).to_numpy()
+        sz[k] = {"reach": round(float(D.groupby("molecule_id")["is_truth"].any().reindex(S, fill_value=False).mean()),
+                                4),
+                 "empty": round(float(np.mean(n == 0)), 4), "mean": round(float(n.mean()), 1),
+                 **{f"p{q}": int(np.percentile(n, q)) for q in (10, 25, 50, 75, 90, 99)}}
+    rep["window_c3h"] = sz
+    log.info("window sizes (C3h-masked counts): %s", sz)
+    # E2 as deployed (OOF over all 3,250 molecules) on the subset, and its calibrated p
+    O = pd.read_parquet(OUT / "oof_scores.parquet", columns=["molecule_id", "ik14", "is_truth", "n_seeds", "world",
+                                                             "window", "score"],
+                        filters=[("window", "==", E2_KEY), ("molecule_id", "in", S)])
+    Oh = O[O["world"] == "c3h"]
+    P_e2 = mol_metrics(Oh, Oh["score"].to_numpy())
+    agree = D2.groupby("molecule_id").size().reindex(S, fill_value=0).to_numpy() == \
+        Oh.groupby("molecule_id").size().reindex(S, fill_value=0).to_numpy()
+    log.info("n_seeds >= 2 windows: full-tier rows equal E2 rows for %.4f of molecules", agree.mean())
+    rep["e2_rows_agree"] = round(float(agree.mean()), 4)
+    C = pd.read_parquet(OUT / "calib_rows.parquet")
+    C = C[(C["window"] == E2_KEY) & C["molecule_id"].isin(S)]
+    res: dict = {"e2_oof": summarise(P_e2, S)}
+    # tier-2 refit on the subset (training-size control) and the single-tier models
+    oof2, _ = crossfit({"c3h": D2}, E5_SETS["joint"], fold)
+    P_t2 = mol_metrics(D2, oof2["c3h"])
+    res["tier2_refit_subset"] = summarise(P_t2, S, P_e2)
+    P1, oof1, fits = {}, {}, {}
+    for name, cols in E5_SETS.items():
+        oof, wall = crossfit(D1, cols, fold)
+        oof1[name] = oof
+        P1[name] = mol_metrics(D1["c3h"], oof["c3h"])
+        res[f"one_tier:{name}"] = summarise(P1[name], S, P_e2)
+        fits[name] = dict(zip(cols, [round(float(v), 4) for v in wall]))
+        log.info("one tier %-14s %s (rss %.1f GB, %.0f s)", name, res[f"one_tier:{name}"], _rss_gb(), time.time() - t0)
+    rep["fits"] = fits
+    best = max((k for k in E5_SETS if k != "n_seeds"), key=lambda k: (res[f"one_tier:{k}"]["mrr"], k))
+    rep["best_one_tier"] = best
+    # two tiers: gate on E2's calibrated p of the n_seeds >= 2 window's best row
+    Ch = C[C["world"] == "c3h"].set_index("molecule_id").reindex(S)
+    n2, p2 = Ch["n"].fillna(0).to_numpy(), Ch["p"].fillna(0.0).to_numpy()
+    one_mask = D1["c3h"]["one"].to_numpy() == 1
+    P_one = mol_metrics(D1["c3h"][one_mask], oof1[best]["c3h"][one_mask])
+    E2a, P1a, Pon = (P.reindex(S).fillna({"n": 0, "hit": False, "rr": 0.0, "t1": 0.0, "t5": 0.0})
+                     for P in (P_e2, P1[best], P_one))
+    two = []
+    for fb_name, F in (("one_tier", P1a), ("n_seeds=1_rows", Pon)):
+        for t in E5_T:
+            use2 = (n2 > 0) & (p2 >= t)
+            T = pd.DataFrame({c: np.where(use2, E2a[c].to_numpy(), F[c].to_numpy()) for c in ("n", "rr", "t1", "t5")},
+                             index=E2a.index).assign(hit=np.where(use2, E2a["hit"].astype(bool), F["hit"].astype(bool)))
+            r = {"fallback": fb_name, "t": t, "fallback_share": round(float(1 - use2.mean()), 4),
+                 **summarise(T, S, P_e2)}
+            two.append(r)
+            log.info("two tiers %s", r)
+    res["two_tier"] = two
+    rep["ranking"] = res
+    # calibration on the 60 / 40 mix of the subset; rank-2 insert gain
+    O1 = pd.concat([_slim(D1["c3h"], "c3h", oof1[best]["c3h"]), _slim(D1["c2"], "c2", oof1[best]["c2"])],
+                   ignore_index=True)
+    c3 = top_rows(O1, "c3h", E5_KEY, np.array(S))
+    c2 = top_rows(O1, "c2", E5_KEY, np.array(S2))
+    del O1
+    c2["y"] = 0.0
+    c3["w"], c2["w"] = 0.6 / len(c3), 0.4 / len(c2)
+    M1 = pd.concat([c3, c2], ignore_index=True)
+    M1["fold"] = [fold[x] for x in M1["molecule_id"]]
+    M1["one1"] = (M1["s1"] == 1).astype(np.float64)
+    # E2 on the same mix (its deployed p), and the two-tier mix at the best gate
+    Ce = C[((C["world"] == "c3h")) | ((C["world"] == "c2") & C["molecule_id"].isin(S2))].copy()
+    Ce["w"] = np.where(Ce["world"] == "c3h", 0.6 / (Ce["world"] == "c3h").sum(), 0.4 / (Ce["world"] == "c2").sum())
+    tbest = max((r for r in two if r["fallback"] == "one_tier"), key=lambda r: (r["mrr"], -r["t"]))["t"]
+    rep["two_tier_best_t"] = tbest
+    e2k = Ce.set_index(["world", "molecule_id"])
+    M2 = M1.copy()
+    feats = list(CALIB_FEATS) + ["y", "n", "s1", "ik14"]
+    k2 = list(zip(M2["world"], M2["molecule_id"]))
+    E = e2k.reindex(k2)
+    use2 = (E["n"].fillna(0).to_numpy() > 0) & (E["p"].fillna(0.0).to_numpy() >= tbest)
+    for c in feats:
+        M2[c] = np.where(use2, E[c].to_numpy(), M2[c].to_numpy())
+    M2["fb"] = (~use2).astype(np.float64)
+    M2["one1"] = ((M2["s1"] == 1) & ~use2).astype(np.float64)
+    cal = {}
+    for key, M, fs in (("one_tier", M1, (*CALIB_FEATS, "one1")),
+                       ("two_tier", M2, (*CALIB_FEATS, "one1", "fb"))):
+        p, model = calibrate_feats(M, fs)
+        M = M.assign(p=p)
+        G = insert_gains(M)
+        cal[key] = {"model": model, "reliability": reliability(M, p), "precision": precision_curve(M, p),
+                    "rank2_gain": _gain_at(G)}
+        log.info("calibration %s: rank2 %s", key, cal[key]["rank2_gain"])
+    Ge = insert_gains(Ce.reset_index(drop=True))
+    cal["e2_on_subset"] = {"precision": precision_curve(Ce.reset_index(drop=True), Ce["p"].to_numpy()),
+                           "rank2_gain": _gain_at(Ge)}
+    log.info("calibration e2 on subset: rank2 %s", cal["e2_on_subset"]["rank2_gain"])
+    rep["calibration"] = cal
+    # Kaggle cost inputs
+    import pyarrow.parquet as pq
+
+    T = pd.read_parquet(FULL_DIR / "test_window_rows.parquet")
+    pf = pq.ParquetFile(FULL_DIR / "rows.parquet")
+    info = json.loads((FULL_DIR / "score_info.json").read_text())
+    sample = pf.read_row_group(0, columns=E5_COLS).to_pandas()
+    rep["kaggle"] = {"test_molecules": len(T), "test_rows": int(T["n_rows"].sum()),
+                     **{f"test_rows_p{q}": int(np.percentile(T["n_rows"], q)) for q in (10, 50, 90, 99)},
+                     "parquet_bytes_per_row": round((FULL_DIR / "rows.parquet").stat().st_size / pf.metadata.num_rows, 1),
+                     "memory_bytes_per_row": round(float(sample.memory_usage(deep=True).sum() / len(sample)), 1),
+                     "score_info": info,
+                     "fp_ms_per_smiles_per_proc": round(1e3 * info["fp_seconds"] * info["n_jobs"] /
+                                                        max(info["fingerprints"], 1), 3),
+                     "unique_share_subset": round(float(D1["c3h"]["ik14"].nunique() / len(D1["c3h"])), 4)}
+    rep["seconds"] = round(time.time() - t0, 1)
+    rep["peak_rss_gb"] = round(_rss_gb(), 2)
+    (FULL_DIR / "e5_report.json").write_text(json.dumps(rep, indent=1, default=float) + "\n")
+    log.info("wrote %s (%.0f s, peak %.1f GB)", FULL_DIR / "e5_report.json", time.time() - t0, _rss_gb())
+    return 0
+
+
+# ======================================================================================
 # export: configs/va_score.yaml
 # ======================================================================================
 
@@ -950,7 +1227,7 @@ def main(argv: list[str] | None = None) -> int:
     log_run(_log(), a)
     return {"encode": stage_encode, "windows": stage_windows, "fit": stage_fit, "calib": stage_calib,
             "e4": stage_e4, "export": stage_export, "full_windows": stage_full_windows,
-            "full_score": stage_full_score}[a.stage](a)
+            "full_score": stage_full_score, "full_fit": stage_full_fit}[a.stage](a)
 
 
 if __name__ == "__main__":

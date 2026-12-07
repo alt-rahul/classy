@@ -200,3 +200,7 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - 07:04 slot: hold for rrf-nw (fallback r3 at 20:00).
   - Schedule: no new mechanism after 12-10; candidates A and B on 12-11, repeated on 12-12; code freeze 12-13 20:00.
   - Finals: both carry the floor-protected VA insert, on two bases. Final A never touches rank 1; Final B adds one independent mechanism (W4-a, GLACIER-ft or E4).
+- Finals prep: the e160 base (jnliang/casmi-e160-0524-strat-keep1-6p-h1n1 v2, code sha b113fd004d2dafd3) is pulled. Notebooks are built and NOT pushed:
+  - casmi26-e160-fork (unchanged);
+  - casmi26-e160-va-joint (+ the same VA cell as casmi26-0527-va-joint).
+  e160 differs from the 0.527 fork only in cell 0 (markdown) and cell 32 (no `ac.TOP_NEIGHBOURS = 12`), so the "two bases" differ only in the analog-neighbour count. Push commands are in scripts/make_va_insert.py (--base e160).
