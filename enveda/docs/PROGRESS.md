@@ -793,3 +793,4 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - GPU order: swap-b, then the DreaMS arm by verdict.
   - Expected swap-b board: swap (about 0.531) plus about +0.003 to +0.008, if arm b transfers like arm a.
 - 21:52 UTC W8: ICE-FT drop-in KILLED (pivot rule). W8's e160 step-6 replay reproduces the bank's e160 output on 400/400 lists. In it, even sign-flipping ICE moves the final-list MRR by only -0.0018, because ICE only reorders ranks 2-25 inside same-formula groups. So no fine-tuned ICE can reach +0.005 through e160. casmi26-iceft-bank deleted while QUEUED (never ran); the NP-only CPU re-push is cancelled.
+- 21:19 UTC TIMESTAMP CORRECTION: the entries labelled 21:15 to 21:52 above were actually written between 21:08 and 21:18 UTC; the labels were estimates. Order and content are unchanged. Every DreaMS rule change still predates W2's DreaMS bank numbers: w2-hjbank-cpu was still QUEUED at 21:18.
