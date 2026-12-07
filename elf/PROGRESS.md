@@ -265,6 +265,10 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
 - User decision (7 Dec ~16:30 UTC): no team merger. Focus on improving the solution implementation (engines,
   search methods); compute comes later (the user has Colab Pro, so GPU / high-CPU runtimes may be added). The GPU
   agent was told to keep its CUDA annealer portable to A100 / L4 / T4.
+- Kaggle GPU blocked (7 Dec ~16:40 UTC): batch GPU session limit 2 is taken by casmi (the user's other project);
+  quota 17.3 h used + 11.9 h reserved of 30 h until 12 Dec 00:00 UTC. The GPU agent may push elf-g01 only if a
+  slot is free and free quota after reservations >= session + 0.5 h (never eat casmi's time); retries stop after
+  2 h. Fallback: a self-contained Colab test package in research/round12/gpu/colab/ for the user to run on Colab Pro.
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.

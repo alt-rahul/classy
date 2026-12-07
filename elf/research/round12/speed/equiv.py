@@ -5,7 +5,8 @@ import argparse, os, subprocess, sys, hashlib
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
 ARGS = {'prod': '--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005', 'cap2': '--cap 2 --T 0.2 --rb 0.85 --deep 0.4',
-        'sp30': '--spare 30 --shrink 0.2 --rb 0.6 --deep 0.2', 'sp40': '--spare 40 --shrink 0.3 --rb 0.85 --deep 0.4'}
+        'sp30': '--spare 30 --shrink 0.2 --rb 0.6 --deep 0.2', 'sp40': '--spare 40 --shrink 0.3 --rb 0.85 --deep 0.4',
+        'rex': '--rb 0.85 --deep 0.4 --reps 6 --pmin 0.0003 --pmax 0.03 --xevery 4000 --chkcold 2 --adapt 1'}
 ALL = '0496,0691,0006,0012,0592,0331,scored_0001,scored_0670,scored_0879'
 
 def run(binp, inp, args):

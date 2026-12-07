@@ -178,19 +178,41 @@ def run_exp(ex):
     RESULTS['exps'].append(res); save()
 
 CPUBASE = {}
+CPUFOUND = {}
 def cpu_baseline(spec):
-    """stock triwalk on one core (CPU-time clock), for the same-machine CPU reference"""
+    """stock triwalk, one process per worker (CPU-time clock), for the same-machine CPU reference; programs found by it
+    are validated and recorded separately (cpu_found) so that GPU and CPU yields can be compared on the same inputs"""
     rc, o, e = sh(['g++', '-std=c++17', '-O3', '-march=native', '-o', BLD + '/triwalk', SRC + '/triwalk.cpp'])
     if rc: log('triwalk build failed', e[-500:]); return
-    for inp, pid, secs in spec['runs']:
-        P = open(SRC + '/' + inp).read().split('\n'); blk = []
-        for i, l in enumerate(P):
-            t = l.split()
-            if t and t[0] == 'P' and t[1] == pid: blk = P[i:i + 1 + int(t[-1])]; break
-        rc, o, e = sh(['nice', '-n', '5', BLD + '/triwalk', '--cpu', '--time', str(secs), '--seed', '1', '--verbose'] + spec.get('args', []), input='\n'.join(blk) + '\n', timeout=secs * 3 + 60)
-        last = [l for l in e.split('\n') if 'prop/s' in l][-1:]
-        CPUBASE[pid] = last[0] if last else e[-300:]
-        log('CPU', pid, CPUBASE[pid][:400])
+    jobs = list(spec['runs'])
+    if spec.get('all_of'):   # every puzzle of an input file, secs each
+        for inp in spec['all_of']:
+            jobs += [(inp, pid, spec['secs']) for pid in parse_p(open(SRC + '/' + inp).read())]
+    lock = threading.Lock()
+    def worker(wi):
+        while True:
+            with lock:
+                if not jobs: return
+                inp, pid, secs = jobs.pop(0)
+            P = open(SRC + '/' + inp).read().split('\n'); blk = []
+            for i, l in enumerate(P):
+                t = l.split()
+                if t and t[0] == 'P' and t[1] == pid: blk = P[i:i + 1 + int(t[-1])]; break
+            rc, o, e = sh(['nice', '-n', '5', BLD + '/triwalk', '--cpu', '--time', str(secs), '--seed', str(spec.get('seed', 1)), '--verbose'] + spec.get('args', []), input='\n'.join(blk) + '\n', timeout=secs * 3 + 60)
+            last = [l for l in e.split('\n') if 'prop/s' in l][-1:]
+            with lock:
+                CPUBASE[pid] = last[0] if last else e[-300:]
+                PP = parse_p('\n'.join(blk) + '\n'); R = parse_r(o)
+                for q, progs in R.items():
+                    sv, tg, L, regs, n = PP[q]
+                    for prog in progs:
+                        if referee(sv, tg, L, prog, regs) is None and len(prog) < n:
+                            CPUFOUND[q] = min(CPUFOUND.get(q, n), len(prog))
+                RESULTS['cpu'] = CPUBASE; RESULTS['cpu_found'] = CPUFOUND; save()
+            log('CPU', pid, CPUBASE[pid][-260:])
+    th = [threading.Thread(target=worker, args=(w,)) for w in range(spec.get('workers', 1))]
+    for t in th: t.start()
+    for t in th: t.join()
     RESULTS['cpu'] = CPUBASE; save()
 
 BUILDS = {}

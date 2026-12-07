@@ -1,1 +1,27 @@
 scored_0774: input 258 steps (258 distinct values), store 258, cap 258, input peak 49
+  NEW BEST t=5.0 first: peak 49 over 4 npeak 4 M 258 (Lt 258) shared-with-input 258
+  xwalk start: peak 49 over 4 npeak 4 E 278.33 M 258
+  NEW BEST t=18.8 xwalk: peak 49 over 2 npeak 2 M 258 (Lt 258) shared-with-input 249
+  [37s] prop 30 evals 21 acc 13 (none 9 same 0) | cur peak 49 over 2 np 2 E 152.7 shared 248 | best peak 49 over 2 np 2
+  NEW BEST t=60.4 xwalk: peak 49 over 2 npeak 2 M 258 (Lt 258) shared-with-input 249
+  [70s] prop 46 evals 28 acc 20 (none 18 same 0) | cur peak 49 over 2 np 2 E 153.0 shared 248 | best peak 49 over 2 np 2
+  [102s] prop 67 evals 35 acc 27 (none 32 same 0) | cur peak 49 over 2 np 2 E 154.0 shared 247 | best peak 49 over 2 np 2
+  [134s] prop 77 evals 42 acc 34 (none 35 same 0) | cur peak 49 over 2 np 2 E 154.3 shared 248 | best peak 49 over 2 np 2
+  [167s] prop 94 evals 49 acc 41 (none 45 same 0) | cur peak 49 over 2 np 2 E 152.8 shared 248 | best peak 49 over 2 np 2
+  NEW BEST t=185.6 xwalk: peak 49 over 2 npeak 2 M 258 (Lt 258) shared-with-input 250
+  [201s] prop 116 evals 57 acc 48 (none 59 same 0) | cur peak 49 over 2 np 2 E 152.6 shared 249 | best peak 49 over 2 np 2
+  [233s] prop 132 evals 64 acc 54 (none 68 same 0) | cur peak 49 over 2 np 2 E 152.6 shared 249 | best peak 49 over 2 np 2
+  NEW BEST t=256.2 xwalk: peak 49 over 2 npeak 2 M 258 (Lt 258) shared-with-input 247
+  [266s] prop 147 evals 71 acc 61 (none 74 same 2) | cur peak 49 over 2 np 2 E 152.7 shared 246 | best peak 49 over 2 np 2
+  NEW BEST t=270.2 xwalk: peak 49 over 2 npeak 2 M 258 (Lt 258) shared-with-input 247
+  [298s] prop 159 evals 78 acc 68 (none 79 same 2) | cur peak 49 over 2 np 2 E 155.0 shared 246 | best peak 49 over 2 np 2
+  [330s] prop 172 evals 85 acc 75 (none 85 same 2) | cur peak 49 over 2 np 2 E 152.6 shared 247 | best peak 49 over 2 np 2
+  [363s] prop 187 evals 92 acc 82 (none 92 same 3) | cur peak 49 over 2 np 2 E 152.7 shared 247 | best peak 49 over 2 np 2
+  xwalk end: prop 187 evals 92 acc 82 (none 92 same 3) landing tries 75
+scored_0774: land48 peak 49 with 258 values (cap 258), 639 s
+  check: peak by allocation 49
+
+real	10m39.072s
+user	6m2.069s
+sys	0m0.660s
+exit 1

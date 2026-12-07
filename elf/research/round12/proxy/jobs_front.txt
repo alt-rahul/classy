@@ -1,0 +1,8 @@
+fstock front scored_0209 150 1 tw_fpx --rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005
+rex front scored_0209 150 1 tw_rexpx --rb 0.85 --deep 0.4 --reps 6 --pmin 0.0003 --pmax 0.03 --xevery 4000 --chkcold 2 --adapt 1
+fstock front scored_0511 150 1 tw_fpx --rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005
+rex front scored_0511 150 1 tw_rexpx --rb 0.85 --deep 0.4 --reps 6 --pmin 0.0003 --pmax 0.03 --xevery 4000 --chkcold 2 --adapt 1
+fstock front scored_0719 150 1 tw_fpx --rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005
+rex front scored_0719 150 1 tw_rexpx --rb 0.85 --deep 0.4 --reps 6 --pmin 0.0003 --pmax 0.03 --xevery 4000 --chkcold 2 --adapt 1
+fstock front scored_0939 150 1 tw_fpx --rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005
+rex front scored_0939 150 1 tw_rexpx --rb 0.85 --deep 0.4 --reps 6 --pmin 0.0003 --pmax 0.03 --xevery 4000 --chkcold 2 --adapt 1

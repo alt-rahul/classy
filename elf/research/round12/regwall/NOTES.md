@@ -56,3 +56,18 @@ schedule is lost. Proposed change, three small parts:
    - only when c <= store - 2: add `--lt <store-1> --remat 6` (each clone costs one instruction);
    - land.py validates with src/validate.py at 48 registers and writes found/<pid>.json only if strictly shorter
      than the store.
+
+## Results (CPU seconds; one process at nice 15)
+Scheduler noise (important for any landing step): the known 48-register set of scored_0774 (xinzex, store 258) given in
+three random orders scores 49x1 / 50 / 49x2 after a 0.5 CPU-s anneal, 49x1 / 51 / FIT after 2 s, and FIT after 5 s for
+the 50-start. A set that fits can look like 49 x 1-2 in a short evaluation, so near-misses need a longer landing try.
+
+Mode comparison on the scored_0774 positive control (start: viktor's 258 set at 49 x 17, or our round 9 walk set 49 x 4):
+| run | CPU | start | end | set shared with start |
+|---|---|---|---|---|
+| super, T0 3 / 20 / 60 (spares 300, lambda 200) | 60 s each | 49 x 18 | 49 x 11 / 49 x 11 / 49 x 21 | 253 / 253 / 257 |
+| super + quench + drift | 60 s | 49 x 18 | 49 x 17 | 255 |
+| super, earlier long run | 400 s | 49 x 18 | 49 x 16 | 253 |
+| xwalk (forced exchanges + 0.5 s re-anneal + Metropolis, Tw 8) | 360 s | 49 x 4 | 49 x 2 (after 19 s) | 247-250 |
+None landed the control within these budgets (xinzex's landed set shares 235/258 with viktor's set and 235 with our 49x4
+set). The xwalk mode is the only one that moved the 49 x 4 sets at all.

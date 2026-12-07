@@ -38,6 +38,25 @@ Status: in progress (this file is updated as results come in).
 - triwalk: goodpjw2008, Apache 2.0 (via kaggle/engines/tri/triwalk.cpp, which is embedded in the Kaggle script for
   the host scheduler and the CPU baseline). No downloads were used.
 
+## Portable build (Kaggle, Colab, any Linux + NVIDIA driver + CUDA toolkit)
+- `build_run.sh INPUT [driver args]`: nvcc for the detected (or $ARCH) compute capability, g++ host driver, run.
+  Flags: `nvcc -O3 -std=c++14 --use_fast_math -arch=sm_XX -cubin -DWPB=4 -DMINB=4 gw_kern.cu` with sm_60 (P100),
+  sm_70 (V100), sm_75 (T4), sm_80 (A100), sm_86 (A10), sm_89 (L4), sm_90 (H100); host:
+  `g++ -O2 -std=c++17 -I. -I<dir of triwalk.cpp> -o gw_gpu gw_gpu.cpp -ldl`. The host driver uses the CUDA driver
+  API through dlopen (libcuda.so.1 only, no toolkit at run time) and loads the cubin named after the device's sm_XX
+  (or a .ptx). `--chains 0` sizes the chain count from the occupancy calculator (resident warps), so the same
+  command fills a T4, an L4 or an A100. kernel_tmpl.py is only the Kaggle wrapper (paths /kaggle/working).
+
 ## Results so far
-- Rebuild matters on the 20 Nov control (60 CPU-s per puzzle, seed 1, stock = 76/70): stock without rebuild 18,
-  rebuild with one new value only 15, stock without the deep step: see below.
+- 20 Nov control, 60 CPU-s per puzzle, seed 1 (stock = 76 and 70, seed 2 = 60):
+  stock without rebuild 18; stock with one-new-value rebuild only 15; stock without the deep step (`--deep 0`) 43.
+  So the deep step is worth ~40% of stock's yield here -> ported (deepStep in gw.h).
+- CPU reference (gw_cpu, no deep) at stock's proposal budget per puzzle (ctl/propmap60.txt, seed 1), first 6 puzzles:
+  0071 4, 0101 1, 0385 4, 0467 6, 0686 3, 0749 2 = 20; stock-without-deep on the same 6: 17; stock: 26 / 23.
+  -> the port is faithful per proposal (parity with stock-without-deep). gw_cpu runs 20-55k proposals/s on one core
+  (stock 85-90k/s): the warp-oriented layout costs ~2-3x on a CPU, as expected.
+- Deep port check: gw_cpu with deep and invariant checks every 400 iterations: no violations; deep hit rate 39-44%
+  (stock ~60%: our S1 list is S1(V) instead of S1(K), and the w1 scan is capped); the deep step costs ~27% of the
+  CPU reference's time on 0385 (pair-table scan + 11-pass radix sort per call).
+- Kaggle GPU: blocked on 7 Dec 16:00-16:25 UTC ("Maximum batch GPU session count of 2 reached": two GPU sessions of
+  another project; quota 17.3 h used + 11.9 h reserved of 30 h, refresh 12 Dec).

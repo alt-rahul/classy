@@ -1,0 +1,33 @@
+/home/user/classy/elf/research/round12/speed/src/twspare_new.cpp: In member function 'bool Engine::annealOrder(int)':
+/home/user/classy/elf/research/round12/speed/src/twspare_new.cpp:430:9: warning: this 'for' clause does not guard... [-Wmisleading-indentation]
+  430 |         for (int i = 0; i < n; i++) idxOf[sc.seq[i]] = i; for (int s : startSlots) idxOf[s] = -1;
+      |         ^~~
+/home/user/classy/elf/research/round12/speed/src/twspare_new.cpp:430:59: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'for'
+  430 |         for (int i = 0; i < n; i++) idxOf[sc.seq[i]] = i; for (int s : startSlots) idxOf[s] = -1;
+      |                                                           ^~~
+/home/user/classy/elf/research/round12/speed/src/twspare_new.cpp:431:9: warning: this 'for' clause does not guard... [-Wmisleading-indentation]
+  431 |         for (auto& v : users) v.clear(); for (int x : sc.seq) { users[sc.da[x]].push_back(x); if (sc.db[x] != sc.da[x]) users[sc.db[x]].push_back(x); }
+      |         ^~~
+/home/user/classy/elf/research/round12/speed/src/twspare_new.cpp:431:42: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'for'
+  431 |         for (auto& v : users) v.clear(); for (int x : sc.seq) { users[sc.da[x]].push_back(x); if (sc.db[x] != sc.da[x]) users[sc.db[x]].push_back(x); }
+      |                                          ^~~
+/home/user/classy/elf/research/round12/speed/src/twspare_new.cpp: In member function 'void Engine::invDK(u64, const Dv&, F)':
+/home/user/classy/elf/research/round12/speed/src/twspare_new.cpp:587:17: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  587 |                 if (h0 >> l & 1) f(cv[0][l]); if (h1 >> l & 1) f(cv[1][l]); if (h2 >> l & 1) f(cv[2][l]); if (h3 >> l & 1) f(cv[3][l]); if (h4 >> l & 1) f(cv[4][l]); }
+      |                 ^~
+/home/user/classy/elf/research/round12/speed/src/twspare_new.cpp:587:47: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  587 |                 if (h0 >> l & 1) f(cv[0][l]); if (h1 >> l & 1) f(cv[1][l]); if (h2 >> l & 1) f(cv[2][l]); if (h3 >> l & 1) f(cv[3][l]); if (h4 >> l & 1) f(cv[4][l]); }
+      |                                               ^~
+/home/user/classy/elf/research/round12/speed/src/twspare_new.cpp: In lambda function:
+/home/user/classy/elf/research/round12/speed/src/twspare_new.cpp:679:17: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  679 |                 if (nh > 400) return; nh++;
+      |                 ^~
+/home/user/classy/elf/research/round12/speed/src/twspare_new.cpp:679:39: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  679 |                 if (nh > 400) return; nh++;
+      |                                       ^~
+/home/user/classy/elf/research/round12/speed/src/twspare_new.cpp:680:17: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  680 |                 if (w1 == X || w2 == X) return; int s1_ = look(w1); if (s1_ >= 0 && !gone[s1_]) return; if (w2) { int s2_ = look(w2); if (s2_ >= 0 && !gone[s2_]) return; }
+      |                 ^~
+/home/user/classy/elf/research/round12/speed/src/twspare_new.cpp:680:49: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  680 |                 if (w1 == X || w2 == X) return; int s1_ = look(w1); if (s1_ >= 0 && !gone[s1_]) return; if (w2) { int s2_ = look(w2); if (s2_ >= 0 && !gone[s2_]) return; }
+      |                                                 ^~~

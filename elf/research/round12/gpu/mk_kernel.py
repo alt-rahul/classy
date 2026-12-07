@@ -28,7 +28,7 @@ PLANS = {
     ],
     # local test of the whole kernel script (no GPU): host emulation of the chains
     'local': [
-        {'kind': 'cpu', 'name': 'cpu', 'runs': [('pad.txt', 'scored_0071', 3)], 'args': STOCK},
+        {'kind': 'cpu', 'name': 'cpu', 'runs': [('pad.txt', 'scored_0071', 3)], 'all_of': ['pad.txt'], 'secs': 2, 'workers': 2, 'args': STOCK},
         {'name': 'emu', 'emu': 300, 'build': 'b0', 'input': 'pad.txt', 'args': ['--chains', '4', '--slice', '1', '--check', '4', '--runsecs', '1'], 'secs': 3},
         {'name': 'emu2', 'emu': 200, 'build': 'b0', 'args': ['--chains', '3', '--slice', '1'], 'secs': 3, 'variants': [{'input': 'pad.txt'}, {'input': 'ctl20.txt'}]},
     ],
