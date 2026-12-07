@@ -187,7 +187,10 @@ Jobs: `bank-push` (GPU `casmi26-glft-bank`, 360 s runner cap per pass, under 20 
 `bank-scores`, which writes `data/processed/glft/bank_gl_scores.parquet` (molecule_id, rank, e160_rank, smiles,
 metric_key, ik14, one column per pass, n_gl_spectra, n_all_spectra, adducts, modes) and the W5 `--ext` files
 `data/processed/glft/glbank_<gl_ft0|gl_ft|gl_ft_mean|gl_stock>.parquet` (molecule_id, mkey, score; max over SMILES
-of one key). Stub-tested locally (data flow, policy, columns).
+of one key). Stub-tested locally (data flow, policy, columns). No Kaggle API use for bank-v1 itself (12-07 18:00 rule): a detached chain
+(`logs/w1/bank_chain.log`) waits with `scripts/wait_bank_local.py` for main's single fetcher, pushes the three CPU
+parts one by one (retry every 300 s on the CPU session limit), then `bank-cpu-wait`, which watches each part by one
+no-retry output listing every 300 s (`wait_out`, a status call only every fourth poll) and runs `bank-scores`.
 
 ### 8a. In-notebook GLACIER-ft scorer (W2 board arm `casmi26-0527-swap-dreams-glft`)
 

@@ -1619,6 +1619,7 @@ def main(argv: list[str] | None = None) -> int:
                                    "bank-cpu-notebook", "bank-cpu-push", "bank-cpu-wait",
                                    "gate-ft-notebook", "gate-ft-push", "gate-ft-wait", "gate-ft-report"))
     p.add_argument("--ft-arms", default="ft0,ft")
+    p.add_argument("--bank-parts", default="0,1,2", help="bank-cpu-push: which CPU parts to push")
     p.add_argument("--parts", default=",".join(GATE["parts"]))
     p.add_argument("--message", default="W1 GL-ALL gate items")
     p.add_argument("--wait-slot", action="store_true", help="poll gpu_slots (every 180 s) until a slot is free")
@@ -1690,7 +1691,8 @@ def main(argv: list[str] | None = None) -> int:
                                            if "gl_" + k in BANK["passes"] or (k == "pn" and "gl_all" in BANK["passes"])]
         datasets = [BANK["bank_dataset"], "ahmedberatozer/casmi26-glacier", "ahmedberatozer/casmi26-iceberg",
                     "metric/rdkit-2026-3-3-wheel"]
-        for i in range(BANK_CPU["nparts"]):
+        for i in [int(x) for x in a.bank_parts.split(",") if x]:
+            assert 0 <= i < BANK_CPU["nparts"], i
             slug, title = BANK_CPU["slug"].format(part=i), BANK_CPU["title"].format(part=i)
             save(slug, title, bank_build(i), meta, kernels, datasets, gpu=False)
         return 0
