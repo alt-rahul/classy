@@ -217,3 +217,9 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - All fusion arms are 0 or negative (arm b -0.13 to -0.16).
   - Weights are archived as private dataset casmi-fwd-model; no further runs.
   - Lesson: a fingerprint-to-bins forward model trained from scratch does not reach the in-list strength bar. The forward models that work (stock ICEBERG / GLACIER) are already in the fork.
+- E5 VA reach extension PASSES (C3h, random 1,000 molecules, cross-fitted).
+  - The single tier on n_seeds >= 1 windows, with an n_seeds = 1 flag and its interactions, gains +0.034 +- 0.007 top-1 over E2 on the same molecules (0.263 -> 0.297); reach goes from 0.391 to 0.546.
+  - Precision at p >= 0.10 is 0.50 (E2 0.42).
+  - Kaggle cost: about 1.1M window rows for 400 molecules (45 MB), about 9 min of fingerprints.
+  - Two-tier gating never beats the single tier.
+- Plan: va-joint2 = E5 windows + stock ICEBERG / GLACIER rescoring of the top 10 + insert at rank 2 when p >= 0.10. The E2 agent packages casmi-code v6 and the VA agent builds and smoke-commits the kernel. It goes to the board only if #8 vs #9 shows VA hits.

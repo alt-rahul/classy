@@ -874,6 +874,23 @@ Published in Kaggle dataset `casmi-code` version 5 (private); the encoder checkp
 | `e4_report.json` | 35,030 | `5134115c6dccb269` | E4 rank-1 replacement gates on the fast-panel mix (R8 leader stand-in) |
 <!-- E2:va_score:end -->
 
+<!-- E5:va_reach:start -->
+## E5 VA reach extension: n_seeds >= 1 windows (2026-12-07)
+
+Code: `scripts/fit_va_score.py` stages `full_windows` (streams the 120 shards of the full tier, kernel output
+`casmi-va-build-merge/va`, one shard on disk at a time), `full_score` (C3h-masked counts, virtual truth rows, E1 encoder
+scores for a random 1,000-molecule subset, seed cfg.seed + 5) and `full_fit` (single tier, two tiers, calibration,
+rank-2 gain, Kaggle cost inputs). Not deployed: `configs/va_score.yaml` and casmi-code v5 are unchanged.
+
+| file (`data/processed/va_score/full/`) | bytes | sha256 (first 16) | notes |
+|---|---|---|---|
+| `rows.parquet` | 620,481,238 | `78decc99eea003b7` | 15,320,976 full-tier rows within -4..+8 ppm of the simulated query mass of the 3,250 C3h molecules |
+| `test_window_rows.parquet` | 11,289 | `16f5f3e1bb3955cd` | full-tier row counts in the -4..+8 ppm windows of the 400 visible test molecules (1,113,132 rows) |
+| `scored.parquet` | 162,812,962 | `1e0e06089fcc51ff` | 4,516,449 rows of the 1,000-molecule subset with C3h counts, virtual truths, tb, rate, encoder scores |
+| `score_info.json` | 120 | `38f00a2db5208203` | fingerprint count and time of `full_score` (3,468 s on 3 processes) |
+| `e5_report.json` | 17,583 | `d744b6d3f69bed2f` | E5 metrics: single tier, two tiers, calibration, rank-2 gain, window sizes, cost inputs |
+<!-- E5:va_reach:end -->
+
 <!-- BANK:v1:start -->
 ## Labelled bank v1 for offline fork runs (2026-12-07)
 
@@ -912,3 +929,41 @@ Our b1 (`configs/b1_library.yaml`) on the bank: MRR@25 0.012 (Enveda part 0.0006
 Kaggle: private dataset `ograhulrajkumar/casmi-bank-v1` version 1 (bank_test, bank_truth, sample submission,
 info, leakage, MANIFEST). Never attach it to a kernel that is submitted: bank_truth is inside.
 <!-- BANK:v1:end -->
+
+<!-- FWD:v1:begin -->
+## X3 forward MS/MS model (2026-12-07)
+
+Code: `src/casmi/fwdmodel.py` (model, `score`, `score_lists`, training loop), `scripts/build_fwd_data.py`,
+`scripts/train_fwdmodel.py`, `scripts/eval_fwdmodel.py`, `scripts/kaggle_fwd.py`, `tests/test_fwdmodel.py`; config
+block "Forward MS/MS model" (`fwd_*`) in `src/casmi/config.py`. NEIMS-style MLP: Morgan count FP (r2, 4096) plus 16
+descriptors, FiLM meta (adduct, polarity, CE, instrument, precursor), forward, reverse (neutral loss) and gate heads
+over 1,500 nominal bins plus per-bin mass defect; score = mean over the molecule's spectra of the cosine between the
+predicted and measured binned spectra (`fwd_sigma_da` defect kernel). Training data: encoder bundle_v3 (Kaggle
+`casmi-encoder-bundle` v4, holdout molecules excluded), library shares `fwd_train_lib_shares`; structures with
+hash(ik14) % 50 == 0 kept out for the validation loss.
+
+Run: one private CPU kernel `ograhulrajkumar/casmi-fwd-train` (internet off, no GPU), arm `cpu` (hidden 768, 3
+blocks), 41,022 steps in 217 min; validation cosine 0.47 (train 0.70), flat after step 13,000. CPU scoring: about
+2,700 pairs/s in the kernel; 9,999 pairs (9 spectra x 1,111 SMILES, with featurising) in 6.2 s locally.
+
+Gate (`models/fwd/v1/gate_report.json`): isomer AUC 0.885 NP-TIMS / 0.815 NP-OTHER (encoder 0.924 / 0.833,
+MetFrag-lite 0.733 / 0.764); eval_listfuse lists (1,713) in-list MRR 0.401, top-1 0.230 (encoder 0.449 / 0.288, base
+0.839 / 0.788); every fusion arm is <= 0 MRR on the pooled lists (k-RRF and weighted RRF, arms a and b); cross-fitted
+R8 + w*z(fwd) per cell -0.0066 to +0.0059 (pooled about 0). Within-list Spearman with the encoder 0.37. Killed; not
+used by any pipeline.
+
+| file | bytes | sha256 (first 16) | notes |
+|---|---|---|---|
+| `data/processed/fwd/train_struct.npz` | 132,960,860 | `5d940116d03fc90d` | structure features of bundle_v3 structures (CSR counts, desc, ok, in_np, ik14); holdout rows disabled |
+| `data/processed/fwd/eval_struct.npz` | 103,652,554 | `205034ad1a2fbc6e` | structure features of the evaluation candidates (row = `srow` of eval_smiles) |
+| `data/processed/fwd/eval_smiles.parquet` | 4,423,492 | `5d7afc4b730d4d61` | srow, smiles of the evaluation candidates |
+| `data/processed/fwd/eval_iso.parquet` | 13,950,743 | `9ab8431454f14c39` | same-formula isomer panel (NP-TIMS, NP-OTHER) with frag_score, enc_cos, enc_ll, score, is_truth |
+| `data/processed/fwd/eval_r8.parquet` | 7,026,627 | `933ea0ce0a2b40cd` | R8 OOF lists C1, C2-NP, C2-PC |
+| `data/processed/fwd/info.json` | 1,227 | `864e4e854acc0148` | build statistics |
+| `data/processed/fwd/scores_v1/scores_iso.parquet`, `scores_r8.parquet` | 10,481,640 / 4,221,124 | `307b5378597de11b` / `5ec3b7c302b66c41` | v1 model scores (in-kernel) of the two panels |
+| `models/fwd/v1/fwd_model.npz` | 22,130,842 | `5bf2c430b6a2a997` | float16 weights plus spec_json; `train_log.csv`, `summary.json`, `gate_report.json` beside it |
+
+Kaggle (all private): dataset `ograhulrajkumar/casmi-fwd-data` v1 (the `data/processed/fwd` build), dataset
+`ograhulrajkumar/casmi-fwd-model` v1 (fwd/v1 weights and logs, `code/casmi`, `code/scripts`, README), kernel
+`ograhulrajkumar/casmi-fwd-train` v1 (output: model, logs, scores).
+<!-- FWD:v1:end -->
