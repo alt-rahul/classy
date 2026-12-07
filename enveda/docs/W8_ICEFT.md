@@ -2,6 +2,21 @@
 
 Owner: W8. Code: `scripts/make_iceft.py` (patch, arms, bank job, kill test). Lever 3 of docs/FABLE_GOLD_1207.md.
 
+## KILLED: e160 cap (2026-12-07 21:18 UTC, coordinator, pivot rule)
+
+ICE-FT as a drop-in for the fork's ICEBERG is KILLED. Cell 36 uses ICE only in step 6, which locks rank 1 and only
+reorders ranks 2-25 inside same-formula groups, at weight 0.25 (0.34 without GLACIER). In our exact replay of step 6
+on bank v1 (stock replay = the run's e160 output on 400 / 400 lists), even SIGN-FLIPPING every ICE score moves MRR@25
+by only -0.0039 at the e160 stage and **-0.0018 on the fork's final lists** (377 lists changed, 0 rank-1 changes).
+No fine-tuned ICE can therefore clear the +0.005 board bar (or the +0.010 pivot line) through e160. Nothing was
+submitted; neither arm was pushed; the bank GPU job (casmi26-iceft-bank v1) and the NP CPU job (w8-iceft-np-cpu
+v1) were deleted before producing output (GPU / CPU priority), and the NP re-push was cancelled.
+
+Reusable: `e160_input` + `e160_replay` (+ `transport` and `bank_lists_eval`) judge ANY ranks 2-25 reorder of e160 on a
+bank run (swap a scorer dict, or change lams) in seconds on CPU, from the run's bank_e160_state.json and
+submission_pre_strat.csv; the patch `patch_ice` / `repack_e160` (one decode / encode of cell 36 for several source
+patches) and the NP same-formula CPU job (`np-*`) are reusable for other forward models.
+
 ## 1. How cell 36 runs ICEBERG (static read, nothing executed)
 
 - Cell 36 is packed (`_E160_CELL35_Z`, zlib + base64; decoded as scripts/make_rrf.py `unpack_e160`). Step 5
@@ -52,7 +67,7 @@ line, pin its sha256 in `CKPTS['hjpn']` and rebuild with `--ck hjpn` (the bank j
   Anchors do not overlap (W1: `def _run_e143`, `_gl_items` line, `_gl_fuse.run_gl(` x2, `elif _has_g:`, finally
   export; W8: `def _zscore_dict`, the run_ice line, the `_v9_stage_ice_pkg` line, the `n_gl_scored` line).
 
-## 4. Arms
+## 4. Arms (built and tested, never pushed: KILLED)
 
 | arm | slug | base | notebook code sha256 | extra sources |
 |---|---|---|---|---|
@@ -136,11 +151,13 @@ and diffs against the swap v1 output (rank-1 / top-5 / any change, ICE score pai
   DELETED (own kernel; CancelKernelSession needs a session id that SaveKernel never returned, by slug it is 403):
   no NP output. Re-push NP-only (`np-push --only np`, NP deadline 4 h) armed behind W1's w1-glbank-cpu-p0 push line
   in logs/w1/bank_chain3.log (local wait, scratchpad np_after_w1.sh); CPU-limit retries every 300 s.
-- 21:20 UTC: list-level board-rule view added (section 8).
-- 21:48 UTC: coordinator GPU priority change (W5: the drug-like bank over-reads any added or strengthened scorer
+- 21:12 UTC: list-level board-rule view added (section 8).
+- 21:18 UTC: coordinator GPU priority change (W5: the drug-like bank over-reads any added or strengthened scorer
   vote; GL-ALL drug +0.049, NP flat). casmi26-iceft-bank DELETED while QUEUED (never ran), lease removed. Re-push
   only when told (after swap-b and the DreaMS slot-5 arm): `python scripts/make_iceft.py bank-push --wait-slot
   --wait --fetch --poll-s 300`. The NP-only CPU run is the decisive read for ICE-FT.
+- 21:18 UTC: KILLED (e160 cap, see the top). NP-only re-push cancelled (waiter stopped, nothing pushed); no
+  casmi26-iceft-bank re-push. No W8 kernel is running or queued; no W8 GPU lease remains.
 
 ## 8. List-level view (board rule) on bank v1
 
