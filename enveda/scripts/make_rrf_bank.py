@@ -344,6 +344,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--wait", action="store_true")
     p.add_argument("--fetch", action="store_true")
     p.add_argument("--version-tag", default="latest")
+    p.add_argument("--yield-to", default="", help="comma-separated slugs that go first: wait until one is pushed")
+    p.add_argument("--yield-max-s", type=float, default=3600.0, help="give up yielding after this long")
     a = p.parse_args(argv)
     if a.cmd == "notebook":
         write()

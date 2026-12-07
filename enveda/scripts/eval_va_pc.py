@@ -305,6 +305,195 @@ def stage_fetch(a: argparse.Namespace) -> int:
 
 
 # ======================================================================================
+# rows (local): masks, VA-PC window rows, compact-tier rows of the PC queries
+# ======================================================================================
+
+THR = 0.75
+
+
+def _pc_neighbours(Q: pd.DataFrame, cfg: Config) -> pd.DataFrame:
+    """Per PC query: ik14 of NP-tier and train structures with Morgan-2 Tanimoto >= 0.75 to the
+    truth (the C3h neighbour definition of ``validation.c3h_neighbours``), cached."""
+    from casmi.chem import morgan_fps
+    from casmi.validation import TanimotoIndex, _np_tier_fps, train_fingerprints
+
+    cache = OUT / "pc_neighbours.parquet"
+    if cache.is_file():
+        C = pd.read_parquet(cache)
+        if set(Q["molecule_id"]) <= set(C["molecule_id"]):
+            return C
+    log = _log()
+    t0 = time.time()
+    qfp, ok = morgan_fps(Q["smiles"].astype(str).tolist(), cfg, n_jobs=1)
+    found: dict[str, set] = {str(m): set() for m in Q["molecule_id"]}
+    mids = Q["molecule_id"].astype(str).to_numpy()
+    for name, (ik, fps) in (("np", _np_tier_fps(None)), ("train", train_fingerprints(cfg))):
+        idx = TanimotoIndex(np.asarray(fps))
+        for i in range(len(Q)):
+            if ok[i]:
+                found[mids[i]].update(str(x) for x in ik[idx.query(qfp[i], THR)[0]])
+        del idx
+        log.info("neighbours %s: %d queries (%.0f s)", name, len(Q), time.time() - t0)
+    C = pd.DataFrame({"molecule_id": mids, "nb_ik14": [";".join(sorted(found[m])) for m in mids],
+                      "n_nb": [len(found[m]) for m in mids], "fp_ok": ok})
+    C.to_parquet(cache, index=False)
+    return C
+
+
+def _ik2sid() -> dict[str, list[int]]:
+    seeds = pd.read_parquet(paths.PROCESSED / "va_inputs" / "seeds.parquet", columns=["seed_id", "ik14"])
+    out: dict[str, list[int]] = {}
+    for s, k in zip(seeds["seed_id"].to_numpy(), seeds["ik14"].astype(str).to_numpy()):
+        out.setdefault(k, []).append(int(s))
+    return out
+
+
+def masks_all(Q: pd.DataFrame, cfg: Config) -> tuple[dict[str, list[int]], dict[str, set]]:
+    """(masked seed ids per molecule, truth + neighbour ik14 set per molecule): C3h molecules from
+    the E2 masks (``fit_va_score._masks``), PC queries from ``_pc_neighbours``."""
+    import fit_va_score as fv
+
+    m = pd.read_parquet(VS / "molecules.parquet")
+    masked = dict(fv._masks(m)["c3h"])
+    nb = pd.read_parquet(VAL / "c3h_neighbours.parquet")
+    near: dict[str, set] = {}
+    for mk, v in zip(nb["mkey"].astype(str), nb["ik14"]):
+        if isinstance(v, str) and v and True:
+            near.setdefault(mk, set()).update(v.split(";"))
+    excl: dict[str, set] = {}
+    for x in m.itertuples(index=False):
+        excl[str(x.molecule_id)] = set(str(x.ik14_group).split(";")) | {str(x.ik14)} | near.get(str(x.mkey), set())
+    P = Q[Q["set"] != "C3h"].reset_index(drop=True)
+    C = _pc_neighbours(P, cfg).set_index("molecule_id")
+    i2s = _ik2sid()
+    for x in P.itertuples(index=False):
+        mid = str(x.molecule_id)
+        v = C.loc[mid, "nb_ik14"]
+        ex = set(str(x.ik14_group).split(";")) | {str(x.ik14)} | (set(v.split(";")) if isinstance(v, str) and v else set())
+        excl[mid] = ex
+        masked[mid] = sorted({s for k in ex for s in i2s.get(k, ())})
+    return masked, excl
+
+
+def _enum_parts() -> pd.DataFrame:
+    files = sorted((OUT / "enum").glob("pc_s*_p*.parquet"))
+    if not files:
+        raise FileNotFoundError(f"no enum parts under {OUT / 'enum'} (run push / fetch first)")
+    P = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True)
+    return P.drop_duplicates(["seed_id", "ik14"]).reset_index(drop=True)
+
+
+def _truth_keys(Q: pd.DataFrame) -> dict[str, set]:
+    """Correct keys per molecule: C3h from the E2 truth table (ik14 group + tautomers by metric
+    key), PC queries their ik14 group (rows of the truth's formula with its metric key are added
+    in ``stage_rows``)."""
+    import fit_va_score as fv
+
+    m = pd.read_parquet(VS / "molecules.parquet")
+    masked = fv._masks(m)["c3h"]
+    t = fv._truth(m, masked)
+    keys = {str(r.molecule_id): set(str(r.keys).split(";")) for r in t.itertuples(index=False)}
+    for x in Q[Q["set"] != "C3h"].itertuples(index=False):
+        keys[str(x.molecule_id)] = set(str(x.ik14_group).split(";")) | {str(x.ik14)}
+    return keys
+
+
+def _mkey_truths(R: pd.DataFrame, Q: pd.DataFrame) -> np.ndarray:
+    """PC-query rows with the truth's formula whose metric key equals the truth's mkey."""
+    from casmi.metric import mkey
+
+    out = np.zeros(len(R), bool)
+    from rdkit import Chem
+    from rdkit.Chem import rdMolDescriptors
+
+    tf = {}
+    for x in Q[Q["set"] != "C3h"].itertuples(index=False):
+        mol = Chem.MolFromSmiles(str(x.smiles))
+        tf[str(x.molecule_id)] = (rdMolDescriptors.CalcMolFormula(mol) if mol is not None else "", str(x.mkey))
+    for i, (mid, f, s) in enumerate(zip(R["molecule_id"], R["formula"], R["smiles"])):
+        t = tf.get(str(mid))
+        if t is None or f != t[0]:
+            continue
+        try:
+            out[i] = mkey(str(s)) == t[1]
+        except Exception:  # noqa: BLE001
+            pass
+    return out
+
+
+def stage_rows(a: argparse.Namespace) -> int:
+    """VA-PC rows (masked and full counts) for every query window, and the compact-tier rows of
+    the PC queries with C3h-masked counts (the C3h molecules' compact rows are E2's windows.parquet)."""
+    from casmi import va
+    from casmi import va_pc as vp
+
+    log = _log()
+    cfg = Config()
+    t0 = time.time()
+    Q = pd.read_parquet(OUT / "queries.parquet")
+    masked, excl = masks_all(Q, cfg)
+    log.info("masks: %d molecules, median masked seeds %.0f (%.0f s)", len(masked),
+             float(np.median([len(v) for v in masked.values()])), time.time() - t0)
+    pd.DataFrame({"molecule_id": list(masked), "seeds": [";".join(map(str, v)) for v in masked.values()],
+                  "excl_ik14": [";".join(sorted(excl.get(k, ()))) for k in masked]}).to_parquet(
+        OUT / "masks.parquet", index=False)
+    seeds = pd.read_parquet(paths.PROCESSED / "va_inputs" / "seeds.parquet", columns=["seed_id", "pri", "source"])
+    pri = np.zeros(int(seeds["seed_id"].max()) + 1, np.int64)
+    pri[seeds["seed_id"].to_numpy()] = seeds["pri"].to_numpy()
+    drop_only = seeds.loc[seeds["source"] == "train_x", "seed_id"].to_numpy()
+    tk = _truth_keys(Q)
+    if not a.skip_pc:
+        P = _enum_parts()
+        log.info("enum rows %d (seeds %d, unique ik14 %d)", len(P), P["seed_id"].nunique(), P["ik14"].nunique())
+        R = vp.window_rows(P, Q[["molecule_id", "q_sim"]], masked, pri, tk, lo_ppm=-4.0, hi_ppm=8.0,
+                           drop_only=drop_only)
+        mk = _mkey_truths(R, Q)
+        R["is_truth"] = R["is_truth"].to_numpy(bool) | mk
+        R["excl"] = [k in excl.get(m, ()) for m, k in zip(R["molecule_id"], R["ik14"])]
+        R.to_parquet(OUT / "rows_pc.parquet", index=False)
+        log.info("VA-PC rows %d over %d molecules; truth rows %d (+%d by mkey) (%.0f s)", len(R),
+                 R["molecule_id"].nunique(), int(R["is_truth"].sum()), int(mk.sum()), time.time() - t0)
+    # compact-tier rows of the PC queries, masked counts
+    P2 = Q[Q["set"] != "C3h"].reset_index(drop=True)
+    tier = va.VATier(paths.PROCESSED / "db" / "va")
+    lo, hi = vp.window_bounds(P2["q_sim"].to_numpy(), -4.0, 8.0)
+    W = tier.windows(lo, hi)
+    q = W["_q"].to_numpy()
+    W["molecule_id"] = P2["molecule_id"].astype(str).to_numpy()[q]
+    W["ppm"] = (P2["q_sim"].to_numpy()[q] - W["mono_mass"]) / W["mono_mass"] * 1e6
+    dm = vp.rule_delta_mass()
+    ssmi = pd.read_parquet(paths.PROCESSED / "va_inputs" / "seeds.parquet", columns=["seed_id", "smiles", "mono_mass"])
+    smass = dict(zip(ssmi["seed_id"].astype(int), ssmi["mono_mass"].astype(float)))
+    smi_ = dict(zip(ssmi["seed_id"].astype(int), ssmi["smiles"].astype(str)))
+    need: dict[int, set] = {}
+    for x, l_, h_ in zip(P2.itertuples(index=False), lo, hi):
+        for s in masked[str(x.molecule_id)]:
+            pm = smass[s] + dm
+            c = np.flatnonzero((pm >= l_) & (pm <= h_))
+            if len(c):
+                need.setdefault(s, set()).update(int(v) for v in c)
+    rows = []
+    for s, cs in sorted(need.items()):
+        try:
+            pr, _, _ = va.seed_products(smi_[s], cfg, cfg.va_seed_time_s, codes=sorted(cs))
+        except Exception:  # noqa: BLE001
+            pr = []
+        rows.extend((s, p[0], int(p[5])) for p in pr)
+    prods = pd.DataFrame(rows, columns=["seed_id", "ik14", "n_rules"])
+    import fit_va_score as fv
+
+    ds, dp = fv._delta_counts(W, {k: masked[k] for k in P2["molecule_id"].astype(str)}, prods)
+    W["n_seeds_m"] = W["n_seeds"].to_numpy() - ds
+    W["n_pairs_m"] = W["n_pairs"].to_numpy() - dp
+    W["is_truth"] = [k in tk.get(m, ()) for m, k in zip(W["molecule_id"], W["ik14"])]
+    W = W.drop(columns=["_q", "formula"])
+    W.to_parquet(OUT / "compact_pc.parquet", index=False)
+    log.info("compact rows of PC queries: %d (%d masked seeds' products: %d seeds) (%.0f s)", len(W), len(prods),
+             len(need), time.time() - t0)
+    return 0
+
+
+# ======================================================================================
 # main
 # ======================================================================================
 
@@ -328,6 +517,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--min-npar", type=int, default=2)
     p.add_argument("--skip-code", action="store_true")
     p.add_argument("--vt", action="store_true")
+    p.add_argument("--skip-pc", action="store_true", help="rows: only masks and compact rows")
     a = p.parse_args(argv)
     fn = globals().get(f"stage_{a.stage}")
     if fn is None:
