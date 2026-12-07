@@ -1,3 +1,4 @@
+// Modified by us (2026-12-07): the deep step's std::sort is replaced by an equivalent LSD radix sort (radixSort); outputs are identical.
 // triwalk: annealing over VALUE SETS instead of programs.
 // A state is only the set V of values a program computes. a+b=c and a*b=c inside V are "triples": any two members give the third
 // (c=a+b, a=c-b, b=c-a; c=a*b, a=c/b, b=c/a), so V is a valid program iff the triple closure of the starting values is V.
@@ -21,6 +22,18 @@ static bool readPuzzle(istream& in, Puzzle& p) {
     return true;
 }
 static const int MV = 512, MT = 1 << 14, HC = 4096;
+// LSD radix sort of u64 (11-bit digits, only as many passes as the largest value needs); same result as std::sort
+static void radixSort(vector<u64>& v) {
+    size_t n = v.size(); if (n < 64) { sort(v.begin(), v.end()); return; }
+    static vector<u64> tmp; tmp.resize(n); u64 orv = 0; for (u64 x : v) orv |= x;
+    int bits = 64 - __builtin_clzll(orv | 1); u64* src = v.data(); u64* dst = tmp.data(); int passes = 0;
+    for (int sh = 0; sh < bits; sh += 11) { uint32_t cnt[2048] = {0};
+        for (size_t i = 0; i < n; i++) cnt[(src[i] >> sh) & 2047]++;
+        uint32_t sum = 0; for (int d = 0; d < 2048; d++) { uint32_t c = cnt[d]; cnt[d] = sum; sum += c; }
+        for (size_t i = 0; i < n; i++) dst[cnt[(src[i] >> sh) & 2047]++] = src[i];
+        swap(src, dst); passes++; }
+    if (passes & 1) memcpy(v.data(), tmp.data(), n * sizeof(u64));
+}
 static inline u64 hsh(u64 v) { return v * 0x9E3779B97F4A7C15ULL; }
 
 struct PairTable {   // value -> number of relations with pairs of V; candidates = values with count >= 2
@@ -405,7 +418,7 @@ struct Engine {
             int lim = f + (up1 ? 1 : 0); lastF[min(f, 7)]++;
             if (!found && lim >= 3 && f >= 2 && rng.u() < deepP) {
                 stDeep++; double td0 = now();
-                sorted_ = s1; for (int i = 0; i < nk; i++) sorted_.push_back(kv[i]); sort(sorted_.begin(), sorted_.end()); sorted_.erase(unique(sorted_.begin(), sorted_.end()), sorted_.end());
+                sorted_ = s1; for (int i = 0; i < nk; i++) sorted_.push_back(kv[i]); radixSort(sorted_); sorted_.erase(unique(sorted_.begin(), sorted_.end()), sorted_.end());
                 auto inK = [&](u64 v) { int z = look(v); return z >= 0 && vis[z]; };
                 auto isNew = [&](u64 v) { int z = look(v); return z < 0; };
                 int bestN = lim + 1, ties = 0, checks = 0;

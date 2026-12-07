@@ -365,3 +365,7 @@ Site tpu:
 - 2026-12-07 02:04:43 UTC dataset versioned ograhulrajkumar/elf-compute with store total 127036 (57 files)
 - 2026-12-07 02:07:21 UTC fresh: 497 puzzles changed since last look (scored_0002,scored_0003,scored_0004,scored_0010,scored_0013,scored_0015,scored_0020,scored_0021,scored_0023,scored_0026,scored_0030,scored_0031...); fresh queue now 517
 - 2026-12-07 02:07:24 UTC launched elf-t01 v2 [tasks_tpu/tpu]: 2272 tasks on 976 puzzles + 1296 lineages, budget 7.83 h, 517 fresh; arms {"tw_live@conv": 348, "tw_live@lin": 904, "tw_live@mul": 111, "tw_spareL@fresh": 517, "tw_spareL@lin": 392} (454 KB)
+- 2026-12-07 02:35:35 UTC fleet loop started (pid 728)
+- 2026-12-07 02:35:40 UTC launched elf-c01 v7 [tasks]: 228 tasks on 198 puzzles + 153 lineages, budget 11.00 h, 0 fresh; arms {"tw_anneal@conv": 8, "tw_anneal@conv_mul": 21, "tw_anneal@lin": 151, "tw_spare@conv": 20, "tw_spare@conv_mul": 26, "tw_spare@lin": 2} (199 KB)
+- 2026-12-07 02:35:42 UTC launched elf-c02 v4 [tasks]: 229 tasks on 200 puzzles + 144 lineages, budget 11.00 h, 0 fresh; arms {"tw_anneal@conv": 12, "tw_anneal@conv_mul": 27, "tw_anneal@lin": 140, "tw_spare@conv": 18, "tw_spare@conv_mul": 28, "tw_spare@lin": 4} (214 KB)
+- 2026-12-07 02:40:43 UTC fresh: 1 puzzles changed since last look (scored_0757); fresh queue now 1

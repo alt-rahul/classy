@@ -10,3 +10,21 @@ goodpjw reports their recent gains come from newer, faster private builds, so en
   in the -fno-inline profile were a profiling artifact.
 - Verdict: no cheap speed-up; a 2x needs a rewrite of tryRemove / rebuildMove. Deferred until TPU / Kaggle runs show
   triwalk yields positive gains at scale (a 2x then doubles those yields).
+
+## 7 Dec: profile of the production settings, and the shipped radix sort
+
+Deterministic harness: `tw_ref.cpp` = the public triwalk plus `-DVIRT` (a virtual clock: every now() call advances 100 us),
+so two builds can be compared byte for byte (stdout plus the full --verbose stats) at a fixed amount of work.
+
+- Production args (`--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005`), callgrind (AVX2 build, VIRT): tryRemove 47%,
+  rebuildMove 46%, of which ~30% of all instructions is one std::sort of S1(K) (~80k values) in the deep step.
+  Real time, 20 s: rebuildMove 33% (0001), 16% (0879), 33% (0670); deep step 13.5% / 3% / 13.5%.
+- tryRemove anatomy (`tw_inst2.cpp`): 98.5% of calls fail, and at a failure almost the whole dependent set stays lost
+  (0001: 86.6 of 87.6). Single-value failure certificates catch only ~1% of failures. Caching per-state results would
+  hit only 30-43% of the main-loop calls (state changes every ~4 proposals at the production settings). Worth ~10% at
+  most; not done.
+- Shipped: `radixSort` (LSD, 11-bit digits) replaces the deep step's std::sort in `kaggle/engines/tri/triwalk.cpp`
+  and `twspare.cpp`. Byte-identical outputs and stats on 0001 / 0670 / 0879 for triwalk and both twspare arg sets.
+  Speed: +2-10% (VIRT wall), ~+9% expected on puzzles where the deep step is busy.
+- Verdict: a 2x with identical behaviour is not available cheaply; the remaining cost is spread over the removal test
+  and the S1 construction. Stopped here (user: do not focus only on optimisation).
