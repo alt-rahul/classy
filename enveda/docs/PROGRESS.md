@@ -569,3 +569,7 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Rule (docs/AGENT_RULES.md): until the bank v1 verdict (about 21:00), only nlc-swap, bank-v1, the full stack and swap-fix run on GPU.
   - Every other arm (GL-ALL, ICE-FT, FT-PAIR, HJ RRF, the negative cell, swap-b, fix1-only) is built and tested but not pushed. Short bank scoring jobs (under 20 min) are allowed.
   - After the verdict, only bank-approved arms get GPU.
+- 15:21 UTC GPU queue fix.
+  - W1's casmi26-0527-swap-glall took the slot freed by va-nw-nlc (pushed before the budget rule). It is RUNNING alongside nlc-swap and becomes a board candidate.
+  - To guarantee bank-v1 the next slot, the full-stack pusher (scratchpad j2/full_push.py) was restarted with bank-v1 RUNNING as a prerequisite. The swap-fix pusher already waits on bank-v1.
+  - Queue: bank-v1, then the full stack and swap-fix.

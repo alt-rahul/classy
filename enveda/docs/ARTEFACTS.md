@@ -1177,3 +1177,44 @@ negl_items_manifest.json), CPU kernel `w6-negl-bank-cpu`, GPU arm `casmi26-0527-
 | `data/external/dmitriigluzdov_identity_folds/structures.parquet` | 23,795,229 | `7c16c4968a15956e` | copy of dataset `dmitriigluzdov/casmi26-identity-disjoint-validation-folds` (fold map) |
 | `data/processed/negl/negl_{bank,banknp}_glacier_posneg_fold0[_honest].parquet` | | | molecule_id, mkey, score: `eval_bank_all.py --ext` format (`make_negl.py bank-scores`) |
 <!-- W6NEGL:end -->
+
+<!-- BANK:v2:begin -->
+## Labelled bank v2 (prepared, not published; 2026-12-07)
+
+`scripts/build_bank_v2.py` (`build`, `score`, `commands`; imports `scripts/build_bank.py`, which is unchanged) builds
+NEW out-of-train timsTOF molecules, disjoint from bank v1, with v1's sources, cleaning and spectrum filters (test
+adducts only, raw base peak >= 1,000, precursor error <= 5 ppm, >= 4 peaks), up to 4 spectra per molecule, NP-like
+first, then drug-like by mass bin in tiers (>= 2 [M+H]+ / [M-H]- spectra, >= 2 spectra, 1 spectrum), cut into shards
+of up to 400 (at most 3) dealt round-robin. The truth is written outside the shard directories.
+
+Pool: the Enveda-180 Zenodo extras hold 3,161 out-of-train structures, but only 777 have a spectrum with a test
+adduct (the other 2,384 have only in-source-fragment or dimer annotations: [M-H2O+H]+ 2,784 spectra, [M-H2N]+ 992,
+[M-2H2O+H]+ 920, ...). Bank v1 took 392 of the 777, so bank v2 is ONE shard of 385 molecules (1,223 spectra), not
+3 x 400. Its adduct mix is far from the test: 260 molecules are [M+NH4]+ only (869 spectra, 71 percent; the public
+test has 4 of 1,213), 41 [M+Na]+, 27 [M+CH2O2-H]-, 11 [M+K]+, 7 [M+Cl]-, and only 39 have an [M+H]+ / [M-H]-
+spectrum (truth column `regime`). NP-like: 4 (NP_Score >= 0; 0 in our NP-DB); NP_Score median -1.35; mass 241 to
+399 Da; 375 in our PubChem tier; 30 single-spectrum molecules. Extras checked and not added (no new honest timsTOF
+molecule): Enveda labdane record (all train or v1), v7c (all v1 or leaked), MetaSci MSV000101494 (peak lists not on
+disk; 10 clean candidates, 9 in our NP-DB, mostly under 200 Da, would need the 163 rate-limited MGF downloads).
+
+Leakage (`leakage.json`): 0 everywhere. Train (metric key and plain InChIKey14 both ways) 0, bank v1 0; the six
+`build_bank.LIBS` libraries 0 each; our staged public libraries (GNPS, GNPS multiplex, MassBank, MassSpecGym, MoNA,
+MSnLib, Kaggle GNPS-full) 0; scorer training sets: train.parquet-trained scorers 0, sanpier spectrum model 0,
+DreaMS Enveda-180 index 0, stock ICEBERG / GLACIER (MassSpecGym 1.5 structures kept by our extlib staging) 0.
+
+| file (`data/processed/bank_v2/`) | bytes | sha256 (first 16) | notes |
+|---|---|---|---|
+| `shards/casmi-bank-v2-s1/bank_test.parquet` | 6,012,254 | `b39c0e5af01b0ab7` | exact test schema; ids disjoint from the test, bank v1 and the NP bank |
+| `shards/casmi-bank-v2-s1/bank_sample_submission.csv`, `bank_info.json` | 41,984 / 817 | `75adc988e910d40d` / `0554f3ad9685e528` | the Kaggle dataset casmi-bank-v2-s1 is this directory (no truth) |
+| `truth/bank_truth_v2.parquet` (= `truth/bank_truth_s1.parquet`) | 44,989 | `3e36f2fe23df7e07` | v1's columns plus shard, tier, core_spectra, adducts, regime |
+| `leakage.json`, `bank_info.json`, `COMMANDS.txt` | 3,972 / 6,001 / 931 | `29ede30081a312a3` / `4ead171950450929` | per-library hits, build statistics, the commands below |
+
+Commands (nothing run): publish `python scripts/kaggle_publish.py --name casmi-bank-v2-s1 --title casmi-bank-v2-s1
+--src data/processed/bank_v2/shards/casmi-bank-v2-s1 --message "bank v2 s1: test-schema bank, no truth"`; notebook
+`python scripts/make_rrf_bank_v2.py notebook --dataset casmi-bank-v2-s1` (built: identical to the v1 bank notebook
+but for the dataset); push `python -u scripts/make_rrf_bank_v2.py push --dataset casmi-bank-v2-s1 --wait --fetch
+--max-requeue 1`; score `python scripts/eval_bank_all.py dist/kaggle/output/casmi26-0527-bank-v2-s1_v1 --truth
+data/processed/bank_v2/truth/bank_truth_s1.parquet --test data/processed/bank_v2/shards/casmi-bank-v2-s1/bank_test.parquet`.
+`scripts/make_rrf_bank_v2.py` registers the bank in make_rrf_bank.BANKS and its kernel in make_rrf.OWN_SLUGS at
+run time (neither file is edited). Tests: `tests/test_build_bank_v2.py` (8).
+<!-- BANK:v2:end -->

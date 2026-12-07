@@ -11,7 +11,7 @@ fork's Docker image. Nothing is submitted from here.
 | GL-ALL (main) | `casmi26-0527-swap-glall` | PosNeg fold 0 | cell 36 patched (`patch_gl`), audit cell, 5-of-5 swap cell | see section 7 |
 | GL-ft (secondary) | `casmi26-0527-swap-glft` | timsTOF fold 1 | `--ckpt` drop-in on the stock H1N1 inputs | built, not pushed |
 | GL-pn (secondary) | `casmi26-0527-swap-glpn` | PosNeg fold 0 | `--ckpt` drop-in on the stock H1N1 inputs | built, not pushed |
-| bank job | `casmi26-glft-bank` | all three + stock | scores only (no lists) | waits for `casmi26-0527-bank` output |
+| bank job | `casmi26-glft-bank` | stock and PosNeg (GL-ALL) | scores only (no lists) | waits for `casmi26-0527-bank-v1` output |
 
 Commands:
 
@@ -144,12 +144,17 @@ Pending (filled in after the run).
 
 ## 8. Bank score file
 
-`casmi26-glft-bank` (GPU, about 20 to 30 min): every candidate of the bank kernel's final 25-lists
-(`casmi26-0527-bank` `submission.csv`, `casmi-bank-v1` spectra) scored four times: `gl_stock`, `gl_ft`, `gl_pn`
-(H1N1 inputs, as the drop-in arms) and `gl_all` (the GL-ALL helpers verbatim: PosNeg, every mapped adduct, shift,
-staged runner). `bank-scores` adds `metric_key` (`casmi.metric.mkey`) and `ik14` locally:
-`data/processed/glft/bank_gl_scores.parquet` with molecule_id, rank, smiles, metric_key, ik14, gl_ft, gl_pn,
-gl_all, gl_stock, n_gl_spectra, n_all_spectra, adducts, modes.
+`casmi26-glft-bank` (GPU, under 20 min by the GPU budget rule of 12-07): candidates = the bank kernel's final
+25-lists (`casmi26-0527-bank-v1` `bank_lists_final.csv`, else `submission.csv`) plus the e160 candidate groups its
+step 6 fused (`bank_e160_state.json` `ice_cands_by_mid`), `casmi-bank-v1` spectra. Two passes, each capped at 420 s
+of runner time: `gl_stock` (stock checkpoint, H1N1 inputs, as every fork run today) and `gl_all` (the GL-ALL helpers
+verbatim: PosNeg, every mapped adduct, shift, staged runner; lists without H1N1 spectra first). The timsTOF and
+PosNeg drop-in passes (`gl_ft`, `gl_pn`) are switched off for the budget (`BANK["passes"]`). `bank-scores` adds
+`metric_key` (`casmi.metric.mkey`) and `ik14` locally: `data/processed/glft/bank_gl_scores.parquet` with
+molecule_id, rank (final list, null if only in an e160 group), e160_rank, smiles, metric_key, ik14, gl_stock,
+gl_all, n_gl_spectra, n_all_spectra, adducts, modes. The kill test (five-scorer vs four-scorer on negative / Na / K
+lists) joins it with `bank_e160_state.json` (V10, V9, CP, V11 dicts). Stub-tested locally (data flow, ordering,
+columns).
 
 ## 9. Public ICEBERG timsTOF fine-tunes (report only)
 

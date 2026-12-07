@@ -89,7 +89,7 @@ DEFAULT_CK = "ody"
 
 ARMS = {"iceft": {"slug": "casmi26-0527-swap-iceft", "title": "CASMI26 0527 swap iceft", "minutes": 70},
         "ftpair": {"slug": "casmi26-0527-ftpair", "title": "CASMI26 0527 ftpair", "minutes": 70}}
-BANK = {"slug": "casmi26-iceft-bank", "title": "CASMI26 iceft bank", "minutes": 50,
+BANK = {"slug": "casmi26-iceft-bank", "title": "CASMI26 iceft bank", "minutes": 20, "ft_budget_s": 780.0,
         "bank_kernel": f"{OWNER}/casmi26-0527-bank-v1", "bank_dataset": f"{OWNER}/casmi-bank-v1"}
 
 KEEP = re.compile(r"^(submission\.csv|submission_pre_(e160|strat|overlay|c2a?|c2probe)\.csv|c2_real_dryrun\.csv|"
@@ -611,11 +611,12 @@ def ensure_ref(tag: str = "v1") -> Path:
 # --- bank job -------------------------------------------------------------------------------------------------------
 
 BANK_CELL = r'''
-# ===== ours (W8 ICE-FT bank job, scripts/make_iceft.py): ICEBERG stock vs fine-tuned on the bank's final lists =====
-# Inputs: casmi-bank-v1 (bank_test.parquet, test schema), the casmi26-0527-bank-v1 kernel output (the fork's final
-# 25-lists on the bank), the ICEBERG package and the fine-tuned intensity checkpoint(s). Every candidate of every final
-# list is scored by ice_runner.py once per model (stock ckpt/inten.pt, then each fine-tuned file as ckpt/inten.pt, the
-# generator unchanged) on the covered spectra ([M+H]+ / [M+Na]+, positive), as e160 step 5. No truth is read here.
+# ===== ours (W8 ICE-FT bank job, scripts/make_iceft.py): fine-tuned vs stock ICEBERG on the bank's e160 ICE candidates =====
+# GPU budget (docs/AGENT_RULES.md): under 20 min. Only the fine-tuned model is run; the stock scores are the bank run's
+# own (casmi26-0527-bank-v1 output w4_icegl.json 'ice': e160 step 5, same runner, same candidates, same spectra). The
+# candidate sets are exactly e160's (same-formula groups of its top 25, the keys of w4_icegl['ice']), the spectra the
+# covered ones ([M+H]+ / [M+Na]+) of casmi-bank-v1 bank_test.parquet. A parity check re-runs STOCK on the first
+# PARITY_N molecules and compares with the bank run's values. No truth is read here.
 import hashlib, json, os, sys, tempfile, time
 from pathlib import Path
 import pandas as pd
@@ -624,19 +625,18 @@ INP, W = Path('/kaggle/input'), Path('/kaggle/working')
 TMP = Path(tempfile.gettempdir())
 CKPTS = __CKPTS__
 STOCK_SHA = '__STOCK_SHA__'
+FT_BUDGET_S, PARITY_N, PARITY_BUDGET_S = __FT_BUDGET__, 6, 150.0
 first = lambda it: sorted(it, key=lambda p: len(str(p)))[0]
 test_p = first(INP.rglob('bank_test.parquet'))
-base_files = ('submission_pre_rrf.csv', 'submission.csv')
-subs = {n: sorted([p for p in INP.rglob(n) if 'casmi26-0527-bank' in str(p)], key=lambda p: len(str(p))) for n in base_files}
-sub_p = next(v[0] for n in base_files for v in [subs[n]] if v)
+icegl_p = first([p for p in INP.rglob('w4_icegl.json') if 'casmi26-0527-bank' in str(p)])
 ice_pkg = first([p for p in INP.rglob('fuse.py') if 'iceberg' in str(p).lower() and (p.parent / 'ice_runner.py').is_file()]).parent
 sha = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()
 assert sha(ice_pkg / 'ckpt' / 'inten.pt') == STOCK_SHA
-ckf = {'ice_stock': ice_pkg / 'ckpt' / 'inten.pt'}
+ckf = {}
 for name, (fn, h) in CKPTS.items():
     ckf[name] = first(INP.rglob(fn))
     assert sha(ckf[name]) == h, (name, sha(ckf[name]))
-print('[bank-iceft] inputs', dict(test=str(test_p), sub=str(sub_p), ice_pkg=str(ice_pkg), ckpts={k: str(v) for k, v in ckf.items()}), flush=True)
+print('[bank-iceft] inputs', dict(test=str(test_p), icegl=str(icegl_p), ice_pkg=str(ice_pkg), ckpts={k: str(v) for k, v in ckf.items()}), flush=True)
 if str(ice_pkg) not in sys.path:
     sys.path.insert(0, str(ice_pkg))
 import fuse as ice_fuse
@@ -671,33 +671,42 @@ def stage(pkg_dir, staging, inten, kaggle_input):                     # = e160 _
     return ('--any-rdkit',)
 
 
-test = pd.read_parquet(test_p)
-sub = pd.read_csv(sub_p, dtype=str, keep_default_na=False)
-lists = {str(m): list(dict.fromkeys(t for t in str(x).split(';') if t))[:25] for m, x in zip(sub.molecule_id, sub.smiles)}
-lists = {m: c for m, c in lists.items() if c}
-items = ice_fuse.build_ice_input(test, lists, covered_only=True)
-nspec = {it['mid']: len(it['spectra']) for it in items}
-print('[bank-iceft] molecules', len(lists), 'candidates', sum(map(len, lists.values())), 'with covered spectra',
-      sum(1 for v in nspec.values() if v), flush=True)
-res, meta = {}, {}
-site = str(TMP / 'ice_site')
-for name, ck in ckf.items():
+def run(name, inten, items, budget):
     t1 = time.time()
     stg = TMP / f'stg_{name}'
-    xargs = list(stage(ice_pkg, stg, ck, '/kaggle/input'))
-    res[name] = ice_fuse.run_ice(str(stg), items, workdir=str(W / 'iceft_bank_work' / name), device='cuda',
-                                 budget_s=2400.0, site=site, extra_args=xargs)
+    xargs = list(stage(ice_pkg, stg, inten, '/kaggle/input'))
+    out = ice_fuse.run_ice(str(stg), items, workdir=str(W / 'iceft_bank_work' / name), device='cuda', budget_s=budget,
+                           site=str(TMP / 'ice_site'), extra_args=xargs)
     mp = W / 'iceft_bank_work' / name / 'ice_out.json.meta.json'
-    meta[name] = {k: v for k, v in (json.load(open(mp)) if mp.is_file() else {}).items() if k not in ('log_tail', 'errors')}
-    print(f'[bank-iceft] {name}: {sum(1 for v in res[name].values() if any(x is not None for x in v.values()))} molecules scored in {time.time() - t1:.0f} s', flush=True)
+    m = {k: v for k, v in (json.load(open(mp)) if mp.is_file() else {}).items() if k not in ('log_tail', 'errors')}
+    print(f'[bank-iceft] {name}: {sum(1 for v in out.values() if any(x is not None for x in v.values()))} molecules scored in {time.time() - t1:.0f} s', flush=True)
+    return out, m
+
+
+test = pd.read_parquet(test_p)
+stock = json.load(open(icegl_p))['ice']                                # {mid: {smiles: score | None}}, e160 order
+cands = {str(m): list(d.keys()) for m, d in stock.items() if d}
+items = ice_fuse.build_ice_input(test, cands, covered_only=True)
+nspec = {it['mid']: len(it['spectra']) for it in items}
+print('[bank-iceft] e160 ICE molecules', len(cands), 'candidates', sum(map(len, cands.values())), 'with covered spectra',
+      sum(1 for v in nspec.values() if v), 'stock scored', sum(1 for d in stock.values() for v in d.values() if v is not None), flush=True)
+meta = {}
+par_items = [it for it in items if it['spectra']][:PARITY_N]
+par, meta['parity_stock'] = run('parity_stock', ice_pkg / 'ckpt' / 'inten.pt', par_items, PARITY_BUDGET_S)
+pairs = [(par[m][s], stock[m][s]) for m in par for s in par[m] if par[m][s] is not None and stock.get(m, {}).get(s) is not None]
+meta['parity'] = dict(pairs=len(pairs), max_abs=max((abs(a - b) for a, b in pairs), default=None))
+print('[bank-iceft] parity stock rerun vs bank run', meta['parity'], flush=True)
+res = {'ice_stock': stock}
+for name, ck in ckf.items():
+    res[name], meta[name] = run(name, ck, items, FT_BUDGET_S / max(1, len(ckf)))
 rows = []
-for m, cands in lists.items():
-    for r, s in enumerate(cands, 1):
-        rows.append(dict(molecule_id=m, rank=r, smiles=s, n_ice_spectra=nspec.get(m, 0),
+for m, cs in cands.items():
+    for r, s in enumerate(cs, 1):
+        rows.append(dict(molecule_id=m, e160_order=r, smiles=s, n_ice_spectra=nspec.get(m, 0),
                          **{n: (res[n].get(m) or {}).get(s) for n in res}))
 out = pd.DataFrame(rows)
 out.to_parquet(W / 'iceft_bank_raw.parquet', index=False)
-meta.update(rows=len(out), base=str(sub_p), scored={n: int(out[n].notna().sum()) for n in res}, seconds=round(time.time() - T0, 1))
+meta.update(rows=len(out), icegl=str(icegl_p), scored={n: int(out[n].notna().sum()) for n in res}, seconds=round(time.time() - T0, 1))
 json.dump(meta, open(W / 'iceft_bank_meta.json', 'w'), indent=1, default=str)
 print('[bank-iceft] done', json.dumps(meta, default=str), flush=True)
 assert all(v > 0 for v in meta['scored'].values()), meta['scored']
@@ -710,7 +719,8 @@ def bank_cks() -> list[str]:
 
 def bank_build() -> dict:
     cks = {"ice_" + k: (CKPTS[k]["file"], CKPTS[k]["sha256"]) for k in bank_cks()}
-    text = BANK_CELL.replace("__CKPTS__", repr(cks)).replace("__STOCK_SHA__", STOCK_INTEN_SHA)
+    text = (BANK_CELL.replace("__CKPTS__", repr(cks)).replace("__STOCK_SHA__", STOCK_INTEN_SHA)
+            .replace("__FT_BUDGET__", repr(BANK["ft_budget_s"])))
     _check_text(text, "bank_iceft")
     nb = {"cells": [_code(text, "w8-iceft-bank")],
           "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"}},
@@ -718,7 +728,7 @@ def bank_build() -> dict:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     p = OUT_DIR / f"{BANK['slug']}.ipynb"
     p.write_text(json.dumps(nb, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    kc.say(f"wrote {p.relative_to(ROOT)} (models: stock + {', '.join(bank_cks())})")
+    kc.say(f"wrote {p.relative_to(ROOT)} (fine-tuned models: {', '.join(bank_cks())}; stock from the bank run)")
     return nb
 
 
@@ -730,7 +740,7 @@ def bank_sources() -> tuple[list[str], list[str]]:
     return datasets, kernels
 
 
-def bank_scores(tag: str = "v1") -> Path:
+def bank_scores(tag: str = "v1", src: Path | None = None, data_dir: Path | None = None) -> Path:
     """Local post-processing: metric keys (casmi.metric.mkeys = tautomer-canonical InChIKey-14, as the metric), the
     neutral formula, and one harness parquet per model (molecule_id, metric_key, score)."""
     import pandas as pd
@@ -739,7 +749,8 @@ def bank_scores(tag: str = "v1") -> Path:
     from rdkit import Chem, RDLogger
     from rdkit.Chem import rdMolDescriptors
     RDLogger.DisableLog("rdApp.*")
-    df = pd.read_parquet(FETCH_DIR / f"{BANK['slug']}_{tag}" / "iceft_bank_raw.parquet")
+    df = pd.read_parquet(src or FETCH_DIR / f"{BANK['slug']}_{tag}" / "iceft_bank_raw.parquet")
+    data_dir = data_dir or DATA_DIR
     smi = sorted(set(df.smiles))
     km = dict(zip(smi, mkeys(smi, n_jobs=3)))
 
@@ -749,36 +760,38 @@ def bank_scores(tag: str = "v1") -> Path:
 
     df["metric_key"] = df.smiles.map(km)
     df["formula"] = df.smiles.map({s: formula(s) for s in smi})
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    dest = DATA_DIR / "bank_ice_scores.parquet"
+    data_dir.mkdir(parents=True, exist_ok=True)
+    dest = data_dir / "bank_ice_scores.parquet"
     models = [c for c in df.columns if c.startswith("ice_")]
-    df[["molecule_id", "rank", "smiles", "metric_key", "formula", "n_ice_spectra"] + models].to_parquet(dest, index=False)
+    df[["molecule_id", "e160_order", "smiles", "metric_key", "formula", "n_ice_spectra"] + models].to_parquet(dest, index=False)
     for c in models:
         x = df[["molecule_id", "metric_key", c]].rename(columns={c: "score"}).dropna(subset=["score", "metric_key"])
-        x.to_parquet(DATA_DIR / f"bank_{c}.parquet", index=False)
-    kc.say(f"wrote {dest.relative_to(ROOT)}: {len(df)} rows, {df.molecule_id.nunique()} molecules, scored "
+        x.to_parquet(data_dir / f"bank_{c}.parquet", index=False)
+    kc.say(f"wrote {dest}: {len(df)} rows, {df.molecule_id.nunique()} molecules, scored "
            + ", ".join(f"{c} {int(df[c].notna().sum())}" for c in models) + f", no key {int(df.metric_key.isna().sum())}; "
-           + "harness parquets " + ", ".join(f"data/processed/iceft/bank_{c}.parquet" for c in models))
+           + "harness parquets " + ", ".join(str(data_dir / f"bank_{c}.parquet") for c in models))
     return dest
 
 
-def bank_eval(boot: int = 2000, seed: int = 20261207) -> dict:
-    """Kill rule: positive-mode bank molecules whose truth is in the final list inside a same-formula group (top 25)
-    of >= 2 ICEBERG-scored members; ICEBERG alone ranks the group (ties: list order). Rank-1 and group MRR per model,
-    paired bootstrap over molecules of (ft - stock). Pass iff rank-1 rises by >= 0.02."""
+def bank_eval(boot: int = 2000, seed: int = 20261207, data_dir: Path | None = None,
+              bank_dir: Path = ROOT / "data" / "processed" / "bank") -> dict:
+    """Kill rule: positive-mode bank molecules whose truth is among e160's ICE candidates (a same-formula group of its
+    top 25) with >= 2 members scored by every model; ICEBERG alone ranks the group (ties: e160 order). Rank-1 and group
+    MRR per model, paired bootstrap over molecules of (ft - stock). Pass iff rank-1 rises by >= 0.02."""
     import numpy as np
     import pandas as pd
     sys.path.insert(0, str(ROOT / "src"))
     from casmi.metric import mkeys
-    df = pd.read_parquet(DATA_DIR / "bank_ice_scores.parquet")
-    truth = pd.read_parquet(ROOT / "data" / "processed" / "bank" / "bank_truth.parquet")
+    data_dir = data_dir or DATA_DIR
+    df = pd.read_parquet(data_dir / "bank_ice_scores.parquet")
+    truth = pd.read_parquet(bank_dir / "bank_truth.parquet")
     tk = dict(zip(truth.molecule_id.astype(str), mkeys(truth.smiles.tolist(), n_jobs=3)))
-    test = pd.read_parquet(ROOT / "data" / "processed" / "bank" / "bank_test.parquet", columns=["molecule_id", "ionization_mode"])
+    test = pd.read_parquet(bank_dir / "bank_test.parquet", columns=["molecule_id", "ionization_mode"])
     pos = set(test[test.ionization_mode == "positive"].molecule_id.astype(str))
     models = [c for c in df.columns if c.startswith("ice_")]
     per = {m: [] for m in models}
     mids = []
-    for mid, g in df.sort_values(["molecule_id", "rank"]).groupby("molecule_id", sort=True):
+    for mid, g in df.sort_values(["molecule_id", "e160_order"]).groupby("molecule_id", sort=True):
         mid = str(mid)
         t = tk.get(mid)
         if mid not in pos or not t or t not in set(g.metric_key):
@@ -810,8 +823,8 @@ def bank_eval(boot: int = 2000, seed: int = 20261207) -> dict:
                      wins=int(((rk < st)).sum()), losses=int(((rk > st)).sum()),
                      verdict="PASS" if dr1.mean() >= 0.02 else "KILL")
         out["models"][c] = d
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    (DATA_DIR / "bank_ice_eval.json").write_text(json.dumps(out, indent=1) + "\n")
+    data_dir.mkdir(parents=True, exist_ok=True)
+    (data_dir / "bank_ice_eval.json").write_text(json.dumps(out, indent=1) + "\n")
     kc.say(f"bank ICE-FT kill test: {json.dumps(out)}")
     return out
 

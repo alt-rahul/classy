@@ -72,8 +72,9 @@ ARMS = {"glall": {"slug": "casmi26-0527-swap-glall", "title": "CASMI26 0527 swap
                  "mode": "dropin"},
         "glpn": {"slug": "casmi26-0527-swap-glpn", "title": "CASMI26 0527 swap glpn", "minutes": 60, "ckpt": "pn",
                  "mode": "dropin"}}
-BANK = {"slug": "casmi26-glft-bank", "title": "CASMI26 glft bank", "minutes": 45,
-        "bank_kernel": f"{OWNER}/casmi26-0527-bank", "bank_dataset": f"{OWNER}/casmi-bank-v1"}
+# GPU budget (docs/AGENT_RULES.md, 12-07 15:35): bank scoring jobs under 20 min -> stock vs GL-ALL only, capped passes
+BANK = {"slug": "casmi26-glft-bank", "title": "CASMI26 glft bank", "minutes": 20, "passes": ("gl_stock", "gl_all"),
+        "pass_budget_s": 420, "bank_kernel": f"{OWNER}/casmi26-0527-bank-v1", "bank_dataset": f"{OWNER}/casmi-bank-v1"}
 
 KEEP = re.compile(r"^(submission\.csv|submission_pre_(e160|strat|overlay|c2a?)\.csv|c2_real_dryrun\.csv|"
                   r"c2a?_real_audit\.json|glft_audit\.json|glall_(swap5_)?audit\.json|e160_[a-z0-9_]+_audit\.json|000-v66ag-proof\.json|"
@@ -765,31 +766,38 @@ def check(dest: Path, ref: Path | None) -> int:
 # --- bank job ---------------------------------------------------------------------------------------------------
 
 BANK_CELL = r'''
-# ===== ours (W1 GL-ft bank job, scripts/make_glft.py): GLACIER stock vs fine-tuned scores on the bank's final lists =====
-# Inputs: casmi-bank-v1 (bank_test.parquet, test schema), the casmi26-0527-bank kernel output (submission.csv = the
-# fork's final 25-lists on the bank), the GLACIER / ICEBERG packages and the fine-tuned checkpoint. Every candidate of
-# every final list is scored by gl_runner.py with the e160 cell's GLACIER input policy (H1N1: real [M+H]+ spectra when
-# present, else [M+NH4]+ / [M-H2O+H]+ proxies) three times (stock ckpt/glacier.pt, --ckpt timsTOF fold-1, --ckpt
-# PosNeg fold-0), then once more as the GL-ALL arm does it (PosNeg, every mapped adduct of both polarities, positive
-# m/z - 0.000548 Da, staged runner; the helper code below is the arm's own, scripts/make_glft.py GLALL_HELPERS).
-# No truth is read here.
+# ===== ours (W1 GL bank job, scripts/make_glft.py): GLACIER stock vs GL-ALL scores on the bank's lists =====
+# Inputs: casmi-bank-v1 (bank_test.parquet, test schema), the bank kernel output (bank_lists_final.csv or
+# submission.csv = the final 25-lists on the bank; bank_e160_state.json = the e160 candidate groups its step 6 fused),
+# the GLACIER / ICEBERG packages and the PosNeg checkpoint. Candidates = final list + e160 groups. Passes (BANK_PASSES):
+# gl_stock = stock ckpt/glacier.pt on the e160 cell's H1N1 inputs (as every fork run today); gl_all = the GL-ALL arm
+# (PosNeg, every mapped adduct of both polarities, positive m/z - 0.000548 Da, staged runner; the helper code below is
+# the arm's own, scripts/make_glft.py GLALL_HELPERS); optional gl_pn / gl_ft = --ckpt drop-ins on H1N1 inputs.
+# Each pass is capped at PASS_BUDGET_S (GPU budget: the whole job under 20 min). No truth is read here.
 import hashlib, json, math, os, sys, time
 from pathlib import Path
 import pandas as pd
 T0 = time.time()
 INP, W = Path('/kaggle/input'), Path('/kaggle/working')
 CKPTS = __CKPTS__
+BANK_PASSES = __PASSES__
+PASS_BUDGET_S = __BUDGET__
 first = lambda it: sorted(it, key=lambda p: len(str(p)))[0]
 test_p = first(INP.rglob('bank_test.parquet'))
-sub_p = first([p for p in INP.rglob('submission.csv') if 'casmi26-0527-bank' in str(p)])
+_bk = [p for p in INP.rglob('*.csv') if '__BANK_SLUG__' in str(p) and p.name in ('bank_lists_final.csv', 'submission.csv')]
+sub_p = first([p for p in _bk if p.name == 'bank_lists_final.csv'] or _bk)
+_st = [p for p in INP.rglob('bank_e160_state.json') if '__BANK_SLUG__' in str(p)]
+e160_groups = {str(k): list(v) for k, v in (json.load(open(first(_st))).get('ice_cands_by_mid') or {}).items()} if _st else {}
 gl_pkg = first([p for p in INP.rglob('gl_runner.py') if 'glacier' in str(p).lower()]).parent
 ice_pkg = first([p for p in INP.rglob('fuse.py') if 'iceberg' in str(p).lower()]).parent
 ckf = {}
 for name, (fn, sha) in CKPTS.items():
+    if name not in BANK_PASSES and not (name == 'gl_pn' and 'gl_all' in BANK_PASSES):
+        continue
     ckf[name] = first(INP.rglob(fn))
     h = hashlib.sha256(open(ckf[name], 'rb').read()).hexdigest()
     assert h == sha, (name, h)
-print('[bank-glft] inputs', dict(test=str(test_p), sub=str(sub_p), gl_pkg=str(gl_pkg), ice_pkg=str(ice_pkg), ckpts={k: str(v) for k, v in ckf.items()}), flush=True)
+print('[bank-glft] inputs', dict(test=str(test_p), sub=str(sub_p), e160_state=[str(p) for p in _st][:1], e160_groups=len(e160_groups), gl_pkg=str(gl_pkg), ice_pkg=str(ice_pkg), ckpts={k: str(v) for k, v in ckf.items()}, passes=BANK_PASSES), flush=True)
 for p in (str(gl_pkg), str(ice_pkg)):
     if p not in sys.path:
         sys.path.insert(0, p)
@@ -868,6 +876,9 @@ test = pd.read_parquet(test_p)
 sub = pd.read_csv(sub_p, dtype=str, keep_default_na=False)
 lists = {str(m): list(dict.fromkeys(t for t in str(x).split(';') if t))[:25] for m, x in zip(sub.molecule_id, sub.smiles)}
 lists = {m: c for m, c in lists.items() if c}
+final_rank = {m: {s: r for r, s in enumerate(c, 1)} for m, c in lists.items()}
+e160_rank = {m: {s: r for r, s in enumerate(c, 1)} for m, c in e160_groups.items()}
+lists = {m: list(dict.fromkeys(c + [s for s in e160_groups.get(m, []) if s])) for m, c in lists.items()}
 items_cov = ice_fuse.build_ice_input(test, lists, covered_only=True)
 items_all = ice_fuse.build_ice_input(test, lists, covered_only=False)
 gl_items = h1n1(items_cov, items_all)
@@ -878,24 +889,27 @@ stg = W / 'gl_stage'
 xargs = list(stage(ice_pkg, stg, '/kaggle/input'))
 dev = 'cuda'
 res = {}
-for name, extra in [('gl_stock', [])] + [(n, ['--ckpt', str(p)]) for n, p in ckf.items()]:
-    t1 = time.time()
-    res[name] = gl_fuse.run_gl(str(gl_pkg), gl_items, workdir=str(W / name), device=dev, budget_s=3600.0,
-                               site=str(W / 'ice_site'), wheels=str(stg / 'wheels'), extra_args=xargs + extra)
-    print(f'[bank-glft] {name}: {sum(1 for v in res[name].values() if any(x is not None for x in v.values()))} molecules scored in {time.time() - t1:.0f} s', flush=True)
 assert _glall_setup(gl_pkg, W), _GLALL['status']
 all_items = _glall_passthrough(items_all)
 nspec_all = {it['mid']: len(it['spectra']) for it in all_items}
-t1 = time.time()
-res['gl_all'] = gl_fuse.run_gl(_GLALL['pkg'], all_items, workdir=str(W / 'gl_all'), device=dev, budget_s=3600.0,
-                               site=str(W / 'ice_site'), wheels=str(stg / 'wheels'), extra_args=xargs + ['--ckpt', _GLALL['ckpt']])
-print(f'[bank-glft] gl_all: {sum(1 for v in res["gl_all"].values() if any(x is not None for x in v.values()))} molecules scored in {time.time() - t1:.0f} s', flush=True)
+prev = {m for m, n in nspec.items() if n}
+all_items = [it for it in all_items if it['mid'] not in prev] + [it for it in all_items if it['mid'] in prev]  # new lists first
+for name in BANK_PASSES:
+    t1 = time.time()
+    if name == 'gl_all':
+        pkg, items, extra = _GLALL['pkg'], all_items, ['--ckpt', _GLALL['ckpt']]
+    else:
+        pkg, items, extra = str(gl_pkg), gl_items, ([] if name == 'gl_stock' else ['--ckpt', str(ckf[name])])
+    res[name] = gl_fuse.run_gl(pkg, items, workdir=str(W / name), device=dev, budget_s=float(PASS_BUDGET_S),
+                               site=str(W / 'ice_site'), wheels=str(stg / 'wheels'), extra_args=xargs + extra)
+    print(f'[bank-glft] {name}: {sum(1 for v in res[name].values() if any(x is not None for x in v.values()))} molecules scored in {time.time() - t1:.0f} s', flush=True)
 raw_ad = {it['mid']: ';'.join(sorted({str(s.get('adduct')) for s in it['spectra']})) for it in items_all}
 raw_md = {it['mid']: ';'.join(sorted({str(s.get('mode')) for s in it['spectra']})) for it in items_all}
 rows = []
 for m, cands in lists.items():
-    for r, s in enumerate(cands, 1):
-        rows.append(dict(molecule_id=m, rank=r, smiles=s, n_gl_spectra=nspec.get(m, 0), n_all_spectra=nspec_all.get(m, 0),
+    for s in cands:
+        rows.append(dict(molecule_id=m, rank=final_rank[m].get(s), e160_rank=e160_rank.get(m, {}).get(s), smiles=s,
+                         n_gl_spectra=nspec.get(m, 0), n_all_spectra=nspec_all.get(m, 0),
                          adducts=raw_ad.get(m, ''), modes=raw_md.get(m, ''),
                          **{n: (res[n].get(m) or {}).get(s) for n in res}))
 out = pd.DataFrame(rows)
@@ -913,6 +927,8 @@ assert all(v > 0 for v in meta['scored'].values()), meta['scored']
 
 def bank_build() -> dict:
     text = BANK_CELL.replace("__CKPTS__", repr({"gl_" + k: (v["file"], v["sha256"]) for k, v in CKPTS.items()}))
+    text = text.replace("__PASSES__", repr(tuple(BANK["passes"]))).replace("__BUDGET__", repr(BANK["pass_budget_s"]))
+    text = text.replace("__BANK_SLUG__", BANK["bank_kernel"].split("/")[1])
     text = text.replace("__GLALL_HELPERS__", glall_helpers("pn").strip("\n"))
     compile(text, "bank_glft", "exec")
     for bad in ("/home/", "/root/", chr(0x2014)):
@@ -939,11 +955,12 @@ def bank_scores(tag: str = "v1") -> Path:
     df["ik14"] = [ik14(s) for s in df.smiles]
     dest = ROOT / "data" / "processed" / "glft" / "bank_gl_scores.parquet"
     dest.parent.mkdir(parents=True, exist_ok=True)
-    cols = ["molecule_id", "rank", "smiles", "metric_key", "ik14", "gl_ft", "gl_pn", "gl_all", "gl_stock",
-            "n_gl_spectra", "n_all_spectra", "adducts", "modes"]
+    sc = [c for c in ("gl_stock", "gl_all", "gl_pn", "gl_ft") if c in df.columns]
+    cols = ["molecule_id", "rank", "e160_rank", "smiles", "metric_key", "ik14"] + sc + [
+        "n_gl_spectra", "n_all_spectra", "adducts", "modes"]
     df[cols].to_parquet(dest, index=False)
     kc.say(f"wrote {dest.relative_to(ROOT)}: {len(df)} rows, {df.molecule_id.nunique()} molecules, scored "
-           + ", ".join(f"{c} {int(df[c].notna().sum())}" for c in ("gl_ft", "gl_pn", "gl_all", "gl_stock"))
+           + ", ".join(f"{c} {int(df[c].notna().sum())}" for c in sc)
            + f", no key {int(df.metric_key.isna().sum())}")
     return dest
 
@@ -981,7 +998,8 @@ def main(argv: list[str] | None = None) -> int:
         else:
             nb = bank_build()
             _, meta = swap_notebook()
-            kernels = [BANK["bank_kernel"]] + [v["kernel"] for v in CKPTS.values()]
+            kernels = [BANK["bank_kernel"]] + [v["kernel"] for k, v in CKPTS.items()
+                                               if "gl_" + k in BANK["passes"] or (k == "pn" and "gl_all" in BANK["passes"])]
             datasets = [BANK["bank_dataset"], "ahmedberatozer/casmi26-glacier", "ahmedberatozer/casmi26-iceberg",
                         "metric/rdkit-2026-3-3-wheel"]
         if a.wait_slot:

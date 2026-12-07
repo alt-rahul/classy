@@ -59,6 +59,40 @@ line, pin its sha256 in `CKPTS['hjpn']` and rebuild with `--ck hjpn` (the bank j
 | iceft | casmi26-0527-swap-iceft | make_swap.build('swap') (= pushed swap v1, 596f4f3d6b4ee64b) | 3357bf4e64134785 | dataset odyssey189/casmi26-c-timsice-t1v5-dens20-v1 |
 | ftpair | casmi26-0527-ftpair | same | 41c9a6d40ad0b5f4 | + kernel hukumjailer/casmi26-glacier-posneg-fold0 |
 
-## 5. Log
+Pushing (only when the main session names the arm, after the bank v1 verdict; GPU budget order of 15:10 UTC):
+`python scripts/make_iceft.py push --arm iceft --wait-slot --wait --fetch` (or `--arm ftpair`). The push takes a lease
+in logs/gpu_lease/<slug>, waits for a free slot (`gpu_slots.py` rule, max 2), saves PRIVATE with internet off, waits,
+fetches into dist/kaggle/output/<slug>_v1, validates (400 rows, ids = sample_submission, 1 to 25 SMILES, no NaN)
+and diffs against the swap v1 output (rank-1 / top-5 / any change, ICE score pairs fine-tuned vs stock from
+`_audit['iceft']` and ice_out.json). A 15:00 push waiter (yield to nlc-swap, bank-v1, swap-glall) was stopped at
+15:12 before it pushed anything; no iceft lease was ever written.
+
+## 5. Bank kill test (`casmi26-iceft-bank`, the only GPU job allowed before the verdict)
+
+- Waiter: `python scripts/make_iceft.py bank-after --tag v1` (log logs/w8_iceft_bank.log) polls
+  `casmi26-0527-bank-v1` every 300 s; on COMPLETE it re-execs `bank-push --wait-slot --wait --fetch` (lease 20 min).
+- Kernel (one cell, under 20 min GPU): the stock scores are NOT recomputed; they are the bank run's own
+  `w4_icegl.json['ice']` (e160 step 5 on the bank, same runner, same candidates, same spectra). The cell runs only the
+  fine-tuned model(s) on exactly those candidates (keys of `w4_icegl['ice']`, i.e. e160's same-formula groups), on
+  the covered spectra of casmi-bank-v1 `bank_test.parquet`, budget 780 s split across fine-tuned models, plus a
+  parity re-run of STOCK on 6 molecules (150 s) compared with the bank run's values. Stock and fine-tuned files are
+  sha256-checked. No truth is read on Kaggle. Writes iceft_bank_raw.parquet and iceft_bank_meta.json.
+- Local (`bank-fetch`): `bank_scores` adds metric keys (`casmi.metric.mkeys`, tautomer-canonical InChIKey-14) and
+  writes data/processed/iceft/bank_ice_scores.parquet plus one harness parquet per model
+  (bank_ice_stock.parquet, bank_ice_ody.parquet: molecule_id, metric_key, score) for
+  `python scripts/eval_bank_all.py <bank dir> --ext iceft_ody=data/processed/iceft/bank_ice_ody.parquet`.
+  `bank_eval` takes positive molecules whose truth key is in the group, groups = same formula with at least 2
+  members scored by every model, ranks by ICE alone (ties by e160 order), and reports rank-1 / MRR per model,
+  deltas, 90% bootstrap CIs, wins / losses: data/processed/iceft/bank_ice_eval.json.
+- Kill rule: fine-tuned rank-1 minus stock rank-1 at least +0.02, else KILL (no push of iceft / ftpair).
+- Tested locally on a synthetic bank (3 groups: one FT win, one FT loss, one tie; negative molecule excluded): OK.
+- Note for W1: scripts/make_glft.py names the bank kernel `casmi26-0527-bank`; the bank v1 kernel is
+  `casmi26-0527-bank-v1` (scripts/make_rrf_bank.py BANKS['v1']).
+
+## 6. Log
 
 - 15:05 UTC: arms built; both GPU slots busy (casmi26-0527-swap, casmi26-0527-va-nw-nlc).
+- 15:10 UTC: coordinator GPU budget order: build and test iceft / ftpair, push neither before the bank v1 verdict
+  (about 21:00 UTC); only the short bank scoring job may run, once the bank output lands. Push waiter stopped.
+- 15:15 UTC: bank job redesigned to run the fine-tuned model only (stock from the bank run); tests/test_iceft.py
+  3 passed; bank-after waiter running (casmi26-0527-bank-v1 not pushed yet at 15:14).

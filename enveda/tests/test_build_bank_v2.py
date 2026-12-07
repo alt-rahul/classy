@@ -70,7 +70,7 @@ def test_commands_text_mentions_every_shard():
     txt = b2.commands_text(["casmi-bank-v2-s1", "casmi-bank-v2-s2"])
     for s in ("casmi-bank-v2-s1", "casmi-bank-v2-s2"):
         assert f"kaggle_publish.py --name {s}" in txt and f"make_rrf_bank_v2.py push --dataset {s}" in txt
-    assert "bank_truth_s2.parquet" in txt and "—" not in txt
+    assert "bank_truth_s2.parquet" in txt and chr(0x2014) not in txt
 
 
 def test_wrapper_bank_entry():
