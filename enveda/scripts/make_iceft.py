@@ -1,0 +1,835 @@
+"""W8 ICE-FT: a timsTOF fine-tuned ICEBERG intensity model as a drop-in for the fork's e160 cell (docs/W8_ICEFT.md).
+
+The fork's cell 36 (e160, packed source) runs ICEBERG in step 5 through ``fuse.run_ice(<pkg>, ...)``, which starts
+``<pkg>/ice_runner.py <pkg> ...``; the runner loads ``<pkg>/ckpt/gen.pt`` and ``<pkg>/ckpt/inten.pt``
+(``IntenGNN(**hyper_parameters)`` + strict ``load_state_dict``). There is no checkpoint option, so the patch stages a
+copy of the package (symlinks, under the temp dir, never in /kaggle/working) whose ``ckpt/inten.pt`` is the fine-tuned
+file and ``ckpt/gen.pt`` the stock generator, and passes that directory at both call sites (the site-ok branch and the
+``_v9_stage_ice_pkg`` compat branch, which then stages from it). Fail-closed: a missing file, another sha256, other
+architecture hyper-parameters (training-only keys such as learning_rate excluded) or other tensor names / shapes /
+dtypes leave the stock package (the commit run raises so a broken arm never reaches the board; the scoring rerun goes
+on with stock ICEBERG). The e160 audit json gets an ``iceft`` entry; nothing else in the cell changes.
+
+Composable patches (all edit cell 36's packed source; each decodes the CURRENT blob, so they stack in any order)::
+
+    import make_iceft
+    nb = make_iceft.patch_ice(nb)                       # any fork-lineage notebook JSON -> copy with ICE-FT
+    nb = make_iceft.repack_e160(nb, [f, g], note)       # decode once, apply str -> str patches f, g, encode once
+    nb = make_iceft.ftpair(nb)                          # W1's GLACIER patch (scripts/make_glft.py) + ICE-FT
+
+Arms (private, GPU T4, internet off, the fork's Docker image and data sources + the checkpoint source):
+
+    iceft   casmi26-0527-swap-iceft   the swap arm's notebook (make_swap.build('swap'), code sha pinned) + patch_ice
+    ftpair  casmi26-0527-ftpair       the swap arm's notebook + W1's patch_gl + patch_ice (needs make_glft.patch_gl)
+
+Bank job (casmi26-iceft-bank, GPU, short): ICEBERG stock and fine-tuned scores of every candidate of the bank kernel's
+final lists (``casmi26-0527-bank-v1`` output, ``casmi-bank-v1`` spectra; covered [M+H]+ / [M+Na]+ spectra, as e160);
+``bank-scores`` adds metric keys locally and writes the harness parquets (molecule_id, metric_key, score) to
+data/processed/iceft/; ``bank-eval`` applies the kill rule (positive same-formula groups, ICEBERG alone: rank-1 of the
+fine-tuned model must beat stock by 0.02 or more).
+
+Commands::
+
+    python scripts/make_iceft.py notebook [--arm iceft|ftpair] [--ck ody]
+    python scripts/make_iceft.py push --arm iceft [--wait-slot] [--wait --fetch]
+    python scripts/make_iceft.py status|wait|fetch|check --arm iceft [--tag v1]
+    python scripts/make_iceft.py bank-notebook | bank-push [--wait-slot] [--wait] | bank-fetch | bank-scores | bank-eval
+
+GPU leases per docs/AGENT_RULES.md (scripts/gpu_slots.py, logs/gpu_lease/<slug>). Never submits. No third-party code
+runs locally; checkpoints were only opened with torch.load(weights_only=True).
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import hashlib
+import json
+import re
+import sys
+import time
+import zlib
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kaggle_common as kc  # noqa: E402
+import make_rrf as mr  # noqa: E402
+
+ROOT = kc.ENV_ROOT
+OUT_DIR = ROOT / "dist" / "kaggle" / "iceft"
+FETCH_DIR = ROOT / "dist" / "kaggle" / "output"
+LEASE_DIR = ROOT / "logs" / "gpu_lease"
+DATA_DIR = ROOT / "data" / "processed" / "iceft"
+AGENT = "w8-iceft"
+OWNER = "ograhulrajkumar"
+E160_VAR = mr.E160_VAR
+
+SWAP_SLUG = "casmi26-0527-swap"
+SWAP_CODE_SHA = "596f4f3d6b4ee64b"          # casmi26-0527-swap v1 as pushed 2026-12-07 14:17 UTC (= make_swap.build)
+STOCK_INTEN_SHA = "c49e330e049d3a8b0095026ed694fcf70045c24305354853732aaa5f89d55068"   # ahmedberatozer ckpt/inten.pt
+
+# Fine-tuned intensity checkpoints. Checked offline 2026-12-07 with torch.load(weights_only=True) against the stock
+# ckpt/inten.pt: same 80 tensor names / shapes / dtypes, 68 tensors changed, hyper_parameters equal except
+# learning_rate (training only). ``src`` is a Kaggle dataset or kernel output attached to the arm.
+CKPTS = {
+    "ody": {"kind": "dataset", "src": "odyssey189/casmi26-c-timsice-t1v5-dens20-v1",
+            "file": "timsice_t1v5_dens20_inten.pt", "bytes": 13792909,
+            "sha256": "0b28157323369d74c7305bb7929f0c29b59370b8b4a4198172ee24ede27cbd15",
+            "desc": "odyssey189 TIMSICE T1 v5 dens20 (MIT): official contrastive fine-tune of the msg_all intensity "
+                    "model on train.parquet spectra; producer code in odyssey189/casmi26-c-release-1205-code"},
+    # hukumjailer ICEBERG-PosNeg fold 0 (trainer in the notebook, asserts 0 NIST rows): still running on 12-07 14:50
+    # UTC; fill sha256 / bytes after the key check of the finished file (then --ck hjpn).
+    "hjpn": {"kind": "kernel", "src": "hukumjailer/casmi26-iceberg-posneg-fold0", "file": "inten_posneg_fold0.pt",
+             "bytes": None, "sha256": None,
+             "desc": "hukumjailer ICEBERG-PosNeg fold 0 (public notebook trainer, 0 NIST asserted)"},
+}
+DEFAULT_CK = "ody"
+
+ARMS = {"iceft": {"slug": "casmi26-0527-swap-iceft", "title": "CASMI26 0527 swap iceft", "minutes": 70},
+        "ftpair": {"slug": "casmi26-0527-ftpair", "title": "CASMI26 0527 ftpair", "minutes": 70}}
+BANK = {"slug": "casmi26-iceft-bank", "title": "CASMI26 iceft bank", "minutes": 45,
+        "bank_kernel": f"{OWNER}/casmi26-0527-bank-v1", "bank_dataset": f"{OWNER}/casmi-bank-v1"}
+
+KEEP = re.compile(r"^(submission\.csv|submission_pre_(e160|strat|overlay|c2a?|c2probe)\.csv|c2_real_dryrun\.csv|"
+                  r"c2a?_real_audit\.json|glft_audit\.json|e160_[a-z0-9_]+_audit\.json|000-v66ag-proof\.json|"
+                  r"ice_work/ice_out\.json(\.meta\.json)?|gl_work/gl_out\.json(\.meta\.json)?|"
+                  r"iceft_bank_[a-z_]+\.(parquet|json))$")
+
+
+def _src(cell: dict) -> str:
+    s = cell.get("source", "")
+    return s if isinstance(s, str) else "".join(s)
+
+
+def code_sha(nb: dict) -> str:
+    return hashlib.sha256("".join(_src(c) for c in nb["cells"] if c["cell_type"] == "code").encode()).hexdigest()
+
+
+def _code(text: str, cid: str) -> dict:
+    return {"cell_type": "code", "execution_count": None, "id": cid, "metadata": {}, "outputs": [],
+            "source": text.strip("\n") + "\n"}
+
+
+def _check_text(t: str, what: str) -> None:
+    compile(t, what, "exec")
+    for bad in ("/home/", "/root/", chr(0x2014)):
+        assert bad not in t, (what, bad)
+
+
+# --- the cell 36 patch ------------------------------------------------------------------------------------------
+
+ICEFT_HELPER = r'''
+
+# ===== ours (W8 ICE-FT, scripts/make_iceft.py): fine-tuned ICEBERG intensity model for step 5 =====
+# __DESC__
+# ice_runner.py loads <pkg>/ckpt/gen.pt + <pkg>/ckpt/inten.pt; _iceft_pkg stages a symlink copy of the ICEBERG package
+# (temp dir) whose ckpt/inten.pt is the fine-tuned file, ckpt/gen.pt the stock generator. Fail-closed: missing file,
+# other sha256, other architecture hyper-parameters or tensor names / shapes / dtypes -> the stock package (the commit
+# run raises, the scoring rerun goes on with stock ICEBERG).
+_ICEFT_FILE = '__FILE__'
+_ICEFT_SHA256 = '__SHA__'
+_ICEFT_TRAIN_HP = ('learning_rate', 'lr_decay_rate', 'weight_decay', 'warmup', 'sk_tau', 'contr_weight', 'loss_fn',
+                   'track_cosine', 'dropout')
+_ICEFT_STATE = {'status': 'init', 'file': _ICEFT_FILE}
+
+
+def _iceft_pkg(pkg_dir, is_rerun):
+    st = _ICEFT_STATE
+    if st.get('status') == 'applied':
+        return st['pkg']
+    try:
+        import hashlib as _ift_hl, tempfile as _ift_tf
+        pkg = _ig_Path(str(pkg_dir))
+        hits = sorted(_ig_Path('/kaggle/input').rglob(_ICEFT_FILE), key=lambda p: len(str(p)))
+        if not hits:
+            st['status'] = 'skipped: checkpoint not found'
+        else:
+            ck = hits[0]
+            h = _ift_hl.sha256()
+            with open(ck, 'rb') as fh:
+                for b in iter(lambda: fh.read(1 << 22), b''):
+                    h.update(b)
+            st.update(ckpt=str(ck), sha256=h.hexdigest())
+            if h.hexdigest() != _ICEFT_SHA256:
+                st['status'] = 'skipped: sha256 mismatch'
+            else:
+                a = _ig_torch.load(str(pkg / 'ckpt' / 'inten.pt'), map_location='cpu', weights_only=True)
+                b = _ig_torch.load(str(ck), map_location='cpu', weights_only=True)
+                hp = lambda c: {k: v for k, v in dict(c['hyper_parameters']).items()
+                                if not str(k).startswith('_') and k not in _ICEFT_TRAIN_HP}
+                shp = lambda c: {k: (tuple(v.shape), str(v.dtype)) for k, v in c['state_dict'].items()}
+                same_hp, same_sd = hp(a) == hp(b), shp(a) == shp(b)
+                n_chg = sum(1 for k, v in a['state_dict'].items() if not _ig_torch.equal(v, b['state_dict'][k])) if same_sd else -1
+                st.update(same_hp=same_hp, same_tensors=same_sd, n_tensors=len(b['state_dict']), n_changed=n_chg)
+                del a, b
+                if not (same_hp and same_sd and n_chg > 0):
+                    st['status'] = 'skipped: checkpoint does not match the stock architecture'
+                else:
+                    stg = _ig_Path(_ift_tf.gettempdir()) / 'iceft_pkg'
+                    if stg.is_symlink() or stg.is_file():
+                        stg.unlink()
+                    elif stg.exists():
+                        _ig_shutil.rmtree(stg)
+                    (stg / 'ckpt').mkdir(parents=True)
+                    for e in sorted(pkg.iterdir()):
+                        if e.name != 'ckpt':
+                            (stg / e.name).symlink_to(e, target_is_directory=e.is_dir())
+                    for e in sorted((pkg / 'ckpt').iterdir()):
+                        if e.name != 'inten.pt':
+                            (stg / 'ckpt' / e.name).symlink_to(e, target_is_directory=e.is_dir())
+                    (stg / 'ckpt' / 'inten.pt').symlink_to(ck)
+                    st.update(status='applied', pkg=str(stg), stock_pkg=str(pkg))
+    except Exception as _ift_e:
+        st['status'] = f'error: {_ift_e!r}'
+    print('[iceft] setup', _ig_json.dumps({k: v for k, v in st.items()}, default=str), flush=True)
+    if st.get('status') != 'applied':
+        if not is_rerun:
+            raise RuntimeError(f"[iceft] not applied in the commit run: {st.get('status')}")
+        return str(pkg_dir)
+    return st['pkg']
+'''
+
+ICE_ANCHOR_HELPER = "\n\ndef _zscore_dict(smis, d):\n"
+ICE_CALL_OLD = ("                _ice_out = _ice_fuse.run_ice(_ice_pkg, _items, workdir=str(_root / 'ice_work'), "
+                "device=_dev, budget_s=_bgt, site=_site_dir)\n")
+ICE_CALL_NEW = ("                _ice_out = _ice_fuse.run_ice(_iceft_pkg(_ice_pkg, _is_rerun), _items, "
+                "workdir=str(_root / 'ice_work'), device=_dev, budget_s=_bgt, site=_site_dir)   # ours (W8 ICE-FT)\n")
+STAGE_OLD = "                    _xargs = _v9_stage_ice_pkg(_ice_pkg, _stg, '/kaggle/input')\n"
+STAGE_NEW = ("                    _xargs = _v9_stage_ice_pkg(_iceft_pkg(_ice_pkg, _is_rerun), _stg, '/kaggle/input')"
+             "   # ours (W8 ICE-FT)\n")
+AUDIT_ANCHOR = ("            _audit['n_gl_scored'] = sum(1 for v in _gl_out.values() if isinstance(v, dict) and "
+                "any(x is not None for x in v.values()))\n")
+AUDIT_LINE = ("            _audit['iceft'] = {_k: _v for _k, _v in _ICEFT_STATE.items() if _k != 'pkg'}"
+              "   # ours (W8 ICE-FT)\n")
+
+
+def helper_text(ck: str = DEFAULT_CK) -> str:
+    c = CKPTS[ck]
+    assert c["sha256"], f"checkpoint {ck!r} has no pinned sha256 yet"
+    t = (ICEFT_HELPER.replace("__FILE__", c["file"]).replace("__SHA__", c["sha256"])
+         .replace("__DESC__", f"{c['src']} {c['file']}: {c['desc']}"[:400].replace("\n", " ")))
+    return t
+
+
+def patch_ice_source(src: str, ck: str = DEFAULT_CK) -> str:
+    """The decoded e160 source (fork's, or already patched by others) -> ICE-FT version. Pure text edit, anchored."""
+    assert "_ICEFT_STATE" not in src, "ICE-FT already applied"
+    for a in (ICE_ANCHOR_HELPER, ICE_CALL_OLD, STAGE_OLD, AUDIT_ANCHOR):
+        assert src.count(a) == 1, f"anchor {a.strip()[:60]!r}: {src.count(a)} hits"
+    helper = helper_text(ck)
+    out = src.replace(ICE_ANCHOR_HELPER, helper.rstrip("\n") + "\n" + ICE_ANCHOR_HELPER)
+    out = out.replace(ICE_CALL_OLD, ICE_CALL_NEW).replace(STAGE_OLD, STAGE_NEW)
+    out = out.replace(AUDIT_ANCHOR, AUDIT_ANCHOR + AUDIT_LINE)
+    compile(out, "e160_iceft", "exec")
+    # reversible: undoing the four edits gives the input back exactly
+    back = (out.replace(helper.rstrip("\n") + "\n" + ICE_ANCHOR_HELPER, ICE_ANCHOR_HELPER)
+            .replace(ICE_CALL_NEW, ICE_CALL_OLD).replace(STAGE_NEW, STAGE_OLD).replace(AUDIT_LINE, ""))
+    assert back == src, "ICE-FT patch is not a pure insertion / call-site swap"
+    return out
+
+
+def e160_index(nb: dict) -> int:
+    idx = [i for i, c in enumerate(nb["cells"]) if c["cell_type"] == "code" and f"{E160_VAR} = '" in _src(c)]
+    assert len(idx) == 1, f"{len(idx)} e160 cells"
+    return idx[0]
+
+
+def repack_e160(nb: dict, patches, note: str) -> dict:
+    """Copy of ``nb`` whose e160 cell is decoded ONCE, run through every ``str -> str`` patch in order, encoded ONCE.
+    ``note`` becomes a comment line right after the cell's first line (as the swap and W4 patches do)."""
+    out = json.loads(json.dumps(nb))
+    i = e160_index(out)
+    cell_src = _src(out["cells"][i])
+    _, src = mr.unpack_e160(cell_src)
+    new_src = src
+    for f in patches:
+        new_src = f(new_src)
+    compile(new_src, "e160_repacked", "exec")
+    blob = base64.b64encode(zlib.compress(new_src.encode("utf-8"), 9)).decode()
+    assert zlib.decompress(base64.b64decode(blob)).decode("utf-8") == new_src
+    lines = cell_src.split("\n")
+    j = [k for k, ln in enumerate(lines) if ln.startswith(f"{E160_VAR} = '")]
+    assert len(j) == 1
+    lines[j[0]] = f"{E160_VAR} = '{blob}'"
+    h0, h1 = (hashlib.sha256(x.encode()).hexdigest()[:16] for x in (src, new_src))
+    lines.insert(1, f"# ours ({note}): packed source sha256 {h0} -> {h1} (scripts/make_iceft.py).")
+    out["cells"][i]["source"] = "\n".join(lines)
+    compile(out["cells"][i]["source"], "e160_cell", "exec")
+    return out
+
+
+def patch_ice(nb: dict, ck: str = DEFAULT_CK) -> dict:
+    """Any fork-lineage notebook JSON -> a copy whose cell 36 runs step 5 ICEBERG with the fine-tuned intensity model."""
+    return repack_e160(nb, [lambda s: patch_ice_source(s, ck)], f"W8 ICE-FT {ck}: step 5 run_ice -> fine-tuned inten.pt")
+
+
+def ftpair(nb: dict, ck: str = DEFAULT_CK) -> dict:
+    """W1's fine-tuned GLACIER (scripts/make_glft.py, read only) + ICE-FT. If W1 exposes a source-level patch
+    (``patch_gl_source``), both edits share ONE decode / encode of cell 36; with ``patch_gl(nb)`` the two patches
+    are applied in turn, each decoding the current blob, so neither edit is lost."""
+    import importlib
+    mg = importlib.import_module("make_glft")
+    if hasattr(mg, "patch_gl_source"):
+        return repack_e160(nb, [mg.patch_gl_source, lambda s: patch_ice_source(s, ck)],
+                           f"W1 GL-ft + W8 ICE-FT {ck}")
+    if hasattr(mg, "patch_gl"):
+        out = mg.patch_gl(json.loads(json.dumps(nb)))
+        out = patch_ice(out, ck)
+        _, s = mr.unpack_e160(_src(out["cells"][e160_index(out)]))
+        assert "_ICEFT_STATE" in s
+        return out
+    raise RuntimeError("scripts/make_glft.py has no patch_gl / patch_gl_source yet (W1)")
+
+
+# --- arms ---------------------------------------------------------------------------------------------------------
+
+def swap_base() -> dict:
+    import make_swap as ms
+    nb = ms.build("swap")
+    if not code_sha(nb).startswith(SWAP_CODE_SHA):
+        kc.die(f"swap notebook code sha256 {code_sha(nb)[:16]} != pushed {SWAP_CODE_SHA} (swap changed: rebuild on purpose)")
+    return nb
+
+
+def build(arm: str, ck: str = DEFAULT_CK) -> dict:
+    base = swap_base()
+    out = patch_ice(base, ck) if arm == "iceft" else ftpair(base, ck)
+    i = e160_index(out)
+    if arm == "iceft":
+        changed = [k for k, (a, b) in enumerate(zip(out["cells"], base["cells"])) if _src(a) != _src(b)]
+        assert len(out["cells"]) == len(base["cells"]) and changed == [i], changed
+    _, s = mr.unpack_e160(_src(out["cells"][i]))
+    assert s.count("_iceft_pkg(_ice_pkg, _is_rerun)") == 2 and "_C2_E160_STATE" in s
+    for c in out["cells"]:
+        if c["cell_type"] == "code":
+            compile(_src(c), c.get("id", "?"), "exec")
+    _check_text(helper_text(ck), "iceft_helper")
+    out.setdefault("metadata", {})["w8_iceft"] = {
+        "base": f"{OWNER}/{SWAP_SLUG} (make_swap.build('swap'), code sha256 {code_sha(base)[:16]})",
+        "arm": arm, "ckpt": f"{CKPTS[ck]['src']} {CKPTS[ck]['file']} sha256 {CKPTS[ck]['sha256']}",
+        "patched_cell": i}
+    return out
+
+
+def write(arm: str, ck: str = DEFAULT_CK) -> Path:
+    nb = build(arm, ck)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    p = OUT_DIR / f"{ARMS[arm]['slug']}.ipynb"
+    p.write_text(json.dumps(nb, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    kc.say(f"wrote {p.relative_to(ROOT)}: {len(nb['cells'])} cells, code sha256 {code_sha(nb)[:16]}, "
+           f"{p.stat().st_size / 1e6:.2f} MB, ckpt {ck}")
+    return p
+
+
+# --- Kaggle plumbing ------------------------------------------------------------------------------------------------
+
+def _busy() -> dict:
+    import gpu_slots
+    return gpu_slots.busy_kernels(kc.owner())
+
+
+def wait_slot(poll_s: float = 180.0, max_s: float = 10 * 3600.0) -> None:
+    import gpu_slots
+    t0 = time.time()
+    while True:
+        b = _busy()
+        if len(b) < gpu_slots.MAX_SLOTS:
+            kc.say(f"GPU slot free ({b})")
+            return
+        if time.time() - t0 > max_s:
+            kc.die(f"no free GPU slot after {max_s:.0f} s: {b}")
+        kc.say(f"  {time.strftime('%H:%M:%S', time.gmtime())} slots busy {b} - check again in {poll_s:.0f} s "
+               f"({time.time() - t0:.0f} s waited)")
+        time.sleep(max(poll_s, 180.0))
+
+
+def _lease(slug: str, minutes: int) -> Path:
+    LEASE_DIR.mkdir(parents=True, exist_ok=True)
+    p = LEASE_DIR / slug
+    p.write_text(f"{AGENT} {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} {minutes}\n")
+    return p
+
+
+def _unlease(slug: str) -> None:
+    p = LEASE_DIR / slug
+    if p.is_file() and p.read_text().startswith(AGENT):
+        p.unlink()
+        kc.say(f"  lease {p.name} removed")
+
+
+def _meta() -> dict:
+    _, meta = mr.fork_notebook()
+    return meta
+
+
+def save(slug: str, title: str, nb: dict, datasets: list[str], kernels: list[str]) -> dict:
+    meta = _meta()
+    body = {"slug": f"{OWNER}/{slug}", "newTitle": title, "text": json.dumps(nb), "language": "python",
+            "kernelType": "notebook", "isPrivate": True, "enableGpu": True, "enableTpu": False,
+            "enableInternet": False, "datasetDataSources": list(datasets),
+            "competitionDataSources": list(meta.get("competitionDataSources") or [kc.COMPETITION]),
+            "kernelDataSources": list(kernels), "modelDataSources": [], "categoryIds": [],
+            "machineShape": meta.get("machineShape") or "NvidiaTeslaT4"}
+    if meta.get("dockerImage"):
+        body["dockerImage"] = meta["dockerImage"]
+    d = kc.rpc("kernels.KernelsApiService", "SaveKernel", body, timeout=300)
+    problems = {k: d.get(k) for k in ("error", "invalidTags", "invalidDatasetSources", "invalidCompetitionSources",
+                                       "invalidKernelSources") if d.get(k)}
+    if problems:
+        kc.die(f"SaveKernel: {problems}")
+    kc.say(f"pushed {d.get('ref')} version {d.get('versionNumber')} {d.get('url', '')}")
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    with (OUT_DIR / "pushes.jsonl").open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps({"slug": slug, "version": d.get("versionNumber"), "code_sha256": code_sha(nb)[:16],
+                             "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "kernels": kernels,
+                             "datasets_added": [x for x in datasets if x not in meta["datasetDataSources"]]}) + "\n")
+    pm = kc.get_v1("kernels/pull", {"userName": OWNER, "kernelSlug": slug})["metadata"]
+    kc.say(f"  metadata: private {pm.get('isPrivate')}, internet {pm.get('enableInternet')}, GPU {pm.get('enableGpu')} "
+           f"{pm.get('machineShape')}, docker pinned {pm.get('dockerImage') == meta.get('dockerImage')}, "
+           f"{len(pm.get('datasetDataSources') or [])} datasets, kernels {pm.get('kernelDataSources')}")
+    assert pm.get("isPrivate") is True and pm.get("enableInternet") is False
+    return d
+
+
+def sources(arm: str, ck: str) -> tuple[list[str], list[str]]:
+    meta = _meta()
+    datasets, kernels = list(meta["datasetDataSources"]), list(meta.get("kernelDataSources") or [])
+    c = CKPTS[ck]
+    (datasets if c["kind"] == "dataset" else kernels).append(c["src"])
+    if arm == "ftpair":
+        import make_glft as mg
+        gl = mg.CKPTS[mg.ARMS["glft"]["ckpt"]]["kernel"]
+        if gl not in kernels:
+            kernels.append(gl)
+    return datasets, kernels
+
+
+def wait(slug: str, poll_s: float = 180.0, timeout_s: float = 12 * 3600.0) -> str:
+    t0, last = time.time(), None
+    while True:
+        try:
+            st, msg = kc.kernel_status(OWNER, slug)
+        except kc.KaggleError as exc:
+            st, msg = "UNKNOWN", str(exc)
+        st = st or "QUEUED"
+        if st != last:
+            kc.say(f"  {time.strftime('%H:%M:%S', time.gmtime())} kernel {slug}: {st} after {time.time() - t0:.0f} s "
+                   f"{msg}".rstrip())
+            last = st
+        if st in ("COMPLETE", "ERROR", "CANCEL_ACKNOWLEDGED", "CANCEL_REQUESTED"):
+            _unlease(slug)
+            return st
+        if time.time() - t0 > timeout_s:
+            kc.die(f"kernel {slug} still {st} after {timeout_s:.0f} s")
+        time.sleep(max(poll_s, 180.0))
+
+
+def fetch(slug: str, dest: Path, keep: re.Pattern = KEEP, owner: str = OWNER) -> Path:
+    import requests
+    dest.mkdir(parents=True, exist_ok=True)
+    token, n, log_text = "", 0, None
+    while True:
+        body = {"userName": owner, "kernelSlug": slug, "pageSize": 200}
+        if token:
+            body["pageToken"] = token
+        d = kc.rpc("kernels.KernelsApiService", "ListKernelSessionOutput", body)
+        if log_text is None:
+            log_text = d.get("log") or ""
+        for f in d.get("files", []) or []:
+            name = f.get("fileName") or ""
+            if not keep.match(name) or ".." in Path(name).parts or name.startswith("/"):
+                continue
+            r = requests.get(f["url"], timeout=600)
+            if r.status_code < 400:
+                (dest / name).parent.mkdir(parents=True, exist_ok=True)
+                (dest / name).write_bytes(r.content)
+                n += 1
+        token = d.get("nextPageToken") or ""
+        if not token:
+            break
+    lines = kc.log_text_lines(log_text or "")
+    (dest / f"{slug}.log.txt").write_text("\n".join(lines) + "\n")
+    kc.say(f"fetched {n} files and {len(lines)} log lines into {dest.relative_to(ROOT)}")
+    for line in lines:
+        if line.startswith(("[iceft]", "[glft]", "[c2a]", "[bank-iceft]")):
+            kc.say("  " + line[:700])
+    return dest
+
+
+# --- validation and the diff against the plain swap arm ----------------------------------------------------------
+
+def _lists(p: Path) -> dict:
+    import pandas as pd
+    df = pd.read_csv(p, dtype=str, keep_default_na=False)
+    return {str(m): [t for t in str(x).split(";") if t] for m, x in zip(df.molecule_id, df.smiles)}
+
+
+def validate(sub: Path) -> tuple[bool, dict]:
+    import pandas as pd
+    raw = pd.read_csv(sub, dtype=str)
+    nan = int(raw.isna().sum().sum())
+    df = raw.fillna("")
+    n_g = df["smiles"].map(lambda x: len([t for t in x.split(";") if t]))
+    ids = set(pd.read_csv(ROOT / "data" / "raw" / "sample_submission.csv", dtype=str).molecule_id)
+    shape = dict(rows=len(df), unique_ids=int(df.molecule_id.nunique()), ids_eq_sample=set(df.molecule_id) == ids,
+                 guesses_min=int(n_g.min()), guesses_max=int(n_g.max()), nan=nan, columns=list(df.columns))
+    good = (shape["rows"] == 400 and shape["unique_ids"] == 400 and shape["ids_eq_sample"] and shape["guesses_min"] >= 1
+            and shape["guesses_max"] <= 25 and nan == 0 and shape["columns"] == ["molecule_id", "smiles"])
+    return good, shape
+
+
+def diff(dest: Path, ref: Path) -> dict:
+    out = {}
+    A, B = _lists(dest / "submission.csv"), _lists(ref / "submission.csv")
+    common = sorted(set(A) & set(B))
+    out["lists"] = dict(common=len(common), multi=sum(len(B[m]) > 1 for m in common),
+                        rank1_differs=sum(A[m][:1] != B[m][:1] for m in common),
+                        top5_order_differs=sum(A[m][:5] != B[m][:5] for m in common),
+                        top5_set_differs=sum(set(A[m][:5]) != set(B[m][:5]) for m in common),
+                        any_change=sum(A[m] != B[m] for m in common),
+                        candidate_set_differs=sum(set(A[m]) != set(B[m]) for m in common))
+    ia, ib = dest / "ice_work" / "ice_out.json", ref / "ice_work" / "ice_out.json"
+    if ia.is_file() and ib.is_file():
+        import numpy as np
+        fa, fb = json.loads(ia.read_text()), json.loads(ib.read_text())
+        pairs = [(fa[m][s], fb[m][s]) for m in fa if m in fb for s in fa[m]
+                 if s in fb[m] and fa[m][s] is not None and fb[m][s] is not None]
+        cov = (sum(v is not None for d in fa.values() for v in d.values()),
+               sum(v is not None for d in fb.values() for v in d.values()))
+        if pairs:
+            x = np.array(pairs, dtype=float)
+            out["ice"] = dict(pairs=len(x), identical=int((x[:, 0] == x[:, 1]).sum()), mean_ft=round(float(x[:, 0].mean()), 4),
+                              mean_stock=round(float(x[:, 1].mean()), 4),
+                              corr=round(float(np.corrcoef(x[:, 0], x[:, 1])[0, 1]), 3) if len(x) > 2 else None,
+                              scored_ft=cov[0], scored_stock=cov[1])
+    return out
+
+
+def check(dest: Path, ref: Path | None) -> int:
+    sub = dest / "submission.csv"
+    if not sub.is_file():
+        kc.say("FAIL: no submission.csv")
+        return 1
+    ok, shape = validate(sub)
+    kc.say(f"validation {shape} -> {'OK' if ok else 'FAIL'}")
+    au = sorted(dest.glob("e160_*_audit.json"))
+    if au:
+        e = json.loads(au[0].read_text())
+        ift = e.get("iceft") or {}
+        kc.say(f"{au[0].name}: status {e.get('status')}, n_ice_scored {e.get('n_ice_scored')}, n_gl_scored "
+               f"{e.get('n_gl_scored')}, n_5p_reranked {e.get('n_5p_reranked')}, iceft {ift}")
+        good = ift.get("status") == "applied" and ift.get("same_tensors") and ift.get("n_changed", 0) > 0
+        if not good and e.get("n_ice_scored", 0):
+            kc.say("FAIL: ICE-FT not applied although ICEBERG ran")
+            ok = False
+    else:
+        kc.say("FAIL: no e160 audit")
+        ok = False
+    if ref is not None and (ref / "submission.csv").is_file():
+        d = diff(dest, ref)
+        kc.say(f"diff vs {ref.name}: {json.dumps(d)}")
+        (dest / "iceft_diff_vs_swap.json").write_text(json.dumps(d, indent=1) + "\n")
+    else:
+        kc.say(f"no reference output for the diff ({ref})")
+    kc.say("CHECK " + ("OK" if ok else "FAILED"))
+    return 0 if ok else 1
+
+
+def ref_dir(tag: str) -> Path:
+    return OUT_DIR / "ref" / f"{SWAP_SLUG}_{tag}"
+
+
+def ensure_ref(tag: str = "v1") -> Path:
+    ref = ref_dir(tag)
+    if not (ref / "submission.csv").is_file():
+        st, _ = kc.kernel_status(OWNER, SWAP_SLUG)
+        if st == "COMPLETE":
+            fetch(SWAP_SLUG, ref)
+        else:
+            kc.say(f"swap kernel {SWAP_SLUG}: {st} (no reference yet)")
+    return ref
+
+
+# --- bank job -------------------------------------------------------------------------------------------------------
+
+BANK_CELL = r'''
+# ===== ours (W8 ICE-FT bank job, scripts/make_iceft.py): ICEBERG stock vs fine-tuned on the bank's final lists =====
+# Inputs: casmi-bank-v1 (bank_test.parquet, test schema), the casmi26-0527-bank-v1 kernel output (the fork's final
+# 25-lists on the bank), the ICEBERG package and the fine-tuned intensity checkpoint(s). Every candidate of every final
+# list is scored by ice_runner.py once per model (stock ckpt/inten.pt, then each fine-tuned file as ckpt/inten.pt, the
+# generator unchanged) on the covered spectra ([M+H]+ / [M+Na]+, positive), as e160 step 5. No truth is read here.
+import hashlib, json, os, sys, tempfile, time
+from pathlib import Path
+import pandas as pd
+T0 = time.time()
+INP, W = Path('/kaggle/input'), Path('/kaggle/working')
+TMP = Path(tempfile.gettempdir())
+CKPTS = __CKPTS__
+STOCK_SHA = '__STOCK_SHA__'
+first = lambda it: sorted(it, key=lambda p: len(str(p)))[0]
+test_p = first(INP.rglob('bank_test.parquet'))
+base_files = ('submission_pre_rrf.csv', 'submission.csv')
+subs = {n: sorted([p for p in INP.rglob(n) if 'casmi26-0527-bank' in str(p)], key=lambda p: len(str(p))) for n in base_files}
+sub_p = next(v[0] for n in base_files for v in [subs[n]] if v)
+ice_pkg = first([p for p in INP.rglob('fuse.py') if 'iceberg' in str(p).lower() and (p.parent / 'ice_runner.py').is_file()]).parent
+sha = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()
+assert sha(ice_pkg / 'ckpt' / 'inten.pt') == STOCK_SHA
+ckf = {'ice_stock': ice_pkg / 'ckpt' / 'inten.pt'}
+for name, (fn, h) in CKPTS.items():
+    ckf[name] = first(INP.rglob(fn))
+    assert sha(ckf[name]) == h, (name, sha(ckf[name]))
+print('[bank-iceft] inputs', dict(test=str(test_p), sub=str(sub_p), ice_pkg=str(ice_pkg), ckpts={k: str(v) for k, v in ckf.items()}), flush=True)
+if str(ice_pkg) not in sys.path:
+    sys.path.insert(0, str(ice_pkg))
+import fuse as ice_fuse
+
+
+def stage(pkg_dir, staging, inten, kaggle_input):                     # = e160 _v9_stage_ice_pkg + the ICE-FT ckpt swap
+    from packaging.tags import sys_tags
+    from packaging.utils import parse_wheel_filename
+    supported = set(sys_tags())
+    pkg = Path(pkg_dir); stg = Path(staging)
+    (stg / 'ckpt').mkdir(parents=True, exist_ok=True)
+    whls = stg / 'wheels'; whls.mkdir(parents=True, exist_ok=True)
+    for entry in pkg.iterdir():
+        if entry.name not in ('wheels', 'ckpt'):
+            (stg / entry.name).symlink_to(entry, target_is_directory=entry.is_dir())
+    for entry in (pkg / 'ckpt').iterdir():
+        if entry.name != 'inten.pt':
+            (stg / 'ckpt' / entry.name).symlink_to(entry)
+    (stg / 'ckpt' / 'inten.pt').symlink_to(inten)
+    winfo = lambda p: parse_wheel_filename(p.name[:-4] if p.name.endswith('.ice') else p.name)
+    has_rd = False
+    for w in sorted((pkg / 'wheels').glob('*.whl*')):
+        nm, _, _, tags = winfo(w)
+        if not supported.isdisjoint(tags):
+            (whls / w.name).symlink_to(w); has_rd |= (nm == 'rdkit')
+    if has_rd:
+        return ()
+    for w in sorted(Path(kaggle_input).rglob('rdkit-2026.3.3-*.whl')):
+        if 'rdkit-2026-3-3-wheel' in w.parts and not supported.isdisjoint(winfo(w)[3]):
+            (whls / w.name).symlink_to(w)
+            return ('--any-rdkit',)
+    return ('--any-rdkit',)
+
+
+test = pd.read_parquet(test_p)
+sub = pd.read_csv(sub_p, dtype=str, keep_default_na=False)
+lists = {str(m): list(dict.fromkeys(t for t in str(x).split(';') if t))[:25] for m, x in zip(sub.molecule_id, sub.smiles)}
+lists = {m: c for m, c in lists.items() if c}
+items = ice_fuse.build_ice_input(test, lists, covered_only=True)
+nspec = {it['mid']: len(it['spectra']) for it in items}
+print('[bank-iceft] molecules', len(lists), 'candidates', sum(map(len, lists.values())), 'with covered spectra',
+      sum(1 for v in nspec.values() if v), flush=True)
+res, meta = {}, {}
+site = str(TMP / 'ice_site')
+for name, ck in ckf.items():
+    t1 = time.time()
+    stg = TMP / f'stg_{name}'
+    xargs = list(stage(ice_pkg, stg, ck, '/kaggle/input'))
+    res[name] = ice_fuse.run_ice(str(stg), items, workdir=str(W / 'iceft_bank_work' / name), device='cuda',
+                                 budget_s=2400.0, site=site, extra_args=xargs)
+    mp = W / 'iceft_bank_work' / name / 'ice_out.json.meta.json'
+    meta[name] = {k: v for k, v in (json.load(open(mp)) if mp.is_file() else {}).items() if k not in ('log_tail', 'errors')}
+    print(f'[bank-iceft] {name}: {sum(1 for v in res[name].values() if any(x is not None for x in v.values()))} molecules scored in {time.time() - t1:.0f} s', flush=True)
+rows = []
+for m, cands in lists.items():
+    for r, s in enumerate(cands, 1):
+        rows.append(dict(molecule_id=m, rank=r, smiles=s, n_ice_spectra=nspec.get(m, 0),
+                         **{n: (res[n].get(m) or {}).get(s) for n in res}))
+out = pd.DataFrame(rows)
+out.to_parquet(W / 'iceft_bank_raw.parquet', index=False)
+meta.update(rows=len(out), base=str(sub_p), scored={n: int(out[n].notna().sum()) for n in res}, seconds=round(time.time() - T0, 1))
+json.dump(meta, open(W / 'iceft_bank_meta.json', 'w'), indent=1, default=str)
+print('[bank-iceft] done', json.dumps(meta, default=str), flush=True)
+assert all(v > 0 for v in meta['scored'].values()), meta['scored']
+'''
+
+
+def bank_cks() -> list[str]:
+    return [k for k, v in CKPTS.items() if v["sha256"]]
+
+
+def bank_build() -> dict:
+    cks = {"ice_" + k: (CKPTS[k]["file"], CKPTS[k]["sha256"]) for k in bank_cks()}
+    text = BANK_CELL.replace("__CKPTS__", repr(cks)).replace("__STOCK_SHA__", STOCK_INTEN_SHA)
+    _check_text(text, "bank_iceft")
+    nb = {"cells": [_code(text, "w8-iceft-bank")],
+          "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"}},
+          "nbformat": 4, "nbformat_minor": 4}
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    p = OUT_DIR / f"{BANK['slug']}.ipynb"
+    p.write_text(json.dumps(nb, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    kc.say(f"wrote {p.relative_to(ROOT)} (models: stock + {', '.join(bank_cks())})")
+    return nb
+
+
+def bank_sources() -> tuple[list[str], list[str]]:
+    datasets = [BANK["bank_dataset"], "ahmedberatozer/casmi26-iceberg", kc.RDKIT_WHEEL_DATASET]
+    kernels = [BANK["bank_kernel"]]
+    for k in bank_cks():
+        (datasets if CKPTS[k]["kind"] == "dataset" else kernels).append(CKPTS[k]["src"])
+    return datasets, kernels
+
+
+def bank_scores(tag: str = "v1") -> Path:
+    """Local post-processing: metric keys (casmi.metric.mkeys = tautomer-canonical InChIKey-14, as the metric), the
+    neutral formula, and one harness parquet per model (molecule_id, metric_key, score)."""
+    import pandas as pd
+    sys.path.insert(0, str(ROOT / "src"))
+    from casmi.metric import mkeys
+    from rdkit import Chem, RDLogger
+    from rdkit.Chem import rdMolDescriptors
+    RDLogger.DisableLog("rdApp.*")
+    df = pd.read_parquet(FETCH_DIR / f"{BANK['slug']}_{tag}" / "iceft_bank_raw.parquet")
+    smi = sorted(set(df.smiles))
+    km = dict(zip(smi, mkeys(smi, n_jobs=3)))
+
+    def formula(s):
+        m = Chem.MolFromSmiles(s)
+        return rdMolDescriptors.CalcMolFormula(m) if m is not None else None
+
+    df["metric_key"] = df.smiles.map(km)
+    df["formula"] = df.smiles.map({s: formula(s) for s in smi})
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    dest = DATA_DIR / "bank_ice_scores.parquet"
+    models = [c for c in df.columns if c.startswith("ice_")]
+    df[["molecule_id", "rank", "smiles", "metric_key", "formula", "n_ice_spectra"] + models].to_parquet(dest, index=False)
+    for c in models:
+        x = df[["molecule_id", "metric_key", c]].rename(columns={c: "score"}).dropna(subset=["score", "metric_key"])
+        x.to_parquet(DATA_DIR / f"bank_{c}.parquet", index=False)
+    kc.say(f"wrote {dest.relative_to(ROOT)}: {len(df)} rows, {df.molecule_id.nunique()} molecules, scored "
+           + ", ".join(f"{c} {int(df[c].notna().sum())}" for c in models) + f", no key {int(df.metric_key.isna().sum())}; "
+           + "harness parquets " + ", ".join(f"data/processed/iceft/bank_{c}.parquet" for c in models))
+    return dest
+
+
+def bank_eval(boot: int = 2000, seed: int = 20261207) -> dict:
+    """Kill rule: positive-mode bank molecules whose truth is in the final list inside a same-formula group (top 25)
+    of >= 2 ICEBERG-scored members; ICEBERG alone ranks the group (ties: list order). Rank-1 and group MRR per model,
+    paired bootstrap over molecules of (ft - stock). Pass iff rank-1 rises by >= 0.02."""
+    import numpy as np
+    import pandas as pd
+    sys.path.insert(0, str(ROOT / "src"))
+    from casmi.metric import mkeys
+    df = pd.read_parquet(DATA_DIR / "bank_ice_scores.parquet")
+    truth = pd.read_parquet(ROOT / "data" / "processed" / "bank" / "bank_truth.parquet")
+    tk = dict(zip(truth.molecule_id.astype(str), mkeys(truth.smiles.tolist(), n_jobs=3)))
+    test = pd.read_parquet(ROOT / "data" / "processed" / "bank" / "bank_test.parquet", columns=["molecule_id", "ionization_mode"])
+    pos = set(test[test.ionization_mode == "positive"].molecule_id.astype(str))
+    models = [c for c in df.columns if c.startswith("ice_")]
+    per = {m: [] for m in models}
+    mids = []
+    for mid, g in df.sort_values(["molecule_id", "rank"]).groupby("molecule_id", sort=True):
+        mid = str(mid)
+        t = tk.get(mid)
+        if mid not in pos or not t or t not in set(g.metric_key):
+            continue
+        f = g.loc[g.metric_key == t, "formula"].iloc[0]
+        grp = g[g.formula == f]
+        if len(grp) < 2 or any(grp[c].notna().sum() < 2 for c in models) or grp.loc[grp.metric_key == t, models].isna().any(axis=None):
+            continue
+        mids.append(mid)
+        for c in models:
+            s = grp[c].fillna(-np.inf).to_numpy()
+            r = np.argsort(-s, kind="stable")
+            keys = grp.metric_key.to_numpy()[r]
+            rank = int(np.where(keys == t)[0][0]) + 1
+            per[c].append(rank)
+    out = {"n_groups": len(mids), "models": {}}
+    rng = np.random.default_rng(seed)
+    st = np.array(per["ice_stock"], dtype=float) if mids else np.array([])
+    for c in models:
+        rk = np.array(per[c], dtype=float)
+        r1, mrr = (rk == 1).astype(float), 1.0 / rk
+        d = {"rank1": round(float(r1.mean()), 4) if len(rk) else None, "mrr": round(float(mrr.mean()), 4) if len(rk) else None}
+        if c != "ice_stock" and len(rk):
+            dr1, dmrr = r1 - (st == 1), mrr - 1.0 / st
+            bs = [rng.integers(0, len(rk), len(rk)) for _ in range(boot)]
+            d.update(d_rank1=round(float(dr1.mean()), 4), d_mrr=round(float(dmrr.mean()), 4),
+                     d_rank1_ci90=[round(float(np.quantile([dr1[b].mean() for b in bs], q)), 4) for q in (0.05, 0.95)],
+                     d_mrr_ci90=[round(float(np.quantile([dmrr[b].mean() for b in bs], q)), 4) for q in (0.05, 0.95)],
+                     wins=int(((rk < st)).sum()), losses=int(((rk > st)).sum()),
+                     verdict="PASS" if dr1.mean() >= 0.02 else "KILL")
+        out["models"][c] = d
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    (DATA_DIR / "bank_ice_eval.json").write_text(json.dumps(out, indent=1) + "\n")
+    kc.say(f"bank ICE-FT kill test: {json.dumps(out)}")
+    return out
+
+
+# --- main -------------------------------------------------------------------------------------------------------
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("cmd", choices=("notebook", "push", "status", "wait", "fetch", "check", "bank-notebook", "bank-push",
+                                   "bank-wait", "bank-fetch", "bank-scores", "bank-eval"))
+    p.add_argument("--arm", default="iceft", choices=tuple(ARMS))
+    p.add_argument("--ck", default=DEFAULT_CK, choices=tuple(CKPTS))
+    p.add_argument("--wait-slot", action="store_true", help="poll gpu_slots (every >= 180 s) until a slot is free")
+    p.add_argument("--wait", action="store_true")
+    p.add_argument("--fetch", action="store_true")
+    p.add_argument("--tag", default="v1")
+    p.add_argument("--ref", default=None, help="reference output dir for the diff (default: the swap arm's v1 output)")
+    a = p.parse_args(argv)
+    if a.cmd == "notebook":
+        write(a.arm, a.ck)
+        return 0
+    if a.cmd == "bank-notebook":
+        bank_build()
+        return 0
+    if a.cmd == "bank-scores":
+        bank_scores(a.tag)
+        return 0
+    if a.cmd == "bank-eval":
+        bank_eval()
+        return 0
+    bank = a.cmd.startswith("bank-")
+    slug = BANK["slug"] if bank else ARMS[a.arm]["slug"]
+    if a.cmd in ("push", "bank-push"):
+        if bank:
+            nb = bank_build()
+            datasets, kernels = bank_sources()
+            minutes = BANK["minutes"]
+        else:
+            nb = json.loads(write(a.arm, a.ck).read_text(encoding="utf-8"))
+            datasets, kernels = sources(a.arm, a.ck)
+            minutes = ARMS[a.arm]["minutes"]
+        if a.wait_slot:
+            wait_slot()
+        elif len(_busy()) >= 2:
+            kc.die("both GPU slots are busy (use --wait-slot)")
+        lease = _lease(slug, minutes)
+        kc.say(f"lease {lease.relative_to(ROOT)}: {lease.read_text().strip()}")
+        try:
+            save(slug, BANK["title"] if bank else ARMS[a.arm]["title"], nb, datasets, kernels)
+        except BaseException:
+            lease.unlink(missing_ok=True)
+            raise
+        if not a.wait:
+            return 0
+        a.cmd = "bank-wait" if bank else "wait"
+    if a.cmd in ("wait", "bank-wait"):
+        st = wait(slug)
+        if st != "COMPLETE" or not a.fetch:
+            return 0 if st == "COMPLETE" else 1
+        a.cmd = "bank-fetch" if bank else "fetch"
+    if a.cmd == "status":
+        kc.say(f"{slug}: {kc.kernel_status(OWNER, slug)}")
+        return 0
+    if a.cmd == "bank-fetch":
+        fetch(slug, FETCH_DIR / f"{slug}_{a.tag}")
+        bank_scores(a.tag)
+        bank_eval()
+        return 0
+    ref = Path(a.ref) if a.ref else None
+    if a.cmd == "fetch":
+        dest = fetch(slug, FETCH_DIR / f"{slug}_{a.tag}")
+        return check(dest, ref or ensure_ref("v1"))
+    if a.cmd == "check":
+        return check(FETCH_DIR / f"{slug}_{a.tag}", ref or ref_dir("v1"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

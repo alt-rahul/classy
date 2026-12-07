@@ -533,3 +533,5 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Fork library rules, for reference:
     - Engine 1 entropy similarity gives library_max; >= 0.90 shields rank 1, >= 0.825 = non-weak.
     - ExtLib: sqrt cosine; >= 0.80 goes to rank 1, 0.72-0.80 to rank 2.
+- 15:10 UTC New W11 (Opus): bank v2 PREP. Up to 1,200 more out-of-train molecules from the 3,161 Enveda-180 Zenodo extras, NP-like first, in 3 shards of 400.
+  - Prep only; no push. Run only if bank v1 shows signal for the learned reranker or the new scorers. The leaders train their rerankers on about 8,000-question banks; 400 is small.

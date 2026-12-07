@@ -72,7 +72,7 @@ ARMS = {"glall": {"slug": "casmi26-0527-swap-glall", "title": "CASMI26 0527 swap
                  "mode": "dropin"},
         "glpn": {"slug": "casmi26-0527-swap-glpn", "title": "CASMI26 0527 swap glpn", "minutes": 60, "ckpt": "pn",
                  "mode": "dropin"}}
-BANK = {"slug": "casmi26-glft-bank", "title": "CASMI26 glft bank", "minutes": 30,
+BANK = {"slug": "casmi26-glft-bank", "title": "CASMI26 glft bank", "minutes": 45,
         "bank_kernel": f"{OWNER}/casmi26-0527-bank", "bank_dataset": f"{OWNER}/casmi-bank-v1"}
 
 KEEP = re.compile(r"^(submission\.csv|submission_pre_(e160|strat|overlay|c2a?)\.csv|c2_real_dryrun\.csv|"
@@ -367,6 +367,8 @@ try:
     print('[glall] audit', _glall_json.dumps(_glall_a, default=str), flush=True)
 except Exception as _glall_e:
     print('[glall] audit failed', repr(_glall_e), flush=True)
+if not (bool(__import__('os').getenv('KAGGLE_IS_COMPETITION_RERUN')) or bool(globals().get('IS_RERUN', False))):
+    assert _GLALL.get('status') == 'applied' and (_GLALL.get('n_scored') or 0) >= 1, ('[glall] not applied in the commit run', _GLALL.get('status'))
 '''
 
 GLALL_SWAP5 = r'''
@@ -766,9 +768,11 @@ BANK_CELL = r'''
 # ===== ours (W1 GL-ft bank job, scripts/make_glft.py): GLACIER stock vs fine-tuned scores on the bank's final lists =====
 # Inputs: casmi-bank-v1 (bank_test.parquet, test schema), the casmi26-0527-bank kernel output (submission.csv = the
 # fork's final 25-lists on the bank), the GLACIER / ICEBERG packages and the fine-tuned checkpoint. Every candidate of
-# every final list is scored by gl_runner.py twice (stock ckpt/glacier.pt, then --ckpt fine-tuned) with the e160
-# cell's GLACIER input policy (H1N1: real [M+H]+ spectra when present, else [M+NH4]+ / [M-H2O+H]+ proxies). No truth
-# is read here.
+# every final list is scored by gl_runner.py with the e160 cell's GLACIER input policy (H1N1: real [M+H]+ spectra when
+# present, else [M+NH4]+ / [M-H2O+H]+ proxies) three times (stock ckpt/glacier.pt, --ckpt timsTOF fold-1, --ckpt
+# PosNeg fold-0), then once more as the GL-ALL arm does it (PosNeg, every mapped adduct of both polarities, positive
+# m/z - 0.000548 Da, staged runner; the helper code below is the arm's own, scripts/make_glft.py GLALL_HELPERS).
+# No truth is read here.
 import hashlib, json, math, os, sys, time
 from pathlib import Path
 import pandas as pd
@@ -790,6 +794,7 @@ for p in (str(gl_pkg), str(ice_pkg)):
     if p not in sys.path:
         sys.path.insert(0, p)
 import gl_fuse, fuse as ice_fuse
+__GLALL_HELPERS__
 
 FW_PROTON, FW_NH4, FW_H2O, FW_CUT = 1.007276, 18.033823, 18.010565, 1.5   # = e160 cell
 
@@ -878,10 +883,20 @@ for name, extra in [('gl_stock', [])] + [(n, ['--ckpt', str(p)]) for n, p in ckf
     res[name] = gl_fuse.run_gl(str(gl_pkg), gl_items, workdir=str(W / name), device=dev, budget_s=3600.0,
                                site=str(W / 'ice_site'), wheels=str(stg / 'wheels'), extra_args=xargs + extra)
     print(f'[bank-glft] {name}: {sum(1 for v in res[name].values() if any(x is not None for x in v.values()))} molecules scored in {time.time() - t1:.0f} s', flush=True)
+assert _glall_setup(gl_pkg, W), _GLALL['status']
+all_items = _glall_passthrough(items_all)
+nspec_all = {it['mid']: len(it['spectra']) for it in all_items}
+t1 = time.time()
+res['gl_all'] = gl_fuse.run_gl(_GLALL['pkg'], all_items, workdir=str(W / 'gl_all'), device=dev, budget_s=3600.0,
+                               site=str(W / 'ice_site'), wheels=str(stg / 'wheels'), extra_args=xargs + ['--ckpt', _GLALL['ckpt']])
+print(f'[bank-glft] gl_all: {sum(1 for v in res["gl_all"].values() if any(x is not None for x in v.values()))} molecules scored in {time.time() - t1:.0f} s', flush=True)
+raw_ad = {it['mid']: ';'.join(sorted({str(s.get('adduct')) for s in it['spectra']})) for it in items_all}
+raw_md = {it['mid']: ';'.join(sorted({str(s.get('mode')) for s in it['spectra']})) for it in items_all}
 rows = []
 for m, cands in lists.items():
     for r, s in enumerate(cands, 1):
-        rows.append(dict(molecule_id=m, rank=r, smiles=s, n_gl_spectra=nspec.get(m, 0),
+        rows.append(dict(molecule_id=m, rank=r, smiles=s, n_gl_spectra=nspec.get(m, 0), n_all_spectra=nspec_all.get(m, 0),
+                         adducts=raw_ad.get(m, ''), modes=raw_md.get(m, ''),
                          **{n: (res[n].get(m) or {}).get(s) for n in res}))
 out = pd.DataFrame(rows)
 out.to_parquet(W / 'glft_bank_raw.parquet', index=False)
@@ -898,6 +913,7 @@ assert all(v > 0 for v in meta['scored'].values()), meta['scored']
 
 def bank_build() -> dict:
     text = BANK_CELL.replace("__CKPTS__", repr({"gl_" + k: (v["file"], v["sha256"]) for k, v in CKPTS.items()}))
+    text = text.replace("__GLALL_HELPERS__", glall_helpers("pn").strip("\n"))
     compile(text, "bank_glft", "exec")
     for bad in ("/home/", "/root/", chr(0x2014)):
         assert bad not in text, bad
@@ -923,10 +939,11 @@ def bank_scores(tag: str = "v1") -> Path:
     df["ik14"] = [ik14(s) for s in df.smiles]
     dest = ROOT / "data" / "processed" / "glft" / "bank_gl_scores.parquet"
     dest.parent.mkdir(parents=True, exist_ok=True)
-    cols = ["molecule_id", "rank", "smiles", "metric_key", "ik14", "gl_ft", "gl_pn", "gl_stock", "n_gl_spectra"]
+    cols = ["molecule_id", "rank", "smiles", "metric_key", "ik14", "gl_ft", "gl_pn", "gl_all", "gl_stock",
+            "n_gl_spectra", "n_all_spectra", "adducts", "modes"]
     df[cols].to_parquet(dest, index=False)
     kc.say(f"wrote {dest.relative_to(ROOT)}: {len(df)} rows, {df.molecule_id.nunique()} molecules, scored "
-           + ", ".join(f"{c} {int(df[c].notna().sum())}" for c in ("gl_ft", "gl_pn", "gl_stock"))
+           + ", ".join(f"{c} {int(df[c].notna().sum())}" for c in ("gl_ft", "gl_pn", "gl_all", "gl_stock"))
            + f", no key {int(df.metric_key.isna().sum())}")
     return dest
 

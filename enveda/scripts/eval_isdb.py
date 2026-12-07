@@ -19,7 +19,8 @@ adduct is matched to the ISDB spectra of its polarity, and the window is on the 
 
     python scripts/eval_isdb.py [--isdb data/external/isdb_np] [--ppm 10] [--tol 0.01] [--panels np_tims,np_other,bank]
 
-Writes data/processed/isdb/kill_<tag>.json and kill_<tag>_molecules.parquet.
+Writes data/processed/isdb/kill_<tag>.json, kill_<tag>_molecules.parquet and ext_isdb_<panel>.parquet (molecule_id,
+key, score = max entropy over the molecule's spectra; the external-scorer format of scripts/eval_bank_all.py --ext).
 """
 
 from __future__ import annotations
@@ -196,10 +197,14 @@ def load_panel(name: str) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, set[str
 def run_panel(db: Isdb, name: str, ppm: float, tol: float, cfg: Config) -> tuple[dict, pd.DataFrame]:
     t0 = time.time()
     q, t, keys, lf = load_panel(name)
-    rows = []
+    rows, ext = [], []
     for mid, spectra in q.groupby("molecule_id", sort=True):
         tk = keys[mid]
         g = score_molecule(db, spectra, ppm, tol, cfg)
+        if len(g):   # external-scorer rows for scripts/eval_bank_all.py --ext (both keys of every ISDB candidate)
+            ext.append(pd.DataFrame({"molecule_id": mid, "key": g["key"], "score": g["smax"]}))
+            alt = g[g["fkey"] != g["key"]]
+            ext.append(pd.DataFrame({"molecule_id": mid, "key": alt["fkey"], "score": alt["smax"]}))
         rk, ts = truth_rank(g, tk, "smax")
         rk2, _ = truth_rank(g, tk, "ssum")
         top = g.sort_values(["smax", "key"], ascending=[False, True], kind="stable")
@@ -235,6 +240,11 @@ def run_panel(db: Isdb, name: str, ppm: float, tol: float, cfg: Config) -> tuple
             "share_miss_and_isdb_top10": float((miss & (r <= 10)).sum() / max(int(known.sum()), 1)),
         }
     print(json.dumps(out, indent=1), flush=True)
+    if ext:
+        e = pd.concat(ext, ignore_index=True).sort_values(["molecule_id", "key", "score"], ascending=[True, True, False])
+        e = e.drop_duplicates(["molecule_id", "key"]).reset_index(drop=True)
+        OUT.mkdir(parents=True, exist_ok=True)
+        e.to_parquet(OUT / f"ext_isdb_{name}.parquet", index=False)
     return out, m
 
 
