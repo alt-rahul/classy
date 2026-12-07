@@ -649,3 +649,7 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - The NP clause is now npq, the top quarter by NP_Score (about 100 molecules): 90% CI lower bound >= -0.005. np (n = 15) is reported as information. The OOF NP stratum stays as supporting evidence.
   - Margin lock: an absolute threshold fitted on the bank will not transfer to the hidden test. W2 adds a runtime quantile mode (HJ_MLOCK_Q: lock rank 1 on lists at or above the run's own median fork margin). W12 builds its arms on it.
   - W2's CPU bank chain is armed: on bank-v1 COMPLETE it pushes w2-hjbank-cpu, waits for main's fetch, then runs eval_bank_hj. The verdict lands about 30 min after the fetch.
+- 17:45 UTC gpu_slots fail-safe fix.
+  - Under Kaggle HTTP 429 (five agents poll bank-v1), gpu_slots reported "busy 0/2" while bank-v1 was RUNNING, because unreadable statuses were treated as not busy. A pusher could then over-push.
+  - Fixed: a 404 (deleted kernel) is skipped; any other unreadable status (429, 5xx, timeout) counts as busy (UNKNOWN). Checked with a stubbed API.
+  - Pollers on bank-v1 now: main's fetcher, W2's bank chain, W5's watcher, W8 bank-after and W1 gate-wait. All are at 180 s or slower, so no action needed.

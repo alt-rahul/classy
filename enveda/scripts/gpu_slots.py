@@ -35,7 +35,14 @@ def busy_kernels(own: str, page_size: int = 40) -> dict[str, str]:
         try:
             st = kc.kernel_status(own, slug)[0] or "QUEUED"
         except kc.KaggleError as exc:  # deleted kernels etc.
-            st = f"? ({str(exc)[:40]})"
+            msg = str(exc)
+            if "404" in msg:  # deleted or never ran: not busy
+                continue
+            # fail safe (12-07 17:45): a 429 / 5xx / timeout leaves the status unknown; a kernel we cannot read
+            # counts as busy, so a rate limit never makes a busy slot look free
+            st = f"UNKNOWN ({msg[:40]})"
+            out[slug] = st
+            continue
         if st.upper() in ("RUNNING", "QUEUED"):
             out[slug] = st
     return out

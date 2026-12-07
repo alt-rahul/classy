@@ -8,6 +8,7 @@ Window kernel (CPU, no GPU lease; slug outside the casmi* prefix)::
     w13-dreams-window-v1   bank v1 (ograhulrajkumar/casmi-bank-v1, 400 out-of-train timsTOF molecules)
     w13-dreams-window-np   bank np (ograhulrajkumar/casmi-bank-np-v1, the 250 enveda-np-examples; panel keys are
                            excluded from both DreaMS-GINE fold fits, so both folds are honest on it)
+    w13-dreams-window-both both banks in one session (v1 first, then np; the account has 5 batch CPU sessions)
 
 For every bank molecule: target neutral mass T = median over its spectra of the neutral mass from precursor m/z and
 adduct (the fork's PubChem / pool window target), corrected target Tc = T * (1 - 1.5e-6) (the timsTOF offset with the
@@ -20,7 +21,7 @@ growth supplement), mass in [Tc - 10 ppm, T + 10 ppm]; the LOTUS / NPAtlas knowl
 
 Output (/kaggle/working): w13_window_scores.parquet (molecule_id, smiles, mkey = database InChIKey14, src bits
 1 pool / 2 NP table / 4 PubChem / 8 delta / 16 growth, np_bits (1 COCONUT, 2 LOTUS, 4 NPAtlas), ppm_u = ppm vs T,
-ppm_c = ppm vs Tc, score_f0, score_f1, score_mean = mean of the two folds), w13_targets.parquet,
+ppm_c = ppm vs Tc, score_f0, score_f1, score_mean = mean of the two folds, bank), w13_targets.parquet,
 w13_window_audit.json. The kernel stops itself before W13_END_S and writes what it has.
 
 Commands::
@@ -80,13 +81,16 @@ DB_DATASETS = ["metric/rdkit-2026-3-3-wheel", "dmitriigluzdov/casmi26-pubchem-po
 BANKS = {
     "v1": {"slug": "w13-dreams-window-v1", "title": "w13 dreams window v1", "dataset": f"{OWNER}/casmi-bank-v1"},
     "np": {"slug": "w13-dreams-window-np", "title": "w13 dreams window np", "dataset": f"{OWNER}/casmi-bank-np-v1"},
+    "both": {"slug": "w13-dreams-window-both", "title": "w13 dreams window both", "dataset": None},
 }
+BANK_TAGS = {"v1": "v1", "np": "np", "both": "v1,np"}
 W13_DEFAULTS = {
     "W13_PPM": 10.0,             # pool + PubChem window half-width (the fork's Engine-1 / PubChem window)
     "W13_PPM_NP": 15.0,          # LOTUS / NPAtlas knowledge table half-width (the fork's LOTUS fill)
     "W13_SCALE": 1.0 + (-1.5) * 1e-6,   # corrected timsTOF scale (W10: the sign the fork's cell 16 got wrong)
     "W13_MAX_MOLS": 0,           # 0 = every bank molecule; > 0 = test run on the first N (hash order)
     "W13_SHARD": "0/1",          # "i/n": molecules i, i+n, i+2n, ... of the hash order (continuation runs)
+    "W13_BANKS": "v1",           # bank tags in processing order ("v1", "np" or "v1,np")
     "W13_END_S": 10.75 * 3600,   # stop starting chunks so that the session ends well under Kaggle's 12 h
     "W13_CHUNK": 60000,          # candidates per scoring chunk
     "W13_WORKERS": 4,            # featurisation processes
@@ -128,12 +132,29 @@ def _w13_find(pattern, contains=None):
     return _WP(hits[0])
 
 
-TEST_P = _w13_find('bank_test.parquet')
+_W13_TPS = {}
+for _h in sorted(_wg.glob('/kaggle/input/**/bank_test.parquet', recursive=True), key=len):
+    _W13_TPS.setdefault('np' if 'bank-np' in _h else 'v1', _h)
+_W13_ORDER = [b for b in str(W13_BANKS).split(',') if b in _W13_TPS]
+if not _W13_ORDER:
+    raise FileNotFoundError('bank_test.parquet for ' + str(W13_BANKS))
+_w13_tes = []
+for _b in _W13_ORDER:
+    _x = pd.read_parquet(_W13_TPS[_b])
+    _x['molecule_id'] = _x.molecule_id.astype(str)
+    _x['_bank'] = _b
+    _w13_tes.append(_x)
+_w13_te = pd.concat(_w13_tes, ignore_index=True)
+assert _w13_te.groupby('molecule_id')._bank.nunique().max() == 1, 'molecule ids shared between banks'
+BANK_OF = dict(zip(_w13_te.molecule_id, _w13_te._bank))
+TEST_P = _WP('/tmp/w13_bank_test.parquet')
+_w13_te.drop(columns=['_bank']).to_parquet(TEST_P, index=False)
+del _w13_tes, _w13_te
 PC_DIR = _w13_find('casmi26-pubchem-tier/pc_mass.npy').parent
 POP = _w13_find('pc_ik14.npy').parent
 POOL_P = _w13_find('casmi26-v2-pool/pool_meta.parquet')
 NPT_P = _w13_find('natural_products.parquet', contains='knowledge')
-print('[w13] inputs', {'test': str(TEST_P), 'pc': str(PC_DIR), 'pop': str(POP), 'pool': str(POOL_P),
+print('[w13] inputs', {'test': {b: _W13_TPS[b] for b in _W13_ORDER}, 'pc': str(PC_DIR), 'pop': str(POP), 'pool': str(POOL_P),
                        'np_table': str(NPT_P)}, flush=True)
 
 # --- targets (our adduct table: casmi.adducts.TEST_ADDUCTS, multiplier, shift with electron mass, charge) ------
@@ -146,11 +167,12 @@ te = pd.read_parquet(TEST_P, columns=['molecule_id', 'precursor_mz', 'adduct'])
 te['nm'] = [((float(p) * abs(_W13_ADD[a][2]) - _W13_ADD[a][1]) / _W13_ADD[a][0]) if a in _W13_ADD else float('nan')
             for p, a in zip(te.precursor_mz, te.adduct.astype(str).str.strip())]
 TG = te[np.isfinite(te.nm)].groupby('molecule_id').nm.median()
-MIDS = sorted(TG.index.astype(str), key=lambda m: _wh.md5(m.encode()).hexdigest())
 _wsi, _wsn = (int(x) for x in str(W13_SHARD).split('/'))
-MIDS = MIDS[_wsi::_wsn]
-if int(W13_MAX_MOLS) > 0:
-    MIDS = MIDS[:int(W13_MAX_MOLS)]
+MIDS = []
+for _b in _W13_ORDER:   # per bank: hash order, shard, test-run cap
+    _mb = sorted((m for m in TG.index.astype(str) if BANK_OF.get(m) == _b), key=lambda m: _wh.md5(m.encode()).hexdigest())
+    _mb = _mb[_wsi::_wsn]
+    MIDS += _mb[:int(W13_MAX_MOLS)] if int(W13_MAX_MOLS) > 0 else _mb
 print('[w13] molecules', len(MIDS), 'of', te.molecule_id.nunique(), flush=True)
 
 # --- the fork's structure databases ------------------------------------------------------------------------
@@ -336,7 +358,7 @@ for ci, ch in enumerate(CHUNKS):
     for m in ch:
         T, Tc, w, cnt = _w13_window(m)
         wins[m] = (T, Tc, w)
-        TGT_ROWS.append({'molecule_id': m, 'T': T, 'Tc': Tc, **{f'n_{k}': v for k, v in cnt.items()},
+        TGT_ROWS.append({'molecule_id': m, 'bank': BANK_OF.get(m), 'T': T, 'Tc': Tc, **{f'n_{k}': v for k, v in cnt.items()},
                          'n_spectra': len(SPECS.get(m, [])), 'chunk': ci})
     uniq = sorted({r[0] for _, _, w in wins.values() for r in w.values()})
     t1 = _wt.time()
@@ -372,6 +394,7 @@ for ci, ch in enumerate(CHUNKS):
     for c in ('ppm_u', 'ppm_c', 'score_f0', 'score_f1'):
         df[c] = df[c].astype(np.float32)
     df['score_mean'] = ((df.score_f0 + df.score_f1) / 2).astype(np.float32)
+    df['bank'] = df.molecule_id.map(BANK_OF).astype(str)
     df.to_parquet(PARTS / f'part_{ci:04d}.parquet', index=False, compression='zstd')
     t4 = _wt.time()
     rate = (t4 - t0) / max(1, len(df))
@@ -381,6 +404,9 @@ for ci, ch in enumerate(CHUNKS):
             'write_s': round(t4 - t3, 1), 'ms_per_cand': round(1000 * rate, 3), 'elapsed_s': round(t4 - NB_T0)}
     AUD['chunks'].append(info)
     print('[w13] chunk', _wj.dumps(info), flush=True)
+    if len(AUD['chunks']) == 1 and min(info['scored_f0'], info['scored_f1']) < 0.5 * max(1, info['cands']):
+        (WK / 'w13_window_audit.json').write_text(_wj.dumps(AUD, indent=1, default=str))
+        raise RuntimeError('[w13] fail fast: under half of the first chunk scored ' + _wj.dumps(info))
     del feats, wins, df, rows, sc
 _POOLP.close()
 _POOLP.join()
@@ -448,6 +474,10 @@ def write(bank: str, cfg: dict) -> Path:
     return path
 
 
+def bank_datasets(bank: str) -> list[str]:
+    return [BANKS[b]["dataset"] for b in BANK_TAGS[bank].split(",")]
+
+
 def push(bank: str, cfg: dict, a: argparse.Namespace) -> int:
     b = BANKS[bank]
     own = kc.owner(a.owner)
@@ -455,7 +485,7 @@ def push(bank: str, cfg: dict, a: argparse.Namespace) -> int:
     nb = json.loads(write(bank, cfg).read_text(encoding="utf-8"))
     body = {"slug": f"{own}/{b['slug']}", "newTitle": b["title"], "text": json.dumps(nb), "language": "python",
             "kernelType": "notebook", "isPrivate": True, "enableGpu": False, "enableTpu": False,
-            "enableInternet": False, "datasetDataSources": DB_DATASETS + [b["dataset"]],
+            "enableInternet": False, "datasetDataSources": DB_DATASETS + bank_datasets(bank),
             "competitionDataSources": [], "kernelDataSources": list(HJ_KERNELS), "modelDataSources": [],
             "categoryIds": []}
     d = kc.rpc("kernels.KernelsApiService", "SaveKernel", body, timeout=300)
@@ -579,7 +609,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--timeout", type=float, default=13 * 3600.0)
     p.add_argument("--version-tag", default="latest")
     a = p.parse_args(argv)
-    cfg = {"W13_MAX_MOLS": int(a.max_mols), "W13_SHARD": str(a.shard)}
+    cfg = {"W13_MAX_MOLS": int(a.max_mols), "W13_SHARD": str(a.shard), "W13_BANKS": BANK_TAGS[a.bank]}
     if a.end_h is not None:
         cfg["W13_END_S"] = float(a.end_h) * 3600.0
     if a.cmd == "notebook":
