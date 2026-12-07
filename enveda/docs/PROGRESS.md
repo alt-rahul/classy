@@ -223,3 +223,13 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Kaggle cost: about 1.1M window rows for 400 molecules (45 MB), about 9 min of fingerprints.
   - Two-tier gating never beats the single tier.
 - Plan: va-joint2 = E5 windows + stock ICEBERG / GLACIER rescoring of the top 10 + insert at rank 2 when p >= 0.10. The E2 agent packages casmi-code v6 and the VA agent builds and smoke-commits the kernel. It goes to the board only if #8 vs #9 shows VA hits.
+- 08:00-08:20 UTC.
+  - #7 to #11 are still PENDING. #7 has been scoring since 03:06:53 UTC, so the scoring rerun of this lineage is long.
+  - Wall-clock guards were added to the VA cells (scripts/make_va_insert.py, 14 tests). Elapsed time comes from the fork's NB_T0 or the kernel process start, whichever is earlier:
+    - over 8.5 h at entry: no insert;
+    - over 8.0 h: v5 n_seeds >= 2 path only;
+    - over 7.75 h: no ICEBERG / GLACIER step (its budget is min(20 min, 8.25 h - elapsed));
+    - every step stops at 8.75 h.
+    - On an overrun the fork's own file is kept. VA_SESSION_END_S is now 8.5 h for any va-joint rebuild.
+  - elf-c01 / elf-c02 (RUNNING since 02:35) are CPU kernels for another competition (santa-2026), not this project. They hold no GPU slot; do not touch them.
+  - A Fable frontier refresh was started on public notebooks since 03:40 UTC (incl. one titled "neutral-loss-rrf-535" and alexchilton's 79-arm log). Output: docs/PUBLIC_FRONTIER_1207B.md.
