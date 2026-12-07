@@ -314,6 +314,16 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   versioned 19:05 with the round 12 speed engines. After any container restart check all three loops with
   `ps -eo pid,args | grep -E "fleet.py|refresh_loop|resubmit_loop"`. Account shows 17 batch CPU sessions in use (the
   user's other projects), so extra slots c03-c05 still wait.
+- Round 12 gpu verdict (Opus, `research/round12/gpu/NOTES.md`): UNDECIDED, no GPU session ran (push_retry.py tried
+  every 5 min 16:00-18:01 UTC, always "Maximum batch GPU session count of 2 reached" by the user's other project;
+  0 GPU-h used). CPU-side done: one-lane reference of the exact GPU algorithm matches stock per proposal on the
+  20 Nov control (63 vs stock 76 / 60 with deep; 46 vs 43 without); 32-lane SIMT emulation found and fixed a real lane
+  race (missing __syncwarp at four phase starts, real on Volta+), then 288 / 288 slice checks ok. Estimate (not
+  measured): 0.3-1.5M proposals/s on a T4 (4-17x a stock core), A100 3-5x a T4; the deep step is ~60-85% of GPU time.
+  Ready: kern/elf-g01.py (30 min Kaggle test, push only with a free slot and >= 1 h quota after reservations; weekly
+  refresh 12 Dec) and a one-cell Colab bundle `research/round12/gpu/gpu_colab.zip` (colab/run_colab.py: compiles
+  for the detected GPU, device invariant check must say `0 bad`, throughput vs stock on the same machine, validated
+  yield on the 20 Nov control). Kill rule unchanged: PASS >= 10x a CPU core-hour, KILL < 3x after optimising deep.
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.

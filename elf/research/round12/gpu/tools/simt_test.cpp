@@ -1,7 +1,8 @@
 // simt_test.cpp - runs the WW = 32 (CUDA) code path of gw.h on the CPU with 32 lane threads per warp (simt_cuda.h)
 // and checks every chain exhaustively (gwhost.h checkChain) after each slice. Tests the multi-lane logic that the
 // one-lane CPU reference cannot: ballot ranking / compaction, warp sums / scans / min, lane-0 writes, collectives.
-// Build: g++ -O2 -std=c++17 -pthread -w -I.. -o simt_test simt_test.cpp
+// Build: g++ -O2 -g -std=c++17 -pthread -w -I.. -o simt_test simt_test.cpp -ldl   (add -DGW_UNICHECK for warp-uniformity
+// assertions; -DONELANE -DGW_DEBUG without -pthread runs the same harness on the one-lane path)
 // Usage: simt_test [--slices N] [--iters K] [--deep p] [--puzzles M] [--seed S] [--hot 0|1] < P-blocks
 #define main triwalk_main
 #include "../../../../kaggle/engines/tri/triwalk.cpp"

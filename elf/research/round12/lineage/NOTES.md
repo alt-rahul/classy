@@ -50,3 +50,13 @@ frontier program, at equal CPU with generation charged to the lineage arm?
   0.68-0.70; 0496 0.42-0.44; 0512 none; 0524 0.66-0.68; 0558 0.65-0.73.
 - 18:25 the generator itself found scored_0758 97 -> 96 (valid, store still 97): `found/gen_scored_0758_96.json`
   (t 115 s of 180, 16 new values, walk peak +5). Counted for arm L. Arm F so far: 0 events in 20 runs (60 CPU-min).
+
+## Part 1 result: generation (round 0 of arm L, finished 19:05 UTC; `gen_stats.txt`, `src/gstats.py h2h`)
+- 24 generator runs x 180 CPU-s (P settings): 2,516 valid lineages (0 invalid; every one checked with src/validate.py
+  through src/common.check), 1.72 CPU-s per lineage overall; 22 of 24 puzzles produced lineages (0512 and 0716: none
+  at <= +1 with J <= 0.75), 3-904 per puzzle (median ~40).
+- Length: 188 at best length (on 5 puzzles: 0266 1, 0302 6, 0329 2, 0624 4, 0758 175), 2,328 at best + 1.
+- Jaccard to the frontier: best length p10 0.52 / median 0.55 / p90 0.72 (min 0.48); best + 1 p10 0.47 / median 0.61 /
+  p90 0.74 (min 0.38). Share of frontier values kept: median 0.76, min 0.56.
+- Strictly shorter found while generating: 1 (scored_0758 97 -> 96, valid, `found/gen_scored_0758_96.json`).
+- Arm F round 0: 24 runs x 180 CPU-s, 0 improvements.

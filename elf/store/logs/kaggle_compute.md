@@ -773,3 +773,7 @@ Site tpu:
 
 - 2026-12-07 19:05:52 UTC dataset versioned ograhulrajkumar/elf-compute with store total 125057 (58 files)
 - 2026-12-07 19:06:21 UTC account batch CPU sessions 17/5 in use (casmi-vapc-enum-0,casmi-vapc-enum-1,casmi-vapc-enum-2,casmi-vapc-vt,elf-c01,elf-c02,w1-glgate-cpu-drug1,w1-glgate-cpu-drug2,w1-glgate-cpu-drug3,w1-glgate-cpu-np,w1-glgate-ft-cpu,w1-glgate-ft0-cpu,w13-dreams-window-both,w2-hjcell-cpu,w2-hjpool-cpu,w6-negl-bank-cpu,w8-iceft-np-cpu); our slots 2/5; waiting
+- 2026-12-07 19:11:22 UTC status elf-c01 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-07 19:11:22 UTC status elf-c02 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c02 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-07 19:11:22 UTC status elf-t01 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-t01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-07 19:11:22 UTC fresh: 7 puzzles changed since last look (scored_0179,scored_0215,scored_0262,scored_0303,scored_0540,scored_0594,scored_0799); fresh queue now 22

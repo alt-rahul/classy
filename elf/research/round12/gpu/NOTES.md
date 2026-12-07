@@ -1,6 +1,9 @@
 # round12/gpu - GPU annealer (triwalk swap + rebuild, one chain per warp)
 
-Status: in progress (this file is updated as results come in).
+Status (7 Dec 2026, 19:40 UTC): NOT MEASURED ON A GPU. The Kaggle GPU slots were busy for the whole 2 h push window
+(0 GPU-hours used). CPU-side work is complete: CPU reference at stock's per-proposal yield, 32-lane SIMT emulation
+clean after a lane-race fix, production kernel scripts (kern/elf-g01.py, kern/elf-g02.py) and a Colab bundle
+(colab/) ready. Verdict pending the first real GPU session.
 
 ## Design (gw.h)
 - One chain per warp; the same source compiles as CUDA (warp width 32) and as plain C++ with warp width 1 (the CPU
@@ -102,13 +105,34 @@ Status: in progress (this file is updated as results come in).
   (independent thread scheduling: T4, A100, L4). Fix: a __syncwarp at the start of computeC, tryRemoveT,
   rebuildPairs and loadInit (cost: a few cycles per call). The earlier unexplained stall (lane 0 inside hdel, one
   collective behind) was most likely a consequence of this divergence; hdel is now bounded anyway (err 16, never a
-  hang). After the fix the diverging cases run clean; sweep over the 12 control puzzles: see below.
+  hang). After the fix: the two diverging cases run clean, and a sweep of all 12 control puzzles x 3 configurations
+  (seeds 7 / 8 with `--deep 0.4`, seed 9 with `--deep 0`; 8 slices x 400 iterations each, with GW_UNICHECK) gave
+  288 / 288 slice checks ok, no divergence, no non-uniform value, no stall (51 CPU-min; before the fix 2 of 2
+  configurations diverged within 60 s).
 - Cost profile from the emulator (warp collectives, a proxy for GPU warp time): a swap proposal is ~250-300
   collectives; one deep call is ~0.5-0.8 M (buildSV scans the whole pair table and radix-sorts 20-40k keys in 11
   passes of 16 ballots). On the control at `--deep 0.4` the deep step is ~1 call per 400-1400 proposals but ~60-85% of
   all collectives (0831 with no deep call: 0.82 M collectives for 2762 proposals; 0101 with 6 calls: 5.1 M). On the
   GPU the deep step is therefore the first thing to optimise (8-bit digits with shared-memory histograms, a sampled
   S1 list, or keeping the sorted list between calls); the g01 plan measures `--deep 0` vs 0.4 throughput directly.
+- Frontier register feasibility (the 48-register schedule is checked only on the host, triwalk checks it in the
+  walk): gw_cpu with `--feas 20000` on front24a 0185 (125 instructions) and 0691 (119), 60 CPU-s each: 48 / 48
+  sampled current sets per puzzle scheduled within 48 registers (average set cost 128-134), so the register wall
+  should rarely waste GPU reports on these puzzles. No improvement in 60 s (expected: ~1 event per 40 CPU-min).
+- CPU used by this agent: about 5.5 CPU-hours, one core at nice 15 (controls ~2.2 h, emulation ~1.5 h, builds and
+  probes the rest). GPU used: 0 h.
 - Host driver additions: reports are scheduled while the next slice runs; sets that failed the 48-register schedule
   are cached and the chain may report again; `--runsecs` sets the run length from the measured rate; after every
   validated improvement all chains of that puzzle start their next run from the new best program (`--restart-best`).
+
+## Next step (first GPU session)
+1. When a GPU slot is free and quota after reservations is >= 1 h (the weekly refresh is 12 Dec):
+   `python3 kern/push_retry.py elf-g01 kern/elf-g01.py 0.5` (30 min session: device check of 160 chains, throughput
+   of three builds incl. `--deep 0` / `--rbe 0` variants, 4 min control yield, 10 min frontier yield, stock CPU
+   baseline on the same machine). Read results.json (`kapi.kernel_output('elf-g01', ...)`).
+   Or run `python3 colab/run_colab.py --quick`, then the full run, on any CUDA GPU.
+2. Decision rule (unchanged): PASS if one GPU session-hour gives >= 10x the validated instructions of one CPU
+   core-hour on the same inputs; KILL if < 3x after reasonable optimisation. If the deep step dominates GPU time,
+   optimise it first (see the cost profile above).
+3. If PASS: kern/elf-g02.py (1 h frontier run on front24a + front24b) and the accel-slot instructions in the report.
+
