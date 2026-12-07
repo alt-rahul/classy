@@ -24,3 +24,9 @@ rosswade/santa-2026-elf-calculator-proved (CC0). Lineage sources for the fleet's
 `public_frontier.csv`, `our_programs.csv`, Apache 2.0), rosswade/santa-2026-elf-calculator-proved (`previous_public.csv`,
 `frontier_snapshot.csv`, `best_programs.csv`, CC0), and our own store of 2026-11-20 (133,862). `kaggle/families.csv`
 (puzzle family labels) is from goodpjw2008/santa-2026-dag-lns-programs (Apache 2.0).
+
+Lineage pool additions (7 Dec, `research/round9/lineages/add_sources.py`; only programs within 1 instruction of our best
+and sharing < 70% of values with it): sefacicek46/santa-2026-verified-excess0-lineages-pool (`verified_lineages.csv`,
+Apache 2.0), suyongan/santa-2026-elf-calculator-125303-programs (`best_programs.csv`, Apache 2.0),
+hillsidecollective/hillside-santa-2026-frontier (`submission.csv`, CC0), johntaylorai/santa-2026-gpu-io
+(`v12_*_filtered.csv`, CC0), jtheyogi/santa-2026-apex-lineage-bank (`lineage_bank_50_150.json`, `submission.csv`, CC0).

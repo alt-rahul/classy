@@ -505,17 +505,18 @@ struct Engine {
                 if (accSince % critFull == 0) r += pruneAll(s);
                 if (r) onState();
                 if (chkEvery > 0 && accSince % chkEvery == 0 && cost() <= best + 1) {   // stay where a 48-register schedule exists
-                    vector<array<int, 4>> o2; if (schedule(o2, 1, chkIters)) feasSet = orderedSet(); else { stBack++; loadSet(feasSet); } }
+                    vector<array<int, 4>> o2; if (schedule(o2, 1, chkIters)) { feasSet = orderedSet(); static int nd = 0; if (cost() <= best && (++nd % 8) == 0 && nd <= 8 * 30) { cout << "D " << P.id << " " << best << " " << o2.size() << "\n"; for (auto& x : o2) cout << (char)x[0] << " " << x[1] << " " << x[2] << " " << x[3] << "\n"; cout.flush(); } } else { stBack++; loadSet(feasSet); } }
             } else { stUp++; zeroed.clear(); }
         }
     }
 };
 
+static int schedOnly = 0, regsOv = 0, schedIters = 60000;
 int main(int argc, char** argv) {
     double tper = 10, T = 0.25, reset = 5; u64 seed = 1; int cap = 2, verbose = 0, cycles = 1, trace = 0; double pu0 = 0, pu1 = 1e-5, big = 0, rbFrac = 0, deepP = 0;
     for (int i = 1; i < argc; i++) { string a = argv[i];
         if (a == "--time") tper = atof(argv[++i]); else if (a == "--seed") seed = atoll(argv[++i]); else if (a == "--T") T = atof(argv[++i]);
-        else if (a == "--cap") cap = atoi(argv[++i]); else if (a == "--reset") reset = atof(argv[++i]); else if (a == "--verbose") verbose = 1; else if (a == "--cpu") CPU_CLOCK = true;
+        else if (a == "--cap") cap = atoi(argv[++i]); else if (a == "--reset") reset = atof(argv[++i]); else if (a == "--verbose") verbose = 1; else if (a == "--schedonly") schedOnly = atoi(argv[++i]); else if (a == "--regs") regsOv = atoi(argv[++i]); else if (a == "--iters") schedIters = atoi(argv[++i]); else if (a == "--cpu") CPU_CLOCK = true;
         else if (a == "--pu0") pu0 = atof(argv[++i]); else if (a == "--pu1") pu1 = atof(argv[++i]); else if (a == "--big") big = atof(argv[++i]); else if (a == "--rb") rbFrac = atof(argv[++i]); else if (a == "--deep") deepP = atof(argv[++i]); else if (a == "--cycles") cycles = atoi(argv[++i]); else if (a == "--trace") trace = atoi(argv[++i]); }
     ios::sync_with_stdio(false);
     Puzzle p; u64 idx = 0;
@@ -528,7 +529,9 @@ int main(int argc, char** argv) {
         for (u64 t : p.targets) if (!seen.count(t)) bad = true;
         if (bad || S.size() + p.start.size() > MV - 8) { cerr << p.id << " skipped\n"; continue; }
         E->T = T; E->big = big; E->rbFrac = rbFrac; E->deepP = deepP; E->cap = cap; E->pu0 = pu0; E->pu1 = pu1; E->cycles = cycles; E->trace = trace; E->best = p.prog.size(); E->bestProg = p.prog; E->bestSet = S;
+        if (regsOv) p.regs = regsOv;
         E->loadSet(S);
+        if (schedOnly) { vector<array<int, 4>> o; double t0s = now(); bool ok = false; int tr = 0; for (; tr < schedOnly && !ok; tr++) ok = E->schedule(o, 1, schedIters); cout << "S " << p.id << " n " << S.size() << " regs " << p.regs << " ok " << ok << " tries " << tr << " t " << now() - t0s << "\n"; continue; }
         if (!E->closureOK(-1)) { cerr << p.id << " closure-fail\n"; continue; }
         int c0 = E->cost(); E->pruneAll(-1); E->onState();
         int tri0 = E->nTri, cand0 = E->pt.cand.size(); int z = 0; for (int i = 0; i < E->nal; i++) if (E->removable(E->al[i]) && E->crit[E->al[i]] == 0) z++;
