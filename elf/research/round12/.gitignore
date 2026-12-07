@@ -6,8 +6,12 @@
 *.pkl
 learn/data/
 speed/prof/*.out
+speed/bin/
 accept/src/tw_acc
 learn/tw_learn
 lineage/tw_inst
 lineage/tw_lin
-speed/bin
+speed/bin/triwalk_ref
+speed/bin/triwalk_ref_real
+speed/bin/triwalk_refg
+speed/bin/triwalk_refp
