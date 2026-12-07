@@ -525,3 +525,11 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - The instrument offset per spectrum is -1.7 to -1.9 ppm.
   - DOUBLE DOWN: W10 builds swap-fix and fix-1-only (high GPU priority, right after the bank), then audits EVERY ppm / Da gate in the fork against the measured offset (candidate retrieval, formula, library precursor, ExtLib, analog, FC/NPX/NPF, GL/ICE filters). Any gate that loses more than about 2% of truths becomes a patch.
   - Plan: swap-fix becomes 12-08 slot 4 if validated by 00:00 UTC.
+- 15:05 UTC W7 interim: public LC-MS/MS libraries are nearly exhausted by the fork.
+  - The fork already covers 426k structures: train 276k + taeyangg4 GNPS 143k + MassBank 8k.
+  - New structures: MoNA (non-NIST) 1,930 (404 NP-DB, about 20 NP-like records), GNPS 70, MassBank 114, MassSpecGym 29, MSnLib 17, MS-DIAL 80. Enveda-180 extras: 3,161, all drug-like. TIMS-Bench, PlaSMA and ReSpect: 0 new. MetaSci is downloading.
+  - Expected 0-2 rank-1 hits on 400 lists. Under the pivot line: KILLED as a board arm.
+  - W7 time-boxes a minimal add_libswap cell and dataset as a free rider for stacked finals, then stops.
+  - Fork library rules, for reference:
+    - Engine 1 entropy similarity gives library_max; >= 0.90 shields rank 1, >= 0.825 = non-weak.
+    - ExtLib: sqrt cosine; >= 0.80 goes to rank 1, 0.72-0.80 to rank 2.

@@ -21,7 +21,7 @@ Status: EXPLORE (1 agent), DOUBLE (2 or more agents), PARKED (waiting on a gate)
 | Fork bug-fix bundle (dual-mode mass-sync sign, ExtLib adducts, dedup, weak-def robustness) | audit: wrong-sign gate drops the truth outside 3 ppm in 32.7% of dual-mode np-examples (4.1% fixed); +0.002 to +0.005, private-safe | DOUBLE (sign bug CONFIRMED by W10: enveda-180 outside-gate 47.1% -> 0.1%) | W10 (build + audit of all mass gates) | board A/B vs swap (12-08 slot 4) |
 | Gold recipe research | DONE: docs/FABLE_GOLD_1207.md (P(>= 0.541 by 12-13) about 0.25) | done | - | - |
 | Offline judge: labelled bank (400 out-of-train timsTOF) + unified harness | the bank kernel exists; was deleted mid-run at 13:25 | DOUBLE | RRF agent (bank run), W5 (harness, results) | bank COMPLETE tonight -> docs/BANK_RESULTS_1207.md |
-| Spectral library expansion (class-1 rank-1 hits) | none yet; leaders use MetaSci / TIMS-Bench / Enveda-180 extras | EXPLORE | W7 | inventory of new NP structures |
+| Spectral library expansion (class-1 rank-1 hits) | W7: public libraries nearly exhausted by the fork (426k structures); about 450 new NP-DB structures, 0-2 expected rank-1 hits | KILLED as an arm (free rider: add_libswap cell, if bank_np false positives are clean) | W7 (wrapping up) | - |
 | Negative-mode scorer (negative-only lists, 9-15 public) | none yet | EXPLORE | W6 | scorer choice + affected count |
 | Leader arbiter (5-of-6 scorer swap beyond arm a) | Fable +0.004 expected | PARKED | RRF agent | bank precision >= 0.75 |
 | Weak-tail reorder (WTR) | none | PARKED | - | NLC >= 0.529 and bank coverage |
