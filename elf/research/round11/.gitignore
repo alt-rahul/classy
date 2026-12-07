@@ -1,6 +1,9 @@
 # compiled binaries and pickles (rebuild with the scripts)
 *.pkl
 d2/tw_d2
+d2/tw_d2_*
 d2/d2scan
 d2/bin/
 xcone/bin/
+xcone/src/tw_dump
+xcone/src/xcone
