@@ -16,15 +16,22 @@ Kaggle kernels.
   fine-tuned on `train.parquet` over all 10 test adducts with zero NIST rows. Author's held-out fold 0, negative NP
   groups: MRR 0.597 (stock) -> 0.728, top-1 0.386 -> 0.580. Same checkpoint format, so the fork's own `gl_runner.py`
   loads it with `--ckpt`.
+- Bank result (section 5): on the drug bank (out of train) GL-PosNeg ranks the truth first among about 40
+  same-formula candidates for 47% of molecules (MRR 0.63, random 0.10). On the NP bank (the test is NP-heavy) it
+  does so for only 7% (MRR 0.24, random 0.11): NP isomers from similar decoys look alike to it. At the cell's
+  rank-1 gate (GL gap >= 0.05 and z >= 1) a decoy sits clearly above the truth in 27% of NP molecules and the truth
+  clearly above every decoy in 0%. So the rank-1 move is OFF by default (`NEGL_R1 = False`); the cell only reorders
+  same-formula groups in ranks 2-25 (`NEGL_LAM = 1.0`), which the fork's bank lists must still confirm.
 - Cell: arm `casmi26-0527-swap-negl` = swap arm v1 (code sha256 596f4f3d6b4ee64b) + one cell after the swap cell
   (section 3). Built and tested (`dist/kaggle/negl/casmi26-0527-swap-negl.ipynb`), NOT pushed: the GPU budget
-  (AGENT_RULES, 15:35 UTC) holds every other arm until the bank v1 verdict (about 21:00 UTC); a push attempt that was
-  waiting for a slot was stopped before it saved anything. Expected public effect: 6 to 10 lists reordered in ranks 2-25, 0 to 2 rank-1 changes,
-  +0.000 to +0.004. Unmeasured until the bank numbers (section 4) land.
+  (AGENT_RULES, 15:35 UTC) holds every other arm until the bank v1 verdict (about 21:00 UTC); a push attempt that
+  was waiting for a slot was stopped before it saved anything. Expected public effect with rank 1 off: 6 to 10
+  lists reordered in ranks 2-25, about +0.000 to +0.002.
 - Overlap: W1's GL-ALL (`scripts/make_glft.py` arm `glall`) runs the same checkpoint on every adduct inside cell 36
-  (ranks 2-25 only, rank 1 locked) and adds a 5-of-5 veto to the swap. The two are complementary: this cell adds a
-  guarded rank-1 move on negative-only lists, and when it runs after GL-ALL it skips the ranks 2-25 step on the lists
-  GL-ALL already fused (`_GLALL['new']`), so nothing is fused twice.
+  (ranks 2-25 only, rank 1 locked) and adds a 5-of-5 veto to the swap. With rank 1 off, this cell is a lighter
+  variant of GL-ALL restricted to negative-only lists; when it runs after GL-ALL it skips the ranks 2-25 step on the
+  lists GL-ALL already fused (`_GLALL['new']`), so nothing is fused twice. The fork bank decides between them
+  (`scripts/eval_negl_bank.py` for this cell's exact logic).
 
 ## 1. Step 1: how the 0.527 fork handles negative spectra (static reading)
 
@@ -78,7 +85,7 @@ Position: right after `c2-swap`, before the proof cell (42 cells; only the cell 
 4. Ranks 2-25: inside each same-formula group with >= 2 scored members,
    `z(1/(i+2)) + NEGL_LAM * z(GL)` (z over the group, ddof 1, missing 0), members back into the group's own slots.
    `NEGL_LAM = 1.0`: two-member groups never flip, larger groups move only when GL disagrees strongly with the order.
-5. Rank 1: a same-formula challenger with another metric key takes rank 1 (old leader to rank 2) only if
+5. Rank 1 (`NEGL_R1`, off by default after section 5): a same-formula challenger with another metric key takes rank 1 (old leader to rank 2) only if
    GL(chal) - GL(lead) >= 0.05, the GL z gap over the list's scored candidates >= 1.0, and at least 3 of the 4
    jnliang scorers (raw scores from the swap's `_C2_E160_STATE` export) prefer it. Lists the swap already changed keep
    their rank 1. Cap 6 of 400 lists, largest GL gap first.
@@ -100,11 +107,73 @@ Position: right after `c2-swap`, before the proof cell (42 cells; only the cell 
   `data/processed/negl/negl_<bank>_<ckpt>.parquet` (molecule_id, mkey, score; W5's `--ext` format),
   `..._honest.parquet` for the NP bank, `bank_gl_posneg_scores.parquet` (all rows) and
   `bank_gl_posneg_report.json` (GL rank of the truth among the candidates).
-- Once tonight's fork bank run exists: `python scripts/negl_bank_inputs.py --lists bank=<dir>/submission_pre_rrf.csv
-  --lists banknp=...`, publish v2, re-run the bank job, then `scripts/eval_bank_all.py DIR --ext negl=...`.
+- Once the fork bank run exists (`dist/kaggle/output/casmi26-0527-bank-v1_<tag>`), CPU only, about 40 min:
+
+      python scripts/negl_bank_inputs.py --lists bank=<dir>/submission_pre_rrf.csv [--lists banknp=<np dir>/...]
+      python scripts/make_negl.py bank-publish --message "v2: + fork bank lists"
+      python scripts/make_negl.py bank-push --wait            # fetches into dist/kaggle/output/w6-negl-bank-cpu_v<N>
+      python scripts/make_negl.py bank-scores --tag v<N>
+      python scripts/eval_negl_bank.py <dir> [--scope negdual]   # the cell's _ng_apply, grid NEGL_LAM x NEGL_R1
+      python scripts/eval_bank_all.py <dir> --ext negl=data/processed/negl/negl_bank_glacier_posneg_fold0.parquet
 
 Results: (section 5)
 
 ## 5. Results
 
-(filled in as the kernels land)
+### 5.1 Bank job v1 (kernel `w6-negl-bank-cpu` v1, CPU, 23 min)
+
+222 items, 8,595 candidates, 11,813 GLACIER predictions, 0 failures, every candidate scored (8.9 predictions/s on
+CPU; rdkit 2026.03.3). The in-kernel checkpoint check passed: sha256 as pinned, the stock 41 hyper_parameters,
+264 tensors with stock shapes, 185 of them differ from the stock `ckpt/glacier.pt`. So the wrapper (negative
+adducts), the staging and the `--ckpt` path work in the Kaggle image.
+
+### 5.2 GL-PosNeg alone: rank of the truth among its same-formula candidates
+
+Candidates per molecule: median 41 (drug) and 38 (NP). Ties count against the truth. `random` = expected MRR of a
+random order.
+
+| bank | molecules | MRR | top-1 | random MRR |
+|---|---|---|---|---|
+| drug, all (out of train: honest) | 87 | 0.628 | 0.471 | 0.097 |
+| drug, negative-only | 21 | 0.622 | 0.476 | 0.094 |
+| drug, dual | 66 | 0.630 | 0.470 | 0.098 |
+| NP, all | 135 | 0.235 | 0.067 | 0.106 |
+| NP, negative-only | 24 | 0.221 | 0.042 | 0.122 |
+| NP, identity fold 0 (honest for this checkpoint) | 28 | 0.218 | 0.036 | 0.107 |
+
+By decoy type (truth against one decoy family only):
+
+| decoys | drug MRR / top-1 | NP MRR / top-1 |
+|---|---|---|
+| 15 most popular PubChem isomers | 0.924 / 0.885 | 0.564 / 0.363 |
+| 25 most similar PubChem isomers (Morgan) | 0.653 / 0.500 | 0.302 / 0.113 |
+| 10 most similar NP-tier isomers (NP only; median 2 left after key dedup) | - | 0.818 / 0.681 |
+
+The NP bank is the Enveda np-examples panel; the PosNeg trainer did not exclude it, yet folds 1-4 (seen in
+training) are no better than fold 0, so the weakness is the isomer sets, not leakage. The author's own held-out
+neg NP MRR (0.72 with 10 candidates) matches our popular-decoy NP number, not the similar-decoy one.
+
+### 5.3 The rank-1 gate as a pairwise call
+
+Share of molecules where some decoy beats the truth by the gate (harm, if the truth were the leader) and where the
+truth beats every decoy by the gate (the only case where the gate could rescue a wrong leader):
+
+| bank | gate | decoy clearly above truth | truth clearly above all |
+|---|---|---|---|
+| drug | gap >= 0.05, z >= 1 | 8.0% | 20.7% |
+| drug | gap >= 0.10, z >= 1 | 4.6% | 16.1% |
+| NP | gap >= 0.05, z >= 1 | 27.4% | 0.0% |
+| NP | gap >= 0.10, z >= 1 | 14.1% | 0.0% |
+
+Verdict: on NP-like molecules (the test) the GL rank-1 move can only lose; `NEGL_R1` is off by default. The 3-of-4
+jnliang agreement would filter some of the harm but cannot create rescues that GL does not see. Ranks 2-25: GL has
+a weak but real signal on NP isomers (similar decoys: MRR 0.30 against a random of about 0.17), so the
+same-formula reorder stays in, pending `eval_negl_bank.py` on the fork's own bank lists.
+
+### 5.4 Files
+
+- `data/processed/negl/bank_gl_posneg_scores.parquet` (every row: bank, molecule_id, smiles, is_truth, source, mkey,
+  fold, polarity, ckpt, score), `bank_gl_posneg_report.json`.
+- W5 `--ext` format (molecule_id, mkey, score): `negl_bank_glacier_posneg_fold0.parquet`,
+  `negl_banknp_glacier_posneg_fold0.parquet`, `negl_banknp_glacier_posneg_fold0_honest.parquet` (fold 0 only). They
+  cover the truth and the decoys, not yet the fork's list members (section 4).

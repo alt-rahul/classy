@@ -62,10 +62,10 @@ Details:
 | arm | slug | fixes | changed or inserted cells (vs swap) |
 |---|---|---|---|
 | a | casmi26-0527-swap-fix | 1, 2, 3, 4 | 16, 17, 21 (new), 22, 41 (new) |
-| b | casmi26-0527-swap-fix1 | 1 | 16 |
+| b | casmi26-0527-swap-fix1 | 1 | 16 (built, NOT pushed: cancelled by the coordinator, GPU budget 12-07) |
 
 - Both are private, GPU T4, internet off, and use the fork's Docker image and data sources.
-- Push order: (a) after casmi26-0527-bank-v1 starts, then (b) after (a) starts.
+- Push order: (a) after casmi26-0527-bank-v1 starts, then (b) after (a) starts. (b) was then cancelled.
 - GPU-lease protocol: `gpu_slots` free-slot check, `logs/gpu_lease/<slug>`, polls every 180 s or more.
 - Logs: `logs/w10_fix_push.log`, `logs/w10_fix1_push.log`.
 - The commit run is the 12-molecule smoke run on the visible test, where the e160 stage and the swap are dry runs.

@@ -101,4 +101,31 @@ licences), with the usual caveat that the weights are someone else's until we re
 
 ## 4. Runs
 
-(filled in below)
+### 4.1 CPU test kernel `ograhulrajkumar/w2-hjcell-cpu` (private, no GPU)
+
+`python scripts/make_hjrrf.py push --arm test --wait --fetch`: the cell verbatim, the four hukumjailer kernels
+mounted, the competition's visible test, our fork's commit output (`casmi26-kozykappa-0527-fork`) as list source.
+- v1: run A applied; run B failed closed ("module name gine_encoder already taken": the second call in one
+  process). Fixed: a module already imported is reused only if its file matches the pinned sha256.
+- v2 (`dist/kaggle/output/w2-hjcell-cpu_v2`, CHECK OK): run A = commit path, the fork's 12 smoke lists, library
+  guard lifted: applied, CPU, 36.9 s (dg 9.5 + 8.7 s, fw 2.4 + 2.3 s), rank 1 changed free 9 / agree 4. Run B =
+  rerun path, 400 synthetic 25-lists drawn from 301 SMILES: applied, CPU, 366 s (dg 170 + 160 s, fw 17 + 17 s),
+  rank 1 changed free 322 / agree 39 (random lists carry no base signal, so the free counts are not indicative).
+  Both: coverage 1.0 per family, every list a permutation, untouched lists byte-identical.
+- So the CPU fallback alone fits the 1,800 s budget for 400 lists; on the T4 it is a fraction of that.
+
+### 4.2 GPU arms (built, not pushed)
+
+`dist/kaggle/hjrrf/casmi26-0527-swap-hjrrf.ipynb` (`free`) and `casmi26-0527-swap-hjrrf-c.ipynb` (`agree`): 42 cells,
+`make_swap.build("swap")` plus the HJ cell at index 40 (after the swap cell, before the proof cell). Mounts: the
+fork's `popwenman/casmi26-scorer-train-v80` + the four hukumjailer kernels. Held back by the coordinator (GPU
+budget) until the bank v1 verdict.
+
+### 4.3 Bank scoring (`--arm bank`, CPU)
+
+`python scripts/make_hjrrf.py push --arm bank --wait --fetch` once `casmi26-0527-bank-v1` has its output: mounts
+that output, the bank dataset and the four models; candidates = the ordered union of every stage's lists
+(submission_pre_rrf.csv first, then bank_lists_final / submission / the other stages); writes
+`hj_bank_scores.parquet` (molecule_id, smiles, base_pos, dg0, dg1, fw0, fw1, dreams, fwd; families = mean
+within-list z over that union) and `hj_<col>.parquet` (molecule_id, smiles, score); the fetch adds `mkey`
+(casmi.metric.mkeys) for `scripts/eval_bank_all.py --ext`.

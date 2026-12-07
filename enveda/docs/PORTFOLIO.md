@@ -24,9 +24,9 @@ Status: EXPLORE (1 agent), DOUBLE (2 or more agents), PARKED (waiting on a gate)
 | Spectral library expansion (class-1 rank-1 hits) | W7: public libraries nearly exhausted by the fork (426k structures); about 450 new NP-DB structures, 0-2 expected rank-1 hits | KILLED as an arm (free rider: add_libswap cell, if bank_np false positives are clean) | W7 (wrapping up) | - |
 | Negative-mode scorer (negative-only lists, 9-15 public) | none yet | EXPLORE | W6 | scorer choice + affected count |
 | Bigger honest bank (v2: up to 1,200 more out-of-train timsTOF molecules) for a learned reranker | prep only; run only if bank v1 shows reranker or scorer signal | PARKED (prep) | W11 | bank v1 ltr / ext results |
-| Leader arbiter (5-of-6 scorer swap beyond arm a) | Fable +0.004 expected | PARKED | RRF agent | bank precision >= 0.75 |
+| Leader arbiter (5-of-6 scorer swap beyond arm a) | Fable +0.004 expected; W4-a (same scorer family) lost 0.004 on the board | PARKED | RRF agent | bank precision >= 0.80 |
 | Weak-tail reorder (WTR) | none | PARKED | - | NLC >= 0.529 and bank coverage |
-| W4-a list-wide RRF with the fork's own scorers | #11 pending | PARKED | - | S11 >= 0.529 |
 | VA-NW (non-weak VA insert) | 14 rank-3 inserts, about +0.002 | KILLED as an arm (free rider in the full stack only) | - | - |
+| W4-a list-wide RRF with the fork's own scorers | #11 = 0.523 (-0.004) | KILLED | - | - |
 | Weak-group VA insert (any rank, any order) | board h = 0 (#8, #9, #10) | KILLED | - | - |
 | VA-PC, X3 own forward model, T1 merge, cross-lineage hedge | offline kills | KILLED | - | - |

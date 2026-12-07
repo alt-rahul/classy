@@ -573,3 +573,9 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - W1's casmi26-0527-swap-glall took the slot freed by va-nw-nlc (pushed before the budget rule). It is RUNNING alongside nlc-swap and becomes a board candidate.
   - To guarantee bank-v1 the next slot, the full-stack pusher (scratchpad j2/full_push.py) was restarted with bank-v1 RUNNING as a prerequisite. The swap-fix pusher already waits on bank-v1.
   - Queue: bank-v1, then the full stack and swap-fix.
+- 15:35 UTC #11 READ: W4-a (list-wide RRF k=10 of the fork's own scorers, non-weak non-library lists) = 0.523, -0.004 vs #7. KILLED.
+  - Lesson: re-fusing scorers the fork already fused moves correct rank-1s down. The leader recipe needs INDEPENDENT scorers (W2's hukumjailer models, W1/W8 fine-tuned forward models), not a re-weighting of V9/V10/V11/CP.
+  - The leader arbiter (5-of-6 of the fork's own scorers) is the same family of idea: it stays PARKED, and now needs bank precision >= 0.80 (was 0.75) before any GPU.
+  - Trigger trig_01FdmeYm2a9N3aCMeykUSsDB updated: W4-a and ISDB removed from the slot-5 options; slot 5 = swap-b / GL-ALL (swap-glall) / FT-PAIR / HJ RRF / learned reranker, by the bank verdict.
+  - GPU at 15:35: nlc-swap and swap-glall RUNNING; bank-v1 waits for the first free slot (pusher PID 8126), then swap-fix and the full stack.
+  - Next check-in 17:05 (trig_01LZp243H9b98XUvSp3KhQX1): frontier agent reads the sanpier copies' scores; GPU queue check.
