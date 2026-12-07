@@ -51,6 +51,22 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   Kaggle GPU sessions are the wrong machine (the 224-thread host is better). Best idea: racing lineage factory +
   replica exchange (unmeasured). Existing data: of ~308 fleet fresh builds, 98 became lineages (22 within 1% at
   entry, 38 now within 1 instruction) and were never walked; the close-only lineage filter now queues them.
+- Red team of our negative results (round 9; the agent's report file write was refused by the permission system,
+  so its scripts and logs are in `research/round9/redteam/` and the findings are summarised here):
+  - Our compute by class (kernel gains per CPU-h): random-like (independent + random-half mixed/shared) 0.017
+    (5 in 298 CPU-h), pure shared 0.44 (46 in 104), pure multiplicative 0.13, pure mixed 0.12, < 20 targets 0.016.
+    Random-like puzzles hold 78.2k of the score and took 84% of public gains in the last 10 days.
+  - Refuted or unsupported: "random-like at the floor" (round 4; those classes fell 5.4% since), "fresh lineages
+    dead" (round 7; the 20 Nov public program fails the same polish test), "local search cannot re-base" (annealing
+    turns over ~77% of values while improving), "structured at planted cost" (round 5; rested on one puzzle that never
+    moved; pure classes then fell 6-8%; ~100-300 slack left). Confirmed: independent targets are uniform random
+    (no planted solution; slack only from sharing).
+  - Frontier trend on independent puzzles: multiplications -12% in 17 days at constant additive work, more big shared
+    non-target values (our constructors are product-centred).
+  - Actions: fleet queue split (conv_pure prior 1.0, random-like conv 0.1; TPU sweeps pure puzzles first). Replay
+    control running locally (2 cores, `research/round9/replay/`): 2.5 h triwalk live annealing from the 27 Nov
+    programs of 4 independent puzzles the public took down by 6-7 each. Recovers about half: random-like needs long
+    runs (re-cut the fleet). Recovers ~0: drop random-like from our compute.
 - Research agents (round 9): theory/slack analysis, other-contest transfer, GPU/large-neighbourhood design, red team
   of our negative results. Reports go to `research/round9/*/`.
 

@@ -113,6 +113,87 @@ def single_exchanges(sv, vals, alts, targets, limit, restrict=None):
             yield w, w2, newv
 
 
+def l1_witness(pool, limit):
+    """dict x -> list of (a, b) with a op b = x, a, b in pool (one-step values of the pool)."""
+    P = sorted(pool)
+    W = {}
+    for i, a in enumerate(P):
+        for b in P[i:]:
+            for x in (a + b, a * b):
+                if x <= limit:
+                    W.setdefault(x, []).append((a, b))
+            if b > a:
+                W.setdefault(b - a, []).append((b, a))
+                if b % a == 0:
+                    W.setdefault(b // a, []).append((b, a))
+    return W
+
+
+def chain_exchanges(sv, vals, alts, targets, limit, pairs, W=None):
+    """2-for-2 exchanges: remove w1, w2 and add w1' (one step from the rest) and w2' (one step
+    from the rest plus w1'), so that every value is derivable again. pairs: iterable of (w1, w2).
+    W: l1_witness of the full pool (reused). Yields (w1, w2, w1', w2', new_vals)."""
+    S = set(sv) | set(vals)
+    T = set(targets)
+    if W is None:
+        W = l1_witness(S, limit)
+
+    def in_l1(x, C):
+        for a, b in W.get(x, ()):
+            if a in C and b in C:
+                return True
+        return False
+    for w1, w2 in pairs:
+        if w1 in T or w2 in T or w1 == w2:
+            continue
+        C = closure(sv, vals, alts, excl=[w1, w2])
+        miss = [v for v in vals if v not in C and v not in (w1, w2)]
+        if not miss:
+            continue   # both removable at once: shorter set (left to the caller)
+        cand2 = candidates_for(miss[0], C, limit) - S
+        seen1 = set()
+        for x2 in cand2:
+            if in_l1(x2, C):
+                continue      # one new value would do: that is a single exchange (or shorter)
+            # x2 = x1 op z with z in C, or x1 op x1
+            opts = set()
+            for z in C:
+                for x1 in (x2 - z, x2 + z, z - x2):
+                    if x1 >= 1:
+                        opts.add(x1)
+                if x2 % z == 0:
+                    opts.add(x2 // z)
+                if z % x2 == 0:
+                    opts.add(z // x2)
+                if x2 * z <= limit:
+                    opts.add(x2 * z)
+            if x2 % 2 == 0:
+                opts.add(x2 // 2)
+            for x1 in opts:
+                if x1 in S or x1 == x2 or not in_l1(x1, C):
+                    continue
+                if (x1, x2) in seen1:
+                    continue
+                seen1.add((x1, x2))
+                pool = C | {x1, x2}
+                left = list(miss)
+                ch = True
+                while left and ch:
+                    ch = False
+                    nxt = []
+                    for m in left:
+                        if derivable_from(m, pool, limit):
+                            pool.add(m)
+                            ch = True
+                        else:
+                            nxt.append(m)
+                    left = nxt
+                if left:
+                    continue
+                newv = [x1 if v == w1 else (x2 if v == w2 else v) for v in vals]
+                yield w1, w2, x1, x2, newv
+
+
 def warm_order(sv, vals, alts, prio, prec):
     """Topological order + recipes for vals, following prio (value -> rank) where possible."""
     have = set(sv)

@@ -11,19 +11,21 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from valueset import ROOT, steps_to_valueset, all_recipes, peak, to_program  # noqa
 import fit48  # noqa
-from exch import single_exchanges, warm_order  # noqa
+from exch import single_exchanges, chain_exchanges, l1_witness, warm_order  # noqa
 sys.path.insert(0, os.path.join(ROOT, 'src'))
 import common  # noqa
 
 
-def schedule(p, vals, base_order, base_rec, w, w2, secs, seed):
+def schedule(p, vals, base_order, base_rec, repl, secs, seed):
+    """repl: dict removed value -> new value (placed where the removed one was)."""
     alts = all_recipes(p.sv, vals, p.limit)
     prio = {v: i for i, v in enumerate(base_order)}
-    if w is not None:
+    for w, w2 in repl.items():
         prio[w2] = prio[w] - 0.5
+    gone = set(repl)
     prec = {}
     for v, r in base_rec.items():
-        if v in alts and w not in (r[1], r[2]):
+        if v in alts and r[1] not in gone and r[2] not in gone:
             if r in alts[v]:
                 prec[v] = r
             elif (r[0], r[2], r[1]) in alts[v]:
@@ -74,6 +76,7 @@ def main():
     ap.add_argument('--hours', type=float, default=1.0)
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--per-w', type=int, default=6, help='max exchanges evaluated per removed value')
+    ap.add_argument('--chains', action='store_true', help='also 2-for-2 chain exchanges')
     ap.add_argument('--offer', action='store_true')
     ap.add_argument('--out', default=None)
     a = ap.parse_args()
@@ -86,7 +89,7 @@ def main():
     T = set(p.targets) - set(p.sv)
     alts = all_recipes(p.sv, vals, p.limit)
     order, recipe = fit48.initial_recipes(p.sv, vals, alts, rec)
-    key, pk, o, rc = schedule(p, vals, order, recipe, None, None, 3.0, a.seed)
+    key, pk, o, rc = schedule(p, vals, order, recipe, {}, 3.0, a.seed)
     cur = (key, vals, o, rc, ())
     best = cur
     print('start', key, 'peak', pk, flush=True)
@@ -104,18 +107,24 @@ def main():
         nbest = None
         improved = False
         nn = 0
+        W = l1_witness(set(p.sv) | set(cvals), p.limit) if a.chains else None
         for w in rel:
-            cands = list(single_exchanges(p.sv, cvals, calts, T, p.limit, restrict={w}))
+            cands = [({w_: w2}, newv) for w_, w2, newv in single_exchanges(p.sv, cvals, calts, T, p.limit, restrict={w})]
+            if a.chains:
+                pairs = [(x, w) for x in set(crc[w][1:]) if x in calts and x not in T]
+                pairs += [(w, r) for r in cvals if r not in T and w in crc[r][1:]]
+                cands += [({w1: x1, w2: x2}, newv) for w1, w2, x1, x2, newv in
+                          chain_exchanges(p.sv, cvals, calts, T, p.limit, pairs, W)]
             rnd.shuffle(cands)
-            for w_, w2, newv in cands[:a.per_w]:
+            for repl, newv in cands[:a.per_w]:
                 fs = frozenset(newv)
                 if fs in seen:
                     continue
                 seen.add(fs)
                 nev += 1
                 nn += 1
-                k2, pk2, o2, rc2 = schedule(p, newv, co, crc, w_, w2, a.secs, a.seed * 1000003 + nev)
-                cand = (k2, newv, o2, rc2, hist + ((w_, w2),))
+                k2, pk2, o2, rc2 = schedule(p, newv, co, crc, repl, a.secs, a.seed * 1000003 + nev)
+                cand = (k2, newv, o2, rc2, hist + (tuple(repl.items()),))
                 if pk2 <= 48 or k2[2] < len(vals):
                     found = cand
                     break
