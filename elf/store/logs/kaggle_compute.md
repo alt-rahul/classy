@@ -369,3 +369,7 @@ Site tpu:
 - 2026-12-07 02:35:40 UTC launched elf-c01 v7 [tasks]: 228 tasks on 198 puzzles + 153 lineages, budget 11.00 h, 0 fresh; arms {"tw_anneal@conv": 8, "tw_anneal@conv_mul": 21, "tw_anneal@lin": 151, "tw_spare@conv": 20, "tw_spare@conv_mul": 26, "tw_spare@lin": 2} (199 KB)
 - 2026-12-07 02:35:42 UTC launched elf-c02 v4 [tasks]: 229 tasks on 200 puzzles + 144 lineages, budget 11.00 h, 0 fresh; arms {"tw_anneal@conv": 12, "tw_anneal@conv_mul": 27, "tw_anneal@lin": 140, "tw_spare@conv": 18, "tw_spare@conv_mul": 28, "tw_spare@lin": 4} (214 KB)
 - 2026-12-07 02:40:43 UTC fresh: 1 puzzles changed since last look (scored_0757); fresh queue now 1
+- 2026-12-07 02:45:43 UTC fleet code changed, re-exec
+- 2026-12-07 02:45:43 UTC fleet loop started (pid 728)
+- 2026-12-07 02:46:23 UTC dataset versioned ograhulrajkumar/elf-compute with store total 125080 (57 files)
+- 2026-12-07 02:46:23 UTC launched local-01 (local, 2 cores, pid 2722) [tasks_local]: 29 tasks on 28 puzzles, budget 3.00 h, 1 fresh; arms {"tw_anneal@conv": 2, "tw_anneal@conv_mul": 3, "tw_anneal@fresh": 1, "tw_anneal@lin": 16, "tw_spare@conv_mul": 4, "tw_spare@fresh": 1, "tw_spare@lin": 2}

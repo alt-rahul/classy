@@ -366,6 +366,29 @@
    "max_tasks": 400,
    "engines": [
     {
+     "name": "tw_anneal",
+     "kind": "elf",
+     "main": "triwalk.cpp",
+     "bin": "triwalk",
+     "secs": 900,
+     "args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--pu0",
+      "0.02",
+      "--pu1",
+      "0.0005"
+     ],
+     "queues": [
+      "fresh",
+      "lin",
+      "conv_mul",
+      "conv"
+     ]
+    },
+    {
      "name": "tw_spare",
      "kind": "elf",
      "main": "twspare.cpp",
@@ -378,57 +401,8 @@
      "queues": [
       "fresh",
       "lin",
-      "conv_mul"
-     ]
-    },
-    {
-     "name": "rw_setwalk30",
-     "kind": "bank",
-     "main": "rw_setwalk.cpp",
-     "includes": [
-      "santa.hpp"
-     ],
-     "bin": "rw_setwalk",
-     "slack": 30,
-     "secs": 900,
-     "queues": [
-      "fresh",
-      "lin",
-      "conv_mul"
-     ]
-    },
-    {
-     "name": "rw_sa30",
-     "kind": "bank",
-     "main": "rw_sa.cpp",
-     "includes": [
-      "santa.hpp",
-      "search.hpp"
-     ],
-     "bin": "rw_sa",
-     "slack": 30,
-     "secs": 900,
-     "queues": [
-      "fresh",
-      "conv_mul"
-     ]
-    },
-    {
-     "name": "tw_polish",
-     "kind": "elf",
-     "main": "triwalk.cpp",
-     "bin": "triwalk",
-     "secs": 60,
-     "arg_sets": [
-      "--cap 1 --T 0.2 --rb 0.6 --deep 0.1",
-      "--cap 1 --T 0.2 --rb 0.85 --deep 0.4",
-      "--cap 2 --T 0.2 --rb 0.6 --deep 0.1",
-      "--cap 2 --T 0.2 --rb 0.85 --deep 0.4",
-      "--cap 3 --T 0.2 --rb 0.85 --deep 0.2",
-      "--cap 2 --T 0.2 --rb 0.85 --deep 0"
-     ],
-     "queues": [
-      "lin"
+      "conv_mul",
+      "conv"
      ]
     }
    ],
