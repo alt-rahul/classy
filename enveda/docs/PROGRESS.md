@@ -776,3 +776,19 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
       - the OOF-pool evidence stands (B3 +0.037 [+0.029, +0.046] for primary 4; +0.022 for DreaMS-only).
       The primary-4 vs DreaMS-only npq tiebreak is unchanged.
   - W5 is re-scoring swap_ab, wtr and the arbiter without v10, v9, the jnliang four, or ice / gl, and listing which scorers back each rank-1 change.
+- 21:45 UTC W5 ABLATION + BOARD CALIBRATION (docs/BANK_RESULTS_1207.md).
+  - swap_ab (arms a + b): +0.0124 [+0.0050, +0.0209], +9 / -0, npq +0.023 [+0.004, +0.046].
+    - All 27 rank-1 changes have all four jnliang scorers agreeing, and ice / gl agree on the 15 arm-b changes: a unanimous gate.
+    - Calibration: unanimous swaps transfer (arm a: bank +0.0025 vs board +0.004). List-wide reorders that trust the scorers over-read by about +0.02 (W4-a: +0.016 vs -0.004; six-scorer fusion: +0.020 vs +0.002).
+  - arb_k5_lm065 +0.0112 (+0.0075 without v10 / v9). wtr +0.0113 with npq about 0. ltr_* is not a DOUBLE lever.
+  - New control: stock GLACIER (already in the fork as gl) as an external RRF vote gives +0.023 [+0.013, +0.034] (rank 1 free), +0.011 rank-1 locked. ANY extra vote gains on this bank, so "vs the fork" is uninformative for RRF arms.
+  - DreaMS rule changed again, still BEFORE its numbers exist. The verdict is against a REDUNDANT-VOTE CONTROL: the same arm with stock GL in DreaMS's place.
+    - Pass: paired diff >= +0.005 with 90% CI lower > 0, and npq diff CI lower >= -0.010.
+    - Primary 4 = (DreaMS + GLACIER-ft) minus (DreaMS + stock GL); the npq tiebreak is unchanged.
+    - This supersedes the 21:30 harm filter. W2 asked to also run the control on the OOF pool.
+- 21:47 UTC GPU QUEUE REORDERED:
+  - Deleted the QUEUED full stack (casmi26-0527-va-nw-nlc-swap): a weak slot, since nlc is about 0 on the bank and VA-NW about +0.002. Stopped its pusher.
+  - Pushed swap-b (dist/kaggle/swap/casmi26-0527-swap-b.ipynb: arm a unchanged, cap 15; arm b at 6-of-6, cap 10), QUEUED, `make_swap.py push --arm swap-b --wait --fetch`, log logs/swap_b_push.log, lease written.
+  - Asked W8 to delete its QUEUED casmi26-iceft-bank (a drug read the bank over-reads), so swap-b is first in line.
+  - GPU order: swap-b, then the DreaMS arm by verdict.
+  - Expected swap-b board: swap (about 0.531) plus about +0.003 to +0.008, if arm b transfers like arm a.
