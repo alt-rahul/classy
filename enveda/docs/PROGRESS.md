@@ -544,3 +544,14 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
     - 0 false positives on bank_np.
     - Caveat: the local test is a placeholder, so it says little about the hidden test.
   - Verdict: KILLED, expected gain 0. Leave it out of finals unless a later reason appears.
+- 15:25 UTC W10 mass-gate table (scripts/make_fix.py gate-audit; share of truths outside each gate, np-examples / enveda-180, fork -> corrected).
+  - Retrieval windows (+-10 ppm, LOTUS 15 ppm): 0% either way.
+  - Dual-sync 3 ppm: 32.7 / 47.1% -> 4.1 / 0.1%. BUG (fix 1).
+  - ExtLib 15 ppm: molecules with any spectrum out, 2.8% -> 0.4%. BUG (fix 2).
+  - Small hypotheses, toggles kept off in pushed arms:
+    - V8 mass prior: 5.6 / 0.65% penalised, tiny;
+    - VT window [-3.0, 4.6]: 3.2 / 0.5% out;
+    - FC mass score uncentred.
+  - Rank-1 rule, analog and fragment tolerances: fine.
+  - Conclusion: only fixes 1 and 2 are real; both are in swap-fix.
+  - Push order: swap-fix after bank-v1 starts, then fix1. The local re-implementation of cell 16 reproduces the fork's smoke output on 400 of 400 lists.
