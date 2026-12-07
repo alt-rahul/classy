@@ -79,6 +79,16 @@ GLFT_CFG = {"HJ_MODE": "mlock", "HJ_MLOCK_Q": 0.5, "HJ_W": {"dreams": 0.5, "glft
             "HJ_FAMILIES": (("dreams", ("dg0", "dg1")), ("glft", ("gf0", "gf1"))), "HJ_BUDGET_S": 2700.0}
 SWAPB_NB = ROOT / "dist" / "kaggle" / "swap" / "casmi26-0527-swap-b.ipynb"   # the notebook pushed as casmi26-0527-swap-b
 FIX_BUNDLE = (1, 2, 3, 4)   # W10's casmi26-0527-swap-fix bundle (kaggle_submit config swap_fix_1234)
+SWAP_NB = ROOT / "dist" / "kaggle" / "swap" / "casmi26-0527-swap.ipynb"      # the notebook pushed as casmi26-0527-swap
+FIX_NB = ROOT / "dist" / "kaggle" / "fix" / "casmi26-0527-swap-fix.ipynb"    # ... as casmi26-0527-swap-fix
+POST_SWAP_CELL_ID = "w2-swapb-last"   # SWAP-LAST: the swap-b cell (make_swap arm 'b6') once more, after our cell
+# SWAP-LAST stacks (docs/FABLE_NEXT_1207.md levers 2 and 3, final 2): swap arm a, then our cell with LIB-TAIL, then
+# the swap-b cell (arm a re-run, arm b 6-of-6 cap 10) as the last list-changing cell; '-lo' = DreaMS W 0.25 with the
+# union lock (quantile q 0.5 OR v10 and v9 both on rank 1)
+SWAPLAST_CFG = dict(DREAMS_CFG, HJ_LIB_TAIL=True)
+SWAPLAST_LO_CFG = dict(DREAMS_CFG, HJ_W={"dreams": 0.25}, HJ_MLOCK_V109=True, HJ_LIB_TAIL=True)
+SWAPLAST_GLFT_CFG = dict(GLFT_CFG, HJ_LIB_TAIL=True)
+SWAPLAST_GLFT_LO_CFG = dict(GLFT_CFG, HJ_W={"dreams": 0.25, "glft": 0.25}, HJ_MLOCK_V109=True, HJ_LIB_TAIL=True)
 ARMS = {
     "hjrrf": {"slug": "casmi26-0527-swap-hjrrf", "title": "CASMI26 0527 swap hjrrf", "cfg": {"HJ_MODE": "free"}},
     "hjrrf-c": {"slug": "casmi26-0527-swap-hjrrf-c", "title": "CASMI26 0527 swap hjrrf c",
@@ -96,6 +106,31 @@ ARMS = {
     "swapb-fix-dreams-glft": {"slug": "casmi26-0527-swapb-fix-dreams-glft", "title": "CASMI26 0527 swapb fix dreams glft",
                               "fixed": True, "base": "swap-b-fix", "glft": True, "kernels": HJ_KERNELS[:2] + GLFT_KERNELS,
                               "cfg": dict(GLFT_CFG)},
+    "dreams-swapb-last": {"slug": "casmi26-0527-dreams-swapb-last", "title": "CASMI26 0527 dreams swapb last",
+                          "fixed": True, "base": "swap", "post_swap": True, "kernels": HJ_KERNELS,
+                          "cfg": dict(SWAPLAST_CFG)},
+    "fix-dreams-swapb-last": {"slug": "casmi26-0527-fix-dreams-swapb-last", "title": "CASMI26 0527 fix dreams swapb last",
+                              "fixed": True, "base": "swap-fix", "post_swap": True, "kernels": HJ_KERNELS,
+                              "cfg": dict(SWAPLAST_CFG)},
+    "dreams-swapb-last-lo": {"slug": "casmi26-0527-dreams-swapb-last-lo", "title": "CASMI26 0527 dreams swapb last lo",
+                             "fixed": True, "base": "swap", "post_swap": True, "kernels": HJ_KERNELS,
+                             "cfg": dict(SWAPLAST_LO_CFG)},
+    "fix-dreams-swapb-last-lo": {"slug": "casmi26-0527-fix-dreams-swapb-last-lo",
+                                 "title": "CASMI26 0527 fix dreams swapb last lo", "fixed": True, "base": "swap-fix",
+                                 "post_swap": True, "kernels": HJ_KERNELS, "cfg": dict(SWAPLAST_LO_CFG)},
+    # the primary-4 versions (build / push only if primary 4 passes and wins the tiebreak)
+    "dreams-glft-swapb-last": {"slug": "casmi26-0527-dreams-glft-swapb-last",
+                               "title": "CASMI26 0527 dreams glft swapb last", "fixed": True, "base": "swap",
+                               "post_swap": True, "glft": True, "kernels": HJ_KERNELS[:2] + GLFT_KERNELS,
+                               "cfg": dict(SWAPLAST_GLFT_CFG)},
+    "fix-dreams-glft-swapb-last": {"slug": "casmi26-0527-fix-dreams-glft-swapb-last",
+                                   "title": "CASMI26 0527 fix dreams glft swapb last", "fixed": True,
+                                   "base": "swap-fix", "post_swap": True, "glft": True,
+                                   "kernels": HJ_KERNELS[:2] + GLFT_KERNELS, "cfg": dict(SWAPLAST_GLFT_CFG)},
+    "fix-dreams-glft-swapb-last-lo": {"slug": "casmi26-0527-fix-dreams-glft-swapb-last-lo",
+                                      "title": "CASMI26 0527 fix dreams glft swapb last lo", "fixed": True,
+                                      "base": "swap-fix", "post_swap": True, "glft": True,
+                                      "kernels": HJ_KERNELS[:2] + GLFT_KERNELS, "cfg": dict(SWAPLAST_GLFT_LO_CFG)},
     # pre-registered primary 4 (fixed: the CLI weight / lock overrides do not apply)
     "dreams-glft": {"slug": "casmi26-0527-swap-dreams-glft", "title": "CASMI26 0527 swap dreams glft", "fixed": True,
                     "glft": True, "kernels": HJ_KERNELS[:2] + GLFT_KERNELS, "cfg": dict(GLFT_CFG)},
@@ -175,7 +210,19 @@ def base_notebook(kind: str) -> tuple[dict, str, str]:
     'swap-b-fix' = W10's fix bundle (make_fix.apply_fixes, fixes 1-4 = config swap_fix_1234) on that swap-b base: the
     DreaMS cell then goes after W10's dedup cell (swap -> dedup -> ours -> proof), as in casmi26-0527-swap-fix-dreams."""
     if kind == "swap":
-        return ms.build("swap"), ms.SWAP_CELL_ID, "make_swap.build('swap')"
+        nb = ms.build("swap")
+        if SWAP_NB.is_file():
+            assert _cellsig(nb) == _cellsig(json.loads(SWAP_NB.read_text(encoding="utf-8"))), \
+                "make_swap.build('swap') no longer reproduces the pushed casmi26-0527-swap notebook"
+        return nb, ms.SWAP_CELL_ID, "make_swap.build('swap')"
+    if kind == "swap-fix":   # = casmi26-0527-swap-fix (W10): swap arm a + fixes 1-4, dedup after the swap cell
+        import make_fix as mf
+        assert tuple(mf.ARMS["fix"]["fixes"]) == FIX_BUNDLE, mf.ARMS["fix"]["fixes"]
+        nb = mf.build("fix")
+        if FIX_NB.is_file():
+            assert _cellsig(nb) == _cellsig(json.loads(FIX_NB.read_text(encoding="utf-8"))), \
+                "make_fix.build('fix') no longer reproduces the pushed casmi26-0527-swap-fix notebook"
+        return nb, mf.DEDUP_CELL_ID, "make_fix.build('fix')"
     nb = ms.build("swap-b")
     if SWAPB_NB.is_file():
         assert _cellsig(nb) == _cellsig(json.loads(SWAPB_NB.read_text(encoding="utf-8"))), \
@@ -203,12 +250,24 @@ def build(arm: str) -> dict:
     if a.get("glft"):
         glft_at, at = at, at + 1
         nb["cells"].insert(glft_at, mr._code(glft_cell(), GLFT_CELL_ID))
+    post_at = None
+    if a.get("post_swap"):   # SWAP-LAST: the swap-b cell, byte-identical to the one pushed in casmi26-0527-swap-b
+        post = ms.swap_cell_source("b6")
+        if SWAPB_NB.is_file():
+            ref = [mr._src(c) for c in json.loads(SWAPB_NB.read_text(encoding="utf-8"))["cells"]
+                   if c.get("id") == ms.SWAP_CELL_ID]
+            assert ref == [post], "the swap-b cell differs from the pushed casmi26-0527-swap-b"
+        post_at = at + 1
+        nb["cells"].insert(post_at, mr._code(post, POST_SWAP_CELL_ID))
+    assert "000-v66ag-proof.json" in mr._src(nb["cells"][-1]), "the proof cell must stay last"
     _, full = cell_settings(a["cfg"])
     nb["metadata"]["hjrrf"] = {"arm": arm, "cfg": a["cfg"], "cell_index": at, "glft_cell_index": glft_at,
+                               "post_swap_cell_index": post_at,
                                "kernels": a.get("kernels", HJ_KERNELS), "after_cell": after,
                                "base": base_desc, "git": mr._git_commit(),
                                "settings": {k: (list(v) if isinstance(v, tuple) else v) for k, v in full.items()
-                                            if k in ("HJ_MODE", "HJ_K", "HJ_W", "HJ_W_BASE", "HJ_LIB_TAU")}}
+                                            if k in ("HJ_MODE", "HJ_K", "HJ_W", "HJ_W_BASE", "HJ_LIB_TAU",
+                                                     "HJ_MLOCK_Q", "HJ_MLOCK_V109", "HJ_LIB_TAIL")}}
     for c in nb["cells"]:
         if c["cell_type"] == "code":
             compile(mr._src(c), c.get("id", "?"), "exec")
@@ -641,7 +700,9 @@ def smoke(arm: str, tmp: Path) -> dict:
     rest DreaMS-only), GLACIER-ft failure in the rerun (= the DreaMS-only output), and the fail-closed paths (no e160
     export, session guard, DreaMS error, GLACIER-ft error in the commit run): submission.csv byte for byte. A
     DreaMS-only arm (no 'glft') runs the commit, rerun and fail-closed paths, with a DreaMS stub that moves the base
-    leader to the bottom (rank 1 then changes on every list of 4 or more under 'free', fewer under 'mlock')."""
+    leader to the bottom (rank 1 then changes where 1/12 + W/11 > 1/11 + W/(10 + m) under 'free', fewer under
+    'mlock'). HJ_LIB_TAIL arms: library lists reordered with rank 1 kept; HJ_MLOCK_V109 arms: the union lock adds
+    lists (a v9 export is stubbed in); SWAP-LAST arms: the swap-b cell sits between ours and the proof cell (not run)."""
     import inspect
     import os
     import random
@@ -659,6 +720,14 @@ def smoke(arm: str, tmp: Path) -> dict:
     assert (glsrc is not None) == gl
     if gl:
         assert m["glft_cell_index"] == m["cell_index"] - 1
+    if a.get("post_swap"):   # SWAP-LAST: the swap-b cell right after ours, the proof cell last (sanpier's code: not run)
+        assert m["post_swap_cell_index"] == m["cell_index"] + 1 == len(nb["cells"]) - 2
+        post = nb["cells"][m["post_swap_cell_index"]]
+        assert post.get("id") == POST_SWAP_CELL_ID and mr._src(post) == ms.swap_cell_source("b6")
+    assert "000-v66ag-proof.json" in mr._src(nb["cells"][-1])
+    cfg = a["cfg"]
+    wd, wg = float(cfg["HJ_W"]["dreams"]), float(cfg["HJ_W"].get("glft", 0.0))
+    tail_on, union = bool(cfg.get("HJ_LIB_TAIL")), bool(cfg.get("HJ_MLOCK_V109"))
     rng = random.Random(0)
     mids = [f"m_{i:03d}" for i in range(40)]
     lists = {mm: [f"C{'C' * j}N{i}" for j in range(rng.randint(3, 25))] for i, mm in enumerate(mids)}
@@ -669,6 +738,9 @@ def smoke(arm: str, tmp: Path) -> dict:
         gap = (i % 5) * 0.8
         fork["_v10_out"][mm] = {t: (gap if j == 0 else -0.1 * j) for j, t in enumerate(lists[mm])}
         fork["_gl_out"][mm] = {t: (gap / 2 if j == 0 else -0.2 * j) for j, t in enumerate(lists[mm])}
+        if union:   # v9 on rank 1 on the even lists (v10 always is): the union lock adds some of those
+            fork.setdefault("_v9_out", {})[mm] = {t: (1.0 if j == (i % 2) else -0.3 * j) for j, t in enumerate(lists[mm])}
+    tail = {mm for mm in mids if tail_on and lib[mm] >= 0.825 and 2 <= len(lists[mm]) <= 25}
     calls = []
 
     def dreams(ls, test_path, cfg, deadline, work, st):
@@ -676,8 +748,9 @@ def smoke(arm: str, tmp: Path) -> dict:
         out = {k: {} for k in used}
         for mm, c in ls.items():
             for dk in out.values():
-                if not gl:   # DreaMS-only arm: base 2 first, the base leader last
-                    dk[mm] = {t: (5.0 if j == 1 else -1000.0 if j == 0 else -float(j)) for j, t in enumerate(c)}
+                if not gl:   # DreaMS-only arm: base 2 first, the base leader last, base 3 next to last
+                    dk[mm] = {t: (5.0 if j == 1 else -1000.0 if j == 0 else -50.0 if j == 2 else -float(j))
+                              for j, t in enumerate(c)}
                     continue
                 # DreaMS: base 2 first, base 3 second, the base leader third, base 5 fourth,
                 # base 4 last (a lower-rank swap on lists of 7 or more: the DreaMS-only output differs from the input)
@@ -747,11 +820,17 @@ def smoke(arm: str, tmp: Path) -> dict:
     st = run(d, True, fork, time.time())
     assert st["status"] == "applied" and not st["exercise"] and st["n_eligible"] == n_open, st
     assert st["mlock"]["q"] == 0.5 and 0 < st["mlock"]["locked"] < n_open
-    assert st["W"] == ({"dreams": 0.5, "glft": 0.5} if gl else {"dreams": 0.5}), st["W"]
+    assert st["W"] == cfg["HJ_W"], st["W"]
     assert st["cover_dreams"] == 1.0 and "cover_fwd" not in st
     n_cov = sum(1 for mm in covered if lib[mm] < 0.825)
+    if tail_on:
+        assert st["lib_tail"]["lists"] == len(tail) > 0 and st["lib_tail"]["reordered"] > 0, st.get("lib_tail")
+    else:
+        assert "lib_tail" not in st
+    assert (st["mlock"].get("v109_only", 0) > 0) == union, st["mlock"]
     if gl:
-        assert st["ext"]["glft"]["scored_lists"] == {"gf0": n_cov, "gf1": n_cov}, st["ext"]
+        n_sc = n_cov + sum(1 for mm in covered if mm in tail)
+        assert st["ext"]["glft"]["scored_lists"] == {"gf0": n_sc, "gf1": n_sc}, st["ext"]
         assert abs(st["cover_glft"] - round(n_cov / n_open, 3)) < 1e-9
         assert 0 < calls[-1]["budget_s"] <= 750.0 and calls[-1]["device"] == "cpu"
     else:
@@ -760,15 +839,18 @@ def smoke(arm: str, tmp: Path) -> dict:
     assert (d / "submission_pre_hj.csv").read_bytes() == before
     assert out.equals(pd.read_csv(d / "submission_hj_mlock.csv", dtype=str, keep_default_na=False))
     for mm, b in zip(out.molecule_id, out.smiles):
-        assert sorted(b.split(";")) == sorted(lists[mm]) and (lib[mm] < 0.825 or b == ";".join(lists[mm]))
+        assert sorted(b.split(";")) == sorted(lists[mm])
+        if lib[mm] >= 0.825:   # library lists: untouched, or (LIB-TAIL) rank 1 kept
+            assert (b.split(";")[0] == lists[mm][0]) if mm in tail else b == ";".join(lists[mm])
     rep["rerun"] = {k: st.get(k) for k in ("status", "n_eligible", "n_lib", "r1_changed", "mlock", "cover_dreams",
-                                           "cover_glft") if k in st}
+                                           "cover_glft", "lib_tail") if k in st}
     if not gl:
-        # W 0.5, DreaMS-only: base 2 (1/12 + 0.5/11 = 0.1288) passes the leader ranked last of m by DreaMS
-        # (1/11 + 0.5/(10 + m)) exactly when m >= 4; 'mlock' keeps rank 1 on the locked half
-        n4 = sum(1 for mm in mids if lib[mm] < 0.825 and 4 <= len(lists[mm]) <= 25)
+        # DreaMS-only, W w: base 2 (1/12 + w/11) passes the leader ranked last of m by DreaMS (1/11 + w/(10 + m))
+        # (W 0.5: m >= 4; W 0.25: m >= 7); 'mlock' keeps rank 1 on the locked lists
+        n4 = sum(1 for mm in mids if lib[mm] < 0.825 and 2 <= len(lists[mm]) <= 25
+                 and 1 / 12 + wd / 11 > 1 / 11 + wd / (10 + len(lists[mm])))
         r1 = st["r1_changed"]
-        assert r1["free"] == n4 and 0 < r1["mlock"] < r1["free"], (r1, n4)
+        assert r1["free"] == n4 > 0 and 0 < r1["mlock"] < r1["free"], (r1, n4)
         for name, state, t0, score in (("no_export", None, time.time(), dreams),
                                        ("session_guard", fork, 0.0, dreams),
                                        ("dreams_error", fork, time.time(), lambda *x: 1 / 0)):
@@ -781,9 +863,12 @@ def smoke(arm: str, tmp: Path) -> dict:
         return rep
     # W 0.5 / 0.5: the base runner-up, first in both families, passes a leader ranked 3rd by DreaMS and 2nd by
     # GLACIER-ft (1/12 + 0.5/11 + 0.5/11 = 0.1742 > 1/11 + 0.5/13 + 0.5/12 = 0.1710); DreaMS alone does not
-    # (0.1288 < 0.1294), so rank 1 changes exactly on the GLACIER-ft lists (free policy)
+    # (0.1288 < 0.1294), so rank 1 changes exactly on the GLACIER-ft lists (free policy); at W 0.25 / 0.25 nowhere
+    flip_cov = 1 / 12 + wd / 11 + wg / 11 > 1 / 11 + wd / 13 + wg / 12
+    flip_unc = 1 / 12 + wd / 11 > 1 / 11 + wd / 13
+    n_exp = sum((flip_cov if mm in covered else flip_unc) for mm in mids if lib[mm] < 0.825)
     r1_free = st["r1_changed"]["free"]
-    assert r1_free == n_cov, (r1_free, n_cov)
+    assert r1_free == n_exp, (r1_free, n_exp)
     # GLACIER-ft failing in the rerun: the family drops, every list = the DreaMS-only output
     d = tmp / "glft_error"
     setup(d)

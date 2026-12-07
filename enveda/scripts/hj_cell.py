@@ -31,7 +31,12 @@
 # models, under its own deadline (HJ_EXT_BUDGET_S, never past HJ_SESSION_END_S). Families in HJ_OPTIONAL_FAMILIES
 # have no cover floor: a scorer that is missing, raises or runs out of time in the scoring rerun only drops its
 # models, so each list falls back to the other families (DreaMS-only); in the commit run it raises (exercise).
-# Groups: 'lib' (library_max >= HJ_LIB_TAU) never touched; every other list (weak included) follows the policy.
+# Union lock (HJ_MLOCK_V109, default off): 'mlock' also keeps rank 1 where the fork's v10 AND v9 both score the
+# list's rank 1 highest among its candidates (ties to the earlier position; a scorer with < 2 scored candidates does
+# not agree); the quantile is unchanged (still over every eligible list's margin).
+# Groups: 'lib' (library_max >= HJ_LIB_TAU) never touched, unless HJ_LIB_TAIL (default off): then a library list of
+# 2-25 entries keeps its rank 1 and gets ranks 2..n by s (every policy; scored with the other lists, outside the
+# cover, margin and quantile computations); every other list (weak included) follows the policy.
 # Fail-closed: any exception, missing model or spectra, budget or session guard keeps submission.csv byte for byte.
 # The commit run (12 smoke lists, all library hits) lifts the library guard when HJ_COMMIT_EXERCISE so the whole
 # path runs, and raises on any failure; the scoring rerun never raises and never exercises.
@@ -64,6 +69,8 @@ HJ_DEFAULTS = {
     'HJ_EXT_MODELS': {'gf0': ('glft', 'gl_ft0'), 'gf1': ('glft', 'gl_ft')},
     'HJ_OPTIONAL_FAMILIES': ('glft',),
     'HJ_EXT_BUDGET_S': 1500.0,
+    'HJ_LIB_TAIL': False,
+    'HJ_MLOCK_V109': False,
 }
 _HJ_FORK_KEYS = {'v10': '_v10_out', 'v9': '_v9_out', 'cp': '_cp_out', 'v11': '_v11_out', 'ice': '_ice_out',
                  'gl': '_gl_out'}
@@ -176,6 +183,17 @@ def _hj_fork_margin(cands, mid, fork_scores):
         if z[0] is not None and z[1] is not None:
             gaps.append(z[0] - z[1])
     return sum(gaps) / len(gaps) if gaps else 0.0
+
+
+def _hj_v109_agree(cands, mid, fork_scores):
+    """True when the fork's v10 and v9 both score the list's rank 1 highest (ties: the earlier position); a scorer
+    with fewer than 2 scored candidates does not agree. Shared with scripts/eval_stack_hj.py."""
+    for nm in ('v10', 'v9'):
+        d = ((fork_scores or {}).get(nm) or {}).get(mid) or {}
+        v = [(x, -i) for i, c in enumerate(cands) if (x := _hj_num(d.get(c))) is not None]
+        if len(v) < 2 or max(v)[1] != 0:
+            return False
+    return True
 
 
 def _hj_quantile(vals, q):
@@ -718,16 +736,21 @@ def _hj_apply(cfg, work, is_rerun, lib_extra, nb_t0, test_path, st, fork_state=N
     lists = {mid: cands for mid, _, cands, _, go in rows if go}
     st['n_eligible'] = len(lists)
     st['n_lib'] = sum(1 for r in rows if r[3] == 'lib')
+    tail = {}
+    if bool(cfg.get('HJ_LIB_TAIL')) and not exercise:   # the commit's exercise already covers the library lists
+        tail = {mid: cands for mid, _, cands, grp, go in rows if grp == 'lib' and not go and 2 <= len(cands) <= 25}
+        st['lib_tail'] = {'lists': len(tail)}
     if not lists:
         st['status'] = 'applied: no eligible list (file kept)'
         st['sha_after'] = st['sha_before']
         return
-    scores = _hj_score(lists, test_path, cfg, deadline, work, st)
+    to_score = dict(lists, **tail) if tail else lists
+    scores = _hj_score(to_score, test_path, cfg, deadline, work, st)
     ext_m = cfg.get('HJ_EXT_MODELS') or {}
     ext_keys = sorted({str(nm) for _, names in cfg['HJ_FAMILIES'] for nm in names if str(nm) in ext_m})
     if ext_keys:
         scores = dict(scores)
-        scores.update(_hj_score_ext(ext_keys, lists, test_path, cfg, deadline, work, st, ext_scorers, nb_t0,
+        scores.update(_hj_score_ext(ext_keys, to_score, test_path, cfg, deadline, work, st, ext_scorers, nb_t0,
                                     is_rerun))
     try:
         with open(_hj_os.path.join(work, 'hj_scores.json'), 'w') as fh:
@@ -744,8 +767,9 @@ def _hj_apply(cfg, work, is_rerun, lib_extra, nb_t0, test_path, st, fork_state=N
     k, w_base = float(cfg['HJ_K']), float(cfg['HJ_W_BASE'])
     new = {nm: [] for nm in pols}
     touched = {nm: set() for nm in pols}
-    cnt, moves, n_locked = {}, [], 0
+    cnt, moves, n_locked, n_v109 = {}, [], 0, 0
     margins = {}
+    v109 = bool(cfg.get('HJ_MLOCK_V109'))
     if 'mlock' in pols:
         margins = {m: _hj_fork_margin(c, m, fork_scores) for m, c in lists.items()}
         if q_lock is not None:
@@ -759,6 +783,16 @@ def _hj_apply(cfg, work, is_rerun, lib_extra, nb_t0, test_path, st, fork_state=N
         cnt[key] = cnt.get(key, 0) + 1
 
     for j, (mid, raw, cands, grp, go) in enumerate(rows):
+        if mid in tail:   # HJ_LIB_TAIL: rank 1 kept, ranks 2..n by s, whatever the policy
+            free, _, _ = _hj_list(cands, mid, scores, fams, fam_w, k, w_base)
+            out = [cands[0]] + [t for t in free if t != cands[0]]
+            if out != cands:
+                bump('lib_tail_reordered')
+                for nm in pols:
+                    touched[nm].add(j)
+            for nm in pols:
+                new[nm].append(';'.join(out) if out != cands else raw)
+            continue
         if not go or mid not in lists:
             for nm in pols:
                 new[nm].append(raw)
@@ -767,6 +801,9 @@ def _hj_apply(cfg, work, is_rerun, lib_extra, nb_t0, test_path, st, fork_state=N
         outs = {'free': free, 'agree': agree}
         if 'mlock' in pols:
             locked = margins[mid] >= thr
+            if not locked and v109 and _hj_v109_agree(cands, mid, fork_scores):
+                locked = True
+                n_v109 += 1
             n_locked += locked
             outs['mlock'] = [cands[0]] + [t for t in free if t != cands[0]] if locked else free
         bump(f'active{info["active"]}')
@@ -792,6 +829,10 @@ def _hj_apply(cfg, work, is_rerun, lib_extra, nb_t0, test_path, st, fork_state=N
     st['reordered'] = {nm: cnt.get(f'reordered_{nm}', 0) for nm in pols}
     if 'mlock' in pols:
         st['mlock']['locked'] = n_locked
+        if v109:
+            st['mlock']['v109_only'] = n_v109
+    if tail:
+        st['lib_tail']['reordered'] = cnt.get('lib_tail_reordered', 0)
     st['r1_from_pos'] = sorted(m['from_pos'] for m in moves)
     st['leader_moves'] = moves[:60]
     if not touched[mode]:

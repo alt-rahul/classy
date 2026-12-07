@@ -350,3 +350,67 @@ def test_driver_glft_failure_drops_the_family_in_the_rerun_and_raises_in_the_com
         H._hj_run(cfg, work=str(tmp_path), is_rerun=False, test_path=tp,
                   ext_scorers={"glft": _glft_scorer([], lists, {}, RuntimeError("no ckpt"))})
     assert (tmp_path / "submission.csv").read_bytes() == sub.to_csv(index=False).encode()
+
+
+def test_lib_tail_reorders_ranks_2_to_n_of_library_lists_with_rank_1_kept(tmp_path, stubbed):
+    lists = _lists()
+    sub = _setup(tmp_path, lists, {"m3": 0.9})
+    seen = []
+
+    def fn(ls):
+        seen.append(sorted(ls))
+        return _stub_scores(ls, {"m1": 2, "m2": 1, "m3": 2})
+
+    stubbed["fn"] = fn
+    st = H._hj_run({"HJ_MODE": "free"}, work=str(tmp_path), is_rerun=True, test_path=str(tmp_path / "test.parquet"))
+    assert "lib_tail" not in st and seen[-1] == ["m1", "m2"]                 # default off: library list untouched
+    assert pd.read_csv(tmp_path / "submission.csv", dtype=str, keep_default_na=False).smiles[2] == sub.smiles[2]
+    _setup(tmp_path, lists, {"m3": 0.9})
+    st = H._hj_run({"HJ_MODE": "free", "HJ_LIB_TAIL": True}, work=str(tmp_path), is_rerun=True,
+                   test_path=str(tmp_path / "test.parquet"))
+    assert st["status"] == "applied" and st["lib_tail"] == {"lists": 1, "reordered": 1}, st
+    assert seen[-1] == ["m1", "m2", "m3"] and st["n_eligible"] == 2 and st["cover_dreams"] == 1.0
+    out = pd.read_csv(tmp_path / "submission.csv", dtype=str, keep_default_na=False)
+    assert out.smiles[2].split(";") == [lists["m3"][0], lists["m3"][2], lists["m3"][1]]   # rank 1 kept even if free
+    assert out.smiles[0].split(";")[0] == lists["m1"][2] and out.smiles[3] == sub.smiles[3]
+    assert st["r1_changed"]["free"] == 2                                     # m1, m2; never the library list
+    # the commit's exercise already covers library lists: no separate tail
+    _setup(tmp_path, lists, {"m3": 0.9})
+    st = H._hj_run({"HJ_MODE": "free", "HJ_LIB_TAIL": True}, work=str(tmp_path), is_rerun=False,
+                   test_path=str(tmp_path / "test.parquet"))
+    assert st["exercise"] and "lib_tail" not in st and st["n_eligible"] == 3
+
+
+def test_v109_agree_helper():
+    c = ["A", "B", "C"]
+    f = {"v10": {"m": {"A": 1.0, "B": 1.0, "C": 0.0}}, "v9": {"m": {"A": 2.0, "B": 1.0}}}
+    assert H._hj_v109_agree(c, "m", f)                                       # v10 tie: the earlier position
+    assert not H._hj_v109_agree(["B", "A", "C"], "m", f)                     # v9 prefers A
+    assert not H._hj_v109_agree(c, "m", {"v10": f["v10"]})                   # v9 missing: no agreement
+    assert not H._hj_v109_agree(c, "m", {"v10": f["v10"], "v9": {"m": {"A": 2.0}}})   # < 2 scored
+    assert not H._hj_v109_agree(c, "m", None)
+
+
+def test_driver_union_lock_adds_v10_v9_agreement_to_the_quantile_lock(tmp_path, stubbed):
+    lists = _lists()
+    sub = _setup(tmp_path, lists, {"m3": 0.9})
+    stubbed["fn"] = lambda ls: _stub_scores(ls, {"m1": 2, "m2": 1})
+    # m1: large fork margin (quantile-locked); m2: small margin (free under q 0.5) but v10 (tie, earlier wins) and v9
+    # both score its rank 1 highest -> locked by the union only
+    fork = {"_v10_out": {"m1": {s: (10.0 if i == 0 else -float(i)) for i, s in enumerate(lists["m1"])},
+                         "m2": {s: (1.0 if i < 2 else -10.0 * i) for i, s in enumerate(lists["m2"])}},
+            "_v9_out": {"m1": {s: (10.0 if i == 0 else -float(i)) for i, s in enumerate(lists["m1"])},
+                        "m2": {s: (1.01 if i == 0 else 1.0 if i == 1 else -10.0 * i) for i, s in enumerate(lists["m2"])}}}
+    cfg = {"HJ_MODE": "mlock", "HJ_MLOCK_Q": 0.5}
+    st = H._hj_run(cfg, work=str(tmp_path), is_rerun=True, test_path=str(tmp_path / "test.parquet"), fork_state=fork)
+    assert st["mlock"]["locked"] == 1 and "v109_only" not in st["mlock"]
+    assert pd.read_csv(tmp_path / "submission.csv", dtype=str, keep_default_na=False).smiles[1].split(";")[0] == lists["m2"][1]
+    _setup(tmp_path, lists, {"m3": 0.9})
+    st = H._hj_run(dict(cfg, HJ_MLOCK_V109=True), work=str(tmp_path), is_rerun=True,
+                   test_path=str(tmp_path / "test.parquet"), fork_state=fork)
+    assert st["status"] == "applied" and st["mlock"]["locked"] == 2 and st["mlock"]["v109_only"] == 1, st
+    out = pd.read_csv(tmp_path / "submission.csv", dtype=str, keep_default_na=False)
+    assert out.smiles[1].split(";")[0] == lists["m2"][0] and out.smiles[0].split(";")[0] == lists["m1"][0]
+    assert st["r1_changed"]["mlock"] == 0 and st["r1_changed"]["free"] == 2
+    for a, b in zip(sub.smiles, out.smiles):
+        assert sorted(a.split(";")) == sorted(b.split(";"))

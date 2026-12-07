@@ -34,6 +34,11 @@ kernels.
   (section 5.2): swap-b + DreaMS +0.0432 [+0.0309, +0.0563] vs the fork (+26 / -2), +0.0338 [+0.0230, +0.0452] over
   swap-b alone, but only +0.0013 [-0.0042, +0.0071] over the pushed swap-dreams: the two levers mostly re-lead the
   same lists (13 of swap-b's 22 swaps are lists DreaMS alone also re-leads).
+- SWAP-LAST (section 4.6 / 5.3; replaces swapb-dreams for 12-09): swap a, DreaMS + LIB-TAIL, then the swap-b cell
+  last. `casmi26-0527-dreams-swapb-last` (+ `fix-` with swap_fix_1234): bank +0.0119 [+0.0050, +0.0200] over
+  swap-dreams, rank 1 +6 / -0, npq +0.032. Final-2 hedge `casmi26-0527-[fix-]dreams-swapb-last-lo` (DreaMS W 0.25,
+  union lock): -0.0038 [-0.0113, +0.0041] vs swap-dreams, 0 rank-1 losses vs the fork. Built, smoke-tested, not
+  pushed; primary-4 versions built, to push only if primary 4 passes and wins its tiebreak.
 
 ## 1. Step 1: labelled evidence
 
@@ -163,6 +168,12 @@ licences), with the usual caveat that the weights are someone else's until we re
   DreaMS-only (`hj_audit.json` `ext` says why); in the commit run it raises. Families without gf* keys never call it.
 - Outputs: `submission_pre_hj.csv`, `submission_hj_{free,agree[,mlock]}.csv`, `hj_scores.json`, `hj_audit.json`
   (rank-1 changes per policy, their base positions, coverage, locked count, timings).
+- Options added 12-07 late (both default off, so every earlier arm is unchanged): `HJ_LIB_TAIL` (library lists of
+  2-25 entries are scored with the others and get ranks 2..n by s, rank 1 kept under every policy; outside the
+  cover, margin and quantile computations; not in the commit's exercise, which covers them already; audit
+  `lib_tail`) and `HJ_MLOCK_V109` (union lock: 'mlock' also keeps rank 1 where the fork's v10 and v9 both score it
+  highest, `_hj_v109_agree`, ties to the earlier position; the quantile is still over every eligible margin; audit
+  `mlock.v109_only`).
 - Mount safety: the fork's one broad `final_model.pt` search (`_seed_folders`, cell 9) also matches the DreaMS-GINE
   directories (they hold `config_used.json`), but it ranks `casmi26-scorer-train-v80` first and the fork mounts it,
   so its choice is unchanged; every other lookup is path-qualified or hash-pinned. The check compares
@@ -302,6 +313,51 @@ Commands (main pushes; GPU lease, slot wait, 300 s polling):
 (--local-score = bank v1 MRR@25 of the stack, 0.6460 vs the fork's 0.6028; the fix bundle cannot be replayed on the
 bank, hence n/a.)
 
+### 4.6 SWAP-LAST, LIB-TAIL and the low-dose final 2 (docs/FABLE_NEXT_1207.md levers 2, 3, 4d; built and smoke-tested, NOT pushed)
+
+SWAP-LAST = swap arm a (the casmi26-0527-swap cell, unchanged, so `_C2_E160_STATE` and our quantile are as in
+swap-dreams), then our cell, then the swap-b cell (`make_swap.swap_cell_source('b6')`: arm a re-run cap 15 + arm b
+6-of-6 cap 10, byte-identical to the cell pushed in casmi26-0527-swap-b, id `w2-swapb-last`) as the last
+list-changing cell, then the proof cell. The second swap cell reads submission.csv after our cell and the same
+e160 export; it only overwrites the first pass's `submission_pre_c2probe.csv` backup (read by no later cell) and
+writes its own `c2ab_real_audit.json`; its 8.80 h / 8.90 h guards are kept. Bases are rebuilt and checked cell
+for cell against the pushed casmi26-0527-swap / casmi26-0527-swap-fix notebooks.
+
+| arm (`--arm`) | slug | base | our cell | cells (tail) |
+|---|---|---|---|---|
+| dreams-swapb-last | `casmi26-0527-dreams-swapb-last` | swap | DreaMS W 0.5, mlock q 0.5, LIB-TAIL | c2-swap, w2-hjrrf, w2-swapb-last, proof (43) |
+| fix-dreams-swapb-last | `casmi26-0527-fix-dreams-swapb-last` | swap-fix (W10 swap_fix_1234) | the same | c2-swap, w10-dedup, w2-hjrrf, w2-swapb-last, proof (45) |
+| dreams-swapb-last-lo (final 2) | `casmi26-0527-dreams-swapb-last-lo` | swap | DreaMS W 0.25, union lock, LIB-TAIL | as dreams-swapb-last |
+| fix-dreams-swapb-last-lo (final 2) | `casmi26-0527-fix-dreams-swapb-last-lo` | swap-fix | the same | as fix-dreams-swapb-last |
+| dreams-glft-swapb-last (only if primary 4 passes and wins) | `casmi26-0527-dreams-glft-swapb-last` | swap | primary 4 + LIB-TAIL | c2-swap, w1-glft-scorer, w2-hjrrf, w2-swapb-last, proof (44) |
+| fix-dreams-glft-swapb-last (same condition) | `casmi26-0527-fix-dreams-glft-swapb-last` | swap-fix | primary 4 + LIB-TAIL | (46) |
+| fix-dreams-glft-swapb-last-lo (same condition) | `casmi26-0527-fix-dreams-glft-swapb-last-lo` | swap-fix | DreaMS 0.25 + GLACIER-ft 0.25, union lock, LIB-TAIL | (46) |
+
+Mounts: the DreaMS-only arms the four hukumjailer kernels (as swap-dreams); the glft arms DreaMS fold 0 / 1 + the
+two GLACIER-ft kernels. Push bodies dry-built: private, GPU T4, internet off. Smoke (`smoke --arm ARM`,
+`tests/test_make_hjrrf.py`): the post cell sits between ours and the proof cell and equals the swap-b cell (not
+run: sanpier's code); our cell's commit, rerun and fail-closed paths pass; LIB-TAIL reorders the 5 library lists
+with rank 1 kept; the union lock adds 5 lists in the '-lo' smoke. Per fable, SWAP-LAST replaces swapb-dreams in
+the 12-09 plan (do not spend a slot on both orders).
+
+Commands (main pushes; GPU lease, slot wait, 300 s polling):
+
+    python scripts/make_hjrrf.py notebook --arm dreams-swapb-last && python scripts/make_hjrrf.py smoke --arm dreams-swapb-last
+    python scripts/make_hjrrf.py push --arm dreams-swapb-last --wait --fetch --poll-s 300
+    python scripts/kaggle_submit.py --kernel casmi26-0527-dreams-swapb-last --version 1 \
+        --config swap_dreams_w05_mlock50_libtail_swapblast --local-score 0.6567 --message "swap a, DreaMS W0.5 mlock q0.5 + LIB-TAIL, swap-b last"
+    python scripts/make_hjrrf.py push --arm fix-dreams-swapb-last --wait --fetch --poll-s 300
+    python scripts/kaggle_submit.py --kernel casmi26-0527-fix-dreams-swapb-last --version 1 \
+        --config swap_fix_1234_dreams_w05_mlock50_libtail_swapblast --local-score n/a --message "swap a + fix 1-4, DreaMS + LIB-TAIL, swap-b last"
+    python scripts/make_hjrrf.py push --arm fix-dreams-swapb-last-lo --wait --fetch --poll-s 300   # or dreams-swapb-last-lo
+    python scripts/kaggle_submit.py --kernel casmi26-0527-fix-dreams-swapb-last-lo --version 1 \
+        --config swap_fix_1234_dreams_w025_union_libtail_swapblast --local-score n/a --message "final 2: low dose, union lock"
+    # dreams-swapb-last-lo: --config swap_dreams_w025_union_libtail_swapblast --local-score 0.6410
+    # if primary 4 passes and wins: --arm dreams-glft-swapb-last / fix-dreams-glft-swapb-last / fix-dreams-glft-swapb-last-lo,
+    #   configs swap[_fix_1234]_dreams_glft_w05_mlock50_libtail_swapblast and swap_fix_1234_dreams_glft_w025_union_libtail_swapblast
+
+(--local-score = bank v1 MRR@25 of the stack, fork 0.6028; fix arms cannot be replayed on the bank.)
+
 ## 5. Bank v1 verdict (12-07, `casmi26-0527-bank-v1`, 400 molecules, 347 eligible lists; npq n 100, np 15)
 
 Scores: `w2-hjbank-cpu` v1 (CPU, 15 min): 9,846 SMILES, dg0 / dg1 / fw0 / fw1 on all 400 lists, no error
@@ -376,3 +432,32 @@ gains, so the stack adds about one rank-1 truth. DreaMS never undoes a swap (0 r
 lock because their new leader has a unanimous margin. The stack is safe (no list where the swap helped is lost) but
 on this bank it is not separable from swap-dreams; any difference on the board will come from the lists the bank
 does not resemble.
+
+### 5.3 SWAP-LAST, LIB-TAIL and the union lock on bank v1 (verified with `scripts/eval_stack_hj.py`)
+
+Same command as 5.2 plus `--ext glst=data/processed/glft/glbank_gl_stock.parquet` (the LIB-TAIL control);
+`notes.variants`. Reference = swap a15 + DreaMS W 0.5 mlock q 0.5 (= casmi26-0527-swap-dreams); paired, 90% CI.
+Every number of docs/FABLE_NEXT_1207.md sections 2 and 3 reproduces.
+
+| arm | vs swap-dreams | rank 1 +/- | npq | vs fork (rank 1) | post-pass fires (revert / re-swap / new) |
+|---|---|---|---|---|---|
+| built order: swap-b, then DreaMS (swapb-dreams) | +0.0013 [-0.0042, +0.0071] | +3 / -2 | +0.0033 [-0.0100, +0.0200] | +0.0432 (+26 / -2) | |
+| SWAP-LAST, b6 alone (cap 10) | +0.0064 [+0.0008, +0.0130] | +4 / -0 | +0.0163 [+0.0000, +0.0333] | +0.0483 (+28 / -1) | 10 (1 / 0 / 9) |
+| SWAP-LAST, swap-b cell (a re-run + b6 cap 10) | +0.0097 [+0.0031, +0.0175] | +6 / -0 | +0.0297 [+0.0067, +0.0543] | +0.0517 (+30 / -1) | 12 (1 / 2 / 9) |
+| same, b6 cap 15 (dose check) | +0.0093 [+0.0021, +0.0174] | +7 / -1 | +0.0230 [-0.0017, +0.0497] | +0.0512 (+31 / -2) | 17 |
+| LIB-TAIL alone (53 library lists) | +0.0022 [+0.0007, +0.0040] | 0 / 0 | +0.0023 [-0.0003, +0.0053] | +0.0442 | |
+| LIB-TAIL control (stock GL in the tail) | +0.0008 [-0.0006, +0.0024] | 0 / 0 | +0.0008 | +0.0428 | |
+| **dreams-swapb-last** (swap-b cell last + LIB-TAIL) | **+0.0119 [+0.0050, +0.0200]** | **+6 / -0** | +0.0320 [+0.0093, +0.0573] | +0.0539 (+30 / -1) | 12 (1 / 2 / 9) |
+| W 0.5 union lock (no post pass) | +0.0013 [+0.0000, +0.0037] | +1 / -0 | +0.0050 [+0.0000, +0.0150] | +0.0432 (+24 / -0) | |
+| W 0.25 union lock | -0.0131 [-0.0198, -0.0067] | +1 / -7 | -0.0122 [-0.0298, +0.0033] | +0.0288 (+17 / -0) | |
+| **dreams-swapb-last-lo** (W 0.25 union + LIB-TAIL + swap-b cell last) | -0.0038 [-0.0113, +0.0041] | +4 / -5 | +0.0013 [-0.0185, +0.0218] | +0.0382 (+22 / -0) | 10 (0 / 0 / 10) |
+
+- Union lock on the fork's own lists vs the fork (fable 4a: W 0.5 +0.0407, +22 / -0; W 0.25 +0.026, +15 / -0):
+  ours W 0.5 +0.0432 [+0.0320, +0.0546], +24 / -0, 210 of 347 locked; W 0.25 +0.0272 [+0.0186, +0.0364], +16 / -0.
+- SWAP-LAST: the post pass spends its cap on lists DreaMS left alone (9 of 12) and never loses a rank-1 truth at
+  cap 10; at cap 15 the first loss appears, so cap 10 stays. Every post fire on the bank lies in v109_none.
+- The W 0.5 union lock removes swap-dreams' only rank-1 loss (+0.0013, +1 / -0); it could ride on final 1 too.
+- The low-dose stack keeps 0 rank-1 losses against the fork (+22 / -0) but sits -0.0038 below swap-dreams on the
+  bank: the hedge costs about a third of DreaMS's bank gain, recovered in part by SWAP-LAST.
+- Not replayed: W10's fix bundle; the primary-4 versions (`variants_glft` appears once W1's gf0 / gf1 files are
+  passed with --ext).

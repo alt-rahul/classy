@@ -70,3 +70,34 @@ def test_swapb_stack_arms_order_and_smoke(tmp_path, monkeypatch, arm):
     rep = mh.smoke(arm, tmp_path / "smoke")
     assert rep["rerun"]["status"] == "applied" and rep["rerun"]["mlock"]["q"] == 0.5
     assert rep["no_export"].startswith("kept") and rep["dreams_error"].startswith("kept")
+
+
+@pytest.mark.skipif(not (ROOT / "dist" / "kaggle" / "rrf" / "fork.ipynb").is_file(), reason="fork notebook not cached")
+@pytest.mark.parametrize("arm", ["dreams-swapb-last", "fix-dreams-swapb-last", "dreams-swapb-last-lo",
+                                 "fix-dreams-glft-swapb-last-lo"])
+def test_swap_last_arms_order_settings_and_smoke(tmp_path, monkeypatch, arm):
+    """SWAP-LAST (docs/FABLE_NEXT_1207.md): swap arm a (+ W10's dedup), our cell with LIB-TAIL (+ the union lock and
+    W 0.25 for '-lo'), then the swap-b cell byte-identical to casmi26-0527-swap-b's, the proof cell last."""
+    import make_hjrrf as mh
+    monkeypatch.setattr(mh, "OUT_DIR", tmp_path / "out")
+    a = mh.ARMS[arm]
+    nb = mh.build(arm)
+    m = nb["metadata"]["hjrrf"]
+    ids = [c.get("id") for c in nb["cells"]]
+    fixed = a["base"] == "swap-fix"
+    tail = (["c2-swap"] + (["w10-dedup"] if fixed else []) + ([mh.GLFT_CELL_ID] if a.get("glft") else [])
+            + [mh.CELL_ID, mh.POST_SWAP_CELL_ID])
+    assert ids[-len(tail) - 1:-1] == tail and ids.count("c2-swap") == 1
+    assert m["post_swap_cell_index"] == m["cell_index"] + 1 == len(ids) - 2
+    assert "".join(nb["cells"][-2]["source"]) == mh.ms.swap_cell_source("b6")
+    assert "000-v66ag-proof.json" in "".join(nb["cells"][-1]["source"])
+    first = "".join(nb["cells"][ids.index("c2-swap")]["source"])
+    assert "C2_ARM = 'a'\n" in first and "C2_B_AGREE" not in first                   # pass 1: arm a only
+    s = m["settings"]
+    lo = arm.endswith("-lo")
+    assert s["HJ_LIB_TAIL"] is True and s["HJ_MLOCK_V109"] is lo and s["HJ_MLOCK_Q"] == 0.5
+    w = 0.25 if lo else 0.5
+    assert s["HJ_W"] == ({"dreams": w, "glft": w} if a.get("glft") else {"dreams": w})
+    rep = mh.smoke(arm, tmp_path / "smoke")
+    assert rep["rerun"]["status"] == "applied" and rep["rerun"]["lib_tail"]["lists"] == 5
+    assert ("v109_only" in rep["rerun"]["mlock"]) is lo

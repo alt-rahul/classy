@@ -57,16 +57,98 @@ def swap_lists(B, lists: dict, spec) -> tuple[dict, dict, dict]:
     return out, fired, st
 
 
-def dreams_lists(B, S: dict, lists: dict, w: float = DREAMS_W, q: float = DREAMS_Q) -> tuple[dict, dict]:
+def dreams_lists(B, S: dict, lists: dict, w: float = DREAMS_W, q: float = DREAMS_Q, union: bool = False,
+                 lib_tail: bool = False, fams=None, tail_fams=None) -> tuple[dict, dict]:
     """The DreaMS cell on ``lists`` (its final input): eligible = library_max < 0.825 and 2-25 entries; fused with
-    DreaMS at W ``w``; rank 1 kept where the fork margin on THESE lists >= their q-quantile."""
+    ``fams`` (default DreaMS) at W ``w`` each; rank 1 kept where the fork margin on THESE lists >= their q-quantile,
+    or (``union``, HJ_MLOCK_V109) where v10 and v9 both score rank 1 highest (hj_cell._hj_v109_agree). ``lib_tail``
+    (HJ_LIB_TAIL): library lists of 2-25 entries keep rank 1 and get ranks 2..n by the fusion (``tail_fams``, default
+    ``fams``: a control family can be swapped in there)."""
+    fams = tuple(fams or (eh.FAMS[0],))
     elig = {m for m, L in lists.items() if B.lm.get(m, 0.0) < eh.LIB_TAU and 2 <= len(L) <= 25}
-    fz = eh.fuse_all(lists, elig, S, B.key, fams=(eh.FAMS[0],), w=(w,))
+    fz = eh.fuse_all(lists, elig, S, B.key, fams=fams, w=(w,) * len(fams))
     mg = {m: eh.fork_margin(lists[m], m, B.scores) for m in elig}
     thr = eh.H._hj_quantile(mg.values(), q)
     thr = float("inf") if thr is None else thr
-    out = eh.arm_lists(lists, fz, lambda m, v: v[2] if mg[m] >= thr else v[0])
-    return out, {"thr": thr, "locked": {m for m in elig if mg[m] >= thr}, "eligible": elig, "margins": mg}
+    lock = {m for m in elig if mg[m] >= thr}
+    v109 = {m for m in elig if union and m not in lock and eh.H._hj_v109_agree(lists[m], m, B.scores)}
+    out = eh.arm_lists(lists, fz, lambda m, v: v[2] if m in lock or m in v109 else v[0])
+    tail = set()
+    if lib_tail:
+        tail = {m for m, L in lists.items() if B.lm.get(m, 0.0) >= eh.LIB_TAU and 2 <= len(L) <= 25}
+        tf = tuple(tail_fams or fams)
+        for m, v in eh.fuse_all(lists, tail, S, B.key, fams=tf, w=(w,) * len(tf)).items():
+            out[m] = v[2]
+        assert all(out[m][0] == lists[m][0] for m in tail)
+    return out, {"thr": thr, "locked": lock | v109, "v109_only": v109, "eligible": elig, "margins": mg, "tail": tail}
+
+
+POST = {"b6": (("b", 10, True),),                              # the swap-b arm-b gate alone, cap 10
+        "ab6": (("a", 15, False), ("b", 10, True)),             # the swap-b cell as built (arm a re-run + b6 cap 10)
+        "ab6_cap15": (("a", 15, False), ("b", 15, True))}       # dose check: b6 cap 15
+
+
+def _kinds(B, pre: dict, mid_lists: dict, post: dict, fired: dict) -> dict:
+    """Post-pass fires by what they do to the RRF's leader: 'revert' (back to the pre-RRF leader), 're-swap' (the
+    RRF had changed the leader, the pass picks another), 'new' (the RRF kept the leader)."""
+    c = {"revert": 0, "re-swap": 0, "new": 0}
+    for m in fired:
+        if B.key.get(post[m][0]) == B.key.get(pre[m][0]):
+            c["revert"] += 1
+        elif B.key.get(mid_lists[m][0]) != B.key.get(pre[m][0]):
+            c["re-swap"] += 1
+        else:
+            c["new"] += 1
+    return c
+
+
+def variants(B, S: dict, sets: dict, n_boot: int, fams=None) -> dict:
+    """The 12-09 / 12-10 candidates against swap-dreams (swap a15, then the RRF cell; ``fams`` = its families):
+    the built order (swap-b, then RRF), SWAP-LAST (swap a15, RRF, then a post pass: b6 alone, the swap-b cell, or
+    b6 at cap 15), LIB-TAIL, the union lock at W 0.5 / 0.25 and the low-dose final-2 stack."""
+    fork = {m: B.lists[m] for m in B.mids}
+    A0, _, _ = swap_lists(B, fork, SWAPS["swap_a15"])
+    ref, _ = dreams_lists(B, S, A0, fams=fams)
+    rows = {}
+
+    def add(name, L, fired=None, kinds=None, info=None):
+        j = eb.judge(B, L, n_boot)["all"]
+        r = {"vs_ref": eh.paired_vs(B, L, ref, sets, n_boot),
+             "vs_fork": {k: j[k] for k in ("delta", "ci90", "gained", "lost", "r1_changed")}}
+        if fired is not None:
+            r["post_fired"] = len(fired)
+            r["post_kinds"] = kinds
+        if info is not None:
+            r["locked"], r["v109_only"], r["tail"] = len(info["locked"]), len(info["v109_only"]), len(info["tail"])
+        rows[name] = r
+
+    Xb, _, _ = swap_lists(B, fork, SWAPS["swap_b6"])
+    add("built order: swap-b, then RRF (swapb-dreams)", dreams_lists(B, S, Xb, fams=fams)[0])
+    for k, spec in POST.items():
+        P, f, _ = swap_lists(B, ref, spec)
+        add(f"swap-last {k}", P, f, _kinds(B, A0, ref, P, f))
+    Dt, it = dreams_lists(B, S, A0, lib_tail=True, fams=fams)
+    add("lib-tail", Dt, info=it)
+    if "glst" in S:
+        Dc, ic = dreams_lists(B, S, A0, lib_tail=True, fams=fams, tail_fams=(eh.GLST,))
+        add("lib-tail control (stock GL in the tail)", Dc, info=ic)
+    P, f, _ = swap_lists(B, Dt, POST["ab6"])
+    add("swap-last ab6 + lib-tail (dreams-swapb-last)", P, f, _kinds(B, A0, Dt, P, f))
+    for w in (0.5, 0.25):
+        Du, iu = dreams_lists(B, S, A0, w=w, union=True, fams=fams)
+        add(f"W {w} union lock", Du, info=iu)
+    Dl, il = dreams_lists(B, S, A0, w=0.25, union=True, lib_tail=True, fams=fams)
+    add("W 0.25 union + lib-tail", Dl, info=il)
+    P, f, _ = swap_lists(B, Dl, POST["ab6"])
+    add("lo: W 0.25 union + lib-tail + swap-last ab6 (dreams-swapb-last-lo)", P, f, _kinds(B, A0, Dl, P, f))
+    repro = {}
+    for w in (0.5, 0.25):   # on the fork's own lists (no swap) against the fork, as docs/FABLE_NEXT_1207.md 4a
+        Du, iu = dreams_lists(B, S, fork, w=w, union=True, fams=fams)
+        j = eb.judge(B, Du, n_boot)["all"]
+        repro[f"W {w} union, fork lists, vs fork"] = {k: j[k] for k in ("delta", "ci90", "gained", "lost")}
+        repro[f"W {w} union, fork lists, vs fork"]["locked"] = len(iu["locked"])
+    return {"ref": "swap_a15 + RRF (swap-dreams)", "fams": [f for f, _ in (fams or (eh.FAMS[0],))], "rows": rows,
+            "repro_fork_lists": repro}
 
 
 def _top1(B, L, m) -> bool:
@@ -127,9 +209,11 @@ def check_impl(B, d: Path) -> dict:
     return out
 
 
-def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 5000) -> dict:
+def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 5000, ext: dict | None = None) -> dict:
     B = eb.load_bank(bank_dir, bank)
     S = eh.load_scores(scores_path)
+    for name, path in (ext or {}).items():
+        eh.add_ext(S, name, Path(path))
     fork = {m: B.lists[m] for m in B.mids}
     sets = dict(eh.np_strata(B), **eh.v109_strata(B))
     sets = {k: v for k, v in sets.items() if k in SETS}
@@ -156,6 +240,10 @@ def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 500
     for name, XD in stacked.items():   # each stack minus the pushed swap-dreams arm (swap a15 + DreaMS)
         if name != "swap_a15":
             notes["bases"][name]["stack_minus_swap_a15_dreams"] = eh.paired_vs(B, XD, stacked["swap_a15"], sets, n_boot)
+    notes["variants"] = variants(B, S, sets, n_boot)
+    gf = eh.glft_family(S)
+    if gf is not None:   # primary 4's families (--ext gf0 / gf1): the same candidates on its lists
+        notes["variants_glft"] = variants(B, S, sets, n_boot, fams=(eh.FAMS[0], gf))
     return {"bank_dir": str(bank_dir), "scores": str(scores_path), "notes": notes, "arms": res}
 
 
@@ -199,6 +287,23 @@ def markdown(rep: dict) -> str:
                    f"{o['fired_swap_kept']} / {o['fired_reverted_to_fork_leader']} / {o['fired_new_leader_by_dreams']} | "
                    f"{t['fork']}, {t['swap']}, {t['dreams']}, {t['stack']} | {o['lock_flips_unfired']} | "
                    f"{o['thr_fork_lists']} / {o['thr_post_swap']} |")
+    for key in ("variants", "variants_glft"):
+        V = N.get(key)
+        if not V:
+            continue
+        out += ["", f"Candidates vs {V['ref']} (families {', '.join(V['fams'])}):", "",
+                ("| arm | vs swap-dreams (90% CI) | rank 1 +/- | npq | vs fork | post-pass fires (revert / re-swap / "
+                 "new) | locked (v109 only), tail |"), "|---|---|---|---|---|---|---|"]
+        for n_, r in V["rows"].items():
+            a, q, f = r["vs_ref"]["all"], r["vs_ref"].get("npq") or {}, r["vs_fork"]
+            pf = (f"{r['post_fired']} ({r['post_kinds']['revert']} / {r['post_kinds']['re-swap']} / "
+                  f"{r['post_kinds']['new']})") if "post_fired" in r else "-"
+            lk = f"{r['locked']} ({r['v109_only']}), {r['tail']}" if "locked" in r else "-"
+            out.append(f"| {n_} | {_ci(a, 'diff')} | +{a['arm_only_top1']} / -{a['ctl_only_top1']} | "
+                       f"{_ci(q, 'diff')} | {f['delta']:+.4f} (+{f['gained']} / -{f['lost']}) | {pf} | {lk} |")
+        for n_, r in V["repro_fork_lists"].items():
+            out.append(f"- {n_}: {r['delta']:+.4f} [{r['ci90'][0]:+.4f}, {r['ci90'][1]:+.4f}], +{r['gained']} / "
+                       f"-{r['lost']}, locked {r['locked']}")
     return "\n".join(out) + "\n"
 
 
@@ -210,8 +315,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--boot", type=int, default=5000)
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--md", type=Path, default=None)
+    ap.add_argument("--ext", action="append", default=[],
+                    help="NAME=PATH (eval_bank_hj --ext): glst = stock GLACIER (the LIB-TAIL control), gf0 / gf1 = "
+                         "GLACIER-ft folds (adds the primary-4 versions of the variants)")
     a = ap.parse_args(argv)
-    rep = run(a.bank_dir, a.scores, a.bank, a.boot)
+    ext = {}
+    for e in a.ext:
+        k, _, v = e.partition("=")
+        if not k or not v:
+            ap.error(f"--ext {e!r}: NAME=PATH")
+        ext[k] = v
+    rep = run(a.bank_dir, a.scores, a.bank, a.boot, ext)
     out = a.out or (a.bank_dir / "bank_stack_hj.json")
     out.write_text(json.dumps(rep, indent=1))
     md = markdown(rep)
