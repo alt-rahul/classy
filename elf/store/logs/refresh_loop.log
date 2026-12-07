@@ -244,3 +244,21 @@ notebooks: 100 listed (100 most recently run + top 40 by score), 35 checked, 29 
 scanned 47 program files (46599 programs) in 46 s; store after 125065 (public gain 3)
 saved
 ledger: 3 public-best updates; our lead over the public: 0 instructions
+2026-12-07T08:12:14Z refresh
+store before 125065; datasets: 168 found by 4 searches, 71 openly licensed Santa 2026 candidates (skipped: 37 license, 8 skip-list, 52 unrelated)
+  viktorbarbarich/santa-2026-best-programs-explained [CC0: Public Domain] best_programs.csv: improves 1 puzzles by 1
+  viktorbarbarich/santa-2026-best-programs-explained v66 [CC0: Public Domain]: 1 program files, 1000 programs; improves 1 puzzles by 1
+  viktorbarbarich/santa-2026-value-graph-lns-programs v100 [CC0: Public Domain]: 2 program files, 2000 programs; improves 0 puzzles by 0
+  johntaylorai/santa-2026-gpu-io v62 [CC0: Public Domain]: 4 program files, 4597 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v25 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  mahdiseddigh/santa-2026-leaderboard-history v159 [CC0: Public Domain]: 0 program files, 0 programs; improves 0 puzzles by 0
+  alexchilton/santa-2026-rudolph-programs v684 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  sefacicek46/santa-2026-hyperwalk-programs-127988 v43 [Apache 2.0]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  ishankarnick/santa-2026-frontier-programs v1065 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  goodpjw2008/santa-2026-dag-lns-programs v720 [Apache 2.0]: 5 program files, 4002 programs; improves 0 puzzles by 0
+  zhurunda/santa-2026-verified-frontier-programs v31 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  zhurunda/santa-2026-register-wall-audit v14 [CC0: Public Domain]: 2 program files, 2000 programs; improves 0 puzzles by 0
+datasets: 11 downloaded, 60 unchanged since last scan, 0 left for the next run
+  notebook viktorbarbarich/search-animated-in-3blue1brown-style-125-065: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook viktorbarbarich/two-free-points-fit-it-into-48-registers: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-125-065: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0

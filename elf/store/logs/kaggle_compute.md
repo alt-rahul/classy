@@ -470,3 +470,7 @@ Site tpu:
 - 2026-12-07 06:40:06 UTC fresh: 3 puzzles changed since last look (scored_0688,scored_0700,scored_0885); fresh queue now 10
 - 2026-12-07 07:20:53 UTC dataset versioned ograhulrajkumar/elf-compute with store total 125068 (58 files)
 - 2026-12-07 07:40:55 UTC fresh: 3 puzzles changed since last look (scored_0531,scored_0920,scored_0990); fresh queue now 13
+- 2026-12-07 08:10:59 UTC fleet code changed, re-exec
+- 2026-12-07 08:10:59 UTC fleet loop started (pid 16084)
+- 2026-12-07 08:12:17 UTC fleet loop started (pid 217)
+- 2026-12-07 08:12:28 UTC launched local-01 (local, 2 cores, pid 241) [tasks_local]: 48 tasks on 47 puzzles, budget 3.00 h, 0 fresh; arms {"tw_anneal@conv_pure": 2, "tw_anneal@lin": 1, "tw_anneal_s@conv_pure": 15, "tw_anneal_s@lin": 20, "tw_rex@conv_pure": 5, "tw_rex@lin": 3, "tw_spare@conv_pure": 2}
