@@ -46,6 +46,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kaggle_common as kc  # noqa: E402
 
 
+RETRIES_429 = 2   # the waiter sets 0: one call per poll, no 429 retry burst
+
+
 def _retrying_429(fn, what, retries=2):
     """kc._retrying, but an HTTP 429 waits 300 s before the next try (the project's 429 rule, 12-07 storm)."""
     import requests
@@ -57,7 +60,8 @@ def _retrying_429(fn, what, retries=2):
                 raise kc.KaggleError(f"{what}: {type(exc).__name__}: {exc}") from None
             delay = 30.0
         else:
-            if r.status_code not in (429, 500, 502, 503, 504) or attempt == retries:
+            if r.status_code not in (429, 500, 502, 503, 504) or attempt == retries or (
+                    r.status_code == 429 and attempt >= RETRIES_429):
                 return r
             delay = 300.0 if r.status_code == 429 else 30.0
         kc.say(f"  {what}: retry in {delay:.0f} s")
@@ -513,6 +517,8 @@ def push(bank: str, cfg: dict, a: argparse.Namespace) -> int:
 
 
 def wait(own: str, slug: str, a: argparse.Namespace) -> str:
+    global RETRIES_429
+    RETRIES_429 = 0
     t0, last = time.time(), None
     while True:
         try:
