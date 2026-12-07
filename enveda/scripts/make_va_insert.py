@@ -879,13 +879,26 @@ def _cfg(a: argparse.Namespace) -> dict:
     return cfg
 
 
-def build(cfg: dict, model: dict) -> dict:
+def build(cfg: dict, model: dict, commit_mode: str | None = None) -> dict:
+    """The fork's cells unchanged plus our cell. ``commit_mode`` ('fast' or 'smoke') rewrites the one line
+    ``COMMIT_MODE = 'smoke'`` of the fork's configuration cell (the scoring rerun ignores it: the fork sets
+    ``RUN_PIPELINE = IS_RERUN or COMMIT_MODE != 'fast'``); nothing else of the fork changes."""
     nb, _ = fork_notebook()
     out = json.loads(json.dumps(nb))
     for c in out["cells"]:
         if c["cell_type"] == "code":
             c["outputs"], c["execution_count"] = [], None
         c["source"] = _src(c)
+    edited = []
+    if commit_mode is not None:
+        assert commit_mode in ("fast", "smoke"), commit_mode
+        line0 = "COMMIT_MODE = 'smoke'         #"
+        hits = [i for i, c in enumerate(out["cells"]) if c["cell_type"] == "code" and line0 in c["source"]]
+        assert len(hits) == 1 and out["cells"][hits[0]]["source"].count(line0) == 1, hits
+        line1 = f"COMMIT_MODE = '{commit_mode}'".ljust(len(line0) - 1) + "#"
+        if line1 != line0:
+            out["cells"][hits[0]]["source"] = out["cells"][hits[0]]["source"].replace(line0, line1)
+            edited = hits
     cell = _code(cell_source(cfg, model))
     cell["id"] = "va-insert"
     out["cells"].append(cell)
@@ -894,15 +907,22 @@ def build(cfg: dict, model: dict) -> dict:
         c["id"] = c.get("id") or f"c{i:02d}"
     out.setdefault("metadata", {})["va_insert"] = {
         "fork": f"{FORK_OWNER}/{FORK_SLUG}", "fork_code_sha256": code_sha(nb), "fork_cells": len(nb["cells"]),
-        "appended": 1, "edited_fork_cells": [], "git": _git_commit()}
-    assert code_sha({"cells": out["cells"][:len(nb["cells"])]}) == code_sha(nb)
-    assert [_src(c) for c in out["cells"][:len(nb["cells"])]] == [_src(c) for c in nb["cells"]]
+        "appended": 1, "edited_fork_cells": edited, "commit_mode": commit_mode or "fork default (smoke)",
+        "git": _git_commit()}
+    n = len(nb["cells"])
+    same = [_src(a) == _src(b) for a, b in zip(out["cells"][:n], nb["cells"])]
+    assert [i for i, ok in enumerate(same) if not ok] == edited
+    if not edited:
+        assert code_sha({"cells": out["cells"][:n]}) == code_sha(nb)
+    for i in edited:   # exactly one line differs
+        a, b = _src(nb["cells"][i]).splitlines(), _src(out["cells"][i]).splitlines()
+        assert len(a) == len(b) and sum(x != y for x, y in zip(a, b)) == 1
     return out
 
 
 def write(a: argparse.Namespace) -> tuple[Path, dict]:
     cfg = _cfg(a)
-    nb = build(cfg, load_model())
+    nb = build(cfg, load_model(), getattr(a, "commit_mode", None))
     src = _src(nb["cells"][-1])
     for bad in ("/home/", "/root/"):
         if bad in src:
@@ -1040,6 +1060,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--t2", type=float, default=None)
     p.add_argument("--win", default=None, help="window lo,hi in ppm of (M_query - M_cand) / M_cand")
     p.add_argument("--no-exercise", action="store_true", help="commit run: do not force the insert path")
+    p.add_argument("--commit-mode", default=None, choices=("fast", "smoke"),
+                   help="rewrite the fork's COMMIT_MODE line (the scoring rerun runs in full either way)")
     p.add_argument("--retry-gpu-s", type=float, default=0.0)
     p.add_argument("--retry-every-s", type=float, default=300.0)
     p.add_argument("--wait", action="store_true")
