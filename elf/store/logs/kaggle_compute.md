@@ -450,3 +450,10 @@ Site tpu:
 | tw_spareL | lin | 1 | 61.3 | 7.0 | 0.11 | 7 | 44 |
 | all | all | | 398.0 | 43.0 | 0.11 | | |
 
+- 2026-12-07 03:38:02 UTC fresh: 2 puzzles changed since last look (scored_0059,scored_0878); fresh queue now 4
+- 2026-12-07 03:43:02 UTC fleet code changed, re-exec
+- 2026-12-07 03:43:02 UTC fleet loop started (pid 728)
+- 2026-12-07 03:43:45 UTC dataset versioned ograhulrajkumar/elf-compute with store total 125076 (57 files)
+- 2026-12-07 03:43:45 UTC STOP file found, fleet loop exits
+- 2026-12-07 03:46:24 UTC push elf-t01 FAILED: Maximum batch TPU session count of 1 reached.
+- 2026-12-07 03:46:39 UTC fleet loop started (pid 16084)

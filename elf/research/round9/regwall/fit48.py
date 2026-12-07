@@ -8,10 +8,11 @@ Input: a puzzle id and a value set, given as one of
   --values FILE  JSON list of values (recipes are found inside the set)
 The set may be shorter than the store but need more than 48 registers.
 
-It runs the C++ annealer (fit48.cpp; order moves + recipe switches over ALL recipes a op b = v
-inside the set, targets need not stay live) for several seeds/rounds, then (optionally) a CP-SAT
-window repair around the peak (--cpsat). Output: best peak; if it fits, the program is validated with
-common.check and, with --offer, inserted into store/best.json via common.offer + save_store.
+It runs the C++ annealer (fit48.cpp: shift / drag / recipe-switch moves over ALL recipes
+a op b = v inside the set; targets need not stay live) for several seeds/rounds. Output: best peak
+and the number of steps at it; if it fits, the program is validated with common.check and, with
+--offer, inserted into store/best.json via common.offer + save_store. If it does not fit, the next
+step is walk.py (equal-length value exchanges scheduled by the same annealer).
 
 Example:
   nice -n 10 python3 research/round9/regwall/fit48.py scored_0774 --steps set.json --secs 60 --rounds 4
@@ -159,7 +160,21 @@ def load_set(p, a):
     return vals, rec
 
 
-def fit(p, vals, rec, nreg=48, secs=30, rounds=4, seed=1, log=print, sa_args=()):
+def random_topo(sv, order, recipe, seed):
+    rnd = random.Random(seed)
+    have = set(sv)
+    left = list(order)
+    out = []
+    while left:
+        ready = [v for v in left if recipe[v][1] in have and recipe[v][2] in have]
+        v = rnd.choice(ready)
+        out.append(v)
+        have.add(v)
+        left.remove(v)
+    return out
+
+
+def fit(p, vals, rec, nreg=48, secs=30, rounds=4, seed=1, log=print, sa_args=(), random_start=False):
     """Returns (peak, order, recipe) of the best schedule found."""
     build_bin()
     alts = all_recipes(p.sv, vals, p.limit)
@@ -168,6 +183,8 @@ def fit(p, vals, rec, nreg=48, secs=30, rounds=4, seed=1, log=print, sa_args=())
     if miss:
         raise SystemExit('value set misses %d targets' % len(miss))
     order, recipe = initial_recipes(p.sv, vals, alts, rec)
+    if random_start:
+        order = random_topo(p.sv, order, recipe, seed)
     pk0 = peak(p.sv, order, recipe)
     best = ((pk0[0], len(order), pk0[2]), order, recipe)
     log('start: %d values, peak %d at %d steps (given order)' % (len(order), pk0[0], pk0[2]))
@@ -203,13 +220,15 @@ def main():
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--sa', default='', help='extra annealer args: base T0 T1 cycles')
     ap.add_argument('--out', help='write best schedule (steps JSON) here')
+    ap.add_argument('--random-start', action='store_true', help='start from a random topological order')
     ap.add_argument('--offer', action='store_true', help='insert into the store if it fits and is shorter')
     ap.add_argument('--tag', default='regwall')
     a = ap.parse_args()
     P = {q.id: q for q in common.load_puzzles()}
     p = P[a.pid]
     vals, rec = load_set(p, a)
-    pk, order, recipe = fit(p, vals, rec, a.nreg, a.secs, a.rounds, a.seed, sa_args=a.sa.split())
+    pk, order, recipe = fit(p, vals, rec, a.nreg, a.secs, a.rounds, a.seed, sa_args=a.sa.split(),
+                            random_start=a.random_start)
     print('%s: %d instructions, best peak %d (limit %d)' % (p.id, len(order), pk, a.nreg))
     if a.out:
         json.dump({'pid': p.id, 'peak': pk, 'steps': [[v] + list(recipe[v]) for v in order]}, open(a.out, 'w'))

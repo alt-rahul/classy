@@ -36,7 +36,8 @@ def schedule(p, vals, base_order, base_rec, repl, secs, seed):
             rec[v] = (rec[v][0], rec[v][2], rec[v][1])
     pk, o, rc, err = fit48.run_sa(p.sv, set(p.targets) - set(p.sv), order, rec, alts, 48, secs, seed)
     over, npk, E = fit48.run_sa.last
-    return (int(over), round(E, 4), len(o)), pk, o, rc
+    # E is noisy in its low digits (annealer randomness): compare on a coarse grid
+    return (int(over), round(E * 2) / 2, len(o)), pk, o, rc
 
 
 def relevant(p, order, rec, nreg=48):
@@ -64,6 +65,11 @@ def relevant(p, order, rec, nreg=48):
                     if j > i:
                         u = order[j]
                         rel[u] = rel.get(u, 0) + 1
+                        # the other operand of a late reader: exchanging it can give the
+                        # reader a recipe that does not read x
+                        for y in rec[u][1:]:
+                            if y != x and y in readers:
+                                rel[y] = rel.get(y, 0) + 0.5
         if last.get(v, -1) > i:
             alive.add(v)
     return [v for v in sorted(rel, key=lambda x: -rel[x]) if v not in T and v not in set(p.sv)]
@@ -77,7 +83,9 @@ def main():
     ap.add_argument('--seed', type=int, default=1)
     ap.add_argument('--per-w', type=int, default=6, help='max exchanges evaluated per removed value')
     ap.add_argument('--chains', action='store_true', help='also 2-for-2 chain exchanges')
+    ap.add_argument('--scan', type=int, default=40, help='neighbours per step before taking the best one')
     ap.add_argument('--offer', action='store_true')
+    ap.add_argument('--tag', default='regwall:walk', help='store tag, e.g. regwall:<source>')
     ap.add_argument('--out', default=None)
     a = ap.parse_args()
     fit48.build_bin()
@@ -133,7 +141,7 @@ def main():
                 if k2 < ckey:
                     improved = True
                     break
-            if found or improved:
+            if found or improved or nn >= a.scan:
                 break
             if time.time() - t0 > a.hours * 3600:
                 break
@@ -163,7 +171,7 @@ def main():
         if not err and a.offer:
             st = common.load_store()
             old = st[p.id]['len']
-            if common.offer(st, p, prog, 'regwall:walk'):
+            if common.offer(st, p, prog, a.tag):
                 common.save_store(st)
                 print('STORE %s %d -> %d' % (p.id, old, len(prog)), flush=True)
 

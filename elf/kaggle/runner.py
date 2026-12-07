@@ -788,7 +788,7 @@ class TaskRun:
                     self.vars[k] = [v for v in self.vars[k] if len(v) <= len(q)]
                     self.timeline.append([round(time.time() - T_START), k, a, len(q) + g, len(q)])
                     log('GAIN %s %s %d -> %d (base %d)' % (k, a, len(q) + g, len(q), len(self.base[k])))
-                    nt = dict(t, lid=None) if lid else dict(t)   # a lineage that won continues as the best
+                    nt = dict(t, lid=None, nohot=None) if lid else dict(t)   # a lineage that won continues as the best
                     if t.get('hot_e'): nt['e'] = t['hot_e']          # e.g. a fresh build that won is annealed next
                     self.hot.append(nt)
             if lid and good:
@@ -796,7 +796,7 @@ class TaskRun:
                 if len(q) < len(cur):
                     st['lin_gain'] += len(cur) - len(q); st['lin_hits'] += 1
                     self.lin[lid] = q; self.lin_changed.add(lid)
-                    if k not in self.best or len(q) >= len(self.best[k]): self.hot.append(dict(t))
+                    if (k not in self.best or len(q) >= len(self.best[k])) and not t.get('nohot'): self.hot.append(dict(t))
                 elif len(q) == len(cur) and q != cur:
                     self.lin[lid] = q; self.lin_changed.add(lid); st['walks'] += 1
             if t['q'] == 'build' and good and k in self.best:   # near-best fresh builds become new lineages

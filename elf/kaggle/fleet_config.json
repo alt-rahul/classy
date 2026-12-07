@@ -516,6 +516,18 @@
    ],
    "portfolio": [
     {
+     "name": "R",
+     "share": 0.05,
+     "engines": [
+      "tw_live"
+     ],
+     "order": [
+      "replay"
+     ],
+     "replay_tag": "b1",
+     "first": true
+    },
+    {
      "name": "A",
      "share": 0.3,
      "engines": [

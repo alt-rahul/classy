@@ -1,9 +1,9 @@
 {
  "dataset": {
   "slug": "elf-compute",
-  "total": 125078,
-  "engines": "e37833049a36",
-  "at": 1796613778.653601,
+  "total": 125076,
+  "engines": "8cd038d06038",
+  "at": 1796615025.6557312,
   "ref": "ograhulrajkumar/elf-compute"
  },
  "slots": {
@@ -6761,7 +6761,7 @@
   "scored_0056": "cb4016cf3e1e",
   "scored_0057": "def46b1e2ccf",
   "scored_0058": "7ad64eea56ae",
-  "scored_0059": "ef33433c796d",
+  "scored_0059": "d7db200df56d",
   "scored_0060": "af242abedcfa",
   "scored_0061": "f250e99ff43f",
   "scored_0062": "0c70026c5daa",
@@ -7580,7 +7580,7 @@
   "scored_0875": "d51f145138dd",
   "scored_0876": "92c02ebfb2f2",
   "scored_0877": "25a5bd410cc4",
-  "scored_0878": "c5f182aa427d",
+  "scored_0878": "b1530952a293",
   "scored_0879": "03058f694b86",
   "scored_0880": "cd80fc49174f",
   "scored_0881": "645cbed6bdff",
@@ -7706,7 +7706,9 @@
  },
  "fresh": {
   "scored_0238": 1796613734.8686767,
-  "scored_0342": 1796613734.8686767
+  "scored_0342": 1796613734.8686767,
+  "scored_0059": 1796614681.9512792,
+  "scored_0878": 1796614681.9512792
  },
  "kmeta": {
   "casmi-enc-win-0@2026-11-27T18:39:40.04Z": "cpu",
@@ -8751,7 +8753,7 @@
   "tpu": {
    "allowed_h": 20.0,
    "used_h": 0.0,
-   "at": 1796609241.9249072
+   "at": 1796615182.0518978
   }
  }
 }

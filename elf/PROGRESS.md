@@ -67,6 +67,19 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
     control running locally (2 cores, `research/round9/replay/`): 2.5 h triwalk live annealing from the 27 Nov
     programs of 4 independent puzzles the public took down by 6-7 each. Recovers about half: random-like needs long
     runs (re-cut the fleet). Recovers ~0: drop random-like from our compute.
+- Theory (`research/round9/theory/PLAN.md`): slack is spread thinly over random-like content (last 9 days of public
+  descent: independent 47%, mixed 30%, shared 20%, multiplicative 2%); most public gain is catch-up (residual predicts
+  later gain, r = 0.70); improvements replace most values (median 80% new on independent). Counting rules out joint
+  re-basing, lattice bases, hub scans and exact top-layer optimisation. Primary method: replica-exchange triwalk
+  (being built: `research/round9/rex/`), allocated to shared/multiplicative where gains survive public merges (all 5
+  of our surviving gains are there). Expected 400-900 net in four weeks of TPU quota; 1,500 only if replica exchange
+  gives ~3x (unmeasured). Backup: exact CP-SAT exchange over the divisor lattice (multiplicative / smooth shared).
+  Note: targets only have to appear once (validator); triwalk's scheduler already frees them after the last use.
+- Benchmark B1 (replay control at scale, queued for the next TPU session, first 45 min): 60 puzzles (30 pure
+  structured, 30 random-like) from their 27 Nov programs, the public's later drop as the yardstick; equal CPU per
+  puzzle as 20 x 180 s, 6 x 600 s or 1 x 3600 s of tw_live (pool entries `replay: b1`, portfolio part R first,
+  no hot re-runs). Analysis: per class, recovered = len0 - len (best per puzzle and schedule) vs the public drop.
+  The queued v2 could not be replaced (one TPU batch session per account, no cancel API), so B1 runs in v3.
 - Research agents (round 9): theory/slack analysis, other-contest transfer, GPU/large-neighbourhood design, red team
   of our negative results. Reports go to `research/round9/*/`.
 

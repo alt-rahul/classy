@@ -12,7 +12,7 @@
 //   for each computed node i = k .. k+m-1:  is_target R cur  then R triples "op a b"
 //   initial order: m node indices (topological for the cur recipes)
 //   optional: nfree then nfree node indices that cost no register (analysis of the bottleneck)
-// argv: secs seed [base T0 T1 cycles]
+// argv: secs seed [base T0 T1 cycles dragp]
 // stdout: "peak active over npeak E" then one line per active node in order: "node op a b"
 #include <algorithm>
 #include <chrono>
@@ -121,6 +121,51 @@ static inline int hi_of(int u) {
     return h;
 }
 
+// drag: move the node at t to t2; when moving earlier its ancestors in [t2, t) come along (before
+// it), when moving later its descendants in (t, t2] come along (after it). Relative order kept.
+static vector<char> flag;
+static vector<int> segA, segB, saved;
+static int seg_lo;
+static void drag(int t, int t2) {
+    int u = ord[t];
+    int lo = min(t, t2), hi = max(t, t2);
+    seg_lo = lo;
+    saved.assign(ord.begin() + lo, ord.begin() + hi + 1);
+    segA.clear(); segB.clear();
+    if (t2 < t) {
+        const Rec& r = alts[u][ridx[u]];
+        flag[r.a] = 1; flag[r.b] = 1;
+        for (int i = t - 1; i >= t2; i--) {
+            int x = ord[i];
+            if (flag[x]) { segA.push_back(x); const Rec& q = alts[x][ridx[x]]; flag[q.a] = 1; flag[q.b] = 1; }
+            else segB.push_back(x);
+        }
+        for (int i = t2; i <= t; i++) { int x = ord[i]; const Rec& q = alts[x][ridx[x]]; flag[q.a] = 0; flag[q.b] = 0; }
+        int w = t2;
+        for (int i = (int)segA.size() - 1; i >= 0; i--) ord[w++] = segA[i];
+        ord[w++] = u;
+        for (int i = (int)segB.size() - 1; i >= 0; i--) ord[w++] = segB[i];
+    } else {
+        flag[u] = 1;
+        for (int i = t + 1; i <= t2; i++) {
+            int x = ord[i];
+            const Rec& q = alts[x][ridx[x]];
+            if (flag[q.a] || flag[q.b]) { segA.push_back(x); flag[x] = 1; }
+            else segB.push_back(x);
+        }
+        flag[u] = 0;
+        for (int x : segA) flag[x] = 0;
+        int w = t;
+        for (int x : segB) ord[w++] = x;
+        ord[w++] = u;
+        for (int x : segA) ord[w++] = x;
+    }
+    for (int i = lo; i <= hi; i++) pos[ord[i]] = i;
+}
+static void undrag() {
+    for (size_t i = 0; i < saved.size(); i++) { ord[seg_lo + i] = saved[i]; pos[saved[i]] = seg_lo + (int)i; }
+}
+
 int main(int argc, char** argv) {
     ios::sync_with_stdio(false);
     double secs = argc > 1 ? atof(argv[1]) : 10;
@@ -129,6 +174,7 @@ int main(int argc, char** argv) {
     double T0 = argc > 4 ? atof(argv[4]) : 3.0;
     double T1 = argc > 5 ? atof(argv[5]) : 0.05;
     int cycles = argc > 6 ? atoi(argv[6]) : 8;
+    int dragp = argc > 7 ? atoi(argv[7]) : 25;      // percent of moves that are drag moves
     rng.seed(seed * 0x9E3779B97F4A7C15ULL + 12345);
     if (!(cin >> k >> m >> NREG)) return 1;
     C = NREG - 1;
@@ -146,6 +192,7 @@ int main(int argc, char** argv) {
     { int nf = 0; if (cin >> nf) for (int i = 0; i < nf; i++) { int x; cin >> x; if (x >= 0 && x < N) freev[x] = 1; } }
     users.assign(N, {});
     for (int i = k; i < N; i++) { const Rec& r = alts[i][ridx[i]]; add_user(r.a, i); if (r.b != r.a) add_user(r.b, i); }
+    flag.assign(N, 0);
     act.assign(N, 0); stp.assign(N, 0); lastu.assign(N, -1); diff_.assign(m + 2, 0); live.assign(m + 2, 0);
     // energy weights: overflow dominates, then a soft push away from the cap
     wtab.assign(N + 4, 0.0);
@@ -203,7 +250,38 @@ int main(int argc, char** argv) {
             for (int i = 0; i < M; i++) if (live[i] >= thr) hs.push_back(i);
             if (!hs.empty()) focus = hs[rndi((int)hs.size())];
         }
-        if (mv < 70) {
+        if (mv < dragp) {
+            // drag move: a node jumps far, taking its ancestors (earlier) / descendants (later)
+            if (focus >= 0 && rndi(2)) {
+                cand.clear();
+                for (int x = k; x < N; x++) {
+                    if (!act[x]) continue;
+                    if (stp[x] < focus && lastu[x] > focus) cand.push_back(x);       // alive across: later
+                    else if (stp[x] > focus) {                                       // reads an alive value: earlier
+                        const Rec& q = alts[x][ridx[x]];
+                        int sa = q.a < k ? -1 : stp[q.a], sb = q.b < k ? -1 : stp[q.b];
+                        if (sa < focus || sb < focus) cand.push_back(x);
+                    }
+                }
+                if (cand.empty()) continue;
+                u = cand[rndi((int)cand.size())];
+                t = pos[u];
+                if (stp[u] < focus) t2 = min(m - 1, focus + 1 + rndi(max(1, m - focus - 1)));
+                else t2 = max(0, focus - rndi(focus + 1));
+            } else {
+                t = rndi(m); u = ord[t];
+                if (rndi(2)) t2 = rndi(m);
+                else t2 = min(m - 1, max(0, t + rndi(41) - 20));
+            }
+            if (t2 == t) continue;
+            drag(t, t2);
+            Ev ne = eval();
+            double dE = ne.E - cur.E;
+            if (dE <= 0 || rndu() < exp(-dE / T)) {
+                cur = ne; acc++;
+                if (better(cur, M, best, best_M)) { best = cur; best_M = M; best_ord = ord; best_ridx = ridx; }
+            } else { undrag(); eval(); }
+        } else if (mv < 70) {
             // order move
             if (focus >= 0) {
                 // pick a value alive across focus, or the node at focus

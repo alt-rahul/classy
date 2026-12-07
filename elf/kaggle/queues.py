@@ -282,6 +282,12 @@ def build_portfolio(cfg, s, st, P, busy_k, busy_lid, budget_s, workers, rng=None
                     if st[k]['len'] >= minlen:
                         for _ in engs: add(k, 'fresh')
                     covered.add(k); fresh_used.append(k)
+            elif src == 'replay':   # benchmark: fixed runs from old programs (pool entries tagged replay=<tag>), no hot re-runs
+                for r in sorted(load_pool(), key=lambda r: -float(r.get('secs') or 0)):   # longest first
+                    if r.get('replay') == part.get('replay_tag') and r.get('tries', 0) == 0 and r['k'] in st:
+                        t = {'k': r['k'], 'q': 'replay_%d' % int(r['secs']), 'e': r['e'], 'secs': float(r['secs']),
+                             'lid': r['lid'], 'nohot': True}
+                        tasks.append(t); used += t['secs']; lineages[r['lid']] = None
             elif src == 'lin':
                 while pool and used < budget:
                     r = pool.pop(0); add(r['k'], 'lin', r['lid']); lineages[r['lid']] = None
@@ -312,6 +318,8 @@ def build_portfolio(cfg, s, st, P, busy_k, busy_lid, budget_s, workers, rng=None
     # interleave the parts so that every prefix of the list keeps the shares (the session may have fewer workers
     # than planned, and workers take tasks in list order)
     out, spent, idx = [], [0.0] * len(parts), [0] * len(parts)
+    for i, part in enumerate(cfg['portfolio']):   # parts marked 'first' (benchmarks) go to the front of the list
+        if part.get('first'): out += parts[i][1]; idx[i] = len(parts[i][1])
     while True:
         live = [i for i, (sh, ts) in enumerate(parts) if idx[i] < len(ts)]
         if not live: break
