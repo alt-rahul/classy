@@ -421,6 +421,19 @@ def print_report(rep: dict) -> None:
                   f"{r['all']['prec_wl']} chg {r['all']['r1_changed']:.3f} | C1 "
                   f"{r['C1']['gain']:+.4f} | C2-NP {r['C2-NP']['gain']:+.4f} prec "
                   f"{r['C2-NP']['prec_wl']}")
+        enc = lf.get("encoder", {})
+        if "enc_alone" in enc:
+            print(f"  encoder alone {enc['enc_alone']} | enc+fwd z-sum alone "
+                  f"{enc['enc+fwd_zsum_alone']} | within-list Spearman(enc, fwd) "
+                  f"{enc['spearman_within_list_mean']} pooled Pearson {enc['pearson_pooled_z']}"
+                  f" | same top-1 share {enc['both_top1_same_candidate']}")
+            for key in [k for k in enc if k.startswith("rrf")]:
+                r = enc[key]
+                print(f"  {key:22s} all {r['all']['gain']:+.4f} {r['all']['gain_ci90']} prec "
+                      f"{r['all']['prec_wl']} | C1 {r['C1']['gain']:+.4f} | C2-NP "
+                      f"{r['C2-NP']['gain']:+.4f}")
+        elif enc:
+            print("  encoder:", enc)
     print("\n== C2-NP in-list fwd alone by score column ==")
     for c, v in rep["r8_by_col_c2np"].items():
         print("  " + c + "  " + "  ".join(f"{s}: MRR {x['fwd_alone_mrr']:.3f} top1 "

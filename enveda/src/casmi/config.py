@@ -427,6 +427,7 @@ class Config:
     fwd_train_warmup: int = 1000
     fwd_defect_weight: float = 0.5           # loss weight of the defect Huber term (unit 0.01 Da)
     fwd_val_mod: int = 50                    # structures with hash % mod == 0: monitoring only
+    fwd_train_threads: int = 0               # CPU training: torch threads (0 = torch default)
 
     def __post_init__(self) -> None:
         for f in dataclasses.fields(self):

@@ -41,7 +41,10 @@ ARMS: dict[str, dict] = {
     "base": {},
     "big": {"fwd_hidden": 2048, "fwd_blocks": 6, "fwd_dropout": 0.25},
     "tiny": {"fwd_hidden": 64, "fwd_blocks": 1, "fwd_n_bins": 400, "fwd_fp_bits": 1024,
-             "fwd_train_batch": 32, "fwd_train_warmup": 5},
+             "fwd_train_batch": 32, "fwd_train_warmup": 5, "fwd_train_threads": 1},
+    # Kaggle CPU kernel (4 vCPU, no GPU minutes): smaller net, smaller batches
+    "cpu": {"fwd_hidden": 512, "fwd_blocks": 2, "fwd_meta_hidden": 64, "fwd_dropout": 0.1,
+            "fwd_train_batch": 512, "fwd_train_warmup": 500, "fwd_train_max_steps": 200000},
 }
 SPEC_ARRAYS = ("spec_mz", "spec_int", "spec_off", "spec_prec", "spec_ce", "spec_ne", "spec_add",
                "spec_pol", "spec_inst", "spec_lib", "spec_struct")

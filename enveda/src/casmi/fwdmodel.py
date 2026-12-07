@@ -489,8 +489,10 @@ def _emb_sum(E: np.ndarray, sf: StructFeats, rows: np.ndarray) -> np.ndarray:
     sel = _segments(lo, ln)
     out = np.zeros((len(rows), E.shape[1]), np.float32)
     if len(sel):
-        seg = np.repeat(np.arange(len(rows)), ln)
-        np.add.at(out, seg, E[sf.idx[sel]] * sf.val[sel][:, None])
+        x = E[sf.idx[sel]] * sf.val[sel][:, None]
+        starts = np.concatenate([[0], np.cumsum(ln)[:-1]])
+        ne = ln > 0     # segments are contiguous; empty ones get no rows
+        out[ne] = np.add.reduceat(x, starts[ne], axis=0)
     return out
 
 
@@ -975,8 +977,8 @@ def train(arrays: Mapping[str, np.ndarray], sf: StructFeats, train_mask: np.ndar
     minutes = cfg.fwd_train_minutes if minutes is None else minutes
     max_steps = cfg.fwd_train_max_steps if max_steps is None else max_steps
     torch.manual_seed(cfg.seed)
-    if device == "cpu":
-        torch.set_num_threads(1)   # shared machine: more threads are slower (R8 note)
+    if device == "cpu" and cfg.fwd_train_threads > 0:
+        torch.set_num_threads(cfg.fwd_train_threads)   # shared machine: fewer threads are faster
     gen = torch.Generator(device=device)
     gen.manual_seed(cfg.seed)
     w = np.where(np.asarray(train_mask, bool), np.asarray(weights, np.float64), 0.0)

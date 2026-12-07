@@ -836,6 +836,7 @@ def _va_joint(wins, comp, st, t_sess):
                 for f in ('child.log', 'child_status.json'):
                     if _va_os.path.isfile(_va_os.path.join(rd, f)):
                         _sh.copy2(_va_os.path.join(rd, f), _va_os.path.join(_VA_WORK, 'va_joint_' + f))
+                _sh.rmtree(rd, ignore_errors=True)
             except Exception:
                 pass
 
