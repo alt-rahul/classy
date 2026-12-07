@@ -282,3 +282,12 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
     - The bank waits until both VA-NW slugs reach v2 (or 16:00 UTC).
     - VA-PC enumeration runs as 3 Kaggle CPU kernels (casmi-vapc-enum-0/1/2).
   - GPU quota: 7.5 h of 30 h used this week.
+- 10:30 UTC casmi-code v6 READY. The E5 config was refit on all 3,250 molecules, cross-fitted.
+  - E5 vs E2: top-1 0.3145 vs 0.280, top-5 0.394 vs 0.335, MRR 0.350 vs 0.304; paired top-1 +0.0345 +- 0.004.
+  - At p >= 0.10: precision 0.487, fires on 32.7% of molecules, calibration close to the diagonal.
+  - Scoring now checkpoints every 50 molecules; the fit saves per fold.
+  - VA-NW gain-stage check per molecule: class 3 central +0.119 (E5), pessimistic +0.054; class 2 -0.0014. No pessimistic case is negative; transfer 0 gives about -0.0013 on the board.
+  - VA-NW board pair = v3, the E5 path (casmi-db-va, n_seeds >= 1, va_score_e5.yaml; the late path > 8 h falls back to v5 n_seeds >= 2):
+    - ARM: casmi26-0527-va-nw version 1 (re-created, queued 10:28);
+    - CONTROL: casmi26-0527-va-nw-ctl version 2 (pushed when ctl v1 ends).
+  - The v5-path ARM was cancelled to save GPU.
