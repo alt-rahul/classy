@@ -1,0 +1,17 @@
+  t 0.3 best 94 cost-by-ladder 95 95 94 99 101 103 rep 1 0 2 3 5 4
+  t 10.0 best 94 cost-by-ladder 95 98 97 99 104 103 rep 4 0 1 2 3 5
+  t 20.0 best 94 cost-by-ladder 94 97 96 98 100 102 rep 3 2 5 0 4 1
+  t 30.1 best 94 cost-by-ladder 96 96 97 99 105 98 rep 1 0 4 3 2 5
+  t 40.3 best 94 cost-by-ladder 95 96 97 103 100 103 rep 3 2 1 0 4 5
+  t 50.3 best 94 cost-by-ladder 96 95 96 98 99 99 rep 2 4 3 1 5 0
+  t 60.1 best 94 cost-by-ladder 95 97 98 98 104 107 rep 2 5 3 4 1 0
+  t 70.0 best 94 cost-by-ladder 95 96 99 101 99 106 rep 2 3 0 1 4 5
+  t 80.2 best 94 cost-by-ladder 95 96 98 98 103 107 rep 3 2 4 5 0 1
+  t 90.3 best 94 cost-by-ladder 95 96 98 101 102 102 rep 0 2 3 4 1 5
+  t 100.1 best 94 cost-by-ladder 96 97 98 102 101 108 rep 2 0 4 5 3 1
+  t 110.3 best 94 cost-by-ladder 96 95 98 102 109 104 rep 0 2 4 5 1 3
+  t 120.0 best 94 cost-by-ladder 96 96 98 101 104 105 rep 2 0 4 3 1 5
+  t 130.3 best 94 cost-by-ladder 95 96 100 99 105 112 rep 4 0 3 2 5 1
+  t 140.2 best 94 cost-by-ladder 95 96 95 101 107 106 rep 4 3 2 0 1 5
+scored_0713 prog 94 set 94 tri 97 cand 517 crit0 38 | prop/s 55335 U/s 54011 swap/s 4493 up/s 548 clos/s 289354(289354) rebuilds 2976 sched 1 fail 0 rb 612672/31162/31162/4671 rbT 30.7 deep 4118/2524/2524 deepT 5.2 f 32636,8171,1795,334,60 back 0 schedT 0.00
+  rex R 6 xevery 4000 rounds 408 it/s 65350 crossings 22 recfail 0 | pUp 0.00030 0.00307 0.00755 0.01555 0.02037 0.03000 | acc 0.51 0.51 0.45 0.39 0.42 | mean cost-best 1.4 2.3 3.5 5.4 8.3 11.3 | end 94 96 97 100 103 108 | explore 16 32 of 94 | records -> scored_0713 94 -> 94

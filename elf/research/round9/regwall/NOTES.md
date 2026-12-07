@@ -1,12 +1,21 @@
 # regwall: fitting shorter value sets into 48 registers (round 9, SCOUT item B2)
 
 ## Bottom line (7 Dec)
-None of the three open cases fits 48 with the value sets as published. Store unchanged.
-With order + recipe choice inside each set, the best schedules need 49 / 50 / 49 registers. Our
-scheduler matches or beats the published peaks and the step counts
-(scored_0774: 49 at 17 steps; scored_0450: 50 at 14 steps (excess 39); scored_0470: 49 at 5 steps).
-A short equal-length exchange walk got them to 49 at 16 steps (0774) and 49 at 4 steps (0470). Still
-no fit. The tools are ready for reuse (see "How to use" below).
+None of the three open cases fits 48. Store unchanged (0450 259, 0774 259, 0470 240).
+- Order + recipe choice inside each published set needs 49 / 50 / 49 registers:
+  - scored_0774: 49 at 17 steps;
+  - scored_0450: 50 at 14 steps (excess 39);
+  - scored_0470: 49 at 5 steps.
+
+  Our scheduler matches or beats the published peaks and step counts.
+- An equal-length value-exchange walk (bottleneck-targeted single and 2-for-2 exchanges, each set
+  rescheduled) brought scored_0774 to 49 at 4 steps and scored_0470 to 49 at 4 steps. Both sets
+  are saved in `sets/*_walk_peak49x4.json`. Both stalled there: every neighbour is at 4 steps or
+  more, 60 s annealing on the best sets also gives 4, and CP-SAT proves the windows around single
+  overflow clusters infeasible.
+- scored_0450 (two registers short) was not walked.
+
+The tools are ready for reuse (see "How to use" below).
 
 ## Exact semantics (src/validate.py)
 - Registers 0..k-1 hold the start values, the rest are undefined. A target only has to be
@@ -62,9 +71,9 @@ no fit. The tools are ready for reuse (see "How to use" below).
 ## What was measured
 | set | given order | fit48 (drag) | pebble48_flex 60 s | after exchange walk |
 |---|---|---|---|---|
-| 0774 (258) | 49 at 23 steps | 49 at 17 steps (every seed, 1-20 s) | 49, excess 20 | 49 at 16 steps |
+| 0774 (258) | 49 at 23 steps | 49 at 17 steps (every seed, 1-20 s) | 49, excess 20 | 49 at 4 steps (targeted+chains; 16 with singles only) |
 | 0450 (258) | 50 at 17 steps | 50 at 14 steps, excess 39 | 50, excess 38 | not run |
-| 0470 (239) | 49 at 13 steps | 49 at 5 steps | 49, excess 11 | 49 at 4 steps |
+| 0470 (239) | 49 at 13 steps | 49 at 5 steps | 49, excess 11 | 49 at 4 steps (singles; chains did not help) |
 
 - pebble48_flex.cpp (johntaylorai, CC0; read in full, compiled in scratch, run only on these three
   inputs) is an independent check. It agrees on the peaks.
@@ -79,9 +88,14 @@ no fit. The tools are ready for reuse (see "How to use" below).
 - Equal-length neighbourhoods are tiny: the sets admit only 70 / 79 / 88 single exchanges (34-39
   distinct removed values). The chain (2-for-2) generator finds about 16 from 60 bottleneck pairs
   on 0470. The walk reached the plateaus above within 15-40 minutes.
-- CP-SAT: on 0470's best schedule, window [100, 128) around the 4 overflow steps (recipes free
-  inside) is INFEASIBLE at 48 (86 s). [95, 133) is UNKNOWN after 300 s. On 0774, windows of 45-100
+- CP-SAT, 0470 best schedule: window [100, 128) around the 4 overflow steps (recipes free inside)
+  is INFEASIBLE at 48 (86 s); [95, 133) is UNKNOWN after 300 s.
+- CP-SAT, 0774 walk-best schedule (overflow at steps 94, 110, 145, 146): window [84, 104) is
+  INFEASIBLE (8 s); [133, 158) is UNKNOWN after 120 s. On the original 0774 set, windows of 45-100
   nodes are UNKNOWN.
+- The walk's biggest step on 0774 (14 -> 4 overflow steps) was one exchange,
+  446056108233144530 -> 434416039632285715, found right after the bottleneck targeting was added.
+  Plain random single exchanges had moved only 17 -> 16 in 20 minutes.
 - The single-seed annealer converges to the same overflow *node set* on every seed (0774: the same
   17 nodes). So this looks like a property of the set, not of the search.
 
@@ -93,6 +107,9 @@ no fit. The tools are ready for reuse (see "How to use" below).
    otherwise.
 3. If it stays at 49 with few steps, run
    `walk.py PID steps.json --secs 0.7 --hours 0.5 --chains --offer --tag regwall:<source>`.
+
+Binaries (`fit48_bin`, `beam48_bin`) are rebuilt automatically from the .cpp when missing or
+older, so they need not be tracked in git.
 
 Triage rule from this round: a set at 49 with more than about 5 peak steps is unlikely to fit
 without larger re-synthesis (k-for-k with k >= 3, which is the walkers' job, not this tool's).

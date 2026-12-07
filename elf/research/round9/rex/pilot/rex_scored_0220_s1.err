@@ -1,0 +1,17 @@
+  t 0.4 best 106 cost-by-ladder 106 107 106 108 110 111 rep 1 0 2 3 5 4
+  t 10.0 best 106 cost-by-ladder 106 108 109 108 113 116 rep 3 2 1 0 5 4
+  t 20.3 best 106 cost-by-ladder 107 107 107 108 113 118 rep 0 3 2 1 5 4
+  t 30.3 best 106 cost-by-ladder 107 106 107 110 111 121 rep 3 0 2 1 4 5
+  t 40.2 best 106 cost-by-ladder 108 108 109 110 109 118 rep 0 3 1 4 2 5
+  t 50.1 best 106 cost-by-ladder 106 109 110 112 114 120 rep 0 2 3 4 1 5
+  t 60.4 best 106 cost-by-ladder 106 109 108 110 114 120 rep 0 3 2 1 4 5
+  t 70.5 best 106 cost-by-ladder 106 110 111 112 119 122 rep 0 3 2 4 1 5
+  t 80.5 best 106 cost-by-ladder 107 109 109 112 112 124 rep 2 0 3 1 4 5
+  t 90.2 best 106 cost-by-ladder 107 108 112 112 117 118 rep 2 0 1 3 4 5
+  t 100.4 best 106 cost-by-ladder 108 109 109 116 117 124 rep 2 3 4 0 1 5
+  t 110.2 best 106 cost-by-ladder 107 108 111 113 115 120 rep 4 3 2 0 1 5
+  t 120.5 best 106 cost-by-ladder 107 109 111 115 118 122 rep 2 4 0 3 1 5
+  t 130.4 best 106 cost-by-ladder 107 108 112 115 116 118 rep 4 2 0 5 1 3
+  t 140.0 best 106 cost-by-ladder 108 107 110 115 118 114 rep 3 4 2 5 1 0
+scored_0220 prog 106 set 106 tri 108 cand 565 crit0 37 | prop/s 40015 U/s 39756 swap/s 2888 up/s 402 clos/s 236840(236840) rebuilds 1669 sched 1 fail 0 rb 437436/21124/21124/3035 rbT 25.4 deep 2779/1549/1549 deepT 3.5 f 24773,4521,1115,246,308 back 0 schedT 0.00
+  rex R 6 xevery 4000 rounds 291 it/s 46659 crossings 11 recfail 0 | pUp 0.00030 0.00185 0.00464 0.01093 0.02046 0.03000 | acc 0.48 0.42 0.42 0.42 0.38 | mean cost-best 1.2 2.1 3.8 5.6 8.7 12.4 | end 106 109 109 110 116 110 | explore 53 56 of 106 | records -> scored_0220 106 -> 106

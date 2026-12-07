@@ -12,3 +12,5 @@
   t 110.0 pUp 0.00134 cost 107 best 105 cand 620 tri 109
   t 120.0 pUp 0.00105 cost 107 best 105 cand 664 tri 109
   t 130.0 pUp 0.00082 cost 107 best 105 cand 636 tri 109
+  t 140.0 pUp 0.00064 cost 107 best 105 cand 613 tri 109
+scored_0220 prog 106 set 106 tri 108 cand 565 crit0 37 | prop/s 44579 U/s 44499 swap/s 2557 up/s 208 clos/s 245375(245375) rebuilds 1588 sched 1 fail 0 rb 488984/18768/18768/1911 rbT 19.9 deep 2444/1258/1258 deepT 2.9 f 18643,2691,1139,191,28 back 0 schedT 0.00 | explore 58 60 of 106 -> scored_0220 106 -> 105

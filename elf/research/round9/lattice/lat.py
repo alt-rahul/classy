@@ -155,7 +155,9 @@ def value_dag(p, prog):
     seen = set(p.sv); rec = {}; order = []
     for op, i, j, d in prog:
         a, b = regs[i], regs[j]; r = OPF[op](a, b); regs[d] = r
-        if r not in seen: seen.add(r); rec[r] = (op, a, b); order.append(r)
+        if r not in seen:
+            seen.add(r); order.append(r)
+            rec[r] = (op, max(a, b), min(a, b)) if op in '+*' else (op, a, b)   # canonical operand order
     return rec, order
 
 
@@ -364,6 +366,172 @@ def solve(p, B, rec, hint, n_le, tl, workers=1, seed=1, dmax=None, log=False, mi
     return chosen, level, res
 
 
+def solve_sub(avail, need, V, by_v, hint, n_le, tl, seed=1, interleave=False):
+    """min number of chosen values of V that derive every value of need from avail (level 0).
+    by_v: v -> list of (op, a, b); operands must be in avail or V. hint: v -> (op, a, b) (a feasible choice)."""
+    from ortools.sat.python import cp_model
+    V = [v for v in V if v not in avail]
+    Vs = set(V)
+    m = cp_model.CpModel()
+    x = {v: m.NewBoolVar('') for v in V}
+    D = n_le + 1
+    lv = {v: m.NewIntVar(1, D, '') for v in V}
+    ys = {}
+    for v in V:
+        lits = []
+        for r in by_v.get(v, ()):
+            op, a, b = r
+            if not ((a in avail or a in Vs) and (b in avail or b in Vs)): continue
+            y = m.NewBoolVar(''); ys[(v, r)] = y; lits.append(y)
+            for o in {a, b}:
+                if o in avail: continue
+                m.AddImplication(y, x[o]); m.Add(lv[v] >= lv[o] + 1).OnlyEnforceIf(y)
+        if lits: m.Add(sum(lits) == x[v])
+        else: m.Add(x[v] == 0)
+    for t in need:
+        if t not in avail: m.Add(x[t] == 1)
+    obj = sum(x.values())
+    m.Add(obj <= n_le); m.Minimize(obj)
+    if hint:
+        dep = {}
+        def dp(v):
+            if v in avail: return 0
+            if v not in dep: op, a, b = hint[v]; dep[v] = 1 + max(dp(a), dp(b))
+            return dep[v]
+        for v in V:
+            inc = v in hint
+            m.AddHint(x[v], 1 if inc else 0)
+            if inc: m.AddHint(lv[v], min(dp(v), D))
+        for (v, r), y in ys.items(): m.AddHint(y, 1 if hint.get(v) == r else 0)
+    s = cp_model.CpSolver()
+    s.parameters.max_time_in_seconds = tl; s.parameters.num_workers = 1; s.parameters.random_seed = seed
+    if interleave: s.parameters.interleave_search = True
+    st = s.Solve(m)
+    if st not in (cp_model.OPTIMAL, cp_model.FEASIBLE): return None, s.StatusName(st)
+    ch = {}
+    for (v, r), y in ys.items():
+        if s.Value(y) and s.Value(x[v]): ch[v] = r
+    return ch, s.StatusName(st)
+
+
+def prune_needed(p, rec):
+    S = set(p.sv); need = set(); st = [t for t in p.targets if t not in S]
+    while st:
+        v = st.pop()
+        if v in need or v in S: continue
+        need.add(v); op, a, b = rec[v]; st += [a, b]
+    return {v: rec[v] for v in need}
+
+
+def cones(p, rec):
+    S = set(p.sv); out = {}
+    for t in dict.fromkeys(p.targets):
+        if t in S: continue
+        c = set(); st = [t]
+        while st:
+            v = st.pop()
+            if v in c or v in S: continue
+            c.add(v); op, a, b = rec[v]; st += [a, b]
+        out[t] = c
+    return out
+
+
+def lns(p, prog, budget, tl_sub=6.0, rebuild=120, seed=1, mode='pairs', rmin=3, rmax=14, dmax=2, l1cap=8,
+        p_eq=0.5, verbose=True, sched_every=True):
+    """LNS over the exact model: free the exclusive cones of k targets, keep the rest of the program as level-0 values,
+    and solve the freed part exactly over the universe (recipes reachable backwards within dmax new values).
+    Returns (best scheduled program, log dict)."""
+    rng = random.Random(seed)
+    S = set(p.sv); T = [t for t in dict.fromkeys(p.targets) if t not in S]; Tset = set(T)
+    cur = prune_needed(p, value_dag(p, prog)[0])
+    best_len = len(prog); best_prog = prog
+    t0 = time.time(); t_end = t0 + budget
+    stats = collections.Counter(); hist = [(0.0, len(prog))]
+    while time.time() < t_end:
+        U, info, _ = build_universe(p, set(cur), mode=mode)
+        recipes = build_recipes(p, U, S | set(cur) | set(T))
+        by_v = collections.defaultdict(list)
+        for v, op, a, b in recipes: by_v[v].append((op, a, b))
+        for v, r in cur.items():
+            if r not in by_v[v]: by_v[v].append(r)
+        Uset = set(U)
+        stats['rebuilds'] += 1
+        if verbose: print(p.id, 'rebuild at %.0fs cur %d U %d recipes %d' % (time.time() - t0, len(cur), len(U), len(recipes)), flush=True)
+        t_round = time.time() + rebuild
+        while time.time() < min(t_round, t_end):
+            # region R: a random connected, convex set of program values (operand / user links)
+            users = collections.defaultdict(set)
+            for v, (op, a, b) in cur.items():
+                users[a].add(v); users[b].add(v)
+            size = rng.randint(rmin, rmax)
+            seedv = rng.choice(list(cur)); R = {seedv}; fr = [seedv]
+            while fr and len(R) < size:
+                v = fr.pop(rng.randrange(len(fr)))
+                nb = [o for o in cur[v][1:] if o in cur] + list(users[v])
+                rng.shuffle(nb)
+                for o in nb:
+                    if o not in R and len(R) < size: R.add(o); fr.append(o)
+                if not fr and len(R) < size:
+                    rest = [v for v in cur if v not in R]
+                    if rest: o = rng.choice(rest); R.add(o); fr.append(o)
+            def closure(start, nxt):
+                seen = set(); st = list(start)
+                while st:
+                    v = st.pop()
+                    for o in nxt(v):
+                        if o not in seen: seen.add(o); st.append(o)
+                return seen
+            desc = closure(R, lambda v: users[v])
+            anc = closure(R, lambda v: [o for o in cur[v][1:] if o in cur] if v in cur else [])
+            R |= (desc & anc)
+            if len(R) > 2 * rmax: stats['bigR'] += 1; continue
+            desc = closure(R, lambda v: users[v])
+            fixed = set(cur) - R
+            avail = S | (fixed - desc)
+            chosen = sorted(v for v in R if v in Tset or any(u in fixed for u in users[v]))
+            F = R
+            # sub-universe: R, plus L1 = universe values one op from two values of base = avail | R.
+            # R values: recipes over base | L1; L1 values: recipes over base, plus (sampled) recipes over L1 (chains)
+            base = avail | R
+            Bl = sorted(base); L1 = set()
+            for ia, a in enumerate(Bl):
+                for b in Bl[ia:]:
+                    for w in (a + b, b - a, a * b, b // a if b % a == 0 else 0):
+                        if w in Uset and w not in base: L1.add(w)
+            sub = {}
+            for v in R:
+                sub[v] = [r for r in by_v[v] if (r[1] in base or r[1] in L1) and (r[2] in base or r[2] in L1)]
+            used = {o for rs in sub.values() for r in rs for o in r[1:] if o in L1}
+            for u in used:
+                rs0 = [r for r in by_v[u] if r[1] in base and r[2] in base]
+                rs1 = [r for r in by_v[u] if not (r[1] in base and r[2] in base) and (r[1] in base or r[1] in used)
+                       and (r[2] in base or r[2] in used)]
+                if len(rs1) > l1cap: rs1 = rng.sample(rs1, l1cap)
+                sub[u] = rs0 + rs1
+            V = set(R) | used
+            nrec = sum(len(x) for x in sub.values())
+            stats['nrec'] += nrec
+            hint = {v: cur[v] for v in F}
+            ch, status = solve_sub(avail, chosen, V, sub, hint, len(F), tl_sub, seed=rng.randrange(1 << 30))
+            stats['subs'] += 1; stats[status] += 1
+            if ch is None: continue
+            # keep only what the chosen targets need
+            new = dict((v, cur[v]) for v in fixed); new.update(ch)
+            try: new = prune_needed(p, new)
+            except KeyError: stats['broken'] += 1; continue
+            if len(new) < len(cur) or (len(new) == len(cur) and set(new) != set(cur) and rng.random() < p_eq):
+                if len(new) < len(cur): stats['gain'] += len(cur) - len(new)
+                else: stats['eq'] += 1
+                cur = new
+                if len(cur) < best_len:
+                    pr = schedule_many(p, cur, {}, tries=50, seed=rng.randrange(1 << 30)) if sched_every else None
+                    if pr is not None and len(pr) < best_len:
+                        best_len = len(pr); best_prog = pr; hist.append((round(time.time() - t0, 1), best_len))
+                        if verbose: print(p.id, '  best %d at %.0fs (need %d |R|=%d |V|=%d)' % (best_len, time.time() - t0, len(chosen), len(F), len(V)), flush=True)
+                    elif pr is None: stats['schedfail'] += 1
+    return best_prog, {'hist': hist, 'stats': dict(stats), 'final_set': len(cur)}
+
+
 # ------------------------------------------------------------------ scheduling into registers
 def schedule(p, chosen, level, rng, alt=None):
     """list schedule; frees a register at the last use of its value. chosen: v -> (op, a, b). Returns program or None."""
@@ -494,12 +662,22 @@ def main():
     ap.add_argument('--out', default=None)
     ap.add_argument('--log', action='store_true')
     ap.add_argument('--mode', default='pairs', choices=['full', 'pairs', 'lattice'])
+    ap.add_argument('--lns', type=float, default=0, help='run the LNS driver for this many seconds instead of one global solve')
+    ap.add_argument('--sub', type=float, default=6.0, help='LNS: seconds per sub-solve')
+    ap.add_argument('--dmax', type=int, default=2, help='LNS: backward depth of the sub-universe')
     a = ap.parse_args()
     p = load_puzzle(a.pid, a.puzzles)
     prog = json.load(open(a.prog))
     if isinstance(prog, dict): prog = prog['prog']
     err = check(p, prog)
     if err: raise SystemExit('input program invalid: %s' % err)
+    if a.lns > 0:
+        best, info = lns(p, prog, a.lns, tl_sub=a.sub, seed=a.seed, mode=a.mode, dmax=a.dmax)
+        ok = check(p, best) is None
+        if ok and len(best) < len(prog) and a.out:
+            with open(a.out, 'w') as f: json.dump(best, f, separators=(',', ':'))
+        print(json.dumps({'pid': p.id, 'old': len(prog), 'new': len(best), 'valid': ok, 'lns': info}))
+        return
     cur = prog; hist = [len(prog)]; infos = []
     for rd in range(a.rounds):
         pr, info = exchange(p, cur, a.time, cap=a.cap, small=a.small, workers=a.workers, seed=a.seed + rd, log=a.log,
