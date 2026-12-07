@@ -664,6 +664,45 @@ def wait(slug: str, poll_s: float = 300.0, timeout_s: float = 10 * 3600.0) -> st
         time.sleep(max(poll_s, 180.0))
 
 
+def wait_out(slug: str, done: re.Pattern, poll_s: float = 300.0, timeout_s: float = 6 * 3600.0) -> str:
+    """Wait for a CPU kernel without status polling (12-07 18:00 429 storm on GetKernelSessionStatus): one no-retry
+    ListKernelSessionOutput call every poll_s (>= 300 s); COMPLETE once a file matching ``done`` is listed. Every
+    fourth poll also one no-retry status call, so an ERROR / cancel is still seen. A 429 just skips that poll."""
+    t0, k, last = time.time(), 0, None
+    while time.time() - t0 < timeout_s:
+        st = None
+        try:
+            token = ""
+            for _ in range(5):                                       # up to 5 pages, stop at the first non-200
+                body = {"userName": OWNER, "kernelSlug": slug, "pageSize": 200, **({"pageToken": token} if token else {})}
+                r = kc.session().post(f"{kc.API}/kernels.KernelsApiService/ListKernelSessionOutput", json=body, timeout=60)
+                if r.status_code != 200:
+                    break
+                d = r.json()
+                if any(done.match(f.get("fileName") or "") for f in (d.get("files") or [])):
+                    st = "COMPLETE"
+                    break
+                token = d.get("nextPageToken") or ""
+                if not token:
+                    break
+            if st is None and k % 4 == 3:
+                r = kc.session().post(f"{kc.API}/kernels.KernelsApiService/GetKernelSessionStatus",
+                                      json={"userName": OWNER, "kernelSlug": slug}, timeout=60)
+                if r.status_code == 200:
+                    st = str(r.json().get("status", "")) or None
+        except Exception as exc:                                     # transient: skip this poll
+            kc.say(f"  {slug}: poll failed {exc!r}"[:200])
+        k += 1
+        if st and st != last:
+            kc.say(f"  {time.strftime('%H:%M:%S', time.gmtime())} kernel {slug}: {st} after {time.time() - t0:.0f} s")
+            last = st
+        if st in ("COMPLETE", "ERROR", "CANCEL_ACKNOWLEDGED", "CANCEL_REQUESTED"):
+            return st
+        time.sleep(max(poll_s, 300.0))
+    kc.say(f"  kernel {slug}: no result after {timeout_s:.0f} s")
+    return "TIMEOUT"
+
+
 def fetch(slug: str, dest: Path, keep: re.Pattern = KEEP) -> Path:
     import requests
     dest.mkdir(parents=True, exist_ok=True)
@@ -1609,7 +1648,7 @@ def main(argv: list[str] | None = None) -> int:
         bad = 0
         for part in parts:
             slug = _gate_slug(part)[0]
-            st = wait(slug)
+            st = wait_out(slug, re.compile(r"^glgate_[a-z0-9]+_meta\.json$"))
             if st == "COMPLETE":
                 fetch(slug, FETCH_DIR / f"{slug}_{a.tag}", re.compile(r"^glgate_[a-z0-9_]+\.json$"))
             bad += st != "COMPLETE"
@@ -1631,7 +1670,7 @@ def main(argv: list[str] | None = None) -> int:
         bad = 0
         for arm in ft_arms:
             slug = _gate_ft_slug(arm)[0]
-            st = wait(slug)
+            st = wait_out(slug, re.compile(r"^glgateft_[a-z0-9_]+_meta\.json$"))
             if st == "COMPLETE":
                 fetch(slug, FETCH_DIR / f"{slug}_{a.tag}", re.compile(r"^glgateft_[a-z0-9_]+\.json$"))
             bad += st != "COMPLETE"
@@ -1659,7 +1698,7 @@ def main(argv: list[str] | None = None) -> int:
         bad = 0
         for i in range(BANK_CPU["nparts"]):
             slug = BANK_CPU["slug"].format(part=i)
-            st = wait(slug)
+            st = wait_out(slug, re.compile(r"^glft_bank_raw\.parquet$"))
             if st == "COMPLETE":
                 fetch(slug, FETCH_DIR / f"{slug}_{a.tag}")
             bad += st != "COMPLETE"

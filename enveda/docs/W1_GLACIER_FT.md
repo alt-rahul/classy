@@ -8,18 +8,21 @@ fork's Docker image. Nothing is submitted from here.
 
 | arm | slug | checkpoint | what changes | status |
 |---|---|---|---|---|
-| GL-ALL (main) | `casmi26-0527-swap-glall` | PosNeg fold 0 | cell 36 patched (`patch_gl`), audit cell, 5-of-5 swap cell | v1 COMPLETE (section 7); board run on hold (gate, section 10) |
+| GL-ALL (main) | `casmi26-0527-swap-glall` | PosNeg fold 0 | cell 36 patched (`patch_gl`), audit cell, 5-of-5 swap cell | v1 COMPLETE (section 7); KILLED by the NP gate (section 10), not submitted |
 | GL-ft (secondary) | `casmi26-0527-swap-glft` | timsTOF fold 1 | `--ckpt` drop-in on the stock H1N1 inputs | built, not pushed |
 | GL-pn (secondary) | `casmi26-0527-swap-glpn` | PosNeg fold 0 | `--ckpt` drop-in on the stock H1N1 inputs | built, not pushed |
-| bank job | `casmi26-glft-bank` (GPU) or `w1-glbank-cpu-p0..p2` (CPU) | stock and PosNeg (GL-ALL) | scores only (no lists) | waits for `casmi26-0527-bank-v1` output |
-| gate check | `w1-glgate-cpu-{np,drug1,drug2,drug3}` (CPU) | stock and PosNeg (GL-ALL) | truth among same-formula decoys | section 10 |
+| bank job | `w1-glbank-cpu-p0..p2` (CPU) or `casmi26-glft-bank` (GPU) | timsTOF fold 0 and fold 1, stock | scores only (no lists) | waits for `casmi26-0527-bank-v1` output (section 8) |
+| gate check | `w1-glgate-cpu-{np,drug1,drug2,drug3}` (CPU) | stock and PosNeg (GL-ALL) | truth among same-formula decoys | done (section 10) |
+| GLACIER-ft gate | `w1-glgate-ft0-cpu`, `w1-glgate-ft-cpu` (CPU) | timsTOF fold 0, fold 1 | same test, honest folds | done (section 10a) |
 
 Commands:
 
     python scripts/make_glft.py notebook --arm glall          # dist/kaggle/glft/casmi26-0527-swap-glall.ipynb
     python scripts/make_glft.py push --arm glall --wait-slot  # lease file, gpu_slots polling (>= 180 s)
     python scripts/make_glft.py wait --arm glall --fetch      # COMPLETE -> fetch -> validation + diff vs swap
-    python scripts/make_glft.py bank-push --wait-slot --wait  # after casmi26-0527-bank has output
+    python scripts/wait_bank_local.py --every 120             # no Kaggle API: main's single fetcher lands bank-v1
+    python scripts/make_glft.py bank-cpu-push                 # 3 CPU kernels (no GPU), then bank-cpu-wait
+    python scripts/make_glft.py bank-push --wait-slot --wait  # GPU alternative, only when the GPU budget allows
     python scripts/make_glft.py bank-fetch                    # -> data/processed/glft/bank_gl_scores.parquet
 
 ## 2. Checkpoints (format and architecture)
