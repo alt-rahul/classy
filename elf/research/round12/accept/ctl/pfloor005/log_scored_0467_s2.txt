@@ -1,0 +1,14 @@
+BEST 93 t 1.35089 dist0 44 maxC 111 accSinceBest 18712 pUp 0.0184069 from 0 exH 0 exLen 0 distB 44 dwell 108 ctx swap w=561 prune=1
+BEST 92 t 3.67119 dist0 55 maxC 109 accSinceBest 27992 pUp 0.0159592 from 0 exH 0 exLen 0 distB 55 dwell 225 ctx swap w=10164 prune=1
+BEST 91 t 4.02599 dist0 54 maxC 108 accSinceBest 5362 pUp 0.0156151 from 3 exH 9 exLen 2488 distB 34 dwell -1 ctx swap w=19300 prune=4
+BEST 90 t 5.47751 dist0 53 maxC 104 accSinceBest 20857 pUp 0.0142819 from 1 exH 13 exLen 88376 distB 34 dwell -1 ctx swap w=34248694 prune=2
+BEST 89 t 5.49037 dist0 52 maxC 98 accSinceBest 153 pUp 0.0142705 from 0 exH 0 exLen 0 distB 18 dwell 10 ctx swap w=19557 prune=1
+BEST 88 t 7.90342 dist0 48 maxC 102 accSinceBest 31327 pUp 0.0123029 from 1 exH 3 exLen 532 distB 32 dwell -1 ctx swap w=10018421 prune=2
+BEST 87 t 25.0405 dist0 51 maxC 101 accSinceBest 199958 pUp 0.005 from 1 exH 1 exLen 15 distB 42 dwell -1 ctx swap w=36 prune=2
+BEST 86 t 30.3738 dist0 51 maxC 95 accSinceBest 51955 pUp 0.005 from 0 exH 0 exLen 0 distB 15 dwell 23 ctx swap w=784080 prune=1
+scored_0467 prog 94 set 94 tri 96 cand 496 crit0 28 | prop/s 127490 U/s 125624 swap/s 9614 up/s 848 clos/s 688427(688427) rebuilds 1748 sched 8 fail 0 rb 564844/21737/21737/2644 rbT 10.0 deep 810/781/781 deepT 0.7 f 20194,2321,242,33,7 back 0 schedT 0.00 -> scored_0467 94 -> 86 | prop 7649620 acc 649549 up 50908 restarts 0 rets 0 tabu 0 cpu 60.00
+STATQ 0 props 1961268 ups 23158 excess: 0:10462 1:51676 2:143184 3:239309 4:343607 5:387261 6:341041 7:216340 8:125160 9:57304 10:26037 11:10664 12:5049 13:2333 14:1016 15:550 16:189 17:86
+STATQ 1 props 1828693 ups 9645 excess: 0:102466 1:348866 2:445703 3:332928 4:258455 5:170803 6:97985 7:45438 8:17865 9:6266 10:1689 11:229
+STATQ 2 props 1975564 ups 9219 excess: 0:15560 1:209551 2:595955 3:598804 4:335670 5:143959 6:51641 7:16662 8:4586 9:2374 10:670 11:132
+STATQ 3 props 1884095 ups 8886 excess: 0:73565 1:408774 2:595254 3:433685 4:233949 5:89159 6:35236 7:10155 8:3088 9:871 10:229 11:130
+STATEX ret: 1:580/68 2:209/335 3:138/1160 4:74/2307 5:45/5123 6:38/6958 7:22/14997 8:5/44328 9:10/45533 10:4/13290 11:6/423434 12:1/16114 13:4/430359 16:3/110507 17:1/65176 prod: 1:1 3:1 9:1 13:1 open: 8:1

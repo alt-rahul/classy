@@ -1,0 +1,16 @@
+[{"stream_name":"stdout","time":2.345919539,"data":"[    0.0 min] shard 976 puzzles, 124884 instructions, budget 28200 s, cpus 224\n"}
+,{"stream_name":"stdout","time":2.350406048,"data":"[    0.0 min] env {'python': '3.12.16', 'cpus': 224, 'cpu': 'AMD EPYC 7B13', 'ortools': 'missing: ModuleNotFoundError(\"No module named \\'ortools\\'\")', 'self': '/kaggle/src/script.py'}\n"}
+,{"stream_name":"stdout","time":3.880326309,"data":"[    0.0 min] hardware {\"nproc\": 224, \"mem_gb\": 377.8, \"affinity\": 224, \"lscpu\": {\"CPU(s)\": \"224\", \"Model name\": \"AMD EPYC 7B13\", \"Thread(s) per core\": \"2\", \"Core(s) per socket\": \"56\", \"Socket(s)\": \"2\", \"NUMA node(s)\": \"2\"}, \"gxx\": \"g++ (Debian 14.2.0-19) 14.2.0\", \"throughput\": {\"112\": 209.56, \"224\": 287.52}, \"ht\": \"all 224 logical CPUs used\"}\n"}
+,{"stream_name":"stdout","time":4.345464411,"data":"[    0.1 min] lineages from /kaggle/input/elf-compute/lineage_pool.jsonl: 1296 of 1296 needed\n"}
+,{"stream_name":"stdout","time":4.415408239,"data":"[    0.1 min] fresh queue from /kaggle/input/elf-compute/fresh_queue.json (written -0.1 h after push): 0 new fresh puzzles, 0 tasks prepended\n"}
+,{"stream_name":"stdout","time":9.717078943,"data":"[    0.1 min] built engines ['triwalk', 'twspare']\n"}
+,{"stream_name":"stdout","time":9.720209423,"data":"[    0.1 min] tasks 2272 ({\"conv\": 348, \"fresh\": 517, \"lin\": 1296, \"mul\": 111}), lineages 1296, engines ['tw_live', 'tw_spareL']\n"}
+,{"stream_name":"stdout","time":609.968159727,"data":"[   10.1 min] progress gain 0, cycle 0 pos 224/2272, arms {}\n"}
+,{"stream_name":"stdout","time":1210.004731097,"data":"[   20.1 min] progress gain 0, cycle 0 pos 224/2272, arms {}\n"}
+,{"stream_name":"stdout","time":1810.13274472,"data":"[   30.1 min] progress gain 0, cycle 0 pos 270/2272, arms {'tw_live@lin': (169, 0, 397)}\n"}
+,{"stream_name":"stdout","time":2410.219800577,"data":"[   40.1 min] progress gain 0, cycle 0 pos 326/2272, arms {'tw_live@lin': (169, 0, 397), 'tw_spareL@fresh': (55, 0, 0)}\n"}
+,{"stream_name":"stdout","time":3010.318519078,"data":"[   50.1 min] progress gain 0, cycle 0 pos 326/2272, arms {'tw_live@lin': (169, 0, 397), 'tw_spareL@fresh': (55, 0, 0)}\n"}
+,{"stream_name":"stdout","time":3609.997139644,"data":"[   60.1 min] GAIN scored_0898 tw_live@lin 75 -\u003e 74 (base 75)\n"}
+,{"stream_name":"stdout","time":3610.388382362,"data":"[   60.2 min] progress gain 1, cycle 0 pos 423/2272, arms {'tw_live@lin': (327, 1, 555), 'tw_spareL@fresh': (55, 0, 0)}\n"}
+,{"stream_name":"stdout","time":4210.501745387,"data":"[   70.2 min] progress gain 1, cycle 0 pos 445/2272, arms {'tw_live@lin': (368, 1, 664), 'tw_spareL@fresh': (66, 0, 0)}\n"}
+]

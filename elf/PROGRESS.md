@@ -350,6 +350,15 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   build with -march=x86-64-v3. runner.py parse_elf reads only R / V blocks, so W lines are ignored for now (a later
   step could collect them for regwall/land.py). Affects programs with >= 150 values (all big_rand tasks). Measure:
   big_rand wins per CPU-h and distinct V programs over the next sessions.
+- Round 12 accept verdict (Opus, `research/round12/accept/NOTES.md`): KILL. 20 Nov control, 12 puzzles x 60 CPU-s,
+  stock 72 / 70 / 74 (seeds 1-3) on the same binary. Seed 1 ratios vs stock: cost cap 2 / 4 / 8 0.64 / 0.92 / 0.83;
+  pUp floor 0.002 / 0.005 / 0.01 1.04 / 1.14 / 1.06 (0.005 over three seeds 225 vs 216 = 1.04x); threshold accepting
+  with return-to-best 0.29-0.48 (stopped early); late-acceptance hybrids 0.74 / 0.96; restarts to best / near-best
+  snapshot 0.93 / 0.88; tabu 0.72 / 0.00; sticky best level 0.81; descent momentum 0.92. Walk statistics: a new best
+  is the tail end of a descent (median peak +10 since the previous best; median 11 proposals after arriving at the
+  best level); time at the best level does not pay (4-8x more of it lost 19%); anything that limits height or
+  turnover cuts descents. ~4.1 CPU-h. With learn and proxy, this closes acceptance / proposal / gating work on the
+  stock move set.
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.

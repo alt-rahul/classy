@@ -39,13 +39,11 @@ This folder: `ctl/stock` seed 1 = 72 (with --stat).
   at cost <= best the scheduled up-move probability is multiplied by z, so the walk stays longer on the best level.
   BEST lines gained "dwell" (proposals since arriving at the best level).
 
-Status at handback (7 Dec ~14:50): INCOMPLETE, no verdict. Only the stock seed-1 control run with --stat
-(`ctl/stock/`, started 14:46 via `run_ctl.sh ctl/stock 1 60 .../in20 --stat`, nohup, nice 15) had been started; no variant screened.
 - Smoke test (3 CPU-s, scored_0940 from 20 Nov, seed 1, one run each, noise only): stock 127->124, ccap 4 ->127, pfloor 0.002 ->125,
   thr 2 + ret 1 ->127, pure lahc 1e5 h8 ->127, hybrid lahc ->125, rs 2e5 ->125, rs mode 1 ->123, tabu 5000 ->124. All flags run.
 - Stock --stat on that 3 s run: the walk's excess (cost - best) is mostly 4-8 in the first quarter, 2-3 in the second, 1-2 in the
   last two; it is never at best in the last quarter (consistent with "freezes at +1/+2").
-- Next: `queue.sh` (lines "NAME SEED TIME INDIR flags" in queue.txt) for the seed-1 screen, then `summ.py ctl/*`, `statsumm.py ctl/stock 1`.
+- Runs: `queue.sh` (lines "NAME SEED TIME INDIR flags" in `queue.txt`), outputs in `ctl/NAME/`, `summ.py ctl/*`, `statsumm.py ctl/NAME SEED`.
 
 ### Seed-1 screen (20 Nov control, 12 x 60 CPU-s, total instructions recovered; stock s1 = 72 here, 76/70 in round 10)
 | variant | flags | s1 | vs 72 |
@@ -75,3 +73,20 @@ Status at handback (7 Dec ~14:50): INCOMPLETE, no verdict. Only the stock seed-1
 | tabu1e5 | --tabu 100000 | 0 on 6 puzzles (stock 31) | 0.00, stopped early |
 | mom300 | --mom 300 | 66 | 0.92 |
 | pfloor005 | --pfloor 0.005 | 82 | 1.14 (vs mean of 5 stock runs 70.4: 1.16) |
+| pfloor010 | --pfloor 0.01 | 76 | 1.06 |
+
+### Three seeds (only the best variant; none reached the 1.2x gate, pfloor005 was run as the closest)
+| | s1 | s2 | s3 | total | ratio |
+|---|---|---|---|---|---|
+| stock (this binary) | 72 | 70 | 74 | 216 | 1.00 |
+| pfloor005 (--pfloor 0.005) | 82 | 78 | 65 | 225 | 1.04 |
+(round 10 stock: s1 76 and 70, s2 60.)
+
+## Verdict (7 Dec 20:30): KILL
+No acceptance rule or search control reached 1.2x on the seed-1 screen (best pfloor 0.005 at 1.14x on seed 1, 1.04x over
+three seeds against same-binary stock). Nothing went to the frontier test. Every confining control lost: cost caps
+(0.64/0.92/0.83), threshold accepting (0.29-0.48), late acceptance (0.74/0.96), extra best-level time (z0 0.81), tabu
+(0.72, and 0 at T = 1e5), restarts (0.93/0.88), descent momentum (0.92). Only the hotter tail (pfloor) is level with stock.
+Mechanism (from --stat): new bests are the continuation of descents that reach the best level (median 11 proposals after
+arriving); best-level time and plateau walking do not pay, and anything that limits height or turnover cuts the descents.
+CPU: 4.03 CPU-h in control runs + ~0.1 (equivalence and smoke tests). No found programs.

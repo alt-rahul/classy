@@ -798,3 +798,124 @@ Site tpu:
 - 2026-12-07 19:46:57 UTC status elf-c01 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-07 19:46:57 UTC status elf-c02 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c02 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-07 19:46:57 UTC status elf-t01 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-t01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-07 19:52:02 UTC status elf-c01 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-07 19:52:02 UTC status elf-c02 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c02 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-07 19:52:02 UTC status elf-t01 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-t01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-07 19:52:44 UTC dataset versioned ograhulrajkumar/elf-compute with store total 125048 (58 files)
+- 2026-12-07 19:57:48 UTC status elf-c01 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-07 19:57:48 UTC status elf-c02 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c02 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-07 19:57:49 UTC status elf-t01 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-t01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-07 20:02:53 UTC status elf-c01 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-07 20:02:53 UTC status elf-c02 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c02 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-07 20:02:53 UTC status elf-t01 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-t01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-07 20:07:58 UTC status elf-c01 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-07 20:07:58 UTC status elf-c02 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c02 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-07 20:07:58 UTC status elf-t01 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-t01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-07 20:07:58 UTC fresh: 1 puzzles changed since last look (scored_0328); fresh queue now 23
+- 2026-12-07 20:08:03 UTC account batch CPU sessions 17/5 in use (casmi-vapc-enum-0,casmi-vapc-enum-1,casmi-vapc-enum-2,casmi-vapc-vt,elf-c01,elf-c02,w1-glgate-cpu-drug1,w1-glgate-cpu-drug2,w1-glgate-cpu-drug3,w1-glgate-cpu-np,w1-glgate-ft-cpu,w1-glgate-ft0-cpu,w13-dreams-window-both,w2-hjcell-cpu,w2-hjpool-cpu,w6-negl-bank-cpu,w8-iceft-np-cpu); our slots 2/5; waiting
+- 2026-12-07 20:13:04 UTC status elf-c01 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-07 20:13:04 UTC status elf-c02 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c02 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-07 20:13:04 UTC status elf-t01 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-t01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-07 20:18:09 UTC status elf-c01 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-07 20:18:09 UTC status elf-c02 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c02 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-07 20:18:09 UTC status elf-t01 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-t01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-07 20:23:14 UTC status elf-c01 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-07 20:23:14 UTC status elf-c02 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c02 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-07 20:23:14 UTC status elf-t01 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-t01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-07 20:28:19 UTC elf-t01 v2 ended with status cancelAcknowledged: 
+- 2026-12-07 20:28:21 UTC harvested elf-t01 v2 [tasks_tpu] (cancelAcknowledged): kernel gain 1, merged gain 1 on 1 puzzles (0 rejected), lineages 227 updated (+664), 228.0 CPU-h, store now 125046; arms tw_live@lin 1/184.0h, tw_spareL@fresh 0/44.0h; scored_0898 75->74 tw_live@lin
+- 2026-12-07 20:28:21 UTC fresh: 1 puzzles changed since last look (scored_0898); fresh queue now 24
+
+#### Arms at 2026-12-07 20:28:21 UTC (store 125046), all sites
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| build_tw | build | 1 | 103.6 | 4.0 | 0.04 | 4 | 0 |
+| rw_sa30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_sa30 | fresh | 3 | 7.7 | 0.0 | 0.00 | 0 | 0 |
+| rw_sa30L | fresh | 1 | 25.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_sa30L | lin | 1 | 52.0 | 0.0 | 0.00 | 0 | 7 |
+| rw_setwalk30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | fresh | 3 | 10.0 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | lin | 1 | 2.3 | 0.0 | 0.00 | 0 | 1 |
+| tw_anneal | conv | 2 | 3.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | conv_mul | 4 | 8.6 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | conv_pure | 2 | 0.8 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | fresh | 2 | 6.8 | 2.0 | 0.29 | 3 | 0 |
+| tw_anneal | lin | 6 | 73.0 | 5.0 | 0.07 | 5 | 140 |
+| tw_anneal_s | conv_pure | 2 | 1.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | fresh | 1 | 0.1 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | lin | 2 | 2.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | build | 1 | 1.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | conv | 1 | 113.0 | 22.0 | 0.19 | 30 | 0 |
+| tw_live | lin | 1 | 184.0 | 1.0 | 0.01 | 1 | 664 |
+| tw_live | mul | 1 | 13.5 | 3.0 | 0.22 | 3 | 0 |
+| tw_polish | lin | 2 | 4.4 | 0.0 | 0.00 | 0 | 183 |
+| tw_rex | conv_mul | 1 | 0.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | conv_pure | 1 | 1.9 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | lin | 1 | 1.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv | 2 | 4.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_mul | 4 | 7.6 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_pure | 2 | 0.8 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 5 | 3.8 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | lin | 4 | 6.4 | 0.0 | 0.00 | 0 | 27 |
+| tw_spareL | fresh | 2 | 72.0 | 7.0 | 0.10 | 9 | 0 |
+| tw_spareL | lin | 1 | 61.3 | 7.0 | 0.11 | 7 | 44 |
+| all | all | | 773.7 | 51.0 | 0.07 | | |
+
+Site kaggle:
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| rw_sa30 | fresh | 1 | 4.4 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | fresh | 1 | 6.0 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | lin | 1 | 2.3 | 0.0 | 0.00 | 0 | 1 |
+| tw_anneal | conv | 2 | 3.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | conv_mul | 2 | 7.6 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | fresh | 1 | 6.6 | 2.0 | 0.31 | 3 | 0 |
+| tw_anneal | lin | 3 | 71.8 | 5.0 | 0.07 | 5 | 139 |
+| tw_polish | lin | 1 | 4.2 | 0.0 | 0.00 | 0 | 183 |
+| tw_spare | conv | 2 | 4.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_mul | 2 | 6.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 1 | 1.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | lin | 3 | 6.2 | 0.0 | 0.00 | 0 | 25 |
+| all | all | | 123.8 | 7.0 | 0.06 | | |
+
+Site local:
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| rw_sa30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_sa30 | fresh | 2 | 3.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | fresh | 2 | 4.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | conv_mul | 2 | 1.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | conv_pure | 2 | 0.8 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | fresh | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | lin | 3 | 1.3 | 0.0 | 0.00 | 0 | 1 |
+| tw_anneal_s | conv_pure | 2 | 1.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | fresh | 1 | 0.1 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | lin | 2 | 2.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_polish | lin | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | conv_mul | 1 | 0.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | conv_pure | 1 | 1.9 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | lin | 1 | 1.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_mul | 2 | 1.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_pure | 2 | 0.8 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 4 | 2.8 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | lin | 1 | 0.2 | 0.0 | 0.00 | 0 | 2 |
+| all | all | | 23.8 | 0.0 | 0.00 | | |
+
+Site tpu:
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| build_tw | build | 1 | 103.6 | 4.0 | 0.04 | 4 | 0 |
+| rw_sa30L | fresh | 1 | 25.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_sa30L | lin | 1 | 52.0 | 0.0 | 0.00 | 0 | 7 |
+| tw_live | build | 1 | 1.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | conv | 1 | 113.0 | 22.0 | 0.19 | 30 | 0 |
+| tw_live | lin | 1 | 184.0 | 1.0 | 0.01 | 1 | 664 |
+| tw_live | mul | 1 | 13.5 | 3.0 | 0.22 | 3 | 0 |
+| tw_spareL | fresh | 2 | 72.0 | 7.0 | 0.10 | 9 | 0 |
+| tw_spareL | lin | 1 | 61.3 | 7.0 | 0.11 | 7 | 44 |
+| all | all | | 626.0 | 44.0 | 0.07 | | |
+
+- 2026-12-07 20:28:24 UTC launched elf-t01 v3 [tasks_tpu/tpu]: 411 tasks on 93 puzzles + 317 lineages, budget 7.83 h, 0 fresh; arms {"build_tw@build": 11, "tw_live@big_rand": 57, "tw_live@conv_pure": 10, "tw_live@lin": 22, "tw_live@mul": 6, "tw_live@replay_180": 200, "tw_live@replay_3600": 10, "tw_live@replay_600": 60, "tw_rex@conv_pure": 3, "tw_rex@lin": 8, "tw_rex@mul": 2, "tw_rex@replay_3600": 10, "tw_spareL@conv_pure": 3, "tw_spareL@lin": 7, "tw_spareL@mul": 2} (58 KB)
+- 2026-12-07 20:28:34 UTC launched elf-c03 v3 [tasks]: 12 tasks on 12 puzzles + 0 lineages, budget 4.00 h, 0 fresh; arms {"tw_anneal@big_rand": 12} (68 KB)

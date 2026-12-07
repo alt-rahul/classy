@@ -1,0 +1,14 @@
+BEST 121 t 2.52318 dist0 62 maxC 142 accSinceBest 13933 pUp 0.0171273 from 0 exH 0 exLen 0 distB 62 dwell 1 ctx swap w=1718476 prune=1
+BEST 120 t 2.54451 dist0 60 maxC 127 accSinceBest 168 pUp 0.017104 from 1 exH 1 exLen 12 distB 15 dwell -1 ctx swap w=2795 prune=2
+BEST 119 t 3.05636 dist0 58 maxC 134 accSinceBest 2622 pUp 0.0165746 from 1 exH 6 exLen 2536 distB 32 dwell -1 ctx swap w=4078464 prune=2
+BEST 118 t 3.37315 dist0 56 maxC 129 accSinceBest 1488 pUp 0.0162556 from 0 exH 0 exLen 0 distB 22 dwell 5 ctx swap w=256 prune=1
+BEST 117 t 3.88894 dist0 55 maxC 130 accSinceBest 2720 pUp 0.015747 from 0 exH 0 exLen 0 distB 23 dwell 194 ctx swap w=697 prune=1
+BEST 116 t 9.23409 dist0 67 maxC 135 accSinceBest 29647 pUp 0.0113366 from 0 exH 0 exLen 0 distB 32 dwell 27 ctx swap w=571 prune=1
+BEST 115 t 25.4236 dist0 67 maxC 128 accSinceBest 89129 pUp 0.00419061 from 0 exH 0 exLen 0 distB 52 dwell 161 ctx rb f=5 g=4 add=4 rem=5 prune=0 deep=1 X=22418885808 new: 597794 37498 2806396 22416079412
+BEST 114 t 25.5843 dist0 67 maxC 121 accSinceBest 773 pUp 0.00414871 from 0 exH 0 exLen 0 distB 11 dwell 271 ctx swap w=784 prune=1
+scored_0895 prog 122 set 122 tri 134 cand 904 crit0 57 | prop/s 71993 U/s 71788 swap/s 4565 up/s 308 clos/s 421775(421775) rebuilds 500 sched 8 fail 0 rb 311076/13051/13051/1016 rbT 20.3 deep 4323/2166/2166 deepT 6.1 f 15987,7548,1303,221,38 back 0 schedT 0.00 -> scored_0895 122 -> 114 | prop 4319734 acc 305529 up 18515 restarts 0 rets 0 tabu 0 cpu 60.00
+STATQ 0 props 935931 ups 10925 excess: 0:8656 1:42975 2:101114 3:159715 4:161163 5:146353 6:103274 7:70774 8:50688 9:33546 10:23317 11:15715 12:9365 13:3855 14:2145 15:1551 16:768 17:224 18:352 19:249 20:132
+STATQ 1 props 969811 ups 4448 excess: 0:29105 1:123351 2:223463 3:207050 4:158209 5:109791 6:68054 7:31621 8:14463 9:3202 10:1083 11:413 12:6
+STATQ 2 props 1176826 ups 2183 excess: 0:67912 1:355312 2:453175 3:225978 4:61358 5:11734 6:990 7:367
+STATQ 3 props 1237166 ups 959 excess: 0:110437 1:373425 2:562386 3:159289 4:29126 5:2269 6:234
+STATEX ret: 1:259/137 2:99/724 3:76/4564 4:46/6437 5:32/26063 6:19/35908 7:10/20666 8:6/47912 9:4/29636 10:3/13936 11:2/11255 12:5/140440 14:1/14875 16:1/21614 18:1/274874 20:1/123531 prod: 1:1 6:1 open: 3:1

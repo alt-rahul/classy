@@ -1,0 +1,6 @@
+bin/
+*.bin
+*.npz
+dumps/
+*.dump
+out/*.err.full
