@@ -868,3 +868,12 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
     - Final 2: the same mechanisms at low dose (W 0.25, union lock).
     - Never choose between arms within 0.008 of each other by public rank.
   - W2 asked to build the swap-last stack, LIB-TAIL and the low-dose final-2 arm (build only).
+- 22:12 UTC CHECK-IN (trigger 22:10).
+  1. exp491 (adityaraj0612 sanpier + generic DreaMS RRF) is still UNSCORED. So are the other public DreaMS-on-0.531 copies (exp492, exp493, exp499, exp500, kz536 e448). No free board A/B for DreaMS.
+     - Public SCORE_DESCENDING top: nothing above 0.531. Eleven sanpier copies at 0.531 confirm that the swap reproduces.
+  2. GPU:
+     - swap-b COMPLETE after 2,886 s: fetched, CHECK OK, 3 fires on the smoke lists (kill rule <= 20: keep).
+       - Validated in a separate command (scratchpad m/validate.py): 400 rows, ids = sample, 1-25 guesses, no NaN, no duplicate InChIKey14. 0 list changes vs the swap output on the smoke lists.
+     - swap-fix was COMPLETE and validated earlier. The full stack was deleted at 21:45 (not run). bank-v1 COMPLETE 20:56.
+     - swap-dreams: pushed about 21:22, now in the GPU slot swap-b freed.
+  3. All five 12-07 slots are used, so swap-b waits for 00:02 (trigger order: swap, swap-fix, swap-b, swap-dreams, nlc-swap).
