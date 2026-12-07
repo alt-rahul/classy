@@ -514,7 +514,7 @@ def _encode_pcsyn(ids: list[str], threads: int) -> dict[str, np.ndarray]:
     cfg = Config()
     torch.set_num_threads(threads)
     model = E.EncoderModel.load(fv.ENC_PATH, "cpu")
-    q = pd.read_parquet(paths.PROCESSED / "va" / "valpack" / "queries_syn_tims.parquet")
+    q = pd.read_parquet(VAL / "queries_syn_tims.parquet")   # all 3,000 SYN-TIMS (valpack holds a subset)
     q = q[q["molecule_id"].astype(str).isin(set(ids))].reset_index(drop=True)
     mt = mass_tables(q, cfg)[0]
     parts = {k: [] for k in ("molecule_id", "M", "z", "logits")}
