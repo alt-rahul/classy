@@ -896,21 +896,58 @@ def _rerank_groups(smis, formulas, dicts, lams, tie_eps=1e-9, min_covered=2):
     return order
 
 
-def e160_replay(state: dict, ice: dict, form: dict) -> dict[str, list[str]]:
-    """{mid: e160 step 6 output top 25} from the bank run's bank_e160_state.json (pre-step-6 top 25, the six scorer
-    dicts) with ``ice`` ({mid: {smiles: score}}) as the ICEBERG scorer. ``form``: SMILES -> formula."""
+def e160_input(state: dict, post: dict[str, list[str]], form: dict) -> dict[str, list[str]]:
+    """Step 6's input top 25 (after Spectral-FC and the AN2 insert; not dumped by the bank run), rebuilt exactly:
+    step 6 only permutes the members of a formula group among the group's own slots, and ``ice_cands_by_mid`` keeps
+    every multi-member group in its pre-step-6 order. So each group's slots in the e160 output (``post``) are refilled
+    in ice_cands order. Molecules without ICE candidates are untouched by step 6 (input = output)."""
+    fm = _formula_fn(form)
+    out = {}
+    for mid, ic in state["ice_cands_by_mid"].items():
+        top = list(post.get(mid, []))[:25]
+        if not ic or len(top) < 3:
+            out[mid] = top
+            continue
+        pos = {x: i for i, x in enumerate(ic)}
+        groups = {}
+        for i, x in enumerate(top):
+            groups.setdefault(fm(x), []).append(i)
+        new, ok = list(top), True
+        for slots in groups.values():
+            if len(slots) < 2:
+                continue
+            mem = [top[i] for i in slots]
+            if any(x not in pos for x in mem):
+                ok = False
+                break
+            for i, x in zip(slots, sorted(mem, key=pos.get)):
+                new[i] = x
+        out[mid] = new if ok else None
+    return out
+
+
+def _formula_fn(form: dict):
     from rdkit import Chem, RDLogger
     from rdkit.Chem import rdMolDescriptors
     RDLogger.DisableLog("rdApp.*")
 
     def fm(x):
-        if x not in form or form[x] is None:
-            m = Chem.MolFromSmiles(x)
+        if form.get(x) is None:
+            m = Chem.MolFromSmiles(x) if x else None
             form[x] = rdMolDescriptors.CalcMolFormula(m) if m is not None else ""
-        return form[x] or ""
+        return form[x]
+    return fm
+
+
+def e160_replay(state: dict, ice: dict, inputs: dict[str, list[str]], form: dict) -> dict[str, list[str]]:
+    """{mid: e160 step 6 output top 25} from step 6's input top 25 (``e160_input``) and the bank run's scorer dicts,
+    with ``ice`` ({mid: {smiles: score}}) as the ICEBERG scorer."""
+    fm = _formula_fn(form)
     sc = state["scorers"]
     out = {}
-    for mid, top in state["top25_by_mid"].items():
+    for mid, top in inputs.items():
+        if top is None:
+            continue
         top = list(top)[:25]
         if not state["ice_cands_by_mid"].get(mid) or len(top) < 3:
             out[mid] = top
@@ -949,6 +986,63 @@ def transport(final: list[str], stock: list[str], ft: list[str]) -> list[str]:
     for i, x in zip(slots, order):
         new[i] = x
     return new
+
+
+BANK_V1_DIR = FETCH_DIR / "casmi26-0527-bank-v1_v1"
+
+
+def bank_lists_eval(tag: str = "v1", n_boot: int = 5000, raw: Path | None = None, bank_dir: Path = BANK_V1_DIR,
+                    data_dir: Path | None = None) -> dict:
+    """Board-rule view of ICE-FT on the bank v1 lists. (1) e160 stage: step 6 replayed with stock ICE (must equal
+    the run's own e160 output, submission_pre_strat.csv) and with the fine-tuned ICE; MRR@25 of the two, per split.
+    (2) final lists: the fine-tuned reordering carried onto the fork's final lists (``transport``) and judged with
+    eval_bank_all.judge (splits incl. npq) and W2's fixed bank v1 rule (eval_bank_hj.decide: delta >= +0.005, CI lower
+    > 0, npq CI lower >= -0.005). Molecules the fine-tuned run did not reach keep stock ICE (counted)."""
+    import pandas as pd
+    import eval_bank_all as eb
+    import eval_bank_hj as ebh
+    data_dir = data_dir or DATA_DIR
+    st = json.loads((bank_dir / "bank_e160_state.json").read_text())
+    post = eb.ew.read_lists(bank_dir / "submission_pre_strat.csv")
+    form: dict = {}
+    inp = e160_input(st, post, form)
+    stock = st["scorers"]["ice"]
+    rep_s = e160_replay(st, stock, inp, form)
+    n_eq = sum(1 for m, r in rep_s.items() if post.get(m, [])[:25] == r)
+    n_in_diff = sum(1 for m, r in inp.items() if r is not None and r != post.get(m, [])[:25])
+    df = pd.read_parquet(raw or FETCH_DIR / f"{BANK['slug']}_{tag}" / "iceft_bank_raw.parquet")
+    out = {"replay": {"lists": len(rep_s), "stock_replay_equals_e160_output": n_eq, "step6_input_differs": n_in_diff},
+           "models": {}}
+    B = eb.load_bank(bank_dir, "v1")
+    for col in [c for c in df.columns if c.startswith("ice_") and c != "ice_stock"]:
+        ft, fallback = {}, 0
+        for mid, g in df.groupby("molecule_id"):
+            d = {x: _num(v) for x, v in zip(g.smiles, g[col])}
+            if not any(v is not None for v in d.values()) and any(_num(v) is not None for v in (stock.get(str(mid)) or {}).values()):
+                d, fallback = dict(stock.get(str(mid)) or {}), fallback + 1
+            ft[str(mid)] = d
+        rep_f = e160_replay(st, ft, inp, form)
+        e160_new = {m: rep_f[m] + post[m][25:] for m in rep_f if m in post}
+        e160_base = {m: post[m] for m in rep_f if m in post}
+        stage = {}
+        for split in ("all", "npq"):
+            ms = [m for m in B.mids if B.in_split(m, split) and m in e160_base]
+            import numpy as np
+            d = np.array([eb.rr(B, e160_new[m], m) - eb.rr(B, e160_base[m], m) for m in ms])
+            stage[split] = {"n": len(ms), "base_mrr": round(float(np.mean([eb.rr(B, e160_base[m], m) for m in ms])), 5),
+                            "delta": round(float(d.mean()), 5), "ci90": [round(x, 5) for x in eb.boot_ci(d, n_boot)],
+                            "changed": int(sum(e160_new[m] != e160_base[m] for m in ms)),
+                            "improved": int((d > 1e-12).sum()), "worsened": int((d < -1e-12).sum())}
+        final = {m: transport(B.lists[m], rep_s[m] + post[m][25:], e160_new[m]) for m in B.mids
+                 if m in B.lists and m in rep_f and m in post}
+        r = eb.judge(B, final, n_boot)
+        out["models"][col] = {"fallback_to_stock": fallback, "e160_stage": stage,
+                              "final": {k: r[k] for k in ("all", "npq", "weak", "nonweak", "ice_covered") if k in r},
+                              "rule": ebh.decide(r)}
+    data_dir.mkdir(parents=True, exist_ok=True)
+    (data_dir / "bank_lists_eval.json").write_text(json.dumps(out, indent=1) + "\n")
+    kc.say(f"bank ICE-FT list-level: {json.dumps(out)}")
+    return out
 
 # --- NP / drug same-formula job (CPU) -----------------------------------------------------------------------------
 # The bank v1 run is the drug bank (392 of 400 molecules enveda180, out of train); the test is NP-heavy, so ICE-FT is
@@ -1249,7 +1343,7 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("cmd", choices=("notebook", "push", "status", "wait", "fetch", "check", "bank-notebook", "bank-push",
                                    "bank-after", "bank-wait", "bank-fetch", "bank-scores", "bank-eval",
-                                   "np-notebook", "np-push", "np-wait", "np-fetch", "np-eval"))
+                                   "bank-lists", "np-notebook", "np-push", "np-wait", "np-fetch", "np-eval"))
     p.add_argument("--arm", default="iceft", choices=tuple(ARMS))
     p.add_argument("--ck", default=DEFAULT_CK, choices=tuple(CKPTS))
     p.add_argument("--wait-slot", action="store_true", help="poll gpu_slots (every >= 180 s) until a slot is free")
@@ -1294,6 +1388,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if a.cmd == "bank-eval":
         bank_eval()
+        return 0
+    if a.cmd == "bank-lists":
+        bank_lists_eval(a.tag)
         return 0
     if a.cmd == "bank-after":
         # NO Kaggle API polling of bank-v1 (coordinator rule after the 12-07 429 storm): main runs the only poller and
@@ -1346,6 +1443,7 @@ def main(argv: list[str] | None = None) -> int:
         fetch(slug, FETCH_DIR / f"{slug}_{a.tag}")
         bank_scores(a.tag)
         bank_eval()
+        bank_lists_eval(a.tag)
         return 0
     ref = Path(a.ref) if a.ref else None
     if a.cmd == "fetch":

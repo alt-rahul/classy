@@ -988,7 +988,8 @@ assert all(v > 0 for n, v in meta['scored'].items() if n == 'gl_all' or any(nspe
 '''
 
 
-BANK_CPU = {"slug": "w1-glbank-cpu-p{part}", "title": "W1 glbank cpu p{part}", "nparts": 3, "pass_budget_s": 4.5 * 3600}
+# 12-07 21:00 (main): one CPU session only -> one part with every molecule
+BANK_CPU = {"slug": "w1-glbank-cpu-p{part}", "title": "W1 glbank cpu p{part}", "nparts": 1, "pass_budget_s": 4.5 * 3600}
 
 
 def bank_build(part: int | None = None) -> dict:
