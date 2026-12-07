@@ -19,8 +19,8 @@ Nothing else changes; the GLACIER scores feed e160 step 6 (ranks 2-25, rank 1 lo
 export. The fine-tuned model has the same architecture, so the runtime is that of the stock run.
 
 Bank job (kernel casmi26-glft-bank, GPU, a few minutes): GLACIER stock and fine-tuned scores of every candidate of
-the bank kernel's final lists (``casmi26-0527-bank`` output ``submission.csv``, ``casmi-bank-v1`` spectra), e160's
-H1N1 input policy, written to ``glft_bank_raw.parquet``; ``bank-scores`` adds the metric keys locally and writes
+the bank v1 kernel's final lists (``casmi26-0527-bank-v1`` output ``bank_lists_final.csv``, sha256-pinned to main's
+local fetch; ``casmi-bank-v1`` spectra), the pool's input policy, written to ``glft_bank_raw.parquet``; ``bank-scores`` adds the metric keys locally and writes
 ``data/processed/glft/bank_gl_scores.parquet``.
 
 Commands::
@@ -834,6 +834,10 @@ first = lambda it: sorted(it, key=lambda p: len(str(p)))[0]
 test_p = first(INP.rglob('bank_test.parquet'))
 _bk = [p for p in INP.rglob('*.csv') if '__BANK_SLUG__' in str(p) and p.name in ('bank_lists_final.csv', 'submission.csv')]
 sub_p = first([p for p in _bk if p.name == 'bank_lists_final.csv'] or _bk)
+LISTS_SHA = __LISTS_SHA__                                # sha256 of main's local copy of bank_lists_final.csv (bank v1)
+_lh = hashlib.sha256(open(sub_p, 'rb').read()).hexdigest()
+print('[bank-glft] lists', sub_p, _lh, flush=True)
+assert sub_p.name == 'bank_lists_final.csv' and (LISTS_SHA is None or _lh == LISTS_SHA), ('bank lists differ from bank v1', str(sub_p), _lh)
 _st = [p for p in INP.rglob('bank_e160_state.json') if '__BANK_SLUG__' in str(p)]
 e160_groups = {str(k): list(v) for k, v in (json.load(open(first(_st))).get('ice_cands_by_mid') or {}).items()} if _st else {}
 gl_pkg = first([p for p in INP.rglob('gl_runner.py') if 'glacier' in str(p).lower()]).parent
@@ -924,6 +928,7 @@ test = pd.read_parquet(test_p)
 sub = pd.read_csv(sub_p, dtype=str, keep_default_na=False)
 lists = {str(m): list(dict.fromkeys(t for t in str(x).split(';') if t))[:25] for m, x in zip(sub.molecule_id, sub.smiles)}
 lists = {m: c for m, c in lists.items() if c}
+assert len(lists) == 400 and set(lists) <= set(test.molecule_id.astype(str)), (len(lists), 'list ids not in bank_test')
 final_rank = {m: {s: r for r, s in enumerate(c, 1)} for m, c in lists.items()}
 e160_rank = {m: {s: r for r, s in enumerate(c, 1)} for m, c in e160_groups.items()}
 if __E160_EXTRA__:
@@ -1000,6 +1005,8 @@ def bank_build(part: int | None = None) -> dict:
         "__BUDGET__", repr(BANK_CPU["pass_budget_s"] if cpu else BANK["pass_budget_s"]))
     text = text.replace("__DEVICE__", "cpu" if cpu else "cuda").replace("__PART__", str(part or 0)).replace(
         "__NPARTS__", str(BANK_CPU["nparts"] if cpu else 1))
+    lf = FETCH_DIR / "casmi26-0527-bank-v1_v1" / "bank_lists_final.csv"      # main's fetch of the bank v1 kernel
+    text = text.replace("__LISTS_SHA__", repr(hashlib.sha256(lf.read_bytes()).hexdigest() if lf.is_file() else None))
     text = text.replace("__BANK_SLUG__", BANK["bank_kernel"].split("/")[1]).replace("__POLICY__", BANK["policy"]).replace(
         "__E160_EXTRA__", repr(bool(BANK["e160_extra"])))
     text = text.replace("__GLALL_HELPERS__", glall_helpers("pn").strip("\n"))

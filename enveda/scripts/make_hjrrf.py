@@ -73,18 +73,31 @@ GLFT_CKPTS = {"gl_ft0": ("glacier_timstof.pt", "72b891f88ffba5bb781ff91522dc6328
 CELL_ID = "w2-hjrrf"
 GLFT_CELL_ID = "w1-glft-scorer"
 SWAP_REF = FETCH_DIR / "casmi26-0527-swap_v1"     # the swap arm's output: identity reference for submission_pre_hj
+# W12's DreaMS-only setting (scripts/make_dreams_arm.py SETTING; passed bank v1 vs the stock-GL control) and primary 4
+DREAMS_CFG = {"HJ_MODE": "mlock", "HJ_MLOCK_Q": 0.5, "HJ_W": {"dreams": 0.5}, "HJ_FAMILIES": (("dreams", ("dg0", "dg1")),)}
+GLFT_CFG = {"HJ_MODE": "mlock", "HJ_MLOCK_Q": 0.5, "HJ_W": {"dreams": 0.5, "glft": 0.5},
+            "HJ_FAMILIES": (("dreams", ("dg0", "dg1")), ("glft", ("gf0", "gf1"))), "HJ_BUDGET_S": 2700.0}
+SWAPB_NB = ROOT / "dist" / "kaggle" / "swap" / "casmi26-0527-swap-b.ipynb"   # the notebook pushed as casmi26-0527-swap-b
+FIX_BUNDLE = (1, 2, 3, 4)   # W10's casmi26-0527-swap-fix bundle (kaggle_submit config swap_fix_1234)
 ARMS = {
     "hjrrf": {"slug": "casmi26-0527-swap-hjrrf", "title": "CASMI26 0527 swap hjrrf", "cfg": {"HJ_MODE": "free"}},
     "hjrrf-c": {"slug": "casmi26-0527-swap-hjrrf-c", "title": "CASMI26 0527 swap hjrrf c",
                 "cfg": {"HJ_MODE": "agree"}},
     "hjrrf-m": {"slug": "casmi26-0527-swap-hjrrf-m", "title": "CASMI26 0527 swap hjrrf m",
                 "cfg": {"HJ_MODE": "mlock"}},
+    # 12-09 stack arms (coordinator 12-07; fixed settings): the swap-b base (make_swap arm 'b6': arm a cap 15 + arm b
+    # 6-of-6 cap 10) + the DreaMS cell (W12's setting, the arm that passed bank v1); optionally W10's fix bundle
+    # (config swap_fix_1234 = fixes 1-4, the dedup cell after the swap cell) and the GLACIER-ft variant (primary 4)
+    "swapb-dreams": {"slug": "casmi26-0527-swapb-dreams", "title": "CASMI26 0527 swapb dreams", "fixed": True,
+                     "base": "swap-b", "kernels": HJ_KERNELS[:2], "cfg": dict(DREAMS_CFG)},
+    "swapb-fix-dreams": {"slug": "casmi26-0527-swapb-fix-dreams", "title": "CASMI26 0527 swapb fix dreams",
+                         "fixed": True, "base": "swap-b-fix", "kernels": HJ_KERNELS[:2], "cfg": dict(DREAMS_CFG)},
+    "swapb-fix-dreams-glft": {"slug": "casmi26-0527-swapb-fix-dreams-glft", "title": "CASMI26 0527 swapb fix dreams glft",
+                              "fixed": True, "base": "swap-b-fix", "glft": True, "kernels": HJ_KERNELS[:2] + GLFT_KERNELS,
+                              "cfg": dict(GLFT_CFG)},
     # pre-registered primary 4 (fixed: the CLI weight / lock overrides do not apply)
     "dreams-glft": {"slug": "casmi26-0527-swap-dreams-glft", "title": "CASMI26 0527 swap dreams glft", "fixed": True,
-                    "glft": True, "kernels": HJ_KERNELS[:2] + GLFT_KERNELS,
-                    "cfg": {"HJ_MODE": "mlock", "HJ_MLOCK_Q": 0.5, "HJ_W": {"dreams": 0.5, "glft": 0.5},
-                            "HJ_FAMILIES": (("dreams", ("dg0", "dg1")), ("glft", ("gf0", "gf1"))),
-                            "HJ_BUDGET_S": 2700.0}},
+                    "glft": True, "kernels": HJ_KERNELS[:2] + GLFT_KERNELS, "cfg": dict(GLFT_CFG)},
 }
 TEST = {"slug": "w2-hjcell-cpu", "title": "w2 hjcell cpu"}
 # Bank scoring (CPU): hukumjailer scores for every final list of a labelled-bank run of the fork, for
@@ -151,12 +164,39 @@ def glft_cell() -> str:
     return src
 
 
+def _cellsig(nb: dict) -> list:
+    return [(mr._src(c), c.get("id")) for c in nb["cells"]]
+
+
+def base_notebook(kind: str) -> tuple[dict, str, str]:
+    """(base notebook, id of the cell ours goes right after, description). 'swap' = make_swap.build('swap');
+    'swap-b' = make_swap.build('swap-b'), checked cell for cell against the notebook pushed as casmi26-0527-swap-b;
+    'swap-b-fix' = W10's fix bundle (make_fix.apply_fixes, fixes 1-4 = config swap_fix_1234) on that swap-b base: the
+    DreaMS cell then goes after W10's dedup cell (swap -> dedup -> ours -> proof), as in casmi26-0527-swap-fix-dreams."""
+    if kind == "swap":
+        return ms.build("swap"), ms.SWAP_CELL_ID, "make_swap.build('swap')"
+    nb = ms.build("swap-b")
+    if SWAPB_NB.is_file():
+        assert _cellsig(nb) == _cellsig(json.loads(SWAPB_NB.read_text(encoding="utf-8"))), \
+            "make_swap.build('swap-b') no longer reproduces the pushed casmi26-0527-swap-b notebook"
+    if kind == "swap-b":
+        return nb, ms.SWAP_CELL_ID, "make_swap.build('swap-b')"
+    assert kind == "swap-b-fix", kind
+    import make_fix as mf
+    assert tuple(mf.ARMS["fix"]["fixes"]) == FIX_BUNDLE, mf.ARMS["fix"]["fixes"]
+    out = mf.apply_fixes(nb, FIX_BUNDLE)
+    return out, mf.DEDUP_CELL_ID, f"make_fix.apply_fixes(make_swap.build('swap-b'), {FIX_BUNDLE})"
+
+
 def build(arm: str) -> dict:
     a = ARMS[arm]
-    nb = ms.build("swap")
-    at = mr.STRAT_INDEX + 2
-    assert nb["cells"][at - 1].get("id") == ms.SWAP_CELL_ID, "swap cell not after STRAT"
-    assert "000-v66ag-proof.json" in mr._src(nb["cells"][at]), "proof cell not after the swap cell"
+    nb, after, base_desc = base_notebook(a.get("base", "swap"))
+    ids = [c.get("id") for c in nb["cells"]]
+    assert ids.count(after) == 1 and ids.count(ms.SWAP_CELL_ID) == 1, (after, ids.count(after))
+    at = ids.index(after) + 1
+    assert ids.index(ms.SWAP_CELL_ID) <= at - 1 and mr._src(nb["cells"][at - 1 - (after != ms.SWAP_CELL_ID)]) and \
+        "000-v66ag-proof.json" in mr._src(nb["cells"][at]), "proof cell not right after the swap (/ dedup) cell"
+    assert at == len(nb["cells"]) - 1, "a cell other than the proof cell follows the swap (/ dedup) cell"
     nb["cells"].insert(at, mr._code(cell_source(a["cfg"]), CELL_ID))
     glft_at = None
     if a.get("glft"):
@@ -164,8 +204,8 @@ def build(arm: str) -> dict:
         nb["cells"].insert(glft_at, mr._code(glft_cell(), GLFT_CELL_ID))
     _, full = cell_settings(a["cfg"])
     nb["metadata"]["hjrrf"] = {"arm": arm, "cfg": a["cfg"], "cell_index": at, "glft_cell_index": glft_at,
-                               "kernels": a.get("kernels", HJ_KERNELS),
-                               "base": "make_swap.build('swap')", "git": mr._git_commit(),
+                               "kernels": a.get("kernels", HJ_KERNELS), "after_cell": after,
+                               "base": base_desc, "git": mr._git_commit(),
                                "settings": {k: (list(v) if isinstance(v, tuple) else v) for k, v in full.items()
                                             if k in ("HJ_MODE", "HJ_K", "HJ_W", "HJ_W_BASE", "HJ_LIB_TAU")}}
     for c in nb["cells"]:
