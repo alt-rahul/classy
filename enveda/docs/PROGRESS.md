@@ -301,3 +301,9 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
     - Only the pessimistic non-weak case at tau 0.2 is negative (-0.001).
   - It goes on only after the board reads tau: h >= 2 on #8 vs #9 for the weak group, or a positive VA-NW pair for the non-weak group.
   - Build: --score joint --score-config configs/va_score_e5.yaml --min-seeds 1 --nw --e4-p 0.7. Report: data/processed/va_score/e4_both_report.json.
+- 11:04 UTC check: #7 to #11 still PENDING (#7 about 8 h). The submissions API gives no timing fields for pending entries. Next check 12:06, just after #7's 9 h mark.
+  - VA-NW control v1 plumbing run: COMPLETE after 4,878 s, validated.
+    - The VA cell took 1,672 s on the placeholder: windows 485 s, joint child 880 s, ICE/GL 304 s. Elapsed at entry was 0.87 h.
+    - Eligible on the placeholder: weak 270, non-weak 118 (26 negative-only, 92 dual).
+    - v5 scores n_seeds = 1 rows as -inf, so v3 (E5) is the board version.
+  - Risk to watch: the #8 to #11 arms carry the older VA cells (session end 8.9 h, no entry guards). If the fork's scoring rerun is close to 9 h, they may time out where #7 does not. The new builds stop every step at 8.75 h.
