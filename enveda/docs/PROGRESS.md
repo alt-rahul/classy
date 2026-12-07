@@ -701,3 +701,13 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Bank judge `eval_dreams_bank.py --extra`. Rule fixed in advance: use ours if delta >= -0.002, the CI lower bound >= -0.010 and npq >= -0.005 against dg0+dg1.
   - Plan: gine-full-hj (2.6 h) before the 12-12 reset only if the quota allows; the full chain after the reset.
 - 18:08 UTC kaggle_common: a 429 now waits at least 30 s (honouring Retry-After), doubling to 120 s, instead of 5-10-20-40 s. Fewer, slower retries per failing call. Only processes started from now on pick it up. tests/test_kaggle_scripts.py passes. W1, W2 and W5 confirmed their bank-v1 API pollers are killed and they wait locally. Status calls still 429 at 18:03.
+- 18:30 UTC W2: primary-4 board arm BUILT, not pushed: dist/kaggle/hjrrf/casmi26-0527-swap-dreams-glft.ipynb (43 cells).
+  - Layout: swap base, then W1's GLACIER-ft scorer cell (the fork's gl_runner --ckpt), then the HJ cell, then the proof cell.
+  - Settings, fixed: DreaMS dg0+dg1 W 0.5 and GLACIER-ft gf0+gf1 W 0.5 (mean z), K 10, mlock q 0.5. The free and agree files are written too. Negative-only lists stay DreaMS-only.
+  - Checkpoints: glacier_timstof.pt (sha 72b891f8...) and glacier_timstof_fold1.pt (sha 6bc19582...), sha-checked in the kernel.
+  - Fail-closed: 8.6 h refusal; cell deadline min(start + 45 min, 8.77 h); GLACIER-ft has its own 25-min budget and falls back to DreaMS-only; any other error restores submission.csv byte for byte.
+  - Expected: about 10-12 min added to the hidden rerun, under 2 min to the commit run.
+  - Tests: 668 passed. The offline smoke covers the commit, the rerun, GLACIER-ft failure (gives exactly the DreaMS-only file) and the guards.
+  - Still open: a CPU run with W1's real scorer on the 12 smoke lists, held until the 429 storm passes.
+  - Push only after the bank passes primary 4: `python scripts/make_hjrrf.py push --arm dreams-glft --wait --fetch --poll-s 300`.
+  - The bank verdict uses both GLACIER-ft folds (`--ext gf0=... --ext gf1=...`); W2's chain runs it automatically after main's fetch.

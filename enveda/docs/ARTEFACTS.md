@@ -1221,16 +1221,16 @@ run time (neither file is edited). Tests: `tests/test_build_bank_v2.py` (8).
 
 ## W12 DreaMS-only RRF arms (2026-12-07)
 
-Built by `python scripts/make_dreams_arm.py validate --arm all` (17:30, git c662760, embedding scripts/hj_cell.py sha256
-`891debdae9cd87c2183197c6cba720c3e9607be2148f5a3a4623b6f39374b839`, i.e. after W2's DreaMS-only import patch; the
+Built by `python scripts/make_dreams_arm.py validate --arm all` (18:05, git 7aa1b23, embedding scripts/hj_cell.py sha256
+`63fa68c45b80486cf616c66d6c93a593e196d08d78be57a5dae99ab9432b7d22`, i.e. after W2's DreaMS-only import patch and his additive GLACIER-ft change; the
 metadata carries the git hash, so a rebuild changes the sha256). Not pushed (GPU budget). Settings: HJ_FAMILIES dreams (dg0, dg1), HJ_W 0.5, HJ_MODE
 'mlock', HJ_MLOCK_Q 0.5. Mounts: the base's sources + the four hukumjailer kernels (make_hjrrf.HJ_KERNELS).
 
 | artefact | path | cells | size | sha256 | how to rebuild |
 |---|---|---|---|---|---|
-| swap + DreaMS | `dist/kaggle/dreams/casmi26-0527-swap-dreams.ipynb` | 42 (DreaMS at 40) | 949 KB | `88f8ea31a2b8c803f19d129b852c6ebf90c107974d0e51ac5bd825f5706867fa` | `make_dreams_arm.py notebook --arm swap`; base = make_swap.build('swap'), checked equal to the pushed casmi26-0527-swap |
-| nlc-swap + DreaMS | `dist/kaggle/dreams/casmi26-0527-nlc-swap-dreams.ipynb` | 43 (DreaMS at 42) | 978 KB | `d2e7c9e26c7bb8e0c1cc979f06cf3d111c5c09027b6aaf637f806d3711301aac` | `--arm nlc-swap`; base = make_swap.build('nlc-swap') |
-| swap-fix + DreaMS | `dist/kaggle/dreams/casmi26-0527-swap-fix-dreams.ipynb` | 44 (DreaMS at 42, after dedup) | 957 KB | `fca6b967f5696f8069478577695b594de2d2b9b90ddc4cc45d0eb4669aca65f7` | `--arm swap-fix`; base = make_fix.build('fix') |
+| swap + DreaMS | `dist/kaggle/dreams/casmi26-0527-swap-dreams.ipynb` | 42 (DreaMS at 40) | 954 KB | `ea72dbf90b1d98a9fe6fa5bf8ef0c3449e01c10932aac4799881de58f8d3774f` | `make_dreams_arm.py notebook --arm swap`; base = make_swap.build('swap'), checked equal to the pushed casmi26-0527-swap |
+| nlc-swap + DreaMS | `dist/kaggle/dreams/casmi26-0527-nlc-swap-dreams.ipynb` | 43 (DreaMS at 42) | 983 KB | `f34004f80dccd08106b613c5b23a0517e5f07bb975067c27074fc1c43606de27` | `--arm nlc-swap`; base = make_swap.build('nlc-swap') |
+| swap-fix + DreaMS | `dist/kaggle/dreams/casmi26-0527-swap-fix-dreams.ipynb` | 44 (DreaMS at 42, after dedup) | 962 KB | `1d1e6654c67518054ad89bdd64ed615b5c956fcb136456287554c482d3e1c512` | `--arm swap-fix`; base = make_fix.build('fix') |
 | CPU timing kernel | `dist/kaggle/dreams/w12-dreams-cpu.ipynb` | 4 | 40 KB | `47a01b49ef843f35f4492285d46e5ab3d7648dae7594b4fa160339e9bc84cf1a` | `make_dreams_arm.py cpu-push` (private CPU kernel w12-dreams-cpu; built 17:17 on the cell before W2's patch; push answered HTTP 429, not confirmed) |
 
 ## W12 own DreaMS-GINE training notebooks (2026-12-07)
