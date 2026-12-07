@@ -211,3 +211,9 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Decision: it becomes va-joint v2 (the fork already loads both models; about 15-20 GPU min at rerun) only if the board shows VA hits (h >= 1). Check the rerun runtime against the 9 h limit first.
 - #11 submitted 07:05 UTC (ref 59480158): casmi26-0527-rrf-nw v1 (W4-a). The pre-RRF list is byte-identical to the fork. This is the day's 5th submission.
   - Queue for 12-08 (5 slots from 00:00 UTC): rrf-nw2 (ungated, running), VA rank3 (validated), then arms chosen per the readout plan once #7-#11 score.
+- X3 own forward model KILLED (one Kaggle CPU run, 217 min).
+  - Novel-structure validation cosine 0.47 against 0.70 on train; it plateaued at step 13k.
+  - In-list MRR 0.401 / top-1 0.230, under the 0.39 kill line for top-1 and below the encoder (0.449 / 0.288).
+  - All fusion arms are 0 or negative (arm b -0.13 to -0.16).
+  - Weights are archived as private dataset casmi-fwd-model; no further runs.
+  - Lesson: a fingerprint-to-bins forward model trained from scratch does not reach the in-list strength bar. The forward models that work (stock ICEBERG / GLACIER) are already in the fork.
