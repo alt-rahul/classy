@@ -479,3 +479,20 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
     - rank 1: only with a z-margin >= 1.0, 3 of 4 jnliang scorers agreeing, and no swap fire on that list; cap 6.
   - Expected +0.000 to +0.004. It will be measured on the bank's 87 negative-spectrum molecules.
   - Forwarded to W1: compare GL-PosNeg with the timstof fold0 checkpoint as the positive drop-in.
+- 16:10 UTC W3 DONE (docs/FABLE_GOLD_1207.md). Top 5 levers on top of fork + swap:
+  1. SWAP-B: arm b at 6-of-6 agreement, cap 10. +0.004.
+  2. GL-ALL: GLACIER-PosNeg in cell 36 for all adducts. +0.003.
+  3. ICE-FT: fine-tuned ICEBERG. +0.002.
+  4. RRF-OPEN: W2 with the fine-tuned pair as forward voter. +0.004 (wide range).
+  5. ISDB-RESCUE: ISDB-LOTUS in-silico spectra as a second candidate source. +0.002 (0 to +0.008).
+  - Key intel: DragonDu (rank 27, 0.540) = our exact base + sanpier swap + ISDB-LOTUS candidates + small own rerankers. SpectraAI is now 0.547 in 15 submissions (one fine-tuned forward model).
+  - W3's no public model beats stock ICEBERG / GLACIER; the gap is timsTOF fine-tuning, and public fine-tunes with code now exist.
+  - Odds: central public 0.537-0.539 by 12-12; P(>= 0.541 by 12-13) about 0.25; top 10 under 0.05.
+  - Plan: 3 slots at 00:02 and 2 held for stacking; last new mechanism 12-11; gold is off if the board reads under 0.533 on 12-10.
+  - DOUBLE DOWN (user rule) on the fine-tuned forward pair:
+    - W1 retargeted to GL-ALL in cell 36 (PosNeg checkpoint, all-adduct pass-through, five-scorer fusion on formerly blind lists);
+    - W6 keeps its negative-only appended cell as a parallel path;
+    - new W8 (Opus): ICE-FT drop-in and the FT-PAIR notebook (GL-ALL + ICE-FT + swap).
+  - New W9 (Opus): ISDB-RESCUE, kill test first.
+  - The RRF agent got the SWAP-B spec.
+  - Agents running: 10 (RRF, W1, W2, W4-W9).

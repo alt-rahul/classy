@@ -13,12 +13,13 @@ Status: EXPLORE (1 agent), DOUBLE (2 or more agents), PARKED (waiting on a gate)
 
 | lever | evidence so far | status | agents | next gate |
 |---|---|---|---|---|
-| Sanpier rank-1 swap (ICE-blind lists, 4-scorer unanimity, cap 15) | public 0.527 -> 0.531 on our exact base (one account) | DOUBLE | RRF agent (port + variants a+b, cap 25), VA agent (full stack) | our swap arm on the board 12-08; bank precision |
+| Sanpier rank-1 swap (ICE-blind lists, 4-scorer unanimity, cap 15) | public 0.527 -> 0.531 on our exact base (one account); DragonDu 0.540 uses it too | DOUBLE | RRF agent (port + SWAP-B: arm b at 6-of-6, cap 10), full stack built (self-pushing) | our swap arm on the board 12-08; bank precision |
 | NLC neutral-loss rerank (ctfxiao C2) | public +0.003 on the 0.524 code | EXPLORE | (built: casmi26-0527-nlc v1, nlc-swap) | board 12-08 |
 | Leader recipe: own fold-honest scorers, list-wide RRF, rank 1 open | Need luck 0.561, SpectraAI +0.020 (intel) | EXPLORE | W2 (hukumjailer DreaMS-GINE / fwd-MS2), W1 (GLACIER-ft drop-in) | HJ OOF pool numbers; bank; board |
-| ICE/GL coverage widening | sanpier gain sits on ICE-blind lists | EXPLORE | W1 | cause and count of ICE-blind lists, runtime |
+| Fine-tuned forward pair (GL-ALL: GLACIER-PosNeg on all adducts in cell 36; ICE-FT) | author held-out logs: GLACIER-PosNeg neg NP top-1 0.39 -> 0.58, Na/K 0.40 -> 0.51, pos 0.61 -> 0.65; hjyact ICE-ft +0.03 MRR | DOUBLE | W1 (GL-ALL in cell 36), W6 (negative-only appended cell), W8 (ICE-FT + FT-PAIR) | bank score files; board A/B vs swap |
+| ISDB-LOTUS second candidate source | DragonDu 0.540 = our base + sanpier + ISDB + own rerankers (disclosed) | EXPLORE | W9 | kill: under 3% of truths rescued |
 | Fork code audit (bugs, wasted signal, fragile gates) | none yet | EXPLORE | W4 (Fable) | docs/FABLE_AUDIT_1207.md |
-| Gold recipe research (models with weights, disclosures, headroom) | none yet | EXPLORE | W3 (Fable) | docs/FABLE_GOLD_1207.md |
+| Gold recipe research | DONE: docs/FABLE_GOLD_1207.md (P(>= 0.541 by 12-13) about 0.25) | done | - | - |
 | Offline judge: labelled bank (400 out-of-train timsTOF) + unified harness | the bank kernel exists; was deleted mid-run at 13:25 | DOUBLE | RRF agent (bank run), W5 (harness, results) | bank COMPLETE tonight -> docs/BANK_RESULTS_1207.md |
 | Spectral library expansion (class-1 rank-1 hits) | none yet; leaders use MetaSci / TIMS-Bench / Enveda-180 extras | EXPLORE | W7 | inventory of new NP structures |
 | Negative-mode scorer (negative-only lists, 9-15 public) | none yet | EXPLORE | W6 | scorer choice + affected count |
