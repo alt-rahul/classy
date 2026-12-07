@@ -38,10 +38,11 @@ fold 1) fused with the base order by reciprocal ranks. W2 owns `scripts/hj_cell.
 - **Runtime: safe; it cannot cost the submission.**
   - The cell refuses to start after 8.6 h. Its deadline is min(start + 1,800 s, 8.77 h). Every error restores
     submission.csv byte for byte. It sits after the swap cell in all three arms.
-  - Cost: about 1-3 min on the T4. About 13 min on the CPU fallback (four models scored, two used).
+  - Cost: about 1-3 min on the T4. About 11 min on the CPU fallback (dg0 and dg1 only).
   - The open question is efficacy, not safety. If the fork reaches the swap cell after 8.6 h, the cell is a no-op
     on the board. Bank v1's per-cell timer answers this.
-  - Proposed to W2: skip the unused forward-MS2 models, so that they cannot trip the shared deadline.
+  - Adopted by W2: DreaMS-only runs import and score only dg0 / dg1, so the unused forward-MS2 models
+    can no longer trip the shared deadline. The arms were rebuilt on that cell.
 - **Arms built (not pushed)**, structure-validated and smoke-tested offline:
   - `dist/kaggle/dreams/casmi26-0527-swap-dreams.ipynb`;
   - `dist/kaggle/dreams/casmi26-0527-nlc-swap-dreams.ipynb`;
@@ -206,17 +207,16 @@ Cost on 400 molecules / about 1,300 spectra / 25 candidates (about 10,000 unique
 - From W2's CPU kernel w2-hjcell-cpu v2 (400 lists, 301 unique SMILES): dg 165-170 s per model, fw 17 s.
 - 12 lists / 300 SMILES: dg 9 s, so about 14 ms per SMILES for molecule encoding, including the model load.
 - Featurisation: 4 ms per SMILES.
-- CPU fallback for 10,000 SMILES: featurise 40 s + 2 x (165 + 140) s DreaMS + 2 x (17 + about 50) s forward
-  (scored, unused) = about 13 min, within the 30 min budget.
+- CPU fallback for 10,000 SMILES: featurise 40 s + 2 x (165 + 140) s DreaMS = about 11 min, within the 30 min
+  budget. (Before W2's patch the unused forward models were scored too: about 13 min.)
 - T4 with fp16: about 1-3 min, most of it RDKit featurisation.
 - The CPU timing kernel `w12-dreams-cpu` (private, no GPU) measures the 10,000-SMILES case: section 4.1.
 
 Findings for W2 (sent 17:20; his file, his call):
-1. With DreaMS-only families the cell still imports and scores fw0 / fw1, because `_hj_import` needs
-   forward_ms2_model.py, which only the forward directories hold. A slow forward step shares the deadline and would
-   discard the DreaMS scores. Proposed: score only the models named in HJ_FAMILIES, and import forward_ms2_model
-   only when an fw model is used.
-2. Optional: a deadline check inside `_hj_featurize` (every 500 SMILES), the one unguarded loop.
+1. Adopted by W2. DreaMS-only families used to import and score fw0 / fw1 as well, because `_hj_import`
+   needed forward_ms2_model.py. Now `_hj_score` scores only the models named in HJ_FAMILIES, and
+   `_hj_needed_modules` imports forward_ms2_model only for an fw model.
+2. Open, optional: a deadline check inside `_hj_featurize` (every 500 SMILES), the one unguarded loop.
 
 Neither is needed for safety; both are efficiency.
 
@@ -232,7 +232,14 @@ taking 1-3 min on GPU).
 - 400 visible-test molecules x 25 distinct train SMILES;
 - a synthetic two-scorer e160 export, so that the quantile lock runs.
 
-Result: (filled in when it completes).
+Status: not confirmed. Kaggle answered HTTP 429 to the push (about 17:17) and to every status check up to 17:34, so it
+is unknown whether the kernel was saved. It was not re-pushed. If it exists, `cpu-fetch` reads its timing (it
+embeds the cell from before W2's patch, so it also times fw0 / fw1). The same ground is covered by W2's
+w2-hjcell-cpu v3 run C (DreaMS-only, W 0.5, mlock q 0.5, 400 lists) and by W2's bank-scoring kernel (real bank
+SMILES, per-model seconds in `hj_bank_audit.json`, read by the bank judge's `runtime` block).
+
+The Kaggle commands of `make_dreams_arm.py` (push, fetch, check, cpu-push, cpu-fetch) now wait 180 s after an HTTP
+429 before retrying.
 
 ## 5. Bank-day commands (bank v1 lands about 00:30-01:00 UTC 12-08)
 

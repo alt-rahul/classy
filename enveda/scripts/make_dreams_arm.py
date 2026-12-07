@@ -196,7 +196,8 @@ def smoke(arm: str, tmp: Path) -> dict:
         fork["_gl_out"][m] = {s: (gap / 2 if j == 0 else -0.2 * j) for j, s in enumerate(lists[m])}
 
     def stub(ls, test_path, cfg, deadline, work, st):
-        out = {k: {} for k in ("dg0", "dg1", "fw0", "fw1")}
+        used = sorted({str(nm) for _, names in cfg["HJ_FAMILIES"] for nm in names})   # as the real _hj_score
+        out = {k: {} for k in used}
         for m, c in ls.items():
             for k in out:
                 # the base runner-up first for DreaMS, the base leader last: with W 0.5 the leader falls when
@@ -366,6 +367,26 @@ def cpu_fetch(a: argparse.Namespace) -> int:
 
 # --- Kaggle ------------------------------------------------------------------------------------------------------
 
+def _retrying_429(fn, what: str, retries: int = 4):
+    """kc._retrying, but an HTTP 429 waits 180 s before the next try (the project's 429 rule); other transient
+    errors wait 30 s. Installed by main() for the Kaggle commands only, so importing this module changes nothing."""
+    import requests
+    for attempt in range(retries + 1):
+        try:
+            r = fn()
+        except (requests.ConnectionError, requests.Timeout) as exc:
+            if attempt == retries:
+                raise kc.KaggleError(f"{what}: {type(exc).__name__}: {exc}") from None
+            delay = 30.0
+        else:
+            if r.status_code not in (429, 500, 502, 503, 504) or attempt == retries:
+                return r
+            delay = 180.0 if r.status_code == 429 else 30.0
+        kc.say(f"  {what}: retry in {delay:.0f} s")
+        time.sleep(delay)
+    raise AssertionError("unreachable")
+
+
 def _body(arm: str, own: str) -> dict:
     a = ARMS[arm]
     nb = json.loads(write(arm).read_text(encoding="utf-8"))
@@ -491,6 +512,8 @@ def main(argv: list[str] | None = None) -> int:
     a = p.parse_args(argv)
     a.yield_to, a.yield_versions, a.yield_until, a.yield_max_s = "", "", "", 0.0
     arms = list(ARMS) if a.arm == "all" else [a.arm]
+    if a.cmd not in ("notebook", "validate"):
+        kc._retrying = _retrying_429
     if a.cmd == "cpu-push":
         return cpu_push(a)
     if a.cmd == "cpu-fetch":
