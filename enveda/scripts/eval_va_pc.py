@@ -549,9 +549,12 @@ def stage_score(a: argparse.Namespace) -> int:
     syn = Q.loc[Q["set"] == "PC-syn", "molecule_id"].astype(str).tolist()
     enc_s = _encode_pcsyn(syn, a.threads)
     log.info("PC-syn encodings: %d (%.0f s)", len(enc_s["molecule_id"]), time.time() - t0)
-    enc_c = np.load(VS / "enc_c3h_tta.npz", allow_pickle=False)
-    Z = {str(k): (enc_c["z"][i], enc_c["logits"][i]) for i, k in enumerate(enc_c["molecule_id"])}
-    Z.update({str(k): (enc_s["z"][i], enc_s["logits"][i]) for i, k in enumerate(enc_s["molecule_id"])})
+    with np.load(VS / "enc_c3h_tta.npz", allow_pickle=False) as d:   # read each array once
+        enc_c = {k: d[k] for k in ("molecule_id", "z", "logits")}
+    Z: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+    for e_ in (enc_c, enc_s):
+        for i, k in enumerate(e_["molecule_id"]):
+            Z[str(k)] = (e_["z"][i], e_["logits"][i])
     # fingerprints: every VA-PC row (encoder + Tanimoto to the truth), compact rows of PC-syn windows
     Wc_s = Wc[Wc["molecule_id"].astype(str).isin(set(syn))]
     usmi = np.sort(pd.unique(np.r_[R["smiles"].astype(str).to_numpy(), Wc_s["smiles"].astype(str).to_numpy(),
