@@ -20,8 +20,10 @@ Arms:
     hj_dreams / hj_fwd one family only (rank 1 free); _agree, _mlock50, _w05 (W 0.5), _w05_mlock50 variants
     hj_free_w05       both families at W 0.5
     hj_fwd0.5 / 0.25  DreaMS W 1, forward-MS2 W 0.5 / 0.25 (rank 1 free; _mlock50 variants)
-Pre-registered primaries (step 1 on hukumjailer's OOF pool, docs/W2_HJ_RRF.md): hj_free (the recipe), hj_dreams_w05,
-hj_dreams_mlock50; everything else is exploratory.
+Pre-registered primaries (step 1 on hukumjailer's OOF pool, docs/W2_HJ_RRF.md; accepted by the coordinator 12-07):
+hj_free (the recipe), hj_dreams_w05, hj_dreams_mlock50; everything else is exploratory. Board rule (fixed before the
+bank landed): delta >= +0.005 against the fork's final lists, paired 90% CI lower bound > 0, and NP-stratum 90% CI
+lower bound >= -0.005 (NP = the bank truth's np_like flag; 'npq' = top quarter by NP_Score, reported only).
     stack / stack+hj_* the bank run's own final lists (bank_lists_final.csv: fork, NLC, sanpier's swap; replayed in
                       the kernel, so no third-party code runs here) and the HJ arms after them; judged against the fork
 
@@ -129,6 +131,58 @@ def arm_lists(lists: dict, fused: dict, pick) -> dict:
     return out
 
 
+PRIMARIES = ("hj_free", "hj_dreams_w05", "hj_dreams_mlock50")
+RULE = {"delta_min": 0.005, "ci_lo_min": 0.0, "np_ci_lo_min": -0.005}   # coordinator's bank v1 rule, fixed 12-07
+
+
+def np_strata(B) -> dict[str, set]:
+    """NP strata of the bank from its truth table: 'np' = np_like (the bank's own NP flag; small on v1) and 'npq' =
+    the top quarter by NP_Score (auxiliary, larger)."""
+    import pandas as pd
+    try:
+        t = pd.read_parquet(B.truth_path)
+    except Exception:  # noqa: BLE001
+        return {}
+    t = t[t.molecule_id.astype(str).isin(set(B.mids))]
+    out = {}
+    if "np_like" in t.columns:
+        out["np"] = set(t.molecule_id[t.np_like.astype(bool)].astype(str))
+    if "np_score" in t.columns and len(t):
+        q = float(t.np_score.quantile(0.75))
+        out["npq"] = set(t.molecule_id[t.np_score >= q].astype(str))
+    return out
+
+
+def judge_subsets(B, new: dict, sets: dict, n_boot: int) -> dict:
+    """The judge's numbers on extra molecule sets (MRR delta, paired bootstrap 90% CI, rank-1 gained / lost)."""
+    import numpy as np
+    out = {}
+    for name, ms in sets.items():
+        ms = [m for m in B.mids if m in ms]
+        if not ms:
+            out[name] = {"n": 0}
+            continue
+        b = np.array([eb.rr(B, B.lists[m], m) for m in ms])
+        a = np.array([eb.rr(B, new.get(m, B.lists[m]), m) for m in ms])
+        d = a - b
+        out[name] = {"n": len(ms), "base_mrr": round(float(b.mean()), 5), "mrr": round(float(a.mean()), 5),
+                     "delta": round(float(d.mean()), 5), "ci90": [round(x, 5) for x in eb.boot_ci(d, n_boot)],
+                     "changed": int(sum(new.get(m, B.lists[m]) != B.lists[m] for m in ms)),
+                     "r1_changed": int(sum(eb._k1(B, new.get(m, B.lists[m])) != eb._k1(B, B.lists[m]) for m in ms)),
+                     "gained": int(((a == 1.0) & (b < 1.0)).sum()), "lost": int(((b == 1.0) & (a < 1.0)).sum())}
+    return out
+
+
+def decide(r: dict) -> dict:
+    """The fixed bank v1 rule: delta >= +0.005, CI lower bound > 0, NP-stratum CI lower bound >= -0.005."""
+    a, n = r.get("all") or {}, r.get("np") or {}
+    ok_d = a.get("delta", -1) >= RULE["delta_min"]
+    ok_ci = (a.get("ci90") or [-1, -1])[0] > RULE["ci_lo_min"]
+    ok_np = n.get("n", 0) > 0 and (n.get("ci90") or [-1, -1])[0] >= RULE["np_ci_lo_min"]
+    return {"delta": a.get("delta"), "ci90": a.get("ci90"), "np_n": n.get("n"), "np_ci90": n.get("ci90"),
+            "pass_delta": ok_d, "pass_ci": ok_ci, "pass_np": ok_np, "board": bool(ok_d and ok_ci and ok_np)}
+
+
 def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 5000) -> dict:
     B = eb.load_bank(bank_dir, bank)
     S = load_scores(scores_path)
@@ -194,8 +248,12 @@ def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 500
             if n in ("stack+hj_free", "stack+hj_agree", "stack+hj_lock", "stack+hj_mlock50", "stack+hj_dreams_w05",
                      "stack+hj_dreams_mlock50", "stack+hj_dreams_w05_mlock50"):
                 arms[n] = L
+    np_sets = np_strata(B)
+    notes["np_strata"] = {k: len(v) for k, v in np_sets.items()}
     for n, L in arms.items():
         res[n] = eb.judge(B, L, n_boot)
+        res[n].update(judge_subsets(B, L, np_sets, n_boot))
+    notes["decision"] = {n: decide(res[n]) for n in PRIMARIES if n in res}
     # rank-1 changes by base position of the new leader, free arm, all molecules
     pos = {}
     for m in B.mids:
@@ -215,7 +273,7 @@ def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 500
     return {"bank_dir": str(bank_dir), "scores": str(scores_path), "notes": notes, "arms": res}
 
 
-def markdown(rep: dict, splits=("all", "nonweak", "weak", "lib")) -> str:
+def markdown(rep: dict, splits=("all", "np", "npq", "nonweak", "weak", "lib")) -> str:
     out = ["| arm | split | n | base MRR | arm MRR | delta | 90% CI | r1 changed | gained | lost | verdict |",
            "|---|---|---|---|---|---|---|---|---|---|---|"]
     for n, r in rep["arms"].items():
@@ -224,8 +282,16 @@ def markdown(rep: dict, splits=("all", "nonweak", "weak", "lib")) -> str:
             if not x.get("n"):
                 continue
             lo, hi = x["ci90"]
+            v = eb.verdict(x) if "precision" in x else "-"
             out.append(f"| {n} | {s} | {x['n']} | {x['base_mrr']:.4f} | {x['mrr']:.4f} | {x['delta']:+.4f} | "
-                       f"[{lo:+.4f}, {hi:+.4f}] | {x['r1_changed']} | {x['gained']} | {x['lost']} | {eb.verdict(x)} |")
+                       f"[{lo:+.4f}, {hi:+.4f}] | {x['r1_changed']} | {x['gained']} | {x['lost']} | {v} |")
+    dec = (rep.get("notes") or {}).get("decision") or {}
+    if dec:
+        out += ["", "Decision rule (delta >= +0.005, 90% CI lower > 0, NP CI lower >= -0.005):", "",
+                "| primary | delta | 90% CI | NP n | NP 90% CI | board |", "|---|---|---|---|---|---|"]
+        for n, d in dec.items():
+            out.append(f"| {n} | {d['delta']} | {d['ci90']} | {d['np_n']} | {d['np_ci90']} | "
+                       f"{'YES' if d['board'] else 'no'} |")
     return "\n".join(out) + "\n"
 
 
