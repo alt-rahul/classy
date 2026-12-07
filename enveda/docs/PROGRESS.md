@@ -382,3 +382,18 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Pre-registered rule (13:05): weak rank 3 only if S10 >= 0.529. S10 = 0.527 <= 0.528, so weak VA is OFF in every form (rank 2, rank 3, joint, E4). Any weak rank-3 gain would be under +0.002, far below the +0.010 pivot line.
   - Slot 5 on 12-08 now depends only on S11: W4-a + NLC if S11 >= 0.529, else a gated arm decided later in the day (NLC + WTR if NLC >= 0.529, E4-NW if h_nw >= 2).
   - Next check for S11 at about 14:45.
+- 14:10 UTC Fable lever round 4 (docs/FABLE_LEVERS_1207C.md section 11): no new lever has +0.010 as its central value.
+  - Best new: NP bank + leader arbiter, +0.004 (range -0.002 to +0.012, odds of +0.010 about 0.12). Swap ranks 1 and 2 when 5 or more of the 6 fork scorers prefer rank 2 and the leader has no library support.
+    - Measured on tonight's bank run.
+    - Kill: precision under 0.65 at every gate firing on 5% or more of lists; also dropped if S11 <= 0.526.
+    - Board gate: about 0.75 measured, since the bank is an upper bound (the scorers saw the np-examples in training).
+    - Handed to the RRF agent: the arbiter eval script and a cell, unpushed.
+  - Correction, the second time: Fable listed VA-PC again as "offline test today". VA-PC was killed offline at 11:30 and met both of Fable's own kill criteria: PubChem-only top-1 0.019 (kill line under 0.10), C3h top-1 0.280 to 0.242 (kill line a drop over 0.01). It stays dead.
+  - Dropped by Fable:
+    - formula/adduct errors at rank 1: the adduct is given and inconsistent spectra were removed;
+    - library-protected lists: no wrong-isomer signal;
+    - negative-only molecules: no forward model by 12-10;
+    - weak class 3: closed.
+  - Decoration / piece swap (non-weak, +0.002): build only if h_nw >= 1.
+  - Gold odds stay at about 0.10. The target stays silver with a margin.
+- 14:05 UTC public frontier refresh C started (notebooks since 08:00, flag any 0.528 or more, new medal lines).
