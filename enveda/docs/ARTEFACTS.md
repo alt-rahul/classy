@@ -967,3 +967,48 @@ Kaggle (all private): dataset `ograhulrajkumar/casmi-fwd-data` v1 (the `data/pro
 `ograhulrajkumar/casmi-fwd-model` v1 (fwd/v1 weights and logs, `code/casmi`, `code/scripts`, README), kernel
 `ograhulrajkumar/casmi-fwd-train` v1 (output: model, logs, scores).
 <!-- FWD:v1:end -->
+
+<!-- NLC:cell:start -->
+## NLC weak-tail rerank arm (2026-12-07)
+
+What: one CPU cell appended after the last cell of our 0.527 fork (after STRAT and the proof cell). For each molecule
+with `library_max < 0.50` (`frozen_candidate_evidence.parquet`, max over its rows) and >= 2 candidates it scores
+every candidate by structure-conditioned neutral-loss consistency (NLC: share of MS2 intensity at precursor minus a
+named loss that the candidate's structure can lose, positive charge-1 views only, native [M+H]+ first) and, inside
+each same-formula group, re-sorts the members into the group's own slots by `z(1/rank) + 0.5 * z(NLC)`. Rank 1 is
+hard-locked; rows outside the gate stay byte-identical (asserted); the 553k catalogue tail fill of the original is
+disabled (its dataset is private). Guards: skipped when the notebook has run > 8.5 h at entry (NB_T0 or process
+start), 900 s budget, any error keeps the fork's `submission.csv` (the commit run re-raises after restoring it; the
+scoring rerun never raises). Log line `[nlc] {elapsed_h, weak, changed, rank1_changed, seconds, status, ...}`, report
+`nlc_report.json`, pre-cell copy `submission_pre_nlc.csv`.
+
+Provenance: a port of cell 45 of the public notebook `ctfxiao/cas-dec06-c2-0524-formal-v2` (adapter
+`c2-wave-s1-20261206-r2`, Apache 2.0, credit ctfxiao). Control evidence: the same author's verbatim omer code
+`ctfxiao/cas-dec06-c1-0524-clean` scores 0.524, the same code plus this cell 0.527 (docs/PUBLIC_FRONTIER_1207B.md
+sections 0, 3.1, 4). The bundle was decoded statically and never executed; the scoring and rerank functions were
+copied after a line-by-line review (no network, no credential reads, writes only under `/kaggle/working`). Not copied:
+the base64/lzma bundle loader, the RDKit `pip install` subprocess path and its thread-count environment overrides,
+the catalogue fill and its R3 table, receipts / report writers, and five bundle modules the adapter never imports.
+
+| file | bytes | sha256 (first 16) | notes |
+|---|---|---|---|
+| `scripts/nlc_cell.py` | 27,611 | `a9112c5f8b0d8aed` | the cell, inlined verbatim (settings header + file + call) |
+| `scripts/make_nlc_cell.py` | 25,215 | `1d3a0fe174927ea5` | notebook / stack / push / status / fetch / check / local |
+| `tests/test_nlc_cell.py` | 13,652 | `6029c3ea2df24640` | 18 offline tests (rank-1 lock, formula groups, HCOV, guards, fail closed, stacking, validation) |
+
+Stacking: `python scripts/make_nlc_cell.py stack --nb dist/kaggle/va_insert/<va arm>.ipynb` inserts the NLC cell right
+before the `va-insert` cell (base and VA cells unchanged, `va_insert` metadata kept, so
+`make_va_insert.py push --nb dist/kaggle/nlc/<va arm>-nlc.ipynb --slug <va arm>-nlc` accepts it). Built:
+`casmi26-0527-va-joint-nlc`, `casmi26-0527-va-joint2-nlc` (not pushed).
+
+Kernel `ograhulrajkumar/casmi26-0527-nlc` v1 (private, GPU T4, internet off, the fork's Docker image, 23 datasets and kernel
+source, no extra dataset; COMMIT_MODE smoke), pushed 08:34 UTC, COMPLETE after 2,842 s. Output
+(`dist/kaggle/output/casmi26-0527-nlc_v1/`): `submission.csv` 400 rows, molecule_id set equal to
+`data/raw/sample_submission.csv`, 1-25 guesses each, no NaN (sha256 `b124cfc959ab23b9`); `submission_pre_nlc.csv` is
+byte-identical to the unpatched fork's smoke `submission.csv`, and the output equals a local run of the same cell on
+that file. Log: `[nlc] {"elapsed_h": 0.77, "weak": 388, "changed": 4, "rank1_changed": 0, "seconds": 0.49,
+"status": "applied", "exercise": true, "active": 12, "candidates": 300, "scored": 275, "rdkit": "2026.03.3"}`.
+The commit run is a placeholder (12 smoke lists, enveda-180 training spectra, all library hits; the 388 'weak' lists
+hold one entry), so with the commit exercise the 4 changed lists only prove the plumbing; the scoring rerun gates on
+`library_max < 0.50` only.
+<!-- NLC:cell:end -->
