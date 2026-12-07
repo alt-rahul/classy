@@ -579,3 +579,16 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Trigger trig_01FdmeYm2a9N3aCMeykUSsDB updated: W4-a and ISDB removed from the slot-5 options; slot 5 = swap-b / GL-ALL (swap-glall) / FT-PAIR / HJ RRF / learned reranker, by the bank verdict.
   - GPU at 15:35: nlc-swap and swap-glall RUNNING; bank-v1 waits for the first free slot (pusher PID 8126), then swap-fix and the full stack.
   - Next check-in 17:05 (trig_01LZp243H9b98XUvSp3KhQX1): frontier agent reads the sanpier copies' scores; GPU queue check.
+- 16:00 UTC W6 negative-mode READOUT (docs/W6_NEGATIVE.md).
+  - The fork's negative-only lists use FPNet, the negative library, ExtLib and same-formula fusion on ranks 2-25, but no forward model; rank 1 moves only by the sanpier swap.
+  - Bank CPU run (23 min, 8,595 candidates) of hukumjailer GLACIER-PosNeg fold0, truth among about 40 same-formula candidates:
+
+    | bank | MRR | top-1 | random MRR |
+    |---|---|---|---|
+    | drug (out of train) | 0.628 | 0.47 | 0.10 |
+    | NP | 0.235 | 0.07 | 0.11 |
+    | NP fold 0 (honest) | 0.218 | 0.04 | 0.11 |
+
+  - At the rank-1 gate on NP, a decoy clearly beats the truth in 27% and the truth clearly wins in 0%. The author's held-out logs (neg NP top-1 0.58) do not hold against same-formula isomers.
+  - Verdict: the negative-mode rank-1 arm is KILLED (NEGL_R1 off). The ranks 2-25 reorder is worth well under +0.010 on 9-15 public lists, so it is parked as a free rider only, scored on the bank v1 lists by scripts/eval_negl_bank.py. Built arm casmi26-0527-swap-negl, not pushed.
+  - Knock-on: W1's GL-ALL uses the same checkpoint. It is now AT RISK and must beat stock GLACIER on the NP bank (per adduct group) before swap-glall can take a board slot. W1 told.
