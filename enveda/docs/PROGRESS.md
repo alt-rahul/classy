@@ -607,3 +607,22 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - The full-stack pusher pushed va-nw-nlc-swap at 15:57. It sat QUEUED with a free slot, so the pusher deleted and re-pushed it at 16:06. Kaggle now answers "maximum batch GPU session count of 2 reached" (bank-v1 + swap-fix), and the pusher retries every 180 s for up to 6 h.
   - Expected order: swap-fix (about 16:10-17:00), then the full stack (about 17:00-17:50). Both are before the 00:02 submissions.
   - W10's expected swap-fix diff against swap: m_05b52e from the dual-sync stage, plus any knock-on. The fix1-only notebook stays built, not pushed.
+- 17:00 UTC W2 step 1 (OOF pool, 1,045 queries, regenerated verbatim in our CPU kernel w2-hjpool-cpu). FIRST INDEPENDENT SCORER WITH SIGNAL.
+  - Base proxies: B1 = OOF lambdarank on non-channel features (MRR 0.594); B3 = B1 + stock GLACIER (0.642, closer to the fork). MRR delta, paired 90% CI:
+
+    | variant | B1 | B3 |
+    |---|---|---|
+    | "Need luck." recipe (DreaMS + fwd-MS2, K 10, free) | +0.008 [-0.009, +0.023] | -0.024 [-0.040, -0.009] |
+    | recipe, both families agree | +0.015 | +0.004 [-0.004, +0.011] |
+    | forward-MS2 alone | -0.061 | -0.089 |
+    | DreaMS alone W 1, free | +0.046 | +0.016 [+0.002, +0.029] |
+    | DreaMS alone W 0.5, free | +0.037 | +0.021 [+0.012, +0.029] (rank 1 +53 / -28) |
+    | DreaMS W 1, margin lock 50% | +0.044 | +0.028 [+0.018, +0.038] |
+
+  - DreaMS W 0.5 on B3 by stratum: NP +0.012 [0.000, +0.023], undocumented +0.041, negative +0.046. K 5-20 is flat.
+  - The forward-MS2 channel is the weak one (single MRR 0.318), consistent with W6's negative-mode kill and with W4-a: only an independent, strong scorer helps.
+  - Pre-registered bank v1 primaries: recipe free; DreaMS W 0.5 free; DreaMS margin lock 50%. Rule: board only with a delta of +0.005 or more, a 90% CI above 0, and an NP CI lower bound of -0.005 or higher.
+  - DOUBLED per the user's rule. Two new Opus agents:
+    - W12: nested CV for optimism, fold ensemble on bank v1, runtime and fail-closed audit for the 9 h rerun, arm notebooks on swap / nlc-swap / swap-fix; no GPU before the verdict.
+    - W13: DreaMS-GINE as a rescue source for truths outside the fork's top 25 (W9's bar of 3%), CPU kernel only.
+  - W2 keeps ownership of hj_cell.py, make_hjrrf.py and eval_bank_hj.py.

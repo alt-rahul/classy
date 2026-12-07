@@ -205,3 +205,21 @@ def test_driver_margin_lock(tmp_path, stubbed):
     st = H._hj_run({"HJ_MODE": "mlock", "HJ_MLOCK_THR": 1.0}, work=str(tmp_path), is_rerun=True,
                    test_path=str(tmp_path / "test.parquet"), fork_state=None)
     assert st["status"].startswith("kept") and (tmp_path / "submission.csv").read_bytes() == sub.to_csv(index=False).encode()
+
+
+def test_driver_dreams_only_half_weight(tmp_path, stubbed):
+    lists = _lists()
+    sub = _setup(tmp_path, lists, {"m3": 0.9})
+    stubbed["fn"] = lambda ls: {k: v for k, v in _stub_scores(ls, {"m1": 1, "m2": 3}).items() if k.startswith("dg")}
+    st = H._hj_run({"HJ_MODE": "free", "HJ_W": {"dreams": 0.5}, "HJ_FAMILIES": (("dreams", ("dg0", "dg1")),)},
+                   work=str(tmp_path), is_rerun=True, test_path=str(tmp_path / "test.parquet"))
+    assert st["status"] == "applied", st
+    assert "cover_fwd" not in st and st["cover_dreams"] == 1.0
+    out = pd.read_csv(tmp_path / "submission.csv", dtype=str, keep_default_na=False)
+    # W 0.5, K 10: challenger at base 2, first for dreams: 1/12 + 0.5/11 = 0.1288 < leader (dreams 2nd)
+    # 1/11 + 0.5/12 = 0.1326, so the leader stays
+    assert out.smiles[0].split(";")[0] == lists["m1"][0]
+    # challenger at base 4: 1/14 + 0.5/11 = 0.1169 < 0.1326: the leader stays here too
+    assert out.smiles[1].split(";")[0] == lists["m2"][0]
+    for a, b in zip(sub.smiles, out.smiles):
+        assert sorted(a.split(";")) == sorted(b.split(";"))

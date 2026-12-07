@@ -17,8 +17,11 @@ Arms:
                       Margin = mean over the fork's six e160 scorers (v10, v9, cp, v11, ice, gl; B.scores) of
                       z(rank 1) - z(rank 2), z within the list; lists with no scorer scoring both count as margin 0.
     hj_lmlock50       rank 1 kept where library_max >= 0.50, free elsewhere
-    hj_dreams / hj_fwd one family only (rank 1 free)
+    hj_dreams / hj_fwd one family only (rank 1 free); _agree, _mlock50, _w05 (W 0.5), _w05_mlock50 variants
     hj_free_w05       both families at W 0.5
+    hj_fwd0.5 / 0.25  DreaMS W 1, forward-MS2 W 0.5 / 0.25 (rank 1 free; _mlock50 variants)
+Pre-registered primaries (step 1 on hukumjailer's OOF pool, docs/W2_HJ_RRF.md): hj_free (the recipe), hj_dreams_w05,
+hj_dreams_mlock50; everything else is exploratory.
     stack / stack+hj_* the bank run's own final lists (bank_lists_final.csv: fork, NLC, sanpier's swap; replayed in
                       the kernel, so no third-party code runs here) and the HJ arms after them; judged against the fork
 
@@ -163,11 +166,21 @@ def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 500
             t = qthr(mg.values(), share)
             notes[f"{prefix}mlock{int(share * 100)}_threshold"] = round(t, 4) if math.isfinite(t) else None
             arms[f"hj_mlock{int(share * 100)}"] = arm_lists(lists, fz, lambda m, v, t=t: v[2] if mg[m] >= t else v[0])
+        t50 = qthr(mg.values(), 0.50)
         for f, names in FAMS:
             one = fuse_all(lists, elig, S, B.key, fams=((f, names),), w=(1.0,))
             arms[f"hj_{f}"] = arm_lists(lists, one, lambda m, v: v[0])
+            arms[f"hj_{f}_agree"] = arm_lists(lists, one, lambda m, v: v[1])
+            arms[f"hj_{f}_mlock50"] = arm_lists(lists, one, lambda m, v: v[2] if mg[m] >= t50 else v[0])
+            one5 = fuse_all(lists, elig, S, B.key, fams=((f, names),), w=(0.5,))
+            arms[f"hj_{f}_w05"] = arm_lists(lists, one5, lambda m, v: v[0])
+            arms[f"hj_{f}_w05_mlock50"] = arm_lists(lists, one5, lambda m, v: v[2] if mg[m] >= t50 else v[0])
         half = fuse_all(lists, elig, S, B.key, w=(0.5, 0.5))
         arms["hj_free_w05"] = arm_lists(lists, half, lambda m, v: v[0])
+        for wf in (0.5, 0.25):
+            dw = fuse_all(lists, elig, S, B.key, w=(1.0, wf))
+            arms[f"hj_fwd{wf:g}"] = arm_lists(lists, dw, lambda m, v: v[0])
+            arms[f"hj_fwd{wf:g}_mlock50"] = arm_lists(lists, dw, lambda m, v: v[2] if mg[m] >= t50 else v[0])
         return {prefix + n: L for n, L in arms.items()}
 
     arms = family_of("", base)
@@ -178,7 +191,8 @@ def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 500
         notes["stack_lists_differing"] = sum(stack[m] != base[m] for m in base)
         arms["stack"] = stack
         for n, L in family_of("stack+", stack).items():
-            if n in ("stack+hj_free", "stack+hj_agree", "stack+hj_lock", "stack+hj_mlock50"):
+            if n in ("stack+hj_free", "stack+hj_agree", "stack+hj_lock", "stack+hj_mlock50", "stack+hj_dreams_w05",
+                     "stack+hj_dreams_mlock50", "stack+hj_dreams_w05_mlock50"):
                 arms[n] = L
     for n, L in arms.items():
         res[n] = eb.judge(B, L, n_boot)

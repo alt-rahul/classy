@@ -27,7 +27,7 @@ Standalone CPU test (no GPU lease; slug outside the casmi* namespace that script
 
 Commands::
 
-    python scripts/make_hjrrf.py notebook --arm hjrrf|hjrrf-c|hjrrf-m|test|bank [--mlock-thr X]
+    python scripts/make_hjrrf.py notebook --arm hjrrf|hjrrf-c|hjrrf-m|test|bank [--mlock-thr X] [--w-dreams 0.5 --w-fwd 0]
     python scripts/make_hjrrf.py push --arm hjrrf [--wait --fetch]      # GPU lease protocol for the arms
     python scripts/make_hjrrf.py status|fetch|check --arm hjrrf [--version-tag v1]
 """
@@ -522,7 +522,17 @@ def main(argv: list[str] | None = None) -> int:
                    help="HJ_MLOCK_THR for the GPU arms (fork top-1 margin above which rank 1 is kept; from "
                         "scripts/eval_bank_hj.py): every arm then also writes submission_hj_mlock.csv, and arm "
                         "hjrrf-m submits it as submission.csv")
+    p.add_argument("--w-dreams", type=float, default=None, help="HJ_W['dreams'] for the GPU arms (default 1)")
+    p.add_argument("--w-fwd", type=float, default=None,
+                   help="HJ_W['fwd'] for the GPU arms (default 1); 0 drops the forward-MS2 family (DreaMS-only)")
     a = p.parse_args(argv)
+    if a.w_dreams is not None or a.w_fwd is not None:
+        wd = 1.0 if a.w_dreams is None else float(a.w_dreams)
+        wf = 1.0 if a.w_fwd is None else float(a.w_fwd)
+        fams = (("dreams", ("dg0", "dg1")),) + ((("fwd", ("fw0", "fw1")),) if wf > 0 else ())
+        for arm in ARMS.values():
+            arm["cfg"]["HJ_W"] = {"dreams": wd, "fwd": wf} if wf > 0 else {"dreams": wd}
+            arm["cfg"]["HJ_FAMILIES"] = fams
     if a.mlock_thr is not None:
         for arm in ARMS.values():
             arm["cfg"]["HJ_MLOCK_THR"] = float(a.mlock_thr)

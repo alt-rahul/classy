@@ -9,7 +9,16 @@ kernels.
 
 ## 0. Answer first
 
-(filled in below as the measurements land)
+- **Step 1 (hukumjailer's OOF pool, regenerated; 1,045 queries; paired bootstrap 90%): the literal recipe (DreaMS +
+  forward-MS2, K = 10, equal weights, rank 1 free) loses on the stronger base proxy: B3 (non-channel LTR + stock
+  GLACIER, MRR 0.642) -0.024 [-0.040, -0.009], rank 1 +92 / -140; NP stratum -0.037. On the weaker B1 (MRR 0.594) it
+  is flat, +0.008 [-0.009, +0.023].** Per the brief the recipe arm is stopped (built, not pushed).
+- The culprit is forward-MS2 (alone: -0.061 on B1, -0.089 on B3; its single-channel MRR in their log is 0.318).
+  DreaMS-GINE alone wins on both proxies: W 1 +0.046 / +0.016, W 0.5 +0.037 / +0.021 [+0.012, +0.029] (B3 NP stratum
+  +0.012), and keeping rank 1 on the half of the lists with the largest base margin: +0.044 / +0.028.
+- Eligibility: eligible (section 2).
+- Bank v1 decides (coordinator: no GPU push before it). Pre-registered primaries for `scripts/eval_bank_hj.py`:
+  hj_free (the recipe), hj_dreams_w05, hj_dreams_mlock50.
 
 ## 1. Step 1: labelled evidence
 
@@ -43,7 +52,35 @@ Base proxies (the pool has no public-pipeline position; these are the closest st
 - **B2**: priors only (in LOTUS / NPAtlas, then log references).
 List = base top 25 of the 40-pool; RRF ranks the channels inside that list (unscored at the median rank).
 
-(results: section 1.3)
+The pool rerun reproduces theirs exactly (32,497 rows, 1,045 queries, 952 with the truth in the 40-pool, 91.1 %).
+Pool order = the DreaMS-GINE ranking score cos / 0.06 + 0.6 fp_aux (checked: monotone in 100 % of queries; MRR@25 of
+the pool order 0.545), the same score the cell computes; channel "dreams" = pool position, "fwd" = fwd_ms2_sim,
+"glft" = gl_timstof_sim (GLACIER-ft, W1's), "glpre" = gl_pre_sim (stock GLACIER).
+
+### 1.3 Results (MRR@25 delta against the base, all 1,045 queries, paired bootstrap 90%, rank 1 gained / lost)
+
+| variant (K 10 unless noted) | B1 (0.594) | B3 (0.642) | B3 rank 1 +/- |
+|---|---|---|---|
+| **recipe: dreams + fwd, W 1 / 1, free** | +0.008 [-0.009, +0.023] | **-0.024 [-0.040, -0.009]** | +92 / -140 |
+| recipe, agree (leader changes only if first in both) | +0.015 [+0.006, +0.024] | +0.004 [-0.004, +0.011] | +23 / -23 |
+| recipe, K 5 / 20 / 60 | +0.012 / -0.002 / -0.009 | -0.019 / -0.037 / -0.047 | |
+| recipe, margin lock 50 % (rank 1 kept on the half with the largest base margin) | +0.027 | +0.012 [-0.000, +0.025] | +73 / -57 |
+| fwd alone, free | -0.061 | -0.089 | +67 / -198 |
+| **dreams alone, W 1, free** | +0.046 [+0.033, +0.060] | +0.016 [+0.002, +0.029] | +89 / -73 |
+| dreams alone, W 1, agree | +0.043 | +0.017 [+0.008, +0.028] | +56 / -38 |
+| **dreams alone, W 0.5, free** | +0.037 [+0.028, +0.047] | +0.021 [+0.012, +0.029] | +53 / -28 |
+| **dreams alone, W 1, margin lock 50 %** | +0.044 [+0.033, +0.055] | +0.028 [+0.018, +0.038] | +69 / -32 |
+| dreams 1 + fwd 0.5, free / margin lock 50 % | +0.035 / +0.041 | +0.011 / +0.029 | |
+| dreams 1 + fwd 0.25, free | +0.044 | +0.015 [+0.002, +0.030] | |
+| GLACIER-ft + dreams, free (W1's channel, for reference) | +0.084 | +0.040 | +113 / -64 |
+
+Strata (B3): the recipe loses on documented NP queries (n 711) -0.037 [-0.056, -0.019], is flat on undocumented
+(n 334) +0.004 and wins on negative mode (n 316) +0.043; DreaMS W 0.5: NP +0.012 [+0.000, +0.023], undocumented
++0.041, negative mode +0.046.
+
+Caveats: the pool's candidates are DreaMS-GINE's own top 40 (a different candidate generator from the fork), and
+neither proxy contains the fork's four neural scorers, which may overlap with DreaMS; the fork's base is stronger
+than B3. Hence the bank v1 run (out-of-train molecules, the fork's own lists) is the deciding test.
 
 ## 2. Eligibility (static reading of the trainers)
 
