@@ -225,21 +225,36 @@ class VAScorer:
         return cls(model, VAScoreConfig.load(config_path), n_jobs=nj, **kw)
 
     # ---- queries
-    def encode(self, spectra: pd.DataFrame) -> int:
-        """Encode the molecules of a test-schema frame (one batch; tta instrument token per
-        ``cfg.enc_infer_instrument``). Returns the number of molecules encoded."""
+    def encode(self, spectra: pd.DataFrame, deadline: float | None = None, chunk: int = 200) -> int:
+        """Encode the molecules of a test-schema frame (tta instrument token per
+        ``cfg.enc_infer_instrument``), ``chunk`` molecules per forward batch. ``deadline``
+        (``time.time()`` value): molecules not reached in time stay unencoded and score with
+        the family terms only (the CPU fallback guard). Returns the number encoded."""
+        import time
+
         from .io import mass_tables
 
         if spectra is None or not len(spectra):
             return 0
         df = normalise_spectra(spectra)
         mt = mass_tables(df, self.cfg)[0]
-        e = self.model.encode_frame(df, self.cfg, mt)
         self.mass.update(zip(mt["molecule_id"].astype(str), mt["M"].astype(float)))
-        proba = np.asarray(e["proba"], np.float64)
-        for i, m in enumerate(e["molecule_id"]):
-            self.enc[str(m)] = (np.asarray(e["z"][i], np.float32), proba[i])
-        return len(e["molecule_id"])
+        ids = mt["molecule_id"].astype(str).to_numpy()
+        n = 0
+        for a in range(0, len(ids), max(1, int(chunk))):
+            if deadline is not None and time.time() > deadline:
+                _warn_once("deadline", "va_score: encoder deadline reached; %d of %d molecules encoded",
+                           n, len(ids))
+                break
+            part = set(ids[a:a + chunk])
+            mc = mt[mt["molecule_id"].astype(str).isin(part)].reset_index(drop=True)
+            dd = df[df["molecule_id"].isin(part)].reset_index(drop=True)
+            e = self.model.encode_frame(dd, self.cfg, mc)
+            proba = np.asarray(e["proba"], np.float64)
+            for i, m in enumerate(e["molecule_id"]):
+                self.enc[str(m)] = (np.asarray(e["z"][i], np.float32), proba[i])
+            n += len(e["molecule_id"])
+        return n
 
     # ---- candidates
     def fingerprints(self, smiles: list[str]) -> tuple[np.ndarray, np.ndarray]:
