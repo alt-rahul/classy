@@ -1,0 +1,2 @@
+scored_0719 prog 239 set 239 tri 249 cand 1627 crit0 170 | prop/s 21109 U/s 21069 swap/s 1540 up/s 201 clos/s 150018(150018) rebuilds 258 sched 43 fail 42 rb 229182/3519/3519/763 rbT 97.5 deep 13244/1116/1116 deepT 31.5 f 20086,14237,8058,5992,2748 back 40 schedT 0.22
+  rex R 6 xevery 4000 rounds 152 it/s 24438 crossings 11 recfail 1 | pUp 0.00030 0.00214 0.00724 0.01386 0.02124 0.03000 | acc 0.53 0.53 0.46 0.32 0.38 | mean cost-best 1.7 2.3 3.2 4.9 7.9 12.2 | end 239 239 242 243 247 243 | explore 46 53 of 239 | records -> scored_0719 239 -> 239

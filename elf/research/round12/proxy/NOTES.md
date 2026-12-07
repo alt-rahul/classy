@@ -77,3 +77,23 @@ Spearman rho of each proxy (sum over the 6 puzzles, per CPU-s) with the known wi
   qualifying snapshots, 5 distinct shared signatures, 0 wins). "Far from the incumbent at low cost" is easy for a walk
   that cannot descend; it is not what produces wins. Per-puzzle counts are also heavy-tailed (stock 28 Nov:
   12 / 7 / 264 / 21 / 190 / 274 qualifying snapshots).
+
+### Frontier: tw_rex vs stock on four random-like programs of length >= 200 (descriptive only; the proxy is killed)
+Picked with `mk_front.py` (class 'rand', length >= 200 in store/best.json, 132 candidates, random.seed(12)): 0209 (210,
+50-bit independent), 0511 (228, 60-bit), 0719 (239, 60-bit), 0939 (207, 60-bit, shared family in a random-like block).
+150 CPU-s per run, seed 1, fast engines with dumps: `tw_fpx` (production triwalk, `--rb 0.85 --deep 0.4 --pu0 0.02
+--pu1 0.0005`) vs `tw_rexpx` (tw_rex_fast, the `tasks` profile args: 6 replicas, pUp 3e-4..3e-2, adaptive). 20 CPU-min.
+`front_sum.py`:
+| program | shared values | P1 stock / rex | at best level (e0, k5) | distinct shared signatures | max shared replaced at excess <= 1 | at any excess |
+|---|---|---|---|---|---|---|
+| 0209 | 91 | 0 / 0 | 0 / 0 | 0 / 0 | 3 / 3 | 6 / 8 |
+| 0511 | 104 | 10 / 24 | 0 / 0 | 1 / 2 | 5 / 6 | 10 / 10 |
+| 0719 | 100 | 89 / 135 | 1 / 15 | 7 / 8 | 9 / 10 | 14 / 17 |
+| 0939 | 90 | 0 / 36 | 0 / 0 | 0 / 2 | 4 / 6 | 16 / 15 |
+- 0 wins in all 8 runs. tw_rex does reach states within +1 of the start length that replaced >= 5 of the start's shared
+  values (3 of 4 programs; 195 snapshots vs 99 for stock; 12 vs 8 distinct signatures; >= 10 replaced only on 0719, 2
+  snapshots). Its cold replicas (ladder 0-1) sit at excess <= 1 33-73% of the time, which is exactly the occupancy effect
+  that made the proxy anti-correlated with wins on the controls, so this is not evidence that tw_rex wins more.
+- On 0209 the shared layer is rigid at every temperature both engines visit (stock up to +19: at most 6 of 91 shared values
+  replaced; tw_rex's hottest replica, mean +10, at most 8). On 0719 / 0939 the hot phase does turn over 14-17 shared
+  values, but the walk returns to within +1 with at most 4-10 replaced.

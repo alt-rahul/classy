@@ -69,3 +69,7 @@ Status at handback (7 Dec ~14:50): INCOMPLETE, no verdict. Only the stock seed-1
 | thr3r5 | --thr 3 --ret 5 | 15 on 6 puzzles (stock 31) | 0.48, stopped early |
 | lahc1e5 | --lahc 100000 --lahch 20 --lahcp 1 | 53 | 0.74 |
 | lahc1e6 | --lahc 1000000 --lahch 20 --lahcp 1 | 69 | 0.96 |
+| rs5e5m0 | --rs 500000 --rsmode 0 | 67 | 0.93 |
+| rs5e5m1 | --rs 500000 --rsmode 1 | 63 | 0.88 |
+| tabu1e4 | --tabu 10000 | 52 | 0.72 |
+| tabu1e5 | --tabu 100000 | 0 on 6 puzzles (stock 31) | 0.00, stopped early |

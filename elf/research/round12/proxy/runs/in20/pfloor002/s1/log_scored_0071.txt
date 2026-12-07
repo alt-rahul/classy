@@ -1,0 +1,8 @@
+BEST 112 t 19.6507 dist0 69 maxC 134 accSinceBest 129636 pUp 0.00597586 from 0 exH 0 exLen 0 distB 69 dwell 1389198 ctx rb f=4 g=3 add=3 rem=4 prune=0 deep=1 X=2423579436 new: 2585 937555 2423579675
+BEST 111 t 19.6514 dist0 68 maxC 112 accSinceBest 1 pUp 0.00597586 from 0 exH 0 exLen 0 distB 1 dwell 56 ctx swap w=207980 prune=1
+BEST 110 t 22.9076 dist0 66 maxC 121 accSinceBest 24929 pUp 0.00489085 from 0 exH 0 exLen 0 distB 33 dwell 269452 ctx swap w=571173 prune=1
+BEST 109 t 23.0354 dist0 63 maxC 115 accSinceBest 617 pUp 0.00485266 from 0 exH 0 exLen 0 distB 14 dwell 9693 ctx swap w=947 prune=1
+BEST 108 t 27.8294 dist0 67 maxC 117 accSinceBest 26324 pUp 0.00361393 from 0 exH 0 exLen 0 distB 35 dwell 353033 ctx rb f=3 g=2 add=2 rem=3 prune=0 deep=0 X=4796089 new: 4986576 4797288
+BEST 107 t 42.2534 dist0 66 maxC 116 accSinceBest 85072 pUp 0.002 from 0 exH 0 exLen 0 distB 27 dwell 1126573 ctx swap w=46970 prune=1
+BEST 106 t 58.119 dist0 64 maxC 113 accSinceBest 90571 pUp 0.002 from 0 exH 0 exLen 0 distB 29 dwell 1398451 ctx swap w=19 prune=1
+scored_0071 prog 113 set 113 tri 116 cand 583 crit0 45 | prop/s 78673 U/s 77910 swap/s 5495 up/s 384 clos/s 479111(479111) rebuilds 1040 sched 7 fail 0 rb 344500/14872/14872/1299 rbT 17.1 deep 3156/1779/1779 deepT 4.4 f 15519,4474,1083,130,7 back 0 schedT 0.00 -> scored_0071 113 -> 106 | prop 4720552 acc 367689 up 23052 restarts 0 rets 0 tabu 0 cpu 60.00

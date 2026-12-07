@@ -1,0 +1,11 @@
+# binaries, dumps and large files
+tw_rc
+tw_rc_*
+recheck
+*.bin
+*.o
+dumps/
+logs/*.dump
+logs/*.sets
+*.pkl
+__pycache__/

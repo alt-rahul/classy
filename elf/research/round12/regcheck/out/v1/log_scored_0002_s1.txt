@@ -1,0 +1,2 @@
+scored_0002 prog 230 set 230 tri 236 cand 1413 crit0 161 | prop/s 33510 U/s 33439 swap/s 2815 up/s 159 clos/s 225742(225742) rebuilds 186 sched 203 fail 192 rb 370804/7063/7063/503 rbT 91.1 deep 22229/2740/2740 deepT 31.9 f 33678,23296,13376,8073,5692 back 45 schedT 0.52 -> scored_0002 230 -> 230
+RCSTAT scored_0002 dt 150.0 swaps 422403 swap/s 2815 cp 1056 chk 203 fail 192 retry 192 retryOk 147 hold 0 back 45 wasted 39.4 (0.262) retryT 9.14 osFail 0 osRetryOk 0 osT 0.00 down 0 schedT 0.52 minJfeas 0.6825 minJvis 0.6825 meanJ 0.7180 walls 0 strong 192/147 strongT 9.14

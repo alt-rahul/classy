@@ -1,0 +1,36 @@
+LAND cyc 0 cost 103 ex 1 J 0.723 Jprev 0.000 Jall 0.000 E maxEx 5 t 1.5 LIN
+LAND cyc 0 cost 103 ex 1 J 0.708 Jprev 0.776 Jall 0.776 E maxEx 5 t 1.6 LIN
+LAND cyc 0 cost 103 ex 1 J 0.723 Jprev 0.807 Jall 0.807 E maxEx 5 t 1.7 LIN
+LAND cyc 0 cost 103 ex 1 J 0.723 Jprev 0.807 Jall 0.823 E maxEx 5 t 1.9 LIN
+LAND cyc 0 cost 103 ex 1 J 0.680 Jprev 0.823 Jall 0.823 E maxEx 5 t 2.0 LIN
+LAND cyc 0 cost 103 ex 1 J 0.708 Jprev 0.807 Jall 0.807 E maxEx 5 t 2.3 LIN
+LAND cyc 0 cost 104 ex 2 J 0.585 Jprev 0.683 Jall 0.711 Q maxEx 5 t 11.5
+LAND cyc 1 cost 103 ex 1 J 0.577 Jprev 0.585 Jall 0.597 E maxEx 3 t 18.2 LIN
+LAND cyc 1 cost 103 ex 1 J 0.541 Jprev 0.731 Jall 0.731 E maxEx 3 t 18.8 LIN
+LAND cyc 1 cost 103 ex 1 J 0.553 Jprev 0.807 Jall 0.807 E maxEx 3 t 19.3 LIN
+LAND cyc 1 cost 103 ex 1 J 0.553 Jprev 0.761 Jall 0.839 E maxEx 3 t 21.8 LIN
+LAND cyc 1 cost 103 ex 1 J 0.577 Jprev 0.890 Jall 0.890 Q maxEx 3 t 22.6
+LAND cyc 2 cost 103 ex 1 J 0.667 Jprev 0.597 Jall 0.823 E maxEx 3 t 25.2 LIN
+LAND cyc 2 cost 103 ex 1 J 0.737 Jprev 0.761 Jall 0.839 E maxEx 3 t 25.4 LIN
+LAND cyc 2 cost 103 ex 1 J 0.737 Jprev 0.675 Jall 0.689 E maxEx 3 t 27.0 LIN
+LAND cyc 2 cost 103 ex 1 J 0.723 Jprev 0.823 Jall 0.823 E maxEx 3 t 27.1 LIN
+LAND cyc 2 cost 103 ex 1 J 0.694 Jprev 0.731 Jall 0.839 E maxEx 3 t 28.8 LIN
+LAND cyc 2 cost 103 ex 1 J 0.708 Jprev 0.791 Jall 0.823 E maxEx 3 t 29.9 LIN
+LAND cyc 2 cost 103 ex 1 J 0.737 Jprev 0.839 Jall 0.839 E maxEx 3 t 30.4 LIN
+LAND cyc 2 cost 103 ex 1 J 0.708 Jprev 0.791 Jall 0.823 E maxEx 3 t 31.5 LIN
+LAND cyc 2 cost 103 ex 1 J 0.723 Jprev 0.776 Jall 0.823 E maxEx 3 t 32.0 LIN
+LAND cyc 2 cost 103 ex 1 J 0.694 Jprev 0.761 Jall 0.839 E maxEx 3 t 32.1 LIN
+LAND cyc 2 cost 103 ex 1 J 0.694 Jprev 0.807 Jall 0.823 E maxEx 3 t 32.6 LIN
+LAND cyc 2 cost 103 ex 1 J 0.680 Jprev 0.890 Jall 0.890 Q maxEx 3 t 33.0
+LAND cyc 3 cost 103 ex 1 J 0.694 Jprev 0.791 Jall 0.823 E maxEx 5 t 34.2 LIN
+LAND cyc 3 cost 105 ex 3 J 0.617 Jprev 0.691 Jall 0.719 Q maxEx 5 t 43.7
+LAND cyc 4 cost 105 ex 3 J 0.580 Jprev 0.651 Jall 0.691 Q maxEx 5 t 54.2
+LAND cyc 5 cost 105 ex 3 J 0.605 Jprev 0.651 Jall 0.677 Q maxEx 3 t 64.7
+LAND cyc 6 cost 105 ex 3 J 0.556 Jprev 0.625 Jall 0.677 Q maxEx 4 t 75.1
+LAND cyc 7 cost 105 ex 3 J 0.568 Jprev 0.625 Jall 0.664 Q maxEx 3 t 85.6
+LAND cyc 8 cost 105 ex 3 J 0.580 Jprev 0.638 Jall 0.691 Q maxEx 4 t 96.1
+LAND cyc 9 cost 105 ex 3 J 0.556 Jprev 0.664 Jall 0.664 Q maxEx 4 t 106.6
+LAND cyc 10 cost 105 ex 3 J 0.580 Jprev 0.651 Jall 0.691 Q maxEx 3 t 117.0
+LAND cyc 11 cost 105 ex 3 J 0.592 Jprev 0.638 Jall 0.677 Q maxEx 3 t 127.4
+LAND cyc 12 cost 105 ex 3 J 0.580 Jprev 0.691 Jall 0.691 Q maxEx 3 t 137.9
+LAND cyc 13 cost 105 ex 3 J 0.556 Jprev 0.651 Jall 0.664 Q maxEx 3 t 148.4

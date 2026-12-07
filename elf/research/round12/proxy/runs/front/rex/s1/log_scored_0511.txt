@@ -1,0 +1,2 @@
+scored_0511 prog 228 set 228 tri 237 cand 1560 crit0 163 | prop/s 22285 U/s 22274 swap/s 1550 up/s 207 clos/s 207867(207867) rebuilds 230 sched 114 fail 113 rb 242630/6660/6660/823 rbT 85.9 deep 13577/1737/1737 deepT 28.6 f 18223,13381,7691,5518,1915 back 112 schedT 0.28
+  rex R 6 xevery 4000 rounds 161 it/s 25871 crossings 43 recfail 0 | pUp 0.00030 0.00133 0.00500 0.01264 0.02069 0.03000 | acc 0.70 0.65 0.62 0.56 0.56 | mean cost-best 0.9 1.4 1.9 2.8 4.3 6.6 | end 228 228 229 230 230 232 | explore 37 44 of 228 | records -> scored_0511 228 -> 228

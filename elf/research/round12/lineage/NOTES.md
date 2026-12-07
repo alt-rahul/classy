@@ -48,3 +48,5 @@ frontier program, at equal CPU with generation charged to the lineage arm?
 - Lineages selected so far (J to the frontier of the 3 chosen): 0022 0.65-0.68; 0102 0.45-0.47; 0132 0.61; 0164
   0.57-0.64; 0191 0.47-0.51; 0266 0.38-0.48; 0302 0.55-0.62; 0309 0.60-0.63; 0329 0.61-0.75 (2 best-length); 0367
   0.68-0.70; 0496 0.42-0.44; 0512 none; 0524 0.66-0.68; 0558 0.65-0.73.
+- 18:25 the generator itself found scored_0758 97 -> 96 (valid, store still 97): `found/gen_scored_0758_96.json`
+  (t 115 s of 180, 16 new values, walk peak +5). Counted for arm L. Arm F so far: 0 events in 20 runs (60 CPU-min).

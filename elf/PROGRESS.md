@@ -299,6 +299,15 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   mechanism works with a coherent guide; the model enriches frontier members 4.4% vs 1.1% uniform (oracle 9.8%) but
   pulls toward individually typical values of incompatible programs. Not scaled; guide-from-other-lineage variant
   rated low (lineage-union recombination already found nothing). ~2.1 CPU-h.
+- Round 12 anatomy verdict (Fable, `research/round12/anatomy/NOTES.md`): KILL. 152 public random-like steps (gain 200):
+  median 34 values removed / 33 added / 27 kept re-derived; 139 of 152 have one winning component (79% of changed
+  values); 53% remove >= 10 shared values. New values: 30% one swap from A, 43% one new operand, 27% both new; 52%
+  at depth >= 3 inside the new group. No arithmetic relation ties removed to added values (re-basing 6.7% vs 7.2%
+  control, scaling 1.6% vs 2.4%); only a direction (fewer mid-size product operands, more big sums). Essential diff
+  (CP-SAT in A u B) where solved: 0-14 added values. Replay of a group knock-out macro-move (tw_gk.cpp) from the
+  before program, 8 CPU-s: oracle group 0 / 20 wins (removable 11 / 20, best excess 0), essential removed set
+  0 / 20 (13 / 20 removable), random and stock 0 / 20. A step is defined by its coherent add-group of 4-14 values,
+  ~70% of which need another new value first; removal-side moves cannot supply it. ~28 CPU-min.
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.

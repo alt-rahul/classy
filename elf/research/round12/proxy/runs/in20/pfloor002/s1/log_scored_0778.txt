@@ -1,0 +1,13 @@
+BEST 127 t 10.3535 dist0 88 maxC 149 accSinceBest 59178 pUp 0.0105826 from 0 exH 0 exLen 0 distB 88 dwell 558062 ctx swap w=10634241170 prune=7
+BEST 126 t 10.5974 dist0 87 maxC 135 accSinceBest 1602 pUp 0.0104254 from 0 exH 0 exLen 0 distB 34 dwell 14751 ctx swap w=126 prune=2
+BEST 125 t 11.6344 dist0 86 maxC 134 accSinceBest 6667 pUp 0.00978105 from 0 exH 0 exLen 0 distB 32 dwell 65542 ctx swap w=7728 prune=1
+BEST 124 t 11.7629 dist0 86 maxC 131 accSinceBest 660 pUp 0.00970438 from 0 exH 0 exLen 0 distB 30 dwell 6332 ctx swap w=480313 prune=1
+BEST 123 t 11.9745 dist0 85 maxC 133 accSinceBest 1177 pUp 0.00957904 from 0 exH 0 exLen 0 distB 27 dwell 12681 ctx swap w=11 prune=1
+BEST 122 t 12.0298 dist0 85 maxC 127 accSinceBest 252 pUp 0.00954641 from 0 exH 0 exLen 0 distB 21 dwell 2840 ctx swap w=1352320228 prune=1
+BEST 121 t 12.3808 dist0 83 maxC 129 accSinceBest 2140 pUp 0.00934253 from 0 exH 0 exLen 0 distB 29 dwell 23074 ctx rb f=1 g=1 add=1 rem=1 prune=1 deep=0 X=1876 new: 67
+BEST 120 t 12.7315 dist0 85 maxC 128 accSinceBest 1726 pUp 0.00914356 from 0 exH 0 exLen 0 distB 37 dwell 20293 ctx swap w=14 prune=1
+BEST 119 t 13.2652 dist0 82 maxC 127 accSinceBest 2268 pUp 0.00884791 from 0 exH 0 exLen 0 distB 29 dwell 27514 ctx swap w=22569 prune=1
+BEST 118 t 13.4295 dist0 82 maxC 126 accSinceBest 799 pUp 0.00875924 from 0 exH 0 exLen 0 distB 18 dwell 11765 ctx swap w=18343637 prune=2
+BEST 117 t 25.1754 dist0 80 maxC 132 accSinceBest 59259 pUp 0.00425493 from 0 exH 0 exLen 0 distB 44 dwell 800702 ctx rb f=4 g=2 add=2 rem=4 prune=0 deep=0 X=52769564 new: 135527 137048
+BEST 116 t 25.3105 dist0 80 maxC 123 accSinceBest 743 pUp 0.00421918 from 0 exH 0 exLen 0 distB 18 dwell 10968 ctx swap w=469226 prune=1
+scored_0778 prog 128 set 128 tri 145 cand 933 crit0 62 | prop/s 69121 U/s 68676 swap/s 4741 up/s 322 clos/s 402603(402603) rebuilds 663 sched 12 fail 0 rb 299696/13463/13463/1090 rbT 22.3 deep 3739/1487/1487 deepT 4.5 f 24379,6186,1157,264,134 back 0 schedT 0.00 -> scored_0778 128 -> 116 | prop 4147441 acc 317300 up 19337 restarts 0 rets 0 tabu 0 cpu 60.00

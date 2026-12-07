@@ -103,6 +103,12 @@ Status: in progress (this file is updated as results come in).
   rebuildPairs and loadInit (cost: a few cycles per call). The earlier unexplained stall (lane 0 inside hdel, one
   collective behind) was most likely a consequence of this divergence; hdel is now bounded anyway (err 16, never a
   hang). After the fix the diverging cases run clean; sweep over the 12 control puzzles: see below.
+- Cost profile from the emulator (warp collectives, a proxy for GPU warp time): a swap proposal is ~250-300
+  collectives; one deep call is ~0.5-0.8 M (buildSV scans the whole pair table and radix-sorts 20-40k keys in 11
+  passes of 16 ballots). On the control at `--deep 0.4` the deep step is ~1 call per 400-1400 proposals but ~60-85% of
+  all collectives (0831 with no deep call: 0.82 M collectives for 2762 proposals; 0101 with 6 calls: 5.1 M). On the
+  GPU the deep step is therefore the first thing to optimise (8-bit digits with shared-memory histograms, a sampled
+  S1 list, or keeping the sorted list between calls); the g01 plan measures `--deep 0` vs 0.4 throughput directly.
 - Host driver additions: reports are scheduled while the next slice runs; sets that failed the 48-register schedule
   are cached and the chain may report again; `--runsecs` sets the run length from the measured rate; after every
   validated improvement all chains of that puzzle start their next run from the new best program (`--restart-best`).

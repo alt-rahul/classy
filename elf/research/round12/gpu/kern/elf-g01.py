@@ -171,8 +171,9 @@ def run_exp(ex):
         r['recovered'] = sum(a - b for a, b in r['final'].values())
         rates = [float(l.split('prop/s')[1].split()[0]) for l in r['stat'][1:]]
         if rates and ex.get('thr'):
-            fl = float(dict(zip(*[iter([str(x) for x in variants[vi].get('args', [])])] * 2)).get('--fill', 1))
-            r['rate'] = max(rates[-3:]); THR[tag] = max(THR.get(tag, (0, 1)), (r['rate'], fl))
+            va = dict(zip(*[iter([str(x) for x in variants[vi].get('args', [])])] * 2)); fl = float(va.get('--fill', 1))
+            r['rate'] = max(rates[-3:])
+            if set(va) <= {'--fill'}: THR[tag] = max(THR.get(tag, (0, 1)), (r['rate'], fl))   # only same-algorithm variants pick the build
         res['runs'].append(r)
         log('RES', ex['name'], 'v%d' % vi, 'gpu', g, 'recovered', r['recovered'], 'events', len(r['events']), '|', (r['stat'] or ['-'])[-1][:260], '|', r['check'][-1:] if r['check'] else '', r['info'][:3])
     RESULTS['exps'].append(res); save()
