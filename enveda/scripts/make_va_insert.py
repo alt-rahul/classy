@@ -14,8 +14,9 @@ cell unchanged, ONE code cell appended. The cell
 4. turns the top row's n_seeds s1 and the runner-up's s2 into p = P(top row correct) with the
    logistic model fitted here (``calibrate``) and applies ``VA_MODE``: 'rank2' / 'rank3' put the
    top row at rank 2 / 3 when p >= VA_T; 'replace' puts it at rank 1 when p >= max(0.5, VA_T1)
-   (the fork's rank 1 moves to 2), else at rank 2 when p >= VA_T2. ik14 de-duplication against
-   the fork's list, 25 kept;
+   (the fork's rank 1 moves to 2), else at rank 2 when p >= VA_T2; 'control2' (displacement
+   control) puts methane at rank 2 on exactly the molecules whose list 'rank2' changes. ik14
+   de-duplication against the fork's list, 25 kept;
 5. validates the result (same ids and order, 1 to 25 entries, rank 1 unchanged outside
    'replace' decisions) and replaces submission.csv atomically; any exception, a 20-minute
    budget overrun or a failed check keeps the fork's file byte for byte.
@@ -80,6 +81,7 @@ DEFAULT_CFG = {
     "VA_COMMIT_EXERCISE": True,    # commit run: every listed molecule eligible at threshold 0
     "VA_DATASET": VA_DATASET,
     "VA_OWNER": FORK_OWNER,
+    "VA_CONTROL_SMILES": ("C", "O=C=O", "N#N"),   # control2: never a test answer (test molecules are > 100 Da)
 }
 
 
@@ -705,7 +707,7 @@ def _va_run():
     tier = _VATier(_va_find_dataset())
     st['tier_shards'] = len(tier.files)
     mode = str(VA_MODE)
-    assert mode in ('rank2', 'rank3', 'replace'), mode
+    assert mode in ('rank2', 'rank3', 'replace', 'control2'), mode
     t_ins = 0.0 if exercise else float(VA_T)
     t_rep = 0.0 if exercise else max(0.5, float(VA_T1))
     t_fb = (0.0 if exercise else float(VA_T2)) if VA_T2 is not None else None
@@ -737,6 +739,18 @@ def _va_run():
         elif mode == 'rank3' and p >= t_ins:
             out, how = _va_place(L, smi, ik, 3)
             new[m], act = out, 'rank3_' + how
+        elif mode == 'control2' and p >= t_ins:
+            # displacement control: a structure that can never be the answer at rank 2, on exactly the
+            # molecules whose list the 'rank2' arm changes
+            out2, _ = _va_place(L, smi, ik, 2)
+            if out2 != L:
+                keys = set(_va_ik14(x) for x in L)
+                ctl = next((c for c in VA_CONTROL_SMILES if _va_ik14(c) not in keys), None)
+                assert ctl is not None, 'no control structure outside the list'
+                out, how = _va_place(L, ctl, _va_ik14(ctl), 2)
+                new[m], act = out, 'control2_' + how
+            else:
+                act = 'control2_rank2_unchanged'
         else:
             act = 'below_threshold'
         acts[act] = acts.get(act, 0) + 1
@@ -890,11 +904,11 @@ def write(a: argparse.Namespace) -> tuple[Path, dict]:
     for bad in ("/home/", "/root/"):
         if bad in src:
             kc.die(f"appended cell would contain a local path ({bad})")
-    if "—" in src:
+    if "\u2014" in src:
         kc.die("appended cell contains an em-dash")
     compile(src, "va_insert_cell", "exec")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    path = OUT_DIR / f"{SLUG}.ipynb"
+    path = OUT_DIR / f"{a.slug}.ipynb"
     path.write_text(json.dumps(nb, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     kc.say(f"wrote {path.relative_to(ROOT)}: {len(nb['cells'])} cells (fork unchanged + 1), config {cfg}")
     return path, cfg
@@ -910,7 +924,8 @@ def push(a: argparse.Namespace) -> int:
     datasets = list(meta["datasetDataSources"])
     if f"{own}/{VA_DATASET}" not in datasets:
         datasets.append(f"{own}/{VA_DATASET}")
-    body = {"slug": f"{own}/{SLUG}", "newTitle": TITLE, "text": json.dumps(nb), "language": "python",
+    title = TITLE if a.slug == SLUG else "CASMI26 0527 VA " + a.slug.rsplit("-", 1)[-1]
+    body = {"slug": f"{own}/{a.slug}", "newTitle": title, "text": json.dumps(nb), "language": "python",
             "kernelType": "notebook", "isPrivate": True, "enableGpu": True, "enableTpu": False,
             "enableInternet": False, "datasetDataSources": datasets,
             "competitionDataSources": list(meta["competitionDataSources"]),
@@ -932,11 +947,16 @@ def push(a: argparse.Namespace) -> int:
     if problems:
         kc.die(f"SaveKernel: {problems}")
     ver = d.get("versionNumber")
-    kc.say(f"pushed {d.get('ref')} version {ver} {d.get('url', '')}")
+    kc.say(f"pushed {d.get('ref')} version {ver} {d.get('url', '')} (session {d.get('kernelSessionId')})")
+    runs = OUT_DIR / "pushes.jsonl"
+    with runs.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps({"slug": a.slug, "version": ver, "session": d.get("kernelSessionId"),
+                             "cfg": {k: cfg[k] for k in ("VA_MODE", "VA_T", "VA_T1", "VA_T2", "VA_WIN_PPM")},
+                             "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, default=str) + "\n")
     kc.say(f"  {len(datasets)} datasets, kernel sources {meta['kernelDataSources']}, GPU {body['machineShape']}, "
            f"docker {'pinned to the fork' if 'dockerImage' in body else 'default'}")
     try:
-        pm = kc.get_v1("kernels/pull", {"userName": own, "kernelSlug": SLUG})["metadata"]
+        pm = kc.get_v1("kernels/pull", {"userName": own, "kernelSlug": a.slug})["metadata"]
         kc.say(f"  kernel metadata: docker {pm.get('dockerImage')}, private {pm.get('isPrivate')}, "
                f"internet {pm.get('enableInternet')}, machine {pm.get('machineShape')}")
     except kc.KaggleError as exc:
@@ -944,24 +964,24 @@ def push(a: argparse.Namespace) -> int:
     if not a.wait:
         return 0
     t0 = time.time()
-    st = kc.wait_kernel(own, SLUG, timeout_s=a.timeout, poll_s=60)
-    kc.say(f"kernel {own}/{SLUG} v{ver}: {st} after {time.time() - t0:.0f} s")
+    st = kc.wait_kernel(own, a.slug, timeout_s=a.timeout, poll_s=60)
+    kc.say(f"kernel {own}/{a.slug} v{ver}: {st} after {time.time() - t0:.0f} s")
     if a.fetch:
-        fetch(own, f"v{ver}")
+        fetch(own, f"v{ver}", a.slug)
     return 0 if st == "COMPLETE" else 1
 
 
-def fetch(own: str, tag: str) -> Path:
+def fetch(own: str, tag: str, slug: str = SLUG) -> Path:
     import re
 
     import requests
 
-    dest = ROOT / "dist" / "kaggle" / "output" / f"{SLUG}_{tag}"
+    dest = ROOT / "dist" / "kaggle" / "output" / f"{slug}_{tag}"
     dest.mkdir(parents=True, exist_ok=True)
     keep = re.compile(r"^(submission[^/]*\.csv|va_insert_[a-z]+\.json|000-v66ag-proof\.json)$")
     token, n, log_text = "", 0, None
     while True:
-        body = {"userName": own, "kernelSlug": SLUG, "pageSize": 200}
+        body = {"userName": own, "kernelSlug": slug, "pageSize": 200}
         if token:
             body["pageToken"] = token
         d = kc.rpc("kernels.KernelsApiService", "ListKernelSessionOutput", body)
@@ -979,7 +999,7 @@ def fetch(own: str, tag: str) -> Path:
         if not token:
             break
     lines = kc.log_text_lines(log_text or "")
-    (dest / f"{SLUG}.log.txt").write_text("\n".join(lines) + "\n")
+    (dest / f"{slug}.log.txt").write_text("\n".join(lines) + "\n")
     kc.say(f"fetched {n} files and {len(lines)} log lines into {dest.relative_to(ROOT)}")
     for line in lines:
         if "[va-insert]" in line or "[strat]" in line:
@@ -1005,10 +1025,12 @@ def local(a: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("cmd", choices=("calibrate", "notebook", "push", "status", "fetch", "local", "pull-fork"))
+    p.add_argument("cmd", choices=("calibrate", "notebook", "push", "status", "fetch", "local", "pull-fork", "cancel"))
+    p.add_argument("--session", type=int, default=None, help="cancel: kernelSessionId from dist/kaggle/va_insert/pushes.jsonl")
     p.add_argument("--owner", default=None)
     p.add_argument("--n-jobs", type=int, default=3)
-    p.add_argument("--mode", default=None, choices=("rank2", "rank3", "replace"))
+    p.add_argument("--mode", default=None, choices=("rank2", "rank3", "replace", "control2"))
+    p.add_argument("--slug", default=SLUG, help="kernel slug (one per E1 arm)")
     p.add_argument("--t", type=float, default=None)
     p.add_argument("--t1", type=float, default=None)
     p.add_argument("--t2", type=float, default=None)
@@ -1027,6 +1049,11 @@ def main(argv: list[str] | None = None) -> int:
     a = p.parse_args(argv)
     if a.cmd == "calibrate":
         return calibrate(a)
+    if a.cmd == "cancel":
+        if not a.session:
+            kc.die("cancel needs --session (see dist/kaggle/va_insert/pushes.jsonl)")
+        kc.say(str(kc.rpc("kernels.KernelsApiService", "CancelKernelSession", {"kernelSessionId": a.session})))
+        return 0
     if a.cmd == "pull-fork":
         fork_notebook(refresh=True)
         return 0
@@ -1037,11 +1064,11 @@ def main(argv: list[str] | None = None) -> int:
         return push(a)
     if a.cmd == "status":
         own = kc.owner(a.owner)
-        st, msg = kc.kernel_status(own, SLUG)
-        kc.say(f"{own}/{SLUG}: {st} {msg}")
+        st, msg = kc.kernel_status(own, a.slug)
+        kc.say(f"{own}/{a.slug}: {st} {msg}")
         return 0
     if a.cmd == "fetch":
-        fetch(kc.owner(a.owner), a.version_tag)
+        fetch(kc.owner(a.owner), a.version_tag, a.slug)
         return 0
     if not a.work or not a.comp:
         kc.die("local needs --work and --comp")

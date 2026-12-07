@@ -111,7 +111,7 @@ def test_failure_keeps_fork_file(tmp_path, monkeypatch):
 def test_cell_has_no_local_paths_or_em_dash():
     src = mvi.cell_source(dict(mvi.DEFAULT_CFG), MODEL)
     compile(src, "va_cell", "exec")
-    assert "/home/" not in src and "/root/" not in src and "—" not in src
+    assert "/home/" not in src and "/root/" not in src and "\u2014" not in src
     assert "VA_MODE = 'rank2'" in src                       # default: the fork's rank 1 never changes
 
 
@@ -122,3 +122,21 @@ def test_no_evidence_file_no_weak_group(tmp_path, monkeypatch):
     st = _run(work, inp, comp, monkeypatch, VA_T=0.0)
     assert st["weak"] == 0 and st["status"].startswith("no eligible")
     assert (work / "submission.csv").read_bytes() == before
+
+
+def test_control2_same_molecules_as_rank2(tmp_path, monkeypatch):
+    pytest.importorskip("rdkit")
+    work, inp, comp = _layout(tmp_path)
+    base = _lists(work)
+    before = (work / "submission.csv").read_bytes()
+    st2 = _run(work, inp, comp, monkeypatch, VA_T=0.0)
+    L2 = _lists(work)
+    (work / "submission.csv").write_bytes(before)
+    stc = _run(work, inp, comp, monkeypatch, VA_MODE="control2", VA_T=0.0)
+    Lc = _lists(work)
+    assert stc["status"] == "applied" and stc["rank1_changed"] == 0 and stc["eligible"] == st2["eligible"]
+    assert Lc["m1"] == ["c1ccccc1", "C", "CC", "CCC"]           # methane at rank 2
+    changed = lambda L: {m for m in L if L[m] != base[m]}       # noqa: E731
+    assert changed(Lc) == changed(L2) == {"m1"}
+    dec = json.loads((work / "va_insert_decisions.json").read_text())
+    assert [d["action"] for d in dec] == ["control2_inserted"]
