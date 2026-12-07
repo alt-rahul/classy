@@ -157,3 +157,61 @@ Downloads: `<scratchpad>/frontier_1207c/{nb,flat,api,board,forum}`; the swap cel
 `<scratchpad>/frontier_1207c/sanpier_cell41.txt`; scripts: `<scratchpad>/fc_scripts/`.
 Copied to `data/external/kaggle_notebooks/`: sanpier 0-531, mizeroluckygall six-model swap, kchuang (both), zakebb
 (both), coder057 exp484 / exp488, shalukumari456 exp486, adityaraj0612 exp485, hanzalatafzeel23 exp478.
+
+## 7. Re-read 2026-12-07 17:05 to 17:15 UTC (static, read-only)
+
+### 7.1 Copies of the sanpier swap notebook
+
+- **Code tab: no copy has a page score yet.** Byte-identical copies (code hash `18896987...`), all unscored:
+  zhenruiweng s531, easonyanyan v75-san531, listenj fork531, haomingyang0629 0531-verbatim, amanatar
+  0531-public-match, guiwuer kz550-s531, xhqm666 swap-fork, abhirupdas10 lb-0-531-score-notebook, omsingh59 lb-0-531,
+  mizeroluckygall six-model swap (comments only), plus new versions inside ozertuu, banany338 0-522-explained and
+  dennis6886 spectral-neighbour-reranking (their pages show 0.527 from older versions).
+- **Board: the 0.531 is reproduced.** 0.531 went from 8 teams to 20. The 12 new ones all have a last submission
+  between 09:16 and 09:38 UTC, right after publication at 09:13; one is mizeroluckygall (rank 91, 09:36), a known
+  verbatim copier. Twelve accounts on exactly 0.531 means the score is deterministic to 0.001.
+  No team with a later submission shows 0.531 yet (pipeline reruns take about 7 h; the board lists nothing from the
+  fork lineage submitted after about 09:45). 14 teams in the same window stay at 0.527; what they submitted is unknown.
+- **No copy changes the swap parameters.** `C2_LIB_GUARD = 0.825`, 4-of-4 agreement, `C2_CAP = 15`, `C2_ARM = 'a'`
+  are identical in every notebook that carries the cell. Variants that keep the cell unchanged and add something:
+  kchuang e367 (NB 16), adityaraj0612 exp491 (DreaMS RRF after the swap, below). All unscored.
+
+### 7.2 Anything above 0.531, and the three topics asked
+
+- **Nothing public is above 0.531.** Page scores: 0.531 x1, 0.527 x15 (new at 0.527: swx7ppj six-scorer copy,
+  shalukumari456 exp475 = e160 + AS355 + no KEEP1 + FCLC, dennis6886 spectral-neighbour-reranking v3 = NB 13).
+- **DreaMS:** `adityaraj0612/casmi26-exp491-v531-dreams-stack` (14:44, unscored) = sanpier + a final cell that
+  re-sorts all 25 by `1/(8 + rank) + 0.6/(5 + DreaMS cosine rank)` and lets DreaMS precursor-window structures enter
+  (weights from `n10705013/casmi26-align-weights-1011`). No rank-1 lock, no library guard visible in the cell. The
+  same DreaMS alignment on the 0.522 code scored 0.505 and 0.458 (guiwuer). No DreaMS-GINE notebook or dataset.
+- **Fine-tuned GLACIER / ICEBERG:** `hukumjailer/casmi26-iceberg-posneg-fold0` (13:00) is a training notebook for an
+  all-polarity ICEBERG intensity model (fold 0, same split as his GLACIER-PosNeg). No inference notebook uses it; no
+  board score. Nothing new for GLACIER.
+- **TIMSTOF_SCALE:** every pulled notebook still has `TIMSTOF_SCALE = 1.0 - (-1.5) * 1e-6`. Nobody has touched the
+  sign. Only side note: `mohammedhasanabdulla/casmi26-log-what-moved-the-lb...` reports "mass calibration" at -0.016
+  on the old 0.509 code (different code, unspecified change).
+
+### 7.3 Board (17:07 UTC, 7,056 teams)
+
+Ranks 1-10: 0.575, 0.575, 0.561, 0.559, 0.556, 0.554, 0.553, 0.553, 0.552, 0.552 (rank 11 is now 0.552 too).
+Gold rank 24 = **0.541** (ranks 24-25). Silver rank 352 = **0.527**. Bronze rank 705 = **0.526**.
+0.531 = ranks 76-95; 0.528 = 133-164; 0.527 = ranks 165-579 (415 teams). We are rank 381, 29 places under silver.
+About 100 teams are now above 0.527 that were not this morning's fork level; expect the 0.527 tie to drain into
+0.531 over the next 12 h, and the silver line to follow once more than about 255 teams hold 0.531.
+
+### 7.4 Re-rating of the 12-08 plan
+
+- **Slot 1, casmi26-0527-swap: keep first. Expected 0.531, now about 85 %** (was 70 %). It is no longer a gain but
+  the entry ticket: without it we drop toward bronze.
+- **Slot 2, nlc-swap: keep.** No public counter-evidence; still the only other cell with a same-account control
+  (+0.003 on omer). Lists are disjoint from the swap's.
+- **Slots 3 and 4: public evidence argues for swap-fix before the full stack, or for dropping the VA part.** Every
+  public structure insert scored at or under its base (dn weak rank 3 0.000, weak rank 2 -0.002, dn on all lists
+  pending), and our own #8 to #10 agree. Nothing public tests the mass-sync sign, for or against. If slot 3 stays, it
+  cannot be attributed (three changes at once); NLC + swap already isolates the NLC part.
+- **Slot 5, DreaMS-only RRF: public evidence is against the free (W 0.5) form.** List-wide RRF lost 0.004 for us
+  (#11 = 0.523), DreaMS fusion lost 0.017 to 0.064 in public, and the public swap gain exists only because it is
+  narrow (15 lists, unanimity). If DreaMS goes to the board, send the margin-locked form with rank 1 locked outside
+  the lock margin and library-matched lists skipped. exp491 is a free preview of an unlocked DreaMS RRF on the 0.531
+  code: its page score is due about 22:00 UTC; read it before fixing slot 5. If it reads under 0.531, the fallback
+  for slot 5 is a second seed of the best of slots 1-2 as a final candidate, not a new arm.

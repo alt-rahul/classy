@@ -631,3 +631,9 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - The full stack retries every 180 s ("maximum batch GPU session count of 2 reached", 58 min so far). It gets the slot when swap-fix ends (about 17:50) and should finish about 18:40, in time for 00:02.
   - casmi26-0527-swap-glall v1 COMPLETE and validated by main: 400 rows, ids equal, 1-25 SMILES (';'-separated), no NaN. It differs from swap v1 on all 12 smoke lists, at ranks 2-25 only (0 rank-1 changes). It stays AT RISK until GL-ALL beats stock GL on the NP bank.
   - The frontier agent was resumed for the sanpier copies' scores, new notebooks above 0.531 and a re-rating of the 12-08 order (appends to docs/PUBLIC_FRONTIER_1207C.md).
+- 17:20 UTC frontier re-read (docs/PUBLIC_FRONTIER_1207C.md section 7).
+  - The sanpier swap copies have no page scores yet. The board reproduces it: 0.531 went from 8 to 20 teams, 12 right after publication. No copy changes its parameters. Expected 0.531 for our slot 1: about 85%.
+  - Nothing public is above 0.531. Nobody has touched TIMSTOF_SCALE.
+  - One public sanpier + DreaMS RRF (adityaraj0612 exp491; the generic DreaMS alignment, not DreaMS-GINE; no rank-1 lock) is unscored; its page score is due about 22:00 UTC. The same alignment scored 0.505 / 0.458 on the 0.522 code. Check-in at 22:10 reads it.
+  - Board: ranks 1-10 from 0.575 to 0.552; gold rank 24 = 0.541; we are rank 381 (29 under silver).
+  - Plan change: slot 3 = swap-fix, slot 4 = the full stack (single changes first, for attribution; the three-change stack cannot be attributed). Slot 5: DreaMS only in the margin-locked form with library-matched lists skipped, and only if it passes the bank rule. Trigger updated.

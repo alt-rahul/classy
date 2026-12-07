@@ -103,4 +103,50 @@ Notes:
 
 ## 5. Results
 
-See section 6, filled after the runs.
+### casmi26-0527-swap-fix v1: COMPLETE
+
+- **Run.** Pushed at 16:06 UTC, after bank-v1 started. It stayed QUEUED with an empty status for 11 min while a slot
+  was free, so I deleted and re-pushed my own kernel at 16:18. The run took 3,063 s and the lease file was removed
+  afterwards. Output: `dist/kaggle/output/casmi26-0527-swap-fix_v1`.
+- **Validation.** 400 rows; ids = sample_submission; 1 to 25 SMILES per list; 0 NaN; 0 lists with a duplicate metric
+  key. CHECK OK.
+- **Logs.** The run printed these lines:
+  - `[dual-sync] consensus molecules=84, adjusted=1, demoted=2` (the plain swap printed adjusted=0);
+  - `[w10-preuniq] submission_pre_uniq.csv written (unconditional)`;
+  - UNIQ changed_lists 0;
+  - VT stratum 130 of 400, as before;
+  - STRAT weak 270, as before;
+  - swap dry run fires 0;
+  - `[w10-dedup] no duplicates: submission.csv unchanged` (4.6 s).
+- **Diff vs the plain swap commit** (`casmi26-0527-swap_v1`, itself identical to the fork smoke output): 1 of 400 lists
+  differs, m_05b52e.
+  - It changes first at the dual-sync output (first differing rank 14). That is the change predicted locally.
+  - Later stages carry it to rank 2 in the final list.
+  - The truth rank is the same in both runs: 1 after dual-sync, 19 before VT, out of the top 25 at the end. E180X
+    demotes this enveda-180-like smoke molecule by design.
+  - No other list differs at any stage.
+- **Fixes with no effect on this run.** Fix 2 is inert on the visible test. Fix 4 did not change the weak group here,
+  as predicted from the fork's smoke files (270 either way).
+- **Submit command (coordinator decides; never run by this agent):**
+  `python scripts/kaggle_submit.py --kernel casmi26-0527-swap-fix --version 1 --config swap_fix_1234
+  --local-score "n/a (commit smoke: valid, 1/400 lists differ from swap v1)" --message "0527 swap + bug-fix bundle:
+  dual-sync sign, ExtLib -2H2O/-H2O-H adducts, metric-key dedup, unconditional pre-UNIQ snapshot"`
+
+### casmi26-0527-swap-fix1
+
+Built (`dist/kaggle/fix/casmi26-0527-swap-fix1.ipynb`, fix 1 only), not pushed: cancelled by the coordinator (GPU
+budget). Push later with `python scripts/make_fix.py push --arm fix1 --wait --fetch`.
+
+## 6. Tests
+
+`tests/test_make_fix.py` (12 tests) covers:
+
+- the packed-cell codec;
+- each patch hitting exactly one place, and applying twice raising;
+- the toggles;
+- the adduct-delta convention;
+- the dedup cell (tautomer pair, stereo pair, exact and unparsable duplicates, backfill, byte identity, session guard);
+- the pre-UNIQ cell;
+- the train check of fix 1 (data).
+
+Full suite: 636 passed.
