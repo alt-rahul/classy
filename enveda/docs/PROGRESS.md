@@ -682,3 +682,13 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - GLACIER-ft scores at least 2 candidates on 728 of 1,045 lists. Uncovered lists (all of negative mode) fall back to DreaMS-only, and the cell already does this.
   - Caveat: the pool's GLACIER-ft scored only DreaMS's own top 25.
   - Board arm casmi26-0527-swap-dreams-glft is being built by W2 with W1's GL-runner path (GLACIER-ft as an RRF voter, not inside cell 36). Not pushed before the bank verdict. Slot 5 on 12-08 goes to whichever of primary 4 / DreaMS-only passes the bank rule with the larger delta.
+- 18:20 UTC W1: GL-ALL KILLED. W6-method NP same-formula test (truth + 15 popular + 25 similar PubChem isomers + 10 NP-tier; random MRR about 0.10). Stock GL against GL-ALL (MRR / top-1):
+  - NP fold-0 honest [M+H]+ (n 46): 0.440 / 0.261 against 0.439 / 0.217 (d -0.0005, se 0.048);
+  - NP all [M+H]+ (n 207): 0.498 against 0.496;
+  - Na/K (n 25): +0.056 (se 0.048);
+  - drug [M+H]+ (n 129): +0.024 (se 0.021).
+  - casmi26-0527-swap-glall v1 is valid but will NOT be submitted. Slot 5 no longer lists GL-ALL.
+  - GLACIER-ft for primary 4 is a different checkpoint, the positive timsTOF fine-tune: glacier_timstof.pt fold 0, sha 72b891f8; fold 1, sha 6bc19582.
+    - It is an RRF voter, not a cell-36 drop-in. W1 runs the same NP test on it (CPU) as a check before the board.
+  - W1 delivers bank GLACIER-ft scores (data/processed/glft/glbank_gl_ft*.parquet, gl_stock) about 30-40 min after bank-v1 completes.
+  - In-notebook scorer for W2's arm: scripts/make_glft.py glft_scorer_cell(); about 4 min per checkpoint on 400 full lists on a T4.

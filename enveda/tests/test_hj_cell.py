@@ -265,3 +265,88 @@ def test_needed_modules_follow_the_families():
     assert H._hj_needed_modules({"dg0": "a", "fw1": "b"}) == ["gine_encoder", "dreams_backbone", "dreams_gine_model",
                                                               "forward_ms2_model"]
     assert set(n + ".py" for n in H._hj_needed_modules({"dg0": 1, "fw0": 1})) == set(H._HJ_CODE_PINS)
+
+
+GLFT_FAMS = (("dreams", ("dg0", "dg1")), ("glft", ("gf0", "gf1")))
+
+
+def _test_parquet(tmp_path):
+    pd.DataFrame({"molecule_id": ["m1"], "mz": [[1.0]]}).to_parquet(tmp_path / "test.parquet", index=False)
+    return str(tmp_path / "test.parquet")
+
+
+def _glft_scorer(calls, lists, top, raise_exc=None):
+    """W1's _w1_glft_score interface: (cands_by_mid, test_df, root, budget_s, device, nb_t0, is_rerun, which)."""
+    def fn(cands_by_mid, test_df, root="/kaggle/working", budget_s=900.0, device="cuda", nb_t0=None, is_rerun=False,
+           which=("gl_ft0", "gl_ft")):
+        calls.append({"mids": sorted(cands_by_mid), "n_test": len(test_df), "root": root, "budget_s": budget_s,
+                      "device": device, "is_rerun": is_rerun, "which": tuple(which)})
+        if raise_exc is not None:
+            raise raise_exc
+        out = {t: {m: {s: (5.0 if i == top[m] else -float(i)) for i, s in enumerate(c)} if m in top
+                   else {s: None for s in c} for m, c in cands_by_mid.items()} for t in which}
+        out["meta"] = {"ckpts": {t: "ok" for t in which}}
+        return out
+    return fn
+
+
+def test_driver_glft_family_promotes_and_unscored_lists_fall_back(tmp_path, stubbed):
+    lists = _lists()
+    _setup(tmp_path, lists, {"m3": 0.9})
+    tp = _test_parquet(tmp_path)
+    stubbed["fn"] = lambda ls: {k: v for k, v in _stub_scores(ls, {"m1": 2, "m2": 1}).items() if k.startswith("dg")}
+    calls = []
+    cfg = {"HJ_MODE": "free", "HJ_W": {"dreams": 1.0, "glft": 1.0}, "HJ_FAMILIES": GLFT_FAMS, "HJ_DEVICE": "cpu"}
+    st = H._hj_run(cfg, work=str(tmp_path), is_rerun=True, test_path=tp,
+                   ext_scorers={"glft": _glft_scorer(calls, lists, {"m1": 2})})
+    assert st["status"] == "applied", st
+    assert len(calls) == 1 and calls[0]["which"] == ("gl_ft0", "gl_ft") and calls[0]["mids"] == ["m1", "m2"]
+    assert calls[0]["device"] == "cpu" and calls[0]["root"] == str(tmp_path) and calls[0]["is_rerun"]
+    assert 500.0 < calls[0]["budget_s"] <= 570.0                    # min(1500, 1800 - 660) / 2 checkpoints
+    assert st["ext"]["glft"]["status"] == "ok" and st["ext"]["glft"]["scored_lists"] == {"gf0": 1, "gf1": 1}
+    assert st["cover_glft"] == 0.5 and st["cover_dreams"] == 1.0
+    out = pd.read_csv(tmp_path / "submission.csv", dtype=str, keep_default_na=False)
+    # m1: base 3 first in both families: 1/13 + 1/11 + 1/11 = 0.2587 > leader 1/11 + 1/12 + 1/12 = 0.2576
+    assert out.smiles[0].split(";")[0] == lists["m1"][2]
+    # m2: no GLACIER-ft score -> DreaMS only: challenger 1/12 + 1/11 ties the leader 1/11 + 1/12, base order wins
+    assert out.smiles[1].split(";")[0] == lists["m2"][0]
+    # the same run without GLACIER-ft keeps m1's leader (1/13 + 1/11 = 0.168 < 0.174)
+    _setup(tmp_path, lists, {"m3": 0.9})
+    _test_parquet(tmp_path)
+    st0 = H._hj_run(dict(cfg, HJ_FAMILIES=GLFT_FAMS[:1]), work=str(tmp_path), is_rerun=True, test_path=tp,
+                    ext_scorers={"glft": _glft_scorer(calls, lists, {"m1": 2})})
+    assert len(calls) == 1 and "ext" not in st0 and st0["r1_changed"]["free"] == 0
+
+
+def test_driver_glft_failure_drops_the_family_in_the_rerun_and_raises_in_the_commit_run(tmp_path, stubbed):
+    import time as _t
+    lists = _lists()
+    sub = _setup(tmp_path, lists, {"m3": 0.9})
+    tp = _test_parquet(tmp_path)
+    stubbed["fn"] = lambda ls: {k: v for k, v in _stub_scores(ls, {"m1": 4, "m2": 3}).items() if k.startswith("dg")}
+    cfg = {"HJ_MODE": "free", "HJ_W": {"dreams": 1.0, "glft": 1.0}, "HJ_FAMILIES": GLFT_FAMS, "HJ_DEVICE": "cpu"}
+    ref = H._hj_run(dict(cfg, HJ_FAMILIES=GLFT_FAMS[:1]), work=str(tmp_path), is_rerun=True, test_path=tp)
+    ref_bytes = (tmp_path / "submission.csv").read_bytes()
+    assert ref["status"] == "applied"
+    for ext, want in (({"glft": _glft_scorer([], lists, {}, RuntimeError("CUDA boom"))}, "failed: RuntimeError"),
+                      (None, "skipped: no scorer"), ({"glft": lambda *a, **k: ["bad"]}, "failed: TypeError")):
+        _setup(tmp_path, lists, {"m3": 0.9})
+        _test_parquet(tmp_path)
+        st = H._hj_run(cfg, work=str(tmp_path), is_rerun=True, test_path=tp, ext_scorers=ext)
+        assert st["status"] == "applied" and st["ext"]["glft"]["status"].startswith(want), st
+        assert st["cover_glft"] == 0.0 and (tmp_path / "submission.csv").read_bytes() == ref_bytes
+    # its own deadline: 100 s before the session end there is no time for two checkpoints; the scorer is not called
+    calls = []
+    _setup(tmp_path, lists, {"m3": 0.9})
+    _test_parquet(tmp_path)
+    st = H._hj_run(cfg, work=str(tmp_path), is_rerun=True, test_path=tp,
+                   nb_t0=_t.time() - H.HJ_DEFAULTS["HJ_SESSION_END_S"] + 100.0,
+                   ext_scorers={"glft": _glft_scorer(calls, lists, {"m1": 2})})
+    assert st["status"] == "applied" and st["ext"]["glft"]["status"] == "skipped: no time left" and not calls
+    # commit run (exercise): a failing GLACIER-ft raises, submission.csv byte for byte
+    _setup(tmp_path, lists, {"m3": 0.9})
+    _test_parquet(tmp_path)
+    with pytest.raises(RuntimeError):
+        H._hj_run(cfg, work=str(tmp_path), is_rerun=False, test_path=tp,
+                  ext_scorers={"glft": _glft_scorer([], lists, {}, RuntimeError("no ckpt"))})
+    assert (tmp_path / "submission.csv").read_bytes() == sub.to_csv(index=False).encode()

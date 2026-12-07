@@ -161,17 +161,42 @@ smoke mode, 12 real lists, 388 placeholders). Output in `dist/kaggle/output/casm
 
 ## 8. Bank score file
 
-`casmi26-glft-bank` (GPU, under 20 min by the GPU budget rule of 12-07): candidates = the bank kernel's final
-25-lists (`casmi26-0527-bank-v1` `bank_lists_final.csv`, else `submission.csv`) plus the e160 candidate groups its
-step 6 fused (`bank_e160_state.json` `ice_cands_by_mid`), `casmi-bank-v1` spectra. Two passes, each capped at 420 s
-of runner time: `gl_stock` (stock checkpoint, H1N1 inputs, as every fork run today) and `gl_all` (the GL-ALL helpers
-verbatim: PosNeg, every mapped adduct, shift, staged runner; lists without H1N1 spectra first). The timsTOF and
-PosNeg drop-in passes (`gl_ft`, `gl_pn`) are switched off for the budget (`BANK["passes"]`). `bank-scores` adds
-`metric_key` (`casmi.metric.mkey`) and `ik14` locally: `data/processed/glft/bank_gl_scores.parquet` with
-molecule_id, rank (final list, null if only in an e160 group), e160_rank, smiles, metric_key, ik14, gl_stock,
-gl_all, n_gl_spectra, n_all_spectra, adducts, modes. The kill test (five-scorer vs four-scorer on negative / Na / K
-lists) joins it with `bank_e160_state.json` (V10, V9, CP, V11 dicts). Stub-tested locally (data flow, ordering,
-columns).
+Candidates = the bank kernel's final 25-lists (`casmi26-0527-bank-v1` `bank_lists_final.csv`, else
+`submission.csv`), spectra from `casmi-bank-v1`. Since 18:00 (GL-ALL killed, section 10; W2 asked for GLACIER-ft)
+the passes are the pool's `gl_timstof` channel plus stock:
+
+| pass | checkpoint | source |
+|---|---|---|
+| `gl_ft0` | `glacier_timstof.pt`, sha256 `72b891f8...` (fold 0) | kernel `hukumjailer/casmi26-timstof-glacier-fold0-np` v2 |
+| `gl_ft` | `glacier_timstof_fold1.pt`, sha256 `6bc19582...` (fold 1) | kernel `hukumjailer/casmi26-timstof-glacier-fold0` v7 |
+| `gl_ft_mean` | mean of the two (null unless both scored) | computed locally |
+| `gl_stock` | stock `ckpt/glacier.pt` | `ahmedberatozer/casmi26-glacier` |
+
+hukumjailer's phase-4 OOF (`run_phase4_oof.py`) scores fold-k queries with the fold-k file; both files come from the
+same trainer (val_fold 0 / 1, 0 NIST rows asserted). Inputs follow the pool's policy (`BANK["policy"] = "pool"`):
+the real `[M+H]+` spectra, else the e160 H1N1 proxies (`[M+NH4]+`, `[M-H2O+H]+` mapped to `[M+H]+`) plus `[M+Na]+`.
+Two input differences from the phase-4 in-process code remain: the runner cleans each spectrum (the fork's own
+runner path), and a NaN collision energy goes through the runner's summed-CE prediction instead of CE 30.
+Negative-only lists are unscored (null).
+
+Jobs: `bank-push` (GPU `casmi26-glft-bank`, 360 s runner cap per pass, under 20 min) or, with no GPU, `bank-cpu-push`
+(three CPU kernels `w1-glbank-cpu-p{0,1,2}`, about 10 predictions/s). `bank-fetch` / `bank-cpu-wait` run
+`bank-scores`, which writes `data/processed/glft/bank_gl_scores.parquet` (molecule_id, rank, e160_rank, smiles,
+metric_key, ik14, one column per pass, n_gl_spectra, n_all_spectra, adducts, modes) and the W5 `--ext` files
+`data/processed/glft/glbank_<gl_ft0|gl_ft|gl_ft_mean|gl_stock>.parquet` (molecule_id, mkey, score; max over SMILES
+of one key). Stub-tested locally (data flow, policy, columns).
+
+### 8a. In-notebook GLACIER-ft scorer (W2 board arm `casmi26-0527-swap-dreams-glft`)
+
+`scripts/make_glft.py` `glft_scorer_cell()` (text in `dist/kaggle/glft/w1_glft_scorer_cell.py`) defines only
+`_w1_glft_score(cands_by_mid, test_df, root, budget_s=900, device='cuda', nb_t0=None, is_rerun=False)`, which
+returns `{'gl_ft0', 'gl_ft', 'gl_ft_mean': {mid: {smiles: score or None}}, 'meta'}`. It checks each checkpoint
+(sha256, hyperparameters and shapes against the stock file, `weights_only=True`), builds pool-policy items, and runs
+the fork's `gl_fuse.run_gl` with `--ckpt` (cell 36's `ice_site` when present, else it stages the wheels once). In
+the rerun the budget comes from `NB_T0` (600 s reserve, split over the checkpoints). Kernel sources:
+`hukumjailer/casmi26-timstof-glacier-fold0-np` and `hukumjailer/casmi26-timstof-glacier-fold0`. T4 speed (measured
+in the swap arms, same runner): 80 to 83 predictions/s, about 12 s model load; about 17k jobs for 400 full 25-lists,
+so about 3.5 to 4 min per checkpoint.
 
 ## 9. Public ICEBERG timsTOF fine-tunes (report only)
 

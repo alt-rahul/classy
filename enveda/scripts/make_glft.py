@@ -64,6 +64,10 @@ CKPTS = {
            "sha256": "6bc19582030711c61520c9334be2fa63180d1cbd8ec924017072c8f7f53b7fdb"},
     "pn": {"kernel": "hukumjailer/casmi26-glacier-posneg-fold0", "file": "glacier_posneg_fold0.pt",
            "sha256": "c9bb58594512ce5db325662e033f258fb10d6aef41921332349134f8dce91528"},
+    # fold-0 twin of "ft" (kernel v2, run 12-04; same trainer, val_fold 0): with "ft" it is the pool's gl_timstof
+    # channel (hukumjailer phase-4: fold-k checkpoint on fold-k queries)
+    "ft0": {"kernel": "hukumjailer/casmi26-timstof-glacier-fold0-np", "file": "glacier_timstof.pt",
+            "sha256": "72b891f88ffba5bb781ff91522dc63288bea2298d4916fd57879ed410e894d63"},
 }
 
 ARMS = {"glall": {"slug": "casmi26-0527-swap-glall", "title": "CASMI26 0527 swap glall", "minutes": 60, "ckpt": "pn",
@@ -74,8 +78,8 @@ ARMS = {"glall": {"slug": "casmi26-0527-swap-glall", "title": "CASMI26 0527 swap
                  "mode": "dropin"}}
 # GPU budget (docs/AGENT_RULES.md, 12-07 15:35): bank scoring jobs under 20 min -> stock vs GL-ALL only, capped passes
 # 12-07 18:00: GL-ALL killed by the NP gate (section 10 of the doc); W2 wants GLACIER-ft (timsTOF fold-1 file) + stock
-BANK = {"slug": "casmi26-glft-bank", "title": "CASMI26 glft bank", "minutes": 20, "passes": ("gl_ft", "gl_stock"),
-        "pass_budget_s": 480, "bank_kernel": f"{OWNER}/casmi26-0527-bank-v1", "bank_dataset": f"{OWNER}/casmi-bank-v1"}
+BANK = {"slug": "casmi26-glft-bank", "title": "CASMI26 glft bank", "minutes": 20, "passes": ("gl_ft0", "gl_ft", "gl_stock"),
+        "pass_budget_s": 360, "policy": "pool", "e160_extra": False, "bank_kernel": f"{OWNER}/casmi26-0527-bank-v1", "bank_dataset": f"{OWNER}/casmi-bank-v1"}
 
 KEEP = re.compile(r"^(submission\.csv|submission_pre_(e160|strat|overlay|c2a?)\.csv|c2_real_dryrun\.csv|"
                   r"c2a?_real_audit\.json|glft_audit\.json|glall_(swap5_)?audit\.json|e160_[a-z0-9_]+_audit\.json|000-v66ag-proof\.json|"
@@ -882,12 +886,24 @@ lists = {str(m): list(dict.fromkeys(t for t in str(x).split(';') if t))[:25] for
 lists = {m: c for m, c in lists.items() if c}
 final_rank = {m: {s: r for r, s in enumerate(c, 1)} for m, c in lists.items()}
 e160_rank = {m: {s: r for r, s in enumerate(c, 1)} for m, c in e160_groups.items()}
-lists = {m: list(dict.fromkeys(c + [s for s in e160_groups.get(m, []) if s])) for m, c in lists.items()}
+if __E160_EXTRA__:
+    lists = {m: list(dict.fromkeys(c + [s for s in e160_groups.get(m, []) if s])) for m, c in lists.items()}
 PART, NPARTS = __PART__, __NPARTS__                    # CPU variant: molecules split into NPARTS kernels
 lists = {m: c for i, (m, c) in enumerate(sorted(lists.items())) if i % NPARTS == PART}
 items_cov = ice_fuse.build_ice_input(test, lists, covered_only=True)
 items_all = ice_fuse.build_ice_input(test, lists, covered_only=False)
 gl_items = h1n1(items_cov, items_all)
+
+
+def pool_spectra(g, ia):                       # the phase-4 pool's GLACIER-ft input: real [M+H]+, else proxies + [M+Na]+
+    pos = [s for s in ia['spectra'] if s.get('mode') == 'positive']
+    if any(s.get('adduct') == '[M+H]+' for s in pos):
+        return g['spectra']
+    return g['spectra'] + [s for s in pos if s.get('adduct') == '[M+Na]+']
+
+
+if '__POLICY__' == 'pool':
+    gl_items = [dict(g, spectra=pool_spectra(g, ia)) for g, ia in zip(gl_items, items_all)]
 nspec = {it['mid']: len(it['spectra']) for it in gl_items}
 print('[bank-glft] molecules', len(lists), 'candidates', sum(map(len, lists.values())), 'with GL spectra',
       sum(1 for v in nspec.values() if v), flush=True)
@@ -943,7 +959,8 @@ def bank_build(part: int | None = None) -> dict:
         "__BUDGET__", repr(BANK_CPU["pass_budget_s"] if cpu else BANK["pass_budget_s"]))
     text = text.replace("__DEVICE__", "cpu" if cpu else "cuda").replace("__PART__", str(part or 0)).replace(
         "__NPARTS__", str(BANK_CPU["nparts"] if cpu else 1))
-    text = text.replace("__BANK_SLUG__", BANK["bank_kernel"].split("/")[1])
+    text = text.replace("__BANK_SLUG__", BANK["bank_kernel"].split("/")[1]).replace("__POLICY__", BANK["policy"]).replace(
+        "__E160_EXTRA__", repr(bool(BANK["e160_extra"])))
     text = text.replace("__GLALL_HELPERS__", glall_helpers("pn").strip("\n"))
     compile(text, "bank_glft", "exec")
     for bad in ("/home/", "/root/", chr(0x2014)):
@@ -977,15 +994,20 @@ def bank_scores(tag: str = "v1") -> Path:
     df["ik14"] = [ik14(s) for s in df.smiles]
     dest = ROOT / "data" / "processed" / "glft" / "bank_gl_scores.parquet"
     dest.parent.mkdir(parents=True, exist_ok=True)
-    sc = [c for c in ("gl_stock", "gl_all", "gl_pn", "gl_ft") if c in df.columns]
+    if {"gl_ft0", "gl_ft"} <= set(df.columns):                       # both timsTOF folds: their mean where both scored
+        df["gl_ft_mean"] = df[["gl_ft0", "gl_ft"]].mean(axis=1, skipna=False)
+    sc = [c for c in ("gl_stock", "gl_ft0", "gl_ft", "gl_ft_mean", "gl_all", "gl_pn") if c in df.columns]
     cols = ["molecule_id", "rank", "e160_rank", "smiles", "metric_key", "ik14"] + sc + [
         "n_gl_spectra", "n_all_spectra", "adducts", "modes"]
     df[cols].to_parquet(dest, index=False)
     kc.say(f"wrote {dest.relative_to(ROOT)}: {len(df)} rows, {df.molecule_id.nunique()} molecules, scored "
            + ", ".join(f"{c} {int(df[c].notna().sum())}" for c in sc)
            + f", no key {int(df.metric_key.isna().sum())}")
-    src_ck = {"gl_ft": "glacier_timstof_fold1.pt (hukumjailer/casmi26-timstof-glacier-fold0), H1N1 inputs",
-              "gl_stock": "stock ckpt/glacier.pt (ahmedberatozer/casmi26-glacier), H1N1 inputs",
+    pol = "pool inputs ([M+H]+, else H1N1 proxies + [M+Na]+)" if BANK.get("policy") == "pool" else "H1N1 inputs"
+    src_ck = {"gl_ft": f"glacier_timstof_fold1.pt sha256 6bc19582 (hukumjailer/casmi26-timstof-glacier-fold0 v7), {pol}",
+              "gl_ft0": f"glacier_timstof.pt sha256 72b891f8 (hukumjailer/casmi26-timstof-glacier-fold0-np v2), {pol}",
+              "gl_ft_mean": f"mean of glacier_timstof.pt and glacier_timstof_fold1.pt, {pol}",
+              "gl_stock": f"stock ckpt/glacier.pt (ahmedberatozer/casmi26-glacier), {pol}",
               "gl_pn": "glacier_posneg_fold0.pt, H1N1 inputs", "gl_all": "glacier_posneg_fold0.pt, GL-ALL inputs"}
     for c in sc:                                                    # W5 --ext format: molecule_id, mkey, score
         w5 = (df[df[c].notna() & df.metric_key.notna()].rename(columns={"metric_key": "mkey", c: "score"})
@@ -994,6 +1016,135 @@ def bank_scores(tag: str = "v1") -> Path:
         kc.say(f"  W5 format: data/processed/glft/glbank_{c}.parquet {len(w5)} rows, {w5.molecule_id.nunique()} molecules "
                f"({src_ck.get(c, c)})")
     return dest
+
+
+# --- GLACIER-ft scorer for other cells (W2's HJ cell, board arm casmi26-0527-swap-dreams-glft) -----------------
+# Self-contained source executed in a private namespace (no notebook globals touched except the one entry point).
+GLFT_SCORER_SRC = r'''
+"""W1 GLACIER-ft scorer (scripts/make_glft.py GLFT_SCORER_SRC). glft_score(cands_by_mid, test_df, ...) ->
+{'gl_ft0': {mid: {smiles: score | None}}, 'gl_ft': {...}, 'gl_ft_mean': {...}, 'meta': {...}}.
+Checkpoints = the phase-4 pool's gl_timstof channel: glacier_timstof.pt (fold 0, kernel output
+hukumjailer/casmi26-timstof-glacier-fold0-np) and glacier_timstof_fold1.pt (fold 1, hukumjailer/casmi26-timstof-glacier-
+fold0); each is checked (sha256, stock hyper_parameters and tensor shapes, weights_only) and skipped on mismatch.
+Scored by the fork's own gl_runner.py (--ckpt) through gl_fuse.run_gl. Inputs per molecule (the pool's policy): its
+positive [M+H]+ spectra, else the e160 H1N1 proxies of [M+NH4]+ / [M-H2O+H]+ plus its [M+Na]+ spectra; negative-only
+molecules get nothing (None). Budget per checkpoint from NB_T0 in the rerun."""
+import hashlib, json, math, os, sys, time
+from pathlib import Path
+
+CKPTS = {'gl_ft0': ('glacier_timstof.pt', '72b891f88ffba5bb781ff91522dc63288bea2298d4916fd57879ed410e894d63'),
+         'gl_ft': ('glacier_timstof_fold1.pt', '6bc19582030711c61520c9334be2fa63180d1cbd8ec924017072c8f7f53b7fdb')}
+INP = Path('/kaggle/input')
+first = lambda it: sorted(it, key=lambda p: len(str(p)))[0]
+__H1N1__
+__STAGE__
+
+
+def _check(ck, pkg):
+    h = hashlib.sha256()
+    with open(ck, 'rb') as fh:
+        for b in iter(lambda: fh.read(1 << 22), b''):
+            h.update(b)
+    import torch
+    a = torch.load(str(Path(pkg) / 'ckpt' / 'glacier.pt'), map_location='cpu', weights_only=True)
+    b = torch.load(str(ck), map_location='cpu', weights_only=True)
+    hp = lambda c: {k: v for k, v in dict(c['hyper_parameters']).items() if not str(k).startswith('_')}
+    shp = lambda c: {k: (tuple(v.shape), str(v.dtype)) for k, v in c['state_dict'].items()}
+    return h.hexdigest(), hp(a) == hp(b) and shp(a) == shp(b)
+
+
+def pool_items(test_df, cands_by_mid, ice_fuse):
+    cov = ice_fuse.build_ice_input(test_df, cands_by_mid, covered_only=True)
+    allx = ice_fuse.build_ice_input(test_df, cands_by_mid, covered_only=False)
+    out = []
+    for g, ia in zip(h1n1(cov, allx), allx):
+        pos = [s for s in ia['spectra'] if s.get('mode') == 'positive']
+        sp = g['spectra'] if any(s.get('adduct') == '[M+H]+' for s in pos) else g['spectra'] + [s for s in pos if s.get('adduct') == '[M+Na]+']
+        out.append(dict(g, spectra=sp))
+    return out
+
+
+def glft_score(cands_by_mid, test_df, root='/kaggle/working', budget_s=900.0, device='cuda', nb_t0=None, is_rerun=False,
+               which=('gl_ft0', 'gl_ft')):
+    t0 = time.time()
+    root = Path(root)
+    gl_pkg = first([p for p in INP.rglob('gl_runner.py') if 'glacier' in str(p).lower()]).parent
+    ice_pkg = first([p for p in INP.rglob('fuse.py') if 'iceberg' in str(p).lower()]).parent
+    for p in (str(gl_pkg), str(ice_pkg)):
+        if p not in sys.path:
+            sys.path.insert(0, p)
+    import gl_fuse, fuse as ice_fuse
+    meta = {'ckpts': {}}
+    use = {}
+    for tag in which:
+        fn, sha = CKPTS[tag]
+        hits = sorted(INP.rglob(fn), key=lambda p: len(str(p)))
+        if not hits:
+            meta['ckpts'][tag] = 'missing'
+            continue
+        h, same = _check(hits[0], gl_pkg)
+        meta['ckpts'][tag] = dict(path=str(hits[0]), sha_ok=h == sha, arch_ok=same)
+        if h == sha and same:
+            use[tag] = str(hits[0])
+    items = pool_items(test_df, {str(k): list(v) for k, v in cands_by_mid.items() if v}, ice_fuse)
+    meta.update(molecules=len(items), with_spectra=sum(1 for it in items if it['spectra']),
+                cands=sum(len(it['cands']) for it in items))
+    site = root / 'ice_site'
+    if (site / '.ice_site_ok').is_file():
+        wheels, xargs = str(Path(ice_pkg) / 'wheels'), []
+    else:
+        stg = root / 'w1_glft_stage'
+        if not (stg / 'wheels').is_dir():
+            stg.mkdir(parents=True, exist_ok=True)
+            meta['xargs'] = list(stage(ice_pkg, stg, '/kaggle/input'))
+            (stg / 'xargs.json').write_text(json.dumps(meta['xargs']))
+        wheels, xargs = str(stg / 'wheels'), json.loads((stg / 'xargs.json').read_text())
+    out = {}
+    for i, (tag, ck) in enumerate(use.items()):
+        b = float(budget_s)
+        if is_rerun and isinstance(nb_t0, (int, float)):
+            left = 8.75 * 3600.0 - (time.time() - float(nb_t0)) - 300.0
+            b = min(b, max(60.0, (left - 600.0) * 0.4 / (len(use) - i)))
+        t1 = time.time()
+        out[tag] = gl_fuse.run_gl(str(gl_pkg), [it for it in items if it['spectra']], workdir=str(root / f'w1_{tag}_work'),
+                                  device=device, budget_s=b, site=str(site), wheels=wheels, extra_args=list(xargs) + ['--ckpt', ck])
+        mp = root / f'w1_{tag}_work' / 'gl_out.json.meta.json'
+        m = json.load(open(mp)) if mp.is_file() else {}
+        meta[tag] = dict(budget_s=round(b, 1), seconds=round(time.time() - t1, 1),
+                         **{k: m.get(k) for k in ('status', 'n_mols_scored', 'n_scored', 'pred_per_s', 't_load', 'n_pred')})
+    tags = [t for t in which if t in out]
+    if len(tags) > 1:
+        mean = {}
+        for mid in set().union(*(out[t].keys() for t in tags)):
+            d = {}
+            for s in set().union(*((out[t].get(mid) or {}).keys() for t in tags)):
+                v = [(out[t].get(mid) or {}).get(s) for t in tags]
+                v = [x for x in v if isinstance(x, (int, float)) and math.isfinite(x)]
+                d[s] = sum(v) / len(v) if v else None
+            mean[mid] = d
+        out['gl_ft_mean'] = mean
+    meta['seconds'] = round(time.time() - t0, 1)
+    out['meta'] = meta
+    print('[w1-glft] scored', json.dumps(meta, default=str), flush=True)
+    return out
+'''
+
+
+def glft_scorer_cell() -> str:
+    """Cell text for another builder: defines ``_w1_glft_score`` (= glft_score above) in the notebook, nothing else."""
+    h1 = re.search(r"\nFW_PROTON, FW_NH4, FW_H2O, FW_CUT = .*?\n(?=\ndef stage\()", BANK_CELL, re.S)
+    st = re.search(r"\ndef stage\(pkg_dir, staging, kaggle_input\):.*?\n    return \('--any-rdkit',\)\n", BANK_CELL, re.S)
+    assert h1 and st
+    src = GLFT_SCORER_SRC.replace("__H1N1__", h1.group(0).strip("\n")).replace("__STAGE__", st.group(0).strip("\n"))
+    compile(src, "w1_glft", "exec")
+    for bad in ("/home/", "/root/", chr(0x2014), "__H1N1__", "__STAGE__"):
+        assert bad not in src, bad
+    return ("# ===== ours (W1): GLACIER-ft scorer, scripts/make_glft.py glft_scorer_cell(); defines _w1_glft_score only =====\n"
+            "# needs kernel sources hukumjailer/casmi26-timstof-glacier-fold0-np and hukumjailer/casmi26-timstof-glacier-fold0\n"
+            f"_W1_GLFT_SRC = {src!r}\n"
+            "_W1_GLFT_NS = {'__name__': 'w1_glft'}\n"
+            "exec(compile(_W1_GLFT_SRC, 'w1_glft', 'exec'), _W1_GLFT_NS)\n"
+            "_w1_glft_score = _W1_GLFT_NS['glft_score']\n")
 
 
 # --- GL-ALL gate check (coordinator 12-07): truth among same-formula decoys, stock GLACIER vs GL-ALL -------------

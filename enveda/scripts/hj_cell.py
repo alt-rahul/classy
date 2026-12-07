@@ -24,6 +24,13 @@
 #             the fork's six e160 scorers (sanpier's _C2_E160_STATE export: v10, v9, cp, v11, ice, gl) of
 #             z(rank 1) - z(rank 2) within the list (0 where no scorer scores both). Needs that export; else fails
 #             closed. submission_hj_mlock.csv is written whenever the export and a threshold or quantile exist.
+# External families (HJ_EXT_MODELS: model key -> (scorer name, output tag), scorer passed as ext_scorers=): the
+# GLACIER-ft family 'glft' = W1's _w1_glft_score (scripts/make_glft.py glft_scorer_cell, a separate notebook cell: the
+# fork's own gl_runner.py via gl_fuse.run_gl with --ckpt, checkpoints glacier_timstof.pt fold 0 -> 'gf0' and
+# glacier_timstof_fold1.pt fold 1 -> 'gf1', family = mean z of both as for dg0 + dg1). Run after the in-process
+# models, under its own deadline (HJ_EXT_BUDGET_S, never past HJ_SESSION_END_S). Families in HJ_OPTIONAL_FAMILIES
+# have no cover floor: a scorer that is missing, raises or runs out of time in the scoring rerun only drops its
+# models, so each list falls back to the other families (DreaMS-only); in the commit run it raises (exercise).
 # Groups: 'lib' (library_max >= HJ_LIB_TAU) never touched; every other list (weak included) follows the policy.
 # Fail-closed: any exception, missing model or spectra, budget or session guard keeps submission.csv byte for byte.
 # The commit run (12 smoke lists, all library hits) lifts the library guard when HJ_COMMIT_EXERCISE so the whole
@@ -54,6 +61,9 @@ HJ_DEFAULTS = {
     'HJ_DEVICE': 'auto',
     'HJ_MLOCK_THR': None,
     'HJ_MLOCK_Q': None,
+    'HJ_EXT_MODELS': {'gf0': ('glft', 'gl_ft0'), 'gf1': ('glft', 'gl_ft')},
+    'HJ_OPTIONAL_FAMILIES': ('glft',),
+    'HJ_EXT_BUDGET_S': 1500.0,
 }
 _HJ_FORK_KEYS = {'v10': '_v10_out', 'v9': '_v9_out', 'cp': '_cp_out', 'v11': '_v11_out', 'ice': '_ice_out',
                  'gl': '_gl_out'}
@@ -548,6 +558,89 @@ def _hj_score(lists, test_path, cfg, deadline, work, st):
     return scores
 
 
+def _hj_ext_device(cfg, st):
+    """Device string for an external scorer: the in-process models' device when known, else HJ_DEVICE / CUDA."""
+    d = str(st.get('device') or '')
+    if d:
+        return 'cuda' if d.startswith('cuda') else 'cpu'
+    want = cfg['HJ_DEVICE']
+    if want == 'cpu':
+        return 'cpu'
+    try:
+        import torch
+        return 'cuda' if torch.cuda.is_available() else 'cpu'
+    except Exception:  # noqa: BLE001
+        return 'cpu'
+
+
+def _hj_score_ext(ext_keys, lists, test_path, cfg, deadline, work, st, ext_scorers, nb_t0, is_rerun):
+    """Models scored by an external scorer (HJ_EXT_MODELS: key -> (scorer name, output tag)), e.g. GLACIER-ft:
+    scorer(cands_by_mid, test_df, root=, budget_s= (per checkpoint), device=, nb_t0=, is_rerun=, which=tags) ->
+    {tag: {molecule_id: {smiles: score | None}}, 'meta': {...}}. Own deadline: min(the cell deadline,
+    NB_T0 + HJ_SESSION_END_S), HJ_EXT_BUDGET_S at most, 300 s per checkpoint kept for the runner's kill grace.
+    Rerun: any failure drops these models (st['ext'] says why); commit run: raises _HJFail."""
+    by = {}
+    for key in sorted(ext_keys):
+        name, tag = cfg['HJ_EXT_MODELS'][key]
+        by.setdefault(str(name), []).append((key, str(tag)))
+    out, info = {}, {}
+    st['ext'] = info
+
+    def fail(rec, msg):
+        rec['status'] = msg
+        if not is_rerun:
+            raise _HJFail(f'external scorer: {msg}')
+
+    for name, pairs in sorted(by.items()):
+        rec = info[name] = {'models': [k for k, _ in pairs], 'tags': [t for _, t in pairs]}
+        fn = (ext_scorers or {}).get(name)
+        if not callable(fn):
+            fail(rec, f'skipped: no scorer {name!r}')
+            continue
+        end = float(deadline)
+        if isinstance(nb_t0, (int, float)):
+            end = min(end, float(nb_t0) + float(cfg['HJ_SESSION_END_S']))
+        n = len(pairs)
+        total = min(float(cfg['HJ_EXT_BUDGET_S']), end - _hj_time.time() - 300.0 * n - 60.0)
+        rec['budget_s'] = round(total, 1)
+        if total < 60.0 * n:
+            fail(rec, 'skipped: no time left')
+            continue
+        t1 = _hj_time.time()
+        try:
+            import pandas as pd
+            test_df = pd.read_parquet(str(test_path))
+            r = fn({str(m): list(c) for m, c in lists.items()}, test_df, root=str(work), budget_s=total / n,
+                   device=_hj_ext_device(cfg, st), nb_t0=nb_t0, is_rerun=bool(is_rerun),
+                   which=tuple(t for _, t in pairs))
+            if not isinstance(r, dict):
+                raise TypeError(f'scorer returned {type(r).__name__}')
+        except _HJFail:
+            raise
+        except Exception as e:  # noqa: BLE001 - optional family: dropped in the rerun
+            rec['seconds'] = round(_hj_time.time() - t1, 1)
+            fail(rec, f'failed: {type(e).__name__}: {str(e)[:300]}')
+            continue
+        rec['seconds'] = round(_hj_time.time() - t1, 1)
+        rec['meta'] = r.get('meta')
+        got = {}
+        for key, tag in pairs:
+            d = r.get(tag)
+            if not isinstance(d, dict):
+                continue
+            sc = {}
+            for m, dd in d.items():
+                if str(m) in lists and isinstance(dd, dict):
+                    v = {str(s): float(x) for s, x in dd.items() if _hj_num(x) is not None}
+                    if v:
+                        sc[str(m)] = v
+            out[key] = sc
+            got[key] = sum(1 for v in sc.values() if len(v) >= 2)
+        rec['scored_lists'] = got
+        rec['status'] = 'ok' if any(got.values()) else 'ok: nothing scored'
+    return out
+
+
 # --- driver --------------------------------------------------------------------------------------------------
 
 def _hj_library_max(work, extra=None):
@@ -580,7 +673,7 @@ def _hj_check(sub, res, touched, name):
         assert 2 <= len(lb) <= 25 and all(lb), f'{name} {m0}: bad list'
 
 
-def _hj_apply(cfg, work, is_rerun, lib_extra, nb_t0, test_path, st, fork_state=None):
+def _hj_apply(cfg, work, is_rerun, lib_extra, nb_t0, test_path, st, fork_state=None, ext_scorers=None):
     import pandas as pd
     t0 = _hj_time.time()
     mode = cfg['HJ_MODE']
@@ -630,6 +723,12 @@ def _hj_apply(cfg, work, is_rerun, lib_extra, nb_t0, test_path, st, fork_state=N
         st['sha_after'] = st['sha_before']
         return
     scores = _hj_score(lists, test_path, cfg, deadline, work, st)
+    ext_m = cfg.get('HJ_EXT_MODELS') or {}
+    ext_keys = sorted({str(nm) for _, names in cfg['HJ_FAMILIES'] for nm in names if str(nm) in ext_m})
+    if ext_keys:
+        scores = dict(scores)
+        scores.update(_hj_score_ext(ext_keys, lists, test_path, cfg, deadline, work, st, ext_scorers, nb_t0,
+                                    is_rerun))
     try:
         with open(_hj_os.path.join(work, 'hj_scores.json'), 'w') as fh:
             _hj_json.dump(scores, fh)
@@ -639,7 +738,7 @@ def _hj_apply(cfg, work, is_rerun, lib_extra, nb_t0, test_path, st, fork_state=N
     for fam, names in fams:
         cov = sum(1 for m in lists if any((scores.get(nm) or {}).get(m) for nm in names)) / max(1, len(lists))
         st[f'cover_{fam}'] = round(cov, 3)
-        if cov < float(cfg['HJ_MIN_FAMILY_COVER']):
+        if fam not in tuple(cfg.get('HJ_OPTIONAL_FAMILIES') or ()) and cov < float(cfg['HJ_MIN_FAMILY_COVER']):
             raise _HJFail(f'family {fam} covers {cov:.2f} of the eligible lists')
     fam_w = [float(cfg['HJ_W'].get(f, 1.0)) for f, _ in fams]
     k, w_base = float(cfg['HJ_K']), float(cfg['HJ_W_BASE'])
@@ -708,7 +807,8 @@ def _hj_apply(cfg, work, is_rerun, lib_extra, nb_t0, test_path, st, fork_state=N
     st['status'] = 'applied'
 
 
-def _hj_run(cfg, work='/kaggle/working', is_rerun=True, lib_extra=None, nb_t0=None, test_path=None, fork_state=None):
+def _hj_run(cfg, work='/kaggle/working', is_rerun=True, lib_extra=None, nb_t0=None, test_path=None, fork_state=None,
+            ext_scorers=None):
     """Fail-closed driver. Returns the state dict (also written to hj_audit.json and printed)."""
     cfg = dict(HJ_DEFAULTS, **(cfg or {}))
     st = {'status': 'init', 'mode': cfg.get('HJ_MODE'), 'K': cfg.get('HJ_K'), 'W': cfg.get('HJ_W'),
@@ -719,7 +819,7 @@ def _hj_run(cfg, work='/kaggle/working', is_rerun=True, lib_extra=None, nb_t0=No
     try:
         with open(sub_path, 'rb') as fh:
             snap = fh.read()
-        _hj_apply(cfg, work, is_rerun, lib_extra, nb_t0, test_path, st, fork_state)
+        _hj_apply(cfg, work, is_rerun, lib_extra, nb_t0, test_path, st, fork_state, ext_scorers)
     except Exception as e:  # noqa: BLE001 - fail closed: the lists stay as they were
         err = e
         st['status'] = f'kept: {type(e).__name__}: {e}'
