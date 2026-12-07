@@ -67,7 +67,7 @@ ARMS = {
             "cfg": {"RRF_MODE": "nonweak", "RRF_W": 1.0}},
     "all": {"slug": "casmi26-0527-rrf-all", "title": "CASMI26 0527 RRF all", "cfg": {"RRF_MODE": "all", "RRF_W": 1.0}},
 }
-GPU_SLUG_PREFIXES = ("casmi26-0527-va-insert", "casmi26-0527-rrf", FORK_SLUG)
+GPU_SLUG_PREFIXES = ("casmi26-0527-va", "casmi26-0527-rrf", FORK_SLUG)
 
 # --- cell 36 patch ------------------------------------------------------------------------------------------
 
