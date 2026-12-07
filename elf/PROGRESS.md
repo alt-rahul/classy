@@ -8,7 +8,7 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
 | Item | Value |
 |---|---|
 | Store (`store/best.json`, 1,000 validated programs) | **125,081** (= the public frontier; goodpjw's notebook shows LB 125,081) |
-| Best Kaggle submission | 133,862 (2026-11-20, ref 58636021). Nothing submitted since (no substantial own gain). |
+| Best Kaggle submission | **125,057** (2026-12-07 13:50 UTC, ref 59495773; rank ~349 of 4,856, bronze; silver line 125,046, bronze line 125,058). Previous: 133,862 (20 Nov). |
 | Leaderboard (7 Dec 02:05) | #1 122,585 (Smart Santa), #10 123,642 (Grinch's Ultimatum), #20 123,999 |
 | Gap to #10 | ~1,440 (was ~1,850 on 28 Nov). #10 moved ~-177/day over 28 Nov - 7 Dec, the public frontier ~-223/day. |
 | Our own gains on top of the public frontier | ~50 instructions merged from Kaggle runs (0.11 per CPU-h), mostly overtaken by public programs since |
@@ -197,6 +197,10 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   arithmetic coincidence; plateau variants keep 90-94% of the frontier's values, so the coincidences do not change.
   Pure puzzles never have a target cone of >= 6 nodes, so the scan does not apply there. Note: stock triwalk settings
   climb to best+2 and rarely return; at-best plateau variants need up-move probability ~2e-5 with cap 0.
+- Submission (7 Dec 13:50 UTC, user-approved): store 125,057 (validated, invalid 0) via `src/kaggle_submit.sh`,
+  ref 59495773, scored 125,057. Leaderboard download at 13:50: rank ~349 of 4,856; silver (5%, rank 242) 125,046,
+  bronze (10%, rank 485) 125,058, #10 123,582. User rule (7 Dec): submissions are allowed with no time
+  restriction as long as they clear the user's threshold (a >= 5k improvement over the previous submission).
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.

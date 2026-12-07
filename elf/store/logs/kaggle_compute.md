@@ -583,3 +583,95 @@ Site tpu:
 - 2026-12-07 12:20:17 UTC status elf-t01 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-t01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-07 12:20:17 UTC fresh: 1 puzzles changed since last look (scored_0935); fresh queue now 16
 - 2026-12-07 12:21:01 UTC dataset versioned ograhulrajkumar/elf-compute with store total 125059 (58 files)
+- 2026-12-07 13:21:13 UTC fresh: 2 puzzles changed since last look (scored_0540,scored_0699); fresh queue now 18
+- 2026-12-07 13:21:57 UTC dataset versioned ograhulrajkumar/elf-compute with store total 125057 (58 files)
+- 2026-12-07 13:37:01 UTC harvested elf-c01 v7 [tasks] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 108 updated (+28), 44.0 CPU-h, store now 125057; arms tw_anneal@conv 0/1.5h, tw_anneal@conv_mul 0/3.7h, tw_anneal@lin 0/33.1h, tw_spare@conv 0/2.3h, tw_spare@conv_mul 0/3.0h, tw_spare@lin 0/0.3h
+- 2026-12-07 13:37:03 UTC harvested elf-c02 v4 [tasks] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 71 updated (+88), 44.0 CPU-h, store now 125057; arms tw_anneal@conv 0/2.0h, tw_anneal@conv_mul 0/4.0h, tw_anneal@lin 0/32.7h, tw_spare@conv 0/1.7h, tw_spare@conv_mul 0/3.3h, tw_spare@lin 0/0.3h
+
+#### Arms at 2026-12-07 13:37:03 UTC (store 125057), all sites
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| build_tw | build | 1 | 103.6 | 4.0 | 0.04 | 4 | 0 |
+| rw_sa30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_sa30 | fresh | 3 | 7.7 | 0.0 | 0.00 | 0 | 0 |
+| rw_sa30L | fresh | 1 | 25.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_sa30L | lin | 1 | 52.0 | 0.0 | 0.00 | 0 | 7 |
+| rw_setwalk30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | fresh | 3 | 10.0 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | lin | 1 | 2.3 | 0.0 | 0.00 | 0 | 1 |
+| tw_anneal | conv | 2 | 3.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | conv_mul | 3 | 7.9 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | conv_pure | 1 | 0.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | fresh | 2 | 6.8 | 2.0 | 0.29 | 3 | 0 |
+| tw_anneal | lin | 5 | 72.3 | 5.0 | 0.07 | 5 | 140 |
+| tw_anneal_s | conv_pure | 1 | 0.8 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | lin | 1 | 0.8 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | build | 1 | 1.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | conv | 1 | 113.0 | 22.0 | 0.19 | 30 | 0 |
+| tw_live | mul | 1 | 13.5 | 3.0 | 0.22 | 3 | 0 |
+| tw_polish | lin | 2 | 4.4 | 0.0 | 0.00 | 0 | 183 |
+| tw_rex | conv_pure | 1 | 1.9 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | lin | 1 | 1.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv | 2 | 4.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_mul | 3 | 7.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_pure | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 4 | 3.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | lin | 4 | 6.4 | 0.0 | 0.00 | 0 | 27 |
+| tw_spareL | fresh | 1 | 28.0 | 7.0 | 0.25 | 9 | 0 |
+| tw_spareL | lin | 1 | 61.3 | 7.0 | 0.11 | 7 | 44 |
+| all | all | | 540.0 | 50.0 | 0.09 | | |
+
+Site kaggle:
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| rw_sa30 | fresh | 1 | 4.4 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | fresh | 1 | 6.0 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | lin | 1 | 2.3 | 0.0 | 0.00 | 0 | 1 |
+| tw_anneal | conv | 2 | 3.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | conv_mul | 2 | 7.6 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | fresh | 1 | 6.6 | 2.0 | 0.31 | 3 | 0 |
+| tw_anneal | lin | 3 | 71.8 | 5.0 | 0.07 | 5 | 139 |
+| tw_polish | lin | 1 | 4.2 | 0.0 | 0.00 | 0 | 183 |
+| tw_spare | conv | 2 | 4.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_mul | 2 | 6.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 1 | 1.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | lin | 3 | 6.2 | 0.0 | 0.00 | 0 | 25 |
+| all | all | | 123.8 | 7.0 | 0.06 | | |
+
+Site local:
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| rw_sa30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_sa30 | fresh | 2 | 3.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | fresh | 2 | 4.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | conv_pure | 1 | 0.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | fresh | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | lin | 2 | 0.5 | 0.0 | 0.00 | 0 | 1 |
+| tw_anneal_s | conv_pure | 1 | 0.8 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | lin | 1 | 0.8 | 0.0 | 0.00 | 0 | 0 |
+| tw_polish | lin | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | conv_pure | 1 | 1.9 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | lin | 1 | 1.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_mul | 1 | 0.6 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_pure | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 3 | 2.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | lin | 1 | 0.2 | 0.0 | 0.00 | 0 | 2 |
+| all | all | | 18.2 | 0.0 | 0.00 | | |
+
+Site tpu:
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| build_tw | build | 1 | 103.6 | 4.0 | 0.04 | 4 | 0 |
+| rw_sa30L | fresh | 1 | 25.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_sa30L | lin | 1 | 52.0 | 0.0 | 0.00 | 0 | 7 |
+| tw_live | build | 1 | 1.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | conv | 1 | 113.0 | 22.0 | 0.19 | 30 | 0 |
+| tw_live | mul | 1 | 13.5 | 3.0 | 0.22 | 3 | 0 |
+| tw_spareL | fresh | 1 | 28.0 | 7.0 | 0.25 | 9 | 0 |
+| tw_spareL | lin | 1 | 61.3 | 7.0 | 0.11 | 7 | 44 |
+| all | all | | 398.0 | 43.0 | 0.11 | | |
+
+- 2026-12-07 13:37:11 UTC launched elf-c01 v8 [tasks]: 436 tasks on 355 puzzles + 87 lineages, budget 11.00 h, 1 fresh; arms {"tw_anneal@conv_pure": 36, "tw_anneal_s@conv_mul": 94, "tw_anneal_s@conv_pure": 135, "tw_anneal_s@fresh": 1, "tw_anneal_s@lin": 70, "tw_rex@conv_mul": 13, "tw_rex@conv_pure": 13, "tw_rex@lin": 11, "tw_spare@conv_pure": 56, "tw_spare@fresh": 1, "tw_spare@lin": 6} (250 KB)
+- 2026-12-07 13:37:14 UTC launched elf-c02 v5 [tasks]: 91 tasks on 44 puzzles + 47 lineages, budget 11.00 h, 0 fresh; arms {"tw_anneal@conv_pure": 7, "tw_anneal_s@conv_pure": 16, "tw_anneal_s@lin": 42, "tw_rex@conv_pure": 3, "tw_rex@lin": 5, "tw_spare@conv_pure": 18} (99 KB)

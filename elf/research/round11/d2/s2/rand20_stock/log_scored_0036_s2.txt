@@ -1,0 +1,3 @@
+BEST 230 t 0.00161746 dist0 0 maxC 231 accSinceBest 0 ctx 
+BEST 229 t 31.0778 dist0 1 maxC 249 accSinceBest 61177 ctx swap w=442686503365030 prune=1
+scored_0036 prog 231 set 231 tri 258 cand 1881 crit0 149 | prop/s 24340 U/s 24339 swap/s 1611 up/s 111 clos/s 209550(209550) rebuilds 55 sched 10 fail 3 rb 104052/1104/1104/194 rbT 30.9 deep 4513/418/418 deepT 8.3 f 11191,6978,2197,1555,406 back 3 schedT 0.01 -> scored_0036 231 -> 229

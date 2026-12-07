@@ -1,0 +1,4 @@
+REGFAIL 210 t 59.5383
+REGFAIL 210 t 59.6379
+REGFAIL 210 t 59.7346
+scored_0133 prog 211 set 211 tri 255 cand 1894 crit0 126 | prop/s 24760 U/s 24452 swap/s 1571 up/s 116 clos/s 179974(179974) rebuilds 285 sched 15 fail 13 rb 103848/1701/1701/209 rbT 37.0 deep 6247/786/786 deepT 14.1 f 9250,5959,3773,3100,2419 back 10 schedT 0.30 -> scored_0133 211 -> 211
