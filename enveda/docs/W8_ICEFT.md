@@ -89,10 +89,35 @@ and diffs against the swap v1 output (rank-1 / top-5 / any change, ICE score pai
 - Note for W1: scripts/make_glft.py names the bank kernel `casmi26-0527-bank`; the bank v1 kernel is
   `casmi26-0527-bank-v1` (scripts/make_rrf_bank.py BANKS['v1']).
 
-## 6. Log
+## 6. NP job (`w8-iceft-np-cpu`, CPU, coordinator request of 15:58 UTC)
+
+- Why: the bank v1 run is the drug bank (392 of 400 molecules enveda180, out of train), the test is NP-heavy, and
+  W6 found GLACIER-PosNeg near chance on NP same-formula sets. So ICE-FT vs stock ICE is also measured on the NP bank
+  (data/processed/bank_np, the 250 enveda-np-examples), reported separately from the drug bank.
+- Honesty: odyssey's prep excludes the NP250 guard keys at alias level (`prep_t1v4_inputs.py` docstring: "A structure
+  is EXCLUDED when it, or any structure of its akey, is a guard key (NP250, ...)"), so the whole NP bank is held out
+  for it. For a fold-k checkpoint trained on all of train.parquet (hukumjailer) only identity fold k is honest
+  (`np_fold0` subset). Stock ICEBERG is MassSpecGym-trained.
+- Candidates (`np_cands`, W6's recipe via `scripts/negl_bank_inputs.py` helpers, read only): truth + same-formula
+  PubChem decoys (NP: 10 most popular + 20 most similar to the truth + 10 NP-tier most similar; drug: 5 + 10), dedup
+  by metric key, sorted by metric key (nothing marks the truth). Molecules with a covered positive spectrum
+  ([M+H]+ / [M+Na]+): NP 211 (6,710 candidates, median 32), drug 378 (6,019, median 16); about 11,400 / 13,800
+  ICEBERG predictions per model. Table: data/processed/iceft/np_cands.parquet.
+- Kernel: CPU, no GPU lease, no "casmi" prefix; inputs sha256-checked (both bank_test.parquet files = the local ones,
+  stock and fine-tuned inten.pt). Chunks of 20 molecules, each scored by stock then by the fine-tuned model (paired
+  even when cut by time); NP first (deadline 4.5 h), then drug (8 h). Writes iceft_np_raw.parquet / iceft_np_meta.json.
+- Eval (`np-eval`): truth rank by ICEBERG alone among the members every model scored (ties count against the truth),
+  rank-1 / MRR@25 per model, random MRR, paired bootstrap 90% CI, wins / losses, PASS iff rank-1 rises by >= 0.02.
+  Subsets: np, np_fold0, np_mh_only, np_with_na, drug. Output data/processed/iceft/np_ice_eval.json, np_ice_ranks.parquet.
+- Command: `python scripts/make_iceft.py np-push --wait --fetch --tag v1` (log logs/w8_iceft_np.log).
+
+## 7. Log
 
 - 15:05 UTC: arms built; both GPU slots busy (casmi26-0527-swap, casmi26-0527-va-nw-nlc).
 - 15:10 UTC: coordinator GPU budget order: build and test iceft / ftpair, push neither before the bank v1 verdict
   (about 21:00 UTC); only the short bank scoring job may run, once the bank output lands. Push waiter stopped.
 - 15:15 UTC: bank job redesigned to run the fine-tuned model only (stock from the bank run); tests/test_iceft.py
   3 passed; bank-after waiter running (casmi26-0527-bank-v1 not pushed yet at 15:14).
+- 15:55 UTC: casmi26-0527-bank-v1 RUNNING (test-sized, 8-9 h; output about 00:30-01:00 UTC 12-08). The bank-after
+  waiter then pushes casmi26-iceft-bank (under 20 min GPU).
+- 16:35 UTC: NP job built (section 6); push waits for a CPU session (limit 5 reached by other agents' kernels).

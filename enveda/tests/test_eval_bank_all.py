@@ -170,7 +170,7 @@ def test_recall(bank, dump):
     assert r["final_mrr"] == pytest.approx(round(sum(base) / n, 4))
     assert r["final_r1"] == pytest.approx(round(sum(x == 1.0 for x in base) / n, 4))
     lay = eb.recall(B)["layers"]
-    assert set(lay) == {"submission_pre_overlay.csv"}
+    assert set(lay) == {"submission_pre_overlay.csv", "submission.csv"}
 
 
 def test_judge_identity_and_oracle(bank):
@@ -391,3 +391,47 @@ def test_no_em_dash_in_the_script():
     assert chr(0x2014) not in (ROOT / "scripts" / "eval_bank_all.py").read_text(encoding="utf-8")
     assert chr(0x2014) not in Path(__file__).read_text(encoding="utf-8")
     assert not math.isnan(eb.Z90)
+
+
+def test_kernel_tail_dump_and_consistency(dump, tmp_path):
+    """The bank kernel's stacked tail (fork -> NLC -> swap arm a cap 15) rebuilt with the reference implementations
+    (eval_arbiter_bank.apply_nlc / sanpier_arm): the harness reproduces it list for list, reads the kernel's weak group,
+    library_max and stage times from bank_dump.json / bank_stage_times.json, and flags a perturbed list."""
+    import shutil
+    d = tmp_path / "casmi26-0527-bank-v1_v1"
+    shutil.copytree(dump["dir"], d)
+    B0 = eb.load_bank(d, truth=dump["truth"], test=dump["test"], keyfn=keyfn)
+    fork = B0.lists
+    nlc = ea.apply_nlc(dict(fork), B0.lm_frozen, dump["test"])
+    elig, _ = ea.sanpier_arm("a", nlc, B0.scores, B0.lm, B0.form, B0.key)
+    final = dict(nlc)
+    for e in elig[:eb._scaled(B0, 15)]:
+        final[e["mid"]] = ea.swap_to_front(nlc[e["mid"]], e["lead"], e["chal"])
+    eb_ = {a: ea.sanpier_arm(a, nlc, B0.scores, B0.lm, B0.form, B0.key)[0] for a in ("a", "b")}
+
+    def write(name, lists):
+        pd.DataFrame({"molecule_id": list(lists), "smiles": [";".join(v) for v in lists.values()]}).to_csv(d / name, index=False)
+
+    write("bank_lists_fork.csv", fork)
+    write("bank_lists_nlc.csv", nlc)
+    write("bank_lists_final.csv", final)
+    (d / "bank_swap_all.json").write_text(json.dumps(eb_))
+    kweak = sorted(B0.weak)[:-1]                        # the kernel's own weak group (one fewer than recomputed)
+    (d / "bank_dump.json").write_text(json.dumps({
+        "weak": {"weak_group": kweak, "nlc_weak": sorted(m for m, v in B0.lm_frozen.items() if v < 0.5)},
+        "library_max": {"max_e160": B0.lm, "frozen_evidence": B0.lm_frozen}}))
+    (d / "bank_stage_times.json").write_text(json.dumps([{"n": 0, "label": "# setup", "s": 12.5},
+                                                         {"n": 1, "label": "# e160", "s": 3600.0}]))
+    B = eb.load_bank(d, truth=dump["truth"], test=dump["test"], keyfn=keyfn)
+    assert B.weak == set(kweak) and B.info["stages"][1] == ["cell 1: # e160", None, 3600.0]
+    assert "bank_lists_nlc.csv" in B.layers and "bank_lists_final.csv" in B.layers
+    c = eb.consistency(B, eb.registry(ltr=False))
+    assert c["nlc"]["identical"] == c["nlc"]["lists"] == N_MOL
+    assert c["nlc+swap_a15"]["identical"] == N_MOL
+    assert c["swap_eligible"]["a"]["kernel"] == c["swap_eligible"]["a"]["both"] == c["swap_eligible"]["a"]["offline"]
+    assert c["weak_group"] == {"kernel": len(kweak), "recomputed": len(kweak) + 1, "both": len(kweak)}
+    assert c["nlc_gate"]["both"] == c["nlc_gate"]["kernel"]
+    m0 = next(iter(nlc))
+    write("bank_lists_nlc.csv", dict(nlc, **{m0: nlc[m0][::-1]}))
+    B2 = eb.load_bank(d, truth=dump["truth"], test=dump["test"], keyfn=keyfn)
+    assert eb.consistency(B2, eb.registry(ltr=False))["nlc"]["differ"] == [m0]

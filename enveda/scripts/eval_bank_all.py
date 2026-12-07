@@ -68,7 +68,10 @@ NEURAL = ("v10", "v9", "cp", "v11")
 FAMILIES = (("fwd", ("v10", "v9", "ice", "gl")), ("x", ("v11", "cp")))
 SPLITS = ("all", "weak", "nonweak", "lib", "ice_blind", "ice_covered")
 BOARD_LISTS = 400                     # the swap / arbiter caps are per 400 lists (the hidden test)
-BASE_FILES = ("submission_pre_rrf.csv", "submission_pre_nlc.csv", "submission_pre_c2probe.csv", "submission.csv")
+BASE_FILES = ("submission_pre_rrf.csv", "bank_lists_fork.csv", "submission_pre_nlc.csv", "submission_pre_c2probe.csv",
+              "submission.csv")
+KERNEL_LISTS = (("nlc", ("nlc",), "bank_lists_nlc.csv"),                # the kernel's own stacked tail: fork -> NLC
+                ("nlc+swap_a15", ("nlc", "swap_a15"), "bank_lists_final.csv"))   # -> swap (arm a, cap 15)
 GATE_DELTA = 0.005                    # docs/PORTFOLIO.md: a bank gain >= +0.005 with a 90% CI above 0
 CAVEATS = {
     "v1": ("bank v1 is drug-like (392 of 400 Enveda-180 structures, NP_Score median -1.46), unlike the "
@@ -196,8 +199,20 @@ def _keys(smiles: list[str], keyfn, n_jobs: int) -> dict[str, str | None]:
     return dict(zip(smi, vals))
 
 
+def bank_dump(d: Path) -> dict:
+    p = d / "bank_dump.json"
+    try:
+        return json.loads(p.read_text()) if p.is_file() else {}
+    except ValueError:
+        return {}
+
+
 def read_weak_dump(d: Path) -> set[str] | None:
-    """A weak-flag dump, if the bank kernel wrote one (w4_weak.json: a list, {mid: bool} or {'weak': [...]})."""
+    """The kernel's weak flags: bank_dump.json ['weak']['weak_group'] (cell 37's _weak_group run in the kernel), else
+    a w4_weak.json-like file (a list, {mid: bool} or {'weak': [...]})."""
+    wg = (bank_dump(d).get("weak") or {}).get("weak_group")
+    if isinstance(wg, list):
+        return {str(m) for m in wg}
     for name in ("w4_weak.json", "weak_group.json", "w4_weak_group.json"):
         p = d / name
         if not p.is_file():
@@ -234,8 +249,9 @@ def load_bank(d: Path, bank: str = "auto", truth: Path | None = None, test: Path
     if missing:
         raise ValueError(f"{len(missing)} truth ids missing from {base} (wrong bank? {missing[:3]})")
     layers = {}
-    for p in sorted(list(d.glob("submission_pre_*.csv")) + list(d.glob("submission_before_*.csv"))):
-        if p.name != base:
+    for p in sorted(list(d.glob("submission_pre_*.csv")) + list(d.glob("submission_before_*.csv"))
+                    + list(d.glob("bank_lists_*.csv")) + [d / "submission.csv"]):
+        if p.name != base and p.is_file():
             layers[p.name] = ew.read_lists(p)
     top25 = {}
     if (d / "w4_lists.json").is_file():
@@ -257,13 +273,26 @@ def load_bank(d: Path, bank: str = "auto", truth: Path | None = None, test: Path
     form = ea.formulas(sorted({s for L in lists.values() for s in L}))
     lm_frozen = ew.library_max(d) if ev_p.is_file() else {}
     lm = ea.lib_max(d) if ev_p.is_file() else {}
+    bd_lm = (bank_dump(d).get("library_max") or {})
+    if isinstance(bd_lm.get("max_e160"), dict) and bd_lm["max_e160"]:
+        lm = {str(k): float(v) for k, v in bd_lm["max_e160"].items() if v is not None}
+        notes.append("library_max as e160 uses it (frozen evidence max LIB_MAX) from bank_dump.json")
+    if not lm_frozen and isinstance(bd_lm.get("frozen_evidence"), dict):
+        lm_frozen = {str(k): float(v) for k, v in bd_lm["frozen_evidence"].items() if v is not None}
     weak_dump = read_weak_dump(d)
     weak_calc = ew.weak_group(d, test_p, lm_frozen, raw, LIB_TAU)
     if weak_dump is not None:
         notes.append(f"weak flags from the kernel dump ({len(weak_dump)}); recomputed {len(weak_calc)}, "
                      f"agree on {len(set(lists)) - len(weak_dump ^ weak_calc)} of {len(lists)} lists")
     weak = weak_dump if weak_dump is not None else weak_calc
-    scores = ew.load_scores(d, [])
+    if (d / "w4_scores.json").is_file() and (d / "w4_icegl.json").is_file():
+        scores = ew.load_scores(d, [])
+    elif (d / "bank_e160_state.json").is_file():
+        st_ = json.loads((d / "bank_e160_state.json").read_text()).get("scorers") or {}
+        scores = {str(nm): {str(m): x for m, x in (v or {}).items() if isinstance(x, dict)} for nm, v in st_.items()}
+        notes.append("scores from bank_e160_state.json (w4_*.json missing)")
+    else:
+        raise FileNotFoundError(f"no scorer dump in {d}")
     ice, gl = scores.get("ice") or {}, scores.get("gl") or {}
     blind = {m for m in lists if not any(v is not None for v in (ice.get(m) or {}).values())
              and not any(v is not None for v in (gl.get(m) or {}).values())}
@@ -310,9 +339,17 @@ def load_ext(path: Path, keyfn=None, n_jobs: int = 4) -> dict[str, dict[str, flo
 
 
 def stage_times(d: Path) -> list[list]:
-    """The fork's stage lines in the fetched log text ('<mark> 11.4 min  Engine 2 ... 627 s'): [stage, end minute,
-    seconds], plus the 'elapsed_s' / 'seconds' of our tagged cell lines ([e160...], [nlc], [rrf], ...)."""
+    """Per-cell wall times from bank_stage_times.json (the kernel's IPython timer: [cell label, None, seconds]), else
+    the fork's stage lines in the fetched log text ('<mark> 11.4 min  Engine 2 ... 627 s': [stage, end minute,
+    seconds]) plus the 'elapsed_s' / 'seconds' of our tagged cell lines ([e160...], [nlc], [rrf], ...)."""
     import re
+    p = d / "bank_stage_times.json"
+    if p.is_file():
+        try:
+            return [[f"cell {e.get('n')}: {e.get('label', '')[:70]}", None, float(e.get("s") or 0.0)]
+                    for e in json.loads(p.read_text()) if isinstance(e, dict)]
+        except (ValueError, TypeError):
+            pass
     out = []
     pat = re.compile(r"^\s*\S\s+([0-9.]+) min\s+(.+?)\s+([0-9.]+) s\s*$")
     tag = re.compile(r"^\[([a-z0-9_]+)\][^{]*(\{.*\})\s*$")
@@ -812,6 +849,50 @@ def ltr_save(B: Bank, outdir: Path) -> dict:
     return info
 
 
+def consistency(B: Bank, reg: dict) -> dict:
+    """Offline arms against the kernel's own stacked tail: NLC -> bank_lists_nlc.csv, NLC + swap -> bank_lists_final.csv
+    (identical lists out of all); the swap's uncapped eligible picks on the post-NLC lists against bank_swap_all.json;
+    the kernel's weak group and NLC gate against the recomputed ones."""
+    out = {}
+    for arm_name, _, fname in KERNEL_LISTS:
+        p = B.d / fname
+        if not p.is_file() or arm_name not in reg:
+            continue
+        kern = ew.read_lists(p)
+        mine, _ = run_arm(B, reg[arm_name])
+        diff = sorted(m for m in kern if kern[m] != mine.get(m))
+        out[arm_name] = {"file": fname, "lists": len(kern), "identical": len(kern) - len(diff), "differ": diff[:10]}
+    p = B.d / "bank_swap_all.json"
+    if p.is_file() and "nlc" in reg:
+        ns, how = swap_cell()
+        allf = json.loads(p.read_text())
+        nlc_lists, _ = run_arm(B, reg["nlc"])
+        res = {"impl": how}
+        for arm in ("a", "b"):
+            kern = {(str(e.get("mid")), e.get("chal")) for e in allf.get(arm) or []}
+            if ns is not None:
+                if "swap_chem" not in B.cache:
+                    B.cache["swap_chem"] = ns["_c2_chem"]()
+                formula, keyf = B.cache["swap_chem"]
+                S = {f"_{k}_out": B.scores.get(k) or {} for k in SCORERS}
+                e, _ = ns["_c2_neural"](arm, nlc_lists, S, B.lm, LIB_TAU, formula, keyf, float("inf"))
+            else:
+                e, _ = ea.sanpier_arm(arm, nlc_lists, B.scores, B.lm, B.form, B.key)
+            mine = {(e_["mid"], e_["chal"]) for e_ in e}
+            res[arm] = {"kernel": len(kern), "offline": len(mine), "both": len(kern & mine)}
+        out["swap_eligible"] = res
+    bd = bank_dump(B.d).get("weak") or {}
+    if isinstance(bd.get("weak_group"), list):
+        calc = ew.weak_group(B.d, B.test_path, B.lm_frozen, B.raw, LIB_TAU)
+        k = {str(m) for m in bd["weak_group"]}
+        out["weak_group"] = {"kernel": len(k), "recomputed": len(calc), "both": len(k & calc)}
+    if isinstance(bd.get("nlc_weak"), list):
+        k = {str(m) for m in bd["nlc_weak"]}
+        mine = {m for m, v in B.lm_frozen.items() if v < 0.5}
+        out["nlc_gate"] = {"kernel": len(k), "offline": len(mine), "both": len(k & mine)}
+    return out
+
+
 # --------------------------------------------------------------------------------------------------------------
 # the registry
 # --------------------------------------------------------------------------------------------------------------
@@ -905,6 +986,10 @@ def evaluate(B: Bank, arms: dict[str, Arm], n_boot: int = 5000, log=print) -> di
            "caveat": CAVEATS.get(B.bank, CAVEATS["v1"]), "swap_impl": swap_cell()[1], "notes": B.info.get("notes", []),
            "dumps": B.info.get("dumps", {}), "stages": B.info.get("stages", [])}
     rep["recall"] = recall(B)
+    try:
+        rep["consistency"] = consistency(B, registry(ltr=False))
+    except Exception as e:  # noqa: BLE001
+        rep["consistency"] = {"error": f"{type(e).__name__}: {e}"}
     rep["arms"] = {}
     for name, arm in arms.items():
         t0 = time.time()
@@ -1009,10 +1094,14 @@ def render_md(rep: dict) -> str:
         out.append("")
         for n, v in sw.items():
             out.append(f"- {n}: {json.dumps(v, default=str)}")
-    if rep.get("stages"):
+    if rep.get("consistency"):
         out.append("")
-        out.append("Stage times (end minute / seconds): " + "; ".join(
-            f"{a} {'' if b is None else f'{b:g} min / '}{c:g} s" for a, b, c in rep["stages"]))
+        out.append("Offline arms against the kernel's own lists (fidelity): " + json.dumps(rep["consistency"], default=str))
+    if rep.get("stages"):
+        st = sorted(rep["stages"], key=lambda x: -x[2])
+        out.append("")
+        out.append(f"Stage times, top 12 of {len(st)} (total {sum(x[2] for x in st) / 3600:.2f} h): " + "; ".join(
+            f"{a} {'' if b is None else f'(to {b:g} min) '}{c:.0f} s" for a, b, c in st[:12]))
     out.append("")
     out.append(f"Caveat: {rep['caveat']}")
     return "\n".join(out) + "\n"
