@@ -221,3 +221,37 @@ def test_add_swap_api_and_variants():
     for arm in ("swap-ab", "swap-a25"):
         b = ms.build(arm)
         assert b["cells"][mr.STRAT_INDEX + 1]["id"] == ms.SWAP_CELL_ID
+
+
+@need
+def test_v1_setup_cell_symlinks_train_and_redirects(tmp_path, monkeypatch):
+    import make_rrf_bank as mb
+    mb.use_bank("v1")
+    try:
+        nb = mb.build()
+    finally:
+        mb.use_bank("v1")
+    t = _tree(tmp_path)
+    (t["bank"] / "bank_exclude_ik14.txt").unlink()
+    v1 = t["bank"].parent / "casmi-bank-v1"
+    t["bank"].rename(v1)
+    R = lambda s: (s.replace("/kaggle/input", str(t["inp"])).replace("/kaggle/working", str(tmp_path / "working"))  # noqa: E731
+                   .replace("/tmp/bank-train", str(tmp_path / "tmpbank")))
+    for k in ("KAGGLE_IS_COMPETITION_RERUN", "BANK_META_TRAIN", "BANK_EXCLUDE_FILE", "BANK_COMP"):
+        monkeypatch.delenv(k, raising=False)
+    import glob as G
+    import pathlib as PL
+    saved = (G.glob, G.iglob, PL.Path.glob, PL.Path.rglob, getattr(G, "_bk_patched", None))
+    try:
+        g = {"__name__": "__main__", "Path": Path, "pd": pd, "hashlib": hashlib}
+        exec(compile(R(nb["cells"][2]["source"]), "setup", "exec"), g)   # noqa: S102 - our own cell
+        exec(compile(R(nb["cells"][4]["source"]), "override", "exec"), g)  # noqa: S102
+        assert not g["BANK_NP"] and "BANK_META_TRAIN" not in os.environ
+        bank_train = Path(g["BANK_COMP"]) / "train.parquet"
+        assert os.path.realpath(bank_train) == os.path.realpath(t["comp"] / "train.parquet")
+        hits = glob.glob(str(t["inp"]) + "/**/test.parquet", recursive=True)
+        assert str(Path(g["BANK_COMP"]) / "test.parquet") in hits and str(t["comp"] / "test.parquet") not in hits
+        assert g["IS_RERUN"] and g["SAMPLE_IDS"] == ["m_b00001", "m_b00002"]
+    finally:
+        G.glob, G.iglob, PL.Path.glob, PL.Path.rglob = saved[:4]
+        G._bk_patched = saved[4] if saved[4] is not None else False

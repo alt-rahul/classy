@@ -32,7 +32,7 @@ Reuse from other builders (importable, no side effects)::
     import make_swap
     nb = make_swap.add_swap(nb)                     # any notebook JSON of the fork lineage: e160 export line (once)
                                                     # + the swap cell appended LAST
-    nb = make_swap.add_swap(nb, arm="ab")           # or cap=25, or at=<index>
+    nb = make_swap.add_swap(nb, arm="b6")           # swap-b; or cap=25, or at=<index>
 
 GPU leases (docs/AGENT_RULES.md): push waits until ``scripts/gpu_slots.py`` shows a free slot (polls every >= 180 s),
 writes logs/gpu_lease/<slug> before SaveKernel and deletes it when the kernel ends.
@@ -76,8 +76,8 @@ ARMS = {"swap": {"slug": "casmi26-0527-swap", "title": "CASMI26 0527 swap", "bas
                  "max_fire": 15, "ref": FETCH_DIR / "casmi26-kozykappa-0527-fork"},
         "nlc-swap": {"slug": "casmi26-0527-nlc-swap", "title": "CASMI26 0527 nlc swap", "base": "nlc", "arm": "a",
                      "cap": None, "max_fire": 15, "ref": FETCH_DIR / "casmi26-0527-nlc_v1"},
-        "swap-ab": {"slug": "casmi26-0527-swap-ab", "title": "CASMI26 0527 swap ab", "base": "fork", "arm": "ab",
-                    "cap": None, "max_fire": 30, "ref": FETCH_DIR / "casmi26-kozykappa-0527-fork"},
+        "swap-b": {"slug": "casmi26-0527-swap-b", "title": "CASMI26 0527 swap b", "base": "fork", "arm": "b6",
+                   "cap": None, "max_fire": 25, "kill_fires": (1, 20), "ref": FETCH_DIR / "casmi26-kozykappa-0527-fork"},
         "swap-a25": {"slug": "casmi26-0527-swap-a25", "title": "CASMI26 0527 swap a25", "base": "fork", "arm": "a",
                      "cap": 25, "max_fire": 25, "ref": FETCH_DIR / "casmi26-kozykappa-0527-fork"}}
 LEASE_DIR = ROOT / "logs" / "gpu_lease"
@@ -94,7 +94,7 @@ def _sanpier() -> dict:
 CAP_LINE = "C2_CAP = {'a': 15, 'b': 15, 'c': 25}.get(C2_ARM, 25)"
 AB_PATCHES = (   # arms a and b both write, each with sanpier's own cap (their domains are disjoint: ICE-blind / covered)
     ("C2_ARM = 'a'\n", "C2_ARM = 'ab'   # ours (variant): arms a and b both write, each capped as below\n"),
-    (CAP_LINE, "C2_CAPS = {'a': 15, 'b': 15, 'c': 25}   # ours (variant): per-arm caps\nC2_CAP = 15"),
+    (CAP_LINE, "C2_CAPS = {'a': 15, 'b': 15, 'c': 25}   # ours (variant): per-arm caps\nC2_CAP = 15"),   # [1]: caps
     ("        assert C2_ARM in ('a', 'b', 'c'), C2_ARM\n", "        assert C2_ARM in ('a', 'b', 'c', 'ab'), C2_ARM\n"),
     ("                if arm == C2_ARM or not rerun:\n", "                if arm in C2_ARM or not rerun:\n"),
     ("            fires[arm], stats[arm] = e[:C2_CAP], dict(s, eligible=len(e), fired=min(len(e), C2_CAP))\n",
@@ -103,18 +103,34 @@ AB_PATCHES = (   # arms a and b both write, each with sanpier's own cap (their d
 )
 
 
+AGREE_OLD = ("            if not all(_c2m.isfinite(x) for x in rc) or not all(x > y for x, y in zip(rc, rl)):\n"
+             "                continue\n")
+B6_PATCHES = (   # swap-b (docs/FABLE_GOLD_1207.md lever 1): arm a unchanged (cap 15); arm b also writes, cap 10, and
+                 # only where ALL SIX scorers rank the challenger above the leader (ICE and GL both present and agreeing)
+    AB_PATCHES[0],
+    (CAP_LINE, "C2_CAPS = {'a': 15, 'b': 10, 'c': 25}   # ours (swap-b): per-arm caps\n"
+               "C2_B_AGREE = 6   # ours (swap-b): arm b needs ICE, GL, V10, V9, CP and V11 all above the leader\nC2_CAP = 15"),
+    *AB_PATCHES[2:],
+    (AGREE_OLD, AGREE_OLD + "            if arm == 'b' and C2_B_AGREE == 6 and not (has_i and has_g and _c2_f(di.get(c)) > _c2_f(di.get(lead))"
+                            " and _c2_f(dg.get(c)) > _c2_f(dg.get(lead))):   # ours (swap-b): 6 of 6\n"
+                            "                continue\n"),
+)
+VARIANTS = {"ab": AB_PATCHES, "b6": B6_PATCHES}
+
+
 BANK_FIRES_OLD = "            fires[arm], stats[arm] = e[:C2_CAP"
 BANK_FIRES_LINE = ("            g.setdefault('_C2_BANK_ALL', {})[arm] = [dict(_x) for _x in e]   "
                    "# ours (bank): every eligible list of every arm, uncapped, for the offline harness\n")
 
 
 def swap_cell_source(arm: str = "a", cap: int | None = None, bank: bool = False) -> str:
-    """sanpier's cell 41 verbatim (arm 'a', cap None), or a variant: arm 'ab' (AB_PATCHES) / another arm-a cap.
+    """sanpier's cell 41 verbatim (arm 'a', cap None), or a variant: arm 'b6' (swap-b: B6_PATCHES), 'ab' (a and b,
+    15 each), or another arm-a cap.
     ``bank``: one added line keeps every arm's full eligible list in the global ``_C2_BANK_ALL`` (bank kernel only)."""
     s = mr._src(_sanpier()["cells"][SANPIER_CELL])
     assert hashlib.sha256(s.encode()).hexdigest() == SWAP_CELL_SHA, "sanpier swap cell changed"
-    if arm == "ab":
-        for old, new in AB_PATCHES:
+    if arm in VARIANTS:
+        for old, new in VARIANTS[arm]:
             assert s.count(old) == 1, old[:60]
             s = s.replace(old, new)
     elif arm != "a":
@@ -497,6 +513,13 @@ def check(arm: str, dest: Path) -> int:
         au = json.loads(p.read_text())
         kc.say(f"{p.name}: rerun {au.get('rerun')}, written {au.get('written')}, changed {au.get('changed')}, "
                f"reason {au.get('reason')!r}, stats a {au.get('stats', {}).get('a')}")
+    kf = ARMS[arm].get("kill_fires")
+    if kf:
+        au = [json.loads(p.read_text()) for p in sorted(dest.glob("c2*_real_audit.json"))]
+        n = au[0].get("written") if au else None
+        kill = n is None or not kf[0] <= n <= kf[1]
+        kc.say(f"kill rule (fires on this run in [{kf[0]}, {kf[1]}]): {n} -> {'KILL' if kill else 'keep'}")
+        ok &= not kill
     kc.say("CHECK " + ("OK" if ok else "FAILED"))
     return 0 if ok else 1
 
