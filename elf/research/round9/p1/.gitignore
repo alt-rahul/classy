@@ -1,0 +1,5 @@
+# compiled binaries (build into the scratchpad; never commit binaries)
+tw_p1
+tw_p1_*
+*.o
+bin/
