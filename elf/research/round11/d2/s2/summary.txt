@@ -1,0 +1,51 @@
+s2/in20_d2free seed 1 puzzles 12 recovered 72  [0071:5 0101:5 0385:4 0467:4 0686:4 0749:5 0778:12 0785:6 0831:3 0833:6 0895:8 0940:10]
+   BEST events 72, made by a d2 move 0, in a state holding d2-introduced values 58
+   d2 calls 2560, no X with f>=3 1648, rebuild found 674, accepted 674 (lateral 361, uphill 9, strict 304), reverted 0; d2 CPU 280 s (0.307 s per call with a search)
+   f of searched calls [(3, 566), (4, 268), (5, 61), (6, 10), (7, 6), (8, 1)]  bestc-f of found: [(-4, 1), (-3, 2), (-2, 12), (-1, 101), (0, 549), (1, 9)]
+   new best within 1e+05 proposals after: an accepted d2 move 78 of 674 (11.6%), a d2 call that changed nothing 23 of 238 (9.7%), uniform base rate 10.4%
+   new best within 1e+06 proposals after: an accepted d2 move 350 of 674 (51.9%), a d2 call that changed nothing 97 of 238 (40.8%), uniform base rate 46.4%
+   new best within 1e+07 proposals after: an accepted d2 move 433 of 674 (64.2%), a d2 call that changed nothing 143 of 238 (60.1%), uniform base rate 58.1%
+s2/in20_d2free seed 2 puzzles 12 recovered 74  [0071:3 0101:7 0385:3 0467:7 0686:4 0749:3 0778:8 0785:8 0831:4 0833:12 0895:5 0940:10]
+   BEST events 73, made by a d2 move 2, in a state holding d2-introduced values 61
+   d2 calls 2560, no X with f>=3 1780, rebuild found 577, accepted 577 (lateral 285, uphill 5, strict 287), reverted 0; d2 CPU 244 s (0.313 s per call with a search)
+   f of searched calls [(3, 505), (4, 208), (5, 51), (6, 11), (7, 4), (8, 1)]  bestc-f of found: [(-4, 1), (-3, 3), (-2, 15), (-1, 87), (0, 465), (1, 6)]
+   new best within 1e+05 proposals after: an accepted d2 move 71 of 577 (12.3%), a d2 call that changed nothing 22 of 203 (10.8%), uniform base rate 9.7%
+   new best within 1e+06 proposals after: an accepted d2 move 315 of 577 (54.6%), a d2 call that changed nothing 103 of 203 (50.7%), uniform base rate 47.6%
+   new best within 1e+07 proposals after: an accepted d2 move 365 of 577 (63.3%), a d2 call that changed nothing 109 of 203 (53.7%), uniform base rate 53.9%
+s2/in20_stock seed 1 puzzles 12 recovered 70  [0071:4 0101:2 0385:4 0467:5 0686:3 0749:3 0778:11 0785:5 0831:3 0833:9 0895:8 0940:13]
+   BEST events 70, made by a d2 move 0, in a state holding d2-introduced values 0
+s2/rand20_stock seed 1 puzzles 6 recovered 3  [0036:2 0133:1 0203:0 0230:0 0334:0 0417:0]
+   BEST events 3, made by a d2 move 0, in a state holding d2-introduced values 0
+s2/rand20_stock seed 2 puzzles 4 recovered 2  [0036:2 0133:0 0203:0 0230:0]
+   BEST events 2, made by a d2 move 0, in a state holding d2-introduced values 0
+s2/rand20_d2free seed 1 puzzles 4 recovered 4  [0036:2 0133:1 0203:0 0230:1]
+   BEST events 4, made by a d2 move 0, in a state holding d2-introduced values 2
+   d2 calls 850, no X with f>=3 13, rebuild found 344, accepted 344 (lateral 186, uphill 3, strict 155), reverted 0; d2 CPU 2505 s (2.993 s per call with a search)
+   f of searched calls [(3, 96), (4, 228), (5, 275), (6, 178), (7, 49), (8, 9), (9, 2)]  bestc-f of found: [(-3, 1), (-2, 2), (-1, 25), (0, 313), (1, 3)]
+   new best within 1e+05 proposals after: an accepted d2 move 12 of 344 (3.5%), a d2 call that changed nothing 12 of 493 (2.4%), uniform base rate 2.7%
+   new best within 1e+06 proposals after: an accepted d2 move 77 of 344 (22.4%), a d2 call that changed nothing 114 of 493 (23.1%), uniform base rate 24.4%
+   new best within 1e+07 proposals after: an accepted d2 move 115 of 344 (33.4%), a d2 call that changed nothing 141 of 493 (28.6%), uniform base rate 35.4%
+s2/nov28_d2free seed 1 puzzles 12 recovered 2  [0071:0 0101:0 0385:0 0467:0 0686:0 0749:0 0778:1 0785:0 0831:0 0833:1 0895:0 0940:0]
+   BEST events 2, made by a d2 move 0, in a state holding d2-introduced values 2
+   d2 calls 4272, no X with f>=3 3060, rebuild found 801, accepted 801 (lateral 393, uphill 7, strict 401), reverted 0; d2 CPU 310 s (0.256 s per call with a search)
+   f of searched calls [(3, 903), (4, 276), (5, 29), (6, 4)]  bestc-f of found: [(-3, 3), (-2, 13), (-1, 107), (0, 670), (1, 8)]
+   new best within 1e+05 proposals after: an accepted d2 move 0 of 801 (0.0%), a d2 call that changed nothing 0 of 411 (0.0%), uniform base rate 0.1%
+   new best within 1e+06 proposals after: an accepted d2 move 6 of 801 (0.7%), a d2 call that changed nothing 6 of 411 (1.5%), uniform base rate 1.1%
+   new best within 1e+07 proposals after: an accepted d2 move 76 of 801 (9.5%), a d2 call that changed nothing 54 of 411 (13.1%), uniform base rate 7.7%
+
+round 10 stock (tw_hub --hub 0, same flags):
+../../round10/learn/c20_stock seed 1 puzzles 12 recovered 76 0071:5 0101:7 0385:4 0467:4 0686:3 0749:3 0778:13 0785:6 0831:3 0833:8 0895:7 0940:13 {'rb': 9, 'ba
+../../round10/learn/c20_stock seed 2 puzzles 12 recovered 60 0071:7 0101:1 0385:4 0467:5 0686:2 0749:4 0778:7 0785:7 0831:2 0833:6 0895:4 0940:11 {'swap': 54, '
+../../round10/learn/out_stock seed 1 puzzles 12 recovered 1 0071:0 0101:0 0385:0 0467:0 0686:0 0749:1 0778:0 0785:0 0831:0 0833:0 0895:0 0940:0 {'rb': 1, 'barri
+validated 59 of 59
+stage 1 (incl. tests) 566 s
+s2/in20_d2free/         24 runs   1964 s
+s2/in20_stock/          12 runs    720 s
+s2/nov28_d2free/        12 runs   2710 s
+s2/pilot/                0 runs      0 s
+s2/rand20/               0 runs      0 s
+s2/rand20_6/             0 runs      0 s
+s2/rand20_6_dropped/     0 runs      0 s
+s2/rand20_d2free/        4 runs   2745 s
+s2/rand20_stock/        10 runs    600 s
+total 9306 s = 2.6 CPU-h

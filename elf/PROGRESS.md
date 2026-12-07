@@ -201,6 +201,17 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   ref 59495773, scored 125,057. Leaderboard download at 13:50: rank ~349 of 4,856; silver (5%, rank 242) 125,046,
   bronze (10%, rank 485) 125,058, #10 123,582. User rule (7 Dec): submissions are allowed with no time
   restriction as long as they clear the user's threshold (a >= 5k improvement over the previous submission).
+- Round 11 d2 verdict (Opus, 7 Dec ~14:00 UTC; `research/round11/d2/`, `s1/summary.txt`, `s2/summary.txt`): KILLED.
+  CPU port of the GPU d2 lateral rebuild (exact oracle; notebook's own islands schedule). Stage 1: 0 strict gains
+  on 35 frontier programs (5,270 values, 367 searched exhaustively); on every searched value the best rewrite used
+  no fewer new values than the existing chain (frontier chains sit at the d2 limit). Planted 6-chains found.
+  Stage 2 with a free oracle at the notebook's T4 call rate: 20 Nov control 146 vs stock 136 (1.07x, needs 1.5x;
+  same-day stock rerun 70 vs 76 shows +-6-15 noise); 28 Nov 2 vs 1 of 27. 72% of accepted d2 moves need <= 3 new
+  values (triwalk's own rebuild covers them). The notebook's checkpoint programs are not shorter than our store.
+- Round 11 conclusion: all four bets killed (d2 lateral, xcone plateau scan, random-like anatomy, scope scan). Engine
+  research stops unless new outside evidence appears. Remaining time goes to: hourly public merge, fleet compute on
+  pure structured puzzles, TPU sessions when capacity allows, first passes on freshly changed random-like puzzles in
+  the last ~10 days, and resubmitting the merged store (subject to the user's submission rule).
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.
