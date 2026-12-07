@@ -1,0 +1,38 @@
+events 1487
+puzzles by class (len>=20) {'rand': 459, 'pure': 418, 'small': 99}
+day    events gain | pure ev gain | rand ev gain | small | top sources
+11-27   602  1127 |  337  661 |  260  461 |   5 | [('alexchilton', 794), ('goodpjw2008', 332), ('this dataset', 1)]
+11-28   199   357 |   72   95 |  126  261 |   1 | [('goodpjw2008', 278), ('alexchilton', 46), ('b05204047elias', 32), ('hillsidecollective', 1)]
+11-29   153   230 |   57   94 |   94  134 |   2 | [('goodpjw2008', 91), ('vibekaggler', 75), ('alexchilton', 60), ('hillsidecollective', 4)]
+11-30   370  1303 |   60   76 |  310 1227 |   0 | [('alexchilton', 1265), ('goodpjw2008', 33), ('jinusun', 2), ('sefacicek46', 2)]
+12-01     9    12 |    3    5 |    6    7 |   0 | [('goodpjw2008', 10), ('hillsidecollective', 2)]
+12-02    23    26 |    4    4 |   19   22 |   0 | [('firefir', 15), ('goodpjw2008', 6), ('alexchilton', 5)]
+12-03     7     7 |    4    4 |    3    3 |   0 | [('goodpjw2008', 5), ('alexchilton', 2)]
+12-04    14    14 |    2    2 |   12   12 |   0 | [('alexchilton', 9), ('goodpjw2008', 3), ('johntaylorai', 1), ('santa-2026-solver-v2', 1)]
+12-05    36    57 |    0    0 |   36   57 |   0 | [('goodpjw2008', 28), ('alexchilton', 28), ('johntaylorai', 1)]
+12-06    51    65 |    5    5 |   46   60 |   0 | [('goodpjw2008', 44), ('alexchilton', 17), ('hillsidecollective', 4)]
+12-07    23    29 |    3    3 |   20   26 |   0 | [('goodpjw2008', 14), ('alexchilton', 9), ('johntaylorai', 4), ('zhurunda', 2)]
+
+from 1 Dec: events 163 gain 210 distinct puzzles 119
+by class/fam: [(('pure', 'mixed'), 4), (('pure', 'multiplicative'), 1), (('pure', 'shared'), 16), (('rand', 'independent'), 69), (('rand', 'mixed'), 60), (('rand', 'shared'), 13)]
+puzzles per class/fam: [(('pure', 'mixed'), 53), (('pure', 'multiplicative'), 117), (('pure', 'shared'), 248), (('rand', 'independent'), 242), (('rand', 'mixed'), 148), (('rand', 'multiplicative'), 2), (('rand', 'shared'), 67), (('small', 'mixed'), 25), (('small', 'multiplicative'), 28), (('small', 'shared'), 54), (('small', 'tiny'), 16)]
+events per puzzle hist: [(1, 84), (2, 27), (3, 7), (4, 1)]
+step hist [(1, 135), (2, 19), (3, 5), (4, 1), (5, 1), (6, 1), (7, 1)]
+jac quartiles [0.34, 0.47, 0.63, 0.73, 0.81]
+gap h since previous improvement (quartiles) [8.8, 32.8, 107.1, 144.3, 170.7] no previous: 10
+pure hazard per puzzle-day by hours since last improvement (never = last bucket):
+      0-6     h: puzzle-days     5.3 events    0 gain    0  rate 0.0000 /day
+      6-12    h: puzzle-days     5.8 events    0 gain    0  rate 0.0000 /day
+     12-24    h: puzzle-days    17.0 events    1 gain    1  rate 0.0587 /day
+     24-48    h: puzzle-days    78.1 events    1 gain    1  rate 0.0128 /day
+     48-96    h: puzzle-days   288.4 events    5 gain    7  rate 0.0173 /day
+     96-192   h: puzzle-days  1091.1 events    8 gain    8  rate 0.0073 /day
+    192-never h: puzzle-days  1196.4 events    6 gain    6  rate 0.0050 /day
+rand hazard per puzzle-day by hours since last improvement (never = last bucket):
+      0-6     h: puzzle-days    32.6 events   15 gain   16  rate 0.4604 /day
+      6-12    h: puzzle-days    27.9 events    6 gain    8  rate 0.2149 /day
+     12-24    h: puzzle-days    83.3 events   10 gain   10  rate 0.1201 /day
+     24-48    h: puzzle-days   362.3 events    8 gain    9  rate 0.0221 /day
+     48-96    h: puzzle-days   745.1 events   24 gain   25  rate 0.0322 /day
+     96-192   h: puzzle-days  1300.9 events   69 gain  103  rate 0.0530 /day
+    192-never h: puzzle-days   393.2 events   10 gain   16  rate 0.0254 /day

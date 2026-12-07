@@ -861,6 +861,9 @@ def cmd_poll():
     b0, b1 = float(cfg.get('budget_min_s', cfg['budget_s'])), float(cfg.get('budget_max_s', cfg['budget_s']))
     for j, slot in enumerate(free):
         budget = (b0 + (b1 - b0) * j / (len(free) - 1)) if len(free) > 1 else None
+        # extra slots (beyond the user's original two) run shorter sessions so that freed account room returns
+        # to the user's other project quickly
+        budget = (cfg.get('slot_budget_s') or {}).get(slot, budget)
         try:
             launch(cfg, s, slot, st, budget_s=budget)
         except kapi.KaggleError as e:

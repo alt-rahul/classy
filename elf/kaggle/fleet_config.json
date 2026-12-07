@@ -2,7 +2,7 @@
  "dataset": "elf-compute",
  "dataset_title": "elf compute",
  "slot_prefix": "elf-c",
- "max_kernels": 2,
+ "max_kernels": 5,
  "workers": 4,
  "budget_s": 9000,
  "puzzles_per_kernel": 30,
@@ -841,7 +841,10 @@
  },
  "slot_profiles": {
   "elf-c01": "tasks",
-  "elf-c02": "tasks"
+  "elf-c02": "tasks",
+  "elf-c03": "tasks",
+  "elf-c04": "tasks",
+  "elf-c05": "tasks"
  },
  "budget_min_s": 39600,
  "budget_max_s": 39600,
@@ -866,5 +869,10 @@
   }
  ],
  "account_cpu_sessions": 5,
- "lin_rel": 0.0
+ "lin_rel": 0.0,
+ "slot_budget_s": {
+  "elf-c03": 14400,
+  "elf-c04": 14400,
+  "elf-c05": 14400
+ }
 }

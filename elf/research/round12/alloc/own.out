@@ -1,0 +1,67 @@
+launch 27 Nov 22:53 elapsed h 2.0034564101696013
+timeline 30 gain 53 puzzles hit 27 puzzles run 512 CPU-h 398.0073932620552
+hit arms Counter({'tw_live@conv': 18, 'tw_spareL@fresh': 4, 'build_tw@build': 3, 'tw_spareL@lin': 3, 'tw_live@mul': 2})
+class
+   pure                   puzzles  172 CPU-h   158.2 hit puzzles  22 gain  47  gain/CPU-h 0.297  hit/puzzle 0.128
+   rand                   puzzles  283 CPU-h   188.9 hit puzzles   5 gain   6  gain/CPU-h 0.032  hit/puzzle 0.018
+   small                  puzzles   57 CPU-h    50.9 hit puzzles   0 gain   0  gain/CPU-h 0.000  hit/puzzle 0.000
+class,fam
+   ('pure', 'mixed')      puzzles   17 CPU-h    13.3 hit puzzles   1 gain   2  gain/CPU-h 0.151  hit/puzzle 0.059
+   ('pure', 'multiplicative') puzzles   57 CPU-h    55.8 hit puzzles   4 gain   7  gain/CPU-h 0.126  hit/puzzle 0.070
+   ('pure', 'shared')     puzzles   98 CPU-h    89.2 hit puzzles  17 gain  38  gain/CPU-h 0.426  hit/puzzle 0.173
+   ('rand', 'independent') puzzles   89 CPU-h    57.3 hit puzzles   2 gain   2  gain/CPU-h 0.035  hit/puzzle 0.022
+   ('rand', 'mixed')      puzzles  140 CPU-h    91.0 hit puzzles   2 gain   3  gain/CPU-h 0.033  hit/puzzle 0.014
+   ('rand', 'shared')     puzzles   54 CPU-h    40.6 hit puzzles   1 gain   1  gain/CPU-h 0.025  hit/puzzle 0.019
+   ('small', 'mixed')     puzzles   13 CPU-h    12.6 hit puzzles   0 gain   0  gain/CPU-h 0.000  hit/puzzle 0.000
+   ('small', 'multiplicative') puzzles   18 CPU-h    14.3 hit puzzles   0 gain   0  gain/CPU-h 0.000  hit/puzzle 0.000
+   ('small', 'shared')    puzzles   26 CPU-h    24.0 hit puzzles   0 gain   0  gain/CPU-h 0.000  hit/puzzle 0.000
+--- pure
+hours since last public improvement: 0 <24, 1 24-72, 2 >72 or never
+   ('pure', 0)            puzzles  134 CPU-h   126.4 hit puzzles  16 gain  30  gain/CPU-h 0.237  hit/puzzle 0.119
+   ('pure', 1)            puzzles   38 CPU-h    31.8 hit puzzles   6 gain  17  gain/CPU-h 0.535  hit/puzzle 0.158
+   other                  puzzles  340 CPU-h   239.8 hit puzzles   5 gain   6  gain/CPU-h 0.025  hit/puzzle 0.015
+n public improvements so far (cap 3)
+   ('pure', 0)            puzzles   38 CPU-h    31.8 hit puzzles   6 gain  17  gain/CPU-h 0.535  hit/puzzle 0.158
+   ('pure', 1)            puzzles  102 CPU-h    93.1 hit puzzles   9 gain  15  gain/CPU-h 0.161  hit/puzzle 0.088
+   ('pure', 2)            puzzles   32 CPU-h    33.3 hit puzzles   7 gain  15  gain/CPU-h 0.450  hit/puzzle 0.219
+   other                  puzzles  340 CPU-h   239.8 hit puzzles   5 gain   6  gain/CPU-h 0.025  hit/puzzle 0.015
+resid tercile-ish (<-0.5, -0.5..0.5, >0.5)
+   ('pure', 0)            puzzles   61 CPU-h    50.2 hit puzzles   1 gain   2  gain/CPU-h 0.040  hit/puzzle 0.016
+   ('pure', 1)            puzzles   86 CPU-h    80.2 hit puzzles  18 gain  35  gain/CPU-h 0.437  hit/puzzle 0.209
+   ('pure', 2)            puzzles   25 CPU-h    27.8 hit puzzles   3 gain  10  gain/CPU-h 0.359  hit/puzzle 0.120
+   other                  puzzles  340 CPU-h   239.8 hit puzzles   5 gain   6  gain/CPU-h 0.025  hit/puzzle 0.015
+len (<95, 95-110, >110)
+   ('pure', 0)            puzzles   52 CPU-h    49.3 hit puzzles   3 gain   5  gain/CPU-h 0.102  hit/puzzle 0.058
+   ('pure', 1)            puzzles   80 CPU-h    74.6 hit puzzles  13 gain  29  gain/CPU-h 0.389  hit/puzzle 0.163
+   ('pure', 2)            puzzles   40 CPU-h    34.3 hit puzzles   6 gain  13  gain/CPU-h 0.379  hit/puzzle 0.150
+   other                  puzzles  340 CPU-h   239.8 hit puzzles   5 gain   6  gain/CPU-h 0.025  hit/puzzle 0.015
+last_jac (<0.3, 0.3-0.6, >0.6)
+   ('pure', 0)            puzzles   49 CPU-h    49.2 hit puzzles   8 gain  10  gain/CPU-h 0.203  hit/puzzle 0.163
+   ('pure', 1)            puzzles   77 CPU-h    71.1 hit puzzles   7 gain  18  gain/CPU-h 0.253  hit/puzzle 0.091
+   ('pure', 2)            puzzles   46 CPU-h    37.9 hit puzzles   7 gain  19  gain/CPU-h 0.501  hit/puzzle 0.152
+   other                  puzzles  340 CPU-h   239.8 hit puzzles   5 gain   6  gain/CPU-h 0.025  hit/puzzle 0.015
+--- rand
+hours since last public improvement: 0 <24, 1 24-72, 2 >72 or never
+   ('rand', 0)            puzzles  121 CPU-h    88.6 hit puzzles   2 gain   3  gain/CPU-h 0.034  hit/puzzle 0.017
+   ('rand', 1)            puzzles  162 CPU-h   100.3 hit puzzles   3 gain   3  gain/CPU-h 0.030  hit/puzzle 0.019
+   other                  puzzles  229 CPU-h   209.1 hit puzzles  22 gain  47  gain/CPU-h 0.225  hit/puzzle 0.096
+n public improvements so far (cap 3)
+   ('rand', 0)            puzzles  162 CPU-h   100.3 hit puzzles   3 gain   3  gain/CPU-h 0.030  hit/puzzle 0.019
+   ('rand', 1)            puzzles   98 CPU-h    70.3 hit puzzles   1 gain   2  gain/CPU-h 0.028  hit/puzzle 0.010
+   ('rand', 2)            puzzles   23 CPU-h    18.3 hit puzzles   1 gain   1  gain/CPU-h 0.055  hit/puzzle 0.043
+   other                  puzzles  229 CPU-h   209.1 hit puzzles  22 gain  47  gain/CPU-h 0.225  hit/puzzle 0.096
+resid tercile-ish (<-0.5, -0.5..0.5, >0.5)
+   ('rand', 0)            puzzles    6 CPU-h     3.8 hit puzzles   0 gain   0  gain/CPU-h 0.000  hit/puzzle 0.000
+   ('rand', 1)            puzzles   70 CPU-h    46.8 hit puzzles   2 gain   3  gain/CPU-h 0.064  hit/puzzle 0.029
+   ('rand', 2)            puzzles  207 CPU-h   138.3 hit puzzles   3 gain   3  gain/CPU-h 0.022  hit/puzzle 0.014
+   other                  puzzles  229 CPU-h   209.1 hit puzzles  22 gain  47  gain/CPU-h 0.225  hit/puzzle 0.096
+len (<150,150-200,>200)
+   ('rand', 0)            puzzles   68 CPU-h    47.3 hit puzzles   3 gain   4  gain/CPU-h 0.085  hit/puzzle 0.044
+   ('rand', 1)            puzzles  141 CPU-h    95.4 hit puzzles   1 gain   1  gain/CPU-h 0.010  hit/puzzle 0.007
+   ('rand', 2)            puzzles   74 CPU-h    46.3 hit puzzles   1 gain   1  gain/CPU-h 0.022  hit/puzzle 0.014
+   other                  puzzles  229 CPU-h   209.1 hit puzzles  22 gain  47  gain/CPU-h 0.225  hit/puzzle 0.096
+last_jac (<0.3, 0.3-0.6, >0.6)
+   ('rand', 0)            puzzles   41 CPU-h    39.1 hit puzzles   1 gain   1  gain/CPU-h 0.026  hit/puzzle 0.024
+   ('rand', 1)            puzzles   18 CPU-h    13.5 hit puzzles   1 gain   2  gain/CPU-h 0.148  hit/puzzle 0.056
+   ('rand', 2)            puzzles  224 CPU-h   136.3 hit puzzles   3 gain   3  gain/CPU-h 0.022  hit/puzzle 0.013
+   other                  puzzles  229 CPU-h   209.1 hit puzzles  22 gain  47  gain/CPU-h 0.225  hit/puzzle 0.096

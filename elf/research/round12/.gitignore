@@ -1,0 +1,8 @@
+# large data and binaries (rebuild with the scripts)
+*.feat
+*.bin
+*.npy
+*.npz
+*.pkl
+learn/data/
+speed/prof/*.out
