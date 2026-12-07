@@ -20,7 +20,7 @@ struct FlatSet64 {
 struct D2Hit { int kind, sidx; u64 a, b, r; };
 struct D2Oracle {
     u64 L = 0; vector<u64> K, s1, all, Dv, Du, Mu; FlatSet64 kset, s1set;
-    vector<u64> bl; int blBits = 0; vector<size_t> bcnt, bpos; ll rawD2 = 0;
+    vector<u64> bl; int blBits = 0; ll rawD2 = 0;
     double tBuild = 0, tProbe = 0, tB[6] = {0, 0, 0, 0, 0, 0}; ll nBuild = 0;
     static inline u64 bmask(u64 h) { return (1ULL << (h & 63)) | (1ULL << ((h >> 6) & 63)) | (1ULL << ((h >> 12) & 63)); }
     inline bool inK(u64 v) const { return kset.has(v); }
@@ -48,26 +48,17 @@ struct D2Oracle {
         sort(s1.begin(), s1.end()); double tt1 = now(); tB[0] += tt1 - t0;
         all.clear(); all.reserve(K.size() + s1.size()); merge(K.begin(), K.end(), s1.begin(), s1.end(), back_inserter(all));
         // D2 = S1 op K, as k_d2_bloom
-        // D2 = S1 op K, as k_d2_bloom; sorted without materialising the raw list: count per value-range bucket (floating-point-like
-        // key: exponent and 6 mantissa bits, monotone in v), enumerate again into the buckets, sort + dedup each bucket in cache
-        auto enumD2 = [&](auto&& emit) { for (u64 u : s1) for (u64 k : K) {
-            if (k <= L - u) emit(u + k);
-            if (u > k) { emit(u - k); if (k > 1ULL && (u % k) == 0ULL) emit(u / k); }
-            else if (k > u) { emit(k - u); if (u > 1ULL && (k % u) == 0ULL) emit(k / u); }
-            if (u > 1ULL && k > 1ULL && k <= L / u) emit(u * k); } };
-        auto bkey = [](u64 v) -> uint32_t { if (v < 64) return (uint32_t)v; int m = 63 - __builtin_clzll(v); return 64 + (uint32_t)(m - 6) * 64 + (uint32_t)((v >> (m - 6)) & 63); };
-        const int NBK = 64 + 58 * 64; bcnt.assign(NBK + 1, 0);
-        enumD2([&](u64 v) { bcnt[bkey(v) + 1]++; });
-        for (int i = 0; i < NBK; i++) bcnt[i + 1] += bcnt[i];
-        size_t nraw = bcnt[NBK]; if (Dv.size() < nraw) Dv.resize(nraw);
-        bpos.assign(bcnt.begin(), bcnt.end() - 1);
-        double tt2 = now(); tB[1] += tt2 - tt1;
-        enumD2([&](u64 v) { Dv[bpos[bkey(v)]++] = v; });
-        Du.resize(nraw); size_t nu = 0;
-        for (int b = 0; b < NBK; b++) { size_t lo = bcnt[b], hi = bcnt[b + 1]; if (lo == hi) continue;
-            sort(Dv.begin() + lo, Dv.begin() + hi); u64 last = 0; for (size_t i = lo; i < hi; i++) if (Dv[i] != last) { last = Dv[i]; Du[nu++] = last; } }
-        Du.resize(nu); rawD2 += nraw;
-        double tt3 = now(); tB[2] += tt3 - tt2;
+        // D2 = S1 op K, as k_d2_bloom (raw list with duplicates, LSD radix sort, dedup; a bucketed in-cache sort was slower here)
+        Dv.clear(); Dv.reserve(s1.size() * K.size() * 3 + 16);
+        for (u64 u : s1) for (u64 k : K) {
+            if (k <= L - u) Dv.push_back(u + k);
+            if (u > k) { Dv.push_back(u - k); if (k > 1ULL && (u % k) == 0ULL) Dv.push_back(u / k); }
+            else if (k > u) { Dv.push_back(k - u); if (u > 1ULL && (k % u) == 0ULL) Dv.push_back(k / u); }
+            if (u > 1ULL && k > 1ULL && k <= L / u) Dv.push_back(u * k);
+        }
+        rawD2 += Dv.size();
+        double tt2 = now(); tB[1] += tt2 - tt1; radixSort(Dv); double tt3 = now(); tB[2] += tt3 - tt2;
+        Dv.erase(unique(Dv.begin(), Dv.end()), Dv.end()); Du.assign(Dv.begin(), Dv.end());   // Dv keeps its capacity
         Mu.clear(); Mu.reserve(Du.size() + all.size()); merge(Du.begin(), Du.end(), all.begin(), all.end(), back_inserter(Mu)); Mu.erase(unique(Mu.begin(), Mu.end()), Mu.end());
         double tt4 = now(); tB[3] += tt4 - tt3; blBits = 10; while (((size_t)1 << blBits) * 4 < Mu.size()) blBits++;   // ~16 bits per key, 3 bits per key in one word
         bl.assign((size_t)1 << blBits, 0); for (u64 v : Mu) { u64 h = mix64(v); bl[h >> (64 - blBits)] |= bmask(h); }

@@ -507,7 +507,8 @@ struct KD1Cascade {
 // or on value-set variants (lines "id tag n v1 .. vn"), counting equal-length rewrites and logging every strict gain.
 struct QTask { u64 A, Q, r0, P; int baseOps; };
 
-struct Stats { long items = 0, bad = 0, selfPruned = 0, cones = 0, qtasks = 0, sols = 0, tested = 0, closFail = 0, eq = 0, eqSame = 0, strict = 0, strictSched = 0; };
+struct Stats { long items = 0, bad = 0, selfPruned = 0, cones = 0, qtasks = 0, sols = 0, tested = 0, closFail = 0, eq = 0, eqSame = 0, below = 0, strict = 0, strictSched = 0; };
+static double cpuSec() { timespec t; clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &t); return t.tv_sec + 1e-9 * t.tv_nsec; }
 
 static u64 setHash(vector<u64> v) {
     sort(v.begin(), v.end()); u64 h = 1469598103934665603ULL;
@@ -539,7 +540,7 @@ static bool dagFromSet(const Puzzle& P, const vector<u64>& vals, u64 seed, Simpl
     return true;
 }
 
-static bool scanDag(const Puzzle& P, const SimpleDag& D, int baseCost, u64 baseHash, int cap, int minMffc, u64 seed, Stats& S,
+static bool scanDag(const Puzzle& P, const SimpleDag& D, int baseCost, int thr, u64 baseHash, int cap, int minMffc, u64 seed, Stats& S,
                     Win& W, unordered_set<u64>& eqSeen, KD1Cascade& tbl, int sTries, int sIters, int hTries, int hIters) {
     int N = (int)D.nodes.size();
     unordered_set<u64> tset(P.targets.begin(), P.targets.end());
@@ -629,7 +630,8 @@ static bool scanDag(const Puzzle& P, const SimpleDag& D, int baseCost, u64 baseH
             if (!E->closureOK()) { S.closFail++; continue; }
             int pruned = E->pruneAll();
             int c = E->cost();
-            if (c < baseCost) {
+            if (c < baseCost && c >= thr) S.below++;   // shorter than the variant, not than the frontier (best+1 variants)
+            if (c < thr) {
                 S.strict++;
                 W.set = curSetOf(*E); W.newCost = c; W.T = T; W.mffc = mffc; W.pruned = pruned; W.sched = false;
                 vector<array<int, 4>> prog;
@@ -676,11 +678,11 @@ int main(int argc, char** argv) {
             auto f = pidx.find(id); if (f == pidx.end()) { cerr << "unknown puzzle " << id << "\n"; continue; } it.pi = f->second; items.push_back(move(it)); }
     }
     KD1Cascade tbl; ofstream fout(outPath); ofstream fst; if (!statPath.empty()) fst.open(statPath);
-    if (fst) fst << "id\ttag\tstore\tbase\tselfpruned\tcones\tqtasks\tsols\ttested\tclosfail\teq\teqdistinct\tstrict\tsched\tnew\tsec\n";
+    if (fst) fst << "id\ttag\tstore\tbase\tselfpruned\tcones\tqtasks\tsols\ttested\tclosfail\teq\teqdistinct\tbelow\tstrict\tsched\tnew\tcpusec\n";
     Stats G; double t0 = nowSec(); unordered_map<string, unordered_set<u64>> eqByPuz;
     for (size_t ii = 0; ii < items.size(); ii++) {
         const Item& it = items[ii]; const Puzzle& P = puzs[it.pi]; int storeLen = (int)P.prog.size();
-        double ti = nowSec(); Stats S; S.items = 1; Win W; bool won = false; int base = -1, selfP = 0;
+        double ti = cpuSec(); Stats S; S.items = 1; Win W; bool won = false; int base = -1, selfP = 0;
         auto& eqSeen = eqByPuz[P.id]; size_t eq0 = eqSeen.size();
         for (int d = 0; d < dagTries && !won; d++) {
             SimpleDag D; vector<u64> baseSet;
@@ -693,13 +695,13 @@ int main(int argc, char** argv) {
                 if (selfP) S.selfPruned = 1;
             }
             base = (int)D.nodes.size() - D.nStart;
-            won = scanDag(P, D, base, setHash(baseSet), cap, minMffc, sd, S, W, eqSeen, tbl, sTries, sIters, hTries, hIters);
+            won = scanDag(P, D, base, min(base, storeLen), setHash(baseSet), cap, minMffc, sd, S, W, eqSeen, tbl, sTries, sIters, hTries, hIters);
         }
-        double dt = nowSec() - ti;
+        double dt = cpuSec() - ti;
         G.items++; G.bad += S.bad; G.selfPruned += S.selfPruned; G.cones += S.cones; G.qtasks += S.qtasks; G.sols += S.sols; G.tested += S.tested;
-        G.closFail += S.closFail; G.eq += S.eq; G.eqSame += S.eqSame; G.strict += S.strict; G.strictSched += S.strictSched;
+        G.closFail += S.closFail; G.eq += S.eq; G.eqSame += S.eqSame; G.below += S.below; G.strict += S.strict; G.strictSched += S.strictSched;
         if (fst) fst << P.id << "\t" << it.tag << "\t" << storeLen << "\t" << base << "\t" << selfP << "\t" << S.cones << "\t" << S.qtasks << "\t" << S.sols << "\t" << S.tested << "\t" << S.closFail
-                     << "\t" << S.eq << "\t" << eqSeen.size() - eq0 << "\t" << S.strict << "\t" << S.strictSched << "\t" << (won ? W.newCost : -1) << "\t" << fixed << setprecision(3) << dt << "\n" << flush;
+                     << "\t" << S.eq << "\t" << eqSeen.size() - eq0 << "\t" << S.below << "\t" << S.strict << "\t" << S.strictSched << "\t" << (won ? W.newCost : -1) << "\t" << fixed << setprecision(3) << dt << "\n" << flush;
         if (won) {
             cerr << "[XCONE WIN] " << P.id << " " << it.tag << " base " << base << " store " << storeLen << " -> " << W.newCost << " sched " << W.sched << " T=" << W.T << " mffc " << W.mffc << " pruned " << W.pruned << "\n";
             fout << "{\"id\":\"" << P.id << "\",\"tag\":\"" << it.tag << "\",\"store\":" << storeLen << ",\"base\":" << base << ",\"new\":" << W.newCost << ",\"sched\":" << (W.sched ? 1 : 0)
@@ -711,7 +713,7 @@ int main(int argc, char** argv) {
         }
     }
     cerr << "[XCONE DONE] items=" << G.items << " bad=" << G.bad << " selfPruned=" << G.selfPruned << " cones=" << G.cones << " qtasks=" << G.qtasks << " sols=" << G.sols
-         << " tested=" << G.tested << " closFail=" << G.closFail << " eqRewrites=" << G.eq << " eqIdentity=" << G.eqSame << " strict=" << G.strict << " strictSched=" << G.strictSched
-         << " elapsed=" << fixed << setprecision(2) << (nowSec() - t0) << "s\n";
+         << " tested=" << G.tested << " closFail=" << G.closFail << " eqRewrites=" << G.eq << " eqIdentity=" << G.eqSame << " belowVariant=" << G.below << " strict=" << G.strict << " strictSched=" << G.strictSched
+         << " elapsed=" << fixed << setprecision(2) << (nowSec() - t0) << "s cpu=" << cpuSec() << "s\n";
     return 0;
 }

@@ -1,0 +1,6 @@
+rand: puzzles 10 | gen CPU 570 s, accepted 1752229 | best variants 147 (distinct 144), best+1 variants 520 (distinct 520) | values differing from store set: median 23, max 40
+   scan b: items 147, with cones 51, cones 177, qtasks 72816, raw sols 0, tested 0, closure fails 0, equal-length rewrites 0 (distinct 0), below variant only 0, strict 0 (scheduled 0), self-pruned 0
+   scan u: items 520, with cones 165, cones 512, qtasks 228864, raw sols 0, tested 0, closure fails 0, equal-length rewrites 0 (distinct 0), below variant only 0, strict 0 (scheduled 0), self-pruned 43
+   scan CPU 6 s; triwalk walk gains 0
+TOTAL: puzzles 10, best variants 147 (distinct 144), best+1 520 (distinct 520), CPU 0.160 h (gen 570 s, scan 6 s)
+xcone strict valid programs: 0 puzzles, 0 instructions; per CPU-h 0.00 (incl. generation) | walk gains 0

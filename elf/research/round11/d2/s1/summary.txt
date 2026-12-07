@@ -1,0 +1,64 @@
+== set cur
+puzzle       class   cost  vals f>=3    T strict  sReal    lat  latAp  lat>s     cpu   cpu/X
+scored_0071  pure     101   101    0    0      0      0      0      0      0     0.0   0.000
+scored_0101  pure     108   108    2    2      0      0      1      1      0     0.3   0.175
+scored_0204  rand     193   193   24   12      0      0     12     12      0    39.3   1.639
+scored_0208  rand     201   201   20   11      0      0     19     19      0    30.9   1.545
+scored_0385  pure     109   108    2    1      0      0      1      1      0     0.5   0.252
+scored_0467  pure      85    85    0    0      0      0      0      0      0     0.0   0.000
+scored_0482  rand     170   170   10    8      0      0      2      2      0     7.9   0.793
+scored_0498  rand     113   113    2    2      0      0      0      0      0     0.5   0.264
+scored_0552  rand     208   208   17   13      0      0     26     26      0    25.5   1.501
+scored_0628  rand     196   195   19   14      0      0     24     24      0    19.6   1.034
+scored_0660  rand     161   160    9    8      0      0     24     24      0     4.7   0.527
+scored_0686  pure      85    85    0    0      0      0      0      0      0     0.0   0.000
+scored_0749  pure      81    81    0    0      0      0      0      0      0     0.0   0.000
+scored_0778  pure     109   109    0    0      0      0      0      0      0     0.0   0.000
+scored_0785  pure      94    94    0    0      0      0      0      0      0     0.0   0.000
+scored_0831  pure      83    83    1    1      0      0      0      0      0     0.1   0.103
+scored_0833  pure     105   105    1    1      0      0      0      0      0     0.3   0.308
+scored_0854  rand     149   149    5    5      0      0     18     18      0     2.3   0.456
+scored_0877  rand      50    50    0    0      0      0      0      0      0     0.0   0.000
+scored_0895  pure     106   106    1    1      0      0      1      1      0     0.2   0.247
+scored_0940  pure     112   112    2    2      0      0      0      0      0     0.3   0.170
+scored_0946  rand     201   201   21   16      0      0     25     25      0    24.3   1.156
+scored_0952  rand     200   199   17   14      0      0     35     35      0    20.9   1.230
+scored_0965  rand     178   177   17   13      0      0      9      9      0    19.2   1.131
+TOTAL {'prog': 24, 'vals': 3193, 'fge3': 170, 'strict': 0, 'sReal': 0, 'lat': 197, 'latAp': 197, 'lat2s': 0, 'T': 124, 'sched': 0} cpu 197.1 s, cpu per searched value 1.160 s
+f distribution over all values [(0, 2276), (1, 552), (2, 195), (3, 100), (4, 54), (5, 15), (6, 1)]
+== set nov28
+puzzle       class   cost  vals f>=3    T strict  sReal    lat  latAp  lat>s     cpu   cpu/X
+scored_0071  pure     106   106    1    1      0      0      2      2      0     0.3   0.268
+scored_0101  pure     109   109    1    1      0      0      1      1      0     0.2   0.227
+scored_0385  pure     110   109    2    1      0      0      1      1      0     0.5   0.233
+scored_0467  pure      86    86    1    1      0      0      6      6      0     0.1   0.074
+scored_0686  pure      86    86    1    1      0      0      1      1      0     0.1   0.114
+scored_0749  pure      83    83    0    0      0      0      0      0      0     0.0   0.000
+scored_0778  pure     113   113    0    0      0      0      0      0      0     0.0   0.000
+scored_0785  pure      95    95    1    1      0      0      0      0      0     0.1   0.148
+scored_0831  pure      84    84    1    1      0      0      3      3      0     0.1   0.103
+scored_0833  pure     108   108    2    2      0      0      2      2      0     0.7   0.344
+scored_0895  pure     112   112    1    1      0      0      0      0      0     0.3   0.287
+scored_0940  pure     113   113    0    0      0      0      0      0      0     0.0   0.000
+TOTAL {'prog': 12, 'vals': 1204, 'fge3': 11, 'strict': 0, 'sReal': 0, 'lat': 16, 'latAp': 16, 'lat2s': 0, 'T': 10, 'sched': 0} cpu 2.4 s, cpu per searched value 0.216 s
+f distribution over all values [(0, 912), (1, 217), (2, 64), (3, 10), (4, 1)]
+== set nb11
+puzzle       class   cost  vals f>=3    T strict  sReal    lat  latAp  lat>s     cpu   cpu/X
+scored_0106  rand     203   203   24   13      0      0      4      4      0    41.8   1.743
+scored_0110  rand     152   151   14    8      0      0     35     35      0     7.9   0.566
+scored_0183  rand     265   264   35   19      0      0      9      9      0   124.9   3.568
+scored_0244  rand     170   170   17    9      0      0     21     21      0    11.5   0.676
+scored_0345  rand     186   186   15   11      0      0      9      9      0    21.6   1.440
+scored_0352  rand     211   210   21   13      0      0     15     15      0    28.9   1.377
+scored_0440  rand     171   171   14    7      0      0     26     26      0    10.4   0.741
+scored_0475  rand     176   176   18   11      0      0      8      8      0    16.9   0.940
+scored_0508  rand     182   182   14   11      0      0     16     16      0    13.9   0.994
+scored_0526  rand     199   198   13   10      0      0     65     65      0    15.0   1.154
+scored_0706  rand     166   166   12    8      0      0     20     20      0    10.8   0.899
+TOTAL {'prog': 11, 'vals': 2077, 'fge3': 197, 'strict': 0, 'sReal': 0, 'lat': 228, 'latAp': 228, 'lat2s': 0, 'T': 120, 'sched': 0} cpu 303.6 s, cpu per searched value 1.541 s
+f distribution over all values [(0, 1341), (1, 370), (2, 169), (3, 99), (4, 66), (5, 28), (6, 4)]
+SCANSUM scored_0660 cost 167 values 166 scanned 11 strictSets 5 strictReal 5 latSets 108 latApplied 44 latToStrict 0 cpu 5.40 cpuPerX 0.4905 build 4.86 (s1 0.02 enum 0.55 sort 3.22 uniq+merge 0.59 bloom 0.47) probe 0.53
+SCANSUM scored_0749 cost 87 values 87 scanned 2 strictSets 6 strictReal 6 latSets 257 latApplied 21 latToStrict 0 cpu 0.25 cpuPerX 0.1233 build 0.19 (s1 0.00 enum 0.02 sort 0.13 uniq+merge 0.02 bloom 0.01) probe 0.06
+s1/plant/in_scored_0660.out R scored_0660 167 -> 166 store 161 VALID
+s1/plant/in_scored_0749.out R scored_0749 87 -> 86 store 81 VALID
+validated 2 of 2

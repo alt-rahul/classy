@@ -13,7 +13,7 @@ def parse(fn):
             d = {'c': int(l.split()[1]), 't': float(re.search(r' t (\S+)', l).group(1))}
             mm = re.search(r' prop (\d+)', l); d['prop'] = int(mm.group(1)) if mm else None
             mm = re.search(r' d2anc (\d+)', l); d['anc'] = int(mm.group(1)) if mm else 0
-            d['ctx'] = l.split(' ctx ')[1].split()[0] if ' ctx ' in l else ''
+            d['ctx'] = (l.split(' ctx ')[1].split() or [''])[0] if ' ctx ' in l else ''
             r['best'].append(d)
         elif l.startswith('D2CALL'):
             g = dict(zip(l.split()[1::2], l.split()[2::2])); g['t'] = float(g['t']); r['calls'].append(g)
@@ -43,10 +43,21 @@ for d in sys.argv[1:]:
                 for x in R:
                     props = [int(c['prop']) for c in x['calls'] if 'prop' in c]
                     if not props: continue
-                    P = max(props + [b['prop'] or 0 for b in x['best']]); rate = len([b for b in x['best'] if b['prop'] is not None]) / max(1, P)
+                    P = max(props + [b['prop'] or 0 for b in x['best']])
+                    # base rate: share of uniformly placed points (d2 calls are uniform in walk time) with a new best in the next N
+                    bp = sorted(b['prop'] for b in x['best'] if b['prop'] is not None); cov = 0; lo = 0
+                    for q in bp: s0 = max(lo, q - N, 0); cov += max(0, q - s0); lo = max(lo, q)
+                    frac = cov / max(1, P)
                     for c in x['calls']:
                         if int(c['res']) >= 1:
                             acc += 1; p0 = int(c['prop'])
                             if any(b['prop'] is not None and p0 < b['prop'] <= p0 + N for b in x['best']): hit += 1
-                            exp_ += 1 - math.exp(-rate * N)
-                if acc: print('   accepted d2 moves followed by a new best within %.0e proposals: %d of %d (base-rate expectation %.1f)' % (N, hit, acc, exp_))
+                            exp_ += frac
+                # control: d2 calls that changed nothing (no X, nothing found, reverted), same timing process
+                h0 = n0 = 0
+                for x in R:
+                    for c in x['calls']:
+                        if int(c['res']) == 0 and 'prop' in c:
+                            n0 += 1; p0 = int(c['prop'])
+                            if any(b['prop'] is not None and p0 < b['prop'] <= p0 + N for b in x['best']): h0 += 1
+                if acc: print('   new best within %.0e proposals after: an accepted d2 move %d of %d (%.1f%%), a d2 call that changed nothing %d of %d (%.1f%%), uniform base rate %.1f%%' % (N, hit, acc, 100.0 * hit / acc, h0, n0, 100.0 * h0 / max(1, n0), 100.0 * exp_ / acc))

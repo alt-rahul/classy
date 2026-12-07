@@ -1,0 +1,10 @@
+rand: puzzles 50 | gen CPU 1813 s, accepted 4505334 | best variants 2206 (distinct 2201), best+1 variants 994 (distinct 994) | values differing from store set: median 18.0, max 40
+   scan b: items 2206, with cones 1007, cones 3595, qtasks 1490303, raw sols 0, tested 0, closure fails 0, equal-length rewrites 0 (distinct 0), below variant only 0, strict 0 (scheduled 0), self-pruned 0
+   scan u: items 994, with cones 471, cones 1729, qtasks 741011, raw sols 0, tested 0, closure fails 0, equal-length rewrites 0 (distinct 0), below variant only 0, strict 0 (scheduled 0), self-pruned 906
+   scan CPU 334 s; triwalk walk gains 0
+pure: puzzles 50 | gen CPU 1521 s, accepted 5832760 | best variants 2271 (distinct 2104), best+1 variants 2018 (distinct 2006) | values differing from store set: median 6, max 20
+   scan b: items 2271, with cones 0, cones 0, qtasks 0, raw sols 0, tested 0, closure fails 0, equal-length rewrites 0 (distinct 0), below variant only 0, strict 0 (scheduled 0), self-pruned 0
+   scan u: items 2018, with cones 0, cones 0, qtasks 0, raw sols 0, tested 0, closure fails 0, equal-length rewrites 0 (distinct 0), below variant only 0, strict 0 (scheduled 0), self-pruned 1300
+   scan CPU 0 s; triwalk walk gains 0
+TOTAL: puzzles 100, best variants 4477 (distinct 4305), best+1 3012 (distinct 3000), CPU 1.019 h (gen 3334 s, scan 334 s)
+xcone strict valid programs: 0 puzzles, 0 instructions; per CPU-h 0.00 (incl. generation) | walk gains 0

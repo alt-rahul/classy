@@ -190,6 +190,13 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
     peak at 48 in given order, 11 after a 3 s refit).
   - Attribution trap: our store tags credit most random-like gains to `pub:prvsiyan/own_finds.csv`, a merge file.
     The latest public frontier version (v1076) is shorter than our store on 0 puzzles: the merge misses nothing.
+- Round 11 xcone verdict (Opus, 7 Dec ~13:00 UTC; `research/round11/xcone/NOTES.md`): KILLED. Cross-cone scan
+  (xinzex) on 4,477 at-best plateau variants (4,305 distinct) + 3,012 best+1 variants of 100 puzzles: 0 strictly
+  shorter programs, 0 equal-length rewrites, 0 candidates. Positive controls pass (scored_0799 218 -> 217 found; the
+  whole 1,000-program frontier gives exactly 1 candidate, which is that hit). The scan fires only on an exact
+  arithmetic coincidence; plateau variants keep 90-94% of the frontier's values, so the coincidences do not change.
+  Pure puzzles never have a target cone of >= 6 nodes, so the scan does not apply there. Note: stock triwalk settings
+  climb to best+2 and rarely return; at-best plateau variants need up-move probability ~2e-5 with cap 0.
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.

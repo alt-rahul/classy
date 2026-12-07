@@ -32,3 +32,10 @@ and sharing < 70% of values with it): sefacicek46/santa-2026-verified-excess0-li
 Apache 2.0), suyongan/santa-2026-elf-calculator-125303-programs (`best_programs.csv`, Apache 2.0),
 hillsidecollective/hillside-santa-2026-frontier (`submission.csv`, CC0), johntaylorai/santa-2026-gpu-io
 (`v12_*_filtered.csv`, CC0), jtheyogi/santa-2026-apex-lineage-bank (`lineage_bank_50_150.json`, `submission.csv`, CC0).
+
+Research copies (7 Dec, round 11; not used by the fleet): `research/round11/d2/nb/` holds source text extracted from
+nagendraadisesha/santa-2026-gpu-d2-lateral-rebuild-lb-125-190 and `research/round11/xcone/src/xcone.cpp` /
+`research/round11/xcone/nbx/` from xinzex/santa-2026-cross-cone-cascade-lb-125-061 (both public Kaggle notebooks,
+Apache 2.0 by Kaggle default; `xcone.cpp` is unchanged apart from a dropped OpenMP include and our own driver).
+`research/round11/randlike/` analyses versions of ishankarnick/santa-2026-frontier-programs (Apache 2.0); no
+programs from it are stored beyond what the public merge already takes.

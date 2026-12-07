@@ -1,0 +1,78 @@
+D2CALL t 0.67 f 3 nK 136 nS1 22296 nD2 3541791 hits 108 bestc 3 slack 0 prop 16483 res 2 cost 137->128 best 123 dt 0.393
+D2CALL t 1.25 f 3 nK 123 nS1 18347 nD2 2667746 hits 24 bestc 4 slack 1 prop 37765 res 1 cost 124->125 best 123 dt 0.294
+D2CALL t 1.70 f 3 nK 106 nS1 14228 nD2 1974141 hits 2972 bestc 3 slack 0 prop 61415 res 2 cost 131->130 best 123 dt 0.171
+D2CALL t 2.32 f 3 nK 127 nS1 19077 nD2 2712348 hits 620 bestc 3 slack 0 prop 79053 res 1 cost 128->128 best 123 dt 0.339
+D2CALL t 3.27 f 4 nK 135 nS1 22011 nD2 3503007 hits 59 bestc 4 slack 0 prop 112395 res 2 cost 137->131 best 123 dt 0.395
+D2CALL t 5.36 f 4 nK 130 nS1 20264 nD2 3019836 hits 20 bestc 4 slack 0 prop 209802 res 2 cost 132->129 best 123 dt 0.396
+D2CALL t 6.79 f 4 nK 125 nS1 18914 nD2 2774957 hits 15 bestc 4 slack 0 prop 272200 res 2 cost 127->125 best 123 dt 0.307
+D2CALL t 7.48 f 5 nK 125 nS1 18837 nD2 2734387 hits 23 bestc 5 slack 0 prop 292895 res 1 cost 128->128 best 123 dt 0.411
+D2CALL t 8.03 f 3 nK 130 nS1 19953 nD2 2867088 hits 3629 bestc 3 slack 0 prop 314551 res 2 cost 131->129 best 123 dt 0.271
+D2CALL t 8.69 f 4 nK 130 nS1 20215 nD2 3003102 hits 42 bestc 4 slack 0 prop 328872 res 1 cost 132->132 best 123 dt 0.385
+D2CALL t 9.78 f 4 nK 125 nS1 18598 nD2 2625353 hits 3 bestc 4 slack 0 prop 378064 res 1 cost 127->127 best 123 dt 0.242
+D2CALL t 11.19 f 3 nK 129 nS1 20043 nD2 2999565 hits 1495 bestc 3 slack 0 prop 452164 res 2 cost 130->127 best 123 dt 0.287
+D2CALL t 11.72 f 4 nK 126 nS1 18997 nD2 2772098 hits 8 bestc 4 slack 0 prop 466440 res 1 cost 128->128 best 123 dt 0.252
+D2CALL t 12.28 f 4 nK 127 nS1 19431 nD2 2887441 hits 14 bestc -1 slack 0 prop 482575 res 0 cost 129->129 best 123 dt 0.274
+D2CALL t 12.80 f 4 nK 125 nS1 18766 nD2 2722163 hits 15 bestc 4 slack 0 prop 499606 res 1 cost 127->127 best 123 dt 0.244
+D2CALL t 14.25 f 4 nK 124 nS1 18146 nD2 2494030 hits 3249 bestc 3 slack 0 prop 573038 res 2 cost 126->125 best 123 dt 0.329
+D2CALL t 15.12 f 5 nK 122 nS1 18122 nD2 2637758 hits 150 bestc 4 slack 0 prop 588218 res 2 cost 125->124 best 123 dt 0.591
+D2CALL t 15.74 f 3 nK 125 nS1 18900 nD2 2765256 hits 10 bestc 3 slack 0 prop 604564 res 2 cost 126->125 best 123 dt 0.336
+D2CALL t 16.65 f 4 nK 125 nS1 18901 nD2 2792473 hits 870 bestc 3 slack 0 prop 636940 res 2 cost 127->126 best 123 dt 0.353
+D2CALL t 17.18 f 3 nK 125 nS1 18787 nD2 2718654 hits 583 bestc -1 slack 0 prop 655976 res 0 cost 126->126 best 123 dt 0.248
+BEST 122 t 17.378 dist0 64 maxC 141 accSinceBest 68746 prop 669988 d2anc 7 d2since 33048 d2sinceT 0.723 ctx rb f=4 g=2 add=2 rem=4 prune=0 deep=0 X=34954248 new: 39846588 39293443
+BEST 121 t 17.401 dist0 60 maxC 127 accSinceBest 144 prop 671755 d2anc 6 d2since 34815 d2sinceT 0.746 ctx swap w=970784 prune=2
+D2CALL t 17.86 f 6 nK 121 nS1 17647 nD2 2493051 hits 8 bestc 4 slack 0 prop 676184 res 2 cost 125->122 best 121 dt 0.396
+D2CALL t 19.54 f 4 nK 126 nS1 19306 nD2 2895796 hits 5 bestc -1 slack 0 prop 775278 res 0 cost 128->128 best 121 dt 0.283
+D2CALL t 20.09 f 4 nK 123 nS1 18151 nD2 2568662 hits 50 bestc 4 slack 0 prop 791717 res 2 cost 125->124 best 121 dt 0.263
+D2CALL t 20.91 f 5 nK 124 nS1 18556 nD2 2692602 hits 273 bestc 4 slack 0 prop 805644 res 2 cost 127->125 best 121 dt 0.544
+D2CALL t 21.81 f 3 nK 123 nS1 18412 nD2 2681054 hits 781 bestc 3 slack 0 prop 839539 res 2 cost 124->123 best 121 dt 0.338
+D2CALL t 22.63 f 5 nK 121 nS1 17832 nD2 2577382 hits 296 bestc 4 slack 0 prop 855291 res 2 cost 124->123 best 121 dt 0.541
+D2CALL t 23.51 f 4 nK 121 nS1 17952 nD2 2629941 hits 44 bestc 4 slack 0 prop 888182 res 1 cost 123->123 best 121 dt 0.322
+D2CALL t 24.87 f 4 nK 122 nS1 18060 nD2 2618104 hits 37 bestc 4 slack 0 prop 951824 res 2 cost 124->123 best 121 dt 0.239
+D2CALL t 25.67 f 4 nK 121 nS1 17927 nD2 2632605 hits 331 bestc 4 slack 0 prop 995752 res 1 cost 125->125 best 121 dt 0.236
+D2CALL t 26.18 f 4 nK 121 nS1 17719 nD2 2547716 hits 14 bestc 4 slack 0 prop 1015667 res 1 cost 123->123 best 121 dt 0.223
+D2CALL t 26.87 f 5 nK 121 nS1 17617 nD2 2486738 hits 19 bestc 4 slack 0 prop 1035894 res 2 cost 124->123 best 121 dt 0.418
+D2CALL t 27.42 f 3 nK 125 nS1 19103 nD2 2893224 hits 407 bestc 3 slack 0 prop 1055828 res 2 cost 126->124 best 121 dt 0.269
+D2CALL t 28.22 f 4 nK 122 nS1 18200 nD2 2698032 hits 33 bestc 4 slack 0 prop 1094991 res 1 cost 124->124 best 121 dt 0.231
+D2CALL t 29.01 f 4 nK 121 nS1 17652 nD2 2509160 hits 8 bestc -1 slack 0 prop 1134459 res 0 cost 123->123 best 121 dt 0.231
+D2CALL t 29.52 f 4 nK 123 nS1 18350 nD2 2683743 hits 33 bestc 4 slack 0 prop 1155801 res 1 cost 125->125 best 121 dt 0.233
+D2CALL t 30.33 f 3 nK 123 nS1 18364 nD2 2686567 hits 29 bestc -1 slack 0 prop 1191425 res 0 cost 124->124 best 121 dt 0.245
+D2CALL t 31.14 f 3 nK 122 nS1 17936 nD2 2568624 hits 31 bestc -1 slack 0 prop 1230834 res 0 cost 123->123 best 121 dt 0.249
+D2CALL t 31.94 f 5 nK 123 nS1 18476 nD2 2756430 hits 95 bestc 4 slack 0 prop 1247905 res 2 cost 126->124 best 121 dt 0.522
+D2CALL t 32.46 f 3 nK 123 nS1 18233 nD2 2641856 hits 91 bestc 3 slack 0 prop 1266778 res 2 cost 124->123 best 121 dt 0.236
+D2CALL t 33.04 f 4 nK 123 nS1 18609 nD2 2802952 hits 47 bestc 4 slack 0 prop 1288126 res 1 cost 125->125 best 121 dt 0.306
+D2CALL t 34.52 f 3 nK 125 nS1 18813 nD2 2764698 hits 65 bestc -1 slack 0 prop 1348189 res 0 cost 126->126 best 121 dt 0.356
+D2CALL t 35.90 f 3 nK 124 nS1 18590 nD2 2714249 hits 91 bestc 3 slack 0 prop 1426610 res 2 cost 125->124 best 121 dt 0.256
+D2CALL t 36.80 f 3 nK 125 nS1 18806 nD2 2722308 hits 372 bestc 3 slack 0 prop 1458093 res 1 cost 126->126 best 121 dt 0.345
+D2CALL t 37.35 f 3 nK 123 nS1 18393 nD2 2684837 hits 323 bestc 3 slack 0 prop 1477162 res 1 cost 124->124 best 121 dt 0.271
+D2CALL t 37.99 f 3 nK 123 nS1 18385 nD2 2680115 hits 7 bestc 3 slack 0 prop 1491805 res 1 cost 124->124 best 121 dt 0.360
+D2CALL t 38.87 f 5 nK 123 nS1 18461 nD2 2732117 hits 2351 bestc 4 slack 0 prop 1507639 res 2 cost 126->123 best 121 dt 0.599
+D2CALL t 39.55 f 3 nK 126 nS1 19268 nD2 2878838 hits 326 bestc 3 slack 0 prop 1521203 res 2 cost 127->125 best 121 dt 0.395
+D2CALL t 40.33 f 5 nK 121 nS1 17741 nD2 2543947 hits 1727 bestc 4 slack 0 prop 1534831 res 2 cost 124->123 best 121 dt 0.499
+D2CALL t 41.23 f 4 nK 122 nS1 18250 nD2 2703117 hits 49 bestc 4 slack 0 prop 1570612 res 2 cost 124->123 best 121 dt 0.336
+BEST 120 t 41.350 dist0 64 maxC 133 accSinceBest 76129 prop 1577232 d2anc 6 d2since 6620 d2sinceT 0.121 ctx swap w=157494512 prune=1
+D2CALL t 41.76 f 3 nK 123 nS1 18510 nD2 2756567 hits 26 bestc 2 slack 0 prop 1590815 res 2 cost 124->123 best 120 dt 0.251
+D2CALL t 43.42 f 3 nK 124 nS1 18746 nD2 2787999 hits 37 bestc 3 slack 0 prop 1703656 res 2 cost 125->123 best 120 dt 0.257
+D2CALL t 43.96 f 3 nK 123 nS1 18465 nD2 2720915 hits 472 bestc 3 slack 0 prop 1726096 res 2 cost 124->123 best 120 dt 0.260
+D2CALL t 44.50 f 3 nK 123 nS1 18521 nD2 2755823 hits 112 bestc 3 slack 0 prop 1749010 res 1 cost 124->124 best 120 dt 0.262
+D2CALL t 45.04 f 4 nK 123 nS1 18297 nD2 2628225 hits 29 bestc 4 slack 0 prop 1773490 res 2 cost 125->124 best 120 dt 0.254
+D2CALL t 46.45 f 4 nK 114 nS1 15815 nD2 2148737 hits 237 bestc 4 slack 0 prop 1847370 res 1 cost 121->121 best 120 dt 0.291
+D2CALL t 47.58 f 4 nK 117 nS1 16946 nD2 2455270 hits 314 bestc 4 slack 0 prop 1889307 res 1 cost 122->122 best 120 dt 0.287
+D2CALL t 48.09 f 4 nK 120 nS1 17341 nD2 2417056 hits 14 bestc 4 slack 0 prop 1908477 res 1 cost 122->122 best 120 dt 0.227
+D2CALL t 48.60 f 4 nK 121 nS1 17784 nD2 2554031 hits 13 bestc 4 slack 0 prop 1929534 res 2 cost 123->122 best 120 dt 0.235
+D2CALL t 49.40 f 4 nK 120 nS1 17196 nD2 2359405 hits 621 bestc 3 slack 0 prop 1973642 res 2 cost 122->121 best 120 dt 0.240
+BEST 119 t 49.735 dist0 69 maxC 129 accSinceBest 36632 prop 1999147 d2anc 11 d2since 25505 d2sinceT 0.331 ctx swap w=310327 prune=3
+BEST 118 t 49.749 dist0 68 maxC 121 accSinceBest 73 prop 2000196 d2anc 12 d2since 26554 d2sinceT 0.346 ctx swap w=6741509 prune=1
+D2CALL t 50.46 f 4 nK 119 nS1 17132 nD2 2398924 hits 14 bestc -1 slack 0 prop 2039940 res 0 cost 121->121 best 118 dt 0.219
+D2CALL t 52.10 f 3 nK 120 nS1 17337 nD2 2427014 hits 26 bestc -1 slack 0 prop 2160224 res 0 cost 121->121 best 118 dt 0.231
+D2CALL t 54.01 f 3 nK 120 nS1 17338 nD2 2426762 hits 3669 bestc 2 slack 0 prop 2309199 res 2 cost 121->119 best 118 dt 0.232
+D2CALL t 54.78 f 3 nK 119 nS1 17118 nD2 2393536 hits 31 bestc -1 slack 0 prop 2361359 res 0 cost 120->120 best 118 dt 0.208
+D2CALL t 56.72 f 3 nK 121 nS1 17559 nD2 2449702 hits 9 bestc -1 slack 0 prop 2507565 res 0 cost 122->122 best 118 dt 0.258
+D2CALL t 57.35 f 3 nK 122 nS1 17863 nD2 2521383 hits 84 bestc 3 slack 0 prop 2525764 res 2 cost 123->121 best 118 dt 0.348
+D2CALL t 58.99 f 3 nK 120 nS1 17457 nD2 2465756 hits 85 bestc 3 slack 0 prop 2623545 res 1 cost 121->121 best 118 dt 0.234
+D2CALL t 59.76 f 3 nK 120 nS1 17460 nD2 2476112 hits 421 bestc 2 slack 0 prop 2672541 res 2 cost 121->119 best 118 dt 0.215
+BEST 117 t 61.652 dist0 65 maxC 126 accSinceBest 61559 prop 2843895 d2anc 8 d2since 171354 d2sinceT 1.887 ctx swap w=2748479 prune=3
+D2CALL t 64.46 f 3 nK 117 nS1 16645 nD2 2318611 hits 292 bestc 2 slack 0 prop 3080673 res 2 cost 118->117 best 117 dt 0.210
+D2CALL t 65.89 f 3 nK 119 nS1 17331 nD2 2487290 hits 7 bestc -1 slack 0 prop 3184144 res 0 cost 120->120 best 117 dt 0.305
+D2CALL t 67.85 f 3 nK 119 nS1 17248 nD2 2446026 hits 13772 bestc 2 slack 0 prop 3314894 res 2 cost 120->118 best 117 dt 0.270
+BEST 116 t 70.492 dist0 67 maxC 124 accSinceBest 47209 prop 3496617 d2anc 9 d2since 181723 d2sinceT 2.647 ctx swap w=6431204 prune=1
+scored_0101 prog 123 set 123 tri 125 cand 713 crit0 60 | prop/s 53818 U/s 53386 swap/s 3822 up/s 237 clos/s 308451(308450) rebuilds 561 sched 7 fail 0 rb 320468/18242/18242/1113 rbT 23.0 deep 4325/1792/1792 deepT 5.1 f 24429,5985,2286,407,61 back 0 schedT 0.00 -> d2 calls/noX/found/acc/lat/up/drop/rev 213/143/58/58/20/1/37/0 hits 42137 capped 1 kinds 18949,19090,24,3183,891 c-f+4 0,1,15,41,1 d2T 21.6 build 18.5 probe 2.9 scored_0101 123 -> 116
