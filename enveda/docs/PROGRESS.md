@@ -175,3 +175,6 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Limit: drug-like (NP_Score median -1.46, only 15 NP-like) and mass 182-468, so the fork's scorers (trained on enveda-180) will look stronger here than on NPs. Treat bank numbers as an upper bound.
   - Mechanics: BANK_MODE must redirect seven cells that each glob test.parquet.
   - It runs after the board arms (one long GPU session).
+- #9 submitted 05:11 UTC (ref 59475880): casmi26-0527-va-insert-c2 v1, the control. Methane at rank 2 on exactly the molecules #8 changes; pre-insert files are byte-equal to #8's.
+  - S(#8) - S(#9) measures the VA hits.
+  - S(#7) - S(#9) measures the cost of displacing rank 2.
