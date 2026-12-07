@@ -55,3 +55,9 @@ Status at handback (7 Dec ~14:50): INCOMPLETE, no verdict. Only the stock seed-1
 | ccap8 | --ccap 8 | 60 | 0.83 |
 - ccap 2: the walk sits at the cap (+2) 78-86% of proposals; best-level share 1.4-4.9% (stock 0.9-5.4%). Capping the
   height cuts decorrelation without adding best-level time.
+| pfloor002 | --pfloor 0.002 | 75 | 1.04 |
+| z0p1 | --z0 0.1 | 58 | 0.81 |
+- z0 0.1 raises the best-level share 4-8x (Q0 4.3%, Q1 11%, Q2 33%, Q3 39% of proposals) and loses 19%: best-level
+  time is not what pays. Bests come right on arrival at the best level: with the dwell field, ccap8 bests had a median of
+  11 proposals since arriving (quartiles -1..118; -1 = from inside an excursion); z0p1 median 452 although the walk
+  sat there 5-8x longer. A new best is the continuation of a descent, not a plateau find. z0 0.01 dropped from the queue.

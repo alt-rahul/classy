@@ -1,0 +1,40 @@
+/home/user/classy/elf/research/round12/speed/src/tw_rex_new.cpp: In member function 'bool Engine::annealOrder(int)':
+/home/user/classy/elf/research/round12/speed/src/tw_rex_new.cpp:453:9: warning: this 'for' clause does not guard... [-Wmisleading-indentation]
+  453 |         for (int i = 0; i < n; i++) idxOf[sc.seq[i]] = i; for (int s : startSlots) idxOf[s] = -1;
+      |         ^~~
+/home/user/classy/elf/research/round12/speed/src/tw_rex_new.cpp:453:59: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'for'
+  453 |         for (int i = 0; i < n; i++) idxOf[sc.seq[i]] = i; for (int s : startSlots) idxOf[s] = -1;
+      |                                                           ^~~
+/home/user/classy/elf/research/round12/speed/src/tw_rex_new.cpp:454:9: warning: this 'for' clause does not guard... [-Wmisleading-indentation]
+  454 |         for (auto& v : users) v.clear(); for (int x : sc.seq) { users[sc.da[x]].push_back(x); if (sc.db[x] != sc.da[x]) users[sc.db[x]].push_back(x); }
+      |         ^~~
+/home/user/classy/elf/research/round12/speed/src/tw_rex_new.cpp:454:42: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'for'
+  454 |         for (auto& v : users) v.clear(); for (int x : sc.seq) { users[sc.da[x]].push_back(x); if (sc.db[x] != sc.da[x]) users[sc.db[x]].push_back(x); }
+      |                                          ^~~
+/home/user/classy/elf/research/round12/speed/src/tw_rex_new.cpp: In member function 'void Engine::invDK(u64, const Dv&, F)':
+/home/user/classy/elf/research/round12/speed/src/tw_rex_new.cpp:610:17: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  610 |                 if (h0 >> l & 1) f(cv[0][l]); if (h1 >> l & 1) f(cv[1][l]); if (h2 >> l & 1) f(cv[2][l]); if (h3 >> l & 1) f(cv[3][l]); if (h4 >> l & 1) f(cv[4][l]); }
+      |                 ^~
+/home/user/classy/elf/research/round12/speed/src/tw_rex_new.cpp:610:47: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  610 |                 if (h0 >> l & 1) f(cv[0][l]); if (h1 >> l & 1) f(cv[1][l]); if (h2 >> l & 1) f(cv[2][l]); if (h3 >> l & 1) f(cv[3][l]); if (h4 >> l & 1) f(cv[4][l]); }
+      |                                               ^~
+/home/user/classy/elf/research/round12/speed/src/tw_rex_new.cpp: In lambda function:
+/home/user/classy/elf/research/round12/speed/src/tw_rex_new.cpp:702:17: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  702 |                 if (nh > 400) return; nh++;
+      |                 ^~
+/home/user/classy/elf/research/round12/speed/src/tw_rex_new.cpp:702:39: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  702 |                 if (nh > 400) return; nh++;
+      |                                       ^~
+/home/user/classy/elf/research/round12/speed/src/tw_rex_new.cpp:703:17: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  703 |                 if (w1 == X || w2 == X) return; int s1_ = look(w1); if (s1_ >= 0 && !gone[s1_]) return; if (w2) { int s2_ = look(w2); if (s2_ >= 0 && !gone[s2_]) return; }
+      |                 ^~
+/home/user/classy/elf/research/round12/speed/src/tw_rex_new.cpp:703:49: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  703 |                 if (w1 == X || w2 == X) return; int s1_ = look(w1); if (s1_ >= 0 && !gone[s1_]) return; if (w2) { int s2_ = look(w2); if (s2_ >= 0 && !gone[s2_]) return; }
+      |                                                 ^~~
+/home/user/classy/elf/research/round12/speed/src/tw_rex_new.cpp: In member function 'void Engine::probe()':
+/home/user/classy/elf/research/round12/speed/src/tw_rex_new.cpp:800:9: warning: this 'if' clause does not guard... [-Wmisleading-indentation]
+  800 |         if (c <= best) maxNew[0] = max(maxNew[0], n); maxNew[1] = max(maxNew[1], n); }
+      |         ^~
+/home/user/classy/elf/research/round12/speed/src/tw_rex_new.cpp:800:55: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the 'if'
+  800 |         if (c <= best) maxNew[0] = max(maxNew[0], n); maxNew[1] = max(maxNew[1], n); }
+      |                                                       ^~~~~~

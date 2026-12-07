@@ -1,0 +1,30 @@
+== startup cost (VIRT --time 0.01)
+gen/bench_final2.sh: line 3: /usr/bin/time: No such file or directory
+gen/bench_final2.sh: line 3: /usr/bin/time: No such file or directory
+gen/bench_final2.sh: line 3: /usr/bin/time: No such file or directory
+gen/bench_final2.sh: line 3: /usr/bin/time: No such file or directory
+== triwalk prod VIRT --time 3
+0496           ref 1.287s (min 1.211) x1.000 px1.000  new 0.895s (min 0.835) x1.438 px1.432
+  split        ref rb 0.472s x1.000 rest 0.815s x1.000 prod x1.000  new rb 0.326s x1.450 rest 0.569s x1.422 prod x1.445
+0691           ref 1.406s (min 1.382) x1.000 px1.000  new 1.066s (min 0.901) x1.318 px1.372
+  split        ref rb 0.680s x1.000 rest 0.725s x1.000 prod x1.000  new rb 0.486s x1.439 rest 0.581s x1.313 prod x1.418
+0006           ref 1.375s (min 1.298) x1.000 px1.000  new 0.879s (min 0.832) x1.564 px1.560
+  split        ref rb 0.399s x1.000 rest 0.976s x1.000 prod x1.000  new rb 0.275s x1.435 rest 0.604s x1.640 prod x1.463
+0012           ref 3.285s (min 3.175) x1.000 px1.000  new 2.160s (min 1.981) x1.521 px1.588
+  split        ref rb 1.803s x1.000 rest 1.482s x1.000 prod x1.000  new rb 1.243s x1.521 rest 0.917s x1.679 prod x1.543
+0592           ref 3.701s (min 3.401) x1.000 px1.000  new 2.943s (min 2.477) x1.258 px1.249
+  split        ref rb 2.286s x1.000 rest 1.415s x1.000 prod x1.000  new rb 1.867s x1.218 rest 1.076s x1.332 prod x1.233
+0331           ref 5.408s (min 5.262) x1.000 px1.000  new 3.586s (min 3.220) x1.508 px1.571
+  split        ref rb 3.478s x1.000 rest 1.929s x1.000 prod x1.000  new rb 2.337s x1.547 rest 1.250s x1.575 prod x1.551
+TOTAL          ref 16.462s x1.000  new 11.529s x1.428
+GEOMEAN paired ref x1.000  new x1.456
+GEOMEAN split  ref rb x1.000 rest x1.000 prod x1.000  new rb x1.431 rest x1.486 prod x1.438
+== real clock --time 5
+0496   prop/s ref   93843 new  128305 x1.423 | rebuild moves/s ref   6634 new   9091 x1.432
+0691   prop/s ref   85086 new  121387 x1.556 | rebuild moves/s ref   6071 new   8672 x1.563
+0006   prop/s ref   91366 new  144577 x1.525 | rebuild moves/s ref   6311 new   9990 x1.531
+0012   prop/s ref   38999 new   63441 x1.652 | rebuild moves/s ref   2954 new   4798 x1.653
+0592   prop/s ref   35319 new   49308 x1.396 | rebuild moves/s ref   2549 new   3570 x1.401
+0331   prop/s ref   24493 new   37081 x1.532 | rebuild moves/s ref   1785 new   2715 x1.538
+GEOMEAN prop/s x1.512  rebuild moves/s x1.517
+BENCH2DONE

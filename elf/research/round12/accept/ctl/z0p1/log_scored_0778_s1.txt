@@ -1,0 +1,12 @@
+BEST 127 t 17.7368 dist0 82 maxC 148 accSinceBest 89920 pUp 0.00672131 from 0 exH 0 exLen 0 distB 82 dwell 1026 ctx swap w=3824 prune=1
+BEST 126 t 19.5252 dist0 81 maxC 137 accSinceBest 10310 pUp 0.0060215 from 0 exH 0 exLen 0 distB 25 dwell 82 ctx rb f=2 g=1 add=1 rem=2 prune=0 deep=0 X=297758412336 new: 5628
+BEST 125 t 22.7513 dist0 83 maxC 136 accSinceBest 17109 pUp 0.00493809 from 0 exH 0 exLen 0 distB 48 dwell 1433 ctx swap w=503992 prune=1
+BEST 124 t 22.9258 dist0 80 maxC 130 accSinceBest 904 pUp 0.00488603 from 0 exH 0 exLen 0 distB 23 dwell 360 ctx rb f=3 g=2 add=2 rem=3 prune=0 deep=0 X=942302 new: 938000 938494
+BEST 123 t 32.4599 dist0 80 maxC 132 accSinceBest 44435 pUp 0.00271848 from 0 exH 0 exLen 0 distB 39 dwell 464 ctx swap w=379 prune=1
+BEST 122 t 36.8283 dist0 78 maxC 132 accSinceBest 16862 pUp 0.0020786 from 0 exH 0 exLen 0 distB 34 dwell 1356 ctx rb f=5 g=4 add=4 rem=5 prune=0 deep=1 X=397064213000 new: 7505 52906624 120 397064213120
+scored_0778 prog 128 set 128 tri 145 cand 933 crit0 62 | prop/s 62545 U/s 61964 swap/s 3774 up/s 268 clos/s 341653(341653) rebuilds 590 sched 6 fail 0 rb 271764/13843/13843/1038 rbT 26.4 deep 5098/2328/2328 deepT 7.4 f 19527,8335,1737,228,45 back 0 schedT 0.00 -> scored_0778 128 -> 122 | prop 3752849 acc 256433 up 16138 restarts 0 rets 0 tabu 0 cpu 60.00
+STATQ 0 props 782693 ups 9379 excess: 0:769 1:7581 2:26265 3:64003 4:97779 5:107026 6:124805 7:112340 8:94693 9:65033 10:40817 11:19315 12:9311 13:6343 14:3476 15:1651 16:603 17:486 18:132 19:220 20:45
+STATQ 1 props 1013521 ups 4585 excess: 0:71937 1:131478 2:292980 3:247219 4:151144 5:71236 6:29343 7:12255 8:4050 9:1276 10:294 11:53 12:90 13:44 14:55 15:61 16:6
+STATQ 2 props 941689 ups 1602 excess: 0:151461 1:175343 2:295094 3:183331 4:87128 5:35588 6:10215 7:2475 8:1036 9:18
+STATQ 3 props 1014946 ups 572 excess: 0:246501 1:273521 2:358861 3:112740 4:21390 5:1736 6:197
+STATEX ret: 1:118/207 2:50/1124 3:25/3345 4:31/6887 5:27/7552 6:7/14027 7:8/67553 8:4/129143 9:1/54515 10:2/82762 16:2/111500 20:1/701703 prod: open: 5:1

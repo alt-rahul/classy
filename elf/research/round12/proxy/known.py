@@ -12,7 +12,11 @@ def per_puzzle(d, sd):
     return out
 def known(extra=None):
     """variant -> list of {pid: gain} runs (complete runs only: 12 puzzles)"""
-    src = dict(SRC); src.update(extra or {}); res = {}
+    src = dict(SRC)
+    for d in glob.glob(R + 'round12/accept/ctl/*'):   # every finished accept-agent variant (seed 1)
+        v = d.rstrip('/').split('/')[-1]
+        if v not in src: src[v] = [d + ':1']
+    src.update(extra or {}); res = {}
     for v, L in src.items():
         runs = []
         for s in L:

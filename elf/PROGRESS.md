@@ -269,6 +269,17 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   quota 17.3 h used + 11.9 h reserved of 30 h until 12 Dec 00:00 UTC. The GPU agent may push elf-g01 only if a
   slot is free and free quota after reservations >= session + 0.5 h (never eat casmi's time); retries stop after
   2 h. Fallback: a self-contained Colab test package in research/round12/gpu/colab/ for the user to run on Colab Pro.
+- Round 12 speed verdict (Opus, `research/round12/speed/NOTES.md`): PASS, ~1.5x (geomean x1.46-1.55 over 6 puzzles
+  by method and machine load; identical-work VIRT clock x1.50; twspare x1.43, tw_rex x1.52), outputs byte-identical in
+  214 runs (stdout, stderr, --verbose counters, rng state, final and best set hashes; CHECKFAST build checks the new
+  shortcut against the full test on every call; -march native / x86-64-v3 / v2 / x86-64). Changes: cached failure
+  certificates for tryRemove with per-slot change clocks (answer 91-95% of calls), faster S1(K) build (branch-free
+  rows, 8-slot SIMD membership table, prefetch), partial radix sort in the deep step, vectorised K-inverse candidates,
+  and a 4 MB per-puzzle leak fix (~Engine frees S1). My spot check with new seeds (7, 8) on scored_0001 / 0331: 4 of 4
+  identical. Applied (7 Dec ~17:05 UTC) to `kaggle/engines/tri/{triwalk,twspare,tw_rex_fast}.cpp` (old sources in the
+  scratchpad, engines_before_speed/); builds with -march=x86-64-v3 checked. Every fleet engine (tw_anneal, tw_anneal_s,
+  tw_live, build_tw, tw_spare(L), tw_rex) gets it with the next dataset version. Not adopted: PGO (+4%, needs a
+  profile step). Worth ~1.1-1.2x in gain by the think agent's CPU^0.24 law, more on puzzles that are run-limited.
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.

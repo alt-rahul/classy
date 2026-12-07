@@ -1,0 +1,6 @@
+scored_0071 prog 113 set 113 tri 116 cand 583 crit0 45 | prop/s 114289 U/s 113520 swap/s 7082 up/s 74 clos/s 491733(491733) rebuilds 158 sched 1 fail 0 rb 507212/10862/10862/343 rbT 20.6 deep 3015/854/854 deepT 4.0 f 28012,7178,514,0,0 back 0 schedT 0.00 -> scored_0071 113 -> 113 | prop 6857641 acc 440319 up 4475 restarts 0 rets 11 tabu 0 cpu 60.00
+STATQ 0 props 1706953 ups 834 excess: 0:894 1:1706059
+STATQ 1 props 1655827 ups 1227 excess: 0:1324 1:1654503
+STATQ 2 props 1721803 ups 1360 excess: 0:1457 1:1720346
+STATQ 3 props 1773058 ups 1054 excess: 0:1120 1:1771938
+STATEX ret: 1:4462/1168 prod: open: 1:12

@@ -1,0 +1,49 @@
+== triwalk prod
+0496           ref 0.426s (min 0.418) x1.000 px1.000  new 0.313s (min 0.268) x1.361 px1.422
+  split        ref rb 0.155s x1.000 rest 0.270s x1.000 prod x1.000  new rb 0.116s x1.412 rest 0.197s x1.408 prod x1.411
+0691           ref 0.495s (min 0.435) x1.000 px1.000  new 0.352s (min 0.287) x1.408 px1.629
+  split        ref rb 0.234s x1.000 rest 0.261s x1.000 prod x1.000  new rb 0.152s x1.792 rest 0.200s x1.504 prod x1.742
+0006           ref 0.488s (min 0.422) x1.000 px1.000  new 0.290s (min 0.274) x1.684 px1.508
+  split        ref rb 0.157s x1.000 rest 0.330s x1.000 prod x1.000  new rb 0.097s x1.406 rest 0.193s x1.558 prod x1.427
+0012           ref 1.000s (min 0.945) x1.000 px1.000  new 0.639s (min 0.545) x1.566 px1.513
+  split        ref rb 0.541s x1.000 rest 0.460s x1.000 prod x1.000  new rb 0.360s x1.434 rest 0.278s x1.623 prod x1.459
+0592           ref 1.204s (min 1.117) x1.000 px1.000  new 0.828s (min 0.785) x1.454 px1.455
+  split        ref rb 0.746s x1.000 rest 0.458s x1.000 prod x1.000  new rb 0.516s x1.445 rest 0.311s x1.472 prod x1.449
+0331           ref 1.606s (min 1.530) x1.000 px1.000  new 1.095s (min 1.043) x1.467 px1.467
+  split        ref rb 1.083s x1.000 rest 0.524s x1.000 prod x1.000  new rb 0.735s x1.475 rest 0.360s x1.453 prod x1.471
+TOTAL          ref 5.219s x1.000  new 3.516s x1.484
+GEOMEAN paired ref x1.000  new x1.498
+GEOMEAN split  ref rb x1.000 rest x1.000 prod x1.000  new rb x1.488 rest x1.501 prod x1.489
+== twspare sp40
+0496           ref 1.042s (min 0.996) x1.000 px1.000  new 0.714s (min 0.695) x1.460 px1.433
+  split        ref rb 0.303s x1.000 rest 0.739s x1.000 prod x1.000  new rb 0.195s x1.517 rest 0.519s x1.404 prod x1.499
+0691           ref 1.239s (min 1.190) x1.000 px1.000  new 0.968s (min 0.916) x1.280 px1.280
+  split        ref rb 0.388s x1.000 rest 0.851s x1.000 prod x1.000  new rb 0.274s x1.399 rest 0.695s x1.232 prod x1.371
+0006           ref 1.075s (min 0.995) x1.000 px1.000  new 0.801s (min 0.794) x1.343 px1.343
+  split        ref rb 0.227s x1.000 rest 0.849s x1.000 prod x1.000  new rb 0.162s x1.395 rest 0.638s x1.330 prod x1.385
+0012           ref 1.796s (min 1.760) x1.000 px1.000  new 1.234s (min 1.187) x1.455 px1.455
+  split        ref rb 0.650s x1.000 rest 1.146s x1.000 prod x1.000  new rb 0.469s x1.387 rest 0.766s x1.497 prod x1.403
+0592           ref 1.887s (min 1.562) x1.000 px1.000  new 1.160s (min 1.122) x1.627 px1.545
+  split        ref rb 0.934s x1.000 rest 0.953s x1.000 prod x1.000  new rb 0.594s x1.473 rest 0.566s x1.622 prod x1.494
+0331           ref 2.120s (min 1.986) x1.000 px1.000  new 1.433s (min 1.360) x1.479 px1.559
+  split        ref rb 1.220s x1.000 rest 0.901s x1.000 prod x1.000  new rb 0.814s x1.621 rest 0.620s x1.481 prod x1.598
+TOTAL          ref 9.160s x1.000  new 6.311s x1.451
+GEOMEAN paired ref x1.000  new x1.432
+GEOMEAN split  ref rb x1.000 rest x1.000 prod x1.000  new rb x1.463 rest x1.422 prod x1.456
+== tw_rex
+0496           ref 0.417s (min 0.412) x1.000 px1.000  new 0.313s (min 0.307) x1.331 px1.331
+  split        ref rb 0.152s x1.000 rest 0.264s x1.000 prod x1.000  new rb 0.114s x1.334 rest 0.199s x1.327 prod x1.333
+0691           ref 0.513s (min 0.431) x1.000 px1.000  new 0.357s (min 0.295) x1.438 px1.459
+  split        ref rb 0.229s x1.000 rest 0.283s x1.000 prod x1.000  new rb 0.146s x1.576 rest 0.211s x1.359 prod x1.539
+0006           ref 0.575s (min 0.475) x1.000 px1.000  new 0.298s (min 0.291) x1.929 px1.929
+  split        ref rb 0.203s x1.000 rest 0.372s x1.000 prod x1.000  new rb 0.110s x1.853 rest 0.189s x1.972 prod x1.870
+0012           ref 1.021s (min 0.995) x1.000 px1.000  new 0.674s (min 0.643) x1.516 px1.516
+  split        ref rb 0.562s x1.000 rest 0.459s x1.000 prod x1.000  new rb 0.388s x1.448 rest 0.286s x1.598 prod x1.469
+0592           ref 1.369s (min 1.300) x1.000 px1.000  new 0.945s (min 0.811) x1.449 px1.412
+  split        ref rb 0.833s x1.000 rest 0.537s x1.000 prod x1.000  new rb 0.583s x1.404 rest 0.362s x1.424 prod x1.407
+0331           ref 2.039s (min 1.841) x1.000 px1.000  new 1.197s (min 1.154) x1.704 px1.538
+  split        ref rb 1.328s x1.000 rest 0.711s x1.000 prod x1.000  new rb 0.761s x1.576 rest 0.436s x1.471 prod x1.560
+TOTAL          ref 5.934s x1.000  new 3.783s x1.568
+GEOMEAN paired ref x1.000  new x1.520
+GEOMEAN split  ref rb x1.000 rest x1.000 prod x1.000  new rb x1.523 rest x1.511 prod x1.521
+BENCHDONE

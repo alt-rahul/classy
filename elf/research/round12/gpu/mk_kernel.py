@@ -26,6 +26,14 @@ PLANS = {
         {'name': 'front', 'build': 'auto', 'args': ['--chains', '0', '--slice', '5', '--runsecs', '150'], 'secs': 600, 'until': 1560, 'skip_after': 1300, 'one_batch': 1,
          'variants': [{'input': 'front24a.txt'}, {'input': 'front24b.txt'}]},
     ],
+    # session 2 (<= 75 min): frontier yield, GPU vs stock triwalk on 2 CPU cores of the same session, same 48 puzzles
+    # (set the build / defs to the winner of g01's throughput scan before pushing)
+    'g02': [
+        {'kind': 'cpu', 'name': 'cpu', 'runs': [], 'all_of': ['front24a.txt', 'front24b.txt'], 'secs': 150, 'workers': 2, 'args': STOCK},
+        {'name': 'check', 'build': 'b0', 'defs': ['-DWPB=4', '-DMINB=4'], 'input': 'front24a.txt', 'args': ['--chains', '128', '--check', '32', '--slice', '2'], 'secs': 20, 'gpus': 1},
+        {'name': 'front', 'build': 'b0', 'args': ['--chains', '0', '--slice', '5', '--runsecs', '150'], 'secs': 3600, 'until': 4200, 'one_batch': 1,
+         'variants': [{'input': 'front24a.txt'}, {'input': 'front24b.txt'}]},
+    ],
     # local test of the whole kernel script (no GPU): host emulation of the chains
     'local': [
         {'kind': 'cpu', 'name': 'cpu', 'runs': [('pad.txt', 'scored_0071', 3)], 'all_of': ['pad.txt'], 'secs': 2, 'workers': 2, 'args': STOCK},

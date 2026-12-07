@@ -14,7 +14,7 @@
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 SRC=${SRC:-$HERE}
-TRI=${TRI:-$HERE/../../../kaggle/engines/tri}
+TRI=${TRI:-$([ -f $HERE/triwalk.cpp ] && echo $HERE || echo $HERE/../../../kaggle/engines/tri)}
 BLD=${BLD:-$PWD/build}
 WPB=${WPB:-4}; MINB=${MINB:-4}
 INPUT=$1; shift
