@@ -4989,7 +4989,8 @@
     "scored_0715"
    ],
    "accelerator": "tpu",
-   "text_kb": 454
+   "text_kb": 454,
+   "overdue_logged": true
   },
   "elf-probe-tpu": {
    "state": "push_failed",

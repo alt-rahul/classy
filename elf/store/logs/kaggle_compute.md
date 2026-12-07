@@ -675,3 +675,4 @@ Site tpu:
 
 - 2026-12-07 13:37:11 UTC launched elf-c01 v8 [tasks]: 436 tasks on 355 puzzles + 87 lineages, budget 11.00 h, 1 fresh; arms {"tw_anneal@conv_pure": 36, "tw_anneal_s@conv_mul": 94, "tw_anneal_s@conv_pure": 135, "tw_anneal_s@fresh": 1, "tw_anneal_s@lin": 70, "tw_rex@conv_mul": 13, "tw_rex@conv_pure": 13, "tw_rex@lin": 11, "tw_spare@conv_pure": 56, "tw_spare@fresh": 1, "tw_spare@lin": 6} (250 KB)
 - 2026-12-07 13:37:14 UTC launched elf-c02 v5 [tasks]: 91 tasks on 44 puzzles + 47 lineages, budget 11.00 h, 0 fresh; arms {"tw_anneal@conv_pure": 7, "tw_anneal_s@conv_pure": 16, "tw_anneal_s@lin": 42, "tw_rex@conv_pure": 3, "tw_rex@lin": 5, "tw_spare@conv_pure": 18} (99 KB)
+- 2026-12-07 14:02:18 UTC elf-t01 is 11.9 h past push and still queued

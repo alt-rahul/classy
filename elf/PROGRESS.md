@@ -7,7 +7,7 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
 
 | Item | Value |
 |---|---|
-| Store (`store/best.json`, 1,000 validated programs) | **125,081** (= the public frontier; goodpjw's notebook shows LB 125,081) |
+| Store (`store/best.json`, 1,000 validated programs) | **125,057** on 7 Dec 13:50 UTC (= the public frontier) |
 | Best Kaggle submission | **125,057** (2026-12-07 13:50 UTC, ref 59495773; rank ~349 of 4,856, bronze; silver line 125,046, bronze line 125,058). Previous: 133,862 (20 Nov). |
 | Leaderboard (7 Dec 02:05) | #1 122,585 (Smart Santa), #10 123,642 (Grinch's Ultimatum), #20 123,999 |
 | Gap to #10 | ~1,440 (was ~1,850 on 28 Nov). #10 moved ~-177/day over 28 Nov - 7 Dec, the public frontier ~-223/day. |
@@ -212,6 +212,23 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   research stops unless new outside evidence appears. Remaining time goes to: hourly public merge, fleet compute on
   pure structured puzzles, TPU sessions when capacity allows, first passes on freshly changed random-like puzzles in
   the last ~10 days, and resubmitting the merged store (subject to the user's submission rule).
+- User direction (7 Dec ~14:10 UTC): the goal stays gold or top 10; speed up massively, use all resources, many agents
+  in parallel, scale up anything that shows potential, pivot from what does not.
+- Round 12 started (7 Dec ~14:15 UTC), seven agents in parallel, shared brief `research/round12/BRIEF.md`; local
+  fleet paused (`kaggle/STOP_LOCAL`) so research gets the 4 local cores (Kaggle c01/c02 keep running the fleet):
+  - `lineage/` (Opus): lineage factory - generate our own distant equal-length programs and walk them vs walking the
+    frontier at equal CPU (24 pure puzzles); PASS at >= 2x with >= 6 events.
+  - `speed/` (Opus): triwalk hot-path rewrite, byte-identical search; PASS at >= 1.5x throughput.
+  - `learn/` (Fable): learned proposal distribution for the swap move; offline lift >= 2x, then >= 1.4x on the
+    20 Nov control.
+  - `accept/` (Opus): acceptance-rule sweep (late acceptance, record-to-record, cost caps, restarts, tabu); PASS at
+    >= 1.3x over three seeds and not worse on frontier programs.
+  - `regwall/` (Opus): strong 48-register scheduler + equal-length basin hopping to land public shorter-but-unfit
+    sets (scored_0450 258@50, scored_0470 239@49, others).
+  - `alloc/` (Fable): predictor of which puzzles improve next (time-split on public history); PASS at top-10% lift
+    >= 3x, then steer the fleet with it.
+  - `think/` (Fable): first-principles analysis of how top teams can be 2,000+ ahead; up to five concrete proposals
+    with kill tests.
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.
