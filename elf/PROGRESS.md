@@ -123,6 +123,19 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
     over the public each run. Next: credit fleet arms with retained lead instead of merged gain.
   - Not done yet: tagging tasks by pass number to measure our own yield decay (first 3-5 TPU sessions); budget_s
     6,900 if v2 is cut at ~2 h again.
+- Engine speed-up shipped (7 Dec ~05:30 UTC, commit ef7b6ae): `kaggle/engines/tri/triwalk.cpp` / `twspare.cpp` now do
+  identical work ~2x faster (median x2.02 / x2.15, cells x1.82-2.43). Speed-ups taken from johntaylorai's
+  `triwalk2.cpp` (CC0; sparse bloom reset, single-hash S1 puts, reused buffers, flat `users` lists; its new search moves
+  not used) plus ours (order-free tryRemove check with the original rerun on success, division-free divisibility,
+  prefetched S1 and pair tables, monotone pointer in the deep step). Equivalence: the port agent's VIRT matrix 60/60,
+  a checking build 60/60, static and 3x-length runs 15/15; my independent re-check on other puzzles and seeds 48/48
+  byte-identical plus a 60-bit run with 11 schedule failures identical. The static fallbacks in
+  `kaggle/engines/static/` are still the 27 Nov builds (used only if compiling fails on Kaggle).
+- Register wall (`research/round9/regwall/NOTES.md`): none of the three shorter sets fits 48 registers (0774 and
+  0470 need 49 at best, 0450 needs 50; an equal-length exchange walk stalls at 49 with overflow on 4 steps; CP-SAT
+  proves small windows infeasible, larger ones time out). The bottleneck is exactly one register: freeing any one of
+  ~20-30 long-lived values would fit. Store unchanged. Reusable tool: `fit48.py PID --prog|--steps|--values FILE
+  [--offer --tag regwall:<src>]`, `walk.py ... --chains --offer`.
 
 ## 2. How to resume
 

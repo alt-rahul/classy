@@ -13,3 +13,5 @@
   t 121.5 best 262 cost-by-ladder 264 262 264 265 269 264 rep 0 5 3 2 4 1
   t 130.9 best 262 cost-by-ladder 264 265 265 266 269 269 rep 5 4 2 1 0 3
   t 142.0 best 262 cost-by-ladder 263 264 264 267 267 269 rep 4 1 0 5 3 2
+scored_0638 prog 262 set 262 tri 290 cand 1884 crit0 179 | prop/s 9429 U/s 9422 swap/s 530 up/s 75 clos/s 84058(84058) rebuilds 107 sched 100 fail 99 rb 102894/2176/2176/271 rbT 59.8 deep 5167/802/802 deepT 16.2 f 9211,6610,2976,1777,173 back 22 schedT 7.08
+  rex R 6 xevery 4000 rounds 68 it/s 10973 crossings 19 recfail 77 | pUp 0.00030 0.00082 0.00252 0.00619 0.01514 0.03000 | acc 0.74 0.68 0.82 0.65 0.44 | mean cost-best 1.5 1.9 2.3 2.7 4.4 6.7 | end 262 264 263 264 265 265 | explore 35 42 of 262 | records -> scored_0638 262 -> 262
