@@ -1,0 +1,279 @@
+{
+ "world": "c3h",
+ "n_molecules_truth_top10": 1144,
+ "rows": 10804,
+ "rows_with_anchor_spectrum": 0.48185857089966677,
+ "truth_rows_with_anchor_spectrum": 0.7240484429065744,
+ "rank1_rows_with_anchor": 0.7395104895104895,
+ "molecules_with_any_anchor": 0.8933566433566433,
+ "joint_top1": 0.28,
+ "k5:joint+site": {
+  "top1": 0.2809,
+  "delta": 0.0009,
+  "ci95": [
+   -0.0012,
+   0.0031
+  ],
+  "gained": 8,
+  "lost": 5,
+  "w": {
+   "score": 1.207,
+   "site": 1.748
+  },
+  "w_fold_sd": {
+   "score": 0.034,
+   "site": 0.127
+  }
+ },
+ "k5:joint+site_rel": {
+  "top1": 0.2797,
+  "delta": -0.0003,
+  "ci95": [
+   -0.0015,
+   0.0006
+  ],
+  "gained": 1,
+  "lost": 2,
+  "w": {
+   "score": 1.236,
+   "site_rel": -2.606
+  },
+  "w_fold_sd": {
+   "score": 0.035,
+   "site_rel": 3.695
+  }
+ },
+ "k5:joint+has": {
+  "top1": 0.2797,
+  "delta": -0.0003,
+  "ci95": [
+   -0.0018,
+   0.0009
+  ],
+  "gained": 2,
+  "lost": 3,
+  "w": {
+   "score": 1.226,
+   "has": 0.119
+  },
+  "w_fold_sd": {
+   "score": 0.034,
+   "has": 0.033
+  }
+ },
+ "k5:joint+seedsim": {
+  "top1": 0.2834,
+  "delta": 0.0034,
+  "ci95": [
+   -0.0003,
+   0.0074
+  ],
+  "gained": 24,
+  "lost": 13,
+  "w": {
+   "score": 1.182,
+   "has": -0.957,
+   "qx": 1.928,
+   "mx": 0.901
+  },
+  "w_fold_sd": {
+   "score": 0.032,
+   "has": 0.141,
+   "qx": 0.179,
+   "mx": 0.213
+  }
+ },
+ "k5:joint+site4": {
+  "top1": 0.2803,
+  "delta": 0.0003,
+  "ci95": [
+   -0.0022,
+   0.0028
+  ],
+  "gained": 8,
+  "lost": 7,
+  "w": {
+   "score": 1.215,
+   "has": -0.041,
+   "c_sh": 3.702,
+   "c_un": 1.031,
+   "site_rel": -4.545
+  },
+  "w_fold_sd": {
+   "score": 0.035,
+   "has": 0.049,
+   "c_sh": 0.191,
+   "c_un": 0.255,
+   "site_rel": 3.198
+  }
+ },
+ "k5:joint+all": {
+  "top1": 0.2843,
+  "delta": 0.0043,
+  "ci95": [
+   0.0006,
+   0.0083
+  ],
+  "gained": 29,
+  "lost": 15,
+  "w": {
+   "score": 1.198,
+   "has": 2.083,
+   "ln_anchor": -0.084,
+   "qx": 1.937,
+   "mx": 0.714,
+   "c_sh": 2.356,
+   "c_un": 0.576,
+   "site_rel": -3.719,
+   "tmax": -4.452
+  },
+  "w_fold_sd": {
+   "score": 0.034,
+   "has": 0.236,
+   "ln_anchor": 0.095,
+   "qx": 0.154,
+   "mx": 0.273,
+   "c_sh": 0.218,
+   "c_un": 0.28,
+   "site_rel": 3.175,
+   "tmax": 0.244
+  }
+ },
+ "k10:joint+site": {
+  "top1": 0.2809,
+  "delta": 0.0009,
+  "ci95": [
+   -0.0012,
+   0.0031
+  ],
+  "gained": 8,
+  "lost": 5,
+  "w": {
+   "score": 1.221,
+   "site": 1.651
+  },
+  "w_fold_sd": {
+   "score": 0.026,
+   "site": 0.24
+  }
+ },
+ "k10:joint+site_rel": {
+  "top1": 0.2797,
+  "delta": -0.0003,
+  "ci95": [
+   -0.0015,
+   0.0006
+  ],
+  "gained": 1,
+  "lost": 2,
+  "w": {
+   "score": 1.246,
+   "site_rel": -2.368
+  },
+  "w_fold_sd": {
+   "score": 0.024,
+   "site_rel": 3.438
+  }
+ },
+ "k10:joint+has": {
+  "top1": 0.2797,
+  "delta": -0.0003,
+  "ci95": [
+   -0.0018,
+   0.0012
+  ],
+  "gained": 3,
+  "lost": 4,
+  "w": {
+   "score": 1.233,
+   "has": 0.179
+  },
+  "w_fold_sd": {
+   "score": 0.023,
+   "has": 0.05
+  }
+ },
+ "k10:joint+seedsim": {
+  "top1": 0.2831,
+  "delta": 0.0031,
+  "ci95": [
+   -0.0006,
+   0.0068
+  ],
+  "gained": 25,
+  "lost": 15,
+  "w": {
+   "score": 1.19,
+   "has": -0.906,
+   "qx": 1.879,
+   "mx": 1.115
+  },
+  "w_fold_sd": {
+   "score": 0.026,
+   "has": 0.155,
+   "qx": 0.16,
+   "mx": 0.219
+  }
+ },
+ "k10:joint+site4": {
+  "top1": 0.2806,
+  "delta": 0.0006,
+  "ci95": [
+   -0.0015,
+   0.0031
+  ],
+  "gained": 9,
+  "lost": 7,
+  "w": {
+   "score": 1.222,
+   "has": 0.041,
+   "c_sh": 3.331,
+   "c_un": 0.92,
+   "site_rel": -4.102
+  },
+  "w_fold_sd": {
+   "score": 0.025,
+   "has": 0.069,
+   "c_sh": 0.136,
+   "c_un": 0.306,
+   "site_rel": 3.117
+  }
+ },
+ "k10:joint+all": {
+  "top1": 0.2849,
+  "delta": 0.0049,
+  "ci95": [
+   0.0009,
+   0.0089
+  ],
+  "gained": 31,
+  "lost": 15,
+  "w": {
+   "score": 1.217,
+   "has": 2.469,
+   "ln_anchor": -0.195,
+   "qx": 1.901,
+   "mx": 1.016,
+   "c_sh": 1.837,
+   "c_un": 0.251,
+   "site_rel": -3.068,
+   "tmax": -4.794
+  },
+  "w_fold_sd": {
+   "score": 0.028,
+   "has": 0.278,
+   "ln_anchor": 0.056,
+   "qx": 0.152,
+   "mx": 0.226,
+   "c_sh": 0.207,
+   "c_un": 0.283,
+   "site_rel": 2.973,
+   "tmax": 0.281
+  }
+ },
+ "sibling_groups": {
+  "n": 224,
+  "site_top1": 0.4535,
+  "random_top1": 0.4358
+ }
+}

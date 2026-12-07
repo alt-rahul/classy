@@ -683,7 +683,7 @@ try:
     import numpy as np
     import pandas as pd
     import torch
-    torch.set_num_threads(max(1, os.cpu_count() or 1))
+    torch.set_num_threads(max(1, int(os.environ.get('VA_JOINT_THREADS', '2'))))   # more threads thrash a busy CPU
     from casmi.va_score import VAScorer
     rows = pd.read_parquet(os.path.join(rd, 'rows.parquet'))
     spec = pd.read_parquet(os.path.join(rd, 'spectra.parquet'))
@@ -780,6 +780,7 @@ def _va_joint(wins, comp, st, t_sess):
         for k in ('PYTHONPATH', 'PYTHONHOME', 'PYTHONSTARTUP'):
             env.pop(k, None)
         env.update({'PYTHONPATH': code, 'CASMI_ROOT': rd, 'CASMI_CONFIGS': _va_os.path.dirname(conf),
+                    'OMP_NUM_THREADS': '2', 'MKL_NUM_THREADS': '2', 'VA_JOINT_THREADS': '2',
                     'NUMBA_CACHE_DIR': _va_os.path.join(rd, 'numba'), 'PYTHONHASHSEED': '0',
                     'PYTHONUNBUFFERED': '1', 'PYTHONNOUSERSITE': '1'})
         probe = [_sys.executable, '-c', 'import rdkit, torch, yaml, casmi.va_score; print(rdkit.__version__, torch.__version__)']
@@ -1185,7 +1186,8 @@ def push(a: argparse.Namespace) -> int:
         if ref not in datasets:
             datasets.append(ref)
     # Kaggle derives a new kernel's slug from its title: "CASMI26 0527 VA insert r3" -> casmi26-0527-va-insert-r3
-    title = TITLE + a.slug[len(SLUG):].replace("-", " ") if a.slug.startswith(SLUG) else a.slug
+    pre = "casmi26-0527-va-"
+    title = "CASMI26 0527 VA " + a.slug[len(pre):].replace("-", " ") if a.slug.startswith(pre) else a.slug
     body = {"slug": f"{own}/{a.slug}", "newTitle": title, "text": json.dumps(nb), "language": "python",
             "kernelType": "notebook", "isPrivate": True, "enableGpu": True, "enableTpu": False,
             "enableInternet": False, "datasetDataSources": datasets,
