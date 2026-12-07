@@ -735,6 +735,71 @@ def stage_e4(a: argparse.Namespace) -> int:
 
 
 # ======================================================================================
+# E5 (reach extension): n_seeds >= 1 windows from the full tier (casmi-db-va)
+# ======================================================================================
+
+FULL_DIR = OUT / "full"
+E5_WIN = (-4.0, 8.0)
+E5_COLS = ["ik14", "smiles", "mono_mass", "seed_id", "rule", "n_seeds", "n_pairs"]
+
+
+def _e5_bounds(q: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    lo_ppm, hi_ppm = E5_WIN       # ppm = (q - mono) / mono x 1e6 in [lo, hi]
+    return q / (1 + hi_ppm * 1e-6), q / (1 + lo_ppm * 1e-6)
+
+
+def stage_full_windows(a: argparse.Namespace) -> int:
+    """Stream the full tier's shards (kernel output casmi-va-build-merge/va, one shard on disk
+    at a time) and keep the rows within -4..+8 ppm of each C3h molecule's simulated query mass;
+    count the rows in the windows of the visible test's 400 molecules (cost estimate)."""
+    import pyarrow.parquet as pq
+
+    import kaggle_common as kc
+    import kaggle_job as kj
+    from casmi.io import mass_tables, read_test
+
+    log = _log()
+    FULL_DIR.mkdir(parents=True, exist_ok=True)
+    m = pd.read_parquet(OUT / "molecules.parquet")
+    qm = m["q_sim"].to_numpy(np.float64)
+    lo, hi = _e5_bounds(qm)
+    tm = mass_tables(read_test(), Config())[0]
+    tq = tm["M"].to_numpy(np.float64)
+    tlo, thi = _e5_bounds(tq)
+    files, _ = kj.list_output(kc.owner(), "casmi-va-build-merge")
+    shards = sorted((f for f in files if (f.get("fileName") or "").startswith("va/mass_")), key=lambda f: f["fileName"])
+    tmp = FULL_DIR / "_shard.parquet"
+    parts, tcount, t0, nbytes = [], np.zeros(len(tq), np.int64), time.time(), 0
+    for k, f in enumerate(shards):
+        b = int(Path(f["fileName"]).stem.split("_")[1])
+        sel = np.flatnonzero((hi >= b) & (lo < b + 10))
+        tsel = np.flatnonzero((thi >= b) & (tlo < b + 10))
+        if not len(sel) and not len(tsel):
+            continue
+        nbytes += kj._download(f["url"], tmp, None)
+        t = pq.read_table(tmp, columns=E5_COLS).to_pandas()
+        mass = t["mono_mass"].to_numpy()
+        for i in sel:
+            i0, i1 = np.searchsorted(mass, lo[i], "left"), np.searchsorted(mass, hi[i], "right")
+            if i1 > i0:
+                parts.append(t.iloc[i0:i1].assign(molecule_id=str(m["molecule_id"].iloc[i])))
+        for i in tsel:
+            tcount[i] += np.searchsorted(mass, thi[i], "right") - np.searchsorted(mass, tlo[i], "left")
+        tmp.unlink()
+        if k % 10 == 0:
+            log.info("shard %s: %d parts, %.0f MB downloaded, %.0f s", f["fileName"], len(parts), nbytes / 1e6,
+                     time.time() - t0)
+    W = pd.concat(parts, ignore_index=True)
+    W["ppm"] = (W["molecule_id"].map(dict(zip(m["molecule_id"], m["q_sim"]))) - W["mono_mass"]) / W["mono_mass"] * 1e6
+    W.to_parquet(FULL_DIR / "rows.parquet", index=False)
+    pd.DataFrame({"molecule_id": tm["molecule_id"], "M": tq, "n_rows": tcount}).to_parquet(
+        FULL_DIR / "test_window_rows.parquet", index=False)
+    log.info("full windows: %d rows for %d molecules, test windows %d rows; %.0f MB downloaded in %.0f s",
+             len(W), W["molecule_id"].nunique(), int(tcount.sum()), nbytes / 1e6, time.time() - t0)
+    return 0
+
+
+# ======================================================================================
 # export: configs/va_score.yaml
 # ======================================================================================
 
@@ -780,7 +845,8 @@ def stage_export(a: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("stage", choices=["encode", "windows", "fit", "calib", "e4", "export"])
+    p.add_argument("stage", choices=["encode", "windows", "fit", "calib", "e4", "export", "full_windows",
+                                     "full_score", "full_fit"])
     p.add_argument("--window", default="[-10,10]", help="export: evaluation window key of fit_report.json")
     p.add_argument("--model", default="joint", help="export: feature set (fit_va_score.SETS)")
     p.add_argument("--oof-model", default="joint", help="fit: feature set whose OOF scores feed calib / e4")
@@ -791,7 +857,7 @@ def main(argv: list[str] | None = None) -> int:
     from casmi.log import log_run
     log_run(_log(), a)
     return {"encode": stage_encode, "windows": stage_windows, "fit": stage_fit, "calib": stage_calib,
-            "e4": stage_e4, "export": stage_export}[a.stage](a)
+            "e4": stage_e4, "export": stage_export, "full_windows": stage_full_windows}[a.stage](a)
 
 
 if __name__ == "__main__":
