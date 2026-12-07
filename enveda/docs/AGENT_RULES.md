@@ -46,7 +46,7 @@ Several agents push Kaggle GPU kernels at the same time, and Kaggle gives us abo
 - Main-session GPU priority when slots are contended: board arms for the next submission slots first, then measurement runs (the bank), then exploration.
 
 ## GPU budget (from 2026-12-07 15:35 UTC, binding until the 12-12 weekly reset)
-About 14 of the weekly 30 GPU hours are used, and the quota resets on Saturday 12-12. Before the bank v1 verdict (about 21:00 UTC), only these GPU runs are allowed:
+About 14 of the weekly 30 GPU hours are used, and the quota resets on Saturday 12-12. Before the bank v1 verdict (about 00:30-01:00 UTC 12-08; the bank runs 8-9 h), only these GPU runs are allowed:
 - casmi26-0527-nlc-swap;
 - casmi26-0527-bank-v1;
 - the full stack (casmi26-0527-va-nw-nlc-swap);
