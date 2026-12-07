@@ -155,6 +155,26 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
     LB history, at most three bets worth >= 1,000 instructions with kill tests, or "none clears the bar".
   - State at launch: store 125,062 (= public frontier), LB #1 122,567, #10 123,582; TPU `elf-t01` v2 queued since
     02:07 UTC (no capacity yet); Kaggle c01 v7 / c02 v4 running; local-01 running (2 cores, pure only).
+- Round 11 scope verdict (Fable, 7 Dec ~11:20 UTC; scripts and outputs in `research/round11/scope/`, no report file
+  written): NO bet clears the bar (>= 1,000 instructions by the deadline or >= 3x triwalk yield).
+  - Deadlines (API): final 2027-01-28 23:59 UTC; team merger and new entrants close 2027-01-21 23:59 UTC.
+  - Leaderboard now (4,836 teams): silver line (5%, rank 241) 125,052, bronze (10%) 125,064; our store (~125,060)
+    sits at the bronze line, so silver needs a lead of ~10 now and 50-100 to be safe at the end. Projection to
+    28 Jan: public frontier ~123,900 (123,000-124,500); #10 ~121,500 (lead needed ~2,000, range 1,500-3,000);
+    gold ~122,300 (lead ~1,400). Public frontier speeding up slightly (33/day over 7 d, 60-65/day over 1-2 d).
+  - Outside since 05:00: only one new method, xinzex "cross-cone cascade" (same-size Horner-3 rewrite of one
+    target's private cone T = r0 +- A*(r1 +- B*C), then pruning; 1 strict gain per 1,000 frontier programs;
+    plus a register-wall landing for scored_0774 via equal-length basin hopping). Both gains already in our store.
+    Open register-wall sets: scored_0450 (258 at 50 registers), scored_0470 (239 at 49). New GPU d2 x d2 notebook
+    (yashanathaniel) unverified, attaches an "Other"-licensed dataset (do not reuse). goodpjw annealing now 3.8 saved
+    per hour on 20 cores.
+  - Literature (population annealing, flat histogram, learned proposals, very large constant multiplication,
+    integer complexity): nothing with a transferable number.
+  - Oddities: #1 Smart Santa answers wata within a minute (visible #1 is an upper bound); wata gains ~100 per
+    12 h; most fast risers are reveals or merges.
+  - One cheap test launched as `research/round11/xcone/` (Opus): the cross-cone scan on ~5,000 equal-length triwalk
+    plateau variants of 100 puzzles (50 pure, 50 random-like); pass at >= 5 strictly shorter valid programs, kill
+    at <= 1. Estimated ~10% to pass.
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.
