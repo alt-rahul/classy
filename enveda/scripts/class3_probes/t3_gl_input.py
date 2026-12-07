@@ -19,7 +19,7 @@ import pandas as pd
 from casmi import paths
 
 OUT = Path(__file__).resolve().parent / "_out"
-PROTON, NH4, H2O, CUT = 1.007276, 18.033823, 18.010565, 0.5
+PROTON, NH4, H2O, CUT = 1.007276, 18.033823, 18.010565, 1.5  # = cell 36 _FW_CUT
 
 
 def spec(x):

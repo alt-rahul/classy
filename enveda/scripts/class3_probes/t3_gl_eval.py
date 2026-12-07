@@ -50,6 +50,32 @@ def report(D, cols, k, fold, mols_all, tag, rng):
     return r
 
 
+def standalone(Ds, out, k=10):
+    """The arm alone inside the top-k rows: pairwise accuracy truth vs sibling (both scored; tie = 0.5, micro over
+    pairs) and in-list top-1 (arm argmax == truth; molecules with the truth scored and >= 2 scored rows; ties broken
+    by joint rank), next to the joint top-1 on the same molecules."""
+    X = Ds[Ds["rank"] <= k].copy()
+    X["a"] = [(out.get(m) or {}).get(s) for m, s in zip(X.molecule_id, X.smiles)]
+    X["a"] = pd.to_numeric(X["a"], errors="coerce")
+    X = X[X.a.notna()]
+    ok = X.groupby("molecule_id").agg(n=("a", "size"), t=("is_truth", "any"))
+    X = X[X.molecule_id.isin(ok.index[(ok.n >= 2) & ok.t])]
+    if X.empty:
+        return {"n_mols": 0}
+    t = X[X.is_truth.astype(bool)].groupby("molecule_id").a.max()  # tautomer truths (11 molecules): best one
+    sib = X[~X.is_truth.astype(bool)]
+    d = sib.a.to_numpy() - t.reindex(sib.molecule_id).to_numpy()
+    pw = float(np.mean(np.where(d < 0, 1.0, np.where(d == 0, 0.5, 0.0))))
+    pw_mol = pd.Series(np.where(d < 0, 1.0, np.where(d == 0, 0.5, 0.0))).groupby(sib.molecule_id.to_numpy()).mean()
+    top = X.sort_values(["molecule_id", "a", "rank"], ascending=[True, False, True], kind="mergesort") \
+        .groupby("molecule_id").head(1)
+    jt = X.sort_values(["molecule_id", "rank"]).groupby("molecule_id").head(1)
+    return {"n_mols": int(X.molecule_id.nunique()), "n_pairs": int(len(d)), "pairwise_acc": round(pw, 4),
+            "pairwise_acc_mol_mean": round(float(pw_mol.mean()), 4),
+            "inlist_top1": round(float(top.is_truth.mean()), 4), "joint_top1_same_mols": round(float(jt.is_truth.mean()), 4),
+            "rows_per_mol": round(len(X) / X.molecule_id.nunique(), 2)}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--arm", action="append", default=[])
@@ -66,6 +92,17 @@ def main():
         fid = dict(zip(f.truth_ik14, f.fold_identity))
     rng = np.random.default_rng(0)
     rep = {}
+    fi0 = D0.truth_ik14.map(fid) if fid is not None else None
+    subs0 = {"all": np.ones(len(D0), bool), "NP-TIMS": (D0["set"] == "NP-TIMS").to_numpy()}
+    if fi0 is not None:
+        subs0["fold1"] = (fi0 == 1).to_numpy()
+        subs0["fold1 NP-TIMS"] = ((fi0 == 1) & (D0["set"] == "NP-TIMS")).to_numpy()
+        subs0["other folds"] = (fi0.notna() & (fi0 != 1)).to_numpy()
+    for sn, sel in subs0.items():
+        for n, o in outs.items():
+            r = standalone(D0[sel], o, 10)
+            rep[f"standalone|k10|{sn}|{n}"] = r
+            print("standalone top-10", sn, n, r, flush=True)
     # molecules of the 3,250 per (set): the denominator of a subset is scaled by the share of
     # probe molecules that fall in it (the probe holds only molecules with the truth in the top 10)
     for k in (5, 10):
