@@ -28,7 +28,23 @@ Built from the W4 arm notebook (scripts/make_rrf.py: cell 36 dump patch, RRF cel
 3. cell 6 (pinned sources) repacked with the frozen 0.465 pipeline patched in two places, the only two that
    locate the test in that child process: cell 26 ``find('test.parquet' | 'sample_submission.csv')`` returns the
    BANK_COMP file, cell 28's preflight accepts BANK_COMP as the input directory. FROZEN_SHA256 follows;
-4. cell 36 also writes w4_lists.json (the lists the scorers saw: top 25 incl. the AN2 analog, FC order, AN2).
+4. cell 36 also writes w4_lists.json (the lists the scorers saw: top 25 incl. the AN2 analog, FC order, AN2) and
+   exports sanpier's _C2_E160_STATE (scripts/make_swap.py ``add_swap``);
+5. the deployed tail of casmi26-0527-nlc-swap after the proof cell (``stack_tail``): bank_lists_fork.csv snapshot,
+   the NLC cell verbatim, bank_lists_nlc.csv snapshot, the swap cell (arm a, cap 15; one added line keeps every arm's
+   full eligible list in _C2_BANK_ALL), then a dump cell (ours, read-only);
+6. a per-cell timer (IPython pre/post_run_cell events, at the end of the setup cell): bank_stage_times.json.
+
+Dump for the offline harness (all fetched by ``fetch``): the list of every stage (submission_pre_overlay / _pre_e160 /
+_pre_strat / _pre_rrf.csv, bank_lists_fork / _nlc / _final.csv, submission_pre_nlc / _pre_c2probe.csv),
+w4_scores.json + w4_icegl.json + bank_e160_state.json (the six scorer dicts, ICE candidates, top-25 lists, e160
+audit), bank_dump.json (file hashes, per-molecule scorer coverage, library_max by source and as e160 uses it, the weak
+group and NLC's weak gate, ionization modes, NLC state, swap summary, per-cell times), bank_swap_all.json (arms a, b,
+c uncapped with margins), c2a_real_audit.json, nlc_report.json, the e160 / strat audits, frozen evidence and neural
+features.
+
+Push protocol (docs/AGENT_RULES.md GPU leases): ``push`` waits for ``--after-started SLUG`` to be RUNNING, then for a
+free slot (scripts/gpu_slots.py), writes logs/gpu_lease/<slug>, and removes it when the kernel ends.
 
 bank_truth.parquet is in the attached dataset; nothing in the notebook reads it (only the offline evaluation).
 This kernel is never submitted and the bank is never attached to an arm kernel.
@@ -36,7 +52,8 @@ This kernel is never submitted and the bank is never attached to an arm kernel.
 Commands::
 
     python scripts/make_rrf_bank.py notebook [--bank np|v1]
-    python scripts/make_rrf_bank.py push [--bank np] [--wait --fetch]
+    python scripts/make_rrf_bank.py push [--bank np] [--after-started casmi26-0527-nlc-swap] [--wait --fetch]
+    python scripts/make_rrf_bank.py wait [--bank np] --fetch
     python scripts/make_rrf_bank.py status | fetch [--bank np] [--version-tag v1]
 """
 
@@ -190,6 +207,39 @@ for _bk_n in _BK_NAMES:
 print('[bank] setup:', {'bank_dir': _BK_DIR, 'comp': BANK_COMP, 'np_bank': BANK_NP, 'hits': _bk_check,
                         'train': _bk_train_info or 'symlink to the competition file',
                         'bank_files': sorted(_bk_os.listdir(_BK_DIR))}, flush=True)
+# Per-cell wall times (the stage runtimes of the bank run): IPython's pre/post_run_cell events, written to
+# /kaggle/working/bank_stage_times.json as each cell ends, so the file survives a later failure.
+try:
+    import json as _bkt_json
+    import time as _bkt_time
+    _BK_TIMES = []
+
+    def _bkt_label(src):
+        for ln in (src or '').split('\n'):
+            if ln.strip():
+                return ln.strip()[:120]
+        return ''
+
+    def _bkt_pre(info=None):
+        _BK_TIMES.append({'n': len(_BK_TIMES), 'label': _bkt_label(getattr(info, 'raw_cell', '')), 't0': _bkt_time.time()})
+
+    def _bkt_post(result=None):
+        if not _BK_TIMES or 't1' in _BK_TIMES[-1]:
+            return
+        _e = _BK_TIMES[-1]
+        _e.update(t1=_bkt_time.time(), ok=bool(getattr(result, 'success', True)))
+        _e['s'] = round(_e['t1'] - _e['t0'], 2)
+        try:
+            with open('/kaggle/working/bank_stage_times.json', 'w') as _bkt_fh:
+                _bkt_json.dump(_BK_TIMES, _bkt_fh, indent=0)
+        except Exception:  # noqa: BLE001
+            pass
+
+    get_ipython().events.register('pre_run_cell', _bkt_pre)   # noqa: F821
+    get_ipython().events.register('post_run_cell', _bkt_post)   # noqa: F821
+    print('[bank] per-cell timer on', flush=True)
+except Exception as _bkt_e:  # noqa: BLE001
+    print('[bank] per-cell timer off:', repr(_bkt_e), flush=True)
 '''
 
 BANK_OVERRIDE = r'''
@@ -203,6 +253,169 @@ IS_RERUN, RUN_PIPELINE, SHOW = True, True, False
 SAMPLE_IDS = pd.read_csv(COMP / 'sample_submission.csv', dtype=str).molecule_id.tolist()
 MODE = 'Bank run (scoring-rerun path)'
 print('[bank] COMP', COMP, '| molecules', len(SAMPLE_IDS), '| signature', TEST_SIGNATURE, flush=True)
+'''
+
+BANK_SNAP = r'''
+# ===== Ours (bank): snapshot of the 25-lists after {stage} -> bank_lists_{tag}.csv =====
+try:
+    import shutil as _bks_sh
+    _bks_sh.copyfile('/kaggle/working/submission.csv', '/kaggle/working/bank_lists_{tag}.csv')
+    print('[bank] lists after {stage}: bank_lists_{tag}.csv', flush=True)
+except Exception as _bks_e:  # noqa: BLE001
+    print('[bank] snapshot {tag} failed:', repr(_bks_e), flush=True)
+'''
+
+BANK_DUMP = r'''
+# ===== Ours (bank): the dump an offline harness needs, on the same lists =====
+# bank_dump.json: the list file of every stage (sha256, rows), per-molecule ICE / GL / neural coverage, library_max
+# (frozen evidence, neural features, LIB_MAX, and the max e160 uses), the weak group (cell 37) and NLC's weak gate,
+# ionization modes, NLC's report, the swap audit files, per-cell times. bank_e160_state.json: the six scorer dicts,
+# the ICE candidates and the top-25 lists the scorers saw, e160's audit (from _C2_E160_STATE). bank_swap_all.json:
+# every arm's (a, b, c) eligible lists, uncapped, with margins. Reads only; never changes submission.csv.
+import hashlib as _bkd_hl
+import json as _bkd_json
+import math as _bkd_math
+import os as _bkd_os
+import shutil as _bkd_sh
+_bkd_w = '/kaggle/working'
+_BKD = {'errors': {}}
+
+
+def _bkd_plain(o):
+    if isinstance(o, dict):
+        return {str(k): _bkd_plain(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple, set, frozenset)):
+        return [_bkd_plain(v) for v in (sorted(o, key=str) if isinstance(o, (set, frozenset)) else o)]
+    if hasattr(o, 'item') and not isinstance(o, (str, bytes)):
+        try:
+            o = o.item()
+        except Exception:  # noqa: BLE001
+            return str(o)
+    if isinstance(o, float):
+        return None if _bkd_math.isnan(o) or _bkd_math.isinf(o) else o
+    if o is None or isinstance(o, (bool, int, str)):
+        return o
+    return str(o)
+
+
+def _bkd_try(key, fn):
+    try:
+        _BKD[key] = _bkd_plain(fn())
+    except Exception as _e:  # noqa: BLE001
+        _BKD['errors'][key] = repr(_e)[:400]
+
+
+def _bkd_write(name, obj):
+    with open(_bkd_os.path.join(_bkd_w, name), 'w') as _fh:
+        _bkd_json.dump(_bkd_plain(obj), _fh)
+    return name
+
+
+def _bkd_files():
+    _bkd_sh.copyfile(_bkd_w + '/submission.csv', _bkd_w + '/bank_lists_final.csv')
+    out = {}
+    for _n in ('submission_pre_overlay.csv', 'submission_pre_e160.csv', 'submission_pre_strat.csv',
+               'submission_pre_rrf.csv', 'bank_lists_fork.csv', 'submission_pre_nlc.csv', 'bank_lists_nlc.csv',
+               'submission_pre_c2probe.csv', 'bank_lists_final.csv', 'w4_lists.json', 'w4_scores.json',
+               'w4_icegl.json', 'nlc_report.json', 'c2a_real_audit.json', 'bank_stage_times.json'):
+        _p = _bkd_os.path.join(_bkd_w, _n)
+        if _bkd_os.path.isfile(_p):
+            _b = open(_p, 'rb').read()
+            out[_n] = {'sha256': _bkd_hl.sha256(_b).hexdigest(), 'bytes': len(_b), 'lines': _b.count(b'\n')}
+    out['all_submission_csv'] = sorted(n for n in _bkd_os.listdir(_bkd_w) if n.startswith('submission') and n.endswith('.csv'))
+    out['all_audit_json'] = sorted(n for n in _bkd_os.listdir(_bkd_w) if n.endswith('_audit.json'))
+    return out
+
+
+_BKD_NAMES = {'v10': '_v10_out', 'v9': '_v9_out', 'cp': '_cp_out', 'v11': '_v11_out', 'ice': '_ice_out', 'gl': '_gl_out'}
+
+
+def _bkd_state():
+    S = globals().get('_C2_E160_STATE')
+    if not isinstance(S, dict):
+        raise RuntimeError('_C2_E160_STATE missing')
+    _bkd_write('bank_e160_state.json', {'scorers': {k: S.get(v) for k, v in _BKD_NAMES.items()},
+                                        'ice_cands_by_mid': S.get('_ice_cands_by_mid'),
+                                        'top25_by_mid': S.get('_top25_by_mid'), 'audit': S.get('_audit'),
+                                        'is_rerun': S.get('_is_rerun')})
+    ids = [str(m) for m in pd.read_csv(_bkd_w + '/submission.csv', dtype=str).molecule_id]
+    cov = {}
+    for m in ids:
+        cov[m] = {k: len((S.get(v) or {}).get(m) or {}) for k, v in _BKD_NAMES.items()}
+    return {'file': 'bank_e160_state.json', 'n_scored_by_mid': cov,
+            'covered': {k: sum(1 for m in ids if cov[m][k]) for k in _BKD_NAMES}}
+
+
+def _bkd_libmax():
+    out = {}
+    ev = pd.read_parquet(_bkd_w + '/frozen_candidate_evidence.parquet', columns=['molecule_id', 'library_max'])
+    out['frozen_evidence'] = ev.groupby('molecule_id').library_max.max().to_dict()
+    _p = _bkd_w + '/neural_candidate_features.parquet'
+    if _bkd_os.path.isfile(_p):
+        nf = pd.read_parquet(_p)
+        if {'molecule_id', 'library_max'} <= set(nf.columns):
+            out['neural_features'] = nf.groupby('molecule_id').library_max.max().to_dict()
+    LM = globals().get('LIB_MAX')
+    if LM is not None:
+        out['LIB_MAX'] = dict(LM.items()) if hasattr(LM, 'items') else str(type(LM))
+    mx = {}
+    for src in ('frozen_evidence', 'LIB_MAX'):
+        for m, v in (out.get(src) or {}).items() if isinstance(out.get(src), dict) else ():
+            try:
+                v = float(v)
+            except Exception:  # noqa: BLE001
+                continue
+            if v == v:
+                mx[str(m)] = max(mx.get(str(m), v), v)
+    out['max_e160'] = mx
+    return out
+
+
+def _bkd_weak():
+    out = {}
+    if callable(globals().get('_weak_group')):
+        out['weak_group'] = sorted(_weak_group(_bkd_w))   # noqa: F821
+    cap = globals().get('NLC_LM_CAP')
+    st = globals().get('NLC_STATE')
+    if cap is not None:
+        ev = pd.read_parquet(_bkd_w + '/frozen_candidate_evidence.parquet', columns=['molecule_id', 'library_max'])
+        lm = ev.groupby('molecule_id').library_max.max()
+        out['nlc_weak'] = sorted(str(m) for m, v in lm.items() if v == v and float(v) < float(cap))
+        out['nlc_lm_cap'] = cap
+    out['nlc_state'] = st
+    return out
+
+
+def _bkd_modes():
+    t = pd.read_parquet(str(COMP) + '/test.parquet', columns=['molecule_id', 'ionization_mode'])   # noqa: F821
+    return t.groupby('molecule_id').ionization_mode.agg(lambda x: sorted(set(map(str, x)))).to_dict()
+
+
+def _bkd_swap():
+    allf = globals().get('_C2_BANK_ALL')
+    if allf is not None:
+        _bkd_write('bank_swap_all.json', allf)
+    return {'arm': globals().get('C2_ARM'), 'cap': globals().get('C2_CAP'), 'lib_guard': globals().get('C2_LIB_GUARD'),
+            'eligible': {a: len(v) for a, v in (allf or {}).items()},
+            'file': 'bank_swap_all.json' if allf is not None else None,
+            'audit_files': sorted(n for n in _bkd_os.listdir(_bkd_w) if n.startswith('c2') and n.endswith('.json'))}
+
+
+_bkd_try('files', _bkd_files)
+_bkd_try('scores', _bkd_state)
+_bkd_try('library_max', _bkd_libmax)
+_bkd_try('weak', _bkd_weak)
+_bkd_try('ionization_modes', _bkd_modes)
+_bkd_try('swap', _bkd_swap)
+_bkd_try('times', lambda: {'NB_T0': globals().get('NB_T0'), 'cells': globals().get('_BK_TIMES')})
+_bkd_try('bank', lambda: {'np_bank': globals().get('BANK_NP'), 'comp': globals().get('BANK_COMP'),
+                          'train': globals().get('_bk_train_info'), 'is_rerun': globals().get('IS_RERUN')})
+_bkd_write('bank_dump.json', _BKD)
+print('[bank] dump:', _bkd_json.dumps({'files': sorted(k for k in (_BKD.get('files') or {}) if k.endswith(('.csv', '.json'))),
+                                       'covered': (_BKD.get('scores') or {}).get('covered'),
+                                       'eligible': (_BKD.get('swap') or {}).get('eligible'),
+                                       'weak': len((_BKD.get('weak') or {}).get('weak_group') or []),
+                                       'errors': _BKD['errors']}, default=str), flush=True)
 '''
 
 LISTS_ANCHOR = "        # 5. Run ICEBERG 2.1 + GLACIER (exact H1N1 proxy policy)"
@@ -349,19 +562,38 @@ def build() -> dict:
     cells.insert(3, mr._code(BANK_OVERRIDE, "w4-bank-override"))   # after cell 2 (session)
     cells.insert(2, mr._code(BANK_SETUP, "w4-bank-setup"))         # before cell 2
     assert "NB_T0 = time.time()" in _unpack_v66ag(cells[3]["source"])[1]
+    nb = stack_tail(nb)
     nb["metadata"]["w4_rrf"]["bank"] = {"bank": BANK, "dataset": BANK_DATASET,
                                         "inserted": ["w4-bank-setup (2)", "w4-bank-override (4)"],
+                                        "appended": [c.get("id") for c in nb["cells"][-5:]],
                                         "patched_fork_cells": sorted(patched)}
+    cells = nb["cells"]
     for c in cells:
         if c["cell_type"] == "code":
             compile(mr._src(c), c.get("id", "?"), "exec")
     return nb
 
 
+def stack_tail(nb: dict) -> dict:
+    """The deployed stack's tail after the proof cell, as in casmi26-0527-nlc-swap: lists snapshot, the NLC cell
+    (verbatim from the NLC notebook), snapshot, the swap cell (arm a, cap 15; plus the bank capture line; e160 export
+    line added), then the dump cell."""
+    import make_swap as ms
+    nlc = json.loads(ms.NLC_NB.read_text(encoding="utf-8"))
+    nlc_cell = [c for c in nlc["cells"] if c.get("id") == "nlc-rerank"]
+    assert len(nlc_cell) == 1
+    nb["cells"].append(mr._code(BANK_SNAP.format(stage="the fork (STRAT, RRF off, proof)", tag="fork"), "bank-snap-fork"))
+    nb["cells"].append(mr._code(mr._src(nlc_cell[0]), "nlc-rerank"))
+    nb["cells"].append(mr._code(BANK_SNAP.format(stage="NLC", tag="nlc"), "bank-snap-nlc"))
+    nb = ms.add_swap(nb, bank=True)
+    nb["cells"].append(mr._code(BANK_DUMP, "bank-dump"))
+    return nb
+
+
 def write() -> Path:
     nb = build()
     for c in nb["cells"]:
-        if c.get("id", "").startswith("w4-") and "—" in mr._src(c):
+        if c.get("id", "").startswith(("w4-", "bank-")) and "—" in mr._src(c):
             kc.die("em-dash in an inserted cell")
     path = mr.OUT_DIR / f"{SLUG}.ipynb"
     path.write_text(json.dumps(nb, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -391,7 +623,11 @@ def push(a: argparse.Namespace) -> int:
     if kc.dataset_status(*BANK_DATASET.split("/")) != "READY":
         kc.die(f"{BANK_DATASET} not READY")
     body, meta, datasets = _body(own)
-    kc.say(f"GPU kernels now: {mr.gpu_sessions(own)}")
+    import make_swap as ms
+    if a.after_started:
+        _after_started(own, a.after_started, a)
+    ms._wait_slot(own, SLUG, a)
+    ms._lease(SLUG, LEASE_MIN)
     d = mr._save(body, a, own)
     ver = d.get("versionNumber")
     kc.say(f"pushed {d.get('ref')} version {ver} {d.get('url', '')} ({len(datasets)} datasets)")
@@ -400,9 +636,32 @@ def push(a: argparse.Namespace) -> int:
     return _wait_fetch(own, body, meta, ver, a)
 
 
+LEASE_MIN = 540
+
+
+def _after_started(own: str, slug: str, a: argparse.Namespace) -> None:
+    """Wait (polling every >= 180 s) until ``slug`` has been pushed and left QUEUED (RUNNING or terminal)."""
+    t0 = time.time()
+    while True:
+        try:
+            st, _ = kc.kernel_status(own, slug)
+        except kc.KaggleError as exc:
+            st = f"not pushed ({str(exc)[:60]})"
+        if st in ("RUNNING", "COMPLETE", "ERROR", "CANCEL_ACKNOWLEDGED"):
+            kc.say(f"  {slug}: {st} - go")
+            return
+        if time.time() - t0 > a.retry_gpu_s:
+            kc.die(f"{slug} not started after {a.retry_gpu_s:.0f} s")
+        kc.say(f"  waiting for {slug} to start: {st or 'QUEUED'} ({time.time() - t0:.0f} s)")
+        time.sleep(max(180.0, a.poll_s))
+
+
 def _wait_fetch(own: str, body: dict, meta: dict, ver, a: argparse.Namespace) -> int:
+    import make_swap as ms
     a.arm = "bank"
     st, ver = mr.wait_requeue(own, SLUG, body, a, ver, meta)
+    if st in ("COMPLETE", "ERROR", "CANCEL_ACKNOWLEDGED", "CANCEL_REQUESTED"):
+        ms._unlease(SLUG)
     kc.say(f"kernel {own}/{SLUG} v{ver}: {st}")
     if a.fetch and st == "COMPLETE":
         fetch(own, f"v{ver}")
@@ -410,6 +669,7 @@ def _wait_fetch(own: str, body: dict, meta: dict, ver, a: argparse.Namespace) ->
 
 
 KEEP = re.compile(r"^(submission[^/]*\.csv|rrf_audit\.json|w4_[a-z]+\.json|[a-z0-9_]+_audit\.json|"
+                  r"bank_[a-z0-9_]+\.(json|csv)|nlc_report\.json|c2[a-z0-9_]*\.(json|csv)|"
                   r"frozen_candidate_evidence\.parquet|neural_candidate_features\.parquet|execution_receipt\.json)$")
 
 
@@ -440,7 +700,7 @@ def fetch(own: str, tag: str) -> Path:
     (dest / f"{SLUG}.log.json").write_text(log_text or "")     # raw: keeps each line's time (stage runtimes)
     kc.say(f"fetched {n} files and {len(lines)} log lines into {dest.relative_to(ROOT)}")
     for line in lines:
-        if line.startswith(("[bank]", "[rrf]", "[w4]", "[strat]", "[e160")):
+        if line.startswith(("[bank]", "[rrf]", "[w4]", "[strat]", "[e160", "[nlc]", "[c2")):
             kc.say("  " + line[:600])
     return dest
 
@@ -458,6 +718,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--wait", action="store_true")
     p.add_argument("--fetch", action="store_true")
     p.add_argument("--version-tag", default="latest")
+    p.add_argument("--poll-s", type=float, default=180.0)
+    p.add_argument("--after-started", default="", help="push: first wait until this slug is RUNNING (or done)")
     p.add_argument("--yield-to", default="", help="comma-separated slugs that go first: wait until one is pushed")
     p.add_argument("--yield-max-s", type=float, default=3600.0, help="give up yielding after this long")
     p.add_argument("--yield-versions", default="", help="slug=N,...: wait until every slug has version >= N")

@@ -392,6 +392,16 @@ def wait_requeue(own: str, slug: str, body: dict, a: argparse.Namespace, ver, me
         if st in ("COMPLETE", "ERROR", "CANCEL_ACKNOWLEDGED", "CANCEL_REQUESTED"):
             return st, ver
         if st == "QUEUED" and time.time() - t_q > a.requeue_s and n_req < a.max_requeue:
+            import gpu_slots
+            try:
+                busy = {s: v for s, v in gpu_slots.busy_kernels(own).items() if s != slug}
+            except kc.KaggleError as exc:
+                busy = {"?": str(exc)[:60], "??": ""}
+            if len(busy) >= gpu_slots.MAX_SLOTS:     # GPU leases: requeue only when a slot is free
+                kc.say(f"  queued {time.time() - t_q:.0f} s, no free slot ({busy}): keep waiting")
+                t_q = time.time()
+                time.sleep(180)
+                continue
             n_req += 1
             kc.say(f"  queued {time.time() - t_q:.0f} s: delete {own}/{slug} and save it again ({n_req}/{a.max_requeue})")
             try:
@@ -407,7 +417,7 @@ def wait_requeue(own: str, slug: str, body: dict, a: argparse.Namespace, ver, me
             t_q, last = time.time(), None
         if time.time() - t0 > a.timeout:
             raise kc.KaggleError(f"kernel {own}/{slug} still {st} after {a.timeout:.0f} s")
-        time.sleep(60)
+        time.sleep(max(180.0, float(getattr(a, "poll_s", 180.0))))   # poll Kaggle at most every 180 s
 
 
 KEEP = re.compile(r"^(submission[^/]*\.csv|rrf_audit\.json|w4_[a-z]+\.json|e160_[a-z0-9_]+_audit\.json|"

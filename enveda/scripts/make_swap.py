@@ -103,8 +103,14 @@ AB_PATCHES = (   # arms a and b both write, each with sanpier's own cap (their d
 )
 
 
-def swap_cell_source(arm: str = "a", cap: int | None = None) -> str:
-    """sanpier's cell 41 verbatim (arm 'a', cap None), or a variant: arm 'ab' (AB_PATCHES) / another arm-a cap."""
+BANK_FIRES_OLD = "            fires[arm], stats[arm] = e[:C2_CAP"
+BANK_FIRES_LINE = ("            g.setdefault('_C2_BANK_ALL', {})[arm] = [dict(_x) for _x in e]   "
+                   "# ours (bank): every eligible list of every arm, uncapped, for the offline harness\n")
+
+
+def swap_cell_source(arm: str = "a", cap: int | None = None, bank: bool = False) -> str:
+    """sanpier's cell 41 verbatim (arm 'a', cap None), or a variant: arm 'ab' (AB_PATCHES) / another arm-a cap.
+    ``bank``: one added line keeps every arm's full eligible list in the global ``_C2_BANK_ALL`` (bank kernel only)."""
     s = mr._src(_sanpier()["cells"][SANPIER_CELL])
     assert hashlib.sha256(s.encode()).hexdigest() == SWAP_CELL_SHA, "sanpier swap cell changed"
     if arm == "ab":
@@ -116,6 +122,9 @@ def swap_cell_source(arm: str = "a", cap: int | None = None) -> str:
     if cap is not None:
         assert arm == "a" and s.count(CAP_LINE) == 1
         s = s.replace(CAP_LINE, f"C2_CAP = {int(cap)}   # ours (variant): sanpier's arm a cap is 15")
+    if bank:
+        assert s.count(BANK_FIRES_OLD) == 1
+        s = s.replace(BANK_FIRES_OLD, BANK_FIRES_LINE + BANK_FIRES_OLD)
     for bad in ("requests", "urllib", "socket", "subprocess", "http", "os.system", "Popen", "__import__", "/tmp",
                 "shutil", "rmtree", "unlink", "environ", "exec(", "eval("):
         assert bad not in s, f"swap cell contains {bad!r}"
@@ -175,7 +184,7 @@ def _clean(nb: dict) -> dict:
     return out
 
 
-def add_swap(nb: dict, arm: str = "a", cap: int | None = None, at: int | None = None) -> dict:
+def add_swap(nb: dict, arm: str = "a", cap: int | None = None, at: int | None = None, bank: bool = False) -> dict:
     """Any notebook JSON of the fork lineage -> a copy with sanpier's e160 export line (added once; an e160 cell that
     already has it is kept) and the swap cell (``swap_cell_source(arm, cap)``) inserted at ``at`` (default: LAST)."""
     out = _clean(nb)
@@ -186,7 +195,7 @@ def add_swap(nb: dict, arm: str = "a", cap: int | None = None, at: int | None = 
     e160 = out["cells"][idx[0]]
     if not has_export(e160["source"]):
         e160["source"] = patch_e160_cell(e160["source"])
-    cell = mr._code(swap_cell_source(arm, cap), SWAP_CELL_ID)
+    cell = mr._code(swap_cell_source(arm, cap, bank), SWAP_CELL_ID)
     out["cells"].insert(len(out["cells"]) if at is None else at, cell)
     for c in out["cells"]:
         if c["cell_type"] == "code":

@@ -136,3 +136,88 @@ def test_swap_arms_build():
     ns = ms.build("nlc-swap")
     assert [c.get("id") for c in ns["cells"][-2:]] == ["nlc-rerank", ms.SWAP_CELL_ID]
     assert sum(mr._src(a) != mr._src(b) for a, b in zip(ns["cells"], fork["cells"])) == 1
+
+
+@need
+def test_bank_stack_tail_and_dump_cell(tmp_path):
+    """The bank notebook's tail mirrors casmi26-0527-nlc-swap; the timer, snapshot and dump cells (ours) run on a
+    synthetic /kaggle/working and write every file the offline harness reads."""
+    import types
+    import make_rrf as mr
+    import make_rrf_bank as mb
+    import make_swap as ms
+    mb.use_bank("np")
+    nb = mb.build()
+    ids = [c.get("id") for c in nb["cells"]]
+    assert ids[-5:] == ["bank-snap-fork", "nlc-rerank", "bank-snap-nlc", ms.SWAP_CELL_ID, "bank-dump"]
+    ns = ms.build("nlc-swap")
+    assert mr._src(nb["cells"][-4]) == mr._src(ns["cells"][-2])                      # NLC cell verbatim
+    sw = mr._src(nb["cells"][-2])
+    assert sw.replace(ms.BANK_FIRES_LINE, "") == ms.swap_cell_source()               # sanpier's cell + one line
+    assert ms.has_export(nb["cells"][mr.E160_INDEX + 2]["source"])
+    w = tmp_path / "working"
+    w.mkdir()
+    R = lambda s: s.replace("/kaggle/working", str(w))  # noqa: E731
+    # timer (end of the setup cell) with a fake IPython
+    setup = mr._src(nb["cells"][2])
+    timer = setup[setup.index("# Per-cell wall times"):]
+    hooks = {}
+    ip = types.SimpleNamespace(events=types.SimpleNamespace(register=lambda ev, fn: hooks.__setitem__(ev, fn)))
+    g = {"get_ipython": lambda: ip, "pd": pd}
+    exec(compile(R(timer), "timer", "exec"), g)  # noqa: S102 - our own cell
+    hooks["pre_run_cell"](types.SimpleNamespace(raw_cell="\n# ===== stage x =====\nx = 1"))
+    hooks["post_run_cell"](types.SimpleNamespace(success=True))
+    t = json.loads((w / "bank_stage_times.json").read_text())
+    assert t[0]["label"] == "# ===== stage x =====" and t[0]["ok"] and t[0]["s"] >= 0
+    # lists, evidence, test, and the globals the dump reads
+    L = {"m1": "CCO;CCN;CCC", "m2": "CCCl;CC"}
+    pd.DataFrame({"molecule_id": list(L), "smiles": list(L.values())}).to_csv(w / "submission.csv", index=False)
+    pd.DataFrame({"molecule_id": ["m1", "m1", "m2"], "library_max": [0.2, 0.3, 0.9]}).to_parquet(
+        w / "frozen_candidate_evidence.parquet", index=False)
+    comp = tmp_path / "comp"
+    comp.mkdir()
+    pd.DataFrame({"molecule_id": ["m1", "m2", "m2"], "ionization_mode": ["positive", "negative", "positive"]}).to_parquet(
+        comp / "test.parquet", index=False)
+    exec(compile(R(mr._src(nb["cells"][-5])), "snap", "exec"), g)  # noqa: S102
+    import numpy as np
+    S = {"_v10_out": {"m1": {"CCO": np.float32(0.5), "CCN": float("nan")}}, "_v9_out": {"m1": {"CCO": 1.0}},
+         "_cp_out": {}, "_v11_out": {}, "_ice_out": {"m2": {"CC": 0.1}}, "_gl_out": {}, "_audit": {"status": "applied"},
+         "_ice_cands_by_mid": {"m2": {"CC", "CCCl"}}, "_top25_by_mid": {"m1": ["CCO", "CCN", "CCC"]}, "_is_rerun": True}
+    g.update(_C2_E160_STATE=S, COMP=comp, NLC_LM_CAP=0.5, NLC_STATE={"status": "applied"}, C2_ARM="a", C2_CAP=15,
+             _C2_BANK_ALL={"a": [{"mid": "m1", "lead": "CCO", "chal": "CCN", "margin": np.float64(0.3)}], "b": [], "c": []},
+             _weak_group=lambda work: {"m1"}, NB_T0=0.0, LIB_MAX=pd.Series({"m1": 0.35}), BANK_NP=True)
+    exec(compile(R(mr._src(nb["cells"][-1])), "dump", "exec"), g)  # noqa: S102
+    d = json.loads((w / "bank_dump.json").read_text())
+    assert d["errors"] == {}
+    assert {"bank_lists_fork.csv", "bank_lists_final.csv", "bank_stage_times.json"} <= set(d["files"])
+    assert d["scores"]["covered"] == {"v10": 1, "v9": 1, "cp": 0, "v11": 0, "ice": 1, "gl": 0}
+    assert d["library_max"]["max_e160"] == {"m1": 0.35, "m2": 0.9}
+    assert d["weak"]["weak_group"] == ["m1"] and d["weak"]["nlc_weak"] == ["m1"]
+    assert d["ionization_modes"] == {"m1": ["positive"], "m2": ["negative", "positive"]}
+    assert d["swap"]["eligible"] == {"a": 1, "b": 0, "c": 0} and d["times"]["cells"][0]["n"] == 0
+    st = json.loads((w / "bank_e160_state.json").read_text())
+    assert st["scorers"]["v10"]["m1"] == {"CCO": 0.5, "CCN": None} and st["ice_cands_by_mid"]["m2"] == ["CC", "CCCl"]
+    assert json.loads((w / "bank_swap_all.json").read_text())["a"][0]["margin"] == 0.3
+    assert (w / "bank_lists_final.csv").read_bytes() == (w / "submission.csv").read_bytes()
+
+
+@need
+def test_add_swap_api_and_variants():
+    import make_rrf as mr
+    import make_swap as ms
+    fork, _ = mr.fork_notebook()
+    nb = ms.add_swap(fork)
+    assert nb["cells"][-1]["id"] == ms.SWAP_CELL_ID and len(nb["cells"]) == len(fork["cells"]) + 1
+    assert mr._src(nb["cells"][-1]) == ms.swap_cell_source() and fork["cells"][-1].get("id") != ms.SWAP_CELL_ID
+    with pytest.raises(ValueError):
+        ms.add_swap(nb)                                                    # one swap cell per notebook
+    again = ms.add_swap(dict(nb, cells=nb["cells"][:-1]), arm="ab")       # e160 already exported: kept as is
+    assert again["cells"][mr.E160_INDEX]["source"] == nb["cells"][mr.E160_INDEX]["source"]
+    ab, a25 = ms.swap_cell_source("ab"), ms.swap_cell_source("a", 25)
+    assert "C2_ARM = 'ab'" in ab and "sel = [e for _c2a in C2_ARM for e in fires[_c2a]]" in ab
+    assert ab.count("C2_CAPS.get(arm, C2_CAP)") == 2 and "C2_CAP = 25" in a25
+    base = ms.swap_cell_source().split("\n")
+    assert sum(1 for x in a25.split("\n") if x not in base) == 1
+    for arm in ("swap-ab", "swap-a25"):
+        b = ms.build(arm)
+        assert b["cells"][mr.STRAT_INDEX + 1]["id"] == ms.SWAP_CELL_ID
