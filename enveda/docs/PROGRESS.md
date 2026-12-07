@@ -496,3 +496,15 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - New W9 (Opus): ISDB-RESCUE, kill test first.
   - The RRF agent got the SWAP-B spec.
   - Agents running: 10 (RRF, W1, W2, W4-W9).
+- 16:25 UTC W4 DONE (docs/FABLE_AUDIT_1207.md).
+  - Top find: a sign bug in cell 16 `_dual_mode_mass_sync`, where TIMSTOF_SCALE = 1 - (-1.5e-6) should be 1 + (-1.5e-6).
+    - It demotes candidates at ranks 2-25 that fall more than 3.0 ppm outside the gate. With the current sign, the truth is outside in 32.7% of dual-mode np-examples molecules (47.5% on enveda-180), against 4.1% fixed.
+    - About 12% of lists are touched, all non-weak. +0.003 (0 to +0.006).
+  - Other fixes:
+    - ExtLib ADDUCT_DELTA lacks [M-2H2O+H]+ and [M-H2O-H]- (0 to +0.002);
+    - put non-weak molecules first in the ICE/GL item order;
+    - a metric-key dedup and backfill cell;
+    - write submission_pre_uniq.csv unconditionally (robustness).
+  - Fork and NLC outputs have 0 duplicate keys; our VA arms had 1 duplicate list each.
+  - The bundle is private-safe: +0.002 to +0.005 expected.
+  - New W10 (Opus): verify the sign independently, then build casmi26-0527-swap-fix (bundle) and the fix-1-only arm.

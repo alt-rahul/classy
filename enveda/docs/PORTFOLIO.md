@@ -18,7 +18,7 @@ Status: EXPLORE (1 agent), DOUBLE (2 or more agents), PARKED (waiting on a gate)
 | Leader recipe: own fold-honest scorers, list-wide RRF, rank 1 open | Need luck 0.561, SpectraAI +0.020 (intel) | EXPLORE | W2 (hukumjailer DreaMS-GINE / fwd-MS2), W1 (GLACIER-ft drop-in) | HJ OOF pool numbers; bank; board |
 | Fine-tuned forward pair (GL-ALL: GLACIER-PosNeg on all adducts in cell 36; ICE-FT) | author held-out logs: GLACIER-PosNeg neg NP top-1 0.39 -> 0.58, Na/K 0.40 -> 0.51, pos 0.61 -> 0.65; hjyact ICE-ft +0.03 MRR | DOUBLE | W1 (GL-ALL in cell 36), W6 (negative-only appended cell), W8 (ICE-FT + FT-PAIR) | bank score files; board A/B vs swap |
 | ISDB-LOTUS second candidate source | DragonDu 0.540 = our base + sanpier + ISDB + own rerankers (disclosed) | EXPLORE | W9 | kill: under 3% of truths rescued |
-| Fork code audit (bugs, wasted signal, fragile gates) | none yet | EXPLORE | W4 (Fable) | docs/FABLE_AUDIT_1207.md |
+| Fork bug-fix bundle (dual-mode mass-sync sign, ExtLib adducts, dedup, weak-def robustness) | audit: wrong-sign gate drops the truth outside 3 ppm in 32.7% of dual-mode np-examples (4.1% fixed); +0.002 to +0.005, private-safe | EXPLORE | W10 (verify + build swap-fix) | independent verification of the sign; board A/B vs swap |
 | Gold recipe research | DONE: docs/FABLE_GOLD_1207.md (P(>= 0.541 by 12-13) about 0.25) | done | - | - |
 | Offline judge: labelled bank (400 out-of-train timsTOF) + unified harness | the bank kernel exists; was deleted mid-run at 13:25 | DOUBLE | RRF agent (bank run), W5 (harness, results) | bank COMPLETE tonight -> docs/BANK_RESULTS_1207.md |
 | Spectral library expansion (class-1 rank-1 hits) | none yet; leaders use MetaSci / TIMS-Bench / Enveda-180 extras | EXPLORE | W7 | inventory of new NP structures |
