@@ -725,3 +725,15 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - W5's local waiter hit the 2 h background cap and was not re-armed, so main resumes W5 (or runs it) once the bank lands:
     `nice -n 10 python scripts/eval_bank_all.py dist/kaggle/output/casmi26-0527-bank-v1_v1 --md docs/BANK_RESULTS_1207.md [--ext NAME=PATH]`
   - W1, W2 and W13 re-armed their own waiters at about 20:00; W8's waiter is still alive.
+- 20:56 UTC BANK V1 LANDED (4.95 h on a T4, not 8-9 h). bank_dump: all 6 scorers cover 400/400, errors {}, weak 268, swap eligible a 12 / b 49.
+  - The fetcher wrote dist/kaggle/output/casmi26-0527-bank-v1_vcurrent, but every waiter and judge expects _v1. At 20:58 I symlinked casmi26-0527-bank-v1_v1 to it. W8's and W13's waiters had already exited 2 on the missing path.
+  - 20:58: resumed W5 (eval_bank_all.py now, then again with W1's --ext gf0 / gf1), W2 (hjbank chain and primary-4 / DreaMS-only verdict with the npq tiebreak), W8 (ICE-FT bank-after) and W13 (rescue). W1 told to produce glbank_gl_ft0 / glbank_gl_ft fast.
+- 21:00 UTC W11 DONE: bank v2 is ONE shard of 385 molecules (not 3 x 400).
+  - Of 3,161 Enveda extras, only 777 have a test-adduct spectrum, and bank v1 took 392 of them.
+  - The adduct mix is far from the test: 260 molecules are [M+NH4]+ only (71% of spectra; the public test has 4 of 1,213). Only 39 have [M+H]+ or [M-H]-. NP-like: 4. Leakage 0 everywhere (data/processed/bank_v2/leakage.json).
+  - Built, not run: scripts/build_bank_v2.py, scripts/make_rrf_bank_v2.py, dist/kaggle/rrf/casmi26-0527-bank-v2-s1.ipynb; truth in data/processed/bank_v2/truth/; 8 new tests, 644 pass. About 4.8 GPU h.
+  - DECISION: PARKED. 4.8 GPU h for a drug / NH4-heavy shard with 4 NP-like molecules does not pay before the 12-12 reset. Revisit after the reset only if the v1 learned reranker shows signal.
+- 21:05 UTC GPU QUEUE PROBLEM. casmi26-0527-va-nw-nlc-swap (full stack, 12-08 slot 4) was QUEUED (blank status = QUEUED) from 16:06 to 20:27, while only bank-v1 of our kernels ran.
+  - At 20:27 full_push.py applied the stuck-queue rule (try 2 of 2; no more re-pushes). The new push is still QUEUED at 21:05 with bank-v1 COMPLETE, so none of our casmi kernels is running. W8's casmi26-iceft-bank (pushed 20:58) is QUEUED too.
+  - Likely cause: the account's 2 GPU sessions are held outside our view (the elf-* project, which we must not list or touch, or an interactive session), or Kaggle T4 congestion. Asked the user to check the account's active sessions.
+  - Impact: slot 4 (full stack) and any slot-5 DreaMS arm need a GPU session. Slots 1-3 (swap, nlc-swap, swap-fix) are already validated and unaffected.

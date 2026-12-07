@@ -1217,6 +1217,13 @@ but for the dataset); push `python -u scripts/make_rrf_bank_v2.py push --dataset
 data/processed/bank_v2/truth/bank_truth_s1.parquet --test data/processed/bank_v2/shards/casmi-bank-v2-s1/bank_test.parquet`.
 `scripts/make_rrf_bank_v2.py` registers the bank in make_rrf_bank.BANKS and its kernel in make_rrf.OWN_SLUGS at
 run time (neither file is edited). Tests: `tests/test_build_bank_v2.py` (8).
+
+GPU time per shard, from the bank v1 run (`casmi26-0527-bank-v1` vcurrent, T4, COMPLETE; `bank_stage_times.json`):
+4.95 h wall for 400 molecules / 1,294 spectra (17,815 s summed over 45 cells). Nearly all of it scales with the
+molecule count: the frozen 0.465 pipeline cell 3.19 h (engine lists 0.89 h, PubChem lists 0.90 h, GLACIER + ICEBERG
+0.82 h, fusion / overlays 0.15 h, neural scorers 0.1 h), the VT virtual tier 0.69 h (CPU), cell 36 e160 with ICE /
+GL 0.37 h, p5tail 0.33 h, the analog library 0.12 h, the rest 0.25 h. About 44.5 s per molecule, so the 385-molecule
+v2 shard needs about 4.8 h (less if the forward models skip its [M+NH4]+ spectra); plan a 5 h GPU slot.
 <!-- BANK:v2:end -->
 
 ## W12 DreaMS-only RRF arms (2026-12-07)
