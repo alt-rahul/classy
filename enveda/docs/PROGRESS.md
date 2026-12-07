@@ -157,3 +157,11 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - On VA windows, top-1 moves 0.2800 -> 0.2794 (C3h): one-edit window rows already share the truth's formula (92%) and sugar status (96%).
   - As a list-head demotion guard, it fires on 0 of 347 wrong heads.
   - Lesson: within a family window the remaining errors are counts and positions, so effort belongs in differential ranking (T3), not filters.
+- E2 final: published as casmi-code v5.
+  - C3h -4..+8 ppm: n_seeds 0.212 -> joint 0.280 top-1.
+  - Where the truth has no train neighbour, the gain still holds (0.179 -> 0.237).
+  - Calibration is near the diagonal. Rank-2 threshold: p >= 0.10 (break-even p >= 0.033 / tau).
+- E4 (rank-1 replacement):
+  - the strict dominance rule fires on 2.7% at precision 1.00 (just under the 3% line);
+  - p_top >= 0.7 with leader p1 < 0.5 fires on 8.6% at precision 0.957 on known NPs, and passes.
+  - It is held until the board probes estimate tau, the transfer from known NPs to real class 3.

@@ -13,6 +13,12 @@ Sources (molecules absent from train.parquet by the metric key AND by the plain 
   standards from MassIVE MSV000101494 and the Enveda labdane record), timsTOF spectra only, kept as
   published (their collision energies are unknown and base_peak_intensity is null).
 
+Cleaning (``calibrate``, checked on the 1,213 public test spectra, which are enveda-180 rows): the test
+spectra are the Zenodo peaks with m/z and precursor m/z rounded half-up to 4 decimals and intensities
+divided by the largest one (base_peak_intensity = that raw maximum). The Zenodo peaks already end at
+precursor + 2.19 Da, so the competition's "+ 2 Da" cut is applied at ``--cut`` 2.5 Da (no effect on
+Enveda data; 2.0 would remove peaks the test keeps).
+
 Selection: test adducts of data/raw/test.parquet only, raw base peak >= 1,000 counts, precursor error
 <= ``--max-ppm``, >= ``--min-peaks`` peaks after cleaning; molecules with >= 2 such spectra; up to
 ``--n`` molecules, spread over mass bins with equal quotas, NP-likeness (RDKit Contrib NP_Score)
@@ -82,11 +88,19 @@ def ce_class(ev: list | None) -> str:
     return "other"
 
 
-def test_clean(mz, it, prec: float, cut: float) -> tuple[list, list, float]:
-    """Raw peaks -> the test's peaks: drop peaks above precursor + ``cut`` Da (and non-positive or
-    non-finite ones), sort by m/z, divide by the largest kept intensity. Returns (mz, intensity,
-    base_peak_intensity = that largest raw intensity)."""
-    mz = np.asarray(mz, np.float64)
+def round_half_up(x, decimals: int = 4) -> np.ndarray:
+    """Decimal half-up rounding of the Zenodo values (strings with 6 decimals), as the host did
+    (115.054750 -> 115.0548, where np.round gives 115.0547)."""
+    f = 10.0 ** decimals
+    return np.floor(np.asarray(x, np.float64) * f + 0.5 + 1e-6) / f
+
+
+def test_clean(mz, it, prec: float, cut: float, decimals: int = 4) -> tuple[list, list, float]:
+    """Raw peaks -> the test's peaks: m/z rounded to ``decimals`` (the public test's m/z are the
+    Zenodo values rounded to 4 decimals), drop peaks above precursor + ``cut`` Da (and non-positive
+    or non-finite ones), sort by m/z, divide by the largest kept intensity. Returns (mz, intensity,
+    base_peak_intensity = that largest raw intensity). Checked by ``calibrate``."""
+    mz = round_half_up(mz, decimals)
     it = np.asarray(it, np.float64)
     ok = np.isfinite(mz) & np.isfinite(it) & (it > 0) & (mz > 0) & (mz <= prec + cut)
     mz, it = mz[ok], it[ok]
@@ -132,9 +146,8 @@ def calibrate(zen: pd.DataFrame, cut: float) -> dict:
         g = by.get(r.ik14)
         if g is None:
             continue
-        cand = g[(np.abs(g["pepmass"] - r.precursor_mz) < 2e-4) & (g["ce_raw"] == str(r.collision_energy_orig).replace("-", ""))]
-        if not len(cand):
-            cand = g[np.abs(g["pepmass"] - r.precursor_mz) < 2e-4]
+        cand = g[(np.abs(round_half_up(g["pepmass"]) - r.precursor_mz) < 1e-6)
+                 & (g["ce_raw"] == str(r.collision_energy_orig))]
         tm = np.asarray(r.ms2_mzs, np.float64)
         best = None
         for c in cand.itertuples(index=False):
@@ -275,9 +288,10 @@ def build(a: argparse.Namespace) -> None:
     for r in lib.itertuples(index=False):
         z = zb.loc[r.source_id]
         mz, it, bpi = test_clean(z["mzs"], z["ints"], float(r.precursor_mz), a.cut)
-        ev = None if r.collision_energy_ev is None else [float(x) for x in r.collision_energy_ev]
+        # the test lists energies ascending and unsigned ("-60,-40,-20" -> [20, 40, 60])
+        ev = None if r.collision_energy_ev is None else sorted(abs(float(x)) for x in r.collision_energy_ev)
         rows.append({"sid": r.source_id, "mkey": r.mkey, "ik14": r.inchikey14, "adduct": r.adduct,
-                     "mode": r.ionization_mode, "precursor_mz": float(r.precursor_mz),
+                     "mode": r.ionization_mode, "precursor_mz": float(round_half_up(float(r.precursor_mz))),
                      "ppm": float(r.precursor_error_ppm), "ce_ev": ev, "ce_orig": r.collision_energy_orig,
                      "ce_units": r.collision_energy_orig_units, "ce_cls": ce_class(ev),
                      "mz": mz, "it": it, "bpi": bpi, "n_peaks": len(mz),
@@ -505,7 +519,7 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--max-ppm", type=float, default=5.0)
     b.add_argument("--min-peaks", type=int, default=4)
     b.add_argument("--min-bpi", type=float, default=1000.0)
-    b.add_argument("--cut", type=float, default=2.0)
+    b.add_argument("--cut", type=float, default=2.5)
     b.add_argument("--np-like-min", type=float, default=0.0)
     s = sub.add_parser("score")
     s.add_argument("--preds", required=True)
