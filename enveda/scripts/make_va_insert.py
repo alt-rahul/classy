@@ -1808,8 +1808,9 @@ def push(a: argparse.Namespace) -> int:
                                            "invalidCompetitionSources", "invalidKernelSources") if d.get(k)}
         busy = "session count" in str(problems.get("error", "")).lower()
         if busy and time.time() - t_try < a.retry_gpu_s:
-            kc.say(f"  {problems['error']} - retry in {a.retry_every_s:.0f} s ({time.time() - t_try:.0f} s waited)")
-            time.sleep(a.retry_every_s)
+            kc.say(f"  {problems['error']} - retry in {max(180.0, a.retry_every_s):.0f} s "
+                   f"({time.time() - t_try:.0f} s waited)")
+            time.sleep(max(180.0, a.retry_every_s))     # the account is rate-limited (HTTP 429): >= 180 s
             continue
         break
     if problems:
@@ -1836,7 +1837,7 @@ def push(a: argparse.Namespace) -> int:
     if not a.wait:
         return 0
     t0 = time.time()
-    st = kc.wait_kernel(own, a.slug, timeout_s=a.timeout, poll_s=60)
+    st = kc.wait_kernel(own, a.slug, timeout_s=a.timeout, poll_s=max(180.0, float(a.poll)))
     kc.say(f"kernel {own}/{a.slug} v{ver}: {st} after {time.time() - t0:.0f} s")
     if a.fetch:
         fetch(own, f"v{ver}", a.slug)
@@ -1935,7 +1936,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--commit-mode", default=None, choices=("fast", "smoke"),
                    help="rewrite the fork's COMMIT_MODE line (the scoring rerun runs in full either way)")
     p.add_argument("--retry-gpu-s", type=float, default=0.0)
-    p.add_argument("--retry-every-s", type=float, default=300.0)
+    p.add_argument("--retry-every-s", type=float, default=300.0, help="GPU-cap retry interval (at least 180 s)")
+    p.add_argument("--poll", type=float, default=180.0, help="--wait: status poll interval (at least 180 s)")
     p.add_argument("--wait", action="store_true")
     p.add_argument("--fetch", action="store_true")
     p.add_argument("--timeout", type=float, default=9.5 * 3600)
