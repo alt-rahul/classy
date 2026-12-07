@@ -1240,10 +1240,21 @@ assert all(v > 0 for v in meta['scored'].values()), meta['scored']
 """
 
 
-def np_build() -> dict:
-    cands, table = np_cands()
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    table.to_parquet(DATA_DIR / "np_cands.parquet", index=False)
+def np_build(only: str | None = None, reuse: bool = True) -> dict:
+    """``only``: 'np' or 'drug' keeps that bank's molecules only. ``reuse``: take data/processed/iceft/np_cands.parquet
+    when it exists (the same candidates, sorted by metric key) instead of rebuilding them (about 10 min)."""
+    import pandas as pd
+    tp = DATA_DIR / "np_cands.parquet"
+    if reuse and tp.is_file():
+        table = pd.read_parquet(tp)
+        cands = {k: g.sort_values(["mkey", "smiles"]).smiles.tolist() for k, g in table.groupby("key", sort=True)}
+    else:
+        cands, table = np_cands()
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        table.to_parquet(tp, index=False)
+    if only:
+        cands = {k: v for k, v in cands.items() if k.startswith(only + ":")}
+        table = table[table.bank == only]
     blob = base64.b64encode(zlib.compress(json.dumps(cands, separators=(",", ":")).encode(), 9)).decode()
     cks = {"ice_" + k: (CKPTS[k]["file"], CKPTS[k]["sha256"]) for k in bank_cks()}
     tsha = {b: (NPJOB["datasets"][b].split("/")[1], hashlib.sha256((d / "bank_test.parquet").read_bytes()).hexdigest())
@@ -1353,6 +1364,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--ref", default=None, help="reference output dir for the diff (default: the swap arm's v1 output)")
     p.add_argument("--yield-to", default="", help="push: first wait until these slugs (comma-separated) are pushed")
     p.add_argument("--yield-max-s", type=float, default=5 * 3600.0)
+    p.add_argument("--only", default=None, choices=("np", "drug"), help="np-notebook / np-push: one bank only")
     p.add_argument("--poll-s", type=float, default=300.0, help="Kaggle status poll interval (>= 300 s since the 12-07 429 storm)")
     a = p.parse_args(argv)
     a.poll_s = max(300.0, a.poll_s)
@@ -1365,10 +1377,10 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd.startswith("np-"):
         # CPU kernel: no GPU lease, no slot wait (docs/AGENT_RULES.md "GPU budget": CPU preferred)
         if a.cmd == "np-notebook":
-            np_build()
+            np_build(a.only)
             return 0
         if a.cmd == "np-push":
-            nb = np_build()
+            nb = np_build(a.only)
             datasets, kernels = np_sources()
             save(NPJOB["slug"], NPJOB["title"], nb, datasets, kernels, gpu=False)
             if not a.wait:
