@@ -714,11 +714,16 @@ def stage_eval(a: argparse.Namespace) -> int:
     base = D0r[[c for c in RAW if c in D0r]].assign(pc=0.0)
     base["rate"] = D0r["rate"].to_numpy()
     pc3 = _raw_pc(R[R["molecule_id"].isin(set(c3))], pub, rate, "m")
+    # a VA-PC row with a truth key is the truth itself as a PubChem drawing (metric-equivalent):
+    # the C3h world has no known copy of the truth, so these rows do not exist there
+    rep["c3h_pc_truth_key_rows_removed"] = {"rows": int(pc3["is_truth"].sum()),
+                                            "molecules": int(pc3.loc[pc3["is_truth"], "molecule_id"].nunique())}
+    pc3 = pc3[~pc3["is_truth"].to_numpy(bool)].reset_index(drop=True)
     pc3_nb = pc3[~_near(pc3)]
     frames = {"base": _feats(base, rate_fill),
               "pc_all": _feats(pd.concat([base, pc3[RAW]], ignore_index=True), rate_fill),
               "pc_nbrm": _feats(pd.concat([base, pc3_nb[RAW]], ignore_index=True), rate_fill)}
-    pcfull = _raw_pc(R[R["molecule_id"].isin(set(c3))], pub, rate, "full")
+    pcfull = _raw_pc(R[R["molecule_id"].isin(set(c3)) & ~R["is_truth"].to_numpy(bool)], pub, rate, "full")
     rep["c3h_window_rows"] = {"compact_masked": _sizes(frames["base"], c3),
                               "pc_masked": _sizes(frames["pc_all"], c3, True),
                               "pc_masked_nbrm": _sizes(frames["pc_nbrm"], c3, True),
