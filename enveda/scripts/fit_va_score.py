@@ -805,44 +805,26 @@ def _e5_subset(m: pd.DataFrame, n: int) -> list[str]:
     return sorted(rng.choice(ids, min(n, len(ids)), replace=False).tolist())
 
 
-def stage_full_score(a: argparse.Namespace) -> int:
-    """n_seeds >= 1 windows of a random subset of C3h molecules (``--n-mol``): C3h-masked
-    counts, virtual truth rows, encoder scores (fingerprints per chunk of molecules, so memory
-    stays small). Writes full/scored.parquet."""
+def _score_mols(S: list[str], ctx: dict, a: argparse.Namespace) -> tuple[pd.DataFrame, dict]:
+    """Rows of the molecules ``S`` (full/rows.parquet) with C3h-masked counts, virtual truth
+    rows, tb, rate and encoder scores (fingerprints per chunk of ``--chunk`` molecules)."""
     import pyarrow.parquet as pq
-    import torch
 
-    import make_va_insert as vi
-    from casmi import chem, va
-    from casmi import encoder as E
+    from casmi import chem
 
     log = _log()
-    cfg = Config()
     t0 = time.time()
-    m = pd.read_parquet(OUT / "molecules.parquet")
-    S = _e5_subset(m, a.n_mol)
-    tag = ""
-    if a.parts > 0:      # the molecules outside the subset, in ``parts`` slices (memory)
-        rest = sorted(set(m["molecule_id"].astype(str)) - set(S))
-        S = [str(x) for x in np.array_split(np.asarray(rest, dtype=object), a.parts)[a.part]]
-        tag = f"_part{a.part}of{a.parts}"
+    m, truth, smi, prods = ctx["m"], ctx["truth"], ctx["smi"], ctx["prods"]
     W = pq.read_table(FULL_DIR / "rows.parquet", filters=[("molecule_id", "in", S)]).to_pandas()
     W["molecule_id"] = W["molecule_id"].astype(str)
     W["ik14"] = W["ik14"].astype(str)
-    log.info("subset %d molecules, %d rows (%.0f s)", len(S), len(W), time.time() - t0)
-    masks = _masks(m)
-    mh = {k: v for k, v in masks["c3h"].items() if k in set(S)}
-    prods = vi.masked_products(m, masks["c3h"], a.n_jobs)
-    truth = _truth(m, masks["c3h"])
+    mh = {k: v for k, v in ctx["masks"]["c3h"].items() if k in set(S)}
     ds, dp = _delta_counts(W, mh, prods)
     W["n_seeds_c3h"] = W["n_seeds"].to_numpy() - ds
     W["n_pairs_c3h"] = W["n_pairs"].to_numpy() - dp
     keys = {r.molecule_id: set(r.keys.split(";")) for r in truth.itertuples(index=False)}
     W["is_truth"] = [k in keys[mid] for mid, k in zip(W["molecule_id"], W["ik14"])]
     W["virtual"] = False
-    tr = pd.concat([pd.read_parquet(paths.PROCESSED / "validation" / f"truth_{s_}.parquet",
-                                    columns=["molecule_id", "smiles"]) for s_ in ("np_tims", "np_other")])
-    smi = dict(zip(tr["molecule_id"].astype(str), tr["smiles"].astype(str)))
     T = truth.set_index("molecule_id").loc[S]
     ms = m.set_index("molecule_id").loc[S]
     V = pd.DataFrame({"molecule_id": S, "ik14": ms["ik14"].astype(str).to_numpy(), "smiles": [smi[x] for x in S],
@@ -854,16 +836,11 @@ def stage_full_score(a: argparse.Namespace) -> int:
     A = pd.concat([W[V.columns.tolist()], V], ignore_index=True)
     del W
     A = A.sort_values(["molecule_id", "virtual", "ik14"], kind="mergesort").reset_index(drop=True)
-    tier = va.VATier(paths.PROCESSED / "db" / "va")
-    pub = tier.seeds()["pubmed_count"].astype(np.float64)
-    rate = tier.rule_np_rate()
+    pub, rate = ctx["pub"], ctx["rate"]
     sid, rl = A["seed_id"].to_numpy(np.int64), A["rule"].to_numpy(np.int64)
     A["tb"] = np.where(sid >= 0, np.log1p(np.maximum(pub[np.clip(sid, 0, len(pub) - 1)], 0.0)), 0.0)
     A["rate"] = np.where(rl >= 0, rate[np.clip(rl, 0, len(rate) - 1)], np.nan)
-    torch.set_num_threads(a.threads)
-    model = E.EncoderModel.load(ENC_PATH, "cpu")
-    enc = np.load(OUT / "enc_c3h_tta.npz", allow_pickle=False)
-    erow = {str(k): i for i, k in enumerate(enc["molecule_id"])}
+    model, enc, erow, cfg = ctx["model"], ctx["enc"], ctx["erow"], ctx["cfg"]
     sc = {k: np.full(len(A), np.nan, np.float32) for k in ENC}
     mids = A["molecule_id"].to_numpy()
     bounds = _bounds(mids)
@@ -887,10 +864,68 @@ def stage_full_score(a: argparse.Namespace) -> int:
                  time.time() - t0)
     for k in ENC:
         A[f"enc_{k}"] = sc[k]
-    A.drop(columns=["smiles"]).to_parquet(FULL_DIR / f"scored{tag}.parquet", index=False)
-    (FULL_DIR / f"score_info{tag}.json").write_text(json.dumps({"n_mol": len(S), "rows": int(len(A)), "fingerprints": n_fp,
-                                                          "fp_seconds": round(t_fp, 1), "n_jobs": a.n_jobs,
-                                                          "seconds": round(time.time() - t0, 1)}, indent=1) + "\n")
+    info = {"n_mol": len(S), "rows": int(len(A)), "fingerprints": n_fp, "fp_seconds": round(t_fp, 1),
+            "n_jobs": a.n_jobs, "seconds": round(time.time() - t0, 1)}
+    return A.drop(columns=["smiles"]), info
+
+
+def _write_atomic(df: pd.DataFrame, path: Path) -> None:
+    tmp = path.with_name(path.name + ".tmp")
+    df.to_parquet(tmp, index=False)
+    tmp.replace(path)
+
+
+def stage_full_score(a: argparse.Namespace) -> int:
+    """n_seeds >= 1 windows of C3h molecules with C3h-masked counts, virtual truth rows and
+    encoder scores. Default: the random subset (``--n-mol``) to full/scored.parquet.
+    ``--batch k``: every other molecule in batches of k, one checkpoint file per batch
+    (full/batches/scored_bNNN.parquet, written atomically; existing batches are skipped, so a
+    restart resumes). ``--parts``/``--part``: the older one-file slices."""
+    import torch
+
+    import make_va_insert as vi
+    from casmi import va
+    from casmi import encoder as E
+
+    log = _log()
+    t0 = time.time()
+    m = pd.read_parquet(OUT / "molecules.parquet")
+    S = _e5_subset(m, a.n_mol)
+    masks = _masks(m)
+    tr = pd.concat([pd.read_parquet(paths.PROCESSED / "validation" / f"truth_{s_}.parquet",
+                                    columns=["molecule_id", "smiles"]) for s_ in ("np_tims", "np_other")])
+    tier = va.VATier(paths.PROCESSED / "db" / "va")
+    torch.set_num_threads(a.threads)
+    enc = np.load(OUT / "enc_c3h_tta.npz", allow_pickle=False)
+    ctx = {"m": m, "masks": masks, "prods": vi.masked_products(m, masks["c3h"], a.n_jobs),
+           "truth": _truth(m, masks["c3h"]), "smi": dict(zip(tr["molecule_id"].astype(str), tr["smiles"].astype(str))),
+           "pub": tier.seeds()["pubmed_count"].astype(np.float64), "rate": tier.rule_np_rate(),
+           "model": E.EncoderModel.load(ENC_PATH, "cpu"), "enc": {k: enc[k] for k in ("z", "logits")},
+           "erow": {str(k): i for i, k in enumerate(enc["molecule_id"])}, "cfg": Config()}
+    log.info("setup %.0f s", time.time() - t0)
+    if a.batch > 0:
+        rest = sorted(set(m["molecule_id"].astype(str)) - set(S))
+        BD = FULL_DIR / "batches"
+        BD.mkdir(parents=True, exist_ok=True)
+        nb = (len(rest) + a.batch - 1) // a.batch
+        for k in range(nb):
+            out = BD / f"scored_b{k:03d}.parquet"
+            if out.exists():
+                continue
+            A, info = _score_mols(rest[k * a.batch:(k + 1) * a.batch], ctx, a)
+            _write_atomic(A, out)
+            (BD / f"score_info_b{k:03d}.json").write_text(json.dumps(info) + "\n")
+            log.info("batch %d/%d: %d molecules, %d rows (%.0f s total)", k + 1, nb, info["n_mol"], info["rows"],
+                     time.time() - t0)
+        return 0
+    tag = ""
+    if a.parts > 0:
+        rest = sorted(set(m["molecule_id"].astype(str)) - set(S))
+        S = [str(x) for x in np.array_split(np.asarray(rest, dtype=object), a.parts)[a.part]]
+        tag = f"_part{a.part}of{a.parts}"
+    A, info = _score_mols(S, ctx, a)
+    _write_atomic(A, FULL_DIR / f"scored{tag}.parquet")
+    (FULL_DIR / f"score_info{tag}.json").write_text(json.dumps(info, indent=1) + "\n")
     log.info("wrote %s: %d rows in %.0f s", FULL_DIR / f"scored{tag}.parquet", len(A), time.time() - t0)
     return 0
 
@@ -1314,7 +1349,7 @@ def stage_e5_fit(a: argparse.Namespace) -> int:
     fold = dict(zip(m["molecule_id"].astype(str), m["fold"].astype(int)))
     fit = json.loads((OUT / "fit_report.json").read_text())
     rate_fill = float(fit["rate_fill"])
-    files = sorted(FULL_DIR.glob(a.e5_files))
+    files = [f for g in a.e5_files.split(",") for f in sorted(FULL_DIR.glob(g.strip()))]
     cols = E5_SETS[E5_MODEL]
     H = _e5_world(files, "c3h", rate_fill, cols)
     mols = H["mols"]
@@ -1479,7 +1514,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--parts", type=int, default=0, help="full_score: score the molecules outside the subset in this "
                    "many slices (0: the subset itself)")
     p.add_argument("--part", type=int, default=0, help="full_score: which slice (0-based) with --parts")
-    p.add_argument("--e5-files", default="scored*.parquet", help="e5_fit: glob of scored files in full/")
+    p.add_argument("--batch", type=int, default=0, help="full_score: checkpointed batches of this many molecules "
+                   "outside the subset")
+    p.add_argument("--e5-files", default="scored.parquet,batches/scored_b*.parquet",
+                   help="e5_fit: comma-separated globs of scored files in full/")
     p.add_argument("--e5-export", action="store_true", help="e5_fit: write configs/va_score_e5.yaml")
     a = p.parse_args(argv)
     from casmi.log import log_run
