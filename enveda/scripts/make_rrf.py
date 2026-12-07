@@ -275,6 +275,22 @@ def push(a: argparse.Namespace) -> int:
     if meta.get("dockerImage"):
         body["dockerImage"] = meta["dockerImage"]
     kc.say(f"GPU kernels now: {gpu_sessions(own)}")
+    d = _save(body, a, own)
+    ver = d.get("versionNumber")
+    _log_push(a, d, meta, own)
+    if not a.wait:
+        return 0
+    t0 = time.time()
+    st, ver = wait_requeue(own, arm["slug"], body, a, ver, meta)
+    kc.say(f"kernel {own}/{arm['slug']} v{ver}: {st} after {time.time() - t0:.0f} s")
+    if a.fetch and st == "COMPLETE":
+        dest = fetch(own, arm["slug"], f"v{ver}")
+        return check(dest)
+    return 0 if st == "COMPLETE" else 1
+
+
+def _save(body: dict, a: argparse.Namespace, own: str) -> dict:
+    """SaveKernel, retried while the account's 2 batch GPU sessions are taken."""
     t_try = time.time()
     while True:
         d = kc.rpc("kernels.KernelsApiService", "SaveKernel", body, timeout=300)
@@ -289,6 +305,11 @@ def push(a: argparse.Namespace) -> int:
         break
     if problems:
         kc.die(f"SaveKernel: {problems}")
+    return d
+
+
+def _log_push(a: argparse.Namespace, d: dict, meta: dict, own: str) -> None:
+    arm = ARMS[a.arm]
     ver = d.get("versionNumber")
     kc.say(f"pushed {d.get('ref')} version {ver} {d.get('url', '')}")
     with (OUT_DIR / "pushes.jsonl").open("a", encoding="utf-8") as fh:
@@ -301,15 +322,43 @@ def push(a: argparse.Namespace) -> int:
                f"{len(pm.get('datasetDataSources') or [])} datasets, kernels {pm.get('kernelDataSources')}")
     except kc.KaggleError as exc:
         kc.say(f"  (metadata check failed: {exc})")
-    if not a.wait:
-        return 0
-    t0 = time.time()
-    st = kc.wait_kernel(own, arm["slug"], timeout_s=a.timeout, poll_s=60)
-    kc.say(f"kernel {own}/{arm['slug']} v{ver}: {st} after {time.time() - t0:.0f} s")
-    if a.fetch and st == "COMPLETE":
-        dest = fetch(own, arm["slug"], f"v{ver}")
-        return check(dest)
-    return 0 if st == "COMPLETE" else 1
+
+
+def wait_requeue(own: str, slug: str, body: dict, a: argparse.Namespace, ver, meta: dict):
+    """Wait for a terminal status. Kaggle quirk: a pushed GPU kernel can stay QUEUED (empty status) without GPU
+    time while counting toward the session cap; after ``--requeue-s`` queued, delete OUR kernel (rrf slugs only)
+    and save it again under the same slug (at most ``--max-requeue`` times)."""
+    assert slug in {x["slug"] for x in ARMS.values()}, slug
+    t0, t_q, last, n_req = time.time(), time.time(), None, 0
+    while True:
+        try:
+            st, msg = kc.kernel_status(own, slug)
+        except kc.KaggleError as exc:
+            st, msg = "UNKNOWN", str(exc)
+        st = st or "QUEUED"
+        if st != last:
+            kc.say(f"  kernel {own}/{slug} v{ver}: {st} after {time.time() - t0:.0f} s {msg}".rstrip())
+            last = st
+            t_q = time.time()
+        if st in ("COMPLETE", "ERROR", "CANCEL_ACKNOWLEDGED", "CANCEL_REQUESTED"):
+            return st, ver
+        if st == "QUEUED" and time.time() - t_q > a.requeue_s and n_req < a.max_requeue:
+            n_req += 1
+            kc.say(f"  queued {time.time() - t_q:.0f} s: delete {own}/{slug} and save it again ({n_req}/{a.max_requeue})")
+            try:
+                kc.say(f"  DeleteKernel: {kc.rpc('kernels.KernelsApiService', 'DeleteKernel', {'userName': own, 'kernelSlug': slug})}")
+            except kc.KaggleError as exc:
+                kc.say(f"  DeleteKernel failed ({exc}); keep waiting")
+                t_q = time.time()
+                continue
+            time.sleep(30)
+            d = _save(body, a, own)
+            ver = d.get("versionNumber")
+            _log_push(a, d, meta, own)
+            t_q, last = time.time(), None
+        if time.time() - t0 > a.timeout:
+            raise kc.KaggleError(f"kernel {own}/{slug} still {st} after {a.timeout:.0f} s")
+        time.sleep(60)
 
 
 KEEP = re.compile(r"^(submission[^/]*\.csv|rrf_audit\.json|w4_[a-z]+\.json|e160_[a-z0-9_]+_audit\.json|"
@@ -415,7 +464,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--retry-every-s", type=float, default=300.0)
     p.add_argument("--wait", action="store_true")
     p.add_argument("--fetch", action="store_true")
-    p.add_argument("--timeout", type=float, default=4 * 3600.0)
+    p.add_argument("--timeout", type=float, default=6 * 3600.0)
+    p.add_argument("--requeue-s", type=float, default=20 * 60.0, help="queued this long: delete and re-create ours")
+    p.add_argument("--max-requeue", type=int, default=3)
     p.add_argument("--version-tag", default="latest")
     a = p.parse_args(argv)
     if a.cmd == "pull-fork":

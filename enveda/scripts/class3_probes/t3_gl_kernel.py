@@ -29,7 +29,8 @@ DATASETS = ["ahmedberatozer/casmi26-glacier", "ahmedberatozer/casmi26-iceberg", 
             "dmitriigluzdov/casmi26-identity-disjoint-validation-folds"]
 KERNELS = ["hukumjailer/casmi26-timstof-glacier-fold0"]
 FORK_META = kc.ENV_ROOT / "data/external/kaggle_notebooks/kozykappa__casmi26-lb-0-527-6-scorer-fusion-analog-n12.meta.json"
-PRIORITY = ["casmi26-0527-va-insert-c2", "casmi26-0527-va-insert-r3", "casmi26-0527-va-joint", "casmi26-0527-rrf-nw"]
+# slot priority set by the coordinator: VA control2, va-joint, rrf-nw go before this kernel
+PRIORITY = ["casmi26-0527-va-insert-c2", "casmi26-0527-va-joint", "casmi26-0527-rrf-nw"]
 NB_PATH = kc.ENV_ROOT / "dist/kaggle/t3_gl/t3_gl_kernel.ipynb"
 OUT = Path(__file__).resolve().parent / "_out" / "t3_gl_kernel_out"
 
@@ -317,6 +318,16 @@ def push(a: argparse.Namespace) -> None:
             kc.say(f"  {time.strftime('%H:%M:%S')} priority kernels not yet running/complete: {st} - check in {a.poll_s:.0f} s")
             time.sleep(a.poll_s)
             continue
+        break
+    _save(body, a)
+    if a.wait:
+        watch(own, body, a)
+
+
+def _save(body: dict, a: argparse.Namespace) -> dict:
+    """SaveKernel, retried every --poll-s while the account is at its GPU session cap."""
+    t0 = time.time()
+    while True:
         d = kc.rpc("kernels.KernelsApiService", "SaveKernel", body, timeout=300)
         problems = {k: d.get(k) for k in ("error", "invalidTags", "invalidDatasetSources",
                                            "invalidCompetitionSources", "invalidKernelSources") if d.get(k)}
@@ -327,9 +338,35 @@ def push(a: argparse.Namespace) -> None:
         break
     if problems:
         kc.die(f"SaveKernel: {problems}")
-    kc.say(f"pushed {d.get('ref')} version {d.get('versionNumber')} (private, GPU T4, internet off, docker pinned)")
-    if a.wait:
-        kc.say(f"kernel {own}/{SLUG}: {kc.wait_kernel(own, SLUG)}")
+    kc.say(f"{time.strftime('%H:%M:%S')} pushed {d.get('ref')} version {d.get('versionNumber')} "
+           f"(private, GPU T4, internet off, docker pinned)")
+    return d
+
+
+def watch(own: str, body: dict, a: argparse.Namespace) -> None:
+    """Wait for the run. Kaggle quirk: a GPU kernel can sit 'queued' indefinitely while counting toward the
+    session cap; after --queued-limit-s in 'queued' THIS script's own kernel (SLUG only) is deleted and re-created."""
+    assert body["slug"] == f"{own}/{SLUG}"
+    q0, n_re, last = time.time(), 0, None
+    while True:
+        st = _state(own, SLUG)
+        if st != last:
+            kc.say(f"  {time.strftime('%H:%M:%S')} kernel {own}/{SLUG}: {st}")
+            last = st
+        if st in ("complete", "error", "cancelacknowledged", "cancel_acknowledged"):
+            return
+        if st in ("queued", "missing"):
+            if q0 is not None and time.time() - q0 > a.queued_limit_s and n_re < a.max_recreate:
+                n_re += 1
+                kc.say(f"  {time.strftime('%H:%M:%S')} queued > {a.queued_limit_s:.0f} s: delete and re-create "
+                       f"{own}/{SLUG} (attempt {n_re})")
+                kc.rpc("kernels.KernelsApiService", "DeleteKernel", {"userName": own, "kernelSlug": SLUG})
+                time.sleep(20)
+                _save(body, a)
+                q0 = time.time()
+        else:
+            q0 = None                                      # running: the queued timer no longer applies
+        time.sleep(60)
 
 
 def fetch() -> None:
@@ -345,6 +382,8 @@ def main() -> None:
     p.add_argument("--retry-s", type=float, default=6 * 3600)
     p.add_argument("--poll-s", type=float, default=150)
     p.add_argument("--ignore-priority", action="store_true", help="push as soon as a slot is free")
+    p.add_argument("--queued-limit-s", type=float, default=1200, help="delete + re-create our kernel after this long queued")
+    p.add_argument("--max-recreate", type=int, default=3)
     p.add_argument("--missing-grace-s", type=float, default=3600,
                    help="how long a priority kernel that does not exist yet keeps blocking the push")
     a = p.parse_args()
