@@ -674,6 +674,74 @@ def stage_gain_nw(a: argparse.Namespace) -> int:
 
 
 # ======================================================================================
+# e4_both: rank-1 promotion (E4) with the E5 p, weak and non-weak fork scenarios
+# ======================================================================================
+
+E4B_GROUPS = {   # public molecules eligible per group and the fork leader's precision on fired molecules
+    "weak": {"n3": 30, "n2": 20, "a3": 0.02, "a3_pess": 0.05, "r2": 0.08},
+    "nonweak": {"n3": 20, "n2": 35, "a3": 0.05, "a3_pess": 0.15, "r2": 0.15},
+}
+
+
+def stage_e4_both(a: argparse.Namespace) -> int:
+    """E4-both offline: fire rate and precision of 'VA top row to rank 1 when p >= t1 and the
+    fork's leader is weak' with the E5 p (full/e5_calib_rows.parquet, cross-fitted) on the
+    C3h 60 / C2 40 mix of the fast panel, the R8 list as the fork-leader stand-in (``r8_leaders``;
+    leader weak = its calibrated p1 < t). The gain is counted over the rank-2 placement both
+    groups already make at these p (weak insert, VA-NW): v from rank 2 to 1 gains
+    0.5 x tau x [v right] and loses 0.5 x [fork leader right]; the fork's rank 2 keeps rank 3.
+    Leader precision on fired molecules: class 2 = the stand-in's measured rate (and a stress
+    value 0.6 = the non-weak q), class 3 = a3 of the group. Writes e4_both_report.json."""
+    log = _log()
+    M = pd.read_parquet(FULL_DIR / "e5_calib_rows.parquet")
+    L = r8_leaders()
+    Lk = L.set_index(["molecule_id", "world"])
+    fast = set(L["molecule_id"])
+    M = M[M["molecule_id"].isin(fast)].reset_index(drop=True)
+    key = list(zip(M["molecule_id"], M["world"]))
+    M["p1"] = Lk["p1"].reindex(key).to_numpy(np.float64)
+    M["lead_ok"] = Lk["lead_ok"].reindex(key).fillna(False).to_numpy(bool).astype(np.float64)
+    c3 = (M["world"] == "c3h").to_numpy()
+    rep: dict = {"n_c3h": int(c3.sum()), "n_c2": int((~c3).sum()), "groups": E4B_GROUPS, "rules": []}
+    for t1 in (0.6, 0.7, 0.8):
+        for tl in (0.3, 0.5, 0.7, 1.01):
+            f = ((M["p"] >= t1) & (M["p1"] < tl)).to_numpy()
+            y, lo = M["y"].to_numpy(np.float64), M["lead_ok"].to_numpy()
+            f3, f2 = f[c3].mean(), f[~c3].mean()
+            prec3 = float(y[c3 & f].mean()) if (c3 & f).any() else float("nan")
+            a2m = float(lo[~c3 & f].mean()) if (~c3 & f).any() else 0.0
+            r: dict = {"p_ge": t1, "leader_p1_lt": tl, "fire_c3h": round(float(f3), 4), "fire_c2": round(float(f2), 4),
+                       "n_fired_c3h": int((c3 & f).sum()), "n_fired_c2": int((~c3 & f).sum()),
+                       "precision_c3h": round(prec3, 3), "fire_mix_60_40": round(float(0.6 * f3 + 0.4 * f2), 4),
+                       "precision_mix_60_40": round(float(0.6 * f3 * prec3 / (0.6 * f3 + 0.4 * f2)), 3)
+                       if f3 + f2 > 0 else None,
+                       "leader_right_fired_c2": round(a2m, 3)}
+            for g, G in E4B_GROUPS.items():
+                for a2_name, a2 in (("a2_measured", a2m), ("a2_0.6", 0.6)):
+                    for a3_name in ("a3", "a3_pess"):
+                        a3 = G[a3_name]
+                        # per class molecule: 0.5 x fire x (tau x precision - a)
+                        num = G["n3"] * f3 * a3 + G["n2"] * f2 * a2
+                        den = G["n3"] * f3 * (prec3 if np.isfinite(prec3) else 0.0)
+                        tau_be = num / den if den > 0 else float("inf")
+                        gains = {}
+                        for tau in (0.2, 0.4, 0.7):
+                            g3 = 0.5 * f3 * (tau * (prec3 if np.isfinite(prec3) else 0.0) - a3)
+                            g2 = -0.5 * f2 * a2
+                            gains[f"tau_{tau}"] = {"per_class3": round(float(g3), 5), "per_class2": round(float(g2), 5),
+                                                   "board": round(float((G["n3"] * g3 + G["n2"] * g2) / 124), 5)}
+                        r[f"{g}|{a2_name}|{a3_name}"] = {"tau_break_even": round(float(tau_be), 4), **gains}
+            rep["rules"].append(r)
+            log.info("p>=%.1f p1<%.2f: fire c3h %.4f c2 %.4f prec c3h %.3f leader-right c2 %.3f | weak tau* %.3f "
+                     "board@0.4 %+.5f | nonweak tau* %.3f board@0.4 %+.5f", t1, tl, f3, f2, prec3, a2m,
+                     r["weak|a2_measured|a3"]["tau_break_even"], r["weak|a2_measured|a3"]["tau_0.4"]["board"],
+                     r["nonweak|a2_measured|a3"]["tau_break_even"], r["nonweak|a2_measured|a3"]["tau_0.4"]["board"])
+    (OUT / "e4_both_report.json").write_text(json.dumps(rep, indent=1) + "\n")
+    log.info("wrote %s", OUT / "e4_both_report.json")
+    return 0
+
+
+# ======================================================================================
 # e4: rank-1 replacement under strong agreement, against our R8 top-1 as the fork leader
 # ======================================================================================
 
@@ -1588,7 +1656,7 @@ def stage_export(a: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("stage", choices=["encode", "windows", "fit", "calib", "e4", "export", "full_windows",
-                                     "full_score", "full_fit", "e5_fit", "gain_nw"])
+                                     "full_score", "full_fit", "e5_fit", "gain_nw", "e4_both"])
     p.add_argument("--window", default="[-10,10]", help="export: evaluation window key of fit_report.json")
     p.add_argument("--model", default="joint", help="export: feature set (fit_va_score.SETS)")
     p.add_argument("--oof-model", default="joint", help="fit: feature set whose OOF scores feed calib / e4")
@@ -1609,7 +1677,7 @@ def main(argv: list[str] | None = None) -> int:
     log_run(_log(), a)
     return {"encode": stage_encode, "windows": stage_windows, "fit": stage_fit, "calib": stage_calib,
             "e4": stage_e4, "export": stage_export, "full_windows": stage_full_windows,
-            "full_score": stage_full_score, "full_fit": stage_full_fit, "e5_fit": stage_e5_fit, "gain_nw": stage_gain_nw}[a.stage](a)
+            "full_score": stage_full_score, "full_fit": stage_full_fit, "e5_fit": stage_e5_fit, "gain_nw": stage_gain_nw, "e4_both": stage_e4_both}[a.stage](a)
 
 
 if __name__ == "__main__":
