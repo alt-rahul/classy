@@ -391,3 +391,122 @@ Scratch scripts (session scratchpad, not in the repo): `taut.py` (section 4), `p
 `data/processed/va_score/{oof_scores,calib_rows,molecules}.parquet`,
 `data/processed/validation/queries_np_tims.parquet`, `data/processed/train/structures.parquet`,
 `data/processed/db/np/np.parquet`.
+
+## 10. Readout 12:57 (re-pricing after #7, #8, #9)
+
+Board: S7 = 0.527 (fork), S8 = 0.524 (weak VA at rank 2, n_seeds order, no threshold),
+S9 = 0.524 (methane at the same positions). c = S7 - S9 = 0.003, d = S8 - S9 = 0.000.
+
+### 10.1 What the three numbers say
+
+- **h = 0.** One weak VA hit at rank 2 is +0.004; d < 0.001 means no hit. With about 8
+  expected at tau = 1 (about 40 class-3 weak molecules x 0.206), tau_weak < 0.27 at 90%.
+  This is what the public VT probes predicted (0.000 in the weak group, 0.024 outside it;
+  section 2.2). It supports reading (a) of section 2.2 (the weak group's unknowns are not
+  one-edit family members) and weakens reading (b) (that our score is simply better than VT's).
+- **c = 0.003 is 0.37 units**: 2.2 answers at weak rank 2 if all of the cost is there (rounding
+  allows 1.5 to 3). The "weak tail is empty" prior (0.001 in total) was wrong by a factor of
+  three or more. Together with NLC's +0.003 on the same weak lists (a same-formula reorder of
+  ranks 2-25, which can only gain from answers at ranks 3+), the weak tail holds about 4 to 6
+  public answers, not 0 to 1. Ceiling if all of them reached rank 1: about +0.02.
+- Consequence for my section 2.4 prior: I used P(truth at rank 2) = 0.15 for eligible non-weak
+  class-2 molecules. The public "a tenth of the score at rank 2" is about 10 answers; if they
+  sit in the 35 to 45 non-library non-weak molecules, r2 is 0.22 to 0.29. The weak-group miss
+  says such priors run low. Use r2 = 0.25 (0.15 to 0.35) and r3 = 0.06.
+
+### 10.2 Answers to the six questions
+
+**(1) VA-NW, rank 2 at p >= 0.5: keep it for the probe pair; decide the final placement from the
+pair.** Per public board, with 20 class-3 and 35 class-2 eligible molecules:
+- p >= 0.5 fires on about 1 class-2 molecule (3%) and 3.2 class-3 molecules (16%, precision 0.89
+  on known NPs). Rank 2 instead of rank 3 costs 1 x 0.25 x (1/6 - 1/12 x 0.06/0.25) = about 0.04
+  units more and gains 3.2 x 0.89 x tau x (1/2 - 1/3) = 0.47 x tau units more. Break-even
+  tau_nw = 0.09.
+- With r2 at 0.35 the break-even is 0.12. So rank 2 is right unless tau_nw is under 0.1, and
+  the whole downside at tau = 0 is 0.05 to 0.07 units (-0.0005), plus about the same for the
+  rank-3 inserts at 0.10 <= p < 0.5 (7 class-2 fires x 0.06 / 12).
+- The probe also reads better at rank 2: a hit is 0.004 instead of 0.0027, and
+  base - control measures the non-weak r2 directly.
+- For a FINAL: rank 2 only if the pair shows h_nw >= 2; h_nw = 1: rank 3 for all p >= 0.25;
+  h_nw = 0: VA-NW off.
+- New price: tau_nw central 0.3 (was 0.4; the weak zero pulls the shared part of the prior
+  down, the VT evidence holds it up). +0.003 public (0 to +0.010), P(>= +0.002) 0.35.
+
+**(2) E4-both in the non-weak group before the pair reads: no.** On paper it breaks even at
+tau_nw = 0.12 (p >= 0.7 fires on 1% of class-2 molecules), but that paper is the same
+known-NP calibration that predicted 8 weak hits and got 0. Build it today, submit it on 12-09
+only if h_nw >= 2. A day's wait costs nothing; a rank-1 arm on an unread tau can cost 0.004.
+
+**(3) Weak rank 3 vs none: none now.** h = 0 at rank 2 means rank 3 gains 0 and still displaces
+ranks 3+ (which NLC shows are not empty). S10 decides: S10 = 0.527 - 0.003 x f + 0.004 x h with
+f = 0.35 to 0.45 of weak lists changed, so no hit reads 0.525 to 0.526 and one hit reads
+0.529 to 0.530.
+- S10 >= 0.529: the joint score finds what n_seeds does not; submit weak rank 3 v4 with
+  p >= 0.25 (rank 3, because rank 2 is worth 0.37 units).
+- S10 <= 0.528: weak VA is off for good, in every form (insert, E4, slots 2-3; row 4 of the
+  table is withdrawn).
+
+**(4) NLC with 2.2 answers at weak rank 2: upside, and the best-evidenced arm we have.** The
++0.003 was measured against a same-account control on the omer code, whose weak lists are our
+weak lists (both codes restore the same pre-overlay snapshot there; only the analog neighbour
+count differs). So the 2.2 rank-2 answers were already in that control, and the +0.003 is net
+of any demotion of them. The risk is one demoted rank-2 answer (-0.0013), the gain was 0.37
+units. Expected on our fork: +0.002 to +0.003. It touches only weak lists and VA-NW only
+non-weak lists, so they add without interaction.
+
+**(5) Slots and finals.**
+
+12-08 (in this order):
+1. `casmi26-0527-nlc` v1 (fork + NLC). Also the Final A candidate.
+2. VA-NW ARM (v4-noweak).
+3. VA-NW CONTROL (methane).
+4. fork + NLC + VA-NW arm (the Final B base; it must exist as a scored submission).
+5. By S10 / S11: S11 >= 0.529 -> W4-a + NLC; else S10 >= 0.529 -> weak rank 3 v4 (p >= 0.25)
+   + NLC; else a verbatim repeat of #7 (rerun noise; every decision here rests on 0.003 steps).
+
+12-09 (after the pair reads; skip any line whose gate fails):
+1. NLC + weak-tail fusion (10.3) if slot 1 of 12-08 read >= 0.529.
+2. Final B stack + E4-NW (rank 1 at p >= 0.7) if h_nw >= 2.
+3. VA-PC in the non-weak group (rank 3) on the stack, if its offline test passed.
+4. Final B stack with the placement chosen by the readout (rank 2 / rank 3 / off).
+5. Repeat of the best stack (noise), or spare.
+12-10: last new-mechanism day; only what read positive is combined. 12-11 / 12-12 repeats as in
+the readout plan.
+
+Finals:
+- **Final A (safe): fork + NLC** if its board score is >= 0.527, else the plain fork (#7).
+  Rank 1 untouched everywhere, non-weak lists untouched. Add the weak-tail fusion only if its
+  own arm read >= the NLC arm.
+- **Final B: Final A + VA-NW** at the placement the pair selects, + E4-NW only with h_nw >= 2,
+  + VA-PC only with an offline pass and a non-negative board arm, + W4-a only if S11 >= 0.529.
+  If the pair reads h_nw = 0 and nothing else is positive, Final B = Final A + W4-a or a second
+  copy on the e160 base.
+
+**(6) What is left for gold, bluntly.** The gap is +0.014 today and the line moves about
++0.0015 a day, so about +0.02 by 12-14.
+- NLC: +0.002 to +0.003, likely (P 0.6).
+- VA-NW: +0.003 central, P(>= +0.008) about 0.1.
+- VA-PC: +0.003 central, unverified population, P(>= +0.004) about 0.2.
+- Weak-tail reorder beyond NLC (10.3): +0.001 to +0.003, new, untested.
+- W4-a: unread.
+- Sum of central values about +0.010. P(public >= 0.541 by 12-10) about 0.10;
+  P(gold at the end, against a moving line and on the private split) about 0.03 to 0.05.
+- The class-3 lever in the weak group, which carried most of the earlier gold case, is gone.
+  The realistic target is to hold silver with margin (0.529 to 0.532 keeps us above the public
+  frontier mass) and carry one positive-skew mechanism (VA-NW with E4) in Final B.
+
+### 10.3 New from the readout: the weak tail is worth reordering
+
+The weak tail holds 4 to 6 public answers (10.1), and the only thing that reorders it today is
+NLC. The fork's six trained scorers are switched off there by STRAT, but the public evidence for
+that switch is about the UNLOCKED two-model fusion plus overlay plus AN2 together (-0.003); the
+rank-1-locked, same-formula, six-scorer order has never been tried on weak lists.
+- Arm: for weak molecules keep the snapshot list and rank 1; reorder ranks 2-25 inside
+  same-formula groups by the cell-36 fused scores (the W4 score dump already exposes them);
+  fuse with the NLC order by reciprocal rank when both exist.
+- Expected +0.001 to +0.003 on top of NLC (they share the same answers, so less than additive);
+  risk as for NLC. Build 2 to 3 h from the W4 cell; no extra GPU (scores exist). Negative-mode
+  is not involved (weak is positive only).
+- Gate: only if the NLC arm reads >= 0.529. Kill: arm under the NLC arm by 0.002.
+- A rank-1 decision between the leader and rank 2 in weak lists is NOT proposed: 16 leaders are
+  right against 2 to 3 runners-up, and no scorer we hold separates them offline.
