@@ -692,3 +692,11 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
     - It is an RRF voter, not a cell-36 drop-in. W1 runs the same NP test on it (CPU) as a check before the board.
   - W1 delivers bank GLACIER-ft scores (data/processed/glft/glbank_gl_ft*.parquet, gl_stock) about 30-40 min after bank-v1 completes.
   - In-notebook scorer for W2's arm: scripts/make_glft.py glft_scorer_cell(); about 4 min per checkpoint on 400 full lists on a T4.
+- 18:05 UTC Kaggle 429 STORM.
+  - Every status call failed from about 17:30. Six agent processes polled bank-v1 (main, W1, W2, W5, W8, W13), and kaggle_common retries 4-5 times per failure, which amplifies the load.
+  - Fix: main's fetcher (PID 2391) is the only bank-v1 poller. New scripts/wait_bank_local.py lets agents wait on the local log line / output dir with no API. All five agents were told to kill their bank-v1 pollers and poll their own kernels at 300 s or more. Rule added to docs/AGENT_RULES.md.
+  - Risk: the full-stack status is unknown since 17:25 (all calls 429). Slots 1-3 are fetched and validated locally, so the 00:02 submissions need only the submit API.
+- 18:05 UTC W12 DONE (docs/W12_DREAMS.md section 7). Own DreaMS-GINE chain built, not pushed: SSL, then v3 isomer-hardened (2.9 h on T4 x2), then GINE tower (2.6 h); 5.5 T4 h in all.
+  - Also built: a full-train variant on the author's public v3 (2.6 h) and a 2-fold reproduction.
+  - Bank judge `eval_dreams_bank.py --extra`. Rule fixed in advance: use ours if delta >= -0.002, the CI lower bound >= -0.010 and npq >= -0.005 against dg0+dg1.
+  - Plan: gine-full-hj (2.6 h) before the 12-12 reset only if the quota allows; the full chain after the reset.

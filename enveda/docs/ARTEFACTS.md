@@ -1232,3 +1232,21 @@ metadata carries the git hash, so a rebuild changes the sha256). Not pushed (GPU
 | nlc-swap + DreaMS | `dist/kaggle/dreams/casmi26-0527-nlc-swap-dreams.ipynb` | 43 (DreaMS at 42) | 978 KB | `d2e7c9e26c7bb8e0c1cc979f06cf3d111c5c09027b6aaf637f806d3711301aac` | `--arm nlc-swap`; base = make_swap.build('nlc-swap') |
 | swap-fix + DreaMS | `dist/kaggle/dreams/casmi26-0527-swap-fix-dreams.ipynb` | 44 (DreaMS at 42, after dedup) | 957 KB | `fca6b967f5696f8069478577695b594de2d2b9b90ddc4cc45d0eb4669aca65f7` | `--arm swap-fix`; base = make_fix.build('fix') |
 | CPU timing kernel | `dist/kaggle/dreams/w12-dreams-cpu.ipynb` | 4 | 40 KB | `47a01b49ef843f35f4492285d46e5ab3d7648dae7594b4fa160339e9bc84cf1a` | `make_dreams_arm.py cpu-push` (private CPU kernel w12-dreams-cpu; built 17:17 on the cell before W2's patch; push answered HTTP 429, not confirmed) |
+
+## W12 own DreaMS-GINE training notebooks (2026-12-07)
+
+Built by `python scripts/make_dg_train.py validate` (git 5a22993; the header carries the git hash, so a rebuild changes
+the sha256). Not pushed (GPU budget). Sources: the author's notebooks in `data/external/kaggle_notebooks/`
+(hukumjailer casmi26-dreams-v3-fold1-isomer-hardened v1 `7fbd1475...`, casmi26-dreams-gine-fold0 v2 `1c8bff47...`,
+casmi26-dreams-gine-fold1 v4 `22a91a9f...`; GetKernel text, pinned in the builder). Jobs and purpose:
+docs/W12_DREAMS.md section 7.
+
+| job | path | size | sha256 |
+|---|---|---|---|
+| v3-full | `dist/kaggle/dg_train/casmi26-w12-dg-v3-full.ipynb` | 75 KB | `c18c6b48db24aeba2f5562800a4fff004a79e234ff6cad553ef8277faf0fd824` |
+| v3-f1 | `dist/kaggle/dg_train/casmi26-w12-dg-v3-f1.ipynb` | 75 KB | `eaafea853614486f4e95698103acd45f912cac997af5a1b7cc503043d9284e06` |
+| gine-full | `dist/kaggle/dg_train/casmi26-w12-dg-gine-full.ipynb` | 82 KB | `940622810cd4e65517f7814a5997684ae95862e8243181f0c9317394188f77ef` |
+| gine-full-hj | `dist/kaggle/dg_train/casmi26-w12-dg-gine-full-hj.ipynb` | 82 KB | `b9ecb802786493082940a38c46f10731947998dd8e3775a9374ff1d4dd73af48` |
+| gine-f0 | `dist/kaggle/dg_train/casmi26-w12-dg-gine-f0.ipynb` | 80 KB | `797cc47bbfb3b7c2f0e70a80b0f59a7e248b64bd7a6e8eec709523383d5ca3dc` |
+| gine-f1 | `dist/kaggle/dg_train/casmi26-w12-dg-gine-f1.ipynb` | 80 KB | `35d1049c17abf47de59255fc45d88480793c97c0f08090881056c1a8f4d10f5e` |
+| gine-f1-own | `dist/kaggle/dg_train/casmi26-w12-dg-gine-f1-own.ipynb` | 80 KB | `d17820d827fc7be43acfecbb7556714dc84139770bcfdfe3d60a0b3212c5abad` |

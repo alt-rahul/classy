@@ -15,6 +15,12 @@ Arms (private, GPU T4, internet off, the fork's Docker image and data sources + 
     hjrrf-m   casmi26-0527-swap-hjrrf-m   HJ_MODE 'mlock'  free, but rank 1 kept where the fork's top-1 margin
                                                            (six e160 scorers, mean z gap) >= the --mlock-q quantile
                                                            of this run's eligible lists (or the absolute --mlock-thr)
+    dreams-glft  casmi26-0527-swap-dreams-glft  pre-registered primary 4 (fixed settings, CLI overrides ignored):
+                 families DreaMS (dg0 + dg1) W 0.5 and GLACIER-ft (gf0 + gf1) W 0.5, K 10, HJ_MODE 'mlock',
+                 HJ_MLOCK_Q 0.5; GLACIER-ft = W1's scorer cell (scripts/make_glft.py glft_scorer_cell: the fork's
+                 gl_runner.py via gl_fuse.run_gl --ckpt, glacier_timstof.pt fold 0 + glacier_timstof_fold1.pt fold 1)
+                 inserted as its own cell right before ours; lists GLACIER-ft cannot score (or a GLACIER-ft failure
+                 in the rerun) fall back to DreaMS-only. Mounts: the two DreaMS kernels + the two GLACIER-ft kernels.
 Every arm writes submission_hj_free.csv and submission_hj_agree.csv as well (and submission_hj_mlock.csv when
 --mlock-q / --mlock-thr is given), submission.csv per mode; one run can be submitted under any policy with
 kaggle_submit --file.
@@ -31,6 +37,7 @@ Commands::
 
     python scripts/make_hjrrf.py notebook --arm hjrrf|hjrrf-c|hjrrf-m|test|bank [--mlock-q 0.5 | --mlock-thr X] [--w-dreams 0.5 --w-fwd 0]
     python scripts/make_hjrrf.py push --arm hjrrf [--wait --fetch]      # GPU lease protocol for the arms
+    python scripts/make_hjrrf.py smoke --arm dreams-glft    # offline structure test of the built notebook (stubs only)
     python scripts/make_hjrrf.py status|fetch|check --arm hjrrf [--version-tag v1]
 """
 
@@ -58,7 +65,13 @@ FETCH_DIR = ROOT / "dist" / "kaggle" / "output"
 LEASE_DIR = ROOT / "logs" / "gpu_lease"
 HJ_KERNELS = ["hukumjailer/casmi26-dreams-gine-fold0", "hukumjailer/casmi26-dreams-gine-fold1",
               "hukumjailer/casmi26-forward-ms2-alladduct-fold0", "hukumjailer/casmi26-forward-ms2-alladduct-fold1"]
+GLFT_KERNELS = ["hukumjailer/casmi26-timstof-glacier-fold0-np", "hukumjailer/casmi26-timstof-glacier-fold0"]
+GLFT_PKGS = ["ahmedberatozer/casmi26-glacier", "ahmedberatozer/casmi26-iceberg"]   # the fork's GLACIER / ICEBERG packages
+# = W1's CKPTS (scripts/make_glft.py GLFT_SCORER_SRC): the phase-4 pool's gl_timstof channel
+GLFT_CKPTS = {"gl_ft0": ("glacier_timstof.pt", "72b891f88ffba5bb781ff91522dc63288bea2298d4916fd57879ed410e894d63"),
+              "gl_ft": ("glacier_timstof_fold1.pt", "6bc19582030711c61520c9334be2fa63180d1cbd8ec924017072c8f7f53b7fdb")}
 CELL_ID = "w2-hjrrf"
+GLFT_CELL_ID = "w1-glft-scorer"
 SWAP_REF = FETCH_DIR / "casmi26-0527-swap_v1"     # the swap arm's output: identity reference for submission_pre_hj
 ARMS = {
     "hjrrf": {"slug": "casmi26-0527-swap-hjrrf", "title": "CASMI26 0527 swap hjrrf", "cfg": {"HJ_MODE": "free"}},
@@ -66,6 +79,12 @@ ARMS = {
                 "cfg": {"HJ_MODE": "agree"}},
     "hjrrf-m": {"slug": "casmi26-0527-swap-hjrrf-m", "title": "CASMI26 0527 swap hjrrf m",
                 "cfg": {"HJ_MODE": "mlock"}},
+    # pre-registered primary 4 (fixed: the CLI weight / lock overrides do not apply)
+    "dreams-glft": {"slug": "casmi26-0527-swap-dreams-glft", "title": "CASMI26 0527 swap dreams glft", "fixed": True,
+                    "glft": True, "kernels": HJ_KERNELS[:2] + GLFT_KERNELS,
+                    "cfg": {"HJ_MODE": "mlock", "HJ_MLOCK_Q": 0.5, "HJ_W": {"dreams": 0.5, "glft": 0.5},
+                            "HJ_FAMILIES": (("dreams", ("dg0", "dg1")), ("glft", ("gf0", "gf1"))),
+                            "HJ_BUDGET_S": 2700.0}},
 }
 TEST = {"slug": "w2-hjcell-cpu", "title": "w2 hjcell cpu"}
 # Bank scoring (CPU): hukumjailer scores for every final list of a labelled-bank run of the fork, for
@@ -104,7 +123,8 @@ def cell_source(cfg: dict) -> str:
         "                   is_rerun=bool(_hj_os.getenv('KAGGLE_IS_COMPETITION_RERUN')) or bool(globals().get('IS_RERUN', False)),\n"
         "                   lib_extra=globals().get('LIB_MAX'), nb_t0=globals().get('NB_T0'),\n"
         "                   test_path=(_hj_os.path.join(str(_hj_comp), 'test.parquet') if _hj_comp is not None else None),\n"
-        "                   fork_state=globals().get('_C2_E160_STATE'))\n"
+        "                   fork_state=globals().get('_C2_E160_STATE'),\n"
+        "                   ext_scorers={'glft': globals().get('_w1_glft_score')})\n"
     )
     src = head + "\n\n" + body.rstrip("\n") + "\n" + call
     _lint(src)
@@ -118,6 +138,19 @@ def _lint(src: str) -> None:
     compile(src, "w2_hj_cell", "exec")
 
 
+def glft_cell() -> str:
+    """W1's GLACIER-ft scorer cell (scripts/make_glft.py glft_scorer_cell, imported, not copied): defines
+    ``_w1_glft_score`` only. Checked here: its checkpoint pins are the ones named in docs/W2_HJ_RRF.md."""
+    import make_glft as mg
+    src = mg.glft_scorer_cell()
+    for fn, sha in GLFT_CKPTS.values():
+        assert fn in src and sha in src, (fn, sha)
+    for bad in ("/home/", "/root/", "\u2014"):
+        assert bad not in src, bad
+    compile(src, GLFT_CELL_ID, "exec")
+    return src
+
+
 def build(arm: str) -> dict:
     a = ARMS[arm]
     nb = ms.build("swap")
@@ -125,8 +158,13 @@ def build(arm: str) -> dict:
     assert nb["cells"][at - 1].get("id") == ms.SWAP_CELL_ID, "swap cell not after STRAT"
     assert "000-v66ag-proof.json" in mr._src(nb["cells"][at]), "proof cell not after the swap cell"
     nb["cells"].insert(at, mr._code(cell_source(a["cfg"]), CELL_ID))
+    glft_at = None
+    if a.get("glft"):
+        glft_at, at = at, at + 1
+        nb["cells"].insert(glft_at, mr._code(glft_cell(), GLFT_CELL_ID))
     _, full = cell_settings(a["cfg"])
-    nb["metadata"]["hjrrf"] = {"arm": arm, "cfg": a["cfg"], "cell_index": at, "kernels": HJ_KERNELS,
+    nb["metadata"]["hjrrf"] = {"arm": arm, "cfg": a["cfg"], "cell_index": at, "glft_cell_index": glft_at,
+                               "kernels": a.get("kernels", HJ_KERNELS),
                                "base": "make_swap.build('swap')", "git": mr._git_commit(),
                                "settings": {k: (list(v) if isinstance(v, tuple) else v) for k, v in full.items()
                                             if k in ("HJ_MODE", "HJ_K", "HJ_W", "HJ_W_BASE", "HJ_LIB_TAU")}}
@@ -174,30 +212,45 @@ shutil.copyfile(B / 'submission.csv', C / 'submission.csv')
 shutil.copyfile(B / 'frozen_candidate_evidence.parquet', C / 'frozen_candidate_evidence.parquet')
 FORK_STATE = {'_v10_out': {m: {t: rng.random() for t in str(x).split(';')} for m, x in zip(sub.molecule_id, sub.smiles)},
               '_gl_out': {m: {t: rng.random() for t in str(x).split(';')} for m, x in zip(sub.molecule_id, sub.smiles)}}
+D = Path('/kaggle/working/t12g'); D.mkdir(parents=True, exist_ok=True)
+shutil.copyfile(A / 'submission.csv', D / 'submission.csv')
+shutil.copyfile(A / 'frozen_candidate_evidence.parquet', D / 'frozen_candidate_evidence.parquet')
+_s12 = pd.read_csv(A / 'submission.csv', dtype=str, keep_default_na=False)
+FORK12 = {'_v10_out': {m: {t: rng.random() for t in str(x).split(';')} for m, x in zip(_s12.molecule_id, _s12.smiles)}}
 print('pool', len(pool), 'lists', len(sub), flush=True)
 """
     c4 = """\
+import json as _j
 # C first (fresh process: imports only the DreaMS sources): DreaMS-only, W 0.5, margin lock in quantile mode q 0.5
 _cfg_c = dict({_k: globals()[_k] for _k in HJ_DEFAULTS}, HJ_MODE='mlock', HJ_W={'dreams': 0.5},
               HJ_FAMILIES=(('dreams', ('dg0', 'dg1')),), HJ_MLOCK_Q=0.5)
 st_c = _hj_run(_cfg_c, work=str(C), is_rerun=True, nb_t0=NB_T0, test_path=str(COMP / 'test.parquet'),
                fork_state=FORK_STATE)
+# D: the dreams-glft arm's settings on the 12 smoke lists, commit path (raises on any failure, GLACIER-ft included),
+# with W1's real GLACIER-ft scorer (the fork's gl_runner.py --ckpt, both fold checkpoints) on CPU
+_cfg_d = dict({_k: globals()[_k] for _k in HJ_DEFAULTS}, HJ_MODE='mlock', HJ_W={'dreams': 0.5, 'glft': 0.5},
+              HJ_FAMILIES=(('dreams', ('dg0', 'dg1')), ('glft', ('gf0', 'gf1'))), HJ_MLOCK_Q=0.5, HJ_BUDGET_S=2700.0)
+st_d = _hj_run(_cfg_d, work=str(D), is_rerun=False, nb_t0=NB_T0, test_path=str(COMP / 'test.parquet'),
+               fork_state=FORK12, ext_scorers={'glft': _w1_glft_score})
+print('[test] D ext', _j.dumps(st_d.get('ext'), default=str)[:3000], flush=True)
 st_a = _hj_run({_k: globals()[_k] for _k in HJ_DEFAULTS}, work=str(A), is_rerun=False, nb_t0=NB_T0,
                test_path=str(COMP / 'test.parquet'))
 st_b = _hj_run({_k: globals()[_k] for _k in HJ_DEFAULTS}, work=str(B), is_rerun=True, nb_t0=NB_T0,
                test_path=str(COMP / 'test.parquet'))
-for nm, stx in (('A', st_a), ('B', st_b), ('C', st_c)):
+for nm, stx in (('A', st_a), ('B', st_b), ('C', st_c), ('D', st_d)):
     print('[test]', nm, stx['status'], stx.get('device'), stx.get('model_seconds'), stx.get('r1_changed'),
-          stx.get('cover_dreams'), stx.get('cover_fwd'), stx.get('mlock'), stx.get('seconds'), flush=True)
+          stx.get('cover_dreams'), stx.get('cover_fwd'), stx.get('cover_glft'), stx.get('mlock'), stx.get('seconds'),
+          flush=True)
 assert st_a['status'] == 'applied' and st_b['status'] == 'applied' and st_c['status'] == 'applied'
+assert st_d['status'].startswith('applied') and st_d['ext']['glft']['status'] == 'ok', st_d.get('ext')
 assert sorted(st_c['model_seconds']) == ['dg0', 'dg1'] and 'cover_fwd' not in st_c
 assert 150 <= st_c['mlock']['locked'] <= 250, st_c['mlock']
 """
-    cells = [mr._code(c1, "w2-t1"), mr._code(c2, "w2-t2"), mr._code(head + "\n\n" + body, "w2-t3"),
-             mr._code(c4, "w2-t4")]
+    cells = [mr._code(c1, "w2-t1"), mr._code(c2, "w2-t2"), mr._code(glft_cell(), GLFT_CELL_ID),
+             mr._code(head + "\n\n" + body, "w2-t3"), mr._code(c4, "w2-t4")]
     for c in cells:
         compile(c["source"], c["id"], "exec")
-    _lint(cells[2]["source"])
+    _lint(cells[3]["source"])
     return {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python",
                                                         "name": "python3"}}, "nbformat": 4, "nbformat_minor": 5}
 
@@ -310,9 +363,11 @@ def _body(arm: str, own: str) -> dict:
         nb = json.loads(write("test").read_text(encoding="utf-8"))
         return {"slug": f"{own}/{TEST['slug']}", "newTitle": TEST["title"], "text": json.dumps(nb),
                 "language": "python", "kernelType": "notebook", "isPrivate": True, "enableGpu": False,
-                "enableTpu": False, "enableInternet": False, "datasetDataSources": ["metric/rdkit-2026-3-3-wheel"],
+                "enableTpu": False, "enableInternet": False,
+                "datasetDataSources": ["metric/rdkit-2026-3-3-wheel"] + GLFT_PKGS,
                 "competitionDataSources": list(meta["competitionDataSources"]),
-                "kernelDataSources": [f"{mr.FORK_OWNER}/{mr.FORK_SLUG}"] + HJ_KERNELS, "modelDataSources": [],
+                "kernelDataSources": [f"{mr.FORK_OWNER}/{mr.FORK_SLUG}"] + HJ_KERNELS + GLFT_KERNELS,
+                "modelDataSources": [],
                 "categoryIds": []}
     a = ARMS[arm]
     nb = json.loads(write(arm).read_text(encoding="utf-8"))
@@ -321,7 +376,8 @@ def _body(arm: str, own: str) -> dict:
             "kernelType": "notebook", "isPrivate": True, "enableGpu": True, "enableTpu": False,
             "enableInternet": False, "datasetDataSources": list(meta["datasetDataSources"]),
             "competitionDataSources": list(meta["competitionDataSources"]),
-            "kernelDataSources": list(meta["kernelDataSources"]) + HJ_KERNELS, "modelDataSources": [],
+            "kernelDataSources": list(meta["kernelDataSources"]) + list(a.get("kernels", HJ_KERNELS)),
+            "modelDataSources": [],
             "categoryIds": [], "machineShape": meta.get("machineShape") or "NvidiaTeslaT4"}
     if meta.get("dockerImage"):
         body["dockerImage"] = meta["dockerImage"]
@@ -396,7 +452,7 @@ def wait(own: str, slug: str, a: argparse.Namespace) -> str:
         time.sleep(max(180.0, a.poll_s))
 
 
-KEEP = re.compile(r"^(?:t12/|t400/|t400c/)?(submission[^/]*\.csv|hj_[a-z0-9_]*\.(?:json|parquet)|c2[a-z_]*\.(json|csv)|"
+KEEP = re.compile(r"^(?:t12/|t12g/|t400/|t400c/)?(submission[^/]*\.csv|hj_[a-z0-9_]*\.(?:json|parquet)|c2[a-z_]*\.(json|csv)|"
                   r"e160_[a-z0-9_]+_audit\.json|000-v66ag-proof\.json)$")
 
 
@@ -471,13 +527,15 @@ def check(arm: str, dest: Path) -> int:
         return 0 if ok else 1
     if arm == "test":
         ok = True
-        for sub in ("t12", "t400", "t400c"):
+        for sub in ("t12", "t400", "t400c", "t12g"):
             p = dest / sub / "hj_audit.json"
             if p.is_file():
                 au = json.loads(p.read_text())
                 kc.say(f"{sub}: status {au.get('status')!r}, device {au.get('device')}, seconds {au.get('seconds')}, "
                        f"model_seconds {au.get('model_seconds')}, r1_changed {au.get('r1_changed')}")
-                ok &= au.get("status") == "applied"
+                if au.get("ext"):
+                    kc.say(f"{sub} ext: {json.dumps(au['ext'], default=str)[:1500]}")
+                ok &= str(au.get("status", "")).startswith("applied")
             else:
                 kc.say(f"{sub}: no hj_audit.json")
                 ok = False
@@ -511,7 +569,10 @@ def check(arm: str, dest: Path) -> int:
         kc.say(f"hj_audit: status {au.get('status')!r}, mode {au.get('mode')}, exercise {au.get('exercise')}, "
                f"device {au.get('device')}, eligible {au.get('n_eligible')}, lib {au.get('n_lib')}, r1_changed "
                f"{au.get('r1_changed')}, reordered {au.get('reordered')}, cover {au.get('cover_dreams')}/"
-               f"{au.get('cover_fwd')}, model_seconds {au.get('model_seconds')}, errors {au.get('model_errors')}")
+               f"{au.get('cover_fwd')}/{au.get('cover_glft')}, model_seconds {au.get('model_seconds')}, errors "
+               f"{au.get('model_errors')}, mlock {au.get('mlock')}")
+        if au.get("ext"):
+            kc.say(f"hj_audit ext: {json.dumps(au['ext'], default=str)[:1500]}")
         ok &= str(au.get("status", "")).startswith(("applied", "off"))
     else:
         kc.say("FAIL: no hj_audit.json")
@@ -520,9 +581,163 @@ def check(arm: str, dest: Path) -> int:
     return 0 if ok else 1
 
 
+# --- offline smoke: the built notebook's cells with every scorer stubbed (nothing third-party runs here) ----------
+
+def smoke(arm: str, tmp: Path) -> dict:
+    """Execute the arm's W1 GLACIER-ft cell (it only defines functions) and our cell in a fresh namespace on synthetic
+    fork outputs, with ``_hj_score`` (DreaMS) and ``_w1_glft_score`` replaced by stubs that keep the real signature
+    (checked with inspect): commit path (exercise), scoring rerun (quantile lock, GLACIER-ft on part of the lists, the
+    rest DreaMS-only), GLACIER-ft failure in the rerun (= the DreaMS-only output), and the fail-closed paths (no e160
+    export, session guard, DreaMS error, GLACIER-ft error in the commit run): submission.csv byte for byte."""
+    import inspect
+    import os
+    import random
+
+    import pandas as pd
+    a = ARMS[arm]
+    path = OUT_DIR / f"{a['slug']}.ipynb"
+    nb = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else build(arm)
+    m = nb["metadata"]["hjrrf"]
+    src = mr._src(nb["cells"][m["cell_index"]])
+    assert nb["cells"][m["cell_index"]].get("id") == CELL_ID
+    body, call = src.split("\n# ----- call (generated) -----\n")
+    glsrc = mr._src(nb["cells"][m["glft_cell_index"]]) if m.get("glft_cell_index") is not None else None
+    if a.get("glft"):
+        assert glsrc is not None and m["glft_cell_index"] == m["cell_index"] - 1
+    rng = random.Random(0)
+    mids = [f"m_{i:03d}" for i in range(40)]
+    lists = {mm: [f"C{'C' * j}N{i}" for j in range(rng.randint(3, 25))] for i, mm in enumerate(mids)}
+    lib = {mm: (0.9 if i % 8 == 0 else 0.2) for i, mm in enumerate(mids)}
+    covered = {mm for i, mm in enumerate(mids) if i % 3}                 # GLACIER-ft scores two lists in three
+    fork = {"_v10_out": {}, "_gl_out": {}}
+    for i, mm in enumerate(mids):
+        gap = (i % 5) * 0.8
+        fork["_v10_out"][mm] = {t: (gap if j == 0 else -0.1 * j) for j, t in enumerate(lists[mm])}
+        fork["_gl_out"][mm] = {t: (gap / 2 if j == 0 else -0.2 * j) for j, t in enumerate(lists[mm])}
+    calls = []
+
+    def dreams(ls, test_path, cfg, deadline, work, st):
+        used = sorted({str(nm) for _, names in cfg["HJ_FAMILIES"] for nm in names if str(nm)[:2] in ("dg", "fw")})
+        out = {k: {} for k in used}
+        for mm, c in ls.items():
+            for dk in out.values():   # DreaMS: base 2 first, base 3 second, the base leader third, base 5 fourth,
+                # base 4 last (a lower-rank swap on lists of 7 or more: the DreaMS-only output differs from the input)
+                dk[mm] = {t: (5.0 if j == 1 else 1.0 if j == 2 else 0.5 if j == 0 else 0.3 if j == 4
+                              else -100.0 if j == 3 else -float(j)) for j, t in enumerate(c)}
+        st["scored_lists"] = {k: len(v) for k, v in out.items()}
+        st["model_seconds"] = {k: 0.0 for k in out}
+        st["device"] = "cpu"
+        return out
+
+    def glft_ok(cands_by_mid, test_df, root="/kaggle/working", budget_s=900.0, device="cuda", nb_t0=None,
+                is_rerun=False, which=("gl_ft0", "gl_ft")):
+        calls.append({"n": len(cands_by_mid), "budget_s": budget_s, "which": tuple(which), "device": device})
+        out = {t: {mm: ({t2: (4.0 if j == 1 else -float(j)) for j, t2 in enumerate(c)} if mm in covered
+                        else {t2: None for t2 in c}) for mm, c in cands_by_mid.items()} for t in which}
+        out["meta"] = {"stub": True}
+        return out
+
+    def glft_err(*args, **kw):
+        raise RuntimeError("stub: GLACIER-ft failed")
+
+    def setup(d: Path) -> bytes:
+        d.mkdir(parents=True, exist_ok=True)
+        sub = pd.DataFrame({"molecule_id": mids, "smiles": [";".join(lists[mm]) for mm in mids]})
+        sub.to_csv(d / "submission.csv", index=False)
+        pd.DataFrame({"molecule_id": mids, "library_max": [lib[mm] for mm in mids]}).to_parquet(
+            d / "frozen_candidate_evidence.parquet", index=False)
+        pd.DataFrame({"molecule_id": mids}).to_parquet(d / "test.parquet", index=False)
+        return (d / "submission.csv").read_bytes()
+
+    def run(d: Path, rerun: bool, state, nb_t0, score=dreams, glft=glft_ok, families=None):
+        g = {"__name__": "w2_smoke", "ROOT": d, "IS_RERUN": rerun, "LIB_MAX": {}, "NB_T0": nb_t0, "COMP": d,
+             "_C2_E160_STATE": state}
+        if glsrc is not None:
+            exec(compile(glsrc, GLFT_CELL_ID, "exec"), g)  # noqa: S102 - W1's cell: defines functions only
+            real = g["_w1_glft_score"]
+            inspect.signature(real).bind({}, None, root=str(d), budget_s=1.0, device="cpu", nb_t0=0.0,
+                                         is_rerun=True, which=("gl_ft0", "gl_ft"))
+            assert set(GLFT_CKPTS) <= set(real.__globals__["CKPTS"]), "W1 checkpoint tags"
+            assert {k: tuple(v) for k, v in real.__globals__["CKPTS"].items()} == GLFT_CKPTS
+            g["_w1_glft_score"] = glft
+        exec(compile(body, CELL_ID, "exec"), g)  # noqa: S102 - our generated cell (scripts/hj_cell.py)
+        g["_hj_score"] = score
+        if families is not None:
+            g["HJ_FAMILIES"] = families
+        old = os.environ.pop("KAGGLE_IS_COMPETITION_RERUN", None)
+        try:
+            exec(compile(call, CELL_ID + "-call", "exec"), g)  # noqa: S102
+        finally:
+            if old is not None:
+                os.environ["KAGGLE_IS_COMPETITION_RERUN"] = old
+        return g["HJ_STATE"]
+
+    rep = {}
+    n_open = sum(1 for mm in mids if lib[mm] < 0.825 and 2 <= len(lists[mm]) <= 25)
+    d = tmp / "commit"
+    setup(d)
+    st = run(d, False, fork, time.time())
+    assert st["status"] == "applied" and st["exercise"] and st["n_eligible"] == len(mids), st
+    assert st["ext"]["glft"]["status"] == "ok" and calls[-1]["which"] == ("gl_ft0", "gl_ft"), st.get("ext")
+    rep["commit"] = {k: st.get(k) for k in ("status", "n_eligible", "r1_changed", "ext")}
+    d = tmp / "rerun"
+    before = setup(d)
+    st = run(d, True, fork, time.time())
+    assert st["status"] == "applied" and not st["exercise"] and st["n_eligible"] == n_open, st
+    assert st["mlock"]["q"] == 0.5 and 0 < st["mlock"]["locked"] < n_open and st["W"] == {"dreams": 0.5, "glft": 0.5}
+    n_cov = sum(1 for mm in covered if lib[mm] < 0.825)
+    assert st["ext"]["glft"]["scored_lists"] == {"gf0": n_cov, "gf1": n_cov}, st["ext"]
+    assert abs(st["cover_glft"] - round(n_cov / n_open, 3)) < 1e-9 and "cover_fwd" not in st
+    assert 0 < calls[-1]["budget_s"] <= 750.0 and calls[-1]["device"] == "cpu"
+    out = pd.read_csv(d / "submission.csv", dtype=str, keep_default_na=False)
+    assert (d / "submission_pre_hj.csv").read_bytes() == before
+    assert out.equals(pd.read_csv(d / "submission_hj_mlock.csv", dtype=str, keep_default_na=False))
+    for mm, b in zip(out.molecule_id, out.smiles):
+        assert sorted(b.split(";")) == sorted(lists[mm]) and (lib[mm] < 0.825 or b == ";".join(lists[mm]))
+    rep["rerun"] = {k: st.get(k) for k in ("status", "n_eligible", "n_lib", "r1_changed", "mlock", "cover_dreams",
+                                           "cover_glft")}
+    # W 0.5 / 0.5: the base runner-up, first in both families, passes a leader ranked 3rd by DreaMS and 2nd by
+    # GLACIER-ft (1/12 + 0.5/11 + 0.5/11 = 0.1742 > 1/11 + 0.5/13 + 0.5/12 = 0.1710); DreaMS alone does not
+    # (0.1288 < 0.1294), so rank 1 changes exactly on the GLACIER-ft lists (free policy)
+    r1_free = st["r1_changed"]["free"]
+    assert r1_free == n_cov, (r1_free, n_cov)
+    # GLACIER-ft failing in the rerun: the family drops, every list = the DreaMS-only output
+    d = tmp / "glft_error"
+    setup(d)
+    st_e = run(d, True, fork, time.time(), glft=glft_err)
+    d0 = tmp / "dreams_only"
+    setup(d0)
+    st_0 = run(d0, True, fork, time.time(), families=(("dreams", ("dg0", "dg1")),))
+    assert st_e["ext"]["glft"]["status"].startswith("failed") and st_e["cover_glft"] == 0.0, st_e
+    assert (d / "submission.csv").read_bytes() == (d0 / "submission.csv").read_bytes()
+    assert st_e["status"] == st_0["status"] == "applied" and st_e["reordered"]["mlock"] > 0
+    rep["glft_error"] = {"status": st_e["status"], "ext": st_e["ext"]["glft"]["status"],
+                         "equals_dreams_only": True, "r1_changed": st_e["r1_changed"]}
+    for name, state, t0, score, gl, rerun in (
+            ("no_export", None, time.time(), dreams, glft_ok, True),
+            ("session_guard", fork, 0.0, dreams, glft_ok, True),
+            ("dreams_error", fork, time.time(), lambda *x: 1 / 0, glft_ok, True)):
+        d = tmp / name
+        before = setup(d)
+        st = run(d, rerun, state, t0, score, gl)
+        assert st["status"].startswith("kept"), (name, st["status"])
+        assert (d / "submission.csv").read_bytes() == before, name
+        rep[name] = st["status"]
+    d = tmp / "commit_glft_error"
+    before = setup(d)
+    try:
+        run(d, False, fork, time.time(), glft=glft_err)
+        raise AssertionError("the commit run must raise when GLACIER-ft fails")
+    except RuntimeError:
+        pass
+    assert (d / "submission.csv").read_bytes() == before
+    rep["commit_glft_error"] = "raised, file kept"
+    return rep
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("cmd", choices=("notebook", "push", "wait", "status", "fetch", "check"))
+    p.add_argument("cmd", choices=("notebook", "push", "wait", "status", "fetch", "check", "smoke"))
     p.add_argument("--arm", required=True, choices=tuple(ARMS) + ("test",) + tuple(BANKS))
     p.add_argument("--owner", default=None)
     p.add_argument("--retry-gpu-s", type=float, default=8 * 3600.0)
@@ -547,16 +762,16 @@ def main(argv: list[str] | None = None) -> int:
         wd = 1.0 if a.w_dreams is None else float(a.w_dreams)
         wf = 1.0 if a.w_fwd is None else float(a.w_fwd)
         fams = (("dreams", ("dg0", "dg1")),) + ((("fwd", ("fw0", "fw1")),) if wf > 0 else ())
-        for arm in ARMS.values():
+        for arm in (x for x in ARMS.values() if not x.get("fixed")):
             arm["cfg"]["HJ_W"] = {"dreams": wd, "fwd": wf} if wf > 0 else {"dreams": wd}
             arm["cfg"]["HJ_FAMILIES"] = fams
     if a.mlock_thr is not None:
-        for arm in ARMS.values():
+        for arm in (x for x in ARMS.values() if not x.get("fixed")):
             arm["cfg"]["HJ_MLOCK_THR"] = float(a.mlock_thr)
     if a.mlock_q is not None:
         if not 0.0 <= a.mlock_q <= 1.0:
             p.error("--mlock-q must be in [0, 1]")
-        for arm in ARMS.values():
+        for arm in (x for x in ARMS.values() if not x.get("fixed")):
             arm["cfg"]["HJ_MLOCK_Q"] = float(a.mlock_q)
     cfg_m = ARMS["hjrrf-m"]["cfg"]
     if (a.arm == "hjrrf-m" and cfg_m.get("HJ_MLOCK_THR") is None and cfg_m.get("HJ_MLOCK_Q") is None
@@ -565,6 +780,12 @@ def main(argv: list[str] | None = None) -> int:
     a.yield_to, a.yield_versions, a.yield_until, a.yield_max_s = "", "", "", 0.0
     if a.cmd == "notebook":
         write(a.arm)
+        return 0
+    if a.cmd == "smoke":
+        import tempfile
+        with tempfile.TemporaryDirectory() as td:
+            rep = smoke(a.arm, Path(td))
+        kc.say("smoke OK " + json.dumps(rep, default=str)[:3000])
         return 0
     if a.cmd == "push":
         return push(a)

@@ -54,3 +54,10 @@ About 14 of the weekly 30 GPU hours are used, and the quota resets on Saturday 1
 Every other arm: build and test it, but do NOT push it. After the verdict, the main session names which arms run.
 
 Short scoring jobs (under 20 min of GPU) that score the bank's lists for the harness are allowed once the bank output exists. Prefer CPU kernels wherever they are fast enough.
+
+## Kaggle API rate limit (from 2026-12-07 18:00 UTC)
+
+A sustained HTTP 429 storm hit at about 17:30: six agent processes polled casmi26-0527-bank-v1 and each failed call retried 4-5 times.
+- Only main polls casmi26-0527-bank-v1. Agents wait locally with `python scripts/wait_bank_local.py --every 120` (no API; exits 0 when main's fetch has landed the output in dist/kaggle/output/casmi26-0527-bank-v1_v1).
+- Poll your own kernels no more often than every 300 s. No status checks of third-party kernels while 429s persist.
+- Never poll a kernel another process already watches; share the result through a local file instead.

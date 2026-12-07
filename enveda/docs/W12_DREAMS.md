@@ -269,3 +269,150 @@ Reading order:
     python scripts/eval_dreams_pool.py <scratch>/w2hj/dlpool/w2-hjpool-cpu/phase4_meta_bundle --repeats 20
     python scripts/make_dreams_arm.py validate --arm all     # build + structure + offline smoke of the 3 arms
     python -m pytest -q tests/test_dreams_w12.py
+
+## 7. Our own DreaMS-GINE weights (finals eligibility; added 12-07 evening)
+
+### 7.0 Answer first
+
+- **The cheapest fully owned chain has two stages, about 5.5 T4 hours:**
+  - stage A: DreaMS SSL checkpoint to the isomer-hardened dual encoder (the author's v3 recipe, 2.9 h);
+  - stage B: the GINE graph tower on top (2.6 h).
+  - The author's fold-0 chain has one more stage (SSL, then v1 multi-FP, then v2, then GINE; 7.3 h). The fold-1
+    chain shows that the v3 recipe goes from SSL in one stage, so v1 and v2 are not needed.
+- **Is a final stage warm-started from the author's public isomer-hardened checkpoint enough?**
+  - Yes for eligibility, by the host ruling of 11-22: public checkpoints may be used if training code and permitted
+    data exist, and results only need to reproduce within a reasonable delta. Every link of the author's chain is
+    public, complete and NIST-free (docs/W2_HJ_RRF.md section 2).
+  - The residual risk is the dependency itself. If the author deletes or changes the v3 kernel, its provenance
+    rests on our re-running stage A anyway.
+  - Running from SSL costs 2.9 h more and removes the dependency. DreaMS SSL is host-approved. **Recommendation for
+    the finals: the full chain from SSL.**
+- **Notebooks built, validated offline, not pushed.** The author's setup and source cells are carried byte for byte
+  (pinned by sha256). Only the run arguments change. The full-train GINE job patches 5 trainer lines in-kernel.
+  All are in `dist/kaggle/dg_train/`.
+- **Judge:** the same `scripts/eval_dreams_bank.py` on the fork's bank v1 lists, with `--extra` for our models. Our
+  model is paired against the published fold ensemble (dg0 + dg1) in the robust setting. Pre-registered rule
+  `OWN_RULE`: use ours if it ties or beats.
+- **GPU plan:**
+  - Before the 12-12 reset, if main can spare 2.6 of the about 5 h left: `gine-full-hj`. This gives the early bank
+    answer to "full train vs fold ensemble".
+  - After the reset: `v3-full` then `gine-full`, 5.5 h of the 30 h. Optionally `gine-f1` as the equivalence check
+    (2.6 h).
+
+### 7.1 The chain (static reading; author's logs)
+
+| stage | author kernel (version) | from | held out | wall s (author) | T4 h with prepare and start-up |
+|---|---|---|---|---|---|
+| v1 multi-FP dual encoder | casmi26-dreams-v1-multifp-dual-encoder | SSL | fold 0 | 6,317 | 2.0 (fold-0 chain only) |
+| v2 isomer-hardened | casmi26-dreams-v2-isomer-hardened-dual-encoder (1) | v1 | fold 0 | 8,895 | 2.7 (fold-0 chain only) |
+| **v3 isomer-hardened (stage A)** | casmi26-dreams-v3-fold1-isomer-hardened (1) | **SSL** | fold 1 | 9,447 | **2.9** (T4 x2, DataParallel) |
+| **GINE (stage B)** | casmi26-dreams-gine-fold0 (2) / -fold1 (4) | v2 / v3 | fold 0 / 1 | 8,560 / 8,479 | **2.6** (one T4 of two) |
+
+Notes:
+- Prepare takes about 610 s per stage: the 4,263-bit fingerprints for 275,562 structures and 2,390,383 spectra.
+- The step count is fixed (400 steps x batch 128 x accumulation 2 per epoch), so a full-train run costs the same as a
+  fold run.
+- These are session hours, assuming the quota charges a T4 x2 session like any GPU session. Check the quota bar
+  after the first run.
+- Published validation (2,000 fold-k NP queries, combined score):
+  - v3 0.5845;
+  - GINE fold 0 0.6427 and fold 1 0.6296, both from the SWA winner;
+  - epoch 0 of GINE (the warm start alone) 0.624 on 600 queries.
+
+### 7.2 Jobs (`scripts/make_dg_train.py`)
+
+| job | slug | stage | source notebook | warm start | held out | bank key |
+|---|---|---|---|---|---|---|
+| v3-full | casmi26-w12-dg-v3-full | A | v3 fold-1 (run cells: val_fold -1, version w12_dreams_v3_full) | DreaMS SSL | nothing | - |
+| v3-f1 | casmi26-w12-dg-v3-f1 | A | v3 fold-1, verbatim | DreaMS SSL | fold 1 | - |
+| gine-full | casmi26-w12-dg-gine-full | B | GINE fold-1 + full patch | our v3-full | nothing | dgF |
+| gine-full-hj | casmi26-w12-dg-gine-full-hj | B | GINE fold-1 + full patch | author's v3 fold 1 | nothing | dgH |
+| gine-f0 | casmi26-w12-dg-gine-f0 | B | GINE fold-0, verbatim | author's v2 | fold 0 | dgR0 |
+| gine-f1 | casmi26-w12-dg-gine-f1 | B | GINE fold-1, verbatim | author's v3 fold 1 | fold 1 | dgR1 |
+| gine-f1-own | casmi26-w12-dg-gine-f1-own | B | GINE fold-1, verbatim | our v3-f1 | fold 1 | dgS1 |
+
+- Machine and sources:
+  - T4 x2, private, internet off;
+  - the fork's docker image, which the author's kernels also ran on;
+  - the author's data sources: competition, dmitriigluzdov identity folds / NP knowledge table / NP panel, the
+    RDKit wheel, and for stage A the DreaMS SSL dataset (sha256 checked in-kernel).
+- Slugs start with `casmi`, so `scripts/gpu_slots.py` counts them.
+- `push` refuses without `--after-verdict`, waits for a GPU slot and writes the lease (185 / 170 min).
+- A stage-B job on our own stage A refuses to push until that kernel is COMPLETE.
+- "Nothing held out" is literal, except what the author's prepare step always drops: the 250 np-examples panel
+  structures, and NIST-tagged rows (there are none).
+- The full-train patch (`FULL_PATCH`; each anchor is asserted once in-kernel, and the result must compile) changes:
+  1. the version string;
+  2. val_identity_fold to -1;
+  3. the output directory (unique, so that our models never collide with the published ones in the cell's
+     directory search);
+  4. the validation set. Without a held-out fold the trainer's val set is empty and its assert stops the run.
+     A fixed in-sample monitor of 2,000 NP spectra replaces it; it prints a learning curve and decides nothing.
+  5. the final weights: always the SWA average of epochs 12-16, which was the author's winner on both folds.
+- Stage A full needs no trainer patch: `main({'val_identity_fold': -1})` gives an empty validation set, which the v3
+  trainer handles, and SWA wins.
+- Offline checks (`validate`; the author's code is parsed, never run):
+  - notebook sha256 pins;
+  - the three model modules the source cell writes equal `scripts/hj_cell.py` `_HJ_CODE_PINS`, so the cell accepts
+    our output directories;
+  - setup and source cells are identical to the author's;
+  - the patch applies and parses;
+  - our cells compile.
+- The author's em-dashes are kept in the payload and stored as JSON escapes.
+- Tests: `tests/test_dreams_w12.py` (9 pass).
+
+### 7.3 Validation on bank v1 (task 3)
+
+Bank v1 is outside train (out-of-train molecules), so a full-train model is judged as honestly there as the two
+fold models. The judge is the one already pre-registered:
+- the fork's final bank lists;
+- the robust setting (K 10, W 0.5, mlock q 0.5);
+- splits all / npq / NP / drug / negative / library.
+
+`--extra` adds, per model of ours:
+- the model alone and in RRF, paired against dg0 + dg1;
+- the robust arm with our model alone, and with our model joined to dg0 + dg1;
+- for a reproduction, the pairing against its published twin (dgR0 with dg0, dgR1 and dgS1 with dg1).
+
+Rule (`OWN_RULE`, fixed now): ours replaces the fold ensemble when its robust arm, paired against the robust arm
+with dg0 + dg1, has:
+- delta >= -0.002 over all molecules;
+- 90% CI lower bound >= -0.010;
+- npq delta >= -0.005.
+
+Equivalence of a reproduction: the paired standalone delta against its twin has a 90% CI containing 0, and the
+reproduction's own fold validation is within about 0.01 of the author's (0.6427 / 0.6296).
+
+Commands (tags: use the ones `fetch` prints):
+
+    # each training run (GPU; only after the verdict and main's go)
+    python scripts/make_dg_train.py push --job gine-full-hj --after-verdict --wait --fetch
+    python scripts/make_dg_train.py push --job v3-full --after-verdict --wait --fetch
+    python scripts/make_dg_train.py push --job gine-full --after-verdict --wait --fetch
+    # CPU bank scoring of our models (no lease; about 5 min per model): pins = sha256 of the fetched config.json
+    python scripts/make_dg_train.py bank-push --jobs gine-full,gine-full-hj --tags v1,v1 --wait --fetch
+    # judge: W2's published-fold scores + ours, on the fork's bank lists
+    python scripts/eval_dreams_bank.py dist/kaggle/output/casmi26-0527-bank-v1_v1 \
+        dist/kaggle/output/w2-hjbank-cpu_v1/hj_bank_scores.parquet \
+        --extra dist/kaggle/output/w12-dgown-bank-cpu_v1/hj_bank_scores.parquet \
+        --md dist/kaggle/output/w12_dgown_bank_v1.md
+
+A reproduction and `gine-f1-own` share a directory name and config, so they cannot be scored in the same kernel
+(`bank_models` refuses).
+
+### 7.4 GPU plan
+
+| when | job | T4 h | purpose |
+|---|---|---|---|
+| after the verdict, before the 12-12 reset (about 5 h left), only if main does not need them for board arms | gine-full-hj | 2.6 | early answer: does a full-train GINE stage tie or beat dg0 + dg1 on bank v1 |
+| 12-12 after the reset | v3-full, then gine-full | 2.9 + 2.6 | fully owned weights from DreaMS SSL |
+| 12-12 / 12-13, optional | gine-f1 | 2.6 | equivalence with the published fold 1 (if we want it on record) |
+| each | bank-push (CPU) | 0 | bank scores for the judge |
+
+- Total after the reset: 5.5 h, or 8.1 h with the equivalence run, of 30 h.
+- If `dgF` gets the verdict 'ours', the finals arm uses it in place of dg0 + dg1, with the same cell and setting.
+  The arm builder mounts our gine-full kernel instead of the author's and declares `HJ_MODEL_DIRS['dgF']`, plus the
+  dgF pin (sha256 of the fetched config.json), injected between the cell body and the call. This needs no change
+  to W2's file; I will tell W2 when it is built.
+- If 'fold ensemble': keep dg0 + dg1. Our run then still documents that the published chain reproduces.
+- Two seeds of the full-train run (another 2.6 h each) are the next lever only if dgF ties narrowly.

@@ -228,3 +228,18 @@ Outputs: `data/processed/glft/glgate_report.json`, `glgate_ranks.parquet`, `glga
 files `glgate_<bank>_<h|nak>_<gl_all|gl_stock>[_honest].parquet` (molecule_id, mkey, score).
 
 Results: pending (kernels running).
+
+
+### 10a. GLACIER-ft (the pool's timsTOF fine-tunes) vs stock GLACIER
+
+Asked 12-07 18:00 to check primary 4's GLACIER channel the same way. Same items, candidates and rank rule as above,
+`[M+H]+` items only, honest subsets only: each fold-k file (trainer `val_fold` k, identity-disjoint, 0 NIST rows) is
+scored on NP identity fold k and on the drug part-1 items (drug bank molecules are out of `train.parquet`, the
+trainer's only data). `glacier_timstof.pt` (fold 0, sha256 `72b891f8...`): NP fold 0 (46) + drug part 1 (129).
+`glacier_timstof_fold1.pt` (fold 1, sha256 `6bc19582...`): NP fold 1 (42) + drug part 1. Engine: the stock runner on
+the spectra as given plus `--ckpt`; the stock scores are the GL-ALL gate's `gl_stock` pass (same items).
+Kernels `w1-glgate-ft0-cpu`, `w1-glgate-ft-cpu` (CPU, private). Commands `gate-ft-notebook`, `gate-ft-push`,
+`gate-ft-wait`, `gate-ft-report`. Outputs `data/processed/glft/glgateft_report.json`, `glgateft_ranks.parquet` and
+W5 files `glgate_<bank|banknp>_h_<gl_ft0|gl_ft>_honest.parquet`.
+
+Results: pending (kernels queued behind the CPU session limit).

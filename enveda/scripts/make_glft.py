@@ -642,7 +642,7 @@ def save(slug: str, title: str, nb: dict, meta: dict, kernels: list[str], datase
     return d
 
 
-def wait(slug: str, poll_s: float = 180.0, timeout_s: float = 10 * 3600.0) -> str:
+def wait(slug: str, poll_s: float = 300.0, timeout_s: float = 10 * 3600.0) -> str:
     t0, last = time.time(), None
     while True:
         try:
@@ -1414,6 +1414,162 @@ def gate_report(tag: str = "v1") -> dict:
     return rep
 
 
+# --- GLACIER-ft gate (coordinator 12-07 18:00): timsTOF fine-tunes vs stock on the gate's honest [M+H]+ sets -------
+# Each fold-k file is honest on NP identity fold k (its trainer's val_fold) and on the drug bank (out of train.parquet).
+GATE_FT = {"budget_s": 4.5 * 3600.0, "drug_parts": ("drug1",),
+           "arms": {"ft0": {"tag": "gl_ft0", "fold": 0}, "ft": {"tag": "gl_ft", "fold": 1}}}
+
+GATE_FT_CELL = r'''
+# ===== ours (W1 GLACIER-ft gate, scripts/make_glft.py): timsTOF fine-tune vs stock GLACIER, truth + same-formula decoys =====
+# Items: private dataset casmi-w1-glgate (the GL-ALL gate's items), [M+H]+ items only: the NP bank items of this
+# checkpoint's held-out identity fold and the drug bank items (out of train.parquet), so every scored item is honest.
+# Engine: the stock runner on the spectra as given plus --ckpt <fine-tuned file> (stock scores come from the GL-ALL gate).
+import hashlib, json, sys, time
+from pathlib import Path
+T0 = time.time()
+INP, W = Path('/kaggle/input'), Path('/kaggle/working')
+TAG, CKF, CKSHA, BUDGET = '__TAG__', '__CKF__', '__CKSHA__', __BUDGET__
+SEL = __SEL__
+first = lambda it: sorted(it, key=lambda p: len(str(p)))[0]
+gl_pkg = first([p for p in INP.rglob('gl_runner.py') if 'glacier' in str(p).lower()]).parent
+ice_pkg = first([p for p in INP.rglob('fuse.py') if 'iceberg' in str(p).lower()]).parent
+for p in (str(gl_pkg), str(ice_pkg)):
+    if p not in sys.path:
+        sys.path.insert(0, p)
+import gl_fuse
+__STAGE__
+ck = first(INP.rglob(CKF))
+assert hashlib.sha256(open(ck, 'rb').read()).hexdigest() == CKSHA, ck
+stg = W / 'gl_stage'
+xargs = list(stage(ice_pkg, stg, '/kaggle/input'))
+meta = {'tag': TAG, 'ckpt': str(ck), 'sha256': CKSHA}
+for part, mids in SEL.items():
+    keep = None if mids is None else set(mids)
+    items = [i for i in json.load(open(first(INP.rglob(f'gate_items_{part}.json'))))
+             if i['mid'].endswith(':h') and (keep is None or i['mid'] in keep)]
+    t1 = time.time()
+    out = gl_fuse.run_gl(str(gl_pkg), items, workdir=str(W / f'{TAG}_{part}'), device='cpu', budget_s=float(BUDGET),
+                         site=str(W / 'ice_site'), wheels=str(stg / 'wheels'), extra_args=xargs + ['--ckpt', str(ck)])
+    json.dump(out, open(W / f'glgateft_{part}_{TAG}.json', 'w'))
+    mp = W / f'{TAG}_{part}' / 'gl_out.json.meta.json'
+    m = {k: v for k, v in (json.load(open(mp)) if mp.is_file() else {}).items() if k not in ('log_tail', 'errors')}
+    m.update(items=len(items), scored_items=sum(1 for v in out.values() if any(x is not None for x in v.values())),
+             seconds=round(time.time() - t1, 1))
+    meta[part] = m
+    print(f'[glgateft] {TAG} {part}: {m["scored_items"]} of {len(items)} items scored in {m["seconds"]:.0f} s', flush=True)
+    assert m['scored_items'] > 0, part
+meta['seconds'] = round(time.time() - T0, 1)
+json.dump(meta, open(W / f'glgateft_{TAG}_meta.json', 'w'), indent=1, default=str)
+print('[glgateft] done', json.dumps(meta, default=str), flush=True)
+'''
+
+
+def _gate_ft_slug(arm: str) -> tuple[str, str]:
+    return f"w1-glgate-{arm}-cpu", f"W1 glgate {arm} cpu"
+
+
+def gate_ft_build(arm: str) -> dict:
+    import pandas as pd
+    spec, ck = GATE_FT["arms"][arm], CKPTS[arm]
+    c = pd.read_parquet(GATE_IN / "gate_cands.parquet", columns=["bank", "molecule_id", "is_truth", "fold"])
+    np_mids = sorted(f"banknp:{m}:h" for m in c[c.is_truth & (c.bank == "banknp") & (c.fold == spec["fold"])].molecule_id.unique())
+    sel = {"np": np_mids}
+    sel.update({p: None for p in GATE_FT["drug_parts"]})
+    m = re.search(r"\ndef stage\(pkg_dir, staging, kaggle_input\):.*?\n    return \('--any-rdkit',\)\n", BANK_CELL, re.S)
+    assert m, "stage() not found in BANK_CELL"
+    text = (GATE_FT_CELL.replace("__TAG__", spec["tag"]).replace("__CKF__", ck["file"]).replace("__CKSHA__", ck["sha256"])
+            .replace("__BUDGET__", repr(GATE_FT["budget_s"])).replace("__SEL__", repr(sel))
+            .replace("__STAGE__", m.group(0).strip("\n")))
+    compile(text, "glgateft", "exec")
+    for bad in ("/home/", "/root/", chr(0x2014), "__TAG__", "__STAGE__", "__SEL__"):
+        assert bad not in text, bad
+    nb = {"cells": [_code(text, "w1-glgateft")], "metadata": {"kernelspec": {"display_name": "Python 3",
+                                                                               "language": "python", "name": "python3"}},
+          "nbformat": 4, "nbformat_minor": 4}
+    slug, _ = _gate_ft_slug(arm)
+    (OUT_DIR / f"{slug}.ipynb").write_text(json.dumps(nb, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    kc.say(f"wrote {slug}.ipynb: {spec['tag']} ({ck['file']}), NP fold {spec['fold']} items {len(np_mids)}, "
+           f"drug parts {GATE_FT['drug_parts']}")
+    return nb
+
+
+def gate_ft_push(arms: list[str]) -> None:
+    """CPU kernels (no GPU quota, no lease), private, no internet."""
+    _, meta = swap_notebook()
+    for arm in arms:
+        slug, title = _gate_ft_slug(arm)
+        save(slug, title, gate_ft_build(arm), meta, [CKPTS[arm]["kernel"]],
+             [f"{OWNER}/{GATE['dataset']}", "ahmedberatozer/casmi26-glacier", "ahmedberatozer/casmi26-iceberg",
+              "metric/rdkit-2026-3-3-wheel"], gpu=False)
+
+
+def gate_ft_report(tag: str = "v1") -> dict:
+    """Paired test per honest subset: fine-tuned file vs stock GLACIER (stock scores from the GL-ALL gate), W6's rank
+    rule. Writes glgateft_report.json and glgateft_ranks.parquet, plus W5 files glgate_<bank>_h_<gl_ft0|gl_ft>_honest."""
+    import pandas as pd
+    cands = pd.read_parquet(GATE_IN / "gate_cands.parquet")
+    rows = []
+
+    def load(f: Path, scorer: str) -> None:
+        if not f.is_file():
+            kc.say(f"missing {f}")
+            return
+        for key, d in json.loads(f.read_text()).items():
+            bank, mid, grp = key.split(":")
+            if grp != "h":
+                continue
+            for smi, v in (d or {}).items():
+                if v is not None and float(v) == float(v):
+                    rows.append((bank, mid, grp, smi, scorer, float(v)))
+
+    for part in GATE["parts"]:
+        load(FETCH_DIR / f"{_gate_slug(part)[0]}_v1" / f"glgate_{part}_gl_stock.json", "gl_stock")
+    for arm, spec in GATE_FT["arms"].items():
+        src = FETCH_DIR / f"{_gate_ft_slug(arm)[0]}_{tag}"
+        for part in ("np",) + tuple(GATE_FT["drug_parts"]):
+            load(src / f"glgateft_{part}_{spec['tag']}.json", spec["tag"])
+    sc = pd.DataFrame(rows, columns=["bank", "molecule_id", "group", "smiles", "scorer", "score"])
+    df = cands.merge(sc, on=["bank", "molecule_id", "smiles"], how="inner")
+    per = []
+    for (bank, mid, scorer), g in df.groupby(["bank", "molecule_id", "scorer"]):
+        t = g[g.is_truth]
+        if t.empty:
+            continue
+        others = g[~g.is_truth].groupby("mkey").score.max()
+        r = 1 + int((others >= t.score.max()).sum())
+        per.append(dict(bank=bank, molecule_id=mid, scorer=scorer, rank=r, n=len(others) + 1, fold=int(t.fold.iloc[0]),
+                        rr=(1.0 / r if r <= 25 else 0.0), top1=int(r == 1)))
+    P = pd.DataFrame(per)
+    P.to_parquet(GATE_OUT / "glgateft_ranks.parquet", index=False)
+    rep = {"tag": tag, "table": []}
+    for arm, spec in GATE_FT["arms"].items():
+        ft = spec["tag"]
+        ft_rows = df[df.scorer == ft]
+        for bank, fold in (("banknp", spec["fold"]), ("bank", -1)):
+            sub = P[(P.bank == bank) & (P.fold == fold) & P.scorer.isin(["gl_stock", ft])]
+            piv = sub.pivot_table(index="molecule_id", columns="scorer", values="rr").dropna()
+            t1 = sub.pivot_table(index="molecule_id", columns="scorer", values="top1").loc[piv.index] if len(piv) else None
+            if piv.empty or ft not in piv:
+                continue
+            dlt = piv[ft] - piv["gl_stock"]
+            line = dict(checkpoint=f"{CKPTS[arm]['file']} ({ft})",
+                        subset=("NP identity fold %d (honest)" % fold) if bank == "banknp" else "drug bank " + "+".join(GATE_FT["drug_parts"]) + " (honest, out of train)",
+                        group="[M+H]+", n=len(piv),
+                        gl_stock=dict(mrr=round(piv["gl_stock"].mean(), 4), top1=round(t1["gl_stock"].mean(), 4)),
+                        ft=dict(mrr=round(piv[ft].mean(), 4), top1=round(t1[ft].mean(), 4)),
+                        paired=dict(d_mrr=round(dlt.mean(), 4), se=round(float(dlt.std(ddof=1) / len(dlt) ** 0.5), 4) if len(dlt) > 1 else 0.0,
+                                    d_top1=round(float((t1[ft] - t1["gl_stock"]).mean()), 4),
+                                    better=int((dlt > 1e-12).sum()), worse=int((dlt < -1e-12).sum())))
+            rep["table"].append(line)
+            w5 = ft_rows[(ft_rows.bank == bank) & (ft_rows.fold == fold) & ft_rows.mkey.notna()]
+            (w5.groupby(["molecule_id", "mkey"], as_index=False).score.max()
+             .to_parquet(GATE_OUT / f"glgate_{bank}_h_{ft}_honest.parquet", index=False))
+    (GATE_OUT / "glgateft_report.json").write_text(json.dumps(rep, indent=1, default=str))
+    for line in rep["table"]:
+        kc.say(json.dumps(line))
+    return rep
+
+
 # --- main -------------------------------------------------------------------------------------------------------
 
 def main(argv: list[str] | None = None) -> int:
@@ -1421,7 +1577,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("cmd", choices=("notebook", "push", "status", "wait", "fetch", "check",
                                    "bank-notebook", "bank-push", "bank-wait", "bank-fetch", "bank-scores",
                                    "gate-inputs", "gate-publish", "gate-notebook", "gate-push", "gate-wait", "gate-report",
-                                   "bank-cpu-notebook", "bank-cpu-push", "bank-cpu-wait"))
+                                   "bank-cpu-notebook", "bank-cpu-push", "bank-cpu-wait",
+                                   "gate-ft-notebook", "gate-ft-push", "gate-ft-wait", "gate-ft-report"))
+    p.add_argument("--ft-arms", default="ft0,ft")
     p.add_argument("--parts", default=",".join(GATE["parts"]))
     p.add_argument("--message", default="W1 GL-ALL gate items")
     p.add_argument("--wait-slot", action="store_true", help="poll gpu_slots (every 180 s) until a slot is free")
@@ -1460,6 +1618,28 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if bad else 0
     if a.cmd == "gate-report":
         gate_report(a.tag)
+        return 0
+    ft_arms = [x for x in a.ft_arms.split(",") if x]
+    if a.cmd == "gate-ft-notebook":
+        for arm in ft_arms:
+            gate_ft_build(arm)
+        return 0
+    if a.cmd == "gate-ft-push":
+        gate_ft_push(ft_arms)
+        return 0
+    if a.cmd == "gate-ft-wait":
+        bad = 0
+        for arm in ft_arms:
+            slug = _gate_ft_slug(arm)[0]
+            st = wait(slug)
+            if st == "COMPLETE":
+                fetch(slug, FETCH_DIR / f"{slug}_{a.tag}", re.compile(r"^glgateft_[a-z0-9_]+\.json$"))
+            bad += st != "COMPLETE"
+        if not bad:
+            gate_ft_report(a.tag)
+        return 1 if bad else 0
+    if a.cmd == "gate-ft-report":
+        gate_ft_report(a.tag)
         return 0
     if a.cmd == "bank-cpu-notebook":
         for i in range(BANK_CPU["nparts"]):

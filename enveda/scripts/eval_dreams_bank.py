@@ -25,10 +25,15 @@ Sections:
              free robust weight in the high / low margin half
     runtime  per-cell wall times of the bank run (bank_stage_times.json): elapsed at the swap cell, room left before
              the HJ cell's 8.6 h start guard; W2's CPU scoring times (hj_bank_audit.json) when present
+    own      with ``--extra`` (scripts/make_dg_train.py bank scoring of our own DreaMS-GINE runs: columns dgF full
+             train, dgH full train on the author's v3, dgR0 / dgR1 / dgS1 reproductions of fold 0 / fold 1): each
+             model alone and in the robust setting, paired against the published fold ensemble (dg0 + dg1) and, for
+             a reproduction, against its published twin; verdict 'ours' when it ties or beats (OWN_RULE)
 
 Usage::
 
-    python scripts/eval_dreams_bank.py BANK_DIR HJ_SCORES [--bank v1] [--boot 5000] [--md out.md] [--out out.json]
+    python scripts/eval_dreams_bank.py BANK_DIR HJ_SCORES [--extra W12_SCORES ...] [--bank v1] [--boot 5000]
+        [--md out.md] [--out out.json]
 """
 from __future__ import annotations
 
@@ -63,9 +68,50 @@ ARMS = {
 FOLD_SETS = {"dg0": (("dreams", ("dg0",)),), "dg1": (("dreams", ("dg1",)),), "dg01": DREAMS}
 SPLITS = ("all", "npq", "np", "drug", "neg", "pos", "lib", "nonlib")
 RULE = {"delta": 0.005, "npq_lo": -0.005}
+# Our own models (--extra): a reproduction is paired with the published fold model it re-trains.
+TWIN = {"dgR0": "dg0", "dgR1": "dg1", "dgS1": "dg1"}
+# 'ours' (use our weights in the finals) when the robust arm with our model, paired against the robust arm with the
+# published fold ensemble on the same lists, ties or beats it: delta >= -0.002 with the 90% CI lower bound >= -0.010
+# over all molecules, and delta >= -0.005 on npq. Fixed before any of our models was scored.
+OWN_RULE = {"delta": -0.002, "lo": -0.010, "npq_delta": -0.005}
 
 
 # --- helpers ----------------------------------------------------------------------------------------------------
+
+def load_extra(paths) -> dict:
+    """Our models' bank scores (scripts/make_dg_train.py bank-fetch: molecule_id, smiles, mkey, dg* columns other
+    than the published dg0 / dg1 / fw0 / fw1) in the structure of eval_bank_hj.load_scores."""
+    import pandas as pd
+    out: dict = {}
+    for p in paths:
+        df = pd.read_parquet(p)
+        cols = [c for c in df.columns if str(c).startswith("dg") and c not in ebh.MODELS]
+        if "mkey" not in df.columns:
+            from casmi.metric import mkeys
+            smi = sorted(set(df.smiles.astype(str)))
+            km = dict(zip(smi, mkeys(smi, n_jobs=4)))
+            df["mkey"] = [km.get(s) for s in df.smiles.astype(str)]
+        for nm in cols:
+            d = out.setdefault(nm, {})
+            for m, s, k, v in zip(df.molecule_id.astype(str), df.smiles.astype(str), df.mkey, df[nm]):
+                x = ebh.H._hj_num(v)
+                if x is None:
+                    continue
+                dm = d.setdefault(m, {"#key": {}})
+                dm[s] = x
+                if isinstance(k, str) and k:
+                    dm["#key"][k[:14]] = max(dm["#key"].get(k[:14], -math.inf), x)
+    return out
+
+
+def own_verdict(a: dict, n: dict) -> str:
+    """OWN_RULE on the paired robust-arm comparison (ours - published fold ensemble)."""
+    if not a.get("n"):
+        return "-"
+    ok = (a["delta"] >= OWN_RULE["delta"] and a["ci90"][0] >= OWN_RULE["lo"]
+          and (not n.get("n") or n["delta"] >= OWN_RULE["npq_delta"]))
+    return "ours" if ok else "fold ensemble"
+
 
 def qthr(vals, q) -> float:
     """The cell's quantile-mode threshold (hj_cell._hj_quantile, HJ_MLOCK_Q = q); inf = no lock (q None)."""
@@ -243,9 +289,11 @@ def runtime(bank_dir: Path, scores_path: Path | None) -> dict:
 
 # --- main -------------------------------------------------------------------------------------------------------
 
-def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 5000) -> dict:
+def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 5000, extra=()) -> dict:
     B = eb.load_bank(bank_dir, bank)
     S = ebh.load_scores(scores_path)
+    X = load_extra(extra)
+    S.update(X)
     base = {m: B.lists[m] for m in B.mids}
     sp = split_ids(B)
     rep: dict = {"bank_dir": str(bank_dir), "scores": str(scores_path), "base_file": B.base_file,
@@ -267,13 +315,15 @@ def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 500
         folds[f"rrf_{a_}_minus_{b_}"] = paired(B, L_rrf[a_], L_rrf[b_], sp["all"], n_boot)
     rep["folds"] = folds
     # arms on the fork's final lists
-    arms, infos = {}, {}
+    arms, infos, arm_l = {}, {}, {}
     for name, (fams, w, q) in ARMS.items():
         L, info = arm(B, S, base, fams, w, q, margins)
-        infos[name] = info
+        infos[name], arm_l[name] = info, L
         arms[name] = judge_splits(B, L, sp, n_boot)
         arms[name]["rule"] = rule(arms[name])
     rep["arms"], rep["arm_info"] = arms, infos
+    if X:
+        rep["own"] = own_models(B, S, base, sorted(X), sp, margins, arm_l[ROBUST], L_one, L_rrf, n_boot)
     rep["lock"] = lock_diag(B, S, base, margins, w_rob)
     # after the deployed stack (fork -> NLC -> swap), judged against that stack
     fin = Path(bank_dir) / "bank_lists_final.csv"
@@ -292,6 +342,36 @@ def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 500
         rep["stack_vs_fork"] = judge_splits(B, stack, {"all": sp["all"], "npq": sp["npq"]}, n_boot)
     rep["runtime"] = runtime(Path(bank_dir), scores_path)
     return rep
+
+
+def own_models(B, S, base: dict, keys: list[str], sp: dict, margins: dict, rob_ref: dict, L_one: dict, L_rrf: dict,
+               n_boot: int) -> dict:
+    """Each of our models: alone (standalone, RRF at the robust weight) and in the robust setting, alone and joined
+    with the published folds; paired against the published fold ensemble (and its published twin)."""
+    fams0, w, q = ARMS[ROBUST]
+    two = {"all": sp["all"], "npq": sp["npq"]}
+    out = {}
+    for k in keys:
+        fk = (("dreams", (k,)),)
+        one = standalone(B, S, base, fk)
+        rrf, _ = arm(B, S, base, fk, w, None, margins)
+        r: dict = {"standalone": judge_splits(B, one, two, n_boot), f"rrf_w{w[0]:g}": judge_splits(B, rrf, two, n_boot),
+                   "standalone_minus_dg01": paired(B, one, L_one["dg01"], sp["all"], n_boot),
+                   "rrf_minus_dg01": paired(B, rrf, L_rrf["dg01"], sp["all"], n_boot)}
+        if k in TWIN:
+            t = TWIN[k]
+            r[f"standalone_minus_{t}"] = paired(B, one, L_one[t], sp["all"], n_boot)
+            r[f"rrf_minus_{t}"] = paired(B, rrf, L_rrf[t], sp["all"], n_boot)
+        for tag, fams in ((k, fk), (f"{k}+dg01", (("dreams", (k, "dg0", "dg1")),))):
+            L, info = arm(B, S, base, fams, w, q, margins)
+            name = f"w12_{tag}_w05_mlock_q50"
+            r[name] = judge_splits(B, L, sp, n_boot)
+            r[name]["rule"], r[name]["info"] = rule(r[name]), info
+            r[f"{name}_minus_robust"] = {s: paired(B, L, rob_ref, ms, n_boot) for s, ms in two.items()}
+        pr = r[f"w12_{k}_w05_mlock_q50_minus_robust"]
+        r["verdict"] = own_verdict(pr["all"], pr["npq"])
+        out[k] = r
+    return out
 
 
 def markdown(rep: dict) -> str:
@@ -316,6 +396,17 @@ def markdown(rep: dict) -> str:
                                                                    for s in v}) for k, v in rep["folds"].items()}),
             "", "Lock diagnostics: " + json.dumps(rep.get("lock")), "",
             "Runtime: " + json.dumps({k: v for k, v in (rep.get("runtime") or {}).items() if k != "slowest_cells"})]
+    if rep.get("own"):
+        out += ["", "Own models (paired against the published fold ensemble; OWN_RULE " + json.dumps(OWN_RULE) + "):",
+                "", "| model | compared | split | n | delta | 90% CI |", "|---|---|---|---|---|---|"]
+        for k, r in rep["own"].items():
+            for name in [n for n in r if "minus" in n]:
+                x = r[name]
+                for s, y in (x.items() if "all" in x else (("all", x),)):
+                    if y.get("n"):
+                        out.append(f"| {k} | {name} | {s} | {y['n']} | {y['delta']:+.4f} | "
+                                   f"[{y['ci90'][0]:+.4f}, {y['ci90'][1]:+.4f}] |")
+            out.append(f"| {k} | verdict | | | {r['verdict']} | |")
     return "\n".join(out) + "\n"
 
 
@@ -327,8 +418,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--boot", type=int, default=5000)
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--md", type=Path, default=None)
+    ap.add_argument("--extra", type=Path, action="append", default=[],
+                    help="our models' bank scores (scripts/make_dg_train.py bank-fetch: hj_bank_scores.parquet)")
     a = ap.parse_args(argv)
-    rep = run(a.bank_dir, a.scores, a.bank, a.boot)
+    rep = run(a.bank_dir, a.scores, a.bank, a.boot, a.extra)
     out = a.out or (a.bank_dir / "w12_dreams_bank.json")
     out.write_text(json.dumps(rep, indent=1, default=str))
     md = markdown(rep)
