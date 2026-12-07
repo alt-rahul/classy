@@ -376,3 +376,9 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - The 55-min gap is removed (kaggle_submit.py MIN_GAP_S = 0, RUNBOOK updated). Kaggle's 5 per UTC day still applies.
   - The 12-08 plan is now back to back from 00:02: NLC, VA-NW ARM, VA-NW CONTROL (validation exception), NLC + VA-NW stack.
   - Slot 5 is held for a gated arm later that day. The repeat of #7 is dropped, since it does not beat our best.
+- 13:59 UTC READOUT: S10 = 0.527 (#10, joint E2 order, weak rank 2, p >= 0.10). #11 (W4-a) still PENDING.
+  - j = S10 - S8 = +0.003; S10 - S9 = +0.003; S10 - S7 = 0.000.
+  - Reading: #10 fires on far fewer weak molecules than #8 (p >= 0.10), so its rank-2 displacement is a fraction of c = 0.003. S10 = S7 means joint hits roughly equal that small displacement: 0 to 1 public hit. This agrees with h = 0 from #8/#9.
+  - Pre-registered rule (13:05): weak rank 3 only if S10 >= 0.529. S10 = 0.527 <= 0.528, so weak VA is OFF in every form (rank 2, rank 3, joint, E4). Any weak rank-3 gain would be under +0.002, far below the +0.010 pivot line.
+  - Slot 5 on 12-08 now depends only on S11: W4-a + NLC if S11 >= 0.529, else a gated arm decided later in the day (NLC + WTR if NLC >= 0.529, E4-NW if h_nw >= 2).
+  - Next check for S11 at about 14:45.
