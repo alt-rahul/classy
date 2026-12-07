@@ -89,6 +89,14 @@ def _retrying(fn: Callable[[], requests.Response], what: str, retries: int = 4) 
         else:
             if r.status_code not in (429, 500, 502, 503, 504) or attempt == retries:
                 return r
+            if r.status_code == 429:
+                # 12-07 429 storm: quick 5-10-20 s retries amplified the load. Honour Retry-After, and wait at
+                # least 30 s (then 60, 120) so a rate-limited poller backs off instead of hammering.
+                try:
+                    ra = float(r.headers.get("Retry-After", "0") or 0)
+                except ValueError:
+                    ra = 0.0
+                delay = max(delay, ra, 30.0)
             say(f"  {what}: HTTP {r.status_code}, retry in {delay:.0f} s")
         time.sleep(delay)
         delay = min(delay * 2, 120)

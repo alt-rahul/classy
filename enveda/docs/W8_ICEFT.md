@@ -69,8 +69,9 @@ and diffs against the swap v1 output (rank-1 / top-5 / any change, ICE score pai
 
 ## 5. Bank kill test (`casmi26-iceft-bank`, the only GPU job allowed before the verdict)
 
-- Waiter: `python scripts/make_iceft.py bank-after --tag v1` (log logs/w8_iceft_bank.log) polls
-  `casmi26-0527-bank-v1` every 300 s; on COMPLETE it re-execs `bank-push --wait-slot --wait --fetch` (lease 20 min).
+- Waiter: `python scripts/make_iceft.py bank-after --tag v1` (log logs/w8_iceft_bank.log) waits LOCALLY on main's
+  bank-v1 fetch (`scripts/wait_bank_local.py`, no Kaggle API), then re-execs `bank-push --wait-slot --wait --fetch`
+  (lease 20 min, polls every 300 s).
 - Kernel (one cell, under 20 min GPU): the stock scores are NOT recomputed; they are the bank run's own
   `w4_icegl.json['ice']` (e160 step 5 on the bank, same runner, same candidates, same spectra). The cell runs only the
   fine-tuned model(s) on exactly those candidates (keys of `w4_icegl['ice']`, i.e. e160's same-formula groups), on
@@ -121,3 +122,10 @@ and diffs against the swap v1 output (rank-1 / top-5 / any change, ICE score pai
 - 15:55 UTC: casmi26-0527-bank-v1 RUNNING (test-sized, 8-9 h; output about 00:30-01:00 UTC 12-08). The bank-after
   waiter then pushes casmi26-iceft-bank (under 20 min GPU).
 - 16:35 UTC: NP job built (section 6); push waits for a CPU session (limit 5 reached by other agents' kernels).
+- 16:42 UTC: w8-iceft-np-cpu v1 pushed (private, internet off, CPU) and RUNNING.
+- 17:30 UTC: Kaggle 429 storm; coordinator rule: no API polling of bank-v1 (main runs the only poller and fetcher),
+  own CPU kernels polled at most every 300 s, no status checks of third-party kernels. Done: the old bank-after
+  (API poller) and the hukumjailer waiter are stopped; `bank-after` now waits locally through
+  `scripts/wait_bank_local.py` (main's fetch log) and then execs `bank-push --wait-slot --wait --fetch --poll-s 300`;
+  every make_iceft poll is now at least 300 s (`--poll-s`); the NP waiter was restarted as `np-wait --fetch`.
+  hukumjailer ICEBERG-PosNeg is not checked again until the storm ends (it was still RUNNING at 17:06).

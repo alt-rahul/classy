@@ -700,3 +700,4 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Also built: a full-train variant on the author's public v3 (2.6 h) and a 2-fold reproduction.
   - Bank judge `eval_dreams_bank.py --extra`. Rule fixed in advance: use ours if delta >= -0.002, the CI lower bound >= -0.010 and npq >= -0.005 against dg0+dg1.
   - Plan: gine-full-hj (2.6 h) before the 12-12 reset only if the quota allows; the full chain after the reset.
+- 18:08 UTC kaggle_common: a 429 now waits at least 30 s (honouring Retry-After), doubling to 120 s, instead of 5-10-20-40 s. Fewer, slower retries per failing call. Only processes started from now on pick it up. tests/test_kaggle_scripts.py passes. W1, W2 and W5 confirmed their bank-v1 API pollers are killed and they wait locally. Status calls still 429 at 18:03.

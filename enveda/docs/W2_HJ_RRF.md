@@ -22,6 +22,12 @@ kernels.
   landed: delta >= +0.005 against the fork's final lists, paired 90% CI lower bound > 0, NP-stratum CI lower bound
   >= -0.005 with NP = npq (top quarter of the bank by NP_Score, about 100 molecules; coordinator 12-07; np_like, 15
   molecules, and in_np, 9, are information only). Otherwise the best secondary is reported, not boarded.
+- Primary 4 (added 12-07 before any bank data, now the lead): DreaMS W 0.5 + GLACIER-ft (W1's gl_timstof channel)
+  W 0.5, K 10, margin lock q 0.5, lists without GLACIER-ft scores DreaMS-only. Pool B3: **+0.037 [+0.029, +0.046]**,
+  NP stratum +0.038 [+0.027, +0.049], positive NP +0.043, rank 1 +58 / -15 (free: +0.039 [+0.030, +0.049], +79 / -31);
+  B1: +0.057 (free +0.068).
+- Its board arm `casmi26-0527-swap-dreams-glft` is built and smoke-tested, not pushed (section 4.4); it waits for
+  the bank v1 verdict.
 
 ## 1. Step 1: labelled evidence
 
@@ -76,6 +82,8 @@ the pool order 0.545), the same score the cell computes; channel "dreams" = pool
 | dreams 1 + fwd 0.5, free / margin lock 50 % | +0.035 / +0.041 | +0.011 / +0.029 | |
 | dreams 1 + fwd 0.25, free | +0.044 | +0.015 [+0.002, +0.030] | |
 | GLACIER-ft + dreams, free (W1's channel, for reference) | +0.084 | +0.040 | +113 / -64 |
+| **primary 4: dreams 0.5 + GLACIER-ft 0.5, margin lock q 0.5** (no GLACIER-ft score: dreams only) | +0.057 | **+0.037 [+0.029, +0.046]** | +58 / -15 |
+| primary 4, free | +0.068 | +0.039 [+0.030, +0.049] | +79 / -31 |
 
 Strata (B3): the recipe loses on documented NP queries (n 711) -0.037 [-0.056, -0.019], is flat on undocumented
 (n 334) +0.004 and wins on negative mode (n 316) +0.043; DreaMS W 0.5: NP +0.012 [+0.000, +0.023], undocumented
@@ -138,6 +146,15 @@ licences), with the usual caveat that the weights are someone else's until we re
   missing model / spectra, the 1,800 s budget or the 8.6 h session guard leaves submission.csv as it was
   (restored from an in-memory snapshot). The commit run lifts the library guard (the 12 smoke lists are all
   library lists) and raises on failure, as W4's cell does.
+- External families (12-07, for primary 4): `HJ_EXT_MODELS` maps a model key to (scorer, output tag), the scorer
+  is passed as `_hj_run(..., ext_scorers={'glft': _w1_glft_score})`. GLACIER-ft = W1's cell (a separate notebook
+  cell before ours, `scripts/make_glft.py glft_scorer_cell`, not copied): the fork's own `gl_runner.py` through
+  `gl_fuse.run_gl` with `--ckpt`, fold 0 `glacier_timstof.pt` -> gf0, fold 1 `glacier_timstof_fold1.pt` -> gf1,
+  family glft = mean z of both, as for dg0 + dg1. It runs after DreaMS under its own deadline: at most
+  `HJ_EXT_BUDGET_S` (1,500 s, split over the checkpoints, 300 s per checkpoint kept for the runner's kill grace),
+  never past `HJ_SESSION_END_S` (8.6 h). `HJ_OPTIONAL_FAMILIES` = ('glft',): no 50 % cover floor; in the scoring
+  rerun a missing scorer, an exception or no time left drops only gf0 / gf1, so every list falls back to
+  DreaMS-only (`hj_audit.json` `ext` says why); in the commit run it raises. Families without gf* keys never call it.
 - Outputs: `submission_pre_hj.csv`, `submission_hj_{free,agree[,mlock]}.csv`, `hj_scores.json`, `hj_audit.json`
   (rank-1 changes per policy, their base positions, coverage, locked count, timings).
 - Mount safety: the fork's one broad `final_model.pt` search (`_seed_folders`, cell 9) also matches the DreaMS-GINE
@@ -184,5 +201,48 @@ HJ_MLOCK_Q = 0.25 / 0.5 / 0.75), hj_mlock_x50 (absolute mode, cross-fitted: each
 other half's median margin as a fixed threshold), hj_lmlock50, single families (free, agree, mlock q 0.5 / q 0.25 /
 q 0.75 / x50, W 0.5, W 0.5 + mlock q 0.5), forward-MS2 down-weighted (0.5, 0.25), and a subset after the bank run's
 own final lists (fork + NLC + swap, `bank_lists_final.csv`). Splits: all, npq, np, in_np, weak, nonweak, lib; the
-decision table applies the fixed rule to the three primaries. The harness's single-scorer `ext:` arms cannot express the two-family recipe, hence this
+decision table applies the fixed rule to the four primaries. Primary 4 needs W1's GLACIER-ft bank scores:
+`--ext gf0=data/processed/glft/glbank_gl_ft0.parquet --ext gf1=data/processed/glft/glbank_gl_ft.parquet` (both
+fold checkpoints, the board arm's family) or `--ext glft=PATH` (one file); without them its row says pending. The harness's single-scorer `ext:` arms cannot express the two-family recipe, hence this
 script; no third-party code runs in it.
+
+### 4.4 Board arm for primary 4: `casmi26-0527-swap-dreams-glft` (built, smoke-tested, NOT pushed)
+
+- Builder: `python scripts/make_hjrrf.py notebook --arm dreams-glft` writes
+  `dist/kaggle/hjrrf/casmi26-0527-swap-dreams-glft.ipynb` (43 cells = `make_swap.build("swap")` + W1's GLACIER-ft
+  scorer cell `w1-glft-scorer` at index 40 + our cell `w2-hjrrf` at index 41, after the swap cell and before the
+  proof cell). Settings are fixed in `ARMS["dreams-glft"]` (the CLI weight / lock overrides do not touch it):
+  `HJ_MODE 'mlock'`, `HJ_MLOCK_Q 0.5`, `HJ_W {'dreams': 0.5, 'glft': 0.5}`, `HJ_FAMILIES` dreams (dg0, dg1) + glft
+  (gf0, gf1), K 10, `HJ_BUDGET_S` 2,700 s, `HJ_EXT_BUDGET_S` 1,500 s. It also writes `submission_hj_free.csv`
+  (primary 4 free) and `submission_hj_agree.csv`.
+- Checkpoints (= the pool's gl_timstof channel; W1 checks each in the kernel: sha256, stock hyper_parameters and
+  tensor shapes with `weights_only`, skipped on mismatch):
+  - fold 0 `glacier_timstof.pt`, kernel output `hukumjailer/casmi26-timstof-glacier-fold0-np` (v2), sha256
+    `72b891f88ffba5bb781ff91522dc63288bea2298d4916fd57879ed410e894d63`;
+  - fold 1 `glacier_timstof_fold1.pt`, kernel output `hukumjailer/casmi26-timstof-glacier-fold0` (v7), sha256
+    `6bc19582030711c61520c9334be2fa63180d1cbd8ec924017072c8f7f53b7fdb`.
+  Both trainers assert 0 NIST rows (W1, docs/W1_GLACIER_FT.md).
+- Inputs per list (W1's pool policy): real positive [M+H]+ spectra, else the e160 H1N1 proxies of [M+NH4]+ /
+  [M-H2O+H]+ plus [M+Na]+; negative-only lists get no GLACIER-ft score and stay DreaMS-only. Candidates = every
+  member of every eligible final list (non-library, 2-25 candidates).
+- Mounts: the fork's sources (its GLACIER / ICEBERG packages included) + `hukumjailer/casmi26-dreams-gine-fold0`,
+  `-fold1` + the two GLACIER-ft kernels (the forward-MS2 kernels are not needed).
+- Fail-closed: the 8.6 h refusal at the start of the cell; DreaMS + GLACIER-ft inside the cell's deadline
+  (min(start + 2,700 s, 8.77 h)), GLACIER-ft additionally inside its own (at most 1,500 s, never past 8.6 h);
+  GLACIER-ft failing alone -> DreaMS-only for every list; any other error restores submission.csv byte for byte.
+- Runtime (T4): GLACIER-ft 80-83 predictions/s, model load about 12 s per checkpoint (W1, measured in our arms with
+  the same runner); 400 molecules x about 23 candidates x about 1.9 spectra = about 17k predictions -> about 3.5-4 min
+  per checkpoint, about 8 min for both; DreaMS 1-3 min. The cell adds about 10-12 min to the hidden-test rerun
+  and under 2 min to the commit run (12 smoke lists); the commit run of the swap base takes about 50 min.
+- Offline smoke (`python scripts/make_hjrrf.py smoke --arm dreams-glft`, also `tests/test_make_hjrrf.py`): W1's
+  cell and ours executed from the built notebook in a fresh namespace, DreaMS and GLACIER-ft stubbed with W1's real
+  signature (inspect.bind) and pins checked; commit path applied (exercise); rerun applied, quantile lock on 18 of
+  35 eligible lists, GLACIER-ft on 23 lists (rank 1 changes only there, as the arithmetic says); GLACIER-ft raising
+  in the rerun gives exactly the DreaMS-only file; no e160 export / session guard / DreaMS error -> kept, file
+  byte-identical; GLACIER-ft raising in the commit run -> raises, file kept.
+- CPU test (run D of `w2-hjcell-cpu` v4): the same settings with W1's real scorer on the fork's 12 smoke lists,
+  commit path, CPU; see 4.1 when it has run.
+- Push (only after the bank passes primary 4; GPU lease protocol, slot wait, private):
+  `python scripts/make_hjrrf.py push --arm dreams-glft --wait --fetch --poll-s 300`. The fetch check validates
+  submission.csv (400 rows, ids = sample, 1-25 SMILES, no NaN), the permutation of `submission_pre_hj.csv`, and
+  prints `hj_audit` (mode, eligible, rank-1 changes, cover dreams / glft, mlock, ext status).
