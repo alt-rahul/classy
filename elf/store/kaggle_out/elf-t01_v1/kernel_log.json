@@ -1,0 +1,49 @@
+[{"stream_name":"stdout","time":2.151023176,"data":"[    0.0 min] shard 966 puzzles, 125764 instructions, budget 28200 s, cpus 224\n"}
+,{"stream_name":"stdout","time":2.155275519,"data":"[    0.0 min] env {'python': '3.12.16', 'cpus': 224, 'cpu': 'AMD EPYC 7B13', 'ortools': 'missing: ModuleNotFoundError(\"No module named \\'ortools\\'\")', 'self': '/kaggle/src/script.py'}\n"}
+,{"stream_name":"stdout","time":3.694458932,"data":"[    0.0 min] hardware {\"nproc\": 224, \"mem_gb\": 377.8, \"affinity\": 224, \"lscpu\": {\"CPU(s)\": \"224\", \"Model name\": \"AMD EPYC 7B13\", \"Thread(s) per core\": \"2\", \"Core(s) per socket\": \"56\", \"Socket(s)\": \"2\", \"NUMA node(s)\": \"2\"}, \"gxx\": \"g++ (Debian 14.2.0-19) 14.2.0\", \"throughput\": {\"112\": 221.19, \"224\": 290.4}, \"ht\": \"all 224 logical CPUs used\"}\n"}
+,{"stream_name":"stdout","time":4.10929486,"data":"[    0.0 min] lineages from /kaggle/input/elf-compute/lineage_pool.jsonl: 1135 of 1135 needed\n"}
+,{"stream_name":"stdout","time":12.511104165,"data":"[    0.2 min] built engines ['cons7', 'rw_sa', 'triwalk', 'twspare']\n"}
+,{"stream_name":"stdout","time":12.515320559,"data":"[    0.2 min] tasks 3543 ({\"build\": 1453, \"conv\": 762, \"fresh\": 76, \"lin\": 1135, \"mul\": 117}), lineages 1135, engines ['build_tw', 'cons7', 'rw_sa30L', 'tw_live', 'tw_spareL']\n"}
+,{"stream_name":"stdout","time":612.883006364,"data":"[   10.2 min] progress gain 0, cycle 0 pos 249/3543, arms {'build_tw@build': (26, 0, 0)}\n"}
+,{"stream_name":"stdout","time":1212.925088313,"data":"[   20.2 min] progress gain 0, cycle 0 pos 265/3543, arms {'build_tw@build': (41, 0, 0)}\n"}
+,{"stream_name":"stdout","time":1512.526094978,"data":"[   25.2 min] GAIN scored_0713 build_tw@build 94 -\u003e 92 (base 94)\n"}
+,{"stream_name":"stdout","time":1812.571938155,"data":"[   30.2 min] GAIN scored_0702 tw_live@conv 205 -\u003e 204 (base 205)\n"}
+,{"stream_name":"stdout","time":1812.598074088,"data":"[   30.2 min] GAIN scored_0429 tw_live@mul 103 -\u003e 101 (base 103)\n"}
+,{"stream_name":"stdout","time":1812.623929822,"data":"[   30.2 min] GAIN scored_0713 tw_live@mul 92 -\u003e 91 (base 94)\n"}
+,{"stream_name":"stdout","time":1812.979635031,"data":"[   30.2 min] progress gain 6, cycle 0 pos 382/3543, arms {'build_tw@build': (92, 2, 0), 'tw_live@conv': (64, 1, 0), 'tw_live@mul': (6, 3, 0)}\n"}
+,{"stream_name":"stdout","time":2112.962286839,"data":"[   35.2 min] GAIN scored_0686 build_tw@build 86 -\u003e 85 (base 86)\n"}
+,{"stream_name":"stdout","time":2412.551110346,"data":"[   40.2 min] GAIN scored_0812 tw_spareL@fresh 95 -\u003e 94 (base 95)\n"}
+,{"stream_name":"stdout","time":2412.579022885,"data":"[   40.2 min] GAIN scored_0547 tw_spareL@fresh 101 -\u003e 97 (base 101)\n"}
+,{"stream_name":"stdout","time":2412.758761025,"data":"[   40.2 min] GAIN scored_0329 tw_spareL@fresh 113 -\u003e 112 (base 113)\n"}
+,{"stream_name":"stdout","time":2412.765511774,"data":"[   40.2 min] GAIN scored_0071 tw_spareL@fresh 106 -\u003e 103 (base 106)\n"}
+,{"stream_name":"stdout","time":2413.044081599,"data":"[   40.2 min] progress gain 16, cycle 0 pos 485/3543, arms {'build_tw@build': (119, 3, 0), 'tw_live@conv': (75, 1, 0), 'tw_live@mul': (6, 3, 0), 'tw_spareL@fresh': (35, 9, 0), 'rw_sa30L@fresh': (35, 0, 0)}\n"}
+,{"stream_name":"stdout","time":3013.101161344,"data":"[   50.2 min] progress gain 16, cycle 0 pos 512/3543, arms {'build_tw@build': (132, 3, 0), 'tw_live@conv': (77, 1, 0), 'tw_live@mul': (6, 3, 0), 'tw_spareL@fresh': (38, 9, 0), 'rw_sa30L@fresh': (38, 0, 0), 'tw_live@build': (1, 0, 0), 'rw_sa30L@lin': (3, 0, 0), 'tw_spareL@lin': (3, 0, 1)}\n"}
+,{"stream_name":"stdout","time":3312.585184698,"data":"[   55.2 min] GAIN scored_0205 tw_live@conv 122 -\u003e 121 (base 122)\n"}
+,{"stream_name":"stdout","time":3312.602729957,"data":"[   55.2 min] GAIN scored_0081 tw_live@conv 115 -\u003e 113 (base 115)\n"}
+,{"stream_name":"stdout","time":3312.672192572,"data":"[   55.2 min] GAIN scored_0131 build_tw@build 88 -\u003e 87 (base 88)\n"}
+,{"stream_name":"stdout","time":3612.583534876,"data":"[   60.2 min] GAIN scored_0895 tw_live@conv 112 -\u003e 110 (base 112)\n"}
+,{"stream_name":"stdout","time":3613.163039384,"data":"[   60.2 min] progress gain 22, cycle 0 pos 573/3543, arms {'build_tw@build': (156, 4, 0), 'tw_live@conv': (109, 6, 0), 'tw_live@mul': (13, 3, 0), 'tw_spareL@fresh': (38, 9, 0), 'rw_sa30L@fresh': (38, 0, 0), 'tw_live@build': (2, 0, 0), 'rw_sa30L@lin': (4, 0, 0), 'tw_spareL@lin': (4, 0, 2)}\n"}
+,{"stream_name":"stdout","time":3912.985081463,"data":"[   65.2 min] GAIN scored_0778 tw_live@conv 113 -\u003e 111 (base 113)\n"}
+,{"stream_name":"stdout","time":4212.599320669,"data":"[   70.2 min] GAIN scored_0226 tw_live@conv 113 -\u003e 109 (base 113)\n"}
+,{"stream_name":"stdout","time":4212.654526055,"data":"[   70.2 min] GAIN scored_0601 tw_live@conv 108 -\u003e 107 (base 108)\n"}
+,{"stream_name":"stdout","time":4212.790266344,"data":"[   70.2 min] GAIN scored_0758 tw_spareL@lin 102 -\u003e 98 (base 102)\n"}
+,{"stream_name":"stdout","time":4213.237339977,"data":"[   70.2 min] progress gain 33, cycle 0 pos 666/3543, arms {'build_tw@build': (190, 4, 0), 'tw_live@conv': (137, 13, 0), 'tw_live@mul': (17, 3, 0), 'tw_spareL@fresh': (38, 9, 0), 'rw_sa30L@fresh': (38, 0, 0), 'tw_live@build': (2, 0, 0), 'rw_sa30L@lin': (22, 0, 1), 'tw_spareL@lin': (22, 4, 10)}\n"}
+,{"stream_name":"stdout","time":4813.304367601,"data":"[   80.2 min] progress gain 33, cycle 0 pos 719/3543, arms {'build_tw@build': (210, 4, 0), 'tw_live@conv': (146, 13, 0), 'tw_live@mul': (17, 3, 0), 'tw_spareL@fresh': (42, 9, 0), 'rw_sa30L@fresh': (38, 0, 0), 'tw_live@build': (3, 0, 0), 'rw_sa30L@lin': (38, 0, 3), 'tw_spareL@lin': (38, 4, 21)}\n"}
+,{"stream_name":"stdout","time":5412.786347652,"data":"[   90.2 min] GAIN scored_0048 tw_live@conv 136 -\u003e 135 (base 136)\n"}
+,{"stream_name":"stdout","time":5413.391640118,"data":"[   90.2 min] progress gain 34, cycle 0 pos 777/3543, arms {'build_tw@build': (241, 4, 0), 'tw_live@conv': (168, 14, 0), 'tw_live@mul': (17, 3, 0), 'tw_spareL@fresh': (42, 9, 0), 'rw_sa30L@fresh': (38, 0, 0), 'tw_live@build': (3, 0, 0), 'rw_sa30L@lin': (43, 0, 5), 'tw_spareL@lin': (43, 4, 23)}\n"}
+,{"stream_name":"stdout","time":5712.70417292,"data":"[   95.2 min] GAIN scored_0835 tw_live@conv 100 -\u003e 99 (base 100)\n"}
+,{"stream_name":"stdout","time":5712.850873069,"data":"[   95.2 min] GAIN scored_0220 tw_live@conv 106 -\u003e 104 (base 106)\n"}
+,{"stream_name":"stdout","time":6012.61101337,"data":"[  100.2 min] GAIN scored_0226 tw_live@conv 109 -\u003e 108 (base 113)\n"}
+,{"stream_name":"stdout","time":6012.783840368,"data":"[  100.2 min] GAIN scored_0877 tw_live@conv 51 -\u003e 50 (base 51)\n"}
+,{"stream_name":"stdout","time":6012.816356295,"data":"[  100.2 min] GAIN scored_0717 tw_spareL@lin 108 -\u003e 106 (base 108)\n"}
+,{"stream_name":"stdout","time":6013.484143266,"data":"[  100.2 min] progress gain 41, cycle 0 pos 841/3543, arms {'build_tw@build': (263, 4, 0), 'tw_live@conv': (195, 19, 0), 'tw_live@mul': (22, 3, 0), 'tw_spareL@fresh': (42, 9, 0), 'rw_sa30L@fresh': (38, 0, 0), 'tw_live@build': (3, 0, 0), 'rw_sa30L@lin': (52, 0, 5), 'tw_spareL@lin': (53, 6, 29)}\n"}
+,{"stream_name":"stdout","time":6313.149495978,"data":"[  105.2 min] GAIN scored_0833 tw_live@conv 108 -\u003e 106 (base 108)\n"}
+,{"stream_name":"stdout","time":6612.664869361,"data":"[  110.2 min] GAIN scored_0967 tw_live@conv 99 -\u003e 96 (base 99)\n"}
+,{"stream_name":"stdout","time":6612.806078071,"data":"[  110.2 min] GAIN scored_0758 tw_spareL@lin 98 -\u003e 97 (base 102)\n"}
+,{"stream_name":"stdout","time":6612.858966127,"data":"[  110.2 min] GAIN scored_0451 tw_live@conv 108 -\u003e 106 (base 108)\n"}
+,{"stream_name":"stdout","time":6613.584819524,"data":"[  110.2 min] progress gain 49, cycle 0 pos 899/3543, arms {'build_tw@build': (283, 4, 0), 'tw_live@conv': (210, 26, 0), 'tw_live@mul': (24, 3, 0), 'tw_spareL@fresh': (42, 9, 0), 'rw_sa30L@fresh': (38, 0, 0), 'tw_live@build': (3, 0, 0), 'rw_sa30L@lin': (67, 0, 6), 'tw_spareL@lin': (73, 7, 38)}\n"}
+,{"stream_name":"stdout","time":7212.602605803,"data":"[  120.2 min] GAIN scored_0105 tw_live@conv 144 -\u003e 142 (base 144)\n"}
+,{"stream_name":"stdout","time":7212.774690333,"data":"[  120.2 min] GAIN scored_0441 tw_live@conv 167 -\u003e 166 (base 167)\n"}
+,{"stream_name":"stdout","time":7212.871966458,"data":"[  120.2 min] GAIN scored_0372 tw_live@conv 103 -\u003e 102 (base 103)\n"}
+,{"stream_name":"stdout","time":7213.695145968,"data":"[  120.2 min] progress gain 53, cycle 0 pos 963/3543, arms {'build_tw@build': (308, 4, 0), 'tw_live@conv': (226, 30, 0), 'tw_live@mul': (27, 3, 0), 'tw_spareL@fresh': (42, 9, 0), 'rw_sa30L@fresh': (38, 0, 0), 'tw_live@build': (3, 0, 0), 'rw_sa30L@lin': (78, 0, 7), 'tw_spareL@lin': (92, 7, 44)}\n"}
+]

@@ -293,3 +293,75 @@ Keep kaggle/STOP_ACCEL if no new TPU session should be pushed after elf-t01. Kee
 2. Give CPU slots the fresh queue (50 waiting, including 46 from goodpjw2008's 00:43 update) and the lineages.
 3. Next TPU portfolio is A 60 / B 10 / C 30 (already in fleet_config.json).
 4. Add new public programs that tie or nearly tie (not only strictly shorter ones) from the hourly refresh to the lineage pool.
+- 2026-12-07 02:03:57 UTC harvested elf-c01 v6 [tasks] (complete): kernel gain 5, merged gain 5 on 2 puzzles (0 rejected), lineages 120 updated (+232), 18.0 CPU-h, store now 127081; arms rw_setwalk30@lin 0/2.3h, tw_anneal@lin 5/6.0h, tw_polish@lin 0/4.2h, tw_spare@lin 0/5.6h; scored_0547 101->99 tw_anneal@lin, scored_0716 110->107 tw_anneal@lin
+- 2026-12-07 02:03:59 UTC harvested elf-c02 v3 [tasks] (complete): kernel gain 3, merged gain 2 on 1 puzzles (0 rejected), lineages 0 updated (+0), 17.9 CPU-h, store now 127079; arms rw_sa30@fresh 0/4.4h, rw_setwalk30@fresh 0/6.0h, tw_anneal@fresh 3/6.6h, tw_spare@fresh 0/1.0h; scored_0226 111->109 tw_anneal@fresh
+- 2026-12-07 02:03:59 UTC elf-t01 v1 ended with status cancelAcknowledged: 
+- 2026-12-07 02:04:01 UTC   elf-t01: 98 new lineages from fresh builds added to the pool (now 1576)
+- 2026-12-07 02:04:01 UTC harvested elf-t01 v1 [tasks_tpu] (cancelAcknowledged): kernel gain 53, merged gain 43 on 25 puzzles (0 rejected), lineages 81 updated (+51), 398.0 CPU-h, store now 127036; arms build_tw@build 4/103.6h, rw_sa30L@fresh 0/25.3h, rw_sa30L@lin 0/52.0h, tw_live@build 0/1.3h, tw_live@conv 30/113.0h, tw_live@mul 3/13.5h, tw_spareL@fresh 9/28.0h, tw_spareL@lin 7/61.3h; scored_0812 95->94 tw_spareL@fresh, scored_0429 103->101 tw_live@mul, scored_0713 94->91 tw_live@mul, scored_0547 99->97 tw_spareL@fresh, scored_0329 113->112 tw_spareL@fresh, scored_0071 106->103 tw_spareL@fresh, scored_0131 88->87 build_tw@build, scored_0835 100->99 tw_live@conv, scored_0686 86->85 build_tw@build, scored_0833 108->106 tw_live@conv, scored_0205 122->121 tw_live@conv, scored_0105 144->142 tw_live@conv, scored_0081 115->113 tw_live@conv, scored_0895 112->110 tw_live@conv, scored_0441 167->166 tw_live@conv
+- 2026-12-07 02:04:01 UTC fresh: 26 puzzles changed since last look (scored_0048,scored_0071,scored_0081,scored_0105,scored_0131,scored_0205,scored_0220,scored_0226,scored_0329,scored_0372,scored_0429,scored_0441...); fresh queue now 73
+
+#### Arms at 2026-12-07 02:04:01 UTC (store 127036), all sites
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| build_tw | build | 1 | 103.6 | 4.0 | 0.04 | 4 | 0 |
+| rw_sa30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_sa30 | fresh | 3 | 7.7 | 0.0 | 0.00 | 0 | 0 |
+| rw_sa30L | fresh | 1 | 25.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_sa30L | lin | 1 | 52.0 | 0.0 | 0.00 | 0 | 7 |
+| rw_setwalk30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | fresh | 3 | 10.0 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | lin | 1 | 2.3 | 0.0 | 0.00 | 0 | 1 |
+| tw_anneal | fresh | 1 | 6.6 | 2.0 | 0.31 | 3 | 0 |
+| tw_anneal | lin | 1 | 6.0 | 5.0 | 0.83 | 5 | 23 |
+| tw_live | build | 1 | 1.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | conv | 1 | 113.0 | 22.0 | 0.19 | 30 | 0 |
+| tw_live | mul | 1 | 13.5 | 3.0 | 0.22 | 3 | 0 |
+| tw_polish | lin | 2 | 4.4 | 0.0 | 0.00 | 0 | 183 |
+| tw_spare | conv_mul | 1 | 0.6 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 3 | 3.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | lin | 1 | 5.6 | 0.0 | 0.00 | 0 | 25 |
+| tw_spareL | fresh | 1 | 28.0 | 7.0 | 0.25 | 9 | 0 |
+| tw_spareL | lin | 1 | 61.3 | 7.0 | 0.11 | 7 | 44 |
+| all | all | | 445.1 | 50.0 | 0.11 | | |
+
+Site kaggle:
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| rw_sa30 | fresh | 1 | 4.4 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | fresh | 1 | 6.0 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | lin | 1 | 2.3 | 0.0 | 0.00 | 0 | 1 |
+| tw_anneal | fresh | 1 | 6.6 | 2.0 | 0.31 | 3 | 0 |
+| tw_anneal | lin | 1 | 6.0 | 5.0 | 0.83 | 5 | 23 |
+| tw_polish | lin | 1 | 4.2 | 0.0 | 0.00 | 0 | 183 |
+| tw_spare | fresh | 1 | 1.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | lin | 1 | 5.6 | 0.0 | 0.00 | 0 | 25 |
+| all | all | | 35.9 | 7.0 | 0.19 | | |
+
+Site local:
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| rw_sa30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_sa30 | fresh | 2 | 3.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | fresh | 2 | 4.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_polish | lin | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_mul | 1 | 0.6 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 2 | 2.5 | 0.0 | 0.00 | 0 | 0 |
+| all | all | | 11.2 | 0.0 | 0.00 | | |
+
+Site tpu:
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| build_tw | build | 1 | 103.6 | 4.0 | 0.04 | 4 | 0 |
+| rw_sa30L | fresh | 1 | 25.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_sa30L | lin | 1 | 52.0 | 0.0 | 0.00 | 0 | 7 |
+| tw_live | build | 1 | 1.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | conv | 1 | 113.0 | 22.0 | 0.19 | 30 | 0 |
+| tw_live | mul | 1 | 13.5 | 3.0 | 0.22 | 3 | 0 |
+| tw_spareL | fresh | 1 | 28.0 | 7.0 | 0.25 | 9 | 0 |
+| tw_spareL | lin | 1 | 61.3 | 7.0 | 0.11 | 7 | 44 |
+| all | all | | 398.0 | 43.0 | 0.11 | | |
+
+- 2026-12-07 02:04:43 UTC dataset versioned ograhulrajkumar/elf-compute with store total 127036 (57 files)
+- 2026-12-07 02:07:21 UTC fresh: 497 puzzles changed since last look (scored_0002,scored_0003,scored_0004,scored_0010,scored_0013,scored_0015,scored_0020,scored_0021,scored_0023,scored_0026,scored_0030,scored_0031...); fresh queue now 517
+- 2026-12-07 02:07:24 UTC launched elf-t01 v2 [tasks_tpu/tpu]: 2272 tasks on 976 puzzles + 1296 lineages, budget 7.83 h, 517 fresh; arms {"tw_live@conv": 348, "tw_live@lin": 904, "tw_live@mul": 111, "tw_spareL@fresh": 517, "tw_spareL@lin": 392} (454 KB)

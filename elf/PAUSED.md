@@ -24,3 +24,8 @@ Research notes to pick up from: research/round5/constructor/NOTES.md, research/r
 - Still on Kaggle (private, harvest on resume): elf-c01 v6 and elf-c02 v3 (CPU, 4.5 h, end ~04:00-04:20 UTC);
   elf-t01 (TPU, 7.83 h, queued for capacity since 22:53 UTC).
 - Full state, history, failures, lessons and next steps: PROGRESS.md. Resume commands: PROGRESS.md section 2.
+
+## Check-in 2026-12-07 ~02:00-02:30 UTC
+- Harvested the 28 Nov kernels (50 merged over 445 CPU-h), public merge +1,955 -> store 125,081 (= public frontier).
+- Leaderboard #10 123,642 (gap ~1,440). Fleet re-weighted to triwalk annealing + spare annealing; elf-t01 v2 (TPU)
+  pushed and queued at 02:07 UTC; CPU slots blocked by casmi. Stop files set again. Details: PROGRESS.md sections 1, 7.

@@ -1,35 +1,38 @@
 # Santa 2026 (Elf Calculator) - progress log
 
 Single place to see where we are, what was tried, what worked, what failed and why. Read this first when resuming.
-Detailed numbers live in the per-round notes linked below. Last updated 2026-11-28 ~00:50 UTC (session paused by the user).
+Detailed numbers live in the per-round notes linked below. Last updated 2026-12-07 ~02:30 UTC.
 
-## 1. Status at pause (2026-11-28 ~00:50 UTC)
+## 1. Status (2026-12-07 ~02:30 UTC, after the 7 Dec check-in)
 
 | Item | Value |
 |---|---|
-| Store (`store/best.json`, 1,000 validated programs) | **127,086** (last public refresh before the pause) |
-| Best Kaggle submission | 133,862 (2026-11-20, ref 58636021). Nothing submitted since. |
-| Leaderboard (28 Nov 00:10) | #1 123,941 (Amin Eb), #10 125,235, #25 ~126,330, #50 ~126,890, #100 ~127,120 |
-| Where 127,086 would rank | about 100 |
-| Gap to #10 | ~1,850, and the #10 line drops ~490 per day (public frontier ~370 per day) |
-| Our own gains on top of the public frontier | **0** so far (all movement since 27 Nov came from merging public programs) |
+| Store (`store/best.json`, 1,000 validated programs) | **125,081** (= the public frontier; goodpjw's notebook shows LB 125,081) |
+| Best Kaggle submission | 133,862 (2026-11-20, ref 58636021). Nothing submitted since (no substantial own gain). |
+| Leaderboard (7 Dec 02:05) | #1 122,585 (Smart Santa), #10 123,642 (Grinch's Ultimatum), #20 123,999 |
+| Gap to #10 | ~1,440 (was ~1,850 on 28 Nov). #10 moved ~-177/day over 28 Nov - 7 Dec, the public frontier ~-223/day. |
+| Our own gains on top of the public frontier | ~50 instructions merged from Kaggle runs (0.11 per CPU-h), mostly overtaken by public programs since |
 
-Running / queued on Kaggle at pause (private, internet off; outputs stay on Kaggle and are harvested on resume):
-- `elf-c01` v6 (CPU, 202 lineage tasks, 4.5 h, ends ~04:15 UTC) and `elf-c02` v3 (CPU, 6 fresh puzzles / 12 tasks,
-  ends ~04:30 UTC; it got few tasks because the queued TPU kernel held most puzzles; fixed: a kernel still queued after
-  15 min no longer holds puzzles).
-- `elf-t01` v1 (TPU v5e-8 host CPUs, 7.83 h budget, 3,543 tasks: 40% long spare annealing on fresh + lineages, 30%
-  fresh builds + polish, 30% triwalk sweep by residual z; queued since 22:53 UTC; cannot be re-mixed without losing its
-  queue place). It logs nproc / RAM / lscpu at start (core count still unknown). TPU quota: 0 of 20 h used this week,
-  next refresh 2026-12-05 00:00 UTC. The next TPU session is set to 60% annealing, 10% builds, 30% sweep.
-- Nothing has been launched since 23:49 UTC.
-
-Stopped at pause: the compute agent, the local fleet loop (`kaggle/fleet.py loop`) and local runner (shard 2 harvested,
-0 gain), the hourly public refresh (`src/refresh_loop.sh`), all local experiments. The submit daemon has been off since
-20 Nov. `kaggle/STOP`, `STOP_LAUNCH`, `STOP_LOCAL`, `STOP_ACCEL` are set, so nothing new launches.
-The compute agent's final fleet notes are in `store/logs/kaggle_compute.md` (last section). Fleet code: `kaggle/fleet.py`,
-`kaggle/queues.py`, `kaggle/runner.py`, `kaggle/fleet_config.json`; lineage pool `store/lineage_pool.jsonl` (1,478
-alternative programs on 875 puzzles); fresh queue at pause: 50 puzzles (46 from goodpjw2008's 00:43 update).
+7 Dec check-in:
+- Harvested the 28 Nov kernels: 445 CPU-h, 50 instructions merged (0.11 per CPU-h). Per arm (merged per CPU-h):
+  tw_anneal@lin 0.83 (6 h), tw_anneal@fresh 0.31 (6.6 h), tw_spareL@fresh 0.25 (28 h), tw_live@mul 0.22 (13.5 h),
+  tw_live@conv 0.19 (113 h), tw_spareL@lin 0.11 (61 h), build_tw 0.04 (104 h); rw_sa30 / rw_sa30L / rw_setwalk30 /
+  tw_polish / tw_spare(600 s) all 0 (~150 h together).
+- The TPU session (`elf-t01` v1) ran on an AMD EPYC 7B13 host: 224 vCPUs (112 cores, 2 threads each), 378 GB RAM,
+  224 workers (throughput 221 at 112 workers, 290 at 224). It was cut after ~120 min with status cancelAcknowledged
+  (cause unknown; possibly Kaggle ending a TPU session that does not use the TPU). Results were kept because the
+  kernel writes its outputs every 10 min: 398 CPU-h, 53 kernel gain, 43 merged.
+- Public merge: +1,955 (prvsiyan's `own_finds.csv` alone improved 497 puzzles by 1,952; it is a merge of public
+  outputs, not a new method), store 127,036 -> 125,081.
+- goodpjw2008's published triwalk.cpp is unchanged (md5 dd2073...); their own log shows triwalk annealing decaying to
+  701 saved in 176 h (4.0 per hour on a 20-core machine, was 17.8), other lineages 90 in 70 h. Everyone is grinding.
+- Fleet re-weighted to the arms that paid (`kaggle/fleet_config.json`, previous copy in the scratchpad): CPU kernels run
+  only tw_anneal + tw_spare with 11 h budgets; the TPU portfolio is 30% tw_spareL (fresh, lineages, z) + 70% tw_live
+  (lineages, fresh, z); builds and Ross Wade engines dropped.
+- Launched `elf-t01` v2 (TPU, 2,272 tasks on 976 puzzles + 1,296 lineages, 517 fresh puzzles, 7.83 h budget), queued
+  for TPU capacity at 02:07 UTC. TPU quota this week: 0 of 20 h used, refresh 2026-12-12 00:00 UTC. CPU kernels could
+  not launch: the casmi kernels again hold all 5 account sessions. `STOP_LAUNCH` and `STOP_ACCEL` were set again after
+  the launch, `STOP` and `STOP_LOCAL` stay set: nothing else launches until the next session.
 
 ## 2. How to resume
 
@@ -140,14 +143,18 @@ same CPU as a batch CPU session.
 8. Public gains in the last 12 h came from: b05204047elias basin-lineage programs 27, asteriospanoras 20,
    hanifnoerrofiq peephole 14, ishankarnick 10, alexchilton 6 (all merged hourly by `src/refresh_public.py`).
 
-## 7. Next steps (in order)
+## 7. Next steps (in order, as of 7 Dec)
 
-1. Harvest `elf-c01/c02` and, when it has run, `elf-t01`. Look at per-arm gain per CPU-h (A: long spare annealing,
-   B: fresh builds (expected ~0, kept as a probe), C: triwalk live annealing). This is the test of whether compute pays.
-2. If triwalk annealing (arm C) shows clearly positive yield at scale: rewrite triwalk's hot paths for 2x+
-   (tryRemove, rebuildMove; equivalence-check against the original) and spend all TPU hours on that pass.
-3. If all arms are ~0 at TPU scale: compute on public engines cannot close a ~2k gap that widens ~120/day.
-   Realistic options are then (a) a genuinely new method (none found in rounds 3-8), or (b) a team merge with a
-   stronger team before the merger deadline (the user's decision; we never post or contact anyone).
-4. Keep the hourly public merge running; submit only when our own gains on top are substantial.
-5. Optional, only if the user approves: Santa on 4 local cores; give Santa 2 real Kaggle CPU slots by capping casmi at 3.
+1. Each check-in (cheap, about 15 minutes): `python3 kaggle/fleet.py poll` to harvest, one `src/refresh_public.py`
+   merge, then relaunch the TPU session (remove `STOP_LAUNCH` / `STOP_ACCEL`, one `fleet.py poll`, set them again).
+   TPU sessions get cut after ~2 h, so the 20 h/week quota is only used if a session relaunches them; at the measured
+   ~0.11-0.13 merged per CPU-h a 2 h session (~400 CPU-h) is worth ~50 instructions.
+2. Compute test verdict: the public engines pay 0.1-0.8 per CPU-h (best: triwalk annealing on lineages and fresh
+   programs). That cannot close the ~1,440 gap by itself (even 10 TPU sessions a week would be ~500).
+3. If we commit to weekly TPU cycles: rewrite triwalk's hot paths for 2x+ (tryRemove, rebuildMove; equivalence check
+   against the original). It doubles the yield of every session; worth it only together with regular relaunching.
+4. The gap is narrowing by itself (public frontier ~46/day faster than #10 over 28 Nov - 7 Dec). Keep merging; submit
+   when our own gains on top are substantial or when the merged store would place near the top 10 (user's call).
+5. Beyond that: a genuinely new method (none found in rounds 3-8), or a team merge with a stronger team before the
+   merger deadline (the user's decision; we never post or contact anyone).
+6. Only with the user's approval: Santa on 4 local cores; 2 real Kaggle CPU slots for Santa by capping casmi at 3.
