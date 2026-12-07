@@ -653,7 +653,7 @@ struct Engine {
                     { ostringstream o; o << "d2 f=" << bestF << " c=" << bestCost << " net=" << newCost - prevCost << " X=" << X << " new:"; for (u64 v : d2best) o << " " << v; ctx = o.str(); }
                     nAcc++; maxC = max(maxC, cost()); d2LastProp = stProp; d2LastT = now() - tStart; onState(); } } }
         if (d2Log) cerr << "D2CALL t " << fixed << setprecision(2) << now() - tStart << " f " << bestF << " nK " << orc.K.size() << " nS1 " << orc.s1.size() << " nD2 " << orc.Du.size() << " hits " << nh
-                        << " bestc " << (bestCost <= lim ? bestCost : -1) << " slack " << slack << " res " << res << " cost " << prevCost << "->" << newCost << " best " << best << " dt " << setprecision(3) << now() - tc0 << "\n";
+                        << " bestc " << (bestCost <= lim ? bestCost : -1) << " slack " << slack << " prop " << stProp << " res " << res << " cost " << prevCost << "->" << newCost << " best " << best << " dt " << setprecision(3) << now() - tc0 << "\n";
         return res;
     }
     // stage 1 (one-shot): every non-free value X of the current set. Rm = the largest of `tries` random trials (at most 9 values,
@@ -715,7 +715,7 @@ struct Engine {
             if (!schedule(out, 3, 60000)) { cerr << "REGFAIL " << c << " t " << now() - tStart << "\n"; return; }
             { int d0 = 0; for (int i = 0; i < nal; i++) if (!S0.count(val[al[i]])) d0++;
               cerr << "BEST " << c << " t " << now() - tStart << " dist0 " << d0 << " maxC " << maxC << " accSinceBest " << nAcc - nAccBest;
-              if (d2Mode) { int na = 0; for (int i = 0; i < nal; i++) if (d2Vals.count(val[al[i]])) na++; cerr << " d2anc " << na << " d2since " << (d2LastProp < 0 ? -1 : stProp - d2LastProp) << " d2sinceT " << (d2LastT < 0 ? -1.0 : now() - tStart - d2LastT); }
+              if (d2Mode) { int na = 0; for (int i = 0; i < nal; i++) if (d2Vals.count(val[al[i]])) na++; cerr << " prop " << stProp << " d2anc " << na << " d2since " << (d2LastProp < 0 ? -1 : stProp - d2LastProp) << " d2sinceT " << (d2LastT < 0 ? -1.0 : now() - tStart - d2LastT); }
               cerr << " ctx " << ctx << "\n"; maxC = c; nAccBest = nAcc; }
             { best = c; bestProg = out; bestSet = orderedSet(); stDown++; feasSet = bestSet; }
         }

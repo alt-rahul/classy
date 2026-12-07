@@ -175,6 +175,21 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   - One cheap test launched as `research/round11/xcone/` (Opus): the cross-cone scan on ~5,000 equal-length triwalk
     plateau variants of 100 puzzles (50 pure, 50 random-like); pass at >= 5 strictly shorter valid programs, kill
     at <= 1. Estimated ~10% to pass.
+- Round 11 random-like verdict (Fable, 7 Dec ~11:40 UTC; `research/round11/randlike/`, no report file written): the
+  public's random-like gains are the same value-set walk with far more compute; no lever reproducible at small
+  compute, no test run. Keeping random-like out of our compute stands.
+  - Timeline rebuilt from 105 versions of `ishankarnick/santa-2026-frontier-programs` (Apache 2.0), all re-validated.
+    Su-YongAn's release (30 Nov 01:58 UTC) = 1,200 of 1,817 random-like public instructions since 27 Nov (66%);
+    their lead was 1,208 on 298 random-like puzzles vs 55 on 47 pure: weeks of private walking (85 threads + GPUs).
+  - Steady state since 1 Dec: 187 random-like instructions in 6.46 days (29/day, vs 23 total on pure); 81% single
+    steps, median Jaccard 0.655 to the predecessor, ~31 never-seen values per step (deep-annealing signature).
+    At Su-YongAn's late 0.03 per CPU-h that is ~1,000 CPU-h/day of public compute; our 0.017 is within noise.
+  - Not scheduler or recombination wins: 0 of 676 events have a value set within 2 values of any earlier program,
+    0 are covered by the union of earlier programs; register-tight puzzles gained the same share as slack ones
+    (2.26% vs 2.07%). "Needs all 48" is mostly an allocation-order artifact (fit48 sample: 30 of 56 old programs
+    peak at 48 in given order, 11 after a 3 s refit).
+  - Attribution trap: our store tags credit most random-like gains to `pub:prvsiyan/own_finds.csv`, a merge file.
+    The latest public frontier version (v1076) is shorter than our store on 0 puzzles: the merge misses nothing.
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.

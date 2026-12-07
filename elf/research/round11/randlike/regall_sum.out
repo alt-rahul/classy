@@ -1,0 +1,15 @@
+random-like puzzles 459
+by register need of the 28 Nov program (fit48, 2 s)
+   45-46       puzzles  41  improved  37 (90%)  gain  204  = 2.36% of 28 Nov length (mean len 211)
+   47          puzzles  26  improved  22 (85%)  gain  124  = 2.17% of 28 Nov length (mean len 220)
+   48 (tight)  puzzles  57  improved  54 (95%)  gain  311  = 2.26% of 28 Nov length (mean len 241)
+   <=44        puzzles 335  improved 255 (76%)  gain 1106  = 2.07% of 28 Nov length (mean len 160)
+by register need of the current program
+   45-46       puzzles  33  improved  29 (88%)  gain  167  = 2.36% of 28 Nov length (mean len 214)
+   47          puzzles  28  improved  24 (86%)  gain  136  = 2.10% of 28 Nov length (mean len 231)
+   48 (tight)  puzzles  48  improved  45 (94%)  gain  280  = 2.39% of 28 Nov length (mean len 244)
+   <=44        puzzles 350  improved 270 (77%)  gain 1162  = 2.06% of 28 Nov length (mean len 161)
+len 0-180: tight n 0 gain 0.00% | slack>=2 n 248 gain 2.06%
+len 180-220: tight n 9 gain 1.67% | slack>=2 n 112 gain 2.09%
+len 220-999: tight n 48 gain 2.35% | slack>=2 n 16 gain 2.71%
+transitions old->new need: [(('45-46', '45-46'), 6), (('45-46', '47'), 5), (('45-46', '48 (tight)'), 8), (('45-46', '<=44'), 18), (('47', '45-46'), 6), (('47', '47'), 3), (('47', '48 (tight)'), 8), (('47', '<=44'), 5), (('48 (tight)', '45-46'), 9), (('48 (tight)', '47'), 14), (('48 (tight)', '48 (tight)'), 25), (('48 (tight)', '<=44'), 6), (('<=44', '45-46'), 8), (('<=44', '47'), 2), (('<=44', '48 (tight)'), 4), (('<=44', '<=44'), 241)]

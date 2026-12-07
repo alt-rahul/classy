@@ -21,5 +21,8 @@ if __name__ == '__main__':
     for pid in learn + rpick:
         open(D + '/s1/cur/in_%s.txt' % pid, 'w').write(pblock(pid, st[pid]['prog']))
         print(pid, queues.pclass(P[pid], FAM.get(pid)), FAM.get(pid), st[pid]['len'], len(P[pid].targets), max(P[pid].targets).bit_length())
+    NB = ["scored_0508", "scored_0475", "scored_0706", "scored_0440", "scored_0526", "scored_0106", "scored_0110", "scored_0183", "scored_0244", "scored_0345", "scored_0352"]
+    os.makedirs(D + '/s1/nb11', exist_ok=True)   # extra: the notebook's own live puzzles, today's store programs
+    for pid in NB: open(D + '/s1/nb11/in_%s.txt' % pid, 'w').write(pblock(pid, st[pid]['prog']))
     for pid in learn:
         shutil.copy(R + '/research/round10/learn/in/in_%s.txt' % pid, D + '/s1/nov28/in_%s.txt' % pid)

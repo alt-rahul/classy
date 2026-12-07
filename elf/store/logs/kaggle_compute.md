@@ -560,3 +560,5 @@ Site tpu:
 | all | all | | 398.0 | 43.0 | 0.11 | | |
 
 - 2026-12-07 11:14:22 UTC launched local-01 (local, 2 cores, pid 10505) [tasks_local]: 66 tasks on 59 puzzles, budget 3.00 h, 1 fresh; arms {"tw_anneal@conv_mul": 3, "tw_anneal@conv_pure": 1, "tw_anneal@lin": 3, "tw_anneal_s@conv_pure": 10, "tw_anneal_s@fresh": 1, "tw_anneal_s@lin": 35, "tw_rex@conv_mul": 1, "tw_rex@lin": 1, "tw_spare@conv_mul": 6, "tw_spare@conv_pure": 4, "tw_spare@fresh": 1}
+- 2026-12-07 11:19:22 UTC fresh: 2 puzzles changed since last look (scored_0774,scored_0799); fresh queue now 15
+- 2026-12-07 11:20:06 UTC dataset versioned ograhulrajkumar/elf-compute with store total 125060 (58 files)

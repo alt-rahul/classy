@@ -133,3 +133,5 @@
 - 2026-12-07 09:24:02 UTC dataset versioned ograhulrajkumar/elf-compute with store total 125062 (58 files)
 - 2026-12-07 11:14:21 UTC harvested local-01 v1796631148 [tasks_local] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 19 updated (+0), 5.9 CPU-h, store now 125062; arms tw_anneal@conv_pure 0/0.5h, tw_anneal@lin 0/0.3h, tw_anneal_s@conv_pure 0/0.8h, tw_anneal_s@lin 0/0.8h, tw_rex@conv_pure 0/1.9h, tw_rex@lin 0/1.5h, tw_spare@conv_pure 0/0.3h
 - 2026-12-07 11:14:22 UTC launched local-01 (local, 2 cores, pid 10505) [tasks_local]: 66 tasks on 59 puzzles, budget 3.00 h, 1 fresh; arms {"tw_anneal@conv_mul": 3, "tw_anneal@conv_pure": 1, "tw_anneal@lin": 3, "tw_anneal_s@conv_pure": 10, "tw_anneal_s@fresh": 1, "tw_anneal_s@lin": 35, "tw_rex@conv_mul": 1, "tw_rex@lin": 1, "tw_spare@conv_mul": 6, "tw_spare@conv_pure": 4, "tw_spare@fresh": 1}
+- 2026-12-07 11:19:22 UTC fresh: 2 puzzles changed since last look (scored_0774,scored_0799); fresh queue now 15
+- 2026-12-07 11:20:06 UTC dataset versioned ograhulrajkumar/elf-compute with store total 125060 (58 files)
