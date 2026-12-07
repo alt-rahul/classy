@@ -144,6 +144,17 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   - Untested hint: on 20 Nov programs 73 of 76 events came while the up-move probability was above ~0.002 (first
     two thirds of the schedule). Not acted on: Su-YongAn measured equal yield per CPU-h for 20/60/180 s runs, and
     our compute cannot resolve a 1.5x effect (frontier events ~1 per 40 CPU-min).
+- Round 11 started (7 Dec ~11:05 UTC), three agents in parallel (`research/round11/`):
+  - `d2/` (Opus): CPU port of the public GPU d2 lateral rebuild (nagendraadisesha, Apache 2.0); one-shot scan on
+    frontier and 28 Nov programs, then walk + d2 laterals vs stock on the 20 Nov / 28 Nov controls. Kill unless it
+    finds strict gains on frontier programs or is >= 1.5x stock; if it passes, estimate yield per T4-hour so the
+    user can decide on Kaggle GPU time.
+  - `randlike/` (Fable): where the public's random-like gains (84% of public gains, 78.2k of the score) come from:
+    sources, Jaccard old/new, register-schedule wins vs search wins; one test only if a lever is reproducible.
+  - `scope/` (Fable): outside scan since 7 Dec 05:00, wider literature, leaderboard model to the deadline from the
+    LB history, at most three bets worth >= 1,000 instructions with kill tests, or "none clears the bar".
+  - State at launch: store 125,062 (= public frontier), LB #1 122,567, #10 123,582; TPU `elf-t01` v2 queued since
+    02:07 UTC (no capacity yet); Kaggle c01 v7 / c02 v4 running; local-01 running (2 cores, pure only).
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.
