@@ -42,3 +42,9 @@ frontier program, at equal CPU with generation charged to the lineage arm?
   is the generation, so at every round boundary both arms have spent the same CPU.
 - Counted: wins = runs ending shorter than the store snapshot; instructions below the snapshot; per puzzle best gain
   (`src/summ.py h2h`). Generation finds count for L. Generation stats: `src/gstats.py h2h`.
+- 17:43 runner restarted once at a step boundary (only the just-started G_0624 step was lost and redone from scratch):
+  fallback for a puzzle without lineages (0512: 0 lineages at <= +1 with J <= 0.75 in 180 s) now walks the frontier with
+  seeds 101-103 instead of 1-3 (seeds 1-3 would have repeated arm F's runs). Steps take ~5 min wall (CPU share ~50%).
+- Lineages selected so far (J to the frontier of the 3 chosen): 0022 0.65-0.68; 0102 0.45-0.47; 0132 0.61; 0164
+  0.57-0.64; 0191 0.47-0.51; 0266 0.38-0.48; 0302 0.55-0.62; 0309 0.60-0.63; 0329 0.61-0.75 (2 best-length); 0367
+  0.68-0.70; 0496 0.42-0.44; 0512 none; 0524 0.66-0.68; 0558 0.65-0.73.

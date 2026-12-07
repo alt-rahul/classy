@@ -74,3 +74,47 @@ Values of the next best still missing from the state: 42 at >= 30k accepted move
 21 within the last 3k (~0.6 s), and 28 at the previous best itself. The walk turns over tens of values per second at equal cost, so a value
 proposed "correctly" is removed again long before the other ~20-40 needed values are present; the mid-excursion states are farther from the
 next best than the previous best was. The rate-limiting step is hitting a rare joint configuration, not choosing single values.
+
+Seed 2 for the strongest learned arm: full model p=0.9 c=0.1 = 70 (stock seed 2 = 60). Seeds 1+2: learned 145 vs stock 136 (132-136 with
+the three seed-1 runs averaged) = 1.07x, inside the +-15 noise. Kill rule (>= 1.4x, i.e. >= ~190): KILL.
+
+## Positive control: oracle proposal (`--oracle data/oracle_front.txt`)
+Same filter, but the "model" is perfect knowledge: values of the puzzle's current frontier program (about 12 shorter, 60 values to add)
+are always kept, every other candidate is kept with probability c.
+| arm | seed 1 | seed 2 | total | vs stock |
+|---|---|---|---|---|
+| stock | 72.7 (70-76) | 60 | 133-136 | 1.00 |
+| oracle p=0.9 c=0.1 | 102 | 104 | 206 | 1.51x |
+| oracle p=0.95 c=0.02 | 113 | - | - | 1.55x (seed 1) |
+| learned full p=0.9 c=0.1 | 75 | 70 | 145 | 1.07x |
+So the filter mechanism works and the harness detects a proposal effect. The recovered-in-60-s totals understate the oracle: its runs are
+capped by reaching the oracle program itself (7 of 12 puzzles ended exactly at the frontier length in the c=0.02 run, never below it).
+Time to reach the level stock had after 60 CPU-s (`tspeed.py`, same seed): oracle c=0.1 reached it on 10/12 and 12/12 puzzles, median
+5.3x and 3.8x faster; oracle c=0.02 11/12, 7.5x; learned full model 8/12 and 9/12, 2.1x and 2.2x; cheap 7/12, 1.3x; up-bias 6/12, 0.9x;
+null (one stock run against another) 6/12, 1.4x. So a coherent guide is worth ~3-5x in time, the learned score ~1.0-1.5x at most.
+At the 20 Nov control states (`evalctl.py`) the learned model has top-10% lift 6.4x
+(4.0x within swap-feasible) for membership in the frontier program, and its filter keeps 4.4% oracle members among proposals (uniform 1.1%,
+oracle filter 9.8%) - nearly half the oracle's enrichment at the start - yet it gains nothing. The difference is coherence: the oracle
+pulls every proposal toward ONE joint configuration, the model pulls toward values that are individually typical of shorter programs
+(divisors of several targets, values near targets, many relations) and that belong to many mutually incompatible programs.
+
+## Verdict
+KILL. Offline the kill rule was passed (top-10% lift 5.1x on held-out puzzles, 2.7x within swap-feasible candidates, 3.9x on real walk
+states), in the walk the learned proposal is 1.07x of stock (noise +-11%) against a required 1.4x, while an oracle of one specific shorter program
+gives 1.5x (3-5x in time to level): the walk follows a coherent guide, not a per-value score. Frontier test not run (control failed; the frontier has less power and less headroom).
+CPU used for runs: ~2.1 CPU-h (synthetic 11 min, eight control arms x 12 min, feature/training ~15 min). No programs found (stale controls only).
+
+## What would be needed / possible follow-up (not run)
+- A per-value score cannot supply coherence. What the oracle shows is that the walk can cheaply follow a guide SET (path relinking by
+  proposal bias, ~3-5x faster to the guide's level). That is only useful with a guide that is not simply a known shorter program.
+  Candidate guides: other equal-length lineages of the same puzzle (bias toward their values, i.e. a soft relink). No clean test exists
+  on the 20 Nov control (the corpus has only longer ancestors of those programs at that date), and CP-SAT recombination of lineage unions
+  already found nothing, so I rate this low; the test would be `--oracle` with the union of the other lineages within 1 of best on ~12
+  frontier puzzles that have >= 3 lineages, 200 CPU-s x 2 seeds against stock (80 CPU-min per arm, low power).
+- `--oracle` is a cheap way to move a walk onto a published program's basin from our own lineage if that is ever wanted.
+
+## Reproduce
+`python3 mkpairs.py; python3 mkq.py; ./tw_learn --feat data/pairs.feat < data/pairs.q` (pairs.feat, 356 MB, was deleted; 25 CPU-s to rebuild);
+`OMP_NUM_THREADS=1 python3 train.py pairs`; `python3 export.py model_full.inc pairs syn`; `python3 export.py cheap:model_cheap.inc pairs syn`;
+`g++ -O3 -march=native -std=c++17 -o tw_learn tw_learn.cpp`; `./run_ctl.sh out/X ../../round10/learn/in20 60 1 --bias 0.9 --biasc 0.1 --bmode 0`;
+`python3 ../../round10/learn/summ.py out/X`. Results: `out/c20_{stock,fullA,cheapC,upD,oracle,oracle02}`.

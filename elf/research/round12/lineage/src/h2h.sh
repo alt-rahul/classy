@@ -24,8 +24,8 @@ for r in $(seq 0 $((NR-1))); do
       IN=in/F_$pid.txt OUT=$O/L/gout_$pid.txt step G_$pid $O/L/glog_$pid.txt ./tw_lin2 --cpu --time $G --seed 1 --rb 0.85 --deep 0.4 --gen --verbose $GEN --lin $O/L/lin_$pid.txt
       [ -f in/L_${pid}_1.txt ] || python3 -I src/sel.py $pid $O/L/lin_$pid.txt $NSEL >> $O/sel.out
     else
-      LIN=in/L_${pid}_$r.txt; [ -f $LIN ] || LIN=in/F_$pid.txt   # no lineage: fall back to the frontier (logged in sel.jsonl)
-      IN=$LIN OUT=$O/L/out_${pid}_$r.txt step L_${pid}_$r $O/L/log_${pid}_$r.txt ./tw_inst --time $R --seed $r $FL
+      LIN=in/L_${pid}_$r.txt; S=$r; [ -f $LIN ] || { LIN=in/F_$pid.txt; S=$((100+r)); }   # no lineage: the frontier, other seeds
+      IN=$LIN OUT=$O/L/out_${pid}_$r.txt step L_${pid}_$r $O/L/log_${pid}_$r.txt ./tw_inst --time $R --seed $S $FL
     fi
   done
 done

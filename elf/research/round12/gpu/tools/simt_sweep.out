@@ -1,0 +1,72 @@
+== seed 7 deep 0.4
+SIMT DIVERGENCE at collective 260292: lane count site
+  0 3400000498352808194 kind 0x1 ret +0x18160
+  1 260293 kind 0x5 ret +0x17819
+  2 260293 kind 0x5 ret +0x17819
+  3 260293 kind 0x5 ret +0x17819
+  4 260293 kind 0x5 ret +0x17819
+  5 8385549044456826867 kind 0x5 ret +0x17819
+  6 8462313371133832234 kind 0x5 ret +0x17819
+  7 3616672471378326335 kind 0x5 ret +0x17819
+  8 7305798935035061701 kind 0x5 ret +0x17819
+  9 260293 kind 0x5 ret +0x17819
+  10 260293 kind 0x1 ret +0x180e7
+  11 260293 kind 0x1 ret +0x180e7
+  12 260293 kind 0x1 ret +0x18160
+  13 499884650037 kind 0x1 ret +0x180e7
+  14 260293 kind 0x1 ret +0x18160
+  15 260293 kind 0x1 ret +0x18160
+  16 260293 kind 0x1 ret +0x18160
+  17 260293 kind 0x1 ret +0x180e7
+  18 260293 kind 0x1 ret +0x18160
+  19 260293 kind 0x1 ret +0x180e7
+  20 260293 kind 0x1 ret +0x180e7
+  21 260293 kind 0x1 ret +0x18160
+  22 260293 kind 0x1 ret +0x180e7
+  23 260293 kind 0x1 ret +0x180e7
+  24 260293 kind 0x1 ret +0x18160
+  25 260293 kind 0x1 ret +0x180e7
+  26 260293 kind 0x1 ret +0x18160
+  27 260293 kind 0x1 ret +0x180e7
+  28 260293 kind 0x1 ret +0x180e7
+  29 260293 kind 0x1 ret +0x180e7
+  30 260293 kind 0x1 ret +0x18160
+  31 260293 kind 0x1 ret +0x180e7
+rc 4 t 9
+== seed 7 deep 0
+scored_0071 slice 7: prop 2687 swaps 189 ups 18 rb 200/9/9 deep 0/0/0 runs 2 best 113 (prog 113) err 0 collectives 814933  CHECK ok
+SIMT DIVERGENCE at collective 501467: lane count site
+  0 3400000498353864302 kind 0x1 ret +0x18160
+  1 1316401 kind 0x1 ret +0x180e7
+  2 1316401 kind 0x1 ret +0x180e7
+  3 1316401 kind 0x5 ret +0x17819
+  4 1316401 kind 0x5 ret +0x17819
+  5 8385549044457882975 kind 0x5 ret +0x17819
+  6 8462313371134888342 kind 0x5 ret +0x17819
+  7 3616672471379382443 kind 0x5 ret +0x17819
+  8 7305798935036117809 kind 0x5 ret +0x17819
+  9 1316401 kind 0x5 ret +0x17819
+  10 1316401 kind 0x5 ret +0x17819
+  11 1316401 kind 0x5 ret +0x17819
+  12 1316401 kind 0x5 ret +0x17819
+  13 499885706145 kind 0x5 ret +0x17819
+  14 1316401 kind 0x5 ret +0x17819
+  15 1316401 kind 0x5 ret +0x17819
+  16 1316401 kind 0x5 ret +0x17819
+  17 1316401 kind 0x5 ret +0x17819
+  18 1316401 kind 0x5 ret +0x17819
+  19 1316401 kind 0x5 ret +0x17819
+  20 1316401 kind 0x5 ret +0x17819
+  21 1316401 kind 0x5 ret +0x17819
+  22 1316401 kind 0x5 ret +0x17819
+  23 1316401 kind 0x1 ret +0x18160
+  24 1316401 kind 0x1 ret +0x180e7
+  25 1316401 kind 0x1 ret +0x18160
+  26 1316401 kind 0x1 ret +0x180e7
+  27 1316401 kind 0x1 ret +0x180e7
+  28 1316401 kind 0x1 ret +0x180e7
+  29 1316401 kind 0x1 ret +0x180e7
+  30 1316401 kind 0x1 ret +0x180e7
+  31 1316401 kind 0x1 ret +0x180e7
+rc 4 t 59
+== seed 8 deep 0.4

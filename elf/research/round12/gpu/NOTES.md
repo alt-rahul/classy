@@ -74,19 +74,35 @@ Status: in progress (this file is updated as results come in).
 
   -> per proposal the port equals stock without the deep step (46 vs 43, noise +-15). gw_cpu runs 20-55k
   proposals/s on one core (stock 85-90k/s): the warp-oriented layout costs ~2-3x on a CPU, as expected.
-- With the deep step ported (gw_cpu_deep, `--deep 0.4`): ctl/gwd (running; see below).
+- With the deep step ported (gw_cpu_deep, `--deep 0.4`, same proposal budget, seed 1), ctl/gwd, gain per puzzle:
+  0071 4, 0101 1, 0385 4, 0467 6, 0686 3, 0749 4, 0778 9, 0785 4, 0831 5, 0833 6, 0895 6, 0940 11 = 63
+  (stock 76 / 60 for seeds 1 / 2; without deep 46). Deep calls / hits per puzzle 1.4k-5.9k / 0.6k-3.0k, all hits
+  accepted. -> per proposal the full port (swap + prune + rebuild + deep) is at stock's level (63 vs 68 mean of
+  two stock seeds, seed noise +-15). CPU reference speed 14-51k proposals/s (stock 85-90k), 43 CPU-min in all.
 - Deep port check: gw_cpu with deep and invariant checks every 400 iterations: no violations; deep hit rate 39-44%
   (stock ~60%: our S1 list is S1(V) instead of S1(K), and the w1 scan is capped); the deep step costs ~27% of the
   CPU reference's time on 0385 (pair-table scan + 11-pass radix sort per call).
-- Kaggle GPU: blocked on 7 Dec 16:00-16:25 UTC ("Maximum batch GPU session count of 2 reached": two GPU sessions of
-  another project; quota 17.3 h used + 11.9 h reserved of 30 h, refresh 12 Dec).
+- Kaggle GPU: no session ran. kern/push_retry.py tried to push elf-g01 every 5 min from 16:00 to 18:01 UTC on 7 Dec
+  (kern/push_log.txt), only when quota left after reservations (30 h - used - reserved) was >= 1.0 h; every
+  attempt was refused with "Maximum batch GPU session count of 2 reached" (the account's two GPU slots were held by
+  the user's other project for the whole window; quota left after reservations went from 11.9 h to 10.5 h).
+  0 GPU-hours used by this agent. Weekly quota refresh: 12 Dec.
 - SIMT emulation of the CUDA path (tools/simt_cuda.h + tools/simt_test.cpp): the WW = 32 code compiled for the CPU,
   each lane a thread with its own registers, every ballot / shuffle / syncwarp a 32-thread barrier, exhaustive chain
-  check after every slice. Runs with frequent deep steps (`--deep 1`): 0071, 0101, 0385 ... all `CHECK ok`.
-  One earlier run reported a 60 s stall at a collective on 0101 (watchdog exit); a rerun of 0101 with the
-  instrumented build (per-lane collective counts and call sites) and later runs did not reproduce it. Most likely
-  thread starvation at nice 15 on a loaded machine (the watchdog was wall-clock), but a real lane divergence is not
-  excluded; the instrumented watchdog now prints per-lane counts instead of exiting.
+  check after every slice. The barrier records per lane the collective kind, the call site and the last 16 call
+  sites, and stops with "SIMT DIVERGENCE" when lanes meet at different kinds of collective; a 60 s watchdog reports
+  stalls; `-DGW_UNICHECK` adds assertions that values are warp-uniform; `-DONELANE -DGW_DEBUG` runs the same
+  harness on the one-lane path.
+  Bug found and fixed (7 Dec): write-after-read races between lanes. Several phases test shared state after their
+  last collective (pruneZeroed: `if (bitC(u)) continue;`, sample(): reads the pair table and returns) and the next
+  phase starts by writing that state without a collective (computeC clears bC, rebuildPairs clears the table,
+  loadInit clears the hash, tryRemove writes LV in a new epoch). A fast lane could clear bC before a slow lane had
+  tested bitC(u); the slow lanes then entered tryRemove while the others went on to pruneAll (seen on 0071, seeds 7
+  and 8, with and without deep, within 10-60 s of emulation). The same hazard is real on Volta and later GPUs
+  (independent thread scheduling: T4, A100, L4). Fix: a __syncwarp at the start of computeC, tryRemoveT,
+  rebuildPairs and loadInit (cost: a few cycles per call). The earlier unexplained stall (lane 0 inside hdel, one
+  collective behind) was most likely a consequence of this divergence; hdel is now bounded anyway (err 16, never a
+  hang). After the fix the diverging cases run clean; sweep over the 12 control puzzles: see below.
 - Host driver additions: reports are scheduled while the next slice runs; sets that failed the 48-register schedule
   are cached and the chain may report again; `--runsecs` sets the run length from the measured rate; after every
   validated improvement all chains of that puzzle start their next run from the new best program (`--restart-best`).

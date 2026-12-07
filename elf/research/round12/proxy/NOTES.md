@@ -23,7 +23,6 @@ programs of length >= 200, then (if anything is positive) a prototype.
   `pxsum.py` (tables), `known.py` (known win counts from other agents' logs).
 
 ## Results
-(filled in below as runs finish)
 
 ### Pre-registered proxy list (written 16:20, after one puzzle of stock / rb0 only)
 First look (20 Nov 0071, stock vs no-rebuild): on the stale programs the hot phase melts the whole program (J to the start
@@ -45,3 +44,36 @@ primary (or, stated as such, for a secondary) and the tiers that win counts sepa
 - Failure mode seen in the rows: weaker-descent variants (no rebuild, no deep step) sit for tens of seconds in one far
   basin at excess <= 1 (e.g. 28 Nov 0071 g2: 1,112 qualifying snapshots but only 5 distinct shared-replacement
   signatures) without winning; stock makes hotter excursions and returns near the incumbent.
+
+### Validation (kill test) - final: KILL
+Runs: 6 variants x 6 puzzles (0071 0385 0686 0778 0831 0895) x 60 CPU-s, seed 1, on both controls (72 runs, 72 CPU-min),
+engine `bin/tw_px` (tw_inst search). Known win counts (12 puzzles x 60 s, seed 1, other agents' runs, independent of
+these): stock 69.3 (76 / 72 / 60), ccap4 66, ccap2 46, g2 (no deep step) 43, rb0 (no rebuild) 18, g1 (rebuild with one new
+value only) 15. My own runs reproduce that order (own wins 26 / 26 / 23 / 24 / 4 / 5 on 6 puzzles; Spearman with known 0.87).
+
+Spearman rho of each proxy (sum over the 6 puzzles, per CPU-s) with the known wins (`valid.py`; bootstrap over puzzles,
+`boot.py`, 90% interval):
+| proxy | 20 Nov | 28 Nov |
+|---|---|---|
+| P1 `inc_e1_k5` (primary: excess <= 1, >= 5 shared replaced) | **-0.77** [-0.77, -0.31] | **-0.37** [-0.66, +0.31] |
+| `inc_e1_k10` | -0.77 | +0.49 |
+| `inc_e0_k5` | -0.49 | +0.21 |
+| `reg_sh` (distinct shared-replacement signatures) | +0.54 [+0.37, +0.60] | +0.58 [-0.12, +0.60] |
+| `reg_full` (novel low states) | +0.20 | +0.26 |
+| `occ_e0` / `occ_e1` (time at best / best+1) | -0.71 / -0.71 | -0.66 / -0.77 |
+| literal start-relative `st_e1_k5` | +0.94 (counts progress below the start: circular) | -0.37 (= P1, no wins) |
+- Verdict: KILL. The primary is clearly negative on the 20 Nov control and negative on the 28 Nov control. No secondary
+  reaches the pre-registered 0.7; the best (`reg_sh`) only separates the no-rebuild / one-value-rebuild tier from the rest
+  and puts ccap2 and g2 (~45 wins) above stock (~70) on both controls. The literal "start length / start's shared values"
+  version is +0.94 on 20 Nov only because it counts states below the start that the winning walks reach (wins in disguise);
+  on 28 Nov, where nobody wins, it equals P1 (-0.37).
+- Pairwise check (`cpu_need.py`): of the 12 variant pairs whose known wins differ by >= 1.4x, P1 orders 17% (20 Nov)
+  and 42% (28 Nov) correctly at 6 CPU-min per variant (worse than a coin); `reg_sh` 75% / 75%. Win counts on the stale
+  control order them better at the same CPU (Spearman 0.87 at 6 CPU-min per variant). So there is no CPU budget at which
+  the proxy separates what win counts separate.
+- Why (`fail_mode.py`): the count is dominated by time spent at excess <= 1, and that is anti-correlated with winning.
+  Stock sits at mean excess 3.5-3.7 and is at excess <= 1 only 12-14% of the time; the weak-descent variants (g2, rb0,
+  g1) sit there 23-38% of the time, mostly in one far basin they cannot descend from (g2 on 28 Nov 0071: 1,115
+  qualifying snapshots, 5 distinct shared signatures, 0 wins). "Far from the incumbent at low cost" is easy for a walk
+  that cannot descend; it is not what produces wins. Per-puzzle counts are also heavy-tailed (stock 28 Nov:
+  12 / 7 / 264 / 21 / 190 / 274 qualifying snapshots).

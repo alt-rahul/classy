@@ -173,6 +173,14 @@ struct Eng {
     }
     // ---------------------------------------------------------------- small helpers
     DI u64 next() { rng ^= rng << 13; rng ^= rng >> 7; rng ^= rng << 17; return rng; }
+#if defined(FAKECUDA) && defined(GW_UNICHECK)   // emulator only: assert that a value is the same in all lanes
+    DI void uniCheck(int tag, long long v) {
+        int lo = (int)v, hi = (int)(v >> 32); bool bad = lo != wshfl(lo, 0) || hi != wshfl(hi, 0);
+        if (wany(bad)) { fprintf(stderr, "NONUNIFORM tag %d lane %d value %lld\n", tag, lane(), v); fflush(stderr); wsync(); std::_Exit(6); } }
+#define UNI(tag, x) uniCheck(tag, (long long)(x))
+#else
+#define UNI(tag, x)
+#endif
     DI u32 rnd(u32 n) { return (u32)mulhi(next(), (u64)n); }
     static DI u64 hsh(u64 v) { return v * 0x9E3779B97F4A7C15ULL; }
     static DI bool mulLE(u64 x, u64 a, u64 L) { return mulhi(x, a) == 0 && x * a <= L; }
@@ -249,6 +257,7 @@ struct Eng {
         wsync();
     }
     DI void rebuildPairs() {
+        wsync();   // WAR: a slower lane may still be reading the table (sample() returns without a collective)
         u32 PT = 1u << C->pbits;
         for (u32 i = lane(); i < PT; i += WW) { C->pk[i] = 0; C->pc[i] = 0; }
         wsync();
@@ -362,6 +371,7 @@ struct Eng {
     DI void delFull(int u) { pairsUpd(u, -1); delLight(u); }
     // ---------------------------------------------------------------- critical partners: p is critical if some x has a single derivation that uses p
     DI void computeC() {
+        wsync();   // WAR: callers test bitC() after their last collective (found by the SIMT emulator, pruneZeroed -> pruneAll)
         for (int k = lane(); k < NW; k += WW) S->bC[k] = 0;
         wsync();
         for (int i = lane(); i < nal; i += WW) { int x = C->al[i];
@@ -374,6 +384,7 @@ struct Eng {
     // G: the gone values of a rebuild stay lost and are never re-derived; fx is treated as free (never lost)
     template <bool G> DI bool tryRemoveT(int u, int fx) {
         tryRem++;
+        wsync();   // WAR: LV() may still be read by a slower lane of the previous phase
         newEpoch();
         if (lane() == 0) setLV(u, 255);
         int base = 1;
@@ -438,8 +449,10 @@ struct Eng {
         while (nz > 0) {
             int j = (int)rnd((u32)nz); int u = S->z[j];
             wsync(); if (lane() == 0) S->z[j] = S->z[nz - 1]; nz--; wsync();
+            UNI(1, u); UNI(2, removable(u)); UNI(3, cv); UNI(5, nz); UNI(6, j);
             if (u == keep || !removable(u)) continue;
             if (!cv) { computeC(); cv = true; }
+            UNI(4, bitC(u));
             if (bitC(u)) continue;
             if (tryRemove(u)) { commitRemove(u); removed++; cv = false; }
         }
@@ -503,6 +516,7 @@ struct Eng {
         return !wany(fail);
     }
     DI void loadInit() {
+        wsync();   // WAR: a slower lane may still be in look() / sample()
         for (int i = lane(); i < HV; i += WW) C->hk[i] = 0;
         for (int i = lane(); i < BLW * 32; i += WW) C->bcnt[i] = 0;
         for (int i = lane(); i < BLW; i += WW) bloom[i] = 0;

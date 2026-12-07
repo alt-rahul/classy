@@ -280,6 +280,25 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   scratchpad, engines_before_speed/); builds with -march=x86-64-v3 checked. Every fleet engine (tw_anneal, tw_anneal_s,
   tw_live, build_tw, tw_spare(L), tw_rex) gets it with the next dataset version. Not adopted: PGO (+4%, needs a
   profile step). Worth ~1.1-1.2x in gain by the think agent's CPU^0.24 law, more on puzzles that are run-limited.
+- Round 12 regwall verdict (Opus, `research/round12/regwall/NOTES.md`): PROMISING for scored_0450, KILL for 0470; no
+  program landed. New exchange walk (land48 --mode xwalk: swap 1-3 values alive across the peak steps one-for-one,
+  0.5 CPU-s reschedule, accept by score) took 0450's 258-set from 50 registers (14 steps over) to 49 x 2 in 421 CPU-s,
+  then stalled 900 CPU-s; 0470 stayed 49 x 4 in 3,000 CPU-s (41 of 43 peak-live values have readers with no other
+  derivation). Superset annealer and inject-collapse modes: no movement. Key side finding: the scheduler is very
+  noisy; the known-fitting 0774 set scored 49 x 1 / 50 / 49 x 2 after 0.5 CPU-s from three orders and fitted only
+  after ~5 CPU-s. CC0 viktorbarbarich / zhurunda datasets: 0 programs shorter than the store. ~2.05 CPU-h. Best sets:
+  regwall/logs/best_{0450,0470,0774}_xwalk2.json. Follow-up launched: `research/round12/regcheck/` (Opus) tests
+  whether triwalk's cheap register check (1 try x 4,000 iterations every 400 swaps for nal >= 150, rollback on
+  failure; onState drops c < best states whose 3 x 60,000 schedule fails) throws away fitting states on large
+  programs, which would throttle exactly the big random-like puzzles that now get 30% of compute.
+- Round 12 learn verdict (Fable, `research/round12/learn/NOTES.md`): KILL. A 27-feature GBT predicting whether a
+  swap candidate is in the next shorter program has offline lift 5.1x at top 10% (2.7x within swap-feasible
+  candidates; pure 3.6x, random-like 1.7x), but as a rejection filter in front of the swap move it gave 1.07x stock
+  on the 20 Nov control (145 vs 133-136, inside noise; needed >= 1.4x); cheap model 0.94x, up-move bias 0.87x. Oracle
+  guide (values of the known frontier program) gives 1.51-1.55x and reaches stock's 60 s level 4-7x faster, so the
+  mechanism works with a coherent guide; the model enriches frontier members 4.4% vs 1.1% uniform (oracle 9.8%) but
+  pulls toward individually typical values of incompatible programs. Not scaled; guide-from-other-lineage variant
+  rated low (lineage-union recombination already found nothing). ~2.1 CPU-h.
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.

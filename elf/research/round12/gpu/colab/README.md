@@ -36,7 +36,12 @@ Input = P blocks (`P id k starts... m targets... limit regs n` + n program lines
 research/round12/gpu/mk_inputs.py. `front24a.txt` / `front24b.txt` are 24 frontier "pure" puzzles each (7 Dec store).
 
 ## What has been verified where (7 Dec 2026)
-- Host emulation (the same engine compiled for a one-lane warp, `--emu`): whole pipeline incl. this script, invariant
-  checks, scheduling and validation. CPU reference per-proposal yield = stock without the deep step (see NOTES.md).
-- The CUDA path has been syntax-checked with g++ against stub intrinsics only; it has NOT yet been compiled by nvcc or
-  run on a real GPU (Kaggle GPU slots were busy). The first real run should be `--quick` and must show `0 bad`.
+- One-lane CPU reference (`gw_cpu`, the same engine with warp width 1): per proposal it matches stock triwalk on the
+  20 Nov control (12 puzzles at stock's proposal budget: 63 instructions vs stock 76 / 60 for two seeds; 46 vs 43
+  without the deep step), exhaustive invariant checks pass.
+- 32-lane SIMT emulation (the CUDA code compiled for the CPU, 32 threads per warp, every collective a barrier, lane
+  divergence and non-uniform values detected): found and fixed a lane race (missing __syncwarp before four
+  phase-start writes, real on Volta+ GPUs); after the fix all emulated chains pass the invariant checks.
+- Host driver and this script: run end-to-end in host emulation (`--emu`), including scheduling and validation.
+- NOT verified: compilation by nvcc and any run on a real GPU (the Kaggle GPU slots were busy; no session ran).
+  The first real run should be `--quick` and must show `0 bad` in the device check.

@@ -1,0 +1,14 @@
+BEST 127 t 13.6957 dist0 49 maxC 151 accSinceBest 70239 pUp 0.00861719 from 1 exH 1 exLen 203 distB 49 dwell -1 ctx swap w=80 prune=2
+BEST 126 t 16.2553 dist0 75 maxC 141 accSinceBest 13689 pUp 0.00736256 from 2 exH 9 exLen 5241 distB 64 dwell -1 ctx swap w=937609 prune=3
+BEST 125 t 22.5096 dist0 82 maxC 138 accSinceBest 34792 pUp 0.00501202 from 0 exH 0 exLen 0 distB 61 dwell 63 ctx swap w=20 prune=1
+BEST 124 t 22.5526 dist0 81 maxC 128 accSinceBest 200 pUp 0.00499882 from 0 exH 0 exLen 0 distB 19 dwell 826 ctx swap w=1423401 prune=1
+BEST 123 t 24.0618 dist0 79 maxC 133 accSinceBest 7055 pUp 0.00455607 from 2 exH 4 exLen 526 distB 27 dwell -1 ctx swap w=769940976 prune=3
+BEST 122 t 24.7402 dist0 79 maxC 130 accSinceBest 2963 pUp 0.00436968 from 0 exH 0 exLen 0 distB 30 dwell 220 ctx swap w=1890546 prune=1
+BEST 121 t 25.1114 dist0 79 maxC 128 accSinceBest 1864 pUp 0.00427156 from 0 exH 0 exLen 0 distB 27 dwell 198 ctx rb f=2 g=3 add=3 rem=2 prune=2 deep=1 X=397064205495 new: 52906624 397064213120
+BEST 120 t 25.2326 dist0 77 maxC 125 accSinceBest 543 pUp 0.0042394 from 2 exH 2 exLen 1025 distB 11 dwell -1 ctx swap w=18814647 prune=3
+scored_0778 prog 128 set 128 tri 145 cand 933 crit0 62 | prop/s 64218 U/s 63727 swap/s 4491 up/s 291 clos/s 413653(413653) rebuilds 653 sched 8 fail 0 rb 281736/11896/11896/1057 rbT 22.6 deep 4982/1944/1944 deepT 5.9 f 18671,7812,2060,638,110 back 0 schedT 0.00 -> scored_0778 128 -> 120 | prop 3853246 acc 298891 up 17495 restarts 5 rets 0 tabu 0 cpu 60.00
+STATQ 0 props 841533 ups 10201 excess: 0:947 1:8384 2:28956 3:56153 4:99543 5:118199 6:119873 7:107712 8:86628 9:68484 10:46109 11:35504 12:25743 13:15911 14:10291 15:5390 16:3794 17:1842 18:1331 19:414 20:149 21:75 22:95 23:6
+STATQ 1 props 942698 ups 4501 excess: 0:23298 1:108370 2:259512 3:263245 4:149830 5:77765 6:31514 7:14255 8:5978 9:4792 10:2021 11:1287 12:317 13:491 14:23
+STATQ 2 props 1061031 ups 2020 excess: 0:31207 1:209323 2:449615 3:252451 4:86362 5:24110 6:6293 7:1425 8:244 9:1
+STATQ 3 props 1007984 ups 773 excess: 0:137470 1:366014 2:413828 3:82785 4:7598 5:173 6:116
+STATEX ret: 1:185/265 2:102/1287 3:62/3901 4:31/10996 5:25/20957 6:8/20870 7:10/43330 8:2/25271 9:3/48968 10:3/80358 12:1/80714 13:1/1566 14:1/81365 15:1/271963 prod: 1:1 2:1 4:1 9:1 open: 2:1 3:1 6:1 8:1 23:1

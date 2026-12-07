@@ -67,3 +67,5 @@ Status at handback (7 Dec ~14:50): INCOMPLETE, no verdict. Only the stock seed-1
   stock s1 on the same 6 (stock = 31); it cannot plausibly reach 1.2x overall.
 - Added flag `--mom K` (descent momentum): after any drop in cost, no up-move for K proposals.
 | thr3r5 | --thr 3 --ret 5 | 15 on 6 puzzles (stock 31) | 0.48, stopped early |
+| lahc1e5 | --lahc 100000 --lahch 20 --lahcp 1 | 53 | 0.74 |
+| lahc1e6 | --lahc 1000000 --lahch 20 --lahcp 1 | 69 | 0.96 |

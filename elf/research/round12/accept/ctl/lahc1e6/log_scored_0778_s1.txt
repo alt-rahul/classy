@@ -1,0 +1,15 @@
+BEST 127 t 10.8135 dist0 63 maxC 148 accSinceBest 59346 pUp 0.0102879 from 0 exH 0 exLen 0 distB 63 dwell 2 ctx swap w=945357 prune=1
+BEST 126 t 14.0099 dist0 79 maxC 137 accSinceBest 18616 pUp 0.00845216 from 0 exH 0 exLen 0 distB 69 dwell 233 ctx swap w=470822 prune=1
+BEST 125 t 14.8075 dist0 78 maxC 135 accSinceBest 4152 pUp 0.00804767 from 2 exH 2 exLen 124 distB 34 dwell -1 ctx swap w=13 prune=3
+BEST 124 t 15.2359 dist0 76 maxC 134 accSinceBest 2026 pUp 0.00783877 from 0 exH 0 exLen 0 distB 33 dwell 43 ctx swap w=13 prune=1
+BEST 123 t 15.2891 dist0 74 maxC 131 accSinceBest 270 pUp 0.00781387 from 0 exH 0 exLen 0 distB 18 dwell 2 ctx swap w=48214810 prune=1
+BEST 122 t 15.8494 dist0 74 maxC 131 accSinceBest 3392 pUp 0.0075483 from 0 exH 0 exLen 0 distB 26 dwell 139 ctx swap w=3752 prune=1
+BEST 121 t 16.0829 dist0 72 maxC 131 accSinceBest 1344 pUp 0.00744072 from 2 exH 2 exLen 133 distB 23 dwell -1 ctx swap w=657551658 prune=3
+BEST 120 t 16.7324 dist0 70 maxC 129 accSinceBest 3943 pUp 0.00714933 from 0 exH 0 exLen 0 distB 15 dwell 186 ctx swap w=4666469332 prune=1
+BEST 119 t 45.0997 dist0 78 maxC 131 accSinceBest 141157 pUp 0.00124981 from 0 exH 0 exLen 0 distB 60 dwell 238 ctx rb f=3 g=2 add=2 rem=3 prune=0 deep=0 X=1452601787364 new: 13236034 5810407149456
+scored_0778 prog 128 set 128 tri 145 cand 933 crit0 62 | prop/s 62610 U/s 61896 swap/s 4552 up/s 274 clos/s 375740(375740) rebuilds 587 sched 9 fail 0 rb 274408/11285/11285/875 rbT 25.0 deep 5891/2470/2470 deepT 6.8 f 19656,8755,3131,403,43 back 0 schedT 0.00 -> scored_0778 128 -> 119 | prop 3756934 acc 300891 up 16456 restarts 0 rets 0 tabu 0 cpu 60.01
+STATQ 0 props 862436 ups 9955 excess: 0:2813 1:28446 2:118147 3:179141 4:170551 5:134991 6:90500 7:51072 8:27974 9:18383 10:14430 11:10668 12:7352 13:3188 14:1918 15:1229 16:670 17:483 18:294 19:91 20:95
+STATQ 1 props 1004253 ups 4652 excess: 0:25677 1:103319 2:274938 3:277183 4:175026 5:91089 6:39321 7:11809 8:4847 9:955 10:79 11:10
+STATQ 2 props 924042 ups 1282 excess: 0:41888 1:222265 2:459593 3:166048 4:30450 5:3750 6:48
+STATQ 3 props 966203 ups 567 excess: 0:8559 1:330706 2:512371 3:105503 4:9064
+STATEX ret: 1:141/91 2:45/768 3:34/4300 4:20/55269 5:18/8209 6:8/64577 7:5/20182 8:6/4047 9:4/69720 10:1/177728 11:2/258072 13:2/212560 20:1/168380 prod: 2:2 open: 3:1
