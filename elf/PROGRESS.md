@@ -34,6 +34,21 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   not launch: the casmi kernels again hold all 5 account sessions. `STOP_LAUNCH` and `STOP_ACCEL` were set again after
   the launch, `STOP` and `STOP_LOCAL` stay set: nothing else launches until the next session.
 
+7 Dec (later, ~05:00 UTC):
+- Correction (round 9 scout, `research/round9/SCOUT.md`): the top-10 gap is WIDENING since 3 Dec (1,244 on 3 Dec ->
+  1,438 on 7 Dec; #10 ~-114/day, public frontier ~-37/day). #1/#2 hide their real best (submit +11/day only).
+  Medal lines on 7 Dec: silver (top 5%) 125,073, bronze (top 10%) 125,086; our store 125,080 = rank ~282 of 4,776.
+  No public source holds shorter programs than our store; no team reports a structural trick (own fast walk, many
+  close lineages, 50-130 cores for weeks).
+- Fleet policy changed from other teams' measurements: lineage queue only within 1 instruction of the best
+  (`lin_rel` 0), 390 new close lineages from five open banks (246 -> 636 close lineages on 467 puzzles),
+  short-run arm `tw_anneal_s` (180 s), TPU runs 600-900 s, task cap 1,200. Kaggle CPU slots c01/c02 relaunched
+  (casmi freed room), local 2-core fleet on the annealing arms, hourly public merge running.
+- triwalk: equivalent radix sort shipped (+2-10%); triwalk2 (johntaylorai, CC0) hot-path port, public-merge
+  hardening and register-wall landing (3 open value sets 1 shorter needing 49-50 registers) delegated to agents.
+- Research agents (round 9): theory/slack analysis, other-contest transfer, GPU/large-neighbourhood design, red team
+  of our negative results. Reports go to `research/round9/*/`.
+
 ## 2. How to resume
 
 ```
