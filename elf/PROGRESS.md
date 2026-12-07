@@ -161,6 +161,13 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
     programs (0220, 0879). Shipped as engine `tw_rex` (1800 s): TPU part P is now tw_live / tw_rex / tw_spareL at
     about 40 / 40 / 20% CPU (dry run: 95.8 vs 96.0 CPU-h per cycle), an arm in the CPU kernels' Thompson sampler, and
     B1 gets a tw_rex 1 x 3600 s arm on the same 20 start programs (pool lids `rpb1:<k>:tw_rex:3600:0`, 20 CPU-h).
+- Local replay (2.5 h tw_live from 27 Nov programs, old 1x engine, ~70% of a core each), first two: scored_0239
+  167 -> 167 (public later 160), scored_0702 205 -> 205 (public 198): nothing recovered. The trace: after the
+  initial melt the walk sits 5-13 above best for the whole run and never returns, even at pUp 5e-4 at the end.
+  Probe (7 Dec 06:20, fast engine, 300 s on 0702 from its 27 Nov program): ending at pu1 1e-5 (the engine's own
+  default) instead of the fleet's 5e-4 ends at the same cost (207 vs 207, best 205); the cold walk freezes in a
+  basin at +1/+2. So the end temperature is not the problem; no tw_cold arm. Register checks failed 213 of 230
+  (cold) and 89 of 90 (hot) on this 15-digit puzzle: the register wall again (P1).
 
 ## 2. How to resume
 
