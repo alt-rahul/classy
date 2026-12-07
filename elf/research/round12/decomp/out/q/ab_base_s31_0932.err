@@ -1,0 +1,4 @@
+# nice -n 15 /home/user/classy/elf/research/round12/decomp/bin/tw --cpu --time 300 --seed 31 --rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --trace 24 < ../bigctl/in/scored_0932.txt
+  t 0.0 pUp 0.02000 cost 226 best 226 cand 1346 tri 232
+  t 12.5 pUp 0.01715 cost 236 best 226 cand 1392 tri 239
+  t 25.0 pUp 0.01471 cost 230 best 226 cand 1677 tri 236
