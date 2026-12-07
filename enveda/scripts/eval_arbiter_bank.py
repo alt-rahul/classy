@@ -31,8 +31,12 @@ scripts/eval_w4_bank.py (``--base nlc``, the order on the nlc-swap arm).
 
 Usage::
 
-    python scripts/eval_arbiter_bank.py dist/kaggle/output/casmi26-0527-bank-np_v1 [--base nlc]
-        [--truth data/processed/bank_np/bank_truth.parquet --test data/processed/bank_np/bank_test.parquet]
+    python scripts/eval_arbiter_bank.py dist/kaggle/output/casmi26-0527-bank-v1_v1 [--base nlc]      # bank v1 (default truth)
+    python scripts/eval_arbiter_bank.py dist/kaggle/output/casmi26-0527-bank-np_v1 \
+        --truth data/processed/bank_np/bank_truth.parquet --test data/processed/bank_np/bank_test.parquet
+
+Also scores swap-b (arm a cap 15 + arm b 6-of-6 cap 10, caps scaled by N/400) and its kill line (arm b precision
+< 0.65): "swap_b_kill" in the report.
 
 Writes DIR/arbiter_bank_eval.json and prints the tables.
 """
@@ -55,7 +59,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import eval_w4_bank as ew  # noqa: E402
 
-BANK = ROOT / "data" / "processed" / "bank_np"
+BANK = ROOT / "data" / "processed" / "bank"        # v1: the honest judge (bank_np: NP-specific gates only)
+B6_CAP, B6_KILL_PREC = 10, 0.65                   # swap-b (docs/FABLE_GOLD_1207.md lever 1): arm b cap, kill line
 SCORERS = ("v10", "v9", "cp", "v11", "ice", "gl")
 NEURAL = ("v10", "v9", "cp", "v11")
 FAMILIES = (("fwd", ("v10", "v9", "ice", "gl")), ("x", ("v11", "cp")))
@@ -134,8 +139,9 @@ def lib_max(d: Path) -> dict[str, float]:
 
 # --- sanpier arms (re-implemented) ---------------------------------------------------------------------------------
 
-def sanpier_arm(arm: str, lists: dict, S: dict, lm: dict, form: dict, key: dict, guard=LIB_GUARD):
-    """Eligible lists of arm a / b, sorted by their margin: [{mid, lead, chal, metric, second}], stats."""
+def sanpier_arm(arm: str, lists: dict, S: dict, lm: dict, form: dict, key: dict, guard=LIB_GUARD, agree6: bool = False):
+    """Eligible lists of arm a / b, sorted by their margin: [{mid, lead, chal, metric, second}], stats.
+    ``agree6`` (arm b of swap-b): ICE and GL both present and both above the leader too (6 of 6)."""
     N = [S.get(n) or {} for n in NEURAL]
     ice, gl = S.get("ice") or {}, S.get("gl") or {}
     st, out = collections.Counter(), []
@@ -178,6 +184,9 @@ def sanpier_arm(arm: str, lists: dict, S: dict, lm: dict, form: dict, key: dict,
         for c in same:
             rc = [fnum(d.get(c)) for d in N4]
             if not all(math.isfinite(x) for x in rc) or not all(x > y for x, y in zip(rc, rl)):
+                continue
+            if agree6 and arm == "b" and not (has_i and has_g and fnum(di.get(c)) > fnum(di.get(lead))
+                                              and fnum(dg.get(c)) > fnum(dg.get(lead))):
                 continue
             agreed = min(z[c] - z[lead] for z in Zn)
             fused = sum(lam * ((z[c] if math.isfinite(z[c]) else 0.0) - (z[lead] if math.isfinite(z[lead]) else 0.0))
@@ -334,7 +343,8 @@ def evaluate(lists, S, lm, groups, key, tkey, form, e160, d: Path, a) -> dict:
     cap = max(1, round(a.cap * n / 400.0))
     rep: dict = {"n": n, "groups": dict(collections.Counter(groups.values())), "base": a.base,
                  "e160_status": e160.get("status"), "cap_scaled": cap,
-                 "caveat": "upper bound: the fork's scorers were trained with the np-examples in the data"}
+                 "caveat": ("upper bound: the fork's scorers were trained with the np-examples in the data"
+                            if "bank_np" in str(a.truth) else "bank v1: out of train and of the fork's libraries")}
     base_rr = {m: rr([key.get(s) for s in lists[m]], tkey[m]) for m in lists}
     rep["base_mrr"] = {g: round(sum(base_rr[m] for m in lists if g == "all" or groups[m] == g)
                                 / max(1, sum(g == "all" or groups[m] == g for m in lists)), 4)
@@ -344,12 +354,17 @@ def evaluate(lists, S, lm, groups, key, tkey, form, e160, d: Path, a) -> dict:
     rep["sanpier"] = {}
     fired_a: set[str] = set()
     after_a = dict(lists)
-    for arm in ("a", "b"):
+    cap_b6 = max(1, round(B6_CAP * n / 400.0))
+    b6_sel: list = []
+    for arm in ("a", "b", "b6"):
         if not neural_ok:
             rep["sanpier"][arm] = {"error": f"e160 status {e160.get('status')!r} or neural scores missing"}
             continue
-        elig, st = sanpier_arm(arm, lists, S, lm, form, key)
-        for tag, sel in (("uncapped", elig), (f"cap{cap}", elig[:cap])):
+        elig, st = sanpier_arm(arm[0], lists, S, lm, form, key, agree6=arm == "b6")
+        c_arm = cap_b6 if arm == "b6" else cap
+        if arm == "b6":
+            b6_sel = elig[:c_arm]
+        for tag, sel in (("uncapped", elig), (f"cap{c_arm}", elig[:c_arm])):
             moves = {e["mid"]: swap_to_front(lists[e["mid"]], e["lead"], e["chal"]) for e in sel}
             res = score_moves(moves, lists, groups, key, tkey, {e["mid"]: (e["lead"], e["chal"]) for e in sel})
             res["challenger_ranks"] = dict(collections.Counter(e["rank"] for e in sel))
@@ -359,6 +374,14 @@ def evaluate(lists, S, lm, groups, key, tkey, form, e160, d: Path, a) -> dict:
             if arm == "a" and tag != "uncapped":
                 after_a.update(moves)
         rep["sanpier"][f"{arm}_stats"] = st
+    if neural_ok:   # swap-b as deployed: arm a (cap 15 scaled) + arm b 6-of-6 (cap 10 scaled); kill on arm b's precision
+        sb = {**{m: v for m, v in after_a.items() if v != lists[m]},
+              **{e["mid"]: swap_to_front(lists[e["mid"]], e["lead"], e["chal"]) for e in b6_sel}}
+        pairs = {m: (lists[m][0], sb[m][0]) for m in sb}
+        rep["sanpier"]["swap_b"] = score_moves(sb, lists, groups, key, tkey, pairs)
+        pb = rep["sanpier"][f"b6_cap{cap_b6}"]["all"]["precision"]
+        rep["swap_b_kill"] = {"b6_fired": len(b6_sel), "b6_precision": pb,
+                              "kill": None if pb is None else bool(pb < B6_KILL_PREC), "line": B6_KILL_PREC}
     elig_c = sanpier_arm_c(lists, d, key)
     moves_c = {e["mid"]: [e["chal"]] + [t for t in lists[e["mid"]] if t != e["chal"]] for e in elig_c if e["rank"]}
     rep["sanpier"]["c_audit"] = score_moves(moves_c, lists, groups, key, tkey,
@@ -406,6 +429,8 @@ def show(rep: dict) -> None:
         for scope in ("all", "outside_a", "ice_covered"):
             for g in ("weak", "nonweak", "all"):
                 print(f"arbiter {name:16s} {scope:11s} {g:8s} {fmt(res[scope][g])}")
+    if "swap_b_kill" in rep:
+        print(f"swap-b arm b (6 of 6): {rep['swap_b_kill']}")
     print(f"KILL {rep['kill']} | board-eligible gates (precision >= {BOARD_PREC}): {rep['board_eligible']}")
 
 

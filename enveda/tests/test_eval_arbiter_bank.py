@@ -76,6 +76,12 @@ def test_sanpier_arm_a_rules():
     assert st["lib_guarded"] == 1 and st["lists"] == 4
     eb, _ = ea.sanpier_arm("b", lists, S, lm, form, key)
     assert [e["mid"] for e in eb] == ["m4"]
+    # swap-b (6 of 6): m4 has ICE only -> out; with GL too and both agreeing -> in; GL against -> out
+    S6 = _S({"m4": _scores(L, C7H8O[3], ice=True), "m6": _scores(L, C7H8O[3], ice=True, gl=True),
+             "m7": dict(_scores(L, C7H8O[3], ice=True, gl=True), gl={s: (0.1 if s == C7H8O[3] else 0.5) for s in L})})
+    l6 = {"m4": L, "m6": L, "m7": L}
+    assert [e["mid"] for e in ea.sanpier_arm("b", l6, S6, {}, form, key, agree6=True)[0]] == ["m6"]
+    assert {e["mid"] for e in ea.sanpier_arm("b", l6, S6, {}, form, key)[0]} == {"m4", "m6", "m7"}
     # the same metric key is never a challenger
     key2 = dict(key, **{C7H8O[3]: key[C7H8O[0]]})
     assert ea.sanpier_arm("a", {"m1": L}, S, lm, form, key2)[0] == []
@@ -162,6 +168,8 @@ def test_end_to_end_synthetic(tmp_path, monkeypatch):
     assert rep["arbiter"]["k5_lm0.65"]["outside_a"]["weak"]["fired"] == 3
     assert rep["arbiter"]["k5_lm0.65"]["ice_covered"]["all"]["fired"] == 3 and rep["ice_blind_lists"] == 4
     assert isinstance(rep["kill"], bool)
+    assert rep["swap_b_kill"]["b6_fired"] == 0 and rep["swap_b_kill"]["kill"] is None   # v11 dissents on every b list
+    assert rep["sanpier"]["swap_b"]["all"]["fired"] == 4                                  # arm a's four (cap 400)
 
 
 def test_wilson():

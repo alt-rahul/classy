@@ -512,3 +512,9 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Bank v1 is armed: casmi26-0527-bank-v1 (dataset casmi-bank-v1 READY, 400 molecules / 1,294 spectra, the full nlc-swap stack with dumps). It pushes after nlc-swap is RUNNING and a slot frees. Bank-np is built as an optional second run.
   - GPU at 14:47: swap (since about 14:17) and va-nw-nlc (since about 14:14) are both RUNNING. The nlc-swap pusher is armed.
 - 14:48 UTC check: #11 (W4-a, submitted 07:04) is still PENDING (7.7 h). The VA-NW pair is COMPLETE and validated (read at 14:50 above); the va-nw-nlc stack is RUNNING. Next check at about 15:33.
+- 14:55 UTC swap-b built, not pushed (dist/kaggle/swap/casmi26-0527-swap-b.ipynb). It is sanpier's cell plus 9 marked lines:
+  - arm a unchanged at cap 15;
+  - arm b fires on ICE-covered lists, capped at 10, only where ICE and GL both rank the challenger above the leader (6 of 6 scorers, on top of V10/V9/CP/V11) and the fused margin is above 0.
+  - Kill: 0 or more than 20 fires on the run, or arm b bank precision under 0.65 (eval_arbiter_bank.py "swap_b_kill").
+  - The bank default truth is now v1. 87 tests pass.
+  - It goes to the board only after the bank v1 verdict.

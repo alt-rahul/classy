@@ -58,7 +58,13 @@ ARMS = {
                 "cfg": {"HJ_MODE": "agree"}},
 }
 TEST = {"slug": "w2-hjcell-cpu", "title": "w2 hjcell cpu"}
-OWN = {a["slug"] for a in ARMS.values()} | {TEST["slug"]}
+# Bank scoring (CPU): hukumjailer scores for every final list of a labelled-bank run of the fork, for
+# scripts/eval_bank_all.py --ext. Lists: the bank kernel's submission_pre_rrf.csv (the fork's final lists).
+BANKS = {"bank": {"slug": "w2-hjbank-cpu", "title": "w2 hjbank cpu", "dataset": "ograhulrajkumar/casmi-bank-v1",
+                  "kernel": "ograhulrajkumar/casmi26-0527-bank-v1"},
+         "bank-np": {"slug": "w2-hjbank-np-cpu", "title": "w2 hjbank np cpu",
+                     "dataset": "ograhulrajkumar/casmi-bank-np-v1", "kernel": "ograhulrajkumar/casmi26-0527-bank-np"}}
+OWN = {a["slug"] for a in ARMS.values()} | {TEST["slug"]} | {b["slug"] for b in BANKS.values()}
 
 
 def cell_settings(cfg: dict) -> tuple[str, dict]:
@@ -173,9 +179,71 @@ assert st_a['status'] == 'applied' and st_b['status'] == 'applied'
                                                         "name": "python3"}}, "nbformat": 4, "nbformat_minor": 5}
 
 
+def bank_notebook() -> dict:
+    """CPU kernel: every list (2-25 candidates) of the bank run's final lists scored by the four models; writes
+    hj_bank_scores.parquet (molecule_id, smiles, base_pos, dg0, dg1, fw0, fw1, dreams, fwd: family = mean within-list
+    z) and one parquet per model / family with a 'score' column (molecule_id, smiles, score) for
+    scripts/eval_bank_all.py --ext."""
+    body = CELL_FILE.read_text(encoding="utf-8")
+    head, _ = cell_settings({"HJ_MODE": "free", "HJ_BUDGET_S": 5 * 3600.0})
+    c1 = test_notebook()["cells"][0]["source"]
+    c2 = """\
+import time
+from pathlib import Path
+import pandas as pd
+NB_T0 = time.time()
+test_p = sorted(Path('/kaggle/input').rglob('bank_test.parquet'), key=lambda p: len(str(p)))[0]
+cands = [p for n in ('submission_pre_rrf.csv', 'submission_pre_hj.csv', 'submission.csv')
+         for p in sorted(Path('/kaggle/input').rglob(n), key=lambda p: len(str(p))) if 'bank' in str(p)]
+lists_p = cands[0]
+sub = pd.read_csv(lists_p, dtype=str, keep_default_na=False)
+LISTS = {str(m): [t for t in str(s).split(';') if t] for m, s in zip(sub.molecule_id, sub.smiles)}
+LISTS = {m: c for m, c in LISTS.items() if 2 <= len(c) <= 25}
+print('bank test', test_p, 'lists', lists_p, len(LISTS), flush=True)
+"""
+    c4 = """\
+import json as _j
+W = Path('/kaggle/working')
+_st = {}
+_cfg = {_k: globals()[_k] for _k in HJ_DEFAULTS}
+SC = _hj_score(LISTS, str(test_p), _cfg, time.time() + float(_cfg['HJ_BUDGET_S']), str(W), _st)
+rows = []
+fams = tuple((str(a), tuple(b)) for a, b in _cfg['HJ_FAMILIES'])
+for mid, cl in sorted(LISTS.items()):
+    fz = {}
+    for fam, names in fams:
+        zs = [_hj_zscores(cl, (SC.get(nm) or {}).get(mid)) for nm in names]
+        fz[fam] = [(lambda v: sum(v) / len(v) if v else None)([z[i] for z in zs if z[i] is not None])
+                   for i in range(len(cl))]
+    for i, s in enumerate(cl):
+        r = {'molecule_id': mid, 'smiles': s, 'base_pos': i + 1}
+        for nm in sorted(SC):
+            r[nm] = (SC[nm].get(mid) or {}).get(s)
+        for fam, _ in fams:
+            r[fam] = fz[fam][i]
+        rows.append(r)
+df = pd.DataFrame(rows)
+df.to_parquet(W / 'hj_bank_scores.parquet', index=False)
+for col in [c for c in df.columns if c not in ('molecule_id', 'smiles', 'base_pos')]:
+    df[['molecule_id', 'smiles', col]].rename(columns={col: 'score'}).dropna().to_parquet(W / f'hj_{col}.parquet',
+                                                                                         index=False)
+(W / 'hj_bank_audit.json').write_text(_j.dumps(_st, indent=1, default=str))
+print('[hjbank]', _j.dumps({k: v for k, v in _st.items() if k != 'model_dirs'}, default=str), len(df), 'rows',
+      flush=True)
+"""
+    cells = [mr._code(c1, "w2-b1"), mr._code(c2, "w2-b2"), mr._code(head + "\n\n" + body, "w2-b3"),
+             mr._code(c4, "w2-b4")]
+    for c in cells:
+        compile(c["source"], c["id"], "exec")
+    return {"cells": cells, "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python",
+                                                        "name": "python3"}}, "nbformat": 4, "nbformat_minor": 5}
+
+
 def write(arm: str) -> Path:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    if arm == "test":
+    if arm in BANKS:
+        nb, slug = bank_notebook(), BANKS[arm]["slug"]
+    elif arm == "test":
         nb, slug = test_notebook(), TEST["slug"]
     else:
         nb, slug = build(arm), ARMS[arm]["slug"]
@@ -189,6 +257,15 @@ def write(arm: str) -> Path:
 
 def _body(arm: str, own: str) -> dict:
     _, meta = mr.fork_notebook()
+    if arm in BANKS:
+        b = BANKS[arm]
+        nb = json.loads(write(arm).read_text(encoding="utf-8"))
+        return {"slug": f"{own}/{b['slug']}", "newTitle": b["title"], "text": json.dumps(nb),
+                "language": "python", "kernelType": "notebook", "isPrivate": True, "enableGpu": False,
+                "enableTpu": False, "enableInternet": False,
+                "datasetDataSources": ["metric/rdkit-2026-3-3-wheel", b["dataset"]],
+                "competitionDataSources": list(meta["competitionDataSources"]),
+                "kernelDataSources": [b["kernel"]] + HJ_KERNELS, "modelDataSources": [], "categoryIds": []}
     if arm == "test":
         nb = json.loads(write("test").read_text(encoding="utf-8"))
         return {"slug": f"{own}/{TEST['slug']}", "newTitle": TEST["title"], "text": json.dumps(nb),
@@ -212,6 +289,8 @@ def _body(arm: str, own: str) -> dict:
 
 
 def _slug(arm: str) -> str:
+    if arm in BANKS:
+        return BANKS[arm]["slug"]
     return TEST["slug"] if arm == "test" else ARMS[arm]["slug"]
 
 
@@ -231,7 +310,7 @@ def push(a: argparse.Namespace) -> int:
     own = kc.owner(a.owner)
     slug = _slug(a.arm)
     body = _body(a.arm, own)
-    if a.arm != "test":
+    if a.arm in ARMS:
         ms._wait_slot(own, slug, a)
         _lease(slug, 480)
     d = mr._save(body, a, own)
@@ -277,7 +356,7 @@ def wait(own: str, slug: str, a: argparse.Namespace) -> str:
         time.sleep(max(180.0, a.poll_s))
 
 
-KEEP = re.compile(r"^(?:t12/|t400/)?(submission[^/]*\.csv|hj_[a-z_]*\.json|c2[a-z_]*\.(json|csv)|"
+KEEP = re.compile(r"^(?:t12/|t400/)?(submission[^/]*\.csv|hj_[a-z0-9_]*\.(?:json|parquet)|c2[a-z_]*\.(json|csv)|"
                   r"e160_[a-z0-9_]+_audit\.json|000-v66ag-proof\.json)$")
 
 
@@ -323,6 +402,16 @@ def _lists(p: Path) -> dict[str, list[str]]:
 def check(arm: str, dest: Path) -> int:
     """submission.csv valid (400 rows, ids = sample, 1-25 SMILES, no NaN); every list a permutation of the pre-HJ
     list; pre-HJ lists identical to the swap arm's output (if fetched); the HJ audit."""
+    if arm in BANKS:
+        p = dest / "hj_bank_scores.parquet"
+        ok = p.is_file()
+        if ok:
+            import pandas as pd
+            df = pd.read_parquet(p)
+            kc.say(f"hj_bank_scores.parquet: {len(df)} rows, {df.molecule_id.nunique()} lists, non-null "
+                   + ", ".join(f"{c} {int(df[c].notna().sum())}" for c in df.columns[3:]))
+        kc.say("CHECK " + ("OK" if ok else "FAILED"))
+        return 0 if ok else 1
     if arm == "test":
         ok = True
         for sub in ("t12", "t400"):
@@ -377,7 +466,7 @@ def check(arm: str, dest: Path) -> int:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("cmd", choices=("notebook", "push", "wait", "status", "fetch", "check"))
-    p.add_argument("--arm", required=True, choices=tuple(ARMS) + ("test",))
+    p.add_argument("--arm", required=True, choices=tuple(ARMS) + ("test",) + tuple(BANKS))
     p.add_argument("--owner", default=None)
     p.add_argument("--retry-gpu-s", type=float, default=8 * 3600.0)
     p.add_argument("--retry-every-s", type=float, default=300.0)
