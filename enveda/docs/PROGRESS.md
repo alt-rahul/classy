@@ -246,3 +246,6 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - The four Opus agents (E2, VA, NLC, RRF) were resumed from their transcripts.
   - Lesson: long local jobs must checkpoint to disk, and Kaggle-side work is safer than local processes.
   - NLC port committed before the restart (4c51277: scripts/nlc_cell.py, make_nlc_cell.py, 18 tests). The catalogue tail fill, bundle loader and RDKit pip path were not copied.
+- 09:02 UTC check: #7 to #11 still PENDING (#7 about 6 h in scoring, 9 h mark at about 12:07 UTC). Next check 10:03.
+  - Kernels: casmi26-0527-nlc RUNNING since 08:34 (smoke commit). va-joint2 (guarded code) waits for a GPU slot; bank v1 queued, with a scheduled watchdog every 2 h from 10:35 that deletes itself when the bank completes.
+  - Small-N reminder: 1 public rank-1 hit = about 0.008 public, so gold (+0.014) is about 2 public / 4 private rank-1 hits. A Fable round-3 lever search started (output docs/FABLE_LEVERS_1207C.md): cross-lineage rank-2 hedge (e160 vs omer + NLC, both 0.527), negative-mode molecules, non-weak rank-1 errors, rank-2 policy, literature.
