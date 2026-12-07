@@ -10,7 +10,7 @@ def rep(a, b):
 rep("using namespace std;\n", "using namespace std;\n#include <x86intrin.h>\nstatic unsigned long long PT[16]; struct PTm { int k; unsigned long long t0; PTm(int k_) : k(k_), t0(__rdtsc()) {} ~PTm() { PT[k] += __rdtsc() - t0; } };\n")
 rep("    bool tryRemove(int u) {\n", "    bool tryRemove(int u) { PTm _p(0);\n")
 rep("    bool rebuildMove() {\n", "    bool rebuildMove() { PTm _p(1);\n")
-rep("            for (uint32_t i : bitsDirty) bits_[i] = 0;", "            unsigned long long _s1 = __rdtsc(); for (uint32_t i : bitsDirty) bits_[i] = 0;")
+rep("            nk = qt; for (int i = 0; i < qt; i++)", "            unsigned long long _s1 = __rdtsc(); nk = qt; for (int i = 0; i < qt; i++)")
 rep("            u64 X = val[x]; const Dv dX", "            PT[2] += __rdtsc() - _s1; unsigned long long _of = __rdtsc(); u64 X = val[x]; const Dv dX")
 rep("            int lim = f + (up1 ? 1 : 0); lastF", "            PT[3] += __rdtsc() - _of; int lim = f + (up1 ? 1 : 0); lastF")
 rep("                stDeep++; double td0 = now();", "                stDeep++; double td0 = now(); PTm _pd(4);")
