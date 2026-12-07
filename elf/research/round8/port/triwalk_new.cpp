@@ -65,8 +65,8 @@ struct Engine {
     int16_t ta[MT], tb[MT], tc[MT], tx[MT]; uint8_t tt[MT]; int16_t tpa[MT], tpb[MT], tpc[MT]; vector<int> freeT; int tHigh = 0, nTri = 0;
     uint8_t smask[MT];    // bit 0/1/2: sup[ta/tb/tc[t]] == t (kept in step with every write of sup[] by setSup and addTri)
     vector<uint32_t> incP[MV];   // parallel to inc[x]: the two partners p | q << 16 that derive x in that triple (SENT, SENT: none)
-    vector<int> kids[MV];        // kids[v] = values y != v whose support triple sup[y] contains v (what tryRemove(v) marks lost first)
-    static const int SENT = MV;  // a slot that is always lost
+    vector<int> kids[MV];        // kids[v] = SENT, then the values y != v whose support triple sup[y] contains v (what tryRemove(v) marks lost first)
+    static constexpr int SENT = MV;   // a slot that is always lost
     vector<int> inc[MV]; int deg[MV], crit[MV]; PairTable pt;
     vector<int> zeroed;   // values worth testing for removal after a move
     int sup[MV];          // acyclic choice of one deriving triple per value (-1 for starts and 1)
@@ -75,6 +75,7 @@ struct Engine {
     Engine(const Puzzle& p) : P(p), L(p.L) {
         memset(hk, 0, sizeof hk); memset(alive, 0, sizeof alive); memset(isS, 0, sizeof isS); memset(isT, 0, sizeof isT);
         for (int i = MV - 1; i >= 0; i--) freeS.push_back(i);
+        for (int i = 0; i < MV; i++) { inc[i].reserve(8); incP[i].reserve(8); kids[i].reserve(8); kids[i].push_back(SENT); }   // adjacent small blocks; the sentinel keeps every kids list non-empty (branch-free blocks of 4 below)
         for (int i = MT - 1; i >= 0; i--) freeT.push_back(i);
         memset(deg, 0, sizeof deg); memset(crit, 0, sizeof crit);
         memset(sup, 255, sizeof sup); memset(smask, 0, sizeof smask); memset(lost, 0, sizeof lost); lost[SENT] = true;
@@ -84,7 +85,7 @@ struct Engine {
     inline void kidsOp(int t, int y, bool add) {   // y is (add) / is no longer (remove) a kid of every other distinct member of t
         int a = ta[t], b = tb[t], c = tc[t], m[3], nm = 0; m[nm++] = a; if (b != a) m[nm++] = b; if (c != a && c != b) m[nm++] = c;
         for (int i = 0; i < nm; i++) if (m[i] != y) { auto& K = kids[m[i]];
-            if (add) K.push_back(y); else for (size_t j = 0; j < K.size(); j++) if (K[j] == y) { K[j] = K.back(); K.pop_back(); break; } }
+            if (add) K.push_back(y); else for (size_t j = 1; j < K.size(); j++) if (K[j] == y) { K[j] = K.back(); K.pop_back(); break; } }
     }
     inline void supKids(int t, int m, bool add) {   // kids of the members whose smask bit (in m) is set
         int a = ta[t], b = tb[t], c = tc[t];
@@ -227,7 +228,7 @@ struct Engine {
                 if (!vis[th]) { vis[th] = true; setSup(th, t); que[qt++] = th; } } }
     }
     // remove-test of u on the support DAG: mark everything supported through u as lost, then try to re-derive it without u
-    bool lost[MV + 1], gone[MV] = {}; int L1[MV], Q1[MV], nL1 = 0; int nsX[MV], nsT[MV], nns = 0;   // ns = (value, new support) pairs
+    bool lost[MV + 1], gone[MV] = {}; int L1[MV + 8], Q1[MV], nL1 = 0; int nsX[MV], nsT[MV], nns = 0;   // ns = (value, new support) pairs
     inline bool partnersOK(int t, int x) const {   // can t derive x from non-lost values?
         int a = ta[t], b = tb[t], c = tc[t];
         if (a == b) return c == x && !lost[a];
@@ -240,11 +241,16 @@ struct Engine {
         // the outcome does not depend on the order of the work (the re-derived set is a closure), so it is first decided with the
         // kids lists and the partner pairs; only a success (~2% of calls) reruns the original order to get ns exactly as before
         nL1 = 0; L1[nL1++] = u; lost[u] = true;
-        for (int h = 0; h < nL1; h++) for (int y : kids[L1[h]]) if (!lost[y] && y != freeX) { lost[y] = true; L1[nL1++] = y; }
+        // (lists are read in blocks of 4 with the index clamped to the last entry, so short lists cost no mispredicted branches)
+        for (int h = 0; h < nL1; h++) { const int* K = kids[L1[h]].data(); int n = kids[L1[h]].size(), e = n - 1;
+            for (int k0 = 0; k0 < n; k0 += 4) for (int j = 0; j < 4; j++) { int y = K[min(k0 + j, e)]; int nw = !lost[y] & (y != freeX); lost[y] |= nw; L1[nL1] = y; nL1 += nw; } }
         { int need = nL1 - 1, got = 0, nq = 0;
           for (int i = 1; i < nL1; i++) { int x = L1[i]; if (!lost[x]) continue;
-              const uint32_t* P = incP[x].data(); int n = incP[x].size();
-              for (int k = 0; k < n; k++) if (!lost[P[k] & 0xffff] && !lost[P[k] >> 16]) { lost[x] = false; got++; Q1[nq++] = x; break; }
+              const uint32_t* P = incP[x].data(); int n = incP[x].size(), e = n - 1; bool any = false;
+              for (int k0 = 0; k0 < n && !any; k0 += 4) { int bad = 1;
+                  for (int j = 0; j < 4; j++) { uint32_t pq = P[min(k0 + j, e)]; bad &= lost[pq & 0xffff] | lost[pq >> 16]; }
+                  any = !bad; }
+              if (any) { lost[x] = false; got++; Q1[nq++] = x; }
               while (nq) { int v = Q1[--nq];
                   for (int t : inc[v]) { int a = ta[t], b = tb[t], c = tc[t];
                       for (int y : {a, b, c}) if (y != v && y != u && lost[y] && !gone[y] && partnersOK(t, y)) { lost[y] = false; got++; Q1[nq++] = y; } } } }

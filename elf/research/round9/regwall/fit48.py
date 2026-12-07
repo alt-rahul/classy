@@ -25,12 +25,14 @@ sys.path.insert(0, os.path.join(ROOT, 'src'))
 import common  # noqa: E402
 
 BIN = os.path.join(HERE, 'fit48_bin')
+BEAM = os.path.join(HERE, 'beam48_bin')
 
 
 def build_bin():
-    src = os.path.join(HERE, 'fit48.cpp')
-    if not os.path.exists(BIN) or os.path.getmtime(BIN) < os.path.getmtime(src):
-        subprocess.run(['g++', '-O2', '-march=native', '-o', BIN, src], check=True)
+    for b, src in ((BIN, 'fit48.cpp'), (BEAM, 'beam48.cpp')):
+        src = os.path.join(HERE, src)
+        if not os.path.exists(b) or os.path.getmtime(b) < os.path.getmtime(src):
+            subprocess.run(['g++', '-O2', '-march=native', '-o', b, src], check=True)
 
 
 def initial_recipes(sv, vals, alts, given=None):
@@ -77,7 +79,7 @@ def initial_recipes(sv, vals, alts, given=None):
     return order, rec
 
 
-def run_sa(sv, targets, order, recipe, alts, nreg, secs, seed, args=(), free=(), binary=None):
+def make_input(sv, targets, order, recipe, alts, nreg, free=()):
     k = len(sv)
     idx = {v: i for i, v in enumerate(sv)}
     for j, v in enumerate(order):
@@ -95,20 +97,43 @@ def run_sa(sv, targets, order, recipe, alts, nreg, secs, seed, args=(), free=(),
     lines.append(' '.join(str(k + j) for j in range(len(order))))
     if free:   # analysis: these values cost no register
         lines.append('%d %s' % (len(free), ' '.join(str(idx[v]) for v in free)))
-    inp = '\n'.join(lines) + '\n'
+    return '\n'.join(lines) + '\n'
+
+
+def parse_out(sv, order, lines, M):
+    val = list(sv) + list(order)
+    new_order, new_rec = [], {}
+    for ln in lines[:M]:
+        u, op, a, b = ln.split()
+        v = val[int(u)]
+        new_order.append(v)
+        new_rec[v] = (op, val[int(a)], val[int(b)])
+    return new_order, new_rec
+
+
+def run_beam(sv, targets, order, recipe, alts, nreg, width, seed, noise=0.0, cap=999):
+    """Beam search over orders with the given recipes. Returns (peak, order, recipe) or None."""
+    build_bin()
+    inp = make_input(sv, targets, order, recipe, alts, nreg)
+    res = subprocess.run([BEAM, str(width), str(seed), str(noise), str(cap)], input=inp,
+                         capture_output=True, text=True)
+    out = res.stdout.split('\n')
+    if res.returncode != 0 or out[0].startswith('FAIL'):
+        return None
+    pk = int(out[0])
+    o, rc = parse_out(sv, order, out[1:], len(order))
+    return pk, o, rc
+
+
+def run_sa(sv, targets, order, recipe, alts, nreg, secs, seed, args=(), free=(), binary=None):
+    inp = make_input(sv, targets, order, recipe, alts, nreg, free)
     res = subprocess.run([binary or BIN, str(secs), str(seed)] + [str(a) for a in args], input=inp,
                          capture_output=True, text=True, check=True)
     out = res.stdout.split('\n')
     head = out[0].split()
     pk, M = int(head[0]), int(head[1])
     run_sa.last = [float(x) for x in head[2:]]   # over, npeak, energy (newer binary)
-    val = list(sv) + list(order)
-    new_order, new_rec = [], {}
-    for ln in out[1:1 + M]:
-        u, op, a, b = ln.split()
-        v = val[int(u)]
-        new_order.append(v)
-        new_rec[v] = (op, val[int(a)], val[int(b)])
+    new_order, new_rec = parse_out(sv, order, out[1:], M)
     return pk, new_order, new_rec, res.stderr
 
 
