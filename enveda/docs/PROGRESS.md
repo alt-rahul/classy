@@ -239,3 +239,10 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - The "535" title is unscored; alexchilton 79 arms has no new results. Elsewhere, the de novo rank-3 insert and the final-list RRF are both neutral (0.522 = base).
   - Medal lines at 08:10 UTC: gold 0.541, silver 0.526, bronze 0.524. 0.527 is ranks 121-283, so gold needs +0.014.
   - Action: an Opus agent is building casmi26-0527-nlc (the C2 cell on our fork, catalogue fill disabled, with guards) and a stackable cell that runs before the VA insert. Expected +0.002 alone, which is under the pivot line, so it is kept only as a nearly free component to stack.
+- 08:30 UTC container restart. All files and commits survived (data/ 18 GB intact). Lost:
+  - the E2 agent's local v6 refit (restarted, now with per-fold checkpoints);
+  - the bank kernel's push loop (the kernel was deleted mid re-create; re-created);
+  - all local monitors.
+  - The four Opus agents (E2, VA, NLC, RRF) were resumed from their transcripts.
+  - Lesson: long local jobs must checkpoint to disk, and Kaggle-side work is safer than local processes.
+  - NLC port committed before the restart (4c51277: scripts/nlc_cell.py, make_nlc_cell.py, 18 tests). The catalogue tail fill, bundle loader and RDKit pip path were not copied.
