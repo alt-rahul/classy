@@ -454,6 +454,9 @@ def stage_rows(a: argparse.Namespace) -> int:
         log.info("VA-PC rows %d over %d molecules; truth rows %d (+%d by mkey) (%.0f s)", len(R),
                  R["molecule_id"].nunique(), int(R["is_truth"].sum()), int(mk.sum()), time.time() - t0)
     # compact-tier rows of the PC queries, masked counts
+    if (OUT / "compact_pc.parquet").is_file() and not a.force:
+        log.info("compact_pc.parquet exists (use --force to rebuild)")
+        return 0
     P2 = Q[Q["set"] != "C3h"].reset_index(drop=True)
     tier = va.VATier(paths.PROCESSED / "db" / "va")
     lo, hi = vp.window_bounds(P2["q_sim"].to_numpy(), -4.0, 8.0)
@@ -895,6 +898,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--skip-code", action="store_true")
     p.add_argument("--vt", action="store_true")
     p.add_argument("--skip-pc", action="store_true", help="rows: only masks and compact rows")
+    p.add_argument("--force", action="store_true", help="rows: rebuild compact_pc.parquet")
     a = p.parse_args(argv)
     fn = globals().get(f"stage_{a.stage}")
     if fn is None:
