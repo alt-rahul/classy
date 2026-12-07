@@ -802,3 +802,20 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - B1 (no stock GL inside): DreaMS 0.5 mlock +0.013 [+0.005, +0.022]; primary 4 only +0.003 [-0.001, +0.008].
   - So DreaMS carries information beyond a redundant vote on honest train folds, and GLACIER-ft adds beyond stock GL on B3.
   - eval_bank_hj now has the control arms (ctl_glst_*, ctl_dreams_glst_*) and notes.decision_ctl, fixed before the bank numbers. w2-hjbank-cpu is RUNNING.
+- 21:23 UTC DREAMS BANK VERDICT (W2; scratchpad w2hj/bank_hj_pre_glft.md / .json). w2-hjbank-cpu: 9,846 SMILES, 4 models on all 400 lists, 0 errors.
+  - Redundant-vote control (rule fixed before the numbers):
+    - DreaMS W 0.5 + mlock q 0.5 (W12's arm) minus the same arm with stock GL: +0.0174 [+0.0074, +0.0275], npq +0.0222 [+0.0005, +0.0464], rank 1 differs on 51 lists, +15 / -3. PASS.
+    - W 0.5 free: +0.0138, npq CI lower -0.015. FAIL.
+    - W 1 mlock: +0.0012. FAIL.
+  - Vs the fork:
+    - DreaMS W 0.5 mlock +0.0419 [+0.0304, +0.0536], +24 / -1, npq +0.0474; on the bank's own NLC + swap lists +0.0399, +24 / -2.
+    - The literal leader recipe -0.0373 (+29 / -57).
+  - Split by whether v10 / v9 agree with the fork's rank 1:
+    - both agree (n 169): -0.003, 2 changes;
+    - neither agrees (n 186): +0.084, 47 changes, +22 / -0.
+    So DreaMS acts only where the fork's scorers are unsure.
+  - DECISION: DreaMS-only (casmi26-0527-swap-dreams: swap + DreaMS W 0.5 + mlock q 0.5, hj_cell sha 63fa68c4) gets 12-08 slot 5.
+    - Pushed at 21:23 (log logs/swap_dreams_push.log, lease written).
+    - Primary 4 waits for W1's GLACIER-ft files and the tiebreak.
+  - GPU: swap-b is RUNNING (the GPU queue cleared about 21:20).
+  - Expected board: the bank over-reads list-wide reorders. The control diff (+0.017) is the better guide, so swap 0.531 plus roughly +0.005 to +0.015.

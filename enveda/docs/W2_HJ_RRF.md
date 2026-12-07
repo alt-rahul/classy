@@ -246,3 +246,39 @@ script; no third-party code runs in it.
   `python scripts/make_hjrrf.py push --arm dreams-glft --wait --fetch --poll-s 300`. The fetch check validates
   submission.csv (400 rows, ids = sample, 1-25 SMILES, no NaN), the permutation of `submission_pre_hj.csv`, and
   prints `hj_audit` (mode, eligible, rank-1 changes, cover dreams / glft, mlock, ext status).
+
+## 5. Bank v1 verdict (12-07, `casmi26-0527-bank-v1`, 400 molecules, 347 eligible lists; npq n 100, np 15)
+
+Scores: `w2-hjbank-cpu` v1 (CPU, 15 min): 9,846 SMILES, dg0 / dg1 / fw0 / fw1 on all 400 lists, no error
+(`dist/kaggle/output/w2-hjbank-cpu_v1`). Verdict: `python scripts/eval_bank_hj.py dist/kaggle/output/casmi26-0527-bank-v1_v1
+dist/kaggle/output/w2-hjbank-cpu_v1/hj_bank_scores.parquet --ext gf0=data/processed/glft/glbank_gl_ft0.parquet --ext
+gf1=data/processed/glft/glbank_gl_ft.parquet --ext glst=data/processed/glft/glbank_gl_stock.parquet --md OUT.md`.
+Rules, all fixed before the numbers: the gain rule (section 0), the harm filter (12-07 21:30: the bank flatters
+v10 / v9, so the fork's order is inflated) and the redundant-vote control (12-07: W5 found any extra RRF vote gains
+here; stock GLACIER as an extra vote vs the fork: W 0.5 +0.023, W 0.5 mlock +0.025, W 1 mlock +0.031); the control
+is the deciding one: arm minus the same arm with stock GLACIER (W1's `glbank_gl_stock`, 326 lists active) in
+DreaMS's place, paired, pass = diff >= +0.005, CI lower > 0, npq CI lower >= -0.010.
+
+| arm | vs fork (90% CI), rank 1 +/- | npq vs fork | vs stock-GL control (90% CI) | npq vs control | control rule |
+|---|---|---|---|---|---|
+| hj_free (the recipe) | -0.0373 [-0.0609, -0.0126], +29 / -57 | -0.0384 | | | (fails every rule) |
+| DreaMS W 0.5 free | +0.0372 [+0.0235, +0.0508], +27 / -7 | +0.0374 [+0.0063, +0.0716] | +0.0138 [+0.0015, +0.0263] | +0.0122 [-0.0149, +0.0421] | no (npq) |
+| DreaMS W 1, mlock q 0.5 | +0.0322 [+0.0172, +0.0471], +25 / -10 | +0.0394 | +0.0012 [-0.0145, +0.0165] | -0.0017 | no |
+| **DreaMS W 0.5, mlock q 0.5** | **+0.0419 [+0.0304, +0.0536], +24 / -1** | +0.0474 [+0.0211, +0.0767] | **+0.0174 [+0.0074, +0.0275]** | +0.0222 [+0.0005, +0.0464] | **YES** |
+| same, after the bank's NLC + swap lists | +0.0399 [+0.0279, +0.0522], +24 / -2 | +0.0549 | | | |
+
+Where DreaMS's changes land (DreaMS W 0.5 mlock vs fork, by whether v10 and v9 rank the fork's rank 1 first): both
+agree (n 169) -0.0030 [-0.0089, 0.0000], 2 rank-1 changes (+0 / -1); one agrees (n 45) +0.0371, +2 / -0; neither
+(n 186) +0.0839 [+0.0628, +0.1069], +22 / -0. The free W 0.5 arm loses 5 where both agree, which the lock prevents;
+the recipe loses -0.132 there.
+
+OOF-pool control, the same comparison (scratchpad `code/eval_pool4.py`; stock GL = gl_pre_sim, same coverage as
+GLACIER-ft): B3 (contains stock GL like the fork) DreaMS W 0.5 mlock minus stock-GL W 0.5 mlock +0.018 [+0.010,
++0.026], NP +0.011 [+0.001, +0.022]; DreaMS W 0.5 free +0.017 [+0.008, +0.026]; primary 4 minus DreaMS + stock GL
+(mlock) +0.011 [+0.005, +0.016], NP +0.013 [+0.006, +0.021] (free +0.015). B1: DreaMS W 0.5 mlock +0.013 [+0.005,
++0.022]; primary 4 +0.003 [-0.001, +0.008].
+
+runtime.swap_end_h on bank v1 = 4.949 h (bank_stage_times.json; plus about 1 min of start-up): 3.65 h before the
+cell's 8.6 h guard; the dreams-glft cell needs about 12 min.
+
+Primary 4 (DreaMS + GLACIER-ft): pending W1's `glbank_gl_ft0` / `glbank_gl_ft` (see 5.1 when they land).
