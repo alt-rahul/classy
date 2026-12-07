@@ -59,7 +59,7 @@ from casmi.io import TEST_COLUMNS  # noqa: E402
 OUT = paths.PROCESSED / "bank"
 SEED = "casmi-bank-v1"
 MASS_EDGES = (0.0, 250.0, 300.0, 350.0, 400.0, 1e9)
-CE_ORDER = ("60", "40", "merged", "20", "other", "unknown")
+CORE_ADDUCTS = {"[M+H]+": 0, "[M-H]-": 0}   # 95 percent of the public test spectra
 
 
 # --------------------------------------------------------------------------------------
@@ -238,7 +238,8 @@ def lib_hits(bank: pd.DataFrame, lib_dir: Path, train_ik: set) -> tuple[dict, se
 
 def _pick(c: pd.DataFrame, k: int) -> list[int]:
     """Greedy: each step takes the spectrum adding the most new (polarity, CE class, adduct)
-    coverage; ties by adduct rank, then base peak (desc), then spectrum id."""
+    coverage, with a penalty for adducts other than [M+H]+ / [M-H]- (the test is 95 percent those);
+    ties by adduct rank, then base peak (desc), then spectrum id."""
     order = c.sort_values(["adduct_rank", "bpi", "sid"], ascending=[True, False, True], kind="mergesort").index.tolist()
     picked: list[int] = []
     modes, ces, adds = set(), set(), set()
@@ -248,7 +249,8 @@ def _pick(c: pd.DataFrame, k: int) -> list[int]:
             if i in picked:
                 continue
             r = c.loc[i]
-            s = 2.0 * (r["mode"] not in modes) + 1.0 * (r["ce_cls"] not in ces) + 0.5 * (r["adduct"] not in adds)
+            s = (2.0 * (r["mode"] not in modes) + 1.0 * (r["ce_cls"] not in ces) + 0.25 * (r["adduct"] not in adds)
+                 - 0.75 * (r["adduct_rank"] > 0))
             if s > best_s:
                 best, best_s = i, s
         picked.append(best)
@@ -268,7 +270,7 @@ def build(a: argparse.Namespace) -> None:
     vocab = sorted(set(test["adduct"]))
     test_ids = set(test["molecule_id"]); test_sids = set(test["spectrum_id"])
     pmf = test.groupby("molecule_id").size().value_counts().sort_index()
-    pmf = pmf[pmf.index >= 2]
+    pmf = pmf[pmf.index >= 3]   # bank target: about 3-4 spectra (hidden test: ~1,500 spectra / ~400 molecules)
     pmf = (pmf / pmf.sum())
     ts = pd.read_parquet(paths.PROCESSED / "train" / "structures.parquet", columns=["ik14", "mkey"])
     train_mk, train_ik = set(ts["mkey"].dropna()), set(ts["ik14"])
@@ -306,11 +308,13 @@ def build(a: argparse.Namespace) -> None:
     info["spectrum_filter"] = {"in": int(len(sp)), "adduct_in_vocab": int(sp["adduct"].isin(vocab).sum()),
                                "kept": int(keep.sum())}
     sp = sp[keep].reset_index(drop=True)
-    sp["adduct_rank"] = sp["adduct"].map({"[M+H]+": 0, "[M-H]-": 0}).fillna(1).astype(int)
+    sp["adduct_rank"] = sp["adduct"].map(CORE_ADDUCTS).fillna(1).astype(int)
     navail = sp.groupby("mkey").size()
+    ncore = sp[sp["adduct_rank"] == 0].groupby("mkey").size()
     mol = (sp.groupby("mkey").agg(ik14=("ik14", "first"), smiles=("smiles", "first"), formula=("formula", "first"),
                                   mono_mass=("mono_mass", "first")).reset_index())
     mol["n_available"] = mol["mkey"].map(navail).astype(int)
+    mol["n_core"] = mol["mkey"].map(ncore).fillna(0).astype(int)
     mol = mol[mol["n_available"] >= 2].reset_index(drop=True)
     mol["np_score"] = [np_score(s) for s in mol["smiles"]]
     mol["source"] = "enveda180_zenodo"
@@ -370,22 +374,33 @@ def build(a: argparse.Namespace) -> None:
     env["bin"] = np.searchsorted(np.asarray(MASS_EDGES[1:-1]), env["mono_mass"].to_numpy(), side="right")
     env["u"] = [_u(m, "tie") for m in env["mkey"]]
     env = env.sort_values(["bin", "np_score", "u"], ascending=[True, False, True], kind="mergesort")
-    bins = sorted(env["bin"].unique())
-    avail = env.groupby("bin").size().to_dict()
-    quota = {b: 0 for b in bins}
-    left = n_env
-    while left > 0 and any(quota[b] < avail[b] for b in bins):
-        open_bins = [b for b in bins if quota[b] < avail[b]]
-        share = max(1, left // len(open_bins))
-        for b in open_bins:
-            take = min(share, avail[b] - quota[b], left)
-            quota[b] += take
-            left -= take
-            if left <= 0:
-                break
-    chosen = pd.concat([env[env["bin"] == b].head(quota[b]) for b in bins], ignore_index=True)
-    info["mass_bins"] = {f"{MASS_EDGES[b]:g}-{MASS_EDGES[b + 1]:g}": {"available": int(avail[b]), "chosen": int(quota[b])}
-                         for b in bins}
+
+    def allocate(pool: pd.DataFrame, n: int) -> tuple[pd.DataFrame, dict]:
+        """Equal quotas per mass bin (capped by availability, leftovers to the other bins); NP
+        score first inside a bin."""
+        bins = sorted(pool["bin"].unique())
+        avail = pool.groupby("bin").size().to_dict()
+        quota = {b: 0 for b in bins}
+        left = n
+        while left > 0 and any(quota[b] < avail[b] for b in bins):
+            open_bins = [b for b in bins if quota[b] < avail[b]]
+            share = max(1, left // len(open_bins))
+            for b in open_bins:
+                take = min(share, avail[b] - quota[b], left)
+                quota[b] += take
+                left -= take
+                if left <= 0:
+                    break
+        got = pd.concat([pool[pool["bin"] == b].head(quota[b]) for b in bins], ignore_index=True) if bins else pool.iloc[:0]
+        return got, {f"{MASS_EDGES[b]:g}-{MASS_EDGES[b + 1]:g}": {"available": int(avail[b]), "chosen": int(quota[b])}
+                     for b in bins}
+
+    # molecules with >= 2 [M+H]+ / [M-H]- spectra first (adduct mix of the test), then the rest
+    core = env[env["n_core"] >= 2]
+    chosen, info["mass_bins_core"] = allocate(core, n_env)
+    if len(chosen) < n_env:
+        more, info["mass_bins_rest"] = allocate(env[env["n_core"] < 2], n_env - len(chosen))
+        chosen = pd.concat([chosen, more], ignore_index=True)
     sel = pd.concat([chosen, ext], ignore_index=True)
 
     # ---- ids --------------------------------------------------------------------------------------
