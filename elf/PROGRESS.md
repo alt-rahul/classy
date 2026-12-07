@@ -148,6 +148,14 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   in 60 s). The public LNS takes 0855 from 74 to 71 in 5 s by swapping 16 values out and 13 in. ~1.3 CPU-h.
   Code: `lat.py` (standalone; `--lns` for the exact LNS), `control.py`, `cover2.py`; raw logs `control_runs.jsonl`,
   `control.log`, `cover2.log`. The agent's REPORT.md write was refused by the harness; not written on its behalf.
+- Replica-exchange triwalk (`research/round9/rex/tw_rex.cpp`, NOTES.md): built and validated. 6 replicas on one core,
+  pUp ladder 3e-4..3e-2 with an adaptive ladder (the fixed one gave 0% top-pair acceptance on 0026; adaptive 27-61%),
+  pUp swaps every 4000 iterations, register check only in the 2 coldest replicas. One replica == stock triwalk byte
+  for byte (12 cases, virtual clock); all outputs pass `common.check`. Pilot (27 Nov programs, 6 puzzles, 150 s,
+  2 seeds, 1.47 CPU-h): triwalk 1 gain, tw_rex 0, exploration equal at best cost and +9% at best+1: too short to
+  separate (expected ~0.4 events per arm). It was built on the pre-speed-up triwalk, so an Opus agent is rebasing it
+  onto the 2x engine (`tw_rex_fast.cpp`, equivalence both ways) before a TPU A/B at equal CPU against tw_live.
+  Fleet flags: `--time 1800 --rb 0.85 --deep 0.4 --reps 6 --pmin 0.0003 --pmax 0.03 --xevery 4000 --chkcold 2 --adapt 1`.
 
 ## 2. How to resume
 

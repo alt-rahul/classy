@@ -7,7 +7,7 @@ Primary method of `research/round9/theory/PLAN.md` section 5. Source `tw_rex.cpp
 
 ```
 g++ -std=c++17 -O3 -march=native -o tw_rex research/round9/rex/tw_rex.cpp
-tw_rex --time 900 --seed S --rb 0.85 --deep 0.4 < P-block      # same protocol as triwalk (kind "elf")
+tw_rex --time 1800 --seed S --rb 0.85 --deep 0.4 < P-block      # same protocol as triwalk (kind "elf")
 ```
 
 Input, output and stderr are the same as triwalk's, so the runner (`enc_elf`, `parse_elf`, `parse_blocks`) can use it as a
@@ -37,13 +37,14 @@ Options of our own:
 
 ## Design
 
-- **Engine.** Byte for byte triwalk's, with four changes:
+- **Engine.** Byte for byte triwalk's, with five changes:
   - `rng` is a member, so every replica has its own stream (splitmix of seed, puzzle and replica).
   - `run()` is split into `startRun()` (the old preamble) and `step(nIter, pUp, deadline)`. `step` is the old loop body in
     `--pu0` mode with `pUpCur = pUp` fixed, no cycle reload, and a deadline / SIGTERM check every 64 iterations.
     The rebuild share `rbTime < rbFrac * t` is measured on the replica's own clock (time spent inside its steps).
   - The feasibility check is gated by `chkOn`.
   - `onState` counts, and can dump, schedule failures below best.
+  - It carries the exploration probe described below.
 - **Ladder.** R replicas start from the same input set (each one pruned with its own rng).
   - Ladder position k holds `p_k = pmin * (pmax/pmin)^(k/(R-1))`.
   - A round runs every live replica for `xevery` iterations at the pUp of its current position.
@@ -98,8 +99,95 @@ Options of our own:
 
 ## Pilot A/B (positive control)
 
-PILOT_RESULTS
+Run with `pilot/run.sh BIN_DIR 150` and summarised by `pilot/summarize.py`.
+
+**Setup.**
+- Starting programs: the 27 Nov snapshot programs (`git show 667991c:elf/store/best.json`) of 6 puzzles whose store
+  frontier has dropped by 3 or more since. Three are pure structured (`queues.pclass`): 0220 and 0549 (shared) and 0713
+  (multiplicative). Three are independent: 0026 (12 digits), 0941 (15) and 0638 (18).
+- Inputs were written with `runner.enc_elf` (`pilot/in_*.txt`).
+- Both arms got equal CPU time (`--cpu`), 150 s per run, 2 seeds, one process at a time at nice 10.
+- Arm A, triwalk: stock triwalk with the production args `--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005`, i.e. one
+  150 s melt-and-cool cycle. The build carries the probe.
+- Arm B, tw_rex: defaults plus `--rb 0.85 --deep 0.4`.
+- The CPU cap (about 1.5 h for the whole task) forced 150 s runs instead of 300 s.
+
+| Puzzle | Family | 27 Nov | Frontier 7 Dec | triwalk s1/s2 | tw_rex s1/s2 | Explore at <= best: triwalk | tw_rex |
+|---|---|---|---|---|---|---|---|
+| 0026 | independent 12 | 177 | 167 | 177 / 177 | 177 / 177 | 33 / 29 | 32 / 32 |
+| 0220 | shared | 106 | 99 | **105** / 106 | 106 / 106 | 58 / 6 | 53 / 21 |
+| 0549 | shared | 107 | 101 | 107 / 107 | 107 / 107 | 16 / 10 | 27 / 30 |
+| 0638 | independent 18 | 262 | 249 | 262 / 262 | 262 / 262 | 37 / 37 | 35 / 34 |
+| 0713 | multiplicative | 94 | 90 | 94 / 94 | 94 / 94 | 7 / 56 | 16 / 16 |
+| 0941 | independent 15 | 227 | 214 | 227 / 227 | 227 / 227 | 35 / 37 | 37 / 38 |
+
+"Explore" is the most values outside the input set seen in any state of frontier cost.
+
+**Gains.** triwalk 1 (0220 seed 1, 106 to 105, a valid R block), tw_rex 0. Every printed block passes `check()`.
+
+**Exploration.** Mean of the per-run maximum new values:
+
+| Arm | At cost <= best | At cost <= best + 1 |
+|---|---|---|
+| triwalk | 30.1 | 38.0 |
+| tw_rex | 30.9 | 41.5 |
+
+**Exchange.** With the adaptive ladder, neighbour acceptance was 0.27-0.61 on every pair and puzzle. The exception is
+the bottom pairs of 0638, at 0.65-0.82. A replica went from the cold end to the hot end, or back, 6-22 times per 150 s
+run.
+
+**Earlier runs with the fixed geometric ladder** (`pilot/v1`, 200 s, seed 1).
+- 0220: 106 / 106 and 0026: 177 / 177 (triwalk / tw_rex).
+- 0026 showed the dead top pair that led to the adaptive ladder.
+
+**Reading.**
+- The pilot cannot separate the engines. The measured public-engine yield on a nine-day-old frontier is about
+  0.8 gains per CPU-hour. That predicts about 0.4 events per arm in these 12 runs of 150 s, and the result was 1 against 0.
+- In 150 s each replica gets only 25 s.
+- The exploration proxy shows no clear advantage for tw_rex at frontier cost (+3%) and a small one at best + 1 (+9%).
+  So the pilot gives no support yet for PLAN's "1.5-3x". The B28 run on the TPU host (hours per puzzle) is the real
+  test, with the kill criterion of PLAN 5.3.
+
+**Side finding for PLAN idea 4 (register rescue).** On the 18-digit puzzle 0638, both engines reach sets below best
+that fail the 48-register `schedule(3, 60000)`.
+- Per 150 s run: triwalk 59 and 105 failed record attempts, tw_rex 77 and 88. Scheduling takes 5-8 s of the 150 s.
+- A 30 s tw_rex run with `--dumpfail` found 7 such sets, 6 of them distinct, all at cost 261 with best 262. They are
+  in `pilot/fail_scored_0638.txt`, ready for a stronger (CP-SAT) scheduler.
 
 ## Recommended fleet arguments
 
-RECOMMEND
+Engine entry for `kaggle/fleet_config.json` (not applied; the fleet's files are not ours to edit):
+
+```
+{"name": "tw_rex", "kind": "elf", "main": "tw_rex.cpp", "bin": "tw_rex", "secs": 1800,
+ "args": ["--rb", "0.85", "--deep", "0.4", "--reps", "6", "--pmin", "0.0003", "--pmax", "0.03",
+          "--xevery", "4000", "--chkcold", "2", "--adapt", "1"]}
+```
+
+The source must first be copied next to the other engines. Compile line:
+`g++ -std=c++17 -O3 -march=native -o tw_rex tw_rex.cpp` (the runner's default).
+
+- **1800 s rather than 900.**
+  - The 6 replicas share one core, and tw_rex never restarts.
+  - Over 1800 s each replica gets 300 s, about 1,000 exchange rounds, and 70-260 hot-to-cold crossings at the pilot rates.
+  - 600-900 s also works: the adaptation settles within about 50-100 rounds.
+- **A/B on the 224-thread host.** Match CPU per puzzle: for example 2 x `tw_anneal` (900 s) against 1 x `tw_rex`
+  (1800 s) in each slot, on the B28 sample, with gains per CPU-hour per family and PLAN 5.3's kill criterion
+  (tw_rex below 1.3x on independent and mixed puzzles).
+- **Ports.** When the round-8 port (`research/round8/port/triwalk_new.cpp`) ships, apply the same five changes to it
+  (rng member, startRun/step split, chkOn gate, onState counter, probe). Then rerun `equiv.sh` against the new triwalk.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `tw_rex.cpp` | The engine. |
+| `test_rex.py` | Validation with `check()`, padded-input R test, SIGTERM test. |
+| `equiv.sh` | Byte-for-byte refactor check against triwalk under the virtual clock. |
+| `pilot/run.sh`, `pilot/summarize.py` | The A/B pilot. |
+| `pilot/in_*.txt` | 27 Nov inputs. |
+| `pilot/{tw,rex}_*_s{1,2}.{out,err}` | Pilot outputs. |
+| `pilot/v1/` | Runs with the fixed ladder. |
+| `pilot/fail_scored_0638.txt` | Unschedulable sets below best. |
+
+Builds live in the scratchpad (`.../scratchpad/rex/`), never in the repo.
