@@ -183,3 +183,4 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Weak-only insertion sits on the 1.5% line (1.3-1.6%). The rank-1 replacement fails (precision 0.52), so it inserts at rank 2 only.
   - Expected +0.001 to +0.003: under the +0.010 pivot rule as a stand-alone arm, so it gets NO separate submission.
   - Decision: fold it into the merged final cell (_t1_decide + _va_decide, then write once) only if the VA probes show positive transfer. Its larger signal is in non-weak molecules (option T1_NONWEAK_POS, off).
+- #10 submitted 06:09 UTC (ref 59477939): casmi26-0527-va-joint v1. Same as #8, but the window is ranked by the joint score (family + encoder) and an insert needs p >= 0.10. #7-#9 are still scoring (a full-pipeline rerun on 400 molecules, about 4 h or more).
