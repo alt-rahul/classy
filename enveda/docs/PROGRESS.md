@@ -178,3 +178,8 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
 - #9 submitted 05:11 UTC (ref 59475880): casmi26-0527-va-insert-c2 v1, the control. Methane at rank 2 on exactly the molecules #8 changes; pre-insert files are byte-equal to #8's.
   - S(#8) - S(#9) measures the VA hits.
   - S(#7) - S(#9) measures the cost of displacing rank 2.
+- T1 test-anchored generation: built. Kernel ograhulrajkumar/casmi26-0527-t1anchor v1 is COMPLETE (smoke) and its submission.csv is byte-identical to the fork's.
+  - The np-examples mock passes the all-query kill check: oracle top-3 13.6%, pipeline top-1 6.3%.
+  - Weak-only insertion sits on the 1.5% line (1.3-1.6%). The rank-1 replacement fails (precision 0.52), so it inserts at rank 2 only.
+  - Expected +0.001 to +0.003: under the +0.010 pivot rule as a stand-alone arm, so it gets NO separate submission.
+  - Decision: fold it into the merged final cell (_t1_decide + _va_decide, then write once) only if the VA probes show positive transfer. Its larger signal is in non-weak molecules (option T1_NONWEAK_POS, off).
