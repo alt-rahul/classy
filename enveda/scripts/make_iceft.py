@@ -1,5 +1,10 @@
 """W8 ICE-FT: a timsTOF fine-tuned ICEBERG intensity model as a drop-in for the fork's e160 cell (docs/W8_ICEFT.md).
 
+STATUS 2026-12-07: KILLED (e160 cap). e160 uses ICE only to reorder ranks 2-25 inside same-formula groups (rank 1
+locked); in the exact step 6 replay on bank v1 even sign-flipped ICE moves final-list MRR@25 by -0.0018, so no
+fine-tuned ICE can clear the +0.005 board bar. Arms built and tested, never pushed. Reusable: ``e160_input`` /
+``e160_replay`` / ``transport`` / ``bank_lists_eval`` judge any ranks 2-25 reorder of e160 on a bank run, on CPU.
+
 The fork's cell 36 (e160, packed source) runs ICEBERG in step 5 through ``fuse.run_ice(<pkg>, ...)``, which starts
 ``<pkg>/ice_runner.py <pkg> ...``; the runner loads ``<pkg>/ckpt/gen.pt`` and ``<pkg>/ckpt/inten.pt``
 (``IntenGNN(**hyper_parameters)`` + strict ``load_state_dict``). There is no checkpoint option, so the patch stages a
@@ -40,7 +45,8 @@ Commands::
     python scripts/make_iceft.py bank-notebook | bank-push [--wait-slot] [--wait] | bank-fetch | bank-scores | bank-eval
     python scripts/make_iceft.py bank-after         # local wait (wait_bank_local.py, no API) for bank-v1, then bank-push --wait-slot
                                                     # --wait --fetch (fetch also runs bank-scores and bank-eval)
-    python scripts/make_iceft.py np-notebook | np-push [--wait --fetch] | np-wait | np-fetch | np-eval [--tag v1]
+    python scripts/make_iceft.py np-notebook | np-push [--only np] [--wait --fetch] | np-wait | np-fetch | np-eval
+    python scripts/make_iceft.py bank-lists          # list-level board rule from the fetched bank job (e160 replay)
 
 GPU leases per docs/AGENT_RULES.md (scripts/gpu_slots.py, logs/gpu_lease/<slug>). Never submits. No third-party code
 runs locally; checkpoints were only opened with torch.load(weights_only=True).
