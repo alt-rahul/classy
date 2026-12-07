@@ -84,16 +84,20 @@ licences), with the usual caveat that the weights are someone else's until we re
   retry per model on error, CPU fallback when no GPU.
 - Fusion per list: z per model, family = mean z of its fold models, rank 1..m, unscored at (m + 1) / 2;
   `s = 1/(K + pos) + W_dreams/(K + r_dreams) + W_fwd/(K + r_fwd)`, K = 10, W = 1 (step 1 decides).
-- Policies: `free` (the recipe; rank 1 can change) and `agree` (ranks 2-25 the same; rank 1 changes only when the
-  fused leader is first in both families).
+- Policies: `free` (the recipe; rank 1 can change), `agree` (ranks 2-25 the same; rank 1 changes only when the
+  fused leader is first in both families) and `mlock` (free, but rank 1 kept where the fork's top-1 margin >=
+  `HJ_MLOCK_THR`; margin = mean over the fork's six e160 scorers of z(rank 1) - z(rank 2) within the list, read from
+  sanpier's `_C2_E160_STATE` export that the swap arm already carries; mlock fails closed without it). Every run
+  writes `submission_hj_free.csv`, `submission_hj_agree.csv` and, with a threshold, `submission_hj_mlock.csv`, so one
+  GPU run can be submitted under any policy (`kaggle_submit.py --file`).
 - Guards: library lists (library_max >= 0.825, from frozen_candidate_evidence + LIB_MAX) untouched; lists with
   fewer than 2 or more than 25 candidates untouched; each family must cover >= 50 % of the eligible lists; every
   rewritten list is asserted to be a permutation of its original and every other list byte-identical; any error,
   missing model / spectra, the 1,800 s budget or the 8.6 h session guard leaves submission.csv as it was
   (restored from an in-memory snapshot). The commit run lifts the library guard (the 12 smoke lists are all
   library lists) and raises on failure, as W4's cell does.
-- Outputs: `submission_pre_hj.csv`, `submission_hj_free.csv`, `submission_hj_agree.csv`, `hj_scores.json`,
-  `hj_audit.json` (rank-1 changes of both policies, their base positions, coverage, timings).
+- Outputs: `submission_pre_hj.csv`, `submission_hj_{free,agree[,mlock]}.csv`, `hj_scores.json`, `hj_audit.json`
+  (rank-1 changes per policy, their base positions, coverage, locked count, timings).
 - Mount safety: the fork's one broad `final_model.pt` search (`_seed_folders`, cell 9) also matches the DreaMS-GINE
   directories (they hold `config_used.json`), but it ranks `casmi26-scorer-train-v80` first and the fork mounts it,
   so its choice is unchanged; every other lookup is path-qualified or hash-pinned. The check compares
@@ -129,3 +133,12 @@ that output, the bank dataset and the four models; candidates = the ordered unio
 `hj_bank_scores.parquet` (molecule_id, smiles, base_pos, dg0, dg1, fw0, fw1, dreams, fwd; families = mean
 within-list z over that union) and `hj_<col>.parquet` (molecule_id, smiles, score); the fetch adds `mkey`
 (casmi.metric.mkeys) for `scripts/eval_bank_all.py --ext`.
+
+Verdict script: `python scripts/eval_bank_hj.py dist/kaggle/output/casmi26-0527-bank-v1_<tag>
+dist/kaggle/output/w2-hjbank-cpu_<tag>/hj_bank_scores.parquet --md <out.md>` replays the cell's own fusion
+(`hj_cell._hj_list`, `_hj_fork_margin`) on the bank's fork lists and judges with `eval_bank_all.judge` (MRR delta,
+paired bootstrap 90% CI, rank-1 gained / lost, per split): hj_free, hj_agree, hj_lock, hj_mlock25/50/75 (rank 1
+kept on the 25 / 50 / 75 % of lists with the highest fork margin; the absolute thresholds are printed),
+hj_lmlock50, single families, W 0.5, and the same after the bank run's own final lists (fork + NLC + swap,
+`bank_lists_final.csv`). The harness's single-scorer `ext:` arms cannot express the two-family recipe, hence this
+script; no third-party code runs in it.

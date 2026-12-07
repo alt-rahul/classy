@@ -592,3 +592,9 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - At the rank-1 gate on NP, a decoy clearly beats the truth in 27% and the truth clearly wins in 0%. The author's held-out logs (neg NP top-1 0.58) do not hold against same-formula isomers.
   - Verdict: the negative-mode rank-1 arm is KILLED (NEGL_R1 off). The ranks 2-25 reorder is worth well under +0.010 on 9-15 public lists, so it is parked as a free rider only, scored on the bank v1 lists by scripts/eval_negl_bank.py. Built arm casmi26-0527-swap-negl, not pushed.
   - Knock-on: W1's GL-ALL uses the same checkpoint. It is now AT RISK and must beat stock GLACIER on the NP bank (per adduct group) before swap-glall can take a board slot. W1 told.
+- 15:58 UTC bank-v1 RUNNING (pushed 15:55 by the RRF agent on the slot nlc-swap freed; lease 540 min).
+  - Correction: the bank is 400 molecules / 1,294 spectra, about test size, so it runs close to the fork's full 8-9 h. The verdict is now about 00:30-01:00 UTC 12-08, not 21:00. The GPU-budget rule holds until then.
+  - GPU estimate: about 14 h used before the bank + about 8.5 h bank + 1.6 h (full stack, swap-fix) = about 24-25 of 30 h by 12-08 morning. About 5 h (6 arm commits) remain until the 12-12 reset, so only bank-approved arms get GPU after the verdict.
+  - The RRF agent's watcher stops at 16:47; a detached waiter (PID 29092) re-attaches at about 16:51 and fetches to dist/kaggle/output/casmi26-0527-bank-v1_v1. Bank check-in scheduled for 01:10 UTC (resume W5 for docs/BANK_RESULTS_1207.md).
+  - The 00:02 trigger's slots 1-4 do not depend on the bank; slot 5 waits for the verdict.
+  - Arbiter bar 0.80 now in scripts/eval_arbiter_bank.py.
