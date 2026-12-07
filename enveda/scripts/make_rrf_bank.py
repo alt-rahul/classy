@@ -7,7 +7,7 @@ fork's own MRR, and the gain of W4-a and of ungated RRF (scripts/eval_w4_bank.py
 
 Built from the W4 arm notebook (scripts/make_rrf.py: cell 36 dump patch, RRF cell) with RRF_MODE='off', plus:
 
-1. a setup cell before cell 2: copies the bank test / sample to /kaggle/working/bank_comp (train.parquet is a
+1. a setup cell before cell 2: copies the bank test / sample to /kaggle/working/bank-mass-spectra (train.parquet is a
    symlink to the competition's, as the frozen pipeline's own smoke_comp does), sets
    KAGGLE_IS_COMPETITION_RERUN=1 (every stage takes its scoring-rerun path: all 400 molecules, no smoke subset),
    BANK_COMP, CASMI_TEST_PATH, CASMI_SAMPLE_PATH, and redirects glob.glob / glob.iglob / Path.glob / Path.rglob
@@ -53,7 +53,7 @@ PINNED_INDEX = 6
 
 BANK_SETUP = r'''
 # ===== Ours (W4 bank) 1/2: this notebook runs on the labelled bank (casmi-bank-v1), never on the test =====
-# The bank test / sample go to /kaggle/working/bank_comp (train.parquet: a symlink to the competition's, as the frozen
+# The bank test / sample go to /kaggle/working/bank-mass-spectra (train.parquet: a symlink to the competition's, as the frozen
 # pipeline's smoke_comp). Every stage takes its scoring-rerun path (KAGGLE_IS_COMPETITION_RERUN=1). Searches of
 # /kaggle/input that return the competition's test.parquet / sample_submission.csv return the bank copies instead
 # (glob.glob, glob.iglob, Path.glob, Path.rglob in this process; the frozen pipeline child is patched in cell 6).
@@ -66,7 +66,7 @@ _BK_COMP_SRC = next(p for p in ('/kaggle/input/competitions/enveda-CASMI26-molec
                                 '/kaggle/input/enveda-CASMI26-molecule-id-mass-spectra',
                                 '/kaggle/input/enveda-casmi26-molecule-id-mass-spectra')
                     if _bk_os.path.isfile(p + '/train.parquet'))
-BANK_COMP = '/kaggle/working/bank_comp'
+BANK_COMP = '/kaggle/working/bank-mass-spectra'   # 'mass-spectra' in the name: every locator's sort key ranks it first
 _bk_os.makedirs(BANK_COMP, exist_ok=True)
 _bk_sh.copyfile(_BK_DIR + '/bank_test.parquet', BANK_COMP + '/test.parquet')
 _bk_sh.copyfile(_BK_DIR + '/bank_sample_submission.csv', BANK_COMP + '/sample_submission.csv')
@@ -111,8 +111,18 @@ if not getattr(_bk_glob, '_bk_patched', False):
     _bk_glob.glob, _bk_glob.iglob = _bk_g, _bk_ig
     _bk_pl.Path.glob, _bk_pl.Path.rglob = _bk_pg, _bk_prg
     _bk_glob._bk_patched = True
-_bk_check = sorted(_bk_glob.glob('/kaggle/input/**/test.parquet', recursive=True))
-assert _bk_check == [BANK_COMP + '/test.parquet'], _bk_check
+# Other inputs hold files named test.parquet too (e.g. a replay panel); as in the fork, the cells' locators pick the
+# first of sorted(hits, key=('mass-spectra' not in path, len(path))): that must now be the bank copy, and no hit may
+# still be the competition's file.
+_bk_key = lambda p: ('mass-spectra' not in str(p).lower(), len(str(p)))
+_bk_check = {}
+for _bk_n in ('test.parquet', 'sample_submission.csv'):
+    for _bk_how, _bk_hits in (('glob', _bk_glob.glob('/kaggle/input/**/' + _bk_n, recursive=True)),
+                              ('rglob', _bk_pl.Path('/kaggle/input').rglob(_bk_n))):
+        _bk_hits = [str(p) for p in _bk_hits if 'sample_submission' not in str(p).split('/')]
+        assert _bk_hits and sorted(_bk_hits, key=_bk_key)[0] == BANK_COMP + '/' + _bk_n, (_bk_n, _bk_how, _bk_hits)
+        assert not any(_bk_os.path.realpath(p) in _BK_MAP for p in _bk_hits), (_bk_n, _bk_how, _bk_hits)
+        _bk_check[_bk_n + ' ' + _bk_how] = len(_bk_hits)
 print('[bank] setup:', {'bank_dir': _BK_DIR, 'comp': BANK_COMP, 'test_hits': _bk_check,
                         'bank_files': sorted(_bk_os.listdir(_BK_DIR))}, flush=True)
 '''
