@@ -125,6 +125,25 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   stock triwalk at equal CPU (kill if not strictly better). Also checked: goodpjw2008's dataset still ships the same
   triwalk.cpp (md5 dd2073...); their size table: 33,856 annealing runs, 32 shorter (1 per 1,000); their newer builds
   are private. Leaderboard 08:05: #1-#3 at 122,583-122,586, #10 123,582, #20 123,949.
+- Round 10 verdict (7 Dec ~10:50 UTC): KILLED, no targeted move. The agent's REPORT.md write was refused by the
+  permission system, so the findings are summarised here; scripts and logs are in `research/round10/learn/`
+  (binaries and pickles git-ignored).
+  - What the public rewrites are (133 pure puzzles, 279 instructions since 28 Nov): not short edits. Per puzzle
+    66-79% of intermediates are replaced (~53 out, ~51 in) for ~2.1 instructions. Signature: single-use private
+    products vanish, targets become sums/differences of values several targets share (type A "private cones
+    shrink, shared layer same or larger": 88 of 133 puzzles, 165 of 279 instructions). 57% of added values are
+    2+ steps from the old set; we hold no parent/child pair one move apart (2,747 pairs checked).
+  - Why triwalk finds them slowly (instrumented copy, 76 improvement events from 20 Nov programs): the last step
+    is ordinary (61 of 76 are a swap adding one value), but reaching it needs a median +13 uphill peak and a set
+    that already differs in ~67 values after ~11.6k accepted moves. Not division, not register failures
+    (0 of 88 schedule calls failed on pure puzzles), not product near-misses.
+  - Move tested, "shared-hub rebuild" (one new value through which 2+ private-cone values are re-derived):
+    one-shot scan 0 gains on 22,676 / 31,696 / 53,253 verified candidates (28 Nov, 20 Nov, all 418 current pure);
+    inside triwalk = stock (28 Nov control: 1 vs 1 of 27; 20 Nov control: 139 vs 136 over two seeds, seed noise
+    15-16). Gains come from deep annealing, not a local exchange a proposal generator can aim at.
+  - Untested hint: on 20 Nov programs 73 of 76 events came while the up-move probability was above ~0.002 (first
+    two thirds of the schedule). Not acted on: Su-YongAn measured equal yield per CPU-h for 20/60/180 s runs, and
+    our compute cannot resolve a 1.5x effect (frontier events ~1 per 40 CPU-min).
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.
