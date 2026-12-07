@@ -1,0 +1,1044 @@
+"""Class-3 family completion: the 0.527 fork plus our VA candidate in its weak-evidence lists.
+
+Builds a derived notebook from our private fork ``ograhulrajkumar/casmi26-kozykappa-0527-fork``
+(byte-identical to kozykappa's public 0.527 notebook, code sha256 b1f4fd08ffe2e0d1): every fork
+cell unchanged, ONE code cell appended. The cell
+
+1. finds the fork's weak group exactly as the fork's own STRAT cell does (``_weak_group``:
+   positive-only spectra, best library match < 0.825, no external-library rank-1 change; read
+   from ``submission_pre_strat.csv``, the file STRAT classified);
+2. computes each molecule's neutral mass (median over its spectra of the ten test adducts);
+3. reads the compact virtual-analog tier (dataset ``casmi-db-va-compact``: the 2.2M rows of
+   ``casmi-db-va`` made by >= 2 seeds) in the window ``VA_WIN_PPM`` and ranks the rows by
+   n_seeds, then n_pairs, then log(1 + PubMed count of the preferred seed), then ik14;
+4. turns the top row's n_seeds s1 and the runner-up's s2 into p = P(top row correct) with the
+   logistic model fitted here (``calibrate``) and applies ``VA_MODE``: 'rank2' / 'rank3' put the
+   top row at rank 2 / 3 when p >= VA_T; 'replace' puts it at rank 1 when p >= max(0.5, VA_T1)
+   (the fork's rank 1 moves to 2), else at rank 2 when p >= VA_T2. ik14 de-duplication against
+   the fork's list, 25 kept;
+5. validates the result (same ids and order, 1 to 25 entries, rank 1 unchanged outside
+   'replace' decisions) and replaces submission.csv atomically; any exception, a 20-minute
+   budget overrun or a failed check keeps the fork's file byte for byte.
+
+The commit run sees 12 visible molecules that all have library matches; with
+``VA_COMMIT_EXERCISE`` the commit run treats every molecule with a list as eligible at
+threshold 0, so the whole path runs (the scoring rerun never does this).
+
+Commands::
+
+    python scripts/make_va_insert.py calibrate [--n-jobs 3]          # validation, writes calib.json
+    python scripts/make_va_insert.py notebook [--mode rank2 --t 0.2]
+    python scripts/make_va_insert.py push [--wait --fetch --retry-gpu-s 7200]
+    python scripts/make_va_insert.py status | fetch
+    python scripts/make_va_insert.py local --work DIR --comp DIR [--va DIR] [--rerun]
+
+Kernel ``ograhulrajkumar/casmi26-0527-va-insert`` (private, GPU T4, internet off, the fork's
+Docker image and data sources plus ``casmi-db-va-compact``). Never submits.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import pprint
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kaggle_common as kc  # noqa: E402
+from make_fork_merge import _code, _git_commit, _src, code_sha  # noqa: E402
+
+from casmi import paths  # noqa: E402
+
+ROOT = kc.ENV_ROOT
+OUT_DIR = ROOT / "dist" / "kaggle" / "va_insert"
+CALIB_DIR = paths.PROCESSED / "va_insert"
+FORK_OWNER = "ograhulrajkumar"
+FORK_SLUG = "casmi26-kozykappa-0527-fork"
+FORK_CODE_SHA = "b1f4fd08ffe2e0d1"     # code cells of kozykappa 0.527 v36 (logs/fork_0527.log)
+SLUG = "casmi26-0527-va-insert"
+TITLE = "CASMI26 0527 VA insert"
+VA_DATASET = "casmi-db-va-compact"
+FEATURES = ("log_s1", "d", "log_ratio")
+
+DEFAULT_CFG = {
+    "VA_ON": True,
+    "VA_MODE": "rank2",            # 'rank2' | 'rank3' | 'replace'
+    "VA_T": 0.2,                   # rank2 / rank3: insert when p >= VA_T
+    "VA_T1": 0.6,                  # replace: our top row at rank 1 when p >= max(0.5, VA_T1)
+    "VA_T2": None,                 # replace: else rank 2 when p >= VA_T2 (None: no fallback)
+    "VA_WIN_PPM": (-4.0, 8.0),     # window on (M_query - M_cand) / M_cand, ppm
+    "VA_MIN_SEEDS": 2,
+    "VA_BUDGET_S": 1200,           # hard time budget of the cell
+    "VA_SESSION_END_S": 8.9 * 3600,  # skip when the session has run longer (Kaggle limit 9 h)
+    "VA_COMMIT_EXERCISE": True,    # commit run: every listed molecule eligible at threshold 0
+    "VA_DATASET": VA_DATASET,
+}
+
+
+# ======================================================================================
+# 1. calibration on validation (C3h masked world + C2-NP)
+# ======================================================================================
+
+def _log():
+    from casmi.log import get_logger
+    return get_logger("make_va_insert")
+
+
+def c3h_frame() -> tuple[pd.DataFrame, dict[str, list[int]]]:
+    """The 3,250 C3h molecules (NP-TIMS + NP-OTHER) and, per molecule, the seed ids masked in
+    C3h (truth keys and every Tanimoto >= 0.75 neighbour, ``c3h_neighbours.parquet``)."""
+    V = paths.PROCESSED / "validation"
+    r = pd.read_parquet(V / "va_reach_v2.parquet")
+    r = r[r["cell"] == "C3h"]
+    tr = pd.concat([pd.read_parquet(V / f"truth_{s}.parquet") for s in ("np_tims", "np_other")])
+    m = r[["set", "molecule_id", "mkey", "query_mass"]].merge(
+        tr[["molecule_id", "mono_mass", "ik14", "ik14_group", "fold"]], on="molecule_id")
+    near: dict[str, set] = {}
+    nb = pd.read_parquet(V / "c3h_neighbours.parquet")
+    for mk, v in zip(nb["mkey"].astype(str), nb["ik14"]):
+        if isinstance(v, str) and v:
+            near.setdefault(mk, set()).update(v.split(";"))
+    seeds = pd.read_parquet(paths.PROCESSED / "va_inputs" / "seeds.parquet", columns=["seed_id", "ik14"])
+    ik2sid: dict[str, list[int]] = {}
+    for s, k in zip(seeds["seed_id"].to_numpy(), seeds["ik14"].to_numpy()):
+        ik2sid.setdefault(k, []).append(int(s))
+    masked = {}
+    for x in m.itertuples(index=False):
+        ex = set(str(x.ik14_group).split(";")) | {str(x.ik14)} | near.get(str(x.mkey), set())
+        masked[str(x.molecule_id)] = sorted({s for k in ex for s in ik2sid.get(k, ())})
+    return m.sort_values("molecule_id", kind="mergesort").reset_index(drop=True), masked
+
+
+def truth_rows(m: pd.DataFrame, masked: dict[str, list[int]]) -> pd.DataFrame:
+    """Per molecule: the truth as a virtual VA row in the C3h world (allowed seeds of the hit
+    table rows whose ik14 is the truth's own, seed-rule pairs, preferred seed) and every key that
+    counts as correct (truth ik14 group plus tautomers in the hit table by metric key)."""
+    V = paths.PROCESSED / "validation"
+    hits = pd.read_parquet(V / "va_holdout_hits.parquet")
+    sd = pd.read_parquet(paths.PROCESSED / "va_inputs" / "seeds.parquet",
+                         columns=["seed_id", "pri", "pubmed_count"])
+    pri = dict(zip(sd["seed_id"].astype(int), sd["pri"].astype(int)))
+    pub = dict(zip(sd["seed_id"].astype(int), sd["pubmed_count"].astype(float)))
+    by_mkey = {k: g for k, g in hits.groupby(hits["mkey"].astype(str))}
+    by_ik = {k: g for k, g in hits.groupby(hits["ik14"].astype(str))}
+    rows = []
+    for x in m.itertuples(index=False):
+        grp = set(str(x.ik14_group).split(";")) | {str(x.ik14)}
+        parts = ([by_mkey[str(x.mkey)]] if str(x.mkey) in by_mkey else []) + \
+            [by_ik[k] for k in sorted(grp) if k in by_ik]
+        cand = pd.concat(parts, ignore_index=True) if parts else hits.iloc[:0]
+        keys = grp | set(cand["ik14"].astype(str))
+        own = cand[cand["ik14"].isin(grp) & ~cand["seed_id"].isin(set(masked[str(x.molecule_id)]))]
+        own = own.drop_duplicates(["seed_id", "ik14"])
+        pairs: dict[int, set] = {}
+        for s, rl in zip(own["seed_id"], own["rules"]):
+            pairs.setdefault(int(s), set()).update(str(rl).split(";"))
+        best = min(pairs, key=lambda s: (pri.get(s, s), s)) if pairs else -1
+        rows.append({"molecule_id": str(x.molecule_id), "v_seeds": len(pairs),
+                     "v_pairs": int(sum(len(v) for v in pairs.values())),
+                     "v_pubmed": float(pub.get(best, 0.0)) if best >= 0 else 0.0,
+                     "keys": ";".join(sorted(keys))})
+    return pd.DataFrame(rows)
+
+
+def _rule_delta_mass() -> np.ndarray:
+    from casmi import va
+    from casmi.adducts import element_mass
+    from casmi.formula import ELEMENTS
+
+    em = np.array([element_mass(e) for e in ELEMENTS])
+    return np.array([float(np.dot(np.asarray(r.delta, float), em)) for r in va.va_rules()])
+
+
+def _products_chunk(task: list[tuple[int, str, list[int]]]) -> list[tuple[int, str, int]]:
+    """(seed, ik14, number of rules) for the given rules of each seed (``va.seed_products`` rules
+    and filters without the mass range)."""
+    from rdkit import Chem, RDLogger, rdBase
+
+    from casmi import generate as gen
+    from casmi import va
+    from casmi.chem import mol_from_smiles
+
+    RDLogger.DisableLog("rdApp.*")
+    rules = va.va_rules()
+    out = []
+    for sid, smi, codes in task:
+        mol = gen.prepare_seed(smi)
+        if mol is None or Chem.GetFormalCharge(mol) != 0 or len(Chem.GetMolFrags(mol)) != 1:
+            continue
+        seed_smi = Chem.MolToSmiles(mol, isomericSmiles=False)
+        by: dict[str, set] = {}
+        for c in codes:
+            for p in gen._products(rules[c], mol, seed_smi):
+                by.setdefault(p, set()).add(c)
+        best: dict[str, set] = {}
+        for p, cs in sorted(by.items()):
+            pm = mol_from_smiles(p)
+            if pm is None or Chem.GetFormalCharge(pm) != 0:
+                continue
+            with rdBase.BlockLogs():
+                try:
+                    k = Chem.MolToInchiKey(pm)[:14]
+                except Exception:  # noqa: BLE001
+                    k = ""
+            if k:
+                best.setdefault(k, set()).update(cs)
+        out.extend((int(sid), k, len(cs)) for k, cs in sorted(best.items()))
+    return out
+
+
+def masked_products(m: pd.DataFrame, masked: dict[str, list[int]], n_jobs: int, ppm: float = 20.0
+                    ) -> pd.DataFrame:
+    """Products of the masked seeds by the rules whose mass delta lands within ``ppm`` of the
+    truth mass: what each masked seed contributes to the window rows' n_seeds / n_pairs."""
+    cache = CALIB_DIR / "masked_products.parquet"
+    if cache.is_file():
+        return pd.read_parquet(cache)
+    from multiprocessing import Pool
+
+    dm = _rule_delta_mass()
+    seeds = pd.read_parquet(paths.PROCESSED / "va_inputs" / "seeds.parquet",
+                            columns=["seed_id", "smiles", "mono_mass"])
+    smass = dict(zip(seeds["seed_id"].astype(int), seeds["mono_mass"].astype(float)))
+    ssmi = dict(zip(seeds["seed_id"].astype(int), seeds["smiles"].astype(str)))
+    need: dict[int, set] = {}
+    for x in m.itertuples(index=False):
+        M = float(x.mono_mass)
+        for s in masked[str(x.molecule_id)]:
+            codes = np.flatnonzero(np.abs(smass[s] + dm - M) / M * 1e6 <= ppm)
+            if len(codes):
+                need.setdefault(s, set()).update(int(c) for c in codes)
+    items = sorted((s, ssmi[s], sorted(c)) for s, c in need.items())
+    chunks = [items[i:i + 200] for i in range(0, len(items), 200)]
+    _log().info("masked products: %d seeds, %d seed-rule pairs, %d chunks", len(items),
+                sum(len(c) for _, _, c in items), len(chunks))
+    with Pool(max(1, n_jobs)) as pool:
+        res = [r for part in pool.map(_products_chunk, chunks) for r in part]
+    df = pd.DataFrame(res, columns=["seed_id", "ik14", "n_rules"])
+    CALIB_DIR.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(cache, index=False)
+    return df
+
+
+def windows(m: pd.DataFrame, masked: dict[str, list[int]], prods: pd.DataFrame,
+            truth: pd.DataFrame, rng_seed: int) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Compact-tier rows within +-20 ppm of a simulated timsTOF query mass per molecule, with
+    full (C2 world) and masked (C3h world) seed counts.
+
+    Query mass: NP-TIMS molecules keep their measured neutral mass; NP-OTHER molecules (other
+    instruments, wider errors) get the truth mass shifted by an NP-TIMS error drawn at random."""
+    from casmi import va
+
+    tims = m[m["set"] == "NP-TIMS"]
+    err = ((tims["query_mass"] - tims["mono_mass"]) / tims["mono_mass"] * 1e6).to_numpy()
+    rng = np.random.default_rng(rng_seed)
+    e = np.where(m["set"] == "NP-TIMS", (m["query_mass"] - m["mono_mass"]) / m["mono_mass"] * 1e6,
+                 rng.choice(err, len(m)))
+    m = m.assign(e_sim=e, q_sim=m["mono_mass"] * (1 + e * 1e-6))
+    tier = va.VATier(paths.PROCESSED / "db" / "va")
+    seeds = tier.seeds()
+    lo = (m["q_sim"] / (1 + 20e-6)).to_numpy()
+    hi = (m["q_sim"] / (1 - 20e-6)).to_numpy()
+    W = tier.windows(lo, hi)
+    q = W["_q"].to_numpy()
+    W["molecule_id"] = m["molecule_id"].to_numpy()[q]
+    W["ppm"] = (m["q_sim"].to_numpy()[q] - W["mono_mass"]) / W["mono_mass"] * 1e6
+    by_seed = {s: g for s, g in prods.groupby("seed_id")}
+    dn: dict[str, dict] = {}
+    for x in m.itertuples(index=False):
+        acc: dict[str, list[int]] = {}
+        for s in masked[str(x.molecule_id)]:
+            g = by_seed.get(s)
+            if g is None:
+                continue
+            for k, nr in zip(g["ik14"], g["n_rules"]):
+                a = acc.setdefault(k, [0, 0])
+                a[0] += 1
+                a[1] += int(nr)
+        dn[str(x.molecule_id)] = acc
+    ds = np.zeros(len(W), np.int64)
+    dp = np.zeros(len(W), np.int64)
+    for i, (mid, k) in enumerate(zip(W["molecule_id"].to_numpy(), W["ik14"].to_numpy())):
+        a = dn[mid].get(k)
+        if a:
+            ds[i], dp[i] = a
+    W["n_seeds_c3h"] = W["n_seeds"].to_numpy() - ds
+    W["n_pairs_c3h"] = W["n_pairs"].to_numpy() - dp
+    pubmed = seeds["pubmed_count"][W["seed_id"].to_numpy()].astype(np.float64)
+    W["tb"] = np.log1p(np.maximum(pubmed, 0.0))
+    keys = {r.molecule_id: set(r.keys.split(";")) for r in truth.itertuples(index=False)}
+    W["is_truth"] = [k in keys[mid] for mid, k in zip(W["molecule_id"], W["ik14"])]
+    return W.drop(columns=["smiles", "formula"]), m
+
+
+def _exp_rr(above: int, tie: int, c: int, k: int = 25) -> tuple[float, float, float]:
+    """(E[1/rank], P(rank 1), P(rank <= 5)) of the first correct entity when ``above`` entities
+    rank strictly higher and it sits in a tie group of ``tie`` with ``c`` correct members."""
+    rr = t1 = t5 = 0.0
+    for j in range(1, tie - c + 2):
+        p = math.comb(tie - j, c - 1) / math.comb(tie, c)
+        r = above + j
+        rr += p / r if r <= k else 0.0
+        t1 += p if r == 1 else 0.0
+        t5 += p if r <= 5 else 0.0
+    return rr, t1, t5
+
+
+def evaluate(W: pd.DataFrame, m: pd.DataFrame, truth: pd.DataFrame, world: str, lo: float, hi: float,
+             tb: bool = True, min_seeds: int = 2) -> pd.DataFrame:
+    """One row per molecule: the ranked window's top features (s1, s2: n_seeds of the first two
+    rows) and the truth's expected RR / top-1 / top-5 (exact ties in random order).
+
+    ``world`` 'c3h': masked counts plus the truth as a virtual row; 'c2': full counts, no truth
+    row, molecules with a truth tautomer in the window dropped (VA top-1 always wrong there)."""
+    w = W[(W["ppm"] >= lo) & (W["ppm"] <= hi)]
+    sc, pc = ("n_seeds_c3h", "n_pairs_c3h") if world == "c3h" else ("n_seeds", "n_pairs")
+    T = truth.set_index("molecule_id")
+    M = m.set_index("molecule_id")
+    groups = {k: g for k, g in w.groupby("molecule_id", sort=True)}
+    rows = []
+    for mid in M.index:
+        g = groups.get(mid)
+        x, t = M.loc[mid], T.loc[mid]
+        s = g[sc].to_numpy() if g is not None else np.zeros(0, np.int64)
+        p = g[pc].to_numpy() if g is not None else np.zeros(0, np.int64)
+        c = g["is_truth"].to_numpy(bool) if g is not None else np.zeros(0, bool)
+        b = g["tb"].to_numpy(np.float64) if (g is not None and tb) else np.zeros(len(s))
+        if world == "c3h" and t.v_seeds >= 1 and lo <= x.e_sim <= hi:
+            s, p, c = np.r_[s, t.v_seeds], np.r_[p, t.v_pairs], np.r_[c, True]
+            b = np.r_[b, math.log1p(max(t.v_pubmed, 0.0)) if tb else 0.0]
+        keep = s >= min_seeds
+        s, p, c, b = s[keep], p[keep], c[keep], b[keep]
+        if world == "c2" and c.any():
+            continue
+        row = {"molecule_id": mid, "set": x.set, "fold": int(x.fold), "n": int(len(s)), "s1": 0, "s2": 0,
+               "rr": 0.0, "top1": 0.0, "top5": 0.0}
+        if len(s):
+            o = np.lexsort((-b, -p, -s))
+            key = list(zip(s[o], p[o], b[o]))
+            co = c[o]
+            row.update(s1=int(s[o][0]), s2=int(s[o][1]) if len(s) > 1 else 0)
+            if co.any():
+                kk = key[int(np.flatnonzero(co)[0])]
+                above = sum(1 for z in key if z > kk)
+                same = [i for i, z in enumerate(key) if z == kk]
+                rr, t1, t5 = _exp_rr(above, len(same), int(co[same].sum()))
+                row.update(rr=rr, top1=t1, top5=t5)
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def features(s1: np.ndarray, s2: np.ndarray) -> np.ndarray:
+    """Model features of the top row: log s1, min(s1 - s2, 8), log(s1 / max(s2, 1))."""
+    s1 = np.asarray(s1, np.float64)
+    s2 = np.asarray(s2, np.float64)
+    return np.column_stack([np.log(s1), np.minimum(s1 - s2, 8.0), np.log(s1 / np.maximum(s2, 1.0))])
+
+
+def _fit(X: np.ndarray, y: np.ndarray, w: np.ndarray):
+    from sklearn.linear_model import LogisticRegression
+
+    lr = LogisticRegression(C=10.0, max_iter=2000)
+    ww = w / w.mean()
+    lr.fit(np.r_[X, X], np.r_[np.ones(len(y)), np.zeros(len(y))], sample_weight=np.r_[ww * y, ww * (1 - y)])
+    return lr
+
+
+SCENARIOS = {   # fork side in the public weak group (q: fork rank-1 precision; r2: truth at rank 2)
+    "central": dict(n_w=50, q=0.30, a3=0.02, r2=0.08, r3=0.04, transfer=1.0),
+    "pessimistic": dict(n_w=40, q=0.30, a3=0.05, r2=0.08, r3=0.04, transfer=0.5),
+    "failure": dict(n_w=50, q=0.30, a3=0.02, r2=0.08, r3=0.04, transfer=0.0),
+}
+N_PUB = 124
+
+
+def board_gain(A: pd.DataFrame, p: np.ndarray, sc: dict, mode: str, t1: float, t2: float | None = None
+               ) -> dict:
+    """Expected public-board gain of a rule. Per weak molecule (weights ``w``, C3h = class 3,
+    C2-NP = class 2), c = transfer x P(our top row correct): rank2 gains c(1-a3)/2 and loses
+    (1-c)(r2/6 + r3/12) (the fork's rank-2/3 answers move down); rank3 gains c(1-a3)/3, loses
+    (1-c) r3/12; replace gains c(1-a3) and loses (1-c)(a_k/2 + r2/6), a_k the fork's rank-1
+    precision on the class (a2 solved from q = 0.6 a3 + 0.4 a2). Board = mean x n_w / 124."""
+    a3 = sc["a3"]
+    a2 = (sc["q"] - 0.6 * a3) / 0.4
+    c3 = (A["cell"] == "C3h").to_numpy()
+    c = A["top1"].to_numpy() * sc["transfer"]
+    w = A["w"].to_numpy() / A["w"].sum()
+    g2 = c * (1 - a3) / 2 - (1 - c) * (sc["r2"] / 6 + sc["r3"] / 12)
+    if mode == "rank2":
+        trig, g = p >= t1, g2
+    elif mode == "rank3":
+        trig, g = p >= t1, c * (1 - a3) / 3 - (1 - c) * sc["r3"] / 12
+    else:
+        rp = p >= max(0.5, t1)
+        r2 = ~rp & (p >= t2) if t2 is not None else np.zeros(len(p), bool)
+        trig = rp | r2
+        g = np.where(rp, c * (1 - a3) - (1 - c) * (np.where(c3, a3, a2) / 2 + sc["r2"] / 6), g2)
+    share = float(np.sum(w * trig))
+    return {"gain": float(np.sum(w * trig * g)) * sc["n_w"] / N_PUB, "share": share,
+            "precision": float(np.sum(w * trig * A["top1"].to_numpy()) / share) if share else 0.0}
+
+
+def calibrate(a: argparse.Namespace) -> int:
+    from casmi.config import Config
+
+    log = _log()
+    t0 = time.time()
+    cfg = Config()
+    CALIB_DIR.mkdir(parents=True, exist_ok=True)
+    m, masked = c3h_frame()
+    truth = truth_rows(m, masked)
+    log.info("C3h molecules %d; effective n_seeds >= 1 / 2 / 3: %.4f / %.4f / %.4f", len(m),
+             (truth.v_seeds >= 1).mean(), (truth.v_seeds >= 2).mean(), (truth.v_seeds >= 3).mean())
+    prods = masked_products(m, masked, a.n_jobs)
+    W, m = windows(m, masked, prods, truth, int(cfg.seed))
+    out: dict = {"built_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "git": _git_commit(),
+                 "n_c3h": len(m), "reach": {f"n_seeds>={k}": round(float((truth.v_seeds >= k).mean()), 4)
+                                            for k in (1, 2, 3)},
+                 "masked_seeds_median": float(np.median([len(v) for v in masked.values()])),
+                 "window_rows_median": {}, "grid": []}
+    for lo, hi in ((-10.0, 10.0), (-4.0, 8.0), (-3.0, 6.0)):
+        sel = W[(W.ppm >= lo) & (W.ppm <= hi)]
+        out["window_rows_median"][f"[{lo:g},{hi:g}] n_seeds>=2 full"] = float(
+            sel.groupby("molecule_id").size().reindex(m.molecule_id, fill_value=0).median())
+        for tb in (False, True):
+            e = evaluate(W, m, truth, "c3h", lo, hi, tb=tb)
+            out["grid"].append({"window": [lo, hi], "tiebreak_pubmed": tb, "top1": round(e.top1.mean(), 4),
+                                "top5": round(e.top5.mean(), 4), "mrr": round(e.rr.mean(), 4)})
+            log.info("C3h %s", out["grid"][-1])
+    unm = W.assign(n_seeds_c3h=W.n_seeds, n_pairs_c3h=W.n_pairs)
+    e = evaluate(unm, m, truth, "c3h", -10.0, 10.0, tb=False)
+    out["unmasked_competitors_10ppm_no_tb"] = {"top1": round(e.top1.mean(), 4), "top5": round(e.top5.mean(), 4),
+                                               "mrr": round(e.rr.mean(), 4)}
+    lo, hi = DEFAULT_CFG["VA_WIN_PPM"]
+    c3 = evaluate(W, m, truth, "c3h", lo, hi).assign(cell="C3h")
+    c2 = evaluate(W, m, truth, "c2", lo, hi).assign(cell="C2-NP", top1=0.0, rr=0.0, top5=0.0)
+    c3["w"] = 0.6 / len(c3)
+    c2["w"] = 0.4 / len(c2)
+    A = pd.concat([c3, c2], ignore_index=True)
+    A = A[A.n > 0].reset_index(drop=True)
+    out["calibration_mix"] = {"C3h": len(c3), "C2-NP": len(c2), "weight_with_candidates": round(float(A.w.sum()), 4)}
+    X = features(A.s1, A.s2)
+    y, w = A.top1.to_numpy(), A.w.to_numpy()
+    oof = np.zeros(len(A))
+    for f in sorted(A.fold.unique()):
+        tr = (A.fold != f).to_numpy()
+        oof[~tr] = _fit(X[tr], y[tr], w[tr]).predict_proba(X[~tr])[:, 1]
+    lr = _fit(X, y, w)
+    model = {"features": list(FEATURES), "intercept": float(lr.intercept_[0]),
+             "coef": [float(v) for v in lr.coef_[0]]}
+    out["model"] = model
+    bins = [0, .05, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1.0001]
+    A["p_oof"] = oof
+    A["bin"] = pd.cut(A.p_oof, bins, right=False).astype(str)
+    out["oof_calibration"] = [{"bin": b, "w_share": round(float(g.w.sum() / A.w.sum()), 4), "n": int(len(g)),
+                               "mean_p": round(float(np.average(g.p_oof, weights=g.w)), 3),
+                               "observed": round(float(np.average(g.top1, weights=g.w)), 3)}
+                              for b, g in A.groupby("bin", sort=False)]
+    A["s1b"] = A.s1.clip(upper=8)
+    A["db"] = (A.s1 - A.s2).clip(upper=4)
+    out["precision_by_s1_and_margin"] = [
+        {"s1": int(s1), "margin": int(d), "n_c3h": int((g.cell == "C3h").sum()), "n_c2": int((g.cell == "C2-NP").sum()),
+         "w_share": round(float(g.w.sum() / A.w.sum()), 4), "p_top1": round(float(np.average(g.top1, weights=g.w)), 3)}
+        for (s1, d), g in A.groupby(["s1b", "db"])]
+    out["precision_by_margin"] = [
+        {"margin": int(d), "n_c3h": int((g.cell == "C3h").sum()), "n_c2": int((g.cell == "C2-NP").sum()),
+         "w_share": round(float(g.w.sum() / A.w.sum()), 4), "p_top1": round(float(np.average(g.top1, weights=g.w)), 3)}
+        for d, g in A.groupby("db")]
+    rules = []
+    for mode, ts in (("rank2", (0.05, 0.1, 0.2, 0.3, 0.5, 0.7)), ("rank3", (0.05, 0.1, 0.2, 0.3, 0.5)),
+                     ("replace", (0.5, 0.6, 0.7, 0.8))):
+        for t in ts:
+            for t2 in ((None,) if mode != "replace" else (None, 0.2)):
+                r = {"mode": mode, "t": t, "t2": t2}
+                for name, sc in SCENARIOS.items():
+                    g = board_gain(A, oof, sc, mode, t, t2)
+                    r[f"gain_{name}"] = round(g["gain"], 4)
+                    r["share_triggered"], r["val_precision"] = round(g["share"], 4), round(g["precision"], 3)
+                rules.append(r)
+    out["rules"] = rules
+    out["scenarios"] = SCENARIOS
+    out["seconds"] = round(time.time() - t0, 1)
+    (CALIB_DIR / "calib.json").write_text(json.dumps(out, indent=1) + "\n")
+    A.drop(columns=["bin"]).to_parquet(CALIB_DIR / "calib_rows.parquet", index=False)
+    log.info("model %s", model)
+    for r in rules:
+        log.info("rule %s", r)
+    log.info("wrote %s in %.0f s", CALIB_DIR / "calib.json", time.time() - t0)
+    return 0
+
+
+# ======================================================================================
+# 2. the appended cell
+# ======================================================================================
+
+VA_CELL = r'''
+# ===== Ours (VA insert): class-3 family completion in the weak group (runs last, fail closed) =====
+# Weak group = the fork's STRAT 'weak' stratum (positive only, library max < 0.825, no ExtLib rank-1 change).
+# Candidates: our compact virtual-analog tier (dataset casmi-db-va-compact, one-edit products of >= 2 known seeds),
+# window VA_WIN_PPM around the neutral mass, ranked by n_seeds, n_pairs, log1p(seed PubMed count), ik14.
+# p = P(top row correct) from its n_seeds s1 and the runner-up's s2 (logistic, fitted on held-out natural products).
+# Any exception, a budget overrun or a failed check keeps the fork's submission.csv.
+import os as _va_os, json as _va_json, time as _va_time, math as _va_math, traceback as _va_tb
+_VA_T0 = _va_time.time()
+_VA_WORK = _va_os.environ.get('VA_WORK_DIR', '/kaggle/working')
+_VA_INPUT = _va_os.environ.get('VA_INPUT_DIR', '/kaggle/input')
+VA_STATE = {'status': 'not started'}
+
+
+class _VABudget(Exception):
+    pass
+
+
+def _va_check_time():
+    if _va_time.time() - _VA_T0 > float(VA_BUDGET_S):
+        raise _VABudget(f'budget {VA_BUDGET_S} s exceeded')
+
+
+def _va_is_rerun():
+    return bool(_va_os.getenv('KAGGLE_IS_COMPETITION_RERUN')) or bool(globals().get('IS_RERUN', False))
+
+
+def _va_comp():
+    comp = globals().get('COMP')
+    if comp is not None and _va_os.path.isfile(_va_os.path.join(str(comp), 'test.parquet')):
+        return str(comp)
+    for dp, dn, fn in _va_os.walk(_VA_INPUT):
+        if 'test.parquet' in fn and 'sample_submission.csv' in fn:
+            return dp
+        if dp[len(_VA_INPUT):].count(_va_os.sep) >= 3:
+            dn[:] = []
+    raise FileNotFoundError('competition data not found')
+
+
+def _va_find_dataset():
+    want = str(VA_DATASET).lower()
+    hits = []
+    for dp, dn, fn in _va_os.walk(_VA_INPUT):
+        depth = dp[len(_VA_INPUT):].count(_va_os.sep)
+        if _va_os.path.basename(dp).lower() == want and any(f.startswith('mass_') for f in fn):
+            hits.append(dp)
+        if depth >= 4:
+            dn[:] = []
+        dn.sort()
+    if not hits:
+        raise FileNotFoundError(f'dataset {VA_DATASET} not attached')
+    return sorted(hits, key=lambda p: (len(p), p))[0]
+
+
+def _va_weak(work, sub_path, comp, lib_tau=0.825):
+    """The fork's _weak_group, on the submission file STRAT classified."""
+    import pandas as pd
+    ev, pre, pu, bv = (_va_os.path.join(work, n) for n in ('frozen_candidate_evidence.parquet', 'submission_pre_apex_extlib.csv',
+                                                           'submission_pre_uniq.csv', 'submission_before_vt.csv'))
+    sub = pd.read_csv(sub_path, dtype=str, keep_default_na=False)
+    test = pd.read_parquet(_va_os.path.join(comp, 'test.parquet'), columns=['molecule_id', 'ionization_mode'])
+    lm = pd.read_parquet(ev, columns=['molecule_id', 'library_max']).groupby('molecule_id').library_max.max().to_dict() \
+        if _va_os.path.exists(ev) else {}
+    rd = lambda p: dict(pd.read_csv(p, dtype=str, keep_default_na=False).iloc[:, :2].values) if _va_os.path.exists(p) else {}
+    pr, cur, ref = rd(pre), rd(pu), rd(bv)
+    po = test.assign(p=test.ionization_mode.astype(str).str.lower().str.startswith('pos')).groupby('molecule_id').p.all().to_dict()
+    r1 = lambda s: s.split(';')[0]
+    weak = set()
+    for m, x in zip(sub.molecule_id, sub.smiles):
+        x0 = ref.get(m, x)
+        if not lm.get(m, 0.0) >= lib_tau and r1(pr.get(m, x0)) == r1(cur.get(m, x0)) and bool(po.get(m, False)):
+            weak.add(str(m))
+    return weak, bool(lm), bool(pr)
+
+
+def _va_neutral(comp):
+    """molecule_id -> median neutral mass over its spectra (ten test adducts; others skipped)."""
+    import numpy as np
+    import pandas as pd
+    t = pd.read_parquet(_va_os.path.join(comp, 'test.parquet'), columns=['molecule_id', 'adduct', 'precursor_mz'])
+    a = t.adduct.astype(str).map(lambda s: _VA_ADDUCTS.get(s))
+    ok = a.notna().to_numpy()
+    t = t[ok]
+    mult = np.array([v[0] for v in a[ok]], float)
+    shift = np.array([v[1] for v in a[ok]], float)
+    chg = np.array([abs(v[2]) for v in a[ok]], float)
+    t = t.assign(M=(t.precursor_mz.to_numpy(float) * chg - shift) / mult)
+    return {str(k): float(v) for k, v in t.groupby('molecule_id').M.median().items()}
+
+
+class _VATier:
+    def __init__(self, d):
+        import pandas as pd
+        self.d = d
+        self.files = {}
+        for f in sorted(_va_os.listdir(d)):
+            if f.startswith('mass_') and f.endswith('.parquet'):
+                self.files[int(f[5:9])] = _va_os.path.join(d, f)
+        self.cache = {}
+        sp = _va_os.path.join(d, 'seeds.parquet')
+        self.pub = None
+        if _va_os.path.isfile(sp):
+            import numpy as np
+            s = pd.read_parquet(sp, columns=['seed_id', 'pubmed_count'])
+            sid = s.seed_id.to_numpy(np.int64)
+            arr = np.zeros(int(sid.max()) + 1 if len(sid) else 0, np.float64)
+            arr[sid] = np.maximum(s.pubmed_count.to_numpy(np.float64), 0.0)
+            self.pub = arr
+
+    def shard(self, b):
+        import pandas as pd
+        if b not in self.cache:
+            p = self.files.get(b)
+            self.cache[b] = (pd.read_parquet(p, columns=['ik14', 'smiles', 'mono_mass', 'seed_id', 'n_seeds', 'n_pairs'])
+                             if p else None)
+        return self.cache[b]
+
+    def window(self, lo, hi):
+        import numpy as np
+        import pandas as pd
+        parts = []
+        for b in range(int(lo // 10) * 10, int(hi // 10) * 10 + 10, 10):
+            df = self.shard(b)
+            if df is None or not len(df):
+                continue
+            mm = df.mono_mass.to_numpy()
+            i0, i1 = int(np.searchsorted(mm, lo, 'left')), int(np.searchsorted(mm, hi, 'right'))
+            if i1 > i0:
+                parts.append(df.iloc[i0:i1])
+        return pd.concat(parts, ignore_index=True) if parts else None
+
+
+def _va_rank(tier, M):
+    """Window rows best first and p of the top row, or (None, 0.0)."""
+    import numpy as np
+    lo_ppm, hi_ppm = VA_WIN_PPM
+    w = tier.window(M / (1 + hi_ppm * 1e-6), M / (1 + lo_ppm * 1e-6))
+    if w is None:
+        return None, 0.0
+    w = w[w.n_seeds >= int(VA_MIN_SEEDS)]
+    w = w[w.smiles.astype(str).map(lambda s: bool(s) and ';' not in s and ',' not in s)]
+    if not len(w):
+        return None, 0.0
+    sid = w.seed_id.to_numpy(np.int64)
+    pub = tier.pub[np.clip(sid, 0, len(tier.pub) - 1)] if tier.pub is not None and len(tier.pub) else np.zeros(len(w))
+    w = w.assign(tb=np.log1p(pub), _ik=w.ik14.astype(str))
+    w = w.sort_values(['n_seeds', 'n_pairs', 'tb', '_ik'], ascending=[False, False, False, True], kind='mergesort')
+    s1 = float(w.n_seeds.iloc[0])
+    s2 = float(w.n_seeds.iloc[1]) if len(w) > 1 else 0.0
+    x = [_va_math.log(s1), min(s1 - s2, 8.0), _va_math.log(s1 / max(s2, 1.0))]
+    z = VA_MODEL['intercept'] + sum(c * v for c, v in zip(VA_MODEL['coef'], x))
+    return w, 1.0 / (1.0 + _va_math.exp(-max(-50.0, min(50.0, z))))
+
+
+_va_key_cache = {}
+
+
+def _va_ik14(smi):
+    if smi not in _va_key_cache:
+        k = None
+        try:
+            from rdkit import Chem, RDLogger
+            RDLogger.DisableLog('rdApp.*')
+            mol = Chem.MolFromSmiles(smi)
+            k = Chem.MolToInchiKey(mol)[:14] if mol is not None else None
+        except Exception:
+            k = None
+        _va_key_cache[smi] = k or ('smiles', smi)
+    return _va_key_cache[smi]
+
+
+def _va_place(lst, smi, ik, pos):
+    """Our structure at rank pos (1-based), the fork's entries in order around it, one per ik14, 25 kept."""
+    keys = [_va_ik14(s) for s in lst]
+    if ik in keys[:pos - 1]:
+        return list(lst), 'already_above'
+    rest = [s for s, k in zip(lst, keys) if k != ik]
+    out = rest[:pos - 1] + [smi] + rest[pos - 1:]
+    return out[:25], ('moved' if ik in keys else 'inserted')
+
+
+def _va_run():
+    import numpy as np
+    import pandas as pd
+    st = VA_STATE
+    if not VA_ON:
+        st['status'] = 'disabled'
+        return
+    t_sess = float(globals().get('NB_T0', _VA_T0))
+    if _va_time.time() - t_sess > float(VA_SESSION_END_S):
+        st['status'] = 'skipped: session time'
+        return
+    rerun = _va_is_rerun()
+    exercise = bool(VA_COMMIT_EXERCISE) and not rerun
+    work, comp = _VA_WORK, _va_comp()
+    sub_path = _va_os.path.join(work, 'submission.csv')
+    before = open(sub_path, 'rb').read()
+    sub = pd.read_csv(sub_path, dtype=str, keep_default_na=False)
+    strat_sub = _va_os.path.join(work, 'submission_pre_strat.csv')
+    weak, have_ev, have_ext = _va_weak(work, strat_sub if _va_os.path.isfile(strat_sub) else sub_path, comp)
+    st.update(rerun=rerun, exercise=exercise, molecules=len(sub), weak=len(weak), evidence=have_ev, extlib_file=have_ext,
+              weak_source='submission_pre_strat.csv' if _va_os.path.isfile(strat_sub) else 'submission.csv')
+    fwg = globals().get('_weak_group')
+    if callable(fwg):
+        try:
+            fw = fwg(work)
+            st['fork_weak_group'] = {'n': len(fw), 'same_as_ours': set(map(str, fw)) == weak}
+        except Exception as exc:
+            st['fork_weak_group'] = repr(exc)[:200]
+    ids = [str(m) for m in sub.molecule_id]
+    lists = {m: [t for t in x.split(';') if t] for m, x in zip(ids, sub.smiles)}
+    elig = [m for m in ids if lists[m] and (m in weak or exercise)]
+    st['eligible'] = len(elig)
+    if not elig:
+        st['status'] = 'no eligible molecule: fork submission kept'
+        return
+    mass = _va_neutral(comp)
+    tier = _VATier(_va_find_dataset())
+    st['tier_shards'] = len(tier.files)
+    mode = str(VA_MODE)
+    assert mode in ('rank2', 'rank3', 'replace'), mode
+    t_ins = 0.0 if exercise else float(VA_T)
+    t_rep = 0.0 if exercise else max(0.5, float(VA_T1))
+    t_fb = (0.0 if exercise else float(VA_T2)) if VA_T2 is not None else None
+    new, acts, dec, ps = dict(lists), {}, [], []
+    replaced = set()
+    for m in elig:
+        _va_check_time()
+        M = mass.get(m)
+        if M is None or not np.isfinite(M):
+            acts['no_mass'] = acts.get('no_mass', 0) + 1
+            continue
+        w, p = _va_rank(tier, M)
+        if w is None:
+            acts['no_candidate'] = acts.get('no_candidate', 0) + 1
+            continue
+        ps.append(p)
+        smi, ik = str(w.smiles.iloc[0]), _va_ik14(str(w.smiles.iloc[0]))
+        s1, s2 = int(w.n_seeds.iloc[0]), int(w.n_seeds.iloc[1]) if len(w) > 1 else 0
+        L = lists[m]
+        if ik == _va_ik14(L[0]):
+            act = 'agree'
+        elif mode == 'replace' and p >= t_rep:
+            out, how = _va_place(L, smi, ik, 1)
+            new[m], act = out, 'replace_' + how
+            replaced.add(m)
+        elif (mode == 'rank2' and p >= t_ins) or (mode == 'replace' and t_fb is not None and p >= t_fb):
+            out, how = _va_place(L, smi, ik, 2)
+            new[m], act = out, 'rank2_' + how
+        elif mode == 'rank3' and p >= t_ins:
+            out, how = _va_place(L, smi, ik, 3)
+            new[m], act = out, 'rank3_' + how
+        else:
+            act = 'below_threshold'
+        acts[act] = acts.get(act, 0) + 1
+        dec.append({'molecule_id': m, 'mass': round(M, 5), 'n_window': int(len(w)), 's1': s1, 's2': s2,
+                    'p': round(p, 4), 'action': act, 'ik14': ik if isinstance(ik, str) else None})
+    _va_check_time()
+    st['actions'] = acts
+    st['p_quantiles'] = [round(float(v), 4) for v in np.quantile(ps, [0.1, 0.5, 0.9, 1.0])] if ps else None
+    changed = [m for m in ids if new[m] != lists[m]]
+    st['changed'] = len(changed)
+    st['inserted_n_seeds'] = sorted((d['s1'] for d in dec if d['molecule_id'] in set(changed)), reverse=True)
+    # checks: same ids and order, 1..25 entries, no empty / separator-bearing entry, rank 1 kept unless replaced
+    res = pd.DataFrame({'molecule_id': sub.molecule_id, 'smiles': [';'.join(new[m]) for m in ids]})
+    assert len(res) == len(sub) and list(res.molecule_id) == list(sub.molecule_id), 'ids / order'
+    for m in ids:
+        L = new[m]
+        assert 1 <= len(L) <= 25 or not lists[m], f'list length {m}'
+        assert all(s and ';' not in s and ',' not in s for s in L), f'bad entry {m}'
+        if m not in replaced and lists[m]:
+            assert L[0] == lists[m][0], f'rank 1 changed {m}'
+    st['rank1_changed'] = sum(1 for m in ids if lists[m] and new[m][0] != lists[m][0])
+    assert open(sub_path, 'rb').read() == before, 'submission.csv changed while the cell ran'
+    with open(_va_os.path.join(work, 'va_insert_decisions.json'), 'w') as fh:
+        _va_json.dump(dec, fh)
+    if not changed:
+        st['status'] = 'no list changed: fork submission kept'
+        return
+    _va_check_time()
+    tmp = sub_path + '.va_tmp'
+    res.to_csv(tmp, index=False)
+    chk = pd.read_csv(tmp, dtype=str, keep_default_na=False)
+    assert list(chk.molecule_id) == list(sub.molecule_id) and list(chk.smiles) == list(res.smiles), 'staged file differs'
+    with open(_va_os.path.join(work, 'submission_pre_va.csv'), 'wb') as fh:
+        fh.write(before)
+    _va_os.replace(tmp, sub_path)
+    st['status'] = 'applied'
+
+
+try:
+    _va_run()
+except Exception as _va_exc:
+    VA_STATE['status'] = 'failed: fork submission kept'
+    VA_STATE['error'] = _va_tb.format_exc()[-2000:]
+    _va_tb.print_exc()
+    try:
+        _va_t = _va_os.path.join(_VA_WORK, 'submission.csv.va_tmp')
+        if _va_os.path.exists(_va_t):
+            _va_os.remove(_va_t)
+    except Exception:
+        pass
+VA_STATE['seconds'] = round(_va_time.time() - _VA_T0, 1)
+VA_STATE['config'] = {'mode': VA_MODE, 't': VA_T, 't1': VA_T1, 't2': VA_T2, 'win_ppm': list(VA_WIN_PPM), 'min_seeds': VA_MIN_SEEDS}
+try:
+    with open(_va_os.path.join(_VA_WORK, 'va_insert_report.json'), 'w') as _va_fh:
+        _va_json.dump(VA_STATE, _va_fh, indent=1, default=str)
+except Exception:
+    _va_tb.print_exc()
+print('[va-insert]', _va_json.dumps({k: VA_STATE.get(k) for k in ('status', 'rerun', 'exercise', 'molecules', 'weak',
+      'fork_weak_group', 'eligible', 'actions', 'changed', 'rank1_changed', 'inserted_n_seeds', 'p_quantiles', 'seconds')},
+      default=str), flush=True)
+'''
+
+
+def _adduct_table() -> dict[str, tuple[int, float, int]]:
+    from casmi.adducts import TEST_ADDUCTS
+
+    return {k: (int(v.multiplier), float(v.shift), int(v.charge)) for k, v in TEST_ADDUCTS.items()}
+
+
+def cell_source(cfg: dict, model: dict) -> str:
+    """The appended cell: settings header (generated) + ``VA_CELL``."""
+    head = [
+        "# ===== Ours (VA insert): settings (generated by scripts/make_va_insert.py; edit here only) =====",
+        f"# git {_git_commit()}; model fitted by 'make_va_insert.py calibrate' (features {', '.join(model['features'])})",
+    ]
+    for k, v in cfg.items():
+        head.append(f"{k} = {v!r}")
+    head.append(f"VA_MODEL = {pprint.pformat(model, sort_dicts=False, width=110)}")
+    head.append(f"_VA_ADDUCTS = {pprint.pformat(_adduct_table(), sort_dicts=False, width=110)}")
+    return "\n".join(head) + "\n" + VA_CELL.strip("\n") + "\n"
+
+
+def load_model() -> dict:
+    p = CALIB_DIR / "calib.json"
+    if not p.is_file():
+        kc.die(f"{p} missing: run 'python scripts/make_va_insert.py calibrate' first")
+    return json.loads(p.read_text())["model"]
+
+
+# ======================================================================================
+# 3. notebook, Kaggle
+# ======================================================================================
+
+def fork_notebook(refresh: bool = False) -> tuple[dict, dict]:
+    """Our fork's source and metadata (pulled once, cached under dist/kaggle/va_insert/)."""
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    nb_p, meta_p = OUT_DIR / "fork.ipynb", OUT_DIR / "fork.meta.json"
+    if refresh or not nb_p.is_file() or not meta_p.is_file():
+        d = kc.get_v1("kernels/pull", {"userName": FORK_OWNER, "kernelSlug": FORK_SLUG})
+        nb_p.write_text(json.dumps(json.loads(d["blob"]["source"]), indent=1, ensure_ascii=False) + "\n",
+                        encoding="utf-8")
+        meta_p.write_text(json.dumps(d["metadata"], indent=1) + "\n")
+    nb = json.loads(nb_p.read_text(encoding="utf-8"))
+    meta = json.loads(meta_p.read_text())
+    h = code_sha(nb)
+    if not h.startswith(FORK_CODE_SHA):
+        kc.die(f"fork code sha256 {h[:16]} != expected {FORK_CODE_SHA} (fork changed?)")
+    return nb, meta
+
+
+def _cfg(a: argparse.Namespace) -> dict:
+    cfg = dict(DEFAULT_CFG)
+    for k, v in (("VA_MODE", a.mode), ("VA_T", a.t), ("VA_T1", a.t1), ("VA_T2", a.t2)):
+        if v is not None:
+            cfg[k] = v
+    if a.win:
+        lo, hi = (float(x) for x in a.win.split(","))
+        cfg["VA_WIN_PPM"] = (lo, hi)
+    if a.no_exercise:
+        cfg["VA_COMMIT_EXERCISE"] = False
+    return cfg
+
+
+def build(cfg: dict, model: dict) -> dict:
+    nb, _ = fork_notebook()
+    out = json.loads(json.dumps(nb))
+    for c in out["cells"]:
+        if c["cell_type"] == "code":
+            c["outputs"], c["execution_count"] = [], None
+        c["source"] = _src(c)
+    cell = _code(cell_source(cfg, model))
+    cell["id"] = "va-insert"
+    out["cells"].append(cell)
+    for i, c in enumerate(out["cells"]):
+        c.setdefault("metadata", {})
+        c["id"] = c.get("id") or f"c{i:02d}"
+    out.setdefault("metadata", {})["va_insert"] = {
+        "fork": f"{FORK_OWNER}/{FORK_SLUG}", "fork_code_sha256": code_sha(nb), "fork_cells": len(nb["cells"]),
+        "appended": 1, "edited_fork_cells": [], "git": _git_commit()}
+    assert code_sha({"cells": out["cells"][:len(nb["cells"])]}) == code_sha(nb)
+    assert [_src(c) for c in out["cells"][:len(nb["cells"])]] == [_src(c) for c in nb["cells"]]
+    return out
+
+
+def write(a: argparse.Namespace) -> tuple[Path, dict]:
+    cfg = _cfg(a)
+    nb = build(cfg, load_model())
+    src = _src(nb["cells"][-1])
+    for bad in ("/home/", "/root/"):
+        if bad in src:
+            kc.die(f"appended cell would contain a local path ({bad})")
+    if "—" in src:
+        kc.die("appended cell contains an em-dash")
+    compile(src, "va_insert_cell", "exec")
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    path = OUT_DIR / f"{SLUG}.ipynb"
+    path.write_text(json.dumps(nb, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    kc.say(f"wrote {path.relative_to(ROOT)}: {len(nb['cells'])} cells (fork unchanged + 1), config {cfg}")
+    return path, cfg
+
+
+def push(a: argparse.Namespace) -> int:
+    own = kc.owner(a.owner)
+    path, cfg = write(a)
+    nb = json.loads(path.read_text(encoding="utf-8"))
+    _, meta = fork_notebook()
+    if kc.dataset_status(own, VA_DATASET) != "READY":
+        kc.die(f"dataset {own}/{VA_DATASET} is not READY")
+    datasets = list(meta["datasetDataSources"])
+    if f"{own}/{VA_DATASET}" not in datasets:
+        datasets.append(f"{own}/{VA_DATASET}")
+    body = {"slug": f"{own}/{SLUG}", "newTitle": TITLE, "text": json.dumps(nb), "language": "python",
+            "kernelType": "notebook", "isPrivate": True, "enableGpu": True, "enableTpu": False,
+            "enableInternet": False, "datasetDataSources": datasets,
+            "competitionDataSources": list(meta["competitionDataSources"]),
+            "kernelDataSources": list(meta["kernelDataSources"]), "modelDataSources": [],
+            "categoryIds": [], "machineShape": meta.get("machineShape") or "NvidiaTeslaT4"}
+    if meta.get("dockerImage"):
+        body["dockerImage"] = meta["dockerImage"]
+    t_try = time.time()
+    while True:
+        d = kc.rpc("kernels.KernelsApiService", "SaveKernel", body, timeout=300)
+        problems = {k: d.get(k) for k in ("error", "invalidTags", "invalidDatasetSources",
+                                           "invalidCompetitionSources", "invalidKernelSources") if d.get(k)}
+        busy = "session count" in str(problems.get("error", "")).lower()
+        if busy and time.time() - t_try < a.retry_gpu_s:
+            kc.say(f"  {problems['error']} - retry in {a.retry_every_s:.0f} s ({time.time() - t_try:.0f} s waited)")
+            time.sleep(a.retry_every_s)
+            continue
+        break
+    if problems:
+        kc.die(f"SaveKernel: {problems}")
+    ver = d.get("versionNumber")
+    kc.say(f"pushed {d.get('ref')} version {ver} {d.get('url', '')}")
+    kc.say(f"  {len(datasets)} datasets, kernel sources {meta['kernelDataSources']}, GPU {body['machineShape']}, "
+           f"docker {'pinned to the fork' if 'dockerImage' in body else 'default'}")
+    try:
+        pm = kc.get_v1("kernels/pull", {"userName": own, "kernelSlug": SLUG})["metadata"]
+        kc.say(f"  kernel metadata: docker {pm.get('dockerImage')}, private {pm.get('isPrivate')}, "
+               f"internet {pm.get('enableInternet')}, machine {pm.get('machineShape')}")
+    except kc.KaggleError as exc:
+        kc.say(f"  (metadata check failed: {exc})")
+    if not a.wait:
+        return 0
+    t0 = time.time()
+    st = kc.wait_kernel(own, SLUG, timeout_s=a.timeout, poll_s=60)
+    kc.say(f"kernel {own}/{SLUG} v{ver}: {st} after {time.time() - t0:.0f} s")
+    if a.fetch:
+        fetch(own, f"v{ver}")
+    return 0 if st == "COMPLETE" else 1
+
+
+def fetch(own: str, tag: str) -> Path:
+    import re
+
+    import requests
+
+    dest = ROOT / "dist" / "kaggle" / "output" / f"{SLUG}_{tag}"
+    dest.mkdir(parents=True, exist_ok=True)
+    keep = re.compile(r"^(submission[^/]*\.csv|va_insert_[a-z]+\.json|000-v66ag-proof\.json)$")
+    token, n, log_text = "", 0, None
+    while True:
+        body = {"userName": own, "kernelSlug": SLUG, "pageSize": 200}
+        if token:
+            body["pageToken"] = token
+        d = kc.rpc("kernels.KernelsApiService", "ListKernelSessionOutput", body)
+        if log_text is None:
+            log_text = d.get("log") or ""
+        for f in d.get("files", []) or []:
+            name = f.get("fileName") or ""
+            if not keep.match(name):
+                continue
+            r = requests.get(f["url"], timeout=600)
+            if r.status_code < 400:
+                (dest / name).write_bytes(r.content)
+                n += 1
+        token = d.get("nextPageToken") or ""
+        if not token:
+            break
+    lines = kc.log_text_lines(log_text or "")
+    (dest / f"{SLUG}.log.txt").write_text("\n".join(lines) + "\n")
+    kc.say(f"fetched {n} files and {len(lines)} log lines into {dest.relative_to(ROOT)}")
+    for line in lines:
+        if "[va-insert]" in line or "[strat]" in line:
+            kc.say("  " + line[:1500])
+    sub = dest / "submission.csv"
+    if sub.is_file():
+        df = pd.read_csv(sub, dtype=str, keep_default_na=False)
+        n_g = df["smiles"].map(lambda x: len([t for t in x.split(";") if t]))
+        kc.say(f"submission.csv: {len(df)} rows, {df['molecule_id'].nunique()} ids, guesses {n_g.min()}..{n_g.max()}")
+    return dest
+
+
+def local(a: argparse.Namespace) -> int:
+    """Run the appended cell on a local stand-in of /kaggle/working (VA_WORK_DIR) and /kaggle/input."""
+    cfg = _cfg(a)
+    src = cell_source(cfg, load_model())
+    os.environ["VA_WORK_DIR"] = str(Path(a.work).resolve())
+    os.environ["VA_INPUT_DIR"] = str(Path(a.input).resolve()) if a.input else str(Path(a.work).resolve())
+    g: dict = {"__name__": "__main__", "IS_RERUN": bool(a.rerun), "NB_T0": time.time(), "COMP": Path(a.comp)}
+    exec(compile(src, "va_insert_cell", "exec"), g)  # noqa: S102 - our own generated cell
+    return 0 if str(g["VA_STATE"].get("status", "")).startswith(("applied", "no ")) else 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("cmd", choices=("calibrate", "notebook", "push", "status", "fetch", "local", "pull-fork"))
+    p.add_argument("--owner", default=None)
+    p.add_argument("--n-jobs", type=int, default=3)
+    p.add_argument("--mode", default=None, choices=("rank2", "rank3", "replace"))
+    p.add_argument("--t", type=float, default=None)
+    p.add_argument("--t1", type=float, default=None)
+    p.add_argument("--t2", type=float, default=None)
+    p.add_argument("--win", default=None, help="window lo,hi in ppm of (M_query - M_cand) / M_cand")
+    p.add_argument("--no-exercise", action="store_true", help="commit run: do not force the insert path")
+    p.add_argument("--retry-gpu-s", type=float, default=0.0)
+    p.add_argument("--retry-every-s", type=float, default=300.0)
+    p.add_argument("--wait", action="store_true")
+    p.add_argument("--fetch", action="store_true")
+    p.add_argument("--timeout", type=float, default=9.5 * 3600)
+    p.add_argument("--version-tag", default="latest")
+    p.add_argument("--work", default=None, help="local: stand-in for /kaggle/working")
+    p.add_argument("--input", default=None, help="local: stand-in for /kaggle/input (holds the VA dataset dir)")
+    p.add_argument("--comp", default=None, help="local: directory with test.parquet")
+    p.add_argument("--rerun", action="store_true", help="local: behave as the scoring rerun")
+    a = p.parse_args(argv)
+    if a.cmd == "calibrate":
+        return calibrate(a)
+    if a.cmd == "pull-fork":
+        fork_notebook(refresh=True)
+        return 0
+    if a.cmd == "notebook":
+        write(a)
+        return 0
+    if a.cmd == "push":
+        return push(a)
+    if a.cmd == "status":
+        own = kc.owner(a.owner)
+        st, msg = kc.kernel_status(own, SLUG)
+        kc.say(f"{own}/{SLUG}: {st} {msg}")
+        return 0
+    if a.cmd == "fetch":
+        fetch(kc.owner(a.owner), a.version_tag)
+        return 0
+    if not a.work or not a.comp:
+        kc.die("local needs --work and --comp")
+    return local(a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

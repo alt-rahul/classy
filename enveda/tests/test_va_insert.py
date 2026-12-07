@@ -1,0 +1,115 @@
+"""Offline tests of the VA-insert cell (scripts/make_va_insert.py) on a synthetic /kaggle layout."""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+
+import make_va_insert as mvi  # noqa: E402
+
+PROTON = 1.007276452091
+# p = sigmoid(s1 - s2 - 2): margin 3 -> 0.73, margin 0 -> 0.12
+MODEL = {"features": list(mvi.FEATURES), "intercept": -2.0, "coef": [0.0, 1.0, 0.0]}
+
+
+def _layout(tmp: Path) -> tuple[Path, Path, Path]:
+    work, inp, comp = tmp / "working", tmp / "input", tmp / "input" / "comp"
+    for d in (work, comp, inp / "casmi-db-va-compact"):
+        d.mkdir(parents=True, exist_ok=True)
+    # tier: four rows near 300.10 (n_seeds 5, 2, 2, 2) and one far away
+    va = pd.DataFrame({
+        "ik14": ["AAAAAAAAAAAAAA", "BBBBBBBBBBBBBB", "CCCCCCCCCCCCCC", "DDDDDDDDDDDDDD", "EEEEEEEEEEEEEE"],
+        "smiles": ["OCC(O)c1ccccc1O", "CCCCO", "CCCCCO", "CCCCCCO", "CCCCCCCO"],
+        "formula": ["x"] * 5,
+        "mono_mass": [300.0995, 300.1000, 300.1001, 300.1002, 305.0],
+        "seed_id": np.array([0, 1, 2, 3, 4], np.int32), "rule": np.zeros(5, np.int16),
+        "n_seeds": np.array([5, 2, 2, 2, 9], np.int32), "n_pairs": np.array([6, 2, 2, 2, 9], np.int32)})
+    va.to_parquet(inp / "casmi-db-va-compact" / "mass_0300.parquet", index=False)
+    pd.DataFrame({"seed_id": np.arange(5, dtype=np.int32), "pubmed_count": np.array([1, 2, 3, 4, 5], np.int32)}
+                 ).to_parquet(inp / "casmi-db-va-compact" / "seeds.parquet", index=False)
+    # test: m1 weak (positive, no library), m2 negative, m3 library match
+    M = 300.1
+    pd.DataFrame({"molecule_id": ["m1", "m1", "m2", "m3"], "spectrum_id": ["s1", "s2", "s3", "s4"],
+                  "adduct": ["[M+H]+", "[M+Na]+", "[M-H]-", "[M+H]+"],
+                  "ionization_mode": ["positive", "positive", "negative", "positive"],
+                  "precursor_mz": [M + PROTON, M + 22.989220700091, M - PROTON, M + PROTON]}
+                 ).to_parquet(comp / "test.parquet", index=False)
+    pd.DataFrame({"molecule_id": ["m1", "m2", "m3"], "smiles": ["CCO"] * 3}).to_csv(comp / "sample_submission.csv", index=False)
+    pd.DataFrame({"molecule_id": ["m1", "m2", "m3"], "smiles": ["c1ccccc1;CC;CCC", "CN;CCN", "CO;CCO"]}
+                 ).to_csv(work / "submission.csv", index=False)
+    pd.DataFrame({"molecule_id": ["m1", "m2", "m3"], "library_max": [0.3, 0.2, 0.95]}
+                 ).to_parquet(work / "frozen_candidate_evidence.parquet", index=False)
+    return work, inp, comp
+
+
+def _run(work: Path, inp: Path, comp: Path, monkeypatch, **cfg) -> dict:
+    c = dict(mvi.DEFAULT_CFG, **cfg)
+    monkeypatch.setenv("VA_WORK_DIR", str(work))
+    monkeypatch.setenv("VA_INPUT_DIR", str(inp))
+    monkeypatch.delenv("KAGGLE_IS_COMPETITION_RERUN", raising=False)
+    g = {"__name__": "__main__", "IS_RERUN": True, "COMP": comp}
+    exec(compile(mvi.cell_source(c, MODEL), "va_cell", "exec"), g)  # noqa: S102
+    return g["VA_STATE"]
+
+
+def _lists(work: Path) -> dict[str, list[str]]:
+    df = pd.read_csv(work / "submission.csv", dtype=str, keep_default_na=False)
+    return {m: x.split(";") for m, x in zip(df.molecule_id, df.smiles)}
+
+
+def test_rank2_insert_weak_only(tmp_path, monkeypatch):
+    pytest.importorskip("rdkit")
+    work, inp, comp = _layout(tmp_path)
+    st = _run(work, inp, comp, monkeypatch, VA_T=0.5)
+    assert st["status"] == "applied", st
+    assert st["weak"] == 1 and st["eligible"] == 1 and st["rank1_changed"] == 0
+    L = _lists(work)
+    assert L["m1"] == ["c1ccccc1", "OCC(O)c1ccccc1O", "CC", "CCC"]
+    assert L["m2"] == ["CN", "CCN"] and L["m3"] == ["CO", "CCO"]
+    assert (work / "submission_pre_va.csv").is_file()
+    rep = json.loads((work / "va_insert_report.json").read_text())
+    assert rep["inserted_n_seeds"] == [5]
+    assert not (work / "submission.csv.va_tmp").exists()
+
+
+def test_threshold_and_modes(tmp_path, monkeypatch):
+    pytest.importorskip("rdkit")
+    work, inp, comp = _layout(tmp_path)
+    before = (work / "submission.csv").read_bytes()
+    st = _run(work, inp, comp, monkeypatch, VA_T=0.9)        # p = 0.73 < 0.9: nothing changes
+    assert st["status"].startswith("no list changed") and (work / "submission.csv").read_bytes() == before
+    st = _run(work, inp, comp, monkeypatch, VA_MODE="rank3", VA_T=0.5)
+    assert _lists(work)["m1"] == ["c1ccccc1", "CC", "OCC(O)c1ccccc1O", "CCC"]
+    (work / "submission.csv").write_bytes(before)
+    st = _run(work, inp, comp, monkeypatch, VA_MODE="replace", VA_T1=0.6)
+    assert st["rank1_changed"] == 1
+    assert _lists(work)["m1"] == ["OCC(O)c1ccccc1O", "c1ccccc1", "CC", "CCC"]
+    (work / "submission.csv").write_bytes(before)
+    st = _run(work, inp, comp, monkeypatch, VA_MODE="replace", VA_T1=0.8, VA_T2=0.5)   # below 0.8: rank-2 fallback
+    assert st["rank1_changed"] == 0 and _lists(work)["m1"][1] == "OCC(O)c1ccccc1O"
+
+
+def test_failure_keeps_fork_file(tmp_path, monkeypatch):
+    work, inp, comp = _layout(tmp_path)
+    before = (work / "submission.csv").read_bytes()
+    for f in (inp / "casmi-db-va-compact").iterdir():
+        os.remove(f)
+    st = _run(work, inp, comp, monkeypatch, VA_T=0.0)
+    assert st["status"].startswith("failed") and "not attached" in st["error"]
+    assert (work / "submission.csv").read_bytes() == before
+
+
+def test_cell_has_no_local_paths_or_em_dash():
+    src = mvi.cell_source(dict(mvi.DEFAULT_CFG), MODEL)
+    compile(src, "va_cell", "exec")
+    assert "/home/" not in src and "/root/" not in src and "—" not in src
+    assert "VA_MODE = 'rank2'" in src                       # default: the fork's rank 1 never changes
