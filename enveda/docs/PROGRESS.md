@@ -96,3 +96,26 @@ Rule written before the #5 score (RUNBOOK, "Pending submission decision"): d = b
 2. Fetch running Kaggle outputs: R13 windows (see R13_VA.md "State at pause"), R8 full-panel shard 1 (see EXPERIMENTS.md "R8 state at pause").
 3. Start with step 2 of section 7 (validation fix); spawn Opus agents per package with docs/AGENT_RULES.md; Fable only for the class-3 design question.
 4. Commit WIP often (the stop hook demands a clean tree); push only to `claude/elegant-cannon-rwqfym`.
+
+## 11. Resume on 2026-12-07 (after a 9-day pause)
+
+Board results that landed during the pause:
+- #4 fork of koushikrudra 0.510: **0.510** (reproduced).
+- #6 A2 v5 merge (#4 + R8 top-1 at rank 2 in the weak group): **0.508**, i.e. -0.002 against #4. The weak-group merge of our R8 ranker does not help on the board; that line is stopped.
+
+Board on 2026-12-07 02:00 UTC: leader 0.575 (two teams), rank 10 0.552, rank 40 0.535. alexchilton's log (12-06 21:26) put the gold line (24th) at 0.540 and showed 0.526 at rank 167 of 7,007. The public frontier is jnliang's e160 (0.526 verbatim) and kozykappa's 0.527 (e160 + analog neighbours 12). It is built from the 0.510 stack plus:
+- an analog-structure LightGBM channel (V66AG, 0.517);
+- a formula-consensus overlay;
+- an ICEBERG/GLACIER isomer fusion (0.520-0.522);
+- STRAT: weak queries keep their pre-overlay list (0.524);
+- a six-model isomer fusion (0.526).
+alexchilton's notebook (`casmi26-0-526-what-moved-the-board-79-arms`) logs 230 board submissions with per-change deltas, and is the best public record of what moves the board (most changes +-0.001 to 0.003).
+
+Actions on 12-07:
+1. Forked kozykappa 0.527 unchanged as private `casmi26-kozykappa-0527-fork` (new tool `scripts/fork_public.py`), to submit as our new base.
+2. New measurement (coordinator), the VA tier as "family completion" on C3h (3,250 molecules, truth and Tanimoto >= 0.75 neighbours masked):
+   - effective n_seeds >= 1: 0.590; >= 2: 0.434; >= 3: 0.348;
+   - 10 ppm window of n_seeds >= 2 rows: median 113 (p90 705);
+   - ranking by n_seeds alone: top-1 0.206, top-5 0.259, MRR 0.235 over all 3,250.
+   Caveat: C3h truths are known NPs (dense families); real novel test molecules may sit in sparser families.
+3. One Opus agent is building `casmi26-0527-va-insert`: the 0.527 fork plus a cell that inserts the top family-completion candidate into weak-group lists, with rank 1 kept unless very confident. This is one board probe.
