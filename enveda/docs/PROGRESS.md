@@ -124,3 +124,19 @@ GPU budget note (12-07):
 - Commits of the 0.527 notebook in its default COMMIT_MODE='smoke' take about 4.2 GPU h each; the weekly quota is 30 h, with at most 2 GPU sessions at once.
 - Arms that differ from an already-validated smoke run only in late-cell constants are committed with COMMIT_MODE='fast' (a few minutes). The scoring rerun runs the full pipeline anyway, because IS_RERUN forces it.
 - Board-probe kernels: casmi26-0527-va-insert (rank2, smoke), -r3 (rank3, fast), -c2 (control: methane at rank 2 on exactly the rank2 molecules, fast).
+
+Correction (12-07 03:00): COMMIT_MODE='fast' raises SystemExit in cell 9 of the 0.527 notebook, so the commit ends in ERROR and cannot be submitted. All arms use 'smoke'.
+
+Results and decisions, 12-07 morning:
+- #7 (0.527 fork, unchanged) submitted 03:06 UTC; score pending.
+- E2 joint VA score PASSED offline: C3h top-1 0.207 -> 0.281 (MRR 0.306), C3e 0.413, cross-fitted. Weights in configs/va_score.yaml. It is being packaged into casmi-code for a `casmi26-0527-va-joint` arm.
+- X1 list-wide RRF KILLED offline (scripts/eval_listfuse.py, data/processed/listfuse/offline.json):
+  - on R8 lists (MRR 0.839), rank 1 fixed -0.008, ungated -0.147 (changed-leader precision 0.09);
+  - our scorers' in-list MRR is only 0.45 (encoder) and 0.31 (MetFrag-lite).
+  - Rule of thumb from simulation: ungated k = 10 RRF needs each scorer at in-list MRR 0.55-0.65 (top-1 0.45-0.55, about 0.7x the base) to break even, where it gains about +0.03. With rank 1 fixed it needs 0.4-0.5.
+  - This is the bar for X3 (own forward model).
+- Lesson: the local data/raw/test.parquet is a placeholder (1,213 enveda-180 training spectra, drug-like). The real test exists only during the Kaggle rerun, and the 0.527 output we hold is a 12-molecule smoke run. No local statistic describes the hidden test.
+- Fable research wave 2 launched:
+  - scorer design (docs/FABLE_SCORER_1207.md): SpectraAI +0.020 and "Need luck." +0.034 both come from own forward or candidate scorers trained on timsTOF data;
+  - public-asset harvest (docs/HARVEST_1207.md);
+  - hard-fact window filter for generated candidates (from the forensics agent; docs/TEST_FORENSICS_1207.md).

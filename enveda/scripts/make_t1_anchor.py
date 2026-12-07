@@ -87,7 +87,8 @@ DEFAULT_CFG = {
     "T1_DELTA_PPM": 12.0,          # ... or this many ppm of the heavier molecule, whichever is larger
     "T1_WIN_PPM": (-10.0, 10.0),   # product window on (M_query - M_product) / M_product, ppm
     "T1_SEED_S": 8.0,              # time limit of one anchor structure's enumeration
-    "T1_W": {"fa": 1.0, "fsh": 1.0, "prior": 0.0, "nsrc": 0.0},   # ranking weights (z-scores within the window)
+    "T1_W": {"prior": 1.0, "fa": 0.3, "fsh": 0.3, "nsrc": 0.3},   # ranking weights (z-scores within the window)
+    "T1_NONWEAK_POS": None,        # None: weak queries only; k: non-weak molecules are queries too, product at rank k
     "T1_BUDGET_S": 1200,           # hard time budget of the cell (against the cell start)
     "T1_SESSION_END_S": 8.9 * 3600,  # skip when the session has run longer (Kaggle limit 9 h)
     "T1_COMMIT_EXERCISE": True,    # commit run: smoke molecules as queries too, nothing written to submission.csv
@@ -488,7 +489,6 @@ def _t1_place(lst, smi, ik, pos):
 def _t1_decide(pkg, spec, masses, lists, queries, anchors, lm, exercise=False):
     """Decisions for the queries: [{molecule_id, action, pos, smiles, ik14, ...}] (nothing is written)."""
     edges = _t1_edges(spec, masses, queries, list(anchors))
-    edges = {k: v for k, v in edges.items() if (k[0] in anchors) != (k[1] in anchors) or exercise}
     forced = False
     T1_STATE['edges'] = len(edges)
     T1_STATE['queries_on_edge'] = len({m for k in edges for m in k if m in set(queries)})
@@ -509,8 +509,10 @@ def _t1_decide(pkg, spec, masses, lists, queries, anchors, lm, exercise=False):
             continue
         top = ranked[0]
         strict = any(lm.get(a, 0.0) >= 0.825 for a in top['anchors'])
-        r1 = _t1_r1_fires(ranked, strict)
-        rec.update(action='rank1' if r1 else f'rank{int(T1_POS)}', pos=1 if r1 else int(T1_POS), smiles=top['smiles'],
+        weakq = q not in anchors or exercise
+        r1 = weakq and _t1_r1_fires(ranked, strict)
+        pos = 1 if r1 else (int(T1_POS) if weakq else int(T1_NONWEAK_POS))
+        rec.update(action=f'rank{pos}' + ('' if weakq else '_nonweak'), pos=pos, smiles=top['smiles'],
                    ik14=top['ik14'], anchors=sorted(top['anchors']), cos=round(top['cos'], 4), ppm=round(top['ppm'], 2),
                    fa=round(top['fa'], 4), fsh=round(top['fsh'], 4), score=round(top['score'], 3),
                    gap=round(top['score'] - ranked[1]['score'], 3) if len(ranked) > 1 else None, strict=strict)
@@ -569,7 +571,7 @@ def _t1_run():
     K = max(1, int(T1_ANCHOR_K))
     anchors = {m: [(s, k + 1) for k, s in enumerate(lists[m][:K])] for m in ids if lists[m] and m not in weak}
     queries = [m for m in ids if lists[m] and m in weak]
-    if exercise:
+    if exercise or T1_NONWEAK_POS:
         queries = sorted(set(queries) | set(anchors))
     st.update(anchors=len(anchors), queries=len(queries))
     if not queries or not anchors:
@@ -606,7 +608,7 @@ def _t1_run():
         assert all(s and ';' not in s and ',' not in s for s in L), f'bad entry {m}'
         if m not in rep and lists[m]:
             assert L[0] == lists[m][0], f'rank 1 changed {m}'
-        if not exercise:
+        if not exercise and not T1_NONWEAK_POS:
             assert m in weak or L == lists[m], f'non-weak list changed {m}'
     st['rank1_changed'] = sum(1 for m in ids if lists[m] and new[m][0] != lists[m][0])
     assert open(sub_path, 'rb').read() == before, 'submission.csv changed while the cell ran'
@@ -644,8 +646,8 @@ if not globals().get('T1_LIBRARY_ONLY'):
         except Exception:
             pass
     T1_STATE['seconds'] = round(_t1_time.time() - _T1_T0, 1)
-    T1_STATE['config'] = {'pos': T1_POS, 'r1': T1_R1, 'anchor_k': T1_ANCHOR_K, 'cos': T1_COS, 'win_ppm': list(T1_WIN_PPM),
-                          'w': T1_W}
+    T1_STATE['config'] = {'pos': T1_POS, 'nonweak_pos': T1_NONWEAK_POS, 'r1': T1_R1, 'anchor_k': T1_ANCHOR_K, 'cos': T1_COS,
+                          'win_ppm': list(T1_WIN_PPM), 'w': T1_W}
     try:
         with open(_t1_os.path.join(_T1_WORK, 't1_anchor_report.json'), 'w') as _t1_fh:
             _t1_json.dump(T1_STATE, _t1_fh, indent=1, default=str)
@@ -760,6 +762,7 @@ ORDERS = {   # ranking variants evaluated on the mock (weights of z-scores withi
     "fa+fsh+prior": {"fa": 1.0, "fsh": 1.0, "prior": 0.5},
     "prior": {"prior": 1.0, "fa": 0.01},
     "fa+fsh+nsrc": {"fa": 1.0, "fsh": 1.0, "nsrc": 0.5},
+    "prior+frag+nsrc": {"prior": 1.0, "fa": 0.3, "fsh": 0.3, "nsrc": 0.3},    # the cell's default T1_W
 }
 
 
@@ -963,12 +966,10 @@ def fork_notebook(refresh: bool = False) -> tuple[dict, dict]:
 
 def _cfg(a: argparse.Namespace) -> dict:
     cfg = dict(DEFAULT_CFG)
-    rec = MOCK_DIR / "recommended.json"
-    if rec.is_file() and not getattr(a, "no_mock", False):
-        cfg.update(json.loads(rec.read_text()).get("cfg", {}))
-        cfg["T1_WIN_PPM"] = tuple(cfg["T1_WIN_PPM"])
     if getattr(a, "pos", None):
         cfg["T1_POS"] = int(a.pos)
+    if getattr(a, "nonweak_pos", None):
+        cfg["T1_NONWEAK_POS"] = int(a.nonweak_pos)
     if getattr(a, "no_exercise", False):
         cfg["T1_COMMIT_EXERCISE"] = False
     return cfg
@@ -1140,14 +1141,14 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("cmd", choices=("mock", "notebook", "push", "status", "fetch", "local", "pull-fork", "cancel"))
     p.add_argument("--spectra", default="all", choices=("all", "val"), help="mock: np-examples spectra used")
-    p.add_argument("--order", default="fa+fsh", choices=sorted(ORDERS), help="mock: ranking order for the rank-1 rule")
+    p.add_argument("--order", default="prior+frag+nsrc", choices=sorted(ORDERS), help="mock: ranking order for the rank-1 rule")
     p.add_argument("--mix-draws", type=int, default=10)
     p.add_argument("--session", type=int, default=None)
     p.add_argument("--owner", default=None)
     p.add_argument("--slug", default=SLUG)
     p.add_argument("--pos", type=int, default=None)
+    p.add_argument("--nonweak-pos", type=int, default=None, help="also non-weak molecules, product at this rank")
     p.add_argument("--no-exercise", action="store_true")
-    p.add_argument("--no-mock", action="store_true", help="ignore data/processed/t1_anchor/recommended.json")
     p.add_argument("--commit-mode", default=None, choices=("fast", "smoke"))
     p.add_argument("--retry-gpu-s", type=float, default=0.0)
     p.add_argument("--retry-every-s", type=float, default=300.0)

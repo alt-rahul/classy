@@ -137,3 +137,19 @@ def test_cell_text():
     assert "/home/" not in src and "/root/" not in src and "—" not in src
     assert "T1_R1 = None" in src and "T1_POS = 2" in src
     assert src.count("T1_RULE_DELTA = [") == 1 and len(mta.rule_tables()[0]) == 107
+
+
+def test_nonweak_option(tmp_path, monkeypatch):
+    pytest.importorskip("rdkit")
+    work, inp, comp = _layout(tmp_path)
+    pd.DataFrame({"molecule_id": ["mA", "mB", "mC"], "library_max": [0.95, 0.95, 0.20]}
+                 ).to_parquet(work / "frozen_candidate_evidence.parquet", index=False)
+    before = (work / "submission.csv").read_bytes()
+    st = _run(work, inp, comp, monkeypatch)                       # default: weak queries only, none here
+    assert st["weak"] == 0 and st["status"].startswith("no query") and (work / "submission.csv").read_bytes() == before
+    st = _run(work, inp, comp, monkeypatch, T1_NONWEAK_POS=3)
+    assert st["status"] == "applied" and st["rank1_changed"] == 0, st
+    L = _lists(work / "submission.csv")
+    assert L["mB"][:2] == ["c1ccccc1", "CC"] and len(L["mB"]) == 4 and L["mB"][3] == "CCC"
+    dec = {d["molecule_id"]: d for d in json.loads((work / "t1_anchor_decisions.json").read_text())}
+    assert dec["mB"]["action"] == "rank3_nonweak"
