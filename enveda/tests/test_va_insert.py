@@ -77,7 +77,7 @@ def test_rank2_insert_weak_only(tmp_path, monkeypatch):
     assert L["m2"] == ["CN", "CCN"] and L["m3"] == ["CO", "CCO"]
     assert (work / "submission_pre_va.csv").is_file()
     rep = json.loads((work / "va_insert_report.json").read_text())
-    assert rep["inserted_n_seeds"] == [5]
+    assert rep["inserted_n_seeds"] == {"5": 1}
     assert not (work / "submission.csv.va_tmp").exists()
 
 
@@ -113,3 +113,12 @@ def test_cell_has_no_local_paths_or_em_dash():
     compile(src, "va_cell", "exec")
     assert "/home/" not in src and "/root/" not in src and "—" not in src
     assert "VA_MODE = 'rank2'" in src                       # default: the fork's rank 1 never changes
+
+
+def test_no_evidence_file_no_weak_group(tmp_path, monkeypatch):
+    work, inp, comp = _layout(tmp_path)
+    before = (work / "submission.csv").read_bytes()
+    os.remove(work / "frozen_candidate_evidence.parquet")
+    st = _run(work, inp, comp, monkeypatch, VA_T=0.0)
+    assert st["weak"] == 0 and st["status"].startswith("no eligible")
+    assert (work / "submission.csv").read_bytes() == before

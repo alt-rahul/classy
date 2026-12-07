@@ -79,6 +79,7 @@ DEFAULT_CFG = {
     "VA_SESSION_END_S": 8.9 * 3600,  # skip when the session has run longer (Kaggle limit 9 h)
     "VA_COMMIT_EXERCISE": True,    # commit run: every listed molecule eligible at threshold 0
     "VA_DATASET": VA_DATASET,
+    "VA_OWNER": FORK_OWNER,
 }
 
 
@@ -487,6 +488,7 @@ VA_CELL = r'''
 # p = P(top row correct) from its n_seeds s1 and the runner-up's s2 (logistic, fitted on held-out natural products).
 # Any exception, a budget overrun or a failed check keeps the fork's submission.csv.
 import os as _va_os, json as _va_json, time as _va_time, math as _va_math, traceback as _va_tb
+import collections as _va_coll
 _VA_T0 = _va_time.time()
 _VA_WORK = _va_os.environ.get('VA_WORK_DIR', '/kaggle/working')
 _VA_INPUT = _va_os.environ.get('VA_INPUT_DIR', '/kaggle/input')
@@ -520,8 +522,11 @@ def _va_comp():
 
 def _va_find_dataset():
     want = str(VA_DATASET).lower()
+    for d in (_va_os.path.join(_VA_INPUT, VA_DATASET), _va_os.path.join(_VA_INPUT, 'datasets', VA_OWNER, VA_DATASET)):
+        if _va_os.path.isdir(d) and any(f.startswith('mass_') for f in _va_os.listdir(d)):
+            return d
     hits = []
-    for dp, dn, fn in _va_os.walk(_VA_INPUT):
+    for dp, dn, fn in _va_os.walk(_VA_INPUT, followlinks=True):
         depth = dp[len(_VA_INPUT):].count(_va_os.sep)
         if _va_os.path.basename(dp).lower() == want and any(f.startswith('mass_') for f in fn):
             hits.append(dp)
@@ -538,10 +543,11 @@ def _va_weak(work, sub_path, comp, lib_tau=0.825):
     import pandas as pd
     ev, pre, pu, bv = (_va_os.path.join(work, n) for n in ('frozen_candidate_evidence.parquet', 'submission_pre_apex_extlib.csv',
                                                            'submission_pre_uniq.csv', 'submission_before_vt.csv'))
+    if not _va_os.path.exists(ev):     # the fork's STRAT fails without it (no weak group): none here either
+        return set(), False, _va_os.path.exists(pre)
     sub = pd.read_csv(sub_path, dtype=str, keep_default_na=False)
     test = pd.read_parquet(_va_os.path.join(comp, 'test.parquet'), columns=['molecule_id', 'ionization_mode'])
-    lm = pd.read_parquet(ev, columns=['molecule_id', 'library_max']).groupby('molecule_id').library_max.max().to_dict() \
-        if _va_os.path.exists(ev) else {}
+    lm = pd.read_parquet(ev, columns=['molecule_id', 'library_max']).groupby('molecule_id').library_max.max().to_dict()
     rd = lambda p: dict(pd.read_csv(p, dtype=str, keep_default_na=False).iloc[:, :2].values) if _va_os.path.exists(p) else {}
     pr, cur, ref = rd(pre), rd(pu), rd(bv)
     po = test.assign(p=test.ionization_mode.astype(str).str.lower().str.startswith('pos')).groupby('molecule_id').p.all().to_dict()
@@ -741,7 +747,9 @@ def _va_run():
     st['p_quantiles'] = [round(float(v), 4) for v in np.quantile(ps, [0.1, 0.5, 0.9, 1.0])] if ps else None
     changed = [m for m in ids if new[m] != lists[m]]
     st['changed'] = len(changed)
-    st['inserted_n_seeds'] = sorted((d['s1'] for d in dec if d['molecule_id'] in set(changed)), reverse=True)
+    _ch = set(changed)
+    st['inserted_n_seeds'] = {str(k): v for k, v in sorted(_va_coll.Counter(
+        d['s1'] for d in dec if d['molecule_id'] in _ch).items(), reverse=True)}
     # checks: same ids and order, 1..25 entries, no empty / separator-bearing entry, rank 1 kept unless replaced
     res = pd.DataFrame({'molecule_id': sub.molecule_id, 'smiles': [';'.join(new[m]) for m in ids]})
     assert len(res) == len(sub) and list(res.molecule_id) == list(sub.molecule_id), 'ids / order'
