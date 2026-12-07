@@ -819,3 +819,8 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
     - Primary 4 waits for W1's GLACIER-ft files and the tiebreak.
   - GPU: swap-b is RUNNING (the GPU queue cleared about 21:20).
   - Expected board: the bank over-reads list-wide reorders. The control diff (+0.017) is the better guide, so swap 0.531 plus roughly +0.005 to +0.015.
+- 21:25 UTC W8 FINAL REPORT (docs/W8_ICEFT.md).
+  - ICE-FT killed by the e160 cap: sign-flipping every ICE score moves MRR -0.0039 at the e160 stage and -0.0018 on the final lists; 0 rank-1 changes.
+  - Built, never pushed: casmi26-0527-swap-iceft and casmi26-0527-ftpair.
+  - Reusable: make_iceft.py bank-lists, an e160 replay that judges any ranks 2-25 reorder of e160 on CPU in seconds; patch_ice / repack_e160 to stack cell-36 edits; np_cands.parquet with same-formula candidates for forward models.
+  - W8 flagged that make_glft.py names the bank kernel casmi26-0527-bank, not casmi26-0527-bank-v1; W1 asked to verify its glbank part reads the bank v1 lists.
