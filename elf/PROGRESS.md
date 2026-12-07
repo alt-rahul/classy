@@ -107,6 +107,12 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
 - Container restart 7 Dec 08:11 UTC killed all processes (replay, P1 runs, fleet and refresh loops). Restarted per
   section 2 at 08:12: refresh loop, fleet loop, local slot (`local-01`, 2 cores, tasks_local, pure only). P1 agent
   asked to wrap up from its saved runs.
+- Round 10 started (7 Dec 08:20 UTC): Fable agent "learn from public rewrites" (`research/round10/learn/`): diff
+  the value sets of pure structured programs the public shortened since 28 Nov (git store snapshots), classify the
+  rewrite mechanisms, design one targeted move, positive control on >= 10 pure puzzles from their 28 Nov programs vs
+  stock triwalk at equal CPU (kill if not strictly better). Also checked: goodpjw2008's dataset still ships the same
+  triwalk.cpp (md5 dd2073...); their size table: 33,856 annealing runs, 32 shorter (1 per 1,000); their newer builds
+  are private. Leaderboard 08:05: #1-#3 at 122,583-122,586, #10 123,582, #20 123,949.
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.
