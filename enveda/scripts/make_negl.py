@@ -17,7 +17,8 @@ Commands::
     python scripts/make_negl.py notebook
     python scripts/make_negl.py push [--wait] [--fetch]
     python scripts/make_negl.py status | wait [--fetch] | fetch [--tag v1] | check [--tag v1]
-    python scripts/make_negl.py bank-notebook | bank-push [--wait] | bank-fetch [--tag v1] | bank-scores [--tag v1]
+    python scripts/make_negl.py bank-publish --message M | bank-notebook | bank-push [--wait] | bank-wait [--fetch]
+    python scripts/make_negl.py bank-fetch [--tag v1] | bank-scores [--tag v1]
 
 Private kernels, internet off, the fork's Docker image. Never submits. GPU lease per docs/AGENT_RULES.md.
 """
@@ -362,6 +363,14 @@ def bank_push(a: argparse.Namespace) -> int:
     return 0 if st == "COMPLETE" else 1
 
 
+def bank_publish(message: str) -> int:
+    """New version of the private bank-items dataset (after ``negl_bank_inputs.py [--lists ...]``)."""
+    import subprocess
+    cmd = [sys.executable, str(ROOT / "scripts" / "kaggle_publish.py"), "--name", BANK["dataset"],
+           "--src", str(BANK_IN / "negl_items.json"), "--src", str(BANK_IN / "negl_items_manifest.json"), "--message", message]
+    return subprocess.run(cmd).returncode
+
+
 def _mrr(rank: float) -> float:
     return 1.0 / rank if rank <= 25 else 0.0
 
@@ -433,11 +442,12 @@ def bank_scores(tag: str) -> int:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("cmd", choices=["notebook", "push", "status", "wait", "fetch", "check", "bank-notebook", "bank-push",
-                                   "bank-status", "bank-wait", "bank-fetch", "bank-scores"])
+                                   "bank-status", "bank-wait", "bank-fetch", "bank-scores", "bank-publish"])
     p.add_argument("--wait", action="store_true")
     p.add_argument("--fetch", action="store_true")
     p.add_argument("--gpu", action="store_true", help="bank-push: on a GPU (lease); default CPU")
     p.add_argument("--tag", default="v1")
+    p.add_argument("--message", default="W6 negl bank items")
     p.add_argument("--poll-s", type=float, default=180.0)
     p.add_argument("--max-wait-s", type=float, default=6 * 3600.0)
     a = p.parse_args(argv)
@@ -473,6 +483,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if a.cmd == "bank-scores":
         return bank_scores(a.tag)
+    if a.cmd == "bank-publish":
+        return bank_publish(a.message)
     return 2
 
 

@@ -13,9 +13,9 @@
 # Change, inside the existing top 25 only:
 #   ranks 2-25: within each same-formula group (>= 2 GL-scored members) fused = z(base 1/(i+2)) + NEGL_LAM * z(GL)
 #               (z over the group, ddof 1, missing -> 0), members put back into the group's own slots (= fuse.rerank);
-#   rank 1:     a same-formula challenger (another metric key) takes rank 1 and the leader goes to rank 2 only if
-#               GL(c) - GL(lead) >= NEGL_R1_DELTA, z_GL(c) - z_GL(lead) >= NEGL_R1_ZMARGIN (z over the list's GL-scored
-#               candidates, ddof 0, >= 3 scored) AND at least NEGL_R1_AGREE of the four jnliang scorers (V10, V9, CP,
+#   rank 1:     (NEGL_R1, OFF by default after the bank) a same-formula challenger (another metric key) takes rank 1
+#               and the leader goes to rank 2 only if GL(c) - GL(lead) >= NEGL_R1_DELTA, z_GL(c) - z_GL(lead) >=
+#               NEGL_R1_ZMARGIN (z over the list's GL-scored candidates, ddof 0, >= 3 scored) AND at least NEGL_R1_AGREE of the four jnliang scorers (V10, V9, CP,
 #               V11 raw scores from the e160 state export) score it above the leader; lists the sanpier swap already
 #               changed keep their rank 1; the NEGL_R1_CAP lists with the largest GL margin fire.
 # Fail-closed: any error, missing checkpoint / state, session guard or empty scoring keeps submission.csv byte for byte
@@ -35,7 +35,8 @@ import traceback as _ng_tb
 NEGL_DEFAULTS = {
     'NEGL_MODE': 'apply',             # 'apply' | 'off'
     'NEGL_LAM': 1.0,                  # weight of z(GL-PosNeg) against z(current order) in ranks 2-25
-    'NEGL_R1': True,
+    'NEGL_R1': False,                 # bank v1 (docs/W6_NEGATIVE.md 5): on NP isomers GL-PosNeg puts a decoy clearly above
+                                      # the truth in 27% of molecules and the truth clearly on top in 0% -> off by default
     'NEGL_R1_DELTA': 0.05,            # raw entropy-similarity gap challenger - leader
     'NEGL_R1_ZMARGIN': 1.0,           # GL z gap over the list's scored candidates (ddof 0)
     'NEGL_R1_AGREE': 3,               # of the 4 jnliang scorers

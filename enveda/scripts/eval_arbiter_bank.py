@@ -20,8 +20,8 @@ lists, and all lists:
    ceilings {0.50, 0.65, 0.825}, family support off / on; on all lists and on the lists arm a leaves alone (the
    extension candidate).
 3. the kill rule and the board gate: KILL when every gate that fires on >= 5% of lists has precision < 0.65; a gate
-   is board-eligible when its measured precision is >= 0.75 (the bank is an upper bound: the scorers saw the
-   np-examples in training).
+   is board-eligible when its measured precision is >= 0.80 (raised from 0.75; judged on bank v1 - on bank np it is
+   only an upper bound: the scorers saw the np-examples in training).
 
 Per gate and group: lists, fired, firing rate, truth at rank 1 (demoted), truth promoted, precision with a Wilson 95%
 interval, and the net MRR change (exact: the list is rewritten and its reciprocal rank recomputed).
@@ -69,7 +69,7 @@ LAMS_A = (0.48, 0.22, 0.16, 0.14)                    # e160 weights without ICE 
 LAMS_6 = (0.25, 0.25, 0.22, 0.10, 0.10, 0.08)        # ICE, GL, V10, V9, CP, V11
 LAMS_5 = (0.34, 0.26, 0.14, 0.14, 0.12)              # ICE or GL, V10, V9, CP, V11
 BAD = frozenset(("", "C", "CC", "CCC"))
-KILL_PREC, KILL_RATE, BOARD_PREC = 0.65, 0.05, 0.75
+KILL_PREC, KILL_RATE, BOARD_PREC = 0.65, 0.05, 0.80   # board bar raised from 0.75 after W4-a (#11) lost 0.004
 
 
 # --- helpers -------------------------------------------------------------------------------------------------------

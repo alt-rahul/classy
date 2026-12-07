@@ -1,0 +1,247 @@
+"""Bank verdict for the HJ RRF arm (scripts/hj_cell.py, the "Need luck." recipe) on a labelled bank run.
+
+Base = the fork's final lists of the bank run (scripts/eval_bank_all.py load_bank: submission_pre_rrf.csv first).
+Scores = hj_bank_scores.parquet written by ``python scripts/make_hjrrf.py push --arm bank --wait --fetch``
+(molecule_id, smiles, mkey, dg0, dg1, fw0, fw1: the four hukumjailer fold models, raw scores per candidate).
+
+Every arm replays the cell's own fusion (hj_cell._hj_list: family = mean within-list z of its fold models, rank,
+unscored at the median rank, s = 1/(K + pos) + W_dreams/(K + r_dreams) + W_fwd/(K + r_fwd)) on the lists the cell
+touches (library_max < 0.825, 2-25 entries), then judges against the base with eval_bank_all.judge (MRR@25 delta,
+paired bootstrap 90% CI over molecules, rank-1 truths gained / lost) per split.
+
+Arms:
+    hj_free           the recipe (rank 1 free); the arm casmi26-0527-swap-hjrrf
+    hj_agree          rank 1 changes only when the fused leader is first in both families; casmi26-0527-swap-hjrrf-c
+    hj_lock           rank 1 always kept, ranks 2-25 by the fused score
+    hj_mlockNN        rank 1 kept on the NN % of eligible lists with the highest fork top-1 margin, free elsewhere.
+                      Margin = mean over the fork's six e160 scorers (v10, v9, cp, v11, ice, gl; B.scores) of
+                      z(rank 1) - z(rank 2), z within the list; lists with no scorer scoring both count as margin 0.
+    hj_lmlock50       rank 1 kept where library_max >= 0.50, free elsewhere
+    hj_dreams / hj_fwd one family only (rank 1 free)
+    hj_free_w05       both families at W 0.5
+    stack / stack+hj_* the bank run's own final lists (bank_lists_final.csv: fork, NLC, sanpier's swap; replayed in
+                      the kernel, so no third-party code runs here) and the HJ arms after them; judged against the fork
+
+Usage::
+
+    python scripts/eval_bank_hj.py BANK_DIR HJ_SCORES [--bank v1] [--boot 5000] [--md out.md] [--out out.json]
+"""
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import math
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import eval_bank_all as eb  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+LIB_TAU = 0.825
+K = 10.0
+FAMS = (("dreams", ("dg0", "dg1")), ("fwd", ("fw0", "fw1")))
+MODELS = ("dg0", "dg1", "fw0", "fw1")
+
+
+def load_cell():
+    spec = importlib.util.spec_from_file_location("hj_cell_eval", HERE / "hj_cell.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+H = load_cell()
+
+
+def load_scores(path: Path, keyfn=None) -> dict[str, dict[str, dict[str, float]]]:
+    """hj_bank_scores.parquet -> model -> molecule_id -> {smiles: score}; also {mkey: score} under the key '#key'
+    of each molecule dict, for list SMILES spelled differently from the scored ones."""
+    import pandas as pd
+    df = pd.read_parquet(path)
+    if "mkey" not in df.columns:
+        from casmi.metric import mkeys
+        smi = sorted(set(df.smiles.astype(str)))
+        km = dict(zip(smi, keyfn(smi) if keyfn else mkeys(smi, n_jobs=4)))
+        df["mkey"] = [km.get(s) for s in df.smiles.astype(str)]
+    out: dict[str, dict[str, dict]] = {}
+    for nm in MODELS:
+        if nm not in df.columns:
+            continue
+        d = out.setdefault(nm, {})
+        for m, s, k, v in zip(df.molecule_id.astype(str), df.smiles.astype(str), df.mkey, df[nm]):
+            x = H._hj_num(v)
+            if x is None:
+                continue
+            dm = d.setdefault(m, {"#key": {}})
+            dm[s] = x
+            if isinstance(k, str) and k:
+                dm["#key"][k[:14]] = max(dm["#key"].get(k[:14], -math.inf), x)
+    return out
+
+
+def list_scores(S: dict, m: str, L: list[str], key: dict) -> dict[str, dict[str, dict[str, float]]]:
+    """The scores of one list's candidates, by SMILES, falling back to the metric key."""
+    out = {}
+    for nm, d in S.items():
+        dm = d.get(m) or {}
+        kd = dm.get("#key", {})
+        sc = {}
+        for s in L:
+            v = dm.get(s)
+            if v is None:
+                v = kd.get((key.get(s) or "")[:14])
+            if v is not None:
+                sc[s] = v
+        out[nm] = {m: sc}
+    return out
+
+
+def fork_margin(L: list[str], m: str, scores: dict) -> float:
+    """Mean over the fork's scorers of z(rank 1) - z(rank 2) within the list (0.0 when none scores both)."""
+    if len(L) < 2:
+        return math.inf
+    gaps = []
+    for nm, d in sorted(scores.items()):
+        z = H._hj_zscores(L, (d or {}).get(m))
+        if z[0] is not None and z[1] is not None:
+            gaps.append(z[0] - z[1])
+    return sum(gaps) / len(gaps) if gaps else 0.0
+
+
+def fuse_all(lists: dict, eligible: set, S: dict, key: dict, fams=FAMS, w=(1.0, 1.0), k: float = K) -> dict:
+    """molecule_id -> (free, agree, lock) lists for the eligible molecules."""
+    out = {}
+    for m in eligible:
+        L = lists[m]
+        sc = list_scores(S, m, L, key)
+        free, agree, info = H._hj_list(L, m, sc, fams, list(w), k, 1.0)
+        info["fams"] = [f for f, names in fams
+                        if H._hj_family_ranks(L, [(sc.get(nm) or {}).get(m) for nm in names]) is not None]
+        lock = [L[0]] + [s for s in free if s != L[0]]
+        out[m] = (free, agree, lock, info)
+    return out
+
+
+def arm_lists(lists: dict, fused: dict, pick) -> dict:
+    """pick(m, (free, agree, lock)) -> the list to use; others unchanged."""
+    out = dict(lists)
+    for m, v in fused.items():
+        out[m] = pick(m, v)
+        assert sorted(out[m]) == sorted(lists[m]), m
+    return out
+
+
+def run(bank_dir: Path, scores_path: Path, bank: str = "auto", n_boot: int = 5000) -> dict:
+    B = eb.load_bank(bank_dir, bank)
+    S = load_scores(scores_path)
+    base = {m: B.lists[m] for m in B.mids if m in B.lists}
+    res, notes = {}, {}
+
+    def eligible_of(lists):
+        return {m for m, L in lists.items() if B.lm.get(m, 0.0) < LIB_TAU and 2 <= len(L) <= 25}
+
+    def margins_of(lists, elig):
+        return {m: fork_margin(lists[m], m, B.scores) for m in elig}
+
+    def qthr(vals, share_locked):
+        v = sorted(vals)
+        if not v or share_locked <= 0:
+            return math.inf
+        i = max(0, min(len(v) - 1, int(math.floor((1.0 - share_locked) * len(v)))))
+        return v[i]
+
+    def family_of(prefix, lists):
+        elig = eligible_of(lists)
+        fz = fuse_all(lists, elig, S, B.key)
+        mg = margins_of(lists, elig)
+        notes[prefix + "eligible"] = len(elig)
+        notes[prefix + "family_cover"] = {f: sum(1 for m in elig if f in fz[m][3]["fams"]) for f, _ in FAMS}
+        notes[prefix + "margin_quantiles"] = [round(sorted(mg.values())[int(q * (len(mg) - 1))], 4)
+                                              for q in (0.1, 0.25, 0.5, 0.75, 0.9)] if mg else []
+        arms = {
+            "hj_free": arm_lists(lists, fz, lambda m, v: v[0]),
+            "hj_agree": arm_lists(lists, fz, lambda m, v: v[1]),
+            "hj_lock": arm_lists(lists, fz, lambda m, v: v[2]),
+            "hj_lmlock50": arm_lists(lists, fz, lambda m, v: v[2] if B.lm.get(m, 0.0) >= 0.50 else v[0]),
+        }
+        for share in (0.25, 0.50, 0.75):
+            t = qthr(mg.values(), share)
+            notes[f"{prefix}mlock{int(share * 100)}_threshold"] = round(t, 4) if math.isfinite(t) else None
+            arms[f"hj_mlock{int(share * 100)}"] = arm_lists(lists, fz, lambda m, v, t=t: v[2] if mg[m] >= t else v[0])
+        for f, names in FAMS:
+            one = fuse_all(lists, elig, S, B.key, fams=((f, names),), w=(1.0,))
+            arms[f"hj_{f}"] = arm_lists(lists, one, lambda m, v: v[0])
+        half = fuse_all(lists, elig, S, B.key, w=(0.5, 0.5))
+        arms["hj_free_w05"] = arm_lists(lists, half, lambda m, v: v[0])
+        return {prefix + n: L for n, L in arms.items()}
+
+    arms = family_of("", base)
+    fin = Path(bank_dir) / "bank_lists_final.csv"
+    if fin.is_file():   # the bank run's own final lists (fork, NLC, swap): the HJ arms after the deployed stack
+        F = eb.ew.read_lists(fin)
+        stack = {m: (F[m] if m in F and sorted(F[m]) == sorted(base[m]) else base[m]) for m in base}
+        notes["stack_lists_differing"] = sum(stack[m] != base[m] for m in base)
+        arms["stack"] = stack
+        for n, L in family_of("stack+", stack).items():
+            if n in ("stack+hj_free", "stack+hj_agree", "stack+hj_lock", "stack+hj_mlock50"):
+                arms[n] = L
+    for n, L in arms.items():
+        res[n] = eb.judge(B, L, n_boot)
+    # rank-1 changes by base position of the new leader, free arm, all molecules
+    pos = {}
+    for m in B.mids:
+        L0, L1 = base.get(m), arms["hj_free"].get(m)
+        if L0 and L1 and L1[0] != L0[0]:
+            p = L0.index(L1[0]) + 1
+            hit = eb.rr(B, L1, m) == 1.0
+            lost = eb.rr(B, L0, m) == 1.0
+            r = pos.setdefault(p, [0, 0, 0])
+            r[0] += 1
+            r[1] += hit
+            r[2] += lost
+    notes["free_r1_by_from_pos"] = {str(p): {"changed": v[0], "gained": v[1], "lost": v[2]} for p, v in sorted(pos.items())}
+    notes["n_molecules"] = len(B.mids)
+    notes["base_file"] = B.base_file
+    notes["scored_molecules"] = {nm: len(d) for nm, d in S.items()}
+    return {"bank_dir": str(bank_dir), "scores": str(scores_path), "notes": notes, "arms": res}
+
+
+def markdown(rep: dict, splits=("all", "nonweak", "weak", "lib")) -> str:
+    out = ["| arm | split | n | base MRR | arm MRR | delta | 90% CI | r1 changed | gained | lost | verdict |",
+           "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for n, r in rep["arms"].items():
+        for s in splits:
+            x = r.get(s) or {}
+            if not x.get("n"):
+                continue
+            lo, hi = x["ci90"]
+            out.append(f"| {n} | {s} | {x['n']} | {x['base_mrr']:.4f} | {x['mrr']:.4f} | {x['delta']:+.4f} | "
+                       f"[{lo:+.4f}, {hi:+.4f}] | {x['r1_changed']} | {x['gained']} | {x['lost']} | {eb.verdict(x)} |")
+    return "\n".join(out) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("bank_dir", type=Path)
+    ap.add_argument("scores", type=Path)
+    ap.add_argument("--bank", choices=("auto", "v1", "np"), default="auto")
+    ap.add_argument("--boot", type=int, default=5000)
+    ap.add_argument("--out", type=Path, default=None)
+    ap.add_argument("--md", type=Path, default=None)
+    a = ap.parse_args(argv)
+    rep = run(a.bank_dir, a.scores, a.bank, a.boot)
+    out = a.out or (a.bank_dir / "bank_hj_eval.json")
+    out.write_text(json.dumps(rep, indent=1))
+    md = markdown(rep)
+    if a.md:
+        a.md.write_text(md)
+    print(json.dumps(rep["notes"], indent=1))
+    print(md)
+    print("wrote", out)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,64 @@
+"""scripts/eval_bank_hj.py: the HJ arms replayed on a synthetic bank (no Kaggle, no models)."""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+import eval_bank_all as eb  # noqa: E402
+import eval_bank_hj as eh  # noqa: E402
+
+
+def _bank(tmp_path: Path) -> eb.Bank:
+    lists = {m: [f"{m}_{i}" for i in range(5)] for m in ("m1", "m2", "m3")}
+    key = {s: s.upper().ljust(14, "X")[:14] for L in lists.values() for s in L}
+    tkey = {"m1": key["m1_2"], "m2": key["m2_0"], "m3": key["m3_4"]}
+    fork = {"v10": {m: {s: 5.0 - i for i, s in enumerate(L)} for m, L in lists.items()}}
+    fork["v10"]["m2"] = {s: (10.0 if i == 0 else 1.0 - 0.1 * i) for i, s in enumerate(lists["m2"])}
+    return eb.Bank(d=tmp_path, bank="v1", truth_path=tmp_path, test_path=tmp_path, base_file="submission_pre_rrf.csv",
+                   lists=lists, raw={}, mids=sorted(lists), truth={}, tkey=tkey, key=key, form={}, scores=fork,
+                   lm={"m1": 0.1, "m2": 0.2, "m3": 0.9}, lm_frozen={}, weak=set(), blind=set(), all_pos={},
+                   e160={}, layers={}, top25={}, pool={})
+
+
+def _scores(tmp_path: Path, B: eb.Bank) -> Path:
+    rows = []
+    for m, L in B.lists.items():
+        for i, s in enumerate(L):
+            # m1: the truth (base 3) first for every model; m2: base 2 first for every model (rank 1 is the truth)
+            top = {"m1": 2, "m2": 1, "m3": 4}[m]
+            v = 1.0 if i == top else -0.1 * i
+            rows.append({"molecule_id": m, "smiles": s + "_alt" if m == "m1" and i == 4 else s,
+                         "mkey": B.key[s], "dg0": v, "dg1": v, "fw0": v, "fw1": v})
+    p = tmp_path / "hj_bank_scores.parquet"
+    pd.DataFrame(rows).to_parquet(p, index=False)
+    return p
+
+
+def test_arms_on_a_synthetic_bank(tmp_path, monkeypatch):
+    B = _bank(tmp_path)
+    monkeypatch.setattr(eb, "load_bank", lambda d, bank="auto": B)
+    rep = eh.run(tmp_path, _scores(tmp_path, B), n_boot=200)
+    a = rep["arms"]
+    assert rep["notes"]["eligible"] == 2                       # m3 is a library list
+    assert rep["notes"]["family_cover"] == {"dreams": 2, "fwd": 2}
+    free = a["hj_free"]["all"]
+    assert (free["gained"], free["lost"], free["r1_changed"]) == (1, 1, 2)
+    lock = a["hj_lock"]["all"]
+    assert (lock["gained"], lock["lost"], lock["r1_changed"]) == (0, 0, 0)
+    # m2 has the larger fork margin: the top half locked keeps its truth at rank 1, m1 still gains
+    ml = a["hj_mlock50"]["all"]
+    assert (ml["gained"], ml["lost"]) == (1, 0)
+    assert a["hj_agree"]["all"]["gained"] == 1 and a["hj_agree"]["all"]["lost"] == 1
+
+
+def test_fork_margin_and_key_fallback():
+    L = ["a", "b", "c"]
+    assert eh.fork_margin(L, "m", {"x": {"m": {"a": 3.0, "b": 1.0, "c": 2.0}}}) > 0
+    assert eh.fork_margin(L, "m", {"x": {"m": {"a": 1.0}}}) == 0.0
+    S = {"dg0": {"m": {"#key": {"KKKKKKKKKKKKKK": 2.0}, "a": 1.0}}}
+    sc = eh.list_scores(S, "m", ["a", "b"], {"b": "KKKKKKKKKKKKKK-XYZ"})
+    assert sc["dg0"]["m"] == {"a": 1.0, "b": 2.0}

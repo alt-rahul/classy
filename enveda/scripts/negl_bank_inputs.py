@@ -16,7 +16,7 @@ the scorer never sees which row is the truth.
     python scripts/negl_bank_inputs.py [--lists bank=DIR/submission_pre_rrf.csv --lists banknp=...]
 
 Writes data/processed/negl/bank_inputs/: negl_items.json (runner items, mid = '<bank>:<molecule_id>'),
-cands.parquet (bank, molecule_id, smiles, is_truth, source, mkey, fold), manifest.json.
+cands.parquet (bank, molecule_id, smiles, is_truth, source, mkey, fold), negl_items_manifest.json.
 """
 from __future__ import annotations
 
@@ -188,7 +188,7 @@ def build(npop: int, nsim: int, nnp: int, lists: dict[str, Path]) -> dict:
     man = dict(stats=stats, npop=npop, nsim=nsim, nnp=nnp, lists={b: str(p) for b, p in lists.items()},
                items=len(items), rows=len(cdf), seconds=round(time.time() - t0, 1),
                sha256_items=hashlib.sha256((OUT / "negl_items.json").read_bytes()).hexdigest())
-    (OUT / "manifest.json").write_text(json.dumps(man, indent=1))
+    (OUT / "negl_items_manifest.json").write_text(json.dumps(man, indent=1))   # not MANIFEST.json (kaggle_publish)
     print(json.dumps(man, indent=1))
     return man
 

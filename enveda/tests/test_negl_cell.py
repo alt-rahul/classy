@@ -27,11 +27,15 @@ def _load(name: str, path: Path):
 
 
 N = _load("negl_cell_under_test", SCRIPTS / "negl_cell.py")
-CFG = dict(N.NEGL_DEFAULTS)
+CFG = dict(N.NEGL_DEFAULTS, NEGL_R1=True)               # the rank-1 gate under test (off by default)
 
 
 def _fake_chem(formulas: dict[str, str]):
     return (lambda s: formulas.get(s)), (lambda s: s.upper() if s else None)
+
+
+def test_rank1_gate_is_off_by_default():
+    assert N.NEGL_DEFAULTS['NEGL_R1'] is False and N.NEGL_DEFAULTS['NEGL_MODE'] == 'apply'
 
 
 def test_z1_matches_numpy_ddof1_and_missing_is_zero():
@@ -250,3 +254,30 @@ def test_cell_source_compiles_without_em_dash():
     compile(mk.bank_source(), "negl_bank", "exec")
     assert "\u2014" not in src and "_ng_run(NEGL" in src
     assert "c9bb58594512ce5db325662e033f258fb10d6aef41921332349134f8dce91528" in src
+
+
+def test_eval_negl_bank_on_a_synthetic_bank(tmp_path):
+    """scripts/eval_negl_bank.py on the synthetic bank dump of tests/test_eval_bank_all.py: an oracle GL (truth high)
+    never loses a rank-1 truth and does not lower MRR; every arm keeps the lists' members."""
+    import sys
+    sys.path.insert(0, str(SCRIPTS))
+    sys.path.insert(0, str(SCRIPTS.parent / "tests"))
+    import test_eval_bank_all as T
+    E = _load("eval_negl_bank_under_test", SCRIPTS / "eval_negl_bank.py")
+    dump = T.make_dump(tmp_path / "bank")
+    tr = pd.read_parquet(dump["truth"])
+    tk = dict(zip(tr.molecule_id, tr.ik14))
+    sub = pd.read_csv(dump["dir"] / "submission_pre_rrf.csv")
+    rows = []
+    for m, x in zip(sub.molecule_id, sub.smiles):
+        for i, s in enumerate(x.split(";")):
+            k = T.mkey(s)
+            rows.append(dict(bank="bank", molecule_id=m, mkey=k, ckpt="glacier_posneg_fold0",
+                             score=0.9 if k == tk[m] else 0.1 + 0.01 * i))
+    glp = tmp_path / "gl.parquet"
+    pd.DataFrame(rows).to_parquet(glp, index=False)
+    rep = E.run(dump["dir"], "neg", glp, n_boot=200, truth=dump["truth"], test=dump["test"], keyfn=T.keyfn)
+    assert rep["targets"] > 0 and rep["gl_covered"] > 0
+    for name, a in rep["arms"].items():
+        assert a["r1_lost"] == 0 and a["delta_mrr_scope"] >= 0.0, (name, a)
+    assert rep["arms"]["lam1.0_r1"]["r1_gained"] >= rep["arms"]["lam1.0"]["r1_gained"]
