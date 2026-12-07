@@ -877,3 +877,14 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
      - swap-fix was COMPLETE and validated earlier. The full stack was deleted at 21:45 (not run). bank-v1 COMPLETE 20:56.
      - swap-dreams: pushed about 21:22, now in the GPU slot swap-b freed.
   3. All five 12-07 slots are used, so swap-b waits for 00:02 (trigger order: swap, swap-fix, swap-b, swap-dreams, nlc-swap).
+- 22:17 UTC W2 SWAP-LAST / LIB-TAIL / LOW-DOSE (docs/W2_HJ_RRF.md 4.6). Fable's bank numbers reproduce. Bank, all vs swap-dreams:
+  - Built order (swapb-dreams): +0.0013 (+3 / -2).
+  - Swap-last, swap-b cell (arm a re-run + b6 cap 10): +0.0097 [+0.0031, +0.0175], +6 / -0, npq +0.030.
+  - LIB-TAIL: +0.0022 (stock-GL control +0.0008).
+  - dreams-swapb-last (swap-b cell last + LIB-TAIL): +0.0119 [+0.0050, +0.0200], +6 / -0, npq +0.032 [+0.009, +0.057]; vs the fork +0.0539 (+30 / -1).
+    - All 12 post-pass fires sit on lists where neither v10 nor v9 agrees with the fork (the unanimous-swap family, which transfers).
+  - LOW-DOSE final 2 KILLED: W 0.25 + union lock -0.0131 (+1 / -7); the -lo arm -0.0038 (+4 / -5). Fable's final-2 draft needs a replacement.
+  - The W 0.5 union lock (q 0.5 OR v10 & v9 agree) is +0.0013, +1 / -0, and removes swap-dreams' only rank-1 loss. A candidate rider for final 1.
+- 22:17 UTC dreams-swapb-last PUSHED (GPU; log logs/dreams_swapb_last_push.log; lease written). It is 12-08 slot 5 in place of nlc-swap: nlc is about 0 on the bank, and the swap-last stack gives the combination a read three days earlier.
+  - Attribution stays clean: it differs from swap-dreams only by the swap-b-last pass + LIB-TAIL.
+  - nlc-swap is demoted to a later day, if ever.
