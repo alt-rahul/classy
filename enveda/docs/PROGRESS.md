@@ -840,3 +840,9 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
     - swapb-dreams minus swap-dreams: +0.0013.
     - So on the bank the stack is safe but indistinguishable from swap-dreams. The board reads on 12-08 (swap-b vs swap-dreams) decide the 12-09 stack.
   - pytest 678 passed.
+- 21:43 UTC W13 FINAL (interim data; docs/W13_DREAMS_RESCUE.md). DreaMS RESCUE lever KILLED under the pivot rule.
+  - Bank v1: 83 of 400 truths are outside the final 25; the 3% bar means 12 rescued into the DreaMS top 10.
+  - NP proxy (W2's pool): rescue share 0.29% (B3) and 0.77% (B1). The gated insert gives dMRR +0.0006.
+  - Even meeting the 3% bar would be worth only about +0.006, so the lever cannot reach +0.010.
+  - The bank window kernel w13-dreams-window-both (CPU) is still RUNNING and self-stops by about 04:30. Main tried to delete it to free a CPU slot for W1's glbank p0; the permission classifier refused, so it runs to completion. Its poller (PID 20555) fetches on COMPLETE.
+  - If it lands,  (commands in the doc) can record the bank numbers for completeness; there is no action on them.

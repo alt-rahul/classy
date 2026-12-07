@@ -44,7 +44,24 @@ Biased proxy: the pool is DreaMS's own top 40, so the "window" is much smaller t
 
 Both far under the 3 % bar.
 
-## Bank v1 (pending)
+## Bank v1 (fork side measured; DreaMS window pending)
+
+Bank v1 landed 20:56 UTC (dist/kaggle/output/casmi26-0527-bank-v1_vcurrent). Final lists (bank_lists_final.csv): truth
+top 1 208 / 400, top 25 317 / 400, MRR 0.6048 (fork alone 0.6028). Lost (outside the final 25): 83 molecules; the 3 %
+bar is 12 of them rescued into the DreaMS top 10. Pool visible locally = union of every stage list and the scorers' top
+25 / FC / AN2 (about 34 per molecule); the fork's e004 pre-cut dumps are not in main's fetch and were not fetched (the
+12-07 rule: no agent calls the API on casmi26-0527-bank-v1).
+
+The window kernel w13-dreams-window-both (v1, pushed 17:41 UTC) was RUNNING at 21:28 UTC. To finish:
+
+    python scripts/make_dreams_rescue.py fetch --bank both --version-tag v1
+    python scripts/eval_dreams_rescue.py bank --bank-dir dist/kaggle/output/casmi26-0527-bank-v1_vcurrent \
+        --window dist/kaggle/output/w13-dreams-window-both_v1/w13_window_scores.parquet --json <out.json>
+    python scripts/eval_dreams_rescue.py window --window <same> --truth data/processed/bank_np/bank_truth.parquet
+
+(run the eval through a script file, not stdin: casmi.metric spawns workers). Reports rescue counts top 1 / 3 / 10 / 25
+by stratum (all, npq, np_like, drug, neg_any, pos_only, lib / weak / nonweak), the tail fill (last j slots replaced by
+the DreaMS top-j non-listed candidates) and the gated insert (k = 2, 3, 5) with MRR delta and 90 % bootstrap CI.
 
 ## Bank np (pending)
 
