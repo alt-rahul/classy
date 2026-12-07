@@ -799,6 +799,97 @@ def stage_full_windows(a: argparse.Namespace) -> int:
     return 0
 
 
+def _e5_subset(m: pd.DataFrame, n: int) -> list[str]:
+    rng = np.random.default_rng(int(Config().seed) + 5)
+    ids = np.sort(m["molecule_id"].astype(str).to_numpy())
+    return sorted(rng.choice(ids, min(n, len(ids)), replace=False).tolist())
+
+
+def stage_full_score(a: argparse.Namespace) -> int:
+    """n_seeds >= 1 windows of a random subset of C3h molecules (``--n-mol``): C3h-masked
+    counts, virtual truth rows, encoder scores (fingerprints per chunk of molecules, so memory
+    stays small). Writes full/scored.parquet."""
+    import pyarrow.parquet as pq
+    import torch
+
+    import make_va_insert as vi
+    from casmi import chem, va
+    from casmi import encoder as E
+
+    log = _log()
+    cfg = Config()
+    t0 = time.time()
+    m = pd.read_parquet(OUT / "molecules.parquet")
+    S = _e5_subset(m, a.n_mol)
+    W = pq.read_table(FULL_DIR / "rows.parquet", filters=[("molecule_id", "in", S)]).to_pandas()
+    W["molecule_id"] = W["molecule_id"].astype(str)
+    W["ik14"] = W["ik14"].astype(str)
+    log.info("subset %d molecules, %d rows (%.0f s)", len(S), len(W), time.time() - t0)
+    masks = _masks(m)
+    mh = {k: v for k, v in masks["c3h"].items() if k in set(S)}
+    prods = vi.masked_products(m, masks["c3h"], a.n_jobs)
+    truth = _truth(m, masks["c3h"])
+    ds, dp = _delta_counts(W, mh, prods)
+    W["n_seeds_c3h"] = W["n_seeds"].to_numpy() - ds
+    W["n_pairs_c3h"] = W["n_pairs"].to_numpy() - dp
+    keys = {r.molecule_id: set(r.keys.split(";")) for r in truth.itertuples(index=False)}
+    W["is_truth"] = [k in keys[mid] for mid, k in zip(W["molecule_id"], W["ik14"])]
+    W["virtual"] = False
+    tr = pd.concat([pd.read_parquet(paths.PROCESSED / "validation" / f"truth_{s_}.parquet",
+                                    columns=["molecule_id", "smiles"]) for s_ in ("np_tims", "np_other")])
+    smi = dict(zip(tr["molecule_id"].astype(str), tr["smiles"].astype(str)))
+    T = truth.set_index("molecule_id").loc[S]
+    ms = m.set_index("molecule_id").loc[S]
+    V = pd.DataFrame({"molecule_id": S, "ik14": ms["ik14"].astype(str).to_numpy(), "smiles": [smi[x] for x in S],
+                      "mono_mass": ms["mono_mass"].to_numpy(), "seed_id": T["v_seed"].to_numpy(),
+                      "rule": T["v_rule"].to_numpy(), "n_seeds": 0, "n_pairs": 0,
+                      "n_seeds_c3h": T["v_seeds"].to_numpy(), "n_pairs_c3h": T["v_pairs"].to_numpy(),
+                      "is_truth": True, "virtual": True, "ppm": ms["e_sim"].to_numpy()})
+    V = V[(V["n_seeds_c3h"] >= 1) & (V["ppm"] >= E5_WIN[0]) & (V["ppm"] <= E5_WIN[1])]
+    A = pd.concat([W[V.columns.tolist()], V], ignore_index=True)
+    del W
+    A = A.sort_values(["molecule_id", "virtual", "ik14"], kind="mergesort").reset_index(drop=True)
+    tier = va.VATier(paths.PROCESSED / "db" / "va")
+    pub = tier.seeds()["pubmed_count"].astype(np.float64)
+    rate = tier.rule_np_rate()
+    sid, rl = A["seed_id"].to_numpy(np.int64), A["rule"].to_numpy(np.int64)
+    A["tb"] = np.where(sid >= 0, np.log1p(np.maximum(pub[np.clip(sid, 0, len(pub) - 1)], 0.0)), 0.0)
+    A["rate"] = np.where(rl >= 0, rate[np.clip(rl, 0, len(rate) - 1)], np.nan)
+    torch.set_num_threads(a.threads)
+    model = E.EncoderModel.load(ENC_PATH, "cpu")
+    enc = np.load(OUT / "enc_c3h_tta.npz", allow_pickle=False)
+    erow = {str(k): i for i, k in enumerate(enc["molecule_id"])}
+    sc = {k: np.full(len(A), np.nan, np.float32) for k in ENC}
+    mids = A["molecule_id"].to_numpy()
+    bounds = _bounds(mids)
+    starts, ends = bounds[:-1], bounds[1:]
+    n_fp, t_fp = 0, 0.0
+    for c0 in range(0, len(starts), a.chunk):
+        r0, r1 = starts[c0], ends[min(c0 + a.chunk, len(starts)) - 1]
+        usmi = np.sort(A["smiles"].iloc[r0:r1].astype(str).unique())
+        t1 = time.time()
+        fp, ok = chem.morgan_fps(list(usmi), cfg, n_jobs=a.n_jobs)
+        t_fp += time.time() - t1
+        n_fp += len(usmi)
+        for b0, b1 in zip(starts[c0:c0 + a.chunk], ends[c0:c0 + a.chunk]):
+            i = erow[str(mids[b0])]
+            fi = np.searchsorted(usmi, A["smiles"].iloc[b0:b1].astype(str).to_numpy())
+            s_ = model.score(enc["z"][i], 1.0 / (1.0 + np.exp(-enc["logits"][i].astype(np.float64))), fp[fi], cfg)
+            for k in ENC:
+                sc[k][b0:b1] = np.where(ok[fi], np.asarray(s_[k], np.float64), np.nan)
+        log.info("scored %d/%d molecules: %d fingerprints in %.0f s (%.2f ms each on %d procs), %.0f s total",
+                 min(c0 + a.chunk, len(starts)), len(starts), n_fp, t_fp, 1e3 * t_fp / max(n_fp, 1), a.n_jobs,
+                 time.time() - t0)
+    for k in ENC:
+        A[f"enc_{k}"] = sc[k]
+    A.drop(columns=["smiles"]).to_parquet(FULL_DIR / "scored.parquet", index=False)
+    (FULL_DIR / "score_info.json").write_text(json.dumps({"n_mol": len(S), "rows": int(len(A)), "fingerprints": n_fp,
+                                                          "fp_seconds": round(t_fp, 1), "n_jobs": a.n_jobs,
+                                                          "seconds": round(time.time() - t0, 1)}, indent=1) + "\n")
+    log.info("wrote %s: %d rows in %.0f s", FULL_DIR / "scored.parquet", len(A), time.time() - t0)
+    return 0
+
+
 # ======================================================================================
 # export: configs/va_score.yaml
 # ======================================================================================
@@ -852,12 +943,14 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--oof-model", default="joint", help="fit: feature set whose OOF scores feed calib / e4")
     p.add_argument("--threads", type=int, default=3)
     p.add_argument("--chunk", type=int, default=250)
+    p.add_argument("--n-mol", type=int, default=1000, help="full_score: random C3h subset size")
     p.add_argument("--n-jobs", type=int, default=3)
     a = p.parse_args(argv)
     from casmi.log import log_run
     log_run(_log(), a)
     return {"encode": stage_encode, "windows": stage_windows, "fit": stage_fit, "calib": stage_calib,
-            "e4": stage_e4, "export": stage_export, "full_windows": stage_full_windows}[a.stage](a)
+            "e4": stage_e4, "export": stage_export, "full_windows": stage_full_windows,
+            "full_score": stage_full_score}[a.stage](a)
 
 
 if __name__ == "__main__":
