@@ -6,11 +6,15 @@
 #define main triwalk_main
 #include "../../../../kaggle/engines/tri/triwalk.cpp"
 #undef main
+#ifndef ONELANE
 #include "simt_cuda.h"
+#endif
 #include "../gwhost.h"
+#ifndef ONELANE
 #include <thread>
 thread_local FakeDim threadIdx;
 namespace simt { thread_local Warp* W; }
+#endif
 using namespace gw; using namespace gwh;
 
 int main(int argc, char** argv) {
@@ -28,9 +32,19 @@ int main(int argc, char** argv) {
         std::vector<u64> pk(PT), cl(C->clcap), sv(C->svcap), sv2(C->svcap); std::vector<u32> pc(PT);
         C->pk = pk.data(); C->pc = pc.data(); C->cl = cl.data(); C->sv = sv.data(); C->sv2 = sv2.data();
         auto S = std::make_unique<Scr>(); std::vector<u32> bloom(BLW), degw(NV / 2); std::vector<u16> sup(NV); std::vector<u8> flag(NV);
+#ifndef ONELANE
         simt::Warp warp;
+#else
+        struct { unsigned long long calls = 0; } warp;   // -DONELANE -DGW_DEBUG: the same harness on the one-lane (WW = 1) path
+#endif
         double t0 = now();
         for (int sl = 0; sl < slices; sl++) {
+#ifdef ONELANE
+            { Eng E;
+                if (hot) E.attach(C.get(), S.get(), C->bloom, C->degw, C->sup, C->flag);
+                else E.attach(C.get(), S.get(), bloom.data(), degw.data(), sup.data(), flag.data());
+                E.runSlice(iters, 0); E.detach(); }
+#else
             std::vector<std::thread> th;
             for (int l = 0; l < 32; l++) th.emplace_back([&, l] {
                 threadIdx.x = l; simt::W = &warp; Eng E;
@@ -38,6 +52,7 @@ int main(int argc, char** argv) {
                 else E.attach(C.get(), S.get(), bloom.data(), degw.data(), sup.data(), flag.data());
                 E.runSlice(iters, 0); E.detach(); });
             for (auto& t : th) t.join();
+#endif
             std::string e = checkChain(*C);
             printf("%s slice %d: prop %lld swaps %lld ups %lld rb %lld/%lld/%lld deep %lld/%lld/%lld runs %lld best %d (prog %zu) err %d collectives %llu  %s\n",
                    p.id.c_str(), sl, (long long)C->prop, (long long)C->swaps, (long long)C->ups, (long long)C->rbCalls, (long long)C->rbHit, (long long)C->rbAcc,

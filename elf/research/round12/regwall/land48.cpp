@@ -257,11 +257,11 @@ static inline bool activatable(int w, int x) {
     for (const Rec& q : alts[w]) if (q.a != x && q.b != x && (q.a < K0 || act[q.a]) && (q.b < K0 || act[q.b])) return true;
     return false;
 }
-static u64 xchTry = 0, xchFeas = 0;
+static u64 xchTry = 0, xchFeas = 0; static int xchMaxReaders = 4;
 static bool exchange(int x) {
     if (x < K0 || !act[x] || is_target[x]) return false;
     vector<int> R = users[x];
-    if (R.empty() || R.size() > 4) return false;
+    if (R.empty() || (int)R.size() > xchMaxReaders) return false;
     sort(R.begin(), R.end(), [](int a, int b) { return pos[a] < pos[b]; });
     xchTry++;
     // per reader: options (recipe, new node or -1)
@@ -873,7 +873,7 @@ int main(int argc, char** argv) {
     double secs = 60, roundSecs = 20, randFrac = 0.3; int nspare = 120, remat = 0, logl = 1;
     u64 seed = 1; string mode = "walk", setsPath, refPath; int nStarts = 6, chain = 0;
     SAParams SP; SP.secs = 20; SP.cycles = 4; SP.T0 = 3; SP.T1 = 0.05;
-    double evalSecs = 0.6, firstSecs = 20, Tw = 20, landSecs = 4; int landOver = 2; int kmax = 6, evalCycles = 2; double hotBias = 4, injBias = 0.3;
+    double evalSecs = 0.6, firstSecs = 20, Tw = 20, landSecs = 4, landP = 1; int landOver = 2; int kmax = 6, evalCycles = 2; double hotBias = 4, injBias = 0.3;
     for (int i = 1; i < argc; i++) {
         string a = argv[i];
         auto nx = [&]() { return string(argv[++i]); };
@@ -890,8 +890,8 @@ int main(int argc, char** argv) {
         else if (a == "--sets") setsPath = nx(); else if (a == "--starts") nStarts = stoi(nx());
         else if (a == "--hotbias") hotBias = stod(nx()); else if (a == "--injbias") injBias = stod(nx());
         else if (a == "--drift") SP.drift = stoi(nx());
-        else if (a == "--quench") quenchQ = stoi(nx());
-        else if (a == "--landsecs") landSecs = stod(nx()); else if (a == "--landover") landOver = stoi(nx());
+        else if (a == "--quench") quenchQ = stoi(nx()); else if (a == "--xr") xchMaxReaders = stoi(nx());
+        else if (a == "--landsecs") landSecs = stod(nx()); else if (a == "--landover") landOver = stoi(nx()); else if (a == "--landp") landP = stod(nx());
     }
     C = NREG - 1;
     rng.seed(seed * 0x9E3779B97F4A7C15ULL + 777);
@@ -1047,7 +1047,7 @@ int main(int argc, char** argv) {
             if (set_hash(tmpO) == set_hash(curOrd)) { nsame++; continue; }
             SAParams P = SP; P.secs = evalSecs; P.cycles = evalCycles; P.lam0 = 0; double sv = LAMBDA; LAMBDA = 1000;
             Ev ne; bool ok = sa_run(P, ne); nevals++;
-            if (ok && ne.peak == NREG + 1 && ne.over <= landOver) {   // close: a longer landing attempt
+            if (ok && ne.peak == NREG + 1 && ne.over <= landOver && rndu() < landP) {   // close: a longer landing attempt
                 SAParams PL = SP; PL.secs = landSecs; PL.cycles = 4; PL.lam0 = 0; Ev le; nland++;
                 if (sa_run(PL, le) && keyLess(le.peak, le.over, le.npeak, le.E, ne.peak, ne.over, ne.npeak, ne.E)) ne = le;
             }

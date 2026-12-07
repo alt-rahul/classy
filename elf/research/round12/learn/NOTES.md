@@ -55,3 +55,22 @@ odds / base odds; rejected draws are redrawn inside the same iteration so the re
 unchanged. Scores are cached per value (valid while the pair count is unchanged and for 2,000 accepted moves) because the full features need
 enumerate(w), which is ~half the cost of a proposal. `--bmode 0` full model, `--bmode 1` cheap model (before enumerate).
 Throughput on 0895 (6 CPU-s probes, loaded machine): stock 4,212 swaps/s; full p=0.9 c=0.1 3,214; cheap p=0.9 c=0.2 3,052.
+
+## Walk test, 20 Nov control (12 puzzles x 60 CPU-s, seed 1; values recovered of 142 slack)
+| arm | recovered | swaps/s | up-moves/s |
+|---|---|---|---|
+| stock, round 10 tw_inst (two runs) | 76, 70 | 5,874 | 407 |
+| stock, this binary (no bias flags) | 72 | 6,033 | 409 |
+| full model, p=0.9 c=0.1 (strong) | 75 | 4,986 | 291 |
+| cheap model, p=0.9 c=0.2 | 68 | 4,848 | 334 |
+| up-move bias (`--upbias 0.1`: up-move probability x min(1, c*score)/mean, swaps uniform) | 63 | 4,945 | 297 |
+
+Stock seed-1 level = 72.7 (three runs, range 70-76). 1.4x would be ~102. No arm is outside the stock range upward; the strong full-model
+arm is equal to stock at equal CPU although its proposals are ~4x enriched in next-best members. Seed 2 and the frontier test were not run
+for the learned arms: with seed 1 at 0.87-1.03x of stock a 1.4x total is out of reach.
+
+Why (from the synthetic trajectories, `data/syn.meta.json`): membership in the next best set is not accumulated along the walk.
+Values of the next best still missing from the state: 42 at >= 30k accepted moves before the best, 37 at 12-30k, 34 at 6-12k, 29 at 3-6k,
+21 within the last 3k (~0.6 s), and 28 at the previous best itself. The walk turns over tens of values per second at equal cost, so a value
+proposed "correctly" is removed again long before the other ~20-40 needed values are present; the mid-excursion states are farther from the
+next best than the previous best was. The rate-limiting step is hitting a rare joint configuration, not choosing single values.

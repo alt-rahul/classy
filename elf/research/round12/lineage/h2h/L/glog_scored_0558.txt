@@ -1,0 +1,20 @@
+LAND cyc 0 cost 107 ex 3 J 0.648 Jprev 0.000 Jall 0.000 Q maxEx 5 t 14.9
+LAND cyc 1 cost 105 ex 1 J 0.685 Jprev 0.000 Jall 0.000 E maxEx 5 t 16.7 LIN
+LAND cyc 1 cost 106 ex 2 J 0.667 Jprev 0.715 Jall 0.715 Q maxEx 5 t 25.3
+LAND cyc 2 cost 105 ex 1 J 0.646 Jprev 0.826 Jall 0.826 E maxEx 5 t 29.5 LIN
+LAND cyc 2 cost 106 ex 2 J 0.654 Jprev 0.715 Jall 0.715 Q maxEx 5 t 36.0
+LAND cyc 3 cost 106 ex 2 J 0.654 Jprev 0.675 Jall 0.675 Q maxEx 5 t 46.5
+LAND cyc 4 cost 106 ex 2 J 0.694 Jprev 0.688 Jall 0.688 Q maxEx 5 t 57.0
+LAND cyc 5 cost 106 ex 2 J 0.707 Jprev 0.688 Jall 0.688 Q maxEx 5 t 67.6
+LAND cyc 6 cost 107 ex 3 J 0.675 Jprev 0.618 Jall 0.631 Q maxEx 5 t 78.1
+LAND cyc 7 cost 106 ex 2 J 0.628 Jprev 0.744 Jall 0.744 Q maxEx 5 t 88.7
+LAND cyc 8 cost 106 ex 2 J 0.667 Jprev 0.715 Jall 0.715 Q maxEx 5 t 99.1
+LAND cyc 9 cost 105 ex 1 J 0.727 Jprev 0.707 Jall 0.736 E maxEx 5 t 108.7 LIN
+LAND cyc 9 cost 106 ex 2 J 0.826 Jprev 0.744 Jall 0.744 Q maxEx 5 t 109.5
+LAND cyc 10 cost 106 ex 2 J 0.680 Jprev 0.715 Jall 0.715 Q maxEx 5 t 120.7
+LAND cyc 11 cost 106 ex 2 J 0.694 Jprev 0.636 Jall 0.661 Q maxEx 5 t 131.5
+LAND cyc 12 cost 106 ex 2 J 0.654 Jprev 0.636 Jall 0.661 Q maxEx 5 t 142.1
+LAND cyc 13 cost 106 ex 2 J 0.680 Jprev 0.661 Jall 0.675 Q maxEx 5 t 152.6
+LAND cyc 14 cost 106 ex 2 J 0.680 Jprev 0.730 Jall 0.730 Q maxEx 5 t 163.0
+LAND cyc 15 cost 106 ex 2 J 0.628 Jprev 0.636 Jall 0.636 Q maxEx 5 t 173.3
+scored_0558 prog 104 set 104 tri 105 cand 572 crit0 37 | prop/s 104623 U/s 103780 swap/s 5996 up/s 87 clos/s 490970(490970) rebuilds 3225 sched 4 fail 0 rb 1374056/58648/58648/2132 rbT 49.3 deep 6429/2875/2875 deepT 8.9 f 69316,5531,395,7,0 back 0 schedT 0.00 -> scored_0558 104 -> 104 dumps 0 dumps1 0 lands 16 lins 3 acc 1153736 cpu 180.00

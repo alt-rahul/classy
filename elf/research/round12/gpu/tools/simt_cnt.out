@@ -1,0 +1,45 @@
+scored_0467 slice 0: prop 430 swaps 25 ups 2 rb 32/0/0 deep 0/0/0 runs 1 best 94 (prog 94) err 0 collectives 97462  CHECK ok
+scored_0467 slice 1: prop 864 swaps 46 ups 6 rb 64/0/0 deep 0/0/0 runs 1 best 94 (prog 94) err 0 collectives 199730  CHECK ok
+scored_0467 slice 2: prop 1305 swaps 86 ups 8 rb 96/1/1 deep 0/0/0 runs 1 best 94 (prog 94) err 0 collectives 337449  CHECK ok
+scored_0467 slice 3: prop 1724 swaps 105 ups 10 rb 128/1/1 deep 0/0/0 runs 1 best 94 (prog 94) err 0 collectives 433908  CHECK ok
+scored_0467 slice 4: prop 2142 swaps 129 ups 12 rb 160/1/1 deep 0/0/0 runs 1 best 94 (prog 94) err 0 collectives 550813  CHECK ok
+scored_0467 slice 5: prop 2576 swaps 181 ups 13 rb 192/1/1 deep 0/0/0 runs 1 best 94 (prog 94) err 0 collectives 686874  CHECK ok
+scored_0467 slice 6: prop 3013 swaps 216 ups 14 rb 224/2/2 deep 0/0/0 runs 2 best 94 (prog 94) err 0 collectives 812515  CHECK ok
+scored_0467 slice 7: prop 3430 swaps 232 ups 20 rb 256/3/3 deep 0/0/0 runs 2 best 94 (prog 94) err 0 collectives 916872  CHECK ok
+scored_0467 slice 8: prop 3843 swaps 260 ups 26 rb 288/4/4 deep 0/0/0 runs 2 best 94 (prog 94) err 0 collectives 1030908  CHECK ok
+scored_0467 slice 9: prop 4263 swaps 291 ups 30 rb 320/4/4 deep 0/0/0 runs 2 best 94 (prog 94) err 0 collectives 1159384  CHECK ok
+scored_0467 slice 10: prop 4682 swaps 339 ups 33 rb 352/4/4 deep 0/0/0 runs 2 best 94 (prog 94) err 0 collectives 1306514  CHECK ok
+SIMT STALL > 60 s at a collective; lane: count site
+  0: 1324245 0x555f9184b739
+  1: 1324246 0x555f9184fd4a
+  2: 1324246 0x555f9184fc6f
+  3: 1324246 0x555f9184fd4a
+  4: 1324246 0x555f9184fc9f
+  5: 1324246 0x555f9184fc9f
+  6: 1324246 0x555f9184fc9f
+  7: 1324246 0x555f9184f7ce
+  8: 1324246 0x555f9184fc6f
+  9: 1324246 0x555f9184fceb
+  10: 1324246 0x555f9184fc9f
+  11: 1324246 0x555f9184fc9f
+  12: 1324246 0x555f9184fc6f
+  13: 1324246 0x555f9184fd4a
+  14: 1324246 0x555f9184f7ce
+  15: 1324246 0x555f918509ca
+  16: 1324246 0x555f9184a632
+  17: 1324246 0x555f91850c4d
+  18: 1324246 0x555f918516e7
+  19: 1324246 0x555f9184bc88
+  20: 1324246 0x555f91850c4d
+  21: 1324246 0x555f9184fc9f
+  22: 1324246 0x555f91850c4d
+  23: 1324246 0x555f91850a49
+  24: 1324246 0x555f9184fc6f
+  25: 1324246 0x555f9184fc6f
+  26: 1324246 0x555f9184fc9f
+  27: 1324246 0x555f9184bc57
+  28: 1324246 0x555f9184fc9f
+  29: 1324246 0x555f9184fc9f
+  30: 1324246 0x555f9184fc9f
+  31: 1324246 0x555f9184f5f1
+exit 143

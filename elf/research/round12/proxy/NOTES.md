@@ -38,3 +38,10 @@ Candidates (all at excess <= 1 relative to the current best, distinct snapshots,
 - `occ_e0`: snapshots at the best level.
 Verdict rule: Spearman rho of the proxy against known win counts over the variants; PASS if rho >= 0.7 for the
 primary (or, stated as such, for a secondary) and the tiers that win counts separate (~70 / ~45 / ~16) are separated.
+
+### Interim (2 of 6 puzzles, 17:00): primary is negative
+- 20 Nov: Spearman of P1 (`inc_e1_k5`) with known wins -0.37 (6 variants); the literal start-relative version
+  (`st_e1_k5`) +0.83, but on stale programs it counts progress below the start (circular). 28 Nov: P1 -0.20.
+- Failure mode seen in the rows: weaker-descent variants (no rebuild, no deep step) sit for tens of seconds in one far
+  basin at excess <= 1 (e.g. 28 Nov 0071 g2: 1,112 qualifying snapshots but only 5 distinct shared-replacement
+  signatures) without winning; stock makes hotter excursions and returns near the incumbent.

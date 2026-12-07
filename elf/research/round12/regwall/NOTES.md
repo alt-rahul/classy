@@ -71,3 +71,12 @@ Mode comparison on the scored_0774 positive control (start: viktor's 258 set at 
 | xwalk (forced exchanges + 0.5 s re-anneal + Metropolis, Tw 8) | 360 s | 49 x 4 | 49 x 2 (after 19 s) | 247-250 |
 None landed the control within these budgets (xinzex's landed set shares 235/258 with viktor's set and 235 with our 49x4
 set). The xwalk mode is the only one that moved the 49 x 4 sets at all.
+
+Open cases:
+| run | CPU | start | end | shared with start |
+|---|---|---|---|---|
+| 0470 super (T0 20, drift 2, quench 1, spares 300) | 1200 s | 49 x 4 (round 9 walk set) | 49 x 4, set never moved | 239 |
+| 0470 xwalk (kmax 3, Tw 8, exchange readers <= 4) | 1200 s | 49 x 4 | 49 x 4 on every one of 1967 evaluated sets | down to 211 |
+| 0450 xwalk (kmax 3, Tw 8, readers <= 6) | 600 s | 50 (14 steps, excess 39) | 49 x 3 after 30 s, 49 x 2 after 421 s | 232-239 |
+0470 looks structurally stuck: on the 49 x 4 plateau the 48 values alive at a peak step always include 17-18 hubs with
+more than 4 readers and 2 starts, which one-for-one exchanges cannot retire.

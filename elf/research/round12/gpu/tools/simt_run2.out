@@ -1,0 +1,18 @@
+scored_0385 slice 0: prop 358 swaps 7 ups 2 rb 25/2/2 deep 1/1/1 runs 1 best 115 (prog 115) err 0 collectives 878746  CHECK ok
+scored_0385 slice 1: prop 704 swaps 14 ups 2 rb 50/2/2 deep 2/1/1 runs 2 best 115 (prog 115) err 0 collectives 1536278  CHECK ok
+scored_0385 slice 2: prop 1060 swaps 27 ups 2 rb 75/9/9 deep 3/2/2 runs 2 best 115 (prog 115) err 0 collectives 2437983  CHECK ok
+scored_0385 109.2 s
+scored_0467 slice 0: prop 323 swaps 31 ups 5 rb 25/2/2 deep 1/1/1 runs 1 best 94 (prog 94) err 0 collectives 471468  CHECK ok
+scored_0467 slice 1: prop 658 swaps 48 ups 5 rb 50/2/2 deep 1/1/1 runs 2 best 94 (prog 94) err 0 collectives 549575  CHECK ok
+scored_0467 slice 2: prop 1001 swaps 67 ups 7 rb 75/4/4 deep 1/1/1 runs 2 best 94 (prog 94) err 0 collectives 624147  CHECK ok
+scored_0467 29.4 s
+scored_0686 slice 0: prop 341 swaps 15 ups 0 rb 25/2/2 deep 1/0/0 runs 1 best 92 (prog 92) err 0 collectives 506535  CHECK ok
+scored_0686 slice 1: prop 682 swaps 32 ups 3 rb 50/5/5 deep 2/1/1 runs 2 best 92 (prog 92) err 0 collectives 1092549  CHECK ok
+scored_0686 slice 2: prop 1026 swaps 44 ups 5 rb 75/5/5 deep 2/1/1 runs 2 best 92 (prog 92) err 0 collectives 1168582  CHECK ok
+scored_0686 50.0 s
+scored_0749 slice 0: prop 340 swaps 14 ups 4 rb 25/1/1 deep 0/0/0 runs 1 best 89 (prog 89) err 0 collectives 76502  CHECK ok
+scored_0749 slice 1: prop 677 swaps 30 ups 6 rb 50/3/3 deep 0/0/0 runs 2 best 89 (prog 89) err 0 collectives 146828  CHECK ok
+scored_0749 slice 2: prop 1025 swaps 43 ups 6 rb 75/7/7 deep 2/0/0 runs 2 best 89 (prog 89) err 0 collectives 871630  CHECK ok
+scored_0749 36.7 s
+SIMT 6 puzzles, 0 bad
+exit 0

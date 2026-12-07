@@ -1,1 +1,52 @@
 scored_0470: input 239 steps (239 distinct values), store 240, cap 239, input peak 49
+  NEW BEST t=5.0 first: peak 49 over 4 npeak 4 M 239 (Lt 239) shared-with-input 239
+  xwalk start: peak 49 over 4 npeak 4 E 257.64 M 239
+  NEW BEST t=5.6 xwalk: peak 49 over 4 npeak 4 M 239 (Lt 239) shared-with-input 238
+  NEW BEST t=17.8 xwalk: peak 49 over 4 npeak 4 M 239 (Lt 239) shared-with-input 226
+  [35s] prop 110 evals 49 acc 43 (none 61 same 0) | cur peak 49 over 4 np 4 E 261.4 shared 221 | best peak 49 over 4 np 4
+  [65s] prop 231 evals 97 acc 90 (none 132 same 2) | cur peak 49 over 4 np 4 E 262.4 shared 220 | best peak 49 over 4 np 4
+  [96s] prop 345 evals 145 acc 137 (none 197 same 3) | cur peak 49 over 4 np 4 E 263.7 shared 222 | best peak 49 over 4 np 4
+  [126s] prop 452 evals 195 acc 185 (none 252 same 5) | cur peak 49 over 4 np 4 E 260.0 shared 218 | best peak 49 over 4 np 4
+  [156s] prop 543 evals 246 acc 236 (none 290 same 7) | cur peak 49 over 4 np 4 E 262.1 shared 221 | best peak 49 over 4 np 4
+  [187s] prop 639 evals 296 acc 285 (none 335 same 8) | cur peak 49 over 4 np 4 E 261.3 shared 221 | best peak 49 over 4 np 4
+  [217s] prop 744 evals 346 acc 331 (none 388 same 10) | cur peak 49 over 4 np 4 E 260.7 shared 219 | best peak 49 over 4 np 4
+  [247s] prop 875 evals 394 acc 378 (none 469 same 12) | cur peak 49 over 4 np 4 E 261.2 shared 220 | best peak 49 over 4 np 4
+  [278s] prop 981 evals 442 acc 426 (none 524 same 15) | cur peak 49 over 4 np 4 E 262.4 shared 219 | best peak 49 over 4 np 4
+  [308s] prop 1080 evals 491 acc 474 (none 573 same 16) | cur peak 49 over 4 np 4 E 262.5 shared 219 | best peak 49 over 4 np 4
+  [338s] prop 1174 evals 541 acc 523 (none 615 same 18) | cur peak 49 over 4 np 4 E 265.9 shared 215 | best peak 49 over 4 np 4
+  [369s] prop 1271 evals 592 acc 572 (none 659 same 20) | cur peak 49 over 4 np 4 E 262.4 shared 213 | best peak 49 over 4 np 4
+  [399s] prop 1378 evals 643 acc 622 (none 710 same 25) | cur peak 49 over 4 np 4 E 262.6 shared 213 | best peak 49 over 4 np 4
+  [430s] prop 1481 evals 692 acc 667 (none 761 same 28) | cur peak 49 over 4 np 4 E 262.7 shared 211 | best peak 49 over 4 np 4
+  [460s] prop 1585 evals 741 acc 715 (none 814 same 30) | cur peak 49 over 4 np 4 E 262.9 shared 209 | best peak 49 over 4 np 4
+  [491s] prop 1673 evals 792 acc 766 (none 849 same 32) | cur peak 49 over 4 np 4 E 262.7 shared 214 | best peak 49 over 4 np 4
+  [521s] prop 1774 evals 841 acc 815 (none 899 same 34) | cur peak 49 over 4 np 4 E 262.5 shared 212 | best peak 49 over 4 np 4
+  [551s] prop 1880 evals 890 acc 863 (none 951 same 39) | cur peak 49 over 4 np 4 E 262.0 shared 211 | best peak 49 over 4 np 4
+  [581s] prop 1981 evals 938 acc 910 (none 1001 same 42) | cur peak 49 over 4 np 4 E 262.5 shared 211 | best peak 49 over 4 np 4
+  [612s] prop 2089 evals 987 acc 954 (none 1058 same 44) | cur peak 49 over 4 np 4 E 262.3 shared 212 | best peak 49 over 4 np 4
+  [642s] prop 2197 evals 1035 acc 1002 (none 1114 same 48) | cur peak 49 over 4 np 4 E 262.9 shared 213 | best peak 49 over 4 np 4
+  [672s] prop 2282 evals 1086 acc 1052 (none 1146 same 50) | cur peak 49 over 4 np 4 E 260.2 shared 216 | best peak 49 over 4 np 4
+  [703s] prop 2382 evals 1135 acc 1099 (none 1195 same 52) | cur peak 49 over 4 np 4 E 262.7 shared 214 | best peak 49 over 4 np 4
+  [733s] prop 2469 evals 1186 acc 1150 (none 1227 same 56) | cur peak 49 over 4 np 4 E 262.5 shared 213 | best peak 49 over 4 np 4
+  [763s] prop 2560 evals 1236 acc 1199 (none 1265 same 59) | cur peak 49 over 4 np 4 E 262.1 shared 214 | best peak 49 over 4 np 4
+  [793s] prop 2670 evals 1284 acc 1245 (none 1324 same 62) | cur peak 49 over 4 np 4 E 265.1 shared 214 | best peak 49 over 4 np 4
+  [823s] prop 2760 evals 1335 acc 1294 (none 1363 same 62) | cur peak 49 over 4 np 4 E 262.1 shared 213 | best peak 49 over 4 np 4
+  [854s] prop 2855 evals 1386 acc 1345 (none 1403 same 66) | cur peak 49 over 4 np 4 E 262.2 shared 211 | best peak 49 over 4 np 4
+  [884s] prop 2955 evals 1436 acc 1394 (none 1450 same 69) | cur peak 49 over 4 np 4 E 262.1 shared 211 | best peak 49 over 4 np 4
+  [914s] prop 3044 evals 1487 acc 1444 (none 1485 same 72) | cur peak 49 over 4 np 4 E 265.4 shared 213 | best peak 49 over 4 np 4
+  [944s] prop 3155 evals 1537 acc 1494 (none 1542 same 76) | cur peak 49 over 4 np 4 E 262.6 shared 212 | best peak 49 over 4 np 4
+  [974s] prop 3246 evals 1588 acc 1545 (none 1580 same 78) | cur peak 49 over 4 np 4 E 262.4 shared 212 | best peak 49 over 4 np 4
+  [1005s] prop 3333 evals 1639 acc 1595 (none 1616 same 78) | cur peak 49 over 4 np 4 E 262.1 shared 213 | best peak 49 over 4 np 4
+  [1035s] prop 3420 evals 1691 acc 1643 (none 1650 same 79) | cur peak 49 over 4 np 4 E 260.2 shared 215 | best peak 49 over 4 np 4
+  [1065s] prop 3506 evals 1742 acc 1692 (none 1681 same 83) | cur peak 49 over 4 np 4 E 262.2 shared 212 | best peak 49 over 4 np 4
+  [1096s] prop 3596 evals 1794 acc 1741 (none 1717 same 85) | cur peak 49 over 4 np 4 E 262.4 shared 212 | best peak 49 over 4 np 4
+  [1126s] prop 3708 evals 1844 acc 1791 (none 1773 same 91) | cur peak 49 over 4 np 4 E 264.2 shared 212 | best peak 49 over 4 np 4
+  [1157s] prop 3807 evals 1894 acc 1840 (none 1817 same 96) | cur peak 49 over 4 np 4 E 263.2 shared 211 | best peak 49 over 4 np 4
+  [1187s] prop 3895 evals 1945 acc 1887 (none 1852 same 98) | cur peak 49 over 4 np 4 E 262.3 shared 211 | best peak 49 over 4 np 4
+  xwalk end: prop 3938 evals 1967 acc 1908 (none 1873 same 98) landing tries 0
+scored_0470: land48 peak 49 with 239 values (cap 239), 2306 s
+  check: peak by allocation 49
+
+real	38m26.191s
+user	19m52.786s
+sys	0m7.372s
+exit 1

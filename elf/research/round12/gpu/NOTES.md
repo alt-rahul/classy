@@ -18,7 +18,10 @@ Status: in progress (this file is updated as results come in).
   value w in S1(K) with x = w op a; g = 2 two new values x = w2 op a, w2 = w1 op b, w1 in S1(K).
   S1(K) membership is counted exactly from the pair table minus the relations through D = V \ K (no S1 build);
   checked against brute force (`dbg_rb.cpp`, 0 mismatches).
-- Not ported: the deep step (product near-misses, 3-4 new values) and the rare "two values of S1(K)" rebuild offers.
+- Deep step (ported 7 Dec, `--deep 0.4` = stock): product near-misses x = A*B +- R and the chains (w1 op w2) op a,
+  ((w1 op c) op b) op a with 3-4 new values (stock take semantics). Differences from stock: the S1 list is S1(V)
+  (pair-table keys with count >= 1) plus K, sorted per call with a warp radix sort, and the w1 scan is capped
+  (`--dscan`, 16384). Not ported: the rare "two values of S1(K)" rebuild offers.
 - The 48-register schedule stays on the host: chains report their best set; the host driver schedules it with
   triwalk's scheduler and checks it with the rules of src/validate.py; the Kaggle script re-validates every program.
 
@@ -51,12 +54,39 @@ Status: in progress (this file is updated as results come in).
 - 20 Nov control, 60 CPU-s per puzzle, seed 1 (stock = 76 and 70, seed 2 = 60):
   stock without rebuild 18; stock with one-new-value rebuild only 15; stock without the deep step (`--deep 0`) 43.
   So the deep step is worth ~40% of stock's yield here -> ported (deepStep in gw.h).
-- CPU reference (gw_cpu, no deep) at stock's proposal budget per puzzle (ctl/propmap60.txt, seed 1), first 6 puzzles:
-  0071 4, 0101 1, 0385 4, 0467 6, 0686 3, 0749 2 = 20; stock-without-deep on the same 6: 17; stock: 26 / 23.
-  -> the port is faithful per proposal (parity with stock-without-deep). gw_cpu runs 20-55k proposals/s on one core
-  (stock 85-90k/s): the warp-oriented layout costs ~2-3x on a CPU, as expected.
+- CPU reference (gw_cpu, no deep) at stock's proposal budget per puzzle (ctl/propmap60.txt = stock's proposals in
+  60 CPU-s, seed 1), all 12 puzzles (gain per puzzle):
+
+      puzzle  gw_cpu  stock --deep 0  stock no rebuild  stock s1  stock s2
+      0071      4        2               1                5         7
+      0101      1        1               0                7         1
+      0385      4        4               3                4         4
+      0467      6        6               6                4         5
+      0686      3        4               1                3         2
+      0749      2        0               0                3         4
+      0778      6        6               0               13         7
+      0785      6        5               1                6         7
+      0831      2        2               1                3         2
+      0833      3        2               1                8         6
+      0895      3        2               0                7         4
+      0940      6        9               4               13        11
+      total    46       43              18               76        60
+
+  -> per proposal the port equals stock without the deep step (46 vs 43, noise +-15). gw_cpu runs 20-55k
+  proposals/s on one core (stock 85-90k/s): the warp-oriented layout costs ~2-3x on a CPU, as expected.
+- With the deep step ported (gw_cpu_deep, `--deep 0.4`): ctl/gwd (running; see below).
 - Deep port check: gw_cpu with deep and invariant checks every 400 iterations: no violations; deep hit rate 39-44%
   (stock ~60%: our S1 list is S1(V) instead of S1(K), and the w1 scan is capped); the deep step costs ~27% of the
   CPU reference's time on 0385 (pair-table scan + 11-pass radix sort per call).
 - Kaggle GPU: blocked on 7 Dec 16:00-16:25 UTC ("Maximum batch GPU session count of 2 reached": two GPU sessions of
   another project; quota 17.3 h used + 11.9 h reserved of 30 h, refresh 12 Dec).
+- SIMT emulation of the CUDA path (tools/simt_cuda.h + tools/simt_test.cpp): the WW = 32 code compiled for the CPU,
+  each lane a thread with its own registers, every ballot / shuffle / syncwarp a 32-thread barrier, exhaustive chain
+  check after every slice. Runs with frequent deep steps (`--deep 1`): 0071, 0101, 0385 ... all `CHECK ok`.
+  One earlier run reported a 60 s stall at a collective on 0101 (watchdog exit); a rerun of 0101 with the
+  instrumented build (per-lane collective counts and call sites) and later runs did not reproduce it. Most likely
+  thread starvation at nice 15 on a loaded machine (the watchdog was wall-clock), but a real lane divergence is not
+  excluded; the instrumented watchdog now prints per-lane counts instead of exiting.
+- Host driver additions: reports are scheduled while the next slice runs; sets that failed the 48-register schedule
+  are cached and the chain may report again; `--runsecs` sets the run length from the measured rate; after every
+  validated improvement all chains of that puzzle start their next run from the new best program (`--restart-best`).

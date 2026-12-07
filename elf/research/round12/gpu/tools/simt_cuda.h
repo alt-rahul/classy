@@ -16,6 +16,7 @@
 #include <math.h>
 #include <atomic>
 #include <sched.h>
+#include <dlfcn.h>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -25,38 +26,44 @@ namespace simt {
 struct Warp {   // reusable spinning barrier (sched_yield) + exchange slots for 32 lane threads
     std::atomic<int> arrived{0}; std::atomic<unsigned long long> gen{0};
     unsigned long long slot[32]; unsigned long long calls = 0;
-    unsigned long long lcnt[32]; void* lsite[32];   // per lane: collectives passed, last call site (debug builds)
-    void barrier(void* site = 0) {
-        { int l = threadIdx.x & 31; lcnt[l]++; lsite[l] = site; }
+    unsigned long long lcnt[32]; void* lsite[32]; void* lret[32];   // per lane: collectives passed, last collective kind, last return address
+    void barrier(void* site = 0, void* ret = 0) {
+        { int l = threadIdx.x & 31; lcnt[l]++; lsite[l] = site; lret[l] = ret; }
         unsigned long long g = gen.load(std::memory_order_acquire);
-        if (arrived.fetch_add(1, std::memory_order_acq_rel) + 1 == 32) { arrived.store(0, std::memory_order_relaxed); calls++; gen.fetch_add(1, std::memory_order_acq_rel); return; }
+        if (arrived.fetch_add(1, std::memory_order_acq_rel) + 1 == 32) {
+            for (int i = 1; i < 32; i++) if (lsite[i] != lsite[0]) {   // all lanes must be at the same kind of collective (return addresses differ when the compiler duplicates code)
+                fprintf(stderr, "SIMT DIVERGENCE at collective %llu: lane count site\n", calls);
+                for (int k = 0; k < 32; k++) { Dl_info di; size_t off = 0; if (dladdr(lret[k], &di)) off = (char*)lret[k] - (char*)di.dli_fbase;
+                    fprintf(stderr, "  %d %llu kind %p ret +0x%zx\n", k, lcnt[k], lsite[k], off); }
+                fflush(stderr); std::_Exit(4); }
+            arrived.store(0, std::memory_order_relaxed); calls++; gen.fetch_add(1, std::memory_order_acq_rel); return; }
         auto t0 = std::chrono::steady_clock::now(); long spins = 0;
         while (gen.load(std::memory_order_acquire) == g) {
             sched_yield();
             if (++spins % 100000 == 0 && std::chrono::steady_clock::now() - t0 > std::chrono::seconds(60)) {
                 static std::atomic<int> once{0};
                 if (once.fetch_add(1) == 0) { fprintf(stderr, "SIMT STALL > 60 s at a collective; lane: count site\n");
-                    for (int i = 0; i < 32; i++) fprintf(stderr, "  %d: %llu %p\n", i, lcnt[i], lsite[i]);
+                    for (int i = 0; i < 32; i++) { Dl_info di; size_t off = 0; if (dladdr(lret[i], &di)) off = (char*)lret[i] - (char*)di.dli_fbase; fprintf(stderr, "  %d: %llu kind %p ret +0x%zx\n", i, lcnt[i], lsite[i], off); }
                     fflush(stderr); }
                 t0 = std::chrono::steady_clock::now();
                 if (once.load() > 64 * 10) { fprintf(stderr, "SIMT DEADLOCK\n"); std::_Exit(3); }
             }
         }
     }
-    unsigned long long exch(int lane, unsigned long long v, int src, void* site) { slot[lane] = v; barrier(site); unsigned long long r = slot[src]; barrier(site); return r; }
+    unsigned long long exch(int lane, unsigned long long v, int src, void* site, void* ret) { slot[lane] = v; barrier(site, ret); unsigned long long r = slot[src]; barrier(site, ret); return r; }
 };
 extern thread_local Warp* W;
 }
-#define SITE __builtin_return_address(0)
+#define SITE(k) (void*)(k), __builtin_return_address(0)
 __attribute__((noinline)) inline unsigned __ballot_sync(unsigned, int p) {
-    int l = threadIdx.x & 31; simt::W->slot[l] = p ? 1 : 0; simt::W->barrier(SITE);
-    unsigned m = 0; for (int i = 0; i < 32; i++) if (simt::W->slot[i]) m |= 1u << i; simt::W->barrier(SITE); return m; }
+    int l = threadIdx.x & 31; simt::W->slot[l] = p ? 1 : 0; simt::W->barrier(SITE(1));
+    unsigned m = 0; for (int i = 0; i < 32; i++) if (simt::W->slot[i]) m |= 1u << i; simt::W->barrier(SITE(1)); return m; }
 inline int __any_sync(unsigned mask, int p) { return __ballot_sync(mask, p) != 0; }
 inline int __popc(unsigned x) { return __builtin_popcount(x); }
-__attribute__((noinline)) inline int __shfl_xor_sync(unsigned, int v, int o) { int l = threadIdx.x & 31; return (int)simt::W->exch(l, (unsigned)v, l ^ o, SITE); }
-__attribute__((noinline)) inline int __shfl_up_sync(unsigned, int v, int o) { int l = threadIdx.x & 31; int r = (int)simt::W->exch(l, (unsigned)v, l >= o ? l - o : l, SITE); return l >= o ? r : v; }
-__attribute__((noinline)) inline int __shfl_sync(unsigned, int v, int src) { int l = threadIdx.x & 31; return (int)simt::W->exch(l, (unsigned)v, src & 31, SITE); }
-__attribute__((noinline)) inline void __syncwarp() { simt::W->barrier(SITE); }
+__attribute__((noinline)) inline int __shfl_xor_sync(unsigned, int v, int o) { int l = threadIdx.x & 31; return (int)simt::W->exch(l, (unsigned)v, l ^ o, SITE(2)); }
+__attribute__((noinline)) inline int __shfl_up_sync(unsigned, int v, int o) { int l = threadIdx.x & 31; int r = (int)simt::W->exch(l, (unsigned)v, l >= o ? l - o : l, SITE(3)); return l >= o ? r : v; }
+__attribute__((noinline)) inline int __shfl_sync(unsigned, int v, int src) { int l = threadIdx.x & 31; return (int)simt::W->exch(l, (unsigned)v, src & 31, SITE(4)); }
+__attribute__((noinline)) inline void __syncwarp() { simt::W->barrier(SITE(5)); }
 inline unsigned long long __umul64hi(unsigned long long a, unsigned long long b) { return (unsigned long long)(((unsigned __int128)a * b) >> 64); }
 inline int __ffsll(long long x) { return __builtin_ffsll(x); }
 inline int __ffs(int x) { return __builtin_ffs(x); }

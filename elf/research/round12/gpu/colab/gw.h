@@ -205,7 +205,14 @@ struct Eng {
         u32 b = (u32)(h >> 40) & 4095; if (C->bcnt[b]++ == 0) bloom[b >> 5] |= 1u << (b & 31);
     }
     DI void hdel(u64 v) {          // lane 0 only
-        u64 h = hsh(v); u32 i = (u32)(h >> (64 - HVB)); while (C->hk[i] != v) i = (i + 1) & (HV - 1);
+        u64 h = hsh(v); u32 i = (u32)(h >> (64 - HVB));
+        for (u32 n = 0; C->hk[i] != v; n++) {   // bounded: a missing value is an internal error (err 16), never a hang
+            if (n > HV) {
+#if defined(FAKECUDA) || defined(GW_DEBUG)
+                fprintf(stderr, "HDEL MISSING lane %d v %llu nal %d nfree %d\n", lane(), (unsigned long long)v, nal, nfree); fflush(stderr); std::_Exit(5);
+#endif
+                C->err |= 16; return; }
+            i = (i + 1) & (HV - 1); }
         u32 j = i;
         for (;;) { j = (j + 1) & (HV - 1); u64 k = C->hk[j]; if (!k) break; u32 kk = (u32)(hsh(k) >> (64 - HVB));
             if (((j - kk) & (HV - 1)) >= ((j - i) & (HV - 1))) { C->hk[i] = k; C->hs[i] = C->hs[j]; i = j; } }

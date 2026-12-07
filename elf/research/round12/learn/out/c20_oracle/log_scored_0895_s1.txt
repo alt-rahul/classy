@@ -1,0 +1,13 @@
+BEST 121 t 3.21053 dist0 60 maxC 139 accSinceBest 15923 ctx swap w=4044899 prune=1
+BEST 120 t 3.88821 dist0 60 maxC 132 accSinceBest 3938 ctx swap w=132 prune=1
+BEST 119 t 5.76979 dist0 68 maxC 133 accSinceBest 9417 ctx swap w=111 prune=1
+BEST 118 t 10.6304 dist0 78 maxC 135 accSinceBest 25419 ctx swap w=145760573 prune=1
+BEST 117 t 10.6355 dist0 77 maxC 119 accSinceBest 24 ctx swap w=542 prune=1
+BEST 116 t 11.0393 dist0 76 maxC 126 accSinceBest 2111 ctx swap w=18842 prune=1
+BEST 115 t 12.2933 dist0 74 maxC 127 accSinceBest 7148 ctx rb f=2 g=2 add=2 rem=2 prune=1 deep=0 X=3185162 new: 4084133 4084107
+BEST 114 t 13.8433 dist0 73 maxC 124 accSinceBest 6860 ctx swap w=49022685 prune=1
+BEST 113 t 34.0994 dist0 71 maxC 125 accSinceBest 85371 ctx swap w=859250 prune=1
+BEST 112 t 40.5532 dist0 74 maxC 120 accSinceBest 26333 ctx rb f=2 g=1 add=1 rem=2 prune=0 deep=0 X=1853740706 new: 1854599872
+BEST 111 t 48.9758 dist0 71 maxC 118 accSinceBest 31292 ctx swap w=898969 prune=1
+BEST 110 t 53.8109 dist0 71 maxC 115 accSinceBest 14086 ctx swap w=490661 prune=1
+scored_0895 prog 122 set 122 tri 134 cand 904 crit0 57 | prop/s 56896 U/s 56725 swap/s 3507 up/s 257 clos/s 358686(358686) rebuilds 484 sched 12 fail 0 rb 369900/18589/18589/1498 rbT 26.7 deep 5696/2681/2681 deepT 7.3 f 25126,7239,4063,710,94 back 0 schedT 0.00 bias 15175986/13447757/0 upMean 0.30 -> scored_0895 122 -> 110

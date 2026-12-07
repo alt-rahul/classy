@@ -61,3 +61,9 @@ Status at handback (7 Dec ~14:50): INCOMPLETE, no verdict. Only the stock seed-1
   time is not what pays. Bests come right on arrival at the best level: with the dwell field, ccap8 bests had a median of
   11 proposals since arriving (quartiles -1..118; -1 = from inside an excursion); z0p1 median 452 although the walk
   sat there 5-8x longer. A new best is the continuation of a descent, not a plateau find. z0 0.01 dropped from the queue.
+| thr1r5 | --thr 1 --ret 5 | 9 on 6 puzzles (stock 31 on the same 6) | 0.29, stopped early |
+| thr2r5 | --thr 2 --ret 5 | 12 on 6 puzzles (stock 31) | 0.39, stopped early |
+- Early-stop rule (to save CPU): after the first 6 puzzles (0071 0101 0385 0467 0686 0749), stop a variant at <= 0.6x of
+  stock s1 on the same 6 (stock = 31); it cannot plausibly reach 1.2x overall.
+- Added flag `--mom K` (descent momentum): after any drop in cost, no up-move for K proposals.
+| thr3r5 | --thr 3 --ret 5 | 15 on 6 puzzles (stock 31) | 0.48, stopped early |

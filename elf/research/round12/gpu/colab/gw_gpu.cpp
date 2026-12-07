@@ -38,12 +38,12 @@ static std::string readFile(const std::string& f) { std::ifstream in(f, std::ios
 
 int main(int argc, char** argv) {
     std::vector<std::string> mods; int nch = 1024, wpb = 4, check = 0; double secs = 60, slice = 2; i64 props = 5000000; u64 seed = 1;
-    float pu0 = 0.02f, pu1 = 0.0005f; int rbe = 16, g2 = 1; std::string tag = "g"; i64 emu = 0; double runsecs = 0, fill = 1; float deep = 0.4f; int dscan = 16384;   // --chains 0: fill x the resident warp count;   // --runsecs S: after the first slice set every run length to S seconds of proposals; --emu K: no GPU, K iterations per chain per slice on the host (tests the driver)
+    float pu0 = 0.02f, pu1 = 0.0005f; int rbe = 16, g2 = 1; std::string tag = "g"; i64 emu = 0; double runsecs = 0, fill = 1; int restartBest = 1; float deep = 0.4f; int dscan = 16384;   // --chains 0: fill x the resident warp count;   // --runsecs S: after the first slice set every run length to S seconds of proposals; --emu K: no GPU, K iterations per chain per slice on the host (tests the driver)
     for (int i = 1; i < argc; i++) { std::string a = argv[i];
         if (a == "--mod") mods.push_back(argv[++i]); else if (a == "--chains") nch = atoi(argv[++i]); else if (a == "--secs") secs = atof(argv[++i]);
         else if (a == "--slice") slice = atof(argv[++i]); else if (a == "--props") props = atoll(argv[++i]); else if (a == "--seed") seed = atoll(argv[++i]);
         else if (a == "--wpb") wpb = atoi(argv[++i]); else if (a == "--check") check = atoi(argv[++i]); else if (a == "--pu0") pu0 = atof(argv[++i]);
-        else if (a == "--pu1") pu1 = atof(argv[++i]); else if (a == "--rbe") rbe = atoi(argv[++i]); else if (a == "--g2") g2 = atoi(argv[++i]); else if (a == "--tag") tag = argv[++i]; else if (a == "--emu") emu = atoll(argv[++i]); else if (a == "--runsecs") runsecs = atof(argv[++i]); else if (a == "--fill") fill = atof(argv[++i]); else if (a == "--deep") deep = atof(argv[++i]); else if (a == "--dscan") dscan = atoi(argv[++i]); }
+        else if (a == "--pu1") pu1 = atof(argv[++i]); else if (a == "--rbe") rbe = atoi(argv[++i]); else if (a == "--g2") g2 = atoi(argv[++i]); else if (a == "--tag") tag = argv[++i]; else if (a == "--emu") emu = atoll(argv[++i]); else if (a == "--runsecs") runsecs = atof(argv[++i]); else if (a == "--fill") fill = atof(argv[++i]); else if (a == "--deep") deep = atof(argv[++i]); else if (a == "--dscan") dscan = atoi(argv[++i]); else if (a == "--restart-best") restartBest = atoi(argv[++i]); }
     std::vector<Puzzle> P; { Puzzle p; while (readPuzzle(std::cin, p)) P.push_back(p); }
     if (P.empty()) { fprintf(stderr, "no puzzles\n"); return 1; }
     size_t fr = (size_t)8 << 30; unsigned grid = 0; CUfunction fRun = 0; int occ = 0;
@@ -108,6 +108,7 @@ int main(int argc, char** argv) {
     double tCopy = t0;
     // reports of the last copied slice are scheduled on the host while the next slice runs on the GPU
     auto process = [&]() {
+        std::set<int> improved;   // puzzles with a new best: every chain of the puzzle starts its next run from it
         std::vector<int> reset;   // chains whose reported set did not schedule: let them report at this cost again
         i64 prop = 0, swaps = 0, ups = 0, rbAcc = 0, rbPh2 = 0, rbCalls = 0, runs = 0, err = 0, rbW1 = 0, rbG2 = 0, tryRem = 0, dC = 0, dH = 0, dA = 0;
         for (int i = 0; i < n; i++) { Chain& C = R[i]; dC += C.dCalls; dH += C.dHit; dA += C.dAcc; prop += C.prop; swaps += C.swaps; ups += C.ups; rbAcc += C.rbAcc; rbPh2 += C.rbPh2; rbCalls += C.rbCalls; runs += C.runs; err += C.err != 0; rbW1 += C.rbW1; rbG2 += C.rbG2; tryRem += C.tryRem;
@@ -119,11 +120,22 @@ int main(int argc, char** argv) {
                     std::vector<std::array<int, 4>> out; double ts = wall(); schedCalls++;
                     bool ok = schedSet(P[k], set, out, seed + i * 31 + C.repSeq) && (int)out.size() < bestLen[k] && referee(P[k], out);
                     schedT += wall() - ts;
-                    if (ok) { bestLen[k] = out.size(); bestProg[k] = out; events++;
+                    if (ok) { bestLen[k] = out.size(); bestProg[k] = out; events++; improved.insert(k);
                         fprintf(stderr, "EVENT %s %zu -> %d t %.1f chain %d prop %lld run %lld\n", P[k].id.c_str(), P[k].prog.size(), bestLen[k], tCopy - t0, i, (long long)C.prop, (long long)C.runs);
                         std::cout << "R " << P[k].id << " " << P[k].prog.size() << " " << out.size() << "\n"; for (auto& x : out) std::cout << (char)x[0] << " " << x[1] << " " << x[2] << " " << x[3] << "\n"; std::cout.flush();
                     } else { regFail++; failed.insert({k, h}); reset.push_back(i); }
                 } } }
+        for (int k : improved) if (restartBest) {
+            Puzzle q = P[k]; q.prog = bestProg[k]; std::vector<u64> S; if (!programValues(q, S) || S.size() > NV - 40) continue;
+            int ni = S.size(), bl = bestLen[k];
+            for (int i = 0; i < n; i++) if (pz[map[i]] == k) {
+                if (emu) { memcpy(HV[i].initV, S.data(), ni * sizeof(u64)); HV[i].ninit = ni; HV[i].best = std::min(HV[i].best, bl); }
+                else { size_t base = (size_t)i * sizeof(Chain);
+                    CK(cuMemcpyHtoD(dch + base + offsetof(Chain, initV), S.data(), ni * sizeof(u64)));
+                    CK(cuMemcpyHtoD(dch + base + offsetof(Chain, ninit), &ni, sizeof(int)));
+                    int b = std::min(R[i].best, bl); CK(cuMemcpyHtoD(dch + base + offsetof(Chain, best), &b, sizeof(int))); } }
+            fprintf(stderr, "RESTART %s from %d\n", P[k].id.c_str(), bl);
+        }
         for (int i : reset) { int v = bestLen[pz[map[i]]];
             if (emu) HV[i].best = v; else CK(cuMemcpyHtoD(dch + (size_t)i * sizeof(Chain) + offsetof(Chain, best), &v, sizeof(int))); }
         fprintf(stderr, "STAT t %.1f slice %d prop %lld prop/s %.0f swaps %lld ups %lld rb %lld/%lld/%lld(%lld,%lld) tryRem/prop %.2f deep %lld/%lld/%lld runs %lld err %lld events %d regfail %d sched %d %.1fs\n", tCopy - t0, it, (long long)prop,
