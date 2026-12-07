@@ -211,14 +211,17 @@ def test_add_swap_api_and_variants():
     assert mr._src(nb["cells"][-1]) == ms.swap_cell_source() and fork["cells"][-1].get("id") != ms.SWAP_CELL_ID
     with pytest.raises(ValueError):
         ms.add_swap(nb)                                                    # one swap cell per notebook
-    again = ms.add_swap(dict(nb, cells=nb["cells"][:-1]), arm="ab")       # e160 already exported: kept as is
+    again = ms.add_swap(dict(nb, cells=nb["cells"][:-1]), arm="b6")       # e160 already exported: kept as is
     assert again["cells"][mr.E160_INDEX]["source"] == nb["cells"][mr.E160_INDEX]["source"]
-    ab, a25 = ms.swap_cell_source("ab"), ms.swap_cell_source("a", 25)
-    assert "C2_ARM = 'ab'" in ab and "sel = [e for _c2a in C2_ARM for e in fires[_c2a]]" in ab
-    assert ab.count("C2_CAPS.get(arm, C2_CAP)") == 2 and "C2_CAP = 25" in a25
+    b6, a25 = ms.swap_cell_source("b6"), ms.swap_cell_source("a", 25)
+    assert "C2_ARM = 'ab'" in b6 and "sel = [e for _c2a in C2_ARM for e in fires[_c2a]]" in b6
+    assert b6.count("C2_CAPS.get(arm, C2_CAP)") == 2 and "C2_CAP = 25" in a25
+    assert "C2_CAPS = {'a': 15, 'b': 10, 'c': 25}" in b6 and "C2_B_AGREE = 6" in b6
+    assert b6.count("_c2_f(di.get(c)) > _c2_f(di.get(lead)) and _c2_f(dg.get(c)) > _c2_f(dg.get(lead))") == 1
     base = ms.swap_cell_source().split("\n")
     assert sum(1 for x in a25.split("\n") if x not in base) == 1
-    for arm in ("swap-ab", "swap-a25"):
+    assert sum(1 for x in b6.split("\n") if x not in base) == 9
+    for arm in ("swap-b", "swap-a25"):
         b = ms.build(arm)
         assert b["cells"][mr.STRAT_INDEX + 1]["id"] == ms.SWAP_CELL_ID
 

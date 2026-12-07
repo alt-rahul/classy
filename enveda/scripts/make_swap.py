@@ -21,11 +21,13 @@ run: submission.csv stays as the fork wrote it, the would-be result goes to c2_r
 and a code error raises (the kernel then ERRORs). It logs ``[c2a] swap written: fires N`` / ``NO CHANGE`` / ``commit
 dry run ok ... would fire N`` itself.
 
-Variants (built, not pushed; the cell text patched in five marked places, see ``swap_cell_source``):
+Variants (built, not pushed; the cell text patched in marked places, see ``swap_cell_source``):
 
-    casmi26-0527-swap-ab   arms a AND b write (b: ICE-covered lists, same agreement rule, ranked by the e160 fused
-                           margin, fused > 0), each with sanpier's own cap: a <= 15, b <= 15
-    casmi26-0527-swap-a25  arm a with cap 25
+    casmi26-0527-swap-b    docs/FABLE_GOLD_1207.md lever 1: arm a unchanged (cap 15) AND arm b writes (ICE-covered
+                           lists, ranked by the e160 fused margin, fused > 0) with 6-of-6 agreement: ICE and GL both
+                           present and, with V10, V9, CP and V11, all above the leader; cap 10. Kill: bank precision
+                           < 0.65, or 0 / > 20 fires on the commit run (``check`` applies the fire rule)
+    casmi26-0527-swap-a25  arm a with cap 25 (low priority)
 
 Reuse from other builders (importable, no side effects)::
 
@@ -39,7 +41,7 @@ writes logs/gpu_lease/<slug> before SaveKernel and deletes it when the kernel en
 
 Commands::
 
-    python scripts/make_swap.py notebook --arm swap|nlc-swap|swap-ab|swap-a25
+    python scripts/make_swap.py notebook --arm swap|nlc-swap|swap-b|swap-a25
     python scripts/make_swap.py push --arm swap [--wait --fetch] [--after SLUG,SLUG]
     python scripts/make_swap.py wait --arm swap --fetch [--version-tag v1]
     python scripts/make_swap.py status|fetch|check --arm swap [--version-tag v1]
