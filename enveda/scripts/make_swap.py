@@ -21,9 +21,25 @@ run: submission.csv stays as the fork wrote it, the would-be result goes to c2_r
 and a code error raises (the kernel then ERRORs). It logs ``[c2a] swap written: fires N`` / ``NO CHANGE`` / ``commit
 dry run ok ... would fire N`` itself.
 
+Variants (built, not pushed; the cell text patched in five marked places, see ``swap_cell_source``):
+
+    casmi26-0527-swap-ab   arms a AND b write (b: ICE-covered lists, same agreement rule, ranked by the e160 fused
+                           margin, fused > 0), each with sanpier's own cap: a <= 15, b <= 15
+    casmi26-0527-swap-a25  arm a with cap 25
+
+Reuse from other builders (importable, no side effects)::
+
+    import make_swap
+    nb = make_swap.add_swap(nb)                     # any notebook JSON of the fork lineage: e160 export line (once)
+                                                    # + the swap cell appended LAST
+    nb = make_swap.add_swap(nb, arm="ab")           # or cap=25, or at=<index>
+
+GPU leases (docs/AGENT_RULES.md): push waits until ``scripts/gpu_slots.py`` shows a free slot (polls every >= 180 s),
+writes logs/gpu_lease/<slug> before SaveKernel and deletes it when the kernel ends.
+
 Commands::
 
-    python scripts/make_swap.py notebook --arm swap|nlc-swap
+    python scripts/make_swap.py notebook --arm swap|nlc-swap|swap-ab|swap-a25
     python scripts/make_swap.py push --arm swap [--wait --fetch] [--after SLUG,SLUG]
     python scripts/make_swap.py wait --arm swap --fetch [--version-tag v1]
     python scripts/make_swap.py status|fetch|check --arm swap [--version-tag v1]
@@ -56,10 +72,15 @@ SANPIER_E160 = 37
 SWAP_CELL_SHA = "d89dd2323e1c1b3efe2259c8df3b8b3a8a49fb753655a872983976f652afb6b6"
 SWAP_CELL_ID = "c2-swap"
 NLC_NB = ROOT / "dist" / "kaggle" / "nlc" / "casmi26-0527-nlc.ipynb"
-ARMS = {"swap": {"slug": "casmi26-0527-swap", "title": "CASMI26 0527 swap",
-                 "ref": FETCH_DIR / "casmi26-kozykappa-0527-fork"},
-        "nlc-swap": {"slug": "casmi26-0527-nlc-swap", "title": "CASMI26 0527 nlc swap",
-                     "ref": FETCH_DIR / "casmi26-0527-nlc_v1"}}
+ARMS = {"swap": {"slug": "casmi26-0527-swap", "title": "CASMI26 0527 swap", "base": "fork", "arm": "a", "cap": None,
+                 "max_fire": 15, "ref": FETCH_DIR / "casmi26-kozykappa-0527-fork"},
+        "nlc-swap": {"slug": "casmi26-0527-nlc-swap", "title": "CASMI26 0527 nlc swap", "base": "nlc", "arm": "a",
+                     "cap": None, "max_fire": 15, "ref": FETCH_DIR / "casmi26-0527-nlc_v1"},
+        "swap-ab": {"slug": "casmi26-0527-swap-ab", "title": "CASMI26 0527 swap ab", "base": "fork", "arm": "ab",
+                    "cap": None, "max_fire": 30, "ref": FETCH_DIR / "casmi26-kozykappa-0527-fork"},
+        "swap-a25": {"slug": "casmi26-0527-swap-a25", "title": "CASMI26 0527 swap a25", "base": "fork", "arm": "a",
+                     "cap": 25, "max_fire": 25, "ref": FETCH_DIR / "casmi26-kozykappa-0527-fork"}}
+LEASE_DIR = ROOT / "logs" / "gpu_lease"
 EXPORT_ANCHOR = "    finally:\n        open(str(_root / f'{_TAG}_audit.json'), 'w').write(_ig_json.dumps(_audit, indent=2))\n"
 OWN = {a["slug"] for a in ARMS.values()}
 
@@ -70,10 +91,31 @@ def _sanpier() -> dict:
     return json.loads(SANPIER_NB.read_text(encoding="utf-8"))
 
 
-def swap_cell_source() -> str:
+CAP_LINE = "C2_CAP = {'a': 15, 'b': 15, 'c': 25}.get(C2_ARM, 25)"
+AB_PATCHES = (   # arms a and b both write, each with sanpier's own cap (their domains are disjoint: ICE-blind / covered)
+    ("C2_ARM = 'a'\n", "C2_ARM = 'ab'   # ours (variant): arms a and b both write, each capped as below\n"),
+    (CAP_LINE + "\n", "C2_CAPS = {'a': 15, 'b': 15, 'c': 25}   # ours (variant): per-arm caps\nC2_CAP = 15\n"),
+    ("        assert C2_ARM in ('a', 'b', 'c'), C2_ARM\n", "        assert C2_ARM in ('a', 'b', 'c', 'ab'), C2_ARM\n"),
+    ("                if arm == C2_ARM or not rerun:\n", "                if arm in C2_ARM or not rerun:\n"),
+    ("            fires[arm], stats[arm] = e[:C2_CAP], dict(s, eligible=len(e), fired=min(len(e), C2_CAP))\n",
+     "            fires[arm], stats[arm] = e[:C2_CAPS.get(arm, C2_CAP)], dict(s, eligible=len(e), fired=min(len(e), C2_CAPS.get(arm, C2_CAP)))\n"),
+    ("        sel = fires[C2_ARM]\n", "        sel = [e for _c2a in C2_ARM for e in fires[_c2a]]   # ours (variant): a then b\n"),
+)
+
+
+def swap_cell_source(arm: str = "a", cap: int | None = None) -> str:
+    """sanpier's cell 41 verbatim (arm 'a', cap None), or a variant: arm 'ab' (AB_PATCHES) / another arm-a cap."""
     s = mr._src(_sanpier()["cells"][SANPIER_CELL])
     assert hashlib.sha256(s.encode()).hexdigest() == SWAP_CELL_SHA, "sanpier swap cell changed"
-    assert "\nC2_ARM = 'a'\n" in s and "C2_CAP = {'a': 15, 'b': 15, 'c': 25}.get(C2_ARM, 25)" in s
+    if arm == "ab":
+        for old, new in AB_PATCHES:
+            assert s.count(old) == 1, old[:60]
+            s = s.replace(old, new)
+    elif arm != "a":
+        raise ValueError(f"arm {arm!r}")
+    if cap is not None:
+        assert arm == "a" and s.count(CAP_LINE) == 1
+        s = s.replace(CAP_LINE, f"C2_CAP = {int(cap)}   # ours (variant): sanpier's arm a cap is 15")
     for bad in ("requests", "urllib", "socket", "subprocess", "http", "os.system", "Popen", "__import__", "/tmp",
                 "shutil", "rmtree", "unlink", "environ", "exec(", "eval("):
         assert bad not in s, f"swap cell contains {bad!r}"
@@ -95,14 +137,22 @@ def export_line() -> str:
     return line + "\n"
 
 
+def has_export(cell_src: str) -> bool:
+    return "_C2_E160_STATE" in mr.unpack_e160(cell_src)[1]
+
+
 def patch_e160_cell(cell_src: str) -> str:
-    """Our fork's packed e160 cell with sanpier's export line; the decoded source must equal sanpier's exactly."""
+    """A packed e160 cell (the fork's, or one already patched, e.g. with the W4 dumps) with sanpier's export line
+    added in its finally: block. From the fork's own cell the decoded source equals sanpier's exactly (checked)."""
     _, src = mr.unpack_e160(cell_src)
     assert src.count(EXPORT_ANCHOR) == 1, "export anchor"
+    assert "_C2_E160_STATE" not in src, "export line already present"
     line = export_line()
     new_src = src.replace(EXPORT_ANCHOR, "    finally:\n" + line + EXPORT_ANCHOR[len("    finally:\n"):])
-    _, theirs = mr.unpack_e160(mr._src(_sanpier()["cells"][SANPIER_E160]))
-    assert new_src == theirs, "patched e160 differs from sanpier's"
+    fork, _ = mr.fork_notebook()
+    if src == mr.unpack_e160(mr._src(fork["cells"][mr.E160_INDEX]))[1]:
+        _, theirs = mr.unpack_e160(mr._src(_sanpier()["cells"][SANPIER_E160]))
+        assert new_src == theirs, "patched e160 differs from sanpier's"
     compile(new_src, "e160_swap", "exec")
     blob = base64.b64encode(zlib.compress(new_src.encode("utf-8"), 9)).decode()
     assert zlib.decompress(base64.b64decode(blob)).decode("utf-8") == new_src
@@ -125,21 +175,41 @@ def _clean(nb: dict) -> dict:
     return out
 
 
+def add_swap(nb: dict, arm: str = "a", cap: int | None = None, at: int | None = None) -> dict:
+    """Any notebook JSON of the fork lineage -> a copy with sanpier's e160 export line (added once; an e160 cell that
+    already has it is kept) and the swap cell (``swap_cell_source(arm, cap)``) inserted at ``at`` (default: LAST)."""
+    out = _clean(nb)
+    idx = [i for i, c in enumerate(out["cells"]) if c["cell_type"] == "code" and f"{mr.E160_VAR} = '" in c["source"]]
+    assert len(idx) == 1, f"{len(idx)} e160 cells"
+    if any(c.get("id") == SWAP_CELL_ID for c in out["cells"]):
+        raise ValueError("notebook already has the swap cell")
+    e160 = out["cells"][idx[0]]
+    if not has_export(e160["source"]):
+        e160["source"] = patch_e160_cell(e160["source"])
+    cell = mr._code(swap_cell_source(arm, cap), SWAP_CELL_ID)
+    out["cells"].insert(len(out["cells"]) if at is None else at, cell)
+    for c in out["cells"]:
+        if c["cell_type"] == "code":
+            compile(mr._src(c), c.get("id", "?"), "exec")
+    return out
+
+
 def build(arm: str) -> dict:
     fork, _ = mr.fork_notebook()
     n = len(fork["cells"])
-    if arm == "swap":
+    A = ARMS[arm]
+    if A["base"] == "fork":
         out = _clean(fork)
         assert "_strat()" in out["cells"][mr.STRAT_INDEX]["source"]
         assert "000-v66ag-proof.json" in out["cells"][mr.STRAT_INDEX + 1]["source"]
-        out["cells"].insert(mr.STRAT_INDEX + 1, mr._code(swap_cell_source(), SWAP_CELL_ID))
+        out["cells"].insert(mr.STRAT_INDEX + 1, mr._code(swap_cell_source(A["arm"], A["cap"]), SWAP_CELL_ID))
         fork_cells = out["cells"][:mr.STRAT_INDEX + 1] + out["cells"][mr.STRAT_INDEX + 2:]
         at = mr.STRAT_INDEX + 1
     else:
         nlc = json.loads(NLC_NB.read_text(encoding="utf-8"))   # the notebook pushed as casmi26-0527-nlc
         out = _clean(nlc)
         assert len(out["cells"]) == n + 1 and out["cells"][n].get("id") == mn.CELL_ID
-        out["cells"].append(mr._code(swap_cell_source(), SWAP_CELL_ID))
+        out["cells"].append(mr._code(swap_cell_source(A["arm"], A["cap"]), SWAP_CELL_ID))
         fork_cells = out["cells"][:n]
         at = n + 1
     e160 = out["cells"][mr.E160_INDEX]
@@ -147,10 +217,10 @@ def build(arm: str) -> dict:
     e160["source"] = patch_e160_cell(e160["source"])
     changed = [i for i, (a, b) in enumerate(zip(fork_cells, fork["cells"])) if mr._src(a) != mr._src(b)]
     assert changed == [mr.E160_INDEX], changed
-    assert mr._src(out["cells"][at]) == swap_cell_source()
-    out.setdefault("metadata", {})["swap"] = {
+    assert mr._src(out["cells"][at]) == swap_cell_source(A["arm"], A["cap"])
+    out.setdefault("metadata", {})["swap"] = {"arm": A["arm"], "cap": A["cap"],
         "fork": f"{mr.FORK_OWNER}/{mr.FORK_SLUG}", "fork_code_sha256": mr.code_sha(fork), "fork_cells": n,
-        "patched_fork_cells": [mr.E160_INDEX], "swap_cell_index": at, "nlc_cell_index": n if arm != "swap" else None,
+        "patched_fork_cells": [mr.E160_INDEX], "swap_cell_index": at, "nlc_cell_index": n if A["base"] == "nlc" else None,
         "source": "sanpier/casmi26-lb-0-531-neural-rank-1-swap cell 41 verbatim (C2_ARM 'a', C2_CAP 15) + e160 export line",
         "swap_cell_sha256": SWAP_CELL_SHA, "git": mr._git_commit()}
     for c in out["cells"]:
@@ -195,8 +265,40 @@ def _log(arm: str, d: dict) -> None:
                              "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}) + "\n")
 
 
-def _running_others(own: str, slug: str) -> list[str]:
-    return [s for s, st in mr.gpu_sessions(own).items() if s != slug and st == "RUNNING"]
+def _busy_others(own: str, slug: str) -> dict[str, str]:
+    """Our casmi GPU kernels RUNNING or QUEUED (scripts/gpu_slots.py), this one excluded."""
+    import gpu_slots
+    try:
+        return {s: st for s, st in gpu_slots.busy_kernels(own).items() if s != slug}
+    except kc.KaggleError as exc:
+        kc.say(f"  (gpu_slots failed: {exc})")
+        return {"?": "unknown", "??": "unknown"}
+
+
+def _wait_slot(own: str, slug: str, a: argparse.Namespace) -> None:
+    import gpu_slots
+    t0 = time.time()
+    while True:
+        busy = _busy_others(own, slug)
+        if len(busy) < gpu_slots.MAX_SLOTS:
+            kc.say(f"  gpu_slots: {len(busy)}/{gpu_slots.MAX_SLOTS} busy {busy} - free slot")
+            return
+        if time.time() - t0 > a.retry_gpu_s:
+            kc.die(f"no free GPU slot after {a.retry_gpu_s:.0f} s ({busy})")
+        kc.say(f"  gpu_slots: both slots busy {busy} - wait ({time.time() - t0:.0f} s)")
+        time.sleep(max(180.0, a.poll_s))
+
+
+def _lease(slug: str, minutes: int = 60) -> None:
+    LEASE_DIR.mkdir(parents=True, exist_ok=True)
+    (LEASE_DIR / slug).write_text(f"swap-agent {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} {minutes}\n")
+
+
+def _unlease(slug: str) -> None:
+    try:
+        (LEASE_DIR / slug).unlink()
+    except FileNotFoundError:
+        pass
 
 
 def wait_requeue(own: str, arm: str, body: dict, a: argparse.Namespace, ver):
@@ -215,15 +317,16 @@ def wait_requeue(own: str, arm: str, body: dict, a: argparse.Namespace, ver):
             kc.say(f"  kernel {own}/{slug} v{ver}: {st} after {time.time() - t0:.0f} s {msg}".rstrip())
             last, t_q = st, time.time()
         if st in ("COMPLETE", "ERROR", "CANCEL_ACKNOWLEDGED", "CANCEL_REQUESTED"):
+            _unlease(slug)
             return st, ver
         if st == "QUEUED" and time.time() - t_q > a.requeue_s and n_req < a.max_requeue:
-            running = _running_others(own, slug)
-            if len(running) >= 2:
-                kc.say(f"  queued {time.time() - t_q:.0f} s, no free slot ({running} RUNNING): keep waiting")
+            busy = _busy_others(own, slug)
+            if len(busy) >= 2:
+                kc.say(f"  queued {time.time() - t_q:.0f} s, no free slot ({busy}): keep waiting")
                 t_q = time.time()
             else:
                 n_req += 1
-                kc.say(f"  queued {time.time() - t_q:.0f} s with a free slot ({running} RUNNING): delete {own}/{slug} "
+                kc.say(f"  queued {time.time() - t_q:.0f} s with a free slot ({busy}): delete {own}/{slug} "
                        f"and save it again ({n_req}/{a.max_requeue})")
                 try:
                     kc.rpc("kernels.KernelsApiService", "DeleteKernel", {"userName": own, "kernelSlug": slug})
@@ -265,7 +368,9 @@ def push(a: argparse.Namespace) -> int:
     body, meta, nb = _body(a.arm, own)
     if a.after:
         _after(own, [x for x in a.after.split(",") if x], a)
-    kc.say(f"GPU kernels now: {mr.gpu_sessions(own)}")
+    slug = ARMS[a.arm]["slug"]
+    _wait_slot(own, slug, a)
+    _lease(slug)
     d = mr._save(body, a, own)
     ver = d.get("versionNumber")
     kc.say(f"pushed {d.get('ref')} version {ver} {d.get('url', '')}")
@@ -347,7 +452,7 @@ def swap_shape(before: dict[str, list[str]], after: dict[str, list[str]]) -> tup
 
 def check(arm: str, dest: Path) -> int:
     """submission.csv valid; vs the reference output (fork / nlc_v1) and vs the dry-run file: only swap-shaped
-    changes (challenger to rank 1, old leader to rank 2, the rest in order), at most 15 lists."""
+    changes (challenger to rank 1, old leader to rank 2, the rest in order), at most the arm's cap of lists."""
     sub = dest / "submission.csv"
     if not sub.is_file():
         kc.say("FAIL: no submission.csv")
@@ -363,7 +468,7 @@ def check(arm: str, dest: Path) -> int:
             sw, bad = swap_shape(ref, cur)
             kc.say(f"vs {ref_p.parent.name}/submission.csv: {len(sw)} swap-shaped changes (challenger ranks "
                    f"{collections.Counter(r for _, r in sw)}), {len(bad)} other changed lists {bad[:5]}")
-            ok &= len(sw) <= 15
+            ok &= len(sw) <= ARMS[arm]["max_fire"]
             if bad:
                 kc.say("  (other changes: run-to-run differences of the fork, not the swap cell; see the pre-swap file)")
         else:
@@ -378,7 +483,7 @@ def check(arm: str, dest: Path) -> int:
         sw, bad = swap_shape(b, a2)
         kc.say(f"{name} ({direction}): {len(sw)} swap-shaped changes (challenger ranks "
                f"{dict(collections.Counter(r for _, r in sw))}), {len(bad)} other changes")
-        ok &= not bad and len(sw) <= 15
+        ok &= not bad and len(sw) <= ARMS[arm]["max_fire"]
     for p in sorted(dest.glob("c2*_real_audit.json")):
         au = json.loads(p.read_text())
         kc.say(f"{p.name}: rerun {au.get('rerun')}, written {au.get('written')}, changed {au.get('changed')}, "
