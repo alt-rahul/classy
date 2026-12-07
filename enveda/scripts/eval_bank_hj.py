@@ -99,15 +99,8 @@ def list_scores(S: dict, m: str, L: list[str], key: dict) -> dict[str, dict[str,
 
 
 def fork_margin(L: list[str], m: str, scores: dict) -> float:
-    """Mean over the fork's scorers of z(rank 1) - z(rank 2) within the list (0.0 when none scores both)."""
-    if len(L) < 2:
-        return math.inf
-    gaps = []
-    for nm, d in sorted(scores.items()):
-        z = H._hj_zscores(L, (d or {}).get(m))
-        if z[0] is not None and z[1] is not None:
-            gaps.append(z[0] - z[1])
-    return sum(gaps) / len(gaps) if gaps else 0.0
+    """The cell's own margin (hj_cell._hj_fork_margin): mean over the fork's scorers of z(rank 1) - z(rank 2)."""
+    return H._hj_fork_margin(L, m, scores)
 
 
 def fuse_all(lists: dict, eligible: set, S: dict, key: dict, fams=FAMS, w=(1.0, 1.0), k: float = K) -> dict:

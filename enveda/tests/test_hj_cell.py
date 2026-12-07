@@ -178,3 +178,30 @@ def test_commit_exercise_lifts_library_guard(tmp_path, stubbed):
     stubbed["fn"] = lambda ls: _stub_scores(ls, {"m1": 1})
     st = H._hj_run({"HJ_MODE": "free"}, work=str(tmp_path), is_rerun=False, test_path=str(tmp_path / "test.parquet"))
     assert st["exercise"] is True and st["n_eligible"] == 1 and st["status"] == "applied"
+
+
+def test_driver_margin_lock(tmp_path, stubbed):
+    lists = _lists()
+    sub = _setup(tmp_path, lists, {"m3": 0.9})
+    stubbed["fn"] = lambda ls: _stub_scores(ls, {"m1": 2, "m2": 1})
+    # fork scorers: m1 has a large top-1 margin (locked), m2 a tie between ranks 1 and 2 (free)
+    fork = {"_v10_out": {"m1": {s: (10.0 if i == 0 else -float(i)) for i, s in enumerate(lists["m1"])},
+                         "m2": {s: (1.0 if i < 2 else -float(i)) for i, s in enumerate(lists["m2"])}},
+            "_gl_out": {}}
+    st = H._hj_run({"HJ_MODE": "mlock", "HJ_MLOCK_THR": 1.0}, work=str(tmp_path), is_rerun=True,
+                   test_path=str(tmp_path / "test.parquet"), fork_state=fork)
+    assert st["status"] == "applied", st
+    assert st["fork_scorers"] == ["v10"] and st["mlock"] == {"thr": 1.0, "locked": 1}
+    out = pd.read_csv(tmp_path / "submission.csv", dtype=str, keep_default_na=False)
+    m1 = out.smiles[0].split(";")
+    assert m1[0] == lists["m1"][0] and m1[1] == lists["m1"][2]      # rank 1 kept, the challenger second
+    assert out.smiles[1].split(";")[0] == lists["m2"][1]             # m2 free: the challenger leads
+    free = pd.read_csv(tmp_path / "submission_hj_free.csv", dtype=str, keep_default_na=False)
+    assert free.smiles[0].split(";")[0] == lists["m1"][2]
+    for a, b in zip(sub.smiles, out.smiles):
+        assert sorted(a.split(";")) == sorted(b.split(";"))
+    # mlock without the export fails closed
+    _setup(tmp_path, lists, {"m3": 0.9})
+    st = H._hj_run({"HJ_MODE": "mlock", "HJ_MLOCK_THR": 1.0}, work=str(tmp_path), is_rerun=True,
+                   test_path=str(tmp_path / "test.parquet"), fork_state=None)
+    assert st["status"].startswith("kept") and (tmp_path / "submission.csv").read_bytes() == sub.to_csv(index=False).encode()

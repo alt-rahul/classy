@@ -17,7 +17,11 @@
 # ranked 1..m (ties by base order), unscored candidates at the median rank (m + 1) / 2; a family with fewer than 2
 # scored candidates is inactive (constant term). Rank-1 policies:
 #   'free'  : sort by s (the recipe, ungated);
-#   'agree' : ranks 2..n sorted by s; the leader changes only when s's new leader is first in BOTH active families.
+#   'agree' : ranks 2..n sorted by s; the leader changes only when s's new leader is first in BOTH active families;
+#   'mlock' : 'free', but rank 1 is kept (ranks 2..n by s) where the fork's top-1 margin >= HJ_MLOCK_THR. Margin =
+#             mean over the fork's six e160 scorers (sanpier's _C2_E160_STATE export: v10, v9, cp, v11, ice, gl) of
+#             z(rank 1) - z(rank 2) within the list (0 where no scorer scores both). Needs that export; else fails
+#             closed. submission_hj_mlock.csv is written whenever the export and a threshold exist.
 # Groups: 'lib' (library_max >= HJ_LIB_TAU) never touched; every other list (weak included) follows the policy.
 # Fail-closed: any exception, missing model or spectra, budget or session guard keeps submission.csv byte for byte.
 # The commit run (12 smoke lists, all library hits) lifts the library guard when HJ_COMMIT_EXERCISE so the whole
@@ -46,7 +50,10 @@ HJ_DEFAULTS = {
     'HJ_SESSION_END_S': 8.6 * 3600,
     'HJ_COMMIT_EXERCISE': True,
     'HJ_DEVICE': 'auto',
+    'HJ_MLOCK_THR': None,
 }
+_HJ_FORK_KEYS = {'v10': '_v10_out', 'v9': '_v9_out', 'cp': '_cp_out', 'v11': '_v11_out', 'ice': '_ice_out',
+                 'gl': '_gl_out'}
 # sha256 of the hukumjailer sources read for this cell (kernel outputs casmi26-dreams-gine-fold0 v2 / fold1 v4,
 # casmi26-forward-ms2-alladduct-fold0 v4 / fold1 v3); config.json per model directory.
 _HJ_CODE_PINS = {
@@ -144,6 +151,26 @@ def _hj_orders(n, fam_ranks, fam_w, k, w_base):
     lead = c if ok else 0
     agree = [lead] + sorted((i for i in range(n) if i != lead), key=lambda i: (-s[i], i))
     return free, agree
+
+
+def _hj_fork_margin(cands, mid, fork_scores):
+    """Mean over the fork's scorers of z(rank 1) - z(rank 2) within the list; 0.0 when no scorer scores both."""
+    if len(cands) < 2:
+        return float('inf')
+    gaps = []
+    for nm in sorted(fork_scores or {}):
+        z = _hj_zscores(cands, ((fork_scores or {}).get(nm) or {}).get(mid))
+        if z[0] is not None and z[1] is not None:
+            gaps.append(z[0] - z[1])
+    return sum(gaps) / len(gaps) if gaps else 0.0
+
+
+def _hj_fork_scores(state):
+    """The six e160 scorer dicts (molecule_id -> {smiles: score}) from sanpier's export, or None."""
+    if not isinstance(state, dict):
+        return None
+    out = {k: state.get(v) for k, v in _HJ_FORK_KEYS.items() if isinstance(state.get(v), dict) and state.get(v)}
+    return out or None
 
 
 def _hj_list(cands, mid, scores, families, fam_w, k, w_base):
@@ -524,12 +551,18 @@ def _hj_check(sub, res, touched, name):
         assert 2 <= len(lb) <= 25 and all(lb), f'{name} {m0}: bad list'
 
 
-def _hj_apply(cfg, work, is_rerun, lib_extra, nb_t0, test_path, st):
+def _hj_apply(cfg, work, is_rerun, lib_extra, nb_t0, test_path, st, fork_state=None):
     import pandas as pd
     t0 = _hj_time.time()
     mode = cfg['HJ_MODE']
-    if mode not in ('free', 'agree', 'off'):
+    if mode not in ('free', 'agree', 'mlock', 'off'):
         raise ValueError(f'HJ_MODE {mode!r}')
+    fork_scores = _hj_fork_scores(fork_state)
+    thr = _hj_num(cfg.get('HJ_MLOCK_THR'))
+    st['fork_scorers'] = sorted(fork_scores) if fork_scores else []
+    if mode == 'mlock' and (fork_scores is None or thr is None):
+        raise _HJFail('mlock needs the e160 export (_C2_E160_STATE) and HJ_MLOCK_THR')
+    pols = ('free', 'agree') + (('mlock',) if fork_scores is not None and thr is not None else ())
     sub_path = _hj_os.path.join(work, 'submission.csv')
     st['sha_before'] = _hj_sha(sub_path)
     _hj_shutil.copyfile(sub_path, _hj_os.path.join(work, 'submission_pre_hj.csv'))
@@ -577,21 +610,27 @@ def _hj_apply(cfg, work, is_rerun, lib_extra, nb_t0, test_path, st):
             raise _HJFail(f'family {fam} covers {cov:.2f} of the eligible lists')
     fam_w = [float(cfg['HJ_W'].get(f, 1.0)) for f, _ in fams]
     k, w_base = float(cfg['HJ_K']), float(cfg['HJ_W_BASE'])
-    new = {'free': [], 'agree': []}
-    touched = {'free': set(), 'agree': set()}
-    cnt, moves = {}, []
+    new = {nm: [] for nm in pols}
+    touched = {nm: set() for nm in pols}
+    cnt, moves, n_locked = {}, [], 0
 
     def bump(key):
         cnt[key] = cnt.get(key, 0) + 1
 
     for j, (mid, raw, cands, grp, go) in enumerate(rows):
         if not go or mid not in lists:
-            new['free'].append(raw)
-            new['agree'].append(raw)
+            for nm in pols:
+                new[nm].append(raw)
             continue
         free, agree, info = _hj_list(cands, mid, scores, fams, fam_w, k, w_base)
+        outs = {'free': free, 'agree': agree}
+        if 'mlock' in pols:
+            locked = _hj_fork_margin(cands, mid, fork_scores) >= thr
+            n_locked += locked
+            outs['mlock'] = [cands[0]] + [t for t in free if t != cands[0]] if locked else free
         bump(f'active{info["active"]}')
-        for nm, out in (('free', free), ('agree', agree)):
+        for nm in pols:
+            out = outs[nm]
             if out != cands:
                 touched[nm].add(j)
                 bump(f'reordered_{nm}')
@@ -601,15 +640,17 @@ def _hj_apply(cfg, work, is_rerun, lib_extra, nb_t0, test_path, st):
         if free[0] != cands[0]:
             moves.append({'molecule_id': mid, 'from_pos': info.get('free_from'), 'agree': agree[0] == free[0]})
     res = {}
-    for nm in ('free', 'agree'):
+    for nm in pols:
         r = sub.copy()
         r['smiles'] = new[nm]
         _hj_check(sub, r, touched[nm], nm)
         res[nm] = r
         r.to_csv(_hj_os.path.join(work, f'submission_hj_{nm}.csv'), index=False)
     st['counts'] = cnt
-    st['r1_changed'] = {nm: cnt.get(f'r1_changed_{nm}', 0) for nm in ('free', 'agree')}
-    st['reordered'] = {nm: cnt.get(f'reordered_{nm}', 0) for nm in ('free', 'agree')}
+    st['r1_changed'] = {nm: cnt.get(f'r1_changed_{nm}', 0) for nm in pols}
+    st['reordered'] = {nm: cnt.get(f'reordered_{nm}', 0) for nm in pols}
+    if 'mlock' in pols:
+        st['mlock'] = {'thr': thr, 'locked': n_locked}
     st['r1_from_pos'] = sorted(m['from_pos'] for m in moves)
     st['leader_moves'] = moves[:60]
     if not touched[mode]:
@@ -625,7 +666,7 @@ def _hj_apply(cfg, work, is_rerun, lib_extra, nb_t0, test_path, st):
     st['status'] = 'applied'
 
 
-def _hj_run(cfg, work='/kaggle/working', is_rerun=True, lib_extra=None, nb_t0=None, test_path=None):
+def _hj_run(cfg, work='/kaggle/working', is_rerun=True, lib_extra=None, nb_t0=None, test_path=None, fork_state=None):
     """Fail-closed driver. Returns the state dict (also written to hj_audit.json and printed)."""
     cfg = dict(HJ_DEFAULTS, **(cfg or {}))
     st = {'status': 'init', 'mode': cfg.get('HJ_MODE'), 'K': cfg.get('HJ_K'), 'W': cfg.get('HJ_W'),
@@ -636,7 +677,7 @@ def _hj_run(cfg, work='/kaggle/working', is_rerun=True, lib_extra=None, nb_t0=No
     try:
         with open(sub_path, 'rb') as fh:
             snap = fh.read()
-        _hj_apply(cfg, work, is_rerun, lib_extra, nb_t0, test_path, st)
+        _hj_apply(cfg, work, is_rerun, lib_extra, nb_t0, test_path, st, fork_state)
     except Exception as e:  # noqa: BLE001 - fail closed: the lists stay as they were
         err = e
         st['status'] = f'kept: {type(e).__name__}: {e}'

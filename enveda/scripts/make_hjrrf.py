@@ -12,7 +12,13 @@ Arms (private, GPU T4, internet off, the fork's Docker image and data sources + 
     hjrrf     casmi26-0527-swap-hjrrf     HJ_MODE 'free'   the recipe, ungated (rank 1 can change)
     hjrrf-c   casmi26-0527-swap-hjrrf-c   HJ_MODE 'agree'  conservative: rank 1 changes only when both scorers
                                                            put the fused leader first
-Both write submission_hj_free.csv and submission_hj_agree.csv as well (audit), submission.csv per mode.
+    hjrrf-m   casmi26-0527-swap-hjrrf-m   HJ_MODE 'mlock'  free, but rank 1 kept where the fork's top-1 margin
+                                                           (six e160 scorers, mean z gap) >= --mlock-thr
+Every arm writes submission_hj_free.csv and submission_hj_agree.csv as well (and submission_hj_mlock.csv when
+--mlock-thr is given), submission.csv per mode; one run can be submitted under any policy with kaggle_submit --file.
+
+Bank scoring (CPU, no GPU lease): ``--arm bank`` / ``bank-np`` score every list of a labelled-bank run and write
+hj_*.parquet for scripts/eval_bank_hj.py (the arms replayed: free, agree, lock, margin lock) and eval_bank_all --ext.
 
 Standalone CPU test (no GPU lease; slug outside the casmi* namespace that scripts/gpu_slots.py counts)::
 
@@ -21,7 +27,7 @@ Standalone CPU test (no GPU lease; slug outside the casmi* namespace that script
 
 Commands::
 
-    python scripts/make_hjrrf.py notebook --arm hjrrf|hjrrf-c|test
+    python scripts/make_hjrrf.py notebook --arm hjrrf|hjrrf-c|hjrrf-m|test|bank [--mlock-thr X]
     python scripts/make_hjrrf.py push --arm hjrrf [--wait --fetch]      # GPU lease protocol for the arms
     python scripts/make_hjrrf.py status|fetch|check --arm hjrrf [--version-tag v1]
 """
@@ -56,6 +62,8 @@ ARMS = {
     "hjrrf": {"slug": "casmi26-0527-swap-hjrrf", "title": "CASMI26 0527 swap hjrrf", "cfg": {"HJ_MODE": "free"}},
     "hjrrf-c": {"slug": "casmi26-0527-swap-hjrrf-c", "title": "CASMI26 0527 swap hjrrf c",
                 "cfg": {"HJ_MODE": "agree"}},
+    "hjrrf-m": {"slug": "casmi26-0527-swap-hjrrf-m", "title": "CASMI26 0527 swap hjrrf m",
+                "cfg": {"HJ_MODE": "mlock"}},
 }
 TEST = {"slug": "w2-hjcell-cpu", "title": "w2 hjcell cpu"}
 # Bank scoring (CPU): hukumjailer scores for every final list of a labelled-bank run of the fork, for
@@ -93,7 +101,8 @@ def cell_source(cfg: dict) -> str:
         "                   work=str(globals().get('ROOT', '/kaggle/working')),\n"
         "                   is_rerun=bool(_hj_os.getenv('KAGGLE_IS_COMPETITION_RERUN')) or bool(globals().get('IS_RERUN', False)),\n"
         "                   lib_extra=globals().get('LIB_MAX'), nb_t0=globals().get('NB_T0'),\n"
-        "                   test_path=(_hj_os.path.join(str(_hj_comp), 'test.parquet') if _hj_comp is not None else None))\n"
+        "                   test_path=(_hj_os.path.join(str(_hj_comp), 'test.parquet') if _hj_comp is not None else None),\n"
+        "                   fork_state=globals().get('_C2_E160_STATE'))\n"
     )
     src = head + "\n\n" + body.rstrip("\n") + "\n" + call
     _lint(src)
@@ -509,7 +518,16 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--wait", action="store_true")
     p.add_argument("--fetch", action="store_true")
     p.add_argument("--version-tag", default="latest")
+    p.add_argument("--mlock-thr", type=float, default=None,
+                   help="HJ_MLOCK_THR for the GPU arms (fork top-1 margin above which rank 1 is kept; from "
+                        "scripts/eval_bank_hj.py): every arm then also writes submission_hj_mlock.csv, and arm "
+                        "hjrrf-m submits it as submission.csv")
     a = p.parse_args(argv)
+    if a.mlock_thr is not None:
+        for arm in ARMS.values():
+            arm["cfg"]["HJ_MLOCK_THR"] = float(a.mlock_thr)
+    if a.arm == "hjrrf-m" and ARMS["hjrrf-m"]["cfg"].get("HJ_MLOCK_THR") is None and a.cmd in ("notebook", "push"):
+        p.error("--arm hjrrf-m needs --mlock-thr")
     a.yield_to, a.yield_versions, a.yield_until, a.yield_max_s = "", "", "", 0.0
     if a.cmd == "notebook":
         write(a.arm)
