@@ -93,3 +93,23 @@ def test_staging_helper_fail_closed(tmp_path, monkeypatch):
     sha2 = hashlib.sha256((inp / "ft.pt").read_bytes()).hexdigest()
     r, st = _run_helper(helper.replace(sha, sha2), inp.parent, pkg, True)
     assert r == str(pkg) and st["status"].startswith("skipped: checkpoint does not match")
+
+
+def test_np_eval_ties_against_truth_and_subsets(tmp_path):
+    pd = pytest.importorskip("pandas")
+    # (key, bank, fold, adducts, smiles, is_truth, stock, fine-tuned)
+    rows = [("np:a", "np", 0, "[M+H]+", "A1", True, 0.5, 0.9), ("np:a", "np", 0, "[M+H]+", "A2", False, 0.6, 0.1),
+            ("np:b", "np", 3, "[M+H]+,[M+Na]+", "B1", True, 0.7, 0.2), ("np:b", "np", 3, "[M+H]+,[M+Na]+", "B2", False, 0.1, 0.2),
+            ("np:b", "np", 3, "[M+H]+,[M+Na]+", "B3", False, None, 0.0),        # not scored by stock: left out
+            ("np:c", "np", 1, "[M+H]+", "C1", True, None, 0.5), ("np:c", "np", 1, "[M+H]+", "C2", False, 0.1, 0.1),
+            ("drug:d", "drug", -1, "[M+H]+", "D1", True, 0.9, 0.9), ("drug:d", "drug", -1, "[M+H]+", "D2", False, 0.1, 0.1)]
+    pd.DataFrame([dict(key=k, bank=b, molecule_id=k.split(":")[1], fold=f, adducts=a, smiles=s, is_truth=t, source="x",
+                       mkey=s) for k, b, f, a, s, t, _, _ in rows]).to_parquet(tmp_path / "np_cands.parquet")
+    pd.DataFrame([dict(key=k, smiles=s, ice_stock=x, ice_ody=y) for k, _, _, _, s, _, x, y in rows]).to_parquet(tmp_path / "raw.parquet")
+    out = mi.np_eval(boot=50, src=tmp_path / "raw.parquet", data_dir=tmp_path)
+    s = out["subsets"]
+    assert out["n_scored_sets"] == 3                          # np:c dropped (truth unscored)
+    assert s["np"]["n"] == 2 and s["np"]["random_mrr"] == 0.75
+    assert s["np"]["models"]["ice_ody"]["wins"] == 1 and s["np"]["models"]["ice_ody"]["losses"] == 1   # B: tie -> rank 2
+    assert s["np_fold0"]["models"]["ice_ody"]["d_rank1"] == 1.0 and s["np_with_na"]["models"]["ice_ody"]["d_rank1"] == -1.0
+    assert s["drug"]["models"]["ice_ody"]["verdict"] == "KILL"

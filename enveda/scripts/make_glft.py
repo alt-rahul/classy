@@ -1205,6 +1205,12 @@ def gate_report(tag: str = "v1") -> dict:
     sc = pd.DataFrame(rows, columns=["bank", "molecule_id", "group", "smiles", "scorer", "score"])
     df = cands.merge(sc, on=["bank", "molecule_id", "smiles"], how="inner")
     df.to_parquet(GATE_OUT / "glgate_scores.parquet", index=False)
+    for (bank, grp, scorer), g in df.groupby(["bank", "group", "scorer"]):    # W5 --ext format (molecule_id, mkey, score)
+        for tagx, sub in (("", g), ("_honest", g[g.fold == 0] if bank == "banknp" else None)):
+            if sub is None or sub.empty:
+                continue
+            (sub.groupby(["molecule_id", "mkey"], as_index=False).score.max()
+             .to_parquet(GATE_OUT / f"glgate_{bank}_{grp}_{scorer}{tagx}.parquet", index=False))
     per = []
     for (bank, mid, grp, scorer), g in df.groupby(["bank", "molecule_id", "group", "scorer"]):
         t = g[g.is_truth]

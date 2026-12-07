@@ -28,6 +28,10 @@ final lists (``casmi26-0527-bank-v1`` output, ``casmi-bank-v1`` spectra; covered
 data/processed/iceft/; ``bank-eval`` applies the kill rule (positive same-formula groups, ICEBERG alone: rank-1 of the
 fine-tuned model must beat stock by 0.02 or more).
 
+NP job (w8-iceft-np-cpu, CPU, no lease): stock and fine-tuned ICEBERG on same-formula candidate sets (truth + W6-recipe
+PubChem / NP-tier decoys) of the NP bank (casmi-bank-np-v1, the 250 enveda-np-examples) and the drug bank; ``np-eval``
+reports the truth's rank per model separately for NP (all, identity fold 0, [M+H]+ only, with [M+Na]+) and drug.
+
 Commands::
 
     python scripts/make_iceft.py notebook [--arm iceft|ftpair] [--ck ody]
@@ -36,6 +40,7 @@ Commands::
     python scripts/make_iceft.py bank-notebook | bank-push [--wait-slot] [--wait] | bank-fetch | bank-scores | bank-eval
     python scripts/make_iceft.py bank-after         # wait for casmi26-0527-bank-v1 COMPLETE, then bank-push --wait-slot
                                                     # --wait --fetch (fetch also runs bank-scores and bank-eval)
+    python scripts/make_iceft.py np-notebook | np-push [--wait --fetch] | np-wait | np-fetch | np-eval [--tag v1]
 
 GPU leases per docs/AGENT_RULES.md (scripts/gpu_slots.py, logs/gpu_lease/<slug>). Never submits. No third-party code
 runs locally; checkpoints were only opened with torch.load(weights_only=True).
@@ -95,7 +100,7 @@ BANK = {"slug": "casmi26-iceft-bank", "title": "CASMI26 iceft bank", "minutes": 
 KEEP = re.compile(r"^(submission\.csv|submission_pre_(e160|strat|overlay|c2a?|c2probe)\.csv|c2_real_dryrun\.csv|"
                   r"c2a?_real_audit\.json|glft_audit\.json|e160_[a-z0-9_]+_audit\.json|000-v66ag-proof\.json|"
                   r"ice_work/ice_out\.json(\.meta\.json)?|gl_work/gl_out\.json(\.meta\.json)?|"
-                  r"iceft_bank_[a-z_]+\.(parquet|json))$")
+                  r"iceft_(bank|np)_[a-z_]+\.(parquet|json))$")
 
 
 def _src(cell: dict) -> str:
@@ -412,14 +417,15 @@ def _meta() -> dict:
     return meta
 
 
-def save(slug: str, title: str, nb: dict, datasets: list[str], kernels: list[str]) -> dict:
+def save(slug: str, title: str, nb: dict, datasets: list[str], kernels: list[str], gpu: bool = True) -> dict:
     meta = _meta()
     body = {"slug": f"{OWNER}/{slug}", "newTitle": title, "text": json.dumps(nb), "language": "python",
-            "kernelType": "notebook", "isPrivate": True, "enableGpu": True, "enableTpu": False,
+            "kernelType": "notebook", "isPrivate": True, "enableGpu": gpu, "enableTpu": False,
             "enableInternet": False, "datasetDataSources": list(datasets),
             "competitionDataSources": list(meta.get("competitionDataSources") or [kc.COMPETITION]),
-            "kernelDataSources": list(kernels), "modelDataSources": [], "categoryIds": [],
-            "machineShape": meta.get("machineShape") or "NvidiaTeslaT4"}
+            "kernelDataSources": list(kernels), "modelDataSources": [], "categoryIds": []}
+    if gpu:
+        body["machineShape"] = meta.get("machineShape") or "NvidiaTeslaT4"
     if meta.get("dockerImage"):
         body["dockerImage"] = meta["dockerImage"]
     t0 = time.time()
@@ -430,7 +436,8 @@ def save(slug: str, title: str, nb: dict, datasets: list[str], kernels: list[str
         if "session count" in str(problems.get("error", "")).lower() and time.time() - t0 < 6 * 3600:
             kc.say(f"  {problems['error']} (slot taken meanwhile) - retry in 180 s")
             time.sleep(180)
-            wait_slot()
+            if gpu:
+                wait_slot()
             continue
         break
     if problems:
@@ -829,12 +836,307 @@ def bank_eval(boot: int = 2000, seed: int = 20261207, data_dir: Path | None = No
     return out
 
 
+
+# --- NP / drug same-formula job (CPU) -----------------------------------------------------------------------------
+# The bank v1 run is the drug bank (392 of 400 molecules enveda180, out of train); the test is NP-heavy, so ICE-FT is
+# also measured on the NP bank (data/processed/bank_np: the 250 enveda-np-examples). Honest for odyssey: its prep
+# excludes the NP250 guard keys at alias level (prep_t1v4_inputs.py docstring); for a fold-k checkpoint trained on
+# train.parquet only identity fold k is. No fork lists exist for the NP bank, so the candidates follow W6's recipe
+# (scripts/negl_bank_inputs.py): truth + same-formula PubChem decoys (most popular, most similar to the truth) +
+# same-formula NP-tier decoys; covered positive spectra only. CPU kernel: no GPU, no lease, no "casmi" prefix
+# (scripts/gpu_slots.py does not count it).
+NPJOB = {"slug": "w8-iceft-np-cpu", "title": "W8 iceft np cpu", "chunk": 20,
+         "datasets": {"np": f"{OWNER}/casmi-bank-np-v1", "drug": f"{OWNER}/casmi-bank-v1"},
+         "phase_s": {"np": 4.5 * 3600, "drug": 8.0 * 3600},          # cumulative deadlines from the kernel start
+         "recipe": {"np": dict(npop=10, nsim=20, nnp=10), "drug": dict(npop=5, nsim=10, nnp=0)}}
+NP_BANKS = {"np": ROOT / "data" / "processed" / "bank_np", "drug": ROOT / "data" / "processed" / "bank"}
+ICE_COV = ("[M+H]+", "[M+Na]+")
+
+
+def np_cands():
+    """{'<bank>:<mid>': [smiles sorted by metric key]} (the truth is one of them; nothing marks it) for every molecule
+    with a covered positive spectrum, and the local table (bank, molecule_id, key, smiles, is_truth, source, mkey,
+    fold, adducts)."""
+    import pandas as pd
+    sys.path.insert(0, str(ROOT / "src"))
+    import negl_bank_inputs as nbi                       # W6's decoy pickers (read only)
+    from casmi.metric import mkey
+    fold = {}
+    if nbi.FOLDS.is_file():
+        S = pd.read_parquet(nbi.FOLDS, columns=["inchikey14", "fold_identity"])
+        fold = dict(zip(S.inchikey14.astype(str).str[:14], S.fold_identity.astype(int)))
+    np_df = pd.read_parquet(nbi.NPDB, columns=["ik14", "smiles", "formula"])
+    cands, rows = {}, []
+    for bank, d in NP_BANKS.items():
+        rc = NPJOB["recipe"][bank]
+        te = pd.read_parquet(d / "bank_test.parquet", columns=["molecule_id", "adduct", "ionization_mode"])
+        tr = pd.read_parquet(d / "bank_truth.parquet").set_index("molecule_id")
+        cov = te[(te.ionization_mode.astype(str).str.lower() == "positive") & te.adduct.isin(ICE_COV)]
+        for mid, g in cov.groupby("molecule_id", sort=True):
+            t = tr.loc[mid]
+            truth, formula, mass = str(t.smiles), str(t.formula), float(t.mono_mass)
+            got = [(truth, mkey(truth), True, "truth")]
+            seen = {got[0][1]}
+
+            def add(smis, src):
+                for x in smis:
+                    k = mkey(x)
+                    if k and k not in seen:
+                        seen.add(k)
+                        got.append((x, k, False, src))
+            pc = nbi.same_formula_pubchem(formula, mass)
+            pc = pc[pc.ik14 != str(t.ik14)]
+            if len(pc):
+                pc = pc.assign(sim=nbi._tanimoto(nbi._fp(truth), pc.smiles.tolist()))
+                add(pc.sort_values(["pop", "ik14"], ascending=[False, True]).head(rc["npop"]).smiles, "pubchem_pop")
+                add(pc.sort_values(["sim", "ik14"], ascending=[False, True]).head(rc["nsim"]).smiles, "pubchem_sim")
+            if rc["nnp"]:
+                nd = nbi.same_formula_np(np_df, formula)
+                nd = nd[nd.ik14 != str(t.ik14)]
+                if len(nd):
+                    nd = nd.assign(sim=nbi._tanimoto(nbi._fp(truth), nd.smiles.tolist()))
+                    add(nd.sort_values(["sim", "ik14"], ascending=[False, True]).head(rc["nnp"]).smiles, "np_sim")
+            if len(got) < 2:
+                continue
+            key = f"{bank}:{mid}"
+            got.sort(key=lambda x: (x[1], x[0]))
+            cands[key] = [x[0] for x in got]
+            ads = ",".join(sorted(set(g.adduct)))
+            for x, k, is_t, src in got:
+                rows.append(dict(bank=bank, molecule_id=str(mid), key=key, smiles=x, is_truth=is_t, source=src, mkey=k,
+                                 fold=int(fold.get(str(t.ik14), -1)), adducts=ads))
+    return cands, pd.DataFrame(rows)
+
+
+NP_CELL = r"""
+# ===== ours (W8 ICE-FT NP job, scripts/make_iceft.py): fine-tuned vs stock ICEBERG on same-formula candidate sets =====
+# CPU only. Candidates (truth + same-formula decoys, sorted by metric key; nothing marks the truth) for every NP-bank
+# (casmi-bank-np-v1) and drug-bank (casmi-bank-v1) molecule with a covered positive spectrum, NP first. Molecules go
+# in chunks; each chunk is scored by STOCK, then by each fine-tuned model, so finished chunks are always paired.
+import base64, hashlib, json, os, sys, tempfile, time, zlib
+from pathlib import Path
+import pandas as pd
+T0 = time.time()
+INP, W = Path('/kaggle/input'), Path('/kaggle/working')
+TMP = Path(tempfile.gettempdir())
+CKPTS = __CKPTS__
+STOCK_SHA = '__STOCK_SHA__'
+TEST_SHA = __TEST_SHA__
+PHASE_S = __PHASE__
+CHUNK = __CHUNK__
+CANDS = json.loads(zlib.decompress(base64.b64decode('__CANDS__')))
+first = lambda it: sorted(it, key=lambda p: len(str(p)))[0]
+sha = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()
+tests = []
+for b, (ds, h) in TEST_SHA.items():
+    p = first([q for q in INP.rglob('bank_test.parquet') if ds in q.parts])
+    assert sha(p) == h, (b, str(p))
+    t = pd.read_parquet(p)
+    t['molecule_id'] = b + ':' + t['molecule_id'].astype(str)
+    tests.append(t)
+test = pd.concat(tests, ignore_index=True)
+ice_pkg = first([p for p in INP.rglob('fuse.py') if 'iceberg' in str(p).lower() and (p.parent / 'ice_runner.py').is_file()]).parent
+assert sha(ice_pkg / 'ckpt' / 'inten.pt') == STOCK_SHA
+ckf = {}
+for name, (fn, h) in CKPTS.items():
+    ckf[name] = first(INP.rglob(fn))
+    assert sha(ckf[name]) == h, (name, sha(ckf[name]))
+print('[np-iceft] inputs', dict(ice_pkg=str(ice_pkg), ckpts={k: str(v) for k, v in ckf.items()}, cands=len(CANDS),
+      rows=sum(map(len, CANDS.values()))), flush=True)
+if str(ice_pkg) not in sys.path:
+    sys.path.insert(0, str(ice_pkg))
+import fuse as ice_fuse
+
+
+def stage(pkg_dir, staging, inten, kaggle_input):                     # = e160 _v9_stage_ice_pkg + the ICE-FT ckpt swap
+    from packaging.tags import sys_tags
+    from packaging.utils import parse_wheel_filename
+    supported = set(sys_tags())
+    pkg = Path(pkg_dir); stg = Path(staging)
+    (stg / 'ckpt').mkdir(parents=True, exist_ok=True)
+    whls = stg / 'wheels'; whls.mkdir(parents=True, exist_ok=True)
+    for entry in pkg.iterdir():
+        if entry.name not in ('wheels', 'ckpt'):
+            (stg / entry.name).symlink_to(entry, target_is_directory=entry.is_dir())
+    for entry in (pkg / 'ckpt').iterdir():
+        if entry.name != 'inten.pt':
+            (stg / 'ckpt' / entry.name).symlink_to(entry)
+    (stg / 'ckpt' / 'inten.pt').symlink_to(inten)
+    winfo = lambda p: parse_wheel_filename(p.name[:-4] if p.name.endswith('.ice') else p.name)
+    has_rd = False
+    for w in sorted((pkg / 'wheels').glob('*.whl*')):
+        nm, _, _, tags = winfo(w)
+        if not supported.isdisjoint(tags):
+            (whls / w.name).symlink_to(w); has_rd |= (nm == 'rdkit')
+    if has_rd:
+        return ()
+    for w in sorted(Path(kaggle_input).rglob('rdkit-2026.3.3-*.whl')):
+        if 'rdkit-2026-3-3-wheel' in w.parts and not supported.isdisjoint(winfo(w)[3]):
+            (whls / w.name).symlink_to(w)
+            return ('--any-rdkit',)
+    return ('--any-rdkit',)
+
+
+STAGED = {}
+
+
+def run(name, inten, items, budget, tag):
+    t1 = time.time()
+    if name not in STAGED:
+        STAGED[name] = (TMP / f'stg_{name}', list(stage(ice_pkg, TMP / f'stg_{name}', inten, '/kaggle/input')))
+    stg, xargs = STAGED[name]
+    wd = TMP / 'np_work' / name / tag
+    out = ice_fuse.run_ice(str(stg), items, workdir=str(wd), device='cpu', budget_s=budget,
+                           site=str(TMP / 'ice_site'), extra_args=xargs, log=None)
+    mp = wd / 'ice_out.json.meta.json'
+    m = json.load(open(mp)) if mp.is_file() else {}
+    m = {k: m.get(k) for k in ('status', 'n_mols', 'n_mols_covered', 'n_mols_scored', 'n_cands', 'n_scored', 'seconds', 'pred_per_s', 'device')}
+    m['wall_s'] = round(time.time() - t1, 1)
+    print(f'[np-iceft] {tag} {name}: {m}', flush=True)
+    return out, m
+
+
+items = [it for it in ice_fuse.build_ice_input(test, CANDS, covered_only=True) if it['spectra']]
+models = [('ice_stock', ice_pkg / 'ckpt' / 'inten.pt')] + list(ckf.items())
+res = {n: {} for n, _ in models}
+runs = []
+
+
+def dump():
+    rows = [dict(key=k, smiles=x, **{n: (res[n].get(k) or {}).get(x) for n in res}) for k, cs in CANDS.items() for x in cs]
+    out = pd.DataFrame(rows)
+    out.to_parquet(W / 'iceft_np_raw.parquet', index=False)
+    meta = dict(items=len(items), rows=len(out), scored={n: int(out[n].notna().sum()) for n in res}, runs=runs,
+                seconds=round(time.time() - T0, 1))
+    json.dump(meta, open(W / 'iceft_np_meta.json', 'w'), indent=1, default=str)
+    return meta
+
+
+for bank in ('np', 'drug'):
+    bitems = [it for it in items if it['mid'].startswith(bank + ':')]
+    print(f'[np-iceft] {bank}: {len(bitems)} molecules, {sum(len(it["cands"]) for it in bitems)} candidates', flush=True)
+    for i in range(0, len(bitems), CHUNK):
+        if T0 + PHASE_S[bank] - time.time() < 300:
+            print(f'[np-iceft] {bank}: phase deadline at chunk {i // CHUNK}', flush=True)
+            break
+        for name, ck in models:
+            left = T0 + PHASE_S[bank] - time.time()
+            if left < 120:
+                break
+            out, m = run(name, ck, bitems[i:i + CHUNK], left - 60, f'{bank}{i // CHUNK:03d}')
+            res[name].update(out)
+            runs.append(dict(model=name, bank=bank, chunk=i // CHUNK, **m))
+        dump()
+meta = dump()
+print('[np-iceft] done', json.dumps({k: v for k, v in meta.items() if k != 'runs'}), flush=True)
+assert all(v > 0 for v in meta['scored'].values()), meta['scored']
+"""
+
+
+def np_build() -> dict:
+    cands, table = np_cands()
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    table.to_parquet(DATA_DIR / "np_cands.parquet", index=False)
+    blob = base64.b64encode(zlib.compress(json.dumps(cands, separators=(",", ":")).encode(), 9)).decode()
+    cks = {"ice_" + k: (CKPTS[k]["file"], CKPTS[k]["sha256"]) for k in bank_cks()}
+    tsha = {b: (NPJOB["datasets"][b].split("/")[1], hashlib.sha256((d / "bank_test.parquet").read_bytes()).hexdigest())
+            for b, d in NP_BANKS.items()}
+    text = (NP_CELL.replace("__CKPTS__", repr(cks)).replace("__STOCK_SHA__", STOCK_INTEN_SHA)
+            .replace("__TEST_SHA__", repr(tsha)).replace("__PHASE__", repr(NPJOB["phase_s"]))
+            .replace("__CHUNK__", repr(NPJOB["chunk"])).replace("__CANDS__", blob))
+    _check_text(text, "np_iceft")
+    nb = {"cells": [_code(text, "w8-iceft-np")],
+          "metadata": {"kernelspec": {"display_name": "Python 3", "language": "python", "name": "python3"}},
+          "nbformat": 4, "nbformat_minor": 4}
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    p = OUT_DIR / f"{NPJOB['slug']}.ipynb"
+    p.write_text(json.dumps(nb, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    st = table.groupby("bank").agg(molecules=("key", "nunique"), rows=("key", "size"))
+    kc.say(f"wrote {p.relative_to(ROOT)} ({p.stat().st_size / 1e6:.2f} MB; fine-tuned: {', '.join(bank_cks())}; "
+           f"{st.to_dict('index')}; median candidates {table.groupby('key').size().groupby(lambda k: k.split(':')[0]).median().to_dict()})")
+    return nb
+
+
+def np_sources() -> tuple[list[str], list[str]]:
+    datasets = list(NPJOB["datasets"].values()) + ["ahmedberatozer/casmi26-iceberg", kc.RDKIT_WHEEL_DATASET]
+    kernels = []
+    for k in bank_cks():
+        (datasets if CKPTS[k]["kind"] == "dataset" else kernels).append(CKPTS[k]["src"])
+    return datasets, kernels
+
+
+def _rank_truth(scores, is_truth):
+    """1 + members scoring above the truth + other members tied with it (ties count against the truth)."""
+    t = scores[is_truth][0]
+    o = scores[~is_truth]
+    return int(1 + (o > t).sum() + (o == t).sum())
+
+
+def np_eval(tag: str = "v1", boot: int = 2000, seed: int = 20261207, src: Path | None = None,
+            data_dir: Path | None = None) -> dict:
+    """Truth rank among its candidate set by ICEBERG alone, per model, on the members every model scored (truth
+    included, >= 2 members). Subsets: NP (all honest for odyssey), NP identity fold 0, NP [M+H]+ only, NP with
+    [M+Na]+, drug. Paired bootstrap over molecules of (ft - stock); PASS iff rank-1 rises by >= 0.02."""
+    import numpy as np
+    import pandas as pd
+    data_dir = data_dir or DATA_DIR
+    raw = pd.read_parquet(src or FETCH_DIR / f"{NPJOB['slug']}_{tag}" / "iceft_np_raw.parquet")
+    loc = pd.read_parquet(data_dir / "np_cands.parquet")
+    models = [c for c in raw.columns if c.startswith("ice_")]
+    df = loc.merge(raw[["key", "smiles"] + models], on=["key", "smiles"], how="left")
+    recs = []
+    for key, g in df.groupby("key", sort=True):
+        g = g[g[models].notna().all(axis=1)]
+        if len(g) < 2 or not g.is_truth.any():
+            continue
+        it = g.is_truth.to_numpy()
+        r = dict(key=key, bank=g.bank.iloc[0], fold=int(g.fold.iloc[0]), adducts=g.adducts.iloc[0], n=len(g))
+        for c in models:
+            r[c] = _rank_truth(g[c].to_numpy(dtype=float), it)
+        recs.append(r)
+    R = pd.DataFrame(recs)
+    R.to_parquet(data_dir / "np_ice_ranks.parquet", index=False)
+    subsets = {"np": R.bank == "np", "np_fold0": (R.bank == "np") & (R.fold == 0),
+               "np_mh_only": (R.bank == "np") & (R.adducts == "[M+H]+"),
+               "np_with_na": (R.bank == "np") & R.adducts.str.contains("Na", regex=False),
+               "drug": R.bank == "drug"} if len(R) else {}
+    rng = np.random.default_rng(seed)
+    mrr = lambda rk: np.where(rk <= 25, 1.0 / rk, 0.0)
+    out = {"n_scored_sets": len(R), "subsets": {}}
+    for name, msk in subsets.items():
+        S = R[msk]
+        if not len(S):
+            out["subsets"][name] = {"n": 0}
+            continue
+        n_mem = S.n.to_numpy()
+        rand = float(np.mean([np.mean([1.0 / k for k in range(1, min(m, 25) + 1)]) * min(m, 25) / m for m in n_mem]))
+        d = {"n": int(len(S)), "median_members": float(np.median(n_mem)), "random_mrr": round(rand, 4), "models": {}}
+        st = S["ice_stock"].to_numpy(dtype=float)
+        bs = [rng.integers(0, len(S), len(S)) for _ in range(boot)]
+        for c in models:
+            rk = S[c].to_numpy(dtype=float)
+            e = {"rank1": round(float((rk == 1).mean()), 4), "mrr": round(float(mrr(rk).mean()), 4)}
+            if c != "ice_stock":
+                dr1, dm = (rk == 1).astype(float) - (st == 1), mrr(rk) - mrr(st)
+                e.update(d_rank1=round(float(dr1.mean()), 4), d_mrr=round(float(dm.mean()), 4),
+                         d_rank1_ci90=[round(float(np.quantile([dr1[b].mean() for b in bs], q)), 4) for q in (0.05, 0.95)],
+                         d_mrr_ci90=[round(float(np.quantile([dm[b].mean() for b in bs], q)), 4) for q in (0.05, 0.95)],
+                         wins=int((rk < st).sum()), losses=int((rk > st).sum()),
+                         verdict="PASS" if dr1.mean() >= 0.02 else "KILL")
+            d["models"][c] = e
+        out["subsets"][name] = d
+    (data_dir / "np_ice_eval.json").write_text(json.dumps(out, indent=1) + "\n")
+    for name, d in out["subsets"].items():
+        kc.say(f"np ICE-FT {name}: {json.dumps(d)}")
+    return out
+
 # --- main -------------------------------------------------------------------------------------------------------
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("cmd", choices=("notebook", "push", "status", "wait", "fetch", "check", "bank-notebook", "bank-push",
-                                   "bank-after", "bank-wait", "bank-fetch", "bank-scores", "bank-eval"))
+                                   "bank-after", "bank-wait", "bank-fetch", "bank-scores", "bank-eval",
+                                   "np-notebook", "np-push", "np-wait", "np-fetch", "np-eval"))
     p.add_argument("--arm", default="iceft", choices=tuple(ARMS))
     p.add_argument("--ck", default=DEFAULT_CK, choices=tuple(CKPTS))
     p.add_argument("--wait-slot", action="store_true", help="poll gpu_slots (every >= 180 s) until a slot is free")
@@ -850,6 +1152,27 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if a.cmd == "bank-notebook":
         bank_build()
+        return 0
+    if a.cmd.startswith("np-"):
+        # CPU kernel: no GPU lease, no slot wait (docs/AGENT_RULES.md "GPU budget": CPU preferred)
+        if a.cmd == "np-notebook":
+            np_build()
+            return 0
+        if a.cmd == "np-push":
+            nb = np_build()
+            datasets, kernels = np_sources()
+            save(NPJOB["slug"], NPJOB["title"], nb, datasets, kernels, gpu=False)
+            if not a.wait:
+                return 0
+            a.cmd = "np-wait"
+        if a.cmd == "np-wait":
+            st = wait(NPJOB["slug"])
+            if st != "COMPLETE" or not a.fetch:
+                return 0 if st == "COMPLETE" else 1
+            a.cmd = "np-fetch"
+        if a.cmd == "np-fetch":
+            fetch(NPJOB["slug"], FETCH_DIR / f"{NPJOB['slug']}_{a.tag}")
+        np_eval(a.tag)
         return 0
     if a.cmd == "bank-scores":
         bank_scores(a.tag)

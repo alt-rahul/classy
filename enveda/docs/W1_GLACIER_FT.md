@@ -8,10 +8,11 @@ fork's Docker image. Nothing is submitted from here.
 
 | arm | slug | checkpoint | what changes | status |
 |---|---|---|---|---|
-| GL-ALL (main) | `casmi26-0527-swap-glall` | PosNeg fold 0 | cell 36 patched (`patch_gl`), audit cell, 5-of-5 swap cell | see section 7 |
+| GL-ALL (main) | `casmi26-0527-swap-glall` | PosNeg fold 0 | cell 36 patched (`patch_gl`), audit cell, 5-of-5 swap cell | v1 COMPLETE (section 7); board run on hold (gate, section 10) |
 | GL-ft (secondary) | `casmi26-0527-swap-glft` | timsTOF fold 1 | `--ckpt` drop-in on the stock H1N1 inputs | built, not pushed |
 | GL-pn (secondary) | `casmi26-0527-swap-glpn` | PosNeg fold 0 | `--ckpt` drop-in on the stock H1N1 inputs | built, not pushed |
-| bank job | `casmi26-glft-bank` | stock and PosNeg (GL-ALL) | scores only (no lists) | waits for `casmi26-0527-bank-v1` output |
+| bank job | `casmi26-glft-bank` (GPU) or `w1-glbank-cpu-p0..p2` (CPU) | stock and PosNeg (GL-ALL) | scores only (no lists) | waits for `casmi26-0527-bank-v1` output |
+| gate check | `w1-glgate-cpu-{np,drug1,drug2,drug3}` (CPU) | stock and PosNeg (GL-ALL) | truth among same-formula decoys | section 10 |
 
 Commands:
 
@@ -140,7 +141,23 @@ between them on our own data.
 
 ## 7. Results
 
-Pending (filled in after the run).
+`casmi26-0527-swap-glall` v1: pushed 15:10 UTC (before the 15:35 GPU budget rule), COMPLETE after 2,884 s (commit run;
+smoke mode, 12 real lists, 388 placeholders). Output in `dist/kaggle/output/casmi26-0527-swap-glall_v1`.
+
+- Validation: 400 rows, 400 unique ids = sample_submission, 1 to 25 SMILES per row, no NaN, columns
+  `molecule_id, smiles`, no duplicate SMILES and no duplicate metric key (`casmi.metric.mkey`) inside any list.
+- GL-ALL setup `applied` (checkpoint found under `/kaggle/input/notebooks/hukumjailer/...`, sha256 as pinned);
+  GLACIER run 27.5 s (stock arm: 22.6 s) for 12 lists, 293 candidates, 41 spectra (13 negative; the stock H1N1
+  input had 28), 80.6 predictions/s, every candidate scored. `n_gl_scored` 11 -> 12: the one negative-only real list
+  (`m_06e13d`) got GLACIER scores and the five-scorer fusion (`n_glall_fused` 1, `n_neg_fused` 1 -> 0).
+- Swap: arm a sees the same single blind list as before (no isomer, nothing fired); the 5-of-5 cell ran its dry
+  run (0 fired on new lists, 0 vetoed).
+- Diff against the plain swap arm (`casmi26-0527-swap` v1 output): 12 real lists; rank 1 differs on 0, top-5 order
+  differs on 1, top-5 set differs on 0, some change in ranks 2-25 on all 12 (the PosNeg scores replace the stock
+  ones on every covered list). GLACIER PosNeg-with-shift vs stock scores on the same 271 candidate pairs: corr 0.901,
+  mean 0.228 vs 0.246.
+- Rerun estimate: about 1.3x the stock GLACIER jobs, about 1 to 2 min more than the swap arm's rerun, capped by the
+  1,500 s GLACIER budget recomputed from `NB_T0`.
 
 ## 8. Bank score file
 
@@ -163,3 +180,26 @@ columns).
 - `odyssey189/casmi26-c-timsice-t1v5-dens20-v1` and `...-ft0twin-v1` (datasets, MIT): intensity weights only
   (`*_inten.pt`, 13.8 MB, `{hyper_parameters, state_dict}`) plus manifests; producer code in a separate dataset.
 - `hukumjailer/casmi26-iceberg-posneg-fold0` (kernel, 12-07 13:00): trainer present, no output when checked.
+
+## 10. Gate check: GL-ALL vs stock GLACIER on truth + same-formula decoys
+
+Requested after W6's bank result (PosNeg on negative NP spectra: MRR 0.235, top-1 0.07, random 0.11). Rule: if
+GL-ALL is not clearly better than stock GLACIER on NP positive spectra, GL-ALL is killed and swap-glall is not
+submitted.
+
+Method (W6's, `scripts/negl_bank_inputs.py` helpers reused read-only): every bank molecule with positive spectra;
+candidates = truth + 15 most popular + 25 most similar same-formula PubChem isomers (+ 10 most similar NP-tier
+isomers on the NP bank), keys deduplicated; one runner item per adduct group (`h` = `[M+H]+` spectra, `nak` =
+`[M+Na]+` / `[M+K]+`). Drug bank: 378 molecules, 380 items, 15,301 candidates (all out of train, honest). NP bank:
+211 molecules, 232 items, 8,448 candidates; honest for the fold-0 checkpoint only on identity fold 0. Scorers:
+`gl_stock` (stock runner, `ckpt/glacier.pt`, spectra as given) and `gl_all` (the GL-ALL helpers verbatim: PosNeg,
+staged runner, positive m/z - 0.000548 Da). Rank of the truth = 1 + number of other keys scoring >= it (ties
+against the truth); MRR counts ranks <= 25 (W6's rule). Negative-mode rows are W6's (same checkpoint, no shift);
+stock GLACIER and stock ICE do not score negative spectra. Stock ICE on these items: not run (CPU-only budget).
+
+Items: private dataset `casmi-w1-glgate` v1; kernels `w1-glgate-cpu-{np,drug1,drug2,drug3}` (CPU, private, no
+GPU quota). Commands: `gate-inputs`, `gate-publish`, `gate-push`, `gate-wait` (fetch + report), `gate-report`.
+Outputs: `data/processed/glft/glgate_report.json`, `glgate_ranks.parquet`, `glgate_scores.parquet`, and W5 `--ext`
+files `glgate_<bank>_<h|nak>_<gl_all|gl_stock>[_honest].parquet` (molecule_id, mkey, score).
+
+Results: pending (kernels running).

@@ -603,3 +603,7 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Both commits are smoke dry runs that fire 0 swaps (1 ICE-blind smoke list, no isomer). NLC changed 4 smoke lists, rank 1 never.
   - swap-b is built (dist/kaggle/swap/casmi26-0527-swap-b.ipynb) but not pushed. Arm b writes only on 6-of-6 agreement, cap 10. Kill rules: more than 20 fires on the check, or bank precision under 0.65 (eval_arbiter_bank.py "swap_b_kill").
   - make_swap.add_swap(nb, arm, cap, at, bank) works on any notebook of the fork lineage. bank-np (casmi26-0527-bank-np) is built as an optional second bank run.
+- 16:08 UTC GPU queue. W10 pushed casmi26-0527-swap-fix v1 at 16:06 (fixes 1-4; private, internet off, T4); it is QUEUED behind bank-v1.
+  - The full-stack pusher pushed va-nw-nlc-swap at 15:57. It sat QUEUED with a free slot, so the pusher deleted and re-pushed it at 16:06. Kaggle now answers "maximum batch GPU session count of 2 reached" (bank-v1 + swap-fix), and the pusher retries every 180 s for up to 6 h.
+  - Expected order: swap-fix (about 16:10-17:00), then the full stack (about 17:00-17:50). Both are before the 00:02 submissions.
+  - W10's expected swap-fix diff against swap: m_05b52e from the dual-sync stage, plus any knock-on. The fix1-only notebook stays built, not pushed.
