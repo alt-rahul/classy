@@ -291,3 +291,13 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
     - ARM: casmi26-0527-va-nw version 1 (re-created, queued 10:28);
     - CONTROL: casmi26-0527-va-nw-ctl version 2 (pushed when ctl v1 ends).
   - The v5-path ARM was cancelled to save GPU.
+- 10:45 UTC E4-both ready (commit 208b405).
+  - Flag --e4-p 0.7 (VA_E4_NW_LIB 0.5), off by default. It swaps ranks 1 and 2 when the VA top row has p >= 0.7 under E5:
+    - weak group: always;
+    - non-weak group: only when the key is the fork's own VT/AN2 insert, or library_max < 0.5.
+  - Offline, no leader gate (closest to the kernel): fires on 24.4% of C3h and 1.6% of C2, precision 0.988 on C3h.
+    - Break-even tau: weak 0.061, non-weak 0.157.
+    - Board at tau 0.2 / 0.4 / 0.7: weak +0.004 / +0.010 / +0.019; non-weak +0.001 / +0.005 / +0.011.
+    - Only the pessimistic non-weak case at tau 0.2 is negative (-0.001).
+  - It goes on only after the board reads tau: h >= 2 on #8 vs #9 for the weak group, or a positive VA-NW pair for the non-weak group.
+  - Build: --score joint --score-config configs/va_score_e5.yaml --min-seeds 1 --nw --e4-p 0.7. Report: data/processed/va_score/e4_both_report.json.
