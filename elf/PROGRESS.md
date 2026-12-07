@@ -156,6 +156,11 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   separate (expected ~0.4 events per arm). It was built on the pre-speed-up triwalk, so an Opus agent is rebasing it
   onto the 2x engine (`tw_rex_fast.cpp`, equivalence both ways) before a TPU A/B at equal CPU against tw_live.
   Fleet flags: `--time 1800 --rb 0.85 --deep 0.4 --reps 6 --pmin 0.0003 --pmax 0.03 --xevery 4000 --chkcold 2 --adapt 1`.
+  - Rebased (`tw_rex_fast.cpp`, md5 088e66c3...): 1 replica == current triwalk 42/42, production flags == old tw_rex
+    14/14 (virtual clock), test_rex ALL OK, 1.89x work per CPU-s. My check: through `runner.run_once` it returns valid
+    programs (0220, 0879). Shipped as engine `tw_rex` (1800 s): TPU part P is now tw_live / tw_rex / tw_spareL at
+    about 40 / 40 / 20% CPU (dry run: 95.8 vs 96.0 CPU-h per cycle), an arm in the CPU kernels' Thompson sampler, and
+    B1 gets a tw_rex 1 x 3600 s arm on the same 20 start programs (pool lids `rpb1:<k>:tw_rex:3600:0`, 20 CPU-h).
 
 ## 2. How to resume
 

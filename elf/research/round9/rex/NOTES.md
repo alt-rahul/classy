@@ -191,3 +191,73 @@ The source must first be copied next to the other engines. Compile line:
 | `pilot/fail_scored_0638.txt` | Unschedulable sets below best. |
 
 Builds live in the scratchpad (`.../scratchpad/rex/`), never in the repo.
+
+## tw_rex_fast: the same engine on the sped-up triwalk (7 Dec 2026)
+
+`tw_rex_fast.cpp` is the tw_rex design applied to the current `kaggle/engines/tri/triwalk.cpp` (md5 9502599d..., the
+round-8 hot-path speed-ups). It keeps every speed-up.
+
+**How it was made.** A mechanical merge, done by the scratchpad script `rf/mk_fast.py`.
+- Up to `onState` the file is the current triwalk. The only additions there are tw_rex's: Rng without the global,
+  `splitmix`, the stop flag, and the `rng` member.
+- From `onState` to the end it is tw_rex's code: the onState counter, the probe, `startRun()` / `step()` and `main()`.
+- The speed-up changed one line of the run() loop that `step()` copies: the support choice of the added value now goes
+  through `setSup`. `step()` uses the new line.
+- Check: the diff tw_rex.cpp -> tw_rex_fast.cpp is exactly the diff old triwalk (5f8a258) -> current triwalk, plus
+  header lines.
+- The header has tw_rex's block, triwalk's two "Modified by us" lines and one more for the replica exchange.
+- The clock is read in the same places as in tw_rex, so the two do the same work under the virtual clock.
+
+**Equivalence**, `equiv_fast.sh OUT_DIR [T1=5] [T2=20]` (adapted from `equiv.sh`, everything under `-DVIRT`). Inputs:
+the 6 `pilot/in_*.txt` and `research/round9/transfer/old_scored_0002.txt` (60 bits, with schedule failures).
+1. One replica (`--reps 1 --pmin p --pmax p --xevery 1e12`, `-DEQUIV`) against current triwalk `--pu0 p --pu1 p`.
+   Both runs use `--rb 0.85 --deep 0.4 --verbose`, `--time 5`, seeds 1-3, p = 0.005 and 0.0005.
+   - Compared: stdout byte for byte, plus on stderr the initial state (`prog .. crit0`), every counter
+     (`rebuilds .. schedT`) and the result.
+   - The per-second rates are not compared. tw_rex makes 3-4 more clock calls per run, so its dt is longer.
+   - Result: **42 of 42 identical**. This includes the schedule failures on 0638 (6-36 per run), 0941 and 0002.
+2. Production flags (`--rb 0.85 --deep 0.4 --reps 6 --pmin 0.0003 --pmax 0.03 --xevery 4000 --chkcold 2 --adapt 1
+   --verbose`, `--time 20`, 39-40 exchange rounds, so the adaptive ladder runs from round 20 on) against the old
+   tw_rex.cpp. Seeds 1-2.
+   - Compared: stdout and the full stderr byte for byte (ladder, acceptance, crossings, explore, records).
+   - Result: **14 of 14 identical**. Total: ALL SAME (56 of 56).
+
+**test_rex.py** with `--bin <tw_rex_fast> --time 15`: **ALL OK**.
+- 0001, 0670 and 0879 give valid V blocks.
+- The padded inputs come back as valid R blocks at the original length.
+- SIGTERM after 4 s of `--time 600` gives a valid V block, exit code 0, and the process exits 0.0 s after the signal.
+
+**Speed** against the old tw_rex, at the production flags. Each rep ran old and new at the same time on 2 cores at
+nice 15, with the launch order alternating. The machine was busy with other jobs (load about 3-4 on 4 cores).
+Script: scratchpad `rf/speed.py`.
+
+| Input | Fixed work (VIRT `--time 20`): CPU s old / new | Ratio, median of 3 | Real clock `--cpu --time 30`: it/s ratio, median of 3 |
+|---|---|---|---|
+| 0220 | 16.5 / 8.1 | 2.03 | 2.07 |
+| 0638 | 81 / 43 | 1.86 | 1.91 |
+| 0941 | 53 / 27 | 1.99 | 2.02 |
+| 0002 | 62 / 37 | 1.64 | 1.63 |
+| **All 12** | | **1.89** (1.64-2.06) | **1.99** (1.58-2.17) |
+
+- Fixed work: under the virtual clock the trajectories are identical (stdout and stderr were checked equal in every
+  rep), so the CPU-second ratio is the speed-up at equal work.
+- Real clock: prop/s gives the same ratios as it/s, within 0.01.
+- Peak RSS for 6 replicas on 0638 rose from 80 MB to 90 MB. The S1 table is sized for up to 2^19 slots.
+
+**Fleet entry** (not applied). Copy `research/round9/rex/tw_rex_fast.cpp` next to the other engines, for example to
+`kaggle/engines/tri/tw_rex_fast.cpp`. Compile with the runner's default,
+`g++ -std=c++17 -O3 -march=native -o tw_rex tw_rex_fast.cpp`.
+
+```
+{"name": "tw_rex", "kind": "elf", "main": "tw_rex_fast.cpp", "bin": "tw_rex", "secs": 1800,
+ "args": ["--rb", "0.85", "--deep", "0.4", "--reps", "6", "--pmin", "0.0003", "--pmax", "0.03",
+          "--xevery", "4000", "--chkcold", "2", "--adapt", "1"]}
+```
+
+At equal seeds and equal work it behaves exactly like tw_rex.cpp, and it does about 1.9-2x the work per CPU second.
+Over 1800 s each replica now gets the equivalent of about 600 s of the old engine.
+
+| File | What it is |
+|---|---|
+| `tw_rex_fast.cpp` | The engine to ship. |
+| `equiv_fast.sh` | The two equivalence checks above. |

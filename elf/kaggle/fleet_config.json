@@ -366,6 +366,38 @@
       "conv_pure",
       "conv"
      ]
+    },
+    {
+     "name": "tw_rex",
+     "kind": "elf",
+     "main": "tw_rex_fast.cpp",
+     "bin": "tw_rex",
+     "secs": 1800,
+     "args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--reps",
+      "6",
+      "--pmin",
+      "0.0003",
+      "--pmax",
+      "0.03",
+      "--xevery",
+      "4000",
+      "--chkcold",
+      "2",
+      "--adapt",
+      "1"
+     ],
+     "queues": [
+      "fresh",
+      "lin",
+      "conv_mul",
+      "conv_pure",
+      "conv"
+     ]
     }
    ],
    "queue_prior": {
@@ -452,6 +484,38 @@
       "0.02",
       "--pu1",
       "0.0005"
+     ],
+     "queues": [
+      "fresh",
+      "lin",
+      "conv_mul",
+      "conv_pure",
+      "conv"
+     ]
+    },
+    {
+     "name": "tw_rex",
+     "kind": "elf",
+     "main": "tw_rex_fast.cpp",
+     "bin": "tw_rex",
+     "secs": 1800,
+     "args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--reps",
+      "6",
+      "--pmin",
+      "0.0003",
+      "--pmax",
+      "0.03",
+      "--xevery",
+      "4000",
+      "--chkcold",
+      "2",
+      "--adapt",
+      "1"
      ],
      "queues": [
       "fresh",
@@ -577,6 +641,32 @@
      ],
      "secs": 1500,
      "queues": []
+    },
+    {
+     "name": "tw_rex",
+     "kind": "elf",
+     "main": "tw_rex_fast.cpp",
+     "bin": "tw_rex",
+     "secs": 1800,
+     "args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--reps",
+      "6",
+      "--pmin",
+      "0.0003",
+      "--pmax",
+      "0.03",
+      "--xevery",
+      "4000",
+      "--chkcold",
+      "2",
+      "--adapt",
+      "1"
+     ],
+     "queues": []
     }
    ],
    "portfolio": [
@@ -597,8 +687,10 @@
      "share": 0.75,
      "engines": [
       "tw_live",
+      "tw_rex",
       "tw_live",
-      "tw_spareL"
+      "tw_spareL",
+      "tw_live"
      ],
      "order": [
       "fresh",
