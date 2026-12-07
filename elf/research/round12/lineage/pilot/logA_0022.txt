@@ -1,3 +1,54 @@
   t 0.0 ph 0 pUp 0.00500 cost 100 best 100 J 1.000
   t 2.0 ph 1 pUp 0.00342 cost 102 best 100 J 0.788
   t 4.0 ph 1 pUp 0.00216 cost 102 best 100 J 0.683
+  t 6.0 ph 1 pUp 0.00136 cost 102 best 100 J 0.669
+  t 8.0 ph 1 pUp 0.00086 cost 102 best 100 J 0.712
+  t 10.0 ph 1 pUp 0.00054 cost 101 best 100 J 0.748
+LAND cyc 0 cost 101 ex 1 J 0.733 Jprev 0.000 maxEx 4 t 10.9 LIN
+  t 12.0 ph 1 pUp 0.00393 cost 101 best 100 J 0.779
+  t 14.0 ph 1 pUp 0.00248 cost 101 best 100 J 0.779
+  t 16.0 ph 1 pUp 0.00157 cost 101 best 100 J 0.811
+  t 18.0 ph 1 pUp 0.00099 cost 101 best 100 J 0.795
+  t 20.0 ph 1 pUp 0.00062 cost 101 best 100 J 0.748
+LAND cyc 1 cost 101 ex 1 J 0.748 Jprev 0.712 maxEx 4 t 21.4 LIN
+  t 22.0 ph 1 pUp 0.00452 cost 102 best 100 J 0.741
+  t 24.0 ph 1 pUp 0.00286 cost 102 best 100 J 0.642
+  t 26.0 ph 1 pUp 0.00180 cost 102 best 100 J 0.697
+  t 28.0 ph 1 pUp 0.00114 cost 102 best 100 J 0.757
+  t 30.0 ph 1 pUp 0.00072 cost 102 best 100 J 0.712
+LAND cyc 2 cost 102 ex 2 J 0.697 Jprev 0.812 maxEx 4 t 32.0
+  t 32.0 ph 0 pUp 0.00500 cost 104 best 100 J 0.744
+  t 34.0 ph 1 pUp 0.00318 cost 101 best 100 J 0.763
+  t 36.0 ph 1 pUp 0.00201 cost 102 best 100 J 0.603
+  t 38.0 ph 1 pUp 0.00127 cost 102 best 100 J 0.656
+  t 40.0 ph 1 pUp 0.00080 cost 102 best 100 J 0.712
+  t 42.0 ph 1 pUp 0.00050 cost 102 best 100 J 0.712
+LAND cyc 3 cost 102 ex 2 J 0.726 Jprev 0.750 maxEx 4 t 42.4
+  t 44.0 ph 1 pUp 0.00350 cost 102 best 100 J 0.616
+  t 46.0 ph 1 pUp 0.00221 cost 102 best 100 J 0.629
+  t 48.0 ph 1 pUp 0.00139 cost 102 best 100 J 0.616
+  t 50.0 ph 1 pUp 0.00088 cost 102 best 100 J 0.616
+  t 52.0 ph 1 pUp 0.00055 cost 102 best 100 J 0.629
+LAND cyc 4 cost 102 ex 2 J 0.629 Jprev 0.735 maxEx 4 t 53.0
+  t 54.0 ph 1 pUp 0.00401 cost 102 best 100 J 0.669
+  t 56.0 ph 1 pUp 0.00253 cost 102 best 100 J 0.642
+  t 58.0 ph 1 pUp 0.00160 cost 102 best 100 J 0.642
+  t 60.0 ph 1 pUp 0.00101 cost 102 best 100 J 0.642
+  t 62.0 ph 1 pUp 0.00064 cost 102 best 100 J 0.629
+LAND cyc 5 cost 102 ex 2 J 0.656 Jprev 0.706 maxEx 2 t 63.4
+  t 64.0 ph 1 pUp 0.00440 cost 102 best 100 J 0.629
+  t 66.0 ph 1 pUp 0.00278 cost 102 best 100 J 0.642
+  t 68.0 ph 1 pUp 0.00175 cost 102 best 100 J 0.616
+  t 70.0 ph 1 pUp 0.00111 cost 102 best 100 J 0.616
+  t 72.0 ph 1 pUp 0.00070 cost 102 best 100 J 0.616
+LAND cyc 6 cost 102 ex 2 J 0.656 Jprev 0.706 maxEx 2 t 73.9
+  t 74.0 ph 1 pUp 0.00490 cost 102 best 100 J 0.642
+  t 76.0 ph 1 pUp 0.00309 cost 102 best 100 J 0.603
+  t 78.0 ph 1 pUp 0.00195 cost 102 best 100 J 0.697
+  t 80.0 ph 1 pUp 0.00123 cost 102 best 100 J 0.642
+  t 82.0 ph 1 pUp 0.00078 cost 102 best 100 J 0.629
+  t 84.0 ph 2 pUp 0.00000 cost 102 best 100 J 0.669
+LAND cyc 7 cost 102 ex 2 J 0.669 Jprev 0.692 maxEx 2 t 84.7
+  t 86.0 ph 1 pUp 0.00367 cost 102 best 100 J 0.616
+  t 88.0 ph 1 pUp 0.00232 cost 102 best 100 J 0.656
+scored_0022 prog 100 set 100 tri 104 cand 607 crit0 27 | prop/s 132345 U/s 129323 swap/s 5943 up/s 21 clos/s 391863(391863) rebuilds 636 sched 3 fail 0 rb 844364/27322/27322/792 rbT 31.5 deep 4177/3473/3473 deepT 5.3 f 44355,8762,62,0,0 back 0 schedT 0.00 -> scored_0022 100 -> 100 dumps 0 dumps1 0 lands 8 lins 2 acc 564167 cpu 90.00

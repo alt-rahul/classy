@@ -10,7 +10,9 @@
 #include <bits/stdc++.h>
 using namespace std;
 #include <x86intrin.h>
-static unsigned long long PT[16]; struct PTm { int k; unsigned long long t0; PTm(int k_) : k(k_), t0(__rdtsc()) {} ~PTm() { PT[k] += __rdtsc() - t0; } };
+static unsigned long long PT[32]; struct PTm { int k; unsigned long long t0; PTm(int k_) : k(k_), t0(__rdtsc()) {} ~PTm() { PT[k] += __rdtsc() - t0; } };
+#define TB(k) unsigned long long _t##k = __rdtsc();
+#define TE(k) PT[k] += __rdtsc() - _t##k;
 typedef unsigned long long u64; typedef long long ll;
 static bool CPU_CLOCK = false;
 #ifdef VIRT
@@ -164,7 +166,7 @@ struct Engine {
     // triples of value w (not in V) with pairs of V: (y slot, z slot, kind): 0 y+w=z, 1 y+z=w, 2 y*w=z, 3 y*z=w, 4 w+w=z, 5 w*w=z
     struct Rel { int y, z, k; };
     Rel rel[4 * MV]; int nrel = 0;
-    void enumerate(u64 w) { PTm _p(5);
+    void enumerate(u64 w) { PTm _p(12);
         nrel = 0; u64 Lw = L / w; int z;
         for (int i = 0; i < nal; i++) {
             u64 y = av[i]; int s = al[i];
@@ -180,7 +182,7 @@ struct Engine {
         if (w <= Lw && w > 1 && (z = look(w * w)) >= 0) rel[nrel++] = {-1, z, 5};
     }
     // put value into V (slot, hash, triples); pair table not touched
-    int addLight(u64 w) {   // uses rel[] from enumerate(w)
+    int addLight(u64 w) { PTm _p(17);   // uses rel[] from enumerate(w)
         int s = freeS.back(); freeS.pop_back(); val[s] = w; alive[s] = true; apos[s] = nal; al[nal] = s; av[nal] = w; avd[nal] = mkDv(w); nal++; hput(w, s); deg[s] = 0; crit[s] = 0; inc[s].clear();
         if (w == 1) one = s;
         for (int i = 0; i < nrel; i++) { auto& r = rel[i];
@@ -188,13 +190,13 @@ struct Engine {
                            case 3: addTri(r.y, r.z, s, 1); break; case 4: addTri(s, s, r.z, 0); break; case 5: addTri(s, s, r.z, 1); break; } }
         return s;
     }
-    void delLight(int s) {
+    void delLight(int s) { PTm _p(18);
         while (!inc[s].empty()) delTri(inc[s].back());
         hdel(val[s]); int p = apos[s]; nal--; if (p != nal) { al[p] = al[nal]; av[p] = av[nal]; avd[p] = avd[nal]; apos[al[p]] = p; }
         alive[s] = false; freeS.push_back(s); if (s == one) one = -1;
     }
     u64 pairV[4 * MV + 4];
-    template <bool ADD> inline void pairs(u64 w) { PTm _p(6);   // all relations of w with the current V (w itself must be in V)
+    template <bool ADD> inline void pairs(u64 w) { PTm _p(13);   // all relations of w with the current V (w itself must be in V)
         u64 Lw = L / w; const Dv& dw = avd[apos[look(w)]]; int np = 0;
         auto f = [&](u64 r) { pairV[np++] = r; };   // collected first, then applied in the same order with the table slots prefetched
         for (int i = 0; i < nal; i++) {
@@ -281,7 +283,7 @@ struct Engine {
           if (got != need) return false; }
         return exactRemove(u);
     }
-    bool exactRemove(int u) {   // the original remove-test, in the original order
+    bool exactRemove(int u) { PTm _p(24);   // the original remove-test, in the original order
         nL1 = 0; nns = 0; L1[nL1++] = u; lost[u] = true;
         for (int h = 0; h < nL1; h++) { int v = L1[h];   // smask bit set <=> sup[member] == t, so only support triples are opened
             for (int t : inc[v]) { int m = smask[t]; if (!m) continue;
@@ -298,7 +300,7 @@ struct Engine {
         for (int i = 0; i < nL1; i++) lost[L1[i]] = false;
         return ok;
     }
-    void commitRemove(int u) {   // after a successful tryRemove(u)
+    void commitRemove(int u) { PTm _p(19);   // after a successful tryRemove(u)
         auto touch = [&](int t) { if (t < 0) return; for (int y : {ta[t], tb[t], tc[t]}) zeroed.push_back(y); };
         for (int i = 0; i < nns; i++) { int x = nsX[i]; touch(sup[x]); setSup(x, nsT[i]); }
         touch(sup[u]); delFull(u);
@@ -391,7 +393,7 @@ struct Engine {
     }
     double schedTime = 0;
     bool schedule(vector<array<int, 4>>& out, int tries, int iters) {
-        stSched++; double t0 = now(); bool ok = false;
+        stSched++; PTm _p(22); double t0 = now(); bool ok = false;
         for (int i = 0; i < tries && !ok; i++) if (initSchedule() && (overflow(P.regs) == 0 || annealOrder(iters)) && emitSchedule(out)) ok = true;
         schedTime += now() - t0; if (!ok) stSchedFail++; return ok;
     }
@@ -419,7 +421,7 @@ struct Engine {
     double T = 0.25, big = 0, rbFrac = 0; int cap = 2; int critFull = 64;
     vector<vector<u64>> plateau; int plateauMax = 0;
     ll accSince = 0;
-    int pruneZeroed(int keep) {   // drop values that became unneeded; returns number removed
+    int pruneZeroed(int keep) { PTm _p(20);   // drop values that became unneeded; returns number removed
         int removed = 0;
         while (!zeroed.empty()) {
             int j = rng(zeroed.size()); int u = zeroed[j]; zeroed[j] = zeroed.back(); zeroed.pop_back();
@@ -429,7 +431,7 @@ struct Engine {
         return removed;
     }
     vector<int> pruneBuf;
-    int pruneAll(int keep) {
+    int pruneAll(int keep) { PTm _p(21);
         int removed = 0; bool ch = true;
         while (ch) { ch = false; vector<int>& o = pruneBuf; o.clear(); for (int i = 0; i < nal; i++) if (removable(al[i]) && crit[al[i]] == 0 && al[i] != keep) o.push_back(al[i]);
             for (size_t i = o.size(); i > 1; i--) swap(o[i - 1], o[rng(i)]);
@@ -475,23 +477,23 @@ struct Engine {
         // what becomes removable if x were free?
         Rm.clear(); undo.clear(); qu.clear(); freeX = x;
         auto pushT = [&](int t) { if (t < 0) return; int m[3] = {ta[t], tb[t], tc[t]}; for (int y : m) if (y != x) qu.push_back(y); };
-        pushT(sup[x]);
+        pushT(sup[x]); TB(2)
         while (!qu.empty() && Rm.size() < 6) {
             int j = rng(qu.size()), r = qu[j]; qu[j] = qu.back(); qu.pop_back();
             if (gone[r] || !removable(r)) continue;
             if (tryRemove(r)) { for (int i = 0; i < nns; i++) { int y = nsX[i]; undo.push_back({y, sup[y]}); pushT(sup[y]); setSup(y, nsT[i]); } pushT(sup[r]); gone[r] = lost[r] = true; Rm.push_back(r); }
         }
-        int f = Rm.size(); bool found = false; u64 W1 = 0, W2 = 0; int g = 0; Wn.clear();
+        TE(2) int f = Rm.size(); bool found = false; u64 W1 = 0, W2 = 0; int g = 0; Wn.clear();
         bool up1 = cost() + 1 <= best + cap;
         if (f >= 2 || (f == 1 && up1 && rng(4) == 0)) {
             // K = values derivable without x
-            memcpy(rem_, tx, sizeof(int16_t) * tHigh); memset(tk, 0, tHigh); memset(vis, 0, sizeof vis); int qh = 0, qt = 0;
+            TB(3) memcpy(rem_, tx, sizeof(int16_t) * tHigh); memset(tk, 0, tHigh); memset(vis, 0, sizeof vis); int qh = 0, qt = 0;
             for (int s : startSlots) { vis[s] = true; que[qt++] = s; }
             if (one >= 0 && !vis[one] && !gone[one] && one != x) { vis[one] = true; que[qt++] = one; }
             while (qh < qt) { int v = que[qh++];
                 for (int t : inc[v]) { int th; if (ta[t] == tb[t]) { if (ta[t] != v) continue; th = tc[t]; } else { rem_[t] ^= v; if (++tk[t] != 2) continue; th = rem_[t]; }
                     if (!vis[th] && th != x && !gone[th]) { vis[th] = true; que[qt++] = th; } } }
-            unsigned long long _s1 = __rdtsc(); nk = qt; for (int i = 0; i < qt; i++) { kv[i] = val[que[i]]; kd[i] = avd[apos[que[i]]]; }
+            TE(3) TB(4) nk = qt; for (int i = 0; i < qt; i++) { kv[i] = val[que[i]]; kd[i] = avd[apos[que[i]]]; }
             // sparse reset: only the 512-byte blocks written by the previous build are cleared
             for (size_t b = 0; b < bitsBlk.size(); b++) if (bitsBlk[b]) { bitsBlk[b] = 0; memset(&bits_[b << 6], 0, 64 * sizeof(u64)); }
             s1clear(); s1.clear(); { int b = 12; while (b < SBX && ((size_t)1 << b) < (size_t)nk * (nk + 1) * 2) b++; sb = b; }
@@ -503,7 +505,7 @@ struct Engine {
                 for (int k = 0; k < nr; k++) rowH[k] = hsh(rowV[k]);
                 for (int k = 0; k < nr; k++) { if (k + PFD < nr) { u64 h = rowH[k + PFD]; __builtin_prefetch(&bits_[h >> (64 - BB + 6)], 1); __builtin_prefetch(&s1k[h >> (64 - sb)], 1); }
                     put(rowV[k], rowH[k]); } }
-            PT[2] += __rdtsc() - _s1; unsigned long long _of = __rdtsc(); u64 X = val[x]; const Dv dX = avd[apos[x]]; int nh = 0; int nOK = 0;
+            TE(4) TB(5) u64 X = val[x]; const Dv dX = avd[apos[x]]; int nh = 0; int nOK = 0;
             auto offer = [&](u64 w1, u64 w2, int gg) {   // w2 == 0: single new value
                 if (nh > 400) return; nh++;
                 if (w1 == X || w2 == X) return; int s1_ = look(w1); if (s1_ >= 0 && !gone[s1_]) return; if (w2) { int s2_ = look(w2); if (s2_ >= 0 && !gone[s2_]) return; }
@@ -515,7 +517,7 @@ struct Engine {
                 if (!found || real < g || (real == g && rng(++nOK) == 0)) { if (!found || real < g) nOK = 1; found = true; W1 = w1; W2 = w2; g = real; }
             };
             for (int i = 0; i < nk; i++) invD(X, dX, kv[i], kd[i], L, [&](u64 w) { if (bit(w)) offer(w, 0, 1); });
-            if (!found || g > 1) {
+            TE(5) TB(6) if (!found || g > 1) {
                 if (f >= 2 || up1) {
                     int off = rng(nk);
                     for (int ii = 0; ii < nk && nh < 400; ii++) { int i = ii + off; if (i >= nk) i -= nk;
@@ -525,9 +527,9 @@ struct Engine {
                 }
             }
             // three or four new values: product near-misses x = A*B +- R and sampled longer chains
-            PT[3] += __rdtsc() - _of; int lim = f + (up1 ? 1 : 0); lastF[min(f, 7)]++;
+            TE(6) int lim = f + (up1 ? 1 : 0); lastF[min(f, 7)]++;
             if (!found && lim >= 3 && f >= 2 && rng.u() < deepP) {
-                stDeep++; double td0 = now(); PTm _pd(4);
+                stDeep++; double td0 = now(); PTm _pd(7);
                 sorted_.assign(s1.begin(), s1.end()); sorted_.insert(sorted_.end(), kv, kv + nk); { PTm _ps(8); radixSort(sorted_); } sorted_.erase(unique(sorted_.begin(), sorted_.end()), sorted_.end());
                 auto inK = [&](u64 v) { int z = look(v); return z >= 0 && vis[z]; };
                 int bestN = lim + 1, ties = 0, checks = 0;
@@ -537,7 +539,7 @@ struct Engine {
                     bool old = true; for (int k = 0; k < n; k++) if (look(nv[k]) < 0) old = false; if (old) return;
                     if (n < bestN) { bestN = n; ties = 0; } if (rng(++ties) == 0) Wn.assign(nv, nv + n); };
                 // A*B +- R with B in K or S1, A near X/B in S1+K, R in K or S1
-                size_t nb = sorted_.size(); size_t st = nb > 6000 ? nb / 6000 : 1, o = rng(st);
+                TB(9) size_t nb = sorted_.size(); size_t st = nb > 6000 ? nb / 6000 : 1, o = rng(st);
                 auto tryBc = [&](u64 B, size_t c) {   // c = lower_bound(sorted_, X / B)
                     for (int d = -3; d <= 3; d++) { ll ix = (ll)c + d; if (ix < 0 || ix >= (ll)nb) continue; u64 A = sorted_[ix]; if (A < 2 || !mulLE(A, B, L)) continue; u64 Pp = A * B; if (Pp == X || Pp == 0) continue; u64 R = Pp > X ? Pp - X : X - Pp;
                         if (R != X && (inK(R) || bit(R)) && checks < 20000) { checks++; take({A, B, R, Pp}); } } };
@@ -545,12 +547,12 @@ struct Engine {
                 // B ascends along sorted_, so X / B descends and its lower_bound only moves left; B > X ends the loop (no effect)
                 for (size_t i = o, cp = nb; i < nb && checks < 20000; i += st) { u64 B = sorted_[i]; if (B < 2) continue; if (B > X) break;
                     u64 q = X / B; while (cp > 0 && sorted_[cp - 1] >= q) cp--; tryBc(B, cp); }
-                // (w1 op w2) op a for sampled a; ((w1 op c) op b) op a for sampled a
+                TE(9) TB(10) // (w1 op w2) op a for sampled a; ((w1 op c) op b) op a for sampled a
                 if (lim >= 3 && X < (1ULL << 40)) for (int rep = 0; rep < 6; rep++) { int ia = rng(nk); u64 a = kv[ia];
                     invD(X, dX, a, kd[ia], L, [&](u64 y) { if (look(y) >= 0) return;
                         if (rep < 2) { const Dv dy = mkDv(y); for (u64 w1 : s1) invX(y, dy, w1, L, [&](u64 w2) { if (w2 != w1 && bit(w2) && checks < 20000) { checks++; take({w1, w2, y}); } }); }
                         else { const Dv dy = mkDv(y); for (int r2 = 0; r2 < 12; r2++) { int ib = rng(nk); invD(y, dy, kv[ib], kd[ib], L, [&](u64 z) { if (look(z) >= 0) return; const Dv dz = mkDv(z); for (int j = 0; j < nk; j++) invD(z, dz, kv[j], kd[j], L, [&](u64 w1) { if (bit(w1) && checks < 20000) { checks++; if (inS1K(w1)) { u64 nv[3] = {w1, z, y}; bool bad = false; for (u64 v : nv) if (v == X || (look(v) >= 0 && !gone[look(v)])) bad = true; if (bad) return; bool old = true; for (u64 v : nv) if (look(v) < 0) old = false; if (old || 3 > lim || 3 > bestN) return; if (3 < bestN) { bestN = 3; ties = 0; } if (rng(++ties) == 0) Wn.assign(nv, nv + 3); } } }); }); } } }); }
-                if (!Wn.empty() && bestN <= lim) { found = true; g = bestN; stDeepHit++; } else Wn.clear();
+                TE(10) if (!Wn.empty() && bestN <= lim) { found = true; g = bestN; stDeepHit++; } else Wn.clear();
                 deepTime += now() - td0;
             }
         }
@@ -559,7 +561,7 @@ struct Engine {
         for (int r : Rm) gone[r] = lost[r] = false;
         freeX = -1;
         if (!found) return false;
-        stRbHit++;
+        stRbHit++; PTm _pa(11);
         // apply for real: add the new values, then remove what became unnecessary
         added.clear(); zeroed.clear();
         auto addReal = [&](u64 w) { if (look(w) >= 0) return; enumerate(w); int s = addLight(w); int sp = -1, nd = 0; for (int t : inc[s]) if (derives(t, s) && rng(++nd) == 0) sp = t; setSup(s, sp);
@@ -582,7 +584,7 @@ struct Engine {
         }
     }
     double pu0 = 0, pu1 = 0; int cycles = 1, trace = 0, chkEvery = 0, chkIters = 4000; ll stBack = 0;
-    void run(double secs, double resetEvery) { PTm _p(7);
+    void run(double secs, double resetEvery) { PTm _p(14);
         double t0 = now(), tReset = t0, pUpCur = 0; int cyc = 0, lastTr = -1; memset(mark, 0, sizeof mark); memset(mark2, 0, sizeof mark2); memset(mark3, 255, sizeof mark3);
         const double pUp0 = exp(-1.0 / T); feasSet = bestSet; if (nal >= 150) chkEvery = 400;
         for (ll it = 0;; it++) {
@@ -605,13 +607,13 @@ struct Engine {
             if (!der || nrel < 2) continue;
             if (nal >= MV - 2 || nTri + nrel > MT - 8) continue;
             // values that w helps: the partners in their current support may become unnecessary
-            lst.clear(); U.clear(); ep++;
+            TB(16) lst.clear(); U.clear(); ep++;
             auto gain = [&](int x) { if (fre(x) || mark[x] == ep) return; mark[x] = ep;
                 int t = sup[x]; for (int p : {ta[t], tb[t], tc[t]}) if (p != x && removable(p) && mark2[p] != ep) { mark2[p] = ep; lst.push_back(p); } };
             for (int i = 0; i < nrel; i++) { auto& r = rel[i]; if (r.k < 4) { gain(r.y); gain(r.z); } else gain(r.z); }
             // hard filter: p may still be the only way to somebody that w does not help
-            for (int p : lst) { int c = crit[p]; if (c) for (int t : inc[p]) { for (int x : {ta[t], tb[t], tc[t]}) if (x != p && !fre(x) && deg[x] == 1 && mark[x] == ep && derives(t, x) && mark3[x] != p) { mark3[x] = p; c--; } } for (int t : inc[p]) for (int x : {ta[t], tb[t], tc[t]}) mark3[x] = -1; if (c <= 0) U.push_back(p); }
-            bool upOK = pu0 > 0 ? rng.u() < pUpCur : (cost() + 1 <= best + cap && rng.u() < pUp0);
+            TB(23) for (int p : lst) { int c = crit[p]; if (c) for (int t : inc[p]) { for (int x : {ta[t], tb[t], tc[t]}) if (x != p && !fre(x) && deg[x] == 1 && mark[x] == ep && derives(t, x) && mark3[x] != p) { mark3[x] = p; c--; } } for (int t : inc[p]) for (int x : {ta[t], tb[t], tc[t]}) mark3[x] = -1; if (c <= 0) U.push_back(p); } TE(23)
+            TE(16) bool upOK = pu0 > 0 ? rng.u() < pUpCur : (cost() + 1 <= best + cap && rng.u() < pUp0);
             if (U.empty() && !upOK) continue;
             zeroed.clear();
             int s = addLight(w); int u = -1;
@@ -619,8 +621,8 @@ struct Engine {
               double pm = -1, um = 1e18; for (int y : {ta[sup[s]], tb[sup[s]], tc[sup[s]]}) if (y != s) pm = max(pm, posv[y]);
               for (int t : inc[s]) for (int y : {ta[t], tb[t], tc[t]}) if (y != s && posv[y] > pm) um = min(um, posv[y]);
               posv[s] = um < 1e17 ? (rng(2) ? um - 1e-3 * rng.u() : pm + (um - pm) * rng.u()) : pm + 1e-3 * rng.u(); }
-            if (!U.empty()) { stU++; for (size_t i = U.size(); i > 1; i--) swap(U[i - 1], U[rng(i)]); for (int x : U) if (crit[x] == 0 && tryRemove(x)) { u = x; break; } }
-            if (u < 0 && !upOK) { delLight(s); zeroed.clear(); continue; }
+            TB(15) if (!U.empty()) { stU++; for (size_t i = U.size(); i > 1; i--) swap(U[i - 1], U[rng(i)]); for (int x : U) if (crit[x] == 0 && tryRemove(x)) { u = x; break; } }
+            TE(15) if (u < 0 && !upOK) { delLight(s); zeroed.clear(); continue; }
             pairs<true>(w);
             if (u >= 0) {
                 stSwap++; commitRemove(u); accSince++;
@@ -659,7 +661,7 @@ int main(int argc, char** argv) {
         // equal-length end state (for the archive / the next round)
         if (E->best == (int)p.prog.size()) { for (int k = 0; k < 2 && E->endProg.empty(); k++) { if (k) E->loadSet(E->feasSet.empty() ? E->bestSet : E->feasSet); E->pruneAll(-1);
             vector<array<int, 4>> o; if (E->cost() <= E->best && E->schedule(o, 2, 20000) && (int)o.size() <= E->best) E->endProg = o; } }
-        double dt = now() - t0; { const char* nm[] = {"tryRemove","rebuildMove","S1build","offers","deep","enumerate","pairs","run","sort"}; for (int k = 0; k < 9; k++) fprintf(stderr, "PT %s %.3f\n", nm[k], PT[k] * 1e-9); }
+        double dt = now() - t0; { const char* nm[] = {"tryRemove","rebuildMove","rb_Rm","rb_K","rb_S1","rb_off1","rb_off23","deep","dp_sort","dp_AB","dp_chain","rb_apply","enumerate","pairs","run","tR_main","mainU","addLight","delLight","commitRm","pruneZ","pruneAll","sched","hardfilt","exactRm"}; for (int k = 0; k < 25; k++) fprintf(stderr, "PT %s %.3f\n", nm[k], PT[k] * 1e-9); memset(PT, 0, sizeof PT); }
         if (verbose) cerr << p.id << " prog " << p.prog.size() << " set " << c0 << " tri " << tri0 << " cand " << cand0 << " crit0 " << z << " | prop/s " << (ll)(E->stProp / dt) << " U/s " << (ll)(E->stU / dt) << " swap/s " << (ll)(E->stSwap / dt)
             << " up/s " << (ll)(E->stUp / dt) << " clos/s " << (ll)(E->stClos / dt) << "(" << (ll)(E->stClos2 / dt) << ")" << " rebuilds " << E->stReb << " sched " << E->stSched << " fail " << E->stSchedFail << " rb " << E->stRb << "/" << E->stRbHit << "/" << E->stRbAcc << "/" << E->stRbGain << " rbT " << fixed << setprecision(1) << E->rbTime << " deep " << E->stDeep << "/" << E->stDeepHit << "/" << E->stDeepAcc << " deepT " << E->deepTime << " f " << E->lastF[2] << "," << E->lastF[3] << "," << E->lastF[4] << "," << E->lastF[5] << "," << E->lastF[6] << " back " << E->stBack << " schedT " << fixed << setprecision(2) << E->schedTime << " ->";
         cerr << " " << p.id << " " << p.prog.size() << " -> " << E->best << "\n";

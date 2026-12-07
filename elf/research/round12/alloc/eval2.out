@@ -1,0 +1,199 @@
+last model weights: pure=0.55 rand=1.74 rec12=-0.11 rec24=-0.07 rec72=1.07 lnimp=-2.34 pure*lnimp=1.13 resid=0.22 pure*resid=0.36 pure7dig=1.22 pure6dig=1.19 mixed=0.06 shared=-0.49 mult=-1.38 n_imp72=0.86 last_jac=1.12 loglen=0.92 b=-8.64
+
+29-30 Nov  class all: decision days 2, puzzles/day 976, events 424 (gain 1442)
+   score              lift(events) top5 top10 top20 | lift(gain) top10 |  AUC  | 90% CI of top10 event lift (puzzle bootstrap)
+   model                      1.70  1.72  1.65       |     2.08     | 0.715 | 
+   recency                    1.23  1.25  1.32       |     1.02     | 0.565 | 
+   n_imp                      0.99  1.18  1.20       |     0.85     | 0.554 | 
+   resid                      1.60  1.49  1.59       |     1.98     | 0.623 | 
+   len                        2.26  2.24  2.00       |     3.66     | 0.697 | 
+   class:pure first           0.57  0.47  0.41       |     0.21     | 0.399 | 
+   class:rand first           1.98  1.86  1.70       |     2.17     | 0.664 | 
+   rand+recency               1.23  1.23  1.53       |     1.12     | 0.654 | 
+   pure rule                  1.04  1.08  1.11       |     0.72     | 0.623 | 
+   random                     0.94  0.80  0.86       |     0.71     | 0.480 | 
+
+29-30 Nov  class pure: decision days 2, puzzles/day 418, events 84 (gain 151)
+   score              lift(events) top5 top10 top20 | lift(gain) top10 |  AUC  | 90% CI of top10 event lift (puzzle bootstrap)
+   model                      2.38  2.50  2.20       |     2.65     | 0.708 | 
+   recency                    1.67  1.55  1.73       |     1.92     | 0.642 | 
+   n_imp                      1.67  1.67  1.61       |     1.59     | 0.653 | 
+   resid                      1.19  1.43  1.31       |     1.19     | 0.581 | 
+   len                        1.90  1.31  1.01       |     1.52     | 0.562 | 
+   pure rule                  1.67  1.79  1.73       |     1.66     | 0.698 | 
+   random                     1.19  1.07  1.01       |     1.13     | 0.501 | 
+
+29-30 Nov  class rand: decision days 2, puzzles/day 459, events 338 (gain 1289)
+   score              lift(events) top5 top10 top20 | lift(gain) top10 |  AUC  | 90% CI of top10 event lift (puzzle bootstrap)
+   model                      1.01  1.18  1.18       |     1.53     | 0.580 | 
+   recency                    0.83  1.04  0.95       |     0.74     | 0.453 | 
+   n_imp                      0.77  0.92  0.98       |     0.61     | 0.441 | 
+   resid                      1.01  0.95  0.99       |     1.19     | 0.536 | 
+   len                        1.48  1.36  1.35       |     2.09     | 0.569 | 
+   pure rule                  1.01  0.95  0.90       |     0.73     | 0.485 | 
+   random                     1.01  0.92  0.93       |     0.83     | 0.480 | 
+
+1-2 Dec  class all: decision days 2, puzzles/day 976, events 30 (gain 38)
+   score              lift(events) top5 top10 top20 | lift(gain) top10 |  AUC  | 90% CI of top10 event lift (puzzle bootstrap)
+   model                      0.67  1.00  1.83       |     1.05     | 0.688 | 
+   recency                    2.00  2.00  1.83       |     1.84     | 0.684 | 
+   n_imp                      0.67  2.00  1.67       |     2.63     | 0.730 | 
+   resid                      1.33  1.00  0.83       |     0.79     | 0.525 | 
+   len                        0.67  0.67  1.00       |     0.53     | 0.647 | 
+   class:pure first           0.00  0.00  0.17       |     0.00     | 0.361 | 
+   class:rand first           2.00  1.33  1.83       |     1.32     | 0.590 | 
+   rand+recency               2.67  2.33  1.83       |     2.63     | 0.627 | 
+   pure rule                  1.33  1.33  1.33       |     1.32     | 0.636 | 
+   random                     0.67  0.33  0.17       |     0.26     | 0.425 | 
+
+1-2 Dec  class pure: decision days 2, puzzles/day 418, events 7 (gain 9)
+   score              lift(events) top5 top10 top20 | lift(gain) top10 |  AUC  | 90% CI of top10 event lift (puzzle bootstrap)
+   model                      2.86  2.86  2.14       |     4.44     | 0.794 | 
+   recency                    2.86  1.43  2.86       |     1.11     | 0.758 | 
+   n_imp                      2.86  5.71  3.57       |     6.67     | 0.826 | 
+   resid                      0.00  0.00  0.00       |     0.00     | 0.486 | 
+   len                        5.71  4.29  2.14       |     5.56     | 0.744 | 
+   pure rule                  2.86  2.86  2.86       |     2.22     | 0.791 | 
+   random                     0.00  0.00  0.00       |     0.00     | 0.353 | 
+
+1-2 Dec  class rand: decision days 2, puzzles/day 459, events 23 (gain 29)
+   score              lift(events) top5 top10 top20 | lift(gain) top10 |  AUC  | 90% CI of top10 event lift (puzzle bootstrap)
+   model                      0.00  0.43  0.65       |     0.34     | 0.505 | 
+   recency                    0.87  0.87  1.30       |     0.69     | 0.534 | 
+   n_imp                      0.00  0.87  0.87       |     1.03     | 0.612 | 
+   resid                      0.00  0.87  0.65       |     0.69     | 0.469 | 
+   len                        0.87  0.43  0.43       |     0.34     | 0.380 | 
+   pure rule                  0.00  0.43  0.87       |     0.34     | 0.500 | 
+   random                     0.87  0.43  0.22       |     0.34     | 0.461 | 
+
+3-4 Dec  class all: decision days 2, puzzles/day 976, events 19 (gain 20)
+   score              lift(events) top5 top10 top20 | lift(gain) top10 |  AUC  | 90% CI of top10 event lift (puzzle bootstrap)
+   model                      1.05  0.53  1.05       |     0.50     | 0.494 | 
+   recency                    3.16  2.63  1.58       |     2.50     | 0.689 | 
+   n_imp                      1.05  2.63  1.32       |     2.50     | 0.631 | 
+   resid                      0.00  0.00  1.05       |     0.00     | 0.427 | 
+   len                        5.26  3.16  2.37       |     3.00     | 0.649 | 
+   class:pure first           1.05  0.53  0.53       |     0.50     | 0.467 | 
+   class:rand first           2.11  1.58  1.58       |     1.50     | 0.600 | 
+   rand+recency               3.16  2.11  1.32       |     2.00     | 0.506 | 
+   pure rule                  1.05  1.05  0.79       |     1.00     | 0.586 | 
+   random                     3.16  1.58  1.05       |     1.50     | 0.565 | 
+
+3-4 Dec  class pure: decision days 2, puzzles/day 418, events 6 (gain 6)
+   score              lift(events) top5 top10 top20 | lift(gain) top10 |  AUC  | 90% CI of top10 event lift (puzzle bootstrap)
+   model                      0.00  0.00  0.83       |     0.00     | 0.447 | 
+   recency                    3.33  3.33  1.67       |     3.33     | 0.631 | 
+   n_imp                      3.33  5.00  2.50       |     5.00     | 0.656 | 
+   resid                      0.00  0.00  0.00       |     0.00     | 0.403 | 
+   len                        0.00  0.00  0.00       |     0.00     | 0.591 | 
+   pure rule                  3.33  1.67  0.83       |     1.67     | 0.621 | 
+   random                     3.33  1.67  1.67       |     1.67     | 0.596 | 
+
+3-4 Dec  class rand: decision days 2, puzzles/day 459, events 13 (gain 14)
+   score              lift(events) top5 top10 top20 | lift(gain) top10 |  AUC  | 90% CI of top10 event lift (puzzle bootstrap)
+   model                      0.00  0.77  1.15       |     0.71     | 0.449 | 
+   recency                    3.08  1.54  1.54       |     1.43     | 0.553 | 
+   n_imp                      0.00  1.54  0.77       |     1.43     | 0.456 | 
+   resid                      0.00  0.00  0.00       |     0.00     | 0.378 | 
+   len                        6.15  3.85  2.31       |     3.57     | 0.576 | 
+   pure rule                  1.54  0.77  0.38       |     0.71     | 0.383 | 
+   random                     3.08  1.54  0.77       |     1.43     | 0.545 | 
+
+5-6 Dec  class all: decision days 2, puzzles/day 976, events 69 (gain 119)
+   score              lift(events) top5 top10 top20 | lift(gain) top10 |  AUC  | 90% CI of top10 event lift (puzzle bootstrap)
+   model                      2.90  2.32  1.52       |     2.02     | 0.612 | 
+   recency                    2.90  2.46  1.67       |     1.68     | 0.690 | 
+   n_imp                      1.74  1.59  1.59       |     1.68     | 0.606 | 
+   resid                      2.03  1.45  1.16       |     1.26     | 0.612 | 
+   len                        1.45  1.30  1.45       |     0.76     | 0.735 | 
+   class:pure first           0.00  0.00  0.14       |     0.00     | 0.327 | 
+   class:rand first           3.19  2.17  1.88       |     2.52     | 0.750 | 
+   rand+recency               4.06  2.75  2.46       |     2.52     | 0.770 | 
+   pure rule                  1.45  1.45  1.52       |     1.09     | 0.620 | 
+   random                     0.58  0.87  1.16       |     1.01     | 0.530 | 
+
+5-6 Dec  class pure: decision days 2, puzzles/day 418, events 5 (gain 5)
+   score              lift(events) top5 top10 top20 | lift(gain) top10 |  AUC  | 90% CI of top10 event lift (puzzle bootstrap)
+   model                      4.00  2.00  2.00       |     2.00     | 0.492 | 
+   recency                    4.00  2.00  1.00       |     2.00     | 0.666 | 
+   n_imp                      4.00  2.00  1.00       |     2.00     | 0.636 | 
+   resid                      0.00  0.00  0.00       |     0.00     | 0.446 | 
+   len                        0.00  2.00  2.00       |     2.00     | 0.727 | 
+   pure rule                  0.00  2.00  3.00       |     2.00     | 0.672 | 
+   random                     4.00  2.00  1.00       |     2.00     | 0.701 | 
+
+5-6 Dec  class rand: decision days 2, puzzles/day 459, events 64 (gain 114)
+   score              lift(events) top5 top10 top20 | lift(gain) top10 |  AUC  | 90% CI of top10 event lift (puzzle bootstrap)
+   model                      2.19  1.56  1.33       |     1.40     | 0.542 | 
+   recency                    1.88  1.88  1.41       |     1.32     | 0.552 | 
+   n_imp                      1.25  1.41  1.02       |     1.58     | 0.501 | 
+   resid                      0.94  0.94  1.02       |     0.96     | 0.486 | 
+   len                        1.25  0.78  0.70       |     0.44     | 0.467 | 
+   pure rule                  1.56  1.88  1.41       |     1.40     | 0.521 | 
+   random                     0.62  1.25  1.25       |     1.40     | 0.519 | 
+
+LATER: 3-6 Dec  class all: decision days 4, puzzles/day 976, events 88 (gain 139)
+   score              lift(events) top5 top10 top20 | lift(gain) top10 |  AUC  | 90% CI of top10 event lift (puzzle bootstrap)
+   model                      2.50  1.93  1.42       |     1.80     | 0.553 | 1.22 - 2.71
+   recency                    2.95  2.50  1.65       |     1.80     | 0.690 | 1.72 - 3.10
+   n_imp                      1.59  1.82  1.53       |     1.80     | 0.619 | 1.10 - 2.53
+   resid                      1.59  1.14  1.14       |     1.08     | 0.519 | 
+   len                        2.27  1.70  1.65       |     1.08     | 0.692 | 
+   class:pure first           0.23  0.11  0.23       |     0.07     | 0.397 | 
+   class:rand first           2.95  2.05  1.82       |     2.37     | 0.675 | 
+   rand+recency               3.86  2.61  2.22       |     2.45     | 0.638 | 2.10 - 3.48
+   pure rule                  1.36  1.36  1.36       |     1.08     | 0.603 | 0.82 - 1.91
+   random                     1.14  1.02  1.14       |     1.08     | 0.548 | 
+
+LATER: 3-6 Dec  class pure: decision days 4, puzzles/day 418, events 11 (gain 11)
+   score              lift(events) top5 top10 top20 | lift(gain) top10 |  AUC  | 90% CI of top10 event lift (puzzle bootstrap)
+   model                      1.82  0.91  1.36       |     0.91     | 0.462 | 0.00 - 5.00
+   recency                    3.64  2.73  1.36       |     2.73     | 0.642 | 0.00 - 6.67
+   n_imp                      3.64  3.64  1.82       |     3.64     | 0.650 | 0.00 - 9.07
+   resid                      0.00  0.00  0.00       |     0.00     | 0.418 | 
+   len                        0.00  0.91  0.91       |     0.91     | 0.636 | 
+   pure rule                  1.82  1.82  1.82       |     1.82     | 0.638 | 0.00 - 0.00
+   random                     3.64  1.82  1.36       |     1.82     | 0.631 | 
+
+LATER: 3-6 Dec  class rand: decision days 4, puzzles/day 459, events 77 (gain 128)
+   score              lift(events) top5 top10 top20 | lift(gain) top10 |  AUC  | 90% CI of top10 event lift (puzzle bootstrap)
+   model                      1.82  1.43  1.30       |     1.33     | 0.495 | 0.00 - 1.67
+   recency                    2.08  1.82  1.43       |     1.33     | 0.552 | 0.59 - 3.22
+   n_imp                      1.04  1.43  0.97       |     1.56     | 0.479 | 0.00 - 2.50
+   resid                      0.78  0.78  0.84       |     0.86     | 0.432 | 
+   len                        2.08  1.30  0.97       |     0.78     | 0.522 | 
+   pure rule                  1.56  1.69  1.23       |     1.33     | 0.452 | 0.38 - 2.69
+   random                     1.04  1.30  1.17       |     1.41     | 0.532 | 
+
+1-6 Dec  class all: decision days 6, puzzles/day 976, events 118 (gain 177)
+   score              lift(events) top5 top10 top20 | lift(gain) top10 |  AUC  | 90% CI of top10 event lift (puzzle bootstrap)
+   model                      2.03  1.69  1.53       |     1.64     | 0.598 | 1.05 - 2.41
+   recency                    2.71  2.37  1.69       |     1.81     | 0.688 | 1.75 - 2.92
+   n_imp                      1.36  1.86  1.57       |     1.98     | 0.656 | 1.28 - 2.43
+   resid                      1.53  1.10  1.06       |     1.02     | 0.521 | 
+   len                        1.86  1.44  1.48       |     0.96     | 0.677 | 
+   class:pure first           0.17  0.08  0.21       |     0.06     | 0.385 | 
+   class:rand first           2.71  1.86  1.82       |     2.15     | 0.647 | 
+   rand+recency               3.56  2.54  2.12       |     2.49     | 0.634 | 2.03 - 3.28
+   pure rule                  1.36  1.36  1.36       |     1.13     | 0.614 | 0.86 - 1.78
+   random                     1.02  0.85  0.89       |     0.90     | 0.507 | 
+
+1-6 Dec  class pure: decision days 6, puzzles/day 418, events 18 (gain 20)
+   score              lift(events) top5 top10 top20 | lift(gain) top10 |  AUC  | 90% CI of top10 event lift (puzzle bootstrap)
+   model                      2.22  1.67  1.67       |     2.50     | 0.595 | 0.00 - 6.67
+   recency                    3.33  2.22  1.94       |     2.00     | 0.689 | 0.00 - 3.33
+   n_imp                      3.33  4.44  2.50       |     5.00     | 0.720 | 0.00 - 7.50
+   resid                      0.00  0.00  0.00       |     0.00     | 0.445 | 
+   len                        2.22  2.22  1.39       |     3.00     | 0.679 | 
+   pure rule                  2.22  2.22  2.22       |     2.00     | 0.699 | 0.00 - 4.29
+   random                     2.22  1.11  0.83       |     1.00     | 0.520 | 
+
+1-6 Dec  class rand: decision days 6, puzzles/day 459, events 100 (gain 157)
+   score              lift(events) top5 top10 top20 | lift(gain) top10 |  AUC  | 90% CI of top10 event lift (puzzle bootstrap)
+   model                      1.40  1.20  1.15       |     1.15     | 0.499 | 0.00 - 1.56
+   recency                    1.80  1.60  1.40       |     1.21     | 0.546 | 0.64 - 2.56
+   n_imp                      0.80  1.30  0.95       |     1.46     | 0.523 | 0.25 - 2.16
+   resid                      0.60  0.80  0.80       |     0.83     | 0.444 | 
+   len                        1.80  1.10  0.85       |     0.70     | 0.475 | 
+   pure rule                  1.20  1.40  1.15       |     1.15     | 0.468 | 0.28 - 2.11
+   random                     1.00  1.10  0.95       |     1.21     | 0.509 | 
