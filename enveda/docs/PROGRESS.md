@@ -364,3 +364,7 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Gate for the board (12-09): NLC >= 0.529, and bank coverage adequate.
 - E4 non-weak notebook built (dist/kaggle/va_insert/nw_v4_noweak_e4/), not pushed; gate h_nw >= 2.
 - The NLC + VA-NW stack (casmi26-0527-va-nw-nlc) is chained behind the v4-noweak pair; expected complete by about 18:00 UTC.
+- 13:25 UTC: the bank kernel was deleted while RUNNING (it had run about 65 min of a several-hour full run) to free the GPU for the 12-08 board notebooks.
+  - The v4-noweak ARM stayed QUEUED through 2 re-pushes while the bank ran: in practice we get one running GPU session.
+  - The bank loop is stopped and its watchdog trigger disabled (trig_01UEKYRX4VeG5U8Bf2p2ubEU).
+  - Re-run the bank tonight, after the stack completes (about 18:00), if the GPU quota allows. It gives the W4 / WTR upper bounds and the full-run timing.
