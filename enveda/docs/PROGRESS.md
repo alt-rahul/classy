@@ -368,3 +368,6 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - The v4-noweak ARM stayed QUEUED through 2 re-pushes while the bank ran: in practice we get one running GPU session.
   - The bank loop is stopped and its watchdog trigger disabled (trig_01UEKYRX4VeG5U8Bf2p2ubEU).
   - Re-run the bank tonight, after the stack completes (about 18:00), if the GPU quota allows. It gives the W4 / WTR upper bounds and the full-run timing.
+- Correction (13:30): the VA agent reports that the v4-noweak ARM and CONTROL both started at 13:17, before the bank was deleted at 13:25, so the bank deletion was probably not needed (one bank-hour lost).
+  - Lesson: check the actual statuses of all our GPU kernels right before deleting one, not an agent's earlier view.
+  - The stack is chained to start at about 14:35; the pair should complete about 14:35 and the stack about 15:55. The bank re-run comes after the stack.
