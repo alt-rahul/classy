@@ -30,3 +30,8 @@ for c in ('pure', 'rand'):
     tab('resid tercile-ish (<-0.5, -0.5..0.5, >0.5)', m(lambda k: b(D[k]['resid'], (-.5, .5))))
     tab('len (<95, 95-110, >110)' if c == 'pure' else 'len (<150,150-200,>200)', m(lambda k: b(D[k]['len'], (95, 110) if c == 'pure' else (150, 200))))
     tab('last_jac (<0.3, 0.3-0.6, >0.6)', m(lambda k: b(D[k]['last_jac'], (.3, .6))))
+import collections as _c
+def dig(k):
+    c = _c.Counter(len(str(x)) for x in P[k].targets); return max(c, key=c.get)
+tab('pure by majority target digits (5-6, 7, 8-9, 10+)', lambda k: ('pure', '7' if dig(k) == 7 else '5-6' if dig(k) < 7 else '8-9' if dig(k) < 10 else '10+') if ST[k]['cls'] == 'pure' else 'other')
+tab('pure by total public gain since 25 Nov (0, 1-2, 3+)', lambda k: ('pure', b(hist[k][0][2] - D[k]['len'], (1, 3))) if ST[k]['cls'] == 'pure' else 'other')

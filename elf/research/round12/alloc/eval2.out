@@ -147,22 +147,22 @@ LATER: 3-6 Dec  class all: decision days 4, puzzles/day 976, events 88 (gain 139
 
 LATER: 3-6 Dec  class pure: decision days 4, puzzles/day 418, events 11 (gain 11)
    score              lift(events) top5 top10 top20 | lift(gain) top10 |  AUC  | 90% CI of top10 event lift (puzzle bootstrap)
-   model                      1.82  0.91  1.36       |     0.91     | 0.462 | 0.00 - 5.00
-   recency                    3.64  2.73  1.36       |     2.73     | 0.642 | 0.00 - 6.67
-   n_imp                      3.64  3.64  1.82       |     3.64     | 0.650 | 0.00 - 9.07
+   model                      1.82  0.91  1.36       |     0.91     | 0.462 | 0.00 - 2.86
+   recency                    3.64  2.73  1.36       |     2.73     | 0.642 | 0.00 - 5.00
+   n_imp                      3.64  3.64  1.82       |     3.64     | 0.650 | 0.91 - 6.00
    resid                      0.00  0.00  0.00       |     0.00     | 0.418 | 
    len                        0.00  0.91  0.91       |     0.91     | 0.636 | 
-   pure rule                  1.82  1.82  1.82       |     1.82     | 0.638 | 0.00 - 0.00
+   pure rule                  1.82  1.82  1.82       |     1.82     | 0.638 | 0.00 - 4.29
    random                     3.64  1.82  1.36       |     1.82     | 0.631 | 
 
 LATER: 3-6 Dec  class rand: decision days 4, puzzles/day 459, events 77 (gain 128)
    score              lift(events) top5 top10 top20 | lift(gain) top10 |  AUC  | 90% CI of top10 event lift (puzzle bootstrap)
-   model                      1.82  1.43  1.30       |     1.33     | 0.495 | 0.00 - 1.67
-   recency                    2.08  1.82  1.43       |     1.33     | 0.552 | 0.59 - 3.22
-   n_imp                      1.04  1.43  0.97       |     1.56     | 0.479 | 0.00 - 2.50
+   model                      1.82  1.43  1.30       |     1.33     | 0.495 | 0.74 - 2.30
+   recency                    2.08  1.82  1.43       |     1.33     | 0.552 | 1.21 - 2.50
+   n_imp                      1.04  1.43  0.97       |     1.56     | 0.479 | 0.57 - 1.92
    resid                      0.78  0.78  0.84       |     0.86     | 0.432 | 
    len                        2.08  1.30  0.97       |     0.78     | 0.522 | 
-   pure rule                  1.56  1.69  1.23       |     1.33     | 0.452 | 0.38 - 2.69
+   pure rule                  1.56  1.69  1.23       |     1.33     | 0.452 | 0.87 - 2.30
    random                     1.04  1.30  1.17       |     1.41     | 0.532 | 
 
 1-6 Dec  class all: decision days 6, puzzles/day 976, events 118 (gain 177)
@@ -180,20 +180,20 @@ LATER: 3-6 Dec  class rand: decision days 4, puzzles/day 459, events 77 (gain 12
 
 1-6 Dec  class pure: decision days 6, puzzles/day 418, events 18 (gain 20)
    score              lift(events) top5 top10 top20 | lift(gain) top10 |  AUC  | 90% CI of top10 event lift (puzzle bootstrap)
-   model                      2.22  1.67  1.67       |     2.50     | 0.595 | 0.00 - 6.67
-   recency                    3.33  2.22  1.94       |     2.00     | 0.689 | 0.00 - 3.33
-   n_imp                      3.33  4.44  2.50       |     5.00     | 0.720 | 0.00 - 7.50
+   model                      2.22  1.67  1.67       |     2.50     | 0.595 | 0.53 - 3.19
+   recency                    3.33  2.22  1.94       |     2.00     | 0.689 | 0.53 - 3.53
+   n_imp                      3.33  4.44  2.50       |     5.00     | 0.720 | 2.11 - 5.84
    resid                      0.00  0.00  0.00       |     0.00     | 0.445 | 
    len                        2.22  2.22  1.39       |     3.00     | 0.679 | 
-   pure rule                  2.22  2.22  2.22       |     2.00     | 0.699 | 0.00 - 4.29
+   pure rule                  2.22  2.22  2.22       |     2.00     | 0.699 | 0.67 - 4.09
    random                     2.22  1.11  0.83       |     1.00     | 0.520 | 
 
 1-6 Dec  class rand: decision days 6, puzzles/day 459, events 100 (gain 157)
    score              lift(events) top5 top10 top20 | lift(gain) top10 |  AUC  | 90% CI of top10 event lift (puzzle bootstrap)
-   model                      1.40  1.20  1.15       |     1.15     | 0.499 | 0.00 - 1.56
-   recency                    1.80  1.60  1.40       |     1.21     | 0.546 | 0.64 - 2.56
-   n_imp                      0.80  1.30  0.95       |     1.46     | 0.523 | 0.25 - 2.16
+   model                      1.40  1.20  1.15       |     1.15     | 0.499 | 0.65 - 1.83
+   recency                    1.80  1.60  1.40       |     1.21     | 0.546 | 1.07 - 2.16
+   n_imp                      0.80  1.30  0.95       |     1.46     | 0.523 | 0.59 - 1.73
    resid                      0.60  0.80  0.80       |     0.83     | 0.444 | 
    len                        1.80  1.10  0.85       |     0.70     | 0.475 | 
-   pure rule                  1.20  1.40  1.15       |     1.15     | 0.468 | 0.28 - 2.11
+   pure rule                  1.20  1.40  1.15       |     1.15     | 0.468 | 0.66 - 1.88
    random                     1.00  1.10  0.95       |     1.21     | 0.509 | 

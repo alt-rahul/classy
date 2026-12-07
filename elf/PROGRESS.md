@@ -237,6 +237,15 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   (3) Resubmit whenever the store beats our best Kaggle score: `src/resubmit_loop.sh` (hourly; submits only if
   valid, strictly better, nothing pending and >= 300 min since the last submission; stop with `src/STOP_RESUBMIT`;
   log `store/logs/resubmit_loop.log`). This replaces the old "no automatic submissions" rule.
+- Round 12 alloc verdict (Fable, `research/round12/alloc/NOTES.md`): KILL as a predictor (top-10% lift 2.5-2.9x for
+  public events, all from class + recency, which the fresh queue already covers; a 17-feature model is worse than
+  recency; public hazard is 87% random-like where our engine makes 9x less per CPU-h). Rand hazard after a change:
+  0.46/day within 6 h, 0.21 at 6-12 h, 0.12 at 12-24 h, then 0.02-0.05. One own-data signal kept: on the 27 Nov TPU
+  session, pure puzzles with size residual < -0.5 gave 1 hit in 61 (0.04 per CPU-h) vs 21 in 111 (0.42); shared
+  family 0.43 vs multiplicative 0.13 / mixed 0.15. Applied (7 Dec ~15:10 UTC): `kaggle/queues.py` `size_resid()`
+  and profile key `demote_resid` -0.5 (profiles `tasks`, `tasks_local`) put those puzzles last in `conv_pure`
+  (164 of 301 today; they still run when the queue empties). Re-measure hits per CPU-h by residual group after
+  ~100 CPU-h of `conv_pure`.
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.

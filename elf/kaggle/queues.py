@@ -55,6 +55,24 @@ def zscores():
         return {}
 
 
+def size_resid(st, P, fam):
+    """Round 12 alloc (research/round12/alloc): standardised residual of each puzzle's frontier length against a
+    per-family fit len ~ a + b * ntargets * log2(max target). On the 27 Nov TPU session, pure puzzles with residual
+    < -0.5 (short for their size) gave 1 hit in 61 puzzles (0.04 per CPU-h) vs 21 in 111 (0.42) for the rest."""
+    import math
+    g = collections.defaultdict(list)
+    for k in st:
+        if k in P: g[fam.get(k, '?')].append(k)
+    out = {}
+    for f, ks in g.items():
+        x = [len(P[k].targets) * math.log2(max(P[k].targets)) for k in ks]; y = [st[k]['len'] for k in ks]; n = len(ks)
+        mx, my = sum(x) / n, sum(y) / n; sxx = sum((a - mx) ** 2 for a in x) or 1.0
+        b = sum((a - mx) * (c - my) for a, c in zip(x, y)) / sxx; a0 = my - b * mx
+        r = [c - a0 - b * a for a, c in zip(x, y)]; sd = (sum(e * e for e in r) / n) ** .5 or 1.0
+        for k, e in zip(ks, r): out[k] = e / sd
+    return out
+
+
 def mids(p, prog):
     """Intermediate (non-target) values a program computes."""
     r = list(p.sv) + [None] * (p.nreg - len(p.sv)); out = set(); T = set(p.targets)
@@ -210,6 +228,9 @@ def build_tasks(cfg, s, st, P, busy_k, busy_lid, budget_s, rng=None):
     queues = {'lin': [r for r in pool], 'conv_mul': [k for k in conv_all if fam.get(k) == 'multiplicative'],
               'conv_pure': [k for k in conv_all if fam.get(k) != 'multiplicative' and pc[k] == 'pure'],
               'conv': [k for k in conv_all if fam.get(k) != 'multiplicative' and pc[k] != 'pure']}
+    if cfg.get('demote_resid') is not None:   # short-for-size pure puzzles go last (still run if the queue empties)
+        R = size_resid(st, P, fam); lo = float(cfg['demote_resid'])
+        queues['conv_pure'].sort(key=lambda k: R.get(k, 0.0) < lo)
     lineages = {}
     rest = [(e, q) for e, q in arms if q in queues]
     while used < cap and len(tasks) < max_tasks:

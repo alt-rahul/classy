@@ -1,0 +1,26 @@
+LAND cyc 0 cost 101 ex 1 J 0.748 Jprev 0.000 Jall 0.000 E maxEx 3 t 0.3 LIN
+LAND cyc 0 cost 101 ex 1 J 0.748 Jprev 0.788 Jall 0.788 E maxEx 3 t 0.4 LIN
+LAND cyc 0 cost 101 ex 1 J 0.748 Jprev 0.697 Jall 0.697 E maxEx 3 t 0.7 LIN
+LAND cyc 0 cost 101 ex 1 J 0.718 Jprev 0.712 Jall 0.788 E maxEx 3 t 0.8 LIN
+LAND cyc 0 cost 101 ex 1 J 0.718 Jprev 0.788 Jall 0.788 E maxEx 3 t 0.9 LIN
+LAND cyc 0 cost 101 ex 1 J 0.689 Jprev 0.804 Jall 0.804 E maxEx 3 t 1.0 LIN
+LAND cyc 0 cost 101 ex 1 J 0.718 Jprev 0.712 Jall 0.772 E maxEx 3 t 1.2 LIN
+LAND cyc 0 cost 101 ex 1 J 0.748 Jprev 0.656 Jall 0.726 E maxEx 3 t 1.7 LIN
+LAND cyc 0 cost 101 ex 1 J 0.718 Jprev 0.669 Jall 0.804 E maxEx 3 t 2.3 LIN
+LAND cyc 0 cost 101 ex 1 J 0.748 Jprev 0.757 Jall 0.820 E maxEx 3 t 2.5 LIN
+LAND cyc 0 cost 101 ex 1 J 0.748 Jprev 0.788 Jall 0.820 E maxEx 3 t 2.6 LIN
+LAND cyc 0 cost 101 ex 1 J 0.718 Jprev 0.804 Jall 0.820 E maxEx 3 t 2.9 LIN
+LAND cyc 0 cost 101 ex 1 J 0.689 Jprev 0.741 Jall 0.772 E maxEx 3 t 3.1 LIN
+LAND cyc 0 cost 101 ex 1 J 0.648 Jprev 0.804 Jall 0.804 E maxEx 3 t 3.3 LIN
+LAND cyc 0 cost 101 ex 1 J 0.661 Jprev 0.683 Jall 0.772 E maxEx 3 t 49.6 LIN
+LAND cyc 0 cost 101 ex 1 J 0.718 Jprev 0.669 Jall 0.820 E maxEx 3 t 49.7 LIN
+LAND cyc 0 cost 101 ex 1 J 0.733 Jprev 0.741 Jall 0.804 E maxEx 3 t 49.8 LIN
+LAND cyc 0 cost 101 ex 1 J 0.703 Jprev 0.757 Jall 0.788 E maxEx 3 t 50.5 LIN
+LAND cyc 0 cost 101 ex 1 J 0.689 Jprev 0.804 Jall 0.804 E maxEx 3 t 50.6 LIN
+LAND cyc 0 cost 101 ex 1 J 0.733 Jprev 0.697 Jall 0.836 E maxEx 3 t 50.9 LIN
+LAND cyc 0 cost 101 ex 1 J 0.748 Jprev 0.757 Jall 0.820 E maxEx 3 t 51.4 LIN
+LAND cyc 0 cost 101 ex 1 J 0.748 Jprev 0.772 Jall 0.804 E maxEx 3 t 51.5 LIN
+LAND cyc 0 cost 101 ex 1 J 0.733 Jprev 0.804 Jall 0.820 E maxEx 3 t 51.6 LIN
+LAND cyc 0 cost 101 ex 1 J 0.718 Jprev 0.772 Jall 0.804 E maxEx 3 t 51.7 LIN
+LAND cyc 0 cost 101 ex 1 J 0.748 Jprev 0.712 Jall 0.836 E maxEx 3 t 51.8 LIN
+scored_0022 prog 100 set 100 tri 104 cand 607 crit0 27 | prop/s 112888 U/s 109800 swap/s 6001 up/s 38 clos/s 365588(365588) rebuilds 828 sched 26 fail 0 rb 483676/20404/20404/419 rbT 24.7 deep 4246/2221/2221 deepT 5.5 f 31484,7881,2173,0,0 back 0 schedT 0.00 -> scored_0022 100 -> 100 dumps 0 dumps1 0 lands 0 lins 25 acc 382851 cpu 60.00

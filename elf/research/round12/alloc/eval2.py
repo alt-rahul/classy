@@ -43,7 +43,7 @@ def lift(s, sel, fr):
     return he / te / fr if te else np.nan, hg / tg / fr if tg else np.nan, int(te), int(tg)
 def boot(s, sel, fr, B=300):
     ks = np.unique(K[sel]); idx = {k: np.where(sel & (K == k))[0] for k in ks}; out = []
-    r = np.random.RandomState(3)
+    r = np.random.RandomState(3); KI = {k: i for i, k in enumerate(ks)}
     # cluster bootstrap over puzzles: weights per puzzle
     for _ in range(B):
         wgt = collections.Counter(r.choice(len(ks), len(ks)))
@@ -56,7 +56,6 @@ def boot(s, sel, fr, B=300):
             he += (Y[o] * ww * top).sum(); te += (Y[o] * ww).sum()
         if te: out.append(he / te / fr)
     return np.percentile(out, [5, 95])
-KI = {k: i for i, k in enumerate(np.unique(K))}
 periods = [('29-30 Nov', days[0], days[2]), ('1-2 Dec', days[2], days[4]), ('3-4 Dec', days[4], days[6]), ('5-6 Dec', days[6], days[8] if len(days) > 8 else days[7] + 86400),
            ('LATER: 3-6 Dec', days[4], days[7] + 86400), ('1-6 Dec', days[2], days[7] + 86400)]
 for pn, a, b in periods:

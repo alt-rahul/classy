@@ -65,3 +65,14 @@ last_jac (<0.3, 0.3-0.6, >0.6)
    ('rand', 1)            puzzles   18 CPU-h    13.5 hit puzzles   1 gain   2  gain/CPU-h 0.148  hit/puzzle 0.056
    ('rand', 2)            puzzles  224 CPU-h   136.3 hit puzzles   3 gain   3  gain/CPU-h 0.022  hit/puzzle 0.013
    other                  puzzles  229 CPU-h   209.1 hit puzzles  22 gain  47  gain/CPU-h 0.225  hit/puzzle 0.096
+pure by majority target digits (5-6, 7, 8-9, 10+)
+   ('pure', '10+')        puzzles   24 CPU-h    23.2 hit puzzles   2 gain   7  gain/CPU-h 0.302  hit/puzzle 0.083
+   ('pure', '5-6')        puzzles   61 CPU-h    60.2 hit puzzles   9 gain  16  gain/CPU-h 0.266  hit/puzzle 0.148
+   ('pure', '7')          puzzles   39 CPU-h    37.0 hit puzzles   7 gain  15  gain/CPU-h 0.405  hit/puzzle 0.179
+   ('pure', '8-9')        puzzles   48 CPU-h    37.8 hit puzzles   4 gain   9  gain/CPU-h 0.238  hit/puzzle 0.083
+   other                  puzzles  340 CPU-h   239.8 hit puzzles   5 gain   6  gain/CPU-h 0.025  hit/puzzle 0.015
+pure by total public gain since 25 Nov (0, 1-2, 3+)
+   ('pure', 0)            puzzles   38 CPU-h    31.8 hit puzzles   6 gain  17  gain/CPU-h 0.535  hit/puzzle 0.158
+   ('pure', 1)            puzzles   70 CPU-h    64.9 hit puzzles   6 gain  11  gain/CPU-h 0.169  hit/puzzle 0.086
+   ('pure', 2)            puzzles   64 CPU-h    61.5 hit puzzles  10 gain  19  gain/CPU-h 0.309  hit/puzzle 0.156
+   other                  puzzles  340 CPU-h   239.8 hit puzzles   5 gain   6  gain/CPU-h 0.025  hit/puzzle 0.015
