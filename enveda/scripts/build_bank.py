@@ -188,9 +188,10 @@ LIBS = {
 }
 
 
-def lib_hits(bank: pd.DataFrame, lib_dir: Path) -> tuple[dict, set]:
+def lib_hits(bank: pd.DataFrame, lib_dir: Path, train_ik: set) -> tuple[dict, set]:
     """Per library: structures, and bank molecules found by InChIKey14 or by metric key (the key is
-    computed for library structures whose formula equals a bank formula)."""
+    computed for library structures whose formula equals a bank formula and whose InChIKey14 is not
+    a train structure: a train structure's key is a train key, and no bank key is one)."""
     from rdkit import Chem, RDLogger
     from rdkit.Chem.rdMolDescriptors import CalcMolFormula
 
@@ -220,10 +221,13 @@ def lib_hits(bank: pd.DataFrame, lib_dir: Path) -> tuple[dict, set]:
                     forms.append(CalcMolFormula(mol) if mol is not None else None)
                 forms = pd.Series(forms, index=d.index)
             sub = d[forms.isin(bform).to_numpy()]
+            if ikc:
+                sub = sub[~sub[ikc].astype(str).str[:14].isin(train_ik).to_numpy()]
             mk = {mkey(s) for s in sub[smc]}
             hits |= mk & bmk
         out[name] = {"verified": True, "read_by_fork": read, "structures": int(len(d)),
-                     "same_formula_structures": int(len(sub)), "bank_hits": sorted(hits)}
+                     "same_formula_non_train_structures_keyed": int(len(sub)), "bank_hits": sorted(hits)}
+        print("leakage", name, out[name]["structures"], len(sub), len(hits), flush=True)
         hit_all |= hits
     return out, hit_all
 
@@ -338,16 +342,21 @@ def build(a: argparse.Namespace) -> None:
     npset = set(npt)
     allm["in_np"] = allm["ik14"].isin(npset) | allm["mkey"].isin(npset)
     hit = np.zeros(len(allm), bool)
-    keys = pd.Index(allm["ik14"].to_numpy(object))
-    keys2 = pd.Index(allm["mkey"].to_numpy(object))
-    for p in sorted((paths.PROCESSED / "db" / "pubchem").glob("mass_*.parquet")):
-        pk = pd.Index(pq.read_table(p, columns=["ik14"]).column("ik14").to_numpy(zero_copy_only=False))
-        hit |= keys.isin(pk) | keys2.isin(pk)
+    keys = allm["ik14"].to_numpy(object)
+    keys2 = allm["mkey"].to_numpy(object)
+    shard = (np.floor(allm["mono_mass"].to_numpy(np.float64) / 10.0) * 10).astype(int)
+    for b in sorted(set(shard)):   # mass_XXXX.parquet holds [XXXX, XXXX + 10) Da
+        p = paths.PROCESSED / "db" / "pubchem" / f"mass_{b:04d}.parquet"
+        if not p.exists():
+            continue
+        pk = set(pq.read_table(p, columns=["ik14"]).column("ik14").to_pylist())
+        sel_b = shard == b
+        hit[sel_b] = [(k in pk) or (k2 in pk) for k, k2 in zip(keys[sel_b], keys2[sel_b])]
     allm["in_pubchem"] = hit
     allm["np_like"] = allm["in_np"] | (allm["np_score"] >= a.np_like_min)
 
     # ---- leakage ----------------------------------------------------------------------------
-    leak, hits = lib_hits(allm, Path(a.lib_dir))
+    leak, hits = lib_hits(allm, Path(a.lib_dir), train_ik)
     info["leakage"] = {k: {kk: (len(vv) if kk == "bank_hits" else vv) for kk, vv in v.items()} for k, v in leak.items()}
     (out / "leakage.json").write_text(json.dumps(leak, indent=2))
     allm["leak"] = allm["mkey"].isin(hits)

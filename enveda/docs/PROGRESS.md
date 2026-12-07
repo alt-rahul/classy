@@ -166,3 +166,7 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - p_top >= 0.7 with leader p1 < 0.5 fires on 8.6% at precision 0.957 on known NPs, and passes.
   - It is held until the board probes estimate tau, the transfer from known NPs to real class 3.
 - #8 submitted 04:02 UTC (ref 59473578): casmi26-0527-va-insert v1, the 0.527 fork + VA insert at rank 2 in the weak group (n_seeds order, no threshold). Probe arm 1 of 3. control2 and rank3 are queued on Kaggle; va-joint (joint score, p >= 0.10) is waiting for a GPU slot.
+- T3 within-window ranking (docs/FABLE_T3_WINDOW_RANK.md):
+  - A, seed-differential site localisation, is KILLED: joint 0.2800 -> 0.2809. There is no positional signal (0.454 vs 0.436 at random among siblings), because the truth's competitors come from other seed families.
+  - Headroom: a perfect top-10 re-rank would add +0.072.
+  - B, GLACIER fine-tuned on timsTOF (public checkpoint), scoring the window's top 10: one GPU eval session is being built by an Opus agent. It is judged on the leak-free fold only; kill under +0.008.
