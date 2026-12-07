@@ -494,6 +494,111 @@ def stage_rows(a: argparse.Namespace) -> int:
 
 
 # ======================================================================================
+# score (local): E1 encoder scores of VA-PC rows and of the PC-syn compact rows
+# ======================================================================================
+
+def _encode_pcsyn(ids: list[str], threads: int) -> dict[str, np.ndarray]:
+    """E1 (tta) encodings of PC-syn queries (valpack SYN-TIMS spectra; E1 never saw them)."""
+    import torch
+
+    from casmi import encoder as E
+    from casmi.io import mass_tables
+
+    import fit_va_score as fv
+
+    path = OUT / "enc_pcsyn_tta.npz"
+    if path.is_file():
+        d = np.load(path, allow_pickle=False)
+        if set(ids) <= set(d["molecule_id"].astype(str)):
+            return {k: d[k] for k in d.files}
+    cfg = Config()
+    torch.set_num_threads(threads)
+    model = E.EncoderModel.load(fv.ENC_PATH, "cpu")
+    q = pd.read_parquet(paths.PROCESSED / "va" / "valpack" / "queries_syn_tims.parquet")
+    q = q[q["molecule_id"].astype(str).isin(set(ids))].reset_index(drop=True)
+    mt = mass_tables(q, cfg)[0]
+    parts = {k: [] for k in ("molecule_id", "M", "z", "logits")}
+    for i0 in range(0, len(mt), 200):
+        mc = mt.iloc[i0:i0 + 200].reset_index(drop=True)
+        qq = q[q["molecule_id"].isin(set(mc["molecule_id"]))].reset_index(drop=True)
+        e = model.encode_frame(qq, cfg, mc)
+        parts["molecule_id"].append(np.asarray(e["molecule_id"]).astype(str))
+        parts["M"].append(mc.set_index("molecule_id").loc[e["molecule_id"], "M"].to_numpy(np.float64))
+        parts["z"].append(e["z"])
+        parts["logits"].append(e["logits"])
+    d = {k: np.concatenate(v) for k, v in parts.items()}
+    np.savez(path, **d)
+    return d
+
+
+def stage_score(a: argparse.Namespace) -> int:
+    from casmi import chem
+    from casmi import encoder as E
+
+    import fit_va_score as fv
+
+    log = _log()
+    cfg = Config()
+    t0 = time.time()
+    Q = pd.read_parquet(OUT / "queries.parquet")
+    R = pd.read_parquet(OUT / "rows_pc.parquet")
+    Wc = pd.read_parquet(OUT / "compact_pc.parquet")
+    syn = Q.loc[Q["set"] == "PC-syn", "molecule_id"].astype(str).tolist()
+    enc_s = _encode_pcsyn(syn, a.threads)
+    log.info("PC-syn encodings: %d (%.0f s)", len(enc_s["molecule_id"]), time.time() - t0)
+    enc_c = np.load(VS / "enc_c3h_tta.npz", allow_pickle=False)
+    Z = {str(k): (enc_c["z"][i], enc_c["logits"][i]) for i, k in enumerate(enc_c["molecule_id"])}
+    Z.update({str(k): (enc_s["z"][i], enc_s["logits"][i]) for i, k in enumerate(enc_s["molecule_id"])})
+    # fingerprints: every VA-PC row (encoder + Tanimoto to the truth), compact rows of PC-syn windows
+    Wc_s = Wc[Wc["molecule_id"].astype(str).isin(set(syn))]
+    usmi = np.sort(pd.unique(np.r_[R["smiles"].astype(str).to_numpy(), Wc_s["smiles"].astype(str).to_numpy(),
+                                   Q["smiles"].astype(str).to_numpy()]))
+    fp_path = OUT / "fps.npz"
+    if fp_path.is_file() and len(np.load(fp_path, allow_pickle=True)["smiles"]) == len(usmi):
+        d = np.load(fp_path, allow_pickle=True)
+        fp, ok = d["fp"], d["ok"]
+    else:
+        fp, ok = chem.morgan_fps(list(usmi), cfg, n_jobs=a.n_jobs)
+        np.savez(fp_path, smiles=usmi.astype(object), fp=fp, ok=ok)
+    log.info("fingerprints: %d (%d failed) (%.0f s)", len(usmi), int((~ok).sum()), time.time() - t0)
+    model = E.EncoderModel.load(fv.ENC_PATH, "cpu")
+    qsm = dict(zip(Q["molecule_id"].astype(str), Q["smiles"].astype(str)))
+
+    def _score(D: pd.DataFrame, with_tan: bool) -> pd.DataFrame:
+        D = D.sort_values(["molecule_id", "mono_mass", "ik14"], kind="mergesort").reset_index(drop=True)
+        fi = np.searchsorted(usmi, D["smiles"].astype(str).to_numpy())
+        sc = {k: np.full(len(D), np.nan, np.float32) for k in fv.ENC}
+        tan = np.full(len(D), np.nan, np.float32)
+        mids = D["molecule_id"].astype(str).to_numpy()
+        b = fv._bounds(mids)
+        for b0, b1 in zip(b[:-1], b[1:]):
+            m_ = mids[b0]
+            ff, oo = fp[fi[b0:b1]], ok[fi[b0:b1]]
+            if with_tan:
+                ti = np.searchsorted(usmi, qsm[m_])
+                if ok[ti]:
+                    from casmi.chem import tanimoto
+                    tan[b0:b1] = np.where(oo, tanimoto(fp[ti], ff), np.nan)
+            z = Z.get(m_)
+            if z is None:
+                continue
+            s_ = model.score(z[0], 1.0 / (1.0 + np.exp(-z[1].astype(np.float64))), ff, cfg)
+            for k in fv.ENC:
+                sc[k][b0:b1] = np.where(oo, np.asarray(s_[k], np.float64), np.nan)
+        for k in fv.ENC:
+            D[f"enc_{k}"] = sc[k]
+        if with_tan:
+            D["tan_truth"] = tan
+        D["fp_ok"] = ok[fi]
+        return D
+
+    _score(R, True).to_parquet(OUT / "rows_pc_scored.parquet", index=False)
+    _score(Wc, False).to_parquet(OUT / "compact_pc_scored.parquet", index=False)
+    log.info("scored rows written (%.0f s)", time.time() - t0)
+    return 0
+
+
+# ======================================================================================
 # main
 # ======================================================================================
 
