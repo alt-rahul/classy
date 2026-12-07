@@ -429,3 +429,49 @@ notebooks: 100 listed (100 most recently run + top 40 by score), 36 checked, 21 
 scanned 35 program files (34002 programs) in 43 s; store after 125057 (public gain 2)
 saved
 ledger: 2 public-best updates; our lead over the public: 0 instructions
+2026-12-07T19:05:01Z refresh
+store before 125057; datasets: 168 found by 4 searches, 73 openly licensed Santa 2026 candidates (skipped: 35 license, 8 skip-list, 52 unrelated)
+  boruikang/santa-2026-leaderboard-and-baseline-intel v37 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  alexchilton/santa-2026-rudolph-programs [CC0: Public Domain] rudolph_programs.csv: improves 7 puzzles by 9
+  alexchilton/santa-2026-rudolph-programs v695 [CC0: Public Domain]: 1 program files, 1000 programs; improves 7 puzzles by 9
+  johntaylorai/santa-2026-gpu-io v66 [CC0: Public Domain]: 4 program files, 5104 programs; improves 0 puzzles by 0
+  ishankarnick/santa-2026-frontier-programs v1105 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  sefacicek46/santa-2026-hyperwalk-programs-127988 v55 [Apache 2.0]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  goodpjw2008/santa-2026-dag-lns-programs v732 [Apache 2.0]: 5 program files, 4002 programs; improves 0 puzzles by 0
+  viktorbarbarich/santa-2026-value-graph-lns-programs v110 [CC0: Public Domain]: 2 program files, 2000 programs; improves 0 puzzles by 0
+  alexahern/santa-2026-bench-v5 v5 [Attribution 4.0 International (CC BY 4.0)]: 0 program files, 0 programs; improves 0 puzzles by 0
+  mahdiseddigh/santa-2026-leaderboard-history v164 [CC0: Public Domain]: 0 program files, 0 programs; improves 0 puzzles by 0
+  viktorbarbarich/santa-2026-best-programs-explained v74 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  santiagozazo/santa-2026-exact-ssa-dag-peephole-compactor-output v1 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  monya1/santa-2026-frontier-125058 v2 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  zhurunda/santa-2026-verified-frontier-programs v38 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  zhurunda/santa-2026-register-wall-audit v21 [CC0: Public Domain]: 2 program files, 2000 programs; improves 0 puzzles by 0
+  evgendvorkin/santa-2026-arithmetic-program-atlas v57 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+datasets: 15 downloaded, 58 unchanged since last scan, 0 left for the next run
+  notebook boruikang/santa-2026-live-intel-frontier-lb-125-049: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook eldlabl0/elf-calculato-structural-analysis: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sefacicek46/santa-2026-beam-dict-open-frontier-lb-125-049: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sefacicek46/santa-2026-hyperwalk-pollard-rho-lb-125-049: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook mahdiseddigh/santa-2026-public-submission-merger: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ozertuu/santa-2026-sota-portfolio-lb-125-049: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook viktorbarbarich/two-free-points-fit-it-into-48-registers: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook dennis6886/santa-2026-132391-step-public-baseline: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook goodpjw2008/santa-2026-triwalk-live-annealing-lb-125-049: 2 new output files, 2 with programs, 2000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-verified-merge: 5 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook kindasomethin/santa-2026-exact-portfolio-frontier-125050: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook monya1/santa-2026-bit-budget-gcd-tight-headroom-audit: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook farshidamira/opprime-six-public-programs-in-1-place: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook jakiduy/santa-2026-sota-portfolio-merge-lb-125-051: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook viktorbarbarich/search-animated-in-3blue1brown-style-125-051: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sid0sid/value-dag-synthesis-register-exact-optimizer: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook zhurunda/santa-2026-register-wall-live-range-atlas: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook zhurunda/santa-2026-verified-frontier-cf-audit: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook anindyo237/santa-2026-submission-baseline: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook evgendvorkin/santa-2026-inside-the-elf-s-calculator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook bytetraveller/santa-2026-125056-verified-frontier: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook dionysuscamus/santa-triwalk-anneal-overnight: 8 new output files, 2 with programs, 2000 programs; improves 0 puzzles by 0
+  notebook mohammedhasanabdulla/santa-2026-triwalk-runner-shards-checkpoints: 4 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 41 checked, 41 new output files read, 59 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
+scanned 49 program files (49106 programs) in 77 s; store after 125048 (public gain 9)
+saved
+ledger: 7 public-best updates; our lead over the public: 0 instructions

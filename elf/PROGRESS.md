@@ -308,6 +308,12 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   before program, 8 CPU-s: oracle group 0 / 20 wins (removable 11 / 20, best excess 0), essential removed set
   0 / 20 (13 / 20 removable), random and stock 0 / 20. A step is defined by its coherent add-group of 4-14 values,
   ~70% of which need another new value first; removal-side moves cannot supply it. ~28 CPU-min.
+- Ops (7 Dec 19:05 UTC): the container restarted ~14:34 UTC and the fleet loop and refresh loop did not come back
+  (only resubmit_loop.sh was restarted then), so there was no harvest / dataset version / public merge from 14:02 to
+  19:05. Both restarted (`nohup python3 kaggle/fleet.py loop --every 300`, `nohup bash src/refresh_loop.sh`); dataset
+  versioned 19:05 with the round 12 speed engines. After any container restart check all three loops with
+  `ps -eo pid,args | grep -E "fleet.py|refresh_loop|resubmit_loop"`. Account shows 17 batch CPU sessions in use (the
+  user's other projects), so extra slots c03-c05 still wait.
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.

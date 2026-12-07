@@ -1,0 +1,2 @@
+scored_0686 prog 92 set 92 tri 102 cand 610 crit0 34 | prop/s 109016 U/s 104187 swap/s 7754 up/s 999 clos/s 499559(499559) rebuilds 2666 sched 3 fail 0 rb 473964/21843/21843/3371 rbT 19.1 deep 3553/1819/1819 deepT 3.7 f 25411,6289,2049,399,202 back 0 schedT 0.00
+  rex R 6 xevery 4000 rounds 315 it/s 126389 crossings 21 recfail 0 | pUp 0.00030 0.00069 0.00309 0.00902 0.02043 0.03000 | acc 0.44 0.44 0.49 0.44 0.38 | mean cost-best 1.1 2.3 3.7 5.4 7.8 11.9 | end 90 91 93 95 102 104 | explore 54 57 of 92 | records 32s:91@4 42s:90@0 54s:89@0 -> scored_0686 92 -> 89

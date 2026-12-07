@@ -58,3 +58,31 @@ scored_0778 slice 2: prop 1045 swaps 25 ups 9 rb 75/2/2 deep 0/0/0 runs 1 best 1
 scored_0778 slice 3: prop 1382 swaps 35 ups 9 rb 100/3/3 deep 0/0/0 runs 1 best 128 (prog 128) err 0 collectives 599370  CHECK ok
 scored_0778 slice 4: prop 1731 swaps 49 ups 9 rb 125/5/5 deep 0/0/0 runs 2 best 128 (prog 128) err 0 collectives 781842  CHECK ok
 scored_0778 slice 5: prop 2072 swaps 62 ups 11 rb 150/5/5 deep 0/0/0 runs 2 best 128 (prog 128) err 0 collectives 913477  CHECK ok
+scored_0778 slice 6: prop 2419 swaps 71 ups 13 rb 175/5/5 deep 0/0/0 runs 2 best 128 (prog 128) err 0 collectives 1114308  CHECK ok
+scored_0778 slice 7: prop 2760 swaps 77 ups 13 rb 200/5/5 deep 0/0/0 runs 2 best 128 (prog 128) err 0 collectives 1297917  CHECK ok
+scored_0778 42.4 s
+scored_0785 slice 0: prop 353 swaps 23 ups 5 rb 25/1/1 deep 0/0/0 runs 1 best 106 (prog 106) err 0 collectives 120320  CHECK ok
+scored_0785 slice 1: prop 694 swaps 43 ups 5 rb 50/2/2 deep 0/0/0 runs 1 best 106 (prog 106) err 0 collectives 241719  CHECK ok
+scored_0785 slice 2: prop 1039 swaps 70 ups 8 rb 75/2/2 deep 0/0/0 runs 1 best 106 (prog 106) err 0 collectives 365708  CHECK ok
+scored_0785 slice 3: prop 1386 swaps 96 ups 9 rb 100/2/2 deep 0/0/0 runs 1 best 106 (prog 106) err 0 collectives 485671  CHECK ok
+scored_0785 slice 4: prop 1727 swaps 120 ups 13 rb 125/3/3 deep 0/0/0 runs 2 best 106 (prog 106) err 0 collectives 622786  CHECK ok
+scored_0785 slice 5: prop 2066 swaps 139 ups 15 rb 150/4/4 deep 0/0/0 runs 2 best 106 (prog 106) err 0 collectives 790458  CHECK ok
+scored_0785 slice 6: prop 2394 swaps 167 ups 16 rb 175/5/5 deep 0/0/0 runs 2 best 106 (prog 106) err 0 collectives 1001385  CHECK ok
+scored_0785 slice 7: prop 2739 swaps 199 ups 16 rb 200/7/7 deep 0/0/0 runs 2 best 106 (prog 106) err 0 collectives 1243261  CHECK ok
+scored_0785 40.5 s
+scored_0831 slice 0: prop 325 swaps 11 ups 1 rb 25/2/2 deep 0/0/0 runs 1 best 91 (prog 91) err 0 collectives 87395  CHECK ok
+scored_0831 slice 1: prop 672 swaps 54 ups 6 rb 50/2/2 deep 0/0/0 runs 1 best 91 (prog 91) err 0 collectives 269650  CHECK ok
+scored_0831 slice 2: prop 1002 swaps 86 ups 8 rb 75/4/4 deep 0/0/0 runs 1 best 91 (prog 91) err 0 collectives 448791  CHECK ok
+scored_0831 slice 3: prop 1349 swaps 125 ups 8 rb 100/5/5 deep 0/0/0 runs 1 best 91 (prog 91) err 0 collectives 620030  CHECK ok
+scored_0831 slice 4: prop 1679 swaps 152 ups 8 rb 125/5/5 deep 0/0/0 runs 2 best 91 (prog 91) err 0 collectives 747959  CHECK ok
+scored_0831 slice 5: prop 2023 swaps 171 ups 15 rb 150/5/5 deep 0/0/0 runs 2 best 91 (prog 91) err 0 collectives 868822  CHECK ok
+scored_0831 slice 6: prop 2359 swaps 199 ups 16 rb 175/5/5 deep 0/0/0 runs 2 best 91 (prog 91) err 0 collectives 1026375  CHECK ok
+scored_0831 slice 7: prop 2709 swaps 211 ups 16 rb 200/6/6 deep 0/0/0 runs 2 best 91 (prog 91) err 0 collectives 1147495  CHECK ok
+scored_0831 37.7 s
+scored_0833 slice 0: prop 350 swaps 22 ups 3 rb 25/0/0 deep 0/0/0 runs 1 best 121 (prog 121) err 0 collectives 141177  CHECK ok
+scored_0833 slice 1: prop 699 swaps 37 ups 5 rb 50/2/2 deep 0/0/0 runs 1 best 121 (prog 121) err 0 collectives 276696  CHECK ok
+scored_0833 slice 2: prop 1063 swaps 62 ups 7 rb 75/2/2 deep 0/0/0 runs 1 best 121 (prog 121) err 0 collectives 441855  CHECK ok
+scored_0833 slice 3: prop 1424 swaps 76 ups 7 rb 100/4/4 deep 0/0/0 runs 1 best 121 (prog 121) err 0 collectives 591214  CHECK ok
+scored_0833 slice 4: prop 1774 swaps 93 ups 12 rb 125/4/4 deep 0/0/0 runs 2 best 121 (prog 121) err 0 collectives 723276  CHECK ok
+scored_0833 slice 5: prop 2132 swaps 111 ups 17 rb 150/4/4 deep 0/0/0 runs 2 best 121 (prog 121) err 0 collectives 865824  CHECK ok
+scored_0833 slice 6: prop 2491 swaps 125 ups 19 rb 175/6/6 deep 0/0/0 runs 2 best 121 (prog 121) err 0 collectives 1064091  CHECK ok
