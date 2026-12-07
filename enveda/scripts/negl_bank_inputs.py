@@ -44,8 +44,7 @@ PUBCHEM = paths.PROCESSED / "db" / "pubchem"
 NPDB = paths.PROCESSED / "db" / "np" / "np.parquet"
 ADDUCT_MAP = {"[M-H]-": "[M-H]-", "[M+Cl]-": "[M+Cl]-", "[M-H2O-H]-": "[M-H2O-H]-", "[M+CH2O2-H]-": "[M+CHO2]-",
               "[M+CHO2]-": "[M+CHO2]-", "[M+HCOO]-": "[M+CHO2]-", "[M+FA-H]-": "[M+CHO2]-"}
-FOLDS = Path("/tmp/claude-0/-home-user-classy/8ffcbfb4-3034-512a-ab59-ab77701f7727/scratchpad/t3/dry/input/"
-             "casmi26-identity-disjoint-validation-folds/structures.parquet")
+FOLDS = paths.EXTERNAL / "dmitriigluzdov_identity_folds" / "structures.parquet"   # dataset casmi26-identity-disjoint-validation-folds
 
 
 def _flist(x):

@@ -565,3 +565,7 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Disk: only 990 MB was free. Freed about 4.2 GB:
     - stale 11-18 scratch (wp7, wp9) and W7's untrusted downloads;
     - the fork output's four 533 MB spectral arrays (re-fetchable).
+- 15:35 UTC GPU BUDGET. Last measurement: 7.5 h used at 10:00. Today's runs since then are about 6-7 h, so an estimated 14 of 30 h are used; the reset is Saturday 12-12. Tonight's full push list (about 13 h) would leave nothing for 12-08 to 12-11.
+  - Rule (docs/AGENT_RULES.md): until the bank v1 verdict (about 21:00), only nlc-swap, bank-v1, the full stack and swap-fix run on GPU.
+  - Every other arm (GL-ALL, ICE-FT, FT-PAIR, HJ RRF, the negative cell, swap-b, fix1-only) is built and tested but not pushed. Short bank scoring jobs (under 20 min) are allowed.
+  - After the verdict, only bank-approved arms get GPU.

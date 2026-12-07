@@ -25,8 +25,9 @@ Variants (built, not pushed; the cell text patched in marked places, see ``swap_
 
     casmi26-0527-swap-b    docs/FABLE_GOLD_1207.md lever 1: arm a unchanged (cap 15) AND arm b writes (ICE-covered
                            lists, ranked by the e160 fused margin, fused > 0) with 6-of-6 agreement: ICE and GL both
-                           present and, with V10, V9, CP and V11, all above the leader; cap 10. Kill: bank precision
-                           < 0.65, or 0 / > 20 fires on the commit run (``check`` applies the fire rule)
+                           present and, with V10, V9, CP and V11, all above the leader; cap 10. Kill: arm b precision
+                           < 0.65 on bank v1 (eval_arbiter_bank.py), or > 20 fires (``check``; 0 is fine: the commit
+                           is a smoke dry run)
     casmi26-0527-swap-a25  arm a with cap 25 (low priority)
 
 Reuse from other builders (importable, no side effects)::
@@ -79,7 +80,7 @@ ARMS = {"swap": {"slug": "casmi26-0527-swap", "title": "CASMI26 0527 swap", "bas
         "nlc-swap": {"slug": "casmi26-0527-nlc-swap", "title": "CASMI26 0527 nlc swap", "base": "nlc", "arm": "a",
                      "cap": None, "max_fire": 15, "ref": FETCH_DIR / "casmi26-0527-nlc_v1"},
         "swap-b": {"slug": "casmi26-0527-swap-b", "title": "CASMI26 0527 swap b", "base": "fork", "arm": "b6",
-                   "cap": None, "max_fire": 25, "kill_fires": (1, 20), "ref": FETCH_DIR / "casmi26-kozykappa-0527-fork"},
+                   "cap": None, "max_fire": 25, "kill_fires": (0, 20), "ref": FETCH_DIR / "casmi26-kozykappa-0527-fork"},
         "swap-a25": {"slug": "casmi26-0527-swap-a25", "title": "CASMI26 0527 swap a25", "base": "fork", "arm": "a",
                      "cap": 25, "max_fire": 25, "ref": FETCH_DIR / "casmi26-kozykappa-0527-fork"}}
 LEASE_DIR = ROOT / "logs" / "gpu_lease"
@@ -520,7 +521,7 @@ def check(arm: str, dest: Path) -> int:
         au = [json.loads(p.read_text()) for p in sorted(dest.glob("c2*_real_audit.json"))]
         n = au[0].get("written") if au else None
         kill = n is None or not kf[0] <= n <= kf[1]
-        kc.say(f"kill rule (fires on this run in [{kf[0]}, {kf[1]}]): {n} -> {'KILL' if kill else 'keep'}")
+        kc.say(f"kill rule (fires on this run <= {kf[1]}): {n} -> {'KILL' if kill else 'keep'}")
         ok &= not kill
     kc.say("CHECK " + ("OK" if ok else "FAILED"))
     return 0 if ok else 1
