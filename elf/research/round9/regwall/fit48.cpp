@@ -11,8 +11,9 @@
 //   k m nreg
 //   for each computed node i = k .. k+m-1:  is_target R cur  then R triples "op a b"
 //   initial order: m node indices (topological for the cur recipes)
+//   optional: nfree then nfree node indices that cost no register (analysis of the bottleneck)
 // argv: secs seed [base T0 T1 cycles]
-// stdout: "peak active" then one line per active node in order: "node op a b"
+// stdout: "peak active over npeak E" then one line per active node in order: "node op a b"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -32,6 +33,7 @@ static vector<int> is_target;
 static vector<int> ord, pos, ridx;
 static vector<vector<int>> users;   // consumers under current recipes (one entry per consumer)
 static vector<int> act, stp, lastu, diff_, live;
+static vector<char> freev;           // nodes that cost no register (analysis only)
 static int M;                        // active count
 static double BASE = 6.0;
 static vector<double> wtab;          // energy weight by live count
@@ -81,12 +83,12 @@ static Ev eval() {
     }
     M = e;
     for (int i = 0; i <= M; i++) diff_[i] = 0;
-    for (int i = 0; i < k; i++) if (lastu[i] > 0) { diff_[0]++; diff_[lastu[i]]--; }
+    for (int i = 0; i < k; i++) if (lastu[i] > 0 && !freev[i]) { diff_[0]++; diff_[lastu[i]]--; }
     for (int t = 0; t < m; t++) {
         int u = ord[t];
         if (!act[u]) continue;
         int s = stp[u];
-        if (lastu[u] > s + 1) { diff_[s + 1]++; diff_[lastu[u]]--; }
+        if (lastu[u] > s + 1 && !freev[u]) { diff_[s + 1]++; diff_[lastu[u]]--; }
     }
     Ev r{0.0, 0, 0, 0};
     int cur = 0;
@@ -140,6 +142,8 @@ int main(int argc, char** argv) {
     }
     ord.resize(m); pos.assign(N, -1);
     for (int t = 0; t < m; t++) { cin >> ord[t]; pos[ord[t]] = t; }
+    freev.assign(N, 0);
+    { int nf = 0; if (cin >> nf) for (int i = 0; i < nf; i++) { int x; cin >> x; if (x >= 0 && x < N) freev[x] = 1; } }
     users.assign(N, {});
     for (int i = k; i < N; i++) { const Rec& r = alts[i][ridx[i]]; add_user(r.a, i); if (r.b != r.a) add_user(r.b, i); }
     act.assign(N, 0); stp.assign(N, 0); lastu.assign(N, -1); diff_.assign(m + 2, 0); live.assign(m + 2, 0);
@@ -302,7 +306,7 @@ int main(int argc, char** argv) {
     Ev f = eval();
     fprintf(stderr, "done it=%llu acc=%llu peak=%d over=%d npeak=%d active=%d\n", (unsigned long long)it,
             (unsigned long long)acc, f.peak, f.over, f.npeak, M);
-    printf("%d %d\n", f.peak, M);
+    printf("%d %d %d %d %.6f\n", f.peak, M, f.over, f.npeak, f.E);
     for (int t2 = 0; t2 < m; t2++) {
         int u = ord[t2];
         if (!act[u]) continue;

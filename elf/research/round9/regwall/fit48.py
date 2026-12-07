@@ -77,7 +77,7 @@ def initial_recipes(sv, vals, alts, given=None):
     return order, rec
 
 
-def run_sa(sv, targets, order, recipe, alts, nreg, secs, seed, args=()):
+def run_sa(sv, targets, order, recipe, alts, nreg, secs, seed, args=(), free=(), binary=None):
     k = len(sv)
     idx = {v: i for i, v in enumerate(sv)}
     for j, v in enumerate(order):
@@ -93,11 +93,15 @@ def run_sa(sv, targets, order, recipe, alts, nreg, secs, seed, args=()):
         lines.append('%d %d %d' % (1 if v in T else 0, len(al), cur))
         lines.append(' '.join('%s %d %d' % (op, idx[a], idx[b]) for op, a, b in al))
     lines.append(' '.join(str(k + j) for j in range(len(order))))
+    if free:   # analysis: these values cost no register
+        lines.append('%d %s' % (len(free), ' '.join(str(idx[v]) for v in free)))
     inp = '\n'.join(lines) + '\n'
-    res = subprocess.run([BIN, str(secs), str(seed)] + [str(a) for a in args], input=inp,
+    res = subprocess.run([binary or BIN, str(secs), str(seed)] + [str(a) for a in args], input=inp,
                          capture_output=True, text=True, check=True)
     out = res.stdout.split('\n')
-    pk, M = map(int, out[0].split())
+    head = out[0].split()
+    pk, M = int(head[0]), int(head[1])
+    run_sa.last = [float(x) for x in head[2:]]   # over, npeak, energy (newer binary)
     val = list(sv) + list(order)
     new_order, new_rec = [], {}
     for ln in out[1:1 + M]:

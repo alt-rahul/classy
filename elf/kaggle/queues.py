@@ -10,7 +10,7 @@ An arm is engine@queue. Capacity left after the fresh queue goes to arms by Thom
 gain per CPU-hour (Gamma posterior with a weak prior); an arm with >= drop_hours CPU-h below drop_rate per CPU-h is
 dropped. Every program a kernel returns is merged through common.offer by fleet.harvest.
 """
-import csv, hashlib, json, os, random, time
+import collections, csv, hashlib, json, os, random, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -28,6 +28,16 @@ def families():
         return {r['id']: r['fam'] for r in csv.DictReader(open(FAMILIES, newline=''))}
     except OSError:
         return {}
+
+
+def pclass(p, f):
+    """Round 9 red team classes: 'pure' = structured family (shared / mixed / multiplicative) with >= 20 targets and no
+    block of >= 12 targets in one 12/15/18-digit decade; 'rand' = independent or such a random-like block; 'small'."""
+    t = p.targets
+    if f == 'independent': return 'rand'
+    if len(t) < 20 or f == 'tiny': return 'small'
+    c = collections.Counter(len(str(x)) for x in t)
+    return 'rand' if any(c.get(k, 0) >= 12 for k in (12, 15, 18)) else 'pure'
 
 
 def zscores():
@@ -189,8 +199,10 @@ def build_tasks(cfg, s, st, P, busy_k, busy_lid, budget_s, rng=None):
     conv_all = [k for k in st if st[k]['len'] >= minlen and k not in taken_k]
     # least searched first (in 15-minute steps), then high residual z, then long programs
     conv_all.sort(key=lambda k: (int(cov.get(k, 0.0) // 900), -Z.get(k, 0.0), -st[k]['len'], k))
+    pc = {k: pclass(P[k], fam.get(k)) for k in conv_all}
     queues = {'lin': [r for r in pool], 'conv_mul': [k for k in conv_all if fam.get(k) == 'multiplicative'],
-              'conv': [k for k in conv_all if fam.get(k) != 'multiplicative']}
+              'conv_pure': [k for k in conv_all if fam.get(k) != 'multiplicative' and pc[k] == 'pure'],
+              'conv': [k for k in conv_all if fam.get(k) != 'multiplicative' and pc[k] != 'pure']}
     lineages = {}
     rest = [(e, q) for e, q in arms if q in queues]
     while used < cap and len(tasks) < max_tasks:
@@ -207,7 +219,7 @@ def build_tasks(cfg, s, st, P, busy_k, busy_lid, budget_s, rng=None):
                 k = queues[q].pop(0)
                 if k in taken_k: continue
                 taken_k.add(k)
-                for qq in ('conv', 'conv_mul'):
+                for qq in ('conv', 'conv_mul', 'conv_pure'):
                     if qq != q and k in queues[qq]: queues[qq].remove(k)
                 tasks.append({'k': k, 'q': q, 'e': e, 'secs': secs_of(e)})
             used += secs_of(e); chunk += secs_of(e)
@@ -273,11 +285,12 @@ def build_portfolio(cfg, s, st, P, busy_k, busy_lid, budget_s, workers, rng=None
             elif src == 'lin':
                 while pool and used < budget:
                     r = pool.pop(0); add(r['k'], 'lin', r['lid']); lineages[r['lid']] = None
-            elif src == 'z':
-                for k in byz:
+            elif src in ('z', 'zpure'):   # zpure: pure structured puzzles only, longest first (z does not predict there)
+                seq = byz if src == 'z' else sorted((k for k in byz if pclass(P[k], fam.get(k)) == 'pure'), key=lambda k: (-st[k]['len'], k))
+                for k in seq:
                     if used >= budget: break
                     if k in covered: continue
-                    covered.add(k); add(k, 'mul' if fam.get(k) == 'multiplicative' else 'conv')
+                    covered.add(k); add(k, 'mul' if fam.get(k) == 'multiplicative' else ('conv_pure' if src == 'zpure' else 'conv'))
             elif src == 'build':
                 pref = [k for k in byz if fam.get(k) in ('mixed', 'multiplicative')]
                 if part.get('fam_rr'):   # alternate the families (each in z order) instead of one global z order

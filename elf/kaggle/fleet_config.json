@@ -321,6 +321,7 @@
       "fresh",
       "lin",
       "conv_mul",
+      "conv_pure",
       "conv"
      ]
     },
@@ -338,6 +339,7 @@
       "fresh",
       "lin",
       "conv_mul",
+      "conv_pure",
       "conv"
      ]
     },
@@ -361,6 +363,7 @@
       "fresh",
       "lin",
       "conv_mul",
+      "conv_pure",
       "conv"
      ]
     }
@@ -368,8 +371,9 @@
    "queue_prior": {
     "fresh": 1.0,
     "lin": 1.0,
+    "conv_pure": 1.0,
     "conv_mul": 0.5,
-    "conv": 0.25
+    "conv": 0.1
    }
   },
   "tasks_local": {
@@ -408,6 +412,7 @@
       "fresh",
       "lin",
       "conv_mul",
+      "conv_pure",
       "conv"
      ]
     },
@@ -425,6 +430,7 @@
       "fresh",
       "lin",
       "conv_mul",
+      "conv_pure",
       "conv"
      ]
     },
@@ -448,6 +454,7 @@
       "fresh",
       "lin",
       "conv_mul",
+      "conv_pure",
       "conv"
      ]
     }
@@ -457,8 +464,9 @@
    "queue_prior": {
     "fresh": 1.0,
     "lin": 1.0,
+    "conv_pure": 1.0,
     "conv_mul": 0.5,
-    "conv": 0.25
+    "conv": 0.1
    }
   },
   "tasks_tpu": {
@@ -516,6 +524,7 @@
      "order": [
       "fresh",
       "lin",
+      "zpure",
       "z"
      ]
     },
@@ -528,6 +537,7 @@
      "order": [
       "lin",
       "fresh",
+      "zpure",
       "z"
      ]
     }
