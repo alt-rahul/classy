@@ -510,3 +510,49 @@ rank-1-locked, same-formula, six-scorer order has never been tried on weak lists
 - Gate: only if the NLC arm reads >= 0.529. Kill: arm under the NLC arm by 0.002.
 - A rank-1 decision between the leader and rank 2 in weak lists is NOT proposed: 16 leaders are
   right against 2 to 3 runners-up, and no scorer we hold separates them offline.
+
+## 11. Readout 13:59: the best NEW lever with weak VA dead
+
+S10 = 0.527, so weak VA is off in every form. Blunt answer: **no new lever has +0.010 as its
+central value.** The queued VA-NW pair followed by E4-NW is still the largest expected value we
+hold (the VT rows alone carry about 3 public units outside the weak group and the fork realises
+about half). Of what is not yet built, only one lever has a real chance of +0.010, and I put
+that chance at 0.12.
+
+Where the reachable score is now (public units, 1 unit = 0.008):
+
+| pool | answers | ceiling | who works on it |
+|---|---|---|---|
+| non-weak, truth at rank 2 | about 10 | +0.040 | fusion with rank 1 locked; W4-a pending |
+| weak tail, truth at ranks 2-25 | 4 to 6 (new, from c = 0.003 and NLC) | +0.020 | NLC; weak-tail reorder (10.3) |
+| non-weak class 3 reachable by one edit | about 3 units in VT rows, 1.5 realised | +0.012 | VA-NW, E4-NW (queued) |
+| library-protected lists | about 20 lists at MRR 0.93 | +0.011 | nothing; see below |
+| weak class 3 | about 30 to 45 | closed | nothing works (VT 0.000, VA h = 0) |
+
+Checked and dropped for this question:
+- Formula / adduct errors at rank 1: the adduct is given per spectrum and the host dropped
+  spectra whose precursor disagreed with structure + adduct (COMPETITION.md), so the neutral
+  mass is right; np-examples M error is under 10 ppm for 99.5% (DATA_AUDIT 11). Dead.
+- Library-protected lists: 1.4 units lost in total, spread over wrong-isomer library hits that
+  no scorer we hold can call; no offline set with fork lists exists. Dead for 12-10.
+- Negative-only molecules: 9 to 15 public; the fork runs four scorers there; a negative-mode
+  forward model (the route one team names) cannot be built and validated by 12-10. Dead.
+
+### Top 3 new levers
+
+| # | lever | expected public gain | P(>= +0.010) | cheap offline kill | build |
+|---|---|---|---|---|---|
+| 1 | **NP bank + leader arbiter.** Run the fork in BANK_MODE on the 250 np-examples with their spectra removed from the library inputs (class-2 simulation on real Enveda timsTOF NPs), dump the cell-36 scores, and fit ONE gate: swap ranks 1 and 2 when at least 5 of the 6 scorers (4 of 4 in negative mode) prefer rank 2 and the leader has no library support. The same run sizes the weak tail and the non-weak rank 2, and validates the weak-tail reorder (10.3). | +0.004 (-0.002 to +0.012) | 0.12 | on the bank run: swap precision under 0.65 at any gate that fires on 5% or more of lists -> no arbiter; and if S11 (W4-a) <= 0.526, drop it before the run | 4 h build (filtered `train.parquet` copy + bank parquet; BANK_MODE redirects exist) + one 5 h GPU session; board arm on 12-09 or 12-10 |
+| 2 | **VA-PC** (section 2.5, row 3): one-edit products that are PubChem compounds, ranked by family count + encoder, in both groups. The weak zero does not touch it: #8 and #10 had no PubChem rows, and known compounds are what our C3h validation models. | +0.003 (0 to +0.010) | 0.08 | PubChem-only NP-like train structures as queries (3,523), C3h masking: top-1 under 0.10 -> stop; C3h top-1 of true VA rows down by more than 0.01 -> stop. CPU only, 3 h | 5 h with the mounted `vt_pc` rows, or 1 day with our own rebuild |
+| 3 | **Decoration / piece swap, non-weak only** (T2 and X2 of the earlier notes, restricted to the group where family completion is proven): redecorate the top library analogs and VA seeds at ester / glycoside / amide bonds, score with the joint VA score, rank 3. Decorated truths are 28 to 30% of NPs and one-edit reach among them is only 0.22 against 0.55 for the vocabulary. | +0.002 (0 to +0.006) | 0.03 | C3h, anchored: reach added over VA top 5 under 0.03 of molecules, or median window over 40 rows -> stop (measured so far: +0.053 / +0.074 reach by the core test) | 8 to 10 h; only if the VA-NW pair reads h_nw >= 1 |
+
+Caveat on lever 1: the fork's scorers and fingerprint models were trained with the np-examples
+in the data (the `final_*` checkpoints), so the bank overstates them. Use the
+`best_validation_*` checkpoints where they exist, treat the measured swap precision as an upper
+bound, and require the 0.65 line to hold with a margin (0.75 measured) before a board arm. This
+is how the rank-11 team describes its own tuning (a 100-molecule set of np-examples with train
+spectra masked, regime "c2 hard rank 2"), so it is a known-working recipe, not a new idea.
+
+Order of work: lever 2's offline test today (CPU); lever 1's bank build today so the GPU session
+runs overnight, unless S11 kills it; lever 3 only after the pair. Gold odds are unchanged at
+about 0.10 public by 12-10 with all of this included.
