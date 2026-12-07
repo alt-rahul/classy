@@ -8,8 +8,8 @@
 ``--check``   lists the competition submissions (Kaggle API) and prints the time of the most
               recent one (UTC), its age, the count in the current UTC day, and whether a
               submission is allowed now.
-submit       refuses (exit 3) and prints the seconds to wait if the most recent submission
-              is less than 55 minutes old or 5 were already made in the current UTC day
+submit       refuses (exit 3) and prints the seconds to wait if 5 were already made in the
+              current UTC day (the Kaggle cap; the user lifted the 55-minute gap on 2026-12-07)
               (every listed submission counts, errored ones included). Otherwise submits the
               kernel version as a code submission (``CompetitionApiService/CreateCodeSubmission``,
               the call behind ``kaggle competitions submit -k OWNER/KERNEL -v VERSION``) and
@@ -31,14 +31,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import kaggle_common as kc  # noqa: E402
 
-MIN_GAP_S = 55 * 60
+MIN_GAP_S = 0  # user, 2026-12-07: no time gap between submissions (Kaggle's 5 per UTC day still applies)
 MAX_PER_DAY = 5
 LOG = kc.ENV_ROOT / "docs" / "SUBMISSIONS.md"
 HEADER = """# Submissions
 
 Every leaderboard submission, appended by `scripts/kaggle_submit.py` (public score filled in by
-`scripts/kaggle_submit.py --status`). Rules (docs/RUNBOOK.md, standing orders): at least 55
-minutes between submissions, at most 5 per UTC day, always check with `--check` first.
+`scripts/kaggle_submit.py --status`). Rules (docs/RUNBOOK.md, standing orders): at most 5 per UTC
+day (Kaggle cap), always check with `--check` first; no time gap since 2026-12-07 (user).
 Times are UTC. "kernel" is `owner/slug vN` of the private inference notebook that was run.
 
 | # | submitted (UTC) | kernel | config | local validation | message | status | public score | ref |

@@ -24,7 +24,7 @@ Rules that bite:
 - Keep iterating to improve the score: new methods plus tuning, no idle time. Use any available compute, including Kaggle notebooks (GPU) for heavy training.
 - Fable agents design new methods conceptually; Opus agents implement and execute.
 - Submit every time a better score is found (better = local worst-case-blend validation improvement beyond noise, confirmed by public LB once known).
-- Before every submission, check (via `scripts/kaggle_submit.py --check`, which reads the Kaggle submissions list) whether any submission was made in the past 55 minutes. If so, wait until 55 minutes have passed, then submit. Also respect the competition cap of 5 submissions per UTC day.
+- Before every submission, check (via `scripts/kaggle_submit.py --check`, which reads the Kaggle submissions list) that the competition cap of 5 submissions per UTC day is not reached. The former 55-minute gap between submissions was lifted by the user on 2026-12-07: "as long as they are beyond the score threshold ... there are no more time restrictions on submitting submissions". The score threshold is the "No trivial submissions" rule below.
 - All Kaggle datasets and notebooks stay private. Log every submission in `docs/SUBMISSIONS.md`.
 
 ## Competition facts (from the Kaggle API, 2026-11-20)

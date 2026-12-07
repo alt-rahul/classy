@@ -371,3 +371,8 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
 - Correction (13:30): the VA agent reports that the v4-noweak ARM and CONTROL both started at 13:17, before the bank was deleted at 13:25, so the bank deletion was probably not needed (one bank-hour lost).
   - Lesson: check the actual statuses of all our GPU kernels right before deleting one, not an agent's earlier view.
   - The stack is chained to start at about 14:35; the pair should complete about 14:35 and the stack about 15:55. The bank re-run comes after the stack.
+- 13:50 UTC USER: submissions are allowed with no time restriction as long as they meet the score threshold.
+  - The threshold is the RUNBOOK "No trivial submissions" rule: expected board score beats our best, or the submission is needed to validate a new component class.
+  - The 55-min gap is removed (kaggle_submit.py MIN_GAP_S = 0, RUNBOOK updated). Kaggle's 5 per UTC day still applies.
+  - The 12-08 plan is now back to back from 00:02: NLC, VA-NW ARM, VA-NW CONTROL (validation exception), NLC + VA-NW stack.
+  - Slot 5 is held for a gated arm later that day. The repeat of #7 is dropped, since it does not beat our best.
