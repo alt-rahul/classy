@@ -318,6 +318,38 @@ def listfuse_report(r8: pd.DataFrame, fcol: str) -> dict:
         for arm in ("a", "b"):
             ff = np.where(pos == 1, np.inf, f) if arm == "a" else f
             out[f"w{w:g}_{arm}"] = summ(L.per_group(t, newpos(ff), groups), 300)
+    # the encoder on the same lists: alone, correlation with fwd, and enc + fwd fusion
+    try:
+        te = L.attach_encoder(t[["g", "pos", "set", "cell", "molecule_id", "ik14", "truth"]],
+                              paths.PROCESSED / "encoder")
+    except Exception as exc:  # noqa: BLE001
+        out["encoder"] = {"error": str(exc)[:200]}
+        return out
+    te["fwd"] = t["fwd"].to_numpy()
+    z_enc = np.mean([L.zlist(te, "enc_cos"), L.zlist(te, "enc_ll")], axis=0)
+    z_fwd = L.zlist(te, "fwd")
+    r_enc = L.list_rank(te, z_enc)
+    ea = L.per_group(te, r_enc, groups)
+    sp = pd.DataFrame({"g": te["g"], "a": z_enc, "b": z_fwd}).groupby("g").apply(
+        lambda d: d["a"].rank().corr(d["b"].rank()) if d["a"].std() > 0 and d["b"].std() > 0
+        else np.nan, include_groups=False)
+    out["encoder"] = {
+        "enc_alone": {"mrr": round(float(ea["rr"].mean()), 4),
+                      "top1": round(float(ea["top1"].mean()), 4)},
+        "spearman_within_list_mean": round(float(np.nanmean(sp)), 4),
+        "pearson_pooled_z": round(float(np.corrcoef(z_enc, z_fwd)[0, 1]), 4),
+        "both_top1_same_candidate": round(float(np.mean(
+            pd.Series(r_enc == 1).groupby(te["g"]).transform("any").to_numpy()[
+                (r_enc == 1) & (r_fwd == 1)].size / len(groups))), 4)}
+    zsum = z_enc + z_fwd
+    za = L.per_group(te, L.list_rank(te, zsum), groups)
+    out["encoder"]["enc+fwd_zsum_alone"] = {"mrr": round(float(za["rr"].mean()), 4),
+                                            "top1": round(float(za["top1"].mean()), 4)}
+    for arm in ("a", "b"):
+        out["encoder"][f"rrf3_k10_{arm}"] = summ(L.per_group(
+            te, L.fuse(te, [r_fwd, r_enc], 10.0, arm), groups), 300)
+        out["encoder"][f"rrf_enc_only_k10_{arm}"] = summ(L.per_group(
+            te, L.fuse(te, [r_enc], 10.0, arm), groups), 300)
     return out
 
 

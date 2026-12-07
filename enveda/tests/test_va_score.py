@@ -129,3 +129,14 @@ def test_real_encoder_scores_a_window():
     s = vs.va_score(w, q, scorer=sc)
     assert len(s) == len(w) and np.isfinite(s).all()
     assert str(q["molecule_id"].iloc[0]) in sc.enc
+
+
+def test_rank_orders_and_drops_low_seed_rows():
+    sc = vs.VAScorer(_StubModel(), _conf(ls=1.0))
+    w = _window(n_seeds=(2, 5, 3, 5, 1))
+    ranked, p = sc.rank(w)
+    assert list(ranked["n_seeds"]) == [5, 5, 3, 2]                     # the n_seeds 1 row is dropped
+    assert list(ranked["ik14"][:2]) == sorted(ranked["ik14"][:2])     # tie broken by ik14
+    assert 0.0 < p < 1.0
+    empty, p0 = sc.rank(w.iloc[:0])
+    assert len(empty) == 0 and p0 == 0.0

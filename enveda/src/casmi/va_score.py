@@ -20,11 +20,12 @@ Kaggle use (CPU or GPU; torch, rdkit and the casmi code dataset attached)::
 
     from casmi.va_score import VAScorer
     sc = VAScorer.from_files(model_path, "configs/va_score.yaml")   # or find_checkpoint()
-    sc.encode(test_df[test_df.molecule_id.isin(weak_ids)])            # one batch, all molecules
+    sc.seed_pubmed = pubmed_by_seed_id                                # optional (term tb)
+    sc.encode(test_df[test_df.molecule_id.isin(weak_ids)], deadline=t0 + 600)
+    sc.prefetch(all_window_smiles)                                    # fingerprints in parallel
     for m in weak_ids:
-        w = window_of(m)                                              # compact-tier rows
-        s = sc.score(w, m)                                            # one score per row
-        p = sc.p_top(w, s)                                            # P(best row correct)
+        w = window_of(m)               # compact-tier rows, -4..+8 ppm, n_seeds >= 2, with 'rule'
+        ranked, p = sc.rank(w, m)      # best first (column va_score), p = P(best row correct)
 
 or the one-shot ``va_score(window_df, query_spectra)``. Window columns: ``smiles``, ``n_seeds``,
 ``n_pairs`` (required); ``ppm`` = (M - mono_mass) / mono_mass x 1e6, or ``mono_mass`` with the
@@ -347,6 +348,20 @@ class VAScorer:
                 s = s + wv * D[k].to_numpy(np.float64)
         low = pd.to_numeric(window_df["n_seeds"], errors="coerce").fillna(0).to_numpy() < self.conf.min_seeds
         return np.where(low, -np.inf, s)
+
+    def rank(self, window_df: pd.DataFrame, molecule_id: str | None = None,
+             query_mass: float | None = None) -> tuple[pd.DataFrame, float]:
+        """(rows with n_seeds >= min_seeds, best first, with column ``va_score``; p_top).
+        Ties broken by ik14 (ascending), so the order is deterministic."""
+        if window_df is None or not len(window_df):
+            return (window_df if window_df is not None else pd.DataFrame()), 0.0
+        s = self.score(window_df, molecule_id, query_mass)
+        p = self.p_top(window_df, s)
+        w = window_df.reset_index(drop=True).assign(va_score=s)
+        ik = w["ik14"].astype(str).to_numpy() if "ik14" in w else np.arange(len(w)).astype(str)
+        o = np.lexsort((ik, -s))
+        w = w.iloc[o]
+        return w[np.isfinite(w["va_score"].to_numpy())].reset_index(drop=True), p
 
     def p_top(self, window_df: pd.DataFrame, scores: np.ndarray) -> float:
         """Calibrated P(the best-scoring row is the answer) on a weak-group-like mix of class-3

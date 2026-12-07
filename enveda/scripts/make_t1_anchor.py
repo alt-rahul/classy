@@ -521,15 +521,18 @@ def _t1_decide(pkg, spec, masses, lists, queries, anchors, lm, exercise=False):
         # commit exercise only: no real edge or product, so pair each query with its best-cosine listed partner
         forced = True
         T1_STATE['forced'] = True
-        fe = _t1_edges(spec, masses, queries, list(anchors), force=True)
-        for q in sorted(queries)[:12]:
+        real = sorted((m for m in queries if len(lists.get(m, [])) > 1), key=lambda m: (-len(lists[m]), m))[:12]
+        real = real or sorted(queries)[:12]
+        ra = {o: v for o, v in anchors.items() if len(lists.get(o, [])) > 1} or anchors
+        fe = _t1_edges(spec, masses, real, list(ra), force=True)
+        for q in real:
             _t1_check_time()
             best = sorted(((v['cos'], k) for k, v in fe.items() if q in k), reverse=True)[:1]
             if not best or q not in masses:
                 continue
             k = best[0][1]
             ranked, n_src = _t1_propose(pkg, spec, masses, {k: fe[k]}, q, {o: v for o, v in anchors.items() if o != q},
-                                        set(_t1_ik14(s) for s in lists.get(q, [])), win=(-1e5, 1e5))
+                                        set(_t1_ik14(s) for s in lists.get(q, [])), win=(-1e9, 1e9))
             if ranked:
                 ranked = sorted(ranked, key=lambda c: (abs(c['mass'] - masses[q]), c['ik14']))[:5]
                 top = ranked[0]
