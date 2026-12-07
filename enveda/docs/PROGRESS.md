@@ -204,3 +204,8 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - casmi26-e160-fork (unchanged);
   - casmi26-e160-va-joint (+ the same VA cell as casmi26-0527-va-joint).
   e160 differs from the 0.527 fork only in cell 0 (markdown) and cell 32 (no `ac.TOP_NEIGHBOURS = 12`), so the "two bases" differ only in the analog-neighbour count. Push commands are in scripts/make_va_insert.py (--base e160).
+- GLACIER window rescoring (one T4 session, 25.9 min; docs/FABLE_T3_WINDOW_RANK.md "B results"):
+  - The FINE-TUNED GLACIER adds nothing over stock: fold 1, ft - stock = -0.003. Dropped as a Final B mechanism; no retrain.
+  - Stock ICEBERG + GLACIER on the joint window's top 10 passes on NP-TIMS: +0.0168 top-1 (CI +0.006 to +0.030), 9 gained, 0 lost. All 3,250 C3h: 0.280 -> 0.296.
+  - Fusion: 1.374 joint + 0.893 z_ice + 0.687 z_gl.
+  - Decision: it becomes va-joint v2 (the fork already loads both models; about 15-20 GPU min at rerun) only if the board shows VA hits (h >= 1). Check the rerun runtime against the 9 h limit first.
