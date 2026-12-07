@@ -847,3 +847,24 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - The bank window kernel w13-dreams-window-both (CPU) is still RUNNING and self-stops by about 04:30. Main tried to delete it to free a CPU slot for W1's glbank p0; the permission classifier refused, so it runs to completion. Its poller (PID 20555) fetches on COMPLETE.
   - If it lands, `scripts/eval_dreams_rescue.py bank ...` (commands in the doc) can record the bank numbers for completeness; there is no action on them.
 - 21:46 UTC W5 DONE (final report; docs/BANK_RESULTS_1207.md). Board order from the bank: swap_ab, then arb_k5_lm065; ltr_* is not a lever. To score GLACIER-ft once W1's files exist, write to a scratch path (a full re-run to the doc would drop the hand-written audit): `python scripts/eval_bank_all.py dist/kaggle/output/casmi26-0527-bank-v1_v1 --ext gls=data/processed/glft/glbank_gl_stock.parquet --ext gf0=data/processed/glft/glbank_gl_ft0.parquet --ext gf1=data/processed/glft/glbank_gl_ft.parquet --arms 'ext:*' --no-ltr --out <scratch>/ext.json --md <scratch>/ext.md`. Judge GLACIER-ft against gls (stock GL), not against the fork.
+- 22:00 UTC FABLE NEXT-LEVERS (docs/FABLE_NEXT_1207.md). Only one lever has a realistic shot at +0.010 beyond swap + DreaMS.
+  1. GLACIER-ft as a second outside vote (primary 4): expected +0.006 (-0.004 to +0.015), P(>= +0.010) about 0.25.
+     - Pool pos-NP (n 495): primary 4 minus DreaMS-only +0.030 [+0.017, +0.043]; the stock-GL control only +0.009.
+     - Waits for W1's bank files.
+  2. SWAP-LAST: run the swap-b pass AFTER the DreaMS cell. Bank vs swap + DreaMS:
+     - the built order (swap-b, then DreaMS) +0.0012 (+3 / -2);
+     - reversed, cap 10: +0.0064 [+0.001, +0.013], +4 / -0;
+     - reversed with arm a re-run: +0.0097, +6 / -0.
+     Kill if the 12-08 swap-b read is <= swap - 0.004.
+  3. LIB-TAIL: outside-vote reorder of ranks 2-25 on library lists, rank 1 locked. Bank +0.0022 overall (library lists +0.017); the stock-GL control +0.0008. A free rider in the stack.
+  - Plan changes:
+    - DreaMS-only is weak on positive NP: pool free +0.006, inseparable from a stock-GL vote. Expect the low end of +0.005 to +0.015.
+    - One 124-molecule public read has sd about 0.009-0.012 around the true effect (public / private correlation about -0.35). So a single read cannot judge an RRF arm: the board kill line is -0.008, not 0.
+    - Killed before building: an outside-unanimity override of the lock (pos-NP -0.009); higher or per-group DreaMS W.
+  - Settings: keep W 0.5, K 10, q 0.5. The conservative final adds the v10 & v9 agreement lock as a union with the quantile lock (bank +0.0407, +22 / -0).
+  - gine-full-hj before the reset: NO (task W12b deprioritised). The GPU goes to the primary-4 and swap-last commits.
+  - Finals policy (draft):
+    - Final 1: the full stack (swap + fix + DreaMS + GLACIER-ft, W 0.5, q 0.5, swap-b last, LIB-TAIL).
+    - Final 2: the same mechanisms at low dose (W 0.25, union lock).
+    - Never choose between arms within 0.008 of each other by public rank.
+  - W2 asked to build the swap-last stack, LIB-TAIL and the low-dose final-2 arm (build only).
