@@ -79,3 +79,23 @@ def test_fork_margin_and_key_fallback():
     S = {"dg0": {"m": {"#key": {"KKKKKKKKKKKKKK": 2.0}, "a": 1.0}}}
     sc = eh.list_scores(S, "m", ["a", "b"], {"b": "KKKKKKKKKKKKKK-XYZ"})
     assert sc["dg0"]["m"] == {"a": 1.0, "b": 2.0}
+
+
+def test_glft_external_primary_and_pending(tmp_path, monkeypatch):
+    B = _bank(tmp_path)
+    monkeypatch.setattr(eb, "load_bank", lambda d, bank="auto": B)
+    sc = _scores(tmp_path, B)
+    rep = eh.run(tmp_path, sc, n_boot=100, ext={"glft": tmp_path / "missing.parquet"})
+    d = rep["notes"]["decision"]["hj_dreams_glft_w05_mlock50"]
+    assert d["board"] == "pending" and rep["notes"]["ext"]["glft"]["missing"]
+    assert "pending" in eh.markdown(rep)
+    # GLACIER-ft (by metric key) puts m1's truth first; m2 uncovered -> DreaMS only there
+    rows = [{"molecule_id": "m1", "mkey": B.key[s], "score": (5.0 if i == 2 else -float(i))}
+            for i, s in enumerate(B.lists["m1"])]
+    pd.DataFrame(rows).to_parquet(tmp_path / "glft.parquet", index=False)
+    rep = eh.run(tmp_path, sc, n_boot=100, ext={"glft": tmp_path / "glft.parquet"})
+    assert rep["notes"]["glft_active_lists"] == 1 and rep["notes"]["ext"]["glft"]["molecules"] == 1
+    a = rep["arms"]
+    assert a["hj_dreams_glft"]["all"]["gained"] == 1          # W 1 / 1: the truth at base 3 first in both -> rank 1
+    assert a["hj_dreams_glft_w05"]["all"]["r1_changed"] == 0  # W 0.5 / 0.5 is not enough to pass a leader ranked 2nd
+    assert rep["notes"]["decision"]["hj_dreams_glft_w05_mlock50"]["board"] in (True, False)
