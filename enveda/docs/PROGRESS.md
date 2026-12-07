@@ -664,3 +664,8 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Arms built and tested, not pushed: dist/kaggle/dreams/casmi26-0527-{swap,nlc-swap,swap-fix}-dreams.ipynb.
   - Slot-5 plan: casmi26-0527-swap-dreams (clean attribution against slot 1), pushed only if the bank rule passes. The 01:10 bank check-in (trig_016zboxib5hJSZWjQxsS5tKR) now carries the exact judge and push commands.
   - Note: W12's "free variant needs no extra GPU run" holds only for the bank evaluation. On the board each variant is its own notebook version and needs its own commit run.
+- 18:00 UTC DreaMS lever expanded before any bank data.
+  - W2's pool table shows "GLACIER-ft + DreaMS, free" at B3 +0.040, rank 1 +113 / -64, the strongest fusion measured.
+  - It is pre-registered as bank primary 4: DreaMS W 0.5 + GLACIER-ft W 0.5, mlock q 0.5, falling back to DreaMS-only where GLACIER-ft has no score. Its free version is reported too.
+  - W1 delivers GLACIER-ft bank scores for the fork's list members (data/processed/glft/) on bank landing.
+  - W12 re-tasked: a compliant reproduction plan for DreaMS-GINE in our own account (finals eligibility), a full-train notebook (built, not pushed), and judging on bank v1 against the fold ensemble. GPU after the 12-12 reset unless the budget allows earlier.
