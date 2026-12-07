@@ -108,21 +108,24 @@ int main(int argc, char** argv) {
     double tCopy = t0;
     // reports of the last copied slice are scheduled on the host while the next slice runs on the GPU
     auto process = [&]() {
+        std::vector<int> reset;   // chains whose reported set did not schedule: let them report at this cost again
         i64 prop = 0, swaps = 0, ups = 0, rbAcc = 0, rbPh2 = 0, rbCalls = 0, runs = 0, err = 0, rbW1 = 0, rbG2 = 0, tryRem = 0, dC = 0, dH = 0, dA = 0;
         for (int i = 0; i < n; i++) { Chain& C = R[i]; dC += C.dCalls; dH += C.dHit; dA += C.dAcc; prop += C.prop; swaps += C.swaps; ups += C.ups; rbAcc += C.rbAcc; rbPh2 += C.rbPh2; rbCalls += C.rbCalls; runs += C.runs; err += C.err != 0; rbW1 += C.rbW1; rbG2 += C.rbG2; tryRem += C.tryRem;
             if (C.repSeq != lastSeq[i]) { lastSeq[i] = C.repSeq; int k = pz[map[i]];
                 if (C.repCost < bestLen[k]) {
                     std::vector<u64> set(C.rep, C.rep + C.repN); std::sort(set.begin(), set.end());
                     u64 h = 1469598103934665603ULL; for (u64 v : set) h = (h ^ v) * 1099511628211ULL;
-                    if (failed.count({k, h})) { regFail++; continue; }
+                    if (failed.count({k, h})) { regFail++; reset.push_back(i); continue; }
                     std::vector<std::array<int, 4>> out; double ts = wall(); schedCalls++;
                     bool ok = schedSet(P[k], set, out, seed + i * 31 + C.repSeq) && (int)out.size() < bestLen[k] && referee(P[k], out);
                     schedT += wall() - ts;
                     if (ok) { bestLen[k] = out.size(); bestProg[k] = out; events++;
                         fprintf(stderr, "EVENT %s %zu -> %d t %.1f chain %d prop %lld run %lld\n", P[k].id.c_str(), P[k].prog.size(), bestLen[k], tCopy - t0, i, (long long)C.prop, (long long)C.runs);
                         std::cout << "R " << P[k].id << " " << P[k].prog.size() << " " << out.size() << "\n"; for (auto& x : out) std::cout << (char)x[0] << " " << x[1] << " " << x[2] << " " << x[3] << "\n"; std::cout.flush();
-                    } else { regFail++; failed.insert({k, h}); }
+                    } else { regFail++; failed.insert({k, h}); reset.push_back(i); }
                 } } }
+        for (int i : reset) { int v = bestLen[pz[map[i]]];
+            if (emu) HV[i].best = v; else CK(cuMemcpyHtoD(dch + (size_t)i * sizeof(Chain) + offsetof(Chain, best), &v, sizeof(int))); }
         fprintf(stderr, "STAT t %.1f slice %d prop %lld prop/s %.0f swaps %lld ups %lld rb %lld/%lld/%lld(%lld,%lld) tryRem/prop %.2f deep %lld/%lld/%lld runs %lld err %lld events %d regfail %d sched %d %.1fs\n", tCopy - t0, it, (long long)prop,
                 (prop - propPrev) / std::max(1e-9, tCopy - tPrev), (long long)swaps, (long long)ups, (long long)rbCalls, (long long)rbPh2, (long long)rbAcc, (long long)rbW1, (long long)rbG2, (double)tryRem / std::max<i64>(1, prop), (long long)dC, (long long)dH, (long long)dA, (long long)runs, (long long)err, events, regFail, schedCalls, schedT);
         propPrev = prop; tPrev = tCopy;

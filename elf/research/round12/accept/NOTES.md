@@ -46,3 +46,12 @@ Status at handback (7 Dec ~14:50): INCOMPLETE, no verdict. Only the stock seed-1
 - Stock --stat on that 3 s run: the walk's excess (cost - best) is mostly 4-8 in the first quarter, 2-3 in the second, 1-2 in the
   last two; it is never at best in the last quarter (consistent with "freezes at +1/+2").
 - Next: `queue.sh` (lines "NAME SEED TIME INDIR flags" in queue.txt) for the seed-1 screen, then `summ.py ctl/*`, `statsumm.py ctl/stock 1`.
+
+### Seed-1 screen (20 Nov control, 12 x 60 CPU-s, total instructions recovered; stock s1 = 72 here, 76/70 in round 10)
+| variant | flags | s1 | vs 72 |
+|---|---|---|---|
+| ccap2 | --ccap 2 | 46 | 0.64 |
+| ccap4 | --ccap 4 | 66 | 0.92 |
+| ccap8 | --ccap 8 | 60 | 0.83 |
+- ccap 2: the walk sits at the cap (+2) 78-86% of proposals; best-level share 1.4-4.9% (stock 0.9-5.4%). Capping the
+  height cuts decorrelation without adding best-level time.

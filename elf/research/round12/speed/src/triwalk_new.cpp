@@ -117,6 +117,8 @@ struct Engine {
     inline void bump(int x) { chg[x] = ++clk; }
     ll stProp = 0, stU = 0, stSwap = 0, stUp = 0, stClos = 0, stClos2 = 0, stDown = 0, stReb = 0, stSched = 0, stSchedFail = 0;
 
+    ~Engine() { free(s1k); }   // s1k is aligned_alloc'ed in the constructor
+    Engine(const Engine&) = delete; Engine& operator=(const Engine&) = delete;
     Engine(const Puzzle& p) : P(p), L(p.L) {
         memset(hk, 0, sizeof hk); memset(alive, 0, sizeof alive); memset(isS, 0, sizeof isS); memset(isT, 0, sizeof isT);
         for (int i = MV - 1; i >= 0; i--) freeS.push_back(i);

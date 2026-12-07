@@ -10,7 +10,11 @@ assert s.count(CLK) == 1, "clock line not found exactly once"
 s = s.replace(CLK, "#ifdef VIRT\nstatic long long VCLK = 0; static inline double now() { return (VCLK++) * 1e-4; }\n#else\n" + CLK + "\n#endif")
 A = "        double dt = now() - t0;\n"
 assert s.count(A) == 1
-s = s.replace(A, A + "        { vector<u64> cs = E->curSet(); sort(cs.begin(), cs.end()); u64 h = 1469598103934665603ULL; for (u64 v : cs) h = (h ^ v) * 1099511628211ULL;\n"
+if "vector<unique_ptr<Engine>> E;" in s:   # tw_rex: every replica's rng state, final set hash and cost
+    s = s.replace(A, A + "        for (auto& e : E) { vector<u64> cs = e->curSet(); sort(cs.begin(), cs.end()); u64 h = 1469598103934665603ULL; for (u64 v : cs) h = (h ^ v) * 1099511628211ULL;\n"
+                  "          cerr << \"EQ \" << e->rng.s << \" \" << h << \" \" << e->cost() << \"\\n\"; }\n")
+else:
+    s = s.replace(A, A + "        { vector<u64> cs = E->curSet(); sort(cs.begin(), cs.end()); u64 h = 1469598103934665603ULL; for (u64 v : cs) h = (h ^ v) * 1099511628211ULL;\n"
               "          u64 hb = 7; for (u64 v : E->bestSet) hb = (hb ^ v) * 1099511628211ULL; cerr << \"EQ \" << rng.s << \" \" << h << \" \" << E->cost() << \" \" << hb << \"\\n\"; }\n")
 # CPU time inside rebuildMove (production gives it rbFrac = 85% of the wall time), appended to the file named by $SECTF
 R = "double tb0 = now(); rebuildMove(); rbTime += now() - tb0;"

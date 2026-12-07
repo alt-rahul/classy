@@ -213,7 +213,7 @@ def main():
     pk, M, new, err, wall = run(p, steps, lt, args)
     if not a.quiet:
         for ln in err.strip().split('\n'):
-            if 'NEW BEST' in ln or ln.startswith('round') or 'done' in ln or ln.startswith('[') or ln.startswith('walk'):
+            if 'NEW BEST' in ln or ln.startswith('round') or 'done' in ln or ln.startswith('[') or ln.startswith('walk') or ln.startswith('xwalk'):
                 print('  ' + ln.strip())
     print('%s: land48 peak %d with %d values (cap %d), %.0f s' % (p.id, pk, M, lt, wall))
     if a.save_best:

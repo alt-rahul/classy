@@ -1,1 +1,97 @@
 scored_0470: input 239 steps (239 distinct values), store 240, cap 239, input peak 49
+  round 0 t=0.0: M=239 peak=49 over=4 npeak=4
+  NEW BEST t=30.1 super: peak 49 over 4 npeak 4 M 239 (Lt 239) shared-with-input 239
+  round 0 done: best peak 49 over 4 np 4 M 239 shared 239 | it 7487488 rec 455563/2927380 comp 899393/17641/3863
+  round 1 t=30.1: M=239 peak=49 over=4 npeak=4
+  round 1 done: best peak 49 over 4 np 4 M 239 shared 239 | it 14824448 rec 907561/5814456 comp 1781974/33395/7133
+  round 2 t=60.1: M=239 peak=49 over=4 npeak=4
+  round 2 done: best peak 49 over 4 np 4 M 239 shared 239 | it 22385664 rec 1368150/8800725 comp 2690366/46576/7337
+  round 3 t=90.2: M=239 peak=49 over=4 npeak=4
+  round 3 done: best peak 49 over 4 np 4 M 239 shared 239 | it 29805568 rec 1788928/11705036 comp 3582204/58509/8853
+  round 4 t=120.3: M=239 peak=49 over=4 npeak=4
+  round 4 done: best peak 49 over 4 np 4 M 239 shared 239 | it 36986880 rec 2248223/14520613 comp 4443703/71962/12536
+  round 5 t=150.3: M=239 peak=49 over=4 npeak=4
+  round 5 done: best peak 49 over 4 np 4 M 239 shared 239 | it 44282880 rec 2653013/17391421 comp 5319069/81560/15522
+  round 6 t=180.4: M=239 peak=49 over=4 npeak=4
+  NEW BEST t=210.5 super: peak 49 over 4 npeak 4 M 239 (Lt 239) shared-with-input 239
+  round 6 done: best peak 49 over 4 np 4 M 239 shared 239 | it 51637248 rec 3116696/20275859 comp 6202044/94468/17728
+  round 7 t=210.5: M=239 peak=49 over=4 npeak=4
+  round 7 done: best peak 49 over 4 np 4 M 239 shared 239 | it 59472896 rec 3598648/23336046 comp 7141989/110556/20425
+  round 8 t=240.5: M=239 peak=49 over=4 npeak=4
+  round 8 done: best peak 49 over 4 np 4 M 239 shared 239 | it 66884608 rec 4065645/26242563 comp 8031020/125549/23481
+  round 9 t=270.6: M=239 peak=49 over=4 npeak=4
+  round 9 done: best peak 49 over 4 np 4 M 239 shared 239 | it 74300416 rec 4528111/29146902 comp 8920709/136136/24524
+  round 10 t=300.6: M=239 peak=49 over=4 npeak=4
+  round 10 done: best peak 49 over 4 np 4 M 239 shared 239 | it 81708032 rec 4986271/32049771 comp 9808884/154232/28122
+  round 11 t=330.7: M=239 peak=49 over=4 npeak=4
+  round 11 done: best peak 49 over 4 np 4 M 239 shared 239 | it 89590784 rec 5431247/35128386 comp 10755017/166192/31243
+  round 12 t=360.7: M=239 peak=49 over=4 npeak=4
+  round 12 done: best peak 49 over 4 np 4 M 239 shared 239 | it 97518592 rec 5875564/38241567 comp 11706369/177271/34676
+  round 13 t=390.8: M=239 peak=49 over=4 npeak=4
+  round 13 done: best peak 49 over 4 np 4 M 239 shared 239 | it 105136128 rec 6327440/41228478 comp 12621215/191666/39896
+  round 14 t=420.8: M=239 peak=49 over=4 npeak=4
+  round 14 done: best peak 49 over 4 np 4 M 239 shared 239 | it 113014784 rec 6778571/44327136 comp 13567239/200706/41551
+  round 15 t=450.9: M=239 peak=49 over=4 npeak=4
+  NEW BEST t=480.9 super: peak 49 over 4 npeak 4 M 239 (Lt 239) shared-with-input 239
+  round 15 done: best peak 49 over 4 np 4 M 239 shared 239 | it 120470528 rec 7239674/47250852 comp 14461920/217493/45947
+  round 16 t=480.9: M=239 peak=49 over=4 npeak=4
+  round 16 done: best peak 49 over 4 np 4 M 239 shared 239 | it 128202752 rec 7731040/50279722 comp 15390210/234273/49371
+  round 17 t=511.0: M=239 peak=49 over=4 npeak=4
+  NEW BEST t=541.0 super: peak 49 over 4 npeak 4 M 239 (Lt 239) shared-with-input 239
+  round 17 done: best peak 49 over 4 np 4 M 239 shared 239 | it 136015872 rec 8220140/53331066 comp 16325762/248219/51063
+  round 18 t=541.0: M=239 peak=49 over=4 npeak=4
+  round 18 done: best peak 49 over 4 np 4 M 239 shared 239 | it 144008192 rec 8682116/56441934 comp 17285215/257749/53769
+  round 19 t=571.0: M=239 peak=49 over=4 npeak=4
+  round 19 done: best peak 49 over 4 np 4 M 239 shared 239 | it 151779328 rec 9184479/59491681 comp 18216930/277178/58052
+  round 20 t=601.1: M=239 peak=49 over=4 npeak=4
+  round 20 done: best peak 49 over 4 np 4 M 239 shared 239 | it 159732736 rec 9656615/62603229 comp 19171871/289379/61191
+  round 21 t=631.1: M=239 peak=49 over=4 npeak=4
+  round 21 done: best peak 49 over 4 np 4 M 239 shared 239 | it 167172096 rec 10117284/65520720 comp 20065894/306036/65268
+  round 22 t=661.2: M=239 peak=49 over=4 npeak=4
+  NEW BEST t=691.2 super: peak 49 over 4 npeak 4 M 239 (Lt 239) shared-with-input 239
+  round 22 done: best peak 49 over 4 np 4 M 239 shared 239 | it 174728192 rec 10575372/68477320 comp 20971777/319938/66899
+  round 23 t=691.2: M=239 peak=49 over=4 npeak=4
+  NEW BEST t=721.3 super: peak 49 over 4 npeak 4 M 239 (Lt 239) shared-with-input 239
+  round 23 done: best peak 49 over 4 np 4 M 239 shared 239 | it 182885376 rec 11058526/71691961 comp 21950990/332823/67961
+  round 24 t=721.3: M=239 peak=49 over=4 npeak=4
+  round 24 done: best peak 49 over 4 np 4 M 239 shared 239 | it 190206976 rec 11526136/74582003 comp 22829152/353427/71165
+  round 25 t=751.4: M=239 peak=49 over=4 npeak=4
+  round 25 done: best peak 49 over 4 np 4 M 239 shared 239 | it 198034432 rec 11983822/77649342 comp 23768112/367549/74387
+  round 26 t=781.4: M=239 peak=49 over=4 npeak=4
+  round 26 done: best peak 49 over 4 np 4 M 239 shared 239 | it 205548544 rec 12428121/80579580 comp 24670095/377075/77329
+  round 27 t=811.5: M=239 peak=49 over=4 npeak=4
+  NEW BEST t=841.5 super: peak 49 over 4 npeak 4 M 239 (Lt 239) shared-with-input 239
+  round 27 done: best peak 49 over 4 np 4 M 239 shared 239 | it 213451776 rec 12897399/83678163 comp 25619217/390109/79084
+  round 28 t=841.5: M=239 peak=49 over=4 npeak=4
+  round 28 done: best peak 49 over 4 np 4 M 239 shared 239 | it 221498368 rec 13374574/86816690 comp 26585343/401815/81721
+  round 29 t=871.6: M=239 peak=49 over=4 npeak=4
+  round 29 done: best peak 49 over 4 np 4 M 239 shared 239 | it 229710848 rec 13857002/90036445 comp 27570865/411685/83142
+  round 30 t=901.6: M=239 peak=49 over=4 npeak=4
+  round 30 done: best peak 49 over 4 np 4 M 239 shared 239 | it 237628416 rec 14328304/93144368 comp 28521986/422493/86393
+  round 31 t=931.7: M=239 peak=49 over=4 npeak=4
+  round 31 done: best peak 49 over 4 np 4 M 239 shared 239 | it 245500928 rec 14825755/96232257 comp 29466983/435842/88637
+  round 32 t=961.7: M=239 peak=49 over=4 npeak=4
+  NEW BEST t=991.8 super: peak 49 over 4 npeak 4 M 239 (Lt 239) shared-with-input 239
+  round 32 done: best peak 49 over 4 np 4 M 239 shared 239 | it 253715456 rec 15341539/99462742 comp 30452128/449527/91516
+  round 33 t=991.8: M=239 peak=49 over=4 npeak=4
+  round 33 done: best peak 49 over 4 np 4 M 239 shared 239 | it 261547008 rec 15795258/102541517 comp 31390480/462513/94627
+  round 34 t=1021.8: M=239 peak=49 over=4 npeak=4
+  round 34 done: best peak 49 over 4 np 4 M 239 shared 239 | it 269795328 rec 16307248/105791080 comp 32381380/477150/98884
+  round 35 t=1051.9: M=239 peak=49 over=4 npeak=4
+  round 35 done: best peak 49 over 4 np 4 M 239 shared 239 | it 278075392 rec 16782511/109060290 comp 33375655/493726/102756
+  round 36 t=1081.9: M=239 peak=49 over=4 npeak=4
+  NEW BEST t=1111.9 super: peak 49 over 4 npeak 4 M 239 (Lt 239) shared-with-input 239
+  round 36 done: best peak 49 over 4 np 4 M 239 shared 239 | it 286116864 rec 17231042/112194429 comp 34339565/504929/104331
+  round 37 t=1111.9: M=239 peak=49 over=4 npeak=4
+  round 37 done: best peak 49 over 4 np 4 M 239 shared 239 | it 293806080 rec 17687735/115198869 comp 35263792/519584/106440
+  round 38 t=1142.0: M=239 peak=49 over=4 npeak=4
+  round 38 done: best peak 49 over 4 np 4 M 239 shared 239 | it 301468672 rec 18138501/118197758 comp 36182931/533183/108663
+  round 39 t=1172.1: M=239 peak=49 over=4 npeak=4
+  round 39 done: best peak 49 over 4 np 4 M 239 shared 239 | it 308702208 rec 18570974/121032980 comp 37050762/545154/111020
+scored_0470: land48 peak 49 with 239 values (cap 239), 1962 s
+  check: peak by allocation 49
+
+real	32m42.032s
+user	19m58.712s
+sys	0m1.425s
+exit 1

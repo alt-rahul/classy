@@ -1,0 +1,443 @@
+--- src/triwalk_ref.cpp	2026-12-07 14:39:35.367442112 +0000
++++ src/triwalk_new.cpp	2026-12-07 16:04:56.612172803 +0000
+@@ -1,5 +1,6 @@
+ // Modified by us (2026-12-07): the deep step's std::sort is replaced by an equivalent LSD radix sort (radixSort); outputs are identical.
+ // Modified by us (2026-12-07): hot-path speed-ups, outputs identical: sparse reset of the bits_ bloom filter, one hash per S1 put, reused scratch buffers, flat users lists in annealOrder (ideas from johntaylorai's triwalk2.cpp, CC0); ours: tryRemove decides the outcome order-free from kids lists and partner pairs (original order rerun on success), division-free divisibility tests, resizable prefetched S1 table, packed and prefetched pair table, monotone lower_bound in the deep step.
++// Modified by us (2026-12-07, round 12): about 1.5x faster again, outputs identical (same rng stream, same accepted states): cached failure certificates (traps) answer most failing tryRemove calls, kept valid by per-slot change clocks (trapFails, checked against the full test under -DCHECKFAST); S1(K) build with branch-free rows, an 8-slot-per-cache-line membership table and whole-array clears on big builds; the deep step sorts only the values <= X (plus the 4 smallest above X) with an 8-bit LSD radix sort (radixSortN, replaces radixSort); the K-inverse candidates (invDK) come from a vectorised kernel (AVX-512 or AVX2 by compile target, scalar otherwise) in the original order.
+ // triwalk: annealing over VALUE SETS instead of programs.
+ // A state is only the set V of values a program computes. a+b=c and a*b=c inside V are "triples": any two members give the third
+ // (c=a+b, a=c-b, b=c-a; c=a*b, a=c/b, b=c/a), so V is a valid program iff the triple closure of the starting values is V.
+@@ -8,6 +9,7 @@
+ // is no longer needed. Candidates w are kept incrementally in a pair table (counts of every y+z, |y-z|, y*z, y/z over V).
+ // Input: our P-block text format (src/pfmt.py); output: R blocks for strictly shorter, register-feasible programs.
+ #include <bits/stdc++.h>
++#include <immintrin.h>
+ using namespace std;
+ typedef unsigned long long u64; typedef long long ll;
+ static bool CPU_CLOCK = false;
+@@ -23,17 +25,17 @@
+     return true;
+ }
+ static const int MV = 512, MT = 1 << 14, HC = 4096;
+-// LSD radix sort of u64 (11-bit digits, only as many passes as the largest value needs); same result as std::sort
+-static void radixSort(vector<u64>& v) {
+-    size_t n = v.size(); if (n < 64) { sort(v.begin(), v.end()); return; }
+-    static vector<u64> tmp; tmp.resize(n); u64 orv = 0; for (u64 x : v) orv |= x;
+-    int bits = 64 - __builtin_clzll(orv | 1); u64* src = v.data(); u64* dst = tmp.data(); int passes = 0;
+-    for (int sh = 0; sh < bits; sh += 11) { uint32_t cnt[2048] = {0};
+-        for (size_t i = 0; i < n; i++) cnt[(src[i] >> sh) & 2047]++;
+-        uint32_t sum = 0; for (int d = 0; d < 2048; d++) { uint32_t c = cnt[d]; cnt[d] = sum; sum += c; }
+-        for (size_t i = 0; i < n; i++) dst[cnt[(src[i] >> sh) & 2047]++] = src[i];
++static void radixSortN(u64* v, size_t n) {   // LSD radix sort of a raw array, 8-bit digits, all counts in one pass; same result as std::sort
++    if (n < 64) { sort(v, v + n); return; }
++    static vector<u64> tmp; if (tmp.size() < n) tmp.resize(n); u64 orv = 0; for (size_t i = 0; i < n; i++) orv |= v[i];
++    int np = (64 - __builtin_clzll(orv | 1) + 7) / 8; static uint32_t cnt[8][256]; memset(cnt, 0, sizeof(uint32_t) * 256 * np);
++    for (size_t i = 0; i < n; i++) { u64 x = v[i]; for (int p = 0; p < np; p++) cnt[p][(x >> (8 * p)) & 255]++; }
++    u64* src = v; u64* dst = tmp.data(); int passes = 0;
++    for (int p = 0; p < np; p++) { uint32_t* c = cnt[p]; bool one = false; for (int d = 0; d < 256; d++) if (c[d] == n) { one = true; break; } if (one) continue;   // constant digit
++        uint32_t sum = 0; for (int d = 0; d < 256; d++) { uint32_t t = c[d]; c[d] = sum; sum += t; }
++        int sh = 8 * p; for (size_t i = 0; i < n; i++) { u64 x = src[i]; dst[c[(x >> sh) & 255]++] = x; }
+         swap(src, dst); passes++; }
+-    if (passes & 1) memcpy(v.data(), tmp.data(), n * sizeof(u64));
++    if (passes & 1) memcpy(v, tmp.data(), n * sizeof(u64));
+ }
+ static inline u64 hsh(u64 v) { return v * 0x9E3779B97F4A7C15ULL; }
+ // exact divisibility without a hardware divide (Granlund-Montgomery): d = 2^k * o, o odd, inv = o^-1 mod 2^64, lim = (2^64-1)/o;
+@@ -43,6 +45,32 @@
+ static inline bool dvd(u64 n, const Dv& v, u64& q) { if (n & v.kmask) return false; u64 t = (n >> v.k) * v.inv; if (t > v.lim) return false; q = t; return true; }
+ static inline bool mulLE(u64 x, u64 a, u64 L) { return (unsigned __int128)x * a <= L; }   // x <= L / a for a >= 1
+ 
++struct U64Buf {   // fixed-capacity u64 list (s1): no capacity checks on push
++    u64* p = nullptr; size_t n = 0;
++    explicit U64Buf(size_t cap) { p = (u64*)malloc(cap * sizeof(u64)); }
++    ~U64Buf() { free(p); }
++    U64Buf(const U64Buf&) = delete; U64Buf& operator=(const U64Buf&) = delete;
++    size_t size() const { return n; } bool empty() const { return !n; } void clear() { n = 0; }
++    u64* begin() const { return p; } u64* end() const { return p + n; } u64& operator[](size_t i) const { return p[i]; }
++};
++// mask of the 8 slots of a 64-byte bucket equal to v
++static inline unsigned eq8(const u64* q, u64 v) {
++#if defined(__AVX512F__)
++    return _mm512_cmpeq_epu64_mask(_mm512_load_si512((const void*)q), _mm512_set1_epi64((long long)v));
++#elif defined(__AVX2__)
++    __m256i vv = _mm256_set1_epi64x((long long)v);
++    unsigned a = _mm256_movemask_pd(_mm256_castsi256_pd(_mm256_cmpeq_epi64(_mm256_load_si256((const __m256i*)q), vv)));
++    unsigned b = _mm256_movemask_pd(_mm256_castsi256_pd(_mm256_cmpeq_epi64(_mm256_load_si256((const __m256i*)(q + 4)), vv)));
++    return a | b << 4;
++#elif defined(__SSE4_1__)
++    __m128i vv = _mm_set1_epi64x((long long)v); unsigned m = 0;
++    for (int i = 0; i < 4; i++) m |= (unsigned)_mm_movemask_pd(_mm_castsi128_pd(_mm_cmpeq_epi64(_mm_load_si128((const __m128i*)(q + 2 * i)), vv))) << (2 * i);
++    return m;
++#else
++    unsigned m = 0; for (int i = 0; i < 8; i++) m |= (unsigned)(q[i] == v) << i; return m;
++#endif
++}
++
+ struct PairTable {   // value -> number of relations with pairs of V; candidates = values with count >= 2
+     struct Ent { u64 key; int cnt, pos; };   // one 16-byte slot instead of three parallel arrays (same probing)
+     int bits = 0; u64 mask = 0; vector<Ent> tab; size_t used = 0; vector<u64> cand;
+@@ -83,6 +111,10 @@
+     vector<int> inc[MV]; int deg[MV], crit[MV]; PairTable pt;
+     vector<int> zeroed;   // values worth testing for removal after a move
+     int sup[MV];          // acyclic choice of one deriving triple per value (-1 for starts and 1)
++    // failure certificates of tryRemove (see trapFails): chg[x] = clock of the last event that can make x derivable in a new way
++    // (a triple added to x, x born / died, x's support set to none); trapB[u] = cached trap of u, valid as of clock trapT[u]
++    u64 clk = 1, chg[MV], trapT[MV], trapB[MV][8]; int nGone = 0, propS = -1;
++    inline void bump(int x) { chg[x] = ++clk; }
+     ll stProp = 0, stU = 0, stSwap = 0, stUp = 0, stClos = 0, stClos2 = 0, stDown = 0, stReb = 0, stSched = 0, stSchedFail = 0;
+ 
+     Engine(const Puzzle& p) : P(p), L(p.L) {
+@@ -91,8 +123,8 @@
+         for (int i = 0; i < MV; i++) { kc[i] = 0; for (int j = 0; j < 4; j++) { incPA[i][j] = SENTP; kidsA[i][j] = SENT; } }   // sentinels: branch-free blocks of 4 below
+         for (int i = MT - 1; i >= 0; i--) freeT.push_back(i);
+         memset(deg, 0, sizeof deg); memset(crit, 0, sizeof crit);
+-        memset(sup, 255, sizeof sup); memset(smask, 0, sizeof smask); memset(lost, 0, sizeof lost); lost[SENT] = true;
+-        bits_.assign((1ULL << BB) >> 6, 0); bitsBlk.assign((1ULL << BB) >> 12, 0); s1k.assign(1 << SBX, 0); s1Blk.assign((1 << SBX) >> 6, 0);
++        memset(chg, 0, sizeof chg); memset(trapT, 0, sizeof trapT); memset(sup, 255, sizeof sup); memset(smask, 0, sizeof smask); memset(lost, 0, sizeof lost); lost[SENT] = true;
++        bits_.assign((1ULL << BB) >> 6, 0); bitsBlk.assign((1ULL << BB) >> 12, 0); s1k = (u64*)aligned_alloc(64, sizeof(u64) << SBX); memset(s1k, 0, sizeof(u64) << SBX);
+     }
+     inline int tbits(int t, int y) const { return (ta[t] == y) | (tb[t] == y) << 1 | (tc[t] == y) << 2; }
+     inline void kidsOp(int t, int y, bool add) {   // y is (add) / is no longer (remove) a kid of every other distinct member of t
+@@ -107,7 +139,7 @@
+     }
+     inline void setSup(int y, int t) {
+         int o = sup[y]; if (o >= 0) { int bt = smask[o] & tbits(o, y); if (bt) { smask[o] &= ~bt; kidsOp(o, y, false); } }
+-        sup[y] = t; if (t >= 0) { int bt = tbits(t, y); if (bt && !(smask[t] & bt)) { smask[t] |= bt; kidsOp(t, y, true); } }
++        sup[y] = t; if (t < 0) bump(y); if (t >= 0) { int bt = tbits(t, y); if (bt && !(smask[t] & bt)) { smask[t] |= bt; kidsOp(t, y, true); } }
+     }
+     inline uint32_t pqOf(int t, int x) const {
+         int a = ta[t], b = tb[t], c = tc[t];
+@@ -135,7 +167,7 @@
+         int t = freeT.back(); freeT.pop_back(); tHigh = max(tHigh, t + 1); nTri++;
+         int D[3], nd = 0; if (a == b) D[nd++] = c; else { D[0] = a; D[1] = b; D[2] = c; nd = 3; }
+         for (int i = 0; i < nd; i++) if (!fre(D[i]) && deg[D[i]] == 1) critAdd(sole(D[i]), D[i], -1);
+-        ta[t] = a; tb[t] = b; tc[t] = c; tt[t] = type; tx[t] = a ^ b ^ c;
++        ta[t] = a; tb[t] = b; tc[t] = c; tt[t] = type; tx[t] = a ^ b ^ c; bump(a); bump(b); bump(c);
+         smask[t] = (sup[a] == t) | (sup[b] == t) << 1 | (sup[c] == t) << 2; if (smask[t]) supKids(t, smask[t], true);
+         tpa[t] = inc[a].size(); pushP(a, tpa[t], pqOf(t, a)); inc[a].push_back(t);
+         if (b != a) { tpb[t] = inc[b].size(); pushP(b, tpb[t], pqOf(t, b)); inc[b].push_back(t); }
+@@ -175,7 +207,7 @@
+     }
+     // put value into V (slot, hash, triples); pair table not touched
+     int addLight(u64 w) {   // uses rel[] from enumerate(w)
+-        int s = freeS.back(); freeS.pop_back(); val[s] = w; alive[s] = true; apos[s] = nal; al[nal] = s; av[nal] = w; avd[nal] = mkDv(w); nal++; hput(w, s); deg[s] = 0; crit[s] = 0; inc[s].clear();
++        int s = freeS.back(); freeS.pop_back(); val[s] = w; alive[s] = true; apos[s] = nal; al[nal] = s; av[nal] = w; avd[nal] = mkDv(w); nal++; hput(w, s); deg[s] = 0; crit[s] = 0; inc[s].clear(); bump(s);
+         if (w == 1) one = s;
+         for (int i = 0; i < nrel; i++) { auto& r = rel[i];
+             switch (r.k) { case 0: addTri(r.y, s, r.z, 0); break; case 1: addTri(r.y, r.z, s, 0); break; case 2: addTri(r.y, s, r.z, 1); break;
+@@ -185,7 +217,7 @@
+     void delLight(int s) {
+         while (!inc[s].empty()) delTri(inc[s].back());
+         hdel(val[s]); int p = apos[s]; nal--; if (p != nal) { al[p] = al[nal]; av[p] = av[nal]; avd[p] = avd[nal]; apos[al[p]] = p; }
+-        alive[s] = false; freeS.push_back(s); if (s == one) one = -1;
++        alive[s] = false; bump(s); freeS.push_back(s); if (s == one) one = -1;
+     }
+     u64 pairV[4 * MV + 4];
+     template <bool ADD> inline void pairs(u64 w) {   // all relations of w with the current V (w itself must be in V)
+@@ -249,9 +281,59 @@
+         return (a == x || !lost[a]) && (b == x || !lost[b]) && (c == x || !lost[c]);
+     }
+     int freeX = -1;
++    // A trap of u is a non-empty set S of values (none of them a start, 1 without support, freeX or gone) such that every deriving
++    // pair of every member of S meets S, u, a gone value or SENT. Then no member of S can be re-derived without u, so u cannot be
++    // removed: along the (acyclic) supports a member outside the lost set would lead back to a member without support. The
++    // property depends only on the triples, so a cached trap stays valid until a triple is added to a member, a member dies or
++    // loses its support, or freeX / a gone value is a member; such members are re-checked (all members if some became
++    // available), the trap is closed again from there, and whatever stays lost is the new trap. An empty result means no
++    // certificate: the full test below runs. The answer is always the same as the full test's (checked under -DCHECKFAST).
++    int TL[MV + 8], CL[MV + 8];
++    inline bool pairFree(int x) const {   // has x a deriving pair with both partners not lost?
++        int bad = 1; for (int j = 0; j < 4; j++) { uint32_t pq = incPA[x][j]; bad &= lost[pq & 0xffff] | lost[pq >> 16]; }
++        if (bad) for (int j = 0, n = (int)inc[x].size() - 4; j < n; j++) { uint32_t pq = incPV[x][j]; bad &= lost[pq & 0xffff] | lost[pq >> 16]; }
++        return !bad;
++    }
++    bool trapFails(int u) {
++        u64 T = trapT[u]; if (!T) return false;
++        int n = 0, nc = 0; bool full = false; lost[u] = true;
++        for (int w = 0; w < 8; w++) for (u64 m = trapB[u][w]; m; m &= m - 1) { int x = w * 64 + __builtin_ctzll(m);
++            if (lost[x]) continue;                           // gone
++            if (x == freeX) { full = true; continue; }
++            if (chg[x] > T) { if (!alive[x]) continue; if (sup[x] < 0) { full = true; continue; } CL[nc++] = x; }
++            lost[x] = true; TL[n++] = x; }
++        if (propS >= 0 && !lost[propS]) { lost[propS] = true; TL[n++] = propS; CL[nc++] = propS; }
++        if (full) { nc = n; memcpy(CL, TL, n * sizeof(int)); }
++        int got = 0, nq = 0;
++        for (int i = 0; i < nc; i++) { int x = CL[i]; if (!lost[x] || !pairFree(x)) continue;
++            lost[x] = false; got++; Q1[nq++] = x;
++            while (nq) { int v = Q1[--nq];
++                for (int t : inc[v]) { int a = ta[t], b = tb[t], c = tc[t];
++                    for (int y : {a, b, c}) if (y != v && y != u && lost[y] && !gone[y] && partnersOK(t, y)) { lost[y] = false; got++; Q1[nq++] = y; } } } }
++        bool cert = got < n;
++        if (cert && !nGone) { u64* B = trapB[u]; memset(B, 0, 8 * sizeof(u64)); for (int i = 0; i < n; i++) { int x = TL[i]; if (lost[x]) B[x >> 6] |= 1ULL << (x & 63); } trapT[u] = clk; }
++        for (int i = 0; i < n; i++) lost[TL[i]] = false;
++        lost[u] = false;
++        return cert;
++    }
++    void storeTrap(int u) {   // after a failed full test: the values still lost form a trap of u
++        u64* B = trapB[u]; memset(B, 0, 8 * sizeof(u64));
++        for (int i = 1; i < nL1; i++) { int x = L1[i]; if (lost[x]) B[x >> 6] |= 1ULL << (x & 63); }
++        trapT[u] = clk;
++    }
+     bool tryRemove(int u) {
+         stClos++;
+         stClos2++;
++#ifdef CHECKFAST
++        bool tf = trapFails(u);
++        if (tf && fullRemove(u)) { fprintf(stderr, "CHECKFAST trap mismatch\n"); abort(); }
++        if (tf) return false;
++        return fullRemove(u);
++    }
++    bool fullRemove(int u) {
++#else
++        if (trapFails(u)) return false;
++#endif
+         // the outcome does not depend on the order of the work (the re-derived set is a closure), so it is first decided with the
+         // kids lists and the partner pairs; only a success (~2% of calls) reruns the original order to get ns exactly as before
+         nL1 = 0; L1[nL1++] = u; lost[u] = true;
+@@ -268,6 +350,7 @@
+               while (nq) { int v = Q1[--nq];
+                   for (int t : inc[v]) { int a = ta[t], b = tb[t], c = tc[t];
+                       for (int y : {a, b, c}) if (y != v && y != u && lost[y] && !gone[y] && partnersOK(t, y)) { lost[y] = false; got++; Q1[nq++] = y; } } } }
++          if (got != need && !nGone) storeTrap(u);
+           for (int i = 0; i < nL1; i++) lost[L1[i]] = false;
+ #ifdef CHECKFAST
+           if ((got == need) != exactRemove(u)) { fprintf(stderr, "CHECKFAST mismatch\n"); abort(); }
+@@ -431,18 +514,22 @@
+         zeroed.clear(); return removed;
+     }
+     // ---------------------------------------------------------------- rebuild of one value with up to two new values
+-    vector<u64> bits_; vector<uint8_t> bitsBlk; vector<u64> s1; vector<u64> sorted_; double deepP = 0.2, deepTime = 0; ll stDeep = 0, stDeepHit = 0, stDeepAcc = 0, lastF[8] = {}; ll stRb = 0, stRbHit = 0, stRbAcc = 0, stRbGain = 0; double rbTime = 0;
++    vector<u64> bits_; vector<uint8_t> bitsBlk; U64Buf s1{(size_t)2 * MV * (MV + 1) + 64}; vector<u64> sorted_, hiBuf; double deepP = 0.2, deepTime = 0; ll stDeep = 0, stDeepHit = 0, stDeepAcc = 0, lastF[8] = {}; ll stRb = 0, stRbHit = 0, stRbAcc = 0, stRbGain = 0; double rbTime = 0;
+     static const int BB = 21;
+     inline bool bit(u64 v) const { u64 h = hsh(v) >> (64 - BB); return bits_[h >> 6] >> (h & 63) & 1; }
+-    // S1(K) as a set: open addressing with 2^sb slots, sb sized from nk and doubled when it gets 5/8 full (membership and the order
+-    // of s1 do not depend on the table size; the original 2^18-slot table stopped accepting after (2^18)*3/4 values, kept as S1CAP)
+-    u64 kv[MV]; int nk = 0; static const int SB = 18, SBX = 19; static const size_t S1CAP = (1u << SB) * 3 / 4; int sb = 12; vector<u64> s1k; vector<uint8_t> s1Blk;
+-    inline bool s1hasH(u64 v, u64 h) const { size_t m = ((size_t)1 << sb) - 1, i = h >> (64 - sb); while (s1k[i]) { if (s1k[i] == v) return true; i = (i + 1) & m; } return false; }
+-    inline void s1ins(u64 v, u64 h) { size_t m = ((size_t)1 << sb) - 1, i = h >> (64 - sb); while (s1k[i]) i = (i + 1) & m; s1k[i] = v; s1Blk[i >> 6] = 1; }
+-    void s1clear() { for (size_t b = 0, nb = ((size_t)1 << sb) >> 6; b < nb; b++) if (s1Blk[b]) { s1Blk[b] = 0; memset(&s1k[b << 6], 0, 64 * sizeof(u64)); } }
+-    inline bool s1putH(u64 v, u64 h) { size_t m = ((size_t)1 << sb) - 1, i = h >> (64 - sb); while (s1k[i]) { if (s1k[i] == v) return false; i = (i + 1) & m; } if (s1.size() > S1CAP) return false;
+-        if ((s1.size() + 1) * 8 > ((size_t)5 << sb) && sb < SBX) { s1clear(); sb++; for (u64 x : s1) s1ins(x, hsh(x)); s1ins(v, h); return true; }   // grow
+-        s1k[i] = v; s1Blk[i >> 6] = 1; return true; }
++    // S1(K) as a set: open addressing over 64-byte buckets of 8 slots (2^sb slots), sb sized from nk and doubled when it gets 5/8
++    // full (membership and the order of s1 do not depend on the table; the original 2^18-slot table stopped accepting after
++    // (2^18)*3/4 values, kept as S1CAP)
++    u64 kv[MV]; int nk = 0; static const int SB = 18, SBX = 19; static const size_t S1CAP = (1u << SB) * 3 / 4; int sb = 12; u64* s1k = nullptr; bool bloomAll = false;
++    inline bool s1hasH(u64 v, u64 h) const { size_t mb = ((size_t)1 << (sb - 3)) - 1, b = h >> (64 - sb + 3);
++        for (;;) { const u64* q = s1k + (b << 3); if (eq8(q, v)) return true; if (eq8(q, 0)) return false; b = (b + 1) & mb; } }
++    inline void s1ins(u64 v, u64 h) { size_t mb = ((size_t)1 << (sb - 3)) - 1, b = h >> (64 - sb + 3);
++        for (;;) { u64* q = s1k + (b << 3); unsigned e = eq8(q, 0); if (e) { q[__builtin_ctz(e)] = v; return; } b = (b + 1) & mb; } }
++    inline bool s1putNew(u64 v, u64 h) {   // insert v unless present; true if it was new
++        size_t mb = ((size_t)1 << (sb - 3)) - 1, b = h >> (64 - sb + 3);
++        for (;;) { u64* q = s1k + (b << 3); if (eq8(q, v)) return false; unsigned e = eq8(q, 0);
++            if (e) { q[__builtin_ctz(e)] = v; return true; } b = (b + 1) & mb; } }
++    void s1clear() { memset(s1k, 0, sizeof(u64) << sb); }   // the table is sized from nk, so it is never sparse
+     template <class F> static inline void inv(u64 x, u64 a, u64 L, F f) {   // all w with x derivable from (w, a) in one triple
+         if (x > a) f(x - a); else if (a > x) f(a - x);
+         if (x <= L - a) f(x + a);
+@@ -460,8 +547,86 @@
+         if (x <= L - a) f(x + a);
+         if (a > 1) { u64 q; if (a <= x) { q = x / a; if (q * a == x) f(q); } else if (dvd(a, dx, q)) f(q); if (mulLE(x, a, L)) f(x * a); }
+     }
++    // K as arrays for the vector kernel (filled with kv / kd when S1(K) is built): a, its Dv, L / a and L - a; padded by 8
++    alignas(64) u64 kA[MV + 8], kInv[MV + 8], kLim[MV + 8], kMsk[MV + 8], kSh[MV + 8], kLa[MV + 8], kLmA[MV + 8];
++    void fillK() { for (int j = 0; j < nk; j++) { kA[j] = kv[j]; kInv[j] = kd[j].inv; kLim[j] = kd[j].lim; kMsk[j] = kd[j].kmask; kSh[j] = kd[j].k; kLa[j] = kl[j]; kLmA[j] = L - kv[j]; }
++        for (int j = nk; j < nk + 8; j++) { kA[j] = 1; kInv[j] = kLim[j] = kMsk[j] = kSh[j] = kLa[j] = kLmA[j] = 0; } }
++    // for (j < nk) invD(x, dx, kv[j], kd[j], L, g) with g(w) = if (bit(w)) f(w): the same calls of f in the same order; the
++    // candidates of 8 (AVX-512) or 4 (AVX2) values of K and their bloom bits are computed at once
++    template <class F> inline void invDK(u64 x, const Dv& dx, F f) {
++#if defined(__AVX512F__) && defined(__AVX512DQ__)
++        const __m512i X = _mm512_set1_epi64((long long)x), ONE = _mm512_set1_epi64(1), HC_ = _mm512_set1_epi64((long long)0x9E3779B97F4A7C15ULL);
++        const __m512i DXI = _mm512_set1_epi64((long long)dx.inv), DXL = _mm512_set1_epi64((long long)dx.lim), DXM = _mm512_set1_epi64((long long)dx.kmask);
++        const u64* B = bits_.data(); alignas(64) u64 cv[5][8];
++        auto bloom = [&](__m512i c, __mmask8 m) -> __mmask8 {
++            __m512i hb = _mm512_srli_epi64(_mm512_mullo_epi64(c, HC_), 64 - BB);
++            __m512i w = _mm512_mask_i64gather_epi64(_mm512_setzero_si512(), m, _mm512_srli_epi64(hb, 6), (const void*)B, 8);
++            return _mm512_mask_test_epi64_mask(m, _mm512_srlv_epi64(w, _mm512_and_si512(hb, _mm512_set1_epi64(63))), ONE); };
++        for (int j = 0; j < nk; j += 8) {
++            __mmask8 lane = nk - j >= 8 ? (__mmask8)0xFF : (__mmask8)((1u << (nk - j)) - 1);
++            __m512i A = _mm512_load_si512((const void*)(kA + j));
++            __mmask8 mgt = _mm512_mask_cmpgt_epu64_mask(lane, X, A), mlt = _mm512_mask_cmplt_epu64_mask(lane, X, A);
++            __m512i diff = _mm512_mask_blend_epi64(mgt, _mm512_sub_epi64(A, X), _mm512_sub_epi64(X, A));
++            __m512i sum = _mm512_add_epi64(X, A);
++            __mmask8 vs = _mm512_mask_cmple_epu64_mask(lane, X, _mm512_load_si512((const void*)(kLmA + j)));
++            __mmask8 a1 = _mm512_mask_cmpgt_epu64_mask(lane, A, ONE);
++            __m512i q1 = _mm512_mullo_epi64(_mm512_srlv_epi64(X, _mm512_load_si512((const void*)(kSh + j))), _mm512_load_si512((const void*)(kInv + j)));
++            __mmask8 vq1 = _mm512_mask_testn_epi64_mask(a1, X, _mm512_load_si512((const void*)(kMsk + j)));
++            vq1 = _mm512_mask_cmple_epu64_mask(vq1, q1, _mm512_load_si512((const void*)(kLim + j)));
++            __m512i q2 = _mm512_mullo_epi64(_mm512_srli_epi64(A, dx.k), DXI);
++            __mmask8 vq2 = _mm512_mask_testn_epi64_mask(a1 & mlt, A, DXM); vq2 = _mm512_mask_cmple_epu64_mask(vq2, q2, DXL);
++            __m512i pr = _mm512_mullo_epi64(X, A);
++            __mmask8 vp = _mm512_mask_cmple_epu64_mask(a1, X, _mm512_load_si512((const void*)(kLa + j)));
++            __mmask8 h0 = bloom(diff, mgt | mlt), h1 = bloom(sum, vs), h2 = bloom(q1, vq1), h3 = bloom(q2, vq2), h4 = bloom(pr, vp);
++            unsigned any = h0 | h1 | h2 | h3 | h4; if (!any) continue;
++            _mm512_store_si512((void*)cv[0], diff); _mm512_store_si512((void*)cv[1], sum); _mm512_store_si512((void*)cv[2], q1); _mm512_store_si512((void*)cv[3], q2); _mm512_store_si512((void*)cv[4], pr);
++            for (; any; any &= any - 1) { int l = __builtin_ctz(any);
++                if (h0 >> l & 1) f(cv[0][l]); if (h1 >> l & 1) f(cv[1][l]); if (h2 >> l & 1) f(cv[2][l]); if (h3 >> l & 1) f(cv[3][l]); if (h4 >> l & 1) f(cv[4][l]); }
++        }
++#elif defined(__AVX2__)
++        const __m256i SG = _mm256_set1_epi64x((long long)0x8000000000000000ULL), ONE = _mm256_set1_epi64x(1), M63 = _mm256_set1_epi64x(63);
++        const __m256i X = _mm256_set1_epi64x((long long)x), XS = _mm256_xor_si256(X, SG);
++        const __m256i DXI = _mm256_set1_epi64x((long long)dx.inv), DXLS = _mm256_xor_si256(_mm256_set1_epi64x((long long)dx.lim), SG), DXM = _mm256_set1_epi64x((long long)dx.kmask);
++        const __m128i DXK = _mm_cvtsi32_si128(dx.k);
++        auto gtu = [&](__m256i a, __m256i b) { return _mm256_cmpgt_epi64(_mm256_xor_si256(a, SG), _mm256_xor_si256(b, SG)); };   // a > b unsigned
++        auto mul = [](__m256i a, __m256i b) {   // low 64 bits of a * b
++            __m256i lo = _mm256_mul_epu32(a, b), t = _mm256_add_epi64(_mm256_mul_epu32(_mm256_srli_epi64(a, 32), b), _mm256_mul_epu32(a, _mm256_srli_epi64(b, 32)));
++            return _mm256_add_epi64(lo, _mm256_slli_epi64(t, 32)); };
++        const __m256i HC_ = _mm256_set1_epi64x((long long)0x9E3779B97F4A7C15ULL); const long long* B = (const long long*)bits_.data(); alignas(32) u64 cv[5][4];
++        auto bloom = [&](__m256i c, __m256i m) -> unsigned {
++            __m256i hb = _mm256_srli_epi64(mul(c, HC_), 64 - BB);
++            __m256i w = _mm256_mask_i64gather_epi64(_mm256_setzero_si256(), B, _mm256_srli_epi64(hb, 6), m, 8);
++            __m256i t = _mm256_and_si256(_mm256_and_si256(_mm256_srlv_epi64(w, _mm256_and_si256(hb, M63)), ONE), m);
++            return (unsigned)_mm256_movemask_pd(_mm256_castsi256_pd(_mm256_cmpeq_epi64(t, ONE))); };
++        for (int j = 0; j < nk; j += 4) {
++            __m256i lane = _mm256_cmpgt_epi64(_mm256_set1_epi64x(nk - j), _mm256_setr_epi64x(0, 1, 2, 3));
++            __m256i A = _mm256_load_si256((const __m256i*)(kA + j));
++            __m256i mgt = _mm256_and_si256(lane, gtu(X, A)), mlt = _mm256_and_si256(lane, gtu(A, X));
++            __m256i diff = _mm256_blendv_epi8(_mm256_sub_epi64(A, X), _mm256_sub_epi64(X, A), mgt);
++            __m256i sum = _mm256_add_epi64(X, A);
++            __m256i vs = _mm256_andnot_si256(gtu(X, _mm256_load_si256((const __m256i*)(kLmA + j))), lane);
++            __m256i a1 = _mm256_and_si256(lane, gtu(A, ONE));
++            __m256i q1 = mul(_mm256_srlv_epi64(X, _mm256_load_si256((const __m256i*)(kSh + j))), _mm256_load_si256((const __m256i*)(kInv + j)));
++            __m256i vq1 = _mm256_and_si256(a1, _mm256_cmpeq_epi64(_mm256_and_si256(X, _mm256_load_si256((const __m256i*)(kMsk + j))), _mm256_setzero_si256()));
++            vq1 = _mm256_andnot_si256(gtu(q1, _mm256_load_si256((const __m256i*)(kLim + j))), vq1);
++            __m256i q2 = mul(_mm256_srl_epi64(A, DXK), DXI);
++            __m256i vq2 = _mm256_and_si256(_mm256_and_si256(a1, mlt), _mm256_cmpeq_epi64(_mm256_and_si256(A, DXM), _mm256_setzero_si256()));
++            vq2 = _mm256_andnot_si256(_mm256_cmpgt_epi64(_mm256_xor_si256(q2, SG), DXLS), vq2);
++            __m256i pr = mul(X, A);
++            __m256i vp = _mm256_andnot_si256(gtu(X, _mm256_load_si256((const __m256i*)(kLa + j))), a1);
++            unsigned h0 = bloom(diff, _mm256_or_si256(mgt, mlt)), h1 = bloom(sum, vs), h2 = bloom(q1, vq1), h3 = bloom(q2, vq2), h4 = bloom(pr, vp);
++            unsigned any = h0 | h1 | h2 | h3 | h4; if (!any) continue;
++            _mm256_store_si256((__m256i*)cv[0], diff); _mm256_store_si256((__m256i*)cv[1], sum); _mm256_store_si256((__m256i*)cv[2], q1); _mm256_store_si256((__m256i*)cv[3], q2); _mm256_store_si256((__m256i*)cv[4], pr);
++            for (; any; any &= any - 1) { int l = __builtin_ctz(any);
++                if (h0 >> l & 1) f(cv[0][l]); if (h1 >> l & 1) f(cv[1][l]); if (h2 >> l & 1) f(cv[2][l]); if (h3 >> l & 1) f(cv[3][l]); if (h4 >> l & 1) f(cv[4][l]); }
++            (void)XS;
++        }
++#else
++        for (int j = 0; j < nk; j++) invD(x, dx, kv[j], kd[j], L, [&](u64 w) { if (bit(w)) f(w); });
++#endif
++    }
+     inline bool inS1K(u64 w) const { u64 h = hsh(w), hb = h >> (64 - BB); return (bits_[hb >> 6] >> (hb & 63) & 1) && s1hasH(w, h); }
+-    static const int PFD = 16; u64 rowV[4 * MV], rowH[4 * MV];
++    static const int PFD = 16; u64 rowV[4 * MV + 8], rowH[4 * MV + 8], kl[MV];
+     Dv kd[MV]; vector<int> Rm, qu, added; vector<pair<int, int>> undo; vector<u64> Wn;   // scratch of rebuildMove, reused
+     bool rebuildMove() {
+         stRb++;
+@@ -473,7 +638,7 @@
+         while (!qu.empty() && Rm.size() < 6) {
+             int j = rng(qu.size()), r = qu[j]; qu[j] = qu.back(); qu.pop_back();
+             if (gone[r] || !removable(r)) continue;
+-            if (tryRemove(r)) { for (int i = 0; i < nns; i++) { int y = nsX[i]; undo.push_back({y, sup[y]}); pushT(sup[y]); setSup(y, nsT[i]); } pushT(sup[r]); gone[r] = lost[r] = true; Rm.push_back(r); }
++            if (tryRemove(r)) { for (int i = 0; i < nns; i++) { int y = nsX[i]; undo.push_back({y, sup[y]}); pushT(sup[y]); setSup(y, nsT[i]); } pushT(sup[r]); gone[r] = lost[r] = true; nGone++; Rm.push_back(r); }
+         }
+         int f = Rm.size(); bool found = false; u64 W1 = 0, W2 = 0; int g = 0; Wn.clear();
+         bool up1 = cost() + 1 <= best + cap;
+@@ -487,16 +652,25 @@
+                     if (!vis[th] && th != x && !gone[th]) { vis[th] = true; que[qt++] = th; } } }
+             nk = qt; for (int i = 0; i < qt; i++) { kv[i] = val[que[i]]; kd[i] = avd[apos[que[i]]]; }
+             // sparse reset: only the 512-byte blocks written by the previous build are cleared
+-            for (size_t b = 0; b < bitsBlk.size(); b++) if (bitsBlk[b]) { bitsBlk[b] = 0; memset(&bits_[b << 6], 0, 64 * sizeof(u64)); }
++            if (bloomAll) memset(bits_.data(), 0, bits_.size() * sizeof(u64));   // a big build marks every block: clear all at once
++            else for (size_t b = 0; b < bitsBlk.size(); b++) if (bitsBlk[b]) { bitsBlk[b] = 0; memset(&bits_[b << 6], 0, 64 * sizeof(u64)); }
++            bloomAll = (size_t)nk * (nk + 1) * 2 > 8192;
+             s1clear(); s1.clear(); { int b = 12; while (b < SBX && ((size_t)1 << b) < (size_t)nk * (nk + 1) * 2) b++; sb = b; }
+-            auto put = [&](u64 r, u64 h) { u64 hb = h >> (64 - BB); bits_[hb >> 6] |= 1ULL << (hb & 63); bitsBlk[hb >> 12] = 1; if (s1putH(r, h)) s1.push_back(r); };
+-            for (int i = 0; i < nk; i++) { u64 y = kv[i]; const Dv& dy = kd[i]; int nr = 0;   // one row of values, then put in the same order
+-                for (int j = 0; j <= i; j++) { u64 z = kv[j];
+-                    if (z <= L - y) rowV[nr++] = y + z; if (z > 1 && y > 1 && mulLE(z, y, L)) rowV[nr++] = y * z;
+-                    if (y > z) { rowV[nr++] = y - z; if (z > 1) { u64 q; if (dvd(y, kd[j], q)) rowV[nr++] = q; } } else if (z > y) { rowV[nr++] = z - y; if (y > 1) { u64 q; if (dvd(z, dy, q)) rowV[nr++] = q; } } }
++            for (int j = 0; j < nk; j++) kl[j] = L / kv[j];
++            size_t growAt = ((size_t)5 << sb) / 8;
++            for (int i = 0; i < nk; i++) { u64 y = kv[i]; int nr = 0; const u64 Ly = L - y; const bool y1 = y > 1;   // one row of values, then put in the same order
++                for (int j = 0; j <= i; j++) { u64 z = kv[j];   // branch-free: each candidate is written, then kept by advancing nr
++                    rowV[nr] = y + z; nr += z <= Ly;
++                    rowV[nr] = y * z; nr += (z > 1) & y1 & (y <= kl[j]);
++                    bool gt = y > z; u64 big = gt ? y : z, sm = gt ? z : y; const Dv& d = gt ? kd[j] : kd[i];
++                    rowV[nr] = big - sm; nr += y != z;
++                    u64 t = (big >> d.k) * d.inv; rowV[nr] = t; nr += (y != z) & (sm > 1) & ((big & d.kmask) == 0) & (t <= d.lim); }
+                 for (int k = 0; k < nr; k++) rowH[k] = hsh(rowV[k]);
+-                for (int k = 0; k < nr; k++) { if (k + PFD < nr) { u64 h = rowH[k + PFD]; __builtin_prefetch(&bits_[h >> (64 - BB + 6)], 1); __builtin_prefetch(&s1k[h >> (64 - sb)], 1); }
+-                    put(rowV[k], rowH[k]); } }
++                for (int k = 0; k < nr; k++) { if (k + PFD < nr) { u64 h = rowH[k + PFD]; __builtin_prefetch(&bits_[h >> (64 - BB + 6)], 1); __builtin_prefetch(s1k + ((h >> (64 - sb + 3)) << 3), 1); }
++                    u64 v = rowV[k], h = rowH[k], hb = h >> (64 - BB); bits_[hb >> 6] |= 1ULL << (hb & 63); if (!bloomAll) bitsBlk[hb >> 12] = 1;
++                    if (s1.n > S1CAP || !s1putNew(v, h)) continue;
++                    s1.p[s1.n++] = v;
++                    if (s1.n > growAt && sb < SBX) { s1clear(); sb++; growAt = ((size_t)5 << sb) / 8; for (size_t q = 0; q < s1.n; q++) s1ins(s1.p[q], hsh(s1.p[q])); } } }
+             u64 X = val[x]; const Dv dX = avd[apos[x]]; int nh = 0; int nOK = 0;
+             auto offer = [&](u64 w1, u64 w2, int gg) {   // w2 == 0: single new value
+                 if (nh > 400) return; nh++;
+@@ -508,12 +682,13 @@
+                 if (real > f + (up1 ? 1 : 0)) return;
+                 if (!found || real < g || (real == g && rng(++nOK) == 0)) { if (!found || real < g) nOK = 1; found = true; W1 = w1; W2 = w2; g = real; }
+             };
+-            for (int i = 0; i < nk; i++) invD(X, dX, kv[i], kd[i], L, [&](u64 w) { if (bit(w)) offer(w, 0, 1); });
++            fillK();
++            invDK(X, dX, [&](u64 w) { offer(w, 0, 1); });
+             if (!found || g > 1) {
+                 if (f >= 2 || up1) {
+                     int off = rng(nk);
+                     for (int ii = 0; ii < nk && nh < 400; ii++) { int i = ii + off; if (i >= nk) i -= nk;
+-                        invD(X, dX, kv[i], kd[i], L, [&](u64 w2) { if (w2 == X || look(w2) >= 0) return; const Dv d2 = mkDv(w2); for (int j = 0; j < nk; j++) invD(w2, d2, kv[j], kd[j], L, [&](u64 w1) { if (bit(w1)) offer(w1, w2, 2); }); }); }
++                        invD(X, dX, kv[i], kd[i], L, [&](u64 w2) { if (nh > 400 || w2 == X || look(w2) >= 0) return; const Dv d2 = mkDv(w2); invDK(w2, d2, [&](u64 w1) { offer(w1, w2, 2); }); }); }
+                     size_t ns1 = s1.size(), o2 = ns1 ? rng(ns1) : 0;
+                     for (size_t q = 0; q < ns1 && nh < 400; q++) { u64 w1 = s1[q + o2 < ns1 ? q + o2 : q + o2 - ns1]; invX(X, dX, w1, L, [&](u64 w2) { if (bit(w2) && w2 != w1) offer(w1, w2, 3); }); }
+                 }
+@@ -522,7 +697,16 @@
+             int lim = f + (up1 ? 1 : 0); lastF[min(f, 7)]++;
+             if (!found && lim >= 3 && f >= 2 && rng.u() < deepP) {
+                 stDeep++; double td0 = now();
+-                sorted_.assign(s1.begin(), s1.end()); sorted_.insert(sorted_.end(), kv, kv + nk); radixSort(sorted_); sorted_.erase(unique(sorted_.begin(), sorted_.end()), sorted_.end());
++                // sorted_ = the values <= X of S1(K) u K in increasing order, then the (up to) 4 smallest values > X; nb = |S1(K) u K|.
++                // Only these positions are ever read below (X / B <= X / 2 for B >= 2, so every lower_bound is <= nlo and its window
++                // ends by nlo + 3; the stride loop stops at the first value > X), so the result is that of sorting the whole union.
++                size_t nlo = 0, nhi = 0; u64 h4[4]; int nh4 = 0;
++                { size_t cap = s1.size() + nk; if (sorted_.size() < cap + 4) sorted_.resize(cap + 4); if (hiBuf.size() < cap) hiBuf.resize(cap);
++                  u64* lo = sorted_.data(); u64* hi = hiBuf.data();
++                  for (u64 v : s1) { lo[nlo] = v; hi[nhi] = v; bool b = v <= X; nlo += b; nhi += !b; }
++                  for (int i = 0; i < nk; i++) { u64 v = kv[i]; if (inS1K(v)) continue; lo[nlo] = v; hi[nhi] = v; bool b = v <= X; nlo += b; nhi += !b; }
++                  for (size_t k = 0; k < nhi; k++) { u64 v = hi[k]; if (nh4 == 4 && v >= h4[3]) continue; int p = nh4 < 4 ? nh4++ : 3; while (p > 0 && h4[p - 1] > v) { h4[p] = h4[p - 1]; p--; } h4[p] = v; }
++                  radixSortN(lo, nlo); for (int k = 0; k < nh4; k++) lo[nlo + k] = h4[k]; }
+                 auto inK = [&](u64 v) { int z = look(v); return z >= 0 && vis[z]; };
+                 int bestN = lim + 1, ties = 0, checks = 0;
+                 auto take = [&](initializer_list<u64> l) {   // values needed; those in K are free, others must be in S1(K) unless listed last (the product)
+@@ -531,19 +715,19 @@
+                     bool old = true; for (int k = 0; k < n; k++) if (look(nv[k]) < 0) old = false; if (old) return;
+                     if (n < bestN) { bestN = n; ties = 0; } if (rng(++ties) == 0) Wn.assign(nv, nv + n); };
+                 // A*B +- R with B in K or S1, A near X/B in S1+K, R in K or S1
+-                size_t nb = sorted_.size(); size_t st = nb > 6000 ? nb / 6000 : 1, o = rng(st);
++                size_t nb = nlo + nhi; size_t st = nb > 6000 ? nb / 6000 : 1, o = rng(st);
+                 auto tryBc = [&](u64 B, size_t c) {   // c = lower_bound(sorted_, X / B)
+                     for (int d = -3; d <= 3; d++) { ll ix = (ll)c + d; if (ix < 0 || ix >= (ll)nb) continue; u64 A = sorted_[ix]; if (A < 2 || !mulLE(A, B, L)) continue; u64 Pp = A * B; if (Pp == X || Pp == 0) continue; u64 R = Pp > X ? Pp - X : X - Pp;
+                         if (R != X && (inK(R) || bit(R)) && checks < 20000) { checks++; take({A, B, R, Pp}); } } };
+-                for (int i = 0; i < nk; i++) { u64 B = kv[i]; if (B < 2 || B > X) continue; tryBc(B, lower_bound(sorted_.begin(), sorted_.end(), X / B) - sorted_.begin()); }
++                for (int i = 0; i < nk; i++) { u64 B = kv[i]; if (B < 2 || B > X) continue; tryBc(B, lower_bound(sorted_.begin(), sorted_.begin() + nlo, X / B) - sorted_.begin()); }
+                 // B ascends along sorted_, so X / B descends and its lower_bound only moves left; B > X ends the loop (no effect)
+-                for (size_t i = o, cp = nb; i < nb && checks < 20000; i += st) { u64 B = sorted_[i]; if (B < 2) continue; if (B > X) break;
++                for (size_t i = o, cp = nlo; i < nb && checks < 20000; i += st) { if (i >= nlo) break; u64 B = sorted_[i]; if (B < 2) continue; if (B > X) break;
+                     u64 q = X / B; while (cp > 0 && sorted_[cp - 1] >= q) cp--; tryBc(B, cp); }
+                 // (w1 op w2) op a for sampled a; ((w1 op c) op b) op a for sampled a
+                 if (lim >= 3 && X < (1ULL << 40)) for (int rep = 0; rep < 6; rep++) { int ia = rng(nk); u64 a = kv[ia];
+                     invD(X, dX, a, kd[ia], L, [&](u64 y) { if (look(y) >= 0) return;
+                         if (rep < 2) { const Dv dy = mkDv(y); for (u64 w1 : s1) invX(y, dy, w1, L, [&](u64 w2) { if (w2 != w1 && bit(w2) && checks < 20000) { checks++; take({w1, w2, y}); } }); }
+-                        else { const Dv dy = mkDv(y); for (int r2 = 0; r2 < 12; r2++) { int ib = rng(nk); invD(y, dy, kv[ib], kd[ib], L, [&](u64 z) { if (look(z) >= 0) return; const Dv dz = mkDv(z); for (int j = 0; j < nk; j++) invD(z, dz, kv[j], kd[j], L, [&](u64 w1) { if (bit(w1) && checks < 20000) { checks++; if (inS1K(w1)) { u64 nv[3] = {w1, z, y}; bool bad = false; for (u64 v : nv) if (v == X || (look(v) >= 0 && !gone[look(v)])) bad = true; if (bad) return; bool old = true; for (u64 v : nv) if (look(v) < 0) old = false; if (old || 3 > lim || 3 > bestN) return; if (3 < bestN) { bestN = 3; ties = 0; } if (rng(++ties) == 0) Wn.assign(nv, nv + 3); } } }); }); } } }); }
++                        else { const Dv dy = mkDv(y); for (int r2 = 0; r2 < 12; r2++) { int ib = rng(nk); invD(y, dy, kv[ib], kd[ib], L, [&](u64 z) { if (look(z) >= 0) return; const Dv dz = mkDv(z); invDK(z, dz, [&](u64 w1) { if (checks < 20000) { checks++; if (inS1K(w1)) { u64 nv[3] = {w1, z, y}; bool bad = false; for (u64 v : nv) if (v == X || (look(v) >= 0 && !gone[look(v)])) bad = true; if (bad) return; bool old = true; for (u64 v : nv) if (look(v) < 0) old = false; if (old || 3 > lim || 3 > bestN) return; if (3 < bestN) { bestN = 3; ties = 0; } if (rng(++ties) == 0) Wn.assign(nv, nv + 3); } } }); }); } } }); }
+                 if (!Wn.empty() && bestN <= lim) { found = true; g = bestN; stDeepHit++; } else Wn.clear();
+                 deepTime += now() - td0;
+             }
+@@ -551,6 +735,7 @@
+         // restore
+         for (size_t i = undo.size(); i-- > 0;) setSup(undo[i].first, undo[i].second);
+         for (int r : Rm) gone[r] = lost[r] = false;
++        nGone = 0;
+         freeX = -1;
+         if (!found) return false;
+         stRbHit++;
+@@ -613,7 +798,7 @@
+               double pm = -1, um = 1e18; for (int y : {ta[sup[s]], tb[sup[s]], tc[sup[s]]}) if (y != s) pm = max(pm, posv[y]);
+               for (int t : inc[s]) for (int y : {ta[t], tb[t], tc[t]}) if (y != s && posv[y] > pm) um = min(um, posv[y]);
+               posv[s] = um < 1e17 ? (rng(2) ? um - 1e-3 * rng.u() : pm + (um - pm) * rng.u()) : pm + 1e-3 * rng.u(); }
+-            if (!U.empty()) { stU++; for (size_t i = U.size(); i > 1; i--) swap(U[i - 1], U[rng(i)]); for (int x : U) if (crit[x] == 0 && tryRemove(x)) { u = x; break; } }
++            if (!U.empty()) { stU++; for (size_t i = U.size(); i > 1; i--) swap(U[i - 1], U[rng(i)]); propS = s; for (int x : U) if (crit[x] == 0 && tryRemove(x)) { u = x; break; } propS = -1; }
+             if (u < 0 && !upOK) { delLight(s); zeroed.clear(); continue; }
+             pairs<true>(w);
+             if (u >= 0) {

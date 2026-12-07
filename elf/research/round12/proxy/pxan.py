@@ -24,8 +24,8 @@ def shared_of(p, prog):
 COLS = ['t', 'cost', 'best', 'ex', 'rep_inc', 'J_inc', 'rep0', 'J0', 'ex0', 'wins', 'rep', 'h']
 def analyse(dump, inp):
     p, prog = read_in(inp); st = set(p.sv); L0 = len(prog)
-    sh0, V0 = shared_of(p, prog); shI, VI = sh0, V0
-    rows = []; wins = []; lastW = None; tend = 0.0
+    sh0, V0 = shared_of(p, prog); shI, VI = sh0, V0; shL = [sorted(sh0)]
+    rows = []; wins = []; lastW = None; tend = 0.0; U = {}; idx = []; off = [0]
     for line in open(dump):
         a = line.split()
         if not a: continue
@@ -33,7 +33,7 @@ def analyse(dump, inp):
         if tag == 'P':
             if lastW is None: continue
             pr = [(a[1 + 4 * i], int(a[2 + 4 * i]), int(a[3 + 4 * i]), int(a[4 + 4 * i])) for i in range((len(a) - 1) // 4)]
-            shI, VI = shared_of(p, pr); lastW = None; continue
+            shI, VI = shared_of(p, pr); lastW = None; shL.append(sorted(shI)); continue
         if tag in ('W', 'E'):
             t = float(a[1]); tend = max(tend, t)
             if tag == 'W': wins.append((t, int(a[2]))); lastW = True
@@ -43,9 +43,12 @@ def analyse(dump, inp):
         t = float(a[1]); c = int(a[2]); b = int(a[3]); S = set(int(x) for x in a[4:]) - st; tend = max(tend, t)
         h = int.from_bytes(hashlib.blake2b(np.array(sorted(S), dtype=np.uint64).tobytes(), digest_size=8).digest(), 'little') >> 1
         rows.append((t, c, b, c - b, len(shI - S), len(S & VI) / len(S | VI), len(sh0 - S), len(S & V0) / len(S | V0), c - L0, len(wins), rep, h))
+        for v in S: idx.append(U.setdefault(v, len(U)))
+        off.append(len(idx))
     R = np.array(rows, dtype=np.float64) if rows else np.zeros((0, len(COLS)))
     H = np.array([r[-1] for r in rows], dtype=np.int64)
-    return R, H, dict(pid=p.id, L0=L0, nsh0=len(sh0), nV0=len(V0), wins=wins, tend=tend, final=min([L0] + [w[1] for w in wins]))
+    sets = (np.array(list(U.keys()), dtype=np.uint64), np.array(idx, dtype=np.uint32), np.array(off, dtype=np.int64))
+    return R, H, sets, dict(pid=p.id, L0=L0, nsh0=len(sh0), nV0=len(V0), wins=wins, shared=shL, tend=tend, final=min([L0] + [w[1] for w in wins]))
 def metrics(R, H, info, t_lo=0.0, t_hi=1e18, excl_prewin=0.0):
     """proxy counts on snapshots with t_lo <= t < t_hi; excl_prewin > 0 drops snapshots within that many CPU-s before a win"""
     m = (R[:, 0] >= t_lo) & (R[:, 0] < t_hi)
@@ -64,6 +67,6 @@ def metrics(R, H, info, t_lo=0.0, t_hi=1e18, excl_prewin=0.0):
     out['maxrep_e1'] = int(R[q, 4].max()) if q.sum() else -1
     return out
 if __name__ == '__main__':
-    R, H, info = analyse(sys.argv[1], sys.argv[2])
+    R, H, sets, info = analyse(sys.argv[1], sys.argv[2])
     print(info['pid'], 'L0', info['L0'], 'shared0', info['nsh0'], 'wins', len(info['wins']), 'final', info['final'], 'snapshots', len(R), 'tend %.1f' % info['tend'])
     print(metrics(R, H, info))

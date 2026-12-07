@@ -18,8 +18,8 @@ def run(job):
     with open(inp) as fi, open('%s/out_%s.txt' % (od, pid), 'w') as fo, open('%s/log_%s.txt' % (od, pid), 'w') as fe:
         subprocess.run(['nice', '-n', '15', D + '/bin/' + binp, '--cpu', '--time', secs, '--seed', seed, '--verbose', '--dump', dump, '--dgap', '0.02'] + args, stdin=fi, stdout=fo, stderr=fe)
     df = dump + '.' + pid
-    R, H, info = pxan.analyse(df, inp)
-    np.savez_compressed(npz, R=R, H=H, info=json.dumps(info))
+    R, H, (U, I, O), info = pxan.analyse(df, inp)
+    np.savez_compressed(npz, R=R, H=H, U=U, I=I, O=O, info=json.dumps(info))
     os.remove(df)
     print('%s %s %s %s wins %d final %d snaps %d wall %.0f' % (ctl, v, pid, seed, len(info['wins']), info['final'], len(R), time.time() - t0), flush=True)
 jobs = [l.split() for l in open(sys.argv[1]) if l.strip() and not l.startswith('#')]

@@ -262,6 +262,9 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   Kill test: < 0.005 merged per CPU-h after 100 CPU-h. Fixed on the way: TPU part D ('zrand') had been empty since
   'rand' joined skip_classes. Side output: think/variants/equal_length_variants.json (11 validated equal-length
   programs). Next from this verdict: a shared-layer turnover proxy as a gate for engine variants, then tw_rex on it.
+- User decision (7 Dec ~16:30 UTC): no team merger. Focus on improving the solution implementation (engines,
+  search methods); compute comes later (the user has Colab Pro, so GPU / high-CPU runtimes may be added). The GPU
+  agent was told to keep its CUDA annealer portable to A100 / L4 / T4.
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.

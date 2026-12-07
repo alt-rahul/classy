@@ -873,7 +873,7 @@ int main(int argc, char** argv) {
     double secs = 60, roundSecs = 20, randFrac = 0.3; int nspare = 120, remat = 0, logl = 1;
     u64 seed = 1; string mode = "walk", setsPath, refPath; int nStarts = 6, chain = 0;
     SAParams SP; SP.secs = 20; SP.cycles = 4; SP.T0 = 3; SP.T1 = 0.05;
-    double evalSecs = 0.6, firstSecs = 20, Tw = 20; int kmax = 6, evalCycles = 2; double hotBias = 4, injBias = 0.3;
+    double evalSecs = 0.6, firstSecs = 20, Tw = 20, landSecs = 4; int landOver = 2; int kmax = 6, evalCycles = 2; double hotBias = 4, injBias = 0.3;
     for (int i = 1; i < argc; i++) {
         string a = argv[i];
         auto nx = [&]() { return string(argv[++i]); };
@@ -891,6 +891,7 @@ int main(int argc, char** argv) {
         else if (a == "--hotbias") hotBias = stod(nx()); else if (a == "--injbias") injBias = stod(nx());
         else if (a == "--drift") SP.drift = stoi(nx());
         else if (a == "--quench") quenchQ = stoi(nx());
+        else if (a == "--landsecs") landSecs = stod(nx()); else if (a == "--landover") landOver = stoi(nx());
     }
     C = NREG - 1;
     rng.seed(seed * 0x9E3779B97F4A7C15ULL + 777);
@@ -1005,6 +1006,66 @@ int main(int argc, char** argv) {
             round++;
             if (gbest.peak <= NREG) break;
         }
+    } else if (mode == "xwalk") {
+        // ---- exchange walk: force kk exchanges (hot values out, one spare in each), re-optimise the
+        // order with a short anneal, accept by Metropolis on the energy (temperature Tw)
+        spareLog = false;
+        if (!build_universe(curOrd, curRec, curOp, {}, {})) return 3;
+        SAParams P0 = SP; P0.secs = firstSecs; P0.cycles = max(2, SP.cycles);
+        Ev curE;
+        if (!sa_run(P0, curE)) return 4;
+        take_best(curE, "first");
+        snapshot(curOrd, curRec, curOp);
+        fprintf(stderr, "xwalk start: peak %d over %d npeak %d E %.2f M %d\n", curE.peak, curE.over, curE.npeak, curE.E, M);
+        u64 nprop = 0, nnone = 0, nsame = 0, nevals = 0, nacc = 0, nland = 0; double lastLog = now_s();
+        vector<u64> tmpO; vector<array<u64, 3>> tmpR; vector<char> tmpP;
+        while (now_s() - tStart < secs && gbest.peak > NREG) {
+            if (!build_universe(curOrd, curRec, curOp, {}, {})) return 3;
+            eval();
+            vector<int> hot = hotness();
+            vector<u64> setv; vector<int> hotw;
+            for (int x = 0; x < N; x++) { setv.push_back(val[x]); hotw.push_back(min(hot[x], 20)); }
+            vector<u64> spares = make_spares(setv, hotw, nspare, randFrac);
+            if (!build_universe(curOrd, curRec, curOp, spares, {})) return 3;
+            Ev e0 = eval();
+            int kk = 1 + rndi(kmax), done = 0;
+            nprop++;
+            for (int tries = 0; tries < 300 && done < kk; tries++) {
+                vector<int> hs; for (int i = 0; i < M; i++) if (live[i] + 1 >= e0.peak - 1) hs.push_back(i);
+                int x = -1;
+                if (!hs.empty() && rndi(4) != 0) {
+                    int f = hs[rndi((int)hs.size())];
+                    vector<int> cx; for (int y : ord) if (!is_target[y] && stp[y] < f && lastu[y] > f) cx.push_back(y);
+                    if (!cx.empty()) x = cx[rndi((int)cx.size())];
+                }
+                if (x < 0) x = ord[rndi(M)];
+                save_state();
+                if (exchange(x) && M <= Lt) { done++; e0 = eval(); } else { recipe_undo(); eval(); }
+            }
+            if (!done) { nnone++; continue; }
+            snapshot(tmpO, tmpR, tmpP);
+            if (set_hash(tmpO) == set_hash(curOrd)) { nsame++; continue; }
+            SAParams P = SP; P.secs = evalSecs; P.cycles = evalCycles; P.lam0 = 0; double sv = LAMBDA; LAMBDA = 1000;
+            Ev ne; bool ok = sa_run(P, ne); nevals++;
+            if (ok && ne.peak == NREG + 1 && ne.over <= landOver) {   // close: a longer landing attempt
+                SAParams PL = SP; PL.secs = landSecs; PL.cycles = 4; PL.lam0 = 0; Ev le; nland++;
+                if (sa_run(PL, le) && keyLess(le.peak, le.over, le.npeak, le.E, ne.peak, ne.over, ne.npeak, ne.E)) ne = le;
+            }
+            LAMBDA = sv;
+            if (ok) {
+                if (ne.peak <= NREG) { take_best(ne, "xwalk"); break; }
+                bool accept = ne.E <= curE.E || rndu() < exp(-(ne.E - curE.E) / Tw);
+                if (accept) { nacc++; curE = ne; snapshot(curOrd, curRec, curOp); take_best(ne, "xwalk"); }
+            }
+            if (logl && now_s() - lastLog > 30) {
+                lastLog = now_s();
+                fprintf(stderr, "[%.0fs] prop %llu evals %llu acc %llu (none %llu same %llu) | cur peak %d over %d np %d E %.1f shared %d | best peak %d over %d np %d\n",
+                        now_s() - tStart, (unsigned long long)nprop, (unsigned long long)nevals, (unsigned long long)nacc, (unsigned long long)nnone, (unsigned long long)nsame,
+                        curE.peak, curE.over, curE.npeak, curE.E, (int)count_if(curOrd.begin(), curOrd.end(), [&](u64 v) { return inputSet.count(v) > 0; }), gbest.peak, gbest.over, gbest.npeak);
+            }
+        }
+        fprintf(stderr, "xwalk end: prop %llu evals %llu acc %llu (none %llu same %llu) landing tries %llu\n", (unsigned long long)nprop, (unsigned long long)nevals, (unsigned long long)nacc,
+                (unsigned long long)nnone, (unsigned long long)nsame, (unsigned long long)nland);
     } else {
         // ---- set walk
         spareLog = false;
