@@ -756,3 +756,4 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Blocked: W2's w2-hjbank-cpu (DreaMS verdict), W1's glbank parts (GLACIER-ft), the full stack and W8's casmi26-iceft-bank (GPU).
   - Done: asked W8 to cancel its NP CPU kernel unless about to finish; W1 to pause and push a single part after W2 starts.
   - Likely cause: the elf-* project (which we never list or touch) or an interactive session. Surfaced to the user.
+- 21:10 UTC W8 deleted its own w8-iceft-np-cpu at 21:06 (the cancel API needs a session id). W2's w2-hjbank-cpu was then pushed into the freed CPU session. Next: W1's single part w1-glbank-cpu-p0 (about 45-55 min), then W8's NP-only re-push. The GPU queue is unchanged.
