@@ -184,3 +184,9 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Expected +0.001 to +0.003: under the +0.010 pivot rule as a stand-alone arm, so it gets NO separate submission.
   - Decision: fold it into the merged final cell (_t1_decide + _va_decide, then write once) only if the VA probes show positive transfer. Its larger signal is in non-weak molecules (option T1_NONWEAK_POS, off).
 - #10 submitted 06:09 UTC (ref 59477939): casmi26-0527-va-joint v1. Same as #8, but the window is ranked by the joint score (family + encoder) and an insert needs p >= 0.10. #7-#9 are still scoring (a full-pipeline rerun on 400 molecules, about 4 h or more).
+- E1 VA insert agent finished. All four arms are COMPLETE: rank2 (#8), control2 (#9), joint (#10), and rank3 (validated, not yet submitted).
+  - Stuck Kaggle queue: delete and re-push identical source.
+  - Joint scoring runs in a child process with torch pinned to 2 threads (the fork owns a `casmi` module).
+  - n_seeds precision rises with the margin over the second row: 0.03 at margin 0, 0.88 at margin 4 or more.
+  - GPU used this week: 4.8 of 30 h.
+  - The VA dataset is casmi-db-va-compact v1 (110 MB).
