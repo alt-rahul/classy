@@ -53,12 +53,15 @@ def _layout(tmp: Path) -> tuple[Path, Path, Path]:
     return work, inp, comp
 
 
-def _run(work: Path, inp: Path, comp: Path, monkeypatch, **cfg) -> dict:
+def _run(work: Path, inp: Path, comp: Path, monkeypatch, elapsed_h: float | None = None, **cfg) -> dict:
     c = dict(mvi.DEFAULT_CFG, **cfg)
     monkeypatch.setenv("VA_WORK_DIR", str(work))
     monkeypatch.setenv("VA_INPUT_DIR", str(inp))
     monkeypatch.delenv("KAGGLE_IS_COMPETITION_RERUN", raising=False)
     g = {"__name__": "__main__", "IS_RERUN": True, "COMP": comp}
+    if elapsed_h is not None:                      # the fork's NB_T0: notebook start
+        import time
+        g["NB_T0"] = time.time() - elapsed_h * 3600
     exec(compile(mvi.cell_source(c, MODEL), "va_cell", "exec"), g)  # noqa: S102
     return g["VA_STATE"]
 
@@ -358,9 +361,41 @@ def test_windows_read_only_needed_row_groups(tmp_path, monkeypatch):
     exec(compile(mvi.cell_source(dict(mvi.DEFAULT_CFG, VA_ON=False, VA_MIN_SEEDS=1), MODEL), "va_cell", "exec"), g)  # noqa: S102
     tier = g["_VATier"](str(d))
     masses = {"a": float(mm[100]), "b": float(mm[2500]), "c": float(mm[4995])}      # spans row-group edges
-    W = g["_va_windows"](tier, masses)
+    W = g["_va_windows"](tier, masses, 1)
     for m, M in masses.items():
         lo, hi = M / (1 + 8e-6), M / (1 - 4e-6)
         ref = df[(df.mono_mass >= lo) & (df.mono_mass <= hi)]
         assert list(W[m].ik14) == list(ref.ik14) and len(ref) > 0
     assert len(pq.ParquetFile(d / "mass_0300.parquet").metadata.to_dict()["row_groups"]) == 50
+
+
+def test_session_guards(tmp_path, monkeypatch):
+    """Notebook-elapsed guards: > 8.5 h no insert; > 8.0 h v5 path (n_seeds >= 2, configs/va_score.yaml) and no
+    ICEBERG / GLACIER; > 7.75 h E5 path without ICEBERG / GLACIER; the step budget ends at VA_FWD_END_S."""
+    pytest.importorskip("rdkit")
+    pytest.importorskip("torch")
+    pytest.importorskip("packaging")
+    work, inp, comp = _layout(tmp_path)
+    _joint_layout(inp, fail=False)
+    _fwd_layout(inp)
+    before = (work / "submission.csv").read_bytes()
+    e5 = dict(VA_T=0.0, VA_SCORE="joint", VA_FWD=True, VA_MIN_SEEDS=1, VA_SCORE_CONFIG="configs/va_score_e5.yaml")
+    st = _run(work, inp, comp, monkeypatch, elapsed_h=8.6, **e5)
+    assert st["status"].startswith("skipped: notebook elapsed 8.6") and st["session"]["t0_source"] == "NB_T0"
+    assert (work / "submission.csv").read_bytes() == before
+    st = _run(work, inp, comp, monkeypatch, elapsed_h=8.1, **e5)      # e5 config absent here: the v5 path is used
+    assert st["session"]["late_path"] and st["session"]["min_seeds"] == 2 and st["joint"]["status"] == "ok"
+    assert st["windows"]["rows"] == 4 and st["fwd"]["status"].startswith("skipped: notebook elapsed")
+    assert _lists(work)["m1"] == ["c1ccccc1", "CCCCO", "CC", "CCC"]                    # joint top, no fusion
+    (work / "submission.csv").write_bytes(before)
+    (inp / "casmi-code" / "configs" / "va_score_e5.yaml").write_text("weights: {ls: 1.0}\n")
+    st = _run(work, inp, comp, monkeypatch, elapsed_h=7.8, **e5)
+    assert not st["session"]["late_path"] and st["windows"]["rows"] == 5 and st["session"]["fwd"] == "skipped: elapsed"
+    assert _lists(work)["m1"][1] == "CCCCCCCCO"
+    (work / "submission.csv").write_bytes(before)
+    st = _run(work, inp, comp, monkeypatch, elapsed_h=7.7, VA_FWD_END_S=7.7 * 3600 + 100, **e5)
+    assert st["fwd"]["status"] == "skipped: no time left" and st["fwd"]["budget_s"] < 100
+    (work / "submission.csv").write_bytes(before)
+    st = _run(work, inp, comp, monkeypatch, elapsed_h=7.7, VA_BUDGET_S=3900, **e5)
+    assert st["fwd"]["status"] == "ok" and st["fwd"]["budget_s"] == 1200                # min(20 min, 8.25 h - 7.7 h)
+    assert 7.69 < st["session"]["elapsed_h_at_entry"] < 7.71

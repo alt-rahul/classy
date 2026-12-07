@@ -92,7 +92,7 @@ DEFAULT_CFG = {
     "VA_WIN_PPM": (-4.0, 8.0),     # window on (M_query - M_cand) / M_cand, ppm
     "VA_MIN_SEEDS": 2,
     "VA_BUDGET_S": 1200,           # hard time budget of the cell
-    "VA_SESSION_END_S": 8.9 * 3600,  # skip when the session has run longer (Kaggle limit 9 h)
+    "VA_SESSION_END_S": 8.5 * 3600,  # entry guard: skip the whole insert when the notebook has run longer (limit 9 h)
     "VA_COMMIT_EXERCISE": True,    # commit run: every listed molecule eligible at threshold 0
     "VA_DATASET": VA_DATASET,
     "VA_OWNER": FORK_OWNER,
@@ -112,6 +112,13 @@ DEFAULT_CFG = {
     "VA_FWD_K": 10,
     "VA_FWD_W": (1.374, 0.893, 0.687),
     "VA_FWD_BUDGET_S": 1200,       # guard of the whole ICEBERG + GLACIER step; an overrun keeps the joint order
+    # notebook-elapsed guards (elapsed from the fork's NB_T0 or the kernel process start, whichever is earlier)
+    "VA_FWD_SKIP_AFTER_S": 7.75 * 3600,   # no ICEBERG / GLACIER step when the cell starts later than this
+    "VA_FWD_END_S": 8.25 * 3600,          # ... and the step's budget ends by this elapsed time
+    "VA_LATE_AFTER_S": 8.0 * 3600,        # later than this at cell start: the v5 path below instead of E5
+    "VA_LATE_MIN_SEEDS": 2,               # v5 path: n_seeds >= 2 rows only ...
+    "VA_LATE_SCORE_CONFIG": "configs/va_score.yaml",   # ... scored with the v5 (E2) config
+    "VA_HARD_END_S": 8.75 * 3600,         # every step stops by this elapsed time (fork file kept on overrun)
 }
 
 
@@ -531,9 +538,31 @@ class _VABudget(Exception):
     pass
 
 
+def _va_session_t0():
+    """(notebook start, source): the fork's NB_T0 (first lines of its cell 2) or the kernel process start, the
+    earlier of the two; the cell's own start if neither is available."""
+    c = []
+    v = globals().get('NB_T0')
+    if isinstance(v, (int, float)):
+        c.append((float(v), 'NB_T0'))
+    try:
+        import psutil
+        c.append((float(psutil.Process(_va_os.getpid()).create_time()), 'process'))
+    except Exception:
+        pass
+    now = _va_time.time()
+    c = [x for x in c if now - 36 * 3600 < x[0] <= now]
+    return min(c) if c else (_VA_T0, 'cell')
+
+
+_VA_SESS_T0, _VA_SESS_SRC = _va_session_t0()
+
+
 def _va_check_time():
     if _va_time.time() - _VA_T0 > float(VA_BUDGET_S):
         raise _VABudget(f'budget {VA_BUDGET_S} s exceeded')
+    if _va_time.time() - _VA_SESS_T0 > float(VA_HARD_END_S):
+        raise _VABudget(f'notebook elapsed > {float(VA_HARD_END_S) / 3600:.2f} h')
 
 
 def _va_is_rerun():
@@ -645,8 +674,8 @@ class _VATier:
         return pf.read_row_groups(keep, columns=cols).to_pandas()
 
 
-def _va_windows(tier, masses):
-    """molecule_id -> tier rows in its VA_WIN_PPM window (rows with n_seeds >= VA_MIN_SEEDS), streaming the shards
+def _va_windows(tier, masses, min_seeds):
+    """molecule_id -> tier rows in its VA_WIN_PPM window (rows with n_seeds >= min_seeds), streaming the shards
     in mass order with one shard in memory at a time (the n_seeds >= 1 tier is too large to cache)."""
     import numpy as np
     import pandas as pd
@@ -669,7 +698,7 @@ def _va_windows(tier, masses):
             i0, i1 = int(np.searchsorted(mm, lo, 'left')), int(np.searchsorted(mm, hi, 'right'))
             if i1 > i0:
                 x = df.iloc[i0:i1]
-                x = x[x.n_seeds.to_numpy() >= int(VA_MIN_SEEDS)]
+                x = x[x.n_seeds.to_numpy() >= int(min_seeds)]
                 if len(x):
                     parts.setdefault(m, []).append(x.copy())
         del df
@@ -779,7 +808,7 @@ with open(os.path.join(rd, 'child_status.json'), 'w') as fh:
 """
 
 
-def _va_joint(wins, comp, st, t_sess):
+def _va_joint(wins, comp, st, t_sess, conf_rel):
     """E2 joint scores for every window: molecule_id -> (row order best first, p or None, joint score of each row
     in that order). Runs
     casmi.va_score in a child process (the fork keeps a module named casmi in /kaggle/working);
@@ -793,7 +822,7 @@ def _va_joint(wins, comp, st, t_sess):
     js = st.setdefault('joint', {})
     t0 = _va_time.time()
     left = min(float(VA_JOINT_BUDGET_S), float(VA_BUDGET_S) - (t0 - _VA_T0) - 120.0,
-               float(VA_SESSION_END_S) - (t0 - t_sess) - 300.0)
+               float(VA_HARD_END_S) - (t0 - t_sess) - 120.0)
     js['budget_s'] = round(left, 1)
     if left < 60.0:
         js['status'] = 'skipped: no time left'
@@ -802,8 +831,8 @@ def _va_joint(wins, comp, st, t_sess):
     try:
         code = _va_find_ds(VA_CODE_DATASET, lambda d: _va_os.path.isfile(_va_os.path.join(d, 'casmi', '__init__.py')))
         assert code is not None, f'code dataset {VA_CODE_DATASET} not attached'
-        conf = _va_os.path.join(code, VA_SCORE_CONFIG)
-        assert _va_os.path.isfile(conf), f'{VA_SCORE_CONFIG} missing in {code}'
+        conf = _va_os.path.join(code, conf_rel)
+        assert _va_os.path.isfile(conf), f'{conf_rel} missing in {code}'
         ckpt = None
         for slug in VA_ENC_DATASETS:
             d = _va_find_ds(slug, lambda d: True)
@@ -970,8 +999,8 @@ def _va_fwd(cands, comp, st, t_sess):
     import pandas as pd
     fs = st.setdefault('fwd', {})
     t0 = _va_time.time()
-    left = min(float(VA_FWD_BUDGET_S), float(VA_BUDGET_S) - (t0 - _VA_T0) - 120.0,
-               float(VA_SESSION_END_S) - (t0 - t_sess) - 300.0)
+    left = min(float(VA_FWD_BUDGET_S), float(VA_FWD_END_S) - (t0 - t_sess), float(VA_BUDGET_S) - (t0 - _VA_T0) - 120.0,
+               float(VA_HARD_END_S) - (t0 - t_sess) - 120.0)
     fs.update(budget_s=round(left, 1), molecules=len(cands), rows=sum(len(v) for v in cands.values()))
     if not cands:
         fs['status'] = 'skipped: nothing to score'
@@ -1107,10 +1136,18 @@ def _va_run():
     if not VA_ON:
         st['status'] = 'disabled'
         return
-    t_sess = float(globals().get('NB_T0', _VA_T0))
-    if _va_time.time() - t_sess > float(VA_SESSION_END_S):
-        st['status'] = 'skipped: session time'
+    t_sess = _VA_SESS_T0
+    el = _VA_T0 - t_sess
+    st['session'] = {'elapsed_h_at_entry': round(el / 3600, 3), 't0_source': _VA_SESS_SRC}
+    if el > float(VA_SESSION_END_S):
+        st['status'] = f'skipped: notebook elapsed {el / 3600:.2f} h > {float(VA_SESSION_END_S) / 3600:.2f} h'
         return
+    late = el > float(VA_LATE_AFTER_S)
+    min_seeds = max(int(VA_MIN_SEEDS), int(VA_LATE_MIN_SEEDS)) if late else int(VA_MIN_SEEDS)
+    score_conf = str(VA_LATE_SCORE_CONFIG) if late else str(VA_SCORE_CONFIG)
+    fwd_on = bool(VA_FWD) and el <= float(VA_FWD_SKIP_AFTER_S)
+    st['session'].update(late_path=late, min_seeds=min_seeds, score_config=score_conf,
+                         fwd=('on' if fwd_on else ('skipped: elapsed' if VA_FWD else 'off')))
     rerun = _va_is_rerun()
     exercise = bool(VA_COMMIT_EXERCISE) and not rerun
     work, comp = _VA_WORK, _va_comp()
@@ -1153,7 +1190,7 @@ def _va_run():
             continue
         masses[m] = M
     t_win = _va_time.time()
-    raw = _va_windows(tier, masses)
+    raw = _va_windows(tier, masses, min_seeds)
     for m in elig:
         if m not in masses:
             continue
@@ -1169,7 +1206,7 @@ def _va_run():
         st['windows'].update(rows_median=int(np.median(nw)), rows_p90=int(np.percentile(nw, 90)), rows_max=int(nw.max()))
     kind = str(VA_SCORE)
     assert kind in ('nseeds', 'joint'), kind
-    joint = _va_joint(wins, comp, st, t_sess) if kind == 'joint' and wins else {}
+    joint = _va_joint(wins, comp, st, t_sess, score_conf) if kind == 'joint' and wins else {}
     rk = _va_coll.Counter()
     ready = {}
     for m, (M, w, p) in wins.items():
@@ -1197,7 +1234,9 @@ def _va_run():
     # va-joint2: ICEBERG + GLACIER re-order the joint top K of the molecules that pass the insert threshold
     # (p stays the joint p); fail closed to the joint order
     fwd_rows, fstat = [], _va_coll.Counter()
-    if bool(VA_FWD) and kind == 'joint':
+    if bool(VA_FWD) and not fwd_on:
+        st['fwd'] = {'status': f'skipped: notebook elapsed {el / 3600:.2f} h > {float(VA_FWD_SKIP_AFTER_S) / 3600:.2f} h'}
+    if fwd_on and kind == 'joint':
         K = int(VA_FWD_K)
         todo = sorted([m for m, v in ready.items() if v[3] is not None and v[2] >= t_ins and len(v[1]) >= 2],
                       key=lambda m: -ready[m][2])
@@ -1323,12 +1362,13 @@ if 'joint' in VA_STATE:
           _va_json.dumps((VA_STATE['joint'].get('child') or {}), default=str)[:1500], flush=True)
 if VA_FWD:
     _va_f = dict(VA_STATE.get('fwd') or {})
-    print('[va-joint2]', _va_json.dumps({'status': VA_STATE.get('status'), 'windows': VA_STATE.get('windows'),
+    print('[va-joint2]', _va_json.dumps({'elapsed_h_at_entry': (VA_STATE.get('session') or {}).get('elapsed_h_at_entry'),
+          'session': VA_STATE.get('session'), 'status': VA_STATE.get('status'), 'windows': VA_STATE.get('windows'),
           'joint': {k: (VA_STATE.get('joint') or {}).get(k) for k in ('status', 'scored', 'seconds')},
           'fwd': {k: v for k, v in _va_f.items() if k not in ('log_tail', 'pkgs')}, 'actions': VA_STATE.get('actions'),
           'changed': VA_STATE.get('changed'), 'rank1_changed': VA_STATE.get('rank1_changed'),
           'p_quantiles': VA_STATE.get('p_quantiles'), 'seconds': VA_STATE.get('seconds')}, default=str)[:4000], flush=True)
-print('[va-insert]', _va_json.dumps({k: VA_STATE.get(k) for k in ('status', 'rerun', 'exercise', 'molecules', 'weak',
+print('[va-insert]', _va_json.dumps({k: VA_STATE.get(k) for k in ('status', 'session', 'rerun', 'exercise', 'molecules', 'weak',
       'fork_weak_group', 'eligible', 'actions', 'changed', 'rank1_changed', 'inserted_n_seeds', 'p_quantiles', 'ranked',
       'seconds')},
       default=str), flush=True)
