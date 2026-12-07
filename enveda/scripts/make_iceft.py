@@ -34,6 +34,8 @@ Commands::
     python scripts/make_iceft.py push --arm iceft [--wait-slot] [--wait --fetch]
     python scripts/make_iceft.py status|wait|fetch|check --arm iceft [--tag v1]
     python scripts/make_iceft.py bank-notebook | bank-push [--wait-slot] [--wait] | bank-fetch | bank-scores | bank-eval
+    python scripts/make_iceft.py bank-after         # wait for casmi26-0527-bank-v1 COMPLETE, then bank-push --wait-slot
+                                                    # --wait --fetch (fetch also runs bank-scores and bank-eval)
 
 GPU leases per docs/AGENT_RULES.md (scripts/gpu_slots.py, logs/gpu_lease/<slug>). Never submits. No third-party code
 runs locally; checkpoints were only opened with torch.load(weights_only=True).
@@ -87,7 +89,7 @@ DEFAULT_CK = "ody"
 
 ARMS = {"iceft": {"slug": "casmi26-0527-swap-iceft", "title": "CASMI26 0527 swap iceft", "minutes": 70},
         "ftpair": {"slug": "casmi26-0527-ftpair", "title": "CASMI26 0527 ftpair", "minutes": 70}}
-BANK = {"slug": "casmi26-iceft-bank", "title": "CASMI26 iceft bank", "minutes": 45,
+BANK = {"slug": "casmi26-iceft-bank", "title": "CASMI26 iceft bank", "minutes": 50,
         "bank_kernel": f"{OWNER}/casmi26-0527-bank-v1", "bank_dataset": f"{OWNER}/casmi-bank-v1"}
 
 KEEP = re.compile(r"^(submission\.csv|submission_pre_(e160|strat|overlay|c2a?|c2probe)\.csv|c2_real_dryrun\.csv|"
@@ -263,22 +265,42 @@ def patch_ice(nb: dict, ck: str = DEFAULT_CK) -> dict:
     return repack_e160(nb, [lambda s: patch_ice_source(s, ck)], f"W8 ICE-FT {ck}: step 5 run_ice -> fine-tuned inten.pt")
 
 
-def ftpair(nb: dict, ck: str = DEFAULT_CK) -> dict:
-    """W1's fine-tuned GLACIER (scripts/make_glft.py, read only) + ICE-FT. If W1 exposes a source-level patch
-    (``patch_gl_source``), both edits share ONE decode / encode of cell 36; with ``patch_gl(nb)`` the two patches
-    are applied in turn, each decoding the current blob, so neither edit is lost."""
+GL_CK = "pn"      # W1's patch_gl default: GLACIER-PosNeg fold 0 on every mapped adduct (GL-ALL)
+
+
+def ftpair(nb: dict, ck: str = DEFAULT_CK, gl_ck: str = GL_CK) -> dict:
+    """W1's fine-tuned GLACIER (scripts/make_glft.py ``patch_gl``, read only) + ICE-FT on one notebook.
+
+    Cell 36 is decoded ONCE from ``nb``, run through W1's source patch (``make_glft.patch_e160_source``) and then
+    ``patch_ice_source``, and encoded ONCE; W1's inserted cells (GL-ALL audit after cell 36, 5-of-5 rule after the
+    swap cell) are taken from ``make_glft.patch_gl(nb)``. Checked: the result's packed source equals the sequential
+    form (``patch_ice`` applied to ``patch_gl``'s output, which re-decodes W1's blob), so neither edit is lost."""
     import importlib
     mg = importlib.import_module("make_glft")
-    if hasattr(mg, "patch_gl_source"):
-        return repack_e160(nb, [mg.patch_gl_source, lambda s: patch_ice_source(s, ck)],
-                           f"W1 GL-ft + W8 ICE-FT {ck}")
-    if hasattr(mg, "patch_gl"):
-        out = mg.patch_gl(json.loads(json.dumps(nb)))
-        out = patch_ice(out, ck)
-        _, s = mr.unpack_e160(_src(out["cells"][e160_index(out)]))
-        assert "_ICEFT_STATE" in s
-        return out
-    raise RuntimeError("scripts/make_glft.py has no patch_gl / patch_gl_source yet (W1)")
+    if not hasattr(mg, "patch_gl"):
+        raise RuntimeError("scripts/make_glft.py has no patch_gl yet (W1)")
+    seq = patch_ice(mg.patch_gl(json.loads(json.dumps(nb)), gl_ck), ck)        # sequential reference
+    i0 = e160_index(nb)
+    _, orig = mr.unpack_e160(_src(nb["cells"][i0]))
+    if hasattr(mg, "patch_e160_source"):
+        out = mg.patch_gl(json.loads(json.dumps(nb)), gl_ck)
+        i = e160_index(out)
+        gl_src = mg.patch_e160_source(orig, gl_ck)
+        assert mr.unpack_e160(_src(out["cells"][i]))[1] == gl_src, "patch_gl's blob != its source patch"
+        base_cell = json.loads(json.dumps(nb))
+        base_cell = {"cells": [dict(base_cell["cells"][i0], source=_src(base_cell["cells"][i0]))]}
+        one = repack_e160(base_cell, [lambda s: mg.patch_e160_source(s, gl_ck), lambda s: patch_ice_source(s, ck)],
+                          f"W1 GL-ALL {gl_ck} + W8 ICE-FT {ck}: one decode, both source patches, one encode")
+        out["cells"][i]["source"] = one["cells"][0]["source"]
+    else:
+        out = seq
+    i = e160_index(out)
+    s_one = mr.unpack_e160(_src(out["cells"][i]))[1]
+    s_seq = mr.unpack_e160(_src(seq["cells"][e160_index(seq)]))[1]
+    assert s_one == s_seq, "single-encode and sequential FT-PAIR sources differ"
+    assert "_ICEFT_STATE" in s_one and "_GLALL" in s_one and "_C2_E160_STATE" in s_one
+    assert [c.get("id") for c in out["cells"]] == [c.get("id") for c in seq["cells"]]
+    return out
 
 
 # --- arms ---------------------------------------------------------------------------------------------------------
@@ -298,6 +320,12 @@ def build(arm: str, ck: str = DEFAULT_CK) -> dict:
     if arm == "iceft":
         changed = [k for k, (a, b) in enumerate(zip(out["cells"], base["cells"])) if _src(a) != _src(b)]
         assert len(out["cells"]) == len(base["cells"]) and changed == [i], changed
+    else:
+        ids = [c.get("id") for c in out["cells"]]
+        assert ids.count("w1-glall-audit") == 1 and ids.count("w1-glall-swap5") == 1, ids
+        kept = [c for c in out["cells"] if c.get("id") not in ("w1-glall-audit", "w1-glall-swap5")]
+        changed = [k for k, (a, b) in enumerate(zip(kept, base["cells"])) if _src(a) != _src(b)]
+        assert len(kept) == len(base["cells"]) and changed == [i], changed
     _, s = mr.unpack_e160(_src(out["cells"][i]))
     assert s.count("_iceft_pkg(_ice_pkg, _is_rerun)") == 2 and "_C2_E160_STATE" in s
     for c in out["cells"]:
@@ -343,6 +371,28 @@ def wait_slot(poll_s: float = 180.0, max_s: float = 10 * 3600.0) -> None:
         time.sleep(max(poll_s, 180.0))
 
 
+def yield_to(slugs: list[str], max_s: float, poll_s: float = 300.0) -> None:
+    """GPU priority (docs/AGENT_RULES.md): board arms, then the bank, then exploration. Wait (at most ``max_s``)
+    until every higher-priority kernel in ``slugs`` has been pushed (its status is readable), so this push never takes
+    the slot one of them is waiting for."""
+    t0 = time.time()
+    while slugs and time.time() - t0 < max_s:
+        missing = []
+        for s in slugs:
+            try:
+                kc.kernel_status(OWNER, s)
+            except kc.KaggleError:
+                missing.append(s)
+        if not missing:
+            kc.say(f"  {slugs} all pushed - going ahead")
+            return
+        kc.say(f"  {time.strftime('%H:%M:%S', time.gmtime())} yielding to {missing} (not pushed yet; "
+               f"{time.time() - t0:.0f} s of {max_s:.0f} s)")
+        time.sleep(max(poll_s, 180.0))
+    if slugs:
+        kc.say(f"  yield limit {max_s:.0f} s reached - going ahead")
+
+
 def _lease(slug: str, minutes: int) -> Path:
     LEASE_DIR.mkdir(parents=True, exist_ok=True)
     p = LEASE_DIR / slug
@@ -372,9 +422,17 @@ def save(slug: str, title: str, nb: dict, datasets: list[str], kernels: list[str
             "machineShape": meta.get("machineShape") or "NvidiaTeslaT4"}
     if meta.get("dockerImage"):
         body["dockerImage"] = meta["dockerImage"]
-    d = kc.rpc("kernels.KernelsApiService", "SaveKernel", body, timeout=300)
-    problems = {k: d.get(k) for k in ("error", "invalidTags", "invalidDatasetSources", "invalidCompetitionSources",
-                                       "invalidKernelSources") if d.get(k)}
+    t0 = time.time()
+    while True:
+        d = kc.rpc("kernels.KernelsApiService", "SaveKernel", body, timeout=300)
+        problems = {k: d.get(k) for k in ("error", "invalidTags", "invalidDatasetSources", "invalidCompetitionSources",
+                                           "invalidKernelSources") if d.get(k)}
+        if "session count" in str(problems.get("error", "")).lower() and time.time() - t0 < 6 * 3600:
+            kc.say(f"  {problems['error']} (slot taken meanwhile) - retry in 180 s")
+            time.sleep(180)
+            wait_slot()
+            continue
+        break
     if problems:
         kc.die(f"SaveKernel: {problems}")
     kc.say(f"pushed {d.get('ref')} version {d.get('versionNumber')} {d.get('url', '')}")
@@ -398,7 +456,7 @@ def sources(arm: str, ck: str) -> tuple[list[str], list[str]]:
     (datasets if c["kind"] == "dataset" else kernels).append(c["src"])
     if arm == "ftpair":
         import make_glft as mg
-        gl = mg.CKPTS[mg.ARMS["glft"]["ckpt"]]["kernel"]
+        gl = mg.CKPTS[GL_CK]["kernel"]
         if gl not in kernels:
             kernels.append(gl)
     return datasets, kernels
@@ -763,7 +821,7 @@ def bank_eval(boot: int = 2000, seed: int = 20261207) -> dict:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("cmd", choices=("notebook", "push", "status", "wait", "fetch", "check", "bank-notebook", "bank-push",
-                                   "bank-wait", "bank-fetch", "bank-scores", "bank-eval"))
+                                   "bank-after", "bank-wait", "bank-fetch", "bank-scores", "bank-eval"))
     p.add_argument("--arm", default="iceft", choices=tuple(ARMS))
     p.add_argument("--ck", default=DEFAULT_CK, choices=tuple(CKPTS))
     p.add_argument("--wait-slot", action="store_true", help="poll gpu_slots (every >= 180 s) until a slot is free")
@@ -771,6 +829,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--fetch", action="store_true")
     p.add_argument("--tag", default="v1")
     p.add_argument("--ref", default=None, help="reference output dir for the diff (default: the swap arm's v1 output)")
+    p.add_argument("--yield-to", default="", help="push: first wait until these slugs (comma-separated) are pushed")
+    p.add_argument("--yield-max-s", type=float, default=5 * 3600.0)
     a = p.parse_args(argv)
     if a.cmd == "notebook":
         write(a.arm, a.ck)
@@ -784,6 +844,25 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "bank-eval":
         bank_eval()
         return 0
+    if a.cmd == "bank-after":
+        # wait (poll every 300 s) until the bank kernel's output exists, then re-exec bank-push in a fresh process
+        # (so a checkpoint pinned in CKPTS meanwhile is picked up)
+        own, slug = BANK["bank_kernel"].split("/")
+        t0, last = time.time(), None
+        while time.time() - t0 < 16 * 3600:
+            try:
+                st = kc.kernel_status(own, slug)[0] or "QUEUED"
+            except kc.KaggleError as exc:
+                st = f"absent ({str(exc)[:40]})"
+            if st != last:
+                kc.say(f"  {time.strftime('%H:%M:%S', time.gmtime())} bank kernel {slug}: {st}")
+                last = st
+            if st == "COMPLETE":
+                import os
+                os.execv(sys.executable, [sys.executable, str(Path(__file__).resolve()), "bank-push", "--wait-slot",
+                                          "--wait", "--fetch", "--tag", a.tag])
+            time.sleep(300)
+        kc.die("bank kernel not complete after 16 h")
     bank = a.cmd.startswith("bank-")
     slug = BANK["slug"] if bank else ARMS[a.arm]["slug"]
     if a.cmd in ("push", "bank-push"):
@@ -795,6 +874,7 @@ def main(argv: list[str] | None = None) -> int:
             nb = json.loads(write(a.arm, a.ck).read_text(encoding="utf-8"))
             datasets, kernels = sources(a.arm, a.ck)
             minutes = ARMS[a.arm]["minutes"]
+        yield_to([s for s in a.yield_to.split(",") if s], a.yield_max_s)
         if a.wait_slot:
             wait_slot()
         elif len(_busy()) >= 2:

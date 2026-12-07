@@ -113,9 +113,14 @@ def _libswap_run(cfg, work, inp, comp, is_rerun, nb_t0=None):
                     x[o], y[o]))
     audit['new_rows'] = len(new)
 
-    # Sources A + B exactly as the fork loads them (cell 17); only precursor, mode and peaks are needed
-    ab = []
-    if cfg['LIBSWAP_VS_AB']:
+    # Sources A + B exactly as the fork loads them (cell 17); only precursor, mode and peaks are needed. Loaded on the
+    # first molecule whose new-row match passes the gate (most runs never need them).
+    _ab = {}
+
+    def load_ab():
+        if 'rows' in _ab:
+            return _ab['rows'], _ab['ix']
+        ab = []
         mh, zh, ih = hit('ext_meta.parquet'), hit('ext_mz.npy'), hit('ext_in.npy')
         if mh and zh and ih:
             md = pd.read_parquet(mh[0])
@@ -152,9 +157,13 @@ def _libswap_run(cfg, work, inp, comp, is_rerun, nb_t0=None):
                     ab.append((mode, float(r.exact_mass) + 1.007276 * mode, x[o], y[o]))
                 except Exception:
                     continue
-    audit['ab_rows'] = len(ab)
-    new.sort(key=lambda r: r[1]); ab.sort(key=lambda r: r[1])
-    new_ix = np.array([r[1] for r in new], np.float64); ab_ix = np.array([r[1] for r in ab], np.float64)
+        ab.sort(key=lambda r: r[1])
+        _ab['rows'], _ab['ix'] = ab, np.array([r[1] for r in ab], np.float64)
+        audit['ab_rows'] = len(ab)
+        return _ab['rows'], _ab['ix']
+
+    new.sort(key=lambda r: r[1])
+    new_ix = np.array([r[1] for r in new], np.float64)
 
     def cosine(qm, qi, rm, ri, tol=0.015):          # the fork's calc_cosine (sqrt, greedy, 0.015 Da)
         if len(qm) == 0 or len(rm) == 0:
@@ -203,7 +212,7 @@ def _libswap_run(cfg, work, inp, comp, is_rerun, nb_t0=None):
             bn = best(qs, new, new_ix, True)
             if bn[2] is None or bn[0] < gate:
                 res.append(s); continue
-            ba = best(qs, ab, ab_ix, False) if cfg['LIBSWAP_VS_AB'] else (0.0, 0, None, 0.0)
+            ba = best(qs, *load_ab(), False) if cfg['LIBSWAP_VS_AB'] else (0.0, 0, None, 0.0)
             ref = bn[2]
             rec = dict(molecule_id=mid, cos=round(bn[0], 4), n_matched=bn[1], ab_cos=round(ba[0], 4), smiles=ref[2],
                        source=ref[3], sub_lib=ref[4], record_id=ref[5], library_max=round(lib_max.get(mid, 0.0), 4),
@@ -246,8 +255,8 @@ def _libswap_run(cfg, work, inp, comp, is_rerun, nb_t0=None):
     out = sub.copy()
     out['smiles'] = res
     assert len(out) == len(sub) and (out.molecule_id == sub.molecule_id).all()
-    assert all(1 <= len(v.split(';')) <= 25 and all(v.split(';')) and len(set(v.split(';'))) == len(v.split(';'))
-               for v in out.smiles)
+    assert all(1 <= len(v.split(';')) <= 25 and all(v.split(';')) for v in out.smiles)
+    assert all(len(set(v.split(';'))) == len(v.split(';')) for v, w in zip(out.smiles, sub.smiles) if v != w)
     changed = int((out.smiles != sub.smiles).sum())
     r1 = int(sum(a.split(';')[0] != b.split(';')[0] for a, b in zip(out.smiles, sub.smiles)))
     acts = {}

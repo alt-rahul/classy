@@ -535,3 +535,12 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
     - ExtLib: sqrt cosine; >= 0.80 goes to rank 1, 0.72-0.80 to rank 2.
 - 15:10 UTC New W11 (Opus): bank v2 PREP. Up to 1,200 more out-of-train molecules from the 3,161 Enveda-180 Zenodo extras, NP-like first, in 3 shards of 400.
   - Prep only; no push. Run only if bank v1 shows signal for the learned reranker or the new scorers. The leaders train their rerankers on about 8,000-question banks; 400 is small.
+- 15:20 UTC W7 DONE (docs/W7_LIBRARIES.md).
+  - Built:
+    - private dataset casmi26-libswap v1 (11,861 spectra of 4,041 new structures, NIST provenance filter);
+    - scripts/libswap_cell.py and scripts/make_swaplib.py add_libswap(nb), 8 tests.
+  - Offline results:
+    - 0 changes on the placeholder test;
+    - 0 false positives on bank_np.
+    - Caveat: the local test is a placeholder, so it says little about the hidden test.
+  - Verdict: KILLED, expected gain 0. Leave it out of finals unless a later reason appears.

@@ -1,0 +1,160 @@
+# W1: fine-tuned GLACIER in the fork's e160 cell (GL-ALL, GL-ft)
+
+Builder: `scripts/make_glft.py` (own file; nothing else edited). Base: the swap arm `casmi26-0527-swap` v1 as pushed
+(pulled from Kaggle, code sha256 `596f4f3d6b4ee64b...` pinned). All kernels private, GPU T4, internet off, the
+fork's Docker image. Nothing is submitted from here.
+
+## 1. Arms
+
+| arm | slug | checkpoint | what changes | status |
+|---|---|---|---|---|
+| GL-ALL (main) | `casmi26-0527-swap-glall` | PosNeg fold 0 | cell 36 patched (`patch_gl`), audit cell, 5-of-5 swap cell | see section 7 |
+| GL-ft (secondary) | `casmi26-0527-swap-glft` | timsTOF fold 1 | `--ckpt` drop-in on the stock H1N1 inputs | built, not pushed |
+| GL-pn (secondary) | `casmi26-0527-swap-glpn` | PosNeg fold 0 | `--ckpt` drop-in on the stock H1N1 inputs | built, not pushed |
+| bank job | `casmi26-glft-bank` | all three + stock | scores only (no lists) | waits for `casmi26-0527-bank` output |
+
+Commands:
+
+    python scripts/make_glft.py notebook --arm glall          # dist/kaggle/glft/casmi26-0527-swap-glall.ipynb
+    python scripts/make_glft.py push --arm glall --wait-slot  # lease file, gpu_slots polling (>= 180 s)
+    python scripts/make_glft.py wait --arm glall --fetch      # COMPLETE -> fetch -> validation + diff vs swap
+    python scripts/make_glft.py bank-push --wait-slot --wait  # after casmi26-0527-bank has output
+    python scripts/make_glft.py bank-fetch                    # -> data/processed/glft/bank_gl_scores.parquet
+
+## 2. Checkpoints (format and architecture)
+
+Downloaded into fresh scratch directories and opened only with `torch.load(..., weights_only=True)`; no third-party
+code was executed locally.
+
+| file | kernel output | bytes | sha256 |
+|---|---|---|---|
+| `glacier_posneg_fold0.pt` | `hukumjailer/casmi26-glacier-posneg-fold0` | 60,521,829 | `c9bb58594512ce5db325662e033f258fb10d6aef41921332349134f8dce91528` |
+| `glacier_timstof_fold1.pt` | `hukumjailer/casmi26-timstof-glacier-fold0` | 60,522,099 | `6bc19582030711c61520c9334be2fa63180d1cbd8ec924017072c8f7f53b7fdb` |
+| `ckpt/glacier.pt` (stock) | dataset `ahmedberatozer/casmi26-glacier` | 60,531,887 | reference |
+
+Both are `{state_dict, hyper_parameters}`: the same 41 hyper_parameters and the same 264 state_dict tensors (names,
+shapes, dtypes) as the stock file; 185 tensors differ. `gl_runner.py` already has `--ckpt` (`load_model` does
+`torch.load(ckpt or <pkg>/ckpt/glacier.pt, weights_only=True)`, `JointModel(**hp)`, `load_state_dict(strict=True)`),
+so no runner code change is needed for the drop-in. The kernels check the sha256, the hyper_parameters and the
+tensor shapes again before use and keep the stock path on any mismatch.
+
+ms_pred's `ion2onehot_pos` (the runner's adduct table) contains all 10 targets of the PosNeg `ADDUCT_MAP`
+(`[M+H]+, [M+Na]+, [M+K]+, [M-H2O+H]+, [M+NH4]+, [M-H4O2+H]+, [M+CHO2]-, [M-H]-, [M+Cl]-, [M-H2O-H]-`).
+
+## 3. No NIST data (evidence)
+
+- PosNeg trainer `train_glacier_posneg.py` line 210, on the full `train.parquet` read before any filtering:
+  `assert int(df["ingest_lib"].astype(str).str.lower().str.contains("nist", na=False).sum()) == 0, "NIST detected!"`.
+  The run finished and saved the checkpoint, so the assertion held. `training_result.json` audit: val_fold 0,
+  986,493 train spectra, 212,730 molecules, overlap 0.
+- timsTOF trainer `train_timstof_glacier.py` lines 192-193: `nist_mask = ...contains("nist")`,
+  `assert int(nist_mask.sum()) == 0`; its `compliance_report.json` has `nist_rows_removed: 0`.
+- Our local `data/raw/train.parquet`: 0 rows whose `ingest_lib` contains "nist".
+
+## 4. Why lists are ICE-blind (goal B)
+
+Measured on `data/raw/test.parquet` (400 molecules, 1,213 spectra) with the cell's own gates (ICE: positive
+`[M+H]+` / `[M+Na]+`; GLACIER H1N1: positive `[M+H]+` or the `[M+NH4]+` / `[M-H2O+H]+` proxies):
+
+| molecules | ICE | GLACIER H1N1 | GL-ALL | why |
+|---|---|---|---|---|
+| 366 | yes | yes | yes | |
+| 27 | no | no | yes | negative-only (`[M-H]-` 193, `[M+CH2O2-H]-` 31, `[M+Cl]-` 2 spectra) |
+| 5 | yes | no | yes | `[M+Na]+` / `[M+K]+` only |
+| 2 | no | yes | yes | `[M+NH4]+` only (proxy) |
+
+- Cause: polarity. All 27 ICE- and GLACIER-blind molecules are negative-only. No list is blind because of its
+  adduct alone (the Na-only lists have ICE, the NH4-only lists have the GLACIER proxy).
+- Budget: not binding. The commit run measured ICE 42.3 predictions/s (29.3 s for 12 molecules, 543 jobs) and
+  GLACIER 83.1 predictions/s (22.6 s, 12 s of it model load). Scaled to 400 molecules that is about 4 to 6 min per
+  model against a cap of 1,500 s each.
+- List-size gates: lists with fewer than 2 candidates or without a same-formula group (2 or more members in the
+  top 25) are not scored by any model, but the swap needs a same-formula challenger, so they are irrelevant to it.
+- Library-protected lists (library max >= 0.825) are skipped by the swap's own guard in the rerun.
+- Commit-run check: 1 of the 12 real lists was blind (`n_neg_fused` 1), consistent with 27 / 400.
+- Expected in the scoring rerun: about 27 ICE-blind lists (6.75%, about 8 public), all negative-only; fewer reach
+  step 6 (same-formula group needed).
+
+icecov verdict: no widenable budget or gate. Opening ICE's gate to negative spectra with the stock positive-only
+ICEBERG weights would score with an untrained adduct embedding, so `casmi26-0527-swap-icecov` was not built. The
+coverage lever is GL-ALL (section 5), which covers all 1,213 test spectra (every test adduct is in the PosNeg map).
+
+## 5. GL-ALL (`patch_gl`)
+
+`patch_gl(nb, ckpt="pn") -> nb` in `scripts/make_glft.py` returns a new notebook; W8 composes FT-PAIR from it.
+
+1. Cell 36 (the packed e160 cell): unpacked, patched at five asserted anchors, repacked (source sha256
+   `767b33c3bba141b2` -> `c7bdd3bdfc97ee51`); `_ice_fuse.run_ice(` is not touched, so a run_ice patch can be applied
+   before or after (unpack, patch, repack; `patch_gl` refuses an already GL-ALL-patched source).
+   - Helpers inserted before `def _run_e143():` (`_GLALL_*`, `_glall_setup`, `_glall_passthrough`, `_glall_items`,
+     `_glall_run_gl`).
+   - Setup: finds `glacier_posneg_fold0.pt` under `/kaggle/input`, checks sha256, compares hyper_parameters and
+     tensor shapes with `ckpt/glacier.pt` (weights_only), stages `<ROOT>/glall_pkg` (symlinks to the GLACIER package
+     plus a copy of `gl_runner.py` whose `is_covered` accepts exactly the 10 mapped adducts, both polarities; one
+     line changed, one constant added, compiled before use). Any failure: status `fallback: ...` and the stock
+     H1N1 path, unchanged.
+   - Inputs: `_fw_gl_items_h1n1` is still computed (fallback), then replaced by a pass-through of every spectrum
+     whose adduct is in the trainer's `ADDUCT_MAP` (aliases such as `[M+CH2O2-H]-` -> `[M+CHO2]-`), unmapped
+     dropped; positive spectra get m/z and precursor - 0.000548579909 Da (the trainer's `ELECTRON_MASS` line).
+     Lists that had H1N1 spectra go first, so a binding budget costs the new lists first.
+   - Both `run_gl` call sites: staged runner, `--ckpt <PosNeg>`, budget re-derived from `NB_T0` at call time in
+     the rerun (`min(cell budget, max(120, (left - 360) * 0.45))`, left = 8.75 h - elapsed - 300 s). A run that
+     scores nothing falls back to the stock H1N1 run.
+   - Step 6: a list with GLACIER scores, no ICE scores and no H1N1 spectrum before is fused with
+     GL 0.30, V10 0.34, V9 0.15, CP (V7 CrossPhys, `_cd`) 0.11, V11 0.10 (`_gd, _v10d, _v9d, _cd, _v11d`), rank 1
+     locked, ranks 2-25, same-formula groups. Lists that had ICE but gain GLACIER (the 5 Na / K-only lists) use the
+     cell's existing six-scorer branch. Lists with H1N1 GLACIER before keep their branch, now with PosNeg scores.
+   - `finally`: the swap state (`_C2_E160_STATE['_gl_out']`) gets the stock coverage (new lists removed); the full
+     GL-ALL scores are kept in `_GLALL['gl_out_full']`.
+2. Cell after cell 36: `glall_audit.json`; the commit run asserts status `applied` and at least one list scored.
+3. Cell after the swap cell: 5-of-5 rule. A list fired by swap arm a that GL-ALL newly covers keeps its swap only if
+   GLACIER-PosNeg scores the challenger above the old leader (both finite); otherwise its row comes back from
+   `submission_pre_c2probe.csv` (rerun; atomic replace; count asserted). Commit run: dry run. `glall_swap5_audit.json`.
+
+Needs kernel source `hukumjailer/casmi26-glacier-posneg-fold0` (its output has no `gl_runner.py`, so the cell's
+package lookup is unchanged). W6's negative-only cell is separate and was not merged.
+
+Runtime: GL-ALL adds the 254 non-[M+H]+ spectra (226 negative, 22 Na, 2 K, 4 NH4 native instead of proxy) to
+about 960 positive ones, about 1.3x the GLACIER jobs: about 1 to 2 min more in the rerun (stock GLACIER step about
+4 to 5 min at 83 predictions/s), plus about 2 s setup. Hard upper bound: the 1,500 s GLACIER cap, recomputed from
+`NB_T0`.
+
+Local tests (stub runner, real checkpoints loaded weights_only, runner text patched and compiled, not run): the
+pass-through, the setup (applied in 1.7 s), the staged runner's `GLALL_COV` (10 adducts), budget re-derivation,
+the all-null fallback, the sha256 and anchor fallbacks, the 5-of-5 revert (rerun) and dry run (commit), the audit.
+
+## 6. Positive adducts: timsTOF fold 1 vs PosNeg fold 0 (W6 question)
+
+Author logs, held-out same-formula groups (different folds, different panels):
+
+| checkpoint | panel | stock MRR / r1 | fine-tuned MRR / r1 |
+|---|---|---|---|
+| timsTOF fold 1 | 500 positive groups | +0.024 MRR, +0.032 r1 over stock | |
+| PosNeg fold 0 | 250 positive NP | 0.755 / 0.608 | 0.776 / 0.652 (SWA 0.775 / 0.648) |
+| PosNeg fold 0 | 350 negative NP | 0.597 / 0.386 | 0.728 / 0.580 (SWA 0.721 / 0.569) |
+| PosNeg fold 0 | 200 Na / K | 0.572 / 0.400 | 0.656 / 0.510 (SWA 0.663 / 0.520) |
+
+On positive adducts the two are within noise of each other (MRR +0.024 vs +0.021); PosNeg is the only one that
+covers the blind lists, so GL-ALL uses it and both drop-ins are built. The bank score file (section 8) decides
+between them on our own data.
+
+## 7. Results
+
+Pending (filled in after the run).
+
+## 8. Bank score file
+
+`casmi26-glft-bank` (GPU, about 20 to 30 min): every candidate of the bank kernel's final 25-lists
+(`casmi26-0527-bank` `submission.csv`, `casmi-bank-v1` spectra) scored four times: `gl_stock`, `gl_ft`, `gl_pn`
+(H1N1 inputs, as the drop-in arms) and `gl_all` (the GL-ALL helpers verbatim: PosNeg, every mapped adduct, shift,
+staged runner). `bank-scores` adds `metric_key` (`casmi.metric.mkey`) and `ik14` locally:
+`data/processed/glft/bank_gl_scores.parquet` with molecule_id, rank, smiles, metric_key, ik14, gl_ft, gl_pn,
+gl_all, gl_stock, n_gl_spectra, n_all_spectra, adducts, modes.
+
+## 9. Public ICEBERG timsTOF fine-tunes (report only)
+
+- `hjyact/casmi26-timstof-iceberg` (dataset, MIT, 10-28): `tims_ft2` / `tims_ft3` Lightning intensity checkpoints
+  and the training code `ice_tree/kag/ice_ft.py` (with a vendored ms-pred tree).
+- `odyssey189/casmi26-c-timsice-t1v5-dens20-v1` and `...-ft0twin-v1` (datasets, MIT): intensity weights only
+  (`*_inten.pt`, 13.8 MB, `{hyper_parameters, state_dict}`) plus manifests; producer code in a separate dataset.
+- `hukumjailer/casmi26-iceberg-posneg-fold0` (kernel, 12-07 13:00): trainer present, no output when checked.

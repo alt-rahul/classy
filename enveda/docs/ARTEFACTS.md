@@ -1150,3 +1150,16 @@ cell, `configs/va_score*.yaml` and casmi-code stay unchanged.
   - `casmi-vapc-enum-0..2` (datasets casmi-va-inputs and casmi-db-pubchem).
   - `casmi-vapc-vt` (dataset `ishankarnick/casmi26-vt0`).
 <!-- VAPC:end -->
+
+<!-- W9ISDB:start -->
+## W9 ISDB-LOTUS in-silico library (2026-12-07)
+
+Kill test for FABLE_GOLD lever 5 (docs/W9_ISDB.md): KILLED, no Kaggle artefact made.
+
+| file | bytes | sha256 (first 16) | notes |
+|---|---|---|---|
+| `data/external/isdb_np/isdb_spectra.parquet` | 225,561,569 | `02d91f107e8b4724` | `hemantkumarbk/isdb-np-insilico-msms-library` (CC BY 4.0, ISDB v5.0.0 Zenodo 14887271); equals the published sha256 |
+| `data/external/isdb_np/precursor_index.parquet` | 31,790,105 | `b5d6beb635f14fd8` | same source; equals the published sha256 |
+| `data/processed/isdb/kill_v2all.json`, `kill_v2all_molecules.parquet` | | | `scripts/eval_isdb.py --tag v2all` |
+| `data/processed/isdb/ext_isdb_{bank,bank_np,np_tims,np_other}.parquet` | | | molecule_id, key, score: `eval_bank_all.py --ext` format |
+<!-- W9ISDB:end -->

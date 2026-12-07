@@ -45,8 +45,8 @@ NEGL_DEFAULTS = {
     'NEGL_END_H': 8.70,               # the GL runner's budget ends here
     'NEGL_BUDGET_S': 900.0,
     'NEGL_CKPTS': {                   # file name -> sha256 (pinned; a mismatch skips that checkpoint)
-        'glacier_posneg_fold0.pt': None,
-        'glacier_posneg_fold1.pt': None,
+        'glacier_posneg_fold0.pt': 'c9bb58594512ce5db325662e033f258fb10d6aef41921332349134f8dce91528',
+        'glacier_posneg_fold1.pt': None,  # not public yet (hukumjailer/casmi26-glacier-posneg-fold1 RUNNING on 12-07)
     },
     'NEGL_COMMIT_PROBE': True,        # commit: also score the dual molecules' negative spectra (plumbing check)
 }
@@ -121,12 +121,12 @@ def _ng_rerank(smis, formulas, gl, lam):
     return order
 
 
-def _ng_list(L, gl, N4, formula, key, cfg, allow_r1=True):
+def _ng_list(L, gl, N4, formula, key, cfg, allow_r1=True, rerank=True):
     """One list -> (new list, rank-1 proposal or None, stats). Only the first 25 entries move; the multiset is kept."""
     L = list(L)
     top, tail = L[:25], L[25:]
     st = {}
-    if len(top) > 2:
+    if rerank and len(top) > 2:
         rest = top[1:]
         order = _ng_rerank(rest, [formula(s) for s in rest], gl, float(cfg['NEGL_LAM']))
         top = [top[0]] + [rest[i] for i in order]
@@ -166,10 +166,12 @@ def _ng_list(L, gl, N4, formula, key, cfg, allow_r1=True):
     return top + tail, prop, st
 
 
-def _ng_apply(lists, targets, gl, N4, formula, key, cfg, r1_locked=()):
+def _ng_apply(lists, targets, gl, N4, formula, key, cfg, r1_locked=(), r2_skip=()):
     """lists {mid: [smiles]}; targets: mids in scope; gl {mid: {smiles: score}}; N4: four {mid: {smiles: score}}.
+    r1_locked: mids whose rank 1 stays; r2_skip: mids whose ranks 2-25 are already GLACIER-fused (W1 GL-ALL).
     Returns (new lists for the changed mids, fired rank-1 entries, stats). Pure; no I/O."""
     new, props, st = {}, [], _ng_c.Counter()
+    r1_locked, r2_skip = set(r1_locked), set(r2_skip)
     for mid in targets:
         L = lists.get(mid) or []
         if len(L) < 2:
@@ -181,7 +183,8 @@ def _ng_apply(lists, targets, gl, N4, formula, key, cfg, r1_locked=()):
             continue
         st['scored'] += 1
         n4 = [(d or {}).get(mid) or {} for d in N4]
-        out, prop, s1 = _ng_list(L, g, n4, formula, key, cfg, allow_r1=mid not in set(r1_locked))
+        out, prop, s1 = _ng_list(L, g, n4, formula, key, cfg, allow_r1=mid not in r1_locked, rerank=mid not in r2_skip)
+        st['r2_skipped'] += mid in r2_skip
         if s1['reordered']:
             st['reordered'] += 1
             new[mid] = out
@@ -225,6 +228,29 @@ def _ng_stage(pkg_dir, staging, kaggle_input):
                 (whls / w.name).symlink_to(w)
                 break
     return str(whls)
+
+
+def _ng_prepare(cfg, work, inp='/kaggle/input', tmp='/tmp/negl'):
+    """Locate the packages and checkpoints, stage the wheels, write the runner wrapper. The runner site is the e160
+    cell's <work>/ice_site when its marker lists exactly our staged wheels (no reinstall), else a fresh one in tmp."""
+    from pathlib import Path
+    gl_pkg, ice_pkg, ck = _ng_locate(inp, list(cfg['NEGL_CKPTS']))
+    t = Path(tmp)
+    if t.exists():
+        _ng_shutil.rmtree(t, ignore_errors=True)
+    t.mkdir(parents=True)
+    wheels = _ng_stage(ice_pkg, str(t / 'stg'), inp)
+    wrapper = str(t / 'gl_runner_w6neg.py')
+    Path(wrapper).write_text(_NG_WRAPPER.format(orig=str(Path(gl_pkg) / 'gl_runner.py')))
+    site = str(t / 'site')
+    mark = Path(work) / 'ice_site' / '.ice_site_ok'
+    want = '\n'.join(sorted(p.name for p in Path(wheels).iterdir()))
+    try:
+        if mark.is_file() and mark.read_text() == want:
+            site = str(mark.parent)
+    except OSError:
+        pass
+    return dict(gl_pkg=gl_pkg, ice_pkg=ice_pkg, ckpts=ck, wheels=wheels, wrapper=wrapper, site=site)
 
 
 def _ng_locate(inp, names):
@@ -326,18 +352,13 @@ def _ng_score(items, cfg, work, device, budget_s, inp='/kaggle/input', log=print
     """GLACIER-PosNeg scores of the items' candidates: mean over the usable checkpoints. Returns (scores, audit)."""
     from pathlib import Path
     A = {'items': len(items), 'cands': sum(len(i['cands']) for i in items), 'ckpts': {}}
-    gl_pkg, ice_pkg, ck = _ng_locate(inp, list(cfg['NEGL_CKPTS']))
-    A['gl_pkg'], A['ckpt_found'] = gl_pkg, sorted(ck)
+    P = _ng_prepare(cfg, work, inp)
+    gl_pkg, ck, wheels, wrapper, site = P['gl_pkg'], P['ckpts'], P['wheels'], P['wrapper'], P['site']
+    A['gl_pkg'], A['ckpt_found'], A['site'] = gl_pkg, sorted(ck), site
     if not ck:
         raise RuntimeError('no GLACIER-PosNeg checkpoint mounted')
     root = Path(work) / 'negl_work'
-    if root.exists():
-        _ng_shutil.rmtree(root, ignore_errors=True)
-    root.mkdir(parents=True)
-    wheels = _ng_stage(ice_pkg, str(root / 'stg'), inp)
-    wrapper = str(root / 'gl_runner_w6neg.py')
-    Path(wrapper).write_text(_NG_WRAPPER.format(orig=str(Path(gl_pkg) / 'gl_runner.py')))
-    site = str(root / 'site')
+    root.mkdir(parents=True, exist_ok=True)
     t_end = _ng_time.time() + float(budget_s)
     runs = []
     for n, p in sorted(ck.items()):
@@ -371,6 +392,31 @@ def _ng_score(items, cfg, work, device, budget_s, inp='/kaggle/input', log=print
     A['mols_scored'] = len(scores)
     A['cands_scored'] = sum(len(d) for d in scores.values())
     return scores, A
+
+
+def _ng_bank(cfg, items_path, work='/kaggle/working', inp='/kaggle/input', budget_s=4 * 3600.0, log=print):
+    """Bank job: every checkpoint scores every item of ``items_path`` (runner items, see scripts/negl_bank_inputs.py);
+    raw outputs per checkpoint -> <work>/negl_bank_<ckpt stem>.json (+ .meta.json), audit -> negl_bank_audit.json."""
+    import torch
+    items = _ng_json.load(open(items_path))
+    dev = 'cuda' if torch.cuda.is_available() else 'cpu'
+    P = _ng_prepare(cfg, work, inp)
+    A = dict(items=len(items), cands=sum(len(i['cands']) for i in items), device=dev, site=P['site'], ckpts={})
+    t_end = _ng_time.time() + float(budget_s)
+    for n, p in sorted(P['ckpts'].items()):
+        ok, info = _ng_check_ckpt(P['gl_pkg'], p, cfg['NEGL_CKPTS'].get(n))
+        A['ckpts'][n] = dict(info, ok=ok)
+        log(f'[negl-bank] {n}: {A["ckpts"][n]}')
+        if not ok:
+            continue
+        stem = n.replace('.pt', '')
+        out, meta = _ng_run_gl(P['gl_pkg'], P['wrapper'], items, p, _ng_os.path.join(work, 'negl_bank_work', stem), dev,
+                               max(60.0, t_end - _ng_time.time() - 60.0), P['site'], P['wheels'], log)
+        A['ckpts'][n]['run'] = meta
+        _ng_json.dump(out, open(_ng_os.path.join(work, f'negl_bank_{stem}.json'), 'w'))
+    _ng_json.dump(A, open(_ng_os.path.join(work, 'negl_bank_audit.json'), 'w'), indent=1, default=str)
+    log('[negl-bank] done', _ng_json.dumps(A, default=str)[:3000])
+    return A
 
 
 # ---------------------------------------------------------------------------------------------------- glue --------
@@ -497,19 +543,28 @@ def _ng_run(cfg, work='/kaggle/working', g=None):
         if not audit['e160_state']:
             cfg = dict(cfg, NEGL_R1=False)                         # no jnliang agreement available -> ranks 2-25 only
             audit['r1_off'] = 'e160 state missing'
-        locked = set()
+        locked, sj = set(), {}
         sw = _ng_os.path.join(work, 'c2a_real_audit.json')
         if _ng_os.path.isfile(sw):
             try:
                 sj = _ng_json.load(open(sw))
                 if rerun and sj.get('written'):
-                    locked = {e['mid'] for e in sj.get('fired') or []}
+                    locked = {str(e['mid']) for e in sj.get('fired') or []}
             except Exception:
-                locked = set()
-        audit['r1_locked_by_swap'] = len(locked)
-        new, fired, st = _ng_apply(lists, list(cands), gl, N4, formula, key, cfg, r1_locked=locked)
+                locked, sj = set(), {}
+        audit['r1_locked_by_swap'] = len(locked & set(cands))
+        audit['swap_vs_gl'] = [dict(mid=e.get('mid'), d_gl=round(_ng_f((gl.get(e.get('mid')) or {}).get(e.get('chal')))
+                                                              - _ng_f((gl.get(e.get('mid')) or {}).get(e.get('lead'))), 4))
+                               for e in (sj.get('fired') or []) if isinstance(e, dict) and e.get('mid') in cands]
+        GA = g.get('_GLALL') if isinstance(g.get('_GLALL'), dict) else {}
+        r2_skip = set(GA.get('new') or ()) if GA.get('status') == 'applied' else set()   # W1 GL-ALL stacked below
+        audit['r2_skip_glall'] = len(r2_skip & set(cands))
+        new, fired, st = _ng_apply(lists, list(cands), gl, N4, formula, key, cfg, r1_locked=locked, r2_skip=r2_skip)
         audit['apply'] = st
         audit['fired'] = fired
+        if probe:                                                  # commit only: the mechanism on the dual lists (log)
+            _, pf, ps = _ng_apply(lists, list(probe), gl, N4, formula, key, cfg)
+            audit['probe_apply'] = dict(ps, fired=[{k: e[k] for k in ('mid', 'rank', 'delta', 'zmargin', 'agree')} for e in pf])
         if not new:
             raise _NgAbort('no list changed')
     except _NgAbort as ex:

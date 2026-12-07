@@ -1,0 +1,95 @@
+"""W8 ICE-FT (scripts/make_iceft.py): the cell 36 patch is an anchored, reversible edit, composes with other
+source patches, and its staging helper is fail-closed. No Kaggle access, no third-party code."""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import make_iceft as mi  # noqa: E402
+import make_rrf as mr  # noqa: E402
+
+FORK_NB = ROOT / "dist" / "kaggle" / "rrf" / "fork.ipynb"
+
+
+def _fork_src() -> str:
+    nb = json.loads(FORK_NB.read_text(encoding="utf-8"))
+    return mr.unpack_e160(mr._src(nb["cells"][mr.E160_INDEX]))[1]
+
+
+@pytest.mark.data("dist/kaggle/rrf/fork.ipynb")
+def test_patch_ice_source_anchored_and_reversible():
+    src = _fork_src()
+    out = mi.patch_ice_source(src)
+    assert out.count("_iceft_pkg(_ice_pkg, _is_rerun)") == 2
+    assert "_audit['iceft']" in out and mi.CKPTS["ody"]["sha256"] in out
+    with pytest.raises(AssertionError):
+        mi.patch_ice_source(out)                      # never twice
+    assert chr(0x2014) not in mi.helper_text()
+
+
+@pytest.mark.data("dist/kaggle/rrf/fork.ipynb")
+def test_repack_composes_with_another_source_patch():
+    nb = json.loads(FORK_NB.read_text(encoding="utf-8"))
+    tag = "# other agent's line\n"
+    other = lambda s: s.replace("\n\ndef _run_e143():\n", "\n\n" + tag + "def _run_e143():\n", 1)   # noqa: E731
+    one = mi.repack_e160(nb, [other, mi.patch_ice_source], "test")
+    seq = mi.patch_ice(mi.repack_e160(nb, [other], "test"))
+    s1 = mr.unpack_e160(mr._src(one["cells"][mi.e160_index(one)]))[1]
+    s2 = mr.unpack_e160(mr._src(seq["cells"][mi.e160_index(seq)]))[1]
+    assert s1 == s2 and tag in s1 and "_ICEFT_STATE" in s1
+
+
+def _fake_ckpt(path: Path, scale: float, lr: float = 1e-3) -> None:
+    torch = pytest.importorskip("torch")
+    sd = {"w": torch.ones(3, 2) * scale, "b": torch.zeros(2)}
+    torch.save({"state_dict": sd, "hyper_parameters": {"hidden_size": 8, "learning_rate": lr}}, path)
+
+
+def _run_helper(helper: str, inp: Path, pkg: Path, is_rerun: bool):
+    g: dict = {}
+    exec("import json as _ig_json, shutil as _ig_shutil, torch as _ig_torch\nfrom pathlib import Path as _ig_Path\n", g)
+    exec(helper.replace("'/kaggle/input'", repr(str(inp))), g)
+    try:
+        return g["_iceft_pkg"](str(pkg), is_rerun), g["_ICEFT_STATE"]
+    except RuntimeError as exc:
+        return f"raised {exc}", g["_ICEFT_STATE"]
+
+
+def test_staging_helper_fail_closed(tmp_path, monkeypatch):
+    pytest.importorskip("torch")
+    import hashlib
+    import tempfile
+    pkg, inp = tmp_path / "pkg", tmp_path / "input" / "ds"
+    (pkg / "ckpt").mkdir(parents=True)
+    (pkg / "wheels").mkdir()
+    inp.mkdir(parents=True)
+    (pkg / "ice_runner.py").write_text("#\n")
+    (pkg / "ckpt" / "gen.pt").write_text("g")
+    _fake_ckpt(pkg / "ckpt" / "inten.pt", 1.0)
+    _fake_ckpt(inp / "ft.pt", 2.0, lr=5e-4)            # other weights, other learning rate only
+    sha = hashlib.sha256((inp / "ft.pt").read_bytes()).hexdigest()
+    monkeypatch.setenv("TMPDIR", str(tmp_path / "tmp"))
+    (tmp_path / "tmp").mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", None)
+    helper = mi.ICEFT_HELPER.replace("__FILE__", "ft.pt").replace("__SHA__", sha).replace("__DESC__", "test")
+    stg, st = _run_helper(helper, inp.parent, pkg, False)
+    assert st["status"] == "applied" and st["n_changed"] == 1
+    assert os.path.realpath(Path(stg) / "ckpt" / "inten.pt") == os.path.realpath(inp / "ft.pt")
+    assert os.path.realpath(Path(stg) / "ckpt" / "gen.pt") == os.path.realpath(pkg / "ckpt" / "gen.pt")
+    assert not str(stg).startswith(str(tmp_path / "input"))
+    r, st = _run_helper(helper.replace(sha, "0" * 64), inp.parent, pkg, True)
+    assert r == str(pkg) and st["status"] == "skipped: sha256 mismatch"
+    r, _ = _run_helper(helper.replace(sha, "0" * 64), inp.parent, pkg, False)
+    assert r.startswith("raised")
+    _fake_ckpt(inp / "ft.pt", 1.0)                      # same weights as stock: not a fine-tune
+    sha2 = hashlib.sha256((inp / "ft.pt").read_bytes()).hexdigest()
+    r, st = _run_helper(helper.replace(sha, sha2), inp.parent, pkg, True)
+    assert r == str(pkg) and st["status"].startswith("skipped: checkpoint does not match")

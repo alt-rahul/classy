@@ -13,7 +13,7 @@ Inputs (all already on disk or staged by the W7 scratch scripts; nothing third-p
                     MS-DIAL VS19, MetaSci MSV000101494, Enveda labdanes
   --fork-keys P     parquet (ik14, smiles, mkey, lib) of the fork's library structures
 Output (--out DIR): libswap_meta.parquet, libswap_offsets.npy (int64, N+1), libswap_mz.npy, libswap_in.npy (float32,
-peaks sorted by m/z, base peak 1), libswap_structures.parquet, PROVENANCE.json, README.md.
+peaks sorted by m/z, base peak 1), libswap_structures.parquet, build_info.json (row counts and drops per filter).
 
 Filters per row: MS2, one of the ten test adducts (or [M+H]+ / [M-H]- inferred from the precursor when the adduct is
 missing), polarity consistent with the adduct, finite precursor within 20 ppm of the structure's adduct m/z, at least
