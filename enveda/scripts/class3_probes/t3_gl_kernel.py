@@ -377,7 +377,7 @@ def fetch() -> None:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("cmd", choices=("build", "push", "status", "fetch"))
+    p.add_argument("cmd", choices=("build", "push", "watch", "status", "fetch"))
     p.add_argument("--wait", action="store_true")
     p.add_argument("--retry-s", type=float, default=6 * 3600)
     p.add_argument("--poll-s", type=float, default=150)
@@ -391,6 +391,15 @@ def main() -> None:
         build()
     elif a.cmd == "push":
         push(a)
+    elif a.cmd == "watch":                                  # resume the wait (and the queued-quirk fix) after a push
+        own = kc.owner()
+        meta = json.loads(FORK_META.read_text())
+        body = {"slug": f"{own}/{SLUG}", "newTitle": TITLE, "text": json.dumps(build()), "language": "python",
+                "kernelType": "notebook", "isPrivate": True, "enableGpu": True, "enableTpu": False,
+                "enableInternet": False, "datasetDataSources": [f"{own}/{INPUT_DS}"] + DATASETS,
+                "competitionDataSources": [], "kernelDataSources": KERNELS, "modelDataSources": [],
+                "categoryIds": [], "machineShape": "NvidiaTeslaT4", "dockerImage": meta["dockerImage"]}
+        watch(own, body, a)
     elif a.cmd == "status":
         own = kc.owner()
         kc.say(f"{SLUG}: {_state(own, SLUG)}; priority: {({s: _state(own, s) for s in PRIORITY})}")
