@@ -1,0 +1,19 @@
+BEST 120 t 2.94273 dist0 56 maxC 143 accSinceBest 19702 pUp 0.0166904 from 1 exH 1 exLen 14 distB 56 dwell -1 ctx swap w=16384 prune=2
+BEST 119 t 2.94449 dist0 57 maxC 120 accSinceBest 9 pUp 0.0166889 from 0 exH 0 exLen 0 distB 8 dwell 111 ctx swap w=492836 prune=1
+BEST 118 t 5.61004 dist0 54 maxC 132 accSinceBest 17362 pUp 0.0141662 from 2 exH 6 exLen 856 distB 23 dwell -1 ctx swap w=4112 prune=3
+BEST 117 t 5.81537 dist0 52 maxC 127 accSinceBest 1231 pUp 0.0139907 from 0 exH 0 exLen 0 distB 13 dwell 140 ctx swap w=1128 prune=1
+BEST 116 t 11.0805 dist0 64 maxC 131 accSinceBest 32206 pUp 0.0101207 from 1 exH 1 exLen 39 distB 44 dwell -1 ctx swap w=2404440 prune=2
+BEST 115 t 13.0014 dist0 69 maxC 125 accSinceBest 13790 pUp 0.00899279 from 0 exH 0 exLen 0 distB 41 dwell 210 ctx rb f=2 g=2 add=2 rem=2 prune=1 deep=0 X=1738863 new: 1741560 643752
+BEST 114 t 13.0478 dist0 68 maxC 119 accSinceBest 396 pUp 0.00896693 from 0 exH 0 exLen 0 distB 28 dwell 27 ctx swap w=178 prune=1
+BEST 113 t 13.0507 dist0 66 maxC 115 accSinceBest 34 pUp 0.00896543 from 0 exH 0 exLen 0 distB 12 dwell 68 ctx swap w=35055763004 prune=1
+BEST 112 t 15.0622 dist0 66 maxC 124 accSinceBest 15081 pUp 0.00792247 from 0 exH 0 exLen 0 distB 28 dwell 35 ctx swap w=12167959967616 prune=1
+BEST 111 t 23.3545 dist0 63 maxC 123 accSinceBest 51471 pUp 0.00475827 from 1 exH 1 exLen 53 distB 31 dwell -1 ctx swap w=2880 prune=2
+BEST 109 t 23.6144 dist0 62 maxC 118 accSinceBest 1934 pUp 0.00468283 from 1 exH 1 exLen 301 distB 20 dwell -1 ctx swap w=161010304 prune=3
+BEST 108 t 26.7524 dist0 62 maxC 118 accSinceBest 19837 pUp 0.00386119 from 2 exH 3 exLen 1605 distB 22 dwell -1 ctx swap w=1417481 prune=3
+BEST 107 t 37.0414 dist0 60 maxC 116 accSinceBest 57678 pUp 0.00205115 from 0 exH 0 exLen 0 distB 16 dwell 512 ctx swap w=24136 prune=1
+scored_0833 prog 121 set 121 tri 136 cand 872 crit0 57 | prop/s 85605 U/s 83449 swap/s 5626 up/s 371 clos/s 429325(429325) rebuilds 656 sched 13 fail 0 rb 379652/15615/15615/1397 rbT 24.5 deep 5195/1910/1910 deepT 6.3 f 26685,7769,2374,909,181 back 0 schedT 0.00 -> scored_0833 121 -> 107 | prop 5136509 acc 375499 up 22281 restarts 0 rets 0 tabu 0 cpu 60.00
+STATQ 0 props 1064569 ups 12335 excess: 0:20540 1:79285 2:168819 3:185287 4:171471 5:136796 6:110904 7:80019 8:48998 9:30626 10:16340 11:8070 12:3588 13:1949 14:880 15:422 16:154 17:182 18:34 19:30 20:72 21:100 22:3
+STATQ 1 props 1272291 ups 6103 excess: 0:28969 1:151829 2:377577 3:344389 4:202403 5:100876 6:40959 7:14561 8:7285 9:2714 10:627 11:102
+STATQ 2 props 1380348 ups 2720 excess: 0:113811 1:256492 2:402347 3:198555 4:299500 5:90231 6:16278 7:2497 8:637
+STATQ 3 props 1419301 ups 1123 excess: 3:547547 4:658699 5:184168 6:26022 7:2848 8:17
+STATEX ret: 1:335/96 2:118/479 3:82/1648 4:79/2311 5:36/5441 6:26/5248 7:19/12294 8:9/23886 9:12/29606 10:2/3378 11:5/149037 12:1/13252 13:1/57260 14:1/342708 22:1/175698 prod: 1:4 3:1 6:1 open: 8:1

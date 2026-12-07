@@ -333,6 +333,23 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   with the same moves (frontier transfer unknown). tw_rex on 4 random-like frontier programs (150 CPU-s per arm):
   0 wins either engine. Fast-engine win A/B on the 20 Nov control (6 puzzles x 60 s): stock 37, tw_rex 25 (0.68x),
   tw_spare 16 (0.43x), noise +-6, at far below their design lengths (1800 s / 600 s). ~2.2 CPU-h.
+- Round 12 regcheck verdict (Opus, `research/round12/regcheck/NOTES.md`): PROMISING, APPLIED. On 6 random-like frontier
+  programs (0002, 0167, 0612, 0748, 0004, 0255; 150 CPU-s each, production args) triwalk's cheap 48-register check
+  (1 try x 4,000 iterations every 400 swaps for nal >= 150) failed 905 of 1,153 times and every failure rolled back:
+  86% of walk time thrown away (on 0002 / 0167 the walk was reset to the start each time it got within +1). At least
+  72% of failures were false negatives (649 of 905 failed sets fit 48 registers with a 100k-iteration scheduler, all
+  649 programs pass src/validate.py; by program 0-97%, 0255 is a real wall). Variant: on failure only, a stronger
+  scheduler (strongSchedule, own rng stream, CPU capped at --strongshare 0.25 of the run) gets 100k iterations at the
+  periodic check and 1M in onState; still-failing shorter sets are kept as up to 8 "walls" printed as
+  `W id cost n v1..vn`. Rollbacks -65% / -74%, wasted time 86% -> 46%, states kept within +1 of best 3.3x,
+  throughput +2% / -5%; 0 wins in either arm over 3,600 CPU-s (no power at ~0.03 wins per CPU-h). 20 Nov control:
+  strong scheduler called 0 times (stock code path). Applied (7 Dec ~20:00 UTC) `regcheck.patch` to
+  kaggle/engines/tri/{triwalk,twspare,tw_rex_fast}.cpp (on top of the speed patches; previous sources in the
+  scratchpad, engines_before_regcheck/). My check: VIRT builds before / after on 0496, 0691, 0006, scored_0001 x seeds
+  3, 9: stdout identical, stderr identical apart from the new `strong a/b strongT t walls n` stats fields; all three
+  build with -march=x86-64-v3. runner.py parse_elf reads only R / V blocks, so W lines are ignored for now (a later
+  step could collect them for regwall/land.py). Affects programs with >= 150 values (all big_rand tasks). Measure:
+  big_rand wins per CPU-h and distinct V programs over the next sessions.
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.

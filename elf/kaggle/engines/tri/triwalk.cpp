@@ -1,6 +1,13 @@
 // Modified by us (2026-12-07): the deep step's std::sort is replaced by an equivalent LSD radix sort (radixSort); outputs are identical.
 // Modified by us (2026-12-07): hot-path speed-ups, outputs identical: sparse reset of the bits_ bloom filter, one hash per S1 put, reused scratch buffers, flat users lists in annealOrder (ideas from johntaylorai's triwalk2.cpp, CC0); ours: tryRemove decides the outcome order-free from kids lists and partner pairs (original order rerun on success), division-free divisibility tests, resizable prefetched S1 table, packed and prefetched pair table, monotone lower_bound in the deep step.
 // Modified by us (2026-12-07, round 12): about 1.5x faster again, outputs identical (same rng stream, same accepted states): cached failure certificates (traps) answer most failing tryRemove calls, kept valid by per-slot change clocks (trapFails, checked against the full test under -DCHECKFAST); S1(K) build with branch-free rows, an 8-slot-per-cache-line membership table and whole-array clears on big builds; the deep step sorts only the values <= X (plus the 4 smallest above X) with an 8-bit LSD radix sort (radixSortN, replaces radixSort); the K-inverse candidates (invDK) come from a vectorised kernel (AVX-512 or AVX2 by compile target, scalar otherwise) in the original order.
+// Modified by us (2026-12-07, round 12 regcheck): the 48-register checks no longer trust one short schedule() run. When the
+// periodic check (programs with >= 150 values) or onState's schedule fails, a stronger scheduler (strongSchedule: order + derivation
+// annealing with a smooth energy and moves focused on the fullest steps, own rng stream srng) gets --strong (default 100000) /
+// --strongos (default 1000000) iterations before the walk rolls back or drops the state (its CPU is capped at --strongshare,
+// default 0.25, of the run plus 1 s; tw_rex: of each replica's share). A shorter set that still does not fit is kept (--walls, default 8) and printed at the end as "W id cost n v1 .. vn" for an offline landing step. The equal-length end
+// state (V block) gets the same retry (--strong iterations). While the cheap checks pass nothing changes (the walk's rng stream is
+// untouched); --strong 0 --strongos 0 --walls 0 gives the previous behaviour.
 // triwalk: annealing over VALUE SETS instead of programs.
 // A state is only the set V of values a program computes. a+b=c and a*b=c inside V are "triples": any two members give the third
 // (c=a+b, a=c-b, b=c-a; c=a*b, a=c/b, b=c/a), so V is a valid program iff the triple closure of the starting values is V.
@@ -474,6 +481,103 @@ struct Engine {
         for (int i = 0; i < tries && !ok; i++) if (initSchedule() && (overflow(P.regs) == 0 || annealOrder(iters)) && emitSchedule(out)) ok = true;
         schedTime += now() - t0; if (!ok) stSchedFail++; return ok;
     }
+    // ---------------------------------------------------------------- regcheck: stronger scheduler, run only after schedule() failed
+    // Annealing over the same state (sc: order + one derivation per value) with the round 12 regwall moves (fit48 / land48 core,
+    // own code): a smooth energy (steep above the limit, 6^(L - C) within 6 below it), moves focused on the values alive across
+    // the fullest steps (drag a value with its operand / reader chain, shift a value or a reader inside its window, switch the
+    // derivation of a reader). It draws from its own stream srng, so the walk's rng is never touched. Its CPU is capped at
+    // strongShare of the engine's lifetime (plus 1 s), so a run that keeps meeting real walls cannot spend more than that on it.
+    Rng srng{0x2545F4914F6CDD1DULL}; int sL[MV + 1], sDD[MV + 2], sOpos[MV]; double sW[MV + 2]; vector<int> sCand, sHs, sSegA, sSegB, sSaved; char sFlag[MV + 1] = {};
+    ll stStrong = 0, stStrongOk = 0, stStrongCap = 0; double strongTime = 0, strongShare = 0.25, tBorn = now();
+    double sEval(int& peakL, int& over) {
+        int n = sc.seq.size(); memset(lastU, 255, sizeof lastU);
+        for (int i = 0; i < n; i++) { int x = sc.seq[i]; idxOf[x] = i; lastU[sc.da[x]] = i; lastU[sc.db[x]] = i; }
+        for (int i = 0; i <= n; i++) sDD[i] = 0;
+        for (int s : startSlots) { idxOf[s] = -1; if (lastU[s] > 0) { sDD[0]++; sDD[lastU[s]]--; } }
+        for (int i = 0; i < n; i++) { int x = sc.seq[i]; if (lastU[x] > i + 1) { sDD[i + 1]++; sDD[lastU[x]]--; } }
+        double E = 0; int cur = 0, C = P.regs - 1; peakL = 0; over = 0;
+        for (int i = 0; i < n; i++) { cur += sDD[i]; sL[i] = cur; E += sW[min(cur, MV + 1)]; if (cur > peakL) peakL = cur; if (cur > C) over += cur - C; }
+        return E;
+    }
+    inline int sRnd(int n) { return (int)srng((u64)n); }
+    int sLo(int x) { return max(idxOf[sc.da[x]], idxOf[sc.db[x]]) + 1; }
+    int sHi(int x) { int n = sc.seq.size(), h = n - 1; for (int u : users[x]) h = min(h, idxOf[u] - 1); return h; }
+    void sMove(int f, int t) { auto& q = sc.seq; if (f < t) rotate(q.begin() + f, q.begin() + f + 1, q.begin() + t + 1); else rotate(q.begin() + t, q.begin() + f, q.begin() + f + 1); }
+    void sDrag(int t, int t2) {   // move seq[t] to t2 with the operand chain (earlier) or the reader chain (later) found in between
+        auto& q = sc.seq; int u = q[t], lo = min(t, t2), hi = max(t, t2); sSaved.assign(q.begin() + lo, q.begin() + hi + 1); sSegA.clear(); sSegB.clear();
+        if (t2 < t) { sFlag[sc.da[u]] = 1; sFlag[sc.db[u]] = 1;
+            for (int i = t - 1; i >= t2; i--) { int x = q[i]; if (sFlag[x]) { sSegA.push_back(x); sFlag[sc.da[x]] = 1; sFlag[sc.db[x]] = 1; } else sSegB.push_back(x); }
+            sFlag[sc.da[u]] = 0; sFlag[sc.db[u]] = 0; for (int i = t2; i <= t; i++) { int x = q[i]; sFlag[sc.da[x]] = 0; sFlag[sc.db[x]] = 0; sFlag[x] = 0; }
+            int w = t2; for (int i = (int)sSegA.size() - 1; i >= 0; i--) q[w++] = sSegA[i]; q[w++] = u; for (int i = (int)sSegB.size() - 1; i >= 0; i--) q[w++] = sSegB[i];
+        } else { sFlag[u] = 1;
+            for (int i = t + 1; i <= t2; i++) { int x = q[i]; if (sFlag[sc.da[x]] || sFlag[sc.db[x]]) { sSegA.push_back(x); sFlag[x] = 1; } else sSegB.push_back(x); }
+            sFlag[u] = 0; for (int x : sSegA) sFlag[x] = 0;
+            int w = t; for (int x : sSegB) q[w++] = x; q[w++] = u; for (int x : sSegA) q[w++] = x; }
+    }
+    void sUndrag(int lo) { for (size_t i = 0; i < sSaved.size(); i++) sc.seq[lo + i] = sSaved[i]; }
+    bool sRecipe(int x, int pos, int& p, int& q, int& op) {   // a random other derivation of x with both operands before pos
+        auto& I = inc[x]; if (I.size() < 2 || x == one) return false;
+        for (int k = 0; k < 4; k++) { int t = I[sRnd(I.size())]; int a = ta[t], b = tb[t], c = tc[t];
+            if (a == b) { if (c != x) continue; p = q = a; op = opOf(tt[t], 0); } else if (c == x) { p = a; q = b; op = opOf(tt[t], 0); } else { p = c; q = a == x ? b : a; op = opOf(tt[t], 1); }
+            if (idxOf[p] >= pos || idxOf[q] >= pos || (p == sc.da[x] && q == sc.db[x]) || (p == sc.db[x] && q == sc.da[x])) continue;
+            return true; }
+        return false;
+    }
+    bool strongOrder(ll iters) {
+        int C = P.regs - 1; for (int L = 0; L <= MV + 1; L++) sW[L] = L > C ? 40.0 * (L - C) + 20.0 * (L - C) * (L - C) : (L >= C - 6 ? pow(6.0, L - C) : 0.0);
+        int n = sc.seq.size(), pk, ov; double E = sEval(pk, ov); if (!ov) return true;
+        for (auto& v : users) v.clear(); for (int x : sc.seq) { users[sc.da[x]].push_back(x); if (sc.db[x] != sc.da[x]) users[sc.db[x]].push_back(x); }
+        auto rmUser = [&](int p, int x) { auto& v = users[p]; for (size_t i = 0; i < v.size(); i++) if (v[i] == x) { v[i] = v.back(); v.pop_back(); return; } };
+        const double T0 = 3, T1 = 0.05; const int cyc = 2;
+        for (ll it = 0; it < iters; it++) {
+            double fr = fmod((double)it / iters * cyc, 1.0), T = T0 * pow(T1 / T0, fr);
+            int focus = -1;
+            if (sRnd(4)) { int thr = pk - (sRnd(3) == 0 ? 1 : 0); sHs.clear(); for (int i = 0; i < n; i++) if (sL[i] >= thr) sHs.push_back(i); if (!sHs.empty()) focus = sHs[sRnd(sHs.size())]; }
+            int mv = sRnd(100), pk2, ov2; double E2;
+            if (mv < 25) {   // drag
+                int t, t2;
+                if (focus >= 0 && sRnd(2)) { sCand.clear();
+                    for (int x : sc.seq) { int s = idxOf[x]; if (s < focus && lastU[x] > focus) sCand.push_back(x); else if (s > focus && (idxOf[sc.da[x]] < focus || idxOf[sc.db[x]] < focus)) sCand.push_back(x); }
+                    if (sCand.empty()) continue; int u = sCand[sRnd(sCand.size())]; t = idxOf[u];
+                    t2 = t < focus ? min(n - 1, focus + 1 + sRnd(max(1, n - focus - 1))) : max(0, focus - sRnd(focus + 1));
+                } else { t = sRnd(n); t2 = sRnd(2) ? sRnd(n) : min(n - 1, max(0, t + sRnd(41) - 20)); }
+                if (t2 == t) continue;
+                sDrag(t, t2); E2 = sEval(pk2, ov2);
+                if (E2 <= E || srng.u() < exp((E - E2) / T)) { E = E2; pk = pk2; ov = ov2; if (!ov) return true; }
+                else { sUndrag(min(t, t2)); sEval(pk, ov); }
+            } else if (mv < 60) {   // shift inside the window
+                int t, t2;
+                if (focus >= 0) { sCand.clear();
+                    for (int s : startSlots) if (lastU[s] > focus) sCand.push_back(s);
+                    for (int x : sc.seq) if (idxOf[x] < focus && lastU[x] > focus) sCand.push_back(x);
+                    if (sCand.empty()) continue; int x = sCand[sRnd(sCand.size())];
+                    if (sRnd(3) == 0 && !isS[x]) { t = idxOf[x]; int hi = sHi(x); if (hi <= t) continue; t2 = t + 1 + sRnd(hi - t); }
+                    else { int k = 0; int u = -1; for (int w : users[x]) if (idxOf[w] > focus && sRnd(++k) == 0) u = w; if (u < 0) continue; t = idxOf[u]; int lo = sLo(u); if (lo >= t) continue; t2 = lo + sRnd(t - lo); }
+                } else { t = sRnd(n); int x = sc.seq[t], lo = sLo(x), hi = sHi(x); if (hi <= lo) continue; int c = sRnd(4);
+                    t2 = c == 0 ? lo : c == 1 ? hi : c == 2 ? t + (sRnd(2) ? 1 : -1) : lo + sRnd(hi - lo + 1); if (t2 < lo || t2 > hi || t2 == t) continue; }
+                sMove(t, t2); E2 = sEval(pk2, ov2);
+                if (E2 <= E || srng.u() < exp((E - E2) / T)) { E = E2; pk = pk2; ov = ov2; if (!ov) return true; }
+                else { sMove(t2, t); sEval(pk, ov); }
+            } else {   // derivation switch of a reader after the focus of a value alive across it (or of a random value)
+                int u = -1;
+                if (focus >= 0 && sRnd(10) < 7) { sCand.clear();
+                    for (int s : startSlots) if (lastU[s] > focus) for (int w : users[s]) if (idxOf[w] > focus && inc[w].size() > 1) sCand.push_back(w);
+                    for (int x : sc.seq) if (idxOf[x] < focus && lastU[x] > focus) for (int w : users[x]) if (idxOf[w] > focus && inc[w].size() > 1) sCand.push_back(w);
+                    if (sCand.empty()) continue; u = sCand[sRnd(sCand.size())]; }
+                else u = sc.seq[sRnd(n)];
+                int p, q, op; if (!sRecipe(u, idxOf[u], p, q, op)) continue;
+                int oa = sc.da[u], ob = sc.db[u], oo = sc.op[u]; sc.da[u] = p; sc.db[u] = q; sc.op[u] = op; E2 = sEval(pk2, ov2);
+                if (E2 <= E || srng.u() < exp((E - E2) / T)) { E = E2; pk = pk2; ov = ov2; rmUser(oa, u); if (ob != oa) rmUser(ob, u); users[p].push_back(u); if (q != p) users[q].push_back(u); if (!ov) return true; }
+                else { sc.da[u] = oa; sc.db[u] = ob; sc.op[u] = oo; sEval(pk, ov); }
+            }
+        }
+        return false;
+    }
+    bool strongSchedule(vector<array<int, 4>>& out, ll iters) {   // warm start from the order schedule() left (sc), else a fresh closure order
+        double t0 = now(); if (strongTime > strongShare * (t0 - tBorn) + 1.0) { stStrongCap++; return false; }
+        stStrong++; Rng keep = rng; rng = srng; bool ok = (int)sc.seq.size() == nal - nStart || initSchedule(); srng = rng; rng = keep;
+        ok = ok && strongOrder(iters) && emitSchedule(out); strongTime += now() - t0; if (ok) stStrongOk++; return ok;
+    }
     vector<u64> orderedSet() const { vector<u64> r; for (int x : sc.seq) r.push_back(val[x]); return r; }
     // ---------------------------------------------------------------- walk
     vector<u64> bestSet, feasSet, endSet; vector<array<int, 4>> endProg; int best = 0; vector<array<int, 4>> bestProg;
@@ -755,11 +859,21 @@ struct Engine {
         stRbAcc++; if (!Wn.empty()) stDeepAcc++; int r2 = pruneZeroed(-1); if (net - r2 < 0) { stRbGain++; }
         onState(); return true;
     }
+    // shorter sets that no scheduler fitted into the registers ("walls"), smallest cost first, printed at the end as W lines
+    struct Wall { int c; u64 h; vector<u64> v; }; vector<Wall> walls; int wallMax = 8; ll strongChk = 100000, strongOs = 1000000;
+    void addWall(int c) {
+        vector<u64> v = (int)sc.seq.size() == nal - nStart ? orderedSet() : curSet(), k = v; sort(k.begin(), k.end());
+        u64 h = 1469598103934665603ULL; for (u64 x : k) { h ^= x; h *= 1099511628211ULL; h ^= h >> 29; }
+        for (auto& w : walls) if (w.h == h) return;
+        walls.push_back({c, h, move(v)}); sort(walls.begin(), walls.end(), [](const Wall& a, const Wall& b) { return a.c < b.c; });
+        if ((int)walls.size() > wallMax) walls.pop_back();
+    }
     void onState() {
         int c = cost();
         if (c < best) {
             vector<array<int, 4>> out;
-            if (schedule(out, 3, 60000)) { best = c; bestProg = out; bestSet = orderedSet(); stDown++; feasSet = bestSet; }
+            if (schedule(out, 3, 60000) || (strongOs > 0 && strongSchedule(out, strongOs))) { best = c; bestProg = out; bestSet = orderedSet(); stDown++; feasSet = bestSet; }
+            else if (wallMax > 0) addWall(c);
         }
     }
     double pu0 = 0, pu1 = 0; int cycles = 1, trace = 0, chkEvery = 0, chkIters = 4000; ll stBack = 0;
@@ -809,18 +923,19 @@ struct Engine {
                 if (accSince % critFull == 0) r += pruneAll(s);
                 if (r) onState();
                 if (chkEvery > 0 && accSince % chkEvery == 0 && cost() <= best + 1) {   // stay where a 48-register schedule exists
-                    vector<array<int, 4>> o2; if (schedule(o2, 1, chkIters)) feasSet = orderedSet(); else { stBack++; loadSet(feasSet); } }
+                    vector<array<int, 4>> o2; if (schedule(o2, 1, chkIters) || (strongChk > 0 && strongSchedule(o2, strongChk))) feasSet = orderedSet(); else { stBack++; loadSet(feasSet); } }
             } else { stUp++; zeroed.clear(); }
         }
     }
 };
 
 int main(int argc, char** argv) {
-    double tper = 10, T = 0.25, reset = 5; u64 seed = 1; int cap = 2, verbose = 0, cycles = 1, trace = 0; double pu0 = 0, pu1 = 1e-5, big = 0, rbFrac = 0, deepP = 0;
+    double tper = 10, T = 0.25, reset = 5; ll strongChk = 100000, strongOs = 1000000; int wallMax = 8; double strongShare = 0.25; u64 seed = 1; int cap = 2, verbose = 0, cycles = 1, trace = 0; double pu0 = 0, pu1 = 1e-5, big = 0, rbFrac = 0, deepP = 0;
     for (int i = 1; i < argc; i++) { string a = argv[i];
         if (a == "--time") tper = atof(argv[++i]); else if (a == "--seed") seed = atoll(argv[++i]); else if (a == "--T") T = atof(argv[++i]);
         else if (a == "--cap") cap = atoi(argv[++i]); else if (a == "--reset") reset = atof(argv[++i]); else if (a == "--verbose") verbose = 1; else if (a == "--cpu") CPU_CLOCK = true;
-        else if (a == "--pu0") pu0 = atof(argv[++i]); else if (a == "--pu1") pu1 = atof(argv[++i]); else if (a == "--big") big = atof(argv[++i]); else if (a == "--rb") rbFrac = atof(argv[++i]); else if (a == "--deep") deepP = atof(argv[++i]); else if (a == "--cycles") cycles = atoi(argv[++i]); else if (a == "--trace") trace = atoi(argv[++i]); }
+        else if (a == "--pu0") pu0 = atof(argv[++i]); else if (a == "--pu1") pu1 = atof(argv[++i]); else if (a == "--big") big = atof(argv[++i]); else if (a == "--rb") rbFrac = atof(argv[++i]); else if (a == "--deep") deepP = atof(argv[++i]); else if (a == "--cycles") cycles = atoi(argv[++i]); else if (a == "--trace") trace = atoi(argv[++i]); 
+        else if (a == "--strong") strongChk = atoll(argv[++i]); else if (a == "--strongos") strongOs = atoll(argv[++i]); else if (a == "--walls") wallMax = atoi(argv[++i]); else if (a == "--strongshare") strongShare = atof(argv[++i]); }
     ios::sync_with_stdio(false);
     Puzzle p; u64 idx = 0;
     while (readPuzzle(cin, p)) {
@@ -832,6 +947,7 @@ int main(int argc, char** argv) {
         for (u64 t : p.targets) if (!seen.count(t)) bad = true;
         if (bad || S.size() + p.start.size() > MV - 8) { cerr << p.id << " skipped\n"; continue; }
         E->T = T; E->big = big; E->rbFrac = rbFrac; E->deepP = deepP; E->cap = cap; E->pu0 = pu0; E->pu1 = pu1; E->cycles = cycles; E->trace = trace; E->best = p.prog.size(); E->bestProg = p.prog; E->bestSet = S;
+        E->strongShare = strongShare; E->strongChk = strongChk; E->strongOs = strongOs; E->wallMax = wallMax; E->srng.s = rng.s ^ 0x9E3779B97F4A7C15ULL;
         E->loadSet(S);
         if (!E->closureOK(-1)) { cerr << p.id << " closure-fail\n"; continue; }
         int c0 = E->cost(); E->pruneAll(-1); E->onState();
@@ -839,10 +955,10 @@ int main(int argc, char** argv) {
         E->run(tper, reset);
         // equal-length end state (for the archive / the next round)
         if (E->best == (int)p.prog.size()) { for (int k = 0; k < 2 && E->endProg.empty(); k++) { if (k) E->loadSet(E->feasSet.empty() ? E->bestSet : E->feasSet); E->pruneAll(-1);
-            vector<array<int, 4>> o; if (E->cost() <= E->best && E->schedule(o, 2, 20000) && (int)o.size() <= E->best) E->endProg = o; } }
+            vector<array<int, 4>> o; if (E->cost() <= E->best && (E->schedule(o, 2, 20000) || (E->strongChk > 0 && E->strongSchedule(o, E->strongChk))) && (int)o.size() <= E->best) E->endProg = o; } }
         double dt = now() - t0;
         if (verbose) cerr << p.id << " prog " << p.prog.size() << " set " << c0 << " tri " << tri0 << " cand " << cand0 << " crit0 " << z << " | prop/s " << (ll)(E->stProp / dt) << " U/s " << (ll)(E->stU / dt) << " swap/s " << (ll)(E->stSwap / dt)
-            << " up/s " << (ll)(E->stUp / dt) << " clos/s " << (ll)(E->stClos / dt) << "(" << (ll)(E->stClos2 / dt) << ")" << " rebuilds " << E->stReb << " sched " << E->stSched << " fail " << E->stSchedFail << " rb " << E->stRb << "/" << E->stRbHit << "/" << E->stRbAcc << "/" << E->stRbGain << " rbT " << fixed << setprecision(1) << E->rbTime << " deep " << E->stDeep << "/" << E->stDeepHit << "/" << E->stDeepAcc << " deepT " << E->deepTime << " f " << E->lastF[2] << "," << E->lastF[3] << "," << E->lastF[4] << "," << E->lastF[5] << "," << E->lastF[6] << " back " << E->stBack << " schedT " << fixed << setprecision(2) << E->schedTime << " ->";
+            << " up/s " << (ll)(E->stUp / dt) << " clos/s " << (ll)(E->stClos / dt) << "(" << (ll)(E->stClos2 / dt) << ")" << " rebuilds " << E->stReb << " sched " << E->stSched << " fail " << E->stSchedFail << " rb " << E->stRb << "/" << E->stRbHit << "/" << E->stRbAcc << "/" << E->stRbGain << " rbT " << fixed << setprecision(1) << E->rbTime << " deep " << E->stDeep << "/" << E->stDeepHit << "/" << E->stDeepAcc << " deepT " << E->deepTime << " f " << E->lastF[2] << "," << E->lastF[3] << "," << E->lastF[4] << "," << E->lastF[5] << "," << E->lastF[6] << " back " << E->stBack << " schedT " << fixed << setprecision(2) << E->schedTime << " strong " << E->stStrong << "/" << E->stStrongOk << " strongT " << E->strongTime << " walls " << E->walls.size() << " ->";
         cerr << " " << p.id << " " << p.prog.size() << " -> " << E->best << "\n";
         if (E->best < (int)p.prog.size()) {
             cout << "R " << p.id << " " << p.prog.size() << " " << E->bestProg.size() << "\n";
@@ -853,5 +969,7 @@ int main(int argc, char** argv) {
             for (auto& x : E->endProg) cout << (char)x[0] << " " << x[1] << " " << x[2] << " " << x[3] << "\n";
             cout.flush();
         }
+        for (auto& w : E->walls) if (w.c < E->best) { cout << "W " << p.id << " " << w.c << " " << w.v.size(); for (u64 x : w.v) cout << " " << x; cout << "\n"; }
+        cout.flush();
     }
 }

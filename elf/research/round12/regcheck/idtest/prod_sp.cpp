@@ -5,8 +5,8 @@
 // Modified by us (2026-12-07, round 12 regcheck): the 48-register checks no longer trust one short schedule() run. When the
 // periodic check (programs with >= 150 values) or onState's schedule fails, a stronger scheduler (strongSchedule: order + derivation
 // annealing with a smooth energy and moves focused on the fullest steps, own rng stream srng) gets --strong (default 100000) /
-// --strongos (default 1000000) iterations before the walk rolls back or drops the state. A shorter set that still does not fit
-// is kept (--walls, default 8) and printed at the end as "W id cost n v1 .. vn" for an offline landing step. The equal-length end
+// --strongos (default 1000000) iterations before the walk rolls back or drops the state (its CPU is capped at --strongshare,
+// default 0.25, of the run plus 1 s; tw_rex: of each replica's share). A shorter set that still does not fit is kept (--walls, default 8) and printed at the end as "W id cost n v1 .. vn" for an offline landing step. The equal-length end
 // state (V block) gets the same retry (--strong iterations). While the cheap checks pass nothing changes (the walk's rng stream is
 // untouched); --strong 0 --strongos 0 --walls 0 gives the previous behaviour.
 // triwalk: annealing over VALUE SETS instead of programs.
@@ -486,9 +486,10 @@ struct Engine {
     // Annealing over the same state (sc: order + one derivation per value) with the round 12 regwall moves (fit48 / land48 core,
     // own code): a smooth energy (steep above the limit, 6^(L - C) within 6 below it), moves focused on the values alive across
     // the fullest steps (drag a value with its operand / reader chain, shift a value or a reader inside its window, switch the
-    // derivation of a reader). It draws from its own stream srng, so the walk's rng is never touched.
+    // derivation of a reader). It draws from its own stream srng, so the walk's rng is never touched. Its CPU is capped at
+    // strongShare of the engine's lifetime (plus 1 s), so a run that keeps meeting real walls cannot spend more than that on it.
     Rng srng{0x2545F4914F6CDD1DULL}; int sL[MV + 1], sDD[MV + 2], sOpos[MV]; double sW[MV + 2]; vector<int> sCand, sHs, sSegA, sSegB, sSaved; char sFlag[MV + 1] = {};
-    ll stStrong = 0, stStrongOk = 0; double strongTime = 0;
+    ll stStrong = 0, stStrongOk = 0, stStrongCap = 0; double strongTime = 0, strongShare = 0.25, tBorn = now();
     double sEval(int& peakL, int& over) {
         int n = sc.seq.size(); memset(lastU, 255, sizeof lastU);
         for (int i = 0; i < n; i++) { int x = sc.seq[i]; idxOf[x] = i; lastU[sc.da[x]] = i; lastU[sc.db[x]] = i; }
@@ -574,7 +575,8 @@ struct Engine {
         return false;
     }
     bool strongSchedule(vector<array<int, 4>>& out, ll iters) {   // warm start from the order schedule() left (sc), else a fresh closure order
-        stStrong++; double t0 = now(); Rng keep = rng; rng = srng; bool ok = (int)sc.seq.size() == nal - nStart || initSchedule(); srng = rng; rng = keep;
+        double t0 = now(); if (strongTime > strongShare * (t0 - tBorn) + 1.0) { stStrongCap++; return false; }
+        stStrong++; Rng keep = rng; rng = srng; bool ok = (int)sc.seq.size() == nal - nStart || initSchedule(); srng = rng; rng = keep;
         ok = ok && strongOrder(iters) && emitSchedule(out); strongTime += now() - t0; if (ok) stStrongOk++; return ok;
     }
     vector<u64> orderedSet() const { vector<u64> r; for (int x : sc.seq) r.push_back(val[x]); return r; }
@@ -945,12 +947,12 @@ struct Engine {
 };
 
 int main(int argc, char** argv) {
-    double tper = 10, T = 0.25, reset = 5; ll strongChk = 100000, strongOs = 1000000; int wallMax = 8; u64 seed = 1; int cap = 2, verbose = 0, cycles = 1, trace = 0; double pu0 = 0, pu1 = 1e-5, big = 0, rbFrac = 0, deepP = 0; int spare = 0; double shrinkEv = 0.2;
+    double tper = 10, T = 0.25, reset = 5; ll strongChk = 100000, strongOs = 1000000; int wallMax = 8; double strongShare = 0.25; u64 seed = 1; int cap = 2, verbose = 0, cycles = 1, trace = 0; double pu0 = 0, pu1 = 1e-5, big = 0, rbFrac = 0, deepP = 0; int spare = 0; double shrinkEv = 0.2;
     for (int i = 1; i < argc; i++) { string a = argv[i];
         if (a == "--time") tper = atof(argv[++i]); else if (a == "--seed") seed = atoll(argv[++i]); else if (a == "--T") T = atof(argv[++i]);
         else if (a == "--cap") cap = atoi(argv[++i]); else if (a == "--reset") reset = atof(argv[++i]); else if (a == "--verbose") verbose = 1; else if (a == "--cpu") CPU_CLOCK = true;
         else if (a == "--pu0") pu0 = atof(argv[++i]); else if (a == "--pu1") pu1 = atof(argv[++i]); else if (a == "--big") big = atof(argv[++i]); else if (a == "--rb") rbFrac = atof(argv[++i]); else if (a == "--deep") deepP = atof(argv[++i]); else if (a == "--cycles") cycles = atoi(argv[++i]); else if (a == "--trace") trace = atoi(argv[++i]); else if (a == "--spare") spare = atoi(argv[++i]); else if (a == "--shrink") shrinkEv = atof(argv[++i]); 
-        else if (a == "--strong") strongChk = atoll(argv[++i]); else if (a == "--strongos") strongOs = atoll(argv[++i]); else if (a == "--walls") wallMax = atoi(argv[++i]); }
+        else if (a == "--strong") strongChk = atoll(argv[++i]); else if (a == "--strongos") strongOs = atoll(argv[++i]); else if (a == "--walls") wallMax = atoi(argv[++i]); else if (a == "--strongshare") strongShare = atof(argv[++i]); }
     ios::sync_with_stdio(false);
     Puzzle p; u64 idx = 0;
     while (readPuzzle(cin, p)) {
@@ -962,7 +964,7 @@ int main(int argc, char** argv) {
         for (u64 t : p.targets) if (!seen.count(t)) bad = true;
         if (bad || S.size() + p.start.size() > MV - 8) { cerr << p.id << " skipped\n"; continue; }
         E->T = T; E->big = big; E->rbFrac = rbFrac; E->deepP = deepP; E->cap = cap; E->pu0 = pu0; E->pu1 = pu1; E->cycles = cycles; E->trace = trace; E->spare = spare; E->shrinkEvery = shrinkEv; E->best = p.prog.size(); E->bestProg = p.prog; E->bestSet = S;
-        E->strongChk = strongChk; E->strongOs = strongOs; E->wallMax = wallMax; E->srng.s = rng.s ^ 0x9E3779B97F4A7C15ULL;
+        E->strongShare = strongShare; E->strongChk = strongChk; E->strongOs = strongOs; E->wallMax = wallMax; E->srng.s = rng.s ^ 0x9E3779B97F4A7C15ULL;
         E->loadSet(S);
         if (!E->closureOK(-1)) { cerr << p.id << " closure-fail\n"; continue; }
         int c0 = E->cost(); E->pruneAll(-1); E->onState();

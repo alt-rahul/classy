@@ -1,11 +1,13 @@
-# binaries, dumps and large files
+# binaries, dumps and large files (regenerate with the commands in NOTES.md)
 tw_rc
 tw_rc_*
-recheck
+tw_prod
+tw_stock
+prod/*_bin
+idtest/
+dumps/
+rc/
 *.bin
 *.o
-dumps/
-logs/*.dump
-logs/*.sets
 *.pkl
 __pycache__/

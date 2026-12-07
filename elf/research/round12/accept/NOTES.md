@@ -74,3 +74,4 @@ Status at handback (7 Dec ~14:50): INCOMPLETE, no verdict. Only the stock seed-1
 | tabu1e4 | --tabu 10000 | 52 | 0.72 |
 | tabu1e5 | --tabu 100000 | 0 on 6 puzzles (stock 31) | 0.00, stopped early |
 | mom300 | --mom 300 | 66 | 0.92 |
+| pfloor005 | --pfloor 0.005 | 82 | 1.14 (vs mean of 5 stock runs 70.4: 1.16) |

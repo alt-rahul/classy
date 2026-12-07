@@ -18,7 +18,7 @@ def blocks(fn):
             n = int(f[3]); out.append((f[0], f[1], [[o, int(i), int(j), int(d)] for o, i, j, d in (L[k + 1 + t].split() for t in range(n))])); k += n + 1
         else: k += 1
     return out
-for arm in sys.argv[1:]:
+for arm in (sys.argv[1:] if __name__ == '__main__' else []):
     print('==', arm); tot = [0, 0, 0, 0]
     for fn in sorted(glob.glob(os.path.join(HERE, 'dumps', arm + '_scored_*_s1.txt'))):
         k = re.search(r'(scored_\d+)', fn).group(1); e0 = []; e1 = []
