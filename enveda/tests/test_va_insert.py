@@ -211,3 +211,31 @@ def test_joint_failure_falls_back_to_nseeds(tmp_path, monkeypatch):
     assert _lists(work)["m1"] == ["c1ccccc1", "OCC(O)c1ccccc1O", "CC", "CCC"]
     st = _run(work, inp, comp, monkeypatch, VA_T=0.0, VA_SCORE="joint", VA_JOINT_FALLBACK="skip")
     assert st["ranked"] == {"skipped": 1} and st["actions"].get("joint_missing") == 1
+
+
+def test_build_on_other_base_keeps_base_cells(monkeypatch):
+    """--base e160: the base's cells unchanged (plain: nothing else), the VA cell appended last, the
+    COMMIT_MODE rewrite touches one line only."""
+    base = {"cells": [{"cell_type": "markdown", "source": ["# e160\n"], "metadata": {}},
+                      {"cell_type": "code", "source": ["COMMIT_MODE = 'smoke'         # note\n", "x = 1\n"],
+                       "outputs": [{"output_type": "stream", "text": "old"}], "execution_count": 3,
+                       "metadata": {}}],
+            "metadata": {}, "nbformat": 4, "nbformat_minor": 5}
+    seen = []
+    monkeypatch.setattr(mvi, "fork_notebook", lambda refresh=False, base="0527": (seen.append(base) or base_nb(), {}))
+
+    def base_nb():
+        return json.loads(json.dumps(base))
+
+    plain = mvi.build(dict(mvi.DEFAULT_CFG), MODEL, base="e160", plain=True)
+    assert seen == ["e160"] and len(plain["cells"]) == 2
+    assert mvi.code_sha(plain) == mvi.code_sha(base) and plain["cells"][1]["outputs"] == []
+    assert plain["metadata"]["va_insert"]["fork"] == "jnliang/" + mvi.BASES["e160"]["slug"]
+    assert plain["metadata"]["va_insert"]["appended"] == 0
+    full = mvi.build(dict(mvi.DEFAULT_CFG, VA_SCORE="joint"), MODEL, base="e160")
+    assert len(full["cells"]) == 3 and full["cells"][-1]["id"] == "va-insert"
+    assert "VA_SCORE = 'joint'" in mvi._src(full["cells"][-1])
+    assert [mvi._src(c) for c in full["cells"][:2]] == [mvi._src(c) for c in plain["cells"]]
+    fast = mvi.build(dict(mvi.DEFAULT_CFG), MODEL, commit_mode="fast", base="e160")
+    assert fast["metadata"]["va_insert"]["edited_fork_cells"] == [1]
+    assert mvi._src(fast["cells"][1]).splitlines()[1] == "x = 1"

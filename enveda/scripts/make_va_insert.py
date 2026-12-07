@@ -32,6 +32,12 @@ Commands::
     python scripts/make_va_insert.py push [--wait --fetch --retry-gpu-s 7200]
     python scripts/make_va_insert.py status | fetch
     python scripts/make_va_insert.py local --work DIR --comp DIR [--va DIR] [--rerun]
+    python scripts/make_va_insert.py pull-fork --base e160           # pull only, nothing pushed
+    python scripts/make_va_insert.py notebook --base e160 --plain --slug casmi26-e160-fork
+    python scripts/make_va_insert.py notebook --base e160 --slug casmi26-e160-va-joint --score joint --t 0.1
+
+``--base`` picks the base notebook (``BASES``): '0527' (default, our fork above) or 'e160' (jnliang's
+public 0.526 e160, the parent of 0.527; same cells except the analog TOP_NEIGHBOURS lines).
 
 Kernel ``ograhulrajkumar/casmi26-0527-va-insert`` (private, GPU T4, internet off, the fork's
 Docker image and data sources plus ``casmi-db-va-compact``). Never submits.
@@ -63,6 +69,15 @@ CALIB_DIR = paths.PROCESSED / "va_insert"
 FORK_OWNER = "ograhulrajkumar"
 FORK_SLUG = "casmi26-kozykappa-0527-fork"
 FORK_CODE_SHA = "b1f4fd08ffe2e0d1"     # code cells of kozykappa 0.527 v36 (logs/fork_0527.log)
+# Base notebooks (--base): where the source is pulled from, the code sha256 prefix it must have, the cache name
+# under dist/kaggle/va_insert/. e160 (jnliang's public 0.526 v2, the parent of 0.527) is pulled from the public
+# kernel: its cells 1..39 equal the 0.527 fork's except the two 'ac.TOP_NEIGHBOURS = 12' lines of the analog cell,
+# so the STRAT cells (_weak_group, submission_pre_strat.csv), the evidence file and COMMIT_MODE line are the same.
+BASES = {
+    "0527": {"owner": FORK_OWNER, "slug": FORK_SLUG, "code_sha": FORK_CODE_SHA, "cache": "fork"},
+    "e160": {"owner": "jnliang", "slug": "casmi-e160-0524-strat-keep1-6p-h1n1", "code_sha": "b113fd004d2dafd3",
+             "cache": "fork_e160"},
+}
 SLUG = "casmi26-0527-va-insert"
 TITLE = "CASMI26 0527 VA insert"
 VA_DATASET = "casmi-db-va-compact"
@@ -1078,20 +1093,21 @@ def load_model() -> dict:
 # 3. notebook, Kaggle
 # ======================================================================================
 
-def fork_notebook(refresh: bool = False) -> tuple[dict, dict]:
-    """Our fork's source and metadata (pulled once, cached under dist/kaggle/va_insert/)."""
+def fork_notebook(refresh: bool = False, base: str = "0527") -> tuple[dict, dict]:
+    """The base notebook's source and metadata (pulled once, cached under dist/kaggle/va_insert/)."""
+    b = BASES[base]
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    nb_p, meta_p = OUT_DIR / "fork.ipynb", OUT_DIR / "fork.meta.json"
+    nb_p, meta_p = OUT_DIR / f"{b['cache']}.ipynb", OUT_DIR / f"{b['cache']}.meta.json"
     if refresh or not nb_p.is_file() or not meta_p.is_file():
-        d = kc.get_v1("kernels/pull", {"userName": FORK_OWNER, "kernelSlug": FORK_SLUG})
-        nb_p.write_text(json.dumps(json.loads(d["blob"]["source"]), indent=1, ensure_ascii=False) + "\n",
+        d = kc.get_v1("kernels/pull", {"userName": b["owner"], "kernelSlug": b["slug"]})
+        nb_p.write_text(json.dumps(json.loads(d["blob"]["source"]), indent=1, ensure_ascii=True) + "\n",
                         encoding="utf-8")
         meta_p.write_text(json.dumps(d["metadata"], indent=1) + "\n")
     nb = json.loads(nb_p.read_text(encoding="utf-8"))
     meta = json.loads(meta_p.read_text())
     h = code_sha(nb)
-    if not h.startswith(FORK_CODE_SHA):
-        kc.die(f"fork code sha256 {h[:16]} != expected {FORK_CODE_SHA} (fork changed?)")
+    if not h.startswith(b["code_sha"]):
+        kc.die(f"{base} base code sha256 {h[:16]} != expected {b['code_sha']} ({b['owner']}/{b['slug']} changed?)")
     return nb, meta
 
 
@@ -1109,11 +1125,11 @@ def _cfg(a: argparse.Namespace) -> dict:
     return cfg
 
 
-def build(cfg: dict, model: dict, commit_mode: str | None = None) -> dict:
-    """The fork's cells unchanged plus our cell. ``commit_mode`` ('fast' or 'smoke') rewrites the one line
-    ``COMMIT_MODE = 'smoke'`` of the fork's configuration cell (the scoring rerun ignores it: the fork sets
-    ``RUN_PIPELINE = IS_RERUN or COMMIT_MODE != 'fast'``); nothing else of the fork changes."""
-    nb, _ = fork_notebook()
+def build(cfg: dict, model: dict, commit_mode: str | None = None, base: str = "0527", plain: bool = False) -> dict:
+    """The base's cells unchanged plus our cell (``plain``: no cell, the base alone). ``commit_mode`` ('fast' or
+    'smoke') rewrites the one line ``COMMIT_MODE = 'smoke'`` of the base's configuration cell (the scoring rerun
+    ignores it: the base sets ``RUN_PIPELINE = IS_RERUN or COMMIT_MODE != 'fast'``); nothing else changes."""
+    nb, _ = fork_notebook(base=base)
     out = json.loads(json.dumps(nb))
     for c in out["cells"]:
         if c["cell_type"] == "code":
@@ -1129,16 +1145,18 @@ def build(cfg: dict, model: dict, commit_mode: str | None = None) -> dict:
         if line1 != line0:
             out["cells"][hits[0]]["source"] = out["cells"][hits[0]]["source"].replace(line0, line1)
             edited = hits
-    cell = _code(cell_source(cfg, model))
-    cell["id"] = "va-insert"
-    out["cells"].append(cell)
+    if not plain:
+        cell = _code(cell_source(cfg, model))
+        cell["id"] = "va-insert"
+        out["cells"].append(cell)
     for i, c in enumerate(out["cells"]):
         c.setdefault("metadata", {})
         c["id"] = c.get("id") or f"c{i:02d}"
+    b = BASES[base]
     out.setdefault("metadata", {})["va_insert"] = {
-        "fork": f"{FORK_OWNER}/{FORK_SLUG}", "fork_code_sha256": code_sha(nb), "fork_cells": len(nb["cells"]),
-        "appended": 1, "edited_fork_cells": edited, "commit_mode": commit_mode or "fork default (smoke)",
-        "git": _git_commit()}
+        "base": base, "fork": f"{b['owner']}/{b['slug']}", "fork_code_sha256": code_sha(nb),
+        "fork_cells": len(nb["cells"]), "appended": 0 if plain else 1, "edited_fork_cells": edited,
+        "commit_mode": commit_mode or "fork default (smoke)", "git": _git_commit()}
     n = len(nb["cells"])
     same = [_src(a) == _src(b) for a, b in zip(out["cells"][:n], nb["cells"])]
     assert [i for i, ok in enumerate(same) if not ok] == edited
@@ -1152,7 +1170,15 @@ def build(cfg: dict, model: dict, commit_mode: str | None = None) -> dict:
 
 def write(a: argparse.Namespace) -> tuple[Path, dict]:
     cfg = _cfg(a)
-    nb = build(cfg, load_model(), getattr(a, "commit_mode", None))
+    base, plain = getattr(a, "base", "0527"), bool(getattr(a, "plain", False))
+    nb = build(cfg, load_model(), getattr(a, "commit_mode", None), base=base, plain=plain)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    path = OUT_DIR / f"{a.slug}.ipynb"
+    if plain:
+        path.write_text(json.dumps(nb, indent=1, ensure_ascii=True) + "\n", encoding="utf-8")
+        kc.say(f"wrote {path.relative_to(ROOT)}: the {base} base unchanged ({len(nb['cells'])} cells, code sha256 "
+               f"{code_sha(nb)[:16]})")
+        return path, cfg
     src = _src(nb["cells"][-1])
     for bad in ("/home/", "/root/"):
         if bad in src:
@@ -1160,20 +1186,20 @@ def write(a: argparse.Namespace) -> tuple[Path, dict]:
     if "\u2014" in src:
         kc.die("appended cell contains an em-dash")
     compile(src, "va_insert_cell", "exec")
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    path = OUT_DIR / f"{a.slug}.ipynb"
-    path.write_text(json.dumps(nb, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(nb, indent=1, ensure_ascii=True) + "\n", encoding="utf-8")
     ed = nb["metadata"]["va_insert"]["edited_fork_cells"]
-    kc.say(f"wrote {path.relative_to(ROOT)}: {len(nb['cells'])} cells (fork + 1; edited fork cells {ed}, "
+    kc.say(f"wrote {path.relative_to(ROOT)}: {len(nb['cells'])} cells ({base} base + 1; edited base cells {ed}, "
            f"COMMIT_MODE {nb['metadata']['va_insert']['commit_mode']}), config {cfg}")
     return path, cfg
 
 
 def push(a: argparse.Namespace) -> int:
+    if a.plain:
+        kc.die("push --plain is not supported: fork the base with scripts/fork_public.py push")
     own = kc.owner(a.owner)
     path, cfg = write(a)
     nb = json.loads(path.read_text(encoding="utf-8"))
-    _, meta = fork_notebook()
+    _, meta = fork_notebook(base=a.base)
     if kc.dataset_status(own, VA_DATASET) != "READY":
         kc.die(f"dataset {own}/{VA_DATASET} is not READY")
     datasets = list(meta["datasetDataSources"])
@@ -1185,9 +1211,10 @@ def push(a: argparse.Namespace) -> int:
             kc.die(f"dataset {ref} is not READY")
         if ref not in datasets:
             datasets.append(ref)
-    # Kaggle derives a new kernel's slug from its title: "CASMI26 0527 VA insert r3" -> casmi26-0527-va-insert-r3
-    pre = "casmi26-0527-va-"
-    title = "CASMI26 0527 VA " + a.slug[len(pre):].replace("-", " ") if a.slug.startswith(pre) else a.slug
+    # Kaggle derives a new kernel's slug from its title: "CASMI26 0527 VA insert r3" -> casmi26-0527-va-insert-r3,
+    # "CASMI26 e160 VA joint" -> casmi26-e160-va-joint
+    pre = f"casmi26-{a.base}-va-"
+    title = f"CASMI26 {a.base} VA " + a.slug[len(pre):].replace("-", " ") if a.slug.startswith(pre) else a.slug
     body = {"slug": f"{own}/{a.slug}", "newTitle": title, "text": json.dumps(nb), "language": "python",
             "kernelType": "notebook", "isPrivate": True, "enableGpu": True, "enableTpu": False,
             "enableInternet": False, "datasetDataSources": datasets,
@@ -1213,11 +1240,11 @@ def push(a: argparse.Namespace) -> int:
     kc.say(f"pushed {d.get('ref')} version {ver} {d.get('url', '')} (session {d.get('kernelSessionId')})")
     runs = OUT_DIR / "pushes.jsonl"
     with runs.open("a", encoding="utf-8") as fh:
-        fh.write(json.dumps({"slug": a.slug, "version": ver, "session": d.get("kernelSessionId"),
+        fh.write(json.dumps({"slug": a.slug, "base": a.base, "version": ver, "session": d.get("kernelSessionId"),
                              "cfg": {k: cfg[k] for k in ("VA_MODE", "VA_T", "VA_T1", "VA_T2", "VA_WIN_PPM")},
                              "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, default=str) + "\n")
     kc.say(f"  {len(datasets)} datasets, kernel sources {meta['kernelDataSources']}, GPU {body['machineShape']}, "
-           f"docker {'pinned to the fork' if 'dockerImage' in body else 'default'}")
+           f"docker {'pinned to the base' if 'dockerImage' in body else 'default'}")
     try:
         pm = kc.get_v1("kernels/pull", {"userName": own, "kernelSlug": a.slug})["metadata"]
         kc.say(f"  kernel metadata: docker {pm.get('dockerImage')}, private {pm.get('isPrivate')}, "
@@ -1294,6 +1321,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--n-jobs", type=int, default=3)
     p.add_argument("--mode", default=None, choices=("rank2", "rank3", "replace", "control2"))
     p.add_argument("--slug", default=SLUG, help="kernel slug (one per E1 arm)")
+    p.add_argument("--base", default="0527", choices=tuple(BASES),
+                   help="base notebook: '0527' (our fork of kozykappa 0.527) or 'e160' (jnliang's public 0.526)")
+    p.add_argument("--plain", action="store_true", help="notebook: write the base unchanged (no appended cell)")
     p.add_argument("--score", default=None, choices=("nseeds", "joint"), help="VA row ordering (E1 / E2)")
     p.add_argument("--budget", type=float, default=None, help="VA_BUDGET_S of the appended cell")
     p.add_argument("--extra-datasets", default="", help="comma-separated datasets to attach besides the fork's and ours")
@@ -1323,7 +1353,9 @@ def main(argv: list[str] | None = None) -> int:
         kc.say(str(kc.rpc("kernels.KernelsApiService", "CancelKernelSession", {"kernelSessionId": a.session})))
         return 0
     if a.cmd == "pull-fork":
-        fork_notebook(refresh=True)
+        nb, meta = fork_notebook(refresh=True, base=a.base)
+        kc.say(f"pulled {a.base} base {meta.get('ref')} v{meta.get('currentVersionNumber')}: {len(nb['cells'])} cells, "
+               f"code sha256 {code_sha(nb)[:16]} (nothing pushed)")
         return 0
     if a.cmd == "notebook":
         write(a)
