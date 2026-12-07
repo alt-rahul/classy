@@ -397,3 +397,30 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Decoration / piece swap (non-weak, +0.002): build only if h_nw >= 1.
   - Gold odds stay at about 0.10. The target stays silver with a margin.
 - 14:05 UTC public frontier refresh C started (notebooks since 08:00, flag any 0.528 or more, new medal lines).
+- 14:30 UTC PUBLIC FRONTIER C (docs/PUBLIC_FRONTIER_1207C.md). One public notebook at 0.528 or more:
+  - Notebook: sanpier/casmi26-lb-0-531-neural-rank-1-swap, page 0.531. It is our exact base (kozykappa 0.527, same 25 data sources) plus:
+    - one export line in the e160 cell;
+    - a CPU "neural rank-1 swap" cell.
+  - The swap:
+    - acts on ICE-blind lists with library_max < 0.825;
+    - a same-formula candidate that all four jnliang scorers rank above the leader takes rank 1;
+    - only the top 15 lists by margin fire.
+  - Evidence: one account, 0.527 to 0.531, no public control. Ten copies are unscored; their readouts are due about 16:00-20:00 UTC.
+  - MEDAL LINES MOVED (14:07, 7,049 teams):
+    - gold rank 24 = 0.541;
+    - silver rank 352 = 0.527 (was 0.526);
+    - bronze rank 704 = 0.526.
+    We are rank 372 at 0.527, i.e. just under silver, since ties are ordered by time. Without a gain we drift toward bronze as the 0.527 tie migrates.
+  - Public negatives: de novo insert at weak rank 3 = 0.526 (0.000), at weak rank 2 = 0.524 (-0.002), the same as our #8-#10. Analog NB 16 = 0.527 (saturated).
+  - Forum: the NIST ban covers intermediate tables and checkpoints; generation code is required for every artifact. A participant claims a data-disclosure deadline of 12-07 23:59 UTC; no host post confirms it (the earlier analysis in FABLE_INTEL_1207 found 0 of 125 host comments on it). Surfaced to the user.
+  - Actions:
+    - The RRF agent pauses the arbiter and ports the sanpier cell: builds casmi26-0527-swap (fork + swap) and casmi26-0527-nlc-swap (fork + NLC + swap), pushes both, validates.
+    - The arbiter is rescoped as the extension (arms b/c and the 5-of-6 gate on lists arm a does not touch), measured on the bank.
+  - Kernels at 14:33: the VA-NW v4-noweak ARM and CONTROL are both COMPLETE; the stack is not yet pushed; the bank is deleted.
+  - 12-08 queue re-ordered (trigger trig_01FdmeYm2a9N3aCMeykUSsDB):
+    1. swap;
+    2. nlc-swap;
+    3. VA-NW ARM;
+    4. the full stack (NLC + VA-NW + swap), else va-nw-nlc;
+    5. W4-a + swap if S11 >= 0.529, else the VA-NW CONTROL, else NLC v1.
+    Re-rate at 17:00-20:00 from the sanpier copies.
