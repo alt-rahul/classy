@@ -6916,7 +6916,7 @@
   "scored_0235": "5d35ceefcefb",
   "scored_0236": "6667250c171d",
   "scored_0237": "d595fd7b7b7e",
-  "scored_0238": "f6924c51825a",
+  "scored_0238": "d713a930665e",
   "scored_0239": "32ee96d9b95d",
   "scored_0240": "7079f9a3ac32",
   "scored_0241": "c9773db3b474",
@@ -7020,7 +7020,7 @@
   "scored_0339": "3a7fa6eb2caf",
   "scored_0340": "e5339465566a",
   "scored_0341": "2db1bfc2ff72",
-  "scored_0342": "69b8fe35fabb",
+  "scored_0342": "6f1d8cae0002",
   "scored_0343": "a9e73a1b3067",
   "scored_0344": "f4566e18e5ca",
   "scored_0345": "c5debd8703e6",
@@ -7680,7 +7680,10 @@
   "scored_0999": "2deec15a6bbd",
   "scored_1000": "3b8bc092aee7"
  },
- "fresh": {},
+ "fresh": {
+  "scored_0238": 1796613734.8686767,
+  "scored_0342": 1796613734.8686767
+ },
  "kmeta": {
   "casmi-enc-win-0@2026-11-27T18:39:40.04Z": "cpu",
   "casmi-enc-win-g@2026-11-27T18:49:30.947Z": "gpu",

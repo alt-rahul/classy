@@ -376,3 +376,5 @@ Site tpu:
 - 2026-12-07 03:01:25 UTC fleet code changed, re-exec
 - 2026-12-07 03:01:25 UTC fleet loop started (pid 728)
 - 2026-12-07 03:12:12 UTC dataset versioned ograhulrajkumar/elf-compute with store total 125080 (57 files)
+- 2026-12-07 03:17:13 UTC dataset update failed: GET /datasets/status/ograhulrajkumar/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-07 03:22:14 UTC fresh: 2 puzzles changed since last look (scored_0238,scored_0342); fresh queue now 2

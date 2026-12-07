@@ -3,3 +3,5 @@ __pycache__/
 *.lock
 store/local_out/
 kaggle/engines/static/
+store/refresh_public_cache.json
+store/refresh_public_cache.json.tmp

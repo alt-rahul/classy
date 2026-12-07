@@ -537,6 +537,7 @@ int main(int argc, char** argv) {
         int c0 = E->cost(); E->pruneAll(-1); E->onState();
         int tri0 = E->nTri, cand0 = E->pt.cand.size(); int z = 0; for (int i = 0; i < E->nal; i++) if (E->removable(E->al[i]) && E->crit[E->al[i]] == 0) z++;
         E->run(tper, reset);
+        { int cEnd0 = E->cost(); E->pruneAll(-1); set<u64> s0(S.begin(), S.end()); int dd = 0; for (int i = 0; i < E->nal; i++) if (!E->isS[E->al[i]] && !s0.count(E->av[i])) dd++; cerr << "END " << p.id << " start " << p.prog.size() << " endcost " << E->cost() << " (before prune " << cEnd0 << ") newvals " << dd << " best " << E->best << "\n"; }
         { set<u64> s0(S.begin(), S.end()); int d = 0; for (u64 v : E->feasSet) if (!s0.count(v)) d++; cerr << "DRIFT " << p.id << " feasdrift " << d << " feassize " << E->feasSet.size() << " acc " << E->accSince << " back " << E->stBack << " sched " << E->stSched << " schedT " << E->schedTime << " chk " << E->chkEvery << "\n"; }
         // equal-length end state (for the archive / the next round)
         if (E->best == (int)p.prog.size()) { for (int k = 0; k < 2 && E->endProg.empty(); k++) { if (k) E->loadSet(E->feasSet.empty() ? E->bestSet : E->feasSet); E->pruneAll(-1);
