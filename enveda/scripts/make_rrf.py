@@ -339,14 +339,16 @@ def _save(body: dict, a: argparse.Namespace, own: str) -> dict:
         kc.say(f"  yielding for versions {vreq} (now {cur}, until {until or '1 h'}) - check again in "
                f"{a.retry_every_s:.0f} s ({time.time() - t_try:.0f} s waited)")
         time.sleep(a.retry_every_s)
+    n_busy = 0
     while True:
         d = kc.rpc("kernels.KernelsApiService", "SaveKernel", body, timeout=300)
         problems = {k: d.get(k) for k in ("error", "invalidTags", "invalidDatasetSources",
                                            "invalidCompetitionSources", "invalidKernelSources") if d.get(k)}
         busy = "session count" in str(problems.get("error", "")).lower()
         if busy and time.time() - t_try < a.retry_gpu_s:
-            kc.say(f"  {problems['error']} - retry in {a.retry_every_s:.0f} s ({time.time() - t_try:.0f} s waited); "
-                   f"GPU kernels: {gpu_sessions(own)}")
+            n_busy += 1     # the GPU listing costs ~10 API calls: only every 10th retry (HTTP 429 under load)
+            kc.say(f"  {problems['error']} - retry in {a.retry_every_s:.0f} s ({time.time() - t_try:.0f} s waited)"
+                   + (f"; GPU kernels: {gpu_sessions(own)}" if n_busy % 10 == 1 else ""))
             time.sleep(a.retry_every_s)
             continue
         break
