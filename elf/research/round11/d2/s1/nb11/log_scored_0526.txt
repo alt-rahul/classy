@@ -183,3 +183,18 @@ SCANX X 896702240060826 T 1 f 0 skip
 SCANX X 911120853554768 T 0 f 2 skip
 SCANX X 911120861052595 T 0 f 0 skip
 SCANX X 911120975743793 T 1 f 1 skip
+SCANX X 918060835609922 T 1 f 3 nK 189 nS1 39329 nD2 6749883 nM 6750887 hits 44 k 12,32,0,0,0 recon 44 minc 3 strict 0 lat 4 strictReal 0 latApplied 4 latToStrict 0 closureFail 0 bestAfter 199 tq 0.986
+SCANX X 918060835614080 T 0 f 2 skip
+SCANX X 918060835615104 T 0 f 1 skip
+SCANX X 918060836788480 T 0 f 0 skip
+SCANX X 966723690061862 T 1 f 2 skip
+SCANX X 975060723266226 T 0 f 3 nK 196 nS1 41993 nD2 7311610 nM 7312596 hits 105 k 0,105,0,0,0 recon 105 minc 3 strict 0 lat 16 strictReal 0 latApplied 16 latToStrict 0 closureFail 0 bestAfter 199 tq 1.038
+SCANX X 975060723348015 T 1 f 4 nK 196 nS1 41993 nD2 7311610 nM 7312596 hits 16 k 0,16,0,0,0 recon 16 minc 4 strict 0 lat 16 strictReal 0 latApplied 16 latToStrict 0 closureFail 0 bestAfter 199 tq 1.095
+SCANX X 975060903049556 T 0 f 2 skip
+SCANX X 992741098112987 T 1 f 3 nK 197 nS1 42366 nD2 7391418 nM 7392408 hits 19 k 6,13,0,0,0 recon 19 minc 3 strict 0 lat 4 strictReal 0 latApplied 4 latToStrict 0 closureFail 0 bestAfter 199 tq 1.115
+SCANX X 993608405137604 T 0 f 1 skip
+SCANX X 993608464089728 T 0 f 0 skip
+SCANX X 993609191803652 T 0 f 2 skip
+SCANX X 1042425124816989 T 0 f 1 skip
+SCANSUM scored_0526 cost 199 values 198 scanned 13 strictSets 0 strictReal 0 latSets 65 latApplied 65 latToStrict 0 cpu 15.01 cpuPerX 1.1544 build 13.95 (s1 0.05 enum 1.10 sort 10.40 uniq+merge 1.14 bloom 1.25) probe 1.05
+SCANDONE scored_0526 199 -> 199 cpu 15.15
