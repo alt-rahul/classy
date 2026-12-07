@@ -1,7 +1,9 @@
 """Labelled bank: a fake test set in the exact test.parquet schema with known answers, for offline runs
 of the public fork (BANK_MODE) and of our own pipeline.
 
-    python -I scripts/build_bank.py build --zen-raw <zen_raw.jsonl> --v7c-dir <dir> --lib-dir <dir>
+    python -I scripts/build_bank.py fetch --out-raw data/processed/bank/zen_raw_subset.jsonl.gz   # about 9 min
+    python -I scripts/build_bank.py build --zen-raw data/processed/bank/zen_raw_subset.jsonl.gz \
+        --v7c-dir <istinetz/v7c-100mol-val files> --lib-dir <dir with <owner>/<slug>/<file> library files>
     python -I scripts/build_bank.py score --preds <submission.csv>      # MRR@25 of a run on the bank
 
 Sources (molecules absent from train.parquet by the metric key AND by the plain InChIKey14):
@@ -112,9 +114,46 @@ def test_clean(mz, it, prec: float, cut: float, decimals: int = 4) -> tuple[list
     return mz.tolist(), (it / bpi).tolist(), bpi
 
 
+ZENODO_URL = "https://zenodo.org/api/records/21346580/files/enveda-180.jsonl.gz/content"
+
+
+def fetch(a: argparse.Namespace) -> None:
+    """Stream enveda-180.jsonl.gz (1.86 GB, not stored) and keep the records of the out-of-train
+    structures (by title = extlib source_id) and of the public test structures (by InChIKey first
+    block, for ``calibrate``), flagged ``_bank`` / ``_pubtest``."""
+    import gzip
+    import subprocess
+
+    lib = pd.read_parquet(paths.PROCESSED / "extlib" / "extlib_enveda180.parquet", columns=["source_id", "in_train"])
+    ids = set(lib.loc[~lib["in_train"], "source_id"].astype(str))
+    ik = set(pd.read_parquet(paths.PROCESSED / "train" / "public_test_truth.parquet", columns=["ik14"])["ik14"])
+    proc = subprocess.Popen(["curl", "-sL", "--retry", "3", ZENODO_URL], stdout=subprocess.PIPE)
+    n = kept = 0
+    t0 = time.perf_counter()
+    with gzip.open(a.out_raw, "wt") as out:
+        for raw in gzip.GzipFile(fileobj=proc.stdout):
+            n += 1
+            line = raw.strip()
+            if not line.startswith(b"{"):
+                continue
+            r = json.loads(line)
+            bank, pub = str(r.get("title")) in ids, str(r.get("inchikey") or "")[:14] in ik
+            if bank or pub:
+                r["_bank"], r["_pubtest"] = bank, pub
+                out.write(json.dumps(r) + "\n")
+                kept += 1
+            if n % 200000 == 0:
+                print(f"{n} lines, {kept} kept, {time.perf_counter() - t0:.0f} s", flush=True)
+    if proc.wait() != 0:
+        raise RuntimeError(f"curl exit {proc.returncode}")
+    print(f"done: {n} lines, {kept} kept", flush=True)
+
+
 def read_zen(path: Path) -> pd.DataFrame:
+    import gzip
+
     rows = []
-    with open(path) as fh:
+    with (gzip.open(path, "rt") if str(path).endswith(".gz") else open(path)) as fh:
         for line in fh:
             r = json.loads(line)
             rows.append({"title": str(r.get("title")), "bank": bool(r.get("_bank")),
@@ -545,12 +584,16 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("--min-bpi", type=float, default=1000.0)
     b.add_argument("--cut", type=float, default=2.5)
     b.add_argument("--np-like-min", type=float, default=0.0)
+    f = sub.add_parser("fetch")
+    f.add_argument("--out-raw", default=str(OUT / "zen_raw_subset.jsonl.gz"))
     s = sub.add_parser("score")
     s.add_argument("--preds", required=True)
     s.add_argument("--out", default=str(OUT))
     s.add_argument("--save", default=None)
     a = ap.parse_args(argv)
-    {"build": build, "score": score}[a.cmd](a)
+    if a.cmd == "fetch":
+        paths.ensure_dir(Path(a.out_raw).parent)
+    {"build": build, "score": score, "fetch": fetch}[a.cmd](a)
     return 0
 
 

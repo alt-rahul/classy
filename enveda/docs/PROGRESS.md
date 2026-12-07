@@ -170,3 +170,8 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - A, seed-differential site localisation, is KILLED: joint 0.2800 -> 0.2809. There is no positional signal (0.454 vs 0.436 at random among siblings), because the truth's competitors come from other seed families.
   - Headroom: a perfect top-10 re-rank would add +0.072.
   - B, GLACIER fine-tuned on timsTOF (public checkpoint), scoring the window's top 10: one GPU eval session is being built by an Opus agent. It is judged on the leak-free fold only; kill under +0.008.
+- Labelled bank built: private dataset ograhulrajkumar/casmi-bank-v1.
+  - Contents: 400 out-of-train timsTOF molecules, 1,294 spectra, in the test schema (392 Enveda-180 Zenodo extras, 7 MetaSci, 1 labdane).
+  - Limit: drug-like (NP_Score median -1.46, only 15 NP-like) and mass 182-468, so the fork's scorers (trained on enveda-180) will look stronger here than on NPs. Treat bank numbers as an upper bound.
+  - Mechanics: BANK_MODE must redirect seven cells that each glob test.parquet.
+  - It runs after the board arms (one long GPU session).

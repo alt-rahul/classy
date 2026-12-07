@@ -873,3 +873,42 @@ Published in Kaggle dataset `casmi-code` version 5 (private); the encoder checkp
 | `gain_report.json` | 8,289 | `3a6e9f7382f47c16` | E1 `board_gain` of rank2 / rank3 / replace rules with the calibrated p |
 | `e4_report.json` | 35,030 | `5134115c6dccb269` | E4 rank-1 replacement gates on the fast-panel mix (R8 leader stand-in) |
 <!-- E2:va_score:end -->
+
+<!-- BANK:v1:start -->
+## Labelled bank v1 for offline fork runs (2026-12-07)
+
+`scripts/build_bank.py` (`fetch`, `build`, `score`): a fake test set in the exact `test.parquet` schema (column
+names, order and arrow types checked against `data/raw/test.parquet`) of 400 molecules absent from train by
+metric key and by plain InChIKey14. Sources: 392 Enveda-180 Zenodo out-of-train structures (Bruker timsTOF Pro 2,
+CC BY 4.0) and 8 molecules of `istinetz/v7c-100mol-val` (CC0; 7 MetaSci MSV000101494 standards, 1 Enveda labdane;
+their collision energies are unknown and base_peak_intensity is null, as published). Peaks are the RAW Zenodo
+peaks: the public test spectra are exactly the Zenodo peaks with m/z rounded half-up to 4 decimals and divided by
+the largest one (918 of 1,213 rebuilt exactly; the Zenodo peaks already end at precursor + 2.19 Da, so a 2.0 Da cut
+would remove peaks the test keeps). Filters: adducts of the public test only, raw base peak >= 1,000, precursor
+error <= 5 ppm, >= 4 peaks; molecules with >= 2 [M+H]+ / [M-H]- spectra, equal quotas over mass bins, NP_Score
+first inside a bin; 3 to 4 spectra per molecule picked for new polarity and CE class. Result: 1,294 spectra
+(3.2 per molecule), [M+H]+ 89 percent, [M-H]- 9 percent, 66 molecules with both polarities, mass 182 to 468 Da
+(the Enveda pool has nothing heavier), NP_Score median -1.46 (drug-like library; 15 molecules NP-like), 387 of 400
+in our PubChem tier, 9 in the NP tier.
+
+Leakage (`leakage.json`): bank keys against the structures of the spectral libraries the 0.527 fork can read,
+by InChIKey14 and by metric key (keyed for same-formula non-train structures): taeyangg4 extlib-gnps-full 0,
+samartalwar MassBank harmonised 4 (MetaSci molecules, dropped), DreaMS Enveda-180 index of the v4g assets 0 (it is
+the 1,153,785 train rows), NP knowledge table external reference spectra 0, sanpier catalogue panel 0, sanpier
+spectrum-model molecules 0. Scorer models (sanpier v1, bgunshui v2, x1full, popwenman v80, fr3to25, fold-safe
+FPNets) are trained on train.parquet only by their configs; jnliang v7 to v11 by their kit docstrings.
+
+Our b1 (`configs/b1_library.yaml`) on the bank: MRR@25 0.012 (Enveda part 0.0006, 1 of 392 in the top 25; v7c part
+0.56), median 11,000 candidates per molecule.
+
+| file (`data/processed/bank/`) | bytes | sha256 (first 16) | notes |
+|---|---|---|---|
+| `bank_test.parquet` | 5,439,816 | `ab002a9a58469c9a` | test schema; molecule_id `m_` + 6 hex, spectrum_id `s_` + 8 hex, none in the public test |
+| `bank_truth.parquet` | 44,322 | `9937ed8bfdf93c6f` | molecule_id, smiles, ik14 (metric key), ik14_plain, source, np_like, np_score, class_tag, in_pubchem, in_np, formula, mono_mass, n_spectra, n_available |
+| `bank_sample_submission.csv`, `bank_info.json`, `leakage.json` | 43,619 / 3,856 / 1,572 | | format example, build statistics, per-library hits |
+| `zen_raw_subset.jsonl.gz` | 29,424,064 | | the 14,513 raw Zenodo records `build` reads (`fetch` output) |
+| `b1_bank_v1.csv`, `b1_bank_v1_score.json`, `b1_bank_v1_molecules.csv` | | | b1 run and score |
+
+Kaggle: private dataset `ograhulrajkumar/casmi-bank-v1` version 1 (bank_test, bank_truth, sample submission,
+info, leakage, MANIFEST). Never attach it to a kernel that is submitted: bank_truth is inside.
+<!-- BANK:v1:end -->
