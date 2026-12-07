@@ -113,3 +113,21 @@ def test_np_eval_ties_against_truth_and_subsets(tmp_path):
     assert s["np"]["models"]["ice_ody"]["wins"] == 1 and s["np"]["models"]["ice_ody"]["losses"] == 1   # B: tie -> rank 2
     assert s["np_fold0"]["models"]["ice_ody"]["d_rank1"] == 1.0 and s["np_with_na"]["models"]["ice_ody"]["d_rank1"] == -1.0
     assert s["drug"]["models"]["ice_ody"]["verdict"] == "KILL"
+
+
+def test_transport_keeps_rank1_and_carries_the_permutation():
+    stock = ["a", "b", "c", "d", "e"]
+    ft = ["a", "d", "c", "b", "e"]                       # b <-> d swapped by the fine-tuned ICE
+    final = ["x", "b", "a", "d", "c", "e"]               # a later stage moved things around
+    assert mi.transport(final, stock, ft) == ["x", "d", "a", "b", "c", "e"]
+    assert mi.transport(["b", "x", "d"], stock, ft) == ["b", "x", "d"]   # rank 1 never moves (one slot left)
+    assert mi.transport(final, stock, stock) == final
+
+
+def test_rerank_groups_only_permutes_inside_formula_slots():
+    smis, forms = ["p", "q", "r", "s"], ["F1", "F2", "F1", "F2"]
+    ice = {"p": 0.1, "r": 0.9, "q": 0.5, "s": 0.5}       # F1 flips (r up), F2 tied in ice: base order kept
+    order = mi._rerank_groups(smis, forms, [ice], [2.0])  # lam 1 would tie the 2-member group (z +-0.707 cancel)
+    assert [smis[i] for i in order] == ["r", "q", "p", "s"]
+    assert mi._rerank_groups(smis, forms, [ice], [1.0]) == [0, 1, 2, 3]   # exact tie: stable
+    assert mi._rerank_groups(smis, forms, [{}], [1.0]) == [0, 1, 2, 3]
