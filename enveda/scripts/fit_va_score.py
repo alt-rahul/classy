@@ -821,6 +821,11 @@ def stage_full_score(a: argparse.Namespace) -> int:
     t0 = time.time()
     m = pd.read_parquet(OUT / "molecules.parquet")
     S = _e5_subset(m, a.n_mol)
+    tag = ""
+    if a.parts > 0:      # the molecules outside the subset, in ``parts`` slices (memory)
+        rest = sorted(set(m["molecule_id"].astype(str)) - set(S))
+        S = [str(x) for x in np.array_split(np.asarray(rest, dtype=object), a.parts)[a.part]]
+        tag = f"_part{a.part}of{a.parts}"
     W = pq.read_table(FULL_DIR / "rows.parquet", filters=[("molecule_id", "in", S)]).to_pandas()
     W["molecule_id"] = W["molecule_id"].astype(str)
     W["ik14"] = W["ik14"].astype(str)
@@ -882,11 +887,11 @@ def stage_full_score(a: argparse.Namespace) -> int:
                  time.time() - t0)
     for k in ENC:
         A[f"enc_{k}"] = sc[k]
-    A.drop(columns=["smiles"]).to_parquet(FULL_DIR / "scored.parquet", index=False)
-    (FULL_DIR / "score_info.json").write_text(json.dumps({"n_mol": len(S), "rows": int(len(A)), "fingerprints": n_fp,
+    A.drop(columns=["smiles"]).to_parquet(FULL_DIR / f"scored{tag}.parquet", index=False)
+    (FULL_DIR / f"score_info{tag}.json").write_text(json.dumps({"n_mol": len(S), "rows": int(len(A)), "fingerprints": n_fp,
                                                           "fp_seconds": round(t_fp, 1), "n_jobs": a.n_jobs,
                                                           "seconds": round(time.time() - t0, 1)}, indent=1) + "\n")
-    log.info("wrote %s: %d rows in %.0f s", FULL_DIR / "scored.parquet", len(A), time.time() - t0)
+    log.info("wrote %s: %d rows in %.0f s", FULL_DIR / f"scored{tag}.parquet", len(A), time.time() - t0)
     return 0
 
 
@@ -1168,6 +1173,255 @@ def stage_full_fit(a: argparse.Namespace) -> int:
 
 
 # ======================================================================================
+# e5_fit: the E5 model on every scored C3h molecule (memory-lean), configs/va_score_e5.yaml
+# ======================================================================================
+
+E5_MODEL = "joint+one+int"
+E5_READ = ["molecule_id", "virtual", "is_truth", "n_seeds", "n_pairs", "n_seeds_c3h", "n_pairs_c3h", "ppm", "tb",
+           "rate", "enc_con", "enc_fpcos", "enc_bern"]
+
+
+def _e5_world(files: list[Path], world: str, rate_fill: float, cols: tuple[str, ...], step: int = 200) -> dict:
+    """Feature matrix (float32, ``casmi.va_score.features`` with ``one_flag``) of a world's
+    n_seeds >= 1 windows over the scored files, rows grouped by molecule; per group the
+    molecule id and size. C2: full counts, no virtual row, molecules with a truth tautomer
+    among the rows dropped (returned as ``bad``)."""
+    import pyarrow.parquet as pq
+
+    from casmi import va_score as vs
+
+    Xs, ys, ss, mols, sizes, bad, seen = [], [], [], [], [], set(), set()
+    for f in files:
+        A = pq.read_table(f, columns=E5_READ).to_pandas()
+        A["molecule_id"] = A["molecule_id"].astype(str)
+        A = A[~A["molecule_id"].isin(seen)]
+        seen |= set(A["molecule_id"].unique())
+        if world == "c2":
+            s, p, keep = A["n_seeds"].to_numpy(), A["n_pairs"].to_numpy(), ~A["virtual"].to_numpy()
+        else:
+            s, p, keep = A["n_seeds_c3h"].to_numpy(), A["n_pairs_c3h"].to_numpy(), np.ones(len(A), bool)
+        ppm = A["ppm"].to_numpy()
+        keep &= (s >= 1) & (ppm >= E5_WIN[0]) & (ppm <= E5_WIN[1])
+        B = pd.DataFrame({"molecule_id": A["molecule_id"].to_numpy()[keep], "is_truth": A["is_truth"].to_numpy()[keep],
+                          "n_seeds": s[keep].astype(np.float64), "n_pairs": p[keep].astype(np.float64),
+                          "tb": A["tb"].to_numpy(np.float64)[keep], "rate": A["rate"].to_numpy(np.float64)[keep],
+                          **{f"enc_{k}": A[f"enc_{k}"].to_numpy(np.float64)[keep] for k in ENC}})
+        del A
+        if world == "c2":
+            b_ = set(B.loc[B["is_truth"], "molecule_id"])
+            bad |= b_
+            B = B[~B["molecule_id"].isin(b_)].reset_index(drop=True)
+        mid = B["molecule_id"].to_numpy()
+        b = _bounds(mid)
+        for c0 in range(0, len(b) - 1, step):
+            F = vs.features(B.iloc[b[c0]:b[min(c0 + step, len(b) - 1)]], rate_fill, one_flag=True)
+            Xs.append(F[list(cols)].to_numpy(np.float32))
+            ys.append(F["is_truth"].to_numpy(bool))
+            ss.append(F["n_seeds"].to_numpy(np.float32))
+        mols += [str(x) for x in mid[b[:-1]]]
+        sizes.append(np.diff(b))
+        del B
+    return {"X": np.concatenate(Xs), "y": np.concatenate(ys), "s": np.concatenate(ss), "mols": mols,
+            "sizes": np.concatenate(sizes).astype(np.int64), "bad": bad}
+
+
+def _xw(X: np.ndarray, w: np.ndarray, chunk: int = 1_000_000) -> np.ndarray:
+    out = np.empty(len(X))
+    for a in range(0, len(X), chunk):
+        out[a:a + chunk] = X[a:a + chunk].astype(np.float64) @ w
+    return out
+
+
+def fit_clogit_lean(X: np.ndarray, y: np.ndarray, sizes: np.ndarray, l2: float = 1e-3,
+                    chunk: int = 1_000_000) -> np.ndarray:
+    """``fit_clogit`` for float32 rows grouped contiguously (group sizes ``sizes``; groups
+    without a correct row must be left out by the caller); float64 arithmetic in chunks."""
+    from scipy.optimize import minimize
+
+    st = np.r_[0, np.cumsum(sizes)[:-1]].astype(np.int64)
+    gid = np.repeat(np.arange(len(sizes), dtype=np.int32), sizes)
+    n_g = len(sizes)
+
+    def f(w):
+        s = _xw(X, w, chunk)
+        mx = np.maximum.reduceat(s, st)
+        e = np.exp(s - mx[gid])
+        za = np.add.reduceat(e, st)
+        et = np.where(y, e, 0.0)
+        zt = np.add.reduceat(et, st)
+        ll = np.sum(np.log(zt) - np.log(za))
+        r = et / zt[gid] - e / za[gid]
+        g = np.zeros(X.shape[1])
+        for a in range(0, len(X), chunk):
+            g += X[a:a + chunk].astype(np.float64).T @ r[a:a + chunk]
+        return -(ll / n_g) + l2 * float(w @ w), -(g / n_g) + 2 * l2 * w
+
+    return minimize(f, np.zeros(X.shape[1]), jac=True, method="L-BFGS-B").x
+
+
+def _rows_of(sizes: np.ndarray, sel: np.ndarray) -> np.ndarray:
+    st = np.r_[0, np.cumsum(sizes)[:-1]]
+    return np.concatenate([np.arange(a, a + n) for a, n in zip(st[sel], sizes[sel])]) if sel.any() \
+        else np.zeros(0, np.int64)
+
+
+def _group_metrics(sizes: np.ndarray, y: np.ndarray, score: np.ndarray) -> np.ndarray:
+    """Per group: (rr@25, top-1, top-5, hit), exact ties in random order."""
+    out = np.zeros((len(sizes), 4))
+    st = np.r_[0, np.cumsum(sizes)]
+    for g in range(len(sizes)):
+        yy, ss = y[st[g]:st[g + 1]], score[st[g]:st[g + 1]]
+        if yy.any():
+            best = ss[yy].max()
+            tie = ss == best
+            out[g, :3] = _exp_rr(int(np.sum(ss > best)), int(tie.sum()), int((tie & yy).sum()))
+            out[g, 3] = 1.0
+    return out
+
+
+def _e5_top(Wd: dict, score: np.ndarray, world: str, mols: list[str]) -> pd.DataFrame:
+    """Per molecule of ``mols``: the best row's calibration features (``calib_features`` with
+    one1) and whether it is correct; n = 0 for an empty window."""
+    from casmi import va_score as vs
+
+    st = np.r_[0, np.cumsum(Wd["sizes"])]
+    pos = {m: i for i, m in enumerate(Wd["mols"])}
+    rows = []
+    for m in mols:
+        r = {"molecule_id": m, "world": world, "n": 0, "y": 0.0, "s1": 0}
+        g = pos.get(m)
+        if g is not None and st[g + 1] > st[g]:
+            sc = score[st[g]:st[g + 1]]
+            s = Wd["s"][st[g]:st[g + 1]].astype(np.float64)
+            i = int(np.argmax(sc))
+            x = vs.calib_features(pd.DataFrame({"n_seeds": s}), sc, one_flag=True)
+            r.update(n=int(st[g + 1] - st[g]), y=float(Wd["y"][st[g] + i]), s1=int(s[i]), **x)
+        rows.append(r)
+    return pd.DataFrame(rows)
+
+
+def stage_e5_fit(a: argparse.Namespace) -> int:
+    """E5 single tier (``E5_MODEL``) on every molecule in full/``--e5-files``: cross-fitted
+    top-1 / top-5 / MRR against E2 (paired), p(top) calibration on the C3h 60 / C2 40 mix
+    (cross-fitted), the rank-2 gain, and (``--e5-export``) configs/va_score_e5.yaml with the
+    all-data weights and calibration. Writes full/e5_fit_report.json."""
+    from casmi import va
+    from casmi import va_score as vs
+
+    log = _log()
+    t0 = time.time()
+    m = pd.read_parquet(OUT / "molecules.parquet")
+    fold = dict(zip(m["molecule_id"].astype(str), m["fold"].astype(int)))
+    fit = json.loads((OUT / "fit_report.json").read_text())
+    rate_fill = float(fit["rate_fill"])
+    files = sorted(FULL_DIR.glob(a.e5_files))
+    cols = E5_SETS[E5_MODEL]
+    H = _e5_world(files, "c3h", rate_fill, cols)
+    mols = H["mols"]
+    log.info("c3h: %d molecules, %d rows; rss %.1f GB (%.0f s)", len(mols), len(H["X"]), _rss_gb(), time.time() - t0)
+    gf = np.array([fold[x] for x in mols])
+    st = np.r_[0, np.cumsum(H["sizes"])]
+    has = np.add.reduceat(H["y"].astype(np.int64), st[:-1]) > 0 if len(H["y"]) else np.zeros(0, bool)
+    oof = np.zeros(len(H["X"]))
+    ws = []
+    for f in sorted(set(gf)):
+        tr = (gf != f) & has
+        r = _rows_of(H["sizes"], tr)
+        wv = fit_clogit_lean(H["X"][r], H["y"][r], H["sizes"][tr])
+        ws.append(wv)
+        r = _rows_of(H["sizes"], gf == f)
+        oof[r] = _xw(H["X"][r], wv)
+        log.info("fold %d: %s (%.0f s)", f, np.round(wv, 3).tolist(), time.time() - t0)
+    wall = fit_clogit_lean(H["X"][_rows_of(H["sizes"], has)], H["y"][_rows_of(H["sizes"], has)], H["sizes"][has])
+    G = _group_metrics(H["sizes"], H["y"], oof)
+    P1 = pd.DataFrame(G, columns=["rr", "t1", "t5", "hit"], index=mols)
+    P1["n"] = H["sizes"]
+    O = pd.read_parquet(OUT / "oof_scores.parquet", columns=["molecule_id", "ik14", "is_truth", "n_seeds", "world",
+                                                             "window", "score"],
+                        filters=[("window", "==", E2_KEY), ("world", "==", "c3h"), ("molecule_id", "in", mols)])
+    P_e2 = mol_metrics(O, O["score"].to_numpy())
+    del O
+    rep: dict = {"n_mol": len(mols), "rows": int(len(H["X"])), "files": [p.name for p in files], "model": E5_MODEL,
+                 "e2": summarise(P_e2, mols), "e5": summarise(P1, mols, P_e2),
+                 "weights": dict(zip(cols, [round(float(v), 4) for v in wall])),
+                 "weights_fold_sd": dict(zip(cols, [round(float(v), 4) for v in np.std(ws, axis=0)]))}
+    n = H["sizes"]
+    rep["window"] = {"mean": round(float(n.mean()), 1), **{f"p{q}": int(np.percentile(n, q)) for q in (10, 50, 90, 99)}}
+    log.info("E2 %s | E5 %s", rep["e2"], rep["e5"])
+    top3 = _e5_top(H, oof, "c3h", sorted(fold))
+    del H
+    C2 = _e5_world(files, "c2", rate_fill, cols)
+    c2f = np.array([fold[x] for x in C2["mols"]])
+    s2 = np.zeros(len(C2["X"]))
+    for f in sorted(set(gf)):
+        r = _rows_of(C2["sizes"], c2f == f)
+        s2[r] = _xw(C2["X"][r], ws[sorted(set(gf)).index(f)])
+    scored = set(mols)
+    top2 = _e5_top(C2, s2, "c2", [x for x in sorted(fold) if x in scored and x not in C2["bad"]])
+    top3 = top3[top3["molecule_id"].isin(scored)]
+    del C2
+    top2["y"] = 0.0
+    top3["w"], top2["w"] = 0.6 / len(top3), 0.4 / len(top2)
+    M = pd.concat([top3, top2], ignore_index=True)
+    M["fold"] = [fold[x] for x in M["molecule_id"]]
+    M["one1"] = (M["s1"] == 1).astype(np.float64)
+    feats = (*CALIB_FEATS, "one1")
+    p, model = calibrate_feats(M, feats)
+    M["p"] = p
+    rep["calibration"] = {"n_c3h": len(top3), "n_c2": len(top2), "model": model, "reliability": reliability(M, p),
+                          "precision": precision_curve(M, p), "rank2_gain": _gain_at(insert_gains(M))}
+    Ce = pd.read_parquet(OUT / "calib_rows.parquet")
+    Ce = Ce[(Ce["window"] == E2_KEY) & Ce["molecule_id"].isin(scored)].reset_index(drop=True)
+    Ce["w"] = np.where(Ce["world"] == "c3h", 0.6 / (Ce["world"] == "c3h").sum(), 0.4 / (Ce["world"] == "c2").sum())
+    rep["calibration_e2"] = {"precision": precision_curve(Ce, Ce["p"].to_numpy()),
+                             "rank2_gain": _gain_at(insert_gains(Ce))}
+    log.info("calibration E5: %s", [x for x in rep["calibration"]["precision"] if x["t"] in (0.1, 0.2, 0.3)])
+    log.info("rank2 E5 %s | E2 %s", rep["calibration"]["rank2_gain"], rep["calibration_e2"]["rank2_gain"])
+    M.to_parquet(FULL_DIR / "e5_calib_rows.parquet", index=False)
+    rep["seconds"] = round(time.time() - t0, 1)
+    rep["peak_rss_gb"] = round(_rss_gb(), 2)
+    (FULL_DIR / "e5_fit_report.json").write_text(json.dumps(rep, indent=1, default=float) + "\n")
+    if a.e5_export:
+        rate = va.VATier(paths.PROCESSED / "db" / "va").rule_np_rate()
+        e5, e2 = rep["e5"], rep["e2"]
+        pr = {x["t"]: x for x in rep["calibration"]["precision"]}[0.1]
+        lines = [
+            "# Joint score of virtual-analog window rows, E5 reach extension (casmi.va_score with one_flag).",
+            "# Generated by: python scripts/fit_va_score.py e5_fit --e5-export (do not edit by hand).",
+            f"# Fitted: conditional logit on {len(mols)} C3h held-out natural products, full-tier n_seeds >= 1 rows "
+            f"within -4..+8 ppm, feature set '{E5_MODEL}'.",
+            f"# Cross-fitted C3h: E5 top-1 {e5['top1']} top-5 {e5['top5']} MRR {e5['mrr']} (reach {e5['reach']}); "
+            f"E2 on the same molecules {e2['top1']} / {e2['top5']} / {e2['mrr']}.",
+            f"# p(top) >= 0.10 on the C3h 60 / C2 40 mix: precision {pr['precision']}, fires {pr['fire_share']}.",
+            "# Windows: the whole n_seeds >= 1 window of the full tier (casmi-db-va) per molecule.",
+            "weights:",
+            *[f"  {k}: {float(v)!r}" for k, v in zip(cols, wall)],
+            f"rate_fill: {rate_fill!r}",
+            "min_seeds: 1",
+            "one_flag: true",
+            "calibration:   # p(best row correct), logistic on casmi.va_score.calib_features (one_flag), "
+            "C3h 60 / C2 40 mix",
+            f"  intercept: {model['intercept']!r}",
+            "  coef:",
+            *[f"    {k}: {v!r}" for k, v in model["coef"].items()],
+            "rule_np_rate:   # per rule code 0..106: share of the rule's products that are NP-tier structures",
+            *[f"  - {('null' if not np.isfinite(v) else repr(round(float(v), 6)))}" for v in rate],
+            "meta:",
+            "  window_ppm: '[-4,8]'",
+            f"  model: {E5_MODEL}",
+            "  tier: casmi-db-va (full, n_seeds >= 1)",
+            f"  built_utc: '{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}'",
+            f"  encoder: {ENC_PATH.name}",
+            "  encoder_instrument: tta",
+        ]
+        p_ = paths.CONFIGS / vs.E5_CONFIG_NAME
+        p_.write_text("\n".join(lines) + "\n")
+        log.info("wrote %s", p_)
+    log.info("wrote %s (%.0f s, peak %.1f GB)", FULL_DIR / "e5_fit_report.json", time.time() - t0, _rss_gb())
+    return 0
+
+
+# ======================================================================================
 # export: configs/va_score.yaml
 # ======================================================================================
 
@@ -1214,7 +1468,7 @@ def stage_export(a: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("stage", choices=["encode", "windows", "fit", "calib", "e4", "export", "full_windows",
-                                     "full_score", "full_fit"])
+                                     "full_score", "full_fit", "e5_fit"])
     p.add_argument("--window", default="[-10,10]", help="export: evaluation window key of fit_report.json")
     p.add_argument("--model", default="joint", help="export: feature set (fit_va_score.SETS)")
     p.add_argument("--oof-model", default="joint", help="fit: feature set whose OOF scores feed calib / e4")
@@ -1222,12 +1476,17 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--chunk", type=int, default=250)
     p.add_argument("--n-mol", type=int, default=1000, help="full_score: random C3h subset size")
     p.add_argument("--n-jobs", type=int, default=3)
+    p.add_argument("--parts", type=int, default=0, help="full_score: score the molecules outside the subset in this "
+                   "many slices (0: the subset itself)")
+    p.add_argument("--part", type=int, default=0, help="full_score: which slice (0-based) with --parts")
+    p.add_argument("--e5-files", default="scored*.parquet", help="e5_fit: glob of scored files in full/")
+    p.add_argument("--e5-export", action="store_true", help="e5_fit: write configs/va_score_e5.yaml")
     a = p.parse_args(argv)
     from casmi.log import log_run
     log_run(_log(), a)
     return {"encode": stage_encode, "windows": stage_windows, "fit": stage_fit, "calib": stage_calib,
             "e4": stage_e4, "export": stage_export, "full_windows": stage_full_windows,
-            "full_score": stage_full_score, "full_fit": stage_full_fit}[a.stage](a)
+            "full_score": stage_full_score, "full_fit": stage_full_fit, "e5_fit": stage_e5_fit}[a.stage](a)
 
 
 if __name__ == "__main__":

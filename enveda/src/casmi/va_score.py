@@ -27,6 +27,20 @@ Kaggle use (CPU or GPU; torch, rdkit and the casmi code dataset attached)::
         w = window_of(m)               # compact-tier rows, -4..+8 ppm, n_seeds >= 2, with 'rule'
         ranked, p = sc.rank(w, m)      # best first (column va_score), p = P(best row correct)
 
+E5 (reach extension: whole n_seeds >= 1 windows of the full tier, ``configs/va_score_e5.yaml``
+with ``one_flag: true`` and ``min_seeds: 1``; v5 behaviour is unchanged without the switch)::
+
+    from casmi.va import VATier
+    from casmi.va_score import E5_CONFIG_NAME, VAScorer, default_config_path, load_windows
+    tier = VATier("/kaggle/input/casmi-db-va")                       # full tier, n_seeds >= 1
+    sc = VAScorer.from_files(model_path, default_config_path(E5_CONFIG_NAME))
+    sc.seed_pubmed = tier.seeds()["pubmed_count"]
+    sc.encode(test_df[test_df.molecule_id.isin(weak_ids)], deadline=t0 + 600)
+    W = load_windows(tier, {m: sc.mass[m] for m in weak_ids if m in sc.mass})   # -4..+8 ppm
+    sc.prefetch(W["smiles"].unique().tolist())
+    for m, w in W.groupby("molecule_id", sort=False):
+        ranked, p = sc.rank(w, m)
+
 or the one-shot ``va_score(window_df, query_spectra)``. Window columns: ``smiles``, ``n_seeds``,
 ``n_pairs`` (required); ``ppm`` = (M - mono_mass) / mono_mass x 1e6, or ``mono_mass`` with the
 query mass M (``score(..., query_mass=M)``; ``va_score`` uses the M of ``io.mass_tables``);
@@ -51,6 +65,9 @@ log = logging.getLogger(__name__)
 
 FEATS: tuple[str, ...] = ("ls", "lpp", "rate", "tb", "z_con", "z_fpcos", "z_bern", "ppm", "ppm2")
 ENC_KEYS: tuple[str, ...] = ("con", "fpcos", "bern")
+# E5 (n_seeds >= 1 windows, config ``one_flag: true``): the n_seeds == 1 flag and its interactions
+ONE_FEATS: tuple[str, ...] = ("one", "one_rate", "one_z_con", "one_z_fpcos", "one_z_bern")
+E5_CONFIG_NAME = "va_score_e5.yaml"
 CHECKPOINT_NAME = "encoder_e1_focal_con.pt"
 _WARNED: set = set()
 
@@ -79,11 +96,13 @@ def window_z(values: np.ndarray, groups: np.ndarray | None = None) -> np.ndarray
     return np.where(ok, z, 0.0)
 
 
-def features(D: pd.DataFrame, rate_fill: float = 0.0) -> pd.DataFrame:
+def features(D: pd.DataFrame, rate_fill: float = 0.0, one_flag: bool = False) -> pd.DataFrame:
     """Add ``FEATS`` to window rows. Input columns: ``n_seeds``, ``n_pairs``, ``tb``, ``rate``
     (rule NP rate, NaN filled with ``rate_fill``), ``enc_con`` / ``enc_fpcos`` / ``enc_bern``,
     ``ppm`` ((M_query - M_candidate) / M_candidate x 1e6; ``ppm2`` is its square) and
-    optionally ``molecule_id`` (z-scores per molecule; one window without it)."""
+    optionally ``molecule_id`` (z-scores per molecule; one window without it). ``one_flag``
+    (E5): also ``ONE_FEATS``, the n_seeds == 1 indicator and its products with the rule NP
+    rate and the three z-scores (the z-scores are taken over the whole n_seeds >= 1 window)."""
     D = D.copy()
     s = np.maximum(pd.to_numeric(D["n_seeds"], errors="coerce").fillna(1).to_numpy(np.float64), 1.0)
     p = pd.to_numeric(D["n_pairs"], errors="coerce").fillna(0).to_numpy(np.float64)
@@ -103,6 +122,12 @@ def features(D: pd.DataFrame, rate_fill: float = 0.0) -> pd.DataFrame:
     for k in ENC_KEYS:
         c = f"enc_{k}"
         D[f"z_{k}"] = window_z(D[c].to_numpy(np.float64), grp) if c in D else 0.0
+    if one_flag:
+        one = (pd.to_numeric(D["n_seeds"], errors="coerce").to_numpy(np.float64) == 1).astype(np.float64)
+        D["one"] = one
+        D["one_rate"] = one * D["rate"].to_numpy(np.float64)
+        for k in ENC_KEYS:
+            D[f"one_z_{k}"] = one * D[f"z_{k}"].to_numpy(np.float64)
     return D
 
 
@@ -117,6 +142,7 @@ class VAScoreConfig:
     rule_np_rate: list[float] = field(default_factory=list)
     rate_fill: float = 0.0
     min_seeds: int = 2
+    one_flag: bool = False          # E5 features (ONE_FEATS) and the calibration term one1
     calib_intercept: float = 0.0
     calib_coef: dict[str, float] = field(default_factory=dict)
     meta: dict[str, Any] = field(default_factory=dict)
@@ -127,6 +153,7 @@ class VAScoreConfig:
         return cls(weights={str(k): float(v) for k, v in (d.get("weights") or {}).items()},
                    rule_np_rate=[float("nan") if v is None else float(v) for v in d.get("rule_np_rate", [])],
                    rate_fill=float(d.get("rate_fill", 0.0)), min_seeds=int(d.get("min_seeds", 2)),
+                   one_flag=bool(d.get("one_flag", False)),
                    calib_intercept=float(cal.get("intercept", 0.0)),
                    calib_coef={str(k): float(v) for k, v in (cal.get("coef") or {}).items()},
                    meta=dict(d.get("meta", {}) or {}))
@@ -143,15 +170,17 @@ class VAScoreConfig:
         return cls.from_dict(yaml.safe_load(txt))
 
 
-def default_config_path() -> Path:
-    """``<CASMI_CONFIGS or repo>/configs/va_score.yaml``; on Kaggle the code dataset's copy."""
+def default_config_path(name: str = "va_score.yaml") -> Path:
+    """``<CASMI_CONFIGS or repo>/configs/<name>``; on Kaggle the code dataset's copy. The
+    CASMI_VA_SCORE_CONFIG variable overrides the default name only. ``E5_CONFIG_NAME`` is the
+    n_seeds >= 1 (E5) configuration."""
     here = Path(__file__).resolve().parent
-    for c in (os.environ.get("CASMI_VA_SCORE_CONFIG", ""), here.parent.parent / "configs" / "va_score.yaml",
-              here.parent / "configs" / "va_score.yaml"):
+    env = os.environ.get("CASMI_VA_SCORE_CONFIG", "") if name == "va_score.yaml" else ""
+    for c in (env, here.parent.parent / "configs" / name, here.parent / "configs" / name):
         if c and Path(c).is_file():
             return Path(c)
     from . import paths
-    return paths.CONFIGS / "va_score.yaml"
+    return paths.CONFIGS / name
 
 
 def find_checkpoint(root: str | Path = "/kaggle/input", name: str = CHECKPOINT_NAME) -> Path | None:
@@ -168,6 +197,34 @@ def find_checkpoint(root: str | Path = "/kaggle/input", name: str = CHECKPOINT_N
     from . import paths
     p = paths.MODELS / "encoder" / "v1" / name
     return p if p.is_file() else None
+
+
+def load_windows(tier: Any, masses: Mapping[str, float], ppm: tuple[float, float] = (-4.0, 8.0),
+                 min_seeds: int = 1) -> pd.DataFrame:
+    """VA window rows of many molecules: the tier's rows with lo <= (M - mono_mass) / mono_mass
+    x 1e6 <= hi (``ppm`` = (lo, hi)) and n_seeds >= ``min_seeds``, for each molecule's neutral
+    mass M (``masses``: molecule_id -> M, e.g. ``VAScorer.mass`` after ``encode``). Columns:
+    ``molecule_id``, the tier's columns (``va.VA_COLUMNS``) and ``ppm``; molecules in the order
+    of ``masses``, rows by mono_mass then ik14. ``tier``: a ``va.VATier`` or its directory. The
+    E5 configuration needs the full tier (Kaggle dataset ``casmi-db-va``, mounted at
+    ``/kaggle/input/casmi-db-va``; ``casmi-db-va-compact`` holds only n_seeds >= 2 rows) and
+    the whole n_seeds >= 1 window per molecule (its z-scores are taken over all of it)."""
+    from .va import VA_COLUMNS, VATier
+
+    t = tier if isinstance(tier, VATier) else VATier(tier)
+    ids = [str(k) for k in masses]
+    M = np.asarray([float(masses[k]) for k in masses], np.float64)
+    lo, hi = float(ppm[0]), float(ppm[1])
+    W = t.windows(M / (1 + hi * 1e-6), M / (1 + lo * 1e-6)) if len(M) else None
+    if W is None or not len(W):
+        return pd.DataFrame(columns=["molecule_id", *VA_COLUMNS, "ppm"])
+    q = W["_q"].to_numpy()
+    W = W.drop(columns=["_q"])
+    W.insert(0, "molecule_id", np.asarray(ids, dtype=object)[q])
+    mm = W["mono_mass"].to_numpy(np.float64)
+    W["ppm"] = (M[q] - mm) / mm * 1e6
+    keep = pd.to_numeric(W["n_seeds"], errors="coerce").fillna(0).to_numpy() >= min_seeds
+    return W[keep].reset_index(drop=True)
 
 
 # ======================================================================================
@@ -332,7 +389,7 @@ class VAScorer:
         if molecule_id is not None and any(self.conf.weights.get(f"z_{k}", 0.0) for k in ENC_KEYS):
             for k, v in self.encoder_scores(w, molecule_id).items():
                 D[f"enc_{k}"] = v
-        return features(D, self.conf.rate_fill)
+        return features(D, self.conf.rate_fill, one_flag=self.conf.one_flag)
 
     def score(self, window_df: pd.DataFrame, molecule_id: str | None = None,
               query_mass: float | None = None) -> np.ndarray:
@@ -366,18 +423,20 @@ class VAScorer:
     def p_top(self, window_df: pd.DataFrame, scores: np.ndarray) -> float:
         """Calibrated P(the best-scoring row is the answer) on a weak-group-like mix of class-3
         and class-2 molecules (``calib_features``)."""
-        x = calib_features(window_df, scores)
+        x = calib_features(window_df, scores, one_flag=self.conf.one_flag)
         if x is None:
             return 0.0
         z = self.conf.calib_intercept + sum(self.conf.calib_coef.get(k, 0.0) * v for k, v in x.items())
         return 1.0 / (1.0 + math.exp(-max(-50.0, min(50.0, z))))
 
 
-def calib_features(window_df: pd.DataFrame, scores: np.ndarray) -> dict[str, float] | None:
+def calib_features(window_df: pd.DataFrame, scores: np.ndarray, one_flag: bool = False
+                   ) -> dict[str, float] | None:
     """Molecule-level features of the window's best row: softmax share of the best row
     (``p_soft``), its log n_seeds (``ls1``), log of its n_seeds over the largest other n_seeds
     (``lratio``), score gap to the runner-up (``gap``, capped at 10) and log window size
-    (``lnw``). None for an empty window."""
+    (``lnw``); with ``one_flag`` (E5) also ``one1``, whether the best row has n_seeds == 1.
+    None for an empty window."""
     sc = np.asarray(scores, np.float64)
     ok = np.isfinite(sc)
     if not ok.any():
@@ -391,7 +450,7 @@ def calib_features(window_df: pd.DataFrame, scores: np.ndarray) -> dict[str, flo
     return {"p_soft": float(1.0 / e.sum()), "ls1": float(math.log(max(s[i], 1.0))),
             "lratio": float(math.log(max(s[i], 1.0) / max(other.max() if len(other) else 1.0, 1.0))),
             "gap": float(min(sc[i] - so.max(), 10.0)) if len(so) else 10.0,
-            "lnw": float(math.log(len(sc)))}
+            "lnw": float(math.log(len(sc))), **({"one1": float(s[i] == 1)} if one_flag else {})}
 
 
 _DEFAULT: dict[str, VAScorer] = {}

@@ -26,13 +26,15 @@ def _layout(tmp: Path) -> tuple[Path, Path, Path]:
     for d in (work, comp, inp / "casmi-db-va-compact"):
         d.mkdir(parents=True, exist_ok=True)
     # tier: four rows near 300.10 (n_seeds 5, 2, 2, 2) and one far away
+    # plus one n_seeds = 1 row (E5 windows only: VA_MIN_SEEDS = 1)
     va = pd.DataFrame({
-        "ik14": ["AAAAAAAAAAAAAA", "BBBBBBBBBBBBBB", "CCCCCCCCCCCCCC", "DDDDDDDDDDDDDD", "EEEEEEEEEEEEEE"],
-        "smiles": ["OCC(O)c1ccccc1O", "CCCCO", "CCCCCO", "CCCCCCO", "CCCCCCCO"],
-        "formula": ["x"] * 5,
-        "mono_mass": [300.0995, 300.1000, 300.1001, 300.1002, 305.0],
-        "seed_id": np.array([0, 1, 2, 3, 4], np.int32), "rule": np.zeros(5, np.int16),
-        "n_seeds": np.array([5, 2, 2, 2, 9], np.int32), "n_pairs": np.array([6, 2, 2, 2, 9], np.int32)})
+        "ik14": ["AAAAAAAAAAAAAA", "BBBBBBBBBBBBBB", "CCCCCCCCCCCCCC", "DDDDDDDDDDDDDD", "FFFFFFFFFFFFFF",
+                 "EEEEEEEEEEEEEE"],
+        "smiles": ["OCC(O)c1ccccc1O", "CCCCO", "CCCCCO", "CCCCCCO", "CCCCCCCCO", "CCCCCCCO"],
+        "formula": ["x"] * 6,
+        "mono_mass": [300.0995, 300.1000, 300.1001, 300.1002, 300.1003, 305.0],
+        "seed_id": np.array([0, 1, 2, 3, 4, 4], np.int32), "rule": np.zeros(6, np.int16),
+        "n_seeds": np.array([5, 2, 2, 2, 1, 9], np.int32), "n_pairs": np.array([6, 2, 2, 2, 1, 9], np.int32)})
     va.to_parquet(inp / "casmi-db-va-compact" / "mass_0300.parquet", index=False)
     pd.DataFrame({"seed_id": np.arange(5, dtype=np.int32), "pubmed_count": np.array([1, 2, 3, 4, 5], np.int32)}
                  ).to_parquet(inp / "casmi-db-va-compact" / "seeds.parquet", index=False)
@@ -241,3 +243,124 @@ def test_build_on_other_base_keeps_base_cells(monkeypatch):
     fast = mvi.build(dict(mvi.DEFAULT_CFG), MODEL, commit_mode="fast", base="e160")
     assert fast["metadata"]["va_insert"]["edited_fork_cells"] == [1]
     assert mvi._src(fast["cells"][1]).splitlines()[1] == "x = 1"
+
+
+_ICE_STUB = """
+import json, os
+SC = {'CCCCO': 0.1, 'CCCCCO': 0.2, 'CCCCCCO': 0.9, 'OCC(O)c1ccccc1O': 0.0}
+FAIL = %r
+def build_ice_input(test_df, cands_by_mid, covered_only=True):
+    if FAIL:
+        raise RuntimeError('stub ICEBERG failure')
+    by = {}
+    for r in test_df.itertuples(index=False):
+        by.setdefault(str(r.molecule_id), []).append(r)
+    out = []
+    for mid, cands in cands_by_mid.items():
+        sp = [dict(adduct=r.adduct, mode=r.ionization_mode, prec=float(r.precursor_mz)) for r in by.get(str(mid), [])
+              if not covered_only or (r.ionization_mode == 'positive' and r.adduct in ('[M+H]+', '[M+Na]+'))]
+        out.append(dict(mid=str(mid), spectra=sp, cands=list(cands)))
+    return out
+def run_ice(pkg_dir, items, workdir='/tmp/x', device='cuda', budget_s=1, site='', extra_args=(), grace_s=300, log=print):
+    os.makedirs(workdir, exist_ok=True)
+    out = {it['mid']: {c: SC.get(c) for c in it['cands']} for it in items}
+    json.dump({'status': 'ok', 'n_scored': sum(len(v) for v in out.values())}, open(os.path.join(workdir, 'ice_out.json.meta.json'), 'w'))
+    return out
+"""
+
+_GL_STUB = """
+def run_gl(pkg_dir, items, workdir='/tmp/x', device='cuda', budget_s=1, site='', wheels=None, extra_args=(), grace_s=300,
+           log=print):
+    return {it['mid']: {c: None for c in it['cands']} for it in items}     # GLACIER covers nothing here
+"""
+
+
+def _fwd_layout(inp: Path, fail: bool = False) -> None:
+    ice = inp / "casmi26-iceberg"
+    (ice / "wheels").mkdir(parents=True, exist_ok=True)
+    (ice / "fuse.py").write_text(_ICE_STUB % fail)
+    (ice / "ice_runner.py").write_text("")
+    gl = inp / "casmi26-glacier"
+    gl.mkdir(parents=True, exist_ok=True)
+    (gl / "gl_fuse.py").write_text(_GL_STUB)
+    (gl / "gl_runner.py").write_text("")
+
+
+def test_joint2_fused_top_row_inserted(tmp_path, monkeypatch):
+    """Joint order B, C, D, A (stub: fewer seeds first); ICEBERG favours D: 1.374 x joint + 0.893 x z_ice puts D
+    (CCCCCCO) first, inserted at rank 2 with the joint p."""
+    pytest.importorskip("rdkit")
+    pytest.importorskip("torch")
+    pytest.importorskip("packaging")
+    work, inp, comp = _layout(tmp_path)
+    _joint_layout(inp, fail=False)
+    _fwd_layout(inp)
+    st = _run(work, inp, comp, monkeypatch, VA_T=0.0, VA_SCORE="joint", VA_FWD=True)
+    assert st["fwd"]["status"] == "ok", st["fwd"]
+    assert st["fwd"]["fused"] == {"covered": 1, "reordered": 1, "top_changed": 1}
+    assert st["fwd"]["gl"]["wall_s"] >= 0 and st["fwd"]["ice_mols"] == 1 and st["fwd"]["gl_mols"] == 0
+    assert _lists(work)["m1"] == ["c1ccccc1", "CCCCCCO", "CC", "CCC"]
+    top = pd.read_csv(work / "va_joint2_top10.csv")
+    assert list(top.sort_values("fused_pos").smiles) == ["CCCCCCO", "CCCCCO", "CCCCO", "OCC(O)c1ccccc1O"]
+    assert (top.p == 0.9).all()
+    dec = json.loads((work / "va_insert_decisions.json").read_text())
+    assert dec[0]["p"] == 0.9 and dec[0]["action"] == "rank2_inserted"
+
+
+def test_joint2_fails_closed_to_joint_order(tmp_path, monkeypatch):
+    pytest.importorskip("rdkit")
+    pytest.importorskip("torch")
+    work, inp, comp = _layout(tmp_path)
+    _joint_layout(inp, fail=False)
+    _fwd_layout(inp, fail=True)
+    st = _run(work, inp, comp, monkeypatch, VA_T=0.0, VA_SCORE="joint", VA_FWD=True)
+    assert st["fwd"]["status"].startswith("failed") and st["status"] == "applied"
+    assert _lists(work)["m1"] == ["c1ccccc1", "CCCCO", "CC", "CCC"]          # the joint top row
+    # below the threshold nothing is sent to the forward models
+    (work / "submission.csv").write_text("molecule_id,smiles\nm1,c1ccccc1;CC;CCC\nm2,CN;CCN\nm3,CO;CCO\n")
+    st = _run(work, inp, comp, monkeypatch, VA_T=0.95, VA_SCORE="joint", VA_FWD=True)
+    assert st["fwd"]["status"] == "skipped: nothing to score" and st["changed"] == 0
+
+
+def test_e5_rows_and_nseeds_fallback(tmp_path, monkeypatch):
+    """VA_MIN_SEEDS = 1 adds the n_seeds = 1 row to the window; the 'nseeds' fallback keeps only n_seeds >= 2 rows."""
+    pytest.importorskip("rdkit")
+    pytest.importorskip("torch")
+    work, inp, comp = _layout(tmp_path)
+    _joint_layout(inp, fail=False)
+    st = _run(work, inp, comp, monkeypatch, VA_T=0.0, VA_SCORE="joint", VA_MIN_SEEDS=1)
+    assert st["windows"]["rows"] == 5 and _lists(work)["m1"][1] == "CCCCCCCCO"   # stub: fewest seeds first
+    before = "molecule_id,smiles\nm1,c1ccccc1;CC;CCC\nm2,CN;CCN\nm3,CO;CCO\n"
+    (work / "submission.csv").write_text(before)
+    _joint_layout(inp, fail=True)
+    st = _run(work, inp, comp, monkeypatch, VA_T=0.0, VA_SCORE="joint", VA_MIN_SEEDS=1)
+    assert st["ranked"] == {"nseeds_fallback": 1} and _lists(work)["m1"][1] == "OCC(O)c1ccccc1O"
+    dec = json.loads((work / "va_insert_decisions.json").read_text())
+    assert dec[0]["n_window"] == 4
+
+
+def test_windows_read_only_needed_row_groups(tmp_path, monkeypatch):
+    """_va_windows on a shard with many row groups equals a plain filter of the whole shard."""
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    d = tmp_path / "tier"
+    d.mkdir()
+    rng = np.random.default_rng(0)
+    mm = np.sort(rng.uniform(300.0, 310.0, 5000))
+    df = pd.DataFrame({"ik14": [f"K{i:013d}" for i in range(5000)], "smiles": ["C" * (1 + i % 7) for i in range(5000)],
+                       "formula": "x", "mono_mass": mm, "seed_id": np.zeros(5000, np.int32),
+                       "rule": np.zeros(5000, np.int16), "n_seeds": rng.integers(1, 4, 5000).astype(np.int32),
+                       "n_pairs": np.ones(5000, np.int32)})
+    pq.write_table(pa.Table.from_pandas(df, preserve_index=False), d / "mass_0300.parquet", row_group_size=100)
+    monkeypatch.setenv("VA_WORK_DIR", str(tmp_path))
+    g = {"__name__": "__main__"}
+    exec(compile(mvi.cell_source(dict(mvi.DEFAULT_CFG, VA_ON=False, VA_MIN_SEEDS=1), MODEL), "va_cell", "exec"), g)  # noqa: S102
+    tier = g["_VATier"](str(d))
+    masses = {"a": float(mm[100]), "b": float(mm[2500]), "c": float(mm[4995])}      # spans row-group edges
+    W = g["_va_windows"](tier, masses)
+    for m, M in masses.items():
+        lo, hi = M / (1 + 8e-6), M / (1 - 4e-6)
+        ref = df[(df.mono_mass >= lo) & (df.mono_mass <= hi)]
+        assert list(W[m].ik14) == list(ref.ik14) and len(ref) > 0
+    assert len(pq.ParquetFile(d / "mass_0300.parquet").metadata.to_dict()["row_groups"]) == 50

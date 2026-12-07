@@ -105,6 +105,13 @@ DEFAULT_CFG = {
     "VA_ENC_FILE": "encoder_e1_focal_con.pt",
     "VA_JOINT_BUDGET_S": 900,      # child (encode + fingerprints + scores); molecules it misses use the fallback
     "VA_JOINT_FALLBACK": "nseeds",  # joint unavailable for a molecule: 'nseeds' ordering or 'skip' (no insert)
+    "VA_FALLBACK_MIN_SEEDS": 2,    # the 'nseeds' ordering and its p use only rows with n_seeds >= this (E1 calibration)
+    # va-joint2: stock ICEBERG + GLACIER (the fork's cell-36 runners) re-order the joint top VA_FWD_K rows by
+    # w_joint x joint + w_ice x z_ice + w_gl x z_gl (z inside the top K; docs/FABLE_T3_WINDOW_RANK.md B.3, NP-TIMS fit)
+    "VA_FWD": False,
+    "VA_FWD_K": 10,
+    "VA_FWD_W": (1.374, 0.893, 0.687),
+    "VA_FWD_BUDGET_S": 1200,       # guard of the whole ICEBERG + GLACIER step; an overrun keeps the joint order
 }
 
 
@@ -608,7 +615,6 @@ class _VATier:
         for f in sorted(_va_os.listdir(d)):
             if f.startswith('mass_') and f.endswith('.parquet'):
                 self.files[int(f[5:9])] = _va_os.path.join(d, f)
-        self.cache = {}
         sp = _va_os.path.join(d, 'seeds.parquet')
         self.pub = None
         if _va_os.path.isfile(sp):
@@ -619,37 +625,63 @@ class _VATier:
             arr[sid] = np.maximum(s.pubmed_count.to_numpy(np.float64), 0.0)
             self.pub = arr
 
-    def shard(self, b):
-        import pandas as pd
-        if b not in self.cache:
-            p = self.files.get(b)
-            self.cache[b] = (pd.read_parquet(p, columns=['ik14', 'smiles', 'mono_mass', 'seed_id', 'rule', 'n_seeds',
-                                                         'n_pairs']) if p else None)
-        return self.cache[b]
+    def load(self, b, spans=()):
+        """One shard (10 Da bin), read on demand and not kept (the caller holds one shard at a time); with spans
+        [(lo, hi)], only the row groups whose mono_mass range meets one of them (rows are sorted by mono_mass)."""
+        import pyarrow.parquet as pq
+        p = self.files.get(b)
+        if not p:
+            return None
+        cols = ['ik14', 'smiles', 'mono_mass', 'seed_id', 'rule', 'n_seeds', 'n_pairs']
+        pf = pq.ParquetFile(p)
+        md, keep = pf.metadata, []
+        j = pf.schema_arrow.get_field_index('mono_mass')
+        for i in range(md.num_row_groups):
+            s = md.row_group(i).column(j).statistics
+            if not spans or s is None or not s.has_min_max or any(lo <= s.max and hi >= s.min for lo, hi in spans):
+                keep.append(i)
+        if not keep:
+            return None
+        return pf.read_row_groups(keep, columns=cols).to_pandas()
 
-    def window(self, lo, hi):
-        import numpy as np
-        import pandas as pd
-        parts = []
+
+def _va_windows(tier, masses):
+    """molecule_id -> tier rows in its VA_WIN_PPM window (rows with n_seeds >= VA_MIN_SEEDS), streaming the shards
+    in mass order with one shard in memory at a time (the n_seeds >= 1 tier is too large to cache)."""
+    import numpy as np
+    import pandas as pd
+    lo_ppm, hi_ppm = VA_WIN_PPM
+    rng, need = {}, {}
+    for m, M in masses.items():
+        lo, hi = M / (1 + hi_ppm * 1e-6), M / (1 + lo_ppm * 1e-6)
+        rng[m] = (lo, hi)
         for b in range(int(lo // 10) * 10, int(hi // 10) * 10 + 10, 10):
-            df = self.shard(b)
-            if df is None or not len(df):
-                continue
-            mm = df.mono_mass.to_numpy()
+            need.setdefault(b, []).append(m)
+    parts = {}
+    for b in sorted(need):
+        _va_check_time()
+        df = tier.load(b, [rng[m] for m in need[b]])
+        if df is None or not len(df):
+            continue
+        mm = df.mono_mass.to_numpy()
+        for m in need[b]:
+            lo, hi = rng[m]
             i0, i1 = int(np.searchsorted(mm, lo, 'left')), int(np.searchsorted(mm, hi, 'right'))
             if i1 > i0:
-                parts.append(df.iloc[i0:i1])
-        return pd.concat(parts, ignore_index=True) if parts else None
+                x = df.iloc[i0:i1]
+                x = x[x.n_seeds.to_numpy() >= int(VA_MIN_SEEDS)]
+                if len(x):
+                    parts.setdefault(m, []).append(x.copy())
+        del df
+    return {m: pd.concat(v, ignore_index=True) for m, v in parts.items()}
 
 
-def _va_rank(tier, M):
-    """Window rows best first and p of the top row, or (None, 0.0)."""
+def _va_rank(tier, w):
+    """Window rows in the n_seeds order (n_seeds, n_pairs, log1p seed PubMed count, ik14) and p of the top row
+    from the E1 model on the rows with n_seeds >= VA_FALLBACK_MIN_SEEDS, or (None, 0.0)."""
     import numpy as np
-    lo_ppm, hi_ppm = VA_WIN_PPM
-    w = tier.window(M / (1 + hi_ppm * 1e-6), M / (1 + lo_ppm * 1e-6))
-    if w is None:
+    if w is None or not len(w):
         return None, 0.0
-    w = w[w.n_seeds >= int(VA_MIN_SEEDS)]
     w = w[w.smiles.astype(str).map(lambda s: bool(s) and ';' not in s and ',' not in s)]
     if not len(w):
         return None, 0.0
@@ -657,8 +689,12 @@ def _va_rank(tier, M):
     pub = tier.pub[np.clip(sid, 0, len(tier.pub) - 1)] if tier.pub is not None and len(tier.pub) else np.zeros(len(w))
     w = w.assign(tb=np.log1p(pub), _ik=w.ik14.astype(str))
     w = w.sort_values(['n_seeds', 'n_pairs', 'tb', '_ik'], ascending=[False, False, False, True], kind='mergesort')
-    s1 = float(w.n_seeds.iloc[0])
-    s2 = float(w.n_seeds.iloc[1]) if len(w) > 1 else 0.0
+    ns = w.n_seeds.to_numpy()
+    ns = ns[ns >= int(VA_FALLBACK_MIN_SEEDS)]
+    if not len(ns):
+        return w, 0.0
+    s1 = float(ns[0])
+    s2 = float(ns[1]) if len(ns) > 1 else 0.0
     x = [_va_math.log(s1), min(s1 - s2, 8.0), _va_math.log(s1 / max(s2, 1.0))]
     z = VA_MODEL['intercept'] + sum(c * v for c, v in zip(VA_MODEL['coef'], x))
     return w, 1.0 / (1.0 + _va_math.exp(-max(-50.0, min(50.0, z))))
@@ -744,7 +780,8 @@ with open(os.path.join(rd, 'child_status.json'), 'w') as fh:
 
 
 def _va_joint(wins, comp, st, t_sess):
-    """E2 joint scores for every window: molecule_id -> (row order best first, p or None). Runs
+    """E2 joint scores for every window: molecule_id -> (row order best first, p or None, joint score of each row
+    in that order). Runs
     casmi.va_score in a child process (the fork keeps a module named casmi in /kaggle/working);
     any failure returns what was scored (possibly nothing) and the caller falls back."""
     import subprocess as _sp
@@ -829,11 +866,12 @@ def _va_joint(wins, comp, st, t_sess):
             m = str(m)
             if m not in wins:
                 continue
-            order = g.sort_values('pos').ri.to_numpy(np.int64)       # VAScorer.rank: best first, ties by ik14
+            g = g.sort_values('pos')
+            order = g.ri.to_numpy(np.int64)                           # VAScorer.rank: best first, ties by ik14
             n = len(wins[m][1])
             if not len(order) or order.min() < 0 or order.max() >= n or len(set(order.tolist())) != len(order):
                 continue
-            out[m] = (order, pt.get(m))
+            out[m] = (order, pt.get(m), g.score.to_numpy(np.float64))
         js['scored'] = len(out)
         js['status'] = 'ok' if len(out) == len(wins) else f'partial {len(out)}/{len(wins)}'
         return out
@@ -855,6 +893,181 @@ def _va_joint(wins, comp, st, t_sess):
                 _sh.rmtree(rd, ignore_errors=True)
             except Exception:
                 pass
+
+
+def _va_stage_ice_pkg(pkg_dir, staging, kaggle_input):
+    """Same logic as the fork's cell-36 _v9_stage_ice_pkg (used only when that function is not in globals): link
+    the ICEBERG package and the wheels that fit this Python into staging; returns the runner flags."""
+    from pathlib import Path as _P
+    from packaging.tags import sys_tags
+    from packaging.utils import parse_wheel_filename
+    supported = set(sys_tags())
+    pkg, stg = _P(pkg_dir), _P(staging)
+    whls = stg / 'wheels'
+    whls.mkdir(parents=True, exist_ok=True)
+    for entry in pkg.iterdir():
+        if entry.name != 'wheels':
+            (stg / entry.name).symlink_to(entry, target_is_directory=entry.is_dir())
+
+    def winfo(p):
+        return parse_wheel_filename(p.name[:-4] if p.name.endswith('.ice') else p.name)
+    has_rd = False
+    for w in sorted((pkg / 'wheels').glob('*.whl*')):
+        nm, _, _, tags = winfo(w)
+        if not supported.isdisjoint(tags):
+            (whls / w.name).symlink_to(w)
+            has_rd |= (nm == 'rdkit')
+    if has_rd:
+        return ()
+    for w in sorted(_P(kaggle_input).rglob('rdkit-2026.3.3-*.whl')):
+        if 'rdkit-2026-3-3-wheel' in w.parts and not supported.isdisjoint(winfo(w)[3]):
+            (whls / w.name).symlink_to(w)
+            return ('--any-rdkit',)
+    return ('--any-rdkit',)
+
+
+def _va_fwd_pkgs():
+    """(GLACIER package dir, ICEBERG package dir): where the fork's cell 36 imported gl_fuse / fuse from, else
+    located as cell 36 does (shortest gl_runner.py path containing 'glacier', fuse.py path containing 'iceberg')."""
+    import sys as _sys
+    found = []
+    for name, runner in (('gl_fuse', 'gl_runner.py'), ('fuse', 'ice_runner.py')):
+        f = getattr(_sys.modules.get(name), '__file__', None) or ''
+        d = _va_os.path.dirname(_va_os.path.abspath(f)) if f else ''
+        found.append(d if d and _va_os.path.isfile(_va_os.path.join(d, runner)) else None)
+    if all(found):
+        return found[0], found[1]
+    from pathlib import Path as _P
+    inp = _P(_VA_INPUT)
+    gl = sorted([x for x in inp.rglob('gl_runner.py') if 'glacier' in str(x).lower()], key=lambda x: len(str(x)))
+    ice = sorted([x for x in inp.rglob('fuse.py') if 'iceberg' in str(x).lower()], key=lambda x: len(str(x)))
+    assert gl and ice, 'ICEBERG / GLACIER packages not attached'
+    return str(gl[0].parent), str(ice[0].parent)
+
+
+def _va_fwd_mod(pkg, name):
+    """The fork's loaded module when it comes from pkg, else the same file loaded under a private name."""
+    import importlib.util as _ilu
+    import sys as _sys
+    mod = _sys.modules.get(name)
+    f = getattr(mod, '__file__', None) or ''
+    if mod is not None and f and _va_os.path.dirname(_va_os.path.abspath(f)) == _va_os.path.abspath(pkg):
+        return mod
+    spec = _ilu.spec_from_file_location('_va_' + name, _va_os.path.join(pkg, name + '.py'))
+    mod = _ilu.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _va_fwd(cands, comp, st, t_sess):
+    """Stock ICEBERG and GLACIER scores of the joint top rows, {mid: {smiles: score or None}} each, from the fork's
+    runners (fuse.run_ice, gl_fuse.run_gl: subprocesses that stop at their own budgets and never raise), same item
+    format for both (positive [M+H]+ / [M+Na]+ spectra). cands: {mid: [smiles]} in priority order. The step is
+    guarded by VA_FWD_BUDGET_S: an exception or an overrun returns ({}, {}), i.e. every molecule keeps the joint
+    order; molecules or rows the runners did not score keep it too."""
+    import shutil as _sh
+    import tempfile as _tf
+    import pandas as pd
+    fs = st.setdefault('fwd', {})
+    t0 = _va_time.time()
+    left = min(float(VA_FWD_BUDGET_S), float(VA_BUDGET_S) - (t0 - _VA_T0) - 120.0,
+               float(VA_SESSION_END_S) - (t0 - t_sess) - 300.0)
+    fs.update(budget_s=round(left, 1), molecules=len(cands), rows=sum(len(v) for v in cands.values()))
+    if not cands:
+        fs['status'] = 'skipped: nothing to score'
+        return {}, {}
+    if left < 180.0:
+        fs['status'] = 'skipped: no time left'
+        return {}, {}
+    tmp, logs = None, []
+
+    def lg(*a):
+        logs.append(' '.join(str(x) for x in a)[-1500:])
+    try:
+        gl_pkg, ice_pkg = _va_fwd_pkgs()
+        gl_fuse, ice_fuse = _va_fwd_mod(gl_pkg, 'gl_fuse'), _va_fwd_mod(ice_pkg, 'fuse')
+        fs['pkgs'] = [gl_pkg, ice_pkg]
+        test = pd.read_parquet(_va_os.path.join(comp, 'test.parquet'))
+        test = test[test.molecule_id.astype(str).isin(set(cands))]
+        items = [it for it in ice_fuse.build_ice_input(test, cands, covered_only=True) if it['spectra']]
+        fs['covered'] = len(items)
+        if not items:
+            fs['status'] = 'no covered molecule'
+            return {}, {}
+        tmp = _tf.mkdtemp(prefix='va_fwd_')
+        stage = globals().get('_v9_stage_ice_pkg')
+        stage = stage if callable(stage) else _va_stage_ice_pkg
+        stg = _va_os.path.join(tmp, 'stg')
+        xargs = tuple(stage(ice_pkg, stg, _VA_INPUT))
+        site = _va_os.path.join(_VA_WORK, 'ice_site')             # the fork's site (cell 36): installed once
+        fs.update(xargs=list(xargs), site_reused=_va_os.path.isfile(_va_os.path.join(site, '.ice_site_ok')))
+        try:
+            import torch
+            dev = 'cuda' if torch.cuda.is_available() else 'cpu'
+        except Exception:
+            dev = 'cpu'
+        fs['device'] = dev
+        grace = 60.0
+        keep = ('status', 'n_mols', 'n_mols_covered', 'n_mols_scored', 'n_cands', 'n_scored', 'n_pred', 'seconds',
+                't_load', 'pred_per_s', 'device', 'rdkit', 'max_mem_gb')
+
+        def meta(wd, f):
+            mp = _va_os.path.join(wd, f + '.meta.json')
+            return {k: v for k, v in _va_json.load(open(mp)).items() if k in keep} if _va_os.path.isfile(mp) else {}
+        t1 = _va_time.time()
+        b_ice = max(60.0, 0.6 * (left - 2 * grace - 30.0))
+        wd = _va_os.path.join(tmp, 'ice')
+        ice = ice_fuse.run_ice(stg, items, workdir=wd, device=dev, budget_s=b_ice, site=site, extra_args=xargs,
+                               grace_s=grace, log=lg) or {}
+        fs['ice'] = dict(meta(wd, 'ice_out.json'), budget_s=round(b_ice, 1), wall_s=round(_va_time.time() - t1, 1))
+        gl = {}
+        b_gl = left - (_va_time.time() - t0) - grace - 30.0
+        if b_gl >= 60.0:
+            t1 = _va_time.time()
+            wd = _va_os.path.join(tmp, 'gl')
+            gl = gl_fuse.run_gl(gl_pkg, items, workdir=wd, device=dev, budget_s=b_gl, site=site,
+                                wheels=_va_os.path.join(stg, 'wheels'), extra_args=xargs, grace_s=grace, log=lg) or {}
+            fs['gl'] = dict(meta(wd, 'gl_out.json'), budget_s=round(b_gl, 1), wall_s=round(_va_time.time() - t1, 1))
+        else:
+            fs['gl'] = {'status': 'skipped: no time left'}
+        if _va_time.time() - t0 > left:
+            fs['status'] = 'guard overrun: joint order kept'
+            return {}, {}
+        n = lambda d: sum(1 for v in d.values() if isinstance(v, dict) and any(x is not None for x in v.values()))
+        fs.update(ice_mols=n(ice), gl_mols=n(gl), status='ok')
+        return ice, gl
+    except Exception:
+        fs['status'] = 'failed: joint order kept'
+        fs['error'] = _va_tb.format_exc()[-1500:]
+        return {}, {}
+    finally:
+        fs['seconds'] = round(_va_time.time() - t0, 1)
+        fs['log_tail'] = [x[-600:] for x in logs[-4:]]
+        if tmp:
+            _sh.rmtree(tmp, ignore_errors=True)
+
+
+def _va_z(vals):
+    """z inside the list with pandas semantics (sample std): missing, fewer than 2 values or std 0 give 0."""
+    ok = [v is not None and isinstance(v, (int, float)) and _va_math.isfinite(v) for v in vals]
+    xs = [float(v) for v, o in zip(vals, ok) if o]
+    if len(xs) < 2:
+        return [0.0] * len(vals)
+    mu = sum(xs) / len(xs)
+    sd = _va_math.sqrt(sum((x - mu) ** 2 for x in xs) / (len(xs) - 1))
+    if not sd > 1e-9:
+        return [0.0] * len(vals)
+    return [((float(v) - mu) / sd) if o else 0.0 for v, o in zip(vals, ok)]
+
+
+def _va_fuse(smis, joint, ice_d, gl_d):
+    """Order (indices into smis, best first) by w_joint x joint + w_ice x z_ice + w_gl x z_gl; ties keep the joint
+    order. Also returns z_ice, z_gl and the fused values."""
+    wj, wi, wg = (float(x) for x in VA_FWD_W)
+    zi = _va_z([(ice_d or {}).get(s) for s in smis])
+    zg = _va_z([(gl_d or {}).get(s) for s in smis])
+    f = [wj * float(a) + wi * b + wg * c for a, b, c in zip(joint, zi, zg)]
+    return sorted(range(len(smis)), key=lambda i: (-f[i], i)), zi, zg, f
 
 
 _va_key_cache = {}
@@ -932,36 +1145,86 @@ def _va_run():
     t_fb = (0.0 if exercise else float(VA_T2)) if VA_T2 is not None else None
     new, acts, dec, ps = dict(lists), {}, [], []
     replaced = set()
-    wins = {}
+    wins, masses = {}, {}
     for m in elig:
-        _va_check_time()
         M = mass.get(m)
         if M is None or not np.isfinite(M):
             acts['no_mass'] = acts.get('no_mass', 0) + 1
             continue
-        w, p = _va_rank(tier, M)
+        masses[m] = M
+    t_win = _va_time.time()
+    raw = _va_windows(tier, masses)
+    for m in elig:
+        if m not in masses:
+            continue
+        w, p = _va_rank(tier, raw.pop(m, None))
         if w is None:
             acts['no_candidate'] = acts.get('no_candidate', 0) + 1
             continue
-        wins[m] = (M, w, p)
+        wins[m] = (masses[m], w, p)
+    st['windows'] = {'molecules': len(wins), 'rows': int(sum(len(v[1]) for v in wins.values())),
+                     'seconds': round(_va_time.time() - t_win, 1)}
+    if wins:
+        nw = np.array([len(v[1]) for v in wins.values()])
+        st['windows'].update(rows_median=int(np.median(nw)), rows_p90=int(np.percentile(nw, 90)), rows_max=int(nw.max()))
     kind = str(VA_SCORE)
     assert kind in ('nseeds', 'joint'), kind
     joint = _va_joint(wins, comp, st, t_sess) if kind == 'joint' and wins else {}
     rk = _va_coll.Counter()
+    ready = {}
     for m, (M, w, p) in wins.items():
         _va_check_time()
+        js = None
         if kind == 'joint':
             j = joint.get(m)
             if j is not None:
                 w = w.iloc[j[0]]
                 p = float(j[1]) if j[1] is not None else p
+                js = j[2]
                 rk['joint'] += 1
             elif str(VA_JOINT_FALLBACK) == 'skip':
                 rk['skipped'] += 1
                 acts['joint_missing'] = acts.get('joint_missing', 0) + 1
                 continue
             else:
+                w = w[w.n_seeds.to_numpy() >= int(VA_FALLBACK_MIN_SEEDS)]      # the E1 ordering on its own rows
+                if not len(w):
+                    rk['skipped'] += 1
+                    acts['no_candidate_fallback'] = acts.get('no_candidate_fallback', 0) + 1
+                    continue
                 rk['nseeds_fallback'] += 1
+        ready[m] = (M, w, p, js)
+    # va-joint2: ICEBERG + GLACIER re-order the joint top K of the molecules that pass the insert threshold
+    # (p stays the joint p); fail closed to the joint order
+    fwd_rows, fstat = [], _va_coll.Counter()
+    if bool(VA_FWD) and kind == 'joint':
+        K = int(VA_FWD_K)
+        todo = sorted([m for m, v in ready.items() if v[3] is not None and v[2] >= t_ins and len(v[1]) >= 2],
+                      key=lambda m: -ready[m][2])
+        cands = {m: [str(x) for x in ready[m][1].smiles.iloc[:K]] for m in todo}
+        ice, gl = _va_fwd(cands, comp, st, t_sess)
+        for m in todo:
+            M, w, p, js = ready[m]
+            k = min(K, len(w))
+            smis = cands[m]
+            ice_d, gl_d = (ice.get(m) or {}), (gl.get(m) or {})
+            cov = any(ice_d.get(x) is not None for x in smis) or any(gl_d.get(x) is not None for x in smis)
+            order, zi, zg, f = _va_fuse(smis, js[:k], ice_d, gl_d)
+            fstat['covered' if cov else 'uncovered'] += 1
+            if order != list(range(k)):
+                fstat['reordered'] += 1
+                if order[0] != 0:
+                    fstat['top_changed'] += 1
+                w = w.iloc[order + list(range(k, len(w)))]
+                ready[m] = (M, w, p, js[order + list(range(k, len(w)))] if len(js) == len(w) else js)
+            for pos, i in enumerate(order):
+                fwd_rows.append({'molecule_id': m, 'joint_pos': i + 1, 'fused_pos': pos + 1, 'smiles': smis[i],
+                                 'joint': round(float(js[i]), 6), 'ice': ice_d.get(smis[i]), 'gl': gl_d.get(smis[i]),
+                                 'z_ice': round(zi[i], 6), 'z_gl': round(zg[i], 6), 'fused': round(f[i], 6),
+                                 'p': round(p, 6)})
+        st.setdefault('fwd', {})['fused'] = dict(fstat)
+    for m, (M, w, p, js) in ready.items():
+        _va_check_time()
         ps.append(p)
         smi, ik = str(w.smiles.iloc[0]), _va_ik14(str(w.smiles.iloc[0]))
         s1, s2 = int(w.n_seeds.iloc[0]), int(w.n_seeds.iloc[1]) if len(w) > 1 else 0
@@ -1018,6 +1281,8 @@ def _va_run():
     assert open(sub_path, 'rb').read() == before, 'submission.csv changed while the cell ran'
     with open(_va_os.path.join(work, 'va_insert_decisions.json'), 'w') as fh:
         _va_json.dump(dec, fh)
+    if fwd_rows:
+        pd.DataFrame(fwd_rows).to_csv(_va_os.path.join(work, 'va_joint2_top10.csv'), index=False)
     if not changed:
         st['status'] = 'no list changed: fork submission kept'
         return
@@ -1046,7 +1311,8 @@ except Exception as _va_exc:
         pass
 VA_STATE['seconds'] = round(_va_time.time() - _VA_T0, 1)
 VA_STATE['config'] = {'mode': VA_MODE, 'score': VA_SCORE, 't': VA_T, 't1': VA_T1, 't2': VA_T2, 'win_ppm': list(VA_WIN_PPM),
-                      'min_seeds': VA_MIN_SEEDS}
+                      'min_seeds': VA_MIN_SEEDS, 'fwd': VA_FWD, 'fwd_k': VA_FWD_K, 'fwd_w': list(VA_FWD_W),
+                      'score_config': VA_SCORE_CONFIG, 'dataset': VA_DATASET}
 try:
     with open(_va_os.path.join(_VA_WORK, 'va_insert_report.json'), 'w') as _va_fh:
         _va_json.dump(VA_STATE, _va_fh, indent=1, default=str)
@@ -1055,6 +1321,13 @@ except Exception:
 if 'joint' in VA_STATE:
     print('[va-joint]', _va_json.dumps({k: v for k, v in VA_STATE['joint'].items() if k != 'child'}, default=str)[:3000],
           _va_json.dumps((VA_STATE['joint'].get('child') or {}), default=str)[:1500], flush=True)
+if VA_FWD:
+    _va_f = dict(VA_STATE.get('fwd') or {})
+    print('[va-joint2]', _va_json.dumps({'status': VA_STATE.get('status'), 'windows': VA_STATE.get('windows'),
+          'joint': {k: (VA_STATE.get('joint') or {}).get(k) for k in ('status', 'scored', 'seconds')},
+          'fwd': {k: v for k, v in _va_f.items() if k not in ('log_tail', 'pkgs')}, 'actions': VA_STATE.get('actions'),
+          'changed': VA_STATE.get('changed'), 'rank1_changed': VA_STATE.get('rank1_changed'),
+          'p_quantiles': VA_STATE.get('p_quantiles'), 'seconds': VA_STATE.get('seconds')}, default=str)[:4000], flush=True)
 print('[va-insert]', _va_json.dumps({k: VA_STATE.get(k) for k in ('status', 'rerun', 'exercise', 'molecules', 'weak',
       'fork_weak_group', 'eligible', 'actions', 'changed', 'rank1_changed', 'inserted_n_seeds', 'p_quantiles', 'ranked',
       'seconds')},
@@ -1114,9 +1387,13 @@ def fork_notebook(refresh: bool = False, base: str = "0527") -> tuple[dict, dict
 def _cfg(a: argparse.Namespace) -> dict:
     cfg = dict(DEFAULT_CFG)
     for k, v in (("VA_MODE", a.mode), ("VA_T", a.t), ("VA_T1", a.t1), ("VA_T2", a.t2), ("VA_SCORE", a.score),
-                 ("VA_BUDGET_S", a.budget)):
+                 ("VA_BUDGET_S", a.budget), ("VA_JOINT_BUDGET_S", getattr(a, "joint_budget", None)),
+                 ("VA_FWD_BUDGET_S", getattr(a, "fwd_budget", None)), ("VA_MIN_SEEDS", getattr(a, "min_seeds", None)),
+                 ("VA_DATASET", getattr(a, "dataset", None)), ("VA_SCORE_CONFIG", getattr(a, "score_config", None))):
         if v is not None:
             cfg[k] = v
+    if getattr(a, "fwd", False):
+        cfg["VA_FWD"] = True
     if a.win:
         lo, hi = (float(x) for x in a.win.split(","))
         cfg["VA_WIN_PPM"] = (lo, hi)
@@ -1168,7 +1445,32 @@ def build(cfg: dict, model: dict, commit_mode: str | None = None, base: str = "0
     return out
 
 
+def _nb_cfg(nb: dict) -> dict:
+    """The settings header of an already-built notebook's appended cell (KEY = literal lines)."""
+    import ast
+
+    cfg = {}
+    for line in _src(nb["cells"][-1]).splitlines():
+        k, sep, v = line.partition(" = ")
+        if sep and k in DEFAULT_CFG:
+            cfg[k] = ast.literal_eval(v)
+    return cfg
+
+
 def write(a: argparse.Namespace) -> tuple[Path, dict]:
+    if getattr(a, "nb", None):     # an already-built notebook, pushed exactly as it is on disk
+        path = Path(a.nb).resolve()
+        nb = json.loads(path.read_text(encoding="utf-8"))
+        vi = nb.get("metadata", {}).get("va_insert", {})
+        if vi.get("base", "0527") != a.base or path.stem != a.slug or vi.get("appended") != 1:
+            kc.die(f"{path.name}: base {vi.get('base', '0527')} / appended {vi.get('appended')} does not match "
+                   f"--base {a.base} --slug {a.slug}")
+        nb_base, _ = fork_notebook(base=a.base)
+        n = len(nb_base["cells"])
+        if code_sha({"cells": nb["cells"][:n]}) != code_sha(nb_base) and not vi.get("edited_fork_cells"):
+            kc.die(f"{path.name}: base cells differ from the {a.base} base")
+        kc.say(f"using {path.relative_to(ROOT)} as built ({len(nb['cells'])} cells, git {vi.get('git')})")
+        return path, _nb_cfg(nb)
     cfg = _cfg(a)
     base, plain = getattr(a, "base", "0527"), bool(getattr(a, "plain", False))
     nb = build(cfg, load_model(), getattr(a, "commit_mode", None), base=base, plain=plain)
@@ -1200,11 +1502,12 @@ def push(a: argparse.Namespace) -> int:
     path, cfg = write(a)
     nb = json.loads(path.read_text(encoding="utf-8"))
     _, meta = fork_notebook(base=a.base)
-    if kc.dataset_status(own, VA_DATASET) != "READY":
-        kc.die(f"dataset {own}/{VA_DATASET} is not READY")
+    tier = str(cfg.get("VA_DATASET", VA_DATASET))
+    if kc.dataset_status(own, tier) != "READY":
+        kc.die(f"dataset {own}/{tier} is not READY")
     datasets = list(meta["datasetDataSources"])
-    if f"{own}/{VA_DATASET}" not in datasets:
-        datasets.append(f"{own}/{VA_DATASET}")
+    if f"{own}/{tier}" not in datasets:
+        datasets.append(f"{own}/{tier}")
     for ds in [x.strip() for x in a.extra_datasets.split(",") if x.strip()]:
         ref = ds if "/" in ds else f"{own}/{ds}"
         if kc.dataset_status(*ref.split("/", 1)) != "READY":
@@ -1241,7 +1544,9 @@ def push(a: argparse.Namespace) -> int:
     runs = OUT_DIR / "pushes.jsonl"
     with runs.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps({"slug": a.slug, "base": a.base, "version": ver, "session": d.get("kernelSessionId"),
-                             "cfg": {k: cfg[k] for k in ("VA_MODE", "VA_T", "VA_T1", "VA_T2", "VA_WIN_PPM")},
+                             "cfg": {k: cfg.get(k) for k in ("VA_MODE", "VA_T", "VA_T1", "VA_T2", "VA_WIN_PPM", "VA_SCORE",
+                                                             "VA_MIN_SEEDS", "VA_FWD", "VA_DATASET", "VA_SCORE_CONFIG")},
+                             "datasets": datasets,
                              "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, default=str) + "\n")
     kc.say(f"  {len(datasets)} datasets, kernel sources {meta['kernelDataSources']}, GPU {body['machineShape']}, "
            f"docker {'pinned to the base' if 'dockerImage' in body else 'default'}")
@@ -1268,7 +1573,7 @@ def fetch(own: str, tag: str, slug: str = SLUG) -> Path:
 
     dest = ROOT / "dist" / "kaggle" / "output" / f"{slug}_{tag}"
     dest.mkdir(parents=True, exist_ok=True)
-    keep = re.compile(r"^(submission[^/]*\.csv|va_insert_[a-z]+\.json|000-v66ag-proof\.json)$")
+    keep = re.compile(r"^(submission[^/]*\.csv|va_insert_[a-z]+\.json|va_joint\w*\.(json|csv|log)|000-v66ag-proof\.json)$")
     token, n, log_text = "", 0, None
     while True:
         body = {"userName": own, "kernelSlug": slug, "pageSize": 200}
@@ -1324,6 +1629,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--base", default="0527", choices=tuple(BASES),
                    help="base notebook: '0527' (our fork of kozykappa 0.527) or 'e160' (jnliang's public 0.526)")
     p.add_argument("--plain", action="store_true", help="notebook: write the base unchanged (no appended cell)")
+    p.add_argument("--nb", default=None, help="push: this already-built notebook exactly as it is (no rebuild)")
+    p.add_argument("--fwd", action="store_true", help="va-joint2: ICEBERG + GLACIER re-order the joint top 10")
+    p.add_argument("--fwd-budget", type=float, default=None, help="VA_FWD_BUDGET_S (guard of the ICEBERG + GLACIER step)")
+    p.add_argument("--joint-budget", type=float, default=None, help="VA_JOINT_BUDGET_S (joint-score child)")
+    p.add_argument("--min-seeds", type=int, default=None, help="VA_MIN_SEEDS (E5: 1)")
+    p.add_argument("--dataset", default=None, help="VA_DATASET: the tier dataset (shards mass_XXXX.parquet + seeds.parquet)")
+    p.add_argument("--score-config", default=None, help="VA_SCORE_CONFIG inside the code dataset (E5: configs/va_score_e5.yaml)")
     p.add_argument("--score", default=None, choices=("nseeds", "joint"), help="VA row ordering (E1 / E2)")
     p.add_argument("--budget", type=float, default=None, help="VA_BUDGET_S of the appended cell")
     p.add_argument("--extra-datasets", default="", help="comma-separated datasets to attach besides the fork's and ours")
