@@ -168,6 +168,13 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   default) instead of the fleet's 5e-4 ends at the same cost (207 vs 207, best 205); the cold walk freezes in a
   basin at +1/+2. So the end temperature is not the problem; no tw_cold arm. Register checks failed 213 of 230
   (cold) and 89 of 90 (hot) on this 15-digit puzzle: the register wall again (P1).
+- Register wall is the identified blind spot (SCOUT.md A3, re-read 7 Dec 06:40): suyongan's team landed 77 wins on
+  register-bound puzzles with CP-SAT recombination of the incumbent and stored repairs plus a portfolio of compile
+  seeds (removing the fence then repairing: 0 wins); triwalk's author reports 86-100% failed register checks and says a
+  register-aware walk is their next step (so the public may close this gap soon); viktorbarbarich rescheduled 188 of
+  223 programs at 48 live registers to 47 or fewer (headroom). Calibration: triwalk's author wins ~1 in 1,000 runs on
+  100-199 instruction programs; equal-length lineage restarts win 1.14% per run, 4.2% on the first run (suyongan).
+  Pointers passed to the P1 agent.
 
 ## 2. How to resume
 
