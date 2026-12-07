@@ -249,3 +249,19 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
 - 09:02 UTC check: #7 to #11 still PENDING (#7 about 6 h in scoring, 9 h mark at about 12:07 UTC). Next check 10:03.
   - Kernels: casmi26-0527-nlc RUNNING since 08:34 (smoke commit). va-joint2 (guarded code) waits for a GPU slot; bank v1 queued, with a scheduled watchdog every 2 h from 10:35 that deletes itself when the bank completes.
   - Small-N reminder: 1 public rank-1 hit = about 0.008 public, so gold (+0.014) is about 2 public / 4 private rank-1 hits. A Fable round-3 lever search started (output docs/FABLE_LEVERS_1207C.md): cross-lineage rank-2 hedge (e160 vs omer + NLC, both 0.527), negative-mode molecules, non-weak rank-1 errors, rank-2 policy, literature.
+- 09:25 UTC Fable lever search round 3 (docs/FABLE_LEVERS_1207C.md).
+  - No single new lever reaches +0.010 at better than even odds. About 54 of 124 public answers are in no list (class 3).
+  - Dead:
+    - the cross-lineage hedge (both 0.527 codes are one lineage; the only rank-1 difference is the same-formula swap that KEEP1 already puts at rank 2);
+    - the tautomer-key hedge (0 of 250);
+    - non-weak rank-1 unlocks;
+    - a better weak rank-2 policy;
+    - literature generators.
+  - Main finding, VA-NW: our VA insert covers only the weak group (positive-only). On np-examples, 50% of molecules have a negative spectrum.
+    - The public one-edit tier is proven only outside the weak group: VT tier-only lists 0.024 there vs 0.000 weak, and the margin insert is worth +0.012.
+    - Our joint score shows no polarity penalty (top-1 0.69 pos / 0.63 dual / 0.61 neg).
+    - Expected +0.004 (0 to +0.012).
+    - Being built (VA agent) with a methane control, to submit 12-08 whatever #8/#9 read.
+  - VA-PC: add back the 3.9M one-edit products that are PubChem compounds. Expected +0.004; offline go/kill test running.
+  - E4-both (rank-1 promotion at p >= 0.7) waits for tau.
+  - Central stack about +0.014 public; P(>= +0.010) about 0.25.
