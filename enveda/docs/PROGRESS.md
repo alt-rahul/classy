@@ -626,3 +626,8 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
     - W12: nested CV for optimism, fold ensemble on bank v1, runtime and fail-closed audit for the 9 h rerun, arm notebooks on swap / nlc-swap / swap-fix; no GPU before the verdict.
     - W13: DreaMS-GINE as a rescue source for truths outside the fork's top 25 (W9's bar of 3%), CPU kernel only.
   - W2 keeps ownership of hj_cell.py, make_hjrrf.py and eval_bank_hj.py.
+- 17:08 UTC check-in.
+  - GPU: bank-v1 RUNNING (since 15:58) and swap-fix RUNNING (since about 17:00, after about 55 min QUEUED while swap-glall finished).
+  - The full stack retries every 180 s ("maximum batch GPU session count of 2 reached", 58 min so far). It gets the slot when swap-fix ends (about 17:50) and should finish about 18:40, in time for 00:02.
+  - casmi26-0527-swap-glall v1 COMPLETE and validated by main: 400 rows, ids equal, 1-25 SMILES (';'-separated), no NaN. It differs from swap v1 on all 12 smoke lists, at ranks 2-25 only (0 rank-1 changes). It stays AT RISK until GL-ALL beats stock GL on the NP bank.
+  - The frontier agent was resumed for the sanpier copies' scores, new notebooks above 0.531 and a re-rating of the 12-08 order (appends to docs/PUBLIC_FRONTIER_1207C.md).
