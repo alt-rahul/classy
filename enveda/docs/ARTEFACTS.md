@@ -1024,3 +1024,129 @@ The commit run is a placeholder (12 smoke lists, enveda-180 training spectra, al
 hold one entry), so with the commit exercise the 4 changed lists only prove the plumbing; the scoring rerun gates on
 `library_max < 0.50` only.
 <!-- NLC:cell:end -->
+
+<!-- VAPC:start -->
+## VA-PC offline test (2026-12-07)
+
+Question: should one-edit products that ARE PubChem compounds (3.9M of the 103.5M VA products, dropped by the
+novelty filter) go back into the VA windows? Go rule: top-1 on PubChem-only NP-like molecules >= 0.10 AND C3h
+top-1 falls by no more than 0.01.
+
+**Verdict: KILL.** Both conditions fail. PubChem-only top-1 is 0.019; the ceiling is the reach of 0.147, and a
+leak-free estimate of the full joint score gives 0.062. C3h joint top-1 falls from 0.280 to 0.242 with the E2
+weights (-0.038) and to 0.246 after a cross-fitted refit (-0.034). No n_seeds gate meets either condition. The VA
+cell, `configs/va_score*.yaml` and casmi-code stay unchanged.
+
+### Sources
+
+- **(a) VT `ishankarnick/casmi26-vt0`.**
+  - Only on Kaggle (4.54 GB). Locally there is nothing but `vt_tf_names.json` and `derive.py.txt`.
+  - Read in kernel `casmi-vapc-vt`: 47,702,392 rows.
+  - Our 7,702 query windows (-4.5..+8.5 ppm) hold a median of 1,184.5 VT rows. Of these, 13 are PubChem and 1 is
+    PubChem with npar >= 2 (25,029 such rows over all windows).
+  - 81 to 84 percent of those rows are also in (b). (b) has 3 to 5 times more rows per window (C3h median 9
+    against 2). Spearman between our n_seeds and VT npar: 0.52 to 0.62.
+  - VT reaches 0.26 percent of the PC-train truths without masking, against 54.6 percent for (b). The truths are
+    train structures, which VT may leave out.
+  - So (a) is a sparse subset of (b) and cannot be scored on the PubChem-only queries. The test uses (b).
+- **(b) Our products with the PubChem filter inverted.**
+  - Targeted enumeration: only the (seed, rule) pairs whose product mass (seed mass + rule delta) lands in a query
+    window, -4.5..+8.5 ppm.
+  - Size: 985,182 seeds, 25,762,544 pairs, 21.9M products, 1,063,640 PubChem product rows (NP-tier and train
+    flags kept), 120,204 failed products.
+  - Ran on Kaggle CPU kernels `casmi-vapc-enum-0..2`, 4 workers each, 3,851 to 4,430 s per kernel.
+  - Window rows follow the VA rules:
+    - NP-tier and train rows are dropped, except the query's own truth keys.
+    - Rows made only by train_x seeds are dropped.
+    - The gate is n_seeds >= 2, as for the compact tier.
+
+### Queries and world
+
+- **C3h**: the 3,250 E2 molecules.
+  - Truth keys and their Morgan-2 4096 Tanimoto >= 0.75 neighbours (NP tier plus train) are masked from the seeds.
+    The truth enters as a virtual row with masked counts.
+  - VA-PC rows that are the truth's own PubChem keys (1,437 rows in 1,357 windows: other drawings or tautomers of
+    the truth) are removed, so they count neither as hits nor as decoys.
+- **PC-train**: the doc's PubChem-only NP-like train structures, 3,492.
+  - Selection: np_score > 0.5, 200-700 Da, not enveda-180, in PubChem, not in the NP tier, db_filter_ok. That gives
+    3,523, minus 31 holdout keys.
+  - Same masking (each molecule's own neighbours).
+  - Query mass: mono mass plus an NP-TIMS ppm error draw.
+  - The E1 encoder trained on their spectra, so its terms are leaky on this set. It is scored with the E2 family
+    terms only (ls, lpp, rate, tb), plus the transfer estimate below.
+- **PC-syn**: 960 SYN-TIMS holdout molecules that are PubChem-only (222 NP-like). This was meant as the leak-free
+  set for the encoder, but it is unusable: reach is 0.001 even unmasked, and 0.0 in VT.
+- **Score**: the E2 conditional logit with the same features. VA-PC rows get the compact-row features, and encoder
+  z-scores are taken within each window (-4..+8 ppm).
+  - Cross-fitted over 5 folds: the E2 folds for C3h, `int(ik14[:6], 36) % 5` for the PC queries.
+  - Refits use the same folds.
+
+### Results (`eval_report.json`, `sens_report.json`)
+
+| measure | without VA-PC rows | with, E2 weights | with, refit |
+|---|---|---|---|
+| C3h joint top-1 / top-5 / MRR | 0.280 / 0.335 / 0.304 | 0.242 / 0.314 / 0.274 | 0.246 / 0.315 / 0.277 |
+| C3h family-terms top-1 | 0.224 | 0.171 | 0.171 |
+| C3h n_seeds-only top-1 | 0.202 | 0.162 | 0.162 |
+| PC-train reach | 0 | 0.147 | 0.147 |
+| PC-train top-1 / top-5 / MRR (family terms) | 0 / 0 / 0 | 0.019 / 0.045 / 0.032 | 0.019 / 0.046 / 0.032 |
+
+- **C3h windows**:
+  - Reach stays at 0.422, because VA-PC rows add only decoys there.
+  - VA-PC rows per C3h window (masked counts): median 7.5, mean 37.9, p90 103, 82 percent of windows nonzero. The
+    compact rows have median 82, mean 258.
+  - Also removing the VA-PC rows that are Tanimoto >= 0.75 neighbours of the truth changes nothing (0.2418 with
+    or without).
+- **Gate on the VA-PC rows** (keep only n_seeds >= k):
+
+  | k | C3h top-1 | PC-train reach | PC-train top-1 | VA-PC rows per C3h window (mean) |
+  |---|---|---|---|---|
+  | 2 | 0.2418 | 0.147 | 0.0191 | 37.9 |
+  | 3 | 0.2437 | 0.064 | 0.0160 | 15.2 |
+  | 4 | 0.2458 | 0.030 | 0.0093 | 7.6 |
+  | 5 | 0.2520 | 0.013 | 0.0050 | 4.4 |
+  | 8 | 0.2622 | 0.002 | 0.0004 | 1.2 |
+
+- **Transfer estimate (full joint score on PC-train)**:
+  - Inputs: C3h P(top-1 | reached) by truth n_seeds (2: 0.349, 3: 0.409, 4-5: 0.608, 6-9: 0.681, 10+: 0.814),
+    weighted by the bins of the 513 reached PC-train truths (291 / 118 / 83 / 16 / 5), times the reach 0.147.
+  - Result: 0.062.
+  - Reaching 0.10 needs P(top-1 | reached) >= 0.68. C3h gets there only for truths with n_seeds >= 6, which is 4
+    percent of the reached PC-train truths.
+  - PC-train windows are smaller (median 92 rows against 252), but not by enough to close the gap.
+- **Mixture refit with a VA-PC indicator**: the indicator weight is -4.89 and C3h is 0.2794. The fit pushes every
+  VA-PC row below the compact rows, so it is the same as leaving them out.
+- **Masking caveat**: unmasked, PC-train reach would be 0.546. That world is leaky (the truth's train analogues
+  act as seeds) and is not the agreed C3h world.
+- **Cost, for any retry**: the targeted enumeration for the 400 visible test molecules is about 2.9M pairs, about
+  29 CPU-min.
+
+### Artefacts
+
+| file (`data/processed/va_score/pc/`) | bytes | sha256 (first 16) | notes |
+|---|---|---|---|
+| `queries.parquet` | 1,005,805 | `ba9d71f5e31ba6b4` | 7,702 queries (C3h 3,250, PC-train 3,492, PC-syn 960): q_sim, fold, ik14_group, mkey, np_like |
+| `targets.parquet`, `targets_info.json` | 311,083 / 167 | `3cb20ed7e93f21c7` / `192b18e77e26f9c9` | enumeration windows (-4.5..+8.5 ppm); 985,182 seeds, 25,762,544 pairs |
+| `enum/pc_s{0,1,2}_p00{0,1}.parquet`, `enum/enum_info_s*.json` | 43,073,156 (9 files) | per file | 1,063,640 PubChem product rows: seed_id, ik14, smiles, formula, mono_mass, rule, n_rules, in_np, in_train |
+| `vt/vt_pc_rows.parquet`, `vt/vt_window_counts.parquet`, `vt/vt_info.json` | 705,492 / 142,053 / 536 | `700526be4c354544` / `2c426da00209e4a3` / `fd4a6a67f2b66920` | VT PubChem rows with npar >= 2 in our windows; per-window VT counts |
+| `vt/vt_pc_rows_ik14.parquet` | 599,822 | `59dfe42098bba8a7` | the same rows with InChIKey14 (vtcmp cache) |
+| `pc_neighbours.parquet`, `masks.parquet` | 23,464,185 / 37,279,653 | `4167b56c9c2217e9` / `b425c37a275956bc` | Tanimoto >= 0.75 neighbours of the PC queries; masked seed ids for all queries |
+| `rows_pc.parquet` | 26,756,682 | `c54942ef57a508a6` | 717,142 VA-PC window rows: n_seeds / n_pairs (all and masked), preferred seed and rule, ppm, is_truth, excl |
+| `compact_pc.parquet` | 23,504,928 | `e88962ea3f8bc6fd` | 605,125 compact-tier rows of the PC queries with masked counts |
+| `rows_pc_scored.parquet`, `compact_pc_scored.parquet` | 36,356,851 / 25,082,940 | `e1359119d69f498c` / `d993f2a6dd292a94` | plus encoder scores (enc_con, enc_fpcos, enc_bern), tan_truth, fp_ok |
+| `enc_pcsyn_tta.npz`, `fps.npz` | 17,730,268 / 242,816,261 | `5068f26df8518150` / `e5ca5ccff949c9a4` | encoder output for the 960 PC-syn queries; fingerprint cache |
+| `eval_report.json`, `sens_report.json`, `vtcmp_report.json` | 11,105 / 2,418 / 1,058 | `1977d56857136f7a` / `cf4bf7cddb5ef001` / `441db3017b125044` | results above |
+| `kernels/` | 44,054,343 | - | kernel logs and outputs (the enum and vt files above are copies) |
+
+### Code and Kaggle
+
+- **Code**:
+  - `src/casmi/va_pc.py`: targeted rule selection, the enumeration worker, window rows with masked counts.
+  - `src/casmi/va.py`: `seed_products(..., codes=)` restricts a seed to a rule subset.
+  - `scripts/eval_va_pc.py`: stages targets, enum, vt, push, fetch, rows, score, eval, vtcmp, sens.
+  - `tests/test_va_pc.py`: 7 tests.
+- **Kaggle** (all private): dataset `casmi-vapc-code` (the code plus `vapc/targets.parquet`, commit `18dff9ab6965`).
+- **Kernels**: CPU, internet off.
+  - `casmi-vapc-enum-0..2` (datasets casmi-va-inputs and casmi-db-pubchem).
+  - `casmi-vapc-vt` (dataset `ishankarnick/casmi26-vt0`).
+<!-- VAPC:end -->

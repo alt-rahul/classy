@@ -809,6 +809,98 @@ def stage_eval(a: argparse.Namespace) -> int:
 
 
 # ======================================================================================
+# sens (local): gate variants and a leak-free transfer estimate for the PC-train queries
+# ======================================================================================
+
+def stage_sens(a: argparse.Namespace) -> int:
+    """(1) VA-PC rows gated by n_seeds >= k (k = 2..5): C3h joint top-1 (cross-fitted E2 weights)
+    and PC-train top-1 (E2 weights; no encoder for train structures, so family terms only).
+    (2) Transfer estimate of the joint top-1 on PC-train: P(top-1 | truth reached) by the
+    truth's masked n_seeds on C3h with VA-PC decoys (cross-fitted, encoder included), weighted by
+    the PC-train reached truths' n_seeds distribution, times the PC-train reach."""
+    from casmi import va
+
+    import fit_va_score as fv
+
+    log = _log()
+    Q = pd.read_parquet(OUT / "queries.parquet")
+    fold = dict(zip(Q["molecule_id"].astype(str), Q["fold"].astype(int)))
+    tier = va.VATier(paths.PROCESSED / "db" / "va")
+    pub = tier.seeds()["pubmed_count"].astype(np.float64)
+    rate = np.asarray(tier.rule_np_rate(), np.float64)
+    A = pd.read_parquet(VS / "windows.parquet")
+    rate_fill = float(np.nanmedian(A["rate_c3h"].to_numpy()))
+    c3 = Q.loc[Q["set"] == "C3h", "molecule_id"].astype(str).to_numpy()
+    pt = Q.loc[Q["set"] == "PC-train", "molecule_id"].astype(str).to_numpy()
+    R = pd.read_parquet(OUT / "rows_pc_scored.parquet")
+    R["molecule_id"] = R["molecule_id"].astype(str)
+    D0r = fv.world_rows(A, "c3h", WIN[0], WIN[1], rate_fill)
+    base = D0r[[c for c in RAW if c in D0r]].assign(pc=0.0)
+    base["rate"] = D0r["rate"].to_numpy()
+    Fb = _feats(base, rate_fill)
+    pc3 = _raw_pc(R[R["molecule_id"].isin(set(c3))], pub, rate, "m")
+    pc3 = pc3[~pc3["is_truth"].to_numpy(bool)]
+    Wc = pd.read_parquet(OUT / "compact_pc_scored.parquet")
+    Wc["molecule_id"] = Wc["molecule_id"].astype(str)
+    cq = _raw_compact(Wc[Wc["molecule_id"].isin(set(pt))], pub, rate)
+    pq_ = _raw_pc(R[R["molecule_id"].isin(set(pt))], pub, rate, "m")
+    JOINT = fv.SETS["joint"]
+    w_all = fv.fit_clogit(Fb[list(JOINT)].to_numpy(np.float64), Fb["is_truth"].to_numpy(), Fb["molecule_id"].to_numpy())
+    rep: dict = {"gate": []}
+    for k in (2, 3, 4, 5, 8):
+        Fc = _feats(pd.concat([base, pc3.loc[pc3["n_seeds"] >= k, RAW]], ignore_index=True), rate_fill)
+        oof, _, _ = _xfit(Fb, JOINT, fold, {"c": Fc})
+        Fp = _feats(pd.concat([cq, pq_.loc[pq_["n_seeds"] >= k, RAW]], ignore_index=True), rate_fill)
+        r = {"min_seeds_pc": k, "c3h": fv.rank_metrics(Fc, oof["c"], c3),
+             "pc_rows_c3h": _sizes(Fc, c3, True),
+             "pc_train": fv.rank_metrics(Fp, Fp[list(JOINT)].to_numpy(np.float64) @ w_all, pt)}
+        rep["gate"].append(r)
+        log.info("gate n_seeds >= %d: C3h %s | PC-train %s", k, r["c3h"], r["pc_train"])
+    # transfer estimate
+    Fc = _feats(pd.concat([base, pc3[RAW]], ignore_index=True), rate_fill)
+    oof, _, _ = _xfit(Fc, JOINT, fold, {"c": Fc})
+    Fc = Fc.assign(score=oof["c"])
+    bins = [2, 3, 4, 6, 10, 10 ** 9]
+    lab = ["2", "3", "4-5", "6-9", "10+"]
+
+    def _per_truth(F: pd.DataFrame, score: np.ndarray) -> pd.DataFrame:
+        rows = []
+        F = F.assign(_s=score)
+        for mid, g in F.groupby("molecule_id", sort=False):
+            t = g[g["is_truth"]]
+            if not len(t):
+                continue
+            best = t["_s"].max()
+            above = int((g["_s"] > best).sum())
+            tie = int((g["_s"] == best).sum())
+            rows.append({"molecule_id": mid, "n_seeds": float(t["n_seeds"].max()), "top1": float(above == 0) / tie,
+                         "nw": len(g)})
+        return pd.DataFrame(rows)
+
+    T3 = _per_truth(Fc, Fc["score"].to_numpy())
+    Fp = _feats(pd.concat([cq, pq_[RAW]], ignore_index=True), rate_fill)
+    Tp = _per_truth(Fp, Fp[list(JOINT)].to_numpy(np.float64) @ w_all)
+    T3["bin"] = pd.cut(T3["n_seeds"], bins, right=False, labels=lab)
+    Tp["bin"] = pd.cut(Tp["n_seeds"], bins, right=False, labels=lab)
+    p3 = T3.groupby("bin", observed=False)["top1"].mean()
+    share = Tp["bin"].value_counts(normalize=True).reindex(lab).fillna(0.0)
+    reach_pt = len(Tp) / len(pt)
+    est = float(reach_pt * (share * p3.reindex(lab).fillna(0.0)).sum())
+    rep["transfer"] = {"c3h_top1_given_reach_by_truth_nseeds": {k: round(float(v), 3) for k, v in p3.items()},
+                       "c3h_reached_by_bin": T3["bin"].value_counts().reindex(lab).fillna(0).astype(int).to_dict(),
+                       "pc_train_reached_by_bin": Tp["bin"].value_counts().reindex(lab).fillna(0).astype(int).to_dict(),
+                       "pc_train_reach": round(reach_pt, 4),
+                       "pc_train_top1_family_terms": round(float(Tp["top1"].sum() / len(pt)), 4),
+                       "pc_train_top1_transfer_estimate": round(est, 4),
+                       "pc_train_top1_ceiling": round(reach_pt, 4),
+                       "c3h_median_window_reached": float(T3["nw"].median()),
+                       "pc_train_median_window_reached": float(Tp["nw"].median())}
+    log.info("transfer: %s", rep["transfer"])
+    (OUT / "sens_report.json").write_text(json.dumps(rep, indent=1) + "\n")
+    return 0
+
+
+# ======================================================================================
 # vtcmp (local): the public VT rows (vt_pc, npar >= 2) as the cheap source, against ours
 # ======================================================================================
 
@@ -887,7 +979,7 @@ def stage_vtcmp(a: argparse.Namespace) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("stage", choices=("targets", "enum", "vt", "push", "fetch", "rows", "score", "eval", "vtcmp"))
+    p.add_argument("stage", choices=("targets", "enum", "vt", "push", "fetch", "rows", "score", "eval", "vtcmp", "sens"))
     p.add_argument("--inputs", default=str(paths.PROCESSED / "va_inputs"))
     p.add_argument("--pubchem-dir", default=str(paths.PROCESSED / "db" / "pubchem"))
     p.add_argument("--targets", default=str(OUT / "targets.parquet"))
