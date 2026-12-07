@@ -1,0 +1,339 @@
+"""VA-PC offline go / kill test (row 3 of docs/FABLE_LEVERS_1207C.md): add the one-edit
+products that ARE PubChem compounds (dropped from the VA tier at build time) to the VA windows.
+
+Stages (outputs in ``data/processed/va_score/pc/``)::
+
+    python scripts/eval_va_pc.py targets               # query molecules, simulated query masses, window bounds
+    python scripts/eval_va_pc.py push [--n-shards 3]   # code dataset + Kaggle CPU kernels (enum shards, vt)
+    # in the kernels:
+    python scripts/eval_va_pc.py enum --inputs DIR --pubchem-dir DIR --targets F --shard i --n-shards n --out DIR
+    python scripts/eval_va_pc.py vt --vt-dir DIR --targets F --out DIR
+    python scripts/eval_va_pc.py fetch                  # kernel outputs -> pc/enum, pc/vt
+    python scripts/eval_va_pc.py rows                   # per-molecule VA-PC rows (masked counts) + compact rows
+    python scripts/eval_va_pc.py score                  # encoder scores (C3h + leak-free PC-syn queries)
+    python scripts/eval_va_pc.py eval                   # top-1 with / without VA-PC rows, C3h decoy change, refits
+
+Query sets (``targets``):
+- C3h: the 3,250 E2 molecules (``va_score/molecules.parquet``: simulated timsTOF query mass q_sim, folds);
+- PC-train: PubChem-only NP-like train structures (np_score > 0.5, 200-700 Da, not enveda-180, in PubChem,
+  not in the NP tier, db_filter_ok): 3,523. Their spectra trained the E1 encoder, so only the family part of
+  the joint score is leak-free on them;
+- PC-syn: SYN-TIMS holdout molecules (enveda-180 timsTOF spectra, never seen by E1) that are PubChem-only
+  with np_score > 0 (960; 222 with np_score > 0.5 = the NP-like subset). Leak-free for the full joint score.
+PC queries get q_sim = mono_mass x (1 + e) with e drawn from the NP-TIMS errors (the E2 recipe for
+NP-OTHER). Masking (C3h): truth keys and Morgan-2 Tanimoto >= 0.75 neighbours (NP tier + train) removed
+from the seeds; optionally the same neighbours removed from the VA-PC rows.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+try:
+    from casmi import paths  # noqa: E402
+    from casmi.config import Config  # noqa: E402
+except ImportError:  # pragma: no cover - kernel without the package on sys.path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+    from casmi import paths  # noqa: E402
+    from casmi.config import Config  # noqa: E402
+
+OUT = paths.PROCESSED / "va_score" / "pc"
+VS = paths.PROCESSED / "va_score"
+VAL = paths.PROCESSED / "validation"
+ENUM_PPM = (-4.5, 8.5)     # enumeration windows (evaluation windows -4..+8 lie inside)
+CODE_DS = "casmi-vapc-code"
+SLUG = "casmi-vapc-enum"
+VT_DATASET = "ishankarnick/casmi26-vt0"
+
+
+def _log():
+    from casmi.log import get_logger
+    return get_logger("eval_va_pc")
+
+
+# ======================================================================================
+# targets
+# ======================================================================================
+
+def stage_targets(a: argparse.Namespace) -> int:
+    from casmi import va_pc as vp
+
+    log = _log()
+    cfg = Config()
+    OUT.mkdir(parents=True, exist_ok=True)
+    m = pd.read_parquet(VS / "molecules.parquet")
+    tr = pd.concat([pd.read_parquet(VAL / f"truth_{s}.parquet") for s in ("np_tims", "np_other")])
+    smi = dict(zip(tr["molecule_id"].astype(str), tr["smiles"].astype(str)))
+    c3 = pd.DataFrame({"molecule_id": m["molecule_id"].astype(str), "set": "C3h", "ik14": m["ik14"].astype(str),
+                       "ik14_group": m["ik14_group"].astype(str), "mkey": m["mkey"].astype(str),
+                       "smiles": [smi[x] for x in m["molecule_id"].astype(str)],
+                       "mono_mass": m["mono_mass"].to_numpy(), "e_sim": m["e_sim"].to_numpy(),
+                       "q_sim": m["q_sim"].to_numpy(), "fold": m["fold"].astype(int).to_numpy(),
+                       "np_score": np.nan, "np_like": True})
+    err = m.loc[m["set"] == "NP-TIMS", "e_sim"].to_numpy()
+    rng = np.random.default_rng(int(cfg.seed) + 17)
+    S = pd.read_parquet(paths.PROCESSED / "train" / "structures.parquet",
+                        columns=["ik14", "smiles", "mono_mass", "np_score", "n_lib_enveda-180", "in_pubchem", "in_np",
+                                 "db_filter_ok", "mkey"])
+    hold = set(pd.read_parquet(paths.PROCESSED / "va_inputs" / "holdout_ik14.parquet")["ik14"].astype(str))
+    sel = ((S["np_score"] > 0.5) & S["mono_mass"].between(200, 700) & (S["n_lib_enveda-180"] == 0)
+           & S["in_pubchem"].astype(bool) & ~S["in_np"].astype(bool) & S["db_filter_ok"].astype(bool)
+           & ~S["ik14"].isin(hold))
+    P1 = S[sel].sort_values("ik14").reset_index(drop=True)
+    e1 = rng.choice(err, len(P1))
+    pt = pd.DataFrame({"molecule_id": "PT_" + P1["ik14"].astype(str), "set": "PC-train", "ik14": P1["ik14"].astype(str),
+                       "ik14_group": P1["ik14"].astype(str), "mkey": P1["mkey"].astype(str),
+                       "smiles": P1["smiles"].astype(str), "mono_mass": P1["mono_mass"].to_numpy(), "e_sim": e1,
+                       "q_sim": P1["mono_mass"].to_numpy() * (1 + e1 * 1e-6),
+                       "fold": [int(k, 36) % 5 for k in P1["ik14"].str[:6]], "np_score": P1["np_score"].to_numpy(),
+                       "np_like": True})
+    T = pd.read_parquet(VAL / "truth_syn_tims.parquet")
+    T = T[(~T["in_np"].astype(bool)) & T["in_pubchem"].astype(bool) & (T["np_score"] > 0)]
+    T = T.sort_values("molecule_id").reset_index(drop=True)
+    e2 = rng.choice(err, len(T))
+    ps = pd.DataFrame({"molecule_id": T["molecule_id"].astype(str), "set": "PC-syn", "ik14": T["ik14"].astype(str),
+                       "ik14_group": T["ik14_group"].astype(str), "mkey": T["mkey"].astype(str),
+                       "smiles": T["smiles"].astype(str), "mono_mass": T["mono_mass"].to_numpy(), "e_sim": e2,
+                       "q_sim": T["mono_mass"].to_numpy() * (1 + e2 * 1e-6), "fold": T["fold"].astype(int).to_numpy(),
+                       "np_score": T["np_score"].to_numpy(),
+                       "np_like": (T["np_score"] > 0.5).to_numpy() & T["mono_mass"].between(200, 700).to_numpy()})
+    Q = pd.concat([c3, pt, ps], ignore_index=True)
+    lo, hi = vp.window_bounds(Q["q_sim"].to_numpy(), *ENUM_PPM)
+    Q["lo"], Q["hi"] = lo, hi
+    Q.to_parquet(OUT / "queries.parquet", index=False)
+    Q[["molecule_id", "set", "q_sim", "lo", "hi"]].to_parquet(OUT / "targets.parquet", index=False)
+    seeds = pd.read_parquet(paths.PROCESSED / "va_inputs" / "seeds.parquet", columns=["mono_mass"])
+    need = vp.targeted_codes(seeds["mono_mass"].to_numpy(), lo, hi)
+    info = {"queries": Q["set"].value_counts().to_dict(), "pc_syn_np_like": int(ps["np_like"].sum()),
+            "seeds": len(need), "pairs": int(sum(len(v) for v in need.values())), "enum_ppm": list(ENUM_PPM)}
+    (OUT / "targets_info.json").write_text(json.dumps(info, indent=1) + "\n")
+    log.info("targets: %s", info)
+    return 0
+
+
+# ======================================================================================
+# enum (Kaggle CPU kernel): targeted products that are PubChem compounds
+# ======================================================================================
+
+def _pubchem_keys(pubchem_dir: Path) -> np.ndarray:
+    from casmi import va
+
+    shards = sorted(Path(pubchem_dir).rglob("mass_*.parquet"))
+    if not shards:
+        raise FileNotFoundError(f"no PubChem shards under {pubchem_dir}")
+    return va.keys_from_parquet(shards)
+
+
+def stage_enum(a: argparse.Namespace) -> int:
+    import multiprocessing as mp
+
+    from casmi import va
+    from casmi import va_pc as vp
+
+    log = _log()
+    t0 = time.time()
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    inputs = Path(a.inputs)
+    seeds = pd.read_parquet(inputs / "seeds.parquet", columns=["seed_id", "ik14", "smiles", "mono_mass", "source"])
+    T = pd.read_parquet(a.targets)
+    sel = seeds[(seeds["seed_id"].to_numpy() % a.n_shards) == a.shard].reset_index(drop=True)
+    need = vp.targeted_codes(sel["mono_mass"].to_numpy(), T["lo"].to_numpy(), T["hi"].to_numpy())
+    sid, ssm = sel["seed_id"].to_numpy(), sel["smiles"].astype(str).to_numpy(object)
+    items = [(int(sid[i]), str(ssm[i]), c) for i, c in sorted(need.items())]
+    if a.max_seeds:
+        items = items[:a.max_seeds]
+    rng = np.random.default_rng(1000 + a.shard)
+    order = rng.permutation(len(items))
+    chunks = [[items[j] for j in order[i:i + a.chunk]] for i in range(0, len(items), a.chunk)]
+    n_pairs = int(sum(len(c) for _, _, c in items))
+    log.info("shard %d/%d: %d seeds, %d seed-rule pairs, %d chunks (%.0f s)", a.shard, a.n_shards, len(items),
+             n_pairs, len(chunks), time.time() - t0)
+    pck = _pubchem_keys(Path(a.pubchem_dir))
+    npk = va.sorted_keys(va.ik14_keys(seeds.loc[seeds["source"] == "np", "ik14"].astype(str).tolist()))
+    trk = va.keys_from_parquet([inputs / "train_ik14.parquet"])
+    log.info("keys: pubchem %d, np %d, train %d (%.0f s)", len(pck), len(npk), len(trk), time.time() - t0)
+    vp.init_keys(pck, npk, trk, Config())
+    budget = a.budget_h * 3600 if a.budget_h else None
+    stats = {"seeds": 0, "pairs": 0, "products": 0, "pc": 0, "fail": 0, "cut": 0}
+    buf, part, done = [], 0, 0
+    ctx = mp.get_context("fork")
+    cut_short = False
+    with ctx.Pool(max(1, a.n_jobs)) as pool:
+        for res in pool.imap_unordered(vp.enum_chunk, chunks):
+            done += 1
+            buf.extend(res["rows"])
+            for k, v in res["stats"].items():
+                stats[k] += v
+            if len(buf) >= a.part_rows or done == len(chunks):
+                vp.rows_frame(buf).to_parquet(out / f"pc_s{a.shard}_p{part:03d}.parquet", index=False)
+                part += 1
+                buf = []
+            if done % 50 == 0 or done == len(chunks):
+                el = time.time() - t0
+                log.info("chunks %d/%d, pairs %d, products %d, pc %d, %.0f s", done, len(chunks), stats["pairs"],
+                         stats["products"], stats["pc"], el)
+                (out / f"enum_info_s{a.shard}.json").write_text(json.dumps(
+                    {"shard": a.shard, "n_shards": a.n_shards, "chunks_done": done, "chunks": len(chunks),
+                     "pairs_total": n_pairs, **stats, "seconds": round(el, 1)}, indent=1) + "\n")
+            if budget is not None and time.time() - t0 > budget:
+                cut_short = True
+                pool.terminate()
+                break
+    if buf:
+        vp.rows_frame(buf).to_parquet(out / f"pc_s{a.shard}_p{part:03d}.parquet", index=False)
+    info = {"shard": a.shard, "n_shards": a.n_shards, "chunks_done": done, "chunks": len(chunks),
+            "pairs_total": n_pairs, **stats, "cut_short": cut_short, "seconds": round(time.time() - t0, 1)}
+    (out / f"enum_info_s{a.shard}.json").write_text(json.dumps(info, indent=1) + "\n")
+    log.info("enum done: %s", info)
+    return 0
+
+
+# ======================================================================================
+# vt (Kaggle CPU kernel): public VT rows (casmi26-vt0) in the same windows
+# ======================================================================================
+
+def stage_vt(a: argparse.Namespace) -> int:
+    log = _log()
+    t0 = time.time()
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    hits = sorted(Path(a.vt_dir).rglob("vt_mass.npy"), key=lambda p: len(str(p)))
+    if not hits:
+        raise FileNotFoundError(f"vt_mass.npy not under {a.vt_dir}")
+    d = hits[0].parent
+    arr = {}
+    for f in sorted(d.glob("*.npy")):
+        x = np.load(f, mmap_mode="r", allow_pickle=False)
+        arr[f.stem] = x
+        log.info("%s: shape %s dtype %s", f.name, x.shape, x.dtype)
+    mass = np.asarray(arr["vt_mass"], np.float64) if arr["vt_mass"].dtype != np.float64 else arr["vt_mass"]
+    off, buf = arr["vt_off"], arr["vt_smiles"]
+    npar = arr.get("vt_npar")
+    pcf = arr.get("vt_pc")
+    tf = arr.get("vt_tfmask")
+    T = pd.read_parquet(a.targets)
+    i0 = np.searchsorted(mass, T["lo"].to_numpy(), "left")
+    i1 = np.searchsorted(mass, T["hi"].to_numpy(), "right")
+    cnt, idx = [], []
+    for k, (x, y) in enumerate(zip(i0, i1)):
+        r = np.arange(x, y)
+        pc = np.asarray(pcf[x:y]).astype(bool) if pcf is not None else np.zeros(len(r), bool)
+        npr = np.asarray(npar[x:y]).astype(np.int64) if npar is not None else np.zeros(len(r), np.int64)
+        cnt.append((T["molecule_id"].iloc[k], len(r), int(pc.sum()), int((pc & (npr >= 2)).sum()),
+                    int((npr >= 2).sum())))
+        idx.append(r[pc & (npr >= a.min_npar)])
+    C = pd.DataFrame(cnt, columns=["molecule_id", "n_all", "n_pc", "n_pc2", "n_np2"])
+    C.to_parquet(out / "vt_window_counts.parquet", index=False)
+    u = np.unique(np.concatenate(idx)) if idx else np.zeros(0, np.int64)
+
+    def _smi(i: int) -> str:
+        return bytes(np.asarray(buf[int(off[i]):int(off[i + 1])])).decode("utf-8", "replace")
+
+    R = pd.DataFrame({"vt_row": u.astype(np.int64), "mono_mass": mass[u],
+                      "smiles": [_smi(i) for i in u],
+                      "npar": np.asarray(npar[u]).astype(np.int64) if npar is not None else 0,
+                      "tfmask": np.asarray(tf[u]).astype(np.int64) if tf is not None else 0})
+    R.to_parquet(out / "vt_pc_rows.parquet", index=False)
+    info = {"vt_dir": str(d), "arrays": {k: [list(v.shape), str(v.dtype)] for k, v in arr.items()},
+            "windows": len(T), "rows_out": len(R), "min_npar": a.min_npar,
+            "median_window": float(C["n_all"].median()), "median_pc": float(C["n_pc"].median()),
+            "median_pc2": float(C["n_pc2"].median()), "seconds": round(time.time() - t0, 1)}
+    (out / "vt_info.json").write_text(json.dumps(info, indent=1) + "\n")
+    log.info("vt: %s", info)
+    return 0
+
+
+# ======================================================================================
+# push / fetch (local)
+# ======================================================================================
+
+def stage_push(a: argparse.Namespace) -> int:
+    import kaggle_job as kj
+    import kaggle_publish
+
+    if not a.skip_code:
+        argv = ["--name", CODE_DS, "--message", f"VA-PC test code at {kj._commit()}", "--exclude", "*.ipynb"]
+        for s in kj.CODE_SOURCES:
+            argv += ["--src", s]
+        argv += ["--src", f"{OUT / 'targets.parquet'}=vapc"]
+        rc = kaggle_publish.main(argv)
+        if rc:
+            return rc
+    rc = 0
+    for i in range(a.n_shards):
+        if a.only_shards and i not in a.only_shards:
+            continue
+        cmd = ('python "$CODE/scripts/eval_va_pc.py" enum --inputs "$DS_CASMI_VA_INPUTS" '
+               '--pubchem-dir "$DS_CASMI_DB_PUBCHEM" --targets "$CODE/vapc/targets.parquet" '
+               f'--shard {i} --n-shards {a.n_shards} --out "$WORK/enum" --n-jobs 4 --budget-h {a.budget_h}')
+        rc |= kj.main(["push", "--slug", f"{SLUG}-{i}", "--code", CODE_DS, "--dataset", "casmi-va-inputs",
+                       "--dataset", "casmi-db-pubchem", "--timeout-hours", str(a.budget_h + 1.0), "--cmd", cmd])
+    if a.vt:
+        cmd = ('python "$CODE/scripts/eval_va_pc.py" vt --vt-dir "$DS_CASMI26_VT0" '
+               '--targets "$CODE/vapc/targets.parquet" --out "$WORK/vt"')
+        rc |= kj.main(["push", "--slug", "casmi-vapc-vt", "--code", CODE_DS, "--dataset", VT_DATASET,
+                       "--timeout-hours", "2", "--cmd", cmd])
+    return rc
+
+
+def stage_fetch(a: argparse.Namespace) -> int:
+    import kaggle_job as kj
+
+    slugs = [f"{SLUG}-{i}" for i in range(a.n_shards)] + (["casmi-vapc-vt"] if a.vt else [])
+    for s in slugs:
+        sub = "vt" if s.endswith("-vt") else "enum"
+        kj.main(["fetch", "--slug", s, "--dest", str(OUT / "kernels" / s)])
+        src = OUT / "kernels" / s / sub
+        if src.is_dir():
+            dst = OUT / sub
+            dst.mkdir(parents=True, exist_ok=True)
+            for f in src.iterdir():
+                f.replace(dst / f.name)
+    return 0
+
+
+# ======================================================================================
+# main
+# ======================================================================================
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("stage", choices=("targets", "enum", "vt", "push", "fetch", "rows", "score", "eval"))
+    p.add_argument("--inputs", default=str(paths.PROCESSED / "va_inputs"))
+    p.add_argument("--pubchem-dir", default=str(paths.PROCESSED / "db" / "pubchem"))
+    p.add_argument("--targets", default=str(OUT / "targets.parquet"))
+    p.add_argument("--vt-dir", default="")
+    p.add_argument("--out", default=str(OUT / "enum"))
+    p.add_argument("--shard", type=int, default=0)
+    p.add_argument("--n-shards", type=int, default=3)
+    p.add_argument("--only-shards", type=int, nargs="*", default=[])
+    p.add_argument("--n-jobs", type=int, default=2)
+    p.add_argument("--threads", type=int, default=2)
+    p.add_argument("--chunk", type=int, default=100)
+    p.add_argument("--part-rows", type=int, default=300_000)
+    p.add_argument("--max-seeds", type=int, default=0)
+    p.add_argument("--budget-h", type=float, default=4.0)
+    p.add_argument("--min-npar", type=int, default=2)
+    p.add_argument("--skip-code", action="store_true")
+    p.add_argument("--vt", action="store_true")
+    a = p.parse_args(argv)
+    fn = globals().get(f"stage_{a.stage}")
+    if fn is None:
+        raise SystemExit(f"stage {a.stage} not implemented yet")
+    return fn(a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

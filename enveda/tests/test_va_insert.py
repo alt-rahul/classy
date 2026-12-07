@@ -399,3 +399,155 @@ def test_session_guards(tmp_path, monkeypatch):
     st = _run(work, inp, comp, monkeypatch, elapsed_h=7.7, VA_BUDGET_S=3900, **e5)
     assert st["fwd"]["status"] == "ok" and st["fwd"]["budget_s"] == 1200                # min(20 min, 8.25 h - 7.7 h)
     assert 7.69 < st["session"]["elapsed_h_at_entry"] < 7.71
+
+
+# VA-NW (docs/FABLE_LEVERS_1207C.md 2.4): non-weak molecules with library_max < 0.825, any polarity
+_G, _H, _I, _J1, _J2 = ("CCCCCCCCCCO", "CCCCCCCCCCCO", "CCCCCCCCCCCCO", "CCCCCCCCCCCCCO", "CCCCCCCCCCCCCCO")
+_A = "OCC(O)c1ccccc1O"
+_NW_BASE = {"m1": "c1ccccc1;CC;CCC", "m2": "CN;CCN;CCCN", "m3": "CO;CCO", "m4": f"CS;CCS;CCCS;CCCCS;{_G}",
+            "m5": "CF;CCF", "m6": f"CCl;{_J1};CCCl"}
+
+
+def _nw_layout(tmp: Path) -> tuple[Path, Path, Path]:
+    """m1 weak (A, p 0.73; rows 2-3 D, C); m2 negative-only, I alone (p 0.73, rank 2); m3 library 0.95; m4 dual,
+    G over H (p 0.27, rank 3, G at rank 5 in the list: moved); m5 negative-only, I again (same p, later: duplicate
+    key); m6 dual, J1 over J2 (p 0.12) already at rank 2 (left)."""
+    work, inp, comp = _layout(tmp)
+    va = pd.DataFrame({"ik14": ["GGGGGGGGGGGGGG", "HHHHHHHHHHHHHH", "IIIIIIIIIIIIII", "JJJJJJJJJJJJJA", "JJJJJJJJJJJJJB"],
+                       "smiles": [_G, _H, _I, _J1, _J2], "formula": ["x"] * 5,
+                       "mono_mass": [312.0, 312.0001, 315.0, 318.0, 318.0001],
+                       "seed_id": np.array([0, 1, 2, 1, 0], np.int32), "rule": np.zeros(5, np.int16),
+                       "n_seeds": np.array([3, 2, 3, 2, 2], np.int32), "n_pairs": np.array([3, 2, 3, 2, 2], np.int32)})
+    va.to_parquet(inp / "casmi-db-va-compact" / "mass_0310.parquet", index=False)
+    rows = [("m1", "[M+H]+", "positive", 300.1 + PROTON), ("m1", "[M+Na]+", "positive", 300.1 + 22.989220700091),
+            ("m2", "[M-H]-", "negative", 315.0 - PROTON), ("m3", "[M+H]+", "positive", 300.1 + PROTON),
+            ("m4", "[M+H]+", "positive", 312.0 + PROTON), ("m4", "[M-H]-", "negative", 312.0 - PROTON),
+            ("m5", "[M-H]-", "negative", 315.0 - PROTON), ("m6", "[M+H]+", "positive", 318.0 + PROTON),
+            ("m6", "[M-H]-", "negative", 318.0 - PROTON)]
+    pd.DataFrame({"molecule_id": [r[0] for r in rows], "spectrum_id": [f"s{i}" for i in range(len(rows))],
+                  "adduct": [r[1] for r in rows], "ionization_mode": [r[2] for r in rows],
+                  "precursor_mz": [r[3] for r in rows]}).to_parquet(comp / "test.parquet", index=False)
+    pd.DataFrame({"molecule_id": list(_NW_BASE), "smiles": ["CCO"] * 6}).to_csv(comp / "sample_submission.csv", index=False)
+    pd.DataFrame({"molecule_id": list(_NW_BASE), "smiles": list(_NW_BASE.values())}).to_csv(work / "submission.csv",
+                                                                                            index=False)
+    pd.DataFrame({"molecule_id": list(_NW_BASE), "library_max": [0.3, 0.2, 0.95, 0.5, 0.1, 0.4]}
+                 ).to_parquet(work / "frozen_candidate_evidence.parquet", index=False)
+    return work, inp, comp
+
+
+def _base_lists() -> dict[str, list[str]]:
+    return {m: x.split(";") for m, x in _NW_BASE.items()}
+
+
+def _check_invariants(work: Path) -> None:
+    """rank 1 unchanged everywhere; the library-protected list byte-identical; a VA key written for one molecule only."""
+    from collections import Counter
+
+    base, L = _base_lists(), _lists(work)
+    assert all(L[m][0] == base[m][0] for m in base)
+    rows = {r.split(",")[0]: r for r in (work / "submission.csv").read_text().splitlines()[1:]}
+    assert rows["m3"] == "m3,CO;CCO"
+    dec = json.loads((work / "va_insert_decisions.json").read_text())
+    assert "m3" not in {d["molecule_id"] for d in dec}
+    n = Counter(k for d in dec for k in set(d.get("written") or []))
+    assert n and all(c == 1 for c in n.values()), n
+
+
+def test_nw_placement_and_weak_rows(tmp_path, monkeypatch):
+    pytest.importorskip("rdkit")
+    work, inp, comp = _nw_layout(tmp_path)
+    st = _run(work, inp, comp, monkeypatch, VA_T=0.5, VA_NW=True, VA_WEAK_EXTRA=2)
+    assert st["status"] == "applied" and st["rank1_changed"] == 0, st
+    L, base = _lists(work), _base_lists()
+    assert L["m1"] == ["c1ccccc1", _A, "CCCCCCO", "CCCCCO", "CC", "CCC"]       # weak: VA rows 1-3 at ranks 2-4
+    assert L["m2"] == ["CN", _I, "CCN", "CCCN"]                               # negative-only, p 0.73: rank 2
+    assert L["m4"] == ["CS", "CCS", _G, "CCCS", "CCCCS"]                       # p 0.27: moved up from rank 5 to 3
+    assert L["m5"] == base["m5"] and L["m6"] == base["m6"]                     # duplicate key; already at rank 2
+    nw = st["nw"]
+    assert (nw["eligible_weak"], nw["eligible_nonweak"], nw["nonweak_negative_only"], nw["nonweak_dual"],
+            nw["protected"]) == (1, 4, 2, 2, 1)
+    assert nw["placement"] == {"rank2": 1, "rank3": 1, "inserted": 1, "moved": 1, "left": 1, "below": 0, "dup_key": 1}
+    assert nw["nonweak"]["changed"] == 2 and nw["weak"]["changed"] == 1
+    assert nw["nonweak"]["changed_by_polarity"] == {"neg": 1, "dual": 1}
+    assert st["weak_extra"] == {"inserted": 2, "k": 2}
+    dec = {d["molecule_id"]: d for d in json.loads((work / "va_insert_decisions.json").read_text())}
+    assert dec["m5"]["action"] == "nw_dup_key" and dec["m6"]["action"] == "nw_left_r2"
+    assert dec["m2"]["branch"] == "nonweak" and dec["m2"]["polarity"] == "neg" and dec["m2"]["lib_max"] == 0.2
+    _check_invariants(work)
+    rep = json.loads((work / "va_insert_report.json").read_text())
+    assert rep["config"]["nw"] is True and rep["nw"]["placement"]["rank2"] == 1
+
+
+def test_nw_thresholds_and_exercise(tmp_path, monkeypatch):
+    pytest.importorskip("rdkit")
+    work, inp, comp = _nw_layout(tmp_path)
+    before = (work / "submission.csv").read_bytes()
+    st = _run(work, inp, comp, monkeypatch, VA_T=0.5, VA_NW=True, VA_NW_T3=0.3)
+    L, base = _lists(work), _base_lists()
+    assert L["m4"] == base["m4"] and st["nw"]["placement"]["below"] == 1        # p 0.27 < 0.3: nothing
+    assert L["m6"] == base["m6"] and st["nw"]["placement"]["left"] == 1         # left whatever p
+    assert L["m1"] == ["c1ccccc1", _A, "CC", "CCC"]                             # VA_WEAK_EXTRA = 0: row 1 only
+    _check_invariants(work)
+    # commit exercise (not the rerun): the same eligibility, rank-3 threshold 0, rank-2 threshold kept
+    (work / "submission.csv").write_bytes(before)
+    c = dict(mvi.DEFAULT_CFG, VA_T=0.9, VA_NW=True, VA_NW_T3=0.3)
+    monkeypatch.setenv("VA_WORK_DIR", str(work))
+    monkeypatch.setenv("VA_INPUT_DIR", str(inp))
+    monkeypatch.delenv("KAGGLE_IS_COMPETITION_RERUN", raising=False)
+    g = {"__name__": "__main__", "IS_RERUN": False, "COMP": comp}
+    exec(compile(mvi.cell_source(c, MODEL), "va_cell", "exec"), g)  # noqa: S102
+    st = g["VA_STATE"]
+    assert st["exercise"] and st["eligible"] == 5 and st["nw"]["t3"] == 0.0
+    L = _lists(work)
+    assert L["m4"] == ["CS", "CCS", _G, "CCCS", "CCCCS"] and L["m1"][1] == _A
+    _check_invariants(work)
+
+
+def test_nw_control_methane_at_the_same_positions(tmp_path, monkeypatch):
+    pytest.importorskip("rdkit")
+    work, inp, comp = _nw_layout(tmp_path)
+    before = (work / "submission.csv").read_bytes()
+    sa = _run(work, inp, comp, monkeypatch, VA_T=0.5, VA_NW=True, VA_WEAK_EXTRA=2)
+    La = _lists(work)
+    (work / "submission.csv").write_bytes(before)
+    sc = _run(work, inp, comp, monkeypatch, VA_T=0.5, VA_NW=True, VA_WEAK_EXTRA=2, VA_NW_CONTROL=True)
+    Lc, base = _lists(work), _base_lists()
+    assert Lc["m1"] == La["m1"]                                                  # weak inserts kept
+    assert Lc["m2"] == ["CN", "C", "CCN", "CCCN"]
+    assert Lc["m4"] == ["CS", "CCS", "C", "CCCS", "CCCCS", _G]
+    assert {m for m in base if Lc[m] != base[m]} == {m for m in base if La[m] != base[m]} == {"m1", "m2", "m4"}
+    assert sc["nw"]["placement"] == sa["nw"]["placement"] and sc["nw"]["control"] and not sa["nw"]["control"]
+    assert all(Lc[m][0] == base[m][0] for m in base) and Lc["m3"] == base["m3"]
+    dec = {d["molecule_id"]: d for d in json.loads((work / "va_insert_decisions.json").read_text())}
+    assert dec["m2"]["written"] is None and dec["m1"]["written"] == [mvi_ik(_A), mvi_ik("CCCCCCO"), mvi_ik("CCCCCO")]
+
+
+def mvi_ik(smi: str) -> str:
+    from rdkit import Chem
+
+    return Chem.MolToInchiKey(Chem.MolFromSmiles(smi))[:14]
+
+
+def test_nw_off_keeps_old_behaviour(tmp_path, monkeypatch):
+    """Without VA_NW the non-weak lists are not touched (and m3 stays protected) on the same layout."""
+    pytest.importorskip("rdkit")
+    work, inp, comp = _nw_layout(tmp_path)
+    st = _run(work, inp, comp, monkeypatch, VA_T=0.5)
+    L, base = _lists(work), _base_lists()
+    assert st["eligible"] == 1 and "nw" not in st and L["m1"] == ["c1ccccc1", _A, "CC", "CCC"]
+    assert all(L[m] == base[m] for m in base if m != "m1")
+
+
+def test_nw_fwd_skips_negative_only(tmp_path, monkeypatch):
+    """ICEBERG / GLACIER only for molecules with a positive spectrum: the negative-only m2 / m5 are not sent."""
+    pytest.importorskip("rdkit")
+    pytest.importorskip("torch")
+    pytest.importorskip("packaging")
+    work, inp, comp = _nw_layout(tmp_path)
+    _joint_layout(inp, fail=False)
+    _fwd_layout(inp)
+    st = _run(work, inp, comp, monkeypatch, VA_T=0.0, VA_SCORE="joint", VA_FWD=True, VA_NW=True, VA_WEAK_EXTRA=2)
+    assert st["status"] == "applied" and st["fwd"]["status"] == "ok", st.get("fwd")
+    assert st["nw"]["fwd_todo"] == {"weak": 1, "nonweak": 2, "negative_only_skipped": 2}
+    assert st["fwd"]["molecules"] == 3 and st["fwd"]["covered"] == 3
+    _check_invariants(work)

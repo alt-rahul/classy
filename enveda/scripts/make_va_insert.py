@@ -119,6 +119,16 @@ DEFAULT_CFG = {
     "VA_LATE_MIN_SEEDS": 2,               # v5 path: n_seeds >= 2 rows only ...
     "VA_LATE_SCORE_CONFIG": "configs/va_score.yaml",   # ... scored with the v5 (E2) config
     "VA_HARD_END_S": 8.75 * 3600,         # every step stops by this elapsed time (fork file kept on overrun)
+    # VA-NW (docs/FABLE_LEVERS_1207C.md 2.4): molecules outside the weak group with library_max < VA_NW_LIB_TAU and a
+    # list, any polarity; VA top row v left when already at rank 1-2, else rank 2 when p >= VA_NW_T2, rank 3 when
+    # p >= VA_NW_T3 (moved up when the list has it lower), else nothing; rank 1 never changes
+    "VA_NW": False,
+    "VA_NW_T2": 0.5,
+    "VA_NW_T3": 0.10,
+    "VA_NW_LIB_TAU": 0.825,
+    "VA_NW_CONTROL": False,        # control arm: methane (VA_CONTROL_SMILES) at exactly the non-weak positions VA-NW writes
+    "VA_WEAK_EXTRA": 0,            # weak lists: VA rows 2..1+k at the ranks right below the row-1 insert (row 4: k = 2)
+    "VA_UNIQUE_KEYS": True,        # a VA key is written for one test molecule only (highest p first)
 }
 
 
@@ -604,10 +614,13 @@ def _va_weak(work, sub_path, comp, lib_tau=0.825):
     import pandas as pd
     ev, pre, pu, bv = (_va_os.path.join(work, n) for n in ('frozen_candidate_evidence.parquet', 'submission_pre_apex_extlib.csv',
                                                            'submission_pre_uniq.csv', 'submission_before_vt.csv'))
-    if not _va_os.path.exists(ev):     # the fork's STRAT fails without it (no weak group): none here either
-        return set(), False, _va_os.path.exists(pre)
-    sub = pd.read_csv(sub_path, dtype=str, keep_default_na=False)
     test = pd.read_parquet(_va_os.path.join(comp, 'test.parquet'), columns=['molecule_id', 'ionization_mode'])
+    t = test.assign(m=test.molecule_id.astype(str), p=test.ionization_mode.astype(str).str.lower().str.startswith('pos'))
+    g = t.groupby('m').p
+    pol = {str(m): ('pos' if a else ('neg' if not b else 'dual')) for (m, a), b in zip(g.all().items(), g.any().values)}
+    if not _va_os.path.exists(ev):     # the fork's STRAT fails without it (no weak group): none here either
+        return set(), False, _va_os.path.exists(pre), {'lm': None, 'pol': pol}
+    sub = pd.read_csv(sub_path, dtype=str, keep_default_na=False)
     lm = pd.read_parquet(ev, columns=['molecule_id', 'library_max']).groupby('molecule_id').library_max.max().to_dict()
     rd = lambda p: dict(pd.read_csv(p, dtype=str, keep_default_na=False).iloc[:, :2].values) if _va_os.path.exists(p) else {}
     pr, cur, ref = rd(pre), rd(pu), rd(bv)
@@ -618,7 +631,7 @@ def _va_weak(work, sub_path, comp, lib_tau=0.825):
         x0 = ref.get(m, x)
         if not lm.get(m, 0.0) >= lib_tau and r1(pr.get(m, x0)) == r1(cur.get(m, x0)) and bool(po.get(m, False)):
             weak.add(str(m))
-    return weak, bool(lm), bool(pr)
+    return weak, bool(lm), bool(pr), {'lm': {str(k): v for k, v in lm.items()}, 'pol': pol}
 
 
 def _va_neutral(comp):
@@ -1155,7 +1168,7 @@ def _va_run():
     before = open(sub_path, 'rb').read()
     sub = pd.read_csv(sub_path, dtype=str, keep_default_na=False)
     strat_sub = _va_os.path.join(work, 'submission_pre_strat.csv')
-    weak, have_ev, have_ext = _va_weak(work, strat_sub if _va_os.path.isfile(strat_sub) else sub_path, comp)
+    weak, have_ev, have_ext, info = _va_weak(work, strat_sub if _va_os.path.isfile(strat_sub) else sub_path, comp)
     st.update(rerun=rerun, exercise=exercise, molecules=len(sub), weak=len(weak), evidence=have_ev, extlib_file=have_ext,
               weak_source='submission_pre_strat.csv' if _va_os.path.isfile(strat_sub) else 'submission.csv')
     fwg = globals().get('_weak_group')
@@ -1167,8 +1180,31 @@ def _va_run():
             st['fork_weak_group'] = repr(exc)[:200]
     ids = [str(m) for m in sub.molecule_id]
     lists = {m: [t for t in x.split(';') if t] for m, x in zip(ids, sub.smiles)}
-    elig = [m for m in ids if lists[m] and (m in weak or exercise)]
+    # eligibility: the weak group; with VA_NW also every other listed molecule whose library_max < VA_NW_LIB_TAU (any
+    # polarity; no evidence file: no non-weak molecule); without VA_NW the commit exercise takes every listed molecule
+    nw_on = bool(VA_NW)
+    lmx, pol = (info.get('lm') or {}), (info.get('pol') or {})
+    tau_nw = float(VA_NW_LIB_TAU)
+    branch = {}
+    for m in ids:
+        if not lists[m]:
+            continue
+        if m in weak:
+            branch[m] = 'weak'
+        elif nw_on and info.get('lm') is not None and not lmx.get(m, 0.0) >= tau_nw:
+            branch[m] = 'nonweak'
+        elif exercise and not nw_on:
+            branch[m] = 'weak'
+    elig = [m for m in ids if m in branch]
     st['eligible'] = len(elig)
+    if nw_on:
+        nwm = [m for m in elig if branch[m] == 'nonweak']
+        st['nw'] = {'control': bool(VA_NW_CONTROL), 'eligible_weak': len(elig) - len(nwm), 'eligible_nonweak': len(nwm),
+                    'nonweak_negative_only': sum(1 for m in nwm if pol.get(m) == 'neg'),
+                    'nonweak_dual': sum(1 for m in nwm if pol.get(m) == 'dual'),
+                    'nonweak_positive_only': sum(1 for m in nwm if pol.get(m) == 'pos'),
+                    'protected': sum(1 for m in ids if lists[m] and m not in branch),
+                    't2': float(VA_NW_T2), 't3': 0.0 if exercise else float(VA_NW_T3)}
     if not elig:
         st['status'] = 'no eligible molecule: fork submission kept'
         return
@@ -1180,6 +1216,8 @@ def _va_run():
     t_ins = 0.0 if exercise else float(VA_T)
     t_rep = 0.0 if exercise else max(0.5, float(VA_T1))
     t_fb = (0.0 if exercise else float(VA_T2)) if VA_T2 is not None else None
+    t_nw2, t_nw3 = float(VA_NW_T2), (0.0 if exercise else float(VA_NW_T3))
+    t_min = lambda m: min(t_nw2, t_nw3) if branch.get(m) == 'nonweak' else t_ins
     new, acts, dec, ps = dict(lists), {}, [], []
     replaced = set()
     wins, masses = {}, {}
@@ -1238,8 +1276,14 @@ def _va_run():
         st['fwd'] = {'status': f'skipped: notebook elapsed {el / 3600:.2f} h > {float(VA_FWD_SKIP_AFTER_S) / 3600:.2f} h'}
     if fwd_on and kind == 'joint':
         K = int(VA_FWD_K)
-        todo = sorted([m for m, v in ready.items() if v[3] is not None and v[2] >= t_ins and len(v[1]) >= 2],
-                      key=lambda m: -ready[m][2])
+        # negative-only molecules: no ICEBERG / GLACIER (positive spectra only; dual molecules use their positive ones)
+        todo = sorted([m for m, v in ready.items() if v[3] is not None and v[2] >= t_min(m) and len(v[1]) >= 2
+                       and pol.get(m) != 'neg'], key=lambda m: -ready[m][2])
+        if nw_on:
+            st['nw']['fwd_todo'] = {'weak': sum(1 for m in todo if branch[m] == 'weak'),
+                                    'nonweak': sum(1 for m in todo if branch[m] == 'nonweak'),
+                                    'negative_only_skipped': sum(1 for m, v in ready.items() if pol.get(m) == 'neg'
+                                                                 and v[3] is not None and v[2] >= t_min(m))}
         cands = {m: [str(x) for x in ready[m][1].smiles.iloc[:K]] for m in todo}
         ice, gl = _va_fwd(cands, comp, st, t_sess)
         for m in todo:
@@ -1262,24 +1306,66 @@ def _va_run():
                                  'z_ice': round(zi[i], 6), 'z_gl': round(zg[i], 6), 'fused': round(f[i], 6),
                                  'p': round(p, 6)})
         st.setdefault('fwd', {})['fused'] = dict(fstat)
-    for m, (M, w, p, js) in ready.items():
+    # decisions, highest p first: a VA key goes to one test molecule only (VA_UNIQUE_KEYS); control structures exempt
+    uniq = bool(VA_UNIQUE_KEYS)
+    used, written, extra_todo = {}, {}, []
+    ctl_nw = bool(VA_NW_CONTROL)
+    keys_of = lambda L: [_va_ik14(x) for x in L]
+    for m in (sorted(ready, key=lambda m: -ready[m][2]) if uniq else list(ready)):
+        M, w, p, js = ready[m]
         _va_check_time()
         ps.append(p)
         smi, ik = str(w.smiles.iloc[0]), _va_ik14(str(w.smiles.iloc[0]))
         s1, s2 = int(w.n_seeds.iloc[0]), int(w.n_seeds.iloc[1]) if len(w) > 1 else 0
         L = lists[m]
-        if ik == _va_ik14(L[0]):
-            act = 'agree'
+        br = branch[m]
+        claim = False
+        if uniq and ik is not None and used.get(ik, m) != m:
+            act = 'dup_key' if br == 'weak' else 'nw_dup_key'
+        elif br == 'nonweak':
+            # VA-NW: v at rank 1-2 left; p >= t2 rank 2, t3 <= p < t2 rank 3 (moved up when lower); rank 1 never changes
+            keys = keys_of(L)
+            claim = True
+            if ik in keys[:2]:
+                act = 'nw_left_r%d' % (keys.index(ik) + 1)
+            elif p >= t_nw2 or p >= t_nw3:
+                pos = 2 if p >= t_nw2 else 3
+                out, how = _va_place(L, smi, ik, pos)
+                if how == 'already_above':
+                    act = 'nw_left_r%d' % (keys.index(ik) + 1)
+                else:
+                    act = f'nw_rank{pos}_{how}'
+                    if ctl_nw:
+                        ks = set(keys)
+                        ctl = next((c for c in VA_CONTROL_SMILES if _va_ik14(c) not in ks), None)
+                        assert ctl is not None, 'no control structure outside the list'
+                        out, _ = _va_place(L, ctl, _va_ik14(ctl), pos)
+                    else:
+                        written.setdefault(m, []).append(ik)
+                    new[m] = out
+            else:
+                act, claim = 'nw_below_threshold', False
+        elif ik == _va_ik14(L[0]):
+            act, claim = 'agree', True
         elif mode == 'replace' and p >= t_rep:
             out, how = _va_place(L, smi, ik, 1)
-            new[m], act = out, 'replace_' + how
+            new[m], act, claim = out, 'replace_' + how, True
             replaced.add(m)
+            if how != 'already_above':
+                written.setdefault(m, []).append(ik)
         elif (mode == 'rank2' and p >= t_ins) or (mode == 'replace' and t_fb is not None and p >= t_fb):
             out, how = _va_place(L, smi, ik, 2)
-            new[m], act = out, 'rank2_' + how
+            new[m], act, claim = out, 'rank2_' + how, True
+            if how != 'already_above':
+                written.setdefault(m, []).append(ik)
+            if mode == 'rank2':
+                extra_todo.append((m, 2))
         elif mode == 'rank3' and p >= t_ins:
             out, how = _va_place(L, smi, ik, 3)
-            new[m], act = out, 'rank3_' + how
+            new[m], act, claim = out, 'rank3_' + how, True
+            if how != 'already_above':
+                written.setdefault(m, []).append(ik)
+            extra_todo.append((m, 3))
         elif mode == 'control2' and p >= t_ins:
             # displacement control: a structure that can never be the answer at rank 2, on exactly the
             # molecules whose list the 'rank2' arm changes
@@ -1294,9 +1380,40 @@ def _va_run():
                 act = 'control2_rank2_unchanged'
         else:
             act = 'below_threshold'
+        if claim and uniq and ik is not None:
+            used[ik] = m
         acts[act] = acts.get(act, 0) + 1
         dec.append({'molecule_id': m, 'mass': round(M, 5), 'n_window': int(len(w)), 's1': s1, 's2': s2,
-                    'p': round(p, 4), 'action': act, 'ik14': ik if isinstance(ik, str) else None})
+                    'p': round(p, 4), 'action': act, 'ik14': ik if isinstance(ik, str) else None, 'branch': br,
+                    'polarity': pol.get(m), 'lib_max': (None if lmx.get(m) is None or lmx.get(m) != lmx.get(m)
+                                                        else round(float(lmx[m]), 4))})
+    # row 4 (weak lists): VA rows 2..1+k at the ranks right below the row-1 insert, after every row-1 decision
+    k_extra, ex = int(VA_WEAK_EXTRA), _va_coll.Counter()
+    for m, pos0 in (extra_todo if k_extra > 0 else []):
+        _va_check_time()
+        w, L = ready[m][1], new[m]
+        for j in range(1, 1 + k_extra):
+            if j >= len(w):
+                ex['no_row'] += 1
+                continue
+            smi2 = str(w.smiles.iloc[j])
+            ik2 = _va_ik14(smi2)
+            if ik2 is None:
+                ex['no_key'] += 1
+                continue
+            if uniq and used.get(ik2, m) != m:
+                ex['dup_key'] += 1
+                continue
+            out, how = _va_place(L, smi2, ik2, pos0 + j)
+            ex[how] += 1
+            if how != 'already_above':
+                L = out
+                written.setdefault(m, []).append(ik2)
+            if uniq:
+                used[ik2] = m
+        new[m] = L
+    if k_extra > 0:
+        st['weak_extra'] = dict(ex, k=k_extra)
     _va_check_time()
     if kind == 'joint':
         st['ranked'] = dict(rk)
@@ -1307,6 +1424,22 @@ def _va_run():
     _ch = set(changed)
     st['inserted_n_seeds'] = {str(k): v for k, v in sorted(_va_coll.Counter(
         d['s1'] for d in dec if d['molecule_id'] in _ch).items(), reverse=True)}
+    if nw_on:
+        nw = st['nw']
+        for b in ('weak', 'nonweak'):
+            db = [d for d in dec if d['branch'] == b]
+            nw[b] = {'decided': len(db), 'no_window': sum(1 for m in elig if branch[m] == b) - len(db),
+                     'changed': sum(1 for m in changed if branch.get(m) == b),
+                     'actions': dict(_va_coll.Counter(d['action'] for d in db))}
+        a_nw = [d['action'][3:] for d in dec if d['branch'] == 'nonweak']
+        nw['placement'] = {'rank2': sum(1 for a in a_nw if a.startswith('rank2_')),
+                           'rank3': sum(1 for a in a_nw if a.startswith('rank3_')),
+                           'inserted': sum(1 for a in a_nw if a.endswith('_inserted')),
+                           'moved': sum(1 for a in a_nw if a.endswith('_moved')),
+                           'left': sum(1 for a in a_nw if a.startswith('left_')),
+                           'below': a_nw.count('below_threshold'), 'dup_key': a_nw.count('dup_key')}
+        nw['nonweak']['changed_by_polarity'] = dict(_va_coll.Counter(
+            pol.get(m) for m in changed if branch.get(m) == 'nonweak'))
     # checks: same ids and order, 1..25 entries, no empty / separator-bearing entry, rank 1 kept unless replaced
     res = pd.DataFrame({'molecule_id': sub.molecule_id, 'smiles': [';'.join(new[m]) for m in ids]})
     assert len(res) == len(sub) and list(res.molecule_id) == list(sub.molecule_id), 'ids / order'
@@ -1316,8 +1449,15 @@ def _va_run():
         assert all(s and ';' not in s and ',' not in s for s in L), f'bad entry {m}'
         if m not in replaced and lists[m]:
             assert L[0] == lists[m][0], f'rank 1 changed {m}'
+        if m not in branch:
+            assert L == lists[m], f'list outside the eligible set changed {m}'
+    _wk = _va_coll.Counter(k for v in written.values() for k in set(v))
+    assert not uniq or all(c == 1 for c in _wk.values()), 'a VA key written for two molecules'
+    assert not any(branch.get(m) == 'nonweak' for m in replaced), 'non-weak rank 1 replaced'
     st['rank1_changed'] = sum(1 for m in ids if lists[m] and new[m][0] != lists[m][0])
     assert open(sub_path, 'rb').read() == before, 'submission.csv changed while the cell ran'
+    for d in dec:
+        d['written'] = written.get(d['molecule_id'])
     with open(_va_os.path.join(work, 'va_insert_decisions.json'), 'w') as fh:
         _va_json.dump(dec, fh)
     if fwd_rows:
@@ -1351,7 +1491,9 @@ except Exception as _va_exc:
 VA_STATE['seconds'] = round(_va_time.time() - _VA_T0, 1)
 VA_STATE['config'] = {'mode': VA_MODE, 'score': VA_SCORE, 't': VA_T, 't1': VA_T1, 't2': VA_T2, 'win_ppm': list(VA_WIN_PPM),
                       'min_seeds': VA_MIN_SEEDS, 'fwd': VA_FWD, 'fwd_k': VA_FWD_K, 'fwd_w': list(VA_FWD_W),
-                      'score_config': VA_SCORE_CONFIG, 'dataset': VA_DATASET}
+                      'score_config': VA_SCORE_CONFIG, 'dataset': VA_DATASET, 'nw': VA_NW, 'nw_t2': VA_NW_T2,
+                      'nw_t3': VA_NW_T3, 'nw_lib_tau': VA_NW_LIB_TAU, 'nw_control': VA_NW_CONTROL,
+                      'weak_extra': VA_WEAK_EXTRA, 'unique_keys': VA_UNIQUE_KEYS}
 try:
     with open(_va_os.path.join(_VA_WORK, 'va_insert_report.json'), 'w') as _va_fh:
         _va_json.dump(VA_STATE, _va_fh, indent=1, default=str)
@@ -1367,10 +1509,16 @@ if VA_FWD:
           'joint': {k: (VA_STATE.get('joint') or {}).get(k) for k in ('status', 'scored', 'seconds')},
           'fwd': {k: v for k, v in _va_f.items() if k not in ('log_tail', 'pkgs')}, 'actions': VA_STATE.get('actions'),
           'changed': VA_STATE.get('changed'), 'rank1_changed': VA_STATE.get('rank1_changed'),
-          'p_quantiles': VA_STATE.get('p_quantiles'), 'seconds': VA_STATE.get('seconds')}, default=str)[:4000], flush=True)
+          'p_quantiles': VA_STATE.get('p_quantiles'), 'nw': VA_STATE.get('nw'), 'weak_extra': VA_STATE.get('weak_extra'),
+          'seconds': VA_STATE.get('seconds')}, default=str)[:5000], flush=True)
+if VA_NW:
+    print('[va-nw]', _va_json.dumps({'status': VA_STATE.get('status'), 'control': bool(VA_NW_CONTROL),
+          'exercise': VA_STATE.get('exercise'), 'elapsed_h_at_entry': (VA_STATE.get('session') or {}).get('elapsed_h_at_entry'),
+          'nw': VA_STATE.get('nw'), 'weak_extra': VA_STATE.get('weak_extra'), 'changed': VA_STATE.get('changed'),
+          'rank1_changed': VA_STATE.get('rank1_changed')}, default=str)[:4000], flush=True)
 print('[va-insert]', _va_json.dumps({k: VA_STATE.get(k) for k in ('status', 'session', 'rerun', 'exercise', 'molecules', 'weak',
       'fork_weak_group', 'eligible', 'actions', 'changed', 'rank1_changed', 'inserted_n_seeds', 'p_quantiles', 'ranked',
-      'seconds')},
+      'nw', 'weak_extra', 'seconds')},
       default=str), flush=True)
 '''
 
@@ -1434,6 +1582,15 @@ def _cfg(a: argparse.Namespace) -> dict:
             cfg[k] = v
     if getattr(a, "fwd", False):
         cfg["VA_FWD"] = True
+    if getattr(a, "nw", False) or getattr(a, "nw_control", False):
+        cfg["VA_NW"] = True
+        cfg["VA_WEAK_EXTRA"] = 2           # row 4 of docs/FABLE_LEVERS_1207C.md goes with every VA-NW arm
+    if getattr(a, "nw_control", False):
+        cfg["VA_NW_CONTROL"] = True
+    for k, v in (("VA_NW_T2", getattr(a, "nw_t2", None)), ("VA_NW_T3", getattr(a, "nw_t3", None)),
+                 ("VA_WEAK_EXTRA", getattr(a, "weak_extra", None))):
+        if v is not None:
+            cfg[k] = v
     if a.win:
         lo, hi = (float(x) for x in a.win.split(","))
         cfg["VA_WIN_PPM"] = (lo, hi)
@@ -1585,7 +1742,8 @@ def push(a: argparse.Namespace) -> int:
     with runs.open("a", encoding="utf-8") as fh:
         fh.write(json.dumps({"slug": a.slug, "base": a.base, "version": ver, "session": d.get("kernelSessionId"),
                              "cfg": {k: cfg.get(k) for k in ("VA_MODE", "VA_T", "VA_T1", "VA_T2", "VA_WIN_PPM", "VA_SCORE",
-                                                             "VA_MIN_SEEDS", "VA_FWD", "VA_DATASET", "VA_SCORE_CONFIG")},
+                                                             "VA_MIN_SEEDS", "VA_FWD", "VA_DATASET", "VA_SCORE_CONFIG",
+                                                             "VA_NW", "VA_NW_CONTROL", "VA_WEAK_EXTRA")},
                              "datasets": datasets,
                              "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, default=str) + "\n")
     kc.say(f"  {len(datasets)} datasets, kernel sources {meta['kernelDataSources']}, GPU {body['machineShape']}, "
@@ -1671,6 +1829,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--plain", action="store_true", help="notebook: write the base unchanged (no appended cell)")
     p.add_argument("--nb", default=None, help="push: this already-built notebook exactly as it is (no rebuild)")
     p.add_argument("--fwd", action="store_true", help="va-joint2: ICEBERG + GLACIER re-order the joint top 10")
+    p.add_argument("--nw", action="store_true", help="VA-NW: also the non-weak molecules with library_max < 0.825 "
+                   "(rank 2 at p >= 0.5, rank 3 at p >= 0.10); sets VA_WEAK_EXTRA = 2")
+    p.add_argument("--nw-control", action="store_true", help="VA-NW control: methane at exactly the non-weak positions")
+    p.add_argument("--nw-t2", type=float, default=None, help="VA_NW_T2 (non-weak rank 2 threshold)")
+    p.add_argument("--nw-t3", type=float, default=None, help="VA_NW_T3 (non-weak rank 3 threshold)")
+    p.add_argument("--weak-extra", type=int, default=None, help="VA_WEAK_EXTRA: VA rows 2.. below the weak row-1 insert")
     p.add_argument("--fwd-budget", type=float, default=None, help="VA_FWD_BUDGET_S (guard of the ICEBERG + GLACIER step)")
     p.add_argument("--joint-budget", type=float, default=None, help="VA_JOINT_BUDGET_S (joint-score child)")
     p.add_argument("--min-seeds", type=int, default=None, help="VA_MIN_SEEDS (E5: 1)")

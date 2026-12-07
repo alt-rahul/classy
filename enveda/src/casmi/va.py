@@ -397,13 +397,16 @@ def seed_table(np_df: pd.DataFrame, train: pd.DataFrame | None, cfg: Config | No
 # Products of one seed (RDKit)
 # --------------------------------------------------------------------------------------
 
-def seed_products(smiles: str, cfg: Config | None = None, time_limit_s: float | None = None
+def seed_products(smiles: str, cfg: Config | None = None, time_limit_s: float | None = None,
+                  codes: Iterable[int] | None = None
                   ) -> tuple[list[tuple[str, str, str, float, int, int, str]], dict[int, int], bool]:
     """One-edit products of a seed: ``[(ik14, smiles, formula, mono_mass, rule, n_rules,
     rules)]`` deduplicated by ik14 and sorted by ik14 (module docstring; ``rules``: every
     rule code that makes it, ";"-joined ascending), the number of distinct products per rule
     code (before the mass / charge filters: ``rule -> n``), and whether the time limit cut
-    the seed short. Rules: ``va_rules()``. Empty when the seed does not prepare."""
+    the seed short. Rules: ``va_rules()``; ``codes`` restricts them to those rule codes (a
+    targeted build: same filters, ``rule`` / ``n_rules`` / ``rules`` counted over ``codes``
+    only). Empty when the seed does not prepare."""
     from rdkit import Chem, rdBase
     from rdkit.Chem import rdMolDescriptors
 
@@ -422,14 +425,17 @@ def seed_products(smiles: str, cfg: Config | None = None, time_limit_s: float | 
     per_rule: dict[int, int] = {}
     cut = False
     rules = va_rules()
+    allowed = None if codes is None else {int(c) for c in codes}
     for code, rule in enumerate(rules):
+        if allowed is not None and code not in allowed:
+            continue
         prods = gen._products(rule, mol, seed_smi)
         if prods:
             per_rule[code] = len(prods)
         for p in prods:
             by_smi.setdefault(p, []).append(code)
         if time_limit_s is not None and time.perf_counter() - t0 > time_limit_s:
-            cut = code < len(rules) - 1
+            cut = code < (max(allowed) if allowed else len(rules) - 1)
             break
     lo, hi = float(cfg.va_mass_min), float(cfg.va_mass_max)
     best: dict[str, tuple[str, str, str, float, int, int]] = {}
