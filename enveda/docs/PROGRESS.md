@@ -719,3 +719,9 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - GL-ALL gate complete (drug parts 2-3): drug [M+H]+ n 377 +0.049 (se 0.014); NP unchanged (fold 0 -0.0005, all -0.0025). The kill stands.
   - Files: data/processed/glft/glgateft_report.json, glgateft_ranks.parquet, glgate_report.json, glgate_ranks.parquet, glgate_<bank|banknp>_h_<gl_ft0|gl_ft>_honest.parquet.
   - API note: GetKernelSessionStatus stayed 429 for 2 h while ListKernelSessionOutput answered.
+- 20:06 UTC W5 DONE (harness ready; no bank results yet). scripts/eval_bank_all.py + tests/test_eval_bank_all.py (17 pass).
+  - Per arm: MRR delta vs the fork with a paired-bootstrap 90% CI (5,000 resamples); rank-1 gains / losses with Wilson precision; weak, non-weak, library, ICE-blind and ICE-covered splits; recall at rank 1, in the final 25, pre-overlay, per scorer and in the frozen pool.
+  - Arms: nlc, wtr, swap variants, arbiter variants, w4a / w4b, ext:NAME (W1 / W2 score files via --ext), and a learned reranker (LightGBM and pairwise logistic, 5-fold CV by molecule, 3 repeats; models saved to DIR/ltr).
+  - W5's local waiter hit the 2 h background cap and was not re-armed, so main resumes W5 (or runs it) once the bank lands:
+    `nice -n 10 python scripts/eval_bank_all.py dist/kaggle/output/casmi26-0527-bank-v1_v1 --md docs/BANK_RESULTS_1207.md [--ext NAME=PATH]`
+  - W1, W2 and W13 re-armed their own waiters at about 20:00; W8's waiter is still alive.
