@@ -58,6 +58,7 @@ def norm_adduct(a: str | None) -> str | None:
 
 
 def nist(text: str) -> bool:
+    text = text if isinstance(text, str) else ""
     return bool(text) and bool(NIST_RE.search(text)) and "GNPS-NIST14-MATCHES" not in text
 
 
@@ -164,7 +165,7 @@ def main(argv=None) -> int:
         info["drops"][why] = info["drops"].get(why, 0) + n
         return df[~mask].reset_index(drop=True)
 
-    df = drop(df.prov_text.astype(str).map(nist), "nist")
+    df = drop(df.prov_text.fillna("").astype(object).map(lambda t: nist(str(t))), "nist")
     df = drop(df.smiles.isna() | (df.smiles.astype(str).str.len() == 0), "no_structure")
     st = structure_table(df.smiles)
     df = df.merge(st, on="smiles", how="left")
