@@ -87,11 +87,12 @@ ARMS = {
                 "cfg": {"HJ_MODE": "mlock"}},
     # 12-09 stack arms (coordinator 12-07; fixed settings): the swap-b base (make_swap arm 'b6': arm a cap 15 + arm b
     # 6-of-6 cap 10) + the DreaMS cell (W12's setting, the arm that passed bank v1); optionally W10's fix bundle
-    # (config swap_fix_1234 = fixes 1-4, the dedup cell after the swap cell) and the GLACIER-ft variant (primary 4)
+    # (config swap_fix_1234 = fixes 1-4, the dedup cell after the swap cell) and the GLACIER-ft variant (primary 4).
+    # The DreaMS-only arms mount the four hukumjailer kernels, as casmi26-0527-swap-dreams does.
     "swapb-dreams": {"slug": "casmi26-0527-swapb-dreams", "title": "CASMI26 0527 swapb dreams", "fixed": True,
-                     "base": "swap-b", "kernels": HJ_KERNELS[:2], "cfg": dict(DREAMS_CFG)},
+                     "base": "swap-b", "kernels": HJ_KERNELS, "cfg": dict(DREAMS_CFG)},
     "swapb-fix-dreams": {"slug": "casmi26-0527-swapb-fix-dreams", "title": "CASMI26 0527 swapb fix dreams",
-                         "fixed": True, "base": "swap-b-fix", "kernels": HJ_KERNELS[:2], "cfg": dict(DREAMS_CFG)},
+                         "fixed": True, "base": "swap-b-fix", "kernels": HJ_KERNELS, "cfg": dict(DREAMS_CFG)},
     "swapb-fix-dreams-glft": {"slug": "casmi26-0527-swapb-fix-dreams-glft", "title": "CASMI26 0527 swapb fix dreams glft",
                               "fixed": True, "base": "swap-b-fix", "glft": True, "kernels": HJ_KERNELS[:2] + GLFT_KERNELS,
                               "cfg": dict(GLFT_CFG)},
@@ -194,9 +195,9 @@ def build(arm: str) -> dict:
     ids = [c.get("id") for c in nb["cells"]]
     assert ids.count(after) == 1 and ids.count(ms.SWAP_CELL_ID) == 1, (after, ids.count(after))
     at = ids.index(after) + 1
-    assert ids.index(ms.SWAP_CELL_ID) <= at - 1 and mr._src(nb["cells"][at - 1 - (after != ms.SWAP_CELL_ID)]) and \
-        "000-v66ag-proof.json" in mr._src(nb["cells"][at]), "proof cell not right after the swap (/ dedup) cell"
-    assert at == len(nb["cells"]) - 1, "a cell other than the proof cell follows the swap (/ dedup) cell"
+    assert ids.index(ms.SWAP_CELL_ID) < at, "our cell must run after the swap cell"
+    assert at == len(nb["cells"]) - 1 and "000-v66ag-proof.json" in mr._src(nb["cells"][at]), \
+        "the proof cell (the last cell) must follow the swap (/ dedup) cell"
     nb["cells"].insert(at, mr._code(cell_source(a["cfg"]), CELL_ID))
     glft_at = None
     if a.get("glft"):
@@ -638,13 +639,16 @@ def smoke(arm: str, tmp: Path) -> dict:
     fork outputs, with ``_hj_score`` (DreaMS) and ``_w1_glft_score`` replaced by stubs that keep the real signature
     (checked with inspect): commit path (exercise), scoring rerun (quantile lock, GLACIER-ft on part of the lists, the
     rest DreaMS-only), GLACIER-ft failure in the rerun (= the DreaMS-only output), and the fail-closed paths (no e160
-    export, session guard, DreaMS error, GLACIER-ft error in the commit run): submission.csv byte for byte."""
+    export, session guard, DreaMS error, GLACIER-ft error in the commit run): submission.csv byte for byte. A
+    DreaMS-only arm (no 'glft') runs the commit, rerun and fail-closed paths, with a DreaMS stub that moves the base
+    leader to the bottom (rank 1 then changes on every list of 4 or more under 'free', fewer under 'mlock')."""
     import inspect
     import os
     import random
 
     import pandas as pd
     a = ARMS[arm]
+    gl = bool(a.get("glft"))
     path = OUT_DIR / f"{a['slug']}.ipynb"
     nb = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else build(arm)
     m = nb["metadata"]["hjrrf"]
@@ -652,8 +656,9 @@ def smoke(arm: str, tmp: Path) -> dict:
     assert nb["cells"][m["cell_index"]].get("id") == CELL_ID
     body, call = src.split("\n# ----- call (generated) -----\n")
     glsrc = mr._src(nb["cells"][m["glft_cell_index"]]) if m.get("glft_cell_index") is not None else None
-    if a.get("glft"):
-        assert glsrc is not None and m["glft_cell_index"] == m["cell_index"] - 1
+    assert (glsrc is not None) == gl
+    if gl:
+        assert m["glft_cell_index"] == m["cell_index"] - 1
     rng = random.Random(0)
     mids = [f"m_{i:03d}" for i in range(40)]
     lists = {mm: [f"C{'C' * j}N{i}" for j in range(rng.randint(3, 25))] for i, mm in enumerate(mids)}
@@ -670,7 +675,11 @@ def smoke(arm: str, tmp: Path) -> dict:
         used = sorted({str(nm) for _, names in cfg["HJ_FAMILIES"] for nm in names if str(nm)[:2] in ("dg", "fw")})
         out = {k: {} for k in used}
         for mm, c in ls.items():
-            for dk in out.values():   # DreaMS: base 2 first, base 3 second, the base leader third, base 5 fourth,
+            for dk in out.values():
+                if not gl:   # DreaMS-only arm: base 2 first, the base leader last
+                    dk[mm] = {t: (5.0 if j == 1 else -1000.0 if j == 0 else -float(j)) for j, t in enumerate(c)}
+                    continue
+                # DreaMS: base 2 first, base 3 second, the base leader third, base 5 fourth,
                 # base 4 last (a lower-rank swap on lists of 7 or more: the DreaMS-only output differs from the input)
                 dk[mm] = {t: (5.0 if j == 1 else 1.0 if j == 2 else 0.5 if j == 0 else 0.3 if j == 4
                               else -100.0 if j == 3 else -float(j)) for j, t in enumerate(c)}
@@ -728,24 +737,48 @@ def smoke(arm: str, tmp: Path) -> dict:
     setup(d)
     st = run(d, False, fork, time.time())
     assert st["status"] == "applied" and st["exercise"] and st["n_eligible"] == len(mids), st
-    assert st["ext"]["glft"]["status"] == "ok" and calls[-1]["which"] == ("gl_ft0", "gl_ft"), st.get("ext")
+    if gl:
+        assert st["ext"]["glft"]["status"] == "ok" and calls[-1]["which"] == ("gl_ft0", "gl_ft"), st.get("ext")
+    else:
+        assert not st.get("ext") and not calls, st.get("ext")
     rep["commit"] = {k: st.get(k) for k in ("status", "n_eligible", "r1_changed", "ext")}
     d = tmp / "rerun"
     before = setup(d)
     st = run(d, True, fork, time.time())
     assert st["status"] == "applied" and not st["exercise"] and st["n_eligible"] == n_open, st
-    assert st["mlock"]["q"] == 0.5 and 0 < st["mlock"]["locked"] < n_open and st["W"] == {"dreams": 0.5, "glft": 0.5}
+    assert st["mlock"]["q"] == 0.5 and 0 < st["mlock"]["locked"] < n_open
+    assert st["W"] == ({"dreams": 0.5, "glft": 0.5} if gl else {"dreams": 0.5}), st["W"]
+    assert st["cover_dreams"] == 1.0 and "cover_fwd" not in st
     n_cov = sum(1 for mm in covered if lib[mm] < 0.825)
-    assert st["ext"]["glft"]["scored_lists"] == {"gf0": n_cov, "gf1": n_cov}, st["ext"]
-    assert abs(st["cover_glft"] - round(n_cov / n_open, 3)) < 1e-9 and "cover_fwd" not in st
-    assert 0 < calls[-1]["budget_s"] <= 750.0 and calls[-1]["device"] == "cpu"
+    if gl:
+        assert st["ext"]["glft"]["scored_lists"] == {"gf0": n_cov, "gf1": n_cov}, st["ext"]
+        assert abs(st["cover_glft"] - round(n_cov / n_open, 3)) < 1e-9
+        assert 0 < calls[-1]["budget_s"] <= 750.0 and calls[-1]["device"] == "cpu"
+    else:
+        assert not st.get("ext") and "cover_glft" not in st and not calls
     out = pd.read_csv(d / "submission.csv", dtype=str, keep_default_na=False)
     assert (d / "submission_pre_hj.csv").read_bytes() == before
     assert out.equals(pd.read_csv(d / "submission_hj_mlock.csv", dtype=str, keep_default_na=False))
     for mm, b in zip(out.molecule_id, out.smiles):
         assert sorted(b.split(";")) == sorted(lists[mm]) and (lib[mm] < 0.825 or b == ";".join(lists[mm]))
     rep["rerun"] = {k: st.get(k) for k in ("status", "n_eligible", "n_lib", "r1_changed", "mlock", "cover_dreams",
-                                           "cover_glft")}
+                                           "cover_glft") if k in st}
+    if not gl:
+        # W 0.5, DreaMS-only: base 2 (1/12 + 0.5/11 = 0.1288) passes the leader ranked last of m by DreaMS
+        # (1/11 + 0.5/(10 + m)) exactly when m >= 4; 'mlock' keeps rank 1 on the locked half
+        n4 = sum(1 for mm in mids if lib[mm] < 0.825 and 4 <= len(lists[mm]) <= 25)
+        r1 = st["r1_changed"]
+        assert r1["free"] == n4 and 0 < r1["mlock"] < r1["free"], (r1, n4)
+        for name, state, t0, score in (("no_export", None, time.time(), dreams),
+                                       ("session_guard", fork, 0.0, dreams),
+                                       ("dreams_error", fork, time.time(), lambda *x: 1 / 0)):
+            d = tmp / name
+            before = setup(d)
+            st = run(d, True, state, t0, score)
+            assert st["status"].startswith("kept"), (name, st["status"])
+            assert (d / "submission.csv").read_bytes() == before, name
+            rep[name] = st["status"]
+        return rep
     # W 0.5 / 0.5: the base runner-up, first in both families, passes a leader ranked 3rd by DreaMS and 2nd by
     # GLACIER-ft (1/12 + 0.5/11 + 0.5/11 = 0.1742 > 1/11 + 0.5/13 + 0.5/12 = 0.1710); DreaMS alone does not
     # (0.1288 < 0.1294), so rank 1 changes exactly on the GLACIER-ft lists (free policy)

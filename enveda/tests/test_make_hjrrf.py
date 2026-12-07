@@ -40,3 +40,33 @@ def test_dreams_glft_arm_structure_and_smoke(tmp_path, monkeypatch):
     assert rep["rerun"]["status"] == "applied" and rep["glft_error"]["equals_dreams_only"]
     assert rep["no_export"].startswith("kept") and rep["session_guard"].startswith("kept")
     assert rep["dreams_error"].startswith("kept") and rep["commit_glft_error"] == "raised, file kept"
+
+
+@pytest.mark.skipif(not (ROOT / "dist" / "kaggle" / "rrf" / "fork.ipynb").is_file(), reason="fork notebook not cached")
+@pytest.mark.parametrize("arm", ["swapb-dreams", "swapb-fix-dreams", "swapb-fix-dreams-glft"])
+def test_swapb_stack_arms_order_and_smoke(tmp_path, monkeypatch, arm):
+    """12-09 stack arms: the swap-b base (+ W10's fix bundle), our cell after the swap cell (after W10's dedup cell
+    when fixed), the proof cell last; the DreaMS cell is the one of casmi26-0527-swap-dreams (W 0.5, mlock q 0.5)."""
+    import make_hjrrf as mh
+    monkeypatch.setattr(mh, "OUT_DIR", tmp_path / "out")
+    a = mh.ARMS[arm]
+    nb = mh.build(arm)
+    m = nb["metadata"]["hjrrf"]
+    ids = [c.get("id") for c in nb["cells"]]
+    fixed = a["base"] == "swap-b-fix"
+    tail = ["c2-swap"] + (["w10-dedup"] if fixed else []) + ([mh.GLFT_CELL_ID] if a.get("glft") else []) + [mh.CELL_ID]
+    assert ids[-len(tail) - 1:-1] == tail and ids.index(mh.CELL_ID) == m["cell_index"] == len(ids) - 2
+    assert "000-v66ag-proof.json" in "".join(nb["cells"][-1]["source"])
+    assert m["after_cell"] == ("w10-dedup" if fixed else "c2-swap")
+    src = "".join(nb["cells"][m["cell_index"]]["source"])
+    assert "HJ_MLOCK_Q = 0.5" in src and "HJ_MODE = 'mlock'" in src
+    if a.get("glft"):
+        assert m["kernels"] == mh.HJ_KERNELS[:2] + mh.GLFT_KERNELS and m["settings"]["HJ_W"] == {"dreams": 0.5, "glft": 0.5}
+    else:
+        assert m["kernels"] == mh.HJ_KERNELS and m["settings"]["HJ_W"] == {"dreams": 0.5}
+        assert "HJ_FAMILIES = (('dreams', ('dg0', 'dg1')),)\n" in src
+    swap = "".join(next(c for c in nb["cells"] if c.get("id") == "c2-swap")["source"])
+    assert "C2_CAPS = {'a': 15, 'b': 10, 'c': 25}" in swap and "C2_B_AGREE = 6" in swap and "C2_ARM = 'ab'" in swap
+    rep = mh.smoke(arm, tmp_path / "smoke")
+    assert rep["rerun"]["status"] == "applied" and rep["rerun"]["mlock"]["q"] == 0.5
+    assert rep["no_export"].startswith("kept") and rep["dreams_error"].startswith("kept")

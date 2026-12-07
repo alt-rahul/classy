@@ -28,6 +28,12 @@ kernels.
   B1: +0.057 (free +0.068).
 - Its board arm `casmi26-0527-swap-dreams-glft` is built and smoke-tested, not pushed (section 4.4); it waits for
   the bank v1 verdict.
+- 12-09 stack arms (built, smoke-tested, NOT pushed; section 4.5): `casmi26-0527-swapb-dreams` (swap-b base +
+  the DreaMS cell of `casmi26-0527-swap-dreams`), `casmi26-0527-swapb-fix-dreams` (the same + W10's fix bundle
+  swap_fix_1234) and, only if primary 4 wins its tiebreak, `casmi26-0527-swapb-fix-dreams-glft`. Bank v1 estimate
+  (section 5.2): swap-b + DreaMS +0.0432 [+0.0309, +0.0563] vs the fork (+26 / -2), +0.0338 [+0.0230, +0.0452] over
+  swap-b alone, but only +0.0013 [-0.0042, +0.0071] over the pushed swap-dreams: the two levers mostly re-lead the
+  same lists (13 of swap-b's 22 swaps are lists DreaMS alone also re-leads).
 
 ## 1. Step 1: labelled evidence
 
@@ -247,6 +253,55 @@ script; no third-party code runs in it.
   submission.csv (400 rows, ids = sample, 1-25 SMILES, no NaN), the permutation of `submission_pre_hj.csv`, and
   prints `hj_audit` (mode, eligible, rank-1 changes, cover dreams / glft, mlock, ext status).
 
+### 4.5 12-09 stack arms (built and smoke-tested, NOT pushed; main pushes after the 12-08 readouts)
+
+Builder `scripts/make_hjrrf.py` (`base_notebook()`: the base by name, our cell right after the swap cell, or after
+W10's dedup cell when the fix bundle is in; the proof cell must be the last cell and follow it, else the build fails).
+
+| arm (`--arm`) | slug | base | cell order (tail) | our cell | mounts added |
+|---|---|---|---|---|---|
+| swapb-dreams | `casmi26-0527-swapb-dreams` | `make_swap.build('swap-b')`, checked cell for cell against the pushed `casmi26-0527-swap-b` notebook | c2-swap, w2-hjrrf, proof (42 cells) | DreaMS W 0.5, mlock q 0.5 | the four hukumjailer kernels (as swap-dreams) |
+| swapb-fix-dreams | `casmi26-0527-swapb-fix-dreams` | `make_fix.apply_fixes(swap-b, (1, 2, 3, 4))` = W10's swap_fix_1234 | c2-swap, w10-dedup, w2-hjrrf, proof (44) | the same | the same |
+| swapb-fix-dreams-glft (only if primary 4 wins the tiebreak, 5.1) | `casmi26-0527-swapb-fix-dreams-glft` | the same | c2-swap, w10-dedup, w1-glft-scorer, w2-hjrrf, proof (45) | primary 4 (DreaMS 0.5 + GLACIER-ft 0.5, mlock q 0.5) | DreaMS fold 0 / 1 + the two GLACIER-ft kernels |
+
+Checks done:
+- Our DreaMS cell equals the one in W12's `casmi26-0527-swap-dreams` except the header comment and the git line
+  (4 diff lines); the glft variant's cell equals `casmi26-0527-swap-dreams-glft`'s except the git line.
+- swapb-fix-dreams differs from W12's `casmi26-0527-swap-fix-dreams` in exactly one cell, the swap cell (arm b6
+  instead of a); the dedup cell is identical; its swap cell is identical to swap-b's.
+- Order: the cell runs after the swap cell (and after W10's dedup cell, which rewrites submission.csv in place);
+  the proof cell after it only reads submission.csv. So the cell's eligible set, its fork margins and the q 0.5
+  threshold are computed on the final lists, the swapped ones included (hj_cell `_hj_apply` reads submission.csv
+  at its own run time; `_hj_fork_margin` is z(rank 1) - z(rank 2) on that order). On bank v1 that moves the
+  threshold from 0.539 (fork lists) to 0.631 (swap-b lists), since a swapped list's new leader carries a unanimous
+  scorer margin: 16 of swap-b's 22 swapped lists are then locked (swap kept), 13 other lists flip lock state, and 2
+  unswapped lists end differently from DreaMS-only (section 5.2).
+- Push bodies dry-built (no network): private, GPU T4, internet off, the fork's sources + the mounts above.
+- Smoke (`python scripts/make_hjrrf.py smoke --arm ARM`; `tests/test_make_hjrrf.py`): DreaMS-only arms: commit path
+  applied (exercise, 40 lists); rerun applied, 35 eligible, lock on 18, rank 1 changes free 35 / mlock 17 (the stub
+  sends the base leader last, so rank 1 moves on every list of 4 or more); no e160 export / session guard / DreaMS
+  error -> kept, file byte-identical. The glft variant passes the same smoke as 4.4.
+- Runtime: the swap-b and fix cells as in their pushed arms; our cell as in swap-dreams (DreaMS 1-3 min), plus about
+  8 min of GLACIER-ft for the glft variant.
+
+Commands (main pushes; GPU lease, slot wait, 300 s polling):
+
+    python scripts/make_hjrrf.py notebook --arm swapb-dreams          # rebuild + base check
+    python scripts/make_hjrrf.py smoke --arm swapb-dreams
+    python scripts/make_hjrrf.py push --arm swapb-dreams --wait --fetch --poll-s 300
+    python scripts/kaggle_submit.py --kernel casmi26-0527-swapb-dreams --version 1 --config swapb_dreams_w05_mlock50 \
+        --local-score 0.6460 --message "swap-b + DreaMS W0.5 mlock q0.5"
+    python scripts/make_hjrrf.py push --arm swapb-fix-dreams --wait --fetch --poll-s 300
+    python scripts/kaggle_submit.py --kernel casmi26-0527-swapb-fix-dreams --version 1 \
+        --config swapb_fix1234_dreams_w05_mlock50 --local-score n/a --message "swap-b + fix 1-4 + DreaMS W0.5 mlock q0.5"
+    # only if primary 4 wins the tiebreak (5.1):
+    python scripts/make_hjrrf.py push --arm swapb-fix-dreams-glft --wait --fetch --poll-s 300
+    python scripts/kaggle_submit.py --kernel casmi26-0527-swapb-fix-dreams-glft --version 1 \
+        --config swapb_fix1234_dreams_glft_w05_mlock50 --local-score n/a --message "swap-b + fix 1-4 + DreaMS + GLACIER-ft"
+
+(--local-score = bank v1 MRR@25 of the stack, 0.6460 vs the fork's 0.6028; the fix bundle cannot be replayed on the
+bank, hence n/a.)
+
 ## 5. Bank v1 verdict (12-07, `casmi26-0527-bank-v1`, 400 molecules, 347 eligible lists; npq n 100, np 15)
 
 Scores: `w2-hjbank-cpu` v1 (CPU, 15 min): 9,846 SMILES, dg0 / dg1 / fw0 / fw1 on all 400 lists, no error
@@ -282,3 +337,42 @@ runtime.swap_end_h on bank v1 = 4.949 h (bank_stage_times.json; plus about 1 min
 cell's 8.6 h guard; the dreams-glft cell needs about 12 min.
 
 Primary 4 (DreaMS + GLACIER-ft): pending W1's `glbank_gl_ft0` / `glbank_gl_ft` (see 5.1 when they land).
+
+### 5.2 The stack on bank v1: swap then DreaMS (W 0.5, mlock q 0.5)
+
+`python scripts/eval_stack_hj.py dist/kaggle/output/casmi26-0527-bank-v1_v1
+dist/kaggle/output/w2-hjbank-cpu_v1/hj_bank_scores.parquet --bank v1 --md OUT.md` (`tests/test_eval_stack_hj.py`).
+The swap is our static reimplementation (`eval_arbiter_bank.sanpier_arm`, caps scaled per 400 lists); it matches
+the bank kernel's own uncapped picks exactly (arm a 12 / 12, arm b 49 / 49, same order), and swap_ab reproduces
+eval_bank_all's swap_ab (+0.0124, +9 / -0). DreaMS runs on the post-swap lists, threshold included. W10's fix
+bundle changes the fork's earlier cells and cannot be replayed on the bank.
+
+| arm | vs fork (90% CI) | npq vs fork | rank 1 +/- |
+|---|---|---|---|
+| DreaMS alone (= swap-dreams without the swap) | +0.0419 [+0.0304, +0.0536] | +0.0474 [+0.0211, +0.0767] | +24 / -1 |
+| swap_a15 (casmi26-0527-swap) | +0.0025 [-0.0008, +0.0067] | +0.0120 | +2 / -0 |
+| swap_a15 + DreaMS (casmi26-0527-swap-dreams) | +0.0419 [+0.0305, +0.0539] | +0.0549 [+0.0270, +0.0863] | +24 / -1 |
+| swap_ab (a 15 + b 15) | +0.0124 [+0.0051, +0.0209] | +0.0230 | +9 / -0 |
+| swap_ab + DreaMS | +0.0430 [+0.0306, +0.0563] | +0.0577 [+0.0285, +0.0904] | +26 / -2 |
+| swap_b6 (casmi26-0527-swap-b) | +0.0094 [+0.0032, +0.0168] | +0.0233 | +7 / -0 |
+| **swap_b6 + DreaMS (casmi26-0527-swapb-dreams)** | **+0.0432 [+0.0309, +0.0563]** | +0.0583 [+0.0291, +0.0910] | +26 / -2 |
+
+Paired: swap_ab + DreaMS minus swap_ab +0.0306 [+0.0204, +0.0415] (npq +0.0347 [+0.0114, +0.0605]); swap_b6 +
+DreaMS minus swap_b6 +0.0338 [+0.0230, +0.0452] (npq +0.0349 [+0.0118, +0.0608]; v109_none +0.066, v109_both
+-0.0030, one lost rank 1). Against DreaMS alone the swap adds +0.0011 [-0.0062, +0.0088] (ab) / +0.0013 [-0.0054,
++0.0085] (b6); against the pushed swap-dreams, swapb-dreams is +0.0013 [-0.0042, +0.0071] (npq +0.0033 [-0.0100,
++0.0200]). Sub-additive: swap_b6 +0.0094 and DreaMS +0.0419 sum to +0.0513, the stack gives +0.0432.
+
+Overlap (same lists):
+
+| base | swapped lists | DreaMS alone also re-leads (same new leader) | locked after the swap | after DreaMS: swap kept / back to fork leader / other | rank-1 truths on the swapped lists: fork, swap, DreaMS alone, stack |
+|---|---|---|---|---|---|
+| swap_a15 | 12 | 6 (1) | 6 | 11 / 0 / 1 | 0, 2, 2, 2 |
+| swap_ab | 27 | 17 (6) | 21 | 26 / 0 / 1 | 0, 9, 8, 9 |
+| swap_b6 | 22 | 13 (5) | 16 | 21 / 0 / 1 | 0, 7, 6, 7 |
+
+Reading: on the bank, DreaMS and arm b fix largely the same lists: DreaMS alone already finds 6 of swap-b's 7 rank-1
+gains, so the stack adds about one rank-1 truth. DreaMS never undoes a swap (0 reverted); the swapped lists mostly
+lock because their new leader has a unanimous margin. The stack is safe (no list where the swap helped is lost) but
+on this bank it is not separable from swap-dreams; any difference on the board will come from the lists the bank
+does not resemble.

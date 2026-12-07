@@ -824,3 +824,19 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Built, never pushed: casmi26-0527-swap-iceft and casmi26-0527-ftpair.
   - Reusable: make_iceft.py bank-lists, an e160 replay that judges any ranks 2-25 reorder of e160 on CPU in seconds; patch_ice / repack_e160 to stack cell-36 edits; np_cands.parquet with same-formula candidates for forward models.
   - W8 flagged that make_glft.py names the bank kernel casmi26-0527-bank, not casmi26-0527-bank-v1; W1 asked to verify its glbank part reads the bank v1 lists.
+- 21:41 UTC W2 STACK ARMS BUILT for 12-09, smoke-tested, not pushed (docs/W2_HJ_RRF.md 4.5).
+  - The arms:
+    - casmi26-0527-swapb-dreams (42 cells);
+    - casmi26-0527-swapb-fix-dreams (44 cells; swap-b + fix 1234 + DreaMS);
+    - casmi26-0527-swapb-fix-dreams-glft (45 cells; only if primary 4 wins).
+    - Push: python scripts/make_hjrrf.py push --arm <arm> --wait --fetch --poll-s 300.
+  - The mlock quantile is computed on the final post-swap lists (bank: threshold 0.539 -> 0.631; 16 of 22 swapped lists lock).
+  - Bank stack estimate (scripts/eval_stack_hj.py), vs the fork:
+    - swap_b6 + DreaMS +0.0432 [+0.0309, +0.0563], +26 / -2, npq +0.058;
+    - DreaMS alone +0.0419;
+    - swap_b6 alone +0.0094.
+  - The gains do NOT add: DreaMS alone already flips rank 1 on 13 of swap_b6's 22 swapped lists, and never reverts a swap (21 kept, 0 reverted).
+    - Stack minus DreaMS alone: +0.0013 [-0.0054, +0.0085].
+    - swapb-dreams minus swap-dreams: +0.0013.
+    - So on the bank the stack is safe but indistinguishable from swap-dreams. The board reads on 12-08 (swap-b vs swap-dreams) decide the 12-09 stack.
+  - pytest 678 passed.
