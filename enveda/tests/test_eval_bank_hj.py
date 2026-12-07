@@ -18,7 +18,10 @@ def _bank(tmp_path: Path) -> eb.Bank:
     tkey = {"m1": key["m1_2"], "m2": key["m2_0"], "m3": key["m3_4"]}
     fork = {"v10": {m: {s: 5.0 - i for i, s in enumerate(L)} for m, L in lists.items()}}
     fork["v10"]["m2"] = {s: (10.0 if i == 0 else 1.0 - 0.1 * i) for i, s in enumerate(lists["m2"])}
-    return eb.Bank(d=tmp_path, bank="v1", truth_path=tmp_path, test_path=tmp_path, base_file="submission_pre_rrf.csv",
+    truth = tmp_path / "bank_truth.parquet"
+    pd.DataFrame({"molecule_id": ["m1", "m2", "m3"], "np_like": [True, False, False],
+                  "np_score": [1.0, -2.0, -1.0]}).to_parquet(truth, index=False)
+    return eb.Bank(d=tmp_path, bank="v1", truth_path=truth, test_path=tmp_path, base_file="submission_pre_rrf.csv",
                    lists=lists, raw={}, mids=sorted(lists), truth={}, tkey=tkey, key=key, form={}, scores=fork,
                    lm={"m1": 0.1, "m2": 0.2, "m3": 0.9}, lm_frozen={}, weak=set(), blind=set(), all_pos={},
                    e160={}, layers={}, top25={}, pool={})
@@ -53,6 +56,15 @@ def test_arms_on_a_synthetic_bank(tmp_path, monkeypatch):
     ml = a["hj_mlock50"]["all"]
     assert (ml["gained"], ml["lost"]) == (1, 0)
     assert a["hj_agree"]["all"]["gained"] == 1 and a["hj_agree"]["all"]["lost"] == 1
+    # NP stratum = m1 (np_like): the free arm gains there
+    assert a["hj_free"]["np"]["n"] == 1 and a["hj_free"]["np"]["gained"] == 1 and a["hj_free"]["np"]["delta"] > 0
+    assert rep["notes"]["np_strata"] == {"np": 1, "npq": 1}
+    d = rep["notes"]["decision"]
+    assert set(d) == set(eh.PRIMARIES)
+    # m1 +2/3, m2 -1/2, m3 0: delta +0.056 passes, the CI (3 molecules) does not
+    assert d["hj_free"]["pass_np"] and d["hj_free"]["pass_delta"] and not d["hj_free"]["pass_ci"]
+    assert not d["hj_free"]["board"]
+    assert "Decision rule" in eh.markdown(rep)
 
 
 def test_fork_margin_and_key_fallback():

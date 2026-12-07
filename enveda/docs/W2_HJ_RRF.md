@@ -17,8 +17,11 @@ kernels.
   DreaMS-GINE alone wins on both proxies: W 1 +0.046 / +0.016, W 0.5 +0.037 / +0.021 [+0.012, +0.029] (B3 NP stratum
   +0.012), and keeping rank 1 on the half of the lists with the largest base margin: +0.044 / +0.028.
 - Eligibility: eligible (section 2).
-- Bank v1 decides (coordinator: no GPU push before it). Pre-registered primaries for `scripts/eval_bank_hj.py`:
-  hj_free (the recipe), hj_dreams_w05, hj_dreams_mlock50.
+- Bank v1 decides (coordinator: no GPU push before it). Pre-registered primaries for `scripts/eval_bank_hj.py`
+  (accepted 12-07): hj_free (the recipe), hj_dreams_w05, hj_dreams_mlock50. Board rule, fixed before the bank
+  landed: delta >= +0.005 against the fork's final lists, paired 90% CI lower bound > 0, NP-stratum CI lower bound
+  >= -0.005 (bank v1 NP = np_like, only 15 molecules; npq = top quarter by NP_Score, reported only). Otherwise the
+  best secondary is reported, not boarded.
 
 ## 1. Step 1: labelled evidence
 

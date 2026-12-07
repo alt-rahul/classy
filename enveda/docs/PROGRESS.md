@@ -644,3 +644,8 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - 12-08 slot 3 is ready. fix1-only is built, not pushed.
   - Submit command: `python scripts/kaggle_submit.py --kernel casmi26-0527-swap-fix --version 1 --config swap_fix_1234 ...` (docs/W10_FIX.md).
   - The full stack was pushed on the freed slot and is QUEUED (slot 4).
+- 17:35 UTC DreaMS bank rule refined.
+  - Bank v1 has only 15 np_like molecules (9 in_np), so an NP clause on n = 15 passes trivially or fails on one molecule.
+  - The NP clause is now npq, the top quarter by NP_Score (about 100 molecules): 90% CI lower bound >= -0.005. np (n = 15) is reported as information. The OOF NP stratum stays as supporting evidence.
+  - Margin lock: an absolute threshold fitted on the bank will not transfer to the hidden test. W2 adds a runtime quantile mode (HJ_MLOCK_Q: lock rank 1 on lists at or above the run's own median fork margin). W12 builds its arms on it.
+  - W2's CPU bank chain is armed: on bank-v1 COMPLETE it pushes w2-hjbank-cpu, waits for main's fetch, then runs eval_bank_hj. The verdict lands about 30 min after the fetch.
