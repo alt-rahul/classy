@@ -165,3 +165,4 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - the strict dominance rule fires on 2.7% at precision 1.00 (just under the 3% line);
   - p_top >= 0.7 with leader p1 < 0.5 fires on 8.6% at precision 0.957 on known NPs, and passes.
   - It is held until the board probes estimate tau, the transfer from known NPs to real class 3.
+- #8 submitted 04:02 UTC (ref 59473578): casmi26-0527-va-insert v1, the 0.527 fork + VA insert at rank 2 in the weak group (n_seeds order, no threshold). Probe arm 1 of 3. control2 and rank3 are queued on Kaggle; va-joint (joint score, p >= 0.10) is waiting for a GPU slot.
