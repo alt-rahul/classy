@@ -107,6 +107,18 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
 - Container restart 7 Dec 08:11 UTC killed all processes (replay, P1 runs, fleet and refresh loops). Restarted per
   section 2 at 08:12: refresh loop, fleet loop, local slot (`local-01`, 2 cores, tasks_local, pure only). P1 agent
   asked to wrap up from its saved runs.
+- P1 register-aware triwalk (`research/round9/p1/`, Opus, ~3 CPU-h): KILLED, nothing shipped. The agent's REPORT.md
+  write was refused by the harness; not written on its behalf; summary here. Built `tw_p1.cpp` (on the old 1x triwalk;
+  VIRT build 48/48 byte-identical to production when no event fires): step 0 heavy re-schedule (8 x 1M) of lost
+  strictly shorter sets, step 4 frequent warm feasibility checks (`--chk`), steps 1-3 a live register-aware walk at
+  47 effective registers (`--live`). 18 step-0 runs on 12 independent 60-bit puzzles from 27 Nov programs: lost
+  shorter sets on 1 of 12 puzzles only (105 on 0638, all 1 shorter), heavy rescue 0 of 105; offline fit48 1 of 25
+  (a 261 on 0638, but the store is 249 today). Every lost set is 1 shorter, so rematerialisation (+1) cannot gain.
+  A/B on 0638 (600 CPU-s): prod 342 lost sets, chk 31 (95% of checks fail, it mostly blocks the walk), live 216 with
+  the closest misses (peak 49); none shorter. Positive control (6 puzzles, 13 CPU-min each): 0 gained vs the public's
+  later 6-13. Lead parked (random-like is out of our compute): dump the live walk's peak-49 sets and fit them offline
+  (stronger fitter or CP-SAT recombination as in suyongan's public notebook), only from today's frontier programs.
+  Data: scratchpad `p1/runs/`, `p1/fit/`.
 - Round 10 started (7 Dec 08:20 UTC): Fable agent "learn from public rewrites" (`research/round10/learn/`): diff
   the value sets of pure structured programs the public shortened since 28 Nov (git store snapshots), classify the
   rewrite mechanisms, design one targeted move, positive control on >= 10 pure puzzles from their 28 Nov programs vs
