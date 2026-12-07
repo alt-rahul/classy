@@ -257,13 +257,10 @@ def write() -> Path:
     return path
 
 
-def push(a: argparse.Namespace) -> int:
-    own = kc.owner(a.owner)
+def _body(own: str) -> tuple[dict, dict, list]:
     path = write()
     nb = json.loads(path.read_text(encoding="utf-8"))
     _, meta = mr.fork_notebook()
-    if kc.dataset_status(*BANK_DATASET.split("/")) != "READY":
-        kc.die(f"{BANK_DATASET} not READY")
     datasets = list(meta["datasetDataSources"]) + [BANK_DATASET]
     assert TITLE.lower().replace(" ", "-") == SLUG
     body = {"slug": f"{own}/{SLUG}", "newTitle": TITLE, "text": json.dumps(nb), "language": "python",
@@ -274,12 +271,24 @@ def push(a: argparse.Namespace) -> int:
             "categoryIds": [], "machineShape": meta.get("machineShape") or "NvidiaTeslaT4"}
     if meta.get("dockerImage"):
         body["dockerImage"] = meta["dockerImage"]
+    return body, meta, datasets
+
+
+def push(a: argparse.Namespace) -> int:
+    own = kc.owner(a.owner)
+    if kc.dataset_status(*BANK_DATASET.split("/")) != "READY":
+        kc.die(f"{BANK_DATASET} not READY")
+    body, meta, datasets = _body(own)
     kc.say(f"GPU kernels now: {mr.gpu_sessions(own)}")
     d = mr._save(body, a, own)
     ver = d.get("versionNumber")
     kc.say(f"pushed {d.get('ref')} version {ver} {d.get('url', '')} ({len(datasets)} datasets)")
     if not a.wait:
         return 0
+    return _wait_fetch(own, body, meta, ver, a)
+
+
+def _wait_fetch(own: str, body: dict, meta: dict, ver, a: argparse.Namespace) -> int:
     a.arm = "bank"
     st, ver = mr.wait_requeue(own, SLUG, body, a, ver, meta)
     kc.say(f"kernel {own}/{SLUG} v{ver}: {st}")
@@ -325,7 +334,7 @@ def fetch(own: str, tag: str) -> Path:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("cmd", choices=("notebook", "push", "status", "fetch"))
+    p.add_argument("cmd", choices=("notebook", "push", "wait", "status", "fetch"))
     p.add_argument("--owner", default=None)
     p.add_argument("--retry-gpu-s", type=float, default=8 * 3600.0)
     p.add_argument("--retry-every-s", type=float, default=300.0)
@@ -342,6 +351,11 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "push":
         return push(a)
     own = kc.owner(a.owner)
+    if a.cmd == "wait":     # resume watching the pushed kernel (e.g. after a container restart); never pushes
+        st, _ = kc.kernel_status(own, SLUG)
+        kc.say(f"{own}/{SLUG}: status {st or 'QUEUED'} - waiting")
+        body, meta, _ = _body(own)
+        return _wait_fetch(own, body, meta, "current", a)
     if a.cmd == "status":
         kc.say(f"{own}/{SLUG}: {kc.kernel_status(own, SLUG)}")
         return 0
