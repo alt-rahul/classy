@@ -325,6 +325,7 @@ def fetch(own: str, tag: str) -> Path:
             break
     lines = kc.log_text_lines(log_text or "")
     (dest / f"{SLUG}.log.txt").write_text("\n".join(lines) + "\n")
+    (dest / f"{SLUG}.log.json").write_text(log_text or "")     # raw: keeps each line's time (stage runtimes)
     kc.say(f"fetched {n} files and {len(lines)} log lines into {dest.relative_to(ROOT)}")
     for line in lines:
         if line.startswith(("[bank]", "[rrf]", "[w4]", "[strat]", "[e160")):
