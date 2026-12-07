@@ -45,6 +45,7 @@ log = get_logger("eval_fwdmodel")
 
 PACKS = {"NP-TIMS": "eval_np_tims", "NP-OTHER": "eval_np_other", "SYN-TIMS": "pc_syn_tims"}
 K_RRF = 10
+INST_SETS = ("NP-TIMS",)   # instrument-token variants are scored on the timsTOF queries only
 W_GRID = (0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0)
 
 
@@ -64,7 +65,7 @@ def score_table(model: F.FwdModel, sf: F.StructFeats, tab: pd.DataFrame,
         cols = {s: np.full(len(tab), np.nan, np.float32) for s in sigmas}
         for set_name, qs0 in qsets.items():
             sel = np.flatnonzero(tab["set"].to_numpy(object) == set_name)
-            if not len(sel):
+            if not len(sel) or (inst != "measured" and set_name not in INST_SETS):
                 continue
             qs = qs0 if inst == "measured" else qs0.with_instrument(inst)
             code = {m: i for i, m in enumerate(qs.molecule_id)}
@@ -369,7 +370,10 @@ def cmd_report(args: argparse.Namespace) -> None:
     out["iso"] = iso_report(iso, fwd_cols)
     ho = pd.read_csv(paths.SPLITS / "holdout_v2.csv", usecols=["mkey", "w_obs"])
     w_obs = ho.groupby("mkey")["w_obs"].first()
-    main_col = args.main or fwd_cols[0]
+    meas = [c for c in fwd_cols if c.startswith("fwd_measured_")] or fwd_cols
+    # main score column: best mean isomer AUC over the two sets (a 4-way choice of sigma)
+    main_col = args.main or max(meas, key=lambda c: np.mean(
+        [out["iso"][s][c]["auc"] for s in out["iso"]]))
     out["main_col"] = main_col
     out["r8"] = r8_report(r8, main_col, w_obs)
     out["listfuse"] = listfuse_report(r8, main_col)

@@ -632,6 +632,7 @@ def stage_e4(a: argparse.Namespace) -> int:
                                                           "enc_bern"])
     L = r8_leaders()
     fast = np.array(sorted(L["molecule_id"].unique()))
+    CR = pd.read_parquet(OUT / "calib_rows.parquet", columns=["molecule_id", "world", "window", "p"])
     # encoder scores of the leaders' top 5
     model = E.EncoderModel.load(ENC_PATH, "cpu")
     enc = np.load(OUT / "enc_c3h_tta.npz", allow_pickle=False)
@@ -643,6 +644,9 @@ def stage_e4(a: argparse.Namespace) -> int:
     for x in L.itertuples(index=False):
         i = erow[x.molecule_id]
         idx = [fpi[s] for s in x.top5_smiles]
+        if not idx:
+            lead_sc.append({k: np.zeros(0) for k in ("con", "fpcos")})
+            continue
         s = model.score(enc["z"][i], 1.0 / (1.0 + np.exp(-enc["logits"][i].astype(np.float64))), fp[idx], cfg)
         lead_sc.append({k: np.where(ok[idx], np.asarray(s[k], np.float64), np.nan) for k in ("con", "fpcos")})
     L["sc"] = lead_sc
@@ -669,22 +673,32 @@ def stage_e4(a: argparse.Namespace) -> int:
                 zz = np.where(np.isfinite(con) & np.isfinite(fpc), zz, -9.0)
                 agree[j] = int(np.argmax(zz)) == 0
             M["agree"] = agree
+            pc = CR[CR["window"] == wkey].set_index(["molecule_id", "world"])["p"]
+            M["p"] = [float(pc.get((x.molecule_id, x.world), 0.0)) for x in M.itertuples(index=False)]
             M["p1"] = [Lk[(x.molecule_id, x.world)].p1 for x in M.itertuples(index=False)]
             M["lead_ok"] = [Lk[(x.molecule_id, x.world)].lead_ok for x in M.itertuples(index=False)]
             res = []
             W = M["w"].sum()
+            gates = []
             for s2col in ("s2max", "s2run"):
                 fam = (M["s1"] >= 3) & (M["s1"] >= 2 * M[s2col]) & (M["n"] > 0)
                 for use_agree in (True, False):
-                    for t in (0.3, 0.5, 0.7, 1.01):
-                        f = (fam & (M["agree"] if use_agree else True) & (M["p1"] < t)).to_numpy()
-                        sw = float(M["w"][f].sum())
-                        prec = float(np.sum(M["w"][f] * M["y"][f]) / sw) if sw else float("nan")
-                        lost = float(np.sum(M["w"][f] * M["lead_ok"][f]) / sw) if sw else float("nan")
-                        res.append({"s2": s2col, "agree": use_agree, "lead_p1_lt": t, "fire": round(sw / W, 4),
-                                    "n_c3h": int((f & (M.world == "c3h")).sum()), "n_c2": int((f & (M.world == "c2")).sum()),
-                                    "precision": round(prec, 3), "leader_right_when_fired": round(lost, 3),
-                                    "net_per_fired": round(prec - lost, 3)})
+                    gates.append(({"gate": f"family({s2col})" + ("+agree" if use_agree else "")},
+                                  fam & (M["agree"] if use_agree else True)))
+            for tp in (0.5, 0.7, 0.8):
+                gates.append(({"gate": f"p_top>={tp}"}, M["p"] >= tp))
+                gates.append(({"gate": f"p_top>={tp}+family(s2max)+agree"},
+                              (M["p"] >= tp) & (M["s1"] >= 3) & (M["s1"] >= 2 * M["s2max"]) & M["agree"]))
+            for gd, gm in gates:
+                for t in (0.3, 0.5, 0.7, 1.01):
+                    f = (gm & (M["p1"] < t)).to_numpy()
+                    sw = float(M["w"][f].sum())
+                    prec = float(np.sum(M["w"][f] * M["y"][f]) / sw) if sw else float("nan")
+                    lost = float(np.sum(M["w"][f] * M["lead_ok"][f]) / sw) if sw else float("nan")
+                    res.append({**gd, "lead_p1_lt": t, "fire": round(sw / W, 4),
+                                "n_c3h": int((f & (M.world == "c3h")).sum()), "n_c2": int((f & (M.world == "c2")).sum()),
+                                "precision": round(prec, 3), "leader_right_when_fired": round(lost, 3),
+                                "net_per_fired": round(prec - lost, 3)})
             rep[wkey][f"c3h_share_{share3}"] = {"n_c3h": int((M.world == "c3h").sum()), "n_c2": int((M.world == "c2").sum()),
                                                 "rules": res}
             for r in res:
