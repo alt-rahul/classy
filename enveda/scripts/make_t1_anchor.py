@@ -1021,7 +1021,7 @@ def write(a: argparse.Namespace) -> tuple[Path, dict]:
     for bad in ("/home/", "/root/"):
         if bad in src:
             kc.die(f"appended cell would contain a local path ({bad})")
-    if "—" in src:
+    if "\u2014" in src:
         kc.die("appended cell contains an em-dash")
     compile(src, "t1_anchor_cell", "exec")
     OUT_DIR.mkdir(parents=True, exist_ok=True)

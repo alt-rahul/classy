@@ -483,17 +483,17 @@ def _sigmoid(x: np.ndarray) -> np.ndarray:
 
 
 def _emb_sum(E: np.ndarray, sf: StructFeats, rows: np.ndarray) -> np.ndarray:
+    """Sum of embedding rows weighted by log1p(count): sparse (n, fp_bits) @ E."""
+    from scipy import sparse  # noqa: PLC0415
+
     rows = np.asarray(rows, np.int64)
     lo, hi = sf.off[rows], sf.off[rows + 1]
     ln = hi - lo
     sel = _segments(lo, ln)
-    out = np.zeros((len(rows), E.shape[1]), np.float32)
-    if len(sel):
-        x = E[sf.idx[sel]] * sf.val[sel][:, None]
-        starts = np.concatenate([[0], np.cumsum(ln)[:-1]])
-        ne = ln > 0     # segments are contiguous; empty ones get no rows
-        out[ne] = np.add.reduceat(x, starts[ne], axis=0)
-    return out
+    off = np.concatenate([[0], np.cumsum(ln)]).astype(np.int64)
+    m = sparse.csr_matrix((sf.val[sel].astype(np.float32), sf.idx[sel].astype(np.int64), off),
+                          shape=(len(rows), E.shape[0]))
+    return np.asarray(m @ E, dtype=np.float32)
 
 
 def combine_heads(out: np.ndarray, prec: np.ndarray, spec: FwdSpec

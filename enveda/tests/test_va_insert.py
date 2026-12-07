@@ -159,19 +159,18 @@ class VAScorer:
     def from_files(cls, ckpt, conf, device="auto", n_jobs=1):
         return cls()
 
-    def encode(self, spec):
+    def encode(self, spec, deadline=None):
         return int(spec["molecule_id"].nunique())
 
     def prefetch(self, smiles):
         pass
 
-    def score(self, g, m):
+    def rank(self, g, m):
         if FAIL:
             raise RuntimeError("stub failure")
-        return -g["n_seeds"].to_numpy(float)          # reverse of the n_seeds order
-
-    def p_top(self, g, s):
-        return 0.9
+        s = -g["n_seeds"].to_numpy(float)              # reverse of the n_seeds order; ties by ik14 as VAScorer
+        o = np.lexsort((g["ik14"].astype(str).to_numpy(), -s))
+        return g.iloc[o].assign(va_score=s[o]).reset_index(drop=True), 0.9
 '''
 
 
@@ -195,8 +194,8 @@ def test_joint_score_reorders_window(tmp_path, monkeypatch):
     st = _run(work, inp, comp, monkeypatch, VA_T=0.0, VA_SCORE="joint")
     assert st["joint"]["status"] == "ok", st["joint"]
     assert st["ranked"] == {"joint": 1} and st["status"] == "applied"
-    # n_seeds order A(5), D, C, B; the stub prefers fewer seeds, ties keep the n_seeds order: D first
-    assert _lists(work)["m1"] == ["c1ccccc1", "CCCCCCO", "CC", "CCC"]
+    # the stub prefers fewer seeds, ties by ik14: B (CCCCO) first
+    assert _lists(work)["m1"] == ["c1ccccc1", "CCCCO", "CC", "CCC"]
     dec = json.loads((work / "va_insert_decisions.json").read_text())
     assert dec[0]["p"] == 0.9 and dec[0]["s1"] == 2
     assert (work / "va_joint_child_status.json").is_file()

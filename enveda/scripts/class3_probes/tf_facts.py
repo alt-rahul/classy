@@ -22,8 +22,9 @@ RDLogger.DisableLog('rdApp.*')
 # ---------------------------------------------------------------- candidate features
 SMARTS = {
  # O/N/S-glycoside-like: ring acetal carbon in a saturated O-heterocycle carrying >= 2 more ring C-O
- 'glyc': '[CX4;R]1([OX2,NX3,SX2;!R,$([OX2;R]);!$(*=*)])[OX2;R][CX4;R][CX4;R]([OX2,NX3])[CX4;R]([OX2,NX3])*~1',
- 'glyc5': '[CX4;R]1([OX2,NX3,SX2])[OX2;R][CX4;R][CX4;R]([OX2,NX3])[CX4;R]1[OX2,NX3]',
+ # sugar ring, any linkage (O-, N-, S-, C-glycoside): saturated oxane / oxolane with >= 2 ring C-O/N
+ 'glyc': '[CX4;R]1([#6,#7,#8,#16])[OX2;R][CX4;R][CX4;R]([OX2,NX3])[CX4;R]([OX2,NX3])[CX4;R]1',
+ 'glyc5': '[CX4;R]1([#7,#8,#16])[OX2;R][CX4;R][CX4;R]([OX2,NX3])[CX4;R]1[OX2,NX3]',
  'acetyl_O': '[CH3]C(=O)[OX2][#6]',
  'acetyl_N': '[CH3]C(=O)[NX3]',
  'methoxy': '[CH3][OX2][#6]',
@@ -191,7 +192,9 @@ RULES = {
  'galloyl->galloyl': ('galloyl', 0.10, lambda f: f['galloyl'] > 0),
  'C5H8->prenyl':   ('C5H8', 0.10, lambda f: f['prenyl'] > 0),
 }
-RULES_ACTIVE: tuple = ()   # filled at the bottom after evaluation
+# rules with truth precision >= 0.985 (n >= 30) on 3,250 C3h truths; thresholds in ACTIVE_THR
+RULES_ACTIVE: tuple = ('H2O->O', '2H2O->O2', 'hex->O5', 'dhex->O4')
+ACTIVE_THR = {'H2O->O': 0.05, '2H2O->O2': 0.05, 'hex->O5': 0.2, 'dhex->O4': 0.2}
 
 def contradictions(facts: dict, feats: dict | None, rules=None, thr: dict | None = None) -> list:
     """Names of the rules whose fact fires for the spectra and whose requirement the candidate fails."""
@@ -202,6 +205,8 @@ def contradictions(facts: dict, feats: dict | None, rules=None, thr: dict | None
         key, t, req = RULES[name]
         if thr and name in thr:
             t = thr[name]
+        elif rules is None:
+            t = ACTIVE_THR.get(name, t)
         if facts.get(key, 0.0) >= t and not req(feats):
             bad.append(name)
     return bad

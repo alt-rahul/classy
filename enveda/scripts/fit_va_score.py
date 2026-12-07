@@ -5,9 +5,13 @@ Stages (outputs in ``data/processed/va_score/``)::
 
     python scripts/fit_va_score.py encode  [--threads 3]   # E1 encoder (tta) on the C3h queries
     python scripts/fit_va_score.py windows                  # compact-tier windows + encoder scores
-    python scripts/fit_va_score.py fit                      # E2: cross-fitted joint score, C3h / C3e
+    python scripts/fit_va_score.py fit --oof-model joint    # E2: cross-fitted joint score, C3h / C3e
     python scripts/fit_va_score.py calib                    # p(top VA row correct) on C3h + C2-NP 60/40
     python scripts/fit_va_score.py e4                       # E4 rank-1 replacement under strong agreement
+    python scripts/fit_va_score.py export --window "[-4,8]" --model joint   # configs/va_score.yaml
+
+Results of 2026-12-07 (window -4..+8 ppm, cross-fitted by fold, 3,250 molecules):
+C3h top-1 0.212 (n_seeds, n_pairs, PubMed ordering) -> 0.280 (joint); C3e 0.335 -> 0.411.
 
 The C3h world (truth and every Tanimoto >= 0.75 neighbour masked, effective seed counts, the
 truth as a virtual row) and the simulated timsTOF query mass come from
@@ -575,7 +579,30 @@ def stage_calib(a: argparse.Namespace) -> int:
         rows.append(M.assign(window=wkey))
     (OUT / "calib_report.json").write_text(json.dumps(rep, indent=1) + "\n")
     pd.concat(rows, ignore_index=True).to_parquet(OUT / "calib_rows.parquet", index=False)
+    (OUT / "gain_report.json").write_text(json.dumps(
+        {wkey: insert_gains(M) for wkey, M in zip(sorted(O["window"].unique()), rows)}, indent=1) + "\n")
     return 0
+
+
+def insert_gains(M: pd.DataFrame) -> list[dict]:
+    """Expected public-board gain of insert rules with the calibrated p (E1's ``board_gain``
+    and scenarios: q 0.30, a3 0.02, r2 0.08, r3 0.04; transfer 1.0 / 0.5 / 0.0)."""
+    import make_va_insert as vi
+
+    A_ = M.assign(cell=np.where(M["world"] == "c3h", "C3h", "C2-NP"), top1=M["y"])
+    A_ = A_[A_["n"] > 0].reset_index(drop=True)
+    res = []
+    for mode, ts in (("rank2", (0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7)),
+                     ("rank3", (0.05, 0.1, 0.2, 0.3, 0.5)), ("replace", (0.5, 0.6, 0.7, 0.8, 0.9))):
+        for t in ts:
+            for t2 in ((None,) if mode != "replace" else (None, 0.2)):
+                r: dict = {"mode": mode, "t": t, "t2": t2}
+                for name, sc in vi.SCENARIOS.items():
+                    g = vi.board_gain(A_, A_["p"].to_numpy(), sc, mode, t, t2)
+                    r[name] = round(g["gain"], 4)
+                    r["share"], r["precision"] = round(g["share"], 4), round(g["precision"], 3)
+                res.append(r)
+    return res
 
 
 # ======================================================================================

@@ -837,3 +837,39 @@ identical to `val_preds_<cell>.parquet` ranks 1-25 (42,817 rows checked).
 
 Verdict: arm (b) killed on every base, arm (a) killed on R8 and R8 without fragments (see the X1 report).
 <!-- X1:listfuse:end -->
+
+<!-- T1:anchor:start -->
+## T1 test-anchored generation, offline mock (2026-12-07)
+
+`python scripts/make_t1_anchor.py mock --spectra all|val` (about 105 s each, under 1.5 GB RSS). Mock M1: the 250
+enveda-np-examples (valpack NP-TIMS), every molecule in turn the class-3 query; anchors oracle (true structure) or
+pipeline (R8 rank 1 in C1 / C2-NP / a 16:38:46 C1:C2:C3 mix, 10 draws; anchor = outside the weak group of its world).
+
+| file | bytes | sha256 (first 16) | notes |
+|---|---|---|---|
+| `data/processed/t1_anchor/mock_all.json` | 22,363 | `1717acd0aefc3d18` | 1,184 spectra: network, H1 / H3 / reach / window per anchor mode and ranking order, rank-1 rule grid, kill check |
+| `data/processed/t1_anchor/mock_val.json` | 22,307 | `db328718cc0e48c0` | same on the 599 valpack query spectra |
+| `data/processed/t1_anchor/mock_rows_{all,val}.parquet` | 74,497 / 55,225 | `1ba77530786f7a33` / `ff6ea0f7f693b0fa` | one row per (mode, query, candidate) with features and truth flag |
+
+Kernel `ograhulrajkumar/casmi26-0527-t1anchor` (private): fork + one cell, notebook `dist/kaggle/t1_anchor/`.
+<!-- T1:anchor:end -->
+
+<!-- E2:va_score:start -->
+## E2 joint VA score, calibration and E4 check (2026-12-07)
+
+Code: `src/casmi/va_score.py` (Kaggle scorer `VAScorer`, `va_score`), `scripts/fit_va_score.py` (stages encode,
+windows, fit, calib, e4, export), `tests/test_va_score.py`. Deployed weights: `configs/va_score.yaml` (2,716 bytes,
+sha256 `0ce2649597e6f7d7`; window -4..+8 ppm, feature set "joint", calibration of p(top) on the C3h 60 / C2-NP 40 mix).
+Published in Kaggle dataset `casmi-code` version 5 (private); the encoder checkpoint comes from `casmi-encoder-models` v1.
+
+| file (`data/processed/va_score/`) | bytes | sha256 (first 16) | notes |
+|---|---|---|---|
+| `enc_c3h_tta.npz` | 60,021,988 | `659a78946307b8b8` | E1 focal_con encodings (tta) of the 3,250 C3h molecules (valpack queries, encode_frame); 1,700 s on 3 threads |
+| `windows.parquet` | 40,910,747 | `cc0a132fe0b0ed78` | 937,642 rows: compact-tier rows within 10.5 ppm of E1's simulated query mass + one virtual truth row per molecule; full / C3h / C3e counts, encoder scores |
+| `molecules.parquet` | 291,339 | `c772632b4dd54e28` | molecules with fold, simulated error e_sim and q_sim |
+| `fit_report.json` | 11,016 | `6fa5d954b3307ba2` | cross-fitted top-1 / top-5 / MRR per feature set, window, cell; weights |
+| `oof_scores.parquet` | 366,478,645 | `627af5a04fc1cefa` | OOF joint scores per world (c3h, c3e, c2) and window |
+| `calib_report.json`, `calib_rows.parquet` | 6,011 / 540,988 | `09b1d4e5af209c40` / `a085476821620944` | reliability, precision by threshold, calibration model, per-molecule rows |
+| `gain_report.json` | 8,289 | `3a6e9f7382f47c16` | E1 `board_gain` of rank2 / rank3 / replace rules with the calibrated p |
+| `e4_report.json` | 35,030 | `5134115c6dccb269` | E4 rank-1 replacement gates on the fast-panel mix (R8 leader stand-in) |
+<!-- E2:va_score:end -->

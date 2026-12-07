@@ -153,3 +153,7 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
 - Silver tracks the best public notebook with a lag of one to two days, so holding the public frontier keeps us in silver. Gold needs about +0.025 by the end.
 - No public asset since 12-03 has board evidence of a gain on the 0.527 stack.
 - The best candidate is a public fine-tuned GLACIER (hukumjailer/casmi26-timstof-glacier-fold0; offline isomer rank-1 0.574 -> 0.606). It is planned as a third RRF arm; for a final, retrain the weights ourselves (3.6 h T4).
+- Hard-fact spectral filter (docs/TEST_FORENSICS_1207.md): KILLED by measurement.
+  - On VA windows, top-1 moves 0.2800 -> 0.2794 (C3h): one-edit window rows already share the truth's formula (92%) and sugar status (96%).
+  - As a list-head demotion guard, it fires on 0 of 347 wrong heads.
+  - Lesson: within a family window the remaining errors are counts and positions, so effort belongs in differential ranking (T3), not filters.

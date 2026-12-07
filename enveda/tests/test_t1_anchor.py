@@ -134,7 +134,7 @@ def test_no_evidence_no_query(tmp_path, monkeypatch):
 def test_cell_text():
     src = mta.cell_source(dict(mta.DEFAULT_CFG))
     compile(src, "t1_cell", "exec")
-    assert "/home/" not in src and "/root/" not in src and "—" not in src
+    assert "/home/" not in src and "/root/" not in src and "\u2014" not in src
     assert "T1_R1 = None" in src and "T1_POS = 2" in src
     assert src.count("T1_RULE_DELTA = [") == 1 and len(mta.rule_tables()[0]) == 107
 

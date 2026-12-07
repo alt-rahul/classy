@@ -688,15 +688,18 @@ try:
     rows = pd.read_parquet(os.path.join(rd, 'rows.parquet'))
     spec = pd.read_parquet(os.path.join(rd, 'spectra.parquet'))
     nj = max(1, min(4, os.cpu_count() or 1))
+    dl = t0 + float(os.environ.get('VA_JOINT_ENCODE_SHARE', '0.6')) * budget
+    dev = os.environ.get('VA_JOINT_DEVICE', 'auto')
     try:
-        sc = VAScorer.from_files(ckpt, conf, device=os.environ.get('VA_JOINT_DEVICE', 'auto'), n_jobs=nj)
-        st['encoded'] = sc.encode(spec)
-        st['device'] = 'cuda' if torch.cuda.is_available() and os.environ.get('VA_JOINT_DEVICE', 'auto') != 'cpu' else 'cpu'
+        sc = VAScorer.from_files(ckpt, conf, device=dev, n_jobs=nj)
+        st['encoded'] = sc.encode(spec, deadline=dl)
+        st['device'] = 'cuda' if dev != 'cpu' and torch.cuda.is_available() else 'cpu'
     except Exception as e:
         st['gpu_error'] = repr(e)[:300]
         sc = VAScorer.from_files(ckpt, conf, device='cpu', n_jobs=nj)
-        st['encoded'] = sc.encode(spec)
+        st['encoded'] = sc.encode(spec, deadline=dl)
         st['device'] = 'cpu (fallback)'
+    st['to_encode'] = int(spec['molecule_id'].nunique())
     st['encode_s'] = round(time.time() - t0, 1)
     sc.prefetch(rows['smiles'].astype(str).unique().tolist())
     st['fp_s'] = round(time.time() - t0, 1)
@@ -707,13 +710,10 @@ try:
         if time.time() - t0 > budget:
             st['stopped_at_budget'] = True
             break
-        g = g.sort_values('ri').reset_index(drop=True)
-        s = sc.score(g, m)
-        out.append(pd.DataFrame({'molecule_id': m, 'ri': g['ri'].to_numpy(), 'score': np.asarray(s, float)}))
-        try:
-            ptop[m] = float(sc.p_top(g, s))
-        except Exception:
-            pass
+        r, p = sc.rank(g.reset_index(drop=True), str(m))
+        out.append(pd.DataFrame({'molecule_id': m, 'pos': np.arange(len(r)), 'ri': r['ri'].to_numpy(np.int64),
+                                 'score': r['va_score'].to_numpy(float)}))
+        ptop[str(m)] = float(p)
     pd.concat(out, ignore_index=True).to_parquet(os.path.join(rd, 'scores.parquet'), index=False)
     with open(os.path.join(rd, 'ptop.json'), 'w') as fh:
         json.dump(ptop, fh)
@@ -766,6 +766,7 @@ def _va_joint(wins, comp, st, t_sess):
         for m, (M, w, _p) in wins.items():
             mm = w.mono_mass.to_numpy(np.float64)
             parts.append(pd.DataFrame({'molecule_id': m, 'ri': np.arange(len(w), dtype=np.int64),
+                                       'ik14': w.ik14.astype(str).to_numpy(),
                                        'smiles': w.smiles.astype(str).to_numpy(), 'n_seeds': w.n_seeds.to_numpy(),
                                        'n_pairs': w.n_pairs.to_numpy(), 'rule': w.rule.to_numpy(np.int64),
                                        'tb': w.tb.to_numpy(np.float64), 'ppm': (M - mm) / mm * 1e6}))
@@ -812,11 +813,10 @@ def _va_joint(wins, comp, st, t_sess):
             m = str(m)
             if m not in wins:
                 continue
-            g = g.sort_values('ri')
-            s = g.score.to_numpy(np.float64)
-            if len(s) != len(wins[m][1]) or not np.isfinite(s).any():
+            order = g.sort_values('pos').ri.to_numpy(np.int64)       # VAScorer.rank: best first, ties by ik14
+            n = len(wins[m][1])
+            if not len(order) or order.min() < 0 or order.max() >= n or len(set(order.tolist())) != len(order):
                 continue
-            order = np.argsort(-np.where(np.isfinite(s), s, -np.inf), kind='mergesort')   # ties keep the n_seeds order
             out[m] = (order, pt.get(m))
         js['scored'] = len(out)
         js['status'] = 'ok' if len(out) == len(wins) else f'partial {len(out)}/{len(wins)}'
