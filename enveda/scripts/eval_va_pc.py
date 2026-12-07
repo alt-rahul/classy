@@ -798,12 +798,85 @@ def stage_eval(a: argparse.Namespace) -> int:
 
 
 # ======================================================================================
+# vtcmp (local): the public VT rows (vt_pc, npar >= 2) as the cheap source, against ours
+# ======================================================================================
+
+def stage_vtcmp(a: argparse.Namespace) -> int:
+    """Overlap of the public VT PubChem rows (npar >= 2) with our VA-PC rows in the same
+    windows, and the unmasked reach of both on the PC queries (VT parents are not stored, so a
+    C3h mask cannot be applied to npar)."""
+    from rdkit import Chem, RDLogger
+
+    log = _log()
+    RDLogger.DisableLog("rdApp.*")
+    V = pd.read_parquet(OUT / "vt" / "vt_pc_rows.parquet")
+    C = pd.read_parquet(OUT / "vt" / "vt_window_counts.parquet")
+    ikp = OUT / "vt" / "vt_pc_rows_ik14.parquet"
+    if ikp.is_file():
+        V = V.merge(pd.read_parquet(ikp), on="vt_row", how="left")
+    else:
+        ks = []
+        for smi in V["smiles"].astype(str):
+            m = Chem.MolFromSmiles(smi)
+            try:
+                ks.append(Chem.MolToInchiKey(m)[:14] if m is not None else "")
+            except Exception:  # noqa: BLE001
+                ks.append("")
+        V["ik14"] = ks
+        V[["vt_row", "ik14"]].to_parquet(ikp, index=False)
+    Q = pd.read_parquet(OUT / "queries.parquet")
+    R = pd.read_parquet(OUT / "rows_pc.parquet")
+    from casmi import va_pc as vp
+
+    lo, hi = vp.window_bounds(Q["q_sim"].to_numpy(), *WIN)
+    vm = V.sort_values("mono_mass").reset_index(drop=True)
+    mass = vm["mono_mass"].to_numpy()
+    i0, i1 = np.searchsorted(mass, lo, "left"), np.searchsorted(mass, hi, "right")
+    vt_keys = {str(mid): set(vm["ik14"].iloc[x:y]) for mid, x, y in zip(Q["molecule_id"], i0, i1)}
+    vt_np = {str(mid): dict(zip(vm["ik14"].iloc[x:y], vm["npar"].iloc[x:y])) for mid, x, y in zip(Q["molecule_id"], i0, i1)}
+    full = R[R["n_seeds"] >= 2]
+    ours = {k: set(g["ik14"]) for k, g in full.groupby("molecule_id")}
+    ours_m = {k: set(g["ik14"]) for k, g in R[R["n_seeds_m"] >= 2].groupby("molecule_id")}
+    tk = {str(x.molecule_id): set(str(x.ik14_group).split(";")) | {str(x.ik14)} for x in Q.itertuples(index=False)}
+    rep: dict = {"vt_rows_npar2_in_windows": len(V), "vt_window_counts": {
+        k: {"median": float(C[k].median()), "mean": round(float(C[k].mean()), 1)} for k in ("n_all", "n_pc", "n_pc2")}}
+    for st in ("C3h", "PC-syn", "PC-train"):
+        mids = Q.loc[Q["set"] == st, "molecule_id"].astype(str).tolist()
+        a_ = np.array([len(ours.get(m, set())) for m in mids])
+        b_ = np.array([len(vt_keys.get(m, set())) for m in mids])
+        both = np.array([len(ours.get(m, set()) & vt_keys.get(m, set())) for m in mids])
+        r = {"ours_full_n2_median": float(np.median(a_)), "vt_pc_npar2_median": float(np.median(b_)),
+             "overlap_share_of_ours": round(float(both.sum() / max(a_.sum(), 1)), 3),
+             "overlap_share_of_vt": round(float(both.sum() / max(b_.sum(), 1)), 3)}
+        if st != "C3h":
+            r["truth_in_vt_npar2_unmasked"] = round(float(np.mean([bool(tk[m] & vt_keys.get(m, set())) for m in mids])), 4)
+            r["truth_in_ours_n2_unmasked"] = round(float(np.mean([bool(tk[m] & ours.get(m, set())) for m in mids])), 4)
+            r["truth_in_ours_n2_masked"] = round(float(np.mean([bool(tk[m] & ours_m.get(m, set())) for m in mids])), 4)
+            npl = Q.loc[(Q["set"] == st) & Q["np_like"].astype(bool), "molecule_id"].astype(str).tolist()
+            if st == "PC-syn":
+                r["np_like_truth_in_vt_npar2_unmasked"] = round(float(np.mean([bool(tk[m] & vt_keys.get(m, set())) for m in npl])), 4)
+                r["np_like_truth_in_ours_n2_masked"] = round(float(np.mean([bool(tk[m] & ours_m.get(m, set())) for m in npl])), 4)
+        # npar against our n_seeds on shared rows
+        sh = full[full["molecule_id"].isin(set(mids))]
+        npv = [vt_np.get(m, {}).get(k) for m, k in zip(sh["molecule_id"], sh["ik14"])]
+        ok = np.array([v is not None for v in npv])
+        if ok.any():
+            xs = sh["n_seeds"].to_numpy()[ok]
+            ys = np.array([v for v in npv if v is not None], np.float64)
+            r["spearman_nseeds_npar"] = round(float(pd.Series(xs).rank().corr(pd.Series(ys).rank())), 3)
+        rep[st] = r
+        log.info("vtcmp %s: %s", st, r)
+    (OUT / "vtcmp_report.json").write_text(json.dumps(rep, indent=1) + "\n")
+    return 0
+
+
+# ======================================================================================
 # main
 # ======================================================================================
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("stage", choices=("targets", "enum", "vt", "push", "fetch", "rows", "score", "eval"))
+    p.add_argument("stage", choices=("targets", "enum", "vt", "push", "fetch", "rows", "score", "eval", "vtcmp"))
     p.add_argument("--inputs", default=str(paths.PROCESSED / "va_inputs"))
     p.add_argument("--pubchem-dir", default=str(paths.PROCESSED / "db" / "pubchem"))
     p.add_argument("--targets", default=str(OUT / "targets.parquet"))
