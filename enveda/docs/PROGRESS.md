@@ -340,3 +340,21 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
     - The T1 merge at rank 2 is off (c = 0.003 > 0.001).
     - Weak rank 3 waits for S10: if j > 0, the joint order shows hits and weak rank 3 with E5 comes back as an option.
   - Pending: S10 (joint), S11 (W4-a).
+- 13:05 UTC Fable re-pricing (docs/FABLE_LEVERS_1207C.md section 10).
+  - Odds: gold is now a long shot (about 0.10 to reach 0.541 public by 12-10; 0.03-0.05 to hold it at the end). The realistic target is silver with a margin (0.529-0.532).
+  - Re-priced levers:
+    - NLC is the best-evidenced arm: +0.002 to +0.003, already net of the weak rank-2 answers.
+    - VA-NW +0.003 (0 to +0.010). Non-weak rank-2 occupancy is raised to 0.25. Rank 2 at p >= 0.5 stays for the probe; for a final, rank 2 only if h_nw >= 2, rank 3 at p >= 0.25 if h_nw = 1, off if 0.
+    - E4-NW only if h_nw >= 2.
+  - Weak rank 3: only if S10 >= 0.529; weak VA is off in every form if S10 <= 0.528.
+  - 12-08 slots in order:
+    1. NLC v1;
+    2. VA-NW ARM (v4-noweak);
+    3. VA-NW CONTROL;
+    4. fork + NLC + VA-NW stack;
+    5. W4-a + NLC if S11 >= 0.529, else weak rank 3 + NLC if S10 >= 0.529, else a verbatim repeat of #7 (rerun noise).
+  - Finals:
+    - A = fork + NLC if it scores >= 0.527, else the plain fork.
+    - B = A + VA-NW at the selected placement, plus gated extras.
+  - New lever (the weak tail holds answers): a rank-1-locked, same-formula reorder of weak ranks 2-25 by the fork's six scorers. The RRF agent is building it; it goes to the board on 12-09 if NLC >= 0.529.
+  - Correction to the doc: VA-PC was already killed offline, so it is dropped from the 12-09 list.
