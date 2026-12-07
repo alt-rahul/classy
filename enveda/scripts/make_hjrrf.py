@@ -95,9 +95,9 @@ def cell_source(cfg: dict) -> str:
 
 
 def _lint(src: str) -> None:
-    for bad in ("/home/", "/root/", "—", "requests", "urllib", "socket", "subprocess", "os.system", "Popen",
-                "exec(", "eval("):
+    for bad in ("/home/", "/root/", "\u2014", "requests", "urllib", "socket", "subprocess", "os.system", "Popen"):
         assert bad not in src, f"cell contains {bad!r}"
+    assert not re.search(r"(?<![.\w])(exec|eval)\(", src), "cell calls exec/eval"
     compile(src, "w2_hj_cell", "exec")
 
 

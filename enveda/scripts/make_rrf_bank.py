@@ -1,6 +1,6 @@
 """W4 bank kernel: the patched 0.527 fork run on a labelled bank instead of the test.
 
-``--bank np`` (default; kernel casmi26-0527-bank-np, dataset casmi-bank-np-v1 from ``scripts/build_bank.py np``): the
+``--bank np`` (kernel casmi26-0527-bank-np, a second run for NP-specific gates only, dataset casmi-bank-np-v1 from ``scripts/build_bank.py np``): the
 250 enveda-np-examples (589 spectra in the test format) with their structures' spectra removed from train.parquet in
 the kernel (the 265 InChIKey14 of bank_exclude_ik14.txt: 57,273 rows of every library), so every train-built library
 misses them (class-2 simulation on Enveda timsTOF NPs). NPX (cell 22) and NPF (cell 23) still read the example
@@ -9,7 +9,7 @@ answer only if it is a natural-product table entry. External libraries are not f
 truth: ext_gnps_full 76, ext_knowledge_ext_ref 30; the latter are linked to train SIDs in the frozen pipeline's
 external reference cache, so scripts/eval_arbiter_bank.py drops them by default).
 
-``--bank v1`` (kernel casmi26-0527-bank, dataset casmi-bank-v1):
+``--bank v1`` (kernel casmi26-0527-bank-v1, dataset casmi-bank-v1; run FIRST, the honest judge):
 
 The bank (400 out-of-train timsTOF molecules, 1,294 spectra, test schema; 392 are drug-like Enveda-180 Zenodo
 structures, so bank numbers are an UPPER BOUND on the fork scorers' strength for NPs) answers what the board
@@ -74,11 +74,12 @@ import kaggle_common as kc  # noqa: E402
 import make_rrf as mr  # noqa: E402
 
 ROOT = kc.ENV_ROOT
-BANKS = {   # --bank: np (default; the 250 enveda-np-examples, their spectra out of train) or v1 (400 drug-like)
+BANKS = {   # --bank: v1 (default: the honest judge, 400 molecules out of train and out of every fork library) or np
+            # (the 250 enveda-np-examples, spectra removed in the kernel; scorers trained on them: NP-specific gates only)
     "np": {"slug": "casmi26-0527-bank-np", "title": "CASMI26 0527 bank np", "dataset": "ograhulrajkumar/casmi-bank-np-v1"},
-    "v1": {"slug": "casmi26-0527-bank", "title": "CASMI26 0527 bank", "dataset": "ograhulrajkumar/casmi-bank-v1"},
+    "v1": {"slug": "casmi26-0527-bank-v1", "title": "CASMI26 0527 bank v1", "dataset": "ograhulrajkumar/casmi-bank-v1"},
 }
-BANK = "np"
+BANK = "v1"
 SLUG, TITLE, BANK_DATASET = (BANKS[BANK][k] for k in ("slug", "title", "dataset"))
 
 
@@ -708,7 +709,7 @@ def fetch(own: str, tag: str) -> Path:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("cmd", choices=("notebook", "push", "wait", "status", "fetch"))
-    p.add_argument("--bank", choices=tuple(BANKS), default="np")
+    p.add_argument("--bank", choices=tuple(BANKS), default="v1")
     p.add_argument("--owner", default=None)
     p.add_argument("--retry-gpu-s", type=float, default=8 * 3600.0)
     p.add_argument("--retry-every-s", type=float, default=300.0)

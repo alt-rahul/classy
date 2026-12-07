@@ -68,7 +68,7 @@ ARMS = {
     "all": {"slug": "casmi26-0527-rrf-all", "title": "CASMI26 0527 RRF all", "cfg": {"RRF_MODE": "all", "RRF_W": 1.0}},
 }
 GPU_SLUG_PREFIXES = ("casmi26-0527-va", "casmi26-0527-rrf", "casmi26-0527-bank", FORK_SLUG)
-OWN_SLUGS = {x["slug"] for x in ARMS.values()} | {"casmi26-0527-bank", "casmi26-0527-bank-np"}   # kernels this agent creates (requeue only these)
+OWN_SLUGS = {x["slug"] for x in ARMS.values()} | {"casmi26-0527-bank", "casmi26-0527-bank-v1", "casmi26-0527-bank-np"}   # kernels this agent creates (requeue only these)
 
 # --- cell 36 patch ------------------------------------------------------------------------------------------
 

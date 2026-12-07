@@ -281,6 +281,7 @@ def load_bank(d: Path, bank: str = "auto", truth: Path | None = None, test: Path
         B.ext[name] = load_ext(p, keyfn, n_jobs)
     B.info["notes"] = notes
     B.info["dumps"] = dump_summary(d)
+    B.info["stages"] = stage_times(d)
     return B
 
 
@@ -305,6 +306,30 @@ def load_ext(path: Path, keyfn=None, n_jobs: int = 4) -> dict[str, dict[str, flo
         k = k[:14]
         dm = out.setdefault(m, {})
         dm[k] = max(dm.get(k, -math.inf), x)
+    return out
+
+
+def stage_times(d: Path) -> list[list]:
+    """The fork's stage lines in the fetched log text ('<mark> 11.4 min  Engine 2 ... 627 s'): [stage, end minute,
+    seconds], plus the 'elapsed_s' / 'seconds' of our tagged cell lines ([e160...], [nlc], [rrf], ...)."""
+    import re
+    out = []
+    pat = re.compile(r"^\s*\S\s+([0-9.]+) min\s+(.+?)\s+([0-9.]+) s\s*$")
+    tag = re.compile(r"^\[([a-z0-9_]+)\][^{]*(\{.*\})\s*$")
+    for p in sorted(d.glob("*.log.txt")):
+        for line in p.read_text(errors="replace").splitlines():
+            m = pat.match(line)
+            if m:
+                out.append([m.group(2).strip(), float(m.group(1)), float(m.group(3))])
+                continue
+            m = tag.match(line)
+            if m:
+                try:
+                    j = json.loads(m.group(2))
+                except ValueError:
+                    continue
+                if isinstance(j, dict) and ("elapsed_s" in j or "seconds" in j):
+                    out.append([f"[{m.group(1)}]", None, float(j.get("elapsed_s", j.get("seconds")) or 0.0)])
     return out
 
 
@@ -877,7 +902,8 @@ def evaluate(B: Bank, arms: dict[str, Arm], n_boot: int = 5000, log=print) -> di
            "base_file": B.base_file, "n": len(B.mids), "n_lists": len(B.lists),
            "groups": dict(collections.Counter(B.group(m) for m in B.mids)),
            "ice_blind": sum(m in B.blind for m in B.mids), "e160_status": B.e160.get("status"),
-           "caveat": CAVEATS.get(B.bank, CAVEATS["v1"]), "swap_impl": swap_cell()[1], "notes": B.info.get("notes", []), "dumps": B.info.get("dumps", {})}
+           "caveat": CAVEATS.get(B.bank, CAVEATS["v1"]), "swap_impl": swap_cell()[1], "notes": B.info.get("notes", []),
+           "dumps": B.info.get("dumps", {}), "stages": B.info.get("stages", [])}
     rep["recall"] = recall(B)
     rep["arms"] = {}
     for name, arm in arms.items():
@@ -983,6 +1009,10 @@ def render_md(rep: dict) -> str:
         out.append("")
         for n, v in sw.items():
             out.append(f"- {n}: {json.dumps(v, default=str)}")
+    if rep.get("stages"):
+        out.append("")
+        out.append("Stage times (end minute / seconds): " + "; ".join(
+            f"{a} {'' if b is None else f'{b:g} min / '}{c:g} s" for a, b, c in rep["stages"]))
     out.append("")
     out.append(f"Caveat: {rep['caveat']}")
     return "\n".join(out) + "\n"
