@@ -25,3 +25,5 @@
 {"w": 24, "sel": "rand", "ws": 100, "tw": 20.0, "nW": 21, "nX": 101, "nF": 125, "cur": 226, "ecpu": 20.02, "blocks": [], "scpu": 0.0, "t": 280.4, "len": 226}
 {"w": 25, "sel": "rand", "ws": 100, "tw": 5.0, "nW": 21, "nX": 100, "nF": 126, "cur": 226, "ecpu": 5.01, "blocks": [["V", 100]], "res": "acc 226 -> 226", "scpu": 0.01, "t": 285.4, "len": 226}
 {"w": 26, "sel": "clus", "ws": 100, "tw": 5.0, "nW": 27, "nX": 109, "nF": 117, "cur": 226, "ecpu": 5.02, "blocks": [], "scpu": 0.0, "t": 290.4, "len": 226}
+{"w": 27, "sel": "clus", "ws": 70, "tw": 10.0, "nW": 22, "nX": 75, "nF": 151, "cur": 226, "ecpu": 8.56, "blocks": [], "scpu": 0.0, "t": 299.0, "len": 226}
+{"summary": {"pid": "scored_0932", "tag": "ab_dec_s1_0932", "start": 226, "final": 226, "gain": 0, "windows": 28, "drifts": 3, "cpu": 299.0, "args": {"pid": "scored_0932", "inp": "/home/user/classy/elf/research/round12/bigctl/in/scored_0932.txt", "store": false, "budget": 300.0, "seed": 1, "wsize": "40,70,100", "select": "rand,clus", "tw": "5,10,20", "drift": 1, "eargs": "--rb 0.3", "tag": "ab_dec_s1_0932", "schedreps": 3}}}

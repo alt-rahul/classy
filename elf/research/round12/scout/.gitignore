@@ -1,0 +1,16 @@
+# downloads (untrusted), binaries, run dumps, large files
+dl/
+bin/
+runs/
+logs/
+*.o
+*.so
+*.bin
+*.pkl
+*.zip
+*.gz
+*.xz
+*.csv
+*.log
+*.out
+*.err
