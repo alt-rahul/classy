@@ -416,19 +416,19 @@ def stage_fit(a: argparse.Namespace) -> int:
                     "n_seeds_tb": rank_metrics(D, baseline_score(D, True), mols),
                     "n_seeds_no_tb": rank_metrics(D, baseline_score(D, False), mols)}
         fits: dict = {}
+        fos = {w: Ds[w]["molecule_id"].map(fold).to_numpy() for w in WORLDS}
         for name, cols in SETS.items():
             Dh = Ds["c3h"]
             X = Dh[list(cols)].to_numpy(np.float64)
-            fo = np.array([fold[x] for x in Dh["molecule_id"]])
+            fo = fos["c3h"]
             oof = {w: np.zeros(len(Ds[w])) for w in WORLDS}
             ws = []
             for f in sorted(set(fold.values())):
                 wv = fit_clogit(X[fo != f], Dh["is_truth"].to_numpy()[fo != f], Dh["molecule_id"].to_numpy()[fo != f])
                 ws.append(wv)
                 for w in WORLDS:
-                    Dw = Ds[w]
-                    sel = np.array([fold[x] == f for x in Dw["molecule_id"]])
-                    oof[w][sel] = Dw.loc[sel, list(cols)].to_numpy(np.float64) @ wv
+                    sel = fos[w] == f
+                    oof[w][sel] = Ds[w].loc[sel, list(cols)].to_numpy(np.float64) @ wv
             wall = fit_clogit(X, Dh["is_truth"].to_numpy(), Dh["molecule_id"].to_numpy())
             fits[name] = {"cols": list(cols), "w": [round(float(v), 4) for v in wall],
                           "w_fold_sd": [round(float(v), 4) for v in np.std(ws, axis=0)]}
