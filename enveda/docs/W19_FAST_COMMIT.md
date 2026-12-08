@@ -1,0 +1,114 @@
+# W19 fast commit: src0 board notebooks that commit in minutes
+
+2026-12-08, W19. Builder `scripts/make_fast.py`, tests `tests/test_make_fast.py`. Notebooks in `dist/kaggle/fast/`.
+
+Problem: 0.70 GPU h were left until the 12-12 00:00 UTC reset, and a smoke commit of the 0.527 lineage costs about
+45 GPU min. `COMMIT_MODE = 'fast'` ended in ERROR (PROGRESS 12-07 03:00), so no version could be committed cheaply.
+The hidden scoring rerun does not use quota.
+
+## 1. How the mode switch works (static analysis)
+
+All layers were decoded with `make_src0.layers` (cells, packed V66AG bodies, the frozen inner notebook FROZEN_B64,
+MODULES, nested literals). Nothing third-party was executed.
+
+- Cell 1 (config, plain): `COMMIT_MODE = 'smoke'`.
+- Cell 2 (packed): `IS_RERUN = bool(os.getenv('KAGGLE_IS_COMPETITION_RERUN')) or TEST_SIGNATURE != '654e030e...'`
+  (md5 of the sorted test spectrum ids), `RUN_PIPELINE = IS_RERUN or COMMIT_MODE != 'fast'`, `SHOW = not IS_RERUN`.
+- Cell 7 (packed) `run_public_pipeline()`: with RUN_PIPELINE false it only prints a note and returns False.
+- Cell 9 (packed "Upstream V66AG code cell 8"): `BUNDLE = materialise_sources()` (Stage 0: writes and sha256-checks
+  MODULES and the frozen notebook against `FROZEN_SHA256`, finds the neural bundle, installs the official RDKit wheel),
+  `_swap_to_ours`, `PIPELINE_DONE = run_public_pipeline()`, then
+  `if not PIPELINE_DONE and not IS_RERUN and COMMIT_MODE == 'fast': copy sample; raise SystemExit(...)`.
+  IPython catches SystemExit as a cell error, so the run ends in ERROR. Confirmed in a real kernel (section 3).
+- COMMIT_MODE is named on 7 upstream code lines over all layers: the assignment, RUN_PIPELINE, and the guards
+  `not ... IS_RERUN and ... COMMIT_MODE == 'fast'` in cells 9, 14, 15, 16 and 19. Every read is short-circuited by
+  IS_RERUN, so in the scoring rerun its value has no effect.
+- The frozen inner notebook (cell 6, FROZEN_B64) has its own `IS_RERUN` (frozen cell 30) and never reads
+  COMMIT_MODE. It runs in a subprocess (`runner.py`) only through `run_public_pipeline`, so it does not matter here.
+
+## 2. The patch (two edits)
+
+1. Cell 1: `COMMIT_MODE = 'fast'` (the comment says it was 'smoke').
+2. A new code cell `w19-fast-gate` right before cell 9. Its module body is one statement, `if not RUN_PIPELINE:`,
+   with no else. In a fast commit (IS_RERUN false) it:
+   - asserts `not IS_RERUN and COMMIT_MODE == 'fast'`;
+   - runs `BUNDLE = materialise_sources()`, the pipeline-free part of cell 9's commit work, so the pins of the src0
+     frozen notebook and modules, the bundle and the RDKit wheel are checked on Kaggle;
+   - writes `submission.csv`: the sample's 400 ids in order, 25 distinct dummy guesses each (methane to pentacosane;
+     the sample's own `CCO` x 25 would fail our duplicate-key check), re-reads and checks it;
+   - appends an IPython **cleanup** input transformer that turns every later cell into a comment. Cleanup
+     transformers run before magic and escape handling, so later cell magics and `!` lines are skipped as cleanly
+     as plain code. Nothing after the gate executes (cell 9 included), and the run ends COMPLETE.
+   - Without IPython it prints a note and does nothing; cell 9 then behaves as upstream.
+
+Rerun and smoke commit: RUN_PIPELINE is true, the gate does nothing, no transformer is registered, every later cell
+runs exactly as in the parent, magics work and errors raise as before. Cells 0 to 8 run in a fast commit as before:
+they need no CUDA (cell 2 calls nvidia-smi inside try/except; cells 3 to 5 draw figures; 6 to 8 only define).
+
+## 3. Local evidence
+
+- `python scripts/make_fast.py smoke --arm all`: OK for the three arms (rerun report below, src0 scan 0 uses on
+  207/208 layers, `make_src0.static_checks`, the gate run with stubs in fast and rerun mode).
+- `python scripts/make_src0.py check dist/kaggle/fast/<slug>.ipynb`: CHECK OK for all three.
+- The gate in a real IPython kernel (IPython 9.19, ipykernel 7.4, nbclient 0.11, in a scratch venv; test
+  `test_gate_in_real_ipython_kernel`, skipped where ipykernel is absent):
+  - fast commit with `%%capture` + raise, a `!` line + raise and `raise SystemExit` after the gate: COMPLETE,
+    submission.csv written, no later cell produced output;
+  - rerun with `%%capture cap` and `!echo` after the gate: COMPLETE, both magics work;
+  - rerun with `raise SystemExit` after the gate: ERROR (upstream's cell 9 behaviour in a fast commit).
+- `pytest -q`: see section 8.
+
+### Rerun path = smoke-validated parents (`make_fast.rerun_report`, test `test_real_arm_rerun_path_equals_validated_parents`)
+
+Every cell of each new notebook, compared by id, source and type:
+
+| arm | cells | = swap-fix v1 | intended differences |
+|---|---|---|---|
+| swap-fix-b-src0 | 44 | 38 (33 of them also = swap-b v1; the other 5 are W10's 3 changed and 2 new fix cells) | gate; COMMIT_MODE line; src0 cells c802e720, 3d46a71b, 035e4aed (= W18 swap-fix-src0); `c2-swap` = swap-b v1's cell |
+| swap-fix-nlc-src0 | 45 | 39 | gate; COMMIT_MODE line; 3 src0 cells; `nlc-rerank` = nlc-swap v1's cell |
+| swap-fix-src0-fast | 44 | 39 | gate; COMMIT_MODE line; 3 src0 cells |
+
+Also asserted: the cell order equals swap-fix v1 (gate and NLC aside); the gate sits right before the parent's cell 9
+(`c3e82948`); NLC sits right before the swap cell (STRAT -> NLC -> swap -> W10 dedup -> proof, the NLC -> swap order
+of nlc-swap v1 and bank-np v1); the COMMIT_MODE lines over all layers are exactly the 7 upstream ones plus the gate's
+assert; the cells a fast commit runs (0 to 9) are byte-identical in the three notebooks. Tampering with any other
+cell, or adding a COMMIT_MODE reader, fails the report.
+
+## 4. Kaggle evidence
+
+CPU check first (no GPU quota): `python scripts/make_fast.py cpu-push --arm all` saved each exact notebook under its
+own non-casmi slug, no accelerator, the fork's pinned Docker image (`...424d953a4f327b71cacf`), same 23 datasets and
+the scorer-v80 kernel source; pushed 09:42-09:43 UTC.
+
+| CPU copy | notebook | status | last log line | submission.csv (`scripts/validate_submission.py`, separate command) |
+|---|---|---|---|---|
+| w19-fast-cpu-b v1 | swap-fix-b-src0 | COMPLETE | 43 s | OK rows 400, 25 guesses x 400, unparsable 0 |
+| w19-fast-cpu-nlc v1 | swap-fix-nlc-src0 | COMPLETE | 43 s | OK rows 400, 25 guesses x 400, unparsable 0 |
+| w19-fast-cpu-plain v1 | swap-fix-src0-fast | COMPLETE | 45 s | OK rows 400, 25 guesses x 400, unparsable 0 |
+
+Each log shows Stage 0 as in the parent's smoke log (`8 modules and the pinned pipeline source ready (0.37 MB)`,
+`BUNDLE FALLBACK candidates 1` as in swap-fix v1 and bank-np v1, `Official-metric RDKit: 2026.03.3`), then
+`[w19] fast commit: Stage 0 ok (pipeline source sha256 cb9e98a1d1bbee95, 8 modules, bundle
+casmi_spectrum_model_v1); submission.csv placeholder 400 rows x 25 guesses, sha256 dcbae0ebd972ad2a; every later
+cell is skipped`, then nbconvert's own output conversion. So the src0 frozen pin `cb9e98a1` and the module pins
+verified on Kaggle, no cell needed CUDA before the gate, nothing after the gate ran, and Kaggle ran no further code in
+the kernel. Outputs: `dist/kaggle/output/w19-fast-cpu-{b,nlc,plain}_v1/` (submission.csv, log with times, output file
+list: bootstrap.log, p2s_code/*, frag_rescore.py, submission.csv).
+
+GPU fast commits: SEE BELOW.
+
+## 5. Residual risk
+
+FILLED IN BELOW.
+
+## 6. Kernels
+
+FILLED IN BELOW.
+
+## 7. Submit commands (main only)
+
+FILLED IN BELOW.
+
+## 8. Tests
+
+FILLED IN BELOW.
