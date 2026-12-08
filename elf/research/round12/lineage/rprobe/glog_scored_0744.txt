@@ -1,0 +1,15 @@
+LAND cyc 0 cost 263 ex 1 J 0.738 Jprev 0.000 Jall 0.000 E maxEx 5 t 0.2 REGFAIL
+LAND cyc 0 cost 264 ex 2 J 0.771 Jprev 0.000 Jall 0.000 Q maxEx 5 t 17.1
+LAND cyc 1 cost 264 ex 2 J 0.765 Jprev 0.000 Jall 0.000 Q maxEx 5 t 33.4
+LAND cyc 2 cost 263 ex 1 J 0.721 Jprev 0.000 Jall 0.000 E maxEx 5 t 48.7 REGFAIL
+LAND cyc 2 cost 262 ex 0 J 0.782 Jprev 0.000 Jall 0.000 Q maxEx 5 t 50.1
+LAND cyc 3 cost 262 ex 0 J 0.747 Jprev 0.000 Jall 0.000 E maxEx 5 t 51.2 REGFAIL
+LAND cyc 3 cost 263 ex 1 J 0.744 Jprev 0.000 Jall 0.000 E maxEx 5 t 52.4 REGFAIL
+LAND cyc 3 cost 263 ex 1 J 0.750 Jprev 0.000 Jall 0.000 E maxEx 5 t 53.0 REGFAIL
+LAND cyc 3 cost 263 ex 1 J 0.750 Jprev 0.000 Jall 0.000 E maxEx 5 t 55.6 REGFAIL
+LAND cyc 3 cost 263 ex 1 J 0.750 Jprev 0.000 Jall 0.000 E maxEx 5 t 57.2 REGFAIL
+LAND cyc 3 cost 263 ex 1 J 0.750 Jprev 0.000 Jall 0.000 E maxEx 5 t 57.6 REGFAIL
+LAND cyc 3 cost 263 ex 1 J 0.744 Jprev 0.000 Jall 0.000 E maxEx 5 t 58.3 REGFAIL
+LAND cyc 3 cost 262 ex 0 J 0.747 Jprev 0.000 Jall 0.000 E maxEx 5 t 58.7 REGFAIL
+LAND cyc 3 cost 263 ex 1 J 0.750 Jprev 0.000 Jall 0.000 E maxEx 5 t 59.1 REGFAIL
+scored_0744 prog 262 set 262 tri 265 cand 1751 crit0 177 | prop/s 24963 U/s 24949 swap/s 1550 up/s 19 clos/s 155108(155108) rebuilds 23 sched 19 fail 18 rb 110384/1014/1014/45 rbT 39.6 deep 6105/310/310 deepT 14.5 f 10536,6251,4196,1981,1475 back 7 schedT 0.93 -> scored_0744 262 -> 262 dumps 0 dumps1 0 lands 3 lins 0 acc 95263 cpu 60.01

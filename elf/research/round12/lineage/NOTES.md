@@ -73,3 +73,24 @@ frontier program, at equal CPU with generation charged to the lineage arm?
   both 0758 97 -> 96). L runs from +1 lineages: 6 of 36 regained the store length, 0 went below it; from best-length
   lineages: 1 of 13 went below (0758).
 - 8 Dec 01:40 container restart killed the runner during L_0649_3 (177 of 192 steps done); restarted 01:43, the partial step is redone from scratch.
+
+## Final result (8 Dec 02:28 UTC; `fin.txt`, `summ.txt`, `src/fin.py h2h`, `src/summ.py h2h`)
+Verdict: KILL as a lever (formally INCONCLUSIVE under the kill rule: both arms < 3 events; PASS needs L >= 6).
+| arm | CPU-h | runs | wins below store | per CPU-h (95% CI) | puzzles / instructions |
+|---|---|---|---|---|---|
+| F (frontier, 4 x 180 s) | 4.80 | 96 | 0 | 0.00 (0-0.77) | 0 / 0 |
+| L total (gen 180 s + 3 x 180 s) | 4.80 | 24 gen + 72 | 2 | 0.42 (0.05-1.51) | 1 / 1 (0758 97 -> 96, twice) |
+| - generation | 1.20 | 24 | 1 | 0.83 | |
+| - lineage runs | 3.60 | 72 | 1 | 0.28 | |
+- Lean generation (charged only up to the last selected lineage): 0.49 instead of 1.20 CPU-h -> L 4.09 CPU-h, still 2 wins.
+- L runs from best-length lineages: 18 runs, 1 below the store (0758). From +1 lineages: 54 runs, 10 regained the store
+  length (0102 x3, 0975 x3, 0367 x2, 0164, 0524), 0 went below it; regain rate is flat in J (J < 0.5: 3/16,
+  0.5-0.6: 3/13, 0.6-0.7: 3/23). F runs: 0 of 96 improved their start at all.
+- Both 96 programs for 0758 are valid and differ (J 0.43); meanwhile our Kaggle fleet (tw_anneal_s@conv_pure) found a
+  third 96 independently and the store is at 96, so `found/` holds ties only (h2h_G.json, h2h_L.json,
+  gen_scored_0758_96.json). 0758 was a ripe puzzle (175 best-length lineages in one 180 s generator run).
+- Random-like probe (`rprobe/`, 6 longest 'rand' store programs, 260-265 instructions, generator 60 CPU-s each, same
+  settings): 1 lineage in total (0729, +1, J 0.75). The walk does reach cost <= best + 1 with J 0.72-0.75 (incl. best
+  length on 4 of 6), but 53 of 54 such states fail the 48-register schedule (REGFAIL; 0051 17, 0069 20, 0744 11).
+  On random-like programs the register wall, not distance, blocks a lineage factory.
+- CPU: pilots ~0.4 h, head-to-head 9.6 h, random-like probe 0.1 h: ~10.1 CPU-h.

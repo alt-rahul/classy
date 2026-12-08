@@ -1,6 +1,7 @@
 # Round 12 scout: public engines and tools since 30 Nov, measured against triwalk
 
-Status: IN PROGRESS (numbers below are filled in as runs finish).
+Status: FINAL (8 Dec 02:40 UTC). Verdict: KILL for all three measured engines; register fitter = no landing,
+complementary only. found/ is empty. CPU used about 3.45 CPU-h of 5.
 
 ## Rules followed
 - Licences: Apache 2.0 notebooks, CC0 / CC BY / CC BY-SA / MIT / Apache datasets only; "Other" / "Unknown" skipped;
@@ -72,3 +73,49 @@ All R blocks validated at 48 registers by `src/summ.py` (0 invalid).
   almost nothing to expand (9 nodes in 9 calls).
 - Positive control for the control itself: stock tw recovers 88 per seed (24 / 24 runs improve), so the programs have
   plenty of slack; an engine that finds 0-5 here is 18x to >100x weaker than the walk at equal CPU.
+
+## Engines on the large-program control (research/round12/bigctl/in, 12 puzzles, 170 slack; 120 CPU-s, seed 1)
+| arm | recovered | CPU-s | per CPU-h | notes |
+|---|---|---|---|---|
+| triwalk, patched default (bigctl NOTES, same binary and args) | 7 (2 seeds) | 5,760 | 4.4 (fresh runs 1.6) | about 1.8 expected per 1,440 CPU-s |
+| vb | 0 | 1,440 | 0 | 514k iterations, 2,696 register repairs (greedy list schedule) |
+| el | 0 | 1,441 | 0 | 28k iterations, 21% accepted |
+| at | 0 | 1,454 | 0 | each call expands only the root (51-135 calls per puzzle, 0 equal-cost edits found): inert here |
+- One seed only: at 1,440 CPU-s per arm this screen can only see engines >= 3x stock (0 vs 1.8 expected is p ~ 0.17 under
+  equal rates). Together with the 20 Nov control (18x to >100x weaker), no engine merits a second seed.
+- The container restarted at about 01:40 UTC; the two frontier runs it killed (c20 at_0778_s2, at_0785_s2) were rerun from
+  scratch; every other run finished once.
+
+## Recommendation (step 4)
+- Add none of vb_lns v3, elf_lns or the Atakan frontier to the Kaggle fleet: at equal CPU they recover 4%, 0.6% and 0% of
+  what production triwalk recovers on the 20 Nov control, and 0 on the big control. No integration patch is written
+  because nothing passed (the wrapper `src/atkwalk.py` and ports `src/vblns.cpp`, `src/elflns.cpp` follow the runner's
+  'elf' protocol already, so a later patch would only be a fleet_config entry).
+- Why they lose: all three are destroy/repair or edit-beam searches that only accept strict or equal-cost rewrites of a
+  small region; triwalk's value-set walk with uphill moves (pu0 / pu1) and its fast exact re-checks covers the same moves
+  many times per second. The public authors' own numbers agree (viktor: ~3 instructions per 32-vCPU machine-hour on the
+  frontier, mostly right after restarts; sefacicek46: 0 wins in 1,212 macro ruins; goodpjw2008's paired test: triwalk
+  19-30, Ross Wade 4, elfopt 0, and his schedule21 gives the frontier only the freshly changed puzzles).
+- Register fitting: keep fit.cpp (`bin/fit_rk`, `src/fitrun.py`) as a second fitter next to land48 in any future landing
+  step; it fitted 2 of 3 valid controls from bad orders where land48 fitted 1 of 3 (and vice versa on the third), at
+  equal CPU. It does not change the open cases: 0450 / 0470 / 0774 near-miss sets stay at 49 x 2 / 49 x 4 / 49 x 2.
+
+## CPU used (all at nice 15, at most 2 engine processes)
+| part | CPU-s |
+|---|---|
+| 20 Nov control, 4 arms x 2 seeds (96 runs) | 5,786 |
+| big control, 3 arms x 1 seed (36 runs) | 4,335 |
+| register fitting (fit.cpp 9 runs, land48 4 runs) | 1,623 |
+| frontier checks (runs/test) | 123 |
+| unlogged: compiles, vb port vs original sanity (2 x 60 s wall), smoke tests, 2 runs killed by the restart | ~500 (estimate) |
+| total | ~12,370 = ~3.45 CPU-h |
+
+## Files
+- `SOURCES.md` licences and URLs; `dl/` raw downloads (untrusted, git-ignored); `.gitignore`.
+- Ports and copies: `src/vb_lns_v3_orig.cpp`, `src/vblns.cpp`, `src/elf_lns_orig.cpp`, `src/elflns.cpp`, `src/fit_rk_orig.cpp`,
+  `src/fit_rk.cpp`, `src/atakan/` (verbatim + NOTICE.md), `src/tw_prod.cpp` (copy of production triwalk).
+- Drivers (ours): `src/runq.py` (queue, wait4 CPU), `src/summ.py` (validated yields), `src/atkwalk.py` (frontier plateau
+  driver), `src/fitrun.py` (fit.cpp + alloc + validate + save), `src/landcmp.py` (land48 same-input comparison),
+  `src/mkctl.py` (shuffled-order fitting controls), `src/nbdump.py` (notebook JSON to text cells).
+- Job lists: `jobs_c20.txt`, `jobs_c20b.txt`, `jobs_c20c.txt`, `jobs_big1.txt`, `jobs_all1.txt` (what actually ran);
+  `jobs_big.txt` (2-seed vb / el plan, not run). Outputs: `runs/c20`, `runs/big`, `runs/fit`, `runs/fitq`, `runs/test`.

@@ -1,0 +1,6 @@
+F runs  96 cpu 4.80 h  wins 0 instr 0 BEST-events 0 puzzles 0 best-gain 0  per CPU-h: wins 0.00 instr 0.00  
+L runs  72 cpu 3.60 h  wins 1 instr 1 BEST-events 1 puzzles 1 best-gain 1  per CPU-h: wins 0.28 instr 0.28  0758:1(+0)
+G runs  24 cpu 1.20 h  wins 1 instr 1 BEST-events 1 puzzles 1 best-gain 1  per CPU-h: wins 0.83 instr 0.83  0758:1(+0)
+arm F total: cpu 4.80 h
+arm L total (generation G + lineage runs): cpu 4.80 h, wins 2 (G 1 + runs 1), instr 2
+steps {'F': 96, 'G': 24, 'L': 72}

@@ -607,11 +607,13 @@ struct Engine {
         for (int i = 0; i < nal; i++) posv[al[i]] = -1;
         { int ix = 0; for (u64 v : S) if (look(v) < 0) { int sl = put(v); posv[sl] = ix++; } }
         for (u64 t : P.targets) { int s = look(t); assert(s >= 0); isT[s] = true; }
+        tgtS.clear(); for (u64 t : P.targets) { int s = look(t); if (!isS[s] && find(tgtS.begin(), tgtS.end(), s) == tgtS.end()) tgtS.push_back(s); }
         rebuildPairs(); zeroed.clear(); memset(lost, 0, sizeof lost); lost[SENT] = true; buildSupport();
     }
     vector<u64> curSet() const { vector<u64> r; for (int i = 0; i < nal; i++) if (!isS[al[i]]) r.push_back(av[i]); return r; }
     int mark[MV], mark2[MV], mark3[MV], ep = 0; vector<int> lst, U;
-    double T = 0.25, big = 0, rbFrac = 0; int cap = 2; int critFull = 64;
+    double T = 0.25, big = 0, rbFrac = 0; int cap = 2; int critFull = 64; vector<int> tgtS; double rbTgt = 0;
+    ll dRx[2][5] = {};   // rebuild by x kind (0 non-target, 1 target): calls, S1 builds, hits, accepted, downs (net < 0)
     vector<vector<u64>> plateau; int plateauMax = 0;
     ll accSince = 0;
     int pruneZeroed(int keep) {   // drop values that became unneeded; returns number removed
@@ -748,7 +750,8 @@ struct Engine {
     Dv kd[MV]; vector<int> Rm, qu, added; vector<pair<int, int>> undo; vector<u64> Wn;   // scratch of rebuildMove, reused
     bool rebuildMove() {
         stRb++; if (diag) dRb[xb(cost() - best)]++;
-        int x; do x = al[rng(nal)]; while (fre(x));
+        int x; if (rbTgt > 0 && !tgtS.empty() && rng.u() < rbTgt) x = tgtS[rng(tgtS.size())]; else do x = al[rng(nal)]; while (fre(x));
+        const int xk = isT[x] ? 1 : 0; if (diag) dRx[xk][0]++;
         // what becomes removable if x were free?
         Rm.clear(); undo.clear(); qu.clear(); freeX = x;
         auto pushT = [&](int t) { if (t < 0) return; int m[3] = {ta[t], tb[t], tc[t]}; for (int y : m) if (y != x) qu.push_back(y); };
@@ -789,7 +792,7 @@ struct Engine {
                     if (s1.n > S1CAP || !s1putNew(v, h)) continue;
                     s1.p[s1.n++] = v;
                     if (s1.n > growAt && sb < SBX) { s1clear(); sb++; growAt = ((size_t)5 << sb) / 8; for (size_t q = 0; q < s1.n; q++) s1ins(s1.p[q], hsh(s1.p[q])); } } }
-            if (diag) { dS1n++; dS1k += nk; dS1s += s1.size(); }
+            if (diag) { dS1n++; dS1k += nk; dS1s += s1.size(); dRx[xk][1]++; }
             u64 X = val[x]; const Dv dX = avd[apos[x]]; int nh = 0; int nOK = 0;
             auto offer = [&](u64 w1, u64 w2, int gg) {   // w2 == 0: single new value
                 if (nh > 400) return; nh++;
@@ -857,7 +860,7 @@ struct Engine {
         nGone = 0;
         freeX = -1;
         if (!found) return false;
-        stRbHit++; if (diag) dRbG[min(g, 3)]++; int pc0 = cost();
+        stRbHit++; if (diag) { dRbG[min(g, 3)]++; dRx[xk][2]++; } int pc0 = cost();
         // apply for real: add the new values, then remove what became unnecessary
         added.clear(); zeroed.clear();
         auto addReal = [&](u64 w) { if (look(w) >= 0) return; enumerate(w); int s = addLight(w); int sp = -1, nd = 0; for (int t : inc[s]) if (derives(t, s) && rng(++nd) == 0) sp = t; setSup(s, sp);
@@ -870,7 +873,7 @@ struct Engine {
         int net = (int)added.size() - removed;
         if (net > (up1 ? 1 : 0)) { for (size_t i = added.size(); i-- > 0;) if (alive[added[i]] && tryRemove(added[i])) commitRemove(added[i]); zeroed.clear(); return false; }
         stRbAcc++; if (!Wn.empty()) stDeepAcc++; int r2 = pruneZeroed(-1); if (net - r2 < 0) { stRbGain++; }
-        if (diag) { dRbAcc[xb(pc0 - best)]++; if (!Wn.empty()) dDeepAcc[xb(pc0 - best)]++; int d = net - r2 + 2; if (d < 2) dDn[xb(pc0 - best)]++; else if (d > 2) dUpA[xb(pc0 - best)]++; dRbNet[Wn.empty() ? 0 : 1][d < 0 ? 0 : d > 3 ? 3 : d]++; }
+        if (diag) { dRbAcc[xb(pc0 - best)]++; if (!Wn.empty()) dDeepAcc[xb(pc0 - best)]++; int d = net - r2 + 2; dRx[xk][3]++; if (d < 2) { dRx[xk][4]++; } if (d < 2) dDn[xb(pc0 - best)]++; else if (d > 2) dUpA[xb(pc0 - best)]++; dRbNet[Wn.empty() ? 0 : 1][d < 0 ? 0 : d > 3 ? 3 : d]++; }
         preCost = pc0; curMove = Wn.empty() ? 1 : 2; onState(); curMove = 0; return true;
     }
     // shorter sets that no scheduler fitted into the registers ("walls"), smallest cost first, printed at the end as W lines
@@ -954,7 +957,9 @@ struct Engine {
              << " rbNet(-2,-1,0,+1) " << dRbNet[0][0] << "," << dRbNet[0][1] << "," << dRbNet[0][2] << "," << dRbNet[0][3]
              << " deepNet " << dRbNet[1][0] << "," << dRbNet[1][1] << "," << dRbNet[1][2] << "," << dRbNet[1][3]
              << " bests(swap,rb,deep) " << dBest[0] << "," << dBest[1] << "," << dBest[2] << " drop " << dBestDrop[0] << "," << dBestDrop[1] << "," << dBestDrop[2]
-             << " preEx " << dBestEx[0] << "," << dBestEx[1] << "," << dBestEx[2] << "\n";
+             << " preEx " << dBestEx[0] << "," << dBestEx[1] << "," << dBestEx[2]
+             << " rbx(calls,builds,hits,acc,down) nt " << dRx[0][0] << "," << dRx[0][1] << "," << dRx[0][2] << "," << dRx[0][3] << "," << dRx[0][4]
+             << " tg " << dRx[1][0] << "," << dRx[1][1] << "," << dRx[1][2] << "," << dRx[1][3] << "," << dRx[1][4] << " ntgt " << tgtS.size() << " nal " << nal << "\n";
         for (int q = 0; q < 4; q++) { cerr << "Q " << id << " " << q; for (int b = 0; b < 18; b++) cerr << " " << setprecision(2) << dTQ[q][b]; cerr << "\n"; }
         cerr << "X " << id << " ex time it prop U swap up rb rbacc deepacc down upall\n";
         for (int b = 0; b < NX; b++) if (dIt[b] || dProp[b] || dRb[b]) cerr << "X " << id << " " << b - 1 << " " << setprecision(2) << dTime[b] << " " << dIt[b] << " " << dProp[b] << " " << dU[b] << " " << dSwap[b] << " " << dUp[b] << " " << dRb[b] << " " << dRbAcc[b] << " " << dDeepAcc[b] << " " << dDn[b] << " " << dUpA[b] << "\n";
@@ -963,13 +968,13 @@ struct Engine {
 
 int main(int argc, char** argv) {
     double tper = 10, T = 0.25, reset = 5; ll strongChk = 100000, strongOs = 1000000; int wallMax = 8; double strongShare = 0.25; u64 seed = 1; int cap = 2, verbose = 0, cycles = 1, trace = 0; double pu0 = 0, pu1 = 1e-5, big = 0, rbFrac = 0, deepP = 0;
-    int diagF = 0, evF = 0, chkF = -1, chkItF = 4000; double pfloorF = 0;
+    int diagF = 0, evF = 0, chkF = -1, chkItF = 4000; double pfloorF = 0, rbTgtF = 0;
     for (int i = 1; i < argc; i++) { string a = argv[i];
         if (a == "--time") tper = atof(argv[++i]); else if (a == "--seed") seed = atoll(argv[++i]); else if (a == "--T") T = atof(argv[++i]);
         else if (a == "--cap") cap = atoi(argv[++i]); else if (a == "--reset") reset = atof(argv[++i]); else if (a == "--verbose") verbose = 1; else if (a == "--cpu") CPU_CLOCK = true;
         else if (a == "--pu0") pu0 = atof(argv[++i]); else if (a == "--pu1") pu1 = atof(argv[++i]); else if (a == "--big") big = atof(argv[++i]); else if (a == "--rb") rbFrac = atof(argv[++i]); else if (a == "--deep") deepP = atof(argv[++i]); else if (a == "--cycles") cycles = atoi(argv[++i]); else if (a == "--trace") trace = atoi(argv[++i]); 
         else if (a == "--strong") strongChk = atoll(argv[++i]); else if (a == "--strongos") strongOs = atoll(argv[++i]); else if (a == "--walls") wallMax = atoi(argv[++i]); else if (a == "--strongshare") strongShare = atof(argv[++i]);
-        else if (a == "--diag") diagF = 1; else if (a == "--ev") evF = 1; else if (a == "--pfloor") pfloorF = atof(argv[++i]); else if (a == "--chk") chkF = atoi(argv[++i]); else if (a == "--chkiters") chkItF = atoi(argv[++i]);
+        else if (a == "--diag") diagF = 1; else if (a == "--ev") evF = 1; else if (a == "--pfloor") pfloorF = atof(argv[++i]); else if (a == "--chk") chkF = atoi(argv[++i]); else if (a == "--chkiters") chkItF = atoi(argv[++i]); else if (a == "--rbtgt") rbTgtF = atof(argv[++i]);
         else { cerr << "unknown flag " << a << "\n"; return 2; } }
     ios::sync_with_stdio(false);
     Puzzle p; u64 idx = 0;
@@ -983,7 +988,7 @@ int main(int argc, char** argv) {
         if (bad || S.size() + p.start.size() > MV - 8) { cerr << p.id << " skipped\n"; continue; }
         E->T = T; E->big = big; E->rbFrac = rbFrac; E->deepP = deepP; E->cap = cap; E->pu0 = pu0; E->pu1 = pu1; E->cycles = cycles; E->trace = trace; E->best = p.prog.size(); E->bestProg = p.prog; E->bestSet = S;
         E->strongShare = strongShare; E->strongChk = strongChk; E->strongOs = strongOs; E->wallMax = wallMax; E->srng.s = rng.s ^ 0x9E3779B97F4A7C15ULL;
-        E->diag = diagF; E->ev = evF; E->evT0 = t0; E->pfloor = pfloorF; E->chkSet = chkF; E->chkIters = chkItF; E->curMove = 9;
+        E->diag = diagF; E->ev = evF; E->evT0 = t0; E->pfloor = pfloorF; E->chkSet = chkF; E->chkIters = chkItF; E->curMove = 9; E->rbTgt = rbTgtF;
         E->loadSet(S);
         if (!E->closureOK(-1)) { cerr << p.id << " closure-fail\n"; continue; }
         int c0 = E->cost(); E->pruneAll(-1); E->onState();

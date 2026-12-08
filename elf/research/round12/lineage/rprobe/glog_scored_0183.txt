@@ -1,0 +1,4 @@
+LAND cyc 0 cost 265 ex 0 J 0.821 Jprev 0.000 Jall 0.000 Q maxEx 5 t 17.6
+LAND cyc 1 cost 267 ex 2 J 0.779 Jprev 0.000 Jall 0.000 Q maxEx 5 t 34.3
+LAND cyc 2 cost 268 ex 3 J 0.801 Jprev 0.000 Jall 0.000 Q maxEx 5 t 50.7
+scored_0183 prog 265 set 265 tri 270 cand 1807 crit0 187 | prop/s 23072 U/s 23071 swap/s 1249 up/s 18 clos/s 162926(162926) rebuilds 23 sched 7 fail 6 rb 100047/1101/1101/47 rbT 38.7 deep 5929/442/442 deepT 14.9 f 9093,6578,4252,2249,747 back 6 schedT 0.02 -> scored_0183 265 -> 265 dumps 0 dumps1 0 lands 3 lins 0 acc 77174 cpu 60.02

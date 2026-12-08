@@ -32,6 +32,7 @@ for arg in sys.argv[1:]:
     T = sum(v[0] for v in X.values())
     prop = sum(v[2] for v in X.values()); swap = sum(v[4] for v in X.values()); up = sum(v[5] for v in X.values()); rb = sum(v[6] for v in X.values()); rba = sum(v[7] for v in X.values()); dpa = sum(v[8] for v in X.values())
     sn = [0] * 4; rn = [0] * 4; dn = [0] * 4; bests = [0] * 3; drop = [0] * 3; pre = [0] * 3; rbg = [0] * 3; cand = 0; rel = 0; usz = 0; K = 0; S1 = 0; s1b = 0
+    rbx = [[0] * 5, [0] * 5]; nrbx = 0
     back = 0; rbT = 0; deepT = 0; deep = [0, 0, 0]; strongT = 0
     for r in R:
         t = r['D']
@@ -43,6 +44,10 @@ for arg in sys.argv[1:]:
         for i, x in enumerate(dget(t, 'preEx').split(',')): pre[i] += int(x)
         for i, x in enumerate(dget(t, 'rbG').split(',')): rbg[i] += int(x)
         cand += int(dget(t, 'cand')); rel += float(dget(t, 'rel/prop')); usz += float(dget(t, 'Usz')); K += int(dget(t, 'K')); S1 += int(dget(t, 'S1')); s1b += int(dget(t, 'S1builds'))
+        if 'rbx(calls,builds,hits,acc,down)' in t:
+            nrbx += 1
+            for i, x in enumerate(dget(t, 'nt').split(',')): rbx[0][i] += int(x)
+            for i, x in enumerate(dget(t, 'tg').split(',')): rbx[1][i] += int(x)
         v = r['V']; back += int(vget(v, 'back')); rbT += float(vget(v, 'rbT')); deepT += float(vget(v, 'deepT')); strongT += float(vget(v, 'strongT'))
         for i, x in enumerate(vget(v, 'deep').split('/')): deep[i] += int(x)
     print('== %s: %d runs, recovered %d, CPU %.0f s' % (name, n, rec, T))
@@ -50,6 +55,9 @@ for arg in sys.argv[1:]:
     print('  rates per CPU-s: prop %.0f swap %.0f up %.0f rb %.0f rbacc %.1f deepacc %.2f | swap/prop %.4f up/prop %.4f rbacc/rb %.4f' % (prop / T, swap / T, up / T, rb / T, rba / T, dpa / T, swap / prop, up / prop, rba / max(rb, 1)))
     print('  swap net 0/-1/-2/-3+: %s  rebuild found g=1/2/deep: %s  rb net -2/-1/0/+1: %s  deep net: %s  deep tried/hit/acc: %s' % (sn, rbg, rn, dn, deep))
     print('  new bests swap/rb/deep: %s (drop %s, mean excess before %s)' % (bests, drop, ['%.1f' % (pre[i] / bests[i]) if bests[i] else '-' for i in range(3)]))
+    if nrbx:
+        for j, nm in ((0, 'non-target x'), (1, 'target x')):
+            c = rbx[j]; print('  rebuild %s (%d runs): calls %d builds %d (%.1f%%) hits %d acc %d downs %d | hits/build %.3f downs/build %.4f' % (nm, nrbx, c[0], c[1], 100 * c[1] / max(c[0], 1), c[2], c[3], c[4], c[2] / max(c[1], 1), c[4] / max(c[1], 1)))
     QQ = [[0.0] * 18 for _ in range(4)]; nq = 0
     for r in R:
         if 'Q' in r:

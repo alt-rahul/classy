@@ -637,3 +637,20 @@ same CPU as a batch CPU session.
    merger deadline (the user's decision; we never post or contact anyone).
 6. Only with the user's approval: Santa on 4 local cores; 2 real Kaggle CPU slots for Santa by capping casmi at 3.
 - 2026-12-08 01:46 UTC ops: teammate confirmed mid_rand on claude/teammate-fleet (tasks, tasks_local, tasks_gpu; TPU E 0.15). Both containers restart about nightly and kill the loops; teammate runs an hourly :45 restart check, and our side now has an hourly :17 scheduled health check (trig_01XNC5zCTxbaJkv63Mymu1Ai) that restarts any missing loop (fleet, refresh, resubmit, peer sync). Store 125,033; Kaggle best 125,040.
+- Round 12 lineage verdict (Opus, `research/round12/lineage/NOTES.md`): KILL as a lever (formally INCONCLUSIVE, < 3 events
+  per arm). Equal CPU 4.8 CPU-h per arm, 24 pure shared puzzles: F (stock from frontier) 0 wins in 96 runs; L (generator
+  tw_lin2 + 3 distant lineages) 2 wins, both scored_0758 97 -> 96 (ties: our fleet's conv_pure arm found a third 96 and the
+  store already holds 96). Generator: 2,516 valid lineages at 1.72 CPU-s each, but only 188 at best length (5 puzzles);
+  +1 lineages: 10 of 54 runs regain the store length, 0 go below. Public frontier on these 24 puzzles has nearly stalled
+  (6 unchanged since 25 Nov). Random-like probe (6 programs of 260-265): the walk reaches best length at J 0.72-0.75 on 4
+  of 6, but 53 of 54 such states fail the 48-register schedule: on large random-like programs registers, not distance,
+  block lineages. ~10.1 CPU-h.
+- Round 12 scout verdict (Opus, `research/round12/scout/NOTES.md`, sources and licences in SOURCES.md): KILL. 20 Nov
+  control, 12 x 60 CPU-s x 2 seeds: production triwalk 440 per CPU-h; viktorbarbarich LNS v3 port 17.5 (0.04x);
+  raunakdey07 elf_lns 2.5 (0.006x); Atakan multiplier frontier 0. Large-program control: all 0. rajakalavala fit.cpp vs
+  land48 on shuffled store sets: fit.cpp fits 2 of 3, land48 1 of 3 (complementary); near-miss sets 0450 / 0470 / 0774
+  stay at 49 registers in both (confirms regwall). Keep fit.cpp (src/fitrun.py) as a second fitter for any future landing
+  step. ~3.45 CPU-h. Nothing added to the fleet.
+- 8 Dec 02:30 UTC observation: fleet merged gain on 7 Dec = 1 instruction in 329 CPU-h (~0.003 per CPU-h), 10x below the
+  0.03-0.04 Su-YongAn reports at ~28.6k private CPU-h; our private lead over the public frontier is ~9 (store 125,033 vs
+  125,042). Launched a yield audit (Fable, `research/round13/yield/`): explain the gap and propose one fleet A/B.

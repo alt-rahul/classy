@@ -1,0 +1,23 @@
+LAND cyc 0 cost 263 ex 1 J 0.750 Jprev 0.000 Jall 0.000 E maxEx 5 t 5.9 REGFAIL
+LAND cyc 0 cost 263 ex 1 J 0.750 Jprev 0.000 Jall 0.000 E maxEx 5 t 8.8 REGFAIL
+LAND cyc 0 cost 263 ex 1 J 0.727 Jprev 0.000 Jall 0.000 E maxEx 5 t 10.7 REGFAIL
+LAND cyc 0 cost 263 ex 1 J 0.744 Jprev 0.000 Jall 0.000 E maxEx 5 t 13.4 REGFAIL
+LAND cyc 0 cost 263 ex 1 J 0.744 Jprev 0.000 Jall 0.000 E maxEx 5 t 13.9 REGFAIL
+LAND cyc 0 cost 262 ex 0 J 0.747 Jprev 0.000 Jall 0.000 E maxEx 5 t 16.4 REGFAIL
+LAND cyc 0 cost 262 ex 0 J 0.747 Jprev 0.000 Jall 0.000 Q maxEx 5 t 16.6 REGFAIL
+LAND cyc 1 cost 263 ex 1 J 0.733 Jprev 0.000 Jall 0.000 E maxEx 5 t 17.8 REGFAIL
+LAND cyc 1 cost 263 ex 1 J 0.727 Jprev 0.000 Jall 0.000 E maxEx 5 t 28.6 REGFAIL
+LAND cyc 1 cost 263 ex 1 J 0.750 Jprev 0.000 Jall 0.000 E maxEx 5 t 30.2 REGFAIL
+LAND cyc 1 cost 264 ex 2 J 0.702 Jprev 0.000 Jall 0.000 Q maxEx 5 t 33.0
+LAND cyc 2 cost 263 ex 1 J 0.744 Jprev 0.000 Jall 0.000 E maxEx 5 t 46.7 REGFAIL
+LAND cyc 2 cost 263 ex 1 J 0.744 Jprev 0.000 Jall 0.000 E maxEx 5 t 47.4 REGFAIL
+LAND cyc 2 cost 263 ex 1 J 0.710 Jprev 0.000 Jall 0.000 E maxEx 5 t 48.2 REGFAIL
+LAND cyc 2 cost 262 ex 0 J 0.807 Jprev 0.000 Jall 0.000 Q maxEx 5 t 49.8
+LAND cyc 3 cost 263 ex 1 J 0.750 Jprev 0.000 Jall 0.000 E maxEx 5 t 50.2 REGFAIL
+LAND cyc 3 cost 263 ex 1 J 0.750 Jprev 0.000 Jall 0.000 E maxEx 5 t 50.9 REGFAIL
+LAND cyc 3 cost 263 ex 1 J 0.750 Jprev 0.000 Jall 0.000 E maxEx 5 t 51.4 REGFAIL
+LAND cyc 3 cost 263 ex 1 J 0.716 Jprev 0.000 Jall 0.000 E maxEx 5 t 54.6 REGFAIL
+LAND cyc 3 cost 263 ex 1 J 0.750 Jprev 0.000 Jall 0.000 E maxEx 5 t 56.7 REGFAIL
+LAND cyc 3 cost 263 ex 1 J 0.750 Jprev 0.000 Jall 0.000 E maxEx 5 t 58.6 REGFAIL
+LAND cyc 3 cost 263 ex 1 J 0.716 Jprev 0.000 Jall 0.000 E maxEx 5 t 59.6 REGFAIL
+scored_0069 prog 262 set 262 tri 273 cand 1743 crit0 178 | prop/s 22810 U/s 22675 swap/s 1477 up/s 28 clos/s 128445(128445) rebuilds 51 sched 40 fail 39 rb 101050/1702/1702/90 rbT 42.1 deep 6654/494/494 deepT 16.9 f 8648,5911,4696,2842,1657 back 19 schedT 1.68 -> scored_0069 262 -> 262 dumps 0 dumps1 0 lands 3 lins 0 acc 92091 cpu 60.02
