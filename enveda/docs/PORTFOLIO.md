@@ -38,3 +38,11 @@ Status: EXPLORE (1 agent), DOUBLE (2 or more agents), PARKED (waiting on a gate)
 | E1 multispectrum adjudication (swx7ppj) | public page 0.456 on its 0.527 base (-0.071), frontier E | KILLED | - | - |
 | Swap dose (cap 8 / 20 / 30) | public cap 20 = 0.531, cap 30 = 0.531 (cap 15 = 0.531): the cap does not bind | CLOSED | - | - |
 | STRAT-off / P5-tail-off (bank-np stage table) | Fable 12-08: artefacts (STRAT 1/5 right on honest bank v1, board +0.002; the "P5 tail" losses are ExtLib false hits on masked truths) | KILLED (no slot) | - | - |
+| Arm-b cap 15 (G4; b15 arms on both finals) | bank-np final 2 + b15 +0.0137 [+0.0041, +0.0255] (+5/-0), final 1 b15 +0.0060; board arm b cap 10 = 0.000 | ACTIVE: nlc-b15 in 12-09 slot 3, b15 in slot 5 if reruns clean | G8 + G9 (honest re-read) | honest bank CI > 0 |
+| GL+ICE open vote with margin lock (G5 control) | bank-np +0.0135 [-0.0013, +0.0285] (+10/-4; weak +0.029), not pre-registered | DOUBLE: G9 provenance + calibration + pre-registered arm; G8 honest bank | G8, G9 | GL/ICE-honest subset and honest bank CI lower >= 0 |
+| Honest NP bank (TimNP-CV-500, Stage-1 checkpoints; G3 A) | infrastructure | EXPLORE (G8) | G8 | lands by 12-11 18:00 |
+| Own NP scorer (R4 encoder, G5) | in-list top 1 0.33 vs DreaMS 0.10 (gate A pass); every arm neutral or negative (gate B fail) | KILLED as an arm | - | - |
+| Candidate coverage holes (G6) | retrieval complete; in-window losses are ranking losses; no hole >= 2% | KILLED | - | - |
+| False-library-hit swap (G7) | held-out E private -0.0021 [-0.0048, +0.0005]; the 0.825 guard is right | KILLED | - | - |
+| Outside methods 2023-2026 (G2) | none eligible, NP-strong and trainable by 12-11; FRIGID class-3 insert E +0.002 | PARKED (FRIGID) / CLOSED | - | - |
+| Full-bit FPNet over all PubChem (G3 B) | reachable deep-PubChem loss 0.4-1.1% of test (G6) | CLOSED (not a gold lever) | - | - |
