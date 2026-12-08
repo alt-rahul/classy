@@ -710,3 +710,8 @@ same CPU as a batch CPU session.
   it instead of restarting loops. First pass: store 125,026, submission held (173 min since the last; next after 08:25).
 - 8 Dec 08:26 UTC submission 125,022 (ref 59535790, scored 125,022): rank ~324 of 4,965 (bronze). Lines now: gold (#19) 123,823, silver (#245) 125,009, bronze (#491) 125,026. The bronze line fell 10 in 5 h; we are 4 inside it.
 - 8 Dec 10:45 UTC teammate harvest: elf-g11 v1 (GPU host CPUs) 31.3 CPU-h, 0 gain (big_rand 0 / 22.1 CPU-h, fresh 0 / 9.2). big_rand total now 0 wins in ~85 CPU-h across both fleets (62.6 ours). g11 relaunched with mid_rand (23 tasks); first mid_rand data ~18:40. t01 still queued (10.6 h). Store 125,020.
+- 8 Dec 11:36 UTC teammate harvest c01-c05 (219.7 CPU-h) + g11 (31.3) = 251 CPU-h, merged gain 4 (0.016 per CPU-h,
+  ~3.5x our 7-8 Dec rate): 0891 101->100 (tw_spare@conv_mul), 0737 101->100 (tw_rex@lin), 0087 232->231 and 0552
+  208->207 (tw_anneal@big_rand). Per queue: big_rand 2 / 138 CPU-h (0.014), conv_mul + conv_pure 1 / 75, lin 1 / 29.1,
+  fresh 0 / 9.2. Relaunched: c01 / c02 / c05 tasks (control), c03 / c04 tasks_hot (81 hot_rand tasks, ~40 CPU-h per
+  round toward the 150 CPU-h checkpoint); g12 restored. Teammate store 125,008.
