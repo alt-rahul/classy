@@ -7,3 +7,5 @@ One dated line per event (UTC).
 - 2026-12-08 00:11 GPU test elf-g01 pushed (v1, GPU quota 30.0 h left before the push).
 - 2026-12-08 00:12 Dataset Preeth980/elf-compute created (store 125,040).
 - 2026-12-08 00:12 Launched elf-t01 v1 (TPU, 2,110 tasks on 545 puzzles + 883 lineages, 7.83 h) and elf-c01 v1 (141 tasks, 11 h).
+- 2026-12-08 00:17 elf-c01 v1 died at start (dataset still processing, engine sources not found); relaunched as v2, running.
+- 2026-12-08 00:27 Launched elf-c02..c05 v1 (277 / 258 / 50 / 32 tasks, 11 h) once the queued TPU kernel released its puzzles. c04/c05 queues are thin (mostly big_rand). elf-t01 and elf-g01 queued for capacity.
