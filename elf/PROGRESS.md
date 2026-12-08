@@ -715,3 +715,4 @@ same CPU as a batch CPU session.
   208->207 (tw_anneal@big_rand). Per queue: big_rand 2 / 138 CPU-h (0.014), conv_mul + conv_pure 1 / 75, lin 1 / 29.1,
   fresh 0 / 9.2. Relaunched: c01 / c02 / c05 tasks (control), c03 / c04 tasks_hot (81 hot_rand tasks, ~40 CPU-h per
   round toward the 150 CPU-h checkpoint); g12 restored. Teammate store 125,008.
+- 8 Dec 11:46 UTC teammate: elf-t01 still queued for TPU (11.6 h); left queued (no cancel API, re-push behaviour over a queued TPU session unknown). g11 v2 and g12 v1 queued for GPUs; c01-c05 running.
