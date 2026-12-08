@@ -727,3 +727,9 @@ same CPU as a batch CPU session.
   any Kaggle launch, else launches wait a cycle. Teammate to take fleet.py as is.
 - 8 Dec 17:25 UTC check for the user: all elf kernels on ograhulrajkumar are finished (c01-c05 complete, harvested; elf-t01 v3 started on a TPU ~10:59 and ended cancelAcknowledged before 12:17, harvested +3). Nothing elf is running or queued there; STOP_LAUNCH in place. All competition compute is on Preeth980.
 - 8 Dec 18:28 UTC submission 124,958 (ref 59560889, scored 124,958): rank ~230 of 5,060, SILVER (#245 124,960, 2 inside). Bronze (#491) 124,974, #100 124,831, gold (#19) 123,767. Store gain since 13:27: 40.
+- 8 Dec 22:45 UTC teammate harvest c01-c05 round 2 (219.5 CPU-h): merged 2 (scored_0407 149->147, tw_anneal@mid_rand);
+  c02 kernel gain 1 (lin) already beaten by public merges. Round: mid_rand 2 / 44.2 CPU-h (first data, 0.045), big_rand
+  0 / 64.0, hot_rand 0 / 46.9, lin 1 kernel / 30.1. Cumulative teammate fleet: merged 6 / 470.8 CPU-h (0.013);
+  big_rand 2 / 202 (0.010), mid_rand 2 / 44.2, hot_rand 0 / 46.9 (checkpoint 150 CPU-h at ~2nd harvest after 09:50).
+  mid_rand passes its kill test so far (> 1/3 of lin / conv_pure); revisit shifting big_rand share to mid_rand at
+  ~100 CPU-h of mid_rand. Store 124,945.
