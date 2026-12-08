@@ -29,7 +29,7 @@ def main():
     prog = [[o, int(x), int(y), int(d)] for o, x, y, d in (L[1 + j].split() for j in range(n0))]
     rng = random.Random(seed * 1000003 + sum(ord(c) * 31 ** i for i, c in enumerate(pid)) % 100003)
     tgu = sorted(set(tg))
-    best = prog; cur = prog; var = None; runs = gains = moves = bad = 0; t0 = cpu()
+    best = prog; cur = prog; var = None; runs = gains = moves = bad = 0; t0 = cpu(); st = [0] * 6
     while cpu() - t0 < T:
         prof = PROFILES[runs % 3].format(salt=rng.randrange(1, 2 ** 31))
         inp = '%s %d %d %d %d\n%s\n%s\n%s\n' % (pid, lim, k, len(tgu), len(cur), ' '.join(map(str, sv)), ' '.join(map(str, tgu)),
@@ -39,7 +39,8 @@ def main():
         ls = r.stdout.split('\n')
         if r.returncode or not ls[0].strip():
             bad += 1; continue
-        n = int(ls[0].split()[1])
+        h = ls[0].split(); n = int(h[1])
+        for j, x in enumerate(h[2:8]): st[j] += int(x)
         out = [[o, int(x), int(y), int(d)] for o, x, y, d in (ls[1 + j].split() for j in range(n))]
         if vrun(sv, tg, lim, out, R):
             bad += 1; continue
@@ -50,7 +51,8 @@ def main():
             cur = out; moves += 1
             if len(out) == len(best) and out != best: var = out
         if rng.random() < 0.25: cur = best
-    print('%s %d -> %d runs %d gains %d moves %d bad %d cpu %.1f' % (pid, n0, len(best), runs, gains, moves, bad, cpu() - t0),
+    print('%s %d -> %d runs %d gains %d moves %d bad %d cpu %.1f | frontier expanded/improved/equal/multi/peak/fused %s' % (
+        pid, n0, len(best), runs, gains, moves, bad, cpu() - t0, '/'.join(map(str, st))),
           file=sys.stderr)
     if len(best) < n0:
         print('R %s %d %d' % (pid, n0, len(best)))
