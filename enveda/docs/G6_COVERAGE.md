@@ -7,7 +7,20 @@ to matter?
 ## 0. Verdict
 
 **No coverage hole of 2% or more of test molecules is fixable by a candidate source. Pivot rule applied: map
-reported, no arm built, nothing pushed (no GPU, no CPU kernel, no submission).**
+reported, no arm built, no GPU, no submission.**
+
+**G3 item B (full-bit FPNet scoring of the whole PubChem tier instead of the ECFP4 pre-shortlist): KILLED (section 7).**
+Two private CPU kernels replayed the PubChem channel on bank v1, and the replay matches the bank run on 352 / 352
+in-channel truths.
+- Only 11 of the 69 in-PubChem truths that miss our top 25 (16%) are lost at the pre-shortlist. That is under the
+  quarter bar.
+- Scoring every window row with all bits brings 2 of those 11 into the channel's 25, at ranks 11 and 25, and none
+  into the top 5.
+- Over all 381 in-PubChem truths the whole-window variant is worth about +0.005 MRR on bank v1. 27 of its 29 rank
+  changes are truths that were already in the shortlist. They move because z-normalising over the whole window
+  rescales the popularity weight. On the NP-heavy test this projects to about +0.0003 to +0.0008.
+- The cost would be +0.5 to +1.2 h of rerun time.
+- The VT tier is already scored with all bits on every row.
 
 - Every truth that is in a database reaches the fork's database window: 387 / 387 on bank v1 and 250 / 250
   np-examples (all masses, including the 28 above 600 Da). Mass error, adduct handling, the PubChem tier's mass range,
@@ -30,8 +43,8 @@ reported, no arm built, nothing pushed (no GPU, no CPU kernel, no submission).**
 
 ## 1. Data and method
 
-All local, data only. No third-party code was run. Script: `scripts/g6_coverage.py run` (about 4 min). Test:
-`tests/test_g6_coverage.py`.
+All local, data only. No third-party code was run locally. Script: `scripts/g6_coverage.py run` (about 4 min). Test:
+`tests/test_g6_coverage.py`. Section 7 adds two private Kaggle CPU kernels of ours, in which the fork's casmi code runs.
 
 | input | what it gives |
 |---|---|
@@ -59,7 +72,9 @@ the v4n engine source shipped in the fork output, `v43_v4code/casmi/engine.py`):
 - **PubChem channel (non-pool structures only).** The +-10 ppm PubChem window (median 14,367 rows on bank v1, 7,908 on
   np).
   - Pass 1: partial ECFP f.z, top 5,000, plus the top 200 by popularity.
-  - Pass 2: full f.z, S = z(f.z) + 0.25 pop.
+  - Pass 2: full f.z, S = z(f.z) + 0.15 pop, where pop = ln SID + ln PMID + 1.0 NP member + 0.5 ln LOTUS + 0.5
+    synonyms (frozen cell 26; final 2 drops the source-group term). The z-score is taken over the pass-2 set.
+    Section 7 replays this channel exactly.
   - Lists 25.
 - **Gated merge (cell 43).** Only the channel's top 5 are interleaved into the main list (slots 4/8/12/16/20, or
   2/4/6/8/10). The channel's rank 1 leads the list when S > 6 and pop >= 5. Lists with `library_max >= 0.9` are left
@@ -108,10 +123,13 @@ Details:
   - The final lists hold it in only 4 of the 27 (2 at rank 1). This is the largest routing loss on bank v1.
   - bank np: 6 of 222 lists are shielded (2.7%), all with masked truths. Those truths are pool structures, so
     PubChem would not supply them anyway, and the main list still holds them (final ranks 1, 1, 1, 1, 5, 15).
-- **Deep PubChem loss (B).** All 29 windows are large (6,334 to 33,548 PubChem rows, median 12,036). The
-  truth's S rank lies beyond 25. A truth cut at pass 1 (the 5,000 + 200 union) has a partial f.z outside the top
-  5,000 (the top 40% of a median window) and no top-200 popularity, so it could not have reached the top 25 by S
-  anyway. B is a ranking loss, not truncation.
+- **Deep PubChem loss (B).** All 29 windows are large (6,334 to 33,548 PubChem rows, median 12,036). Section 7
+  measured where each truth is lost:
+  - 18 are inside the 5,000 + 200 pass-1 set, with an S rank of 34 to 2,016;
+  - 11 are cut at pass 1. Their full f.z over the whole window ranks them 11 to 12,303 (median 2,271), so only 2
+    of them would reach the channel's 25, at ranks 11 and 25.
+
+  B is a ranking loss, not truncation.
 - **bank np caveat.** Every np-example truth is a train structure. The FPNet and the LightGBM ranker were fitted on
   it, so Engine 1 puts it at rank 1.2 on average. bank np measures retrieval honestly (window and pool membership) but
   not the pool route's ranking.
@@ -131,7 +149,7 @@ np-examples in COCONUT (pool route) for the NP part of class 2.
 | NP databases (COCONUT / LOTUS / NPAtlas) | already in: pool = train + COCONUT; LOTUS / NPAtlas table filled at 15 ppm; 250 / 250 np-examples in the window, 249 / 250 flagged COCONUT | ~0 | n/a |
 | stereo / tautomer / salt / charge in the key match | 637 / 637 found by database InChIKey14; the same-formula metric-key rescan found nothing extra; the test has no [M]+ adduct (no permanently charged truths) | ~0 | n/a |
 | negative-mode retrieval | same neutral-mass windows; bank v1 has-negative 82% in top 25 vs positive-only 79%; np 100% vs 99% | ~0 | n/a |
-| PubChem depth / popularity ranking (B) | bank v1 7.3% of molecules (7.5% of in-PubChem truths) | 0.4-1.1% (PubChem-only class 2) | not by sourcing: needs a whole-window re-ranker (DreaMS 0.3-0.8%, ISDB < 1.1%, KILLED); lowering the popularity weight loses the +0.055 the prior earns on the board |
+| PubChem depth / popularity ranking (B) | bank v1 7.3% of molecules (7.5% of in-PubChem truths); 11 of 29 cut at the ECFP4 pre-shortlist, 18 after it (section 7) | 0.4-1.1% (PubChem-only class 2) | not by sourcing: needs a whole-window re-ranker (DreaMS 0.3-0.8%, ISDB < 1.1%, KILLED); lowering the popularity weight loses the +0.055 the prior earns on the board; full-bit whole-window scoring brings 2 of 400 into the channel's 25 at ranks 11-25 (G3 item B, KILLED) |
 | PubChem channel ranks 6-25 never interleaved (C) | bank v1 2.5% (10 of 35 such truths; 25 already recovered) | 0.1-0.4% | yes (more slots or tail fill), but the truths would land at ranks 15-25: about +0.0005 |
 | library shield blocks PubChem (D) | bank v1 5.8% (23 of 27 shielded lists), an Enveda-180-sibling artefact; np 2.7% of lists shielded falsely, truths in the pool | 0.3-0.5% (false shield x PubChem-only class 2 x channel top 5) | a rank-2 PubChem hedge in shielded lists is possible, but it costs class-1 rank-2 truths; net about 0. This is the routing side of G7's false-library-hit pocket (G7 owns it) |
 | pool route ranking (COCONUT class 2 beyond Engine 1's top 60 / fusion 40) | not measurable honestly (np truths leaked into the ranker); W9 NP-OTHER with our own lists: 7-19% of truth-in-DB lists miss the top 25 | a ranking loss, not a coverage loss | the same lever as B (scorers); outside this brief |
@@ -175,3 +193,94 @@ From docs/FABLE_SCORING_1207.md and KAGGLE_INTEL 11.3 (ishankarnick's stratum pr
 - Fetched once, read-only: `dist/kaggle/output/casmi26-0527-bank-v1_vcurrent/w13extra/` and
   `casmi26-0527-bank-np_v1/w13extra/` (9 files each, 15 MB and 8 MB).
 - Logs: `logs/g6_run2.log`.
+- G3 item B step 0 (section 7):
+  - `scripts/g6_prefilter.py` (new): `notebook | push | status | fetch --shard a|b`, then `analyse`. The analysis
+    writes `data/processed/g6/g6_prefilter_v1.parquet` (one row per molecule) and `g6_prefilter.json`.
+  - `tests/test_g6_prefilter.py` (new): the classifier, the rank buckets, and a driver lint (no source-group
+    column, src0 settings, slug outside the casmi* prefix).
+  - Kernels: `g6-prefilter-a` v1 (70 molecules, 1,886 s) and `g6-prefilter-b` v1 (330 molecules, 6,723 s). Both
+    are private CPU kernels, internet off, both COMPLETE. Their outputs are in `dist/kaggle/output/g6-prefilter-{a,b}/`.
+  - Log: `logs/g6_prefilter_analyse.log`.
+
+## 7. G3 item B, step 0: the ECFP4 pre-shortlist (added 12-08, 21:40 UTC)
+
+Question (main, from docs/G3_TOPTEAMS.md section B). The leaders may score every PubChem-tier and VT row with
+full-bit FPNet, instead of the fork's ECFP4 top 5,000.
+
+Step 0: on bank v1, split the in-PubChem truths that miss our top 25 into those lost AT the pre-shortlist and those
+lost after it. The item is KILLED if fewer than a quarter are lost at the pre-shortlist.
+
+**Method.**
+- Two private CPU kernels: no GPU, internet off, slugs outside casmi*.
+- Our driver (`scripts/g6_prefilter.py`) replays the fork's PubChem channel (frozen cell 34) with the src0
+  settings of final 2:
+  - the FPNet A + B + fold-safe fold 0 logits (x1.5, spectra[:16]);
+  - the tier + delta + growth window of +-10 ppm;
+  - pass 1: the ECFP4 block of the selected bits, top 5,000, union the top 200 by popularity;
+  - pass 2: S = z(f.z) + 0.15 pop;
+  - metric score key, pool keys dropped, 25 listed.
+- The fork's own casmi v3 code (fingerprints, score key, model bank) runs only inside the kernel.
+- The kernel also computes the full selected-bit f.z of every parsable window row: 5.71 M rows on bank v1, against
+  2.00 M in pass 2. It then replays the list with wider shortlists (10,000 and 20,000 rows), with the whole window,
+  and with the whole window without popularity.
+- Truth rows are found by the database InChIKey14 arrays.
+- **Validation.** The replay holds 352 / 352 of the truths that the bank run's channel listed, 350 of them at the
+  same rank, and lists no truth that the bank run missed.
+
+**Scope.**
+- bank-np cannot be measured: every np-example truth is a pool structure, and the channel drops pool keys by design.
+- The VT tier needs no measurement: its runner already scores every row of its -3 to +4.6 ppm window with all
+  selected bits (vt_core step 3, "no shortlist"). Only the PubChem tier has a pre-shortlist.
+
+**Where the 69 in-PubChem misses of bank v1 are lost.** 70 bank v1 truths are in a database but not in our final 25.
+One of them, E, is a pool structure.
+
+| where | n | share of 69 |
+|---|---|---|
+| cut at pass 1 (outside the ECFP4 top 5,000 and the popularity top 200) | 11 | 15.9% |
+| inside the pass-1 set, S rank beyond 25 (rest of B) | 18 | 26.1% |
+| channel ranks 6-25, never interleaved (C) | 10 | 14.5% |
+| channel top 5, lost in the merge or the library shield (D) | 30 | 43.5% |
+
+**Verdict: 11 / 69 = 16% < 25%. KILLED.** The value check agrees:
+- For the 11 truths cut at pass 1, the whole-window full f.z ranks them 11 to 12,303 (median 2,271).
+- FPNet itself puts 9 of the 11 at rank 79 or deeper. The ECFP pre-score was not what lost them.
+- Under whole-window S, 2 enter the channel's 25 (m_4b8126 at 11, m_815584 at 25), and none enters the top 5.
+
+**Whole-bank effect** (381 in-PubChem, non-pool bank v1 truths; channel lists of the replay):
+
+| variant | channel rank 1 | top 5 | top 25 | channel MRR | est. final MRR change, bank v1 | extra rerun time: bank v1 / NP-like windows |
+|---|---|---|---|---|---|---|
+| fork (5,000 + 200) | 206 | 317 | 352 | 0.672 | 0 | 0 |
+| shortlist 10,000 + 200 | 211 | 316 | 354 | 0.677 | +0.003 | +0.60 h / +0.34 h |
+| shortlist 20,000 + 200 | 211 | 317 | 355 | 0.679 | +0.005 | +1.21 h / - |
+| whole window, full bits | 211 | 317 | 355 | 0.679 | +0.005 | +1.17 h / +0.49 h |
+| whole window, no popularity | 211 | 316 | 355 | 0.671 | churn: +28 / -23 at rank 1 | - |
+
+- **The estimated final MRR change is crude.** Each truth is moved between bank v1's mean final reciprocal rank per
+  (library shield, channel-rank bucket). The S > 6 promotion of the gated merge is not modelled, and a change of
+  normalisation shifts S.
+- **Most of the gain is not recall.**
+  - Under the whole-window variant, 29 molecules change channel rank. 27 of them already had the truth in the
+    5,200-row set.
+  - The rank-1 gains (+6 / -1) all come from this set. The list orders by f.z + 0.15 sd pop, where sd is taken over
+    whatever set is z-normalised, so a bigger set changes the effective popularity weight.
+  - That is a popularity-weight retune on drug-like truths that PubChem popularity favours. It is not a coverage
+    fix. The weight 0.15 was set on the board, where the prior earns +0.055.
+- **Test projection.** The PubChem-only class-2 share of the NP-heavy test is about 5-15% of bank v1's (section 3).
+  That gives about +0.0003 to +0.0008 on the test, below one public read and far below the 0.014 gap.
+
+**Sizing (for the record; nothing built).**
+- Measured on Kaggle CPU: raw fingerprint + full f.z cost 5.24 ms per row and core; the ECFP pass costs 0.46 ms.
+- The fork's channel then costs (5.71 M x 0.46 + 2.00 M x 5.24) / 4 workers = 3,281 s. The bank run measured
+  3,232 s.
+- **Whole window on the fly: 7,490 s on bank v1 (+1.17 h).** On NP-like windows (np-examples, mean 8,071 rows) the
+  cost is +0.49 h per 400 molecules.
+  - Both land inside the frozen pipeline, before the analog guard (G4: 1.8-2.7 h of headroom there).
+  - The fork's 4 h subprocess timeout holds.
+  - It would use a third to three quarters of the 1.5-2 h of free rerun time for about +0.0005.
+- **Own store (G3 step 1).**
+  - Build: 105.9 M rows x 5.24 ms = 154 core-hours, about four 4-core CPU sessions of 10 h, and a 135 GB dataset.
+    Our own rebuild is the only eligible form, because Iglovikov's store has no builder and no licence.
+  - It would make the rerun scan cheap, but it buys the same +0.0005.
+- If Iglovikov scores full bits, bank v1 says it is not where his 0.541 comes from.
