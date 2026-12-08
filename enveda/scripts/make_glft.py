@@ -1752,6 +1752,15 @@ def main(argv: list[str] | None = None) -> int:
         if not a.wait:
             return 0
         a.cmd = "bank-wait" if a.cmd == "bank-push" else "wait"
+    if a.cmd == "bank-wait":                                         # no status polling (429 storm): output listing
+        st = wait_out(slug, re.compile(r"^glft_bank_raw\.parquet$"), timeout_s=2 * 3600.0)
+        lease = LEASE_DIR / slug
+        if st != "TIMEOUT" and lease.is_file() and lease.read_text().startswith(AGENT):
+            lease.unlink()
+            kc.say(f"  lease {lease.name} removed")
+        if st != "COMPLETE" or not a.fetch:
+            return 0 if st == "COMPLETE" else 1
+        a.cmd = "bank-fetch"
     if a.cmd in ("wait", "bank-wait"):
         st = wait(slug)
         if st != "COMPLETE" or not a.fetch:
