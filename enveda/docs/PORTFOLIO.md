@@ -46,3 +46,8 @@ Status: EXPLORE (1 agent), DOUBLE (2 or more agents), PARKED (waiting on a gate)
 | False-library-hit swap (G7) | held-out E private -0.0021 [-0.0048, +0.0005]; the 0.825 guard is right | KILLED | - | - |
 | Outside methods 2023-2026 (G2) | none eligible, NP-strong and trainable by 12-11; FRIGID class-3 insert E +0.002 | PARKED (FRIGID) / CLOSED | - | - |
 | Full-bit FPNet over all PubChem (G3 B) | reachable deep-PubChem loss 0.4-1.1% of test (G6) | CLOSED (not a gold lever) | - | - |
+| NOSWAP final (final 2 with the sanpier swap off; G11, G12) | honest cv178 +0.0114 [+0.0030, +0.0202] (+4/-0) vs final 2; bank v1 -0.0025; board: swap read +0.004 (one molecule) | FINALS CANDIDATE (G12: F2 + NOSWAP) | - | public >= 0.519 |
+| GL+ICE open vote arms (A1 vote-swap, vote-noswap; G9) | honest cv178 +0.0142 / +0.0256 vs final 2, gains on MassSpecGym-train truths only | PARKED on probe P1 (s >= 0.65 per G12) | - | P1 share s |
+| MassSpecGym-exposure probes P1 / P2 (G10) | bank-np share 0.893, bank v1 0.000 | P1 in 12-09 batch; P2 only if ambiguous | - | - |
+| b15 (arm-b cap 15) | honest cv178 -0.0112 (+1/-5); bank-np gain was the jnliang leak | KILLED | - | - |
+| Full-bit FPNet / wider PubChem shortlist (G6 step 0) | prefilter loses 11 of 69 in-PubChem misses (16%); whole window +0.005 bank v1, about +0.0005 test | KILLED | - | - |
