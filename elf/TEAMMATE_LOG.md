@@ -9,3 +9,4 @@ One dated line per event (UTC).
 - 2026-12-08 00:12 Launched elf-t01 v1 (TPU, 2,110 tasks on 545 puzzles + 883 lineages, 7.83 h) and elf-c01 v1 (141 tasks, 11 h).
 - 2026-12-08 00:17 elf-c01 v1 died at start (dataset still processing, engine sources not found); relaunched as v2, running.
 - 2026-12-08 00:27 Launched elf-c02..c05 v1 (277 / 258 / 50 / 32 tasks, 11 h) once the queued TPU kernel released its puzzles. c04/c05 queues are thin (mostly big_rand). elf-t01 and elf-g01 queued for capacity.
+- 2026-12-08 00:32 Took the main session's parity split (queues.py parity_out, config parity [2,1]: this fleet works odd puzzles, fresh in both); fleet loop re-exec'd on the code change. Running kernels keep their old task lists.

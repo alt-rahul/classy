@@ -942,3 +942,5 @@ Site tpu:
 - 2026-12-08 00:27:24 UTC launched elf-c03 v1 [tasks]: 258 tasks on 164 puzzles + 104 lineages, budget 11.00 h, 0 fresh; arms {"tw_anneal@big_rand": 32, "tw_anneal@conv_pure": 17, "tw_anneal@lin": 10, "tw_anneal_s@conv_pure": 55, "tw_anneal_s@lin": 60, "tw_rex@conv_pure": 18, "tw_rex@lin": 14, "tw_spare@conv_pure": 32, "tw_spare@lin": 20} (210 KB)
 - 2026-12-08 00:27:26 UTC launched elf-c04 v1 [tasks]: 50 tasks on 48 puzzles + 2 lineages, budget 11.00 h, 0 fresh; arms {"tw_anneal@big_rand": 32, "tw_anneal@conv_pure": 1, "tw_anneal_s@conv_pure": 10, "tw_rex@conv_pure": 1, "tw_spare@conv_pure": 4, "tw_spare@lin": 2} (97 KB)
 - 2026-12-08 00:27:29 UTC launched elf-c05 v1 [tasks]: 32 tasks on 32 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"tw_anneal@big_rand": 32} (85 KB)
+- 2026-12-08 00:32:29 UTC fleet code changed, re-exec
+- 2026-12-08 00:32:29 UTC fleet loop started (pid 479)
