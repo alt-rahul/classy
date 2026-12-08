@@ -999,3 +999,9 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Next: DreaMS CPU scoring + 2 GLACIER CPU parts (P4R) after the fetch.
   - GPU left after this is about 1.2 h, reserved for the src0 board commit (W18's fix-dreams-swapb-last-src0) for 12-09.
 - 04:16 UTC W15 handed off (run ended early, results pending). Main started a detached chain (logs/w15_main_chain.log): it waits for the bank-np fetch (W15's waiter pid 5764), removes the lease, then runs W15's after_fetch.sh. That script runs the DreaMS CPU kernel + 2 GLACIER CPU parts, then eval_bank_np.py, writing logs/w15_np_eval*.md. Check at 08:20 UTC (send_later). Note: PROGRESS labels 04:15 and 04:20 above were estimates; the machine clock read 04:14 at this entry's start.
+- 04:27 UTC W18 src0 READY, not pushed (docs/W18_SRC0.md; scripts/make_src0.py, tests/test_make_src0.py).
+  - Twins casmi26-0527-fix-dreams-swapb-last-src0 and casmi26-0527-swap-fix-src0 differ from their parents in cells 6 (FROZEN_B64 + FROZEN_SHA256 d1e757c2 -> cb9e98a1), 13 (DocPrior) and 37 (e160) only.
+  - Three readers are patched: frozen cells 26 and 34 (bonus off; no pc_src_mask, delta/growth_pc_src_mask or pc_src_observed load) plus EDA cells 12 and 14; e160 _fc_catalogue (src = 0); DocPrior _load_pop_prior (no src_spectral_library or src_natural_product).
+  - `make_src0.py check NOTEBOOK` (all layers) is OK on both twins and on pushed bank-np v1. Smoke OK for both arms; pytest 698 passed.
+  - Expected public effect 0.000 to -0.002. Upstream's only-bonus A/B was 0.451 vs 0.451.
+  - bank-np v1 used the fd4fabb snapshot, which still loads the unused delta/growth_pc_src_observed flags.

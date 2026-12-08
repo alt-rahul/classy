@@ -12,7 +12,8 @@ third-party code is executed):
    - cell 26: ``SRC_BONUS, SRC_BITS = 0.0, 0`` (was 0.5, 1) and the existence assert on the column file removed;
    - cell 34 (the V17_PATCH string appended to probe_core2.py): the column load in ``init_worker`` and the bonus
      term in ``probe_one`` removed (``'sm'`` never enters ``_W``); the multi-store ``init_worker`` no longer requires
-     or loads ``delta_src_mask`` / ``growth_src_mask`` arrays (every other array keeps its existence and
+     or loads ``delta_pc_src_mask`` / ``growth_pc_src_mask`` nor their companion flags ``delta_pc_src_observed`` /
+     ``growth_pc_src_observed`` (never read by ``probe_one``; every other array keeps its existence and
      row-alignment asserts) and ``_window_bundle`` no longer gathers them;
    - cells 12 and 14 (EDA, display only, in try/except): no ``src_*`` source-group column is read or named.
 2. The e160 cell (``_E160_CELL35_Z``, zlib + base64, no pin): ``_fc_catalogue`` reads lsid, lpmid, lotus_refs and
@@ -117,12 +118,16 @@ V17_EDITS = (   # inside the V17_PATCH string literal of frozen cell 34 (edited 
      f"    # {TAG}: the source-group bonus term is removed\n"),
     ("    for key in ('ls', 'lp', 'sm', 'np', 'lotus', 'syn'):\n",
      "    for key in ('ls', 'lp', 'np', 'lotus', 'syn'):   # ours (src0): 'sm' dropped, it is never in _W\n"),
-    ("                            ('sm','src_mask'), ('np','np'), ('lotus','lotus_refs'), ('syn','lsynonyms'),\n",
-     "                            ('np','np'), ('lotus','lotus_refs'), ('syn','lsynonyms'),   # ours (src0): no source-group file\n"),
+    # the multi-store supplements: neither delta_pc_src_mask.npy / growth_pc_src_mask.npy nor their companion
+    # delta_pc_src_observed.npy / growth_pc_src_observed.npy (a has-source-groups flag, never read by probe_one) is
+    # required or loaded; every other array keeps its existence and row-alignment asserts
+    ("                            ('sm','src_mask'), ('np','np'), ('lotus','lotus_refs'), ('syn','lsynonyms'),\n"
+     "                            ('src_observed','src_observed')]:\n",
+     "                            ('np','np'), ('lotus','lotus_refs'), ('syn','lsynonyms')]:   # ours (src0): no source-group file\n"),
     ("        for key in ('ls','lp','sm','np','lotus','syn','src_observed'):\n",
-     "        for key in ('ls','lp','np','lotus','syn','src_observed'):   # ours (src0): every loaded array still checked\n"),
+     "        for key in ('ls','lp','np','lotus','syn'):   # ours (src0): every loaded array still checked\n"),
     ("    smis, parts, counts = [], {key: [] for key in ('ls','lp','sm','np','lotus','syn','src_observed')}, {}\n",
-     "    smis, parts, counts = [], {key: [] for key in ('ls','lp','np','lotus','syn','src_observed')}, {}   # ours (src0)\n"),
+     "    smis, parts, counts = [], {key: [] for key in ('ls','lp','np','lotus','syn')}, {}   # ours (src0)\n"),
 )
 C14_EDITS = (
     ("    names = {'src_spectral_library': 'spectral libraries', 'src_metabolite_pathway': 'metabolite / pathway "
@@ -184,6 +189,10 @@ E160_NEW = f'''def _fc_catalogue(pool_file, annotation_file, wanted):
 PRIMARY = re.compile(r"src_mask|pc_src|depositor[- ]source", re.I)     # the column and its bonus (main's pattern)
 GROUP = re.compile(r"\bsrc_(?:spectral|metabolite|chebi|toxicology|lipidmaps|natural|drug|vendor|wikidata)\w*")
 INFO = re.compile(r"SRC_BONUS|SRC_BITS|src_observed|spectral[- ]library depositor|bit_count\(|\bspec_map\b")
+# a string constant that is exactly 'src' (a bare src column): pool_meta.parquet of the casmi26-v2-pool assets in fork
+# cells 23 (NPX) and 25 (E180X), ``src >= 2`` = COCONUT / LOTUS / NPAtlas pool members: the pool's own origin code,
+# compared with >=, not a depositor bit mask. Listed by check, never a failure.
+SRC_COL = re.compile(r"\Asrc\Z")
 
 
 def _src(c: dict) -> str:
@@ -485,7 +494,7 @@ def _parent_map(tree: ast.AST) -> dict:
     return par
 
 
-def _classify(text: str, kind: str, rx: re.Pattern) -> list[tuple[int, str, str]]:
+def _classify(text: str, kind: str, rx: re.Pattern, names: bool = True) -> list[tuple[int, str, str]]:
     """(line, class, line text) of every match of ``rx`` in one layer. Classes: markdown, data (JSON), prose (not
     Python), comment, docstring, log (a string in a print call), assert-message, nested (a long literal scanned as
     its own layer), CODE (a string or name in executable code: a load or a use). A notebook layer is scanned through
@@ -509,7 +518,7 @@ def _classify(text: str, kind: str, rx: re.Pattern) -> list[tuple[int, str, str]
     for tok in toks:
         if tok.type == tokenize.COMMENT and rx.search(tok.string):
             hits.append((tok.start[0], "comment", lines[tok.start[0] - 1].strip()))
-        elif tok.type == tokenize.NAME and rx.search(tok.string):
+        elif names and tok.type == tokenize.NAME and rx.search(tok.string):
             hits.append((tok.start[0], "CODE", lines[tok.start[0] - 1].strip()))
     par = _parent_map(tree)
     for node in ast.walk(tree):
@@ -539,15 +548,18 @@ def scan(nb: dict) -> dict:
     src_observed, spec_map, bit_count) are listed with their class; ``info_code_loads`` = those in code on a
     file-reading line."""
     ls = layers(nb)
-    prim, group, info = [], [], []
+    prim, group, info, srccol = [], [], [], []
     for path, kind, text in ls:
-        for rx, acc in ((PRIMARY, prim), (GROUP, group), (INFO, info)):
-            for line, cls, s in _classify(text, kind, rx):
+        for rx, acc, names in ((PRIMARY, prim, True), (GROUP, group, True), (INFO, info, True), (SRC_COL, srccol, False)):
+            if rx is SRC_COL and kind in ("markdown", "json"):
+                continue
+            for line, cls, s in _classify(text, kind, rx, names):
                 acc.append({"layer": path, "line": line, "class": cls, "text": s[:200]})
     uses = [h for h in prim + group if h["class"] == "CODE"]
     loads = [h for h in info if h["class"] == "CODE"
-             and re.search(r"np\.load|read_parquet|read_csv|open\(|mmap|\.npy", h["text"])]
-    return {"layers": len(ls), "primary": prim, "group": group, "info": info, "uses": uses, "info_code_loads": loads}
+             and re.search(r"np\.load|read_parquet|read_table|read_csv|open\(|mmap|\.npy", h["text"])]
+    return {"layers": len(ls), "primary": prim, "group": group, "info": info, "uses": uses, "info_code_loads": loads,
+            "src_column": srccol}
 
 
 def report_scan(res: dict, show_info: bool = False) -> None:
@@ -564,6 +576,10 @@ def report_scan(res: dict, show_info: bool = False) -> None:
     if show_info:
         for h in res["info"]:
             kc.say(f"  [{h['class']}] {h['layer']} l.{h['line']}: {h['text'][:150]}")
+    kc.say(f"bare 'src' column constants (pool_meta.parquet origin code of the v2-pool assets, not a depositor group): "
+           f"{len(res['src_column'])}")
+    for h in res["src_column"]:
+        kc.say(f"  [{h['class']}] {h['layer']} l.{h['line']}: {h['text'][:150]}")
     kc.say(f"PRIMARY or GROUP mentions in executable code (a load or a use): {len(res['uses'])}")
     for h in res["uses"]:
         kc.say(f"  USE {h['layer']} l.{h['line']}: {h['text'][:150]}")
@@ -718,6 +734,8 @@ def static_checks(nb: dict) -> dict:
     compile(lit["RUNNER"], "pc_runner.py", "exec")
     toks = [t.string for t in tokenize.generate_tokens(io.StringIO(probe).readline) if t.type == tokenize.STRING]
     assert not [t for t in toks if t in ("'sm'", '"sm"') or "src_mask" in t], "probe_core2 still names 'sm' / src_mask"
+    sfx = [t for t in toks if t.strip("'\"") in ("src_mask", "src_observed")]
+    assert sfx == ["'src_observed'"], f"only the dead np.full default may name src_observed: {sfx}"
     names = [t.string for t in tokenize.generate_tokens(io.StringIO(probe).readline) if t.type == tokenize.NAME]
     assert names.count("_SRC_BONUS") == 1 and names.count("_SRC_BITS") == 1, "the two env reads only"
     s26 = _src(f["cells"][26])

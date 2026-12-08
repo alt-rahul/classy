@@ -57,7 +57,7 @@ def _frozen() -> bytes:
            "def init_worker(_POP_DIR):\n    if True:\n" + m.V17_EDITS[0][0]
            + "def probe_one(window_priors, use_pop):\n    pop = 0\n" + m.V17_EDITS[1][0]
            + m.V17_EDITS[2][0] + "        pass\n"
-           + "    sfx = [('ls','lsid'), ('lp','lpmid'),\n" + m.V17_EDITS[3][0] + "    ]\n"
+           + "    for key, suffix in [('ls','lsid'), ('lp','lpmid'),\n" + m.V17_EDITS[3][0] + "        pass\n"
            + "    if True:\n" + m.V17_EDITS[4][0] + "            pass\n" + m.V17_EDITS[5][0] + "    return pop\n")
     compile(v17, "v17", "exec")
     c34 = f"CORE = {PAD!r}\nV17_PATCH = {v17!r}\nRUNNER = 'print(1)'\n"
@@ -106,7 +106,7 @@ def test_patch_synthetic_pins_and_diff():
     v17 = [x for x in m.ast.parse(m._src(f1["cells"][34])).body if x.targets[0].id == "V17_PATCH"][0].value.value
     strs = [t.string for t in m.tokenize.generate_tokens(m.io.StringIO(v17).readline) if t.type == m.tokenize.STRING]
     assert "'sm'" not in strs and not [s for s in strs if "src_mask" in s] and v17.count("_SRC_BONUS") == 2
-    assert "_SRC_BONUS *" not in v17 and "_W['sm']" not in v17
+    assert "_SRC_BONUS *" not in v17 and "_W['sm']" not in v17 and "src_observed" not in v17
     _, e = m.mr.unpack_e160(m._src(nb1["cells"][4]))
     assert m.E160_NEW in e and "src_mask" not in e
     assert "src_" not in m.mf.unpack_v66ag(m._src(nb1["cells"][2])).replace("src0", "")
@@ -147,6 +147,8 @@ def test_classify_and_nested_layers(tmp_path):
     assert got == {(3, "docstring"), (5, "comment"), (6, "log"), (7, "assert-message"), (8, "CODE"), (9, "CODE")}
     assert [c for _, c, _ in m._classify("no python: src_mask (", "text", m.PRIMARY)] == ["prose"]
     assert [c for _, c, _ in m._classify("src_mask", "markdown", m.PRIMARY)] == ["markdown"]
+    pool = "import pyarrow.parquet as pq\nsrc = 'x.parquet'\npm = pq.read_table(src, columns=['key', 'src'])\n"
+    assert [(ln, c) for ln, c, _ in m._classify(pool, "text", m.SRC_COL, names=False)] == [(3, "CODE")]
     # a load two encodings deep: b64 + zlib around a cell that holds a b85 + lzma blob
     inner = "import numpy as np\nw = np.load('pool_src_mask.npy')\n" + PAD
     b85 = base64.b85encode(lzma.compress(inner.encode())).decode()
@@ -191,5 +193,9 @@ def test_real_arm_build_and_smoke(arm, tmp_path, monkeypatch):
     assert rep["diff"]["frozen_changed_cells"] == [12, 14, 26, 34] and rep["diff"]["frozen_layout_kept"]
     assert rep["static"]["uses"] == 0 and rep["static"]["info_code_loads"] == 0 and rep["parent_uses"] > 0
     assert set(rep["static"]["primary_classes"]) <= {"log", "comment", "nested"}
+    res = m.scan(nb)   # the bare 'src' constants are the v2-pool origin code of NPX (bbc3ee37) and E180X (392bcfa1)
+    assert {h["layer"].split(":")[1].split("/")[0] for h in res["src_column"]} == {"bbc3ee37", "392bcfa1"}
+    assert all(h["text"].startswith(("pm = pq.read_table(pool, columns=['key', 'src'])", "table |=", "nat |="))
+               for h in res["src_column"])
     if m.ARMS[arm]["builder"] == "hjrrf":
         assert rep["hj_smoke"]["rerun"]["status"] == "applied" and rep["hj_smoke"]["commit"]["status"] == "applied"
