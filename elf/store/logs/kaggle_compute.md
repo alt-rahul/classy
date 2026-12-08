@@ -929,3 +929,7 @@ Site tpu:
 - 2026-12-07 22:58:16 UTC dataset versioned ograhulrajkumar/elf-compute with store total 125042 (58 files)
 - 2026-12-07 23:13:30 UTC fresh: 2 puzzles changed since last look (scored_0026,scored_0900); fresh queue now 27
 - 2026-12-07 23:13:33 UTC account batch CPU sessions 5/5 in use (elf-c01,elf-c02,elf-c03,elf-c04,w13-dreams-window-both); our slots 4/5; waiting
+- 2026-12-08 00:11:18 UTC fleet loop started (pid 479)
+- 2026-12-08 00:12:03 UTC dataset created Preeth980/elf-compute with store total 125040 (52 files)
+- 2026-12-08 00:12:05 UTC launched elf-t01 v1 [tasks_tpu/tpu]: 2110 tasks on 545 puzzles + 883 lineages, budget 7.83 h, 0 fresh; arms {"build_tw@build": 158, "tw_live@big_rand": 792, "tw_live@conv_pure": 155, "tw_live@lin": 362, "tw_live@mul": 11, "tw_live@replay_180": 200, "tw_live@replay_3600": 10, "tw_live@replay_600": 60, "tw_rex@conv_pure": 54, "tw_rex@lin": 121, "tw_rex@mul": 1, "tw_rex@replay_3600": 10, "tw_spareL@conv_pure": 51, "tw_spareL@lin": 120, "tw_spareL@mul": 5} (76 KB)
+- 2026-12-08 00:12:08 UTC launched elf-c01 v1 [tasks]: 141 tasks on 141 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"tw_anneal@conv_mul": 15, "tw_anneal@conv_pure": 5, "tw_anneal_s@conv_mul": 51, "tw_anneal_s@conv_pure": 21, "tw_rex@conv_mul": 14, "tw_rex@conv_pure": 3, "tw_spare@conv_mul": 20, "tw_spare@conv_pure": 12} (107 KB)
