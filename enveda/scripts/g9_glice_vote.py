@@ -467,6 +467,50 @@ def parity(n_boot: int = N_BOOT) -> dict:
             "F2_vs_kernel_final": sum(C["F2"][m] == B.layers["bank_lists_final.csv"][m] for m in B.mids)}
 
 
+# --- the two built arms (section 7; main's request after the KILL) -----------------------------------------------------
+
+G8_DIR = OUT / "casmi26-0527-bank-npcv_v1"
+ARM_PAIRS = (("vote-swap vs final 2", "F2+V", "F2"),
+             ("vote-noswap vs final 2", "NLC+V", "F2"),
+             ("vote-noswap vs final 2 noswap", "NLC+V", "nlc"),
+             ("info: final 2 noswap vs final 2", "nlc", "F2"),
+             ("info: vote-swap vs vote-noswap", "F2+V", "NLC+V"))
+
+
+def arms_replay(n_boot: int = N_BOOT) -> dict:
+    """Both built arms (fork -> NLC -> V -> swap a15, and fork -> NLC -> V) against final 2 and its no-swap twin, on
+    bank-np (leaky scorers) and G8's honest bank (Stage-1 CV scorers; stock GL / ICE), all 222 lists replayed as the
+    kernel runs them, read on all / cv178, split by MassSpecGym fold (train vs off-train = val, test, absent)."""
+    sub = load_subsets()
+    s = sub[sub.bank == "np"].set_index("molecule_id")
+    cv = set(pd.read_parquet(CV178).molecule_id.astype(str)) if CV178.is_file() else set()
+    banks = [("np (leaky)", bank("np"))]
+    if (G8_DIR / "bank_e160_state.json").is_file():
+        banks.append(("g8 (honest)", bank("g8", G8_DIR, TRUTHS["np"] / "bank_truth.parquet",
+                                          TRUTHS["np"] / "bank_test.parquet")))
+    res = {}
+    for bn, B in banks:
+        C = chains(B)
+        C["NLC+V"] = vote(B, C["nlc"])[0]
+        mids = list(B.mids)
+        fold = {m: s.loc[m, "msg_fold"] for m in mids}
+        sets = {"all": mids, "all msg_train": [m for m in mids if fold[m] == "train"],
+                "all off_train": [m for m in mids if fold[m] != "train"]}
+        if cv:
+            sets.update({"cv178": [m for m in mids if m in cv],
+                         "cv178 msg_train": [m for m in mids if m in cv and fold[m] == "train"],
+                         "cv178 off_train": [m for m in mids if m in cv and fold[m] != "train"]})
+        res[bn] = {pn: {sn: compare(B, C[a], C[r], ms, n_boot) for sn, ms in sets.items()} for pn, a, r in ARM_PAIRS}
+        res[bn]["_mrr"] = {k: {sn: round(float(np.mean([eb_rr(B, C[k][m], m) for m in ms])), 4)
+                               for sn, ms in sets.items()} for k in ("F2", "F2+V", "nlc", "NLC+V")}
+    return res
+
+
+def eb_rr(B, L, m) -> float:
+    import eval_bank_all as eb
+    return eb.rr(B, L, m)
+
+
 # --- G8's honest bank ------------------------------------------------------------------------------------------------
 
 def g8(bank_dir: Path, truth: Path | None, test: Path | None, n_boot: int = N_BOOT) -> dict:
@@ -495,7 +539,7 @@ def _fmt(x: dict) -> str:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["msg-table", "subsets", "parity", "calib", "read", "g8"])
+    ap.add_argument("cmd", choices=["msg-table", "subsets", "parity", "calib", "read", "g8", "arms"])
     ap.add_argument("paths", nargs="*", type=Path)
     ap.add_argument("--json", type=Path)
     ap.add_argument("--boot", type=int, default=N_BOOT)
@@ -532,6 +576,16 @@ def main(argv=None) -> int:
                 for sn, x in v.items():
                     say(f"    {sn:22s} {_fmt(x)}")
         say(json.dumps(res["_predicts"], indent=1))
+    elif a.cmd == "arms":
+        res = arms_replay(a.boot)
+        for bn, r in res.items():
+            say(f"== {bn}: MRR {r['_mrr']}")
+            for pn, v in r.items():
+                if pn.startswith("_"):
+                    continue
+                say(f"  {pn}")
+                for sn, x in v.items():
+                    say(f"    {sn:18s} {_fmt(x)}")
     elif a.cmd in ("read", "g8"):
         if a.cmd == "read":
             res = {b: reads(bank(b), b, n_boot=a.boot) for b in ("np", "v1")}

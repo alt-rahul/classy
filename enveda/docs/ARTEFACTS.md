@@ -1309,3 +1309,21 @@ in section 6 of that doc.
 jnliang lists (data, `data/external/jnliang_training_code/`): `timnp_cv500_inchikey14.csv` (500),
 `cv_excluded_train_inchikey14.csv` (7,718), `val1000_inchikey14.csv`, `checkpoint_configs.json` (12 checkpoints,
 sha256 pins in `scripts/g8_honest_bank.py` PINS).
+
+## G10 MassSpecGym-train board probes (2026-12-08)
+
+Built by `python scripts/g10_msg_probe.py notebook --arm all` (docs/G10_MSG_PROBE.md). The metadata carries the git
+hash at write time, so the file sha256 changes on a rebuild; the code sha256 (all code cells concatenated) is stable.
+Kaggle's committed sources equal these files cell for cell.
+
+| arm | notebook | cells (preflight / gate / probe) | size | file sha256 (as pushed) | code sha256 (16) | Kaggle |
+|---|---|---|---|---|---|---|
+| P1 swap-fix-src0-probe-msgtrain | `dist/kaggle/g10/casmi26-0527-swap-fix-src0-probe-msgtrain.ipynb` | 46 (9 / 10 / 45) | 956 KB | `58bce4bef4076363b702510e64574f3920484dd394415832992b3dd6a687af0b` | `844ec9aade752573` | v1 COMPLETE (GPU fast commit) |
+| P2 swap-fix-src0-probe-msgother | `dist/kaggle/g10/casmi26-0527-swap-fix-src0-probe-msgother.ipynb` | 46 (9 / 10 / 45) | 956 KB | `3f3f3ea87df35ea2a31d0d908e16c2b969ed91c4479ed143b15cf7ab62f6c6ab` | `5dae752bc265a5a0` | v1 COMPLETE (fresh re-push after 5 min QUEUED) |
+
+Private dataset `ograhulrajkumar/casmi-g10-msg` v1: G9's `splits/g9_msg_ik14.csv.gz` (391,594 bytes, sha256
+`2cba62307a8f5ae40942ec1e684f7537e68219da1fa3fdd7af246f5192904858`), stored by Kaggle decompressed as
+`g9_msg_ik14.csv` (1,548,457 bytes, sha256 `cb8e2b31688816f9eb1d69e0b1f863cec889ecdc4eb0855d0522a890d0061c16`, the pin
+in both cells), plus `MANIFEST.json`. Bank read: `logs/g10/bank.json` (not in git). Fetched outputs:
+`dist/kaggle/output/g10-probe-cpu-{msgtrain,msgother}_v2/`, `dist/kaggle/output/casmi26-0527-swap-fix-src0-probe-{msgtrain,msgother}_v1/`
+(placeholder submission.csv sha256 (16) `dcbae0ebd972ad2a`, run log, output file list).

@@ -328,7 +328,7 @@ def build(arm: str) -> dict:
 def write(arm: str) -> Path:
     nb = build(arm)
     for t in (probe_cell(arm), pre_cell(arm)):
-        for bad in ("—", "/home/", "/root/", "src_mask", "pc_src", "COMMIT_MODE"):
+        for bad in ("\u2014", "/home/", "/root/", "src_mask", "pc_src", "COMMIT_MODE"):
             assert bad not in t, bad
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     path = OUT_DIR / f"{ARMS[arm]['slug']}.ipynb"

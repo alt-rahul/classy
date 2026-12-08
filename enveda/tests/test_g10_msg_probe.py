@@ -33,7 +33,7 @@ def test_cells_text():
     for arm in g.ARMS:
         for src in (g.probe_cell(arm), g.pre_cell(arm)):
             compile(src, arm, "exec")
-            for bad in ("—", "/home/", "/root/", "src_mask", "pc_src", "COMMIT_MODE", "__ARM__", "__SHA__"):
+            for bad in ("\u2014", "/home/", "/root/", "src_mask", "pc_src", "COMMIT_MODE", "__ARM__", "__SHA__"):
                 assert bad not in src, bad
         mf._gate_is_inert(g.pre_cell(arm))   # one 'if not RUN_PIPELINE:' statement, no else
         assert f"G10_ARM = '{g.ARMS[arm]['probe']}'" in g.probe_cell(arm)

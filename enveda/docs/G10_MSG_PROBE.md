@@ -6,11 +6,14 @@ third-party executed locally, no submission (main submits).
 
 ## 0. Answer first
 
-- **Built, checked and committed on Kaggle (private, internet off):**
-  - P1 `casmi26-0527-swap-fix-src0-probe-msgtrain`
-  - P2 `casmi26-0527-swap-fix-src0-probe-msgother`
+- **Both probe commits are COMPLETE and validated (12-08 20:42 UTC; private, internet off):**
+  - P1 `casmi26-0527-swap-fix-src0-probe-msgtrain` **v1**
+  - P2 `casmi26-0527-swap-fix-src0-probe-msgother` **v1**
   - Both are the plain src0 reference `casmi26-0527-swap-fix-src0-fast` cell for cell, plus two G10 cells.
-  - `make_src0.py check`: CHECK OK on both. Status of the Kaggle runs: section 3.
+  - `make_src0.py check`: CHECK OK on both.
+  - CPU checks v2 COMPLETE; `validate_submission.py` OK (400 rows x 25).
+  - The Kaggle preflight found our dataset with the pinned sha256.
+  - GPU used: 0.02 h.
 - **What the probe does.** One last cell. It touches only non-library lists (library_max < 0.825, the swap cell's
   guard). On those, where the rank-1 SMILES is (P1) / is not (P2) a MassSpecGym train-fold structure, it puts
   methane at rank 1, shifts the list down one place and drops the 26th entry.
@@ -160,9 +163,30 @@ Setup:
 
   The correct-leader share is a good proxy, slightly high.
 
-## 3. Kaggle evidence
+## 3. Kaggle evidence (12-08, all our own kernels)
 
-(filled in section 3 below once the runs end)
+- **Dataset** `ograhulrajkumar/casmi-g10-msg` v1, private, created 20:15.
+  - Kaggle stores the uploaded `.gz` decompressed: the dataset lists `g9_msg_ik14.csv`, 1,548,457 bytes.
+  - The first CPU checks (v1, 20:19) therefore ended ERROR, by design: the preflight found no file named
+    `g9_msg_ik14.csv.gz` and raised.
+  - Both cells now pin the decompressed CSV, gunzip(G9's file): sha256 `cb8e2b31688816f9...`. The source `.gz`
+    keeps its own pin, `2cba62307a8f5ae4...`.
+- **CPU checks v2** (`g10-probe-cpu-msgtrain` / `-msgother` v2, no accelerator, 20:26): both COMPLETE.
+  - Log: `[g10] probe preflight ok: /kaggle/input/datasets/ograhulrajkumar/casmi-g10-msg/g9_msg_ik14.csv sha256
+    cb8e2b31688816f9, 28929 structures, folds {'train': 22746, 'val': 3185, 'test': 2998}`, then W19's Stage 0 ok.
+  - `validate_submission.py`: OK, 400 rows x 25 guesses. The placeholder is identical to the reference's
+    (sha256 (16) `dcbae0ebd972ad2a`).
+- **GPU fast commits** (T4, internet off, private, 24 data sources: the fork's 23 plus ours):
+  - `casmi26-0527-swap-fix-src0-probe-msgtrain` **v1**: pushed 20:32, COMPLETE at the first poll (301 s).
+  - `casmi26-0527-swap-fix-src0-probe-msgother` **v1**: pushed 20:32 and still QUEUED at 20:37, so it was deleted
+    and pushed fresh (the 12-08 15:20 fix). The fresh v1 was COMPLETE by 20:42.
+  - Both: preflight ok on Kaggle; `validate_submission.py dist/kaggle/output/<slug>_v1` OK, 400 rows x 25, lists
+    changed 0 vs `casmi26-0527-swap-fix-src0-fast_v1`.
+  - Kaggle's committed source (`kernels/pull`) equals the local notebooks cell for cell, with `g10-probe` last.
+  - GPU quota went 29.37 -> 29.39 h (0.61 h left). Leases removed.
+- No account-wide kernel listing was made. `gpu_slots.py` lists other agents' kernels, which this brief forbids;
+  only our own kernels were read. The two lease files of main's b15 commits (COMPLETE at 19:26) are still in
+  `logs/gpu_lease/` and were left alone.
 
 ## 4. Reading the board
 
@@ -320,4 +344,45 @@ Rules for both probes:
 - Rerun time: the reference's own rerun (projected 5.1-6.3 h, G4) plus the probe cell. The cell took 1-4 s on 222
   to 400 lists locally; allow up to a minute on Kaggle CPU.
 
-(Exact commands with the committed version numbers: section 6 below, filled once the GPU commits are COMPLETE.)
+Commands (check first; both kernels are at v1):
+
+```
+python3 scripts/kaggle_submit.py --check
+
+# P1 (12-09 slot at the 09:00 read-out, after the reference has a public score)
+python3 scripts/kaggle_submit.py --kernel casmi26-0527-swap-fix-src0-probe-msgtrain --version 1 \
+    --config g10_probe_msgtrain_src0 --local-score "n/a (probe)" \
+    --message "DIAGNOSTIC PROBE P1 (G10), not a final: src0 reference swap-fix-src0-fast + methane at rank 1 on non-library lists whose leader is a MassSpecGym-train structure"
+
+# P2 (12-10, or skip when P1 alone is decisive: |d1| <= 0.04 or >= 0.12, section 4.2)
+python3 scripts/kaggle_submit.py --kernel casmi26-0527-swap-fix-src0-probe-msgother --version 1 \
+    --config g10_probe_msgother_src0 --local-score "n/a (probe)" \
+    --message "DIAGNOSTIC PROBE P2 (G10), not a final: src0 reference swap-fix-src0-fast + methane at rank 1 on non-library lists whose leader is NOT a MassSpecGym-train structure"
+```
+
+After the read:
+1. d1 = P1 public - reference public (the 12-09 swap-fix-src0-fast read).
+2. Read s from the 4.2 table (P1 only) or the 4.3 grid (both).
+3. Apply section 5.
+
+A scoring error means the probe raised in the rerun. Do not read it as a zero; the likely causes are a missing
+mount or a missing `frozen_candidate_evidence.parquet`.
+
+## 7. Files
+
+- `scripts/g10_msg_probe.py`: builder, local runs, the bank read, Kaggle push / wait / requeue / fetch.
+- `tests/test_g10_msg_probe.py`.
+- `dist/kaggle/g10/*.ipynb` (ignored by git; rebuild with `notebook --arm all`). Sizes and sha256 are in
+  docs/ARTEFACTS.md.
+- `logs/g10/bank.json`.
+- Kaggle outputs in `dist/kaggle/output/`: `g10-probe-cpu-{msgtrain,msgother}_v2` and
+  `casmi26-0527-swap-fix-src0-probe-{msgtrain,msgother}_v1`.
+
+Commands:
+
+```
+python3 scripts/g10_msg_probe.py notebook --arm all && python3 scripts/g10_msg_probe.py smoke --arm all
+python3 scripts/make_src0.py check dist/kaggle/g10/casmi26-0527-swap-fix-src0-probe-msgtrain.ipynb
+python3 scripts/g10_msg_probe.py bank --json logs/g10/bank.json
+python3 -m pytest -q tests/test_g10_msg_probe.py
+```
