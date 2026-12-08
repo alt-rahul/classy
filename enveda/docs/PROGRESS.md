@@ -961,3 +961,7 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Submit command for 12-09, only if #13 >= #12 - 0.002 and the RRF family is not off:
     python scripts/kaggle_submit.py --kernel casmi26-0527-fix-dreams-swapb-last --version 1 --config swap_fix_1234_dreams_w05_mlock50_libtail_swapblast --local-score "bank: as #16 plus the fix bundle" --message "0527 swap + fix bundle + DreaMS RRF W0.5 mlock q0.5 + LIB-TAIL + swap-b last"
   - GPU: both slots free; about 27 of 30 h used (estimate); no further GPU work is planned before the reads.
+- 03:45 UTC USER freed the account's compute from other projects. New scripts/kaggle_quota.py reads the real quota: GPU 25.78 of 30 h used (4.22 h left until the 12-12 00:00 reset); TPU 1.30 of 20 h used (18.7 h left, unused); CPU 5 sessions free. Unused pre-reset quota is lost at the reset. Launched:
+  - W15 (Opus) NP-JUDGE: bank-np fork run, about 3.1 GPU h of the 4.22, plus CPU DreaMS scoring. It gives a paired NP read (n 250) of swap / DreaMS / SWAP-LAST / union lock against rules written in advance. Main keeps about 0.9 GPU h for one board commit.
+  - W16 (Fable): lever search for the freed compute (CPU, TPU, GPU after the reset); output docs/FABLE_COMPUTE_1208.md.
+  - W17 (Opus): TPU / CPU enablement for W12's own DreaMS-GINE training (gine-full), judged on bank v1 with W12's rule; recipe in docs/W17_TPU_DREAMS.md.
