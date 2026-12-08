@@ -709,3 +709,4 @@ same CPU as a batch CPU session.
   resubmit check (GAP 300), commit and push. The hourly scheduled check (trig_01XNC5zCTxbaJkv63Mymu1Ai, :17) now runs
   it instead of restarting loops. First pass: store 125,026, submission held (173 min since the last; next after 08:25).
 - 8 Dec 08:26 UTC submission 125,022 (ref 59535790, scored 125,022): rank ~324 of 4,965 (bronze). Lines now: gold (#19) 123,823, silver (#245) 125,009, bronze (#491) 125,026. The bronze line fell 10 in 5 h; we are 4 inside it.
+- 8 Dec 10:45 UTC teammate harvest: elf-g11 v1 (GPU host CPUs) 31.3 CPU-h, 0 gain (big_rand 0 / 22.1 CPU-h, fresh 0 / 9.2). big_rand total now 0 wins in ~85 CPU-h across both fleets (62.6 ours). g11 relaunched with mid_rand (23 tasks); first mid_rand data ~18:40. t01 still queued (10.6 h). Store 125,020.
