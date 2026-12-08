@@ -1048,3 +1048,5 @@ Site kaggle:
 | tw_spare | lin | 3 | 5.6 | 0.0 | 0.00 | 0 | 2 |
 | all | all | | 219.7 | 4.0 | 0.02 | | |
 
+- 2026-12-08 12:45:55 UTC elf-t01 is 12.6 h past push and still queued
+- 2026-12-08 12:46:33 UTC dataset versioned Preeth980/elf-compute with store total 125008 (52 files)
