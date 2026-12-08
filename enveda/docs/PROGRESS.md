@@ -924,3 +924,7 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Passes: gl_ft0 (glacier_timstof.pt, 72b891f8) and gl_ft (glacier_timstof_fold1.pt, 6bc19582), 360 s each, pool input policy.
   - Lists: bank v1 bank_lists_final.csv, sha256-pinned to the local copy, 400 lists of 25.
   - Outputs to data/processed/glft/glbank_gl_ft0.parquet and glbank_gl_ft.parquet (log logs/w1/bank_gpu_chain.log).
+- 00:50 UTC PUBLIC FRONTIER D (docs/PUBLIC_FRONTIER_1208D.md). Nothing public above 0.531 and no scored new mechanism on the 0.531 code.
+  - Scored since 14:00: broad rank-1 unlock 0.527 (0.000); unlocked DreaMS-alignment RRF on the 0.531 code 0.473 (-0.058); de novo rank 3 on all lists 0.524.
+  - Board 00:36: gold 0.542, silver 0.531 (ranks 91-428, 338 teams, time-ordered: a new 0.531 lands at about rank 430, under silver), bronze 0.527; we are rank 625.
+  - Unscored free previews to read at about 10:00 UTC: swap arms a+b (banany338 v26), cap 8 / 20 / 30, GLACIER-ft drop-in (zhenruiweng s531ft), E1 multispectrum rank-1 vote (swx7ppj). No new item gets a 12-09 slot.
