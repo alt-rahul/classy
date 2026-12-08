@@ -676,3 +676,6 @@ same CPU as a batch CPU session.
   Kill rule (fixed in advance): after >= 150 CPU-h of tw_anneal@hot_rand, kernel gain <= 2 -> KILL; >= 5 -> keep, and
   switch it on fully for the last 5 days; 3-4 -> one more 24 h. Record time until the public reaches each win.
   Backups: scratchpad queues.before_hotrand.py, fleet_config.before_hotrand.json.
+- 8 Dec 03:25 UTC manual submission 125,033 (ref 59524170, scored 125,033): the bronze line had moved to 125,036 (#491),
+  dropping our 125,040 to rank ~627. 125,033 = rank ~351 of 4,933 (bronze). Leaderboard now: #1 122,516, #10 123,558,
+  gold (#19) 123,854, silver (#245) 125,020, bronze (#491) 125,036; 27 teams sit at the public frontier 125,042.
