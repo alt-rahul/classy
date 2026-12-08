@@ -704,3 +704,7 @@ same CPU as a batch CPU session.
   deadline), below the user's bar. Ready-made A/B if wanted: rtune/fleet/mid_rand_profile.json (engine tw_cyc = shipped
   triwalk + `--cycles 2`, 60 s, on mid_rand only); patches/triwalk_cyclen.patch adds an optional `--cyclen S`.
 - 8 Dec 05:17 UTC container restart (up 0 min at the hourly check): all 4 loops were down, restarted (fleet loop still harvest-only under STOP_LAUNCH). Store 125,030 (public merges); c03 / c05 harvested 0 gain.
+- 8 Dec 06:18 UTC our container now also stops soon after each turn (up 0 min at the 05:17 and 06:17 checks; loops
+  dead). New `src/hourly_pass.sh` does one foreground pass: fleet poll (harvest only), public refresh, peer sync,
+  resubmit check (GAP 300), commit and push. The hourly scheduled check (trig_01XNC5zCTxbaJkv63Mymu1Ai, :17) now runs
+  it instead of restarting loops. First pass: store 125,026, submission held (173 min since the last; next after 08:25).
