@@ -1,9 +1,9 @@
 {
  "dataset": {
   "slug": "elf-compute",
-  "total": 125037,
+  "total": 125033,
   "engines": "55bd3946fbb1",
-  "at": 1796693477.6298926,
+  "at": 1796697972.8572505,
   "ref": "Preeth980/elf-compute"
  },
  "slots": {
@@ -3421,7 +3421,7 @@
    "running_at": 1796689950.4147518
   },
   "elf-g11": {
-   "state": "queued",
+   "state": "running",
    "ids": [
     "scored_0319",
     "scored_0565",
@@ -3455,7 +3455,8 @@
     "scored_0758"
    ],
    "accelerator": "gpu",
-   "text_kb": 57
+   "text_kb": 57,
+   "running_at": 1796697936.58942
   }
  },
  "coverage": {},
