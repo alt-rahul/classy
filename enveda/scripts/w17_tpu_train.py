@@ -190,7 +190,7 @@ def parse(argv=None):
     p.add_argument("--val-fold", type=int, required=True)
     p.add_argument("--seed", type=int, default=None, help="default: the author's CFG seed")
     p.add_argument("--deadline", type=float, default=0.0, help="unix time: stop training, then export / report")
-    p.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 4) - 2))
+    p.add_argument("--workers", type=int, default=max(1, min(32, (os.cpu_count() or 4) - 2)))
     p.add_argument("--probe-frozen-steps", type=int, default=60)
     p.add_argument("--probe-steps", type=int, default=100)
     p.add_argument("--probe-eval", type=int, default=600, help="queries of the epoch-0 monitor (0 = skip)")
