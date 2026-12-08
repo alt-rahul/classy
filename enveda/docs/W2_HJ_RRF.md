@@ -39,6 +39,9 @@ kernels.
   swap-dreams, rank 1 +6 / -0, npq +0.032. Final-2 hedge `casmi26-0527-[fix-]dreams-swapb-last-lo` (DreaMS W 0.25,
   union lock): -0.0038 [-0.0113, +0.0041] vs swap-dreams, 0 rank-1 losses vs the fork. Built, smoke-tested, not
   pushed; primary-4 versions built, to push only if primary 4 passes and wins its tiebreak.
+- **Primary 4 (12-08 01:25): FAIL** on the deciding control rule: minus DreaMS + stock GL +0.0051 [-0.0011,
+  +0.0116], npq +0.0099 [+0.0016, +0.0207]; tiebreak not won; SWAP-LAST on its lists loses one npq rank-1 truth
+  (fable's kill). The glft arms stay unpushed (section 5.1).
 
 ## 1. Step 1: labelled evidence
 
@@ -392,13 +395,39 @@ GLACIER-ft): B3 (contains stock GL like the fork) DreaMS W 0.5 mlock minus stock
 runtime.swap_end_h on bank v1 = 4.949 h (bank_stage_times.json; plus about 1 min of start-up): 3.65 h before the
 cell's 8.6 h guard; the dreams-glft cell needs about 12 min.
 
-Primary 4 (DreaMS + GLACIER-ft): pending W1's `glbank_gl_ft0` / `glbank_gl_ft` (see 5.1 when they land).
+Primary 4 (DreaMS + GLACIER-ft): FAIL on the deciding control rule, CI lower -0.0011 (section 5.1).
 
-### 5.1 Primary 4 verdict: PENDING (W1's GLACIER-ft bank files not landed, 12-08 01:00 UTC)
+### 5.1 Primary 4 verdict (12-08 01:25 UTC): FAIL on the deciding control rule (narrowly)
 
-W1's `w1-glbank-cpu-p0` push has been refused since 12-07 21:20 UTC ("Maximum batch CPU session count of 5
-reached"; W1's chain retries every 300 s). Once `data/processed/glft/glbank_gl_ft0.parquet` and
-`glbank_gl_ft.parquet` both exist, run (CPU only, local, a few minutes each; no kernel):
+Inputs: W1's `glbank_gl_ft0` / `glbank_gl_ft` (GPU job casmi26-glft-bank v1, 01:21 UTC; 9,475 keys, 379 of 400
+lists, the 21 missing lists negative-only; GLACIER-ft active on 327 of 347 eligible lists) and `glbank_gl_stock`
+(326 active). Outputs: scratchpad `w2hj/bank_hj_final.{json,md}` and `w2hj/bank_stack_hj_glft.{json,md}`.
+
+| comparison (W 0.5 per family, mlock q 0.5, paired 90% CI) | diff | CI | rank 1 +/- | npq diff | npq CI |
+|---|---|---|---|---|---|
+| **primary 4 minus DreaMS + stock GL (deciding rule)** | +0.0051 | **[-0.0011, +0.0116]** | +5 / -3 | +0.0099 | [+0.0016, +0.0207] |
+| primary 4 free minus DreaMS + stock GL free | +0.0051 | [-0.0034, +0.0141] | | +0.0099 | [-0.0067, +0.0282] |
+| primary 4 minus DreaMS-only (fable lever-1 rule) | +0.0073 | [-0.0011, +0.0157] | +7 / -7 | +0.0097 | [-0.0074, +0.0270] |
+| primary 4 vs fork | +0.0492 | [+0.0354, +0.0630] | +29 / -6 | +0.0571 | [+0.0326, +0.0842] |
+| DreaMS-only vs fork (for reference) | +0.0419 | [+0.0304, +0.0536] | +24 / -1 | +0.0474 | [+0.0211, +0.0767] |
+
+- Deciding rule (12-07: diff >= +0.005, CI lower > 0, npq CI lower >= -0.010): diff and npq pass, CI lower
+  -0.0011 does not: **FAIL** (`notes.decision_ctl.board` false). The free variant fails the same way.
+- Tiebreak: npq MRR +0.0097 above DreaMS-only (>= -0.005: ok), but winning needs a pass: **not won**.
+- Fable's lever-1 harm filter (docs/FABLE_NEXT_1207.md 1, also fixed before the numbers) would pass: +0.0073 >=
+  -0.002 with CI lower -0.0011 >= -0.008, npq +0.0097 with CI lower -0.0074 >= -0.012, minus control +0.0051 >= 0.
+  Reported as information; the coordinator named the control rule as deciding. No threshold or arm changed.
+- Where it differs from DreaMS-only: v109_none +0.026 [+0.012, +0.040] (+6 / -2), v109_one -0.043 [-0.085,
+  -0.007] (+0 / -4), v109_both 0.000.
+- Stack kill checks on the primary-4 lists (reference: swap a15 + primary 4): SWAP-LAST (swap-b cell last)
+  +0.0067 [+0.0013, +0.0129], rank 1 +6 / -1, npq +0.0167, but npq rank 1 +4 / -1: it loses one npq rank-1 truth,
+  so fable's pre-registered SWAP-LAST check **KILLS** it on the primary-4 lists (b6 alone: +0.0033, npq +2 / -1,
+  killed too). LIB-TAIL with primary 4's families +0.0031 [+0.0013, +0.0051] vs +0.0022 DreaMS-only: **passes**
+  (not below by more than 0.002). Full table: `notes.variants_glft`.
+- Consequence: the glft arms (dreams-glft, *-glft-swapb-last*) stay built and unpushed; the 12-09 SWAP-LAST arms
+  are the DreaMS-only ones (`casmi26-0527-dreams-swapb-last`, `casmi26-0527-fix-dreams-swapb-last`).
+
+Commands (re-run as is; CPU only, local, a few minutes each; no kernel):
 
     python scripts/eval_bank_hj.py dist/kaggle/output/casmi26-0527-bank-v1_v1 \
         dist/kaggle/output/w2-hjbank-cpu_v1/hj_bank_scores.parquet --bank v1 \

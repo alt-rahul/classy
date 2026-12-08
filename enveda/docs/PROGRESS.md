@@ -937,3 +937,7 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Files: data/processed/glft/glbank_gl_ft0.parquet and glbank_gl_ft.parquet (W5: molecule_id, mkey, score), 9,475 keys each over 379 of 400 bank v1 lists.
   - The 21 missing lists are negative-only. glbank_gl_stock.parquet keys are a subset (9,265 keys, 378 lists).
   - Primary-4 verdict inputs are ready (docs/W1_GLACIER_FT.md section 8).
+- 01:30 UTC W2 DONE primary-4 bank verdict: FAIL on the deciding control rule (primary 4 minus DreaMS + stock GL +0.0051 [-0.0011, +0.0116], npq +0.0099 [+0.0016, +0.0207]); tiebreak not won.
+  - Information: fable's lever-1 harm filter would pass (minus DreaMS-only +0.0073 [-0.0011, +0.0157], npq +0.0097 [-0.0074, +0.0270]); vs fork +0.0492, +29 / -6.
+  - Stack checks on the primary-4 lists: SWAP-LAST killed (loses one npq rank-1 truth); LIB-TAIL passes (+0.0031 vs +0.0022 DreaMS-only).
+  - 12-09: the DreaMS-only SWAP-LAST arms (dreams-swapb-last / fix-dreams-swapb-last); glft arms stay unpushed. All arm notebooks rebuilt and smoke-tested clean. docs/W2_HJ_RRF.md 5.1.
