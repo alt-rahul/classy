@@ -953,3 +953,11 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
     - the W 0.5 union-lock twin (+0.0013, removes the only rank-1 loss);
     - Fable's silver hold (swap + fix + swap-b) if the RRF arms read <= -0.008.
 - 01:27 UTC Scheduled a 09:20 UTC read-out check (trig_015me8BPgThUJBooZ8UNMLBd). It applies the kill lines to #12-#16, submits fix-dreams-swapb-last if the rules allow, and launches a Fable round for 12-10 to 12-14 with the reads in hand.
+- 02:02 UTC fix-dreams-swapb-last v1 COMPLETE and fetched. Ready for 12-09; not submitted (12-08 is full).
+  - submission_pre_hj.csv == swap-fix v1 output. The watcher's "== swap v1: False" is expected, because the base is swap-fix.
+  - hj applied: mlock, cover 1.0, dg0/dg1 on cuda, no errors, the same 3 rank-1 moves as #16.
+  - Post-swap c2ab dry run OK (would fire 3). The w10 dedup and pre-uniq cells ran.
+  - Validator: OK. vs swap-fix: 12 lists changed, 3 rank-1 changes. vs dreams-swapb-last (#16): 1 list changed (the fix list), 0 rank-1 changes.
+  - Submit command for 12-09, only if #13 >= #12 - 0.002 and the RRF family is not off:
+    python scripts/kaggle_submit.py --kernel casmi26-0527-fix-dreams-swapb-last --version 1 --config swap_fix_1234_dreams_w05_mlock50_libtail_swapblast --local-score "bank: as #16 plus the fix bundle" --message "0527 swap + fix bundle + DreaMS RRF W0.5 mlock q0.5 + LIB-TAIL + swap-b last"
+  - GPU: both slots free; about 27 of 30 h used (estimate); no further GPU work is planned before the reads.
