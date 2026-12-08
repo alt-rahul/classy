@@ -708,3 +708,4 @@ same CPU as a batch CPU session.
   dead). New `src/hourly_pass.sh` does one foreground pass: fleet poll (harvest only), public refresh, peer sync,
   resubmit check (GAP 300), commit and push. The hourly scheduled check (trig_01XNC5zCTxbaJkv63Mymu1Ai, :17) now runs
   it instead of restarting loops. First pass: store 125,026, submission held (173 min since the last; next after 08:25).
+- 8 Dec 08:26 UTC submission 125,022 (ref 59535790, scored 125,022): rank ~324 of 4,965 (bronze). Lines now: gold (#19) 123,823, silver (#245) 125,009, bronze (#491) 125,026. The bronze line fell 10 in 5 h; we are 4 inside it.
