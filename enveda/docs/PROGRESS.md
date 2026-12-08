@@ -933,3 +933,7 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - GPU 2/2 ours, both RUNNING: casmi26-glft-bank (W1, pushed 00:35, replaces the CPU part, whose loop was stopped) and fix-dreams-swapb-last (00:34).
   - Primary-4 verdict pending the glbank_gl_ft0 / glbank_gl_ft files. Main waits for them and runs eval_bank_hj + eval_stack_hj (W2's commands) if W2's watcher has expired.
   - If primary 4 passes and wins the tiebreak, the arm to push is the SWAP-LAST one (dreams-glft-swapb-last, or the fix- variant if swap-fix reads >= swap - 0.002), not plain dreams-glft.
+- 01:21 UTC (W1 clock) DONE casmi26-glft-bank v1: COMPLETE at 01:20 after queueing 35 min and running about 10 min; lease removed.
+  - Files: data/processed/glft/glbank_gl_ft0.parquet and glbank_gl_ft.parquet (W5: molecule_id, mkey, score), 9,475 keys each over 379 of 400 bank v1 lists.
+  - The 21 missing lists are negative-only. glbank_gl_stock.parquet keys are a subset (9,265 keys, 378 lists).
+  - Primary-4 verdict inputs are ready (docs/W1_GLACIER_FT.md section 8).

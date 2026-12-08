@@ -192,6 +192,26 @@ of one key). Stub-tested locally (data flow, policy, columns). No Kaggle API use
 parts one by one (retry every 300 s on the CPU session limit), then `bank-cpu-wait`, which watches each part by one
 no-retry output listing every 300 s (`wait_out`, a status call only every fourth poll) and runs `bank-scores`.
 
+Run (12-08): the CPU parts never started (the account's 5-session CPU cap was full from 21:00 to 00:35 with
+sessions outside our kernels), so main approved the 20-min GPU job. `casmi26-glft-bank` v1 was pushed 00:35 (W1
+clock), queued 35 min, and ran about 10 min (COMPLETE 01:20): mounted lists `bank_lists_final.csv` sha256
+`155a2973...` (= main's local bank v1 copy), 400 lists, 10,000 candidates, 379 lists with positive spectra;
+gl_ft0 273 s, gl_ft 242 s, 21,250 predictions each, 0 failures, model load 43 s.
+
+| file | rows (keys) | molecules | source |
+|---|---|---|---|
+| `glbank_gl_ft0.parquet` | 9,475 | 379 | `glacier_timstof.pt` (fold 0), pool inputs |
+| `glbank_gl_ft.parquet` | 9,475 | 379 | `glacier_timstof_fold1.pt` (fold 1), pool inputs |
+| `glbank_gl_ft_mean.parquet` | 9,475 | 379 | mean of the two |
+| `glbank_gl_stock.parquet` | 9,265 | 378 | bank v1 kernel's own stock GLACIER (`bank_e160_state.json` `scorers['gl']`, H1N1 inputs), final-list members only |
+
+Checks: every candidate of the 379 covered lists is scored (379 x 25 = 9,475), no NaN, no duplicate
+(molecule_id, mkey). The 21 unscored lists are negative-only (GLACIER covers positive spectra only). The
+stock keys are a subset of the ft keys. The 210 ft-only keys are `m_688d10` (25; its only positive spectrum is
+[M+Na]+, which e160's H1N1 policy drops) plus 185 final-list members across 122 lists that e160's stock run never
+scored (members added after e160). Correlation on common keys: ft0 vs stock 0.933, ft vs stock 0.929, ft0 vs ft
+0.995. The top-1 key equals stock's on 234 (ft0) and 223 (ft) of 378 lists.
+
 ### 8a. In-notebook GLACIER-ft scorer (W2 board arm `casmi26-0527-swap-dreams-glft`)
 
 `scripts/make_glft.py` `glft_scorer_cell()` (text in `dist/kaggle/glft/w1_glft_scorer_cell.py`) defines only
