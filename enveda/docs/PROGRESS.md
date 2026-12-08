@@ -895,3 +895,8 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - #14 swap-b v1 (ref 59516030): swap arms a+b.
   - Slots 4-5 are held for swap-dreams and dreams-swapb-last; both kernels are RUNNING (watchers pid 29390 and 2591, polling every 300 s).
   - W1's w1-glbank-cpu-p0 is still refused by the 5-session CPU cap (last retry 00:02), so the primary-4 verdict is still pending.
+- 00:25 UTC SUBMITTED #15 swap-dreams v1 (ref 59517135), the 4th of 5 slots on 12-08. The kernel COMPLETED after 10,644 s.
+  - Watcher checks: submission_pre_hj.csv == swap v1 output (True); W12 CHECK OK.
+  - hj_audit: status applied, mode mlock, dg0/dg1 on cuda with no errors, cover 1.0, 3 rank-1 changes on the 12 smoke lists; proof sha == sha_after.
+  - Validator: OK; vs swap, 12 lists changed and 3 rank-1 changes.
+  - Slot 5 waits on dreams-swapb-last (RUNNING; watcher pid 2591).
