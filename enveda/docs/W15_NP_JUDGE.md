@@ -99,11 +99,13 @@ The exclusion set has 266 InChIKey14:
   - truths held by GNPS-full (67);
   - truths held by the knowledge ext-ref (29);
   - the eval scripts' `npq` / v109 strata.
-- Code:
-  - `scripts/eval_bank_hj.py` and `scripts/eval_stack_hj.py` with `--bank np`;
-  - a driver that points the np bank at the run subset and sets `keep_ext_ref=True`.
-
-  No threshold lives in the driver.
+- Code: `scripts/eval_bank_np.py`.
+  - `subsets` writes the run (222) and honest (95) bank directories.
+  - `run` calls `eval_stack_hj.run` and `eval_bank_hj.run` (`--bank np`, `keep_ext_ref=True`) and applies the labels
+    of 2.2 and the rule of 3 as copied constants. `tests/test_eval_bank_np.py` checks them against this doc.
+  - Replay check on bank v1, before any bank-np data (ext-ref dropped as W2 did): the driver reproduces W2's
+    numbers. C3 +0.0119, +6 / -0. C4 +0.0013, +1 / -0. C5 +0.0419, +24 / -1. C6 +0.0149. P4R on all 400:
+    +0.0051 vs the control, +0.0073 vs D.
 - Offline arms are the eval scripts' static replays on the bank-np lists:
   - swap = `swap_a15` (the board arm 'swap', sanpier arm a, cap 15 scaled per 400 lists);
   - DreaMS = W 0.5, K 10, margin lock q 0.5 (mlock);
@@ -170,9 +172,11 @@ The exclusion set has 266 InChIKey14:
 Steps, after the bank-np fetch:
 1. DreaMS scores of the bank-np lists: `make_hjrrf.py` bank CPU kernel (the same file as C2-C6).
 2. GLACIER-ft fold 0 (gf0), fold 1 (gf1) and stock GLACIER scores of the same lists, on CPU:
-   - `make_glft.py bank-cpu-push` with the list file pinned to the bank-np `bank_lists_final.csv` (a `--lists`
-     option; the scoring cell is not edited);
-   - outputs go to `data/processed/glft/banknp/`.
+   - `make_glft.py banknp-cpu-push --lists <bank-np bank_lists_final.csv>` (two CPU kernels
+     `w15-glbanknp-cpu-p0/p1`; the cell is W1's bank cell, with the list sha256 pin, the bank slug and the list count
+     substituted; the bank v1 notebooks build byte-identical);
+   - passes gl_stock, gl_ft0 and gl_ft on the same inputs; `banknp-cpu-wait` fetches and writes
+     `data/processed/glft/banknp/`.
 3. Honest subset: run molecules of identity fold 0 or 1 (dmitriigluzdov identity folds): **n 95 (fold 0 47, fold 1
    48)**.
    - One GLACIER-ft column: the gf0 score for fold-0 molecules and the gf1 score for fold-1 molecules, nothing else.

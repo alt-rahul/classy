@@ -928,7 +928,7 @@ test = pd.read_parquet(test_p)
 sub = pd.read_csv(sub_p, dtype=str, keep_default_na=False)
 lists = {str(m): list(dict.fromkeys(t for t in str(x).split(';') if t))[:25] for m, x in zip(sub.molecule_id, sub.smiles)}
 lists = {m: c for m, c in lists.items() if c}
-assert len(lists) == 400 and set(lists) <= set(test.molecule_id.astype(str)), (len(lists), 'list ids not in bank_test')
+assert len(lists) == __NLISTS__ and set(lists) <= set(test.molecule_id.astype(str)), (len(lists), 'list ids not in bank_test')
 final_rank = {m: {s: r for r, s in enumerate(c, 1)} for m, c in lists.items()}
 e160_rank = {m: {s: r for r, s in enumerate(c, 1)} for m, c in e160_groups.items()}
 if __E160_EXTRA__:
@@ -995,19 +995,32 @@ assert all(v > 0 for n, v in meta['scored'].items() if n == 'gl_all' or any(nspe
 
 # 12-07 21:00 (main): one CPU session only -> one part with every molecule
 BANK_CPU = {"slug": "w1-glbank-cpu-p{part}", "title": "W1 glbank cpu p{part}", "nparts": 1, "pass_budget_s": 4.5 * 3600}
+# 12-08 (W15, P4R through NP-JUDGE, docs/FABLE_COMPUTE_1208.md 3.1 step 3): the same cell on the bank-np run's lists,
+# stock GLACIER and both timsTOF folds on the same inputs, CPU only; own kernels (W1's are not touched)
+BANKNP = {"slug": "w15-glbanknp-cpu-p{part}", "title": "W15 glbanknp cpu p{part}", "nparts": 2,
+          "pass_budget_s": 3.5 * 3600, "passes": ("gl_stock", "gl_ft0", "gl_ft"), "n_lists": 222,   # 3 passes < 12 h
+          "bank_kernel": f"{OWNER}/casmi26-0527-bank-np", "bank_dataset": f"{OWNER}/casmi-bank-np-v1",
+          "lists": FETCH_DIR / "casmi26-0527-bank-np_v1" / "bank_lists_final.csv",
+          "out": ROOT / "data" / "processed" / "glft" / "banknp"}
 
 
-def bank_build(part: int | None = None) -> dict:
-    """GPU job (part None) or CPU part ``part`` of BANK_CPU['nparts'] (no GPU quota; same cell, device cpu)."""
+def bank_build(part: int | None = None, np_lists: Path | None = None) -> dict:
+    """GPU job (part None) or CPU part ``part`` of BANK_CPU['nparts'] (no GPU quota; same cell, device cpu).
+    ``np_lists``: a CPU part of BANKNP instead, pinned to that bank-np bank_lists_final.csv (sha256)."""
     cpu = part is not None
+    cfg = BANK_CPU if np_lists is None else BANKNP
+    assert np_lists is None or (cpu and np_lists.is_file()), np_lists
     text = BANK_CELL.replace("__CKPTS__", repr({"gl_" + k: (v["file"], v["sha256"]) for k, v in CKPTS.items()}))
-    text = text.replace("__PASSES__", repr(tuple(BANK["passes"]))).replace(
-        "__BUDGET__", repr(BANK_CPU["pass_budget_s"] if cpu else BANK["pass_budget_s"]))
+    text = text.replace("__PASSES__", repr(tuple(BANK["passes"] if np_lists is None else BANKNP["passes"]))).replace(
+        "__BUDGET__", repr(cfg["pass_budget_s"] if cpu else BANK["pass_budget_s"]))
     text = text.replace("__DEVICE__", "cpu" if cpu else "cuda").replace("__PART__", str(part or 0)).replace(
-        "__NPARTS__", str(BANK_CPU["nparts"] if cpu else 1))
+        "__NPARTS__", str(cfg["nparts"] if cpu else 1))
     lf = FETCH_DIR / "casmi26-0527-bank-v1_v1" / "bank_lists_final.csv"      # main's fetch of the bank v1 kernel
+    lf = lf if np_lists is None else np_lists
     text = text.replace("__LISTS_SHA__", repr(hashlib.sha256(lf.read_bytes()).hexdigest() if lf.is_file() else None))
-    text = text.replace("__BANK_SLUG__", BANK["bank_kernel"].split("/")[1]).replace("__POLICY__", BANK["policy"]).replace(
+    text = text.replace("__NLISTS__", str(400 if np_lists is None else BANKNP["n_lists"]))
+    bank_kernel = BANK["bank_kernel"] if np_lists is None else BANKNP["bank_kernel"]
+    text = text.replace("__BANK_SLUG__", bank_kernel.split("/")[1]).replace("__POLICY__", BANK["policy"]).replace(
         "__E160_EXTRA__", repr(bool(BANK["e160_extra"])))
     text = text.replace("__GLALL_HELPERS__", glall_helpers("pn").strip("\n"))
     compile(text, "bank_glft", "exec")
@@ -1016,23 +1029,24 @@ def bank_build(part: int | None = None) -> dict:
     nb = {"cells": [_code(text, "w1-glft-bank")], "metadata": {"kernelspec": {"display_name": "Python 3",
                                                                                 "language": "python", "name": "python3"}},
           "nbformat": 4, "nbformat_minor": 4}
-    p = OUT_DIR / f"{BANK_CPU['slug'].format(part=part) if cpu else BANK['slug']}.ipynb"
+    p = OUT_DIR / f"{cfg['slug'].format(part=part) if cpu else BANK['slug']}.ipynb"
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(nb, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     kc.say(f"wrote {p.relative_to(ROOT)}")
     return nb
 
 
-def bank_scores(tag: str = "v1") -> Path:
+def bank_scores(tag: str = "v1", np_bank: bool = False) -> Path:
     """Local post-processing: metric keys (casmi.metric.mkey = tautomer-canonical InChIKey-14, as the metric) and
-    plain ik14 for every row of glft_bank_raw.parquet."""
+    plain ik14 for every row of glft_bank_raw.parquet. ``np_bank``: the BANKNP parts, written under BANKNP['out']."""
     import pandas as pd
     sys.path.insert(0, str(ROOT / "src"))
     from casmi.metric import ik14, mkey
     srcs = [FETCH_DIR / f"{BANK['slug']}_{tag}" / "glft_bank_raw.parquet"]
-    if not srcs[0].is_file():                                       # the CPU parts
-        srcs = [FETCH_DIR / f"{BANK_CPU['slug'].format(part=i)}_{tag}" / "glft_bank_raw.parquet"
-                for i in range(BANK_CPU["nparts"])]
+    if np_bank or not srcs[0].is_file():                            # the CPU parts
+        cfg = BANKNP if np_bank else BANK_CPU
+        srcs = [FETCH_DIR / f"{cfg['slug'].format(part=i)}_{tag}" / "glft_bank_raw.parquet"
+                for i in range(cfg["nparts"])]
     missing = [str(x) for x in srcs if not x.is_file()]
     if missing:
         kc.die(f"missing {missing}")
@@ -1040,7 +1054,7 @@ def bank_scores(tag: str = "v1") -> Path:
     assert not df.duplicated(["molecule_id", "smiles"]).any()
     df["metric_key"] = [mkey(s) for s in df.smiles]
     df["ik14"] = [ik14(s) for s in df.smiles]
-    dest = ROOT / "data" / "processed" / "glft" / "bank_gl_scores.parquet"
+    dest = (BANKNP["out"] if np_bank else ROOT / "data" / "processed" / "glft") / "bank_gl_scores.parquet"
     dest.parent.mkdir(parents=True, exist_ok=True)
     if {"gl_ft0", "gl_ft"} <= set(df.columns):                       # both timsTOF folds: their mean where both scored
         df["gl_ft_mean"] = df[["gl_ft0", "gl_ft"]].mean(axis=1, skipna=False)
@@ -1061,7 +1075,7 @@ def bank_scores(tag: str = "v1") -> Path:
         w5 = (df[df[c].notna() & df.metric_key.notna()].rename(columns={"metric_key": "mkey", c: "score"})
               .groupby(["molecule_id", "mkey"], as_index=False).score.max())
         w5.to_parquet(dest.parent / f"glbank_{c}.parquet", index=False)
-        kc.say(f"  W5 format: data/processed/glft/glbank_{c}.parquet {len(w5)} rows, {w5.molecule_id.nunique()} molecules "
+        kc.say(f"  W5 format: {(dest.parent / f'glbank_{c}.parquet').relative_to(ROOT)} {len(w5)} rows, {w5.molecule_id.nunique()} molecules "
                f"({src_ck.get(c, c)})")
     return dest
 
@@ -1626,9 +1640,12 @@ def main(argv: list[str] | None = None) -> int:
                                    "bank-notebook", "bank-push", "bank-wait", "bank-fetch", "bank-scores",
                                    "gate-inputs", "gate-publish", "gate-notebook", "gate-push", "gate-wait", "gate-report",
                                    "bank-cpu-notebook", "bank-cpu-push", "bank-cpu-wait",
+                                   "banknp-cpu-notebook", "banknp-cpu-push", "banknp-cpu-wait", "banknp-scores",
                                    "gate-ft-notebook", "gate-ft-push", "gate-ft-wait", "gate-ft-report"))
     p.add_argument("--ft-arms", default="ft0,ft")
     p.add_argument("--bank-parts", default="0,1,2", help="bank-cpu-push: which CPU parts to push")
+    p.add_argument("--lists", type=Path, default=BANKNP["lists"],
+                   help="banknp-*: the bank-np run's bank_lists_final.csv (its sha256 is pinned in the cell)")
     p.add_argument("--parts", default=",".join(GATE["parts"]))
     p.add_argument("--message", default="W1 GL-ALL gate items")
     p.add_argument("--wait-slot", action="store_true", help="poll gpu_slots (every 180 s) until a slot is free")
@@ -1716,6 +1733,34 @@ def main(argv: list[str] | None = None) -> int:
         if not bad:
             bank_scores(a.tag)
         return 1 if bad else 0
+    if a.cmd == "banknp-cpu-notebook":
+        for i in range(BANKNP["nparts"]):
+            bank_build(i, np_lists=a.lists)
+        return 0
+    if a.cmd == "banknp-cpu-push":                                  # W15: CPU parts on the bank-np lists, no lease
+        _, meta = swap_notebook()
+        kernels = [BANKNP["bank_kernel"]] + [v["kernel"] for k, v in CKPTS.items() if "gl_" + k in BANKNP["passes"]]
+        datasets = [BANKNP["bank_dataset"], "ahmedberatozer/casmi26-glacier", "ahmedberatozer/casmi26-iceberg",
+                    "metric/rdkit-2026-3-3-wheel"]
+        for i in [int(x) for x in a.bank_parts.split(",") if x]:
+            assert 0 <= i < BANKNP["nparts"], i
+            slug, title = BANKNP["slug"].format(part=i), BANKNP["title"].format(part=i)
+            save(slug, title, bank_build(i, np_lists=a.lists), meta, kernels, datasets, gpu=False)
+        return 0
+    if a.cmd == "banknp-cpu-wait":
+        bad = 0
+        for i in range(BANKNP["nparts"]):
+            slug = BANKNP["slug"].format(part=i)
+            st = wait_out(slug, re.compile(r"^glft_bank_raw\.parquet$"))
+            if st == "COMPLETE":
+                fetch(slug, FETCH_DIR / f"{slug}_{a.tag}")
+            bad += st != "COMPLETE"
+        if not bad:
+            bank_scores(a.tag, np_bank=True)
+        return 1 if bad else 0
+    if a.cmd == "banknp-scores":
+        bank_scores(a.tag, np_bank=True)
+        return 0
     if a.cmd == "bank-notebook":
         bank_build()
         return 0
