@@ -51,3 +51,24 @@ Near-miss sets (regwall best sets, one value shorter than the store except the 0
 | best_0774_xwalk2 (258, store 258; control) | 49 x 2 | - | 49 x 2 (292 CPU-s) |
 - No landing: found/ is empty. fit.cpp ends at exactly the levels regwall's xwalk reached (2 / 4 / 2 over-steps), which
   adds evidence that these sets (and their one-swap neighbours) do not fit 48 registers.
+
+## Engines on the 20 Nov control (research/round10/learn/in20, 12 puzzles x 60 CPU-s x seeds 1, 2; same day, same machine)
+Arms: `tw` = our production triwalk (`src/tw_prod.cpp` = kaggle/engines/tri/triwalk.cpp, args `--rb 0.85 --deep 0.4
+--pu0 0.02 --pu1 0.0005`); `vb` = viktorbarbarich LNS v3 port; `el` = raunakdey07 elf_lns port (kmax 3, no pair move);
+`at` = Atakan multiplier frontier in a plateau driver (goodpjw2008's three schedule21 profiles, fresh salt per call).
+All R blocks validated at 48 registers by `src/summ.py` (0 invalid).
+
+| arm | seed 1 | seed 2 | per CPU-h | vs tw | improved runs |
+|---|---|---|---|---|---|
+| tw | 89 | 87 | 440 | 1.00 | 24 / 24 |
+| vb | 5 | 2 | 17.5 | 0.04 | 5 / 24 |
+| el | 1 | 0 | 2.5 | 0.006 | 1 / 24 |
+| at | 0 | 0 (see below) | 0 | 0 | 0 / 24 |
+- vb: 140k-450k iterations per 60 s (90k per 60 s wall in the sanity run, identical to the original binary: 90,064 vs
+  92,024 its, 0 gains each), a third of them plateau moves; gains are rare and only on puzzles tw also improves more.
+- el: 13k-75k iterations, about 70% accepted (equal-length), 1 gain in 24 runs.
+- at: every call returns the input (0 equal-length alternatives offered back); the frontier expands 260-1,070 nodes and
+  sees 2,000-9,900 equal-cost edits per 60 s but no strict improvement. On a big-control program (0057, 213) it finds
+  almost nothing to expand (9 nodes in 9 calls).
+- Positive control for the control itself: stock tw recovers 88 per seed (24 / 24 runs improve), so the programs have
+  plenty of slack; an engine that finds 0-5 here is 18x to >100x weaker than the walk at equal CPU.

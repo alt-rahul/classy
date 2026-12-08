@@ -416,6 +416,22 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
 - Ops (8 Dec 01:42 UTC): second container restart. Restarted fleet, refresh, resubmit and peer sync loops; resumed
   the lineage, scout and round 13 strategist agents (their files were intact). After any restart check:
   `ps -eo pid,args | grep -E "fleet.py loop|refresh_loop|resubmit_loop|peer_sync_loop"` (4 processes).
+- Round 13 strategist verdict (Fable, `research/round13/PLAN.md`, `NOTES.md`): no step-change bet. Coherent-group
+  generator built as an exact "hub exchange" scan (src/hub.cpp: one new hub from the kept pool with <= 4 new values,
+  re-deriving 1-2 existing values): positive control reproduced (public step 114, 4 added / 5 removed, 5 CPU-s), but
+  1 win in 76 public "before" states (that step) and 0 in 349 standing states (store, pool lineages at store length,
+  xcone plateau variants, 20 Nov control). Lateral generator, add-side kick, banned-removal chained kick: all fail
+  (the walk undoes kicks; a shared value costs >= 1 even when its replacement group is supplied). Size vs class on
+  20 Nov programs: random-like 129-165 recover ~40 per CPU-h (8 events, one seed) vs pure ~340 and random-like 200+
+  ~4.4. Plan: (1) hub scan on freshly changed programs (5-15 lasting by the deadline; not built, too small),
+  (2) measure random-like < 180 (257 puzzles, 36,850 instructions, 29.5% of score), which the fleet skipped
+  entirely, (3) wider joins only if (1) passes. ~1.5 CPU-h.
+  Applied (8 Dec ~02:00 UTC) bet 2 as a measured allocation: `kaggle/queues.py` reserved queue loop now also builds
+  'mid_rand' (profile key mid_rand {min_len 100, max_len 180, share 0.15, engine tw_anneal, secs 900} in tasks /
+  tasks_local of both fleet configs: 32 tasks = 8 CPU-h per CPU kernel) and TPU part E (bigrand source with
+  max_len 180, q 'mid_rand', share 0.15; P 0.5 -> 0.4, D 0.3 -> 0.25). Fixed on the way: reserved queues now test
+  busy0 (busy_k includes the skipped 'rand' class). Kill test: tw_anneal@mid_rand merged gain per CPU-h < 1/3 of
+  the lin / conv_pure arms after ~50 CPU-h across both fleets.
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.

@@ -219,16 +219,22 @@ def build_tasks(cfg, s, st, P, busy_k, busy_lid, budget_s, rng=None):
     # 0. round 12 think: random-like programs of >= big_rand.min_len get a fixed share of the kernel even though their
     # class is skipped (the public gives them ~1/10 of their score share and they catch up 3x slower;
     # research/round12/think). Long runs: large programs do not descend in 60 s.
-    br = cfg.get('big_rand') or {}
-    if float(br.get('share', 0)) > 0 and br.get('engine') in E:
+    # round 13 (8 Dec): 'mid_rand' = random-like programs below 180 (29.5% of the score; 9x the 200+ band's yield on
+    # known slack), same mechanism, measured as its own arm tw_*@mid_rand.
+    for qname in ('big_rand', 'mid_rand'):
+        br = cfg.get(qname) or {}
+        if not (float(br.get('share', 0)) > 0 and br.get('engine') in E):
+            continue
         cov0 = s.get('cov2', {})
-        bq = [k for k in st if k in P and k not in busy0 and st[k]['len'] >= int(br.get('min_len', 200))
+        lo, hi = int(br.get('min_len', 200)), int(br.get('max_len', 10 ** 9))
+        done_k = {t['k'] for t in tasks}   # busy_k / taken_k hold the skipped 'rand' class, so test busy0 instead
+        bq = [k for k in st if k in P and k not in busy0 and k not in done_k and lo <= st[k]['len'] < hi
               and pclass(P[k], fam.get(k)) == 'rand' and not parity_out(cfg, k)]
         bq.sort(key=lambda k: (int(cov0.get(k, 0.0) // 1800), -st[k]['len'], k))
-        bcap, bsecs = cap * float(br['share']), float(br.get('secs', secs_of(br['engine'])))
+        bcap, bsecs = used + cap * float(br['share']), float(br.get('secs', secs_of(br['engine'])))
         while bq and used < bcap and len(tasks) < max_tasks:
             k = bq.pop(0)
-            tasks.append({'k': k, 'q': 'big_rand', 'e': br['engine'], 'secs': bsecs}); used += bsecs
+            tasks.append({'k': k, 'q': qname, 'e': br['engine'], 'secs': bsecs}); used += bsecs
             taken_k.add(k); busy_k.add(k)
 
     # 1. fresh: newest change first, fresh_runs distinct engines each (Thompson ranked), at most fresh_share of capacity
@@ -353,14 +359,15 @@ def build_portfolio(cfg, s, st, P, busy_k, busy_lid, budget_s, workers, rng=None
                 while pool and used < budget:
                     r = pool.pop(0); add(r['k'], 'lin', r['lid']); lineages[r['lid']] = None
             elif src == 'bigrand':   # round 12 think: random-like programs >= min_len, even when 'rand' is skipped
-                seq = sorted((k for k in st if k in P and k not in busy0 and st[k]['len'] >= int(part.get('min_len', 200))
+                seq = sorted((k for k in st if k in P and k not in busy0
+                              and int(part.get('min_len', 200)) <= st[k]['len'] < int(part.get('max_len', 10 ** 9))
                               and pclass(P[k], fam.get(k)) == 'rand' and not parity_out(cfg, k)), key=lambda k: (-st[k]['len'], k))
                 seq = [k for k in seq if k not in covered or k not in busy0 and k in skipset]
                 rounds = 0   # cycle with new seeds (independent runs) until the part's budget is used
                 while seq and used < budget and rounds < int(part.get('rounds', 6)):
                     for k in seq:
                         if used >= budget: break
-                        add(k, 'big_rand')
+                        add(k, part.get('q', 'big_rand'))
                     rounds += 1
                 covered.update(seq)
             elif src in ('z', 'zpure', 'zrand'):   # zpure: pure structured only, longest first (z does not predict there)
