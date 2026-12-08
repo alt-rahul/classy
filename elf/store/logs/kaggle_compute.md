@@ -1374,3 +1374,135 @@ Site tpu:
 - 2026-12-08 09:17:37 UTC fresh: 3 puzzles changed since last look (scored_0318,scored_0411,scored_0422); fresh queue now 37
 - 2026-12-08 10:17:28 UTC fresh: 1 puzzles changed since last look (scored_0412); fresh queue now 38
 - 2026-12-08 11:17:46 UTC fresh: 1 puzzles changed since last look (scored_0688); fresh queue now 38
+- 2026-12-08 12:17:51 UTC harvested elf-c01 v9 [tasks] (complete): kernel gain 1, merged gain 1 on 1 puzzles (0 rejected), lineages 51 updated (+7), 43.9 CPU-h, store now 125011; arms tw_anneal@big_rand 1/16.5h, tw_anneal@conv_mul 0/0.9h, tw_anneal@conv_pure 0/1.3h, tw_anneal_s@conv_mul 0/1.5h, tw_anneal_s@conv_pure 0/5.8h, tw_anneal_s@fresh 0/0.1h, tw_anneal_s@lin 0/1.2h, tw_rex@conv_mul 0/4.5h, tw_rex@conv_pure 0/2.5h, tw_rex@fresh 0/0.5h, tw_rex@lin 0/3.5h, tw_spare@conv_mul 0/0.8h, tw_spare@conv_pure 0/0.3h, tw_spare@lin 0/4.6h; scored_0552 208->207 tw_anneal@big_rand
+- 2026-12-08 12:17:53 UTC harvested elf-c02 v6 [tasks] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 44.0 CPU-h, store now 125011; arms tw_anneal@big_rand 0/44.0h
+- 2026-12-08 12:17:53 UTC elf-t01 v3 ended with status cancelAcknowledged: 
+- 2026-12-08 12:17:54 UTC   elf-t01: 27 new lineages from fresh builds added to the pool (now 3633)
+- 2026-12-08 12:17:55 UTC harvested elf-t01 v3 [tasks_tpu] (cancelAcknowledged): kernel gain 3, merged gain 3 on 2 puzzles (0 rejected), lineages 313 updated (+229), 232.8 CPU-h, store now 125008; arms build_tw@build 0/24.6h, tw_live@big_rand 1/67.8h, tw_live@conv_pure 0/11.7h, tw_live@lin 0/28.7h, tw_live@mul 0/7.0h, tw_live@replay_180 0/10.0h, tw_live@replay_3600 2/10.0h, tw_live@replay_600 0/10.0h, tw_rex@conv_pure 0/7.0h, tw_rex@lin 0/22.0h, tw_rex@mul 0/4.0h, tw_rex@replay_3600 0/10.0h, tw_spareL@conv_pure 0/4.5h, tw_spareL@lin 0/12.5h, tw_spareL@mul 0/3.0h; scored_0740 117->115 tw_live@replay_3600, scored_0087 232->231 tw_live@big_rand
+- 2026-12-08 12:17:55 UTC fresh: 11 puzzles changed since last look (scored_0013,scored_0087,scored_0139,scored_0232,scored_0248,scored_0526,scored_0552,scored_0708,scored_0740,scored_0765,scored_0877); fresh queue now 49
+
+#### Arms at 2026-12-08 12:17:55 UTC (store 125008), all sites
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| build_tw | build | 2 | 128.2 | 4.0 | 0.03 | 4 | 0 |
+| rw_sa30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_sa30 | fresh | 3 | 7.7 | 0.0 | 0.00 | 0 | 0 |
+| rw_sa30L | fresh | 1 | 25.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_sa30L | lin | 1 | 52.0 | 0.0 | 0.00 | 0 | 7 |
+| rw_setwalk30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | fresh | 3 | 10.0 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | lin | 1 | 2.3 | 0.0 | 0.00 | 0 | 1 |
+| tw_anneal | big_rand | 7 | 123.0 | 1.0 | 0.01 | 1 | 0 |
+| tw_anneal | conv | 2 | 3.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | conv_mul | 5 | 9.6 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | conv_pure | 6 | 16.8 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | fresh | 2 | 6.8 | 2.0 | 0.29 | 3 | 0 |
+| tw_anneal | lin | 8 | 75.5 | 5.0 | 0.07 | 5 | 141 |
+| tw_anneal_s | conv_mul | 4 | 6.6 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | conv_pure | 7 | 16.4 | 1.0 | 0.06 | 1 | 0 |
+| tw_anneal_s | fresh | 3 | 0.2 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | lin | 7 | 17.3 | 0.0 | 0.00 | 0 | 17 |
+| tw_live | big_rand | 1 | 67.8 | 1.0 | 0.01 | 1 | 0 |
+| tw_live | build | 1 | 1.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | conv | 1 | 113.0 | 22.0 | 0.19 | 30 | 0 |
+| tw_live | conv_pure | 1 | 11.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | lin | 2 | 212.7 | 1.0 | 0.00 | 1 | 685 |
+| tw_live | mul | 2 | 20.5 | 3.0 | 0.15 | 3 | 0 |
+| tw_live | replay_180 | 1 | 10.0 | 0.0 | 0.00 | 0 | 82 |
+| tw_live | replay_3600 | 1 | 10.0 | 2.0 | 0.20 | 2 | 38 |
+| tw_live | replay_600 | 1 | 10.0 | 0.0 | 0.00 | 0 | 69 |
+| tw_polish | lin | 2 | 4.4 | 0.0 | 0.00 | 0 | 183 |
+| tw_rex | conv_mul | 4 | 11.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | conv_pure | 6 | 24.1 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | fresh | 1 | 0.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | lin | 6 | 44.3 | 0.0 | 0.00 | 0 | 14 |
+| tw_rex | mul | 1 | 4.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | replay_3600 | 1 | 10.0 | 0.0 | 0.00 | 0 | 33 |
+| tw_spare | conv | 2 | 4.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_mul | 6 | 8.8 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_pure | 6 | 20.2 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 6 | 4.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | lin | 8 | 14.3 | 0.0 | 0.00 | 0 | 30 |
+| tw_spareL | conv_pure | 1 | 4.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_spareL | fresh | 2 | 72.0 | 7.0 | 0.10 | 9 | 0 |
+| tw_spareL | lin | 2 | 73.8 | 7.0 | 0.09 | 7 | 54 |
+| tw_spareL | mul | 1 | 3.0 | 0.0 | 0.00 | 0 | 0 |
+| all | all | | 1262.0 | 56.0 | 0.04 | | |
+
+Site kaggle:
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| rw_sa30 | fresh | 1 | 4.4 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | fresh | 1 | 6.0 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | lin | 1 | 2.3 | 0.0 | 0.00 | 0 | 1 |
+| tw_anneal | big_rand | 7 | 123.0 | 1.0 | 0.01 | 1 | 0 |
+| tw_anneal | conv | 2 | 3.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | conv_mul | 3 | 8.6 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | conv_pure | 4 | 16.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | fresh | 1 | 6.6 | 2.0 | 0.31 | 3 | 0 |
+| tw_anneal | lin | 5 | 74.3 | 5.0 | 0.07 | 5 | 140 |
+| tw_anneal_s | conv_mul | 4 | 6.6 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | conv_pure | 5 | 15.4 | 1.0 | 0.07 | 1 | 0 |
+| tw_anneal_s | fresh | 2 | 0.1 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | lin | 5 | 14.8 | 0.0 | 0.00 | 0 | 17 |
+| tw_polish | lin | 1 | 4.2 | 0.0 | 0.00 | 0 | 183 |
+| tw_rex | conv_mul | 3 | 11.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | conv_pure | 4 | 15.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | fresh | 1 | 0.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | lin | 4 | 20.8 | 0.0 | 0.00 | 0 | 5 |
+| tw_spare | conv | 2 | 4.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_mul | 4 | 7.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_pure | 4 | 19.4 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 2 | 1.2 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | lin | 7 | 14.1 | 0.0 | 0.00 | 0 | 28 |
+| all | all | | 379.4 | 9.0 | 0.02 | | |
+
+Site local:
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| rw_sa30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_sa30 | fresh | 2 | 3.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_setwalk30 | fresh | 2 | 4.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | conv_mul | 2 | 1.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | conv_pure | 2 | 0.8 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | fresh | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | lin | 3 | 1.3 | 0.0 | 0.00 | 0 | 1 |
+| tw_anneal_s | conv_pure | 2 | 1.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | fresh | 1 | 0.1 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | lin | 2 | 2.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_polish | lin | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | conv_mul | 1 | 0.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | conv_pure | 1 | 1.9 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | lin | 1 | 1.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_mul | 2 | 1.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_pure | 2 | 0.8 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 4 | 2.8 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | lin | 1 | 0.2 | 0.0 | 0.00 | 0 | 2 |
+| all | all | | 23.8 | 0.0 | 0.00 | | |
+
+Site tpu:
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| build_tw | build | 2 | 128.2 | 4.0 | 0.03 | 4 | 0 |
+| rw_sa30L | fresh | 1 | 25.3 | 0.0 | 0.00 | 0 | 0 |
+| rw_sa30L | lin | 1 | 52.0 | 0.0 | 0.00 | 0 | 7 |
+| tw_live | big_rand | 1 | 67.8 | 1.0 | 0.01 | 1 | 0 |
+| tw_live | build | 1 | 1.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | conv | 1 | 113.0 | 22.0 | 0.19 | 30 | 0 |
+| tw_live | conv_pure | 1 | 11.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | lin | 2 | 212.7 | 1.0 | 0.00 | 1 | 685 |
+| tw_live | mul | 2 | 20.5 | 3.0 | 0.15 | 3 | 0 |
+| tw_live | replay_180 | 1 | 10.0 | 0.0 | 0.00 | 0 | 82 |
+| tw_live | replay_3600 | 1 | 10.0 | 2.0 | 0.20 | 2 | 38 |
+| tw_live | replay_600 | 1 | 10.0 | 0.0 | 0.00 | 0 | 69 |
+| tw_rex | conv_pure | 1 | 7.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | lin | 1 | 22.0 | 0.0 | 0.00 | 0 | 9 |
+| tw_rex | mul | 1 | 4.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | replay_3600 | 1 | 10.0 | 0.0 | 0.00 | 0 | 33 |
+| tw_spareL | conv_pure | 1 | 4.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_spareL | fresh | 2 | 72.0 | 7.0 | 0.10 | 9 | 0 |
+| tw_spareL | lin | 2 | 73.8 | 7.0 | 0.09 | 7 | 54 |
+| tw_spareL | mul | 1 | 3.0 | 0.0 | 0.00 | 0 | 0 |
+| all | all | | 858.8 | 47.0 | 0.05 | | |
+
