@@ -679,3 +679,11 @@ same CPU as a batch CPU session.
 - 8 Dec 03:25 UTC manual submission 125,033 (ref 59524170, scored 125,033): the bronze line had moved to 125,036 (#491),
   dropping our 125,040 to rank ~627. 125,033 = rank ~351 of 4,933 (bronze). Leaderboard now: #1 122,516, #10 123,558,
   gold (#19) 123,854, silver (#245) 125,020, bronze (#491) 125,036; 27 teams sit at the public frontier 125,042.
+- 8 Dec 03:30 UTC user instruction: all Kaggle compute moves to the teammate account (Preeth980), none on
+  ograhulrajkumar, to free its slots for the user's other projects. Done on our side: `kaggle/STOP_LAUNCH` (local
+  only, excluded in .git/info/exclude so the teammate checkout never gets it), STOP_LOCAL already set,
+  dataset_every_s 1e9 (no dataset re-versions). Our fleet loop keeps running only to harvest the kernels still out:
+  elf-c03 / c05 end ~04:30 UTC, c04 ~05:20, c01 / c02 (11 h budgets) ~11:40; elf-t01 is queued for a TPU (7.8 h if it
+  starts). No API to cancel them from here; the user can stop them in the Kaggle UI. Teammate session asked to drop the
+  parity split (cover all puzzles), to run the hot_rand A/B on its c03 / c04 (c01 / c02 / c05 control, same kill rule),
+  and to keep TPU and GPU host slots on full quota. Our side keeps the public refresh, peer sync and submissions.

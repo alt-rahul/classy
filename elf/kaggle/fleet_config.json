@@ -10,7 +10,7 @@
  "len_power": 1.0,
  "gain_bonus": 0.5,
  "write_every_s": 300,
- "dataset_every_s": 3600,
+ "dataset_every_s": 1000000000,
  "random_engine": true,
  "engines": [
   {
@@ -1084,5 +1084,6 @@
   "elf-c03": 14400,
   "elf-c04": 14400,
   "elf-c05": 14400
- }
+ },
+ "_note_account": "8 Dec 03:30 UTC user: all compute on the teammate account (Preeth980), none on ograhulrajkumar. kaggle/STOP_LAUNCH + STOP_LOCAL set; running kernels finish and are harvested; no dataset re-versions."
 }
