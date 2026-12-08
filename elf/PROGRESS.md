@@ -403,6 +403,16 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   (0.28 vs ~1.0 per M proposals): 20 Nov control 38 / 44 recovered in 240 s per T4 vs ~50 expected for 4 stock
   core-minutes; frontier front24a/b 600 s per T4: 0 / 0. One T4 ~0.8-1x a CPU core, a 2-T4 session ~2x, < 3x even with
   a free deep step. 0.29 GPU-h used; elf-g02 not run. Outputs: teammate branch elf/store/kaggle_out/elf-g01_v1/.
+- Round 12 decomp verdict (Opus, `research/round12/decomp/NOTES.md`): KILL. Windowed decomposition (target window,
+  everything else frozen as free start values, unmodified engine on the window, splice + 48-register check) on the
+  bigctl control: 2.0 instructions per CPU-h (6 in 10,772 CPU-s over three arms; windows of 40-130 values, 5-30 s)
+  vs 3.1-4.4 for the full patched engine: ratio 0.65 (90% CI 0.18-2.0); P(<= 4 | 3x) = 0.010. Gains on the same 3 of
+  the 4 bigctl movers, mostly in the first four windows, then stall. Windows behave like the full walk (climb to +18,
+  end +1.25 to +2.2); frozen start values keep every move as costly as on the full program; drift stays at Jaccard
+  0.73-0.95 to start. Encoding exact (12 x 7 x 20 cases); 91% of changed windows fit 48 registers at the splice.
+  Key fact: the bigctl slack is another lineage; the 20 Nov programs have Jaccard 0.07-0.11 to today's store (only
+  8-17 of 113-155 shared values survive), so large-program gains came from different lineages, not from descent.
+  4.49 CPU-h.
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.

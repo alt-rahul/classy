@@ -1,7 +1,0 @@
-{"w": 0, "nW": 10, "nX": 47, "nF": 203, "cur": 250, "ecpu": 10.01, "blocks": [], "scpu": 0.0, "t": 10.0, "len": 250}
-{"w": 1, "nW": 10, "nX": 43, "nF": 207, "cur": 250, "ecpu": 10.02, "blocks": [], "scpu": 0.0, "t": 20.0, "len": 250}
-{"w": 2, "nW": 10, "nX": 46, "nF": 204, "cur": 250, "ecpu": 10.01, "blocks": [["V", 46]], "res": "same", "scpu": 0.0, "t": 30.1, "len": 250}
-{"w": 3, "nW": 11, "nX": 44, "nF": 206, "cur": 250, "ecpu": 10.02, "blocks": [], "scpu": 0.0, "t": 40.1, "len": 250}
-{"w": 4, "nW": 11, "nX": 45, "nF": 205, "cur": 250, "ecpu": 10.01, "blocks": [["V", 45]], "res": "same", "scpu": 0.0, "t": 50.1, "len": 250}
-{"w": 5, "nW": 9, "nX": 41, "nF": 209, "cur": 250, "ecpu": 8.94, "blocks": [], "scpu": 0.0, "t": 59.0, "len": 250}
-{"summary": {"pid": "scored_0167", "tag": "test1", "start": 250, "final": 250, "gain": 0, "windows": 6, "drifts": 0, "cpu": 59.0, "args": {"pid": "scored_0167", "inp": "../bigctl/in/scored_0167.txt", "store": false, "budget": 60.0, "seed": 1, "wsize": 40, "select": "rand", "tw": 10.0, "drift": 1, "eargs": "", "tag": "test1", "schedreps": 3}}}

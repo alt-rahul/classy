@@ -1,5 +1,0 @@
-{"w": 0, "sel": "rand", "ws": 70, "tw": 20.0, "nW": 19, "nX": 80, "nF": 138, "cur": 218, "ecpu": 20.0, "blocks": [], "scpu": 0.0, "t": 20.0, "len": 218}
-{"w": 1, "sel": "clus", "ws": 100, "tw": 10.0, "nW": 26, "nX": 135, "nF": 83, "cur": 218, "ecpu": 10.01, "blocks": [], "scpu": 0.0, "t": 30.0, "len": 218}
-{"w": 2, "sel": "clus", "ws": 70, "tw": 5.0, "nW": 21, "nX": 81, "nF": 137, "cur": 218, "ecpu": 5.01, "blocks": [["V", 81]], "res": "acc 218 -> 218", "scpu": 0.1, "t": 35.1, "len": 218}
-{"w": 3, "sel": "clus", "ws": 40, "tw": 10.0, "nW": 9, "nX": 41, "nF": 177, "cur": 218, "ecpu": 3.89, "blocks": [], "scpu": 0.0, "t": 39.0, "len": 218}
-{"summary": {"pid": "scored_0784", "tag": "test2", "start": 218, "final": 218, "gain": 0, "windows": 4, "drifts": 1, "cpu": 39.0, "args": {"pid": "scored_0784", "inp": "../bigctl/in/scored_0784.txt", "store": false, "budget": 40.0, "seed": 5, "wsize": "40,70,100", "select": "rand,clus", "tw": "5,10,20", "drift": 1, "eargs": "--rb 0.3", "tag": "test2", "schedreps": 3}}}
