@@ -1147,3 +1147,6 @@ Site tpu:
 | all | all | | 626.0 | 44.0 | 0.07 | | |
 
 - 2026-12-08 01:42:39 UTC fleet loop started (pid 198)
+- 2026-12-08 01:47:45 UTC fleet code changed, re-exec
+- 2026-12-08 01:47:45 UTC fleet loop started (pid 198)
+- 2026-12-08 01:47:46 UTC fresh: 1 puzzles changed since last look (scored_0885); fresh queue now 29
