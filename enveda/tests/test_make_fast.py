@@ -122,7 +122,10 @@ def test_real_arm_rerun_path_equals_validated_parents(arm):
     assert extra == {"swap-fix-b-src0": {"= casmi26-0527-swap-b v1": [f.SWAP_ID]},
                      "swap-fix-nlc-src0": {"= casmi26-0527-nlc-swap v1": [f.NLC_ID]},
                      "swap-fix-nlc-glft-src0": {"= casmi26-0527-nlc-swap v1": [f.NLC_ID], **glft},
-                     "swap-fix-src0-fast": {}}[arm]
+                     "swap-fix-src0-fast": {},
+                     "swap-fix-b15-src0": {"= casmi26-0527-swap-b v1, arm-b cap 15": [f.SWAP_ID]},
+                     "swap-fix-nlc-b15-src0": {"= casmi26-0527-nlc-swap v1": [f.NLC_ID],
+                                               "= casmi26-0527-swap-b v1, arm-b cap 15": [f.SWAP_ID]}}[arm]
     assert rep["commit_mode_reads"] == 8 and rep["gate_index"] == (10 if f.ARMS[arm].get("glft") else 9)
     # tampering with any other cell is caught
     bad = json.loads(json.dumps(nb))
@@ -153,7 +156,7 @@ def test_real_arms_src0_clean_and_same_fast_path(tmp_path):
         ids = [c.get("id") for c in nb["cells"]]
         assert ids[ids.index(f.GATE_ID) + 1] == "c3e82948"
         assert nb["metadata"]["w19_fast"]["slug"] == f.ARMS[arm]["slug"]
-    for arm in ("swap-fix-nlc-src0", "swap-fix-nlc-glft-src0"):
+    for arm in ("swap-fix-nlc-src0", "swap-fix-nlc-glft-src0", "swap-fix-nlc-b15-src0"):
         ids = [c.get("id") for c in nbs[arm]["cells"]]
         assert ids[ids.index("d4f1820b") + 1:ids.index("d4f1820b") + 5] == [f.NLC_ID, f.SWAP_ID, f.DEDUP_ID, "7b19f7a0"]
     # the GL-ft arm = the NLC arm plus W1's two cells around e160 and the preflight before the gate (fast path only)

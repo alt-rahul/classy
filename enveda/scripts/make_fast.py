@@ -32,6 +32,10 @@ Arms (private, GPU T4, internet off, the fork's Docker image, data sources and k
                                                          STRAT -> NLC -> swap -> W10 dedup -> proof)
     swap-fix-src0-fast  casmi26-0527-swap-fix-src0-fast  reference: make_src0's swap-fix-src0 + the fast patch (own
                                                          slug: make_src0 owns casmi26-0527-swap-fix-src0, its smoke twin)
+    swap-fix-b15-src0   casmi26-0527-swap-fix-b15-src0   G4: final 1 with swap-b's arm-b cap 10 -> 15 (one line of the
+                                                         swap-b cell; docs/G4_RERUN_COMPUTE.md)
+    swap-fix-nlc-b15-src0  casmi26-0527-swap-fix-nlc-b15-src0  G4: final 2 with the swap-b cell (arm b cap 15) in place
+                                                         of its arm-a swap cell (STRAT -> NLC -> swap-b -> dedup)
 
 All three apply make_src0.apply_src0 (W18), so ``make_src0.py check`` must print CHECK OK. ``rerun_report`` proves
 that every cell equals a cell of a smoke-validated parent (casmi26-0527-swap-fix v1, casmi26-0527-swap-b v1,
@@ -102,6 +106,18 @@ ARMS = {
                            "config": "swap_fix_1234_src0",
                            "message": "0527 swap + bug-fix bundle, src0 (no PubChem source-group column); fast commit "
                                       "(reference for the src0 cost)"},
+    # G4 (docs/G4_RERUN_COMPUTE.md): the one cap that binds on both banks, swap-b's arm-b cap, lifted 10 -> 15
+    "swap-fix-b15-src0": {"slug": "casmi26-0527-swap-fix-b15-src0", "title": "CASMI26 0527 swap fix b15 src0",
+                          "base": "swap-b-fix", "b_cap": 15, "cpu_slug": "g4-fast-cpu-b15",
+                          "cpu_title": "G4 fast cpu b15", "config": "swap_fix_1234_swapb15_src0",
+                          "message": "final 1 with swap-b's arm-b cap 10 -> 15 (6-of-6 unchanged): 0527 swap + bug-fix "
+                                     "bundle + swap-b, src0; fast commit"},
+    "swap-fix-nlc-b15-src0": {"slug": "casmi26-0527-swap-fix-nlc-b15-src0",
+                              "title": "CASMI26 0527 swap fix nlc b15 src0", "base": "swap-b-fix-nlc", "b_cap": 15,
+                              "cpu_slug": "g4-fast-cpu-nlcb15", "cpu_title": "G4 fast cpu nlcb15",
+                              "config": "swap_fix_1234_nlc_swapb15_src0",
+                              "message": "final 2 with the swap-b cell (arm a cap 15, arm b 6-of-6 cap 15) in place of "
+                                         "the arm-a swap: 0527 swap + bug-fix bundle + NLC + swap-b, src0; fast commit"},
 }
 OWN = {a["slug"] for a in ARMS.values()} | {a["cpu_slug"] for a in ARMS.values()}
 
@@ -125,6 +141,11 @@ COMMIT_READS = (   # every line over all decoded layers that names COMMIT_MODE (
     'if not globals().get("PIPELINE_DONE") and not globals().get("IS_RERUN") and globals().get("COMMIT_MODE") == "fast":',
 )
 DUMMY = ";".join("C" * k for k in range(1, 26))   # methane .. pentacosane: 25 distinct structures (metric keys)
+B_CAP_OLD = "C2_CAPS = {'a': 15, 'b': 10, 'c': 25}   # ours (swap-b): per-arm caps\n"   # swap-b v1's cap line
+B_CAP_NEW = ("C2_CAPS = {'a': 15, 'b': __B__, 'c': 25}   # ours (swap-b): per-arm caps; G4 (scripts/make_fast.py): arm b "
+             "cap 10 -> __B__, the cap binds on both banks (docs/G4_RERUN_COMPUTE.md)\n")
+SWAPB_BASES = ("swap-b-fix", "swap-b-fix-nlc")     # the swap cell is swap-b v1's
+NLC_BASES = ("swap-fix-nlc", "swap-b-fix-nlc")     # the NLC cell of nlc-swap v1 right before the swap cell
 
 GATE_CELL = r'''
 # ===== ours (W19 fast commit, scripts/make_fast.py): the fast-commit gate =====
@@ -204,9 +225,13 @@ def base_notebook(kind: str) -> dict:
             sig = lambda n: [(_src(c), c.get("id"), c["cell_type"]) for c in n["cells"]]  # noqa: E731
             assert sig(nb) == sig(_load(SRC0_REF)), "make_src0 no longer reproduces dist/kaggle/src0 swap-fix-src0"
         return nb
-    if kind == "swap-b-fix":
+    if kind in ("swap-b-fix", "swap-b-fix-nlc"):
         import make_hjrrf as mh
         nb, _, _ = mh.base_notebook("swap-b-fix")   # make_fix.apply_fixes(make_swap.build('swap-b'), (1, 2, 3, 4))
+        if kind == "swap-b-fix-nlc":   # G4: final 2's NLC cell at final 2's place, before the swap-b cell
+            nb = json.loads(json.dumps(nb))
+            ids = [c.get("id") for c in nb["cells"]]
+            nb["cells"].insert(ids.index(SWAP_ID), nlc_cell())   # STRAT -> NLC -> swap -> dedup -> proof
         return m0.apply_src0(nb)
     assert kind == "swap-fix-nlc", kind
     nb = m0.parent_notebook("swap-fix-src0")   # = casmi26-0527-swap-fix v1 (rebuild-checked)
@@ -313,17 +338,39 @@ def add_fast_gate(nb: dict) -> dict:
     return out
 
 
+def b_cap_text(swap_src: str, cap: int) -> str:
+    """swap-b v1's swap cell with arm b's cap set to ``cap`` (one line; every other byte unchanged)."""
+    assert swap_src.count(B_CAP_OLD) == 1 and swap_src.count("C2_CAPS = ") == 1, "swap-b cap line anchor"
+    assert isinstance(cap, int) and 10 < cap <= 25, cap
+    return swap_src.replace(B_CAP_OLD, B_CAP_NEW.replace("__B__", str(cap)))
+
+
+def set_b_cap(nb: dict, cap: int) -> dict:
+    """G4: the swap-b cell's arm-b cap 10 -> ``cap`` (arm a 15, the 6-of-6 gate, library guard, session guards and the
+    margin order unchanged)."""
+    out = json.loads(json.dumps(nb))
+    (k,) = [i for i, c in enumerate(out["cells"]) if c.get("id") == SWAP_ID]
+    out["cells"][k]["source"] = b_cap_text(_src(out["cells"][k]), cap)
+    compile(_src(out["cells"][k]), SWAP_ID, "exec")
+    return out
+
+
 def build(arm: str) -> dict:
     a = ARMS[arm]
     nb = base_notebook(a["base"])
+    if a.get("b_cap"):
+        assert a["base"] in SWAPB_BASES, "the arm-b cap lives in the swap-b cell"
+        nb = set_b_cap(nb, a["b_cap"])
     if a.get("glft"):
-        assert a["base"] != "swap-b-fix", "GL-ft stays out of swap-b stacks"
+        assert a["base"] not in SWAPB_BASES, "GL-ft stays out of swap-b stacks"
         nb = add_glft(nb, a["glft"])
     nb = add_fast_gate(nb)
     nb["metadata"]["w19_fast"] = {"arm": arm, "slug": a["slug"], "base": a["base"], "gate_cell": GATE_ID,
                                   "gate_index": [c.get("id") for c in nb["cells"]].index(GATE_ID),
                                   "gate_sha16": hashlib.sha256(GATE_CELL.strip("\n").encode()).hexdigest()[:16],
                                   "commit_mode": "fast", "glft": a.get("glft"), "git": mr._git_commit()}
+    if a.get("b_cap"):
+        nb["metadata"]["w19_fast"]["b_cap"] = a["b_cap"]
     return nb
 
 
@@ -389,8 +436,10 @@ def rerun_report(arm: str, nb: dict | None = None) -> dict:
     want = [i for i in ids if i not in (GATE_ID, NLC_ID, GLFT_ID, GLFT_AUDIT_ID, GLFT_CHECK_ID)]
     assert want == fix_ids, "cell order differs from casmi26-0527-swap-fix v1"
     glft, w1 = ARMS[arm].get("glft"), {}
+    bcap = ARMS[arm].get("b_cap")
+    assert not bcap or base in SWAPB_BASES, "the arm-b cap lives in the swap-b cell"
     if glft:   # W1's places around the e160 cell; the preflight right before the gate
-        assert base != "swap-b-fix" and SWAP_ID in ids and ids.index(SWAP_ID) > ids.index(E160_ID)
+        assert base not in SWAPB_BASES and SWAP_ID in ids and ids.index(SWAP_ID) > ids.index(E160_ID)
         assert ids.index(GLFT_ID) + 1 == ids.index(E160_ID) == ids.index(GLFT_AUDIT_ID) - 1
         assert ids.index(GLFT_CHECK_ID) + 1 == ids.index(GATE_ID)
         if GLFT_W1.is_file():   # W1's own arm: the same three cells in the same order
@@ -399,7 +448,7 @@ def rerun_report(arm: str, nb: dict | None = None) -> dict:
             assert wid[wid.index(E160_ID) - 1:wid.index(E160_ID) + 2] == [GLFT_ID, E160_ID, GLFT_AUDIT_ID]
     else:
         assert not {GLFT_ID, GLFT_AUDIT_ID, GLFT_CHECK_ID} & set(ids)
-    if base == "swap-fix-nlc":
+    if base in NLC_BASES:
         assert ids.index(NLC_ID) + 1 == ids.index(SWAP_ID), "NLC goes right before the swap cell"
     else:
         assert NLC_ID not in ids
@@ -417,11 +466,17 @@ def rerun_report(arm: str, nb: dict | None = None) -> dict:
         elif cid == CONFIG_ID:
             assert s == _src(fix[cid]).replace(MODE_OLD, MODE_NEW) and s != _src(fix[cid])
             k = "COMMIT_MODE line"
-        elif cid == SWAP_ID and base == "swap-b-fix":
-            assert s == _src(swb[cid]) and s != _src(fix[cid]), "swap-b cell"
-            k = "= casmi26-0527-swap-b v1"
+        elif cid == SWAP_ID and base in SWAPB_BASES:
+            if bcap:   # G4: swap-b v1's cell with exactly its cap line changed
+                assert s == b_cap_text(_src(swb[cid]), bcap) and s != _src(fix[cid]), "swap-b cell (arm-b cap)"
+                assert m0._code_lines_changed(_src(swb[cid]), s) == [
+                    "-" + B_CAP_OLD.rstrip("\n"), "+" + B_CAP_NEW.replace("__B__", str(bcap)).rstrip("\n")]
+                k = f"= casmi26-0527-swap-b v1, arm-b cap {bcap}"
+            else:
+                assert s == _src(swb[cid]) and s != _src(fix[cid]), "swap-b cell"
+                k = "= casmi26-0527-swap-b v1"
         elif cid == NLC_ID:
-            assert base == "swap-fix-nlc" and s == _src(nls[cid])
+            assert base in NLC_BASES and s == _src(nls[cid])
             k = "= casmi26-0527-nlc-swap v1"
         elif cid in (GLFT_ID, GLFT_AUDIT_ID):
             setup, audit, _ = glft_cells(glft)
@@ -439,7 +494,7 @@ def rerun_report(arm: str, nb: dict | None = None) -> dict:
         else:
             assert s == _src(fix[cid]) and c["cell_type"] == fix[cid]["cell_type"], f"{cid} differs from swap-fix v1"
             k = "= casmi26-0527-swap-fix v1"
-            if base == "swap-b-fix" and cid in swb:
+            if base in SWAPB_BASES and cid in swb:
                 k += " (and = swap-b v1)" if s == _src(swb[cid]) else " (a W10 fix cell)"
         kinds.setdefault(k, []).append(cid)
     reads = commit_mode_reads(nb)
@@ -449,7 +504,7 @@ def rerun_report(arm: str, nb: dict | None = None) -> dict:
         line = r.split(": ", 1)[1]
         if line != COMMIT_READS[0]:
             assert "IS_RERUN" in line and line.index("IS_RERUN") < line.index("COMMIT_MODE"), r
-    if base == "swap-b-fix":   # the W10 fix cells equal swap-fix v1; the rest equals swap-b v1
+    if base in SWAPB_BASES:   # the W10 fix cells equal swap-fix v1; the rest equals swap-b v1
         fixcells = [cid for cid in kinds["= casmi26-0527-swap-fix v1 (a W10 fix cell)"]]
         assert sorted(fixcells) == sorted(["d87e690b", "3f782d85", "ba92f3e8"]), fixcells
         assert {DEDUP_ID, "w10-pre-uniq"} <= set(kinds["= casmi26-0527-swap-fix v1"]), kinds
