@@ -703,3 +703,4 @@ same CPU as a batch CPU session.
   engine on random-like is worth ~1.5^0.24 = 1.10x of that band's gain (a few to ~20 lasting instructions by the
   deadline), below the user's bar. Ready-made A/B if wanted: rtune/fleet/mid_rand_profile.json (engine tw_cyc = shipped
   triwalk + `--cycles 2`, 60 s, on mid_rand only); patches/triwalk_cyclen.patch adds an optional `--cyclen S`.
+- 8 Dec 05:17 UTC container restart (up 0 min at the hourly check): all 4 loops were down, restarted (fleet loop still harvest-only under STOP_LAUNCH). Store 125,030 (public merges); c03 / c05 harvested 0 gain.

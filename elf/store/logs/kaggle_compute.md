@@ -1263,3 +1263,4 @@ Site tpu:
 
 - 2026-12-08 04:39:11 UTC harvested elf-c05 v3 [tasks] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 15.9 CPU-h, store now 125030; arms tw_anneal@big_rand 0/15.9h
 - 2026-12-08 04:49:13 UTC fresh: 3 puzzles changed since last look (scored_0344,scored_0411,scored_0935); fresh queue now 34
+- 2026-12-08 05:17:33 UTC fleet loop started (pid 297)
