@@ -2,3 +2,5 @@
 {"w": 1, "sel": "clus", "ws": 40, "tw": 5.0, "nW": 10, "nX": 47, "nF": 208, "cur": 255, "ecpu": 5.02, "blocks": [], "scpu": 0.0, "t": 10.0, "len": 255}
 {"w": 2, "sel": "rand", "ws": 100, "tw": 20.0, "nW": 19, "nX": 106, "nF": 149, "cur": 255, "ecpu": 20.02, "blocks": [], "scpu": 0.0, "t": 30.0, "len": 255}
 {"w": 3, "sel": "rand", "ws": 70, "tw": 20.0, "nW": 16, "nX": 70, "nF": 185, "cur": 255, "ecpu": 20.01, "blocks": [["V", 70]], "res": "same", "scpu": 0.0, "t": 50.1, "len": 255}
+{"w": 4, "sel": "rand", "ws": 40, "tw": 5.0, "nW": 11, "nX": 42, "nF": 213, "cur": 255, "ecpu": 5.01, "blocks": [], "scpu": 0.0, "t": 55.1, "len": 255}
+{"w": 5, "sel": "clus", "ws": 100, "tw": 5.0, "nW": 22, "nX": 109, "nF": 146, "cur": 255, "ecpu": 5.02, "blocks": [], "scpu": 0.0, "t": 60.1, "len": 255}
