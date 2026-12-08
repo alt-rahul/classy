@@ -1,0 +1,140 @@
+fitq/lc0774r1|/usr/bin/python3|NOCPU /home/user/classy/elf/research/round12/scout/src/landcmp.py scored_0774 /home/user/classy/elf/research/round12/scout/runs/fit/ctl_0774_r1.json 66|/dev/null|1|0
+fitq/lc0450r1|/usr/bin/python3|NOCPU /home/user/classy/elf/research/round12/scout/src/landcmp.py scored_0450 /home/user/classy/elf/research/round12/scout/runs/fit/ctl_0450_r1.json 10|/dev/null|1|0
+fitq/ctl0774r1b|/usr/bin/python3|NOCPU /home/user/classy/elf/research/round12/scout/src/fitrun.py scored_0774 /home/user/classy/elf/research/round12/scout/runs/fit/ctl_0774_r1.json --tmax 150 --tag ctl0774r1 --args=--lns|/dev/null|1|0
+fitq/ctl0450r1b|/usr/bin/python3|NOCPU /home/user/classy/elf/research/round12/scout/src/fitrun.py scored_0450 /home/user/classy/elf/research/round12/scout/runs/fit/ctl_0450_r1.json --tmax 150 --tag ctl0450r1 --args=--lns|/dev/null|1|0
+fitq/n0450lnsb|/usr/bin/python3|NOCPU /home/user/classy/elf/research/round12/scout/src/fitrun.py scored_0450 /home/user/classy/elf/research/round12/regwall/logs/best_0450_xwalk2.json --tmax 600 --tag n0450lns --args=--lns|/dev/null|1|0
+fitq/n0450swp|/usr/bin/python3|NOCPU /home/user/classy/elf/research/round12/scout/src/fitrun.py scored_0450 /home/user/classy/elf/research/round12/regwall/logs/best_0450_xwalk2.json --tmax 600 --tag n0450swp --args "--lns --swp 20 --blk 20 --cone 40"|/dev/null|1|0
+fitq/n0470swp|/usr/bin/python3|NOCPU /home/user/classy/elf/research/round12/scout/src/fitrun.py scored_0470 /home/user/classy/elf/research/round12/regwall/logs/best_0470_xwalk2.json --tmax 600 --tag n0470swp --args "--lns --swp 20 --blk 20 --cone 40"|/dev/null|1|0
+fitq/n0774swp|/usr/bin/python3|NOCPU /home/user/classy/elf/research/round12/scout/src/fitrun.py scored_0774 /home/user/classy/elf/research/round12/regwall/logs/best_0774_xwalk2.json --tmax 600 --tag n0774swp --args "--lns --swp 20 --blk 20 --cone 40"|/dev/null|1|0
+c20/tw_0071_s1|bin/tw|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose|/home/user/classy/elf/research/round10/learn/in20/in_scored_0071.txt|1|60
+c20/vb_0071_s1|bin/vblns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0071.txt|1|60
+c20/tw_0101_s1|bin/tw|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose|/home/user/classy/elf/research/round10/learn/in20/in_scored_0101.txt|1|60
+c20/vb_0101_s1|bin/vblns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0101.txt|1|60
+c20/tw_0385_s1|bin/tw|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose|/home/user/classy/elf/research/round10/learn/in20/in_scored_0385.txt|1|60
+c20/vb_0385_s1|bin/vblns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0385.txt|1|60
+c20/tw_0467_s1|bin/tw|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose|/home/user/classy/elf/research/round10/learn/in20/in_scored_0467.txt|1|60
+c20/vb_0467_s1|bin/vblns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0467.txt|1|60
+c20/tw_0686_s1|bin/tw|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose|/home/user/classy/elf/research/round10/learn/in20/in_scored_0686.txt|1|60
+c20/vb_0686_s1|bin/vblns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0686.txt|1|60
+c20/tw_0749_s1|bin/tw|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose|/home/user/classy/elf/research/round10/learn/in20/in_scored_0749.txt|1|60
+c20/vb_0749_s1|bin/vblns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0749.txt|1|60
+c20/tw_0778_s1|bin/tw|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose|/home/user/classy/elf/research/round10/learn/in20/in_scored_0778.txt|1|60
+c20/vb_0778_s1|bin/vblns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0778.txt|1|60
+c20/tw_0785_s1|bin/tw|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose|/home/user/classy/elf/research/round10/learn/in20/in_scored_0785.txt|1|60
+c20/vb_0785_s1|bin/vblns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0785.txt|1|60
+c20/tw_0831_s1|bin/tw|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose|/home/user/classy/elf/research/round10/learn/in20/in_scored_0831.txt|1|60
+c20/vb_0831_s1|bin/vblns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0831.txt|1|60
+c20/tw_0833_s1|bin/tw|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose|/home/user/classy/elf/research/round10/learn/in20/in_scored_0833.txt|1|60
+c20/vb_0833_s1|bin/vblns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0833.txt|1|60
+c20/tw_0895_s1|bin/tw|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose|/home/user/classy/elf/research/round10/learn/in20/in_scored_0895.txt|1|60
+c20/vb_0895_s1|bin/vblns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0895.txt|1|60
+c20/tw_0940_s1|bin/tw|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose|/home/user/classy/elf/research/round10/learn/in20/in_scored_0940.txt|1|60
+c20/vb_0940_s1|bin/vblns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0940.txt|1|60
+c20/tw_0071_s2|bin/tw|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose|/home/user/classy/elf/research/round10/learn/in20/in_scored_0071.txt|2|60
+c20/vb_0071_s2|bin/vblns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0071.txt|2|60
+c20/tw_0101_s2|bin/tw|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose|/home/user/classy/elf/research/round10/learn/in20/in_scored_0101.txt|2|60
+c20/vb_0101_s2|bin/vblns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0101.txt|2|60
+c20/tw_0385_s2|bin/tw|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose|/home/user/classy/elf/research/round10/learn/in20/in_scored_0385.txt|2|60
+c20/vb_0385_s2|bin/vblns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0385.txt|2|60
+c20/tw_0467_s2|bin/tw|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose|/home/user/classy/elf/research/round10/learn/in20/in_scored_0467.txt|2|60
+c20/vb_0467_s2|bin/vblns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0467.txt|2|60
+c20/tw_0686_s2|bin/tw|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose|/home/user/classy/elf/research/round10/learn/in20/in_scored_0686.txt|2|60
+c20/vb_0686_s2|bin/vblns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0686.txt|2|60
+c20/tw_0749_s2|bin/tw|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose|/home/user/classy/elf/research/round10/learn/in20/in_scored_0749.txt|2|60
+c20/vb_0749_s2|bin/vblns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0749.txt|2|60
+c20/tw_0778_s2|bin/tw|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose|/home/user/classy/elf/research/round10/learn/in20/in_scored_0778.txt|2|60
+c20/vb_0778_s2|bin/vblns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0778.txt|2|60
+c20/tw_0785_s2|bin/tw|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose|/home/user/classy/elf/research/round10/learn/in20/in_scored_0785.txt|2|60
+c20/vb_0785_s2|bin/vblns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0785.txt|2|60
+c20/tw_0831_s2|bin/tw|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose|/home/user/classy/elf/research/round10/learn/in20/in_scored_0831.txt|2|60
+c20/vb_0831_s2|bin/vblns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0831.txt|2|60
+c20/tw_0833_s2|bin/tw|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose|/home/user/classy/elf/research/round10/learn/in20/in_scored_0833.txt|2|60
+c20/vb_0833_s2|bin/vblns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0833.txt|2|60
+c20/tw_0895_s2|bin/tw|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose|/home/user/classy/elf/research/round10/learn/in20/in_scored_0895.txt|2|60
+c20/vb_0895_s2|bin/vblns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0895.txt|2|60
+c20/tw_0940_s2|bin/tw|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose|/home/user/classy/elf/research/round10/learn/in20/in_scored_0940.txt|2|60
+c20/vb_0940_s2|bin/vblns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0940.txt|2|60
+c20/el_0071_s1|bin/elflns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0071.txt|1|60
+c20/el_0101_s1|bin/elflns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0101.txt|1|60
+c20/el_0385_s1|bin/elflns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0385.txt|1|60
+c20/el_0467_s1|bin/elflns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0467.txt|1|60
+c20/el_0686_s1|bin/elflns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0686.txt|1|60
+c20/el_0749_s1|bin/elflns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0749.txt|1|60
+c20/el_0778_s1|bin/elflns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0778.txt|1|60
+c20/el_0785_s1|bin/elflns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0785.txt|1|60
+c20/el_0831_s1|bin/elflns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0831.txt|1|60
+c20/el_0833_s1|bin/elflns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0833.txt|1|60
+c20/el_0895_s1|bin/elflns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0895.txt|1|60
+c20/el_0940_s1|bin/elflns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0940.txt|1|60
+c20/el_0071_s2|bin/elflns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0071.txt|2|60
+c20/el_0101_s2|bin/elflns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0101.txt|2|60
+c20/el_0385_s2|bin/elflns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0385.txt|2|60
+c20/el_0467_s2|bin/elflns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0467.txt|2|60
+c20/el_0686_s2|bin/elflns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0686.txt|2|60
+c20/el_0749_s2|bin/elflns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0749.txt|2|60
+c20/el_0778_s2|bin/elflns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0778.txt|2|60
+c20/el_0785_s2|bin/elflns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0785.txt|2|60
+c20/el_0831_s2|bin/elflns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0831.txt|2|60
+c20/el_0833_s2|bin/elflns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0833.txt|2|60
+c20/el_0895_s2|bin/elflns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0895.txt|2|60
+c20/el_0940_s2|bin/elflns|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0940.txt|2|60
+c20/at_0071_s1|src/atkwalk.py|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0071.txt|1|60
+c20/at_0101_s1|src/atkwalk.py|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0101.txt|1|60
+c20/at_0385_s1|src/atkwalk.py|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0385.txt|1|60
+c20/at_0467_s1|src/atkwalk.py|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0467.txt|1|60
+c20/at_0686_s1|src/atkwalk.py|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0686.txt|1|60
+c20/at_0749_s1|src/atkwalk.py|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0749.txt|1|60
+c20/at_0778_s1|src/atkwalk.py|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0778.txt|1|60
+c20/at_0785_s1|src/atkwalk.py|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0785.txt|1|60
+c20/at_0831_s1|src/atkwalk.py|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0831.txt|1|60
+c20/at_0833_s1|src/atkwalk.py|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0833.txt|1|60
+c20/at_0895_s1|src/atkwalk.py|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0895.txt|1|60
+c20/at_0940_s1|src/atkwalk.py|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0940.txt|1|60
+c20/at_0071_s2|src/atkwalk.py|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0071.txt|2|60
+c20/at_0101_s2|src/atkwalk.py|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0101.txt|2|60
+c20/at_0385_s2|src/atkwalk.py|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0385.txt|2|60
+c20/at_0467_s2|src/atkwalk.py|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0467.txt|2|60
+c20/at_0686_s2|src/atkwalk.py|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0686.txt|2|60
+c20/at_0749_s2|src/atkwalk.py|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0749.txt|2|60
+c20/at_0778_s2|src/atkwalk.py|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0778.txt|2|60
+c20/at_0785_s2|src/atkwalk.py|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0785.txt|2|60
+c20/at_0831_s2|src/atkwalk.py|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0831.txt|2|60
+c20/at_0833_s2|src/atkwalk.py|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0833.txt|2|60
+c20/at_0895_s2|src/atkwalk.py|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0895.txt|2|60
+c20/at_0940_s2|src/atkwalk.py|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0940.txt|2|60
+big/vb_0057_s1|bin/vblns|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0057.txt|1|120
+big/el_0057_s1|bin/elflns|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0057.txt|1|120
+big/at_0057_s1|src/atkwalk.py|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0057.txt|1|120
+big/vb_0104_s1|bin/vblns|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0104.txt|1|120
+big/el_0104_s1|bin/elflns|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0104.txt|1|120
+big/at_0104_s1|src/atkwalk.py|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0104.txt|1|120
+big/vb_0167_s1|bin/vblns|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0167.txt|1|120
+big/el_0167_s1|bin/elflns|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0167.txt|1|120
+big/at_0167_s1|src/atkwalk.py|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0167.txt|1|120
+big/vb_0269_s1|bin/vblns|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0269.txt|1|120
+big/el_0269_s1|bin/elflns|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0269.txt|1|120
+big/at_0269_s1|src/atkwalk.py|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0269.txt|1|120
+big/vb_0445_s1|bin/vblns|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0445.txt|1|120
+big/el_0445_s1|bin/elflns|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0445.txt|1|120
+big/at_0445_s1|src/atkwalk.py|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0445.txt|1|120
+big/vb_0655_s1|bin/vblns|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0655.txt|1|120
+big/el_0655_s1|bin/elflns|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0655.txt|1|120
+big/at_0655_s1|src/atkwalk.py|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0655.txt|1|120
+big/vb_0698_s1|bin/vblns|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0698.txt|1|120
+big/el_0698_s1|bin/elflns|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0698.txt|1|120
+big/at_0698_s1|src/atkwalk.py|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0698.txt|1|120
+big/vb_0771_s1|bin/vblns|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0771.txt|1|120
+big/el_0771_s1|bin/elflns|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0771.txt|1|120
+big/at_0771_s1|src/atkwalk.py|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0771.txt|1|120
+big/vb_0784_s1|bin/vblns|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0784.txt|1|120
+big/el_0784_s1|bin/elflns|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0784.txt|1|120
+big/at_0784_s1|src/atkwalk.py|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0784.txt|1|120
+big/vb_0848_s1|bin/vblns|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0848.txt|1|120
+big/el_0848_s1|bin/elflns|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0848.txt|1|120
+big/at_0848_s1|src/atkwalk.py|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0848.txt|1|120
+big/vb_0859_s1|bin/vblns|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0859.txt|1|120
+big/el_0859_s1|bin/elflns|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0859.txt|1|120
+big/at_0859_s1|src/atkwalk.py|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0859.txt|1|120
+big/vb_0932_s1|bin/vblns|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0932.txt|1|120
+big/el_0932_s1|bin/elflns|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0932.txt|1|120
+big/at_0932_s1|src/atkwalk.py|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0932.txt|1|120

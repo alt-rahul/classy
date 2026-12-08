@@ -392,6 +392,11 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   src/sync_peer.py re-validates and merges the peer branch's store/best.json, then commits and pushes our own);
   running here for peer claude/teammate-fleet (log store/logs/peer_sync.log). Handoff: `TEAMMATE_SESSION.md`. One
   environment = one Kaggle identity because the proxy overwrites the Authorization header for www.kaggle.com.
+- Teammate fleet up (8 Dec 00:30 UTC, account Preeth980; the new-style key works as Bearer, Basic gave 401): dataset
+  Preeth980/elf-compute, elf-c01..c05 running (11 h), elf-t01 (TPU) queued, GPU test elf-g01 queued for a T4.
+  Work split (8 Dec 00:35): `kaggle/queues.py` parity_out() + profile key `parity` [2, rem] keeps non-fresh work
+  (conv queues, lineages, big_rand, TPU z / build / bigrand parts) on puzzles whose number % 2 == rem; ours rem 0,
+  teammate's rem 1 (fleet_config.teammate.json); fresh puzzles run in both fleets.
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.

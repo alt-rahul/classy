@@ -40,6 +40,18 @@ def pclass(p, f):
     return 'rand' if any(c.get(k, 0) >= 12 for k in (12, 15, 18)) else 'pure'
 
 
+def parity_out(cfg, k):
+    """Two fleets (user's and teammate's Kaggle accounts, 8 Dec) split the non-fresh work by puzzle number:
+    profile key parity = [mod, rem] keeps puzzles whose number % mod == rem. Fresh puzzles run in both fleets."""
+    pr = cfg.get('parity')
+    if not pr:
+        return False
+    try:
+        return int(k.rsplit('_', 1)[-1]) % int(pr[0]) != int(pr[1])
+    except ValueError:
+        return False
+
+
 def skipped(cfg, st, P, fam):
     """Puzzles whose class is in cfg['skip_classes'] (e.g. 'small': 51 CPU-h, 0 hits in the 28 Nov run)."""
     sk = set(cfg.get('skip_classes') or [])
@@ -211,7 +223,7 @@ def build_tasks(cfg, s, st, P, busy_k, busy_lid, budget_s, rng=None):
     if float(br.get('share', 0)) > 0 and br.get('engine') in E:
         cov0 = s.get('cov2', {})
         bq = [k for k in st if k in P and k not in busy0 and st[k]['len'] >= int(br.get('min_len', 200))
-              and pclass(P[k], fam.get(k)) == 'rand']
+              and pclass(P[k], fam.get(k)) == 'rand' and not parity_out(cfg, k)]
         bq.sort(key=lambda k: (int(cov0.get(k, 0.0) // 1800), -st[k]['len'], k))
         bcap, bsecs = cap * float(br['share']), float(br.get('secs', secs_of(br['engine'])))
         while bq and used < bcap and len(tasks) < max_tasks:
@@ -235,9 +247,10 @@ def build_tasks(cfg, s, st, P, busy_k, busy_lid, budget_s, rng=None):
     cov = s.get('cov2', {})
     maxex = float(cfg.get('lin_rel', 0.08))
     pool = [r for r in load_pool() if r['lid'] not in busy_lid and r['k'] in st and r['k'] not in busy_k
-            and 0 <= r['len'] - st[r['k']]['len'] <= max(1, maxex * st[r['k']]['len']) and r['len'] >= minlen]
+            and 0 <= r['len'] - st[r['k']]['len'] <= max(1, maxex * st[r['k']]['len']) and r['len'] >= minlen
+            and not parity_out(cfg, r['k'])]
     pool.sort(key=lambda r: (r.get('tries', 0), r['len'] - st[r['k']]['len'], -Z.get(r['k'], 0.0), rng.random()))
-    conv_all = [k for k in st if st[k]['len'] >= minlen and k not in taken_k]
+    conv_all = [k for k in st if st[k]['len'] >= minlen and k not in taken_k and not parity_out(cfg, k)]
     # least searched first (in 15-minute steps), then high residual z, then long programs
     conv_all.sort(key=lambda k: (int(cov.get(k, 0.0) // 900), -Z.get(k, 0.0), -st[k]['len'], k))
     pc = {k: pclass(P[k], fam.get(k)) for k in conv_all}
@@ -305,9 +318,10 @@ def build_portfolio(cfg, s, st, P, busy_k, busy_lid, budget_s, workers, rng=None
     fresh = [k for t, z, k in sorted(((t, Z.get(k, 0.0), k) for k, t in s.get('fresh', {}).items()
                                       if k in st and k not in busy_k), reverse=True)]
     pool = [r for r in load_pool() if r['lid'] not in busy_lid and r['k'] in st and r['k'] not in busy_k
-            and r['len'] >= minlen and 0 <= r['len'] - st[r['k']]['len'] <= max(1, maxex * st[r['k']]['len'])]
+            and r['len'] >= minlen and 0 <= r['len'] - st[r['k']]['len'] <= max(1, maxex * st[r['k']]['len'])
+            and not parity_out(cfg, r['k'])]
     pool.sort(key=lambda r: (r.get('tries', 0), r['len'] - st[r['k']]['len'], -Z.get(r['k'], 0.0), rng.random()))
-    byz = sorted((k for k in st if st[k]['len'] >= minlen), key=lambda k: (-Z.get(k, -9.0), -st[k]['len'], k))
+    byz = sorted((k for k in st if st[k]['len'] >= minlen and not parity_out(cfg, k)), key=lambda k: (-Z.get(k, -9.0), -st[k]['len'], k))
     parts = []
     for part in cfg['portfolio']:
         budget = cap * float(part['share']); used = 0.0; engs = list(part['engines']); ei = 0
@@ -340,7 +354,7 @@ def build_portfolio(cfg, s, st, P, busy_k, busy_lid, budget_s, workers, rng=None
                     r = pool.pop(0); add(r['k'], 'lin', r['lid']); lineages[r['lid']] = None
             elif src == 'bigrand':   # round 12 think: random-like programs >= min_len, even when 'rand' is skipped
                 seq = sorted((k for k in st if k in P and k not in busy0 and st[k]['len'] >= int(part.get('min_len', 200))
-                              and pclass(P[k], fam.get(k)) == 'rand'), key=lambda k: (-st[k]['len'], k))
+                              and pclass(P[k], fam.get(k)) == 'rand' and not parity_out(cfg, k)), key=lambda k: (-st[k]['len'], k))
                 seq = [k for k in seq if k not in covered or k not in busy0 and k in skipset]
                 rounds = 0   # cycle with new seeds (independent runs) until the part's budget is used
                 while seq and used < budget and rounds < int(part.get('rounds', 6)):

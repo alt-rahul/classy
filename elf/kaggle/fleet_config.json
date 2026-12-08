@@ -417,7 +417,11 @@
     "share": 0.3,
     "engine": "tw_anneal",
     "secs": 1800
-   }
+   },
+   "parity": [
+    2,
+    0
+   ]
   },
   "tasks_local": {
    "mode": "tasks",
@@ -553,7 +557,11 @@
     "share": 0.3,
     "engine": "tw_anneal",
     "secs": 1800
-   }
+   },
+   "parity": [
+    2,
+    0
+   ]
   },
   "tasks_tpu": {
    "mode": "tasks",
@@ -744,6 +752,10 @@
    "skip_classes": [
     "small",
     "rand"
+   ],
+   "parity": [
+    2,
+    0
    ]
   },
   "tasks_local_b": {

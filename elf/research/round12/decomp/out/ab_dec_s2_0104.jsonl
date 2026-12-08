@@ -19,3 +19,12 @@
 {"w": 18, "sel": "clus", "ws": 70, "tw": 5.0, "nW": 19, "nX": 75, "nF": 151, "cur": 226, "ecpu": 5.02, "blocks": [["V", 75]], "res": "acc 226 -> 226", "scpu": 0.02, "t": 190.5, "len": 226}
 {"w": 19, "sel": "rand", "ws": 40, "tw": 5.0, "nW": 11, "nX": 40, "nF": 186, "cur": 226, "ecpu": 5.01, "blocks": [["V", 40]], "res": "acc 226 -> 226", "scpu": 0.02, "t": 195.5, "len": 226}
 {"w": 20, "sel": "clus", "ws": 100, "tw": 10.0, "nW": 23, "nX": 101, "nF": 125, "cur": 226, "ecpu": 10.01, "blocks": [], "scpu": 0.0, "t": 205.5, "len": 226}
+{"w": 21, "sel": "clus", "ws": 70, "tw": 20.0, "nW": 19, "nX": 76, "nF": 150, "cur": 226, "ecpu": 20.01, "blocks": [], "scpu": 0.0, "t": 225.5, "len": 226}
+{"w": 22, "sel": "clus", "ws": 40, "tw": 10.0, "nW": 16, "nX": 48, "nF": 178, "cur": 226, "ecpu": 10.03, "blocks": [], "scpu": 0.0, "t": 235.5, "len": 226}
+{"w": 23, "sel": "clus", "ws": 40, "tw": 20.0, "nW": 13, "nX": 40, "nF": 186, "cur": 226, "ecpu": 20.02, "blocks": [], "scpu": 0.0, "t": 255.6, "len": 226}
+{"w": 24, "sel": "clus", "ws": 40, "tw": 5.0, "nW": 14, "nX": 42, "nF": 184, "cur": 226, "ecpu": 5.02, "blocks": [["V", 42]], "res": "acc 226 -> 226", "scpu": 0.01, "t": 260.6, "len": 226}
+{"w": 25, "sel": "clus", "ws": 100, "tw": 20.0, "nW": 27, "nX": 125, "nF": 101, "cur": 226, "ecpu": 20.01, "blocks": [], "scpu": 0.0, "t": 280.6, "len": 226}
+{"w": 26, "sel": "clus", "ws": 100, "tw": 10.0, "nW": 24, "nX": 104, "nF": 122, "cur": 226, "ecpu": 10.01, "blocks": [], "scpu": 0.0, "t": 290.6, "len": 226}
+{"w": 27, "sel": "rand", "ws": 40, "tw": 5.0, "nW": 11, "nX": 44, "nF": 182, "cur": 226, "ecpu": 5.02, "blocks": [], "scpu": 0.0, "t": 295.6, "len": 226}
+{"w": 28, "sel": "rand", "ws": 40, "tw": 10.0, "nW": 10, "nX": 41, "nF": 185, "cur": 226, "ecpu": 3.37, "blocks": [["V", 41]], "res": "acc 226 -> 226", "scpu": 0.01, "t": 299.0, "len": 226}
+{"summary": {"pid": "scored_0104", "tag": "ab_dec_s2_0104", "start": 227, "final": 226, "gain": 1, "windows": 29, "drifts": 8, "cpu": 299.0, "args": {"pid": "scored_0104", "inp": "/home/user/classy/elf/research/round12/bigctl/in/scored_0104.txt", "store": false, "budget": 300.0, "seed": 2, "wsize": "40,70,100", "select": "rand,clus", "tw": "5,10,20", "drift": 1, "eargs": "--rb 0.3", "tag": "ab_dec_s2_0104", "schedreps": 3}}}

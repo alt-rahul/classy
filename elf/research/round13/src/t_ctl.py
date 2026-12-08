@@ -4,7 +4,7 @@ from hlib import *
 ev=events(); idxs=[int(x) for x in sys.argv[3:]]; maxd=sys.argv[1]; tl=sys.argv[2]
 for i in idxs:
     e=ev[i]; p=P[e['pid']]; steps=prune(p,order(p,e['prog0']))
-    wins,st=scan(p,steps,['--maxd',maxd,'--time',tl,'--cap4','300'],tag='s%d'%i)
+    wins,st=scan(p,steps,['--maxd',maxd,'--time',tl,'--cap4','12'],tag='s%d'%i)
     best=0
     for w in wins:
         ns=apply(p,steps,w)

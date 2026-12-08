@@ -1,0 +1,27 @@
+{"w": 0, "sel": "clus", "ws": 100, "tw": 10.0, "nW": 20, "nX": 102, "nF": 148, "cur": 250, "ecpu": 10.01, "blocks": [], "scpu": 0.0, "t": 10.0, "len": 250}
+{"w": 1, "sel": "rand", "ws": 40, "tw": 10.0, "nW": 11, "nX": 46, "nF": 204, "cur": 250, "ecpu": 10.01, "blocks": [], "scpu": 0.0, "t": 20.0, "len": 250}
+{"w": 2, "sel": "clus", "ws": 40, "tw": 10.0, "nW": 12, "nX": 56, "nF": 194, "cur": 250, "ecpu": 10.01, "blocks": [["V", 56]], "res": "acc 250 -> 250", "scpu": 0.03, "t": 30.1, "len": 250}
+{"w": 3, "sel": "clus", "ws": 40, "tw": 20.0, "nW": 12, "nX": 40, "nF": 210, "cur": 250, "ecpu": 20.02, "blocks": [["V", 40]], "res": "acc 250 -> 250", "scpu": 0.04, "t": 50.1, "len": 250}
+{"w": 4, "sel": "rand", "ws": 40, "tw": 10.0, "nW": 9, "nX": 46, "nF": 204, "cur": 250, "ecpu": 10.01, "blocks": [], "scpu": 0.0, "t": 60.1, "len": 250}
+{"w": 5, "sel": "rand", "ws": 70, "tw": 10.0, "nW": 19, "nX": 85, "nF": 165, "cur": 250, "ecpu": 10.02, "blocks": [["V", 85]], "res": "acc 250 -> 250", "scpu": 0.01, "t": 70.2, "len": 250}
+{"w": 6, "sel": "rand", "ws": 40, "tw": 20.0, "nW": 10, "nX": 40, "nF": 210, "cur": 250, "ecpu": 20.02, "blocks": [], "scpu": 0.0, "t": 90.2, "len": 250}
+{"w": 7, "sel": "clus", "ws": 40, "tw": 5.0, "nW": 10, "nX": 45, "nF": 205, "cur": 250, "ecpu": 5.01, "blocks": [], "scpu": 0.0, "t": 95.2, "len": 250}
+{"w": 8, "sel": "clus", "ws": 70, "tw": 5.0, "nW": 14, "nX": 71, "nF": 179, "cur": 250, "ecpu": 5.01, "blocks": [["V", 71]], "res": "acc 250 -> 250", "scpu": 0.09, "t": 100.3, "len": 250}
+{"w": 9, "sel": "clus", "ws": 70, "tw": 20.0, "nW": 17, "nX": 79, "nF": 171, "cur": 250, "ecpu": 20.01, "blocks": [], "scpu": 0.0, "t": 120.3, "len": 250}
+{"w": 10, "sel": "clus", "ws": 70, "tw": 5.0, "nW": 17, "nX": 76, "nF": 174, "cur": 250, "ecpu": 5.02, "blocks": [["V", 76]], "res": "acc 250 -> 250", "scpu": 0.02, "t": 125.4, "len": 250}
+{"w": 11, "sel": "rand", "ws": 70, "tw": 20.0, "nW": 14, "nX": 72, "nF": 178, "cur": 250, "ecpu": 20.02, "blocks": [], "scpu": 0.0, "t": 145.4, "len": 250}
+{"w": 12, "sel": "clus", "ws": 100, "tw": 10.0, "nW": 18, "nX": 106, "nF": 144, "cur": 250, "ecpu": 10.01, "blocks": [], "scpu": 0.0, "t": 155.4, "len": 250}
+{"w": 13, "sel": "clus", "ws": 40, "tw": 10.0, "nW": 15, "nX": 40, "nF": 210, "cur": 250, "ecpu": 10.02, "blocks": [], "scpu": 0.0, "t": 165.4, "len": 250}
+{"w": 14, "sel": "clus", "ws": 40, "tw": 5.0, "nW": 15, "nX": 62, "nF": 188, "cur": 250, "ecpu": 5.01, "blocks": [], "scpu": 0.0, "t": 170.4, "len": 250}
+{"w": 15, "sel": "rand", "ws": 70, "tw": 5.0, "nW": 18, "nX": 74, "nF": 176, "cur": 250, "ecpu": 5.02, "blocks": [], "scpu": 0.0, "t": 175.4, "len": 250}
+{"w": 16, "sel": "clus", "ws": 100, "tw": 10.0, "nW": 18, "nX": 106, "nF": 144, "cur": 250, "ecpu": 10.01, "blocks": [], "scpu": 0.0, "t": 185.4, "len": 250}
+{"w": 17, "sel": "rand", "ws": 40, "tw": 5.0, "nW": 11, "nX": 40, "nF": 210, "cur": 250, "ecpu": 5.02, "blocks": [], "scpu": 0.0, "t": 190.5, "len": 250}
+{"w": 18, "sel": "rand", "ws": 100, "tw": 5.0, "nW": 19, "nX": 107, "nF": 143, "cur": 250, "ecpu": 5.02, "blocks": [], "scpu": 0.0, "t": 195.5, "len": 250}
+{"w": 19, "sel": "clus", "ws": 70, "tw": 20.0, "nW": 14, "nX": 71, "nF": 179, "cur": 250, "ecpu": 20.01, "blocks": [["V", 71]], "res": "acc 250 -> 250", "scpu": 0.03, "t": 215.5, "len": 250}
+{"w": 20, "sel": "rand", "ws": 100, "tw": 10.0, "nW": 21, "nX": 129, "nF": 121, "cur": 250, "ecpu": 10.0, "blocks": [["V", 129]], "sched2": false, "res": "schedfail_V_250", "scpu": 9.15, "t": 234.7, "len": 250}
+{"w": 21, "sel": "rand", "ws": 40, "tw": 20.0, "nW": 8, "nX": 43, "nF": 207, "cur": 250, "ecpu": 20.03, "blocks": [], "scpu": 0.0, "t": 254.7, "len": 250}
+{"w": 22, "sel": "clus", "ws": 70, "tw": 20.0, "nW": 20, "nX": 74, "nF": 176, "cur": 250, "ecpu": 20.01, "blocks": [], "scpu": 0.0, "t": 274.7, "len": 250}
+{"w": 23, "sel": "rand", "ws": 40, "tw": 10.0, "nW": 11, "nX": 42, "nF": 208, "cur": 250, "ecpu": 10.02, "blocks": [], "scpu": 0.0, "t": 284.7, "len": 250}
+{"w": 24, "sel": "rand", "ws": 100, "tw": 10.0, "nW": 21, "nX": 103, "nF": 147, "cur": 250, "ecpu": 10.01, "blocks": [], "scpu": 0.0, "t": 294.8, "len": 250}
+{"w": 25, "sel": "rand", "ws": 100, "tw": 5.0, "nW": 23, "nX": 104, "nF": 146, "cur": 250, "ecpu": 4.27, "blocks": [], "scpu": 0.0, "t": 299.0, "len": 250}
+{"summary": {"pid": "scored_0167", "tag": "ab_dec_s2_0167", "start": 250, "final": 250, "gain": 0, "windows": 26, "drifts": 6, "cpu": 299.0, "args": {"pid": "scored_0167", "inp": "/home/user/classy/elf/research/round12/bigctl/in/scored_0167.txt", "store": false, "budget": 300.0, "seed": 2, "wsize": "40,70,100", "select": "rand,clus", "tw": "5,10,20", "drift": 1, "eargs": "--rb 0.3", "tag": "ab_dec_s2_0167", "schedreps": 3}}}

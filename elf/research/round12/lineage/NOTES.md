@@ -69,3 +69,6 @@ frontier program, at equal CPU with generation charged to the lineage arm?
 - Half time (21:32, rounds 0-1 done, 2.4 CPU-h per arm): F 0 improvements in 48 runs; L 2 runs below the store (generator
   0758 96, lineage run 0758 96), 1 puzzle, 1 instruction. L runs from +1 lineages that reached the store length (not
   counted): 0102 113 -> 112, 0367 107 -> 106.
+- Round 2 boundary (8 Dec 00:00, 3.6 CPU-h per arm): F 0 wins in 72 runs; L 2 wins (generator + 1 of 48 lineage runs,
+  both 0758 97 -> 96). L runs from +1 lineages: 6 of 36 regained the store length, 0 went below it; from best-length
+  lineages: 1 of 13 went below (0758).
