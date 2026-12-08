@@ -251,3 +251,19 @@ Per-stage table (information, inside the fork, on this easy NP bank): the larges
 submission_pre_rrf (cell 41: 10 lost, 0.885 -> 0.858). These are board-tuned public stages; they are leads for the
 planner, not verdicts (stated bias 1.5: the bank is easier than the test and may favour the frozen rank 1).
 
+### 5.2 P4R, GLACIER-ft as the second vote (main, 12-08 09:29 UTC; logs/w15_np_eval.md)
+
+| subset | comparison | n | diff | 90% CI | rank 1 gained / lost | verdict |
+|---|---|---|---|---|---|---|
+| honest | (D + GLft) minus (D + stock GL) | 95 | +0.0045 | [-0.0197, +0.0283] | +3 / -3 | FAIL |
+| honest | (D + GLft) minus D alone | 95 | -0.0014 | [-0.0288, +0.0246] | +2 / -4 | FAIL |
+| all (information) | (D + GLft) minus (D + stock GL) | 222 | +0.0218 | [+0.0082, +0.0364] | +10 / -3 | information |
+| all (information) | (D + GLft) minus D alone | 222 | +0.0263 | [+0.0078, +0.0458] | +14 / -6 | information |
+
+P4R FAIL: the 12-08 kill of primary 4 stands, no dose retry (section 3). The all-molecule gain comes from molecules
+GLACIER-ft partly trained on, which is why it never counts. Both P4R arms also sit on top of the DreaMS RRF, which C2
+and the board have removed.
+
+NP-JUDGE is complete. Its lasting product: an NP bank that matched the board on the one large outside-vote change
+(DreaMS -0.032 vs board -0.022), where bank v1 had the wrong sign.
+

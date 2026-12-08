@@ -1042,3 +1042,4 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Per-stage leads (information): P5 tail -16 rank 1, e160 +14, STRAT -10 on this easy bank (MRR 0.85 vs board 0.53). Sent to the Fable planner; STRAT read +0.002 on the public board, so no change without an honest test.
   - P4R (GLACIER part) still on CPU; chain logs/w15_after_fetch.log ends with CHAIN_DONE.
 - 09:25 UTC agents: W19 (Opus) fast-commit patch + src-free finals twins (CPU check before any GPU); Fable plan 12-09..12-14 (docs/FABLE_PLAN_1208.md); Fable frontier E (docs/PUBLIC_FRONTIER_1208E.md).
+- 09:29 UTC NP-JUDGE COMPLETE: P4R FAIL on the honest subset (n 95: +0.0045 [-0.020, +0.028] vs stock GL, -0.0014 vs DreaMS alone). The primary-4 kill stands (docs/W15_NP_JUDGE.md 5.2). The CPU kernels had already finished; the restarted chain fetched and evaluated in 2 minutes.
