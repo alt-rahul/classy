@@ -726,3 +726,4 @@ same CPU as a batch CPU session.
   after a dataset create / version the cycle waits 40 s, then polls dataset_status until 'ready' (max 10 min) before
   any Kaggle launch, else launches wait a cycle. Teammate to take fleet.py as is.
 - 8 Dec 17:25 UTC check for the user: all elf kernels on ograhulrajkumar are finished (c01-c05 complete, harvested; elf-t01 v3 started on a TPU ~10:59 and ended cancelAcknowledged before 12:17, harvested +3). Nothing elf is running or queued there; STOP_LAUNCH in place. All competition compute is on Preeth980.
+- 8 Dec 18:28 UTC submission 124,958 (ref 59560889, scored 124,958): rank ~230 of 5,060, SILVER (#245 124,960, 2 inside). Bronze (#491) 124,974, #100 124,831, gold (#19) 123,767. Store gain since 13:27: 40.
