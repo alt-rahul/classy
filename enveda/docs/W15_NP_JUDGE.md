@@ -219,4 +219,35 @@ The current plan: final 1 = the full DreaMS stack (fix-dreams-swapb-last family,
 
 ## 5. Results
 
-(empty until the fetch)
+### 5.1 DreaMS part (main, 12-08 09:28 UTC; logs/w15_np_eval_dreams.md, .json)
+
+Run validity: n 222, never listed 1 (not in the frozen pool), no repeated metric keys. GLACIER part (P4R) pending
+(w15-glbanknp-cpu-p0/p1 RUNNING); section 5.2 when it lands.
+
+| comparison | reference | n | delta | 90% CI | rank 1 gained / lost | label |
+|---|---|---|---|---|---|---|
+| C1 swap | fork | 222 | -0.0046 | [-0.0113, -0.0001] | +0 / -2 | HARM |
+| C2 swap-dreams | swap | 222 | -0.0320 | [-0.0533, -0.0112] | +8 / -19 | HARM |
+| C3 SWAP-LAST ab6 + LIB-TAIL | swap-dreams | 222 | +0.0004 | [-0.0055, +0.0083] | +1 / -0 | NEUTRAL |
+| C4 W 0.5 union lock | swap-dreams (mlock) | 222 | +0.0188 | [+0.0090, +0.0300] | +8 / -0 | PASS |
+
+Section 4 applied (no threshold moved, nothing re-tuned):
+- C2 HARM, and the board read of both DreaMS arms is non-positive (#15 0.509, #16 0.513 vs #12 0.531), so DreaMS
+  leaves BOTH finals. This agrees with the board rule already applied at 09:20 (outside-vote family OFF).
+- C3 NEUTRAL and C4 PASS are moot: both sit on top of the DreaMS RRF. The union lock only recovers part of the
+  DreaMS loss (C2 + C4 is still about -0.013 vs swap).
+- C1 HARM is a flag only: the board read decides, and #12 swap read 0.531 vs the fork's 0.527. The swap stays.
+
+Calibration (the point of this judge):
+- DreaMS RRF: bank v1 +0.017 [+0.007, +0.028]; bank-np -0.032 [-0.053, -0.011]; board -0.022. **The NP bank gets
+  the sign and the size right where the drug-heavy bank v1 did not.**
+- Swap: bank-np -0.0046 (2 rank-1 losses of 222); board +0.004. Small both ways; bank-np is not decisive for small
+  changes, and its absolute level is far easier than the test (final MRR 0.854 vs board 0.53, see 1.5).
+- Splits: the DreaMS harm is broad (GNPS-full held -0.042, ext-ref held -0.042, negative only -0.066, mass 246-439
+  -0.018).
+
+Per-stage table (information, inside the fork, on this easy NP bank): the largest rank-1 movers are the P5 tail
+(cell 20: 16 rank-1 lost, MRR 0.894 -> 0.856), STRAT (cell 40: +14, 0.833 -> 0.885) and the cell before
+submission_pre_rrf (cell 41: 10 lost, 0.885 -> 0.858). These are board-tuned public stages; they are leads for the
+planner, not verdicts (stated bias 1.5: the bank is easier than the test and may favour the frozen rank 1).
+

@@ -1036,3 +1036,9 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Calibration: bank v1 said DreaMS RRF +0.017 [+0.007, +0.028] and SWAP-LAST +0.012 [+0.005, +0.020]; the board said -0.022 and -0.018. Third bank-v1 miss in the same direction (W4-a +0.016 vs -0.004, six-scorer +0.020 vs +0.002). Bank v1 is not a judge for outside votes. NP-JUDGE (bank-np, 222 NP molecules, CPU scoring running) is now the test of whether an NP bank predicts this drop.
   - Medal context: 0.531 is a crowded tie (about ranks 91-430, ties ordered by time); public silver needs 0.532+, gold 0.542 (+0.011).
   - GPU: 0.70 h left until 12-12 00:00; TPU 18.7 h; CPU sessions free.
+- 09:28 UTC NP-JUDGE DreaMS part (docs/W15_NP_JUDGE.md 5.1; main restarted the dead after_fetch chain at 09:27 as wait + fetch + eval only, no new pushes).
+  - C2 swap-dreams vs swap -0.032 [-0.053, -0.011] (+8 / -19 rank 1) HARM; board -0.022; bank v1 had said +0.017. **The NP bank predicts the board on the outside vote; bank v1 does not.** Section 4: DreaMS leaves both finals (same as the 09:20 board rule).
+  - C1 swap vs fork -0.0046 (+0 / -2) HARM flag vs board +0.004: the NP bank is not decisive for 1-2 molecule changes. C3 NEUTRAL, C4 PASS (moot, both on top of DreaMS).
+  - Per-stage leads (information): P5 tail -16 rank 1, e160 +14, STRAT -10 on this easy bank (MRR 0.85 vs board 0.53). Sent to the Fable planner; STRAT read +0.002 on the public board, so no change without an honest test.
+  - P4R (GLACIER part) still on CPU; chain logs/w15_after_fetch.log ends with CHAIN_DONE.
+- 09:25 UTC agents: W19 (Opus) fast-commit patch + src-free finals twins (CPU check before any GPU); Fable plan 12-09..12-14 (docs/FABLE_PLAN_1208.md); Fable frontier E (docs/PUBLIC_FRONTIER_1208E.md).
