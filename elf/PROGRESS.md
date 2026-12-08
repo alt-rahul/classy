@@ -717,3 +717,11 @@ same CPU as a batch CPU session.
   round toward the 150 CPU-h checkpoint); g12 restored. Teammate store 125,008.
 - 8 Dec 11:46 UTC teammate: elf-t01 still queued for TPU (11.6 h); left queued (no cancel API, re-push behaviour over a queued TPU session unknown). g11 v2 and g12 v1 queued for GPUs; c01-c05 running.
 - 8 Dec 13:27 UTC submission 124,998 (ref 59548003, scored 124,998): rank ~247 of 5,012, 1 short of silver (#245 124,997); bronze (#491) 125,011, gold (#19) 123,796. Store gains since 08:26: 24 (public merges + teammate fleet +4).
+- 8 Dec 14:50 UTC teammate found two fleet bugs. (1) elf-t01 v1 got a TPU after 14.5 h and died at start: pushed 2 s
+  after the dataset was created, so the dataset was not attached (same cause as its c01 v1). (2) harvest() downloads
+  into store/kaggle_out/<slot>_v<ver> and reads whatever is there, so with shared git and equal slot names it read our
+  7 Dec elf-t01_v1 outputs as its own (merged 0, store unaffected; teammate corrected its state). Fixed in
+  kaggle/fleet.py (backup: scratchpad fleet.before_harvestfix.py): OUT is per account (store/kaggle_out for
+  ograhulrajkumar, store/kaggle_out_<owner> otherwise); a non-empty dest is renamed *.stale.<t> before a download;
+  after a dataset create / version the cycle waits 40 s, then polls dataset_status until 'ready' (max 10 min) before
+  any Kaggle launch, else launches wait a cycle. Teammate to take fleet.py as is.

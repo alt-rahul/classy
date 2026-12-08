@@ -29,7 +29,8 @@ csv.field_size_limit(10 ** 9)
 CFG = os.environ.get('FLEET_CONFIG') or os.path.join(HERE, 'fleet_config.json')   # teammate controller: fleet_config.teammate.json
 STATE = os.environ.get('FLEET_STATE') or os.path.join(ROOT, 'store', 'kaggle_state.json')   # teammate: kaggle_state_teammate.json
 LOG = os.path.join(ROOT, 'store', 'logs', 'kaggle_compute.md')
-OUT = os.path.join(ROOT, 'store', 'kaggle_out')
+# per account: both controllers commit outputs to git and use the same slot names and versions (8 Dec fix)
+OUT = os.path.join(ROOT, 'store', 'kaggle_out' if kapi.OWNER == 'ograhulrajkumar' else 'kaggle_out_' + kapi.OWNER)
 DSDIR = os.path.join(HERE, 'build', 'dataset')
 ENGDIR = os.path.join(HERE, 'engines')
 FINISHED = ('complete', 'error', 'cancelAcknowledged', 'cancelRequested', 'cancelled')
@@ -455,6 +456,8 @@ def launch(cfg, s, slot, st, budget_s=None, profile=None):
 def harvest(cfg, s, slot, sl, status):
     P = {p.id: p for p in load_puzzles()}
     dest = os.path.join(OUT, '%s_v%s' % (slot, sl.get('version')))
+    if os.path.isdir(dest) and os.listdir(dest):   # never read files left by an earlier download (8 Dec fix)
+        os.replace(dest, '%s.stale.%d' % (dest, int(time.time())))
     try:
         names, _ = kapi.kernel_output(slot, dest)
     except kapi.KaggleError as e:
@@ -803,8 +806,17 @@ def cmd_poll():
     if ds.get('total') is None or (store_total(st) < ds['total'] and time.time() - ds.get('at', 0) > cfg.get('dataset_every_s', 3600)) \
             or ds.get('engines') != engine_fingerprint():
         try:
-            cmd_dataset(state=s)
-            save_state(s)
+            if cmd_dataset(state=s):
+                save_state(s)
+                # a kernel pushed before the new version is ready starts without the dataset (8 Dec: elf-t01 v1, c01 v1)
+                time.sleep(40)   # the status can still read 'ready' (old version) right after the POST
+                for _ in range(30):
+                    if str(kapi.dataset_status(cfg['dataset']) or '').lower() == 'ready':
+                        break
+                    time.sleep(20)
+                else:
+                    mlog('dataset not ready after 10 min; Kaggle launches wait for the next cycle')
+                    return s
         except kapi.KaggleError as e:
             mlog('dataset update failed: %s' % e)
     # 3. launch free slots (local slots on this machine are not affected by STOP_LAUNCH; kaggle/STOP_LOCAL holds them)
