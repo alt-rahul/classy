@@ -109,16 +109,38 @@ never moves). Arm `swap-fix-nlc-glft-src0`, 48 cells = arm `swap-fix-nlc-src0` p
   hyper_parameters or tensor shapes, or no changed tensor: stock GLACIER; a commit run raises, the scoring rerun goes
   on with stock). The only in-kernel caller of `run_gl` is the e160 cell; the frozen pipeline's GLACIER runs in its
   own process with the stock checkpoint, as in W1's arm.
-- **Checkpoint: the fold-0 file** `glacier_timstof.pt` (sha256 `72b891f8...`, kernel output
-  `hukumjailer/casmi26-timstof-glacier-fold0-np`, added to kernelDataSources; `make_glft.CKPTS['ft0']`). One
-  checkpoint for every test molecule, no fold mean. Reason: W20 3.3 ("On the test both are honest. bank-np gives no
-  reason to prefer either", 0.0000 / 0.0000 per honest fold); the fold-k-on-fold-k rule there is for bank
-  molecules, which sit in the training data. W20's all-222 rows (information only: molecules the checkpoints trained
-  on) give the fold-0 file -0.0001 (3 small losses on seen molecules) and the fold-1 file 0.0000; test molecules are
-  unseen by both, so this does not separate them. The fold-0 file is the one behind the only public read of the
-  drop-in (s531ft 0.532), and W1's run_gl wrapper takes one `--ckpt`, so a fold mean would be new, unvalidated code.
-  The two W1 cells differ from W1's arm (fold-1 file) only on the three lines that name file, sha256 and kernel
-  (asserted by `rerun_report`).
+- **Checkpoint: the fold-0 file** `glacier_timstof.pt` (sha256 `72b891f8...`, 60,520,479 bytes; `make_glft.CKPTS['ft0']`),
+  kernel output `hukumjailer/casmi26-timstof-glacier-fold0-np` v2 (added to kernelDataSources). One checkpoint for
+  every test molecule, no fold mean. Reason: W20 3.3 ("On the test both are honest. bank-np gives no reason to prefer
+  either", 0.0000 / 0.0000 per honest fold); the fold-k-on-fold-k rule there is for bank molecules, which sit in the
+  training data. W20's all-222 rows (information only: molecules the checkpoints trained on) give the fold-0 file
+  -0.0001 (3 small losses on seen molecules) and the fold-1 file 0.0000; test molecules are unseen by both, so this
+  does not separate them. The fold-0 kernel's name, trainer config (`val_fold 0`) and output path agree, and W1's
+  run_gl wrapper takes one `--ckpt`, so a fold mean would be new, unvalidated code. The fold-1 file is a one-word
+  change (`ARMS[...]["glft"] = "ft"`) if main prefers it. The two W1 cells differ from W1's arm (fold-1 file) only on
+  the three lines that name file, sha256 and kernel (asserted by `rerun_report`).
+- **Provenance (eligibility under AGENT_RULES "no third-party weights without their original training code"):
+  ELIGIBLE.** Static read of our cached copy of the kernel (`data/external/kaggle_notebooks/
+  hukumjailer__casmi26-timstof-glacier-fold0-np.ipynb`, fetched 2026-12-07; meta: public, current version 2, last run
+  2026-12-04 03:30,
+  GPU T4, internet off; nothing executed locally):
+  - the kernel is its own training code: cell 1 writes `train_timstof_glacier.py` (32,096 chars, sha256
+    `1bbe6b92662b975e...`), cell 2 runs it and asserts rc 0;
+  - the trainer loads the stock `ckpt/glacier.pt` of `ahmedberatozer/casmi26-glacier` (GLACIER, MIT, MassSpecGym
+    pretraining; the same stock file every candidate already mounts), fine-tunes it on the competition's
+    `train.parquet` positive spectra of identity folds other than 0 (`dmitriigluzdov/casmi26-identity-disjoint-
+    validation-folds`), AdamW, 15 epochs, contrastive same-formula loss, and saves
+    `/kaggle/working/timstof_glacier_fold0/glacier_timstof.pt` (`torch.save({"state_dict", "hyper_parameters"})`);
+    that is exactly the path our CPU check mounted (below);
+  - NIST: `assert int(nist_mask.sum()) == 0` on `ingest_lib` containing "nist" (line 192); the NP knowledge table is
+    read for its `ik14` column only (no `pc_src_mask`);
+  - inputs: the competition data, the two dmitriigluzdov datasets, `ahmedberatozer/casmi26-glacier` and `-iceberg`,
+    the RDKit wheel; no kernel sources and no pre-trained timsTOF weights, so the file is produced by that training
+    run.
+  **Correction:** this doc first called it "s531ft's file". Frontier E 2.1 shows s531ft mounts a kernel source with
+  an empty name (private or unlisted), so s531ft's checkpoint has no visible training code and only shares the file
+  name `glacier_timstof.pt`; whether it is the same file is unknown (W20 3.3's "s531ft uses the fold-0 file" is the
+  same file-name inference). Our file is hukumjailer's public fold-0 output above, not s531ft's.
 - `w19-glft-check` right before the gate: a read-only preflight, body `if not RUN_PIPELINE:` only (inert in the
   rerun and in a smoke commit). In a fast commit it makes W1's setup checks on Kaggle without touching sys.path or
   gl_fuse: the file is mounted and matches the pinned sha256; the package that e160's rule picks (shortest
@@ -190,7 +212,25 @@ in the metadata (docs/ARTEFACTS.md has the files as pushed). Rebuild: `python sc
 
 ## 9. Submit commands (main only; W19 never submits)
 
-SUBMIT_PLACEHOLDER
+Submit a version only after its commit run is COMPLETE and its fetched placeholder validates (section 7). The local
+score is n/a: a fast commit ranks nothing; the rerun is the smoke-validated parents' code (section 3).
+
+Final 1 (swap + fix + swap-b, src0):
+
+```
+python3 scripts/kaggle_submit.py --kernel casmi26-0527-swap-fix-b-src0 --version 1 --config swap_fix_1234_swapb_src0 --local-score "n/a (fast commit; rerun = swap-fix v1 0.531 + swap-b v1 cell 0.531 + W18 src0)" --message "final 1: 0527 swap + bug-fix bundle + swap-b (arm b 6-of-6, cap 10), src0 (no PubChem source-group column); fast commit (W19)"
+```
+
+Final 2 (swap + fix + NLC, src0):
+
+```
+python3 scripts/kaggle_submit.py --kernel casmi26-0527-swap-fix-nlc-src0 --version 1 --config swap_fix_1234_nlc_src0 --local-score "n/a (fast commit; rerun = swap-fix v1 0.531 + nlc-swap v1 NLC cell + W18 src0)" --message "final 2: 0527 swap + bug-fix bundle + NLC weak-tail rerank (rank 1 locked), src0 (no PubChem source-group column); fast commit (W19)"
+```
+
+Not committed (no command yet): the plain reference `casmi26-0527-swap-fix-src0-fast` (config
+`swap_fix_1234_src0`) and the GL-ft twin `casmi26-0527-swap-fix-nlc-glft-src0` (config
+`swap_fix_1234_nlc_glft0_src0`; eligible, built, CPU-checked, for the 12-12 wave). Their commands take the same form
+once a version is COMPLETE.
 
 ## 10. Tests
 
