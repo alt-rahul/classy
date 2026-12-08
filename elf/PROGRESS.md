@@ -692,3 +692,14 @@ same CPU as a batch CPU session.
   control; its fresh list merged with ours (last 24 h). Hot list limits the arm: 26 puzzles x 3 rounds = 19.5 CPU-h per
   hot kernel per 11 h cycle, so the 150 CPU-h kill checkpoint arrives after ~2 days (accepted). t01 queued for TPU, g11
   on, g12 back at 11:35.
+- Round 13 rtune verdict (Opus, `research/round13/rtune/NOTES.md`): PROMISING but marginal; NOT deployed. Control: 20
+  random-like puzzles (5 per band 110-199) from their 20 Nov programs (278 slack). Stock 30 per CPU-h at 60 s and 120 s
+  (seed noise 2x, 14 of 20 never move); pure of similar length 383 (class factor ~12x, not size). Diagnosis: near-best
+  down-moves 2x rarer per proposal and 1.5-2x fewer proposals per CPU-s (rebuild S1 37.5k vs 15-24k, hits 13% vs
+  26-46%); 77% of new bests in the first half of a run, then the walk freezes at +2-3. `--cycles 2` (one mid-run
+  restart) 1.41x on movers, 1.60x on the full control with fresh seeds (combined 1.49x, 95% 1.04-2.14), but 4 cycles at
+  120 s 0.91x, pure 0.81x, fleet 900 s tasks unmeasured. 14 other variants (cap, pfloor, schedules, rebuild / deep /
+  big rates, tw_rex, tw_spare) <= 1.2x. 0 programs below the store. ~5.9 CPU-h. Why parked: by the compute law a 1.5x
+  engine on random-like is worth ~1.5^0.24 = 1.10x of that band's gain (a few to ~20 lasting instructions by the
+  deadline), below the user's bar. Ready-made A/B if wanted: rtune/fleet/mid_rand_profile.json (engine tw_cyc = shipped
+  triwalk + `--cycles 2`, 60 s, on mid_rand only); patches/triwalk_cyclen.patch adds an optional `--cyclen S`.

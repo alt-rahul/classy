@@ -1,20 +1,19 @@
 {
- "_comment": "round 13 rtune (8 Dec): proposed change to kaggle/fleet_config.json profiles 'tasks' and 'tasks_local' (not applied). Add the engine entry to the profile's 'engines' list and point 'mid_rand' (and optionally 'hot_rand' / 'big_rand') at it. --cycles 30 with secs 900 = 30-s annealing cycles, each restarting the production schedule from the run's best set. The engine binary is the shipped triwalk (no code change). Evidence: research/round13/rtune/NOTES.md.",
+ "_comment": "round 13 rtune (8 Dec): proposed A/B for kaggle/fleet_config.json (not applied). Add engine_entry to one profile's 'engines' list (e.g. 'tasks_local', or one fleet of the parity split) and replace that profile's 'mid_rand' block with the one below; leave the other profile on tw_anneal at 900 s and compare the tw_cyc@mid_rand and tw_anneal@mid_rand arms on recovered per CPU-h. Measured configuration: 60-s runs with --cycles 2 (restart of the production schedule from the best set at mid-run) = 1.41x screen, 1.60x fresh-seed confirmation on random-like programs; 0.91x for 4 x 30-s cycles in a 120-s run; 0.81x on pure programs, so random-like queues only (not big_rand / hot_rand / pure queues). 'secs' is left out of mid_rand so the queue uses the engine's 60 s. Shipped triwalk binary, no code change. Evidence: research/round13/rtune/NOTES.md sections 5-10.",
  "engine_entry": {
   "name": "tw_cyc",
   "kind": "elf",
   "main": "triwalk.cpp",
   "bin": "triwalk",
-  "secs": 900,
-  "args": ["--rb", "0.85", "--deep", "0.4", "--pu0", "0.02", "--pu1", "0.0005", "--cycles", "30"],
+  "secs": 60,
+  "args": ["--rb", "0.85", "--deep", "0.4", "--pu0", "0.02", "--pu1", "0.0005", "--cycles", "2"],
   "queues": []
  },
  "mid_rand": {
   "min_len": 100,
   "max_len": 180,
   "share": 0.15,
-  "engine": "tw_cyc",
-  "secs": 900
+  "engine": "tw_cyc"
  },
- "_optional_patch": "patches/triwalk_cyclen.patch adds --cyclen S (cycles = round(time / S)); with it use args [..., \"--cyclen\", \"30\"] so that runs cut short at the end of a kernel keep 30-s cycles."
+ "_unmeasured_alternative": "To keep 900-s tasks: engine secs 900 with args [..., \"--cycles\", \"15\"] (60-s cycles), or with patches/triwalk_cyclen.patch applied [..., \"--cyclen\", \"60\"]. Not measured here; chaining 30-s cycles at 120 s gave 0.91x."
 }
