@@ -919,3 +919,8 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Submit it on 12-09 only if swap-fix (#13) reads >= swap (#12) - 0.002 (Fable rule 3); else dreams-swapb-last (#16) stays the stack.
   - GPU quota: about 26 of 30 h used (estimate), reset 12-12.
   - Primary 4 (GLACIER-ft) is still blocked: W1's CPU kernel is refused by the 5-session CPU cap.
+- 00:35 UTC (W1 clock) PUSHED casmi26-glft-bank v1 (GPU T4, approved 20-min job, lease logs/gpu_lease/casmi26-glft-bank). It scores GLACIER-ft for primary 4.
+  - It replaces the CPU path w1-glbank-cpu-p0: that loop is stopped, and p0 was never pushed.
+  - Passes: gl_ft0 (glacier_timstof.pt, 72b891f8) and gl_ft (glacier_timstof_fold1.pt, 6bc19582), 360 s each, pool input policy.
+  - Lists: bank v1 bank_lists_final.csv, sha256-pinned to the local copy, 400 lists of 25.
+  - Outputs to data/processed/glft/glbank_gl_ft0.parquet and glbank_gl_ft.parquet (log logs/w1/bank_gpu_chain.log).
