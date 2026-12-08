@@ -43,7 +43,10 @@ only GL/ICE-honest NP molecules we have.
   lists reproduces the cv178 row (F2 parity 178 / 178).
 - **Built anyway on main's request (12-08 20:35 UTC; the KILL stands): section 7.** Two src0 fast-commit arms,
   final 2 + V with the swap (A1 exactly as pre-registered) and with the swap off (G11's switch), so main can use them
-  if G10's board probes show that the test's correct leaders are MassSpecGym-train structures.
+  if G10's board probes show that the test's correct leaders are MassSpecGym-train structures. Both GPU fast
+  commits are v1, COMPLETE and validated; the submit commands are in 7.6. Honest cv178 vs final 2: vote-swap
+  +0.0142 [-0.0026, +0.0308] +7/-2 (MSG-train +0.0183 +6/-1, off-train -0.0152 +1/-1); vote-noswap +0.0256
+  [+0.0069, +0.0442] +11/-2.
 
 ## 1. Provenance (12-08 19:45 UTC)
 
@@ -504,7 +507,22 @@ read-only. Cell driver: `scripts/g9_vote_cell.py`. Tests: `tests/test_g9_vote_ar
   already in memory. Expect well under 1 s in the rerun. vote-noswap also skips the swap cell, which took 2.8 s
   (bank-np) and 2.2 s (bank v1) in the bank kernels. Against G4's 2.7-3.9 h of free rerun time this is nothing, and
   no guard moves.
-- **GPU fast commits:** __GPU__
+- **GPU fast commits.** Both COMPLETE and valid. Pushed by `make_g9_vote.py push --requeue 2 --queued-exit-s 330`
+  with a lease and gpu_slots showing 0 / 2 busy; quota 0.60 h before.
+  - Each first push stayed QUEUED for 10 min with both slots free. The script deleted that kernel (our own, per the
+    AGENT_RULES stuck-queue rule) and re-pushed it fresh. Each re-push ran at once.
+
+  | kernel | version | pushed (UTC) | state | last log line | placeholder (`validate_submission.py`) |
+  |---|---|---|---|---|---|
+  | `casmi26-0527-fix-nlc-vote-swap-src0` | 1 | 21:04, deleted 21:14, re-pushed 21:14:56 | COMPLETE | 29 s | OK rows 400, 25 x 400, unparsable 0, sha256 `dcbae0eb...` |
+  | `casmi26-0527-fix-nlc-vote-noswap-src0` | 1 | 21:20, deleted 21:30, re-pushed 21:30:58 | COMPLETE | 35 s | OK rows 400, 25 x 400, unparsable 0, sha256 `dcbae0eb...` |
+
+  - Both logs show the `[w19] fast commit: Stage 0 ok (pipeline source sha256 cb9e98a1d1bbee95, 8 modules, ...)`
+    line.
+  - GPU quota after both: 0.58 h, so the two commits together cost about 0.02 h (about 0.6 GPU min each by the
+    quota counter). Both leases are removed.
+  - Outputs: `dist/kaggle/output/casmi26-0527-fix-nlc-vote-{swap,noswap}-src0_v1/`. Push log:
+    `dist/kaggle/fast/g9_pushes.jsonl`.
 
 ### 7.5 Replays: the MassSpecGym-train / off-train split
 
@@ -553,8 +571,9 @@ How to read it:
 
 ### 7.6 Submit commands (main only; G9 never submits)
 
-Submit a version only after its GPU fast commit is COMPLETE and its fetched placeholder validates (7.4). The
-commit output is the dummy file; only the scoring rerun's output counts.
+Submit a version only after its GPU fast commit is COMPLETE and its fetched placeholder validates (7.4). Both v1
+are COMPLETE and validated (12-08 21:35 UTC), so both commands are ready. The commit output is the dummy file; only
+the scoring rerun's output counts.
 
 ```
 python3 scripts/kaggle_submit.py --kernel casmi26-0527-fix-nlc-vote-swap-src0 --version 1 --config swap_fix_1234_nlc_glicevote_src0 --local-score "n/a (fast commit; rerun = final 2 swap-fix-nlc-src0 v1 + the G9 vote cell after NLC; honest cv178 vs final 2 +0.0142 [-0.0026, +0.0308] +7/-2: MSG-train +0.0183 +6/-1, off-train -0.0152 +1/-1)" --message "final 2 + stock GLACIER + ICEBERG open vote after NLC (z-sum RRF W 0.5, q 0.5 margin lock; G9 A1 as pre-registered), src0 (no PubChem source-group column); fast commit (G9)"

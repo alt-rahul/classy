@@ -1179,3 +1179,13 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
     - bank-np 222 (leaky) +0.0047 [+0.0002, +0.0113] +2/-0.
     - bank v1 400 (information: 0 MassSpecGym-train, leak status open) -0.0025 [-0.0067, +0.0008] +0/-2. There the swap fires 12 times, breaks no correct leader and gains 2.
   - Submit (main only): python3 scripts/kaggle_submit.py --kernel casmi26-0527-fix-nlc-noswap-src0 --version 1 --config fix_1234_nlc_noswap_src0 ... (full command in docs/G11_NOSWAP.md section 6).
+- 21:40 UTC 12-08 G9 ARMS BUILT (main's request; the KILL stands; docs/G9_GLICE_VOTE.md section 7). Two src0 W19 fast-commit arms; not submitted.
+  - casmi26-0527-fix-nlc-vote-swap-src0 v1 = A1 as pre-registered: final 2 (swap-fix-nlc-src0, code 1dbedfc6) + one new cell g9-glice-vote right after NLC (fork -> NLC -> V -> swap a15). 45 other cells byte-identical. Code sha256 6ce7dcfa.
+  - casmi26-0527-fix-nlc-vote-noswap-src0 v1 = the same with G11's one-line switch in the swap cell (make_noswap.switch_text). Minus the vote cell it equals G11's no-swap twin. Code sha256 9b1a5c2c.
+  - Vote cell: frozen spec (stock GL + ICE z-sum RRF W 0.5, q 0.5 margin lock, library_max < 0.825); hj_cell.py fusion helpers verbatim + scripts/g9_vote_cell.py driver; reads only _C2_E160_STATE, submission.csv, the evidence parquet and LIB_MAX; fails closed (file kept byte for byte, never raises in the rerun). Sits after the W19 gate, so its first full run is the scoring rerun.
+  - Builder scripts/make_g9_vote.py imports make_fast / make_noswap read-only (make_fast.py not edited). Checks: make_src0 check CHECK OK on both; src0 scan 0 uses; tests/test_g9_vote_arms.py 11 tests; full pytest 763 passed, 1 skipped.
+  - Parity (exact cell text on kernel inputs vs the replay): bank-np 222/222, bank v1 400/400, G8 honest 222/222; cell time 0.05-0.08 s.
+  - Kaggle: CPU copies g9-fast-cpu-vote-swap v1 and g9-fast-cpu-vote-noswap v2 COMPLETE (45 s / 53 s). GPU fast commits: each first push sat QUEUED 10 min with 0/2 slots busy, was deleted (own kernel) and re-pushed; both v1 COMPLETE (29 s / 35 s logs), placeholders validate (400 x 25, sha256 dcbae0eb, same Stage 0 line as final 2). Quota 0.60 -> 0.58 h; leases removed.
+  - Rerun time added: under 1 s (noswap also skips the swap's 2-3 s).
+  - Replay vs final 2, honest cv178 (5,000 bootstraps): vote-swap +0.0142 [-0.0026, +0.0308] +7/-2; MSG-train +0.0183 [+0.0030, +0.0342] +6/-1; off-train -0.0152 [-0.0871, +0.0492] +1/-1. vote-noswap +0.0256 [+0.0069, +0.0442] +11/-2 (= vote +0.0142 + no-swap +0.0114, exactly additive: the vote and the swap change disjoint lists).
+  - Submit commands (main only): docs/G9_GLICE_VOTE.md section 7.6.
