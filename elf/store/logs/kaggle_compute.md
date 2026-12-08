@@ -1370,3 +1370,5 @@ Site tpu:
 | all | all | | 626.0 | 44.0 | 0.07 | | |
 
 - 2026-12-08 08:17:30 UTC fresh: 1 puzzles changed since last look (scored_0170); fresh queue now 35
+- 2026-12-08 09:17:37 UTC elf-t01 is 12.8 h past push and still queued
+- 2026-12-08 09:17:37 UTC fresh: 3 puzzles changed since last look (scored_0318,scored_0411,scored_0422); fresh queue now 37
