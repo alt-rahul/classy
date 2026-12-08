@@ -1276,3 +1276,14 @@ sha256 `72b891f88ffba5bb781ff91522dc63288bea2298d4916fd57879ed410e894d63`, kerne
 `hukumjailer/casmi26-timstof-glacier-fold0-np` v2 (public; trainer `train_timstof_glacier.py` in the kernel, sha256
 (16) `1bbe6b92662b975e`). Fetched outputs: `dist/kaggle/output/w19-fast-cpu-{b,nlc,plain,glft}_v1/` (submission.csv
 placeholder sha256 (16) `dcbae0ebd972ad2a`, run log with times, output file list).
+
+## G4 arm-b cap 15 fast-commit notebooks (2026-12-08)
+
+Built by `python scripts/make_fast.py notebook --arm <arm>` (docs/G4_RERUN_COMPUTE.md section 5). As for W19, the
+metadata carries the git hash (`5d4e7aa` as pushed), so the file sha256 changes on a rebuild; the code sha256 (all
+code cells concatenated) is stable. Analysis tables: `python scripts/g4_caps.py --json OUT.json`.
+
+| arm | notebook | cells / gate | size | file sha256 (as pushed) | code sha256 (16) | pushed |
+|---|---|---|---|---|---|---|
+| swap-fix-b15-src0 (final 1, arm-b cap 15) | `dist/kaggle/fast/casmi26-0527-swap-fix-b15-src0.ipynb` | 44 / 9 | 946 KB | `89fb2f947c47c84f11f1f5185527e101acf5d2b7215c7d325b165242829f72a3` | `bd3e49084ed487e7` | CPU copy g4-fast-cpu-b15 v1 19:10 UTC; no GPU version |
+| swap-fix-nlc-b15-src0 (final 2 + swap-b cell, arm-b cap 15) | `dist/kaggle/fast/casmi26-0527-swap-fix-nlc-b15-src0.ipynb` | 45 / 9 | 975 KB | `e42bceb90db05846e272364fb53d3cf7970998818042d32ee78f572b69227444` | `cd4b9689b61a3240` | CPU copy g4-fast-cpu-nlcb15 v1 19:10 UTC; no GPU version |

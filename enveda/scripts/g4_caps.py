@@ -12,7 +12,8 @@ What it prints:
   and high (bank-np rates per molecule, spectrum-heavy stages scaled by spectra per molecule);
 - ``caps``: the count caps that a bank can test: candidate recall (truth in the final 25, so window caps cannot
   bind), swap arm a (cap 15) and swap-b arm b (6-of-6, cap 10) eligible counts, and the arm-b dose table on the
-  final-1 chain (fork -> swap ab6) and on the final-2 chain (fork -> NLC -> swap), all 222 and the honest 95.
+  final-1 chain (fork -> swap ab6) and on the final-2 chain (fork -> NLC -> swap), on both banks (bank-np: all 222
+  and the honest 95).
 
 Usage::
 
@@ -247,12 +248,13 @@ def caps(n_boot: int = 5000, banks: tuple[str, ...] = ("np", "v1")) -> dict:
                                                      p["mid"]), 3), "honest": p["mid"] in hon}
                             for i, p in enumerate(b_e)]}
         chains = {"final 1 (fork -> swap a15 + b6)": fork}
-        if bank == "np":
-            nlc = ew.read_lists(d / "bank_lists_nlc.csv")
-            f2, _, _ = es.swap_lists(B, nlc, (("a", 15, False),))
-            fin = ew.read_lists(d / "bank_lists_final.csv")
-            res["final2_replay_equal"] = sum(f2[m] == fin[m] for m in B.mids)
-            chains["final 2 (fork -> NLC -> swap a15 + b6)"] = nlc
+        # both bank kernels ran final 2's tail (STRAT -> NLC -> swap a15); the replay must equal their final lists
+        nlc = ew.read_lists(d / "bank_lists_nlc.csv")
+        f2, _, _ = es.swap_lists(B, nlc, (("a", 15, False),))
+        fin = ew.read_lists(d / "bank_lists_final.csv")
+        res["final2_replay_equal"] = sum(f2[m] == fin[m] for m in B.mids)
+        res["nlc_lists_changed"] = sum(nlc[m] != fork[m] for m in B.mids)
+        chains["final 2 (fork -> NLC -> swap a15 + b6)"] = nlc
         doses = []
         for chain, base_lists in chains.items():
             ref_spec = (("a", 15, False), ("b", 10, True)) if chain.startswith("final 1") else (("a", 15, False),)
