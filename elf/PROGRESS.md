@@ -654,3 +654,6 @@ same CPU as a batch CPU session.
 - 8 Dec 02:30 UTC observation: fleet merged gain on 7 Dec = 1 instruction in 329 CPU-h (~0.003 per CPU-h), 10x below the
   0.03-0.04 Su-YongAn reports at ~28.6k private CPU-h; our private lead over the public frontier is ~9 (store 125,033 vs
   125,042). Launched a yield audit (Fable, `research/round13/yield/`): explain the gap and propose one fleet A/B.
+- 8 Dec 02:46 UTC teammate ops: its container stops shortly after each turn, so background loops die; it now runs one
+  foreground `fleet.py poll` + one `sync_peer.py` pass at each hourly :45 check-in (launch / harvest / sync hourly).
+  Store 125,033 there too; c01-c05 and g11 running, t01 queued for TPU.
