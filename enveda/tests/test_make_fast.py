@@ -117,10 +117,13 @@ def test_real_arm_rerun_path_equals_validated_parents(arm):
     assert changed["gate"] == [f.GATE_ID] and changed["COMMIT_MODE line"] == [f.CONFIG_ID]
     assert changed["src0 (= W18 swap-fix-src0)"] == list(f.SRC0_IDS)
     extra = {k: v for k, v in changed.items() if k not in ("gate", "COMMIT_MODE line", "src0 (= W18 swap-fix-src0)")}
+    glft = {"W1 GL-ft cell (ft0: glacier_timstof.pt)": [f.GLFT_ID, f.GLFT_AUDIT_ID],
+            "GL-ft preflight (fast commit only)": [f.GLFT_CHECK_ID]}
     assert extra == {"swap-fix-b-src0": {"= casmi26-0527-swap-b v1": [f.SWAP_ID]},
                      "swap-fix-nlc-src0": {"= casmi26-0527-nlc-swap v1": [f.NLC_ID]},
+                     "swap-fix-nlc-glft-src0": {"= casmi26-0527-nlc-swap v1": [f.NLC_ID], **glft},
                      "swap-fix-src0-fast": {}}[arm]
-    assert rep["commit_mode_reads"] == 8 and rep["gate_index"] == 9
+    assert rep["commit_mode_reads"] == 8 and rep["gate_index"] == (10 if f.ARMS[arm].get("glft") else 9)
     # tampering with any other cell is caught
     bad = json.loads(json.dumps(nb))
     k = [c.get("id") for c in bad["cells"]].index(f.DEDUP_ID)
@@ -137,7 +140,7 @@ def test_real_arm_rerun_path_equals_validated_parents(arm):
 @need_dist
 def test_real_arms_src0_clean_and_same_fast_path(tmp_path):
     nbs = {arm: f.build(arm) for arm in f.ARMS}
-    prefixes = {arm: f.fast_prefix(nb) for arm, nb in nbs.items()}
+    prefixes = {arm: f.fast_prefix(nb, drop_glft=True) for arm, nb in nbs.items()}
     first = prefixes[sorted(prefixes)[0]]
     assert all(p == first for p in prefixes.values()), "the cells a fast commit runs differ between arms"
     assert len(first) == 10 and first[-1][0] == f.GATE_ID
@@ -150,8 +153,18 @@ def test_real_arms_src0_clean_and_same_fast_path(tmp_path):
         ids = [c.get("id") for c in nb["cells"]]
         assert ids[ids.index(f.GATE_ID) + 1] == "c3e82948"
         assert nb["metadata"]["w19_fast"]["slug"] == f.ARMS[arm]["slug"]
-    ids = [c.get("id") for c in nbs["swap-fix-nlc-src0"]["cells"]]
-    assert ids[ids.index("d4f1820b") + 1:ids.index("d4f1820b") + 5] == [f.NLC_ID, f.SWAP_ID, f.DEDUP_ID, "7b19f7a0"]
+    for arm in ("swap-fix-nlc-src0", "swap-fix-nlc-glft-src0"):
+        ids = [c.get("id") for c in nbs[arm]["cells"]]
+        assert ids[ids.index("d4f1820b") + 1:ids.index("d4f1820b") + 5] == [f.NLC_ID, f.SWAP_ID, f.DEDUP_ID, "7b19f7a0"]
+    # the GL-ft arm = the NLC arm plus W1's two cells around e160 and the preflight before the gate (fast path only)
+    g, n = nbs["swap-fix-nlc-glft-src0"], nbs["swap-fix-nlc-src0"]
+    extra = {f.GLFT_ID, f.GLFT_AUDIT_ID, f.GLFT_CHECK_ID}
+    sig = lambda nb: [(c.get("id"), f._src(c)) for c in nb["cells"] if c.get("id") not in extra]  # noqa: E731
+    assert sig(g) == sig(n)
+    ids = [c.get("id") for c in g["cells"]]
+    assert ids[ids.index(f.E160_ID) - 1:ids.index(f.E160_ID) + 2] == [f.GLFT_ID, f.E160_ID, f.GLFT_AUDIT_ID]
+    assert ids[ids.index(f.GATE_ID) - 1] == f.GLFT_CHECK_ID
+    assert [p[0] for p in f.fast_prefix(g)][-2:] == [f.GLFT_CHECK_ID, f.GATE_ID]
 
 
 @need_dist
@@ -162,6 +175,77 @@ def test_builder_matches_dist_when_written():
             continue
         sig = lambda n: [(f._src(c), c.get("id"), c["cell_type"]) for c in n["cells"]]  # noqa: E731
         assert sig(json.loads(p.read_text())) == sig(f.build(arm)), arm
+
+
+def test_glft_stays_out_of_swap_b_and_uses_fold0_file():
+    import make_glft as mg
+    for arm, a in f.ARMS.items():
+        if a.get("glft"):
+            assert a["base"] != "swap-b-fix" and a["glft"] == "ft0"
+            assert mg.CKPTS["ft0"]["file"] == "glacier_timstof.pt"
+    setup, audit, check = f.glft_cells("ft0")
+    for c in (setup, check):
+        assert mg.CKPTS["ft0"]["sha256"] in f._src(c) and "'glacier_timstof.pt'" in f._src(c)
+    f._gate_is_inert(f._src(check))
+    with pytest.raises(AssertionError):   # no e160 cell: refused
+        f.add_glft({"cells": [], "metadata": {}})
+
+
+def _ckpt_tree(tmp_path: Path, torch, change: bool = True, shape_ok: bool = True) -> tuple[Path, str]:
+    """A fake /kaggle/input: casmi26-glacier (gl_runner.py / gl_fuse.py stubs with the checked anchors, a tiny stock
+    checkpoint) and a fine-tuned file; returns (input root, sha256 of the fine-tuned file)."""
+    import hashlib
+    inp = tmp_path / "input"
+    pkg = inp / "datasets" / "ahmedberatozer" / "casmi26-glacier"
+    (pkg / "ckpt").mkdir(parents=True)
+    (pkg / "gl_runner.py").write_text("ap.add_argument('--ckpt', default=None)\n")
+    (pkg / "gl_fuse.py").write_text("def run_gl(pkg_dir, items, extra_args=()):\n    pass\n")
+    hp = {"hidden": 8, "_private": 1}
+    sd = {"w": torch.zeros(2, 3), "b": torch.zeros(3)}
+    torch.save({"hyper_parameters": hp, "state_dict": sd}, pkg / "ckpt" / "glacier.pt")
+    sd2 = {"w": torch.ones(2, 3) if change else torch.zeros(2, 3), "b": torch.zeros(3 if shape_ok else 4)}
+    ft = inp / "notebooks" / "hukumjailer" / "casmi26-timstof-glacier-fold0-np" / "timstof_glacier_fold0"
+    ft.mkdir(parents=True)
+    torch.save({"hyper_parameters": dict(hp), "state_dict": sd2}, ft / "glacier_timstof.pt")
+    return inp, hashlib.sha256((ft / "glacier_timstof.pt").read_bytes()).hexdigest()
+
+
+def _run_check(inp: Path, sha: str, run_pipeline: bool = False) -> dict:
+    src = f._src(f.glft_cells("ft0")[2])
+    src = src.replace(f._ck("ft0")["sha256"], sha).replace("Path('/kaggle/input')", f"Path({str(inp)!r})")
+    g = {"RUN_PIPELINE": run_pipeline, "Path": Path}
+    exec(compile(src, "w19-glft-check", "exec"), g)
+    return g
+
+
+def test_glft_preflight_synthetic(tmp_path, capsys):
+    torch = pytest.importorskip("torch")
+    inp, sha = _ckpt_tree(tmp_path, torch)
+    _run_check(inp, sha)
+    assert "[w19] GL-ft preflight ok" in capsys.readouterr().out
+    g = _run_check(inp, "0" * 64, run_pipeline=True)          # rerun / smoke: inert, even with a wrong pin
+    assert not [k for k in g if k.startswith("_w19g")]
+    with pytest.raises(AssertionError, match="sha256"):
+        _run_check(inp, "0" * 64)
+    for kw, what in (({"change": False}, "same weights"), ({"shape_ok": False}, "architecture")):
+        d = tmp_path / what.replace(" ", "_")
+        d.mkdir()
+        inp2, sha2 = _ckpt_tree(d, torch, **kw)
+        with pytest.raises(AssertionError, match=what):
+            _run_check(inp2, sha2)
+    (inp / "datasets" / "ahmedberatozer" / "casmi26-glacier" / "gl_runner.py").write_text("no option\n")
+    with pytest.raises(AssertionError, match="runner"):
+        _run_check(inp, sha)
+
+
+def test_glft_preflight_refuses_a_shadowing_package(tmp_path):
+    torch = pytest.importorskip("torch")
+    inp, sha = _ckpt_tree(tmp_path, torch)
+    shadow = inp / "glacier"            # a shorter glacier path with a gl_runner.py would become the e160 package
+    shadow.mkdir()
+    (shadow / "gl_runner.py").write_text("x\n")
+    with pytest.raises(AssertionError, match="another package"):
+        _run_check(inp, sha)
 
 
 def test_gate_in_real_ipython_kernel(tmp_path):

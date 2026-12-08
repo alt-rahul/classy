@@ -91,6 +91,12 @@ ARMS = {
                           "config": "swap_fix_1234_nlc_src0",
                           "message": "0527 swap + bug-fix bundle + NLC weak-tail rerank (rank 1 locked), src0 (no "
                                      "PubChem source-group column); fast commit"},
+    "swap-fix-nlc-glft-src0": {"slug": "casmi26-0527-swap-fix-nlc-glft-src0",
+                               "title": "CASMI26 0527 swap fix nlc glft src0", "base": "swap-fix-nlc", "glft": "ft0",
+                               "cpu_slug": "w19-fast-cpu-glft", "cpu_title": "W19 fast cpu glft",
+                               "config": "swap_fix_1234_nlc_glft0_src0",
+                               "message": "0527 swap + bug-fix bundle + NLC + GLACIER timsTOF fine-tune (fold-0 file) as "
+                                          "the e160 drop-in, src0 (no PubChem source-group column); fast commit"},
     "swap-fix-src0-fast": {"slug": "casmi26-0527-swap-fix-src0-fast", "title": "CASMI26 0527 swap fix src0 fast",
                            "base": "swap-fix", "cpu_slug": "w19-fast-cpu-plain", "cpu_title": "W19 fast cpu plain",
                            "config": "swap_fix_1234_src0",
@@ -103,6 +109,8 @@ CONFIG_ID = "cfb27552"
 SRC0_IDS = ("c802e720", "3d46a71b", "035e4aed")   # pinned sources (FROZEN_B64), DocPrior, e160
 SWAP_ID, NLC_ID, DEDUP_ID = "c2-swap", "nlc-rerank", "w10-dedup"
 GATE_ID = "w19-fast-gate"
+GLFT_ID, GLFT_AUDIT_ID, E160_ID = "w1-glft", "w1-glft-audit", "035e4aed"
+GLFT_W1 = ROOT / "dist" / "kaggle" / "glft" / "casmi26-0527-swap-glft.ipynb"   # W1's arm (fold-1 file; never pushed)
 GATE_ANCHOR = "PIPELINE_DONE = run_public_pipeline()"      # cell 9 (packed): the first pipeline call
 EXIT_LINE = "    raise SystemExit('fast commit: sample file written, the scoring rerun runs every stage')"
 MODE_OLD = "COMMIT_MODE = 'smoke'         # 'smoke': the commit run ranks 12 visible molecules and draws every figure\n"
@@ -208,6 +216,80 @@ def base_notebook(kind: str) -> dict:
     return m0.apply_src0(nb)
 
 
+GLFT_CHECK_ID = "w19-glft-check"
+GLFT_CHECK = r'''
+# ===== ours (W19 fast commit, scripts/make_fast.py): GL-ft preflight =====
+# Fast commit only (inert when RUN_PIPELINE: the scoring rerun and a smoke commit skip it). The checks that W1's GL-ft
+# setup cell (right before the e160 cell) makes, read-only (no sys.path change, no gl_fuse import), so the fast commit
+# shows on Kaggle that the checkpoint __FILE__ (kernel output __KERNEL__) is mounted with the pinned sha256 and
+# ckpt/glacier.pt's architecture, and that the runner takes --ckpt. Any failure raises: the fast commit ends ERROR.
+if not RUN_PIPELINE:
+    import hashlib as _w19g_hl
+    _w19g_inp = Path('/kaggle/input')
+    _w19g_ck = sorted(_w19g_inp.rglob('__FILE__'), key=lambda p: len(str(p)))
+    _w19g_rn = sorted([p for p in _w19g_inp.rglob('gl_runner.py') if 'glacier' in str(p).lower()], key=lambda p: len(str(p)))
+    assert _w19g_ck and _w19g_rn, ('GL-ft preflight: checkpoint / runner not mounted', len(_w19g_ck), len(_w19g_rn))
+    _w19g_pkg = _w19g_rn[0].parent                     # W1's rule (= the e160 cell's _gl_pkg)
+    assert _w19g_pkg.name == 'casmi26-glacier', ('GL-ft preflight: the e160 rule picks another package', str(_w19g_pkg))
+    _w19g_h = _w19g_hl.sha256()
+    with open(_w19g_ck[0], 'rb') as _w19g_fh:
+        for _w19g_b in iter(lambda: _w19g_fh.read(1 << 22), b''):
+            _w19g_h.update(_w19g_b)
+    assert _w19g_h.hexdigest() == '__SHA__', ('GL-ft preflight: sha256', _w19g_h.hexdigest())
+    _w19g_rt = (_w19g_pkg / 'gl_runner.py').read_text()
+    _w19g_ft = (_w19g_pkg / 'gl_fuse.py').read_text()
+    assert "add_argument('--ckpt'" in _w19g_rt and 'def run_gl(' in _w19g_ft and 'extra_args' in _w19g_ft, 'GL-ft preflight: runner'
+    import torch as _w19g_torch
+    _w19g_a = _w19g_torch.load(str(_w19g_pkg / 'ckpt' / 'glacier.pt'), map_location='cpu', weights_only=True)
+    _w19g_c = _w19g_torch.load(str(_w19g_ck[0]), map_location='cpu', weights_only=True)
+    _w19g_hp = lambda c: {k: v for k, v in dict(c['hyper_parameters']).items() if not str(k).startswith('_')}
+    _w19g_sh = lambda c: {k: (tuple(v.shape), str(v.dtype)) for k, v in c['state_dict'].items()}
+    assert _w19g_hp(_w19g_a) == _w19g_hp(_w19g_c) and _w19g_sh(_w19g_a) == _w19g_sh(_w19g_c), 'GL-ft preflight: architecture'
+    _w19g_n = sum(1 for k, v in _w19g_a['state_dict'].items() if not _w19g_torch.equal(v, _w19g_c['state_dict'][k]))
+    assert _w19g_n > 0, 'GL-ft preflight: same weights as stock'
+    print(f'[w19] GL-ft preflight ok: {_w19g_ck[0]} sha256 {_w19g_h.hexdigest()[:16]}, pkg {_w19g_pkg} '
+          f'(of {len(_w19g_rn)} glacier gl_runner.py), '
+          f'{len(_w19g_c["state_dict"])} tensors, {_w19g_n} differ from ckpt/glacier.pt', flush=True)
+    del _w19g_a, _w19g_c
+'''
+
+
+def _ck(ckpt: str) -> dict:
+    import make_glft as mg
+    return mg.CKPTS[ckpt]
+
+
+def _fill(text: str, ckpt: str) -> str:
+    ck = _ck(ckpt)
+    out = text.replace("__SHA__", ck["sha256"]).replace("__FILE__", ck["file"]).replace("__KERNEL__", ck["kernel"])
+    compile(out, "glft", "exec")
+    assert not re.search(r"__(SHA|FILE|KERNEL)__", out), "placeholder left"
+    return out
+
+
+def glft_cells(ckpt: str = "ft0") -> tuple[dict, dict, dict]:
+    """W1's two GL-ft cells (scripts/make_glft.py arm glft) for checkpoint ``ckpt`` (the setup cell wraps
+    gl_fuse.run_gl so that the e160 cell's GLACIER calls pass --ckpt, fail-closed, and raises in a commit run if it
+    does not apply; the audit cell reads files only) and our read-only preflight for the fast commit."""
+    import make_glft as mg
+    return (mg._code(_fill(mg.GLFT_CELL, ckpt), GLFT_ID), mg._code(mg.GLFT_POST, GLFT_AUDIT_ID),
+            mr._code(_fill(GLFT_CHECK, ckpt), GLFT_CHECK_ID))
+
+
+def add_glft(nb: dict, ckpt: str = "ft0") -> dict:
+    """The GL-ft drop-in at W1's places (setup cell right before the e160 cell, audit cell right after it) plus the
+    preflight right before cell 9 (the fast commit's last cells). Never with swap-b: arm b's 6-of-6 gate reads the
+    GLACIER scores (docs/W20_DROPIN_PARITY.md 3.4)."""
+    out = json.loads(json.dumps(nb))
+    ids = [c.get("id") for c in out["cells"]]
+    assert GLFT_ID not in ids and ids.count(E160_ID) == 1
+    setup, audit, check = glft_cells(ckpt)
+    k = ids.index(E160_ID)
+    out["cells"][k:k + 1] = [setup, out["cells"][k], audit]
+    out["cells"].insert(gate_index(out), check)
+    return out
+
+
 def gate_index(nb: dict) -> int:
     i = mf._one(nb, GATE_ANCHOR, packed=True)
     body = mf.unpack_v66ag(_src(nb["cells"][i]))
@@ -233,11 +315,15 @@ def add_fast_gate(nb: dict) -> dict:
 
 def build(arm: str) -> dict:
     a = ARMS[arm]
-    nb = add_fast_gate(base_notebook(a["base"]))
+    nb = base_notebook(a["base"])
+    if a.get("glft"):
+        assert a["base"] != "swap-b-fix", "GL-ft stays out of swap-b stacks"
+        nb = add_glft(nb, a["glft"])
+    nb = add_fast_gate(nb)
     nb["metadata"]["w19_fast"] = {"arm": arm, "slug": a["slug"], "base": a["base"], "gate_cell": GATE_ID,
                                   "gate_index": [c.get("id") for c in nb["cells"]].index(GATE_ID),
                                   "gate_sha16": hashlib.sha256(GATE_CELL.strip("\n").encode()).hexdigest()[:16],
-                                  "commit_mode": "fast", "git": mr._git_commit()}
+                                  "commit_mode": "fast", "glft": a.get("glft"), "git": mr._git_commit()}
     return nb
 
 
@@ -300,8 +386,19 @@ def rerun_report(arm: str, nb: dict | None = None) -> dict:
     fix, swb, nls, s0 = _byid(_load(FIX_V1)), _byid(_load(SWAPB_V1)), _byid(_load(NLCSWAP_V1)), _byid(_load(SRC0_REF))
     ids = [c.get("id") for c in nb["cells"]]
     fix_ids = [c.get("id") for c in _load(FIX_V1)["cells"]]
-    want = [i for i in ids if i not in (GATE_ID, NLC_ID)]
+    want = [i for i in ids if i not in (GATE_ID, NLC_ID, GLFT_ID, GLFT_AUDIT_ID, GLFT_CHECK_ID)]
     assert want == fix_ids, "cell order differs from casmi26-0527-swap-fix v1"
+    glft, w1 = ARMS[arm].get("glft"), {}
+    if glft:   # W1's places around the e160 cell; the preflight right before the gate
+        assert base != "swap-b-fix" and SWAP_ID in ids and ids.index(SWAP_ID) > ids.index(E160_ID)
+        assert ids.index(GLFT_ID) + 1 == ids.index(E160_ID) == ids.index(GLFT_AUDIT_ID) - 1
+        assert ids.index(GLFT_CHECK_ID) + 1 == ids.index(GATE_ID)
+        if GLFT_W1.is_file():   # W1's own arm: the same three cells in the same order
+            w1 = _byid(_load(GLFT_W1))
+            wid = [c.get("id") for c in _load(GLFT_W1)["cells"]]
+            assert wid[wid.index(E160_ID) - 1:wid.index(E160_ID) + 2] == [GLFT_ID, E160_ID, GLFT_AUDIT_ID]
+    else:
+        assert not {GLFT_ID, GLFT_AUDIT_ID, GLFT_CHECK_ID} & set(ids)
     if base == "swap-fix-nlc":
         assert ids.index(NLC_ID) + 1 == ids.index(SWAP_ID), "NLC goes right before the swap cell"
     else:
@@ -326,6 +423,19 @@ def rerun_report(arm: str, nb: dict | None = None) -> dict:
         elif cid == NLC_ID:
             assert base == "swap-fix-nlc" and s == _src(nls[cid])
             k = "= casmi26-0527-nlc-swap v1"
+        elif cid in (GLFT_ID, GLFT_AUDIT_ID):
+            setup, audit, _ = glft_cells(glft)
+            assert s == _src(setup if cid == GLFT_ID else audit), cid
+            if w1:   # = W1's glft arm except the lines that name the checkpoint (W1 used the fold-1 file)
+                d = m0._code_lines_changed(_src(w1[cid]), s)
+                names = [_ck(x)[f] for x in ("ft", glft) for f in ("file", "sha256", "kernel")]
+                assert all(any(x in ln for x in names) for ln in d), d
+                assert (cid == GLFT_ID) == bool(d), (cid, d)
+            k = f"W1 GL-ft cell ({glft}: {_ck(glft)['file']})"
+        elif cid == GLFT_CHECK_ID:
+            assert s == _src(glft_cells(glft)[2])
+            _gate_is_inert(s)
+            k = "GL-ft preflight (fast commit only)"
         else:
             assert s == _src(fix[cid]) and c["cell_type"] == fix[cid]["cell_type"], f"{cid} differs from swap-fix v1"
             k = "= casmi26-0527-swap-fix v1"
@@ -348,10 +458,12 @@ def rerun_report(arm: str, nb: dict | None = None) -> dict:
             "commit_mode_reads": len(reads), "gate_index": ids.index(GATE_ID)}
 
 
-def fast_prefix(nb: dict) -> list:
-    """The cells a fast commit executes: everything up to and including the gate."""
+def fast_prefix(nb: dict, drop_glft: bool = False) -> list:
+    """The cells a fast commit executes: everything up to and including the gate (optionally without the GL-ft
+    preflight, which the glft arm runs right before its gate)."""
     k = [c.get("id") for c in nb["cells"]].index(GATE_ID)
-    return [(c.get("id"), c["cell_type"], _src(c)) for c in nb["cells"][:k + 1]]
+    return [(c.get("id"), c["cell_type"], _src(c)) for c in nb["cells"][:k + 1]
+            if not (drop_glft and c.get("id") == GLFT_CHECK_ID)]
 
 
 def run_gate_locally(work: Path, sample: Path, rerun: bool = False) -> dict:
@@ -415,6 +527,9 @@ def _body(arm: str, own: str, cpu: bool) -> dict:
             "enableInternet": False, "datasetDataSources": list(meta["datasetDataSources"]),
             "competitionDataSources": list(meta["competitionDataSources"]),
             "kernelDataSources": list(meta["kernelDataSources"]), "modelDataSources": [], "categoryIds": []}
+    if a.get("glft"):
+        import make_glft as mg
+        body["kernelDataSources"].append(mg.CKPTS[a["glft"]]["kernel"])   # the checkpoint's public training kernel
     if not cpu:
         body["machineShape"] = meta.get("machineShape") or "NvidiaTeslaT4"
     if meta.get("dockerImage"):

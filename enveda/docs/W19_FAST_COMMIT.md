@@ -56,7 +56,7 @@ they need no CUDA (cell 2 calls nvidia-smi inside try/except; cells 3 to 5 draw 
     submission.csv written, no later cell produced output;
   - rerun with `%%capture cap` and `!echo` after the gate: COMPLETE, both magics work;
   - rerun with `raise SystemExit` after the gate: ERROR (upstream's cell 9 behaviour in a fast commit).
-- `pytest -q`: see section 8.
+- `pytest -q`: see section 9.
 
 ### Rerun path = smoke-validated parents (`make_fast.rerun_report`, test `test_real_arm_rerun_path_equals_validated_parents`)
 
@@ -97,18 +97,58 @@ list: bootstrap.log, p2s_code/*, frag_rescore.py, submission.csv).
 
 GPU fast commits: SEE BELOW.
 
-## 5. Residual risk
+## 5. GL-ft twin: casmi26-0527-swap-fix-nlc-glft-src0 (final 2 + the GLACIER-ft drop-in)
+
+Scope add from main after W20's verdict (docs/W20_DROPIN_PARITY.md 3.4: RIDE, honest bank-np effect 0.0000, rank 1
+never moves). Arm `swap-fix-nlc-glft-src0`, 48 cells = arm `swap-fix-nlc-src0` plus three cells:
+
+- `w1-glft` right before the e160 cell `035e4aed` and `w1-glft-audit` right after it: W1's two cells
+  (`scripts/make_glft.py`, `GLFT_CELL` / `GLFT_POST`, arm `glft`) at W1's places. The setup cell wraps
+  `gl_fuse.run_gl` so that e160's GLACIER calls (step 6, the H1N1 `[M+H]+` inputs, positive lists only, rank 1
+  locked) pass `--ckpt <file>` to the package's own `gl_runner.py`; fail-closed (missing file, other sha256, other
+  hyper_parameters or tensor shapes, or no changed tensor: stock GLACIER; a commit run raises, the scoring rerun goes
+  on with stock). The only in-kernel caller of `run_gl` is the e160 cell; the frozen pipeline's GLACIER runs in its
+  own process with the stock checkpoint, as in W1's arm.
+- **Checkpoint: the fold-0 file** `glacier_timstof.pt` (sha256 `72b891f8...`, kernel output
+  `hukumjailer/casmi26-timstof-glacier-fold0-np`, added to kernelDataSources; `make_glft.CKPTS['ft0']`). One
+  checkpoint for every test molecule, no fold mean. Reason: W20 3.3 ("On the test both are honest. bank-np gives no
+  reason to prefer either", 0.0000 / 0.0000 per honest fold); the fold-k-on-fold-k rule there is for bank
+  molecules, which sit in the training data. W20's all-222 rows (information only: molecules the checkpoints trained
+  on) give the fold-0 file -0.0001 (3 small losses on seen molecules) and the fold-1 file 0.0000; test molecules are
+  unseen by both, so this does not separate them. The fold-0 file is the one behind the only public read of the
+  drop-in (s531ft 0.532), and W1's run_gl wrapper takes one `--ckpt`, so a fold mean would be new, unvalidated code.
+  The two W1 cells differ from W1's arm (fold-1 file) only on the three lines that name file, sha256 and kernel
+  (asserted by `rerun_report`).
+- `w19-glft-check` right before the gate: a read-only preflight, body `if not RUN_PIPELINE:` only (inert in the
+  rerun and in a smoke commit). In a fast commit it makes W1's setup checks on Kaggle without touching sys.path or
+  gl_fuse: the file is mounted and matches the pinned sha256; the package that e160's rule picks (shortest
+  `gl_runner.py` path containing "glacier") is `casmi26-glacier`, so the new kernel source cannot shadow it; that
+  runner has `--ckpt` and `gl_fuse.run_gl` takes `extra_args`; same 41 hyper_parameters and 264 tensor shapes as
+  `ckpt/glacier.pt`, and at least one tensor differs. Any failure raises, so the fast commit ends ERROR. Locally on
+  W1's downloaded files: `264 tensors, 185 differ from ckpt/glacier.pt`, 1.3 s.
+
+Not with swap-b (asserted in `build` and `rerun_report`): arm b's 6-of-6 gate reads the GLACIER scores.
+
+Local checks: `make_fast.py smoke --arm swap-fix-nlc-glft-src0` OK (all cells: 39 = swap-fix v1, COMMIT_MODE line,
+3 src0 cells, `nlc-rerank` = nlc-swap v1, 2 W1 cells, preflight, gate; 8 COMMIT_MODE reads; src0 scan 0 uses on 211
+layers); `make_src0.py check`: CHECK OK. Tests: the preflight on synthetic checkpoints (ok; wrong sha256, same
+weights, other shapes, runner without `--ckpt`, a shadowing glacier package each raise; inert when RUN_PIPELINE), the
+NLC arm plus exactly these three cells, the fast prefix equal to the other arms' plus the preflight.
+
+GLFT_CPU_PLACEHOLDER
+
+## 6. Residual risk
 
 FILLED IN BELOW.
 
-## 6. Kernels
+## 7. Kernels
 
 FILLED IN BELOW.
 
-## 7. Submit commands (main only)
+## 8. Submit commands (main only)
 
 FILLED IN BELOW.
 
-## 8. Tests
+## 9. Tests
 
 FILLED IN BELOW.
