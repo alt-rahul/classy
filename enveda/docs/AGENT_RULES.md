@@ -36,6 +36,13 @@ Several agents work in this repo at the same time on one machine. Follow these r
 ## Report
 End with a report under 350 words: files created or modified, acceptance results with real numbers, deviations from the plan and why, and anything the next WPs must know.
 
+## Compute allocation (user, 2026-12-08 14:30 UTC)
+
+All compute on this Kaggle account (GPU, TPU, CPU sessions and quota) is allocated to this project. Other projects
+must not use it; if one is found using it, it is to be blocked (the user's words). Account-wide kernel listing is
+still refused by this session's permission classifier, so main cannot inspect or stop other projects' kernels
+itself: report any sign of foreign use (quota moving with none of our kernels running) to the user.
+
 ## GPU leases (from 2026-12-07 15:00 UTC)
 
 Several agents push Kaggle GPU kernels at the same time, and Kaggle gives us about 2 concurrent GPU sessions.
