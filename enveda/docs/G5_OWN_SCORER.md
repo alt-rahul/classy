@@ -76,6 +76,23 @@ post-STRAT cell, on `bank_lists_fork.csv` and then NLC + swap), on all 222 molec
   best gate-A top 1 of the shipped model; chosen on the bank among 4 variants of one model, so a mild selection.
   `enc_e2id_fpcos` and `enc_e1fc_fpcos` are judged as information only.
 
+### 1.5 Round 2 (written 12-08 19:15 UTC, after the round-1 gate-B read of `enc_e1fc_bern`, before any round-2 read)
+
+Round 1 read NEUTRAL on all three arms (section 3). An information-only power read (section 3.3) puts the gate-B bar
+on bank-np near in-list top 1 0.5 / MRR 0.65, and an in-list read (gate A instrument, information) shows that our
+encoder adds to the stock forward pair: z(GLACIER) + z(ICEBERG) 0.510 / 0.655, plus z(enc_e1fc_bern) 0.576 / 0.689.
+One more scorer is judged, with a control that isolates the encoder's part:
+- **combo** = within-list z(enc_e1fc_bern) + z(stock GLACIER) + z(stock ICEBERG) (the kernel's own e160 scores of
+  GLACIER and ICEBERG, `bank_e160_state.json`; a scorer with fewer than 2 scored candidates in a list is left out of
+  that list; unscored candidates z 0).
+- **control** = z(stock GLACIER) + z(stock ICEBERG), same rules.
+- Arms: **tail-rrf** and **open-mlock** only, exactly as in 1.4 (the e160 rider would count GLACIER and ICEBERG twice).
+- **PASS (per arm) needs both**: (1) gate B of 1.4 against the fork chain (delta > 0, CI lower > 0, rank-1 lost <=
+  gained), and (2) combo arm minus control arm on the same lists: delta > 0, CI lower > 0, rank-1 lost <= gained.
+  (2) is the deciding part: GLACIER / ICEBERG honesty on the np-examples is unknown (MassSpecGym holds public NP
+  spectra), so (1) alone could pass on their leak; (2) cancels it.
+- Nothing else is read in round 2. If both arms fail, the verdict is final for this wave.
+
 ## 2. Plan
 
 1. Feasibility read of the own scorers we already hold, all trained without the holdout (cheapest test of the
