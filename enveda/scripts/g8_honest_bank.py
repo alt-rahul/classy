@@ -455,7 +455,8 @@ def lists(write: bool = True) -> dict:
     t["in_cv_excluded"] = t.ik14.isin(exk) | t.ik14_plain.isin(exk)
     keep = t[t.in_timnp]
     excl = [ln.strip() for ln in (NP_DIR / "bank_exclude_ik14.txt").read_text().split() if ln.strip()]
-    own = set(t.ik14) | set(t.ik14_plain)
+    full = pd.read_parquet(NP_DIR / "bank_truth.parquet")   # all 250 np-examples (the 28 heavy ones were not run)
+    own = set(full.ik14) | set(full.ik14_plain)
     rep = {"timnp_cv500": len(cv), "timnp_np_examples": int(cv.is_enveda_np_examples.sum()),
            "timnp_enveda180": int((cv.is_enveda_np_examples == 0).sum()), "cv_excluded": len(ex),
            "cv_excluded_roles": ex.cv_holdout_role.value_counts().to_dict(),
@@ -463,7 +464,6 @@ def lists(write: bool = True) -> dict:
            "bank250_mass_gt600_in_timnp": None, "cv178_spectra": int(te.molecule_id.isin(set(keep.molecule_id)).sum()),
            "bank_exclude_twins_not_own": sorted(set(excl) - own),
            "twins_in_cv_excluded": sorted((set(excl) - own) & exk)}
-    full = pd.read_parquet(NP_DIR / "bank_truth.parquet")
     heavy = full[full.mono_mass > 600]
     rep["bank250_mass_gt600_in_timnp"] = int((heavy.ik14.isin(cvk) | heavy.ik14_plain.isin(cvk)).sum())
     if write:
@@ -472,3 +472,393 @@ def lists(write: bool = True) -> dict:
         te[te.molecule_id.isin(set(keep.molecule_id))].to_parquet(CV_DIR / "bank_test.parquet", index=False)
         rep["written"] = str(CV_DIR.relative_to(ROOT))
     return rep
+
+
+# --- 4. assemble the honest bank directory --------------------------------------------------------------------------
+
+NEURAL = ("v10", "v9", "cp", "v11")
+REPLAYED = ("submission_pre_strat.csv", "submission_pre_rrf.csv", "bank_lists_fork.csv", "submission_pre_nlc.csv",
+            "bank_lists_nlc.csv", "submission_pre_c2probe.csv", "bank_lists_final.csv", "submission.csv",
+            "bank_e160_state.json", "w4_scores.json", "bank_swap_all.json")
+STAGE_FILES = {"e160": ("submission_pre_strat.csv",),
+               "fork": ("submission_pre_rrf.csv", "bank_lists_fork.csv", "submission_pre_nlc.csv"),
+               "nlc": ("bank_lists_nlc.csv", "submission_pre_c2probe.csv"),
+               "final": ("bank_lists_final.csv", "submission.csv")}
+
+
+def merged(mode: str, nparts: int) -> dict:
+    """{scorer: {mid: {smiles: score}}} over the parts of ``mode``; every bank-np list exactly once."""
+    out = {k: {} for k in NEURAL}
+    seen = set()
+    for p in range(nparts):
+        D = load_part(mode, p)
+        assert D["mode"] == mode and D["nparts"] == nparts and not D["smoke"], (D["mode"], D["nparts"], D["smoke"])
+        assert not (set(D["mids"]) & seen)
+        seen |= set(D["mids"])
+        for k in NEURAL:
+            for m in D["mids"]:
+                out[k][m] = D["scores"][k].get(m) or {}
+    st = json.loads((BANKNP / "bank_e160_state.json").read_text())
+    assert seen == set(st["top25_by_mid"]), (len(seen), len(st["top25_by_mid"]))
+    return out
+
+
+class Chain:
+    """bank-np's tail after e160, replayed for any four-scorer dicts (W20's verified chain: make_iceft.e160_replay ->
+    STRAT -> NLC (eval_bank_all.step_nlc) -> swap arm a15 (eval_stack_hj.swap_lists))."""
+
+    def __init__(self):
+        import eval_bank_all as eb
+        import eval_bank_np as enp
+        import eval_w4_bank as ew
+        import make_iceft as mi
+        enp._use(enp.RUN_DIR)
+        self.eb, self.ew, self.mi = eb, ew, mi
+        self.B = eb.load_bank(BANKNP, "np")
+        self.st = json.loads((BANKNP / "bank_e160_state.json").read_text())
+        self.pre = ew.read_lists(BANKNP / "submission_pre_e160.csv")
+        self.post = ew.read_lists(BANKNP / "submission_pre_strat.csv")
+        self.weak = set(json.loads((BANKNP / "bank_dump.json").read_text())["weak"]["weak_group"])
+        self.form: dict = {}
+        self.inp = mi.e160_input(self.st, self.post, self.form)
+
+    def run(self, neural: dict) -> dict:
+        import dataclasses
+        import eval_stack_hj as es
+        sc = dict(self.st["scorers"], **{k: neural[k] for k in NEURAL})
+        st = dict(self.st, scorers=sc)
+        rep = self.mi.e160_replay(st, sc["ice"], self.inp, self.form)
+        e160 = {m: rep[m] + self.post[m][25:] for m in self.post}
+        fork = {m: (self.pre[m] if m in self.weak else e160[m]) for m in self.post}
+        nlc = self.eb.step_nlc(self.B, fork, {})
+        B2 = dataclasses.replace(self.B, scores=dict(self.B.scores, **{k: neural[k] for k in NEURAL}))
+        final, fired, _ = es.swap_lists(B2, nlc, es.SWAPS["swap_a15"])
+        return {"e160": e160, "fork": fork, "nlc": nlc, "final": final, "fired": sorted(fired), "B": B2}
+
+    def kernel(self) -> dict:
+        r = self.ew.read_lists
+        return {"e160": self.post, "fork": r(BANKNP / "bank_lists_fork.csv"), "nlc": r(BANKNP / "bank_lists_nlc.csv"),
+                "final": r(BANKNP / "bank_lists_final.csv")}
+
+
+def _write_lists(path: Path, lists: dict, order_from: Path) -> None:
+    import pandas as pd
+    ref = pd.read_csv(order_from, dtype=str, keep_default_na=False)
+    col = ref.columns[1]
+    ref[col] = [";".join(lists[str(m)]) for m in ref.iloc[:, 0].astype(str)]
+    ref.to_csv(path, index=False)
+
+
+def assemble(nparts: int = 2) -> dict:
+    import eval_arbiter_bank as ea
+    cv = merged("cv", nparts)
+    C = Chain()
+    kern = C.kernel()
+    own = C.run({k: C.st["scorers"][k] for k in NEURAL})            # bank-np's own dicts: must equal the kernel
+    rep = {"self_check_kernel_dicts": {s: sum(own[s][m] == kern[s][m] for m in kern[s]) for s in kern},
+           "n_lists": len(kern["final"])}
+    assert all(v == rep["n_lists"] for v in rep["self_check_kernel_dicts"].values()), rep
+    fin_parts = [p for p in range(nparts) if (OUT / f"{slug('final', p, 0)}_v1").is_dir()]
+    if len(fin_parts) == nparts:                                      # parity control: CPU final dicts
+        fd = merged("final", nparts)
+        Rf = C.run(fd)
+        rep["parity_cpu_final_vs_kernel"] = {s: sum(Rf[s][m] == kern[s][m] for m in kern[s]) for s in kern}
+        rep["parity_cpu_final_vs_kernel"]["rank1_final"] = sum(Rf["final"][m][0] == kern["final"][m][0] for m in kern["final"])
+    R = C.run(cv)
+    rep["honest_lists_changed_vs_bank_np"] = {s: sum(R[s][m] != kern[s][m] for m in kern[s]) for s in kern}
+    rep["honest_rank1_changed_vs_bank_np"] = {s: sum(R[s][m][0] != kern[s][m][0] for m in kern[s]) for s in kern}
+    rep["swap_a15_fired"] = {"bank_np": own["fired"], "honest": R["fired"]}
+    if HONEST_DIR.exists():
+        shutil.rmtree(HONEST_DIR)
+    shutil.copytree(BANKNP, HONEST_DIR)
+    for stage, names in STAGE_FILES.items():
+        for n in names:
+            _write_lists(HONEST_DIR / n, R[stage], BANKNP / n)
+    st = json.loads((BANKNP / "bank_e160_state.json").read_text())
+    st["scorers"].update({k: cv[k] for k in NEURAL})
+    st["g8"] = {"note": "four jnliang scorers rescored with the Stage-1 CV checkpoints (scripts/g8_honest_bank.py)",
+                "source": [f"{slug('cv', p, 0)}_v1" for p in range(nparts)]}
+    (HONEST_DIR / "bank_e160_state.json").write_text(json.dumps(st))
+    (HONEST_DIR / "w4_scores.json").write_text(json.dumps({k: cv[k] for k in NEURAL}))
+    B = R["B"]
+    allf = {}
+    for arm in ("a", "b"):
+        e, _ = ea.sanpier_arm(arm, R["nlc"], B.scores, B.lm, B.form, B.key)
+        allf[arm] = e
+    allf["c"] = ea.sanpier_arm_c(R["nlc"], HONEST_DIR, B.key)
+    (HONEST_DIR / "bank_swap_all.json").write_text(json.dumps(allf, default=float))
+    for n in REPLAYED:
+        assert (HONEST_DIR / n).is_file(), n
+    rep["files_replayed"] = list(REPLAYED)
+    rep["files_copied_from_bank_np"] = sorted(p.name for p in HONEST_DIR.iterdir() if p.name not in REPLAYED)
+    rep["sha256"] = {n: _sha(HONEST_DIR / n) for n in REPLAYED}
+    (HONEST_DIR / "g8_manifest.json").write_text(json.dumps(rep, indent=1, default=str))
+    kc.say(json.dumps({k: v for k, v in rep.items() if k not in ("files_copied_from_bank_np", "sha256")}, default=str))
+    return rep
+
+
+# --- 5. the full bank-kernel variant (GPU run): bank-np's notebook with the CV substitution ---------------------------
+
+FULL_SLUG, FULL_TITLE = "casmi26-0527-bank-npcv", "CASMI26 0527 bank npcv"
+FULL_NB = NB_DIR / f"{FULL_SLUG}.ipynb"
+FULL_LEASE_MIN = 240
+
+
+def timnp_bank_ids() -> list[str]:
+    """The np-examples of TimNP-CV-500 (206: the 178 run molecules of bank-np plus the 28 above 600 Da)."""
+    import pandas as pd
+    cvk = set(pd.read_csv(JN_DIR / "timnp_cv500_inchikey14.csv").inchikey14)
+    t = pd.read_parquet(NP_DIR / "bank_truth.parquet")
+    return sorted(t.molecule_id[t.ik14.isin(cvk) | t.ik14_plain.isin(cvk)].astype(str))
+
+
+def full_notebook(ids: list[str] | None = None) -> tuple[dict, dict]:
+    import make_bank_np as mbn
+    import make_rrf_bank as mb
+    mb.use_bank("np")
+    nb = mb.build()
+    cells = nb["cells"]
+    assert cells[2].get("id") == "w4-bank-setup"
+    keep = list(ids if ids is not None else timnp_bank_ids())
+    cells[2]["source"] = mbn.patch_setup(_src(cells[2]), keep)
+    mbn.patch_extlib(cells)
+    mbn._frozen_edit(cells, mbn._patch_frozen_extref, "frozen cell 36 external-reference cache skips the bank structures")
+    nb, status = mbn.apply_src0(nb)
+    i = e160_cell_index(nb)
+    c = nb["cells"][i]
+    new = cv_subst(unpack(_src(c)), "cv")
+    c["source"] = repack(_src(c), new, "# ours (G8 honest NP bank): e160 loads only the Stage-1 CV scorer checkpoints "
+                         "(jnliang TimNP-CV-500 held out), sha256-pinned; scripts/g8_honest_bank.py cv_subst")
+    for cc in nb["cells"]:
+        if cc["cell_type"] == "code":
+            compile(_src(cc), cc.get("id", "?"), "exec")
+    meta = {"keep": len(keep), "src0": status, "e160_cell": i, "cv_subst": True,
+            "e160_sha256": hashlib.sha256(new.encode()).hexdigest()}
+    nb["metadata"].setdefault("w4_rrf", {}).setdefault("bank", {})["g8"] = meta
+    return nb, meta
+
+
+def write_full(ids: list[str] | None = None) -> Path:
+    nb, meta = full_notebook(ids)
+    NB_DIR.mkdir(parents=True, exist_ok=True)
+    FULL_NB.write_text(json.dumps(nb, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    kc.say(f"wrote {FULL_NB.relative_to(ROOT)}: {len(nb['cells'])} cells, {FULL_NB.stat().st_size / 1e6:.2f} MB; {meta}")
+    return FULL_NB
+
+
+def push_full(a: argparse.Namespace) -> int:
+    """GPU push of the full variant (docs/AGENT_RULES.md leases; scripts/gpu_slots.py --free must exit 0)."""
+    import subprocess
+    import make_bank_np as mbn
+    import make_rrf as mr
+    nb = json.loads(FULL_NB.read_text(encoding="utf-8"))
+    st = (nb["metadata"].get("w4_rrf", {}).get("bank", {}).get("g8") or {})
+    assert str(st.get("src0", "")).startswith("make_src0.") and st.get("cv_subst"), st
+    chk = subprocess.run([sys.executable, str(ROOT / "scripts" / "make_src0.py"), "check", str(FULL_NB)],
+                         capture_output=True, text=True)
+    if "CHECK OK" not in chk.stdout:
+        kc.die("make_src0 check did not print CHECK OK")
+    while subprocess.run([sys.executable, str(ROOT / "scripts" / "gpu_slots.py"), "--free"]).returncode != 0:
+        kc.say("  GPU slots busy - check again in 180 s")
+        time.sleep(180)
+    body = mbn._body(OWNER, nb)
+    body.update(slug=f"{OWNER}/{FULL_SLUG}", newTitle=FULL_TITLE)
+    lease = ROOT / "logs" / "gpu_lease" / FULL_SLUG
+    lease.parent.mkdir(parents=True, exist_ok=True)
+    lease.write_text(f"G8 {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} {FULL_LEASE_MIN}\n")
+    a.yield_to, a.retry_gpu_s, a.retry_every_s, a.arm = "", 6 * 3600.0, 300.0, ""
+    d = mr._save(body, a, OWNER)
+    kc.say(f"pushed {d.get('ref')} version {d.get('versionNumber')} {d.get('url', '')}")
+    with (NB_DIR / "pushes.jsonl").open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps({"slug": FULL_SLUG, "version": d.get("versionNumber"),
+                             "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}) + "\n")
+    return 0
+
+
+# --- 6. replay: point the unchanged eval scripts at the honest bank, and the arm table ----------------------------------
+
+HJ_NP = OUT / "w2-hjbank-np-cpu_latest" / "hj_bank_scores.parquet"   # DreaMS scores of the bank-np lists (W2 CPU kernel)
+HONEST95 = NP_DIR / "honest95" / "bank_truth.parquet"
+BOARD = {  # public reads (docs/SUBMISSIONS.md), arm minus reference
+    "#12 swap vs #7 fork": +0.004, "#14 swap-b vs #12 swap": 0.000, "#13 swap-fix vs #12 swap": 0.000,
+    "#11 W4-a vs #7 fork": -0.004, "#15 swap-dreams vs #12 swap": -0.022, "#16 dreams-swapb-last vs #15 swap-dreams": +0.004,
+}
+
+
+def point_scripts_at(bank_dir: Path = HONEST_DIR, truth_dir: Path = CV_DIR) -> None:
+    """Module constants of eval_bank_np / g4_caps / w20_dropin_parity / g5_own_scorer -> the honest bank (their code
+    unchanged). Call before using them; truth_dir = the molecule subset (cv178: TimNP-CV-500 run molecules)."""
+    import eval_bank_all as eb
+    import eval_bank_np as enp
+    enp.RUN_DIR = truth_dir
+    enp._use(truth_dir)
+    eb.BANK_DIRS["np"] = truth_dir
+    import g4_caps as g4
+    g4.BANKS = {"np": bank_dir}
+    import w20_dropin_parity as w20
+    w20.BANKNP = bank_dir
+    w20.Chain.__init__.__defaults__ = (bank_dir,)
+    import g5_own_scorer as g5
+    g5.BANKNP, g5.RUN = bank_dir, truth_dir
+    g5._BANK = None
+
+
+def _compare(B, arm: dict, ref: dict, mids, n_boot: int) -> dict:
+    import numpy as np
+    import eval_bank_all as eb
+    mids = [m for m in B.mids if m in set(mids)]
+    a = np.array([eb.rr(B, arm[m], m) for m in mids])
+    r = np.array([eb.rr(B, ref[m], m) for m in mids])
+    d = a - r
+    lo, hi = eb.boot_ci(d, n_boot)
+    return {"n": len(mids), "arm_mrr": round(float(a.mean()), 4), "ref_mrr": round(float(r.mean()), 4),
+            "delta": round(float(d.mean()), 4), "ci90": [round(lo, 4), round(hi, 4)],
+            "gained": int(((a == 1.0) & (r < 1.0)).sum()), "lost": int(((r == 1.0) & (a < 1.0)).sum()),
+            "lists_changed": int(sum(arm[m] != ref[m] for m in mids)), "improved": int((d > 1e-12).sum()),
+            "worsened": int((d < -1e-12).sum())}
+
+
+def stacks(bank_dir: Path, truth_dir: Path) -> tuple:
+    """All replayable board stacks on one bank directory (lists over the truth subset)."""
+    import eval_bank_all as eb
+    import eval_bank_hj as eh
+    import eval_stack_hj as es
+    import eval_w4_bank as ew
+    point_scripts_at(bank_dir, truth_dir)
+    B = eb.load_bank(bank_dir, "np")
+    # every arm runs on ALL the bank's lists, as the kernel does (caps, eligibility ranks and quantile locks are
+    # computed over all 222 lists); only the scoring is restricted to the truth subset (_compare, arm_table)
+    fork = {m: list(L) for m, L in B.lists.items()}
+    nlc_all = ew.read_lists(bank_dir / "bank_lists_nlc.csv")
+    nlc = {m: nlc_all[m] for m in fork}
+    L = {"#7 fork": fork}
+    L["#12 swap"], _, _ = es.swap_lists(B, fork, es.SWAPS["swap_a15"])
+    L["#14 swap-b = final 1"], _, st1 = es.swap_lists(B, fork, es.SWAPS["swap_b6"])
+    L["final 1 b15"], _, st1b = es.swap_lists(B, fork, (("a", 15, False), ("b", 15, True)))
+    L["NLC"] = nlc
+    L["final 2"], _, _ = es.swap_lists(B, nlc, es.SWAPS["swap_a15"])
+    L["final 2 b15"], _, st2b = es.swap_lists(B, nlc, (("a", 15, False), ("b", 15, True)))
+    L["#11 W4-a"] = eb.step_rrf(B, fork, {}, mode="w4a")
+    if HJ_NP.is_file():
+        S = eh.load_scores(HJ_NP)
+        L["#15 swap-dreams"], _ = es.dreams_lists(B, S, L["#12 swap"])
+        Dt, _ = es.dreams_lists(B, S, L["#12 swap"], lib_tail=True)
+        L["#16 dreams-swapb-last"], _, _ = es.swap_lists(B, Dt, es.POST["ab6"])
+    fired = {"final 1 (b6 cap 10)": st1, "final 1 b15": st1b, "final 2 b15": st2b}
+    return B, L, fired
+
+
+PAIRS = (  # (arm, reference, board key or None)
+    ("#12 swap", "#7 fork", "#12 swap vs #7 fork"),
+    ("#14 swap-b = final 1", "#12 swap", "#14 swap-b vs #12 swap"),
+    ("#11 W4-a", "#7 fork", "#11 W4-a vs #7 fork"),
+    ("#15 swap-dreams", "#12 swap", "#15 swap-dreams vs #12 swap"),
+    ("#16 dreams-swapb-last", "#15 swap-dreams", "#16 dreams-swapb-last vs #15 swap-dreams"),
+    ("final 2", "#12 swap", None),
+    ("final 2", "#7 fork", None),
+    ("final 1 b15", "#14 swap-b = final 1", None),
+    ("final 2 b15", "final 2", None),
+    ("final 2 b15", "#14 swap-b = final 1", None),
+    ("final 1 b15", "final 2", None),
+)
+
+
+def arm_table(n_boot: int = 5000) -> dict:
+    """The arm deltas on: bank-np as run (leaky, 222), bank-np on the cv178 molecules (leaky), the honest bank (cv178).
+    The last two are the same molecules and the same upstream lists: the difference is the checkpoints only."""
+    import pandas as pd
+    out = {}
+    cv_ids = set(pd.read_parquet(CV_DIR / "bank_truth.parquet").molecule_id.astype(str))
+    hon95 = set(pd.read_parquet(HONEST95).molecule_id.astype(str))
+    for name, d, tdir in (("bank-np 222 (leaky)", BANKNP, NP_DIR / "run222"),
+                          ("bank-np cv178 (leaky)", BANKNP, CV_DIR),
+                          ("honest cv178", HONEST_DIR, CV_DIR)):
+        B, L, fired = stacks(d, tdir)
+        res = {"n": len(B.mids), "mrr": {k: round(sum(__import__('eval_bank_all').rr(B, v[m], m) for m in B.mids)
+                                                  / len(B.mids), 4) for k, v in L.items()},
+               "top1": {k: sum(__import__('eval_bank_all').rr(B, v[m], m) == 1.0 for m in B.mids) for k, v in L.items()},
+               "fired": {k: {kk: vv for kk, vv in v.items()} for k, v in fired.items()}, "pairs": {}}
+        for arm, ref, bk in PAIRS:
+            if arm in L and ref in L:
+                row = _compare(B, L[arm], L[ref], B.mids, n_boot)
+                row["board"] = BOARD.get(bk) if bk else None
+                if name == "honest cv178":
+                    row["honest95_x_cv178"] = _compare(B, L[arm], L[ref], [m for m in B.mids if m in hon95], n_boot)
+                res["pairs"][f"{arm} vs {ref}"] = row
+        out[name] = res
+        assert name == "bank-np 222 (leaky)" or set(B.mids) == cv_ids
+    return out
+
+
+def stage_rows(bank_dir: Path, truth_dir: Path) -> list[dict]:
+    import eval_bank_all as eb
+    import eval_bank_np as enp
+    B, L, _ = stacks(bank_dir, truth_dir)
+    return enp.stage_table(B, {f"offline: {k}": v for k, v in L.items() if k not in ("#7 fork", "NLC")})
+
+
+def md_arms(r: dict) -> str:
+    names = list(r)
+    out = ["| arm vs reference | board | " + " | ".join(names) + " |", "|---|---|" + "---|" * len(names)]
+    keys = list(r[names[-1]]["pairs"])
+    for k in keys:
+        cells = []
+        for nm in names:
+            x = r[nm]["pairs"].get(k)
+            cells.append("-" if x is None else f"{x['delta']:+.4f} [{x['ci90'][0]:+.4f}, {x['ci90'][1]:+.4f}] "
+                         f"+{x['gained']}/-{x['lost']}")
+        b = r[names[-1]]["pairs"][k].get("board")
+        out.append(f"| {k} | {'-' if b is None else f'{b:+.3f}'} | " + " | ".join(cells) + " |")
+    out += ["", "| stack | " + " | ".join(f"{nm} MRR (top 1)" for nm in names) + " |", "|---|" + "---|" * len(names)]
+    for k in r[names[-1]]["mrr"]:
+        out.append(f"| {k} | " + " | ".join(f"{r[nm]['mrr'].get(k, float('nan')):.4f} ({r[nm]['top1'].get(k, '-')})"
+                                           for nm in names) + " |")
+    return "\n".join(out)
+
+
+# --- CLI ----------------------------------------------------------------------------------------------------------------
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("cmd", choices=("lists", "build", "push", "wait", "fetch", "validate", "assemble", "replay",
+                                    "notebook", "push-full"))
+    ap.add_argument("--mode", choices=("cv", "final"), default="cv")
+    ap.add_argument("--part", type=int, default=0)
+    ap.add_argument("--nparts", type=int, default=2)
+    ap.add_argument("--smoke", type=int, default=0)
+    ap.add_argument("--fetch", action="store_true")
+    ap.add_argument("--boot", type=int, default=5000)
+    ap.add_argument("--json", default="")
+    a = ap.parse_args(argv)
+    if a.cmd == "lists":
+        print(json.dumps(lists(), indent=1, default=str))
+    elif a.cmd == "build":
+        print(write_rescore(a.mode, a.part, a.nparts, a.smoke))
+    elif a.cmd == "push":
+        print(json.dumps(push_rescore(a.mode, a.part, a.nparts, a.smoke), default=str))
+    elif a.cmd == "wait":
+        sl = slug(a.mode, a.part, a.smoke)
+        st = wait_rescore(sl)
+        print("STATUS", st, flush=True)
+        if a.fetch:
+            print("fetched", fetch_rescore(sl), flush=True)
+    elif a.cmd == "fetch":
+        print(fetch_rescore(slug(a.mode, a.part, a.smoke)))
+    elif a.cmd == "validate":
+        print(json.dumps(validate(a.mode, a.part, a.smoke), indent=1, default=str))
+    elif a.cmd == "assemble":
+        assemble(a.nparts)
+    elif a.cmd == "replay":
+        r = arm_table(a.boot)
+        print(md_arms(r))
+        if a.json:
+            Path(a.json).write_text(json.dumps(r, indent=1, default=str))
+    elif a.cmd == "notebook":
+        write_full()
+    elif a.cmd == "push-full":
+        return push_full(a)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
