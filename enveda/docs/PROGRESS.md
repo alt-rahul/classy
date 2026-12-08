@@ -913,7 +913,7 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
     - #15 = #12 + DreaMS.
     - #16 = #15 + swap-b last + LIB-TAIL.
     - Kill an RRF arm only if it reads 0.008 or more below its parent.
-- 00:46 UTC PUSHED fix-dreams-swapb-last (GPU, 45 cells; log logs/fix_dreams_swapb_last_push.log). It is the final-1 candidate without GLACIER-ft: swap-fix base + DreaMS W 0.5 mlock q 0.5 + swap-b last + LIB-TAIL.
+- 00:34 UTC (machine clock; first written as 00:46) PUSHED fix-dreams-swapb-last (GPU, 45 cells; log logs/fix_dreams_swapb_last_push.log). It is the final-1 candidate without GLACIER-ft: swap-fix base + DreaMS W 0.5 mlock q 0.5 + swap-b last + LIB-TAIL.
   - Smoke OK (commit, rerun, LIB-TAIL 5/5, three fail-closed paths).
   - Pushed now, not after the 09:00 reads, because both GPU slots are free now and were blocked for 4+ h last night.
   - Submit it on 12-09 only if swap-fix (#13) reads >= swap (#12) - 0.002 (Fable rule 3); else dreams-swapb-last (#16) stays the stack.
@@ -928,3 +928,8 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Scored since 14:00: broad rank-1 unlock 0.527 (0.000); unlocked DreaMS-alignment RRF on the 0.531 code 0.473 (-0.058); de novo rank 3 on all lists 0.524.
   - Board 00:36: gold 0.542, silver 0.531 (ranks 91-428, 338 teams, time-ordered: a new 0.531 lands at about rank 430, under silver), bronze 0.527; we are rank 625.
   - Unscored free previews to read at about 10:00 UTC: swap arms a+b (banany338 v26), cap 8 / 20 / 30, GLACIER-ft drop-in (zhenruiweng s531ft), E1 multispectrum rank-1 vote (swx7ppj). No new item gets a 12-09 slot.
+- 01:11 UTC CHECK (trigger trig_016zboxib5hJSZWjQxsS5tKR).
+  - Items 1 and 3 done: 5/5 submitted; W5, W13, Fable finished; W14 frontier D done.
+  - GPU 2/2 ours, both RUNNING: casmi26-glft-bank (W1, pushed 00:35, replaces the CPU part, whose loop was stopped) and fix-dreams-swapb-last (00:34).
+  - Primary-4 verdict pending the glbank_gl_ft0 / glbank_gl_ft files. Main waits for them and runs eval_bank_hj + eval_stack_hj (W2's commands) if W2's watcher has expired.
+  - If primary 4 passes and wins the tiebreak, the arm to push is the SWAP-LAST one (dreams-glft-swapb-last, or the fix- variant if swap-fix reads >= swap - 0.002), not plain dreams-glft.
