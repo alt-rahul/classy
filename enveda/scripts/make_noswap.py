@@ -113,7 +113,7 @@ def build(nb_parent: dict | None = None) -> dict:
 
 def write() -> Path:
     nb = build()
-    for bad in ("—", "/home/", "/root/", "src_mask", "pc_src"):
+    for bad in ("\u2014", "/home/", "/root/", "src_mask", "pc_src"):
         assert bad not in SWITCH_NEW, bad
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     path = OUT_DIR / f"{SLUG}.ipynb"

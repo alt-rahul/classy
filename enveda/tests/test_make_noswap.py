@@ -39,7 +39,7 @@ def test_switch_is_one_line_and_inert():
     for bad in (TOY.replace(ns.SWITCH_OLD, ""), TOY + ns.SWITCH_OLD + "    pass\n"):
         with pytest.raises(AssertionError):
             ns.switch_text(bad)
-    for ch in ("—", "src_mask", "pc_src"):
+    for ch in ("\u2014", "src_mask", "pc_src"):
         assert ch not in ns.SWITCH_NEW
 
 
