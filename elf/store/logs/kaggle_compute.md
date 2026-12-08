@@ -962,3 +962,28 @@ Site tpu:
 - 2026-12-08 08:45:47 UTC fresh: 1 puzzles changed since last look (scored_0170); fresh queue now 33
 - 2026-12-08 09:45:30 UTC fresh: 3 puzzles changed since last look (scored_0318,scored_0411,scored_0422); fresh queue now 35
 - 2026-12-08 09:46:06 UTC dataset versioned Preeth980/elf-compute with store total 125022 (52 files)
+- 2026-12-08 10:45:37 UTC harvested elf-g11 v1 [tasks_gpu] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 31.3 CPU-h, store now 125021; arms tw_anneal@big_rand 0/22.1h, tw_anneal@fresh 0/5.5h, tw_spare@fresh 0/3.7h
+- 2026-12-08 10:45:37 UTC fresh: 1 puzzles changed since last look (scored_0412); fresh queue now 36
+
+#### Arms at 2026-12-08 10:45:37 UTC (store 125021), all sites
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| tw_anneal | big_rand | 1 | 22.1 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | fresh | 1 | 5.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 1 | 3.7 | 0.0 | 0.00 | 0 | 0 |
+| all | all | | 31.3 | 0.0 | 0.00 | | |
+
+Site gpu:
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| tw_anneal | big_rand | 1 | 22.1 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | fresh | 1 | 5.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 1 | 3.7 | 0.0 | 0.00 | 0 | 0 |
+| all | all | | 31.3 | 0.0 | 0.00 | | |
+
+Site kaggle:
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| all | all | | 0.0 | 0.0 | 0.00 | | |
+
+- 2026-12-08 10:45:39 UTC launched elf-g11 v2 [tasks_gpu/gpu]: 30 tasks on 28 puzzles + 2 lineages, budget 7.83 h, 0 fresh; arms {"tw_anneal@big_rand": 4, "tw_anneal@mid_rand": 23, "tw_anneal_s@conv_pure": 1, "tw_rex@lin": 1, "tw_spare@lin": 1} (79 KB)

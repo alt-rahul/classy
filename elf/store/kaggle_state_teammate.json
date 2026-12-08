@@ -3421,25 +3421,80 @@
    "running_at": 1796689950.4147518
   },
   "elf-g11": {
-   "state": "running",
+   "state": "pushed",
    "ids": [
+    "scored_0030",
+    "scored_0054",
+    "scored_0098",
+    "scored_0108",
+    "scored_0120",
+    "scored_0160",
+    "scored_0234",
+    "scored_0265",
+    "scored_0287",
+    "scored_0293",
     "scored_0319",
+    "scored_0335",
+    "scored_0397",
+    "scored_0438",
+    "scored_0475",
+    "scored_0518",
     "scored_0565",
-    "scored_0758"
+    "scored_0571",
+    "scored_0594",
+    "scored_0680",
+    "scored_0681",
+    "scored_0758",
+    "scored_0836",
+    "scored_0849",
+    "scored_0915",
+    "scored_0952",
+    "scored_0965",
+    "scored_0998"
    ],
-   "lids": [],
-   "tag": "elf-g11_1796693779",
-   "version": 1,
+   "lids": [
+    "scored_0758:92fff7dd2da8",
+    "scored_0758:da72868f7111"
+   ],
+   "tag": "elf-g11_1796726738",
+   "version": 2,
    "busy_h": {
-    "scored_0319": "2c0561faf809",
+    "scored_0594": "c10ab9226e35",
+    "scored_0952": "52f95a1f3eb0",
     "scored_0565": "182e792880f7",
+    "scored_0319": "2c0561faf809",
+    "scored_0681": "cb7f56aa828d",
+    "scored_0680": "28fa527e0cd2",
+    "scored_0965": "80f2346223a5",
+    "scored_0998": "92d32ffb4988",
+    "scored_0030": "7b59e0cacf62",
+    "scored_0287": "b52454efbd57",
+    "scored_0475": "540c44c63758",
+    "scored_0518": "e1a2c87ae8c4",
+    "scored_0098": "eeb47dd96620",
+    "scored_0120": "c4a2de697abc",
+    "scored_0265": "c97e3d5746b7",
+    "scored_0293": "f55e19a3e1e4",
+    "scored_0438": "face39b8f3b5",
+    "scored_0849": "ed306ed41a60",
+    "scored_0915": "933be0bff050",
+    "scored_0054": "384fb609df05",
+    "scored_0108": "859b060c129a",
+    "scored_0234": "851e5ddb77ea",
+    "scored_0335": "e4f4636ad2ee",
+    "scored_0571": "ed2658f2e4d3",
+    "scored_0836": "85233a025379",
+    "scored_0160": "6c81bbda9022",
+    "scored_0397": "758905fbeac2",
     "scored_0758": "5455ce986d63"
    },
-   "pushed_at": 1796693781.0655422,
+   "pushed_at": 1796726739.6717985,
    "budget_s": 28200.0,
-   "base_total": 496,
+   "base_total": 4916,
    "engines": [
     "tw_anneal",
+    "tw_anneal_s",
+    "tw_rex",
     "tw_spare"
    ],
    "url": "https://www.kaggle.com/code/preeth980/elf-g11",
@@ -3447,16 +3502,15 @@
    "workers": 4,
    "mode": "tasks",
    "arms_planned": {
-    "tw_anneal@big_rand": 2,
-    "tw_spare@fresh": 1,
-    "tw_anneal@fresh": 1
+    "tw_anneal@big_rand": 4,
+    "tw_anneal@mid_rand": 23,
+    "tw_anneal_s@conv_pure": 1,
+    "tw_rex@lin": 1,
+    "tw_spare@lin": 1
    },
-   "fresh": [
-    "scored_0758"
-   ],
+   "fresh": [],
    "accelerator": "gpu",
-   "text_kb": 57,
-   "running_at": 1796697936.58942
+   "text_kb": 79
   }
  },
  "coverage": {},
@@ -3633,7 +3687,7 @@
   "scored_0312": 2,
   "scored_0315": 2,
   "scored_0316": 2,
-  "scored_0319": 2,
+  "scored_0319": 3,
   "scored_0321": 2,
   "scored_0325": 2,
   "scored_0326": 2,
@@ -3763,7 +3817,7 @@
   "scored_0561": 3,
   "scored_0562": 3,
   "scored_0563": 3,
-  "scored_0565": 2,
+  "scored_0565": 3,
   "scored_0567": 3,
   "scored_0568": 2,
   "scored_0569": 2,
@@ -3780,7 +3834,7 @@
   "scored_0590": 2,
   "scored_0591": 2,
   "scored_0593": 2,
-  "scored_0594": 1,
+  "scored_0594": 2,
   "scored_0595": 3,
   "scored_0596": 3,
   "scored_0598": 3,
@@ -3872,7 +3926,7 @@
   "scored_0753": 3,
   "scored_0755": 3,
   "scored_0757": 2,
-  "scored_0758": 4,
+  "scored_0758": 5,
   "scored_0760": 3,
   "scored_0761": 3,
   "scored_0762": 2,
@@ -3975,7 +4029,7 @@
   "scored_0949": 3,
   "scored_0950": 2,
   "scored_0951": 3,
-  "scored_0952": 1,
+  "scored_0952": 2,
   "scored_0954": 3,
   "scored_0955": 3,
   "scored_0956": 2,
@@ -4010,7 +4064,30 @@
   "scored_0617": 2,
   "scored_0697": 2,
   "scored_0787": 2,
-  "scored_0812": 2
+  "scored_0812": 2,
+  "scored_0030": 1,
+  "scored_0054": 1,
+  "scored_0098": 1,
+  "scored_0108": 1,
+  "scored_0120": 1,
+  "scored_0160": 1,
+  "scored_0234": 1,
+  "scored_0265": 1,
+  "scored_0287": 1,
+  "scored_0293": 1,
+  "scored_0335": 1,
+  "scored_0397": 1,
+  "scored_0438": 1,
+  "scored_0475": 1,
+  "scored_0518": 1,
+  "scored_0571": 1,
+  "scored_0680": 1,
+  "scored_0681": 1,
+  "scored_0836": 1,
+  "scored_0849": 1,
+  "scored_0915": 1,
+  "scored_0965": 1,
+  "scored_0998": 1
  },
  "gains": {},
  "history": [
@@ -4028,11 +4105,44 @@
    "mode": "tasks",
    "merged_arm": {},
    "lin_gain": 0
+  },
+  {
+   "slot": "elf-g11",
+   "version": 1,
+   "status": "complete",
+   "gain_store": 0,
+   "gain_kernel": 0,
+   "cpu_s": 112627.02993893623,
+   "n": 3,
+   "finished_at": 1796726737.3837342,
+   "store_total": 125021,
+   "files": [
+    "improved.csv",
+    "lineages.csv",
+    "newlin.csv",
+    "stats.json"
+   ],
+   "mode": "tasks",
+   "merged_arm": {},
+   "lin_gain": 0
   }
  ],
- "engine_totals": {},
+ "engine_totals": {
+  "tw_spare": {
+   "runs": 22,
+   "cpu_s": 13200.325773239136,
+   "gain_kernel": 0,
+   "hits": 0
+  },
+  "tw_anneal": {
+   "runs": 68,
+   "cpu_s": 99426.7041656971,
+   "gain_kernel": 0,
+   "hits": 0
+  }
+ },
  "total_gain": 0,
- "total_cpu_s": 0.0,
+ "total_cpu_s": 112627.02993893623,
  "seen": {
   "scored_0001": "1b56c934e3a9",
   "scored_0002": "14e8b258c1ac",
@@ -4445,7 +4555,7 @@
   "scored_0409": "b727e29719aa",
   "scored_0410": "a6440ad1c065",
   "scored_0411": "9f9434eb2d93",
-  "scored_0412": "c712437e3c09",
+  "scored_0412": "1995f09fd574",
   "scored_0413": "16e531717dcb",
   "scored_0414": "1f44fe8555bc",
   "scored_0415": "638668d8add4",
@@ -5070,7 +5180,8 @@
   "scored_0411": 1796723130.3231158,
   "scored_0170": 1796719547.3461947,
   "scored_0318": 1796723130.3231158,
-  "scored_0422": 1796723130.3231158
+  "scored_0422": 1796723130.3231158,
+  "scored_0412": 1796726737.5635943
  },
  "accel_quota": {
   "tpu": {
@@ -5080,8 +5191,8 @@
   },
   "gpu": {
    "allowed_h": 30.0,
-   "used_h": 0.29305555555555557,
-   "at": 1796693781.190537
+   "used_h": 8.121944444444445,
+   "at": 1796726737.7523346
   }
  },
  "kmeta": {
@@ -5089,18 +5200,88 @@
   "elf-c01@ours-2": "cpu"
  },
  "arms_site": {
-  "kaggle": {}
+  "kaggle": {},
+  "gpu": {
+   "tw_spare@fresh": {
+    "runs": 22,
+    "cpu_s": 13200.325773239136,
+    "kgain": 0,
+    "merged": 0.0,
+    "lin_gain": 0,
+    "kernels": 1
+   },
+   "tw_anneal@fresh": {
+    "runs": 22,
+    "cpu_s": 19756.729561567307,
+    "kgain": 0,
+    "merged": 0.0,
+    "lin_gain": 0,
+    "kernels": 1
+   },
+   "tw_anneal@big_rand": {
+    "runs": 46,
+    "cpu_s": 79669.97460412979,
+    "kgain": 0,
+    "merged": 0.0,
+    "lin_gain": 0,
+    "kernels": 1
+   }
+  }
  },
- "cov2": {},
+ "cov2": {
+  "scored_0758": 32957.05533480644,
+  "scored_0319": 40156.836748600006,
+  "scored_0565": 39513.137855529785
+ },
  "profile_totals": {
   "tasks": {
    "kernels": 1,
    "cpu_s": 0.0,
    "gain_merged": 0,
    "gain_kernel": 0
+  },
+  "tasks_gpu": {
+   "kernels": 1,
+   "cpu_s": 112627.02993893623,
+   "gain_merged": 0,
+   "gain_kernel": 0
   }
  },
  "profile_fail": {
-  "tasks": 1
- }
+  "tasks": 1,
+  "tasks_gpu": 0
+ },
+ "arms": {
+  "tw_spare@fresh": {
+   "runs": 22,
+   "cpu_s": 13200.325773239136,
+   "kgain": 0,
+   "merged": 0.0,
+   "lin_gain": 0,
+   "kernels": 1
+  },
+  "tw_anneal@fresh": {
+   "runs": 22,
+   "cpu_s": 19756.729561567307,
+   "kgain": 0,
+   "merged": 0.0,
+   "lin_gain": 0,
+   "kernels": 1
+  },
+  "tw_anneal@big_rand": {
+   "runs": 46,
+   "cpu_s": 79669.97460412979,
+   "kgain": 0,
+   "merged": 0.0,
+   "lin_gain": 0,
+   "kernels": 1
+  }
+ },
+ "accel_hours": {
+  "2026-W50": {
+   "gpu": 8.000209920141431
+  }
+ },
+ "table_at": 1796726737.5974915,
+ "table_sig": 112627
 }
