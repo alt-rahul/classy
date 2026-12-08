@@ -733,4 +733,4 @@ same CPU as a batch CPU session.
   big_rand 2 / 202 (0.010), mid_rand 2 / 44.2, hot_rand 0 / 46.9 (checkpoint 150 CPU-h at ~2nd harvest after 09:50).
   mid_rand passes its kill test so far (> 1/3 of lin / conv_pure); revisit shifting big_rand share to mid_rand at
   ~100 CPU-h of mid_rand. Store 124,945.
-- 8 Dec 23:29 UTC submission 124,943 (ref 59570562).
+- 8 Dec 23:29 UTC submission 124,943 (ref 59570562, scored 124,943): rank ~242 of 5,081, exactly on the silver line (#245 124,943; ties broken by submission time). Bronze 124,955, #100 124,812, gold 123,760.
