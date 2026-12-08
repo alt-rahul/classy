@@ -41,6 +41,9 @@ only GL/ICE-honest NP molecules we have.
   - Its closest board cousin (swap-b cap 10) read 0.000 where bank-np said +0.0088.
 - **D2 (G8's honest bank) cannot change the verdict.** The one-command replay is in 6.2. A dry run on bank-np's own
   lists reproduces the cv178 row (F2 parity 178 / 178).
+- **Built anyway on main's request (12-08 20:35 UTC; the KILL stands): section 7.** Two src0 fast-commit arms,
+  final 2 + V with the swap (A1 exactly as pre-registered) and with the swap off (G11's switch), so main can use them
+  if G10's board probes show that the test's correct leaders are MassSpecGym-train structures.
 
 ## 1. Provenance (12-08 19:45 UTC)
 
@@ -367,7 +370,8 @@ on non-library lists that hold the truth, split by MassSpecGym fold:
 
 ### 6.1 KILL
 
-- No src0 arm was built. No CPU check, no kernel push, no GPU push. G9 has nothing to submit.
+- No src0 arm was built. No CPU check, no kernel push, no GPU push. G9 has nothing to submit. (Superseded at 20:35
+  UTC by main's request: section 7 builds two arms; the verdict stays KILL.)
 - The evidence:
   - the pre-registered D1 FAIL;
   - neither arm passes the bar on any set;
@@ -396,3 +400,171 @@ nice -n 10 python scripts/g9_glice_vote.py g8 --bank-dir dist/kaggle/output/casm
 - It also prints exposure, the vote's in-list strength by MassSpecGym fold, and the b15 read on G8's CV-checkpoint
   lists.
 - If the bank directory has no `bank_lists_nlc.csv`, NLC is recomputed with `eval_bank_all.step_nlc`.
+
+## 7. Built arms (main's request, 12-08 20:35 UTC; the KILL stands)
+
+Main asked for the two arms after G8's honest bank read A1 at +0.0142 [-0.0026, +0.0308], +7 / -2 on cv178.
+G10's board probes measure the MassSpecGym-train share of the test's correct leaders. If that share is high, the
+GL/ICE memorisation transfers to the test, and A1 may deserve a final. The pre-registered verdict (section 6) does
+not change.
+
+Builder: `scripts/make_g9_vote.py` (own file). It imports `scripts/make_fast.py` and `scripts/make_noswap.py`
+read-only. Cell driver: `scripts/g9_vote_cell.py`. Tests: `tests/test_g9_vote_arms.py`. Replay:
+`scripts/g9_glice_vote.py arms`. Notebooks are in `dist/kaggle/fast/`.
+
+### 7.1 The two notebooks
+
+| arm | board kernel (GPU T4) | CPU check copy | chain after STRAT | cells / gate / vote | code sha256 (16) |
+|---|---|---|---|---|---|
+| vote-swap: A1 as pre-registered | `casmi26-0527-fix-nlc-vote-swap-src0` | `g9-fast-cpu-vote-swap` v1 COMPLETE | NLC -> vote -> swap a15 -> W10 dedup -> proof | 46 / 9 / 42 | `6ce7dcfa3eed19fd` |
+| vote-noswap | `casmi26-0527-fix-nlc-vote-noswap-src0` | `g9-fast-cpu-vote-noswap` v2 COMPLETE | NLC -> vote -> swap (off) -> W10 dedup -> proof | 46 / 9 / 42 | `9b1a5c2c3fd477c6` |
+
+- **vote-swap** is final 2's fast notebook (`make_fast.build('swap-fix-nlc-src0')`, code `1dbedfc69b11d8db`) plus
+  one new cell, `g9-glice-vote`, placed right after NLC. All 45 other cells are byte-identical.
+- **vote-noswap** is the same notebook with G11's one-line switch in the swap cell (`make_noswap.switch_text`: the
+  run guard becomes `if False and __name__ != 'c2_test':`, so the cell only defines). 44 cells are byte-identical to
+  final 2. Without the vote cell, the notebook equals G11's no-swap twin cell for cell. My first build deleted the
+  swap cell instead (CPU copy v1); it was rebuilt on G11's switch once docs/G11_NOSWAP.md landed, so the two
+  no-swap notebooks differ only by the vote.
+- The two arms differ only in that one swap-cell line.
+- Neither arm uses GL-ft or swap-b. Nothing new is mounted: same 23 datasets, the scorer-v80 kernel source and the
+  fork's Docker image, as in final 2.
+
+### 7.2 The vote cell
+
+- **Text.** Settings (the frozen 3.1 spec) + `scripts/hj_cell.py`'s fusion helpers + `scripts/g9_vote_cell.py`'s
+  driver + the call.
+  - The helpers are `_hj_zscores`, `_hj_family_ranks`, `_hj_fuse`, `_hj_orders`, `_hj_list`, `_hj_fork_margin`,
+    `_hj_quantile`, `_hj_fork_scores`, `_hj_library_max`, `_hj_check` and 4 small ones. They are extracted from
+    hj_cell.py by name, verbatim: the code of the DreaMS cell that ran in the scored #15 / #16 arms.
+  - The driver is about 150 lines.
+- **Inputs.** It reads the e160 cell's own export `_C2_E160_STATE` (the six member-score dicts the swap cell also
+  reads), `submission.csv`, `frozen_candidate_evidence.parquet` and `LIB_MAX`. No model, no RDKit, no mount.
+- **Fail closed.** These keep `submission.csv` byte for byte:
+  - a missing export, or an e160 status other than `applied`;
+  - no GL or ICE dict;
+  - a session past 8.80 h;
+  - a missing evidence file, a bad column, or any error.
+  The scoring rerun never raises. It writes `g9_vote_audit.json` and `submission_pre_g9vote.csv`, and prints a
+  `[g9v]` line.
+- **Fast commit.** The cell sits after the W19 gate, so a fast commit never runs it. Its first full run is the
+  scoring rerun. That is why the parity below executes the exact cell text on kernel inputs.
+- **The vote and the swap act on different lists.** Swap arm a fires only on ICE-blind lists, those where neither
+  ICE nor GL scored any candidate. On those lists the vote is inactive.
+  - Lists the vote changed vs lists the swap changed: bank-np 183 vs 3, honest bank 183 vs 5, overlap 0.
+  - After the vote, the swap fires on the same lists as without it.
+  - So the effects add exactly: "vote-swap vs final 2" = "vote-noswap vs final 2 noswap" in every row of 7.5.
+
+### 7.3 Checks
+
+- **Parity: the exact cell text vs the offline replay.** `make_g9_vote.py parity` executes the cell with the fork's
+  globals stubbed from a bank dump: the NLC lists as `submission.csv`, the kernel's
+  `frozen_candidate_evidence.parquet`, its `LIB_MAX`, and the six dicts of `bank_e160_state.json`. The result is
+  compared with `g9_glice_vote.vote` (the replay behind every number in sections 5 and 7.5).
+
+  | bank | lists equal | library_max equal | lock threshold (cell = replay) | locked | rank-1 changes | cell time |
+  |---|---|---|---|---|---|---|
+  | bank-np | 222 / 222 | yes | 0.275969 | 100 / 199 | 15 | 0.05 s |
+  | bank v1 | 400 / 400 | yes | 0.571316 | 174 / 347 | 36 | 0.08 s |
+  | G8's honest bank | 222 / 222 | yes | 0.285459 | 100 / 199 | 13 | 0.07 s |
+
+- **Structure.** `make_g9_vote.py smoke` and `rerun_report` assert:
+  - the cell order is final 2's plus the vote cell right after NLC (next: the swap cell);
+  - every other cell equals final 2's, except the swap cell's G11 line in vote-noswap;
+  - vote-noswap minus the vote cell equals G11's twin;
+  - the COMMIT_MODE reads (8) equal final 2's;
+  - the fast prefix (cells 0-9, gate included) equals final 2's;
+  - the src0 scan finds 0 uses on 209 layers; `make_src0.static_checks` 0;
+  - the W19 gate stub run behaves as in W19.
+- **`make_src0.py check`:** CHECK OK for both notebooks.
+- **`tests/test_g9_vote_arms.py`, 11 tests:**
+  - the cell text: the hj helpers are verbatim, the settings equal the frozen spec and `g9_glice_vote.VOTE`, and
+    the lint passes;
+  - the frozen spec computed by hand on synthetic lists: an unlocked list's leader moves, a locked list keeps rank
+    1 and re-sorts ranks 2..n, and library and ICE-blind lists stay untouched;
+  - fail-closed in 5 cases: no export, e160 failed, no evidence file, session guard, bad columns. Each keeps the
+    file byte for byte and raises in a commit run;
+  - off and no-eligible runs;
+  - bank-np parity 222 / 222;
+  - both notebooks: structure, make_src0 check, and tampering caught (another cell, the vote cell, a new
+    COMMIT_MODE reader, a deleted swap cell);
+  - the builder matches `dist/`.
+- **Full `pytest -q`:** 763 passed, 1 skipped (the real-kernel W19 test; no ipykernel).
+- **Kaggle CPU checks** (free; private, no accelerator, final 2's sources and image):
+  - Both COMPLETE: `g9-fast-cpu-vote-swap` v1 (last log line 45 s) and `g9-fast-cpu-vote-noswap` v2 (53 s).
+  - Both logs show `[w19] fast commit: Stage 0 ok (pipeline source sha256 cb9e98a1d1bbee95, 8 modules, bundle
+    casmi_spectrum_model_v1); submission.csv placeholder 400 rows x 25 guesses, sha256 dcbae0ebd972ad2a`, the same
+    line as W19's final 2 copies.
+  - `validate_submission.py`: OK rows 400, 25 guesses x 400, unparsable 0.
+  - Outputs: `dist/kaggle/output/g9-fast-cpu-vote-{swap_v1,noswap_v2}/`.
+
+### 7.4 Rerun time added and GPU fast commits
+
+- **Rerun time.** The vote cell took 0.05-0.08 s on 222-400 lists locally (7.3); pure Python plus numpy on dicts
+  already in memory. Expect well under 1 s in the rerun. vote-noswap also skips the swap cell, which took 2.8 s
+  (bank-np) and 2.2 s (bank v1) in the bank kernels. Against G4's 2.7-3.9 h of free rerun time this is nothing, and
+  no guard moves.
+- **GPU fast commits:** __GPU__
+
+### 7.5 Replays: the MassSpecGym-train / off-train split
+
+`python scripts/g9_glice_vote.py arms --json logs/g9/arms.json`. The chains are the kernel's, on all 222 lists: the
+fork -> NLC from the bank, then the vote, then swap a15 as replayed (final 2's replay equals the kernel's finals
+222 / 222). Off-train = val + test + absent.
+- On G8's honest bank, ICE and GL are stock and the four jnliang scorers are Stage-1 CV. Main's cv178 number is
+  reproduced: +0.0142 [-0.0026, +0.0308], +7 / -2.
+- G11's no-swap read is reproduced: +0.0114 [+0.0030, +0.0202], +4 / -0.
+
+| pair | split (n) | honest cv178 | bank-np cv178 (leaky) | bank-np 222 (leaky) |
+|---|---|---|---|---|
+| vote-swap vs final 2 (= vote-noswap vs final 2 noswap) | all (178 / 178 / 222) | +0.0142 [-0.0026, +0.0308] +7/-2 | +0.0166 [-0.0004, +0.0336] +8/-2 | +0.0128 [-0.0024, +0.0282] +10/-4 |
+| | MSG train (156 / 156 / 197) | +0.0183 [+0.0030, +0.0342] +6/-1 | +0.0211 [+0.0052, +0.0381] +7/-1 | +0.0161 [+0.0003, +0.0323] +9/-3 |
+| | off-train (22 / 22 / 25) | -0.0152 [-0.0871, +0.0492] +1/-1 | -0.0152 [-0.0758, +0.0454] +1/-1 | -0.0133 [-0.0667, +0.0400] +1/-1 |
+| vote-noswap vs final 2 | all | +0.0256 [+0.0069, +0.0442] +11/-2 | +0.0224 [+0.0044, +0.0408] +10/-2 | +0.0175 [+0.0017, +0.0339] +12/-4 |
+| | MSG train | +0.0248 [+0.0078, +0.0425] +8/-1 | +0.0243 [+0.0076, +0.0419] +8/-1 | +0.0187 [+0.0024, +0.0351] +10/-3 |
+| | off-train | +0.0318 [-0.0568, +0.1152] +3/-1 | +0.0091 [-0.0667, +0.0833] +2/-1 | +0.0080 [-0.0587, +0.0747] +2/-1 |
+| final 2 noswap vs final 2 (G11's lever, information) | all | +0.0114 [+0.0030, +0.0202] +4/-0 | +0.0058 [+0.0002, +0.0118] +2/-0 | +0.0046 [+0.0001, +0.0113] +2/-0 |
+| | MSG train | +0.0064 [+0.0000, +0.0160] +2/-0 | +0.0032 [+0.0000, +0.0096] +1/-0 | +0.0025 [+0.0000, +0.0076] +1/-0 |
+| | off-train | +0.0470 [+0.0015, +0.0939] +2/-0 | +0.0242 [+0.0000, +0.0697] +1/-0 | +0.0213 [+0.0000, +0.0613] +1/-0 |
+
+MRR on honest cv178:
+
+| chain | MRR |
+|---|---|
+| final 2 | 0.8350 |
+| vote-swap | 0.8492 |
+| final 2 noswap | 0.8464 |
+| vote-noswap | 0.8606 |
+
+How to read it:
+- **The vote's gain sits on MassSpecGym-train truths**, the same on the honest bank as on the leaky one: +0.018,
+  +6 / -1. Off-train it is -0.015, +1 / -1, on n 22. This is the section 5.3 finding, unchanged by the honest
+  scorers, because the vote uses only the stock GL / ICE.
+- **vote-noswap = the vote + G11's no-swap**, exactly additive (7.2). Its off-train +0.032 comes from the no-swap
+  part (+0.047, +2 / -0), not from the vote.
+- **Which to use, if any:**
+  - vote-swap is the pre-registered A1.
+  - vote-noswap is the vote on G11's base.
+  - If main takes G11's no-swap as the base, the vote's increment over it is the same +0.0142 (+7 / -2), with the
+    same MassSpecGym dependence.
+  - G10's measurement is the deciding input. If the test's non-library correct leaders are mostly
+    MassSpecGym-train structures, the train row applies. If they are mostly class 2 / 3 (1.5), the off-train row
+    applies.
+
+### 7.6 Submit commands (main only; G9 never submits)
+
+Submit a version only after its GPU fast commit is COMPLETE and its fetched placeholder validates (7.4). The
+commit output is the dummy file; only the scoring rerun's output counts.
+
+```
+python3 scripts/kaggle_submit.py --kernel casmi26-0527-fix-nlc-vote-swap-src0 --version 1 --config swap_fix_1234_nlc_glicevote_src0 --local-score "n/a (fast commit; rerun = final 2 swap-fix-nlc-src0 v1 + the G9 vote cell after NLC; honest cv178 vs final 2 +0.0142 [-0.0026, +0.0308] +7/-2: MSG-train +0.0183 +6/-1, off-train -0.0152 +1/-1)" --message "final 2 + stock GLACIER + ICEBERG open vote after NLC (z-sum RRF W 0.5, q 0.5 margin lock; G9 A1 as pre-registered), src0 (no PubChem source-group column); fast commit (G9)"
+python3 scripts/kaggle_submit.py --kernel casmi26-0527-fix-nlc-vote-noswap-src0 --version 1 --config swap_fix_1234_nlc_glicevote_noswap_src0 --local-score "n/a (fast commit; rerun = G11 no-swap twin of final 2 + the G9 vote cell after NLC; honest cv178 vs final 2 +0.0256 [+0.0069, +0.0442] +11/-2 = vote +0.0142 + no-swap +0.0114)" --message "final 2 with the sanpier swap off (G11 switch) + stock GLACIER + ICEBERG open vote after NLC (z-sum RRF W 0.5, q 0.5 margin lock), src0 (no PubChem source-group column); fast commit (G9)"
+```
+
+Rebuild and checks:
+
+```
+python3 scripts/make_g9_vote.py notebook && python3 scripts/make_g9_vote.py smoke && python3 scripts/make_g9_vote.py parity
+python3 scripts/make_src0.py check dist/kaggle/fast/casmi26-0527-fix-nlc-vote-swap-src0.ipynb
+python3 scripts/make_src0.py check dist/kaggle/fast/casmi26-0527-fix-nlc-vote-noswap-src0.ipynb
+```

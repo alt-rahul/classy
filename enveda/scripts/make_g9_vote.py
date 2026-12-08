@@ -27,7 +27,7 @@ Commands::
                                                               # equals scripts/g9_glice_vote.py's vote on every list
     python scripts/make_g9_vote.py cpu-push --arm ARM|all     # CPU copy (own g9-* slug), no GPU lease
     python scripts/make_g9_vote.py cpu-wait|cpu-fetch --arm ARM [--fetch] [--version-tag vN]
-    python scripts/make_g9_vote.py push --arm ARM [--wait --fetch] [--min-gpu-h 0.3]
+    python scripts/make_g9_vote.py push --arm ARM [--wait --fetch] [--min-gpu-h 0.3] [--requeue 2 --queued-exit-s 330]
     python scripts/make_g9_vote.py wait|fetch --arm ARM [--version-tag vN]
 """
 
@@ -430,6 +430,39 @@ def push(arm: str, own: str, a: argparse.Namespace) -> int:
     return wait(arm, own, ver, a, cpu=False)
 
 
+def delete_own(own: str, slug: str) -> None:
+    """Delete one of OUR kernels (AGENT_RULES: only our own, only when QUEUED > 5 min with a free slot)."""
+    assert slug in OWN
+    kc.say(f"  DeleteKernel {own}/{slug}: "
+           f"{kc.rpc('kernels.KernelsApiService', 'DeleteKernel', {'userName': own, 'kernelSlug': slug})}")
+    try:
+        (LEASE_DIR / slug).unlink()
+    except FileNotFoundError:
+        pass
+
+
+def push_requeue(arm: str, own: str, a: argparse.Namespace) -> int:
+    """push --wait; a run still QUEUED after --queued-exit-s while gpu_slots shows a free slot is deleted and re-pushed
+    fresh (at most --requeue times); otherwise keep waiting."""
+    import gpu_slots
+    import make_swap as ms
+    slug = ARMS[arm]["slug"]
+    a.wait = True
+    for k in range(a.requeue + 1):
+        rc = push(arm, own, a)
+        if rc != 3:
+            return rc
+        busy = ms._busy_others(own, slug)
+        if len(busy) < gpu_slots.MAX_SLOTS and k < a.requeue:
+            kc.say(f"  QUEUED with a free slot ({len(busy)}/{gpu_slots.MAX_SLOTS} busy {busy}): delete and re-push")
+            delete_own(own, slug)
+            time.sleep(30)
+            continue
+        a.queued_exit_s = 0.0
+        return wait(arm, own, "current", a, cpu=False)
+    return 3
+
+
 def wait(arm: str, own: str, ver, a: argparse.Namespace, cpu: bool) -> int:
     """Poll our own kernel every >= 300 s (make_fast.wait for our slugs: lease removed at the end of a GPU run; a GPU
     run RUNNING past --max-running-s is reported, exit 2)."""
@@ -497,6 +530,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--timeout", type=float, default=3 * 3600.0)
     p.add_argument("--retry-gpu-s", type=float, default=3600.0)
     p.add_argument("--version-tag", default="current")
+    p.add_argument("--requeue", type=int, default=0)
     a = p.parse_args(argv)
     arms = list(ARMS) if a.arm == "all" else [a.arm]
     if a.cmd == "notebook":
@@ -522,7 +556,7 @@ def main(argv: list[str] | None = None) -> int:
         p.error(f"{a.cmd} needs one --arm")
     arm = arms[0]
     if a.cmd == "push":
-        return push(arm, own, a)
+        return push_requeue(arm, own, a) if a.requeue else push(arm, own, a)
     if a.cmd in ("cpu-wait", "wait"):
         return wait(arm, own, a.version_tag.lstrip("v") if a.version_tag != "current" else "current", a,
                     cpu=a.cmd == "cpu-wait")
