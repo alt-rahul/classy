@@ -1,0 +1,177 @@
+GPU Tesla T4 cc 7.5 SMs 40 mem 15.5/15.6 GB module /kaggle/working/build/gw_b0_sm_75.cubin regs 128 lmem 704 smem 16256 warpmem 4064 chain 35504 B blocks/SM 4 resident chains 640
+chains 320 on 12 puzzles, pair-table pool 0.89 GB, chain array 11.4 MB
+RUNLEN 343191 (1716 prop/s per chain, 200 s per run)
+STAT t 3.1 slice 1 prop 1707606 prop/s 549106 swaps 128230 ups 31491 rb 123222/10685/5167(1376,3468) tryRem/prop 5.10 deep 1110/323/323 runs 320 err 0 events 0 regfail 0 sched 0 0.0s
+STAT t 6.2 slice 2 prop 3346161 prop/s 526774 swaps 261943 ups 59016 rb 241418/21303/10434(2414,7368) tryRem/prop 5.27 deep 2106/652/652 runs 320 err 0 events 0 regfail 0 sched 0 0.0s
+EVENT scored_0467 94 -> 93 t 9.3 chain 159 prop 26294 run 1
+RESTART scored_0467 from 93
+STAT t 9.3 slice 3 prop 4906187 prop/s 501661 swaps 393350 ups 83719 rb 354084/31675/15572(3299,11261) tryRem/prop 5.38 deep 3179/1012/1012 runs 320 err 0 events 1 regfail 0 sched 1 0.0s
+STAT t 12.4 slice 4 prop 6481563 prop/s 506992 swaps 525360 ups 107023 rb 467898/42124/20825(4164,15273) tryRem/prop 5.42 deep 4231/1388/1388 runs 320 err 0 events 1 regfail 0 sched 1 0.0s
+STAT t 15.5 slice 5 prop 8036225 prop/s 499504 swaps 653523 ups 128965 rb 580149/52487/26056(5034,19250) tryRem/prop 5.44 deep 5328/1772/1772 runs 320 err 0 events 1 regfail 0 sched 1 0.0s
+EVENT scored_0785 106 -> 105 t 18.7 chain 103 prop 29624 run 1
+EVENT scored_0940 127 -> 126 t 18.7 chain 227 prop 23561 run 1
+RESTART scored_0785 from 105
+RESTART scored_0940 from 126
+STAT t 18.7 slice 6 prop 9633154 prop/s 512133 swaps 784474 ups 149651 rb 695465/62930/31275(5822,23320) tryRem/prop 5.46 deep 6364/2133/2133 runs 320 err 0 events 3 regfail 0 sched 3 0.0s
+EVENT scored_0467 94 -> 92 t 21.8 chain 27 prop 56307 run 1
+RESTART scored_0467 from 92
+STAT t 21.8 slice 7 prop 11201711 prop/s 503232 swaps 913339 ups 169082 rb 808785/73268/36471(6600,27354) tryRem/prop 5.47 deep 7451/2517/2517 runs 320 err 0 events 4 regfail 0 sched 4 0.0s
+STAT t 24.9 slice 8 prop 12792179 prop/s 512311 swaps 1041814 ups 187880 rb 923750/83649/41711(7352,31451) tryRem/prop 5.47 deep 8535/2908/2908 runs 320 err 0 events 4 regfail 0 sched 4 0.0s
+EVENT scored_0895 122 -> 121 t 28.0 chain 34 prop 30902 run 1
+RESTART scored_0895 from 121
+STAT t 28.0 slice 9 prop 14391815 prop/s 511735 swaps 1168930 ups 205522 rb 1039338/94159/47015(8156,35542) tryRem/prop 5.47 deep 9647/3317/3317 runs 320 err 0 events 5 regfail 0 sched 5 0.0s
+EVENT scored_0831 91 -> 90 t 31.1 chain 92 prop 81020 run 1
+RESTART scored_0831 from 90
+STAT t 31.1 slice 10 prop 16014471 prop/s 523836 swaps 1295743 ups 222303 rb 1156553/104617/52252(8945,39575) tryRem/prop 5.46 deep 10754/3732/3732 runs 320 err 0 events 6 regfail 0 sched 6 0.0s
+STAT t 34.2 slice 11 prop 17631785 prop/s 520121 swaps 1423310 ups 238338 rb 1273403/115023/57469(9651,43690) tryRem/prop 5.45 deep 11855/4128/4128 runs 320 err 0 events 6 regfail 0 sched 6 0.0s
+STAT t 37.3 slice 12 prop 19260259 prop/s 527337 swaps 1550852 ups 253474 rb 1391070/125228/62557(10343,47657) tryRem/prop 5.44 deep 12952/4557/4557 runs 320 err 0 events 6 regfail 0 sched 6 0.0s
+EVENT scored_0467 94 -> 91 t 40.4 chain 99 prop 113934 run 1
+RESTART scored_0467 from 91
+STAT t 40.4 slice 13 prop 20926709 prop/s 535328 swaps 1677685 ups 267738 rb 1511675/135786/67691(11051,51674) tryRem/prop 5.43 deep 14063/4966/4966 runs 320 err 0 events 7 regfail 0 sched 7 0.0s
+EVENT scored_0785 106 -> 104 t 43.5 chain 295 prop 65992 run 1
+RESTART scored_0785 from 104
+STAT t 43.5 slice 14 prop 22625198 prop/s 546633 swaps 1805002 ups 281704 rb 1634604/146363/73058(11765,55894) tryRem/prop 5.42 deep 15148/5399/5399 runs 320 err 0 events 8 regfail 0 sched 8 0.0s
+STAT t 46.7 slice 15 prop 24333636 prop/s 545505 swaps 1931585 ups 294960 rb 1758176/156923/78368(12448,60117) tryRem/prop 5.41 deep 16224/5803/5803 runs 320 err 0 events 8 regfail 0 sched 8 0.0s
+EVENT scored_0940 127 -> 125 t 49.8 chain 227 prop 65043 run 1
+RESTART scored_0940 from 125
+STAT t 49.8 slice 16 prop 26042041 prop/s 549202 swaps 2057941 ups 307347 rb 1881875/167609/83803(13199,64393) tryRem/prop 5.39 deep 17313/6211/6211 runs 320 err 0 events 9 regfail 0 sched 9 0.0s
+STAT t 52.9 slice 17 prop 27774987 prop/s 557833 swaps 2183804 ups 319087 rb 2007403/178166/89154(13970,68566) tryRem/prop 5.38 deep 18384/6618/6618 runs 320 err 0 events 9 regfail 0 sched 9 0.0s
+EVENT scored_0749 89 -> 88 t 56.0 chain 29 prop 156152 run 1
+EVENT scored_0385 115 -> 114 t 56.0 chain 98 prop 76049 run 1
+EVENT scored_0940 127 -> 124 t 56.0 chain 227 prop 74264 run 1
+RESTART scored_0385 from 114
+RESTART scored_0749 from 88
+RESTART scored_0940 from 124
+STAT t 56.0 slice 18 prop 29527775 prop/s 560397 swaps 2308542 ups 330293 rb 2134358/188882/94624(14751,72823) tryRem/prop 5.36 deep 19464/7050/7050 runs 320 err 0 events 12 regfail 0 sched 12 0.0s
+STAT t 59.1 slice 19 prop 31259009 prop/s 556968 swaps 2432831 ups 340720 rb 2259862/199461/99903(15524,76900) tryRem/prop 5.35 deep 20590/7479/7479 runs 320 err 0 events 12 regfail 0 sched 12 0.0s
+STAT t 62.3 slice 20 prop 33028062 prop/s 564190 swaps 2559001 ups 350699 rb 2388144/210184/105250(16243,81115) tryRem/prop 5.34 deep 21689/7892/7892 runs 320 err 0 events 12 regfail 0 sched 12 0.0s
+EVENT scored_0831 91 -> 89 t 65.3 chain 188 prop 177355 run 1
+RESTART scored_0831 from 89
+STAT t 65.3 slice 21 prop 34806240 prop/s 575246 swaps 2683762 ups 360212 rb 2517122/220951/110761(17028,85414) tryRem/prop 5.33 deep 22809/8319/8319 runs 320 err 0 events 13 regfail 0 sched 13 0.0s
+EVENT scored_0940 127 -> 123 t 68.4 chain 11 prop 76021 run 1
+RESTART scored_0940 from 123
+STAT t 68.4 slice 22 prop 36605952 prop/s 580206 swaps 2807470 ups 369337 rb 2647752/231756/116183(17829,89613) tryRem/prop 5.31 deep 23904/8741/8741 runs 320 err 0 events 14 regfail 0 sched 14 0.0s
+STAT t 71.6 slice 23 prop 38447859 prop/s 590185 swaps 2933002 ups 378067 rb 2781405/242490/121604(18563,93869) tryRem/prop 5.29 deep 25022/9172/9172 runs 320 err 0 events 14 regfail 0 sched 14 0.0s
+STAT t 74.7 slice 24 prop 40337400 prop/s 611840 swaps 3059208 ups 386270 rb 2918582/253518/127199(19419,98220) tryRem/prop 5.28 deep 26106/9560/9560 runs 320 err 0 events 14 regfail 0 sched 14 0.0s
+EVENT scored_0833 121 -> 120 t 77.8 chain 105 prop 89686 run 1
+EVENT scored_0467 94 -> 90 t 77.8 chain 183 prop 195501 run 1
+EVENT scored_0071 113 -> 112 t 77.8 chain 240 prop 122525 run 1
+RESTART scored_0071 from 112
+RESTART scored_0467 from 90
+RESTART scored_0833 from 120
+STAT t 77.8 slice 25 prop 42225340 prop/s 609008 swaps 3183884 ups 394026 rb 3055692/264351/132720(20287,102451) tryRem/prop 5.26 deep 27233/9982/9982 runs 320 err 0 events 17 regfail 0 sched 17 0.1s
+EVENT scored_0833 121 -> 119 t 80.9 chain 105 prop 93373 run 1
+RESTART scored_0833 from 119
+STAT t 80.9 slice 26 prop 44139485 prop/s 614848 swaps 3306494 ups 401367 rb 3194657/275181/138128(21119,106565) tryRem/prop 5.24 deep 28411/10444/10444 runs 320 err 0 events 18 regfail 0 sched 18 0.1s
+EVENT scored_0785 106 -> 103 t 84.0 chain 19 prop 129937 run 1
+RESTART scored_0785 from 103
+STAT t 84.0 slice 27 prop 46087371 prop/s 624766 swaps 3429989 ups 408483 rb 3336173/286127/143610(21977,110738) tryRem/prop 5.22 deep 29531/10895/10895 runs 320 err 0 events 19 regfail 0 sched 19 0.1s
+EVENT scored_0940 127 -> 122 t 87.1 chain 11 prop 100606 run 1
+EVENT scored_0686 92 -> 91 t 87.1 chain 64 prop 197264 run 1
+EVENT scored_0385 115 -> 113 t 87.1 chain 146 prop 117314 run 1
+RESTART scored_0385 from 113
+RESTART scored_0686 from 91
+RESTART scored_0940 from 122
+STAT t 87.1 slice 28 prop 48033332 prop/s 623783 swaps 3554788 ups 415274 rb 3477589/297182/149108(22832,114975) tryRem/prop 5.21 deep 30633/11301/11301 runs 320 err 0 events 22 regfail 0 sched 22 0.1s
+STAT t 90.2 slice 29 prop 50033576 prop/s 640343 swaps 3678285 ups 421650 rb 3622932/308203/154666(23678,119244) tryRem/prop 5.19 deep 31702/11744/11744 runs 321 err 0 events 22 regfail 0 sched 22 0.1s
+STAT t 93.3 slice 30 prop 52043181 prop/s 651149 swaps 3803164 ups 428073 rb 3769005/319026/160119(24450,123541) tryRem/prop 5.17 deep 32740/12128/12128 runs 323 err 0 events 22 regfail 0 sched 22 0.1s
+STAT t 96.4 slice 31 prop 54011974 prop/s 637501 swaps 3926954 ups 434502 rb 3912043/329838/165399(25151,127728) tryRem/prop 5.16 deep 33809/12520/12520 runs 326 err 0 events 22 regfail 0 sched 22 0.1s
+EVENT scored_0467 94 -> 89 t 99.5 chain 267 prop 288503 run 1
+RESTART scored_0467 from 89
+STAT t 99.5 slice 32 prop 55970266 prop/s 634495 swaps 4050663 ups 441182 rb 4054405/340493/170647(25770,131916) tryRem/prop 5.15 deep 34892/12961/12961 runs 330 err 0 events 23 regfail 0 sched 23 0.1s
+EVENT scored_0385 115 -> 112 t 102.6 chain 110 prop 136858 run 1
+RESTART scored_0385 from 112
+STAT t 102.6 slice 33 prop 57889855 prop/s 616204 swaps 4171845 ups 447985 rb 4193963/351320/175961(26402,136180) tryRem/prop 5.14 deep 36019/13379/13379 runs 335 err 0 events 24 regfail 0 sched 24 0.1s
+EVENT scored_0101 123 -> 122 t 105.7 chain 277 prop 112112 run 1
+RESTART scored_0101 from 122
+STAT t 105.7 slice 34 prop 59814621 prop/s 621900 swaps 4293666 ups 455000 rb 4333907/362185/181270(26866,140629) tryRem/prop 5.13 deep 37099/13775/13775 runs 339 err 0 events 25 regfail 0 sched 25 0.1s
+EVENT scored_0101 123 -> 121 t 108.8 chain 277 prop 116522 run 1
+RESTART scored_0101 from 121
+STAT t 108.8 slice 35 prop 61733920 prop/s 616912 swaps 4414799 ups 462623 rb 4473404/372939/186482(27390,144911) tryRem/prop 5.12 deep 38194/14181/14181 runs 351 err 0 events 26 regfail 0 sched 26 0.1s
+EVENT scored_0833 121 -> 118 t 111.9 chain 213 prop 114445 run 1
+RESTART scored_0833 from 118
+STAT t 111.9 slice 36 prop 63612918 prop/s 607180 swaps 4534700 ups 471141 rb 4610072/383632/191743(28074,149043) tryRem/prop 5.12 deep 39320/14626/14626 runs 359 err 0 events 27 regfail 0 sched 27 0.1s
+STAT t 115.0 slice 37 prop 65471075 prop/s 601002 swaps 4652524 ups 480015 rb 4745063/394429/197033(28632,153338) tryRem/prop 5.11 deep 40425/15063/15063 runs 363 err 0 events 27 regfail 0 sched 27 0.1s
+STAT t 118.1 slice 38 prop 67325325 prop/s 600308 swaps 4770706 ups 489248 rb 4879696/405273/202399(29183,157706) tryRem/prop 5.10 deep 41507/15510/15510 runs 372 err 0 events 27 regfail 0 sched 27 0.1s
+STAT t 121.2 slice 39 prop 69200699 prop/s 608846 swaps 4893229 ups 499386 rb 5015905/416150/207684(29765,162040) tryRem/prop 5.10 deep 42551/15879/15879 runs 380 err 0 events 27 regfail 0 sched 27 0.1s
+STAT t 124.3 slice 40 prop 70992298 prop/s 578579 swaps 5010220 ups 509535 rb 5145997/426796/212993(30333,166348) tryRem/prop 5.09 deep 43657/16312/16312 runs 388 err 0 events 27 regfail 0 sched 27 0.1s
+STAT t 127.4 slice 41 prop 72795985 prop/s 581817 swaps 5129906 ups 519806 rb 5276970/437588/218384(30940,170687) tryRem/prop 5.09 deep 44799/16757/16757 runs 393 err 0 events 27 regfail 0 sched 27 0.1s
+EVENT scored_0895 122 -> 120 t 130.5 chain 58 prop 151308 run 1
+RESTART scored_0895 from 120
+STAT t 130.5 slice 42 prop 74580990 prop/s 575210 swaps 5250258 ups 530454 rb 5406513/448082/223516(31501,174823) tryRem/prop 5.09 deep 45938/17192/17192 runs 400 err 0 events 28 regfail 0 sched 28 0.1s
+EVENT scored_0940 127 -> 121 t 133.6 chain 155 prop 149098 run 1
+RESTART scored_0940 from 121
+STAT t 133.6 slice 43 prop 76360933 prop/s 574522 swaps 5369908 ups 540876 rb 5535796/458586/228734(32044,179090) tryRem/prop 5.08 deep 47040/17600/17600 runs 404 err 0 events 29 regfail 0 sched 29 0.1s
+STAT t 136.7 slice 44 prop 78169987 prop/s 584277 swaps 5489898 ups 551136 rb 5667174/469306/234058(32587,183470) tryRem/prop 5.08 deep 48103/18001/18001 runs 405 err 0 events 29 regfail 0 sched 29 0.1s
+STAT t 139.7 slice 45 prop 80021214 prop/s 601057 swaps 5612531 ups 560957 rb 5801603/480102/239475(33184,187912) tryRem/prop 5.08 deep 49149/18379/18379 runs 407 err 0 events 29 regfail 0 sched 29 0.1s
+EVENT scored_0467 94 -> 88 t 142.9 chain 39 prop 455952 run 2
+RESTART scored_0467 from 88
+STAT t 142.9 slice 46 prop 81877487 prop/s 594576 swaps 5735603 ups 570636 rb 5936387/490814/244783(33794,192244) tryRem/prop 5.07 deep 50200/18745/18745 runs 409 err 0 events 30 regfail 0 sched 30 0.1s
+STAT t 146.0 slice 47 prop 83724851 prop/s 590644 swaps 5857165 ups 579823 rb 6070522/501736/250199(34342,196710) tryRem/prop 5.07 deep 51244/19147/19147 runs 412 err 0 events 30 regfail 0 sched 30 0.1s
+STAT t 149.1 slice 48 prop 85576770 prop/s 596491 swaps 5978484 ups 588481 rb 6205047/512521/255433(34859,201032) tryRem/prop 5.06 deep 52355/19542/19542 runs 415 err 0 events 30 regfail 0 sched 30 0.1s
+EVENT scored_0833 121 -> 117 t 152.2 chain 105 prop 194782 run 1
+EVENT scored_0778 128 -> 127 t 152.2 chain 138 prop 155571 run 1
+RESTART scored_0778 from 127
+RESTART scored_0833 from 117
+STAT t 152.2 slice 49 prop 87449818 prop/s 604314 swaps 6099732 ups 596982 rb 6341240/523127/260591(35376,205252) tryRem/prop 5.06 deep 53451/19963/19963 runs 415 err 0 events 32 regfail 0 sched 32 0.1s
+EVENT scored_0071 113 -> 111 t 155.3 chain 24 prop 274139 run 1
+RESTART scored_0071 from 111
+STAT t 155.3 slice 50 prop 89336641 prop/s 609682 swaps 6220609 ups 604937 rb 6478427/534056/265997(36015,209599) tryRem/prop 5.06 deep 54555/20383/20383 runs 416 err 0 events 33 regfail 0 sched 33 0.1s
+EVENT scored_0071 113 -> 110 t 158.4 chain 24 prop 280409 run 1
+RESTART scored_0071 from 110
+STAT t 158.4 slice 51 prop 91261146 prop/s 619081 swaps 6342679 ups 612697 rb 6618514/544858/271234(36645,213787) tryRem/prop 5.05 deep 55690/20802/20802 runs 419 err 0 events 34 regfail 0 sched 34 0.1s
+STAT t 161.5 slice 52 prop 93188708 prop/s 623547 swaps 6464839 ups 620229 rb 6758782/555741/276636(37238,218205) tryRem/prop 5.04 deep 56780/21193/21193 runs 422 err 0 events 34 regfail 0 sched 34 0.1s
+STAT t 164.6 slice 53 prop 95135682 prop/s 630034 swaps 6587401 ups 627560 rb 6900463/566574/281998(37755,222628) tryRem/prop 5.04 deep 57887/21615/21615 runs 424 err 0 events 34 regfail 0 sched 34 0.1s
+STAT t 167.7 slice 54 prop 97109317 prop/s 635261 swaps 6710831 ups 634903 rb 7044088/577527/287311(38330,226964) tryRem/prop 5.03 deep 58973/22017/22017 runs 427 err 0 events 34 regfail 0 sched 34 0.1s
+EVENT scored_0940 127 -> 120 t 170.8 chain 11 prop 205363 run 1
+RESTART scored_0940 from 120
+STAT t 170.8 slice 55 prop 99075247 prop/s 630069 swaps 6832706 ups 641856 rb 7187211/588515/292756(38936,231358) tryRem/prop 5.03 deep 60071/22462/22462 runs 432 err 0 events 35 regfail 0 sched 35 0.1s
+STAT t 173.9 slice 56 prop 101055088 prop/s 631004 swaps 6957605 ups 648476 rb 7331382/599607/298395(39606,235939) tryRem/prop 5.02 deep 61182/22850/22850 runs 433 err 0 events 35 regfail 0 sched 35 0.1s
+STAT t 177.0 slice 57 prop 103049601 prop/s 644273 swaps 7081182 ups 654911 rb 7476602/610720/303978(40308,240411) tryRem/prop 5.02 deep 62288/23259/23259 runs 434 err 0 events 35 regfail 0 sched 35 0.1s
+EVENT scored_0071 113 -> 109 t 180.1 chain 288 prop 369646 run 2
+RESTART scored_0071 from 109
+STAT t 180.1 slice 58 prop 105058842 prop/s 650107 swaps 7205034 ups 661107 rb 7622943/622034/309795(41126,244983) tryRem/prop 5.01 deep 63431/23686/23686 runs 437 err 0 events 36 regfail 0 sched 36 0.1s
+EVENT scored_0785 106 -> 102 t 183.2 chain 91 prop 306365 run 1
+RESTART scored_0785 from 102
+STAT t 183.2 slice 59 prop 107063561 prop/s 644656 swaps 7329979 ups 667006 rb 7769019/633196/315488(41884,249474) tryRem/prop 5.00 deep 64561/24130/24130 runs 442 err 0 events 37 regfail 0 sched 37 0.1s
+STAT t 186.4 slice 60 prop 109132460 prop/s 664892 swaps 7458115 ups 673022 rb 7919839/644423/321190(42577,254078) tryRem/prop 5.00 deep 65621/24535/24535 runs 446 err 0 events 37 regfail 0 sched 37 0.1s
+STAT t 189.4 slice 61 prop 111217979 prop/s 673691 swaps 7586654 ups 679096 rb 8071801/655829/327140(43384,258799) tryRem/prop 4.99 deep 66696/24957/24957 runs 452 err 0 events 37 regfail 0 sched 37 0.1s
+STAT t 192.6 slice 62 prop 113277618 prop/s 661529 swaps 7713285 ups 685537 rb 8221914/667184/332923(44235,263294) tryRem/prop 4.99 deep 67795/25394/25394 runs 457 err 0 events 37 regfail 0 sched 37 0.1s
+STAT t 195.7 slice 63 prop 115321813 prop/s 653888 swaps 7837849 ups 691811 rb 8370854/678558/338740(45127,267762) tryRem/prop 4.98 deep 68930/25851/25851 runs 462 err 0 events 37 regfail 0 sched 37 0.1s
+EVENT scored_0940 127 -> 119 t 198.8 chain 11 prop 241428 run 1
+RESTART scored_0940 from 119
+STAT t 198.8 slice 64 prop 117347580 prop/s 653021 swaps 7961837 ups 698238 rb 8518545/690103/344698(46088,272309) tryRem/prop 4.97 deep 70053/26301/26301 runs 469 err 0 events 38 regfail 0 sched 38 0.1s
+STAT t 201.9 slice 65 prop 119394690 prop/s 659321 swaps 8086500 ups 705110 rb 8667750/702012/350986(47260,277033) tryRem/prop 4.97 deep 71138/26693/26693 runs 479 err 0 events 38 regfail 0 sched 38 0.1s
+EVENT scored_0686 92 -> 90 t 205.0 chain 28 prop 521211 run 2
+RESTART scored_0686 from 90
+STAT t 205.0 slice 66 prop 121436221 prop/s 659013 swaps 8210640 ups 712465 rb 8816555/713763/357409(48557,281725) tryRem/prop 4.96 deep 72264/27127/27127 runs 484 err 0 events 39 regfail 0 sched 39 0.1s
+STAT t 208.1 slice 67 prop 123476782 prop/s 652818 swaps 8336511 ups 719995 rb 8965228/725505/363739(49905,286258) tryRem/prop 4.96 deep 73400/27576/27576 runs 490 err 0 events 39 regfail 0 sched 39 0.1s
+STAT t 211.2 slice 68 prop 125511061 prop/s 655427 swaps 8459990 ups 728070 rb 9113442/737162/370041(51180,290843) tryRem/prop 4.95 deep 74549/28018/28018 runs 502 err 0 events 39 regfail 0 sched 39 0.1s
+STAT t 214.3 slice 69 prop 127490505 prop/s 637815 swaps 8583577 ups 737111 rb 9257570/748690/376262(52488,295348) tryRem/prop 4.95 deep 75678/28426/28426 runs 510 err 0 events 39 regfail 0 sched 39 0.1s
+STAT t 217.4 slice 70 prop 129437397 prop/s 628594 swaps 8707667 ups 746429 rb 9399321/760276/382419(53664,299923) tryRem/prop 4.95 deep 76772/28832/28832 runs 518 err 0 events 39 regfail 0 sched 39 0.1s
+STAT t 220.5 slice 71 prop 131395021 prop/s 634282 swaps 8833788 ups 756313 rb 9541875/771611/388413(54744,304436) tryRem/prop 4.94 deep 77868/29233/29233 runs 526 err 0 events 39 regfail 0 sched 39 0.1s
+STAT t 223.6 slice 72 prop 133309686 prop/s 617335 swaps 8958926 ups 766061 rb 9681205/782552/394013(55635,308705) tryRem/prop 4.94 deep 78989/29673/29673 runs 532 err 0 events 39 regfail 0 sched 39 0.1s
+STAT t 226.7 slice 73 prop 135228813 prop/s 615655 swaps 9085013 ups 776701 rb 9820880/793565/399750(56542,313101) tryRem/prop 4.94 deep 80071/30107/30107 runs 546 err 0 events 39 regfail 0 sched 39 0.1s
+EVENT scored_0833 121 -> 115 t 229.8 chain 309 prop 311153 run 1
+RESTART scored_0833 from 115
+STAT t 229.8 slice 74 prop 137144398 prop/s 614380 swaps 9209889 ups 787892 rb 9960158/804630/405504(57466,317554) tryRem/prop 4.94 deep 81135/30484/30484 runs 554 err 0 events 40 regfail 0 sched 40 0.1s
+STAT t 233.0 slice 75 prop 139033273 prop/s 606164 swaps 9336216 ups 799210 rb 10097605/815641/411163(58313,321964) tryRem/prop 4.94 deep 82175/30886/30886 runs 561 err 0 events 40 regfail 0 sched 40 0.1s
+EVENT scored_0940 127 -> 117 t 236.0 chain 11 prop 295538 run 1
+RESTART scored_0940 from 117
+STAT t 236.0 slice 76 prop 140924386 prop/s 615001 swaps 9462354 ups 810512 rb 10235146/826544/416684(59093,326296) tryRem/prop 4.94 deep 83221/31295/31295 runs 568 err 0 events 41 regfail 0 sched 41 0.1s
+EVENT scored_0895 122 -> 119 t 239.2 chain 178 prop 266392 run 1
+RESTART scored_0895 from 119
+STAT t 239.2 slice 77 prop 142776886 prop/s 592156 swaps 9587210 ups 822031 rb 10369850/837387/422243(59888,330668) tryRem/prop 4.94 deep 84281/31687/31687 runs 579 err 0 events 42 regfail 0 sched 42 0.1s
+STAT t 240.1 slice 78 prop 143313849 prop/s 581631 swaps 9622875 ups 825273 rb 10408977/840452/423774(60108,331858) tryRem/prop 4.94 deep 84617/31808/31808 runs 579 err 0 events 42 regfail 0 sched 42 0.1s
+FINAL scored_0071 113 -> 109
+FINAL scored_0101 123 -> 121
+FINAL scored_0385 115 -> 112
+FINAL scored_0467 94 -> 88
+FINAL scored_0686 92 -> 90
+FINAL scored_0749 89 -> 88
+FINAL scored_0778 128 -> 127
+FINAL scored_0785 106 -> 102
+FINAL scored_0831 91 -> 89
+FINAL scored_0833 121 -> 115
+FINAL scored_0895 122 -> 119
+FINAL scored_0940 127 -> 117

@@ -1,0 +1,36 @@
+GPU Tesla T4 cc 7.5 SMs 40 mem 15.5/15.6 GB module /kaggle/working/build/gw_b0_sm_75.cubin regs 128 lmem 704 smem 16256 warpmem 4064 chain 35504 B blocks/SM 4 resident chains 640
+chains 640 on 12 puzzles, pair-table pool 1.78 GB, chain array 22.7 MB
+STAT t 2.1 slice 1 prop 1176768 prop/s 556690 swaps 78280 ups 21947 rb 85092/7258/3489(1179,2042) tryRem/prop 4.78 deep 789/268/268 runs 640 err 0 events 0 regfail 0 sched 0 0.0s
+STAT t 4.3 slice 2 prop 2195951 prop/s 474817 swaps 156695 ups 40506 rb 158726/13684/6666(1930,4260) tryRem/prop 4.97 deep 1439/476/476 runs 640 err 0 events 0 regfail 0 sched 0 0.0s
+STAT t 6.4 slice 3 prop 3186139 prop/s 463559 swaps 236689 ups 58716 rb 230363/19969/9789(2621,6508) tryRem/prop 5.08 deep 2059/660/660 runs 640 err 0 events 0 regfail 0 sched 0 0.0s
+STAT t 8.5 slice 4 prop 4157087 prop/s 458087 swaps 315790 ups 76616 rb 300608/26364/12947(3284,8809) tryRem/prop 5.15 deep 2694/854/854 runs 640 err 0 events 0 regfail 0 sched 0 0.0s
+STAT t 10.6 slice 5 prop 5101382 prop/s 444359 swaps 393086 ups 94063 rb 368875/32641/16113(3933,11108) tryRem/prop 5.20 deep 3311/1072/1072 runs 640 err 0 events 0 regfail 0 sched 0 0.0s
+STAT t 12.8 slice 6 prop 6026124 prop/s 432255 swaps 469434 ups 110813 rb 435782/38825/19296(4535,13487) tryRem/prop 5.24 deep 3930/1274/1274 runs 640 err 0 events 0 regfail 0 sched 0 0.0s
+STAT t 14.9 slice 7 prop 6932699 prop/s 421546 swaps 545517 ups 127481 rb 501327/45029/22448(5089,15889) tryRem/prop 5.29 deep 4568/1470/1470 runs 640 err 0 events 0 regfail 0 sched 0 0.0s
+EVENT scored_0467 94 -> 93 t 17.1 chain 27 prop 19097 run 1
+RESTART scored_0467 from 93
+STAT t 17.1 slice 8 prop 7837321 prop/s 423191 swaps 622249 ups 143942 rb 566702/51198/25573(5666,18230) tryRem/prop 5.32 deep 5158/1677/1677 runs 640 err 0 events 1 regfail 0 sched 1 0.0s
+STAT t 19.2 slice 9 prop 8726717 prop/s 415136 swaps 696801 ups 159948 rb 630993/57379/28668(6232,20563) tryRem/prop 5.34 deep 5737/1873/1873 runs 640 err 0 events 1 regfail 0 sched 1 0.0s
+EVENT scored_0831 91 -> 90 t 21.3 chain 620 prop 21821 run 1
+RESTART scored_0831 from 90
+STAT t 21.3 slice 10 prop 9607479 prop/s 416137 swaps 771211 ups 175675 rb 694677/63388/31755(6799,22868) tryRem/prop 5.37 deep 6352/2088/2088 runs 640 err 0 events 2 regfail 0 sched 2 0.0s
+STAT t 23.5 slice 11 prop 10481969 prop/s 410352 swaps 845444 ups 191495 rb 757875/69310/34736(7300,25148) tryRem/prop 5.39 deep 6943/2288/2288 runs 640 err 0 events 2 regfail 0 sched 2 0.0s
+STAT t 25.8 slice 12 prop 11339315 prop/s 368933 swaps 919273 ups 206869 rb 819926/75230/37789(7782,27511) tryRem/prop 5.42 deep 7533/2496/2496 runs 640 err 0 events 2 regfail 0 sched 2 0.0s
+STAT t 27.9 slice 13 prop 12181364 prop/s 395389 swaps 991774 ups 222027 rb 880890/81091/40792(8289,29771) tryRem/prop 5.44 deep 8141/2732/2732 runs 640 err 0 events 2 regfail 0 sched 2 0.0s
+EVENT scored_0831 91 -> 89 t 30.1 chain 164 prop 29921 run 1
+EVENT scored_0895 122 -> 121 t 30.1 chain 586 prop 13894 run 1
+RESTART scored_0831 from 89
+RESTART scored_0895 from 121
+STAT t 30.1 slice 14 prop 13019881 prop/s 389188 swaps 1063667 ups 236971 rb 941502/86951/43763(8787,32034) tryRem/prop 5.46 deep 8771/2942/2942 runs 640 err 0 events 4 regfail 0 sched 4 0.0s
+FINAL scored_0071 113 -> 113
+FINAL scored_0101 123 -> 123
+FINAL scored_0385 115 -> 115
+FINAL scored_0467 94 -> 93
+FINAL scored_0686 92 -> 92
+FINAL scored_0749 89 -> 89
+FINAL scored_0778 128 -> 128
+FINAL scored_0785 106 -> 106
+FINAL scored_0831 91 -> 89
+FINAL scored_0833 121 -> 121
+FINAL scored_0895 122 -> 121
+FINAL scored_0940 127 -> 127

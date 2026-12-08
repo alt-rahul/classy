@@ -1,0 +1,35 @@
+GPU Tesla T4 cc 7.5 SMs 40 mem 15.5/15.6 GB module /kaggle/working/build/gw_b0_sm_75.cubin regs 128 lmem 704 smem 16256 warpmem 4064 chain 35504 B blocks/SM 4 resident chains 640
+chains 160 on 12 puzzles, pair-table pool 0.45 GB, chain array 5.7 MB
+STAT t 2.1 slice 1 prop 1020997 prop/s 489616 swaps 77838 ups 18822 rb 73688/6396/3181(832,2147) tryRem/prop 5.14 deep 650/202/202 runs 160 err 0 events 0 regfail 0 sched 0 0.0s
+STAT t 4.2 slice 2 prop 1947695 prop/s 439381 swaps 156419 ups 35593 rb 140580/12826/6429(1436,4576) tryRem/prop 5.32 deep 1300/417/417 runs 160 err 0 events 0 regfail 0 sched 0 0.0s
+STAT t 6.3 slice 3 prop 2865051 prop/s 440517 swaps 235261 ups 52032 rb 206680/19175/9686(1992,7061) tryRem/prop 5.42 deep 1910/633/633 runs 160 err 0 events 0 regfail 0 sched 0 0.0s
+EVENT scored_0467 94 -> 93 t 8.4 chain 159 prop 41256 run 1
+RESTART scored_0467 from 93
+STAT t 8.4 slice 4 prop 3762299 prop/s 428992 swaps 312662 ups 68055 rb 271403/25279/12822(2531,9428) tryRem/prop 5.51 deep 2533/863/863 runs 160 err 0 events 1 regfail 0 sched 1 0.0s
+STAT t 10.4 slice 5 prop 4640476 prop/s 422256 swaps 389572 ups 83560 rb 334744/31414/15962(3018,11840) tryRem/prop 5.58 deep 3151/1104/1104 runs 160 err 0 events 1 regfail 0 sched 1 0.0s
+STAT t 12.6 slice 6 prop 5498921 prop/s 406502 swaps 466034 ups 98654 rb 396612/37405/19048(3517,14205) tryRem/prop 5.64 deep 3803/1326/1326 runs 160 err 0 events 1 regfail 0 sched 1 0.0s
+STAT t 14.6 slice 7 prop 6346368 prop/s 405661 swaps 542473 ups 113555 rb 457722/43402/22180(4037,16561) tryRem/prop 5.69 deep 4437/1582/1582 runs 160 err 0 events 1 regfail 0 sched 1 0.0s
+STAT t 16.8 slice 8 prop 7173967 prop/s 376833 swaps 617260 ups 128053 rb 517371/49224/25223(4486,18900) tryRem/prop 5.73 deep 5119/1837/1837 runs 160 err 0 events 1 regfail 0 sched 1 0.0s
+STAT t 18.9 slice 9 prop 8027715 prop/s 406537 swaps 693141 ups 143203 rb 578867/55085/28237(4927,21241) tryRem/prop 5.76 deep 5695/2069/2069 runs 160 err 0 events 1 regfail 0 sched 1 0.0s
+EVENT scored_0785 106 -> 105 t 21.1 chain 7 prop 49272 run 1
+EVENT scored_0467 94 -> 92 t 21.1 chain 159 prop 94902 run 1
+RESTART scored_0467 from 92
+RESTART scored_0785 from 105
+STAT t 21.1 slice 10 prop 8858192 prop/s 394195 swaps 766700 ups 157629 rb 638716/60792/31221(5403,23487) tryRem/prop 5.79 deep 6339/2331/2331 runs 160 err 0 events 3 regfail 0 sched 3 0.0s
+STAT t 23.2 slice 11 prop 9686403 prop/s 392176 swaps 839321 ups 171957 rb 698384/66537/34292(5872,25805) tryRem/prop 5.80 deep 6977/2615/2615 runs 160 err 0 events 3 regfail 0 sched 3 0.0s
+EVENT scored_0895 122 -> 121 t 25.1 chain 58 prop 40031 run 1
+RESTART scored_0895 from 121
+STAT t 25.1 slice 12 prop 10450242 prop/s 396798 swaps 907056 ups 185333 rb 753442/71830/37162(6319,27996) tryRem/prop 5.82 deep 7553/2847/2847 runs 160 err 0 events 4 regfail 0 sched 4 0.0s
+CHECK 48 chains, 0 bad
+FINAL scored_0071 113 -> 113
+FINAL scored_0101 123 -> 123
+FINAL scored_0385 115 -> 115
+FINAL scored_0467 94 -> 92
+FINAL scored_0686 92 -> 92
+FINAL scored_0749 89 -> 89
+FINAL scored_0778 128 -> 128
+FINAL scored_0785 106 -> 105
+FINAL scored_0831 91 -> 91
+FINAL scored_0833 121 -> 121
+FINAL scored_0895 122 -> 121
+FINAL scored_0940 127 -> 127
