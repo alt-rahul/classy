@@ -952,3 +952,4 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Final 2 still needs a replacement (low-dose was killed). Candidates:
     - the W 0.5 union-lock twin (+0.0013, removes the only rank-1 loss);
     - Fable's silver hold (swap + fix + swap-b) if the RRF arms read <= -0.008.
+- 01:27 UTC Scheduled a 09:20 UTC read-out check (trig_015me8BPgThUJBooZ8UNMLBd). It applies the kill lines to #12-#16, submits fix-dreams-swapb-last if the rules allow, and launches a Fable round for 12-10 to 12-14 with the reads in hand.
