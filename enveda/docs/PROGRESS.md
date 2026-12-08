@@ -987,3 +987,6 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Built: scripts/w17_tpu_train.py (fixed-shape XLA re-run of the author's trainer: padded molecules / nodes / edges, no host syncs, exact fp32 Fourier phase, CPU monitor), scripts/make_w17_tpu.py (tpu-probe, cpu-probe, gine-fullhj-tpu; Tpu1VmV38), tests/test_w17_tpu.py (4 pass).
   - Estimates only: TPU v3-8 about 1-1.5 h per stage-B job of training vs 2.3 h on the T4; CPU kernels impractical (over 150 h).
   - Recipe and probe read-out rules: docs/W17_TPU_DREAMS.md. gine-full and bank scoring held.
+- 03:58 UTC W15 NP-JUDGE: pre-registered rules committed in docs/W15_NP_JUDGE.md BEFORE any bank-np result (C1 swap, C2 swap-dreams, C3 SWAP-LAST + LIB-TAIL, C4 union lock; P4R rule copied from W16 3.1; honest n 95).
+  - bank-np notebook built (scripts/make_bank_np.py): run subset of 222 molecules (mass <= 600 Da, about 2.8-3.0 GPU h); masks extended to ExtLib A (GNPS-full), ExtLib B (MassBank) and the frozen external-reference cache.
+  - Second src_mask reader found and confirmed by main: the e160 FC catalogue (pool_src_mask.npy + annotation src_mask, breadth term). W18's src0 will cover it. GPU push on HOLD until then.
