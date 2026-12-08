@@ -216,6 +216,25 @@ def build_tasks(cfg, s, st, P, busy_k, busy_lid, budget_s, rng=None):
     def secs_of(e):
         return float(E[e].get('secs', 600))
 
+    # 0a. round 13 yield audit (8 Dec, research/round13/yield): 'hot_rand' = random-like puzzles whose program changed
+    # within window_h (s['fresh'], newest first). The public repeats on a puzzle within 6 h of a change ~12% of the time
+    # vs a 2.1% base, but the fresh queue below never sees random-like puzzles (skip_classes 'rand'). ignore_busy: other
+    # kernels may run the same puzzle (independent seeds); all_parity: take both parities; rounds: repeat runs per kernel.
+    hr = cfg.get('hot_rand') or {}
+    if float(hr.get('share', 0)) > 0 and hr.get('engine') in E:
+        now, win, lo = time.time(), float(hr.get('window_h', 24)) * 3600, int(hr.get('min_len', 100))
+        bz = set() if hr.get('ignore_busy') else busy0
+        hq = [k for _t, k in sorted(((t, k) for k, t in s.get('fresh', {}).items()
+                                     if now - t <= win and k in st and k in P and k not in bz and st[k]['len'] >= lo
+                                     and pclass(P[k], fam.get(k)) == 'rand'
+                                     and (hr.get('all_parity') or not parity_out(cfg, k))), reverse=True)]
+        hcap, hsecs = used + cap * float(hr['share']), float(hr.get('secs', secs_of(hr['engine'])))
+        for _r in range(int(hr.get('rounds', 3))):
+            for k in hq:
+                if used >= hcap or len(tasks) >= max_tasks: break
+                tasks.append({'k': k, 'q': 'hot_rand', 'e': hr['engine'], 'secs': hsecs}); used += hsecs
+                taken_k.add(k); busy_k.add(k)
+
     # 0. round 12 think: random-like programs of >= big_rand.min_len get a fixed share of the kernel even though their
     # class is skipped (the public gives them ~1/10 of their score share and they catch up 3x slower;
     # research/round12/think). Long runs: large programs do not descend in 60 s.

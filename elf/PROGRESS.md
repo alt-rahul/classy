@@ -657,3 +657,22 @@ same CPU as a batch CPU session.
 - 8 Dec 02:46 UTC teammate ops: its container stops shortly after each turn, so background loops die; it now runs one
   foreground `fleet.py poll` + one `sync_peer.py` pass at each hourly :45 check-in (launch / harvest / sync hourly).
   Store 125,033 there too; c01-c05 and g11 running, t01 queued for TPU.
+- Round 13 yield audit verdict (Fable, `research/round13/yield/NOTES.md`): KILL for a several-hundred lever; the premise
+  was wrong. Fleet CPU actually spent is 998 CPU-h (kaggle_state total_cpu_s 3.59M; 52 merged, 91 kernel gain), not
+  ~36k (that was the nominal budget to the deadline in round 12 think). Triwalk fleet ran twice: 27/28 Nov 434 CPU-h, 61
+  kernel gain (0.14 per CPU-h, but the public later passed 24 of 30 of those rows by 62 more), and 7-8 Dec 449 CPU-h,
+  2 gain (0.0045). Lead over the public ledger: 2. Su-YongAn spent ~29x more CPU and started when the public was
+  thousands higher; their process (20-180 s jobs from the incumbent, changed first, lineages at +1) is the same as
+  ours. Projection, all arms ~0.002-0.005 lasting per CPU-h: today's delivery (~450 CPU-h/day/account, 2 accounts) =
+  90-230 lasting by 28 Jan; both TPU quotas fully delivered (~110k CPU-h) = 220-550. Delivery is the binding constraint:
+  TPU delivered 3.2 of 40 quota hours (sessions queued 6-12 h, two ended cancelAcknowledged at 70 / 120 min), and our
+  account's 5 batch CPU sessions are shared with the user's other projects (log shows 17/5 in use; elf held 2-4).
+  Allocation faults (tens each): fresh queue dead for random-like (skip class), slot 1 takes all pure work, big_rand
+  ~70% of running CPU (0 wins in 22 CPU-h), lineage arms 63% of 7-8 Dec CPU for 1 win, 33 arms too many to rank.
+- Applied (8 Dec ~03:20 UTC) the audit's optional A/B: `kaggle/queues.py` reserved queue `hot_rand` (random-like,
+  length >= 100, program changed within 24 h per s['fresh'], newest first, ignore_busy, all_parity, 3 rounds, 900 s,
+  tw_anneal) and profile `tasks_hot` (hot_rand share 0.7, big_rand share 0, mid_rand 0.15) on elf-c03 / elf-c04;
+  c01 / c02 / c05 stay on `tasks` as control. Dry run: 90 tasks, 54 hot_rand on 28 puzzles (13.5 CPU-h of 19.3).
+  Kill rule (fixed in advance): after >= 150 CPU-h of tw_anneal@hot_rand, kernel gain <= 2 -> KILL; >= 5 -> keep, and
+  switch it on fully for the last 5 days; 3-4 -> one more 24 h. Record time until the public reaches each win.
+  Backups: scratchpad queues.before_hotrand.py, fleet_config.before_hotrand.json.
