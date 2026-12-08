@@ -70,6 +70,11 @@ post-STRAT cell, on `bank_lists_fork.csv` and then NLC + swap), on all 222 molec
   3. **open-mlock**: post-STRAT, k = 10 RRF with rank 1 open, weight 0.5, kept rank 1 on the half of the lists
      with the largest e160 margin (the hj_cell mlock q 0.5), non-library lists only.
 - Information only: per stratum (weak / non-weak, positive-only / both / negative-only, honest 95).
+- **Scorer judged (fixed 12-08 19:05 UTC, after gate A, before any gate-B number):** `enc_e1fc_bern` (the shipped
+  R4 encoder `models/encoder/v1`, already a Kaggle dataset with its training code in `src/casmi/encoder.py`; Bernoulli
+  log-likelihood of the candidate's Morgan bits under the predicted fingerprint, instrument token tta). It is the
+  best gate-A top 1 of the shipped model; chosen on the bank among 4 variants of one model, so a mild selection.
+  `enc_e2id_fpcos` and `enc_e1fc_fpcos` are judged as information only.
 
 ## 2. Plan
 
