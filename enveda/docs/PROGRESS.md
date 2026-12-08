@@ -1019,3 +1019,11 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - The src0 final-1 commit is SEQUENCED after bank-np (a commit runs 45 min: parent RUNNING to COMPLETE was 2,704 s). Running both at once leaves about 0.5 h of quota margin, and quota exhaustion could kill bank-np.
   - Chain logs/src0_push.log (pid 8244): wait for the bank-np fetch, require >= 0.9 GPU h left, rebuild + all-layer check (must print CHECK OK), then push fix-dreams-swapb-last-src0 --wait --fetch. With under 0.9 h it skips to after the 12-12 reset.
   - swap-fix-src0 goes after the reset.
+- 08:22 UTC NP-JUDGE STATUS.
+  - casmi26-0527-bank-np v1 COMPLETE. It used 3.52 GPU h, not the 2.8-3.0 estimated (222 lists; the swap fired 3; NLC changed 37 weak lists, 0 rank 1).
+  - Every waiter (W15's fetcher, main's two chains) was gone, probably killed by worker restarts. Main fetched by hand (make_bank_np.py wait --fetch) and removed the lease.
+  - The after_fetch chain was restarted detached (logs/w15_after_fetch.log). w2-hjbank-np-cpu and w15-glbanknp-cpu-p0/p1 were accepted (CPU sessions are free now) and are RUNNING. The eval follows. Check at 10:15 (send_later).
+- 08:22 UTC GPU QUOTA: 29.30 of 30 h used, 0.70 h left until 12-12 00:00. A commit needs about 0.75 h, so NO new GPU commit before the reset, and the src0 chain did not run.
+  - 12-09 to 12-11 board slots can use only already-committed versions (swap, swap-fix, swap-b, swap-dreams, dreams-swapb-last, fix-dreams-swapb-last, nlc, nlc-swap, ...).
+  - The src0 arms push at 12-12 00:05 (send_later trig scheduled) and get their first board read on 12-12. That is still before the 12-14 finals choice; W18's expected src0 cost is 0.000 to -0.002.
+  - Lesson: detached chains do not survive worker restarts. Re-check waiters at every scheduled check.
