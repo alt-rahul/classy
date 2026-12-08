@@ -1005,3 +1005,17 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - `make_src0.py check NOTEBOOK` (all layers) is OK on both twins and on pushed bank-np v1. Smoke OK for both arms; pytest 698 passed.
   - Expected public effect 0.000 to -0.002. Upstream's only-bonus A/B was 0.451 vs 0.451.
   - bank-np v1 used the fd4fabb snapshot, which still loads the unused delta/growth_pc_src_observed flags.
+- 04:37 UTC W18 DONE (docs/W18_SRC0.md; scripts/make_src0.py + tests; pytest 698 pass).
+  - src0 patches three readers:
+    - the frozen pipeline (SRC_BONUS 0, assert dropped, base / delta / growth src loads and *_pc_src_observed dropped; FROZEN_SHA256 d1e757c2 -> cb9e98a1);
+    - the e160 _fc_catalogue (src = 0, neither file loaded);
+    - fork cell 13 DocPrior (no src_spectral_library / src_natural_product).
+  - `make_src0.py check` decodes every layer: 0 loads or uses in both twins (the parents show 13).
+  - Bit 0 of the mask marks spectral-library depositors, the NIST MS Data Center included (frozen markdown cell 11), so the rule clearly applies.
+  - Expected board cost 0.000 to -0.002 (upstream's bonus-only A/B read 0.451 both ways).
+  - Built + smoke OK: casmi26-0527-fix-dreams-swapb-last-src0 and casmi26-0527-swap-fix-src0.
+- 04:37 UTC DECISIONS.
+  - bank-np is NOT rebuilt. It was built from fd4fabb, which still loads the unused *_src_observed flags: a load without use, in a measurement kernel, not a final, and a rebuild would cost about 3 GPU h we do not have.
+  - The src0 final-1 commit is SEQUENCED after bank-np (a commit runs 45 min: parent RUNNING to COMPLETE was 2,704 s). Running both at once leaves about 0.5 h of quota margin, and quota exhaustion could kill bank-np.
+  - Chain logs/src0_push.log (pid 8244): wait for the bank-np fetch, require >= 0.9 GPU h left, rebuild + all-layer check (must print CHECK OK), then push fix-dreams-swapb-last-src0 --wait --fetch. With under 0.9 h it skips to after the 12-12 reset.
+  - swap-fix-src0 goes after the reset.
