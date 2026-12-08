@@ -13,6 +13,10 @@ below do not change after the results are seen. Results go in section 5 only.
 
 - 12-08 03:55 UTC: rules committed. The GPU push is on HOLD (main) until W18's src0 patch, which covers FROZEN_B64
   and the e160 FC catalogue, is committed and applied. The notebook is built without src0.
+- 12-08 04:14 UTC: W18's make_src0 was committed (fd4fabb). bank-np was rebuilt with it.
+  - `make_src0.py check`: CHECK OK, 0 loads or uses of the column.
+  - The extended masks and the subset filter are present after the patch.
+  - Pushed `casmi26-0527-bank-np` v1 (notebook sha256 c0b4f179...).
 
 ## 1. The instrument
 
