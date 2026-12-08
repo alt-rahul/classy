@@ -950,3 +950,5 @@ Site tpu:
 - 2026-12-08 01:36:17 UTC fleet code changed, re-exec
 - 2026-12-08 01:36:17 UTC fleet loop started (pid 198)
 - 2026-12-08 01:36:21 UTC launched elf-g11 v1 [tasks_gpu/gpu]: 4 tasks on 3 puzzles + 0 lineages, budget 7.83 h, 1 fresh; arms {"tw_anneal@big_rand": 2, "tw_anneal@fresh": 1, "tw_spare@fresh": 1} (57 KB)
+- 2026-12-08 01:41:21 UTC fleet code changed, re-exec
+- 2026-12-08 01:41:21 UTC fleet loop started (pid 198)

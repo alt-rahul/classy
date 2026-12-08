@@ -421,7 +421,14 @@
    "parity": [
     2,
     1
-   ]
+   ],
+   "mid_rand": {
+    "min_len": 100,
+    "max_len": 180,
+    "share": 0.15,
+    "engine": "tw_anneal",
+    "secs": 900
+   }
   },
   "tasks_local": {
    "mode": "tasks",
@@ -561,7 +568,14 @@
    "parity": [
     2,
     1
-   ]
+   ],
+   "mid_rand": {
+    "min_len": 100,
+    "max_len": 180,
+    "share": 0.15,
+    "engine": "tw_anneal",
+    "secs": 900
+   }
   },
   "tasks_tpu": {
    "mode": "tasks",
@@ -708,7 +722,7 @@
     },
     {
      "name": "P",
-     "share": 0.5,
+     "share": 0.4,
      "engines": [
       "tw_live",
       "tw_rex",
@@ -739,7 +753,7 @@
     },
     {
      "name": "D",
-     "share": 0.3,
+     "share": 0.25,
      "engines": [
       "tw_live"
      ],
@@ -747,6 +761,19 @@
       "bigrand"
      ],
      "min_len": 200
+    },
+    {
+     "name": "E",
+     "share": 0.15,
+     "engines": [
+      "tw_live"
+     ],
+     "order": [
+      "bigrand"
+     ],
+     "min_len": 100,
+     "max_len": 180,
+     "q": "mid_rand"
     }
    ],
    "skip_classes": [
@@ -1002,7 +1029,14 @@
     2,
     1
    ],
-   "accelerator": "gpu"
+   "accelerator": "gpu",
+   "mid_rand": {
+    "min_len": 100,
+    "max_len": 180,
+    "share": 0.15,
+    "engine": "tw_anneal",
+    "secs": 900
+   }
   }
  },
  "slot_profiles": {
