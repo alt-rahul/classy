@@ -1257,3 +1257,22 @@ docs/W12_DREAMS.md section 7.
 | gine-f0 | `dist/kaggle/dg_train/casmi26-w12-dg-gine-f0.ipynb` | 80 KB | `797cc47bbfb3b7c2f0e70a80b0f59a7e248b64bd7a6e8eec709523383d5ca3dc` |
 | gine-f1 | `dist/kaggle/dg_train/casmi26-w12-dg-gine-f1.ipynb` | 80 KB | `35d1049c17abf47de59255fc45d88480793c97c0f08090881056c1a8f4d10f5e` |
 | gine-f1-own | `dist/kaggle/dg_train/casmi26-w12-dg-gine-f1-own.ipynb` | 80 KB | `d17820d827fc7be43acfecbb7556714dc84139770bcfdfe3d60a0b3212c5abad` |
+
+## W19 fast-commit board notebooks (2026-12-08)
+
+Built by `python scripts/make_fast.py notebook --arm <arm>` (docs/W19_FAST_COMMIT.md). The metadata carries the git
+hash, so a rebuild changes the file sha256; the code sha256 (all code cells concatenated) is stable. File sha256 =
+the text as last pushed (push time in `dist/kaggle/fast/pushes.jsonl`).
+
+| arm | notebook | cells / gate | size | file sha256 (as pushed) | code sha256 (16) | pushed |
+|---|---|---|---|---|---|---|
+| swap-fix-b-src0 (final 1) | `dist/kaggle/fast/casmi26-0527-swap-fix-b-src0.ipynb` | 44 / 9 | 946 KB | `10cc3440ac81414f2840953564c9774591f67d1c4f548b4083e074653e65da99` | `1c19d8deb31cee44` | GPU v1 10:34 (after the CPU copy w19-fast-cpu-b v1) |
+| swap-fix-nlc-src0 (final 2) | `dist/kaggle/fast/casmi26-0527-swap-fix-nlc-src0.ipynb` | 45 / 9 | 975 KB | `4c7017c260e0be1ea7721c05e1e4ae97a3d3919d1847bba23cc742efc245431f` | `1dbedfc69b11d8db` | GPU v1 11:05 (CPU copy w19-fast-cpu-nlc v1) |
+| swap-fix-src0-fast (reference) | `dist/kaggle/fast/casmi26-0527-swap-fix-src0-fast.ipynb` | 44 / 9 | 946 KB | `0f68fc0e75356dec35555f0d77adfe7d6f1c6303cfc2115d7b45436f69ea51e8` | `1eb1deff3445bd12` | CPU copy w19-fast-cpu-plain v1 only |
+| swap-fix-nlc-glft-src0 (final 2 + GL-ft fold 0) | `dist/kaggle/fast/casmi26-0527-swap-fix-nlc-glft-src0.ipynb` | 48 / 10 | 983 KB | `6687835446cb70bffc60d77c44b121d506ef5b5688e2521c0fc1f514ce665cbd` | `bf2eaa64e7099604` | CPU copy w19-fast-cpu-glft v1 only |
+
+Gate cell `w19-fast-gate` sha256 (16) `d0ea50a2e88e4a55`. GL-ft checkpoint: `glacier_timstof.pt`, 60,520,479 bytes,
+sha256 `72b891f88ffba5bb781ff91522dc63288bea2298d4916fd57879ed410e894d63`, kernel output
+`hukumjailer/casmi26-timstof-glacier-fold0-np` v2 (public; trainer `train_timstof_glacier.py` in the kernel, sha256
+(16) `1bbe6b92662b975e`). Fetched outputs: `dist/kaggle/output/w19-fast-cpu-{b,nlc,plain,glft}_v1/` (submission.csv
+placeholder sha256 (16) `dcbae0ebd972ad2a`, run log with times, output file list).

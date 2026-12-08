@@ -195,7 +195,37 @@ twin's placeholder). Outputs: `dist/kaggle/output/w19-fast-cpu-glft_v1/`.
 
 ## 7. GPU fast commits
 
-GPU_STATUS_PLACEHOLDER
+**State at 13:00 UTC 12-08: both finals QUEUED, never started; no GPU time used (quota 0.70 h left, unchanged).**
+
+| kernel | version | pushed (UTC) | state at 13:00 | lease |
+|---|---|---|---|---|
+| `casmi26-0527-swap-fix-b-src0` (final 1) | 1 | 09:48; deleted (own, QUEUED 46 min with a free slot, AGENT_RULES stuck-queue rule, once) 10:34:13; re-pushed 10:34:56 | QUEUED since 10:34 | `logs/gpu_lease/casmi26-0527-swap-fix-b-src0` |
+| `casmi26-0527-swap-fix-nlc-src0` (final 2) | 1 | 11:05 (in parallel, main's call) | QUEUED since 11:05 | `logs/gpu_lease/casmi26-0527-swap-fix-nlc-src0` |
+
+- Before each push: quota 0.70 h (guard 0.25 h), `gpu_slots` free. No other GPU session of ours ran (gpu_slots
+  0-1/2 busy before the nlc push, quota unchanged all morning), so the wait is Kaggle's T4 queue. The re-push did
+  not help (still QUEUED 2 h 25 min later); per main, no further delete or re-push.
+- Not pushed: the plain reference (`swap-fix-src0-fast`) and the GL-ft twin (needs all three earlier twins COMPLETE
+  first); both stay built for the 12-12 wave.
+- Logs: `logs/w19_gpu_swap-fix-b-src0.log`, `logs/w19_gpu_swap-fix-nlc-src0.log`. At hand-back the local waiters
+  were stopped; the kernels stay queued and keep their leases.
+
+Resume (polls every 300 s; on COMPLETE / ERROR it removes the lease and fetches submission.csv and the log with
+times into `dist/kaggle/output/<slug>_v1/`; exit 2 if the run stays RUNNING more than 15 min, which no public call
+can cancel):
+
+```
+python3 scripts/make_fast.py wait --arm swap-fix-b-src0 --fetch --version-tag v1
+python3 scripts/make_fast.py wait --arm swap-fix-nlc-src0 --fetch --version-tag v1
+python3 scripts/validate_submission.py dist/kaggle/output/casmi26-0527-swap-fix-b-src0_v1
+python3 scripts/validate_submission.py dist/kaggle/output/casmi26-0527-swap-fix-nlc-src0_v1
+python3 scripts/kaggle_quota.py
+```
+
+Expected on COMPLETE (from the CPU copies): about 45-60 s of log, the `[w19] fast commit: Stage 0 ok (pipeline
+source sha256 cb9e98a1d1bbee95, 8 modules, ...)` line, a 400-row placeholder (sha256 `dcbae0eb...`), and a few GPU
+minutes including Kaggle's start-up. If a commit costs more than 8 GPU min, stop the push plan (main's rule).
+`fetch` alone (no wait): `python3 scripts/make_fast.py fetch --arm <arm> --version-tag v1`.
 
 ## 8. Kernels and notebooks (all private, internet off, the fork's Docker image `...424d953a4f327b71cacf`)
 
