@@ -17,3 +17,4 @@ One dated line per event (UTC).
   Kill rule (PASS >= 10x a CPU core-hour per GPU session-hour, KILL < 3x): one T4 is about 0.8-1x a core, one 2-T4 session about 2x -> below 3x. Even making the deep step free (1.46x throughput) stays below 3x. Verdict KILL proposed; elf-g02 not pushed; decision left to the main session.
 - 2026-12-08 01:36 Main session agreed GPU annealer KILL (elf-g02 not run). Added GPU host-CPU slots (config only): profile tasks_gpu (= tasks + accelerator gpu, budget 7.83 h, parity [2,1]), accel slot elf-g11/elf-g12 (weekly 29 h, reserve 0.5 h). T4 sessions report 4 vCPUs (elf-g01 log).
 - 2026-12-08 01:36 Launched elf-g11 v1 (GPU host CPUs): only 4 tasks on 3 puzzles (odd pool held by c01..c05); the runner cycles them with new seeds for 7.83 h.
+- 2026-12-08 01:38 Held elf-g12 by config (gpu accel slots = [elf-g11]) until the c01..c05 harvest (~11:20); then restore slots [elf-g11, elf-g12], max 2.

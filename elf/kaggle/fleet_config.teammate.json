@@ -1028,10 +1028,9 @@
   {
    "prefix": "elf-g",
    "slots": [
-    "elf-g11",
-    "elf-g12"
+    "elf-g11"
    ],
-   "max": 2,
+   "max": 1,
    "accelerator": "gpu",
    "profile": "tasks_gpu",
    "weekly_hours": 29,
