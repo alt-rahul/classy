@@ -73,7 +73,7 @@ DATASETS = ["jnliang/casmi26-scorer-v10-fwdfrag", "jnliang/casmi26-scorer-v11-is
             "jnliang/casmi26-scorer-v7-crossphys", "jnliang/casmi26-scorer-v7-xinst", "jnliang/casmi26-scorer-v9-fwdfrag",
             "ahmedberatozer/casmi26-glacier", "ahmedberatozer/casmi26-iceberg",
             "dmitriigluzdov/casmi26-attributed-v4g-reproduction-assets", "dmitriigluzdov/casmi26-pubchem-popularity-prior",
-            BANK_DATASET]
+            "metric/rdkit-2026-3-3-wheel", BANK_DATASET]
 # jnliang/casmi26-scorers-training-code checkpoint_configs.json (12-08 13:14 UTC), the checkpoints e160 loads
 PINS = {
     "best_validation_v10_fwdfrag.pt": "40ca55569984f443db3ce755ef4120185a815a920b7b7013771056d1d7b4bef1",
@@ -214,10 +214,24 @@ SETUP = r'''
 # saw, frozen evidence, bank_dump.json LIB_MAX), casmi-bank-np-v1 (bank_test.parquet: the queries), the five jnliang
 # scorer datasets, the e160 cell's other step-1 assets. The e160 source below is bank-np's own (decoded from the pushed
 # notebook) with the edits listed in docs/G8_HONEST_BANK.md; it runs steps 1-3 and stops. No truth is read here.
-import hashlib, json, os, shutil, sys, time
+import hashlib, importlib.metadata, json, os, shutil, subprocess, sys, time
 from pathlib import Path
 import pandas as pd
 G8_T0 = time.time()
+# the fork's main process runs on the official-metric RDKit 2026.3.3 (frozen cell 2 installs it from the offline wheel;
+# bank-np's nlc_report.json records rdkit 2026.03.3): the same install here, before the e160 source imports rdkit
+try:
+    _rd = importlib.metadata.version('rdkit')
+except importlib.metadata.PackageNotFoundError:
+    _rd = ''
+if _rd.replace('.03.', '.3.') != '2026.3.3':
+    _tag = f'cp{sys.version_info.major}{sys.version_info.minor}'
+    _whl = sorted(Path('/kaggle/input').rglob(f'rdkit-2026.3.3-{_tag}-*.whl'))
+    assert _whl, f'RDKit 2026.3.3 offline wheel for {_tag} missing'
+    subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--no-index', '--no-deps', '-q', str(_whl[0])],
+                          env={**os.environ, 'PYTHONHASHSEED': '0'})
+from rdkit import rdBase
+assert rdBase.rdkitVersion == '2026.03.3', rdBase.rdkitVersion
 G8_MODE, G8_PART, G8_NPARTS, G8_SMOKE = __MODE_R__, __PART__, __NPARTS__, __SMOKE__
 INP, W = Path('/kaggle/input'), Path('/kaggle/working')
 first = lambda it: sorted(it, key=lambda p: len(str(p)))[0]
@@ -254,7 +268,8 @@ os.environ['KAGGLE_IS_COMPETITION_RERUN'] = '1'
 IS_RERUN = True
 NB_T0 = time.time()
 print('[g8] setup', dict(mode=G8_MODE, part=G8_PART, nparts=G8_NPARTS, smoke=G8_SMOKE, lists=len(G8_TOP25),
-                         test_rows=len(_t), lib_max=len(LIB_MAX), sha=SHA, cpu=os.cpu_count()), flush=True)
+                         test_rows=len(_t), lib_max=len(LIB_MAX), sha=SHA, cpu=os.cpu_count(),
+                         rdkit=rdBase.rdkitVersion), flush=True)
 del _t
 '''
 
@@ -763,30 +778,77 @@ PAIRS = (  # (arm, reference, board key or None)
 )
 
 
+G9_SUBSETS = ROOT / "splits" / "g9_glice_subsets.csv"   # G9 (docs/G9_GLICE_VOTE.md 1.4): MassSpecGym fold per truth
+
+
+def msg_split() -> dict[str, set]:
+    """bank-np molecules by MassSpecGym exposure of the stock ICEBERG / GLACIER weights (G9): train fold vs the rest
+    (val, test, absent)."""
+    import pandas as pd
+    d = pd.read_csv(G9_SUBSETS)
+    d = d[d.bank == "np"]
+    return {"msg_train": set(d.molecule_id[d.msg_fold == "train"].astype(str)),
+            "off_train": set(d.molecule_id[d.msg_fold != "train"].astype(str)),
+            "glice_honest": set(d.molecule_id[d.glice_honest.astype(bool)].astype(str))}
+
+
+SPLITS = ("all", "msg_train", "off_train")
+
+
 def arm_table(n_boot: int = 5000) -> dict:
     """The arm deltas on: bank-np as run (leaky, 222), bank-np on the cv178 molecules (leaky), the honest bank (cv178).
-    The last two are the same molecules and the same upstream lists: the difference is the checkpoints only."""
+    The last two are the same molecules and the same upstream lists: the difference is the checkpoints only. Each pair
+    is read on all molecules and split by G9's MassSpecGym exposure (train fold vs off-train)."""
     import pandas as pd
     out = {}
     cv_ids = set(pd.read_parquet(CV_DIR / "bank_truth.parquet").molecule_id.astype(str))
-    hon95 = set(pd.read_parquet(HONEST95).molecule_id.astype(str))
+    sp = msg_split()
+    import eval_bank_all as eb
     for name, d, tdir in (("bank-np 222 (leaky)", BANKNP, NP_DIR / "run222"),
                           ("bank-np cv178 (leaky)", BANKNP, CV_DIR),
                           ("honest cv178", HONEST_DIR, CV_DIR)):
+        if not d.is_dir():
+            continue
         B, L, fired = stacks(d, tdir)
-        res = {"n": len(B.mids), "mrr": {k: round(sum(__import__('eval_bank_all').rr(B, v[m], m) for m in B.mids)
-                                                  / len(B.mids), 4) for k, v in L.items()},
-               "top1": {k: sum(__import__('eval_bank_all').rr(B, v[m], m) == 1.0 for m in B.mids) for k, v in L.items()},
-               "fired": {k: {kk: vv for kk, vv in v.items()} for k, v in fired.items()}, "pairs": {}}
+        subs = {"all": set(B.mids), "msg_train": set(B.mids) & sp["msg_train"], "off_train": set(B.mids) & sp["off_train"]}
+        res = {"n": {k: len(v) for k, v in subs.items()},
+               "mrr": {k: round(sum(eb.rr(B, v[m], m) for m in B.mids) / len(B.mids), 4) for k, v in L.items()},
+               "top1": {k: sum(eb.rr(B, v[m], m) == 1.0 for m in B.mids) for k, v in L.items()},
+               "fired": fired, "pairs": {}}
         for arm, ref, bk in PAIRS:
             if arm in L and ref in L:
-                row = _compare(B, L[arm], L[ref], B.mids, n_boot)
-                row["board"] = BOARD.get(bk) if bk else None
-                if name == "honest cv178":
-                    row["honest95_x_cv178"] = _compare(B, L[arm], L[ref], [m for m in B.mids if m in hon95], n_boot)
-                res["pairs"][f"{arm} vs {ref}"] = row
+                rows = {k: _compare(B, L[arm], L[ref], subs[k], n_boot) for k in SPLITS}
+                rows["board"] = BOARD.get(bk) if bk else None
+                res["pairs"][f"{arm} vs {ref}"] = rows
         out[name] = res
         assert name == "bank-np 222 (leaky)" or set(B.mids) == cv_ids
+    return out
+
+
+def doses(bank_dir: Path, truth_dir: Path, n_boot: int = 5000) -> list[dict]:
+    """G4's arm-b cap dose (scripts/g4_caps.py caps) on one bank, with every arm run on all the bank's lists (g4_caps
+    restricts the lists to the truth subset first, which on a subset lets lower-margin lists take the cap); read on
+    all molecules and by G9's MassSpecGym split."""
+    import eval_stack_hj as es
+    import eval_w4_bank as ew
+    point_scripts_at(bank_dir, truth_dir)
+    B, L, _ = stacks(bank_dir, truth_dir)
+    sp = msg_split()
+    fork = {m: list(v) for m, v in B.lists.items()}
+    nlc_all = ew.read_lists(bank_dir / "bank_lists_nlc.csv")
+    nlc = {m: nlc_all[m] for m in fork}
+    out = []
+    for chain, base, ref_spec in (("final 1", fork, (("a", 15, False), ("b", 10, True))),
+                                  ("final 2", nlc, (("a", 15, False),))):
+        ref, _, _ = es.swap_lists(B, base, ref_spec)
+        for cap in (10, 12, 15, 20, 25, None):
+            arm, _, st = es.swap_lists(B, base, (("a", 15, False), ("b", cap if cap else 10 ** 6, True)))
+            for split, sub in (("all", set(B.mids)), ("msg_train", set(B.mids) & sp["msg_train"]),
+                               ("off_train", set(B.mids) & sp["off_train"])):
+                row = _compare(B, arm, ref, sub, n_boot)
+                out.append({"chain": chain, "b_cap_per400": cap or "none", "split": split,
+                            "b_cap_scaled": st["b6"]["cap"] if cap else "none",
+                            "b_eligible": st["b6"]["eligible"], "b_fired": st["b6"]["fired"], **row})
     return out
 
 
@@ -799,20 +861,39 @@ def stage_rows(bank_dir: Path, truth_dir: Path) -> list[dict]:
 
 def md_arms(r: dict) -> str:
     names = list(r)
-    out = ["| arm vs reference | board | " + " | ".join(names) + " |", "|---|---|" + "---|" * len(names)]
-    keys = list(r[names[-1]]["pairs"])
-    for k in keys:
-        cells = []
-        for nm in names:
-            x = r[nm]["pairs"].get(k)
-            cells.append("-" if x is None else f"{x['delta']:+.4f} [{x['ci90'][0]:+.4f}, {x['ci90'][1]:+.4f}] "
-                         f"+{x['gained']}/-{x['lost']}")
-        b = r[names[-1]]["pairs"][k].get("board")
-        out.append(f"| {k} | {'-' if b is None else f'{b:+.3f}'} | " + " | ".join(cells) + " |")
-    out += ["", "| stack | " + " | ".join(f"{nm} MRR (top 1)" for nm in names) + " |", "|---|" + "---|" * len(names)]
+    out = ["| arm vs reference | split | board | " + " | ".join(names) + " |", "|---|---|---|" + "---|" * len(names)]
+    for k in r[names[-1]]["pairs"]:
+        for sp in SPLITS:
+            cells = []
+            for nm in names:
+                x = (r[nm]["pairs"].get(k) or {}).get(sp)
+                cells.append("-" if x is None else f"{x['delta']:+.4f} [{x['ci90'][0]:+.4f}, {x['ci90'][1]:+.4f}] "
+                             f"+{x['gained']}/-{x['lost']}")
+            b = r[names[-1]]["pairs"][k].get("board") if sp == "all" else None
+            out.append(f"| {k if sp == 'all' else ''} | {sp} | {'-' if b is None else f'{b:+.3f}'} | "
+                       + " | ".join(cells) + " |")
+    out += ["", "n per split: " + "; ".join(f"{nm}: " + ", ".join(f"{k} {v}" for k, v in r[nm]["n"].items())
+                                            for nm in names), "",
+            "| stack | " + " | ".join(f"{nm} MRR (top 1)" for nm in names) + " |", "|---|" + "---|" * len(names)]
     for k in r[names[-1]]["mrr"]:
         out.append(f"| {k} | " + " | ".join(f"{r[nm]['mrr'].get(k, float('nan')):.4f} ({r[nm]['top1'].get(k, '-')})"
                                            for nm in names) + " |")
+    return "\n".join(out)
+
+
+def md_doses(dd: dict) -> str:
+    names = list(dd)
+    out = ["| chain | arm-b cap per 400 (scaled) | split | " + " | ".join(f"{nm}: fired / eligible, delta [90% CI], rank 1"
+                                                               for nm in names) + " |",
+           "|---|---|---|" + "---|" * len(names)]
+    for i, row in enumerate(dd[names[-1]]):
+        cells = []
+        for nm in names:
+            x = dd[nm][i]
+            cells.append(f"{x['b_fired']} / {x['b_eligible']}, {x['delta']:+.4f} [{x['ci90'][0]:+.4f}, {x['ci90'][1]:+.4f}] "
+                         f"+{x['gained']}/-{x['lost']}")
+        out.append(f"| {row['chain']} | {row['b_cap_per400']} ({row['b_cap_scaled']}) | {row['split']} | "
+                   + " | ".join(cells) + " |")
     return "\n".join(out)
 
 
@@ -849,9 +930,15 @@ def main(argv: list[str] | None = None) -> int:
     elif a.cmd == "assemble":
         assemble(a.nparts)
     elif a.cmd == "replay":
-        r = arm_table(a.boot)
-        print(md_arms(r))
+        r = {"arms": arm_table(a.boot)}
+        print(md_arms(r["arms"]))
+        r["doses"] = {nm: doses(d, CV_DIR, a.boot) for nm, d in (("bank-np cv178 (leaky)", BANKNP),
+                                                                    ("honest cv178", HONEST_DIR)) if d.is_dir()}
+        r["stages"] = {nm: stage_rows(d, CV_DIR) for nm, d in (("bank-np cv178 (leaky)", BANKNP),
+                                                               ("honest cv178", HONEST_DIR)) if d.is_dir()}
+        print(md_doses(r["doses"]))
         if a.json:
+            Path(a.json).parent.mkdir(parents=True, exist_ok=True)
             Path(a.json).write_text(json.dumps(r, indent=1, default=str))
     elif a.cmd == "notebook":
         write_full()
