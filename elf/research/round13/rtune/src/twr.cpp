@@ -130,7 +130,7 @@ struct Engine {
     inline void bump(int x) { chg[x] = ++clk; }
     // ---- rtune diagnostics (counters only; they never touch the rng or the state)
     static const int NX = 34; int diag = 0, ev = 0, curMove = 0; double evT0 = 0;   // curMove: 0 swap/prune, 1 rebuild 1-2 new, 2 deep 3-4 new, 9 init
-    double dTime[NX] = {}; ll dIt[NX] = {}, dProp[NX] = {}, dU[NX] = {}, dSwap[NX] = {}, dUp[NX] = {}, dRb[NX] = {}, dRbAcc[NX] = {}, dDeepAcc[NX] = {}, dDn[NX] = {}, dUpA[NX] = {}; double dTQ[4][NX] = {}; double dSecs = 1, dT0 = 0;
+    double dTime[NX] = {}; ll dIt[NX] = {}, dProp[NX] = {}, dU[NX] = {}, dSwap[NX] = {}, dUp[NX] = {}, dRb[NX] = {}, dRbAcc[NX] = {}, dDeepAcc[NX] = {}, dDn[NX] = {}, dUpA[NX] = {}; double dTQ[4][NX] = {}; int curQ = 0; ll dSU[4][NX] = {}, dRU[4][NX] = {}, dDQ[4][NX] = {}, dPQ[4][NX] = {}; double dSecs = 1, dT0 = 0;
     ll dSwapNet[4] = {}, dRbNet[3][4] = {}, dBest[3] = {}, dBestEx[3] = {}, dBestDrop[3] = {}, dRbG[4] = {}, dS1n = 0, dS1k = 0, dS1s = 0, dCandSum = 0, dCandN = 0, dRelSum = 0, dUSz = 0;
     int preCost = 0; double dLastT = -1;
     inline int xb(int ex) const { int b = ex + 1; return b < 0 ? 0 : b >= NX ? NX - 1 : b; }   // bucket 0 = below best (wall), 1 = at best
@@ -612,7 +612,7 @@ struct Engine {
     }
     vector<u64> curSet() const { vector<u64> r; for (int i = 0; i < nal; i++) if (!isS[al[i]]) r.push_back(av[i]); return r; }
     int mark[MV], mark2[MV], mark3[MV], ep = 0; vector<int> lst, U;
-    double T = 0.25, big = 0, rbFrac = 0; int cap = 2; int critFull = 64; vector<int> tgtS; double rbTgt = 0, rbNt = 0;
+    double T = 0.25, big = 0, rbFrac = 0; int cap = 2; int critFull = 64; vector<int> tgtS; double rbTgt = 0, rbNt = 0, up1p = 1; ll rbMask = 15;   // --rbev N: rebuild attempted every N (power of 2) loop iterations (16 = stock)
     ll dRx[2][5] = {};   // rebuild by x kind (0 non-target, 1 target): calls, S1 builds, hits, accepted, downs (net < 0)
     vector<vector<u64>> plateau; int plateauMax = 0;
     ll accSince = 0;
@@ -763,7 +763,7 @@ struct Engine {
             if (tryRemove(r)) { for (int i = 0; i < nns; i++) { int y = nsX[i]; undo.push_back({y, sup[y]}); pushT(sup[y]); setSup(y, nsT[i]); } pushT(sup[r]); gone[r] = lost[r] = true; nGone++; Rm.push_back(r); }
         }
         int f = Rm.size(); bool found = false; u64 W1 = 0, W2 = 0; int g = 0; Wn.clear();
-        bool up1 = cost() + 1 <= best + cap;
+        bool up1 = cost() + 1 <= best + cap; if (up1 && up1p < 1 && !(rng.u() < up1p)) up1 = false;   // --up1p: the rebuild's +1 allowance only with probability up1p
         if (f >= 2 || (f == 1 && up1 && rng(4) == 0)) {
             // K = values derivable without x
             memcpy(rem_, tx, sizeof(int16_t) * tHigh); memset(tk, 0, tHigh); memset(vis, 0, sizeof vis); int qh = 0, qt = 0;
@@ -874,7 +874,7 @@ struct Engine {
         int net = (int)added.size() - removed;
         if (net > (up1 ? 1 : 0)) { for (size_t i = added.size(); i-- > 0;) if (alive[added[i]] && tryRemove(added[i])) commitRemove(added[i]); zeroed.clear(); return false; }
         stRbAcc++; if (!Wn.empty()) stDeepAcc++; int r2 = pruneZeroed(-1); if (net - r2 < 0) { stRbGain++; }
-        if (diag) { dRbAcc[xb(pc0 - best)]++; if (!Wn.empty()) dDeepAcc[xb(pc0 - best)]++; int d = net - r2 + 2; dRx[xk][3]++; if (d < 2) { dRx[xk][4]++; } if (d < 2) dDn[xb(pc0 - best)]++; else if (d > 2) dUpA[xb(pc0 - best)]++; dRbNet[Wn.empty() ? 0 : 1][d < 0 ? 0 : d > 3 ? 3 : d]++; }
+        if (diag) { dRbAcc[xb(pc0 - best)]++; if (!Wn.empty()) dDeepAcc[xb(pc0 - best)]++; int d = net - r2 + 2; dRx[xk][3]++; if (d < 2) { dRx[xk][4]++; } if (d < 2) { dDn[xb(pc0 - best)]++; dDQ[curQ][xb(pc0 - best)]++; } else if (d > 2) { dUpA[xb(pc0 - best)]++; dRU[curQ][xb(pc0 - best)]++; } dRbNet[Wn.empty() ? 0 : 1][d < 0 ? 0 : d > 3 ? 3 : d]++; }
         preCost = pc0; curMove = Wn.empty() ? 1 : 2; onState(); curMove = 0; return true;
     }
     // shorter sets that no scheduler fitted into the registers ("walls"), smallest cost first, printed at the end as W lines
@@ -903,7 +903,7 @@ struct Engine {
         const double pUp0 = exp(-1.0 / T); feasSet = bestSet; if (chkSet >= 0) chkEvery = nal >= 150 ? chkSet : 0; else if (nal >= 150) chkEvery = 400;
         for (ll it = 0;; it++) {
             if ((it & 63) == 0) { double t = now(); if (t - t0 > secs) break;
-                if (diag) { int b = xb(cost() - best); if (dLastT >= 0) { dTime[b] += t - dLastT; int q = (int)((t - dT0) / dSecs * 4); dTQ[q < 0 ? 0 : q > 3 ? 3 : q][b] += t - dLastT; } dLastT = t; dIt[b]++; dCandSum += pt.cand.size(); dCandN++; }
+                if (diag) { int b = xb(cost() - best); if (dLastT >= 0) { dTime[b] += t - dLastT; int q = (int)((t - dT0) / dSecs * 4); q = q < 0 ? 0 : q > 3 ? 3 : q; curQ = q; dTQ[q][b] += t - dLastT; } dLastT = t; dIt[b]++; dCandSum += pt.cand.size(); dCandN++; }
                 if (pu0 > 0) {   // annealing cycles: up-move probability decays geometrically from pu0 to pu1
                     double f = (t - t0) / secs * cycles; int c = min((int)f, cycles - 1); f = min(1.0, f - c);
                     if (c != cyc) { cyc = c; loadSet(bestSet); }
@@ -912,11 +912,11 @@ struct Engine {
                 } else if (t - tReset > resetEvery) { tReset = t; loadSet(chkEvery ? feasSet : bestSet); } }
             if (pt.cand.empty()) { break; }
             if (pt.used > pt.mask * 0.6) rebuildPairs();
-            if (rbFrac > 0 && (it & 15) == 0 && rbTime < rbFrac * (now() - t0)) { double tb0 = now(); rebuildMove(); rbTime += now() - tb0; if (pt.used > pt.mask * 0.6) rebuildPairs(); }
+            if (rbFrac > 0 && (it & rbMask) == 0 && rbTime < rbFrac * (now() - t0)) { double tb0 = now(); rebuildMove(); rbTime += now() - tb0; if (pt.used > pt.mask * 0.6) rebuildPairs(); }
             u64 w = pt.cand[rng(pt.cand.size())];
             if (big > 0 && rng.u() < big) for (int q = 0; q < 5; q++) { u64 w2 = pt.cand[rng(pt.cand.size())]; if (w2 > w) w = w2; }
             if (w == 1 || look(w) >= 0) continue;
-            stProp++; if (diag) dProp[xb(cost() - best)]++;
+            stProp++; if (diag) { dProp[xb(cost() - best)]++; dPQ[curQ][xb(cost() - best)]++; }
             enumerate(w); if (diag) dRelSum += nrel;
             bool der = false; for (int i = 0; i < nrel; i++) if (rel[i].k < 4) { der = true; break; }
             if (!der || nrel < 2) continue;
@@ -944,11 +944,11 @@ struct Engine {
                 stSwap++; commitRemove(u); accSince++;
                 int r = pruneZeroed(s);
                 if (accSince % critFull == 0) r += pruneAll(s);
-                if (diag) { dSwap[xb(preCost - best)]++; dSwapNet[min(r, 3)]++; if (r) dDn[xb(preCost - best)]++; }
+                if (diag) { dSwap[xb(preCost - best)]++; dSwapNet[min(r, 3)]++; if (r) { dDn[xb(preCost - best)]++; dDQ[curQ][xb(preCost - best)]++; } }
                 if (r) onState();
                 if (chkEvery > 0 && accSince % chkEvery == 0 && cost() <= best + 1) {   // stay where a 48-register schedule exists
                     vector<array<int, 4>> o2; if (schedule(o2, 1, chkIters) || (strongChk > 0 && strongSchedule(o2, strongChk))) feasSet = orderedSet(); else { stBack++; loadSet(feasSet); } }
-            } else { stUp++; if (diag) { dUp[xb(preCost - best)]++; dUpA[xb(preCost - best)]++; } zeroed.clear(); }
+            } else { stUp++; if (diag) { dUp[xb(preCost - best)]++; dUpA[xb(preCost - best)]++; dSU[curQ][xb(preCost - best)]++; } zeroed.clear(); }
         }
     }
     void printDiag(const string& id, double dt) {
@@ -961,6 +961,7 @@ struct Engine {
              << " preEx " << dBestEx[0] << "," << dBestEx[1] << "," << dBestEx[2]
              << " rbx(calls,builds,hits,acc,down) nt " << dRx[0][0] << "," << dRx[0][1] << "," << dRx[0][2] << "," << dRx[0][3] << "," << dRx[0][4]
              << " tg " << dRx[1][0] << "," << dRx[1][1] << "," << dRx[1][2] << "," << dRx[1][3] << "," << dRx[1][4] << " ntgt " << tgtS.size() << " nal " << nal << "\n";
+        for (int q = 0; q < 4; q++) for (int b = 0; b < 8; b++) cerr << "M " << id << " " << q << " " << b - 1 << " " << setprecision(3) << dTQ[q][b] << " " << dPQ[q][b] << " " << dDQ[q][b] << " " << dSU[q][b] << " " << dRU[q][b] << "\n";
         for (int q = 0; q < 4; q++) { cerr << "Q " << id << " " << q; for (int b = 0; b < 18; b++) cerr << " " << setprecision(2) << dTQ[q][b]; cerr << "\n"; }
         cerr << "X " << id << " ex time it prop U swap up rb rbacc deepacc down upall\n";
         for (int b = 0; b < NX; b++) if (dIt[b] || dProp[b] || dRb[b]) cerr << "X " << id << " " << b - 1 << " " << setprecision(2) << dTime[b] << " " << dIt[b] << " " << dProp[b] << " " << dU[b] << " " << dSwap[b] << " " << dUp[b] << " " << dRb[b] << " " << dRbAcc[b] << " " << dDeepAcc[b] << " " << dDn[b] << " " << dUpA[b] << "\n";
@@ -969,13 +970,13 @@ struct Engine {
 
 int main(int argc, char** argv) {
     double tper = 10, T = 0.25, reset = 5; ll strongChk = 100000, strongOs = 1000000; int wallMax = 8; double strongShare = 0.25; u64 seed = 1; int cap = 2, verbose = 0, cycles = 1, trace = 0; double pu0 = 0, pu1 = 1e-5, big = 0, rbFrac = 0, deepP = 0;
-    int diagF = 0, evF = 0, chkF = -1, chkItF = 4000; double pfloorF = 0, rbTgtF = 0, rbNtF = 0;
+    int diagF = 0, evF = 0, chkF = -1, chkItF = 4000; double pfloorF = 0, rbTgtF = 0, rbNtF = 0, up1pF = 1; int rbevF = 16;
     for (int i = 1; i < argc; i++) { string a = argv[i];
         if (a == "--time") tper = atof(argv[++i]); else if (a == "--seed") seed = atoll(argv[++i]); else if (a == "--T") T = atof(argv[++i]);
         else if (a == "--cap") cap = atoi(argv[++i]); else if (a == "--reset") reset = atof(argv[++i]); else if (a == "--verbose") verbose = 1; else if (a == "--cpu") CPU_CLOCK = true;
         else if (a == "--pu0") pu0 = atof(argv[++i]); else if (a == "--pu1") pu1 = atof(argv[++i]); else if (a == "--big") big = atof(argv[++i]); else if (a == "--rb") rbFrac = atof(argv[++i]); else if (a == "--deep") deepP = atof(argv[++i]); else if (a == "--cycles") cycles = atoi(argv[++i]); else if (a == "--trace") trace = atoi(argv[++i]); 
         else if (a == "--strong") strongChk = atoll(argv[++i]); else if (a == "--strongos") strongOs = atoll(argv[++i]); else if (a == "--walls") wallMax = atoi(argv[++i]); else if (a == "--strongshare") strongShare = atof(argv[++i]);
-        else if (a == "--diag") diagF = 1; else if (a == "--ev") evF = 1; else if (a == "--pfloor") pfloorF = atof(argv[++i]); else if (a == "--chk") chkF = atoi(argv[++i]); else if (a == "--chkiters") chkItF = atoi(argv[++i]); else if (a == "--rbtgt") rbTgtF = atof(argv[++i]); else if (a == "--rbnt") rbNtF = atof(argv[++i]);
+        else if (a == "--diag") diagF = 1; else if (a == "--ev") evF = 1; else if (a == "--pfloor") pfloorF = atof(argv[++i]); else if (a == "--chk") chkF = atoi(argv[++i]); else if (a == "--chkiters") chkItF = atoi(argv[++i]); else if (a == "--rbtgt") rbTgtF = atof(argv[++i]); else if (a == "--rbnt") rbNtF = atof(argv[++i]); else if (a == "--up1p") up1pF = atof(argv[++i]); else if (a == "--rbev") rbevF = atoi(argv[++i]);
         else { cerr << "unknown flag " << a << "\n"; return 2; } }
     ios::sync_with_stdio(false);
     Puzzle p; u64 idx = 0;
@@ -989,7 +990,7 @@ int main(int argc, char** argv) {
         if (bad || S.size() + p.start.size() > MV - 8) { cerr << p.id << " skipped\n"; continue; }
         E->T = T; E->big = big; E->rbFrac = rbFrac; E->deepP = deepP; E->cap = cap; E->pu0 = pu0; E->pu1 = pu1; E->cycles = cycles; E->trace = trace; E->best = p.prog.size(); E->bestProg = p.prog; E->bestSet = S;
         E->strongShare = strongShare; E->strongChk = strongChk; E->strongOs = strongOs; E->wallMax = wallMax; E->srng.s = rng.s ^ 0x9E3779B97F4A7C15ULL;
-        E->diag = diagF; E->ev = evF; E->evT0 = t0; E->pfloor = pfloorF; E->chkSet = chkF; E->chkIters = chkItF; E->curMove = 9; E->rbTgt = rbTgtF; E->rbNt = rbNtF;
+        E->diag = diagF; E->ev = evF; E->evT0 = t0; E->pfloor = pfloorF; E->chkSet = chkF; E->chkIters = chkItF; E->curMove = 9; E->rbTgt = rbTgtF; E->rbNt = rbNtF; E->up1p = up1pF; E->rbMask = rbevF - 1;
         E->loadSet(S);
         if (!E->closureOK(-1)) { cerr << p.id << " closure-fail\n"; continue; }
         int c0 = E->cost(); E->pruneAll(-1); E->onState();
