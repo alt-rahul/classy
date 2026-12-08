@@ -135,7 +135,14 @@ layers); `make_src0.py check`: CHECK OK. Tests: the preflight on synthetic check
 weights, other shapes, runner without `--ckpt`, a shadowing glacier package each raise; inert when RUN_PIPELINE), the
 NLC arm plus exactly these three cells, the fast prefix equal to the other arms' plus the preflight.
 
-GLFT_CPU_PLACEHOLDER
+Kaggle CPU check (free, `make_fast.py cpu-push --arm swap-fix-nlc-glft-src0`, copy `w19-fast-cpu-glft` v1, pushed
+10:02 UTC, mounts = the NLC arm's plus `hukumjailer/casmi26-timstof-glacier-fold0-np`): **COMPLETE**, last log line
+56 s. Log: `34.6 s [w19] GL-ft preflight ok: /kaggle/input/notebooks/hukumjailer/casmi26-timstof-glacier-fold0-np/
+timstof_glacier_fold0/glacier_timstof.pt sha256 72b891f88ffba5bb, pkg /kaggle/input/datasets/ahmedberatozer/
+casmi26-glacier (of 2 glacier gl_runner.py), 264 tensors, 185 differ from ckpt/glacier.pt`, then the same Stage 0
+line as the other arms (frozen pin `cb9e98a1`). The package is the one W1's bank job (casmi26-glft-bank, same rule,
+same mount) used. `validate_submission.py`: OK rows 400, 25 guesses x 400, unparsable 0 (byte-identical to the NLC
+twin's placeholder). Outputs: `dist/kaggle/output/w19-fast-cpu-glft_v1/`.
 
 ## 6. Residual risk
 
