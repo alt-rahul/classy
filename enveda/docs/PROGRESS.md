@@ -968,3 +968,18 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
 - 04:10 UTC W16 COMPUTE LEVERS (docs/FABLE_COMPUTE_1208.md). No compute-enabled lever has a good chance of +0.010 alone (best P about 0.12; all together about 0.20): the RRF passes on only about a fifth of a vote's standalone gain, so DreaMS seeds / full-train / more data are worth +0.001 to +0.003. Closed tonight: CPU physics votes (MAGMa / MS2Analyzer lose on pool pos-NP, -0.002 to -0.014) and ICEBERG-PosNeg as a third family (author's log: positive NP 0.763 vs stock 0.762).
   - Recommended: (1) P4R = GLACIER-ft second vote, revived only if NP-JUDGE passes a rule fixed in the doc (it takes the single pre-reset commit); (2) PANEL-FT = short fine-tune of DreaMS-GINE on the 250 np-examples, cross-fitted on CPU kernels; (3) full-train + seed on TPU only if W17's port runs at 1.5 s per step or less; (4) spectrum-pooling variants as a free rider.
   - Constraint: one GPU commit before the reset, so every other new arm commits in a wave at 12-12 00:01; offline verdicts due 12-11 20:00. All levers stop if #15 or #16 reads 0.008 or more below its parent.
+- 04:15 UTC COMPLIANCE FINDING (W15, verified by main): every fork-based arm uses the pc_src_mask column.
+  - Our rules forbid it in finals (AGENT_RULES line 27, ROADMAP item 12: "may encode NIST").
+  - The fork embeds the public 0.465 frozen pipeline: cell 6 holds FROZEN_B64 (sha d1e757c2).
+    - Frozen cell 26 sets SRC_BONUS, SRC_BITS = 0.5, 1 and asserts pc_src_mask.npy exists.
+    - Frozen cell 34 (V17 patch of probe_core2.py) loads it and adds 0.5 x bit 0 to the PubChem channel's pop score.
+    - That enters the pass-1 union, the channel score (+0.075 z) and the rank-1 promotion gate (pop_top >= 5.0).
+  - All 16 submissions so far and every public 0.527 / 0.531 notebook carry it.
+  - Default under the standing rule: finals become src-free ("src0"); the user is asked to confirm.
+  - W18 (Opus) builds src0 twins: scripts/make_src0.py, casmi26-0527-fix-dreams-swapb-last-src0 and casmi26-0527-swap-fix-src0. Build + smoke only, no push.
+  - W15's bank-np will run on the src0 base. An in-kernel diagnostic that would have read pc_src_mask to measure the removal was proposed, blocked by the permission classifier, and dropped: no new reads of the column anywhere.
+  - Pre-reset GPU after bank-np is about 1.1 h, which is reserved for the src0 board commit.
+- 04:15 UTC W16 DONE (docs/FABLE_COMPUTE_1208.md). No compute-enabled lever is likely to reach +0.010 alone (best P 0.12, all together about 0.20).
+  - Closed: CPU physics votes (MAGMa / MS2Analyzer -0.002 to -0.014 on pool pos-NP) and the ICEBERG-PosNeg third family (author's log: NP 0.763 vs 0.762).
+  - Kept: P4R (GLACIER-ft revived only through bank-np, rule >= +0.010 with CI lower > 0), folded into W15.
+  - Skipped under the +0.010 bar: PANEL-FT (expected +0.002) and DG-ENS (+0.001). W17 is reduced to the TPU probe; gine-full is held.
