@@ -510,7 +510,10 @@ def load_rows() -> pd.DataFrame:
 
 def pass1_status(r: dict) -> str:
     """Where a tier truth stands in the fork's pass 1 (n5000 variant of the replay)."""
-    if not r.get("n_truth_rows"):
+    nt = pd.to_numeric(r.get("n_truth_rows"), errors="coerce")
+    if nt is None or not np.isfinite(nt):
+        return "not_run"
+    if nt == 0:
         return "not_in_tier"
     if r.get("truth_in_pool") is True:
         return "pool_structure"
@@ -558,16 +561,18 @@ def analyse() -> dict:
     out["variants"] = var
     # bank-v1 translation of a channel rank into the final list: mean final reciprocal rank of in-tier truths by
     # (library shield, bank channel-rank bucket); a variant's estimated MRR change moves each truth between buckets
-    tier = tier.assign(_sh=tier.lib_max >= 0.9, _fr=pd.to_numeric(tier.final_rank, errors="coerce"))
-    tier = tier.assign(_rr=(1.0 / tier._fr).fillna(0.0), _b=[bucket(x) for x in pd.to_numeric(tier.pc_rank, errors="coerce")])
-    table = tier.groupby(["_sh", "_b"])._rr.mean().to_dict()
+    ft = f[f.win_src == 4]
+    ft = ft.assign(shield=ft.lib_max >= 0.9, rr=(1.0 / pd.to_numeric(ft.final_rank, errors="coerce")).fillna(0.0),
+                   pcb=[bucket(x) for x in pd.to_numeric(ft.pc_rank, errors="coerce")])
+    table = ft.groupby(["shield", "pcb"]).rr.mean().to_dict()
+    tier = tier.assign(shield=tier.lib_max >= 0.9)
     out["rr_by_bucket"] = {f"{'shield' if k[0] else 'open'}|{k[1]}": round(float(v), 3) for k, v in table.items()}
     for v in VARIANTS:
         d = 0.0
         for r in tier.itertuples():
             old_b, new_b = bucket(getattr(r, "n5000_rank")), bucket(getattr(r, f"{v}_rank"))
             if old_b != new_b:
-                d += table.get((r._sh, new_b), 0.0) - table.get((r._sh, old_b), 0.0)
+                d += table.get((r.shield, new_b), 0.0) - table.get((r.shield, old_b), 0.0)
         var[v]["est_dmrr_bank_v1"] = round(d / 400.0, 4)
     tt = df.dropna(subset=["t_raw"])
     n5 = tt["n5000_nset"].astype(float)

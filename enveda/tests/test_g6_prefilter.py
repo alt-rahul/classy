@@ -11,6 +11,7 @@ import g6_prefilter as g  # noqa: E402
 
 def test_pass1_status():
     assert g.pass1_status({"n_truth_rows": 0}) == "not_in_tier"
+    assert g.pass1_status({"n_truth_rows": math.nan}) == "not_run" and g.pass1_status({}) == "not_run"
     assert g.pass1_status({"n_truth_rows": 2, "truth_in_pool": True, "n5000_in": True, "n5000_rank": 1}) == "pool_structure"
     assert g.pass1_status({"n_truth_rows": 1, "n5000_in": False}) == "lost_at_prefilter"
     assert g.pass1_status({"n_truth_rows": 1, "n5000_in": True, "n5000_rank": None}) == "lost_after_prefilter"
