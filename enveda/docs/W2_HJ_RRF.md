@@ -394,6 +394,40 @@ cell's 8.6 h guard; the dreams-glft cell needs about 12 min.
 
 Primary 4 (DreaMS + GLACIER-ft): pending W1's `glbank_gl_ft0` / `glbank_gl_ft` (see 5.1 when they land).
 
+### 5.1 Primary 4 verdict: PENDING (W1's GLACIER-ft bank files not landed, 12-08 01:00 UTC)
+
+W1's `w1-glbank-cpu-p0` push has been refused since 12-07 21:20 UTC ("Maximum batch CPU session count of 5
+reached"; W1's chain retries every 300 s). Once `data/processed/glft/glbank_gl_ft0.parquet` and
+`glbank_gl_ft.parquet` both exist, run (CPU only, local, a few minutes each; no kernel):
+
+    python scripts/eval_bank_hj.py dist/kaggle/output/casmi26-0527-bank-v1_v1 \
+        dist/kaggle/output/w2-hjbank-cpu_v1/hj_bank_scores.parquet --bank v1 \
+        --ext gf0=data/processed/glft/glbank_gl_ft0.parquet --ext gf1=data/processed/glft/glbank_gl_ft.parquet \
+        --ext glst=data/processed/glft/glbank_gl_stock.parquet --out OUT_P4.json --md OUT_P4.md
+    python scripts/eval_stack_hj.py dist/kaggle/output/casmi26-0527-bank-v1_v1 \
+        dist/kaggle/output/w2-hjbank-cpu_v1/hj_bank_scores.parquet --bank v1 \
+        --ext gf0=data/processed/glft/glbank_gl_ft0.parquet --ext gf1=data/processed/glft/glbank_gl_ft.parquet \
+        --ext glst=data/processed/glft/glbank_gl_stock.parquet --out OUT_STACK.json --md OUT_STACK.md
+
+What decides (all fixed before the numbers):
+- Control rule (deciding, 12-07): `notes.decision_ctl["hj_dreams_glft_w05_mlock50"]` = primary 4 minus DreaMS +
+  stock GL (`ctl_dreams_glst_w05_mlock50`), paired: pass = diff >= +0.005, CI lower > 0, npq CI lower >= -0.010.
+  Also report the free variant (`hj_dreams_glft_w05` vs `ctl_dreams_glst_w05`) and the vs-fork rows
+  (`notes.decision`, `notes.decision_harm`).
+- Tiebreak: primary 4 beats DreaMS-only only if it passes the control rule above AND
+  `notes.tiebreak["hj_dreams_glft_w05_mlock50"]["vs"]["hj_dreams_w05_mlock50"]["npq_ok"]` (its npq MRR minus
+  DreaMS-only's >= -0.005). Note: that entry's own `beats_dreams_only` pairs npq_ok with the older gain rule
+  (`passes_rule`) and `beats_dreams_only_harm` with the harm filter; the control rule is the deciding one.
+- Fable's lever-1 harm filter (docs/FABLE_NEXT_1207.md 1): primary 4 minus DreaMS-only (same lock) delta >= -0.002
+  with CI lower >= -0.008, npq >= -0.005 with CI lower >= -0.012, primary 4 minus control >= 0 (point); KILL if
+  the CI upper bound is below 0 or npq <= -0.010.
+- Stack checks on the primary-4 lists (`OUT_STACK.json` `notes.variants_glft`): SWAP-LAST killed if the post pass
+  loses any rank-1 truth in npq or its delta drops below 0; LIB-TAIL killed if the primary-4 tail is below the
+  DreaMS-only tail (5.3) by more than 0.002.
+- If primary 4 passes and wins: push the glft arms of 4.4 / 4.5 / 4.6 (`dreams-glft`, `dreams-glft-swapb-last`,
+  `fix-dreams-glft-swapb-last`, `fix-dreams-glft-swapb-last-lo`), all built and smoke-tested; else the DreaMS-only
+  ones.
+
 ### 5.2 The stack on bank v1: swap then DreaMS (W 0.5, mlock q 0.5)
 
 `python scripts/eval_stack_hj.py dist/kaggle/output/casmi26-0527-bank-v1_v1
