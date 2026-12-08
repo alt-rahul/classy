@@ -1,6 +1,6 @@
 # hub scan on current programs: store ('store') or equal-length lineages of the pool ('pool').
 # usage: t_front.py SRC MAXD TIME CAP4 N SEED [class filter: rand|pure|all] [minL maxL]
-import sys, json, random, time
+import sys, json, random, time, os
 from hlib import *
 sys.path.insert(0,'/home/user/classy/elf/research/round12/regwall'); sys.path.insert(0,'/home/user/classy/elf/src')
 import land, validate
@@ -14,7 +14,7 @@ else:
     seen=set()
     for l in open('/home/user/classy/elf/store/lineage_pool.jsonl'):
         d=json.loads(l); pid=d['k']
-        if len(d['p'])!=st[pid]['len']: continue
+        if len(d['p'])!=st[pid]['len']+int(os.environ.get('EXC','0')): continue
         vs=frozenset(v for v,_,_,_ in order(P[pid],d['p'])); vs0=frozenset(v for v,_,_,_ in order(P[pid],st[pid]['prog']))
         if vs==vs0 or (pid,vs) in seen: continue
         seen.add((pid,vs)); items.append((pid,d['p'],d['lid']))

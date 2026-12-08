@@ -626,3 +626,29 @@ notebooks: 100 listed (100 most recently run + top 40 by score), 35 checked, 24 
 scanned 34 program files (34106 programs) in 46 s; store after 125038 (public gain 2)
 saved
 ledger: 2 public-best updates; our lead over the public: 1 instructions
+2026-12-08T01:10:02Z refresh
+store before 125037; datasets: 168 found by 4 searches, 75 openly licensed Santa 2026 candidates (skipped: 32 license, 8 skip-list, 53 unrelated)
+  viktorbarbarich/santa-2026-best-programs-explained [CC0: Public Domain] best_programs.csv: improves 2 puzzles by 3
+  viktorbarbarich/santa-2026-best-programs-explained v84 [CC0: Public Domain]: 1 program files, 1000 programs; improves 2 puzzles by 3
+  viktorbarbarich/santa-2026-value-graph-lns-programs v117 [CC0: Public Domain]: 2 program files, 2000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v42 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  alexchilton/santa-2026-rudolph-programs v703 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  goodpjw2008/santa-2026-dag-lns-programs v744 [Apache 2.0]: 5 program files, 4002 programs; improves 0 puzzles by 0
+  sefacicek46/santa-2026-hyperwalk-programs-127988 v66 [Apache 2.0]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  ishankarnick/santa-2026-frontier-programs v1127 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  johntaylorai/santa-2026-gpu-io v73 [CC0: Public Domain]: 4 program files, 5104 programs; improves 0 puzzles by 0
+datasets: 8 downloaded, 67 unchanged since last scan, 0 left for the next run
+  notebook eldlabl0/santa-likes-elfs: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook dionysuscamus/santa-125-037-sefa-beam-dict-copy: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook dennis6886/santa-2026-132391-step-public-baseline: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-125-037: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ozertuu/santa-2026-sota-portfolio-lb-125-037: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sefacicek46/santa-2026-beam-dict-open-frontier-lb-125-037: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sefacicek46/santa-2026-hyperwalk-pollard-rho-lb-125-037: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook goodpjw2008/santa-2026-triwalk-live-annealing-lb-125-037: 2 new output files, 2 with programs, 2000 programs; improves 0 puzzles by 0
+  notebook kindasomethin/santa-2026-exact-portfolio-frontier-125039: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook viktorbarbarich/three-free-points-fit-it-into-48-registers: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 35 checked, 12 new output files read, 65 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
+scanned 29 program files (29106 programs) in 43 s; store after 125034 (public gain 3)
+saved
+ledger: 2 public-best updates; our lead over the public: 2 instructions

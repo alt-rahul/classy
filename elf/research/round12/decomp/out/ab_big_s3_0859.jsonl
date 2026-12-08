@@ -1,0 +1,13 @@
+{"w": 0, "sel": "rand", "ws": 130, "tw": 30.0, "nW": 25, "nX": 139, "nF": 79, "cur": 218, "ecpu": 30.0, "blocks": [["V", 139]], "res": "acc 218 -> 218", "scpu": 0.01, "t": 30.0, "len": 218}
+{"w": 1, "sel": "rand", "ws": 100, "tw": 30.0, "nW": 22, "nX": 104, "nF": 114, "cur": 218, "ecpu": 30.02, "blocks": [], "scpu": 0.0, "t": 60.0, "len": 218}
+{"w": 2, "sel": "rand", "ws": 130, "tw": 30.0, "nW": 25, "nX": 133, "nF": 85, "cur": 218, "ecpu": 30.01, "blocks": [], "scpu": 0.0, "t": 90.1, "len": 218}
+{"w": 3, "sel": "rand", "ws": 130, "tw": 30.0, "nW": 27, "nX": 133, "nF": 85, "cur": 218, "ecpu": 30.0, "blocks": [], "scpu": 0.0, "t": 120.1, "len": 218}
+{"w": 4, "sel": "rand", "ws": 100, "tw": 20.0, "nW": 25, "nX": 109, "nF": 109, "cur": 218, "ecpu": 20.02, "blocks": [], "scpu": 0.0, "t": 140.1, "len": 218}
+{"w": 5, "sel": "rand", "ws": 100, "tw": 20.0, "nW": 24, "nX": 111, "nF": 107, "cur": 218, "ecpu": 20.01, "blocks": [], "scpu": 0.0, "t": 160.1, "len": 218}
+{"w": 6, "sel": "rand", "ws": 100, "tw": 30.0, "nW": 23, "nX": 105, "nF": 113, "cur": 218, "ecpu": 30.03, "blocks": [], "scpu": 0.0, "t": 190.1, "len": 218}
+{"w": 7, "sel": "rand", "ws": 130, "tw": 30.0, "nW": 26, "nX": 133, "nF": 85, "cur": 218, "ecpu": 30.0, "blocks": [], "scpu": 0.0, "t": 220.1, "len": 218}
+{"w": 8, "sel": "rand", "ws": 100, "tw": 20.0, "nW": 25, "nX": 102, "nF": 116, "cur": 218, "ecpu": 20.03, "blocks": [], "scpu": 0.0, "t": 240.2, "len": 218}
+{"w": 9, "sel": "rand", "ws": 130, "tw": 20.0, "nW": 27, "nX": 138, "nF": 80, "cur": 218, "ecpu": 20.01, "blocks": [["V", 138]], "res": "same", "scpu": 0.0, "t": 260.2, "len": 218}
+{"w": 10, "sel": "rand", "ws": 130, "tw": 30.0, "nW": 28, "nX": 151, "nF": 67, "cur": 218, "ecpu": 30.01, "blocks": [], "scpu": 0.0, "t": 290.2, "len": 218}
+{"w": 11, "sel": "rand", "ws": 100, "tw": 30.0, "nW": 25, "nX": 106, "nF": 112, "cur": 218, "ecpu": 8.84, "blocks": [], "scpu": 0.0, "t": 299.0, "len": 218}
+{"summary": {"pid": "scored_0859", "tag": "ab_big_s3_0859", "start": 218, "final": 218, "gain": 0, "windows": 12, "drifts": 1, "cpu": 299.0, "args": {"pid": "scored_0859", "inp": "/home/user/classy/elf/research/round12/bigctl/in/scored_0859.txt", "store": false, "budget": 300.0, "seed": 3, "wsize": "100,130", "select": "rand", "tw": "20,30", "drift": 1, "eargs": "--rb 0.3", "tag": "ab_big_s3_0859", "schedreps": 3}}}

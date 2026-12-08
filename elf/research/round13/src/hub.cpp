@@ -111,9 +111,9 @@ static inline int cF1(u64 c){ return (c>>11)&7; } static inline int cP1(u64 c){ 
 static inline int cF2(u64 c){ return (c>>24)&7; } static inline int cP2(u64 c){ int p=(c>>27)&1023; return p==1023?-1:p; }
 static inline u64 fwd(u64 x,int f,int p){ u64 q=p>=0?val[p]:0; switch(f){ case 0: return x+q; case 1: return x-q; case 2: return q-x; case 3: return x*q; case 4: return x/q; case 5: return q/x; case 6: return x+x; default: return x*x; } }
 int main(int argc,char**argv){
-  int maxd=3, K=8, lat=0, sd=2; double tmax=600; long cap4=50; string tag="?";
+  int maxd=3, K=8, lat=0, sd=2; long latcap=400; double tmax=600; long cap4=50; string tag="?";
   for(int i=1;i<argc;i++){ string a=argv[i]; if(a=="--maxd") maxd=atoi(argv[++i]); else if(a=="--K") K=atoi(argv[++i]); else if(a=="--time") tmax=atof(argv[++i]);
-    else if(a=="--cap4") cap4=atol(argv[++i]); else if(a=="--tag") tag=argv[++i]; else if(a=="--lat") lat=atoi(argv[++i]); else if(a=="--sd") sd=atoi(argv[++i]); }
+    else if(a=="--cap4") cap4=atol(argv[++i]); else if(a=="--tag") tag=argv[++i]; else if(a=="--lat") lat=atoi(argv[++i]); else if(a=="--sd") sd=atoi(argv[++i]); else if(a=="--latcap") latcap=atol(argv[++i]); }
   int n,nt; scanf("%llu",&LIM); scanf("%d",&ns); val.resize(ns); for(auto&x: val) scanf("%llu",&x);
   unordered_map<u64,int> idx; for(int i=0;i<ns;i++) idx[val[i]]=i;
   scanf("%d",&n); M=ns+n; if(M>=MAXN-1){ printf("TOOBIG\n"); return 0; }
@@ -127,7 +127,7 @@ int main(int argc,char**argv){
   for(int i=ns;i<M;i++){ BS R; R[i]=1; Xs[i]=Xcount(R); }
   for(int i=ns;i<M;i++) for(int j=i+1;j<M;j++){ BS R; R[i]=1; R[j]=1; int x=Xcount(R); Xp[i][j]=Xp[j][i]=min(x,255); }
   unordered_map<u64,pair<signed char,signed char>> memo; // h -> (explored depth, cost)
-  long long n4=0, n4x=0, skipped4=0;
+  long long n4=0, n4x=0, skipped4=0, nlat=0;
   auto dmemo=[&](u64 h,int D)->int{ D=min(D,maxd); auto it=memo.find(h); if(it!=memo.end()){ if(it->second.second<99) return it->second.second; if(it->second.first>=D) return 99; }
     if(D>=4){ if(n4>=cap4){ skipped4++; D=3; if(it!=memo.end()&&it->second.first>=3) return 99; } else n4++; }
     int d=dcost(h,D,full,nullptr); memo[h]={(signed char)D,(signed char)d}; return d; };
@@ -142,6 +142,7 @@ int main(int argc,char**argv){
     for(u64 cd: codes){ int r=cR(cd); if(cJ(cd)==1) out.push_back(stepStr(val[r],cF1(cd),h,cP1(cd)));
       else { u64 x=fwd(h,cF2(cd),cP2(cd)); out.push_back(stepStr(x,cF2(cd),h,cP2(cd))); out.push_back(stepStr(val[r],cF1(cd),x,cP1(cd))); } }
     int gain=X-base-d; string s; for(auto&o: out) s+=o+";";
+    if(gain<=0 && lat && nlat<latcap && seen.insert(s).second){ nlat++; printf("LAT %s gain %d roots %zu X %d adds %d hub %llu d %d | %s\n",tag.c_str(),gain,codes.size(),X,base+d,h,d,s.c_str()); }
     if(gain>0 && seen.insert(s).second) printf("WIN %s gain %d roots %zu X %d adds %d hub %llu d %d | %s\n",tag.c_str(),gain,codes.size(),X,base+d,h,d,s.c_str());
     bestGain=max(bestGain,gain); return gain; };
   vector<E> ent; vector<vector<int>> poolR(M); vector<array<int,3>> gm; vector<BS> badR(M); long long nS3=0;

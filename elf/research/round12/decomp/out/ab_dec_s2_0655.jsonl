@@ -16,3 +16,10 @@
 {"w": 15, "sel": "rand", "ws": 70, "tw": 20.0, "nW": 13, "nX": 70, "nF": 185, "cur": 255, "ecpu": 20.01, "blocks": [], "scpu": 0.0, "t": 205.3, "len": 255}
 {"w": 16, "sel": "clus", "ws": 70, "tw": 10.0, "nW": 16, "nX": 74, "nF": 181, "cur": 255, "ecpu": 10.02, "blocks": [["V", 74]], "res": "acc 255 -> 255", "scpu": 0.05, "t": 215.4, "len": 255}
 {"w": 17, "sel": "rand", "ws": 40, "tw": 10.0, "nW": 13, "nX": 49, "nF": 206, "cur": 255, "ecpu": 10.02, "blocks": [], "scpu": 0.0, "t": 225.4, "len": 255}
+{"w": 18, "sel": "rand", "ws": 40, "tw": 20.0, "nW": 10, "nX": 42, "nF": 213, "cur": 255, "ecpu": 20.01, "blocks": [], "scpu": 0.0, "t": 245.4, "len": 255}
+{"w": 19, "sel": "rand", "ws": 100, "tw": 10.0, "nW": 21, "nX": 103, "nF": 152, "cur": 255, "ecpu": 10.03, "blocks": [["V", 103]], "res": "same", "scpu": 0.0, "t": 255.5, "len": 255}
+{"w": 20, "sel": "clus", "ws": 100, "tw": 20.0, "nW": 21, "nX": 105, "nF": 150, "cur": 255, "ecpu": 20.01, "blocks": [], "scpu": 0.0, "t": 275.5, "len": 255}
+{"w": 21, "sel": "clus", "ws": 100, "tw": 10.0, "nW": 21, "nX": 113, "nF": 142, "cur": 255, "ecpu": 10.02, "blocks": [["V", 113]], "res": "same", "scpu": 0.0, "t": 285.5, "len": 255}
+{"w": 22, "sel": "clus", "ws": 100, "tw": 10.0, "nW": 19, "nX": 103, "nF": 152, "cur": 255, "ecpu": 10.01, "blocks": [], "scpu": 0.0, "t": 295.5, "len": 255}
+{"w": 23, "sel": "clus", "ws": 40, "tw": 10.0, "nW": 12, "nX": 47, "nF": 208, "cur": 255, "ecpu": 3.52, "blocks": [["V", 47]], "res": "acc 255 -> 255", "scpu": 0.03, "t": 299.1, "len": 255}
+{"summary": {"pid": "scored_0655", "tag": "ab_dec_s2_0655", "start": 255, "final": 255, "gain": 0, "windows": 24, "drifts": 5, "cpu": 299.1, "args": {"pid": "scored_0655", "inp": "/home/user/classy/elf/research/round12/bigctl/in/scored_0655.txt", "store": false, "budget": 300.0, "seed": 2, "wsize": "40,70,100", "select": "rand,clus", "tw": "5,10,20", "drift": 1, "eargs": "--rb 0.3", "tag": "ab_dec_s2_0655", "schedreps": 3}}}

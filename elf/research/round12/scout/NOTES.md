@@ -28,3 +28,26 @@ Status: IN PROGRESS (numbers below are filled in as runs finish).
 | atakanaldemir multiplier frontier (via goodpjw2008 dataset, 7 Dec) | beam over equal-cost graph edits that rewrite several target chains around one paid multiplier ("lanes"), retire all consumers of a scaffold value as a bundle, splice backward slices; own pressure scheduler | Apache 2.0 | yes (`bin/frontier`, plateau driver `src/atkwalk.py`); goodpjw runs it on changed puzzles in his schedule21 |
 | goodpjw2008 dag-lns-programs (7 Dec) | his production loop: triwalk takes most CPU; Atakan frontier (3 profiles), Wang Jakie anneal/incremental, Ross Wade slack annealing on changed puzzles; his paired test: triwalk 19-30, Ross Wade 4, elfopt 0 | Apache 2.0 | Wang Jakie + Ross Wade already in our fleet |
 | masakane, sid0sid, jazivxt, santiagozazo, kalidenaiarys, ranjeet258 (x2), chenshiyo, zhurunda, mohammedhasanabdulla | OpenMP LNS variant, peephole, triwalk runners, atlases, analysis | Apache 2.0 | variants / analysis only |
+
+## Register fitting (step 3): rajakalavala fit.cpp vs our scheduler (regwall land48, mode super, no spares)
+Same inputs, one process each, nice 15. fit.cpp `--lns` (time cap is wall: 150 s = 66-79 CPU-s under load); land48 66 CPU-s.
+Positive controls = the store program's own value set (fits 48 by construction) in a random topological order
+(`src/mkctl.py`, peak 80-88), given as the hint order to both tools.
+
+| input (start peak) | fit.cpp | land48 |
+|---|---|---|
+| 0774 store set, order r1 (88) | FIT at 48 in 66 CPU-s (alloc + validate OK, 258) | 50 x 6 after 66 CPU-s |
+| 0774 store set, order r2 (80) | NO: 52 peak, 32 over-steps after 79 CPU-s | FIT in 1.1 CPU-s |
+| 0450 store set, order r1 (84) | FIT in 9.9 CPU-s (259, valid) | 49 x 1 after 10 CPU-s (stopped at cap) |
+| 0470 store set, order r1 (84) | NO (49 x 12) | NO (49 x 4) - not a valid control: the store needs a repeat (239 distinct values for 240 steps) |
+- Controls: fit.cpp 2 of 3 valid controls, land48 1 of 3 (land48 was one step from fitting the third): comparable, each wins
+  where the other fails. Not a better fitter, but a complementary one.
+
+Near-miss sets (regwall best sets, one value shorter than the store except the 0774 control), 600 s wall each:
+| set | start | fit.cpp `--lns` | fit.cpp `--lns --swp 20 --blk 20 --cone 40` (set swaps change the value set) |
+|---|---|---|---|
+| best_0450_xwalk2 (258, store 259) | 49 x 2 | 49 x 2 (312 CPU-s, 70k windows) | 49 x 2 (320 CPU-s, 392 swap candidates, 146k swap tries) |
+| best_0470_xwalk2 (239, store 240) | 49 x 4 | - | 49 x 4 (323 CPU-s) |
+| best_0774_xwalk2 (258, store 258; control) | 49 x 2 | - | 49 x 2 (292 CPU-s) |
+- No landing: found/ is empty. fit.cpp ends at exactly the levels regwall's xwalk reached (2 / 4 / 2 over-steps), which
+  adds evidence that these sets (and their one-swap neighbours) do not fit 48 registers.

@@ -397,6 +397,12 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   Work split (8 Dec 00:35): `kaggle/queues.py` parity_out() + profile key `parity` [2, rem] keeps non-fresh work
   (conv queues, lineages, big_rand, TPU z / build / bigrand parts) on puzzles whose number % 2 == rem; ours rem 0,
   teammate's rem 1 (fleet_config.teammate.json); fresh puzzles run in both fleets.
+- Round 12 gpu verdict, measured (8 Dec ~01:30 UTC, teammate account, elf-g01 on 2x T4, 17.6 min): KILL. Device check
+  48 chains 0 bad. Throughput per T4: 389-421k proposals/s (deep 0.4), 570k (deep 0), 1.39M (no rebuild), 781-901k on
+  frontier inputs, vs stock triwalk 91-126k per core on the same host. But per proposal the GPU walk finds ~4x less
+  (0.28 vs ~1.0 per M proposals): 20 Nov control 38 / 44 recovered in 240 s per T4 vs ~50 expected for 4 stock
+  core-minutes; frontier front24a/b 600 s per T4: 0 / 0. One T4 ~0.8-1x a CPU core, a 2-T4 session ~2x, < 3x even with
+  a free deep step. 0.29 GPU-h used; elf-g02 not run. Outputs: teammate branch elf/store/kaggle_out/elf-g01_v1/.
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.
