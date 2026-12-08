@@ -687,3 +687,8 @@ same CPU as a batch CPU session.
   starts). No API to cancel them from here; the user can stop them in the Kaggle UI. Teammate session asked to drop the
   parity split (cover all puzzles), to run the hot_rand A/B on its c03 / c04 (c01 / c02 / c05 control, same kill rule),
   and to keep TPU and GPU host slots on full quota. Our side keeps the public refresh, peer sync and submissions.
+- 8 Dec 03:35 UTC teammate applied the handover: parity removed (its fleet covers all 1,000 puzzles); queues.py with
+  hot_rand taken as is; profile tasks_hot on its elf-c03 / c04 from their next relaunch (~11:20), c01 / c02 / c05
+  control; its fresh list merged with ours (last 24 h). Hot list limits the arm: 26 puzzles x 3 rounds = 19.5 CPU-h per
+  hot kernel per 11 h cycle, so the 150 CPU-h kill checkpoint arrives after ~2 days (accepted). t01 queued for TPU, g11
+  on, g12 back at 11:35.
