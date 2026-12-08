@@ -1174,3 +1174,4 @@ Site kaggle:
 | all | all | | 219.7 | 4.0 | 0.02 | | |
 
 - 2026-12-08 16:46:17 UTC dataset versioned Preeth980/elf-compute with store total 124989 (52 files)
+- 2026-12-08 17:45:31 UTC fresh: 5 puzzles changed since last look (scored_0322,scored_0334,scored_0507,scored_0540,scored_0847); fresh queue now 60
