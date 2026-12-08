@@ -1080,3 +1080,7 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - banany338 ICE/GL rank-1 lock (arms a+b, 4-of-4): 0.531.
   - Top public pages are all 0.531.
 - 12-09 plan (trigger updated), in submit order: final 1, final 2, plain src0 reference, GL-ft twin; slot 5 empty. nlc-swap v1 dropped as redundant. Finals go first because tied scores rank by submission time.
+- 18:12 UTC BOARD (public CSV, 7,145 teams): we are rank 736 at 0.531.
+  - Medal lines: gold rank 24 = 0.545; silver rank 357 = 0.531; bronze rank 714 = 0.531. We sit 22 places outside public bronze.
+  - The 0.531 tie is now ranks 186-1086 (901 teams, 680 at 09:26). 185 teams are above 0.531 (144 at 09:26). 0.532 = ranks 142-185, 0.535 = ranks 88-115.
+  - We drift down (699 -> 736 since 09:26) as teams climb above the tie. Only a read of 0.532 or more moves us up.
