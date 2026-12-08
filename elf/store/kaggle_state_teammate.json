@@ -2845,7 +2845,7 @@
    "running_at": 1796730348.106564
   },
   "elf-g11": {
-   "state": "queued",
+   "state": "running",
    "ids": [
     "scored_0030",
     "scored_0054",
@@ -2934,10 +2934,11 @@
    },
    "fresh": [],
    "accelerator": "gpu",
-   "text_kb": 79
+   "text_kb": 79,
+   "running_at": 1796759140.0454032
   },
   "elf-g12": {
-   "state": "queued",
+   "state": "running",
    "ids": [
     "scored_0030",
     "scored_0032",
@@ -3330,7 +3331,8 @@
     "scored_0737"
    ],
    "accelerator": "gpu",
-   "text_kb": 175
+   "text_kb": 175,
+   "running_at": 1796759140.1463501
   }
  },
  "coverage": {},
@@ -4325,7 +4327,7 @@
   "scored_0010": "b11312fcccc6",
   "scored_0011": "2da0175be969",
   "scored_0012": "8ffee82248cc",
-  "scored_0013": "5a6dcd266b47",
+  "scored_0013": "dae38ce98d83",
   "scored_0014": "233c0fbbd432",
   "scored_0015": "9874e8d02b0e",
   "scored_0016": "1ee8f3681f77",
@@ -4544,7 +4546,7 @@
   "scored_0229": "4db40aa19183",
   "scored_0230": "2de5874c0b45",
   "scored_0231": "ca2ed194100a",
-  "scored_0232": "88f4d80a5bab",
+  "scored_0232": "20f36b047b5a",
   "scored_0233": "cb332786971a",
   "scored_0234": "851e5ddb77ea",
   "scored_0235": "5d35ceefcefb",
@@ -4772,7 +4774,7 @@
   "scored_0457": "eef90f3ea0b0",
   "scored_0458": "df6a7f5b45a4",
   "scored_0459": "dc6310bcea1f",
-  "scored_0460": "c5e1cd153925",
+  "scored_0460": "8364f3a88add",
   "scored_0461": "a5d85724ce9f",
   "scored_0462": "6089751b3de0",
   "scored_0463": "5042bfc8a72e",
@@ -5060,7 +5062,7 @@
   "scored_0745": "fd80c19b8924",
   "scored_0746": "810f58549756",
   "scored_0747": "3fe5cff224f6",
-  "scored_0748": "60bb9477b510",
+  "scored_0748": "eb3c4a962afd",
   "scored_0749": "4027732ba2c9",
   "scored_0750": "800c065be2d9",
   "scored_0751": "7a0f06a3d4a8",
@@ -5141,7 +5143,7 @@
   "scored_0826": "d4742fafcb92",
   "scored_0827": "f9db2612c3aa",
   "scored_0828": "41069da2e4e2",
-  "scored_0829": "cf505bb344bd",
+  "scored_0829": "81a7e6524d72",
   "scored_0830": "5e082e3654c9",
   "scored_0831": "bcb2ebe681f7",
   "scored_0832": "0021c6c9d2da",
@@ -5281,7 +5283,7 @@
   "scored_0966": "6b89b3f5fa98",
   "scored_0967": "6a7c8661167a",
   "scored_0968": "fb29cf54cda1",
-  "scored_0969": "2a7a3c349b96",
+  "scored_0969": "04b24c32043f",
   "scored_0970": "facd371b9b80",
   "scored_0971": "37d93dc870e4",
   "scored_0972": "845d551a1887",
@@ -5353,9 +5355,9 @@
   "scored_0412": 1796726737.5635943,
   "scored_0087": 1796729743.4974916,
   "scored_0552": 1796729743.4974916,
-  "scored_0013": 1796755551.5490432,
+  "scored_0013": 1796759140.3611825,
   "scored_0139": 1796755551.5490432,
-  "scored_0232": 1796730348.5862136,
+  "scored_0232": 1796759140.3611825,
   "scored_0248": 1796755551.5490432,
   "scored_0526": 1796730348.5862136,
   "scored_0708": 1796730348.5862136,
@@ -5379,11 +5381,13 @@
   "scored_0140": 1796755551.5490432,
   "scored_0313": 1796755551.5490432,
   "scored_0317": 1796755551.5490432,
-  "scored_0460": 1796755551.5490432,
+  "scored_0460": 1796759140.3611825,
   "scored_0634": 1796755551.5490432,
   "scored_0678": 1796755551.5490432,
   "scored_0739": 1796755551.5490432,
-  "scored_0969": 1796755551.5490432
+  "scored_0969": 1796759140.3611825,
+  "scored_0748": 1796759140.3611825,
+  "scored_0829": 1796759140.3611825
  },
  "accel_quota": {
   "tpu": {
