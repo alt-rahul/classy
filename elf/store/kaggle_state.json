@@ -1013,7 +1013,7 @@
    "done_at": 1796670305.223198
   },
   "elf-t01": {
-   "state": "queued",
+   "state": "running",
    "ids": [
     "scored_0002",
     "scored_0008",
@@ -1558,7 +1558,8 @@
    "fresh": [],
    "accelerator": "tpu",
    "text_kb": 58,
-   "overdue_logged": true
+   "overdue_logged": true,
+   "running_at": 1796728666.0962896
   },
   "elf-probe-tpu": {
    "state": "push_failed",
@@ -4375,7 +4376,7 @@
   "scored_0685": "b352834dec37",
   "scored_0686": "71abe5e3f5ea",
   "scored_0687": "98aefdcc70eb",
-  "scored_0688": "4615ffc4e0a6",
+  "scored_0688": "1aac497e1b74",
   "scored_0689": "4d1467882839",
   "scored_0690": "e264536a862c",
   "scored_0691": "bac6fad396f0",
@@ -4697,7 +4698,7 @@
   "scored_0380": 1796618300.5641575,
   "scored_0632": 1796618300.5641575,
   "scored_0332": 1796621953.5015635,
-  "scored_0688": 1796625606.3921585,
+  "scored_0688": 1796728666.1854742,
   "scored_0700": 1796625606.3921585,
   "scored_0885": 1796694466.7776287,
   "scored_0531": 1796629255.9276326,
