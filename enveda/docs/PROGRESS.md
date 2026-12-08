@@ -1067,3 +1067,16 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
 - 14:15 UTC USER OVERRIDE ("clear the queue for this project"): this project's 41 known kernels checked one by one (status calls on our own slugs only): none RUNNING or QUEUED except the two finals, so nothing of ours held a GPU slot. Both stale queue entries were deleted (DeleteKernel, ours only) and re-pushed fresh: swap-fix-b-src0 v1 at 14:12, swap-fix-nlc-src0 v1 at 14:15, both CHECK OK, leases rewritten, waiters restarted. Final 1 was still QUEUED 2 minutes after a fresh push into an empty project queue, so the blocker is outside this project: another project's GPU sessions on the same Kaggle account, or Kaggle holding GPU starts while quota is low (0.70 h left; the CPU kernels started at once). If it is the quota, both start on their own at the 12-12 00:00 reset.
 - 14:20 UTC USER: "clear the queue so this project gets compute priority" (meaning: stop other projects' GPU sessions on the account). Main retried the read-only account-wide kernel listing; the permission classifier DENIED it again (Unauthorized Access). Not worked around, and not delegated to another session (that would be permission laundering). Surfaced to the user with the options: stop them on Kaggle directly, or add a permission rule for this.
 - 14:30 UTC USER DIRECTIVE: all of this Kaggle account's compute is allocated to this project; other projects using it are to be blocked (now in docs/AGENT_RULES.md). Evidence of foreign use: GPU used has not moved since 08:22 (29.30 -> 29.31 h), so no GPU session of any project runs on this account and the finals' queue is not caused by another project. TPU used went from 1.30 h (09:22) to 2.60 h (14:25) with no TPU kernel of ours, so another project is using this account's TPU. We do not need TPU this week (Fable plan: none), but main cannot stop it (listing refused); reported to the user.
+- 15:20 UTC ALL FOUR SRC-FREE FAST COMMITS COMPLETE (user override on the queue):
+  - At 15:00, final 2 (swap-fix-nlc-src0 v1) had already run: it started at once after the 14:15 re-push, COMPLETE in 301 s.
+  - Final 1 stayed stuck in its own queue entry. Deleted and re-pushed at 15:02: RUNNING within 30 s, COMPLETE.
+  - Then the plain reference (swap-fix-src0-fast) and the GL-ft twin (swap-fix-nlc-glft-src0) were pushed. Both sat QUEUED about 7 min; delete + fresh re-push made each run at once. The GL-ft preflight found the hukumjailer fold0-np checkpoint, sha256 72b891f8.
+  - All four: make_src0 CHECK OK, validate_submission OK (400 rows x 25 placeholder guesses).
+  - GPU cost for all four: 0.05 h (29.30 -> 29.35; 0.65 h left).
+  - Lesson: a stuck QUEUED entry is per kernel, not per account. A fresh delete + re-push starts within a minute; waiting does not.
+- 15:20 UTC public read check (read-only, competition notebooks): nothing to build.
+  - banany338 "0.531 explained + small experiments" (the guard 0.70 version, 09:13): best 0.531.
+  - listenj s2cap8: 0.531.
+  - banany338 ICE/GL rank-1 lock (arms a+b, 4-of-4): 0.531.
+  - Top public pages are all 0.531.
+- 12-09 plan (trigger updated), in submit order: final 1, final 2, plain src0 reference, GL-ft twin; slot 5 empty. nlc-swap v1 dropped as redundant. Finals go first because tied scores rank by submission time.
