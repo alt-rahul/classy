@@ -794,7 +794,7 @@
    "text_kb": 62
   },
   "elf-c01": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0002",
     "scored_0006",
@@ -1279,10 +1279,11 @@
     "scored_0649"
    ],
    "accelerator": null,
-   "text_kb": 212
+   "text_kb": 212,
+   "running_at": 1796773550.6139684
   },
   "elf-c02": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0013",
     "scored_0016",
@@ -1827,10 +1828,11 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 240
+   "text_kb": 240,
+   "running_at": 1796773550.717441
   },
   "elf-c03": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0007",
     "scored_0010",
@@ -2134,10 +2136,11 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 163
+   "text_kb": 163,
+   "running_at": 1796773550.8255098
   },
   "elf-c04": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0008",
     "scored_0010",
@@ -2433,10 +2436,11 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 153
+   "text_kb": 153,
+   "running_at": 1796773550.925954
   },
   "elf-c05": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0001",
     "scored_0004",
@@ -2873,7 +2877,8 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 180
+   "text_kb": 180,
+   "running_at": 1796773551.031311
   },
   "elf-g11": {
    "state": "running",
@@ -3364,7 +3369,8 @@
    ],
    "accelerator": "gpu",
    "text_kb": 175,
-   "running_at": 1796759140.1463501
+   "running_at": 1796759140.1463501,
+   "overdue_logged": true
   }
  },
  "coverage": {},
@@ -4474,7 +4480,7 @@
   "scored_0020": "b2492456e510",
   "scored_0021": "a984281c9754",
   "scored_0022": "fa2dae2011e5",
-  "scored_0023": "b3e0a94605e5",
+  "scored_0023": "340259c9d8db",
   "scored_0024": "08144c9186b8",
   "scored_0025": "76b72861cb73",
   "scored_0026": "d6a335b619f2",
@@ -4748,7 +4754,7 @@
   "scored_0294": "372028cb2d03",
   "scored_0295": "a467c2842c30",
   "scored_0296": "87dec1b6699d",
-  "scored_0297": "b674d213fe71",
+  "scored_0297": "d305ac0d2e15",
   "scored_0298": "98ebde583287",
   "scored_0299": "2598d60f21b2",
   "scored_0300": "48b19a34c398",
@@ -5283,7 +5289,7 @@
   "scored_0829": "81a7e6524d72",
   "scored_0830": "5e082e3654c9",
   "scored_0831": "bcb2ebe681f7",
-  "scored_0832": "1ee338049b7b",
+  "scored_0832": "b06a7f3468f4",
   "scored_0833": "401dae408e77",
   "scored_0834": "79d61fae31d4",
   "scored_0835": "710345d2736b",
@@ -5528,7 +5534,9 @@
   "scored_0689": 1796762750.7630737,
   "scored_0838": 1796766347.8129122,
   "scored_0407": 1796769943.3098617,
-  "scored_0832": 1796769943.3098617
+  "scored_0832": 1796773551.4083514,
+  "scored_0023": 1796773551.4083514,
+  "scored_0297": 1796773551.4083514
  },
  "accel_quota": {
   "tpu": {
