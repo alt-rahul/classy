@@ -72,3 +72,4 @@ frontier program, at equal CPU with generation charged to the lineage arm?
 - Round 2 boundary (8 Dec 00:00, 3.6 CPU-h per arm): F 0 wins in 72 runs; L 2 wins (generator + 1 of 48 lineage runs,
   both 0758 97 -> 96). L runs from +1 lineages: 6 of 36 regained the store length, 0 went below it; from best-length
   lineages: 1 of 13 went below (0758).
+- 8 Dec 01:40 container restart killed the runner during L_0649_3 (177 of 192 steps done); restarted 01:43, the partial step is redone from scratch.

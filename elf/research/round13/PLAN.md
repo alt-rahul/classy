@@ -16,6 +16,12 @@ Evidence and reproduction: `NOTES.md`. CPU used for all tests: ~1.5 CPU-h.
 - What is left is small or is a measurement, and I rank it that way below. On the compute law of round 12 think
   (gain ~ CPU^0.24), gold needs ~4.6x our efficiency or ~166k CPU-h; nothing here changes that law.
 
+- Evidence that arrived while this ran (PROGRESS.md, 8 Dec): decomp KILLED (windows = 0.65x the full walk) and gpu KILLED
+  (a 2x T4 session ~ 2 CPU cores). Both agree with the above: no locality to exploit, no cheap compute multiplier. Decomp
+  also found the large 20 Nov programs share 7-11% of their values with today's store; my small random-like control
+  programs are just as unrelated (Jaccard 0.10-0.15) and still descend at 40 per CPU-h, so the size factor of ~9 in
+  section 2 is not explained by lineage distance alone.
+
 ## 1. Bet 1 (small, positive-controlled, nearly free): exact hub scan on every freshly changed program
 Mechanism. One new value h (derived from the kept pool with <= 4 new values) through which 1 or 2 existing values are
 re-derived (<= 1 intermediate each); win if the values that die outnumber the values added. This is the shape of public
@@ -64,7 +70,8 @@ lineages). Kill the re-entry if random-like wins are < 1/3 of the pure arm's, or
 Implementation sketch. No engine work: `store/lineage_pool.jsonl` already holds 32 + 71 random-like lineages at
 excess 0 / 1; select by `kaggle/queues.pclass == 'rand'` and store length < 180; run `tw_inst` / production triwalk
 with production flags, 180 CPU-s per run, seeds 1-3; count runs ending below the store snapshot.
-For programs >= 200 nothing in my tests supports more than the regcheck A/B already recommended (20 CPU-h per arm):
+For programs >= 200 nothing in my tests supports more than the regcheck A/B already recommended (20 CPU-h per arm),
+and with decomp killed I rank compute there below the under-180 band until that A/B shows a yield:
 the scan found nothing in the 21 large BEFORE states (capped), and the size penalty has no local fix that I can see -
 in these programs a shared value is used by targets spread over the whole program (fan-out 2.6-2.7), so a window that
 may change the shared layer has to contain most targets (decomp: 16 targets for 54-76 values, mostly private).
