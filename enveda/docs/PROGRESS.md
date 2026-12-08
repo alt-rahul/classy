@@ -941,3 +941,14 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Information: fable's lever-1 harm filter would pass (minus DreaMS-only +0.0073 [-0.0011, +0.0157], npq +0.0097 [-0.0074, +0.0270]); vs fork +0.0492, +29 / -6.
   - Stack checks on the primary-4 lists: SWAP-LAST killed (loses one npq rank-1 truth); LIB-TAIL passes (+0.0031 vs +0.0022 DreaMS-only).
   - 12-09: the DreaMS-only SWAP-LAST arms (dreams-swapb-last / fix-dreams-swapb-last); glft arms stay unpushed. All arm notebooks rebuilt and smoke-tested clean. docs/W2_HJ_RRF.md 5.1.
+- 01:35 UTC PRIMARY 4 (GLACIER-ft as the second outside vote) KILLED. This is the W2 bank verdict (docs/W2_HJ_RRF.md 5.1-5.3) on W1's GPU glbank files (379/400 lists; 21 negative-only lists are not covered).
+  - Deciding control rule (pre-registered): +0.0051 [-0.0011, +0.0116]; CI lower < 0, so FAIL. npq +0.0099.
+  - vs DreaMS-only: +0.0073 [-0.0011, +0.0157].
+  - Under the +0.010 bar either way. Thresholds were not changed after seeing the numbers.
+  - The 12-09 plan has no glft arm. The stack stays DreaMS-only:
+    - fix-dreams-swapb-last (RUNNING) if swap-fix (#13) reads >= swap (#12) - 0.002;
+    - otherwise dreams-swapb-last (already #16).
+  - W1 and W2 are finished; no leases, watchers or kernels of theirs remain. All 11 arm notebooks were rebuilt and smoke-test clean; pytest 685 pass.
+  - Final 2 still needs a replacement (low-dose was killed). Candidates:
+    - the W 0.5 union-lock twin (+0.0013, removes the only rank-1 loss);
+    - Fable's silver hold (swap + fix + swap-b) if the RRF arms read <= -0.008.
