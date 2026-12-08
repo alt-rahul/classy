@@ -1,0 +1,15 @@
+[{"stream_name":"stdout","time":0.885187008,"data":"[    0.0 min] shard 141 puzzles, 12176 instructions, budget 39600 s, cpus 4\n"}
+,{"stream_name":"stdout","time":0.885651348,"data":"[    0.0 min] env {'python': '3.13.18', 'cpus': 4, 'cpu': 'AMD EPYC 7B12', 'ortools': 'missing: ModuleNotFoundError(\"No module named \\'ortools\\'\")', 'self': '/kaggle/src/script.py'}\n"}
+,{"stream_name":"stdout","time":0.913881118,"data":"[    0.0 min] hardware {\"nproc\": 4, \"mem_gb\": 31.3, \"affinity\": 4, \"lscpu\": {\"CPU(s)\": \"4\", \"Model name\": \"AMD EPYC 7B12\", \"Thread(s) per core\": \"2\", \"Core(s) per socket\": \"2\", \"Socket(s)\": \"1\", \"NUMA node(s)\": \"1\"}, \"gxx\": \"g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\"}\n"}
+,{"stream_name":"stdout","time":0.915455307,"data":"[    0.0 min] engine triwalk: source triwalk.cpp not found, dropped\n"}
+,{"stream_name":"stdout","time":0.918098857,"data":"[    0.0 min] engine twspare: source twspare.cpp not found, dropped\n"}
+,{"stream_name":"stdout","time":0.918683727,"data":"[    0.0 min] engine triwalk: source triwalk.cpp not found, dropped\n"}
+,{"stream_name":"stdout","time":0.919813497,"data":"[    0.0 min] engine tw_rex: source tw_rex_fast.cpp not found, dropped\n"}
+,{"stream_name":"stderr","time":0.920823817,"data":"no engine could be built\n"}
+,{"stream_name":"stderr","time":3.201222426,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":3.201260977,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":3.484909276,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":3.484941906,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":4.985213763,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":6.18916738,"data":"[NbConvertApp] Writing 717285 bytes to __results__.html\n"}
+]
