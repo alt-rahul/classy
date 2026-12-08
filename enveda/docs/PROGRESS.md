@@ -913,3 +913,9 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
     - #15 = #12 + DreaMS.
     - #16 = #15 + swap-b last + LIB-TAIL.
     - Kill an RRF arm only if it reads 0.008 or more below its parent.
+- 00:46 UTC PUSHED fix-dreams-swapb-last (GPU, 45 cells; log logs/fix_dreams_swapb_last_push.log). It is the final-1 candidate without GLACIER-ft: swap-fix base + DreaMS W 0.5 mlock q 0.5 + swap-b last + LIB-TAIL.
+  - Smoke OK (commit, rerun, LIB-TAIL 5/5, three fail-closed paths).
+  - Pushed now, not after the 09:00 reads, because both GPU slots are free now and were blocked for 4+ h last night.
+  - Submit it on 12-09 only if swap-fix (#13) reads >= swap (#12) - 0.002 (Fable rule 3); else dreams-swapb-last (#16) stays the stack.
+  - GPU quota: about 26 of 30 h used (estimate), reset 12-12.
+  - Primary 4 (GLACIER-ft) is still blocked: W1's CPU kernel is refused by the 5-session CPU cap.
