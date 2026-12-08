@@ -137,8 +137,7 @@ def score_fwd() -> None:
     model = fm.FwdModel.load(FWD, device="cpu")
     df = cf.copy()
     for inst in ("measured", "qtof", "orbitrap"):
-        cfg.fwd_inst = inst
-        sc = fm.score_lists(cf, test, model, cfg, time_budget_s=0, sigmas=(0.005, 0.01), n_jobs=1)
+        sc = fm.score_lists(cf, test, model, cfg.replace(fwd_inst=inst), time_budget_s=0, sigmas=(0.005, 0.01), n_jobs=1)
         df[f"fwd_{inst}_5mda"] = sc[:, 0]
         df[f"fwd_{inst}_10mda"] = sc[:, 1]
     OUT.mkdir(parents=True, exist_ok=True)

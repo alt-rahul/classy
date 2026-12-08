@@ -1,0 +1,429 @@
+{
+ "inlist": {
+  "combo": {
+   "n": 198,
+   "top1": 0.576,
+   "mrr": 0.689,
+   "top3": 0.753,
+   "fork_top1": 0.813,
+   "fork_wrong_n": 37,
+   "fork_wrong_truth_first": 0.27,
+   "fork_wrong_truth_above_leader": null,
+   "fork_right_truth_ge3": 0.224
+  },
+  "control": {
+   "n": 198,
+   "top1": 0.51,
+   "mrr": 0.655,
+   "top3": 0.768,
+   "fork_top1": 0.813,
+   "fork_wrong_n": 37,
+   "fork_wrong_truth_first": 0.297,
+   "fork_wrong_truth_above_leader": null,
+   "fork_right_truth_ge3": 0.292
+  },
+  "enc": {
+   "n": 198,
+   "top1": 0.328,
+   "mrr": 0.491,
+   "top3": 0.551,
+   "fork_top1": 0.813,
+   "fork_wrong_n": 37,
+   "fork_wrong_truth_first": 0.162,
+   "fork_wrong_truth_above_leader": null,
+   "fork_right_truth_ge3": 0.466
+  }
+ },
+ "tail-rrf": {
+  "combo_vs_fork": {
+   "all": {
+    "n": 222,
+    "arm_mrr": 0.85458,
+    "ref_mrr": 0.85423,
+    "delta": 0.00035,
+    "ci90": [
+     -0.00462,
+     0.00542
+    ],
+    "gained": 0,
+    "lost": 0,
+    "lists_changed": 199,
+    "r1_changed": 0,
+    "truth_moved": 15,
+    "improved": 7,
+    "worsened": 8
+   },
+   "honest95": {
+    "n": 95,
+    "arm_mrr": 0.87123,
+    "ref_mrr": 0.86561,
+    "delta": 0.00561,
+    "ci90": [
+     -0.00105,
+     0.01351
+    ],
+    "gained": 0,
+    "lost": 0,
+    "lists_changed": 80,
+    "r1_changed": 0,
+    "truth_moved": 6,
+    "improved": 4,
+    "worsened": 2
+   },
+   "weak": {
+    "n": 98,
+    "arm_mrr": 0.88785,
+    "ref_mrr": 0.88294,
+    "delta": 0.00492,
+    "ci90": [
+     -0.00122,
+     0.01173
+    ],
+    "gained": 0,
+    "lost": 0,
+    "lists_changed": 98,
+    "r1_changed": 0,
+    "truth_moved": 7,
+    "improved": 5,
+    "worsened": 2
+   },
+   "nonweak": {
+    "n": 124,
+    "arm_mrr": 0.82828,
+    "ref_mrr": 0.83153,
+    "delta": -0.00326,
+    "ci90": [
+     -0.01055,
+     0.00384
+    ],
+    "gained": 0,
+    "lost": 0,
+    "lists_changed": 101,
+    "r1_changed": 0,
+    "truth_moved": 8,
+    "improved": 2,
+    "worsened": 6
+   },
+   "pos_only": {
+    "n": 107,
+    "arm_mrr": 0.86831,
+    "ref_mrr": 0.86381,
+    "delta": 0.0045,
+    "ci90": [
+     -0.00094,
+     0.01075
+    ],
+    "gained": 0,
+    "lost": 0,
+    "lists_changed": 100,
+    "r1_changed": 0,
+    "truth_moved": 7,
+    "improved": 5,
+    "worsened": 2
+   },
+   "verdict": "NEUTRAL"
+  },
+  "control_vs_fork": {
+   "all": {
+    "n": 222,
+    "arm_mrr": 0.85418,
+    "ref_mrr": 0.85423,
+    "delta": -5e-05,
+    "ci90": [
+     -0.0046,
+     0.00477
+    ],
+    "gained": 0,
+    "lost": 0,
+    "lists_changed": 183,
+    "r1_changed": 0,
+    "truth_moved": 14,
+    "improved": 6,
+    "worsened": 8
+   },
+   "honest95": {
+    "n": 95,
+    "arm_mrr": 0.86835,
+    "ref_mrr": 0.86561,
+    "delta": 0.00273,
+    "ci90": [
+     -0.00404,
+     0.01053
+    ],
+    "gained": 0,
+    "lost": 0,
+    "lists_changed": 75,
+    "r1_changed": 0,
+    "truth_moved": 6,
+    "improved": 3,
+    "worsened": 3
+   },
+   "weak": {
+    "n": 98,
+    "arm_mrr": 0.88642,
+    "ref_mrr": 0.88294,
+    "delta": 0.00348,
+    "ci90": [
+     -0.00389,
+     0.0117
+    ],
+    "gained": 0,
+    "lost": 0,
+    "lists_changed": 98,
+    "r1_changed": 0,
+    "truth_moved": 8,
+    "improved": 5,
+    "worsened": 3
+   },
+   "nonweak": {
+    "n": 124,
+    "arm_mrr": 0.82869,
+    "ref_mrr": 0.83153,
+    "delta": -0.00284,
+    "ci90": [
+     -0.00826,
+     0.00244
+    ],
+    "gained": 0,
+    "lost": 0,
+    "lists_changed": 85,
+    "r1_changed": 0,
+    "truth_moved": 6,
+    "improved": 1,
+    "worsened": 5
+   },
+   "pos_only": {
+    "n": 107,
+    "arm_mrr": 0.867,
+    "ref_mrr": 0.86381,
+    "delta": 0.00319,
+    "ci90": [
+     -0.00356,
+     0.01079
+    ],
+    "gained": 0,
+    "lost": 0,
+    "lists_changed": 100,
+    "r1_changed": 0,
+    "truth_moved": 8,
+    "improved": 5,
+    "worsened": 3
+   },
+   "verdict": "NEUTRAL"
+  },
+  "combo_vs_control": {
+   "n": 222,
+   "arm_mrr": 0.85458,
+   "ref_mrr": 0.85418,
+   "delta": 0.0004,
+   "ci90": [
+    -0.00393,
+    0.00458
+   ],
+   "gained": 0,
+   "lost": 0,
+   "lists_changed": 199,
+   "r1_changed": 0,
+   "truth_moved": 8,
+   "improved": 5,
+   "worsened": 3
+  },
+  "verdict": "FAIL"
+ },
+ "open-mlock": {
+  "combo_vs_fork": {
+   "all": {
+    "n": 222,
+    "arm_mrr": 0.85908,
+    "ref_mrr": 0.85423,
+    "delta": 0.00485,
+    "ci90": [
+     -0.0067,
+     0.01622
+    ],
+    "gained": 5,
+    "lost": 3,
+    "lists_changed": 199,
+    "r1_changed": 10,
+    "truth_moved": 23,
+    "improved": 12,
+    "worsened": 11
+   },
+   "honest95": {
+    "n": 95,
+    "arm_mrr": 0.8607,
+    "ref_mrr": 0.86561,
+    "delta": -0.00491,
+    "ci90": [
+     -0.02018,
+     0.0086
+    ],
+    "gained": 0,
+    "lost": 2,
+    "lists_changed": 80,
+    "r1_changed": 3,
+    "truth_moved": 8,
+    "improved": 4,
+    "worsened": 4
+   },
+   "weak": {
+    "n": 98,
+    "arm_mrr": 0.90316,
+    "ref_mrr": 0.88294,
+    "delta": 0.02022,
+    "ci90": [
+     0.00151,
+     0.04095
+    ],
+    "gained": 4,
+    "lost": 1,
+    "lists_changed": 98,
+    "r1_changed": 5,
+    "truth_moved": 12,
+    "improved": 9,
+    "worsened": 3
+   },
+   "nonweak": {
+    "n": 124,
+    "arm_mrr": 0.82424,
+    "ref_mrr": 0.83153,
+    "delta": -0.00729,
+    "ci90": [
+     -0.02103,
+     0.00615
+    ],
+    "gained": 1,
+    "lost": 2,
+    "lists_changed": 101,
+    "r1_changed": 5,
+    "truth_moved": 11,
+    "improved": 3,
+    "worsened": 8
+   },
+   "pos_only": {
+    "n": 107,
+    "arm_mrr": 0.88233,
+    "ref_mrr": 0.86381,
+    "delta": 0.01852,
+    "ci90": [
+     0.00093,
+     0.03675
+    ],
+    "gained": 4,
+    "lost": 1,
+    "lists_changed": 100,
+    "r1_changed": 5,
+    "truth_moved": 12,
+    "improved": 9,
+    "worsened": 3
+   },
+   "verdict": "NEUTRAL"
+  },
+  "control_vs_fork": {
+   "all": {
+    "n": 222,
+    "arm_mrr": 0.86769,
+    "ref_mrr": 0.85423,
+    "delta": 0.01346,
+    "ci90": [
+     -0.00128,
+     0.02852
+    ],
+    "gained": 10,
+    "lost": 4,
+    "lists_changed": 183,
+    "r1_changed": 14,
+    "truth_moved": 27,
+    "improved": 15,
+    "worsened": 12
+   },
+   "honest95": {
+    "n": 95,
+    "arm_mrr": 0.86835,
+    "ref_mrr": 0.86561,
+    "delta": 0.00273,
+    "ci90": [
+     -0.0195,
+     0.02554
+    ],
+    "gained": 3,
+    "lost": 3,
+    "lists_changed": 75,
+    "r1_changed": 6,
+    "truth_moved": 12,
+    "improved": 6,
+    "worsened": 6
+   },
+   "weak": {
+    "n": 98,
+    "arm_mrr": 0.91193,
+    "ref_mrr": 0.88294,
+    "delta": 0.02899,
+    "ci90": [
+     0.00579,
+     0.05475
+    ],
+    "gained": 6,
+    "lost": 1,
+    "lists_changed": 98,
+    "r1_changed": 7,
+    "truth_moved": 14,
+    "improved": 10,
+    "worsened": 4
+   },
+   "nonweak": {
+    "n": 124,
+    "arm_mrr": 0.83272,
+    "ref_mrr": 0.83153,
+    "delta": 0.00119,
+    "ci90": [
+     -0.0174,
+     0.02022
+    ],
+    "gained": 4,
+    "lost": 3,
+    "lists_changed": 85,
+    "r1_changed": 7,
+    "truth_moved": 13,
+    "improved": 5,
+    "worsened": 8
+   },
+   "pos_only": {
+    "n": 107,
+    "arm_mrr": 0.89036,
+    "ref_mrr": 0.86381,
+    "delta": 0.02655,
+    "ci90": [
+     0.00452,
+     0.04974
+    ],
+    "gained": 6,
+    "lost": 1,
+    "lists_changed": 100,
+    "r1_changed": 7,
+    "truth_moved": 14,
+    "improved": 10,
+    "worsened": 4
+   },
+   "verdict": "NEUTRAL"
+  },
+  "combo_vs_control": {
+   "n": 222,
+   "arm_mrr": 0.85908,
+   "ref_mrr": 0.86769,
+   "delta": -0.00861,
+   "ci90": [
+    -0.02031,
+    0.00248
+   ],
+   "gained": 2,
+   "lost": 6,
+   "lists_changed": 199,
+   "r1_changed": 9,
+   "truth_moved": 16,
+   "improved": 7,
+   "worsened": 9
+  },
+  "verdict": "FAIL"
+ }
+}

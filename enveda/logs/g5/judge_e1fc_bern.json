@@ -1,0 +1,269 @@
+{
+ "scorer": "own:enc_e1fc_bern",
+ "ref": "final lists of the replayed chain (e160 -> STRAT -> NLC -> swap a15)",
+ "rider-e160": {
+  "all": {
+   "n": 222,
+   "arm_mrr": 0.85416,
+   "ref_mrr": 0.85423,
+   "delta": -6e-05,
+   "ci90": [
+    -0.00058,
+    0.00039
+   ],
+   "gained": 0,
+   "lost": 0,
+   "lists_changed": 124,
+   "r1_changed": 0,
+   "truth_moved": 3,
+   "improved": 2,
+   "worsened": 1
+  },
+  "honest95": {
+   "n": 95,
+   "arm_mrr": 0.86572,
+   "ref_mrr": 0.86561,
+   "delta": 0.00011,
+   "ci90": [
+    0.0,
+    0.00032
+   ],
+   "gained": 0,
+   "lost": 0,
+   "lists_changed": 55,
+   "r1_changed": 0,
+   "truth_moved": 1,
+   "improved": 1,
+   "worsened": 0
+  },
+  "weak": {
+   "n": 98,
+   "arm_mrr": 0.88294,
+   "ref_mrr": 0.88294,
+   "delta": 0.0,
+   "ci90": [
+    0.0,
+    0.0
+   ],
+   "gained": 0,
+   "lost": 0,
+   "lists_changed": 0,
+   "r1_changed": 0,
+   "truth_moved": 0,
+   "improved": 0,
+   "worsened": 0
+  },
+  "nonweak": {
+   "n": 124,
+   "arm_mrr": 0.83143,
+   "ref_mrr": 0.83153,
+   "delta": -0.00011,
+   "ci90": [
+    -0.00103,
+    0.00062
+   ],
+   "gained": 0,
+   "lost": 0,
+   "lists_changed": 124,
+   "r1_changed": 0,
+   "truth_moved": 3,
+   "improved": 2,
+   "worsened": 1
+  },
+  "pos_only": {
+   "n": 107,
+   "arm_mrr": 0.86391,
+   "ref_mrr": 0.86381,
+   "delta": 0.0001,
+   "ci90": [
+    0.0,
+    0.00029
+   ],
+   "gained": 0,
+   "lost": 0,
+   "lists_changed": 9,
+   "r1_changed": 0,
+   "truth_moved": 1,
+   "improved": 1,
+   "worsened": 0
+  },
+  "verdict": "NEUTRAL"
+ },
+ "tail-rrf": {
+  "all": {
+   "n": 222,
+   "arm_mrr": 0.85429,
+   "ref_mrr": 0.85423,
+   "delta": 6e-05,
+   "ci90": [
+    -0.00469,
+    0.00483
+   ],
+   "gained": 0,
+   "lost": 0,
+   "lists_changed": 199,
+   "r1_changed": 0,
+   "truth_moved": 16,
+   "improved": 8,
+   "worsened": 8
+  },
+  "honest95": {
+   "n": 95,
+   "arm_mrr": 0.87298,
+   "ref_mrr": 0.86561,
+   "delta": 0.00737,
+   "ci90": [
+    -0.00035,
+    0.01649
+   ],
+   "gained": 0,
+   "lost": 0,
+   "lists_changed": 80,
+   "r1_changed": 0,
+   "truth_moved": 7,
+   "improved": 5,
+   "worsened": 2
+  },
+  "weak": {
+   "n": 98,
+   "arm_mrr": 0.88367,
+   "ref_mrr": 0.88294,
+   "delta": 0.00074,
+   "ci90": [
+    -0.00578,
+    0.00771
+   ],
+   "gained": 0,
+   "lost": 0,
+   "lists_changed": 98,
+   "r1_changed": 0,
+   "truth_moved": 8,
+   "improved": 4,
+   "worsened": 4
+  },
+  "nonweak": {
+   "n": 124,
+   "arm_mrr": 0.83106,
+   "ref_mrr": 0.83153,
+   "delta": -0.00047,
+   "ci90": [
+    -0.00719,
+    0.00625
+   ],
+   "gained": 0,
+   "lost": 0,
+   "lists_changed": 101,
+   "r1_changed": 0,
+   "truth_moved": 8,
+   "improved": 4,
+   "worsened": 4
+  },
+  "pos_only": {
+   "n": 107,
+   "arm_mrr": 0.86449,
+   "ref_mrr": 0.86381,
+   "delta": 0.00067,
+   "ci90": [
+    -0.0053,
+    0.00701
+   ],
+   "gained": 0,
+   "lost": 0,
+   "lists_changed": 100,
+   "r1_changed": 0,
+   "truth_moved": 8,
+   "improved": 4,
+   "worsened": 4
+  },
+  "verdict": "NEUTRAL"
+ },
+ "open-mlock": {
+  "all": {
+   "n": 222,
+   "arm_mrr": 0.84903,
+   "ref_mrr": 0.85423,
+   "delta": -0.00519,
+   "ci90": [
+    -0.02025,
+    0.01024
+   ],
+   "gained": 6,
+   "lost": 8,
+   "lists_changed": 199,
+   "r1_changed": 19,
+   "truth_moved": 29,
+   "improved": 13,
+   "worsened": 16
+  },
+  "honest95": {
+   "n": 95,
+   "arm_mrr": 0.87825,
+   "ref_mrr": 0.86561,
+   "delta": 0.01263,
+   "ci90": [
+    -0.00526,
+    0.03333
+   ],
+   "gained": 2,
+   "lost": 1,
+   "lists_changed": 80,
+   "r1_changed": 4,
+   "truth_moved": 9,
+   "improved": 6,
+   "worsened": 3
+  },
+  "weak": {
+   "n": 98,
+   "arm_mrr": 0.88197,
+   "ref_mrr": 0.88294,
+   "delta": -0.00096,
+   "ci90": [
+    -0.02443,
+    0.02183
+   ],
+   "gained": 3,
+   "lost": 3,
+   "lists_changed": 98,
+   "r1_changed": 9,
+   "truth_moved": 14,
+   "improved": 7,
+   "worsened": 7
+  },
+  "nonweak": {
+   "n": 124,
+   "arm_mrr": 0.823,
+   "ref_mrr": 0.83153,
+   "delta": -0.00853,
+   "ci90": [
+    -0.02937,
+    0.01277
+   ],
+   "gained": 3,
+   "lost": 5,
+   "lists_changed": 101,
+   "r1_changed": 10,
+   "truth_moved": 15,
+   "improved": 6,
+   "worsened": 9
+  },
+  "pos_only": {
+   "n": 107,
+   "arm_mrr": 0.86293,
+   "ref_mrr": 0.86381,
+   "delta": -0.00088,
+   "ci90": [
+    -0.02222,
+    0.01937
+   ],
+   "gained": 3,
+   "lost": 3,
+   "lists_changed": 100,
+   "r1_changed": 9,
+   "truth_moved": 14,
+   "improved": 7,
+   "worsened": 7
+  },
+  "verdict": "NEUTRAL"
+ },
+ "tail_rank1_kept": true
+}
