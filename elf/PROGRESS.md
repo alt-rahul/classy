@@ -636,3 +636,4 @@ same CPU as a batch CPU session.
 5. Beyond that: a genuinely new method (none found in rounds 3-8), or a team merge with a stronger team before the
    merger deadline (the user's decision; we never post or contact anyone).
 6. Only with the user's approval: Santa on 4 local cores; 2 real Kaggle CPU slots for Santa by capping casmi at 3.
+- 2026-12-08 01:46 UTC ops: teammate confirmed mid_rand on claude/teammate-fleet (tasks, tasks_local, tasks_gpu; TPU E 0.15). Both containers restart about nightly and kill the loops; teammate runs an hourly :45 restart check, and our side now has an hourly :17 scheduled health check (trig_01XNC5zCTxbaJkv63Mymu1Ai) that restarts any missing loop (fleet, refresh, resubmit, peer sync). Store 125,033; Kaggle best 125,040.
