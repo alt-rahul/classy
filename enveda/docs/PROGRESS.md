@@ -900,3 +900,16 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - hj_audit: status applied, mode mlock, dg0/dg1 on cuda with no errors, cover 1.0, 3 rank-1 changes on the 12 smoke lists; proof sha == sha_after.
   - Validator: OK; vs swap, 12 lists changed and 3 rank-1 changes.
   - Slot 5 waits on dreams-swapb-last (RUNNING; watcher pid 2591).
+- 00:40 UTC SUBMITTED #16 dreams-swapb-last v1 (ref 59517768). This is 5 of 5 on 12-08, so the day is full. The kernel COMPLETED after 8,107 s.
+  - Watcher: CHECK OK. pre_hj == swap v1 output.
+  - hj applied (mlock, cover 1.0, no errors).
+  - The post-swap c2ab cell ran: dry run OK, arm b would fire 3; c2ab_real_audit.json is present.
+  - HJ_LIB_TAIL = True in the pushed cell 40. lib_tail is absent from the commit audit, as designed: it runs only in the rerun.
+  - Validator: OK. It equals swap-dreams in the commit output (0 lists differ), so the read difference vs #15 = swap-b-last + LIB-TAIL only.
+  - Reads expected about 9 h after each submit (09:00-10:00 UTC):
+    - #12 swap is arm a alone.
+    - #13 swap-fix = #12 + fixes.
+    - #14 swap-b = #12 + arm b.
+    - #15 = #12 + DreaMS.
+    - #16 = #15 + swap-b last + LIB-TAIL.
+    - Kill an RRF arm only if it reads 0.008 or more below its parent.
