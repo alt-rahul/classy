@@ -716,3 +716,4 @@ same CPU as a batch CPU session.
   fresh 0 / 9.2. Relaunched: c01 / c02 / c05 tasks (control), c03 / c04 tasks_hot (81 hot_rand tasks, ~40 CPU-h per
   round toward the 150 CPU-h checkpoint); g12 restored. Teammate store 125,008.
 - 8 Dec 11:46 UTC teammate: elf-t01 still queued for TPU (11.6 h); left queued (no cancel API, re-push behaviour over a queued TPU session unknown). g11 v2 and g12 v1 queued for GPUs; c01-c05 running.
+- 8 Dec 13:27 UTC submission 124,998 (ref 59548003, scored 124,998): rank ~247 of 5,012, 1 short of silver (#245 124,997); bronze (#491) 125,011, gold (#19) 123,796. Store gains since 08:26: 24 (public merges + teammate fleet +4).
