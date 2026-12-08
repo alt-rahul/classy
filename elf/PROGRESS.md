@@ -413,6 +413,9 @@ Detailed numbers live in the per-round notes linked below. Last updated 2026-12-
   Key fact: the bigctl slack is another lineage; the 20 Nov programs have Jaccard 0.07-0.11 to today's store (only
   8-17 of 113-155 shared values survive), so large-program gains came from different lineages, not from descent.
   4.49 CPU-h.
+- Ops (8 Dec 01:42 UTC): second container restart. Restarted fleet, refresh, resubmit and peer sync loops; resumed
+  the lineage, scout and round 13 strategist agents (their files were intact). After any restart check:
+  `ps -eo pid,args | grep -E "fleet.py loop|refresh_loop|resubmit_loop|peer_sync_loop"` (4 processes).
 - Allocation / endgame (`research/round9/alloc/PLAN.md`, Fable, 7 Dec ~05:00 UTC). Key facts:
   - Our lead over the public today is 0-1 instruction. All 56 instructions (28 puzzles) of the 28 Nov fleet run were
     reached by public programs, 25 of 28 within three days (`out_own.txt`). E8's "5 surviving gains" are ties.

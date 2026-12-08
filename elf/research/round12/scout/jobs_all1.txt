@@ -1,3 +1,7 @@
+test/atb_0071_s1|src/atkwalk.py|--ev|/home/user/classy/elf/research/round12/scout/runs/test/in_base_0071.txt|1|20
+test/twb_0071_s1|bin/tw|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005|/home/user/classy/elf/research/round12/scout/runs/test/in_base_0071.txt|1|20
+test/atb_0467_s1|src/atkwalk.py|--ev|/home/user/classy/elf/research/round12/scout/runs/test/in_base_0467.txt|1|20
+test/twb_0467_s1|bin/tw|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005|/home/user/classy/elf/research/round12/scout/runs/test/in_base_0467.txt|1|20
 test/at_0071_s9|src/atkwalk.py|--ev|/home/user/classy/elf/research/round10/learn/in20/in_scored_0071.txt|9|8
 test/at_0057_s9|src/atkwalk.py|--ev|/home/user/classy/elf/research/round12/bigctl/in/scored_0057.txt|9|8
 fitq/ctl0774r2|/usr/bin/python3|NOCPU /home/user/classy/elf/research/round12/scout/src/fitrun.py scored_0774 /home/user/classy/elf/research/round12/scout/runs/fit/ctl_0774_r2.json --tmax 150 --tag ctl0774r2 --args=--lns|/dev/null|1|0
