@@ -1027,3 +1027,12 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - 12-09 to 12-11 board slots can use only already-committed versions (swap, swap-fix, swap-b, swap-dreams, dreams-swapb-last, fix-dreams-swapb-last, nlc, nlc-swap, ...).
   - The src0 arms push at 12-12 00:05 (send_later trig scheduled) and get their first board read on 12-12. That is still before the 12-14 finals choice; W18's expected src0 cost is 0.000 to -0.002.
   - Lesson: detached chains do not survive worker restarts. Re-check waiters at every scheduled check.
+- 09:20 UTC BOARD READ-OUT (12-08 slots, all COMPLETE):
+  - #12 swap 0.531; #13 swap-fix 0.531; #14 swap-b 0.531; #15 swap-dreams 0.509 (-0.022 vs #12); #16 dreams-swapb-last 0.513 (-0.018 vs #12, +0.004 vs #15).
+  - Pre-registered rules (FABLE_NEXT 4d) applied as written:
+    - Fix bundle STAYS (#13 = #12, rule: >= #12 - 0.002). swap-b COUNTS (#14 = 0.531 > #12 - 0.004).
+    - Both DreaMS RRF arms read <= -0.008 vs their swap parent, so the outside-vote family is OFF (DreaMS RRF, SWAP-LAST, LIB-TAIL; PORTFOLIO rows KILLED).
+    - SILVER HOLD: final 1 = swap + fix + swap-b, final 2 = swap + fix. fix-dreams-swapb-last is NOT submitted (task #54 slot cancelled).
+  - Calibration: bank v1 said DreaMS RRF +0.017 [+0.007, +0.028] and SWAP-LAST +0.012 [+0.005, +0.020]; the board said -0.022 and -0.018. Third bank-v1 miss in the same direction (W4-a +0.016 vs -0.004, six-scorer +0.020 vs +0.002). Bank v1 is not a judge for outside votes. NP-JUDGE (bank-np, 222 NP molecules, CPU scoring running) is now the test of whether an NP bank predicts this drop.
+  - Medal context: 0.531 is a crowded tie (about ranks 91-430, ties ordered by time); public silver needs 0.532+, gold 0.542 (+0.011).
+  - GPU: 0.70 h left until 12-12 00:00; TPU 18.7 h; CPU sessions free.
