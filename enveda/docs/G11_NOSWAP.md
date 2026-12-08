@@ -14,7 +14,8 @@ Builder `scripts/make_noswap.py` (own file; imports `scripts/make_fast.py` read-
   gains a `g11_noswap` record. New code sha256 (16) `13f607fb7488edb4`.
 - **NLC does not depend on the swap.** NLC runs right before the swap cell. No other cell, over 192 decoded layers,
   names anything the swap cell binds (27 names, all `c2`-prefixed) or reads a file it writes.
-- **Checks:** `make_src0.py check` CHECK OK; `make_noswap.py smoke` OK; 8 new tests; full pytest (section 3).
+- **Checks:** `make_src0.py check` CHECK OK; `make_noswap.py smoke` OK; 8 new tests (one asserts the swap switch is
+  the only difference from final 2); full `pytest -q` 752 passed, 1 skipped.
 - **Kaggle:** CPU copy `g11-noswap-cpu` v1 COMPLETE; **GPU fast commit `casmi26-0527-fix-nlc-noswap-src0` v1 COMPLETE**
   (pushed 20:47:33 UTC, COMPLETE at the 20:52 poll, 30 s of log, about 0.01 GPU h; no re-push needed). Both
   placeholders pass `validate_submission.py` (400 rows x 25 guesses) and are byte-identical to final 2's.
