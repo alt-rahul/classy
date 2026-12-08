@@ -1,0 +1,20 @@
+{
+ "_comment": "round 13 rtune (8 Dec): proposed change to kaggle/fleet_config.json profiles 'tasks' and 'tasks_local' (not applied). Add the engine entry to the profile's 'engines' list and point 'mid_rand' (and optionally 'hot_rand' / 'big_rand') at it. --cycles 30 with secs 900 = 30-s annealing cycles, each restarting the production schedule from the run's best set. The engine binary is the shipped triwalk (no code change). Evidence: research/round13/rtune/NOTES.md.",
+ "engine_entry": {
+  "name": "tw_cyc",
+  "kind": "elf",
+  "main": "triwalk.cpp",
+  "bin": "triwalk",
+  "secs": 900,
+  "args": ["--rb", "0.85", "--deep", "0.4", "--pu0", "0.02", "--pu1", "0.0005", "--cycles", "30"],
+  "queues": []
+ },
+ "mid_rand": {
+  "min_len": 100,
+  "max_len": 180,
+  "share": 0.15,
+  "engine": "tw_cyc",
+  "secs": 900
+ },
+ "_optional_patch": "patches/triwalk_cyclen.patch adds --cyclen S (cycles = round(time / S)); with it use args [..., \"--cyclen\", \"30\"] so that runs cut short at the end of a kernel keep 30-s cycles."
+}

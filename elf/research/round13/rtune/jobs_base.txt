@@ -184,36 +184,76 @@ pfl5_s4_0712|bin/twr6|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --pfloor 0.00
 pfl5_s4_0745|bin/twr6|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --pfloor 0.005 --verbose --diag --ev|in/scored_0745.txt|4|60
 pfl5_s4_0747|bin/twr6|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --pfloor 0.005 --verbose --diag --ev|in/scored_0747.txt|4|60
 pfl5_s4_0936|bin/twr6|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --pfloor 0.005 --verbose --diag --ev|in/scored_0936.txt|4|60
-pfl10_s3_0003|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --pfloor 0.01 --verbose --diag --ev|in/scored_0003.txt|3|60
-pfl10_s3_0201|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --pfloor 0.01 --verbose --diag --ev|in/scored_0201.txt|3|60
-pfl10_s3_0712|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --pfloor 0.01 --verbose --diag --ev|in/scored_0712.txt|3|60
-pfl10_s3_0745|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --pfloor 0.01 --verbose --diag --ev|in/scored_0745.txt|3|60
-pfl10_s3_0747|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --pfloor 0.01 --verbose --diag --ev|in/scored_0747.txt|3|60
-pfl10_s3_0936|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --pfloor 0.01 --verbose --diag --ev|in/scored_0936.txt|3|60
-pfl25_s3_0003|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --pfloor 0.0025 --verbose --diag --ev|in/scored_0003.txt|3|60
-pfl25_s3_0201|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --pfloor 0.0025 --verbose --diag --ev|in/scored_0201.txt|3|60
-pfl25_s3_0712|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --pfloor 0.0025 --verbose --diag --ev|in/scored_0712.txt|3|60
-pfl25_s3_0745|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --pfloor 0.0025 --verbose --diag --ev|in/scored_0745.txt|3|60
-pfl25_s3_0747|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --pfloor 0.0025 --verbose --diag --ev|in/scored_0747.txt|3|60
-pfl25_s3_0936|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --pfloor 0.0025 --verbose --diag --ev|in/scored_0936.txt|3|60
-flat5_s3_0003|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.005 --pu1 0.005 --verbose --diag --ev|in/scored_0003.txt|3|60
-flat5_s3_0201|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.005 --pu1 0.005 --verbose --diag --ev|in/scored_0201.txt|3|60
-flat5_s3_0712|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.005 --pu1 0.005 --verbose --diag --ev|in/scored_0712.txt|3|60
-flat5_s3_0745|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.005 --pu1 0.005 --verbose --diag --ev|in/scored_0745.txt|3|60
-flat5_s3_0747|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.005 --pu1 0.005 --verbose --diag --ev|in/scored_0747.txt|3|60
-flat5_s3_0936|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.005 --pu1 0.005 --verbose --diag --ev|in/scored_0936.txt|3|60
+fc2_s7_0003|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0003.txt|7|60
+fc2_s7_0115|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0115.txt|7|60
+fc2_s7_0119|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0119.txt|7|60
+fc2_s7_0158|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0158.txt|7|60
+fc2_s7_0201|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0201.txt|7|60
+fc2_s7_0251|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0251.txt|7|60
+fc2_s7_0380|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0380.txt|7|60
+fc2_s7_0513|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0513.txt|7|60
+fc2_s7_0531|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0531.txt|7|60
+fc2_s7_0585|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0585.txt|7|60
+fc2_s7_0628|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0628.txt|7|60
+fc2_s7_0634|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0634.txt|7|60
+fc2_s7_0685|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0685.txt|7|60
+fc2_s7_0712|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0712.txt|7|60
+fc2_s7_0745|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0745.txt|7|60
+fc2_s7_0747|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0747.txt|7|60
+fc2_s7_0900|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0900.txt|7|60
+fc2_s7_0936|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0936.txt|7|60
+fc2_s7_0969|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0969.txt|7|60
+fc2_s7_0991|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0991.txt|7|60
+fc2_s8_0003|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0003.txt|8|60
+fc2_s8_0115|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0115.txt|8|60
+fc2_s8_0119|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0119.txt|8|60
+fc2_s8_0158|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0158.txt|8|60
+fc2_s8_0201|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0201.txt|8|60
+fc2_s8_0251|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0251.txt|8|60
+fc2_s8_0380|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0380.txt|8|60
+fc2_s8_0513|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0513.txt|8|60
+fc2_s8_0531|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0531.txt|8|60
+fc2_s8_0585|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0585.txt|8|60
+fc2_s8_0628|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0628.txt|8|60
+fc2_s8_0634|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0634.txt|8|60
+fc2_s8_0685|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0685.txt|8|60
+fc2_s8_0712|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0712.txt|8|60
+fc2_s8_0745|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0745.txt|8|60
+fc2_s8_0747|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0747.txt|8|60
+fc2_s8_0900|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0900.txt|8|60
+fc2_s8_0936|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0936.txt|8|60
+fc2_s8_0969|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0969.txt|8|60
+fc2_s8_0991|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/scored_0991.txt|8|60
 st_s5_0003|bin/twr6|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --diag --ev|in/scored_0003.txt|5|60
 st_s5_0201|bin/twr6|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --diag --ev|in/scored_0201.txt|5|60
 st_s5_0712|bin/twr6|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --diag --ev|in/scored_0712.txt|5|60
 st_s5_0745|bin/twr6|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --diag --ev|in/scored_0745.txt|5|60
 st_s5_0747|bin/twr6|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --diag --ev|in/scored_0747.txt|5|60
 st_s5_0936|bin/twr6|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --diag --ev|in/scored_0936.txt|5|60
-st_s6_0003|bin/twr6|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --diag --ev|in/scored_0003.txt|6|60
-st_s6_0201|bin/twr6|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --diag --ev|in/scored_0201.txt|6|60
-st_s6_0712|bin/twr6|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --diag --ev|in/scored_0712.txt|6|60
-st_s6_0745|bin/twr6|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --diag --ev|in/scored_0745.txt|6|60
-st_s6_0747|bin/twr6|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --diag --ev|in/scored_0747.txt|6|60
-st_s6_0936|bin/twr6|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --diag --ev|in/scored_0936.txt|6|60
+c120c4_s1_0003|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 4 --verbose --diag --ev|in/scored_0003.txt|1|120
+c120c4_s1_0201|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 4 --verbose --diag --ev|in/scored_0201.txt|1|120
+c120c4_s1_0712|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 4 --verbose --diag --ev|in/scored_0712.txt|1|120
+c120c4_s1_0745|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 4 --verbose --diag --ev|in/scored_0745.txt|1|120
+c120c4_s1_0747|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 4 --verbose --diag --ev|in/scored_0747.txt|1|120
+c120c4_s1_0936|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 4 --verbose --diag --ev|in/scored_0936.txt|1|120
+c120c4_s2_0003|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 4 --verbose --diag --ev|in/scored_0003.txt|2|120
+c120c4_s2_0201|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 4 --verbose --diag --ev|in/scored_0201.txt|2|120
+c120c4_s2_0712|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 4 --verbose --diag --ev|in/scored_0712.txt|2|120
+c120c4_s2_0745|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 4 --verbose --diag --ev|in/scored_0745.txt|2|120
+c120c4_s2_0747|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 4 --verbose --diag --ev|in/scored_0747.txt|2|120
+c120c4_s2_0936|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 4 --verbose --diag --ev|in/scored_0936.txt|2|120
+p20c2_s1_0071|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/p20_scored_0071.txt|1|60
+p20c2_s1_0385|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/p20_scored_0385.txt|1|60
+p20c2_s1_0686|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/p20_scored_0686.txt|1|60
+p20c2_s1_0778|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/p20_scored_0778.txt|1|60
+p20c2_s1_0831|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/p20_scored_0831.txt|1|60
+p20c2_s1_0895|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/p20_scored_0895.txt|1|60
+p20c2_s2_0071|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/p20_scored_0071.txt|2|60
+p20c2_s2_0385|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/p20_scored_0385.txt|2|60
+p20c2_s2_0686|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/p20_scored_0686.txt|2|60
+p20c2_s2_0778|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/p20_scored_0778.txt|2|60
+p20c2_s2_0831|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/p20_scored_0831.txt|2|60
+p20c2_s2_0895|bin/twr7|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --cycles 2 --verbose --diag --ev|in/p20_scored_0895.txt|2|60
 b120_s1_0003|bin/twr6|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --diag --ev|in/scored_0003.txt|1|120
 b120_s1_0115|bin/twr6|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --diag --ev|in/scored_0115.txt|1|120
 b120_s1_0119|bin/twr6|--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005 --verbose --diag --ev|in/scored_0119.txt|1|120
