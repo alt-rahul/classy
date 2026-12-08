@@ -37,7 +37,8 @@ Commands::
     python scripts/g8_honest_bank.py fetch --mode cv --part 0 [--smoke 4]
     python scripts/g8_honest_bank.py validate --mode cv --part 0 [--smoke 4]   # dump checks (+ parity in mode final)
     python scripts/g8_honest_bank.py assemble [--nparts 2]
-    python scripts/g8_honest_bank.py replay [--boot 5000] [--json OUT]
+    python scripts/g8_honest_bank.py parity [--nparts 2]     # CPU-final dicts through the chain vs the kernel
+    python scripts/g8_honest_bank.py replay [--boot 5000] [--json OUT]   # arms x MassSpecGym split, b-cap doses, stages
     python scripts/g8_honest_bank.py notebook               # full-run variant + src0 check
 """
 from __future__ import annotations
@@ -612,6 +613,25 @@ def assemble(nparts: int = 2) -> dict:
     return rep
 
 
+def parity(nparts: int = 2) -> dict:
+    """Parity control: bank-np's unchanged checkpoints rescored on CPU (mode final), replayed through the same chain,
+    against the kernel's own lists (GPU fp16 there). Written into the honest bank's g8_manifest.json."""
+    C = Chain()
+    kern = C.kernel()
+    Rf = C.run(merged("final", nparts))
+    rep = {s: sum(Rf[s][m] == kern[s][m] for m in kern[s]) for s in kern}
+    rep["rank1_final"] = sum(Rf["final"][m][0] == kern["final"][m][0] for m in kern["final"])
+    rep["n_lists"] = len(kern["final"])
+    rep["swap_a15_fired"] = Rf["fired"]
+    man_p = HONEST_DIR / "g8_manifest.json"
+    if man_p.is_file():
+        man = json.loads(man_p.read_text())
+        man["parity_cpu_final_vs_kernel"] = rep
+        man_p.write_text(json.dumps(man, indent=1, default=str))
+    kc.say(json.dumps(rep, default=str))
+    return rep
+
+
 # --- 5. the full bank-kernel variant (GPU run): bank-np's notebook with the CV substitution ---------------------------
 
 FULL_SLUG, FULL_TITLE = "casmi26-0527-bank-npcv", "CASMI26 0527 bank npcv"
@@ -901,8 +921,8 @@ def md_doses(dd: dict) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("cmd", choices=("lists", "build", "push", "wait", "fetch", "validate", "assemble", "replay",
-                                    "notebook", "push-full"))
+    ap.add_argument("cmd", choices=("lists", "build", "push", "wait", "fetch", "validate", "assemble", "parity",
+                                    "replay", "notebook", "push-full"))
     ap.add_argument("--mode", choices=("cv", "final"), default="cv")
     ap.add_argument("--part", type=int, default=0)
     ap.add_argument("--nparts", type=int, default=2)
@@ -929,6 +949,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(validate(a.mode, a.part, a.smoke), indent=1, default=str))
     elif a.cmd == "assemble":
         assemble(a.nparts)
+    elif a.cmd == "parity":
+        parity(a.nparts)
     elif a.cmd == "replay":
         r = {"arms": arm_table(a.boot)}
         print(md_arms(r["arms"]))

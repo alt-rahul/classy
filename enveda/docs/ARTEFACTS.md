@@ -1287,3 +1287,25 @@ code cells concatenated) is stable. Analysis tables: `python scripts/g4_caps.py 
 |---|---|---|---|---|---|---|
 | swap-fix-b15-src0 (final 1, arm-b cap 15) | `dist/kaggle/fast/casmi26-0527-swap-fix-b15-src0.ipynb` | 44 / 9 | 946 KB | `89fb2f947c47c84f11f1f5185527e101acf5d2b7215c7d325b165242829f72a3` | `bd3e49084ed487e7` | CPU copy g4-fast-cpu-b15 v1 19:10 UTC; no GPU version |
 | swap-fix-nlc-b15-src0 (final 2 + swap-b cell, arm-b cap 15) | `dist/kaggle/fast/casmi26-0527-swap-fix-nlc-b15-src0.ipynb` | 45 / 9 | 975 KB | `e42bceb90db05846e272364fb53d3cf7970998818042d32ee78f572b69227444` | `cd4b9689b61a3240` | CPU copy g4-fast-cpu-nlcb15 v1 19:10 UTC; no GPU version |
+
+## G8 honest NP bank (2026-12-08)
+
+Built by `python scripts/g8_honest_bank.py assemble --nparts 2` from the CPU rescore kernels `g8-npcv-cv-p0` /
+`-cv-p1` v1 (docs/G8_HONEST_BANK.md). Not in git (dist/ and data/processed/ are ignored); rebuild with the commands
+in section 6 of that doc.
+
+| artefact | size | sha256 |
+|---|---|---|
+| `dist/kaggle/output/casmi26-0527-bank-npcv_v1/` (bank-np's files, four scorer dicts replaced, lists from e160 on replayed; `g8_manifest.json`) | 22 MB, 59 entries | see manifest |
+| `.../bank_lists_final.csv` (= submission.csv) | | `b3eeb1dc62c8cc3b57f84000e024dc4055bcd55e3cf9f14be806db2ef5913fb8` |
+| `.../bank_lists_nlc.csv` | | `dc0cfd8e82ccd4805cc13bdef421923cc87a5d45cc3ba82b07c5ed83cd723482` |
+| `.../bank_lists_fork.csv` (= submission_pre_rrf.csv) | | `9793c5692864efc864a103d6b868d8be5863d6b6a7ab809c54e2622acdbde37d` |
+| `.../w4_scores.json` (Stage-1 CV dicts, 222 lists) | | `275e57d90ea553c16e207f2ecab10bef1cb9bbc1087d7c4e1be7a8ec0dddb0e2` |
+| `dist/kaggle/output/g8-npcv-cv-p0_v1/g8_scores_cv_p0.json` | | `324b9f71685095407fda3c4677e9051bd7d2909aa1a5dc03a5cb461bb7caaf99` |
+| `dist/kaggle/output/g8-npcv-cv-p1_v1/g8_scores_cv_p1.json` | | `b6e97b737e80064e9e09b15a63233c3fe76216a2aa5e8d1dd8a2631f20e47f19` |
+| `data/processed/bank_np/cv178/bank_truth.parquet` (178) | | `17180d152fac632b47733487dc9e5a0af1c9c43a174222d169b3092590e1cc65` |
+| `data/processed/bank_np/cv178/bank_test.parquet` (440 spectra) | | `a0506e83bd73ff3c819035cde04bc5222c96cc211840b4602be449009eb034fe` |
+
+jnliang lists (data, `data/external/jnliang_training_code/`): `timnp_cv500_inchikey14.csv` (500),
+`cv_excluded_train_inchikey14.csv` (7,718), `val1000_inchikey14.csv`, `checkpoint_configs.json` (12 checkpoints,
+sha256 pins in `scripts/g8_honest_bank.py` PINS).
