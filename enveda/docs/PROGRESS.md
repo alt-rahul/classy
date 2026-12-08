@@ -983,3 +983,7 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Closed: CPU physics votes (MAGMa / MS2Analyzer -0.002 to -0.014 on pool pos-NP) and the ICEBERG-PosNeg third family (author's log: NP 0.763 vs 0.762).
   - Kept: P4R (GLACIER-ft revived only through bank-np, rule >= +0.010 with CI lower > 0), folded into W15.
   - Skipped under the +0.010 bar: PANEL-FT (expected +0.002) and DG-ENS (+0.001). W17 is reduced to the TPU probe; gine-full is held.
+- 04:05 UTC W17 DONE (held by main). TPU / CPU path for DreaMS-GINE stage B built, NOT run: both probe pushes were refused at 03:50 ("batch TPU session count of 1 reached", "CPU session count of 5 reached"); main stopped the retries. No W17 kernel exists on Kaggle.
+  - Built: scripts/w17_tpu_train.py (fixed-shape XLA re-run of the author's trainer: padded molecules / nodes / edges, no host syncs, exact fp32 Fourier phase, CPU monitor), scripts/make_w17_tpu.py (tpu-probe, cpu-probe, gine-fullhj-tpu; Tpu1VmV38), tests/test_w17_tpu.py (4 pass).
+  - Estimates only: TPU v3-8 about 1-1.5 h per stage-B job of training vs 2.3 h on the T4; CPU kernels impractical (over 150 h).
+  - Recipe and probe read-out rules: docs/W17_TPU_DREAMS.md. gine-full and bank scoring held.
