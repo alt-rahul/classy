@@ -239,3 +239,8 @@
 - 2026-12-07 23:59:58 UTC dataset versioned ograhulrajkumar/elf-compute with store total 125040 (58 files)
 - 2026-12-08 00:10:08 UTC fresh: 2 puzzles changed since last look (scored_0062,scored_0621); fresh queue now 29
 - 2026-12-08 00:15:18 UTC account batch CPU sessions 5/5 in use (elf-c01,elf-c02,elf-c03,elf-c04,w13-dreams-window-both); our slots 4/5; waiting
+- 2026-12-08 00:30:29 UTC fleet code changed, re-exec
+- 2026-12-08 00:30:29 UTC fleet loop started (pid 7788)
+- 2026-12-08 00:30:32 UTC harvested elf-c03 v3 [tasks] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 16.0 CPU-h, store now 125038; arms tw_anneal@big_rand 0/16.0h
+- 2026-12-08 00:30:39 UTC launched elf-c03 v4 [tasks]: 12 tasks on 12 puzzles + 0 lineages, budget 4.00 h, 0 fresh; arms {"tw_anneal@big_rand": 12} (69 KB)
+- 2026-12-08 00:35:48 UTC launched elf-c05 v3 [tasks]: 12 tasks on 12 puzzles + 0 lineages, budget 4.00 h, 0 fresh; arms {"tw_anneal@big_rand": 12} (68 KB)
