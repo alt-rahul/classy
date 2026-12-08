@@ -21,7 +21,7 @@ Units: one public molecule rank 2 to 1 = 0.0040; one private molecule rank 2 to 
   (0.000). Gold is out of reach (P under 0.03); do not chase it with variance of the wrong kind.
 - **The real objective is different: beat the 0.531 pack by any margin on private.** 338 teams (and growing) hold
   the identical sanpier output, so they will tie on private too, and ties are ordered by submission time: we sit
-  behind all of them. A final that equals the pack ranks about 430 or lower (bronze). A final that is above the
+  behind all of them. A final that equals the pack ranks at the back of the block (borderline bronze or out, see 0b). A final that is above the
   pack by even +0.0005 ranks ahead of the whole block. So the finals should carry small, independent,
   positive-leaning differences from the pack, and the two finals should carry DIFFERENT ones (section 4).
 - **Proposed finals (changes the silver hold, same spirit):**
@@ -32,6 +32,38 @@ Units: one public molecule rank 2 to 1 = 0.0040; one private molecule rank 2 to 
 - **STRAT-off and "P5 tail"-off are artefacts, not levers** (section 2.3). The "P5 tail" loss is in fact the ExtLib
   cell acting on masked truths.
 - **TPU: none. CPU: three small local jobs** (section 5).
+
+## 0b. Update after Frontier E (docs/PUBLIC_FRONTIER_1208E.md, board CSV 09:26 UTC)
+
+- **The pack is now 680 teams (ranks 145-824) and holds BOTH medal lines** (silver 355, bronze 711). We are rank
+  699, 12 places inside bronze, and teams that pass 0.531 keep pushing us down. Gold is 0.545.
+- This sharpens section 4 and changes its risk side:
+  - above the pack by any margin: ahead of 680 teams, about rank 150 to 300 on private: silver;
+  - equal to the pack: a coin flip on bronze at best, and drifting out (the order inside a private tie is not
+    known; the CSV cannot rebuild it);
+  - below the pack by any margin: behind 680 teams: **no medal**. Section 4 said "still bronze"; that is no
+    longer true.
+- Consequences:
+  1. There is no safe final. An identical-to-pack final is not safe either, and it is src-on. The plan stays:
+     two finals with disjoint, positive-leaning riders. Revised odds: P(silver) 0.40 to 0.50, P(bronze only) about
+     0.10, **P(no medal) 0.35 to 0.45**, P(gold) under 0.02.
+  2. **src0 now carries medal risk.** It makes our output differ from the pack with an expected effect of 0.000 to
+     -0.002. If it costs one rank place on private and no rider pays, both finals fall behind the block. The rule
+     stands (AGENT_RULES); the user should know the price. The plain `swap-fix-src0` read on 12-12 and a count of
+     lists that src0 changes (from the commit outputs, no src read needed) tell us how far it moves us.
+  3. Riders are no longer "nice to have": each final needs at least one rider with P(> 0) above P(< 0).
+- GLACIER drop-in: s531ft (0.532) uses a checkpoint without training code, so its weights are not usable. Our
+  committed `casmi26-0527-swap-glall v1` is NOT the same bet: it is the PosNeg checkpoint and it also scores the
+  negative and Na / K lists, where W6 measured it near chance on NP (MRR 0.235, random 0.11), and it was flat on NP
+  [M+H]+ (0.439 vs 0.440). As a tail rider its sign leans negative. **Do not submit swap-glall v1 and do not put it
+  in a final.** The drop-in worth testing is hukumjailer's timsTOF fine-tune (fold 0 / fold 1, public training
+  code) on positive lists only, after the honest-95 replay (section 5, job 1).
+- Dose and gate reads: cap 20 and cap 30 = 0.531 (flat), E1 = 0.456, DreaMS monotone worse with weight. Pending
+  public reads to take for free: swap library guard 0.825 -> 0.70, arms a + b with the 4-of-4 gate, cap 8. A guard
+  0.70 read of 0.535 would be the first rank-1 lever since the swap: then build it as a src0 arm for wave 2.
+- Eleven teams went from 0.531 to 0.532-0.535 overnight with no public recipe: one more correct leader each
+  (about 133 public molecules, +0.004 per leader). That is the size of what we are trying to do with swap-b.
+- Slot plan (section 3) is unchanged. Units in this doc that say 124 / 276 should read about 133 / 267.
 
 ## 1. Why DreaMS RRF read -0.022 when bank v1 said +0.017
 
@@ -167,9 +199,10 @@ How much weight for public reads:
 What decides the medal [inference; assumption: private ties are ordered by submission time, as the public ones are]:
 - The pack (338 identical outputs at 0.531, more by 12-14) lands as one block on private, around the silver line
   (rank 354 of 7,086). Equal to the pack = behind the block = bronze. Strictly above the pack = ahead of the block.
-  Slightly below = just behind the block, still bronze unless the swap itself is negative on private (P about 0.15).
-- So the cost of being a little under the pack is small and the prize for being a little over is a medal class.
-  This is the one place where variance helps, and it must be variance with a positive lean and no rank-1 unlock.
+  Slightly below = behind the block. With the 12-08 09:26 board (block = ranks 145-824, both lines inside) that
+  means no medal; see 0b.
+- So there is no safe option, and the prize for being a little over is a medal class. Variance is needed, and it
+  must be variance with a positive lean and no rank-1 unlock.
 - Two finals: maximise P(max of the two > pack). Independent bets beat nested ones. With P(rank-1 bet > 0) about
   0.45 and P(tail bet > 0) about 0.5: disjoint riders give 1 - 0.55 x 0.50 = about 0.72 before the shared src0 / fix
   term, about 0.65 after it; the nested silver hold gives about 0.55.
@@ -185,8 +218,8 @@ Recommendation:
    src0 swap arms read under the plain fork (0.527).
 5. If a rider is vetoed: Final 2 falls back to src0 swap + fix + the surviving tail rider; if none survives, to the
    pre-registered silver hold.
-6. Honest odds: P(silver) about 0.35 to 0.45 (needs a final above the pack AND the silver line inside the block),
-   P(bronze or better) about 0.85, P(gold) under 0.03.
+6. Honest odds (revised in 0b): P(silver) 0.40 to 0.50, P(bronze only) about 0.10, P(no medal) 0.35 to 0.45,
+   P(gold) under 0.02.
 
 Open point for main: confirm the tie order on the private board from the competition rules page. If private ties
 share a rank instead, the pack-beating logic weakens and the silver hold is as good as this proposal; nothing
