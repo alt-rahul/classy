@@ -1,9 +1,9 @@
 {
  "dataset": {
   "slug": "elf-compute",
-  "total": 125026,
+  "total": 125022,
   "engines": "55bd3946fbb1",
-  "at": 1796715975.0165792,
+  "at": 1796723166.5918787,
   "ref": "Preeth980/elf-compute"
  },
  "slots": {
@@ -4351,7 +4351,7 @@
   "scored_0315": "eb22b95aa853",
   "scored_0316": "03b5029ceb7f",
   "scored_0317": "192217f53395",
-  "scored_0318": "73feedd492d1",
+  "scored_0318": "7af694ce6792",
   "scored_0319": "2c0561faf809",
   "scored_0320": "99fba28ed28d",
   "scored_0321": "28d3c08833cc",
@@ -4444,7 +4444,7 @@
   "scored_0408": "766e0466a6a4",
   "scored_0409": "b727e29719aa",
   "scored_0410": "a6440ad1c065",
-  "scored_0411": "120132bce9fd",
+  "scored_0411": "9f9434eb2d93",
   "scored_0412": "c712437e3c09",
   "scored_0413": "16e531717dcb",
   "scored_0414": "1f44fe8555bc",
@@ -4455,7 +4455,7 @@
   "scored_0419": "aa1b402521e2",
   "scored_0420": "a7fb3a2ceef9",
   "scored_0421": "2d59e5c799ca",
-  "scored_0422": "d75b8a4a58c3",
+  "scored_0422": "4202fd2d132d",
   "scored_0423": "a0ab3a6d10a2",
   "scored_0424": "40559eb9d8f2",
   "scored_0425": "3e0dde059aef",
@@ -5067,8 +5067,10 @@
   "scored_0231": 1796708746.18267,
   "scored_0849": 1796708746.18267,
   "scored_0344": 1796712360.545464,
-  "scored_0411": 1796712360.545464,
-  "scored_0170": 1796719547.3461947
+  "scored_0411": 1796723130.3231158,
+  "scored_0170": 1796719547.3461947,
+  "scored_0318": 1796723130.3231158,
+  "scored_0422": 1796723130.3231158
  },
  "accel_quota": {
   "tpu": {
