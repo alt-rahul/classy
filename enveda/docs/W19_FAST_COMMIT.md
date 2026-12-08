@@ -95,7 +95,7 @@ verified on Kaggle, no cell needed CUDA before the gate, nothing after the gate 
 the kernel. Outputs: `dist/kaggle/output/w19-fast-cpu-{b,nlc,plain}_v1/` (submission.csv, log with times, output file
 list: bootstrap.log, p2s_code/*, frag_rescore.py, submission.csv).
 
-GPU fast commits: SEE BELOW.
+GPU fast commits: section 7.
 
 ## 5. GL-ft twin: casmi26-0527-swap-fix-nlc-glft-src0 (final 2 + the GLACIER-ft drop-in)
 
@@ -146,16 +146,63 @@ twin's placeholder). Outputs: `dist/kaggle/output/w19-fast-cpu-glft_v1/`.
 
 ## 6. Residual risk
 
-FILLED IN BELOW.
+- **The fast commit does not run the pipeline.** It proves the notebook loads, Stage 0 (src0 frozen pin `cb9e98a1`,
+  module pins, bundle, RDKit wheel) and, for the GL-ft twin, the checkpoint mount; it does not rank anything. The
+  first full execution of each exact notebook is the hidden scoring rerun, whose log we cannot see; a failure there
+  shows only as a submission error. What was smoke-validated on Kaggle (12 visible lists, GPU):
+  - swap-fix v1 (the rerun base of all four; scored 0.531, #13) and swap-b v1 (0.531, #14);
+  - nlc-swap v1 (NLC cell, 4 lists changed; not yet scored) and bank-np v1, which ran the src0 base (fd4fabb) with
+    NLC and swap on 222 lists;
+  - fix-dreams-swapb-last v1 ran the swap-b cell after W10's fix cells.
+  Never run together on Kaggle: swap-b + fix (final 1), NLC + fix (final 2), and the GL-ft cells on the src0 + NLC
+  base (W1's arm `glft` was built, not pushed; the `--ckpt` path itself ran in casmi26-glft-bank and the
+  w15-glbanknp CPU copies with the same mount). The current src0 V17 `src_observed` drop (W18) was reviewed
+  statically and never executed on Kaggle.
+- **IS_RERUN.** The rerun path depends on `IS_RERUN` being true there (env var or the test-signature md5 differing
+  from the visible one). If both failed, RUN_PIPELINE would be false and the gate would write the placeholder (score
+  near 0) instead of running. Evidence that the scoring rerun sets it: submission #2 (the 0.495 fork, version 1
+  committed with `COMMIT_MODE = 'fast'`, same switch) scored 0.495, i.e. its rerun ran the full pipeline
+  (docs/KAGGLE_INTEL.md, 0.495 fork section); #4 (the 0.510 fork, fast-mode version 1) scored 0.510.
+- **The placeholder.** A fast-commit version's own output is the dummy file; only the scoring rerun's output counts.
+  Never use these versions' commit output as a submission file.
+- **GL-ft mount.** The kernel source `hukumjailer/casmi26-timstof-glacier-fold0-np` is a third-party output: if it
+  changed before the rerun, W1's setup cell finds another sha256 and falls back to stock GLACIER (fail-closed; the
+  notebook still scores as final 2 without the drop-in).
+- **No cancel.** Kaggle's CancelKernelSession needs a session id that no public call returns; a GPU run that hangs
+  cannot be stopped from here (the 15-min guard only reports).
 
-## 7. Kernels
+## 7. GPU fast commits
 
-FILLED IN BELOW.
+GPU_STATUS_PLACEHOLDER
 
-## 8. Submit commands (main only)
+## 8. Kernels and notebooks (all private, internet off, the fork's Docker image `...424d953a4f327b71cacf`)
 
-FILLED IN BELOW.
+| arm | board kernel (GPU T4) | CPU check copy | notebook (`dist/kaggle/fast/`) | cells / gate | code sha256 (16) |
+|---|---|---|---|---|---|
+| final 1: swap + fix + swap-b, src0 | `casmi26-0527-swap-fix-b-src0` | `w19-fast-cpu-b` v1 COMPLETE | `casmi26-0527-swap-fix-b-src0.ipynb` | 44 / 9 | `1c19d8deb31cee44` |
+| final 2: swap + fix + NLC, src0 | `casmi26-0527-swap-fix-nlc-src0` | `w19-fast-cpu-nlc` v1 COMPLETE | `casmi26-0527-swap-fix-nlc-src0.ipynb` | 45 / 9 | `1dbedfc69b11d8db` |
+| reference: swap + fix, src0 | `casmi26-0527-swap-fix-src0-fast` | `w19-fast-cpu-plain` v1 COMPLETE | `casmi26-0527-swap-fix-src0-fast.ipynb` | 44 / 9 | `1eb1deff3445bd12` |
+| final 2 + GL-ft (fold-0 file), src0 | `casmi26-0527-swap-fix-nlc-glft-src0` | `w19-fast-cpu-glft` v1 COMPLETE | `casmi26-0527-swap-fix-nlc-glft-src0.ipynb` | 48 / 10 | `bf2eaa64e7099604` |
 
-## 9. Tests
+The code sha256 (all code cells concatenated) is stable across rebuilds; the file sha256 changes with the git hash
+in the metadata (docs/ARTEFACTS.md has the files as pushed). Rebuild: `python scripts/make_fast.py notebook --arm
+<arm>`; check: `python scripts/make_fast.py smoke --arm <arm>` and `python scripts/make_src0.py check <notebook>`.
 
-FILLED IN BELOW.
+## 9. Submit commands (main only; W19 never submits)
+
+SUBMIT_PLACEHOLDER
+
+## 10. Tests
+
+`tests/test_make_fast.py` (16 tests): the gate's text and AST (one `if not RUN_PIPELINE:`, no else); the fast path
+writes a valid placeholder and registers the skip transformer; rerun / smoke do nothing; an inconsistent mode
+raises; no-IPython fallback; `add_fast_gate` on a synthetic packed cell; per arm, the rerun path equals the
+smoke-validated parents cell for cell (tampering and a new COMMIT_MODE reader are caught); all arms src0-clean
+(`make_src0.main(['check'])` = 0) with byte-identical fast prefixes (the GL-ft preflight aside); the builder matches
+`dist/`; the GL-ft arm = the NLC arm plus exactly its three cells; GL-ft only with the fold-0 file and never with
+swap-b; the preflight on synthetic checkpoints (ok, wrong sha256, same weights, other shapes, runner without
+`--ckpt`, a shadowing glacier package; inert when RUN_PIPELINE); the gate in a real IPython kernel (nbclient +
+ipykernel; skipped where absent, run in a scratch venv: 7 passed).
+
+`pytest -q` (whole suite, 12-08 10:16 UTC): 713 passed, 1 skipped (the real-kernel test, no ipykernel in the system
+Python).
