@@ -130,7 +130,7 @@ struct Engine {
     inline void bump(int x) { chg[x] = ++clk; }
     // ---- rtune diagnostics (counters only; they never touch the rng or the state)
     static const int NX = 34; int diag = 0, ev = 0, curMove = 0; double evT0 = 0;   // curMove: 0 swap/prune, 1 rebuild 1-2 new, 2 deep 3-4 new, 9 init
-    double dTime[NX] = {}; ll dIt[NX] = {}, dProp[NX] = {}, dU[NX] = {}, dSwap[NX] = {}, dUp[NX] = {}, dRb[NX] = {}, dRbAcc[NX] = {}, dDeepAcc[NX] = {};
+    double dTime[NX] = {}; ll dIt[NX] = {}, dProp[NX] = {}, dU[NX] = {}, dSwap[NX] = {}, dUp[NX] = {}, dRb[NX] = {}, dRbAcc[NX] = {}, dDeepAcc[NX] = {}, dDn[NX] = {}, dUpA[NX] = {}; double dTQ[4][NX] = {}; double dSecs = 1, dT0 = 0;
     ll dSwapNet[4] = {}, dRbNet[3][4] = {}, dBest[3] = {}, dBestEx[3] = {}, dBestDrop[3] = {}, dRbG[4] = {}, dS1n = 0, dS1k = 0, dS1s = 0, dCandSum = 0, dCandN = 0, dRelSum = 0, dUSz = 0;
     int preCost = 0; double dLastT = -1;
     inline int xb(int ex) const { int b = ex + 1; return b < 0 ? 0 : b >= NX ? NX - 1 : b; }   // bucket 0 = below best (wall), 1 = at best
@@ -870,7 +870,7 @@ struct Engine {
         int net = (int)added.size() - removed;
         if (net > (up1 ? 1 : 0)) { for (size_t i = added.size(); i-- > 0;) if (alive[added[i]] && tryRemove(added[i])) commitRemove(added[i]); zeroed.clear(); return false; }
         stRbAcc++; if (!Wn.empty()) stDeepAcc++; int r2 = pruneZeroed(-1); if (net - r2 < 0) { stRbGain++; }
-        if (diag) { dRbAcc[xb(pc0 - best)]++; if (!Wn.empty()) dDeepAcc[xb(pc0 - best)]++; int d = net - r2 + 2; dRbNet[Wn.empty() ? 0 : 1][d < 0 ? 0 : d > 3 ? 3 : d]++; }
+        if (diag) { dRbAcc[xb(pc0 - best)]++; if (!Wn.empty()) dDeepAcc[xb(pc0 - best)]++; int d = net - r2 + 2; if (d < 2) dDn[xb(pc0 - best)]++; else if (d > 2) dUpA[xb(pc0 - best)]++; dRbNet[Wn.empty() ? 0 : 1][d < 0 ? 0 : d > 3 ? 3 : d]++; }
         preCost = pc0; curMove = Wn.empty() ? 1 : 2; onState(); curMove = 0; return true;
     }
     // shorter sets that no scheduler fitted into the registers ("walls"), smallest cost first, printed at the end as W lines
@@ -895,11 +895,11 @@ struct Engine {
     }
     double pu0 = 0, pu1 = 0, pfloor = 0; int cycles = 1, trace = 0, chkEvery = 0, chkIters = 4000, chkSet = -1; ll stBack = 0;
     void run(double secs, double resetEvery) {
-        double t0 = now(), tReset = t0, pUpCur = 0; int cyc = 0, lastTr = -1; memset(mark, 0, sizeof mark); memset(mark2, 0, sizeof mark2); memset(mark3, 255, sizeof mark3);
+        double t0 = now(), tReset = t0, pUpCur = 0; int cyc = 0, lastTr = -1; dT0 = t0; dSecs = secs; memset(mark, 0, sizeof mark); memset(mark2, 0, sizeof mark2); memset(mark3, 255, sizeof mark3);
         const double pUp0 = exp(-1.0 / T); feasSet = bestSet; if (chkSet >= 0) chkEvery = nal >= 150 ? chkSet : 0; else if (nal >= 150) chkEvery = 400;
         for (ll it = 0;; it++) {
             if ((it & 63) == 0) { double t = now(); if (t - t0 > secs) break;
-                if (diag) { int b = xb(cost() - best); if (dLastT >= 0) dTime[b] += t - dLastT; dLastT = t; dIt[b]++; dCandSum += pt.cand.size(); dCandN++; }
+                if (diag) { int b = xb(cost() - best); if (dLastT >= 0) { dTime[b] += t - dLastT; int q = (int)((t - dT0) / dSecs * 4); dTQ[q < 0 ? 0 : q > 3 ? 3 : q][b] += t - dLastT; } dLastT = t; dIt[b]++; dCandSum += pt.cand.size(); dCandN++; }
                 if (pu0 > 0) {   // annealing cycles: up-move probability decays geometrically from pu0 to pu1
                     double f = (t - t0) / secs * cycles; int c = min((int)f, cycles - 1); f = min(1.0, f - c);
                     if (c != cyc) { cyc = c; loadSet(bestSet); }
@@ -940,11 +940,11 @@ struct Engine {
                 stSwap++; commitRemove(u); accSince++;
                 int r = pruneZeroed(s);
                 if (accSince % critFull == 0) r += pruneAll(s);
-                if (diag) { dSwap[xb(preCost - best)]++; dSwapNet[min(r, 3)]++; }
+                if (diag) { dSwap[xb(preCost - best)]++; dSwapNet[min(r, 3)]++; if (r) dDn[xb(preCost - best)]++; }
                 if (r) onState();
                 if (chkEvery > 0 && accSince % chkEvery == 0 && cost() <= best + 1) {   // stay where a 48-register schedule exists
                     vector<array<int, 4>> o2; if (schedule(o2, 1, chkIters) || (strongChk > 0 && strongSchedule(o2, strongChk))) feasSet = orderedSet(); else { stBack++; loadSet(feasSet); } }
-            } else { stUp++; if (diag) dUp[xb(preCost - best)]++; zeroed.clear(); }
+            } else { stUp++; if (diag) { dUp[xb(preCost - best)]++; dUpA[xb(preCost - best)]++; } zeroed.clear(); }
         }
     }
     void printDiag(const string& id, double dt) {
@@ -955,8 +955,9 @@ struct Engine {
              << " deepNet " << dRbNet[1][0] << "," << dRbNet[1][1] << "," << dRbNet[1][2] << "," << dRbNet[1][3]
              << " bests(swap,rb,deep) " << dBest[0] << "," << dBest[1] << "," << dBest[2] << " drop " << dBestDrop[0] << "," << dBestDrop[1] << "," << dBestDrop[2]
              << " preEx " << dBestEx[0] << "," << dBestEx[1] << "," << dBestEx[2] << "\n";
-        cerr << "X " << id << " ex time it prop U swap up rb rbacc deepacc\n";
-        for (int b = 0; b < NX; b++) if (dIt[b] || dProp[b] || dRb[b]) cerr << "X " << id << " " << b - 1 << " " << setprecision(2) << dTime[b] << " " << dIt[b] << " " << dProp[b] << " " << dU[b] << " " << dSwap[b] << " " << dUp[b] << " " << dRb[b] << " " << dRbAcc[b] << " " << dDeepAcc[b] << "\n";
+        for (int q = 0; q < 4; q++) { cerr << "Q " << id << " " << q; for (int b = 0; b < 18; b++) cerr << " " << setprecision(2) << dTQ[q][b]; cerr << "\n"; }
+        cerr << "X " << id << " ex time it prop U swap up rb rbacc deepacc down upall\n";
+        for (int b = 0; b < NX; b++) if (dIt[b] || dProp[b] || dRb[b]) cerr << "X " << id << " " << b - 1 << " " << setprecision(2) << dTime[b] << " " << dIt[b] << " " << dProp[b] << " " << dU[b] << " " << dSwap[b] << " " << dUp[b] << " " << dRb[b] << " " << dRbAcc[b] << " " << dDeepAcc[b] << " " << dDn[b] << " " << dUpA[b] << "\n";
     }
 };
 
