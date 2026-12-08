@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import make_fast as f  # noqa: E402
 import make_g9_vote as g  # noqa: E402
+import make_noswap as mns  # noqa: E402
 import make_src0 as m0  # noqa: E402
 
 _HAVE = all(p.is_file() for p in (f.FIX_V1, f.SWAPB_V1, f.NLCSWAP_V1, f.SRC0_REF, m0.HJ_PARENT,
@@ -187,9 +188,11 @@ def test_arms_equal_final2_plus_the_vote_cell(built, tmp_path):
         ids = [c.get("id") for c in nb["cells"]]
         swap = g.ARMS[arm]["swap"]
         assert rep["equal_to_final2"] == len(ref["cells"]) - (0 if swap else 1)
-        assert ids[ids.index("d4f1820b") + 1:ids.index("d4f1820b") + 5] == (
-            [f.NLC_ID, g.VOTE_ID, f.SWAP_ID, f.DEDUP_ID] if swap else [f.NLC_ID, g.VOTE_ID, f.DEDUP_ID, "7b19f7a0"])
-        assert (f.SWAP_ID in ids) == swap and rep["commit_mode_reads"] == 8 and rep["gate_index"] == 9
+        assert ids[ids.index("d4f1820b") + 1:ids.index("d4f1820b") + 6] == [f.NLC_ID, g.VOTE_ID, f.SWAP_ID, f.DEDUP_ID,
+                                                                           "7b19f7a0"]
+        assert rep["commit_mode_reads"] == 8 and rep["gate_index"] == 9
+        swap_src = f._src(nb["cells"][ids.index(f.SWAP_ID)])
+        assert ("if False and __name__ != 'c2_test':" in swap_src) == (not swap)
         assert f.fast_prefix(nb) == f.fast_prefix(ref)
         assert nb["metadata"]["w19_fast"]["slug"] == g.ARMS[arm]["slug"] and nb["metadata"]["g9_vote"]["swap"] == swap
         res = m0.scan(nb)
@@ -204,10 +207,18 @@ def test_arms_equal_final2_plus_the_vote_cell(built, tmp_path):
             bad["cells"][k]["source"] = f._src(bad["cells"][k]) + extra
             with pytest.raises(AssertionError):
                 g.rerun_report(arm, bad, ref)
-    # the two arms differ by the swap cell only
+    # the two arms differ by G11's one swap-cell line only
     a, b = nbs["fix-nlc-vote-swap-src0"], nbs["fix-nlc-vote-noswap-src0"]
     sig = lambda nb: [(c.get("id"), f._src(c)) for c in nb["cells"] if c.get("id") != f.SWAP_ID]  # noqa: E731
     assert sig(a) == sig(b)
+    ia = [c.get("id") for c in a["cells"]].index(f.SWAP_ID)
+    assert m0._code_lines_changed(f._src(a["cells"][ia]), f._src(b["cells"][ia])) == [
+        "-" + mns.SWITCH_OLD.rstrip("\n"), "+" + mns.SWITCH_NEW.rstrip("\n")]
+    # a removed swap cell (instead of G11's switch) is refused
+    bad = json.loads(json.dumps(b))
+    del bad["cells"][ia]
+    with pytest.raises(AssertionError):
+        g.rerun_report("fix-nlc-vote-noswap-src0", bad, ref)
     for arm, x in g.ARMS.items():
         assert x["title"].lower().replace(" ", "-") == x["slug"] and len(x["slug"]) <= 50
         assert not x["cpu_slug"].startswith("casmi") and x["cpu_title"].lower().replace(" ", "-") == x["cpu_slug"]

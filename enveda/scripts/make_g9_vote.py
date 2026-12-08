@@ -5,13 +5,16 @@ Arms (private, GPU T4, internet off, final 2's Docker image, data sources and ke
 
     fix-nlc-vote-swap-src0    casmi26-0527-fix-nlc-vote-swap-src0    A1 as pre-registered: final 2 (swap + fix + NLC,
                               src0) with the vote cell right after NLC: STRAT -> NLC -> vote -> swap a15 -> dedup -> proof
-    fix-nlc-vote-noswap-src0  casmi26-0527-fix-nlc-vote-noswap-src0  the same without the sanpier swap cell (c2-swap):
-                              STRAT -> NLC -> vote -> dedup -> proof
+    fix-nlc-vote-noswap-src0  casmi26-0527-fix-nlc-vote-noswap-src0  the same with the sanpier swap OFF by G11's
+                              one-line switch (scripts/make_noswap.py switch_text: the swap cell's run guard
+                              ``if False and ...``; the cell only defines): STRAT -> NLC -> vote -> swap (off) -> dedup
+                              -> proof. = G11's casmi26-0527-fix-nlc-noswap-src0 + the vote cell.
 
 Each notebook = final 2's fast notebook (``make_fast.build('swap-fix-nlc-src0')``, the W19 build whose rerun path
-make_fast proves equal to smoke-validated parents) plus one new cell ``g9-glice-vote`` (and, for noswap, minus the
-swap cell). ``rerun_report`` asserts that every other cell is byte-identical to final 2's. Nothing in make_fast.py is
-edited (G10 owns it); this script imports it.
+make_fast proves equal to smoke-validated parents) plus one new cell ``g9-glice-vote`` (and, for noswap, G11's switch
+in the swap cell). ``rerun_report`` asserts that every other cell is byte-identical to final 2's, and the noswap arm
+cell for cell equal to G11's no-swap twin plus the vote cell. Nothing in make_fast.py or make_noswap.py is edited
+(G10 and G11 own them); this script imports them.
 
 The vote cell = settings + scripts/hj_cell.py's fusion helpers (verbatim, extracted by name) + scripts/g9_vote_cell.py
 (the driver) + the call. It reads the e160 cell's own member scores (_C2_E160_STATE), so it mounts and loads nothing.
@@ -163,13 +166,16 @@ def add_vote(nb: dict) -> dict:
     return out
 
 
-def drop_swap(nb: dict) -> dict:
-    """The sanpier swap cell removed (nothing later reads its globals or files: the dedup cell reads submission.csv
-    and the stage snapshots, the proof cell submission.csv and analog_cands.json)."""
+def swap_off(nb: dict) -> dict:
+    """G11's no-swap switch (scripts/make_noswap.py switch_text, imported): the swap cell's run guard becomes
+    ``if False and __name__ != 'c2_test':``, so the cell only defines (G11 section 2: nothing later reads its globals
+    or files)."""
+    import make_noswap as mns
     out = json.loads(json.dumps(nb))
     ids = _ids(out)
     assert ids.count(SWAP_ID) == 1
-    del out["cells"][ids.index(SWAP_ID)]
+    k = ids.index(SWAP_ID)
+    out["cells"][k]["source"] = mns.switch_text(mfast._src(out["cells"][k]))
     return out
 
 
@@ -185,7 +191,7 @@ def build(arm: str) -> dict:
     nb = mfast.base_notebook(mfast.ARMS[REF_ARM]["base"])   # final 2's src0 notebook, before the fast patch
     nb = add_vote(nb)
     if not a["swap"]:
-        nb = drop_swap(nb)
+        nb = swap_off(nb)
     nb = mfast.add_fast_gate(nb)
     vs = cell_source()
     nb["metadata"]["w19_fast"] = {"arm": arm, "slug": a["slug"], "base": "swap-fix-nlc", "gate_cell": GATE_ID,
@@ -226,17 +232,18 @@ def code_sha16(nb: dict) -> str:
 
 def rerun_report(arm: str, nb: dict | None = None, ref: dict | None = None) -> dict:
     """Every cell equals final 2's fast notebook (source, id, type), except the vote cell (= cell_source(), right
-    after NLC) and, for noswap, the missing swap cell; COMMIT_MODE is read exactly as in final 2. Raises otherwise."""
+    after NLC, before the swap cell) and, for noswap, the swap cell with G11's switch (and then the notebook minus the
+    vote cell equals G11's no-swap twin of the same final 2); COMMIT_MODE is read exactly as in final 2. Raises
+    otherwise."""
+    import make_noswap as mns
     nb = nb if nb is not None else notebook_of(arm)
     ref = ref if ref is not None else final2()
     swap = ARMS[arm]["swap"]
     rid, ids = _ids(ref), _ids(nb)
     want = list(rid)
     want.insert(want.index(NLC_ID) + 1, VOTE_ID)
-    if not swap:
-        want.remove(SWAP_ID)
-    assert ids == want, "cell order: final 2 + the vote cell after NLC" + ("" if swap else " - the swap cell")
-    assert ids[ids.index(VOTE_ID) + 1] == (SWAP_ID if swap else DEDUP_ID)
+    assert ids == want, "cell order: final 2 + the vote cell right after NLC"
+    assert ids[ids.index(VOTE_ID) + 1] == SWAP_ID and ids[ids.index(SWAP_ID) + 1] == DEDUP_ID
     assert ids.index(GATE_ID) < ids.index(NLC_ID), "the vote runs only in the rerun (after the gate)"
     rc = mfast._byid(ref)
     same = 0
@@ -246,14 +253,23 @@ def rerun_report(arm: str, nb: dict | None = None, ref: dict | None = None) -> d
             assert mfast._src(c) == cell_source() and c["cell_type"] == "code", "vote cell text"
             continue
         r = rc[cid]
-        assert mfast._src(c) == mfast._src(r) and c["cell_type"] == r["cell_type"], f"{cid} differs from final 2"
+        assert c["cell_type"] == r["cell_type"], cid
+        if cid == SWAP_ID and not swap:
+            assert mfast._src(c) == mns.switch_text(mfast._src(r)) != mfast._src(r), "swap cell: G11's switch only"
+            mns._guard_is_off(mfast._src(c))
+            continue
+        assert mfast._src(c) == mfast._src(r), f"{cid} differs from final 2"
         same += 1
+    if not swap:   # = G11's no-swap twin of this final 2, plus the vote cell
+        g11 = mns.build(ref)
+        sig = lambda n: [(x.get("id"), x["cell_type"], mfast._src(x)) for x in n["cells"] if x.get("id") != VOTE_ID]  # noqa: E731
+        assert sig(nb) == sig(g11), "noswap arm minus the vote cell differs from G11's no-swap twin"
     reads = mfast.commit_mode_reads(nb)
     assert sorted(reads) == sorted(mfast.commit_mode_reads(ref)), "COMMIT_MODE reads differ from final 2"
     assert mfast.fast_prefix(nb) == mfast.fast_prefix(ref), "the cells a fast commit runs differ from final 2's"
     return {"cells": len(nb["cells"]), "equal_to_final2": same, "vote_index": ids.index(VOTE_ID),
             "gate_index": ids.index(GATE_ID), "next_after_vote": ids[ids.index(VOTE_ID) + 1],
-            "swap_cell": SWAP_ID in ids, "commit_mode_reads": len(reads), "code_sha16": code_sha16(nb)}
+            "swap": "on" if swap else "off (G11 switch)", "commit_mode_reads": len(reads), "code_sha16": code_sha16(nb)}
 
 
 def smoke(arm: str) -> dict:
@@ -291,9 +307,15 @@ def bank_inputs(bank_dir: Path, work: Path) -> dict:
 
 def run_cell(work: Path, inputs: dict, is_rerun: bool = True, cfg: dict | None = None, nb_t0=None) -> dict:
     """Execute the vote cell text (exactly as built, settings overridable) with the fork's globals stubbed."""
+    import os
     g = {"__name__": "g9_vote_local", "ROOT": work, "IS_RERUN": is_rerun, "LIB_MAX": inputs.get("lib_extra"),
          "NB_T0": nb_t0, "_C2_E160_STATE": inputs.get("fork_state")}
-    exec(compile(cell_source(cfg), VOTE_ID, "exec"), g)  # noqa: S102 - our own generated cell
+    old = os.environ.pop("KAGGLE_IS_COMPETITION_RERUN", None)   # IS_RERUN alone says which run this is
+    try:
+        exec(compile(cell_source(cfg), VOTE_ID, "exec"), g)  # noqa: S102 - our own generated cell
+    finally:
+        if old is not None:
+            os.environ["KAGGLE_IS_COMPETITION_RERUN"] = old
     return g
 
 

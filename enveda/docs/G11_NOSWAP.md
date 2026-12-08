@@ -15,7 +15,9 @@ Builder `scripts/make_noswap.py` (own file; imports `scripts/make_fast.py` read-
 - **NLC does not depend on the swap.** NLC runs right before the swap cell. No other cell, over 192 decoded layers,
   names anything the swap cell binds (27 names, all `c2`-prefixed) or reads a file it writes.
 - **Checks:** `make_src0.py check` CHECK OK; `make_noswap.py smoke` OK; 8 new tests; full pytest (section 3).
-- **Kaggle:** CPU copy `g11-noswap-cpu` v1 __CPU__; GPU fast commit `casmi26-0527-fix-nlc-noswap-src0` v1 __GPU__.
+- **Kaggle:** CPU copy `g11-noswap-cpu` v1 COMPLETE; **GPU fast commit `casmi26-0527-fix-nlc-noswap-src0` v1 COMPLETE**
+  (pushed 20:47:33 UTC, COMPLETE at the 20:52 poll, 30 s of log, about 0.01 GPU h; no re-push needed). Both
+  placeholders pass `validate_submission.py` (400 rows x 25 guesses) and are byte-identical to final 2's.
 - **Replay, no-swap minus final 2** (90% CI, 5,000 paired bootstraps; rank 1 gained / lost):
   - honest cv178: **+0.0114 [+0.0030, +0.0202], +4 / -0** (MassSpecGym-train +0.0064, +2 / -0; off-train +0.0470
     [+0.0015, +0.0939], +2 / -0);
@@ -100,7 +102,8 @@ Why a switch, not a deleted cell: the diff is one line, the cell keeps its id an
   - NLC independence, plus the detector catching three planted readers;
   - make_src0 check = 0, with the same fast prefix and COMMIT_MODE reads as final 2;
   - the real swap cell only defines (and final 2's cell runs).
-- Full `pytest -q`: __PYTEST__
+- Full `pytest -q` (12-08 20:44-20:54 UTC, with the other agents' working files present): **752 passed, 1 skipped**
+  (the real-IPython-kernel test, no ipykernel in the system Python).
 
 ## 4. Kaggle
 
@@ -108,7 +111,23 @@ Both kernels are private, internet off, on the fork's pinned Docker image, with 
 competition and the `popwenman/casmi26-scorer-train-v80` kernel source (make_fast's body for final 2, built by the
 same `mr.fork_notebook()` metadata).
 
-__KAGGLE__
+| kernel | type | pushed (UTC) | status | log | `validate_submission.py` |
+|---|---|---|---|---|---|
+| `g11-noswap-cpu` v1 | CPU, no accelerator, no lease | 20:41:55 | COMPLETE (first poll after 301 s) | 38 s | OK rows 400, 25 guesses x 400, unparsable 0 |
+| `casmi26-0527-fix-nlc-noswap-src0` v1 | GPU T4, fast commit | 20:47:33 | **COMPLETE** (first poll after 301 s) | 30 s | **OK rows 400, 25 guesses x 400, unparsable 0** |
+
+- Before the GPU push: GPU quota 0.61 h left (rule: at least 0.3 h), `gpu_slots.py --free` exit 0 (0 / 2 busy),
+  lease `logs/gpu_lease/casmi26-0527-fix-nlc-noswap-src0` written. It was removed at COMPLETE. After the run: 0.60 h
+  left. The kernel never sat QUEUED long enough for the 5-min delete + re-push rule to apply.
+- Both logs show Stage 0 as in final 2's own fast commit: `8 modules and the pinned pipeline source ready (0.37 MB)`
+  and `Official-metric RDKit: 2026.03.3`. Then: `[w19] fast commit: Stage 0 ok (pipeline source sha256
+  cb9e98a1d1bbee95, 8 modules, bundle casmi_spectrum_model_v1); submission.csv placeholder 400 rows x 25 guesses,
+  sha256 dcbae0ebd972ad2a; every later cell is skipped`, then nbconvert. No traceback. So the src0 frozen pin
+  `cb9e98a1` and the module pins verified on Kaggle, and nothing after the gate ran (the swap cell included).
+- The placeholder `submission.csv` (sha256 `dcbae0eb...`) is byte-identical to final 2's GPU v1 and CPU-copy
+  placeholders. 15 output files, the same list as final 2's.
+- Outputs: `dist/kaggle/output/g11-noswap-cpu_v1/` and `dist/kaggle/output/casmi26-0527-fix-nlc-noswap-src0_v1/`
+  (submission.csv, log with times, output file list). Logs: `logs/g11/cpu_wait.log`, `logs/g11/gpu_push.log`.
 
 ## 5. Replay on the banks (no-swap vs final 2)
 
@@ -210,7 +229,7 @@ python3 scripts/kaggle_submit.py --kernel casmi26-0527-fix-nlc-noswap-src0 --ver
 
 | item | value |
 |---|---|
-| notebook | `dist/kaggle/noswap/casmi26-0527-fix-nlc-noswap-src0.ipynb` (45 cells, gate at 9; 975 KB) |
+| notebook | `dist/kaggle/noswap/casmi26-0527-fix-nlc-noswap-src0.ipynb` (45 cells, gate at 9; 975 KB; file sha256 as pushed to the GPU kernel `79021cd80f86510f52777d2aeb2def2f11482a89e5c4c0484cdc79df8ce72d12`, metadata git `d721b4f`) |
 | code sha256 | `13f607fb7488edb49598eae9aba2cb4e093d8ff052b83e790ace9052166c9c2f` (stable; the file sha256 changes with the git hash in the metadata) |
 | parent code sha256 | `1dbedfc69b11d8db3506be1771c04488f8c9ff37c798506ae2fd17020ff05ba1` (final 2 v1) |
 | switch line sha256 (16) | `1c2132acbb30204d` |

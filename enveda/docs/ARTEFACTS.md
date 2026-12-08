@@ -1327,3 +1327,18 @@ Private dataset `ograhulrajkumar/casmi-g10-msg` v1: G9's `splits/g9_msg_ik14.csv
 in both cells), plus `MANIFEST.json`. Bank read: `logs/g10/bank.json` (not in git). Fetched outputs:
 `dist/kaggle/output/g10-probe-cpu-{msgtrain,msgother}_v2/`, `dist/kaggle/output/casmi26-0527-swap-fix-src0-probe-{msgtrain,msgother}_v1/`
 (placeholder submission.csv sha256 (16) `dcbae0ebd972ad2a`, run log, output file list).
+
+## G11 no-swap twin of final 2 (2026-12-08)
+
+Built by `python scripts/make_noswap.py notebook` (docs/G11_NOSWAP.md): final 2 (`casmi26-0527-swap-fix-nlc-src0` v1,
+code sha256 `1dbedfc69b11d8db3506be1771c04488f8c9ff37c798506ae2fd17020ff05ba1`) with the swap cell's run guard off
+(one line). As for W19, the metadata carries the git hash, so the file sha256 changes on a rebuild; the code sha256
+is stable.
+
+| arm | notebook | cells / gate | size | file sha256 (as pushed) | code sha256 (16) | pushed |
+|---|---|---|---|---|---|---|
+| fix-nlc-noswap-src0 (final 2 without the sanpier swap) | `dist/kaggle/noswap/casmi26-0527-fix-nlc-noswap-src0.ipynb` | 45 / 9 | 975 KB | `79021cd80f86510f52777d2aeb2def2f11482a89e5c4c0484cdc79df8ce72d12` | `13f607fb7488edb4` | CPU copy g11-noswap-cpu v1 20:41 UTC COMPLETE; GPU v1 20:47 UTC COMPLETE |
+
+Switch line sha256 (16) `1c2132acbb30204d`. Fetched outputs: `dist/kaggle/output/g11-noswap-cpu_v1/`,
+`dist/kaggle/output/casmi26-0527-fix-nlc-noswap-src0_v1/` (placeholder submission.csv sha256 (16) `dcbae0ebd972ad2a`,
+run log, output file list). Replay: `logs/g11/replay.{txt,json}` (not in git).
