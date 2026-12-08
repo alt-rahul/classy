@@ -1506,3 +1506,4 @@ Site tpu:
 | tw_spareL | mul | 1 | 3.0 | 0.0 | 0.00 | 0 | 0 |
 | all | all | | 858.8 | 47.0 | 0.05 | | |
 
+- 2026-12-08 13:17:39 UTC fresh: 4 puzzles changed since last look (scored_0062,scored_0489,scored_0737,scored_0891); fresh queue now 52
