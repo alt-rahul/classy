@@ -926,3 +926,41 @@ notebooks: 100 listed (100 most recently run + top 40 by score), 38 checked, 27 
 scanned 48 program files (48297 programs) in 49 s; store after 125021 (public gain 1)
 saved
 ledger: 1 public-best updates; our lead over the public: 2 instructions
+2026-12-08T10:17:29Z refresh (hourly pass)
+store before 125021; datasets: 168 found by 4 searches, 76 openly licensed Santa 2026 candidates (skipped: 31 license, 8 skip-list, 53 unrelated)
+  viktorbarbarich/santa-2026-best-programs-explained [CC0: Public Domain] best_programs.csv: improves 1 puzzles by 1
+  viktorbarbarich/santa-2026-best-programs-explained v91 [CC0: Public Domain]: 1 program files, 1000 programs; improves 1 puzzles by 1
+  viktorbarbarich/santa-2026-value-graph-lns-programs v124 [CC0: Public Domain]: 2 program files, 2000 programs; improves 0 puzzles by 0
+  ishankarnick/santa-2026-frontier-programs v1160 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v51 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  mahdiseddigh/santa-2026-leaderboard-history v171 [CC0: Public Domain]: 0 program files, 0 programs; improves 0 puzzles by 0
+  alexchilton/santa-2026-rudolph-programs v712 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  evgendvorkin/santa-2026-arithmetic-program-atlas v61 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  zhurunda/santa-2026-verified-frontier-programs v45 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  zhurunda/santa-2026-register-wall-audit v28 [CC0: Public Domain]: 2 program files, 2000 programs; improves 0 puzzles by 0
+  prvsiyan/santa-is-not-happy-programs v24 [Apache 2.0]: 2 program files, 2000 programs; improves 0 puzzles by 0
+  sefacicek46/santa-2026-hyperwalk-programs-127988 v79 [Apache 2.0]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  goodpjw2008/santa-2026-dag-lns-programs v756 [Apache 2.0]: 5 program files, 4002 programs; improves 0 puzzles by 0
+  zijiexiong03/santa-2026-verified-baseline-programs v1 [CC BY-SA 4.0]: 1 program files, 835 programs; improves 0 puzzles by 0
+  johntaylorai/santa-2026-gpu-io v81 [CC0: Public Domain]: 4 program files, 5295 programs; improves 0 puzzles by 0
+  joeqrq/santa-2026-regwall-audit v1 [Apache 2.0]: 3 program files, 3198 programs; improves 0 puzzles by 0
+  suyongan/santa-2026-elf-calculator-125303-programs v1 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  kevinsmith94624/santa-2026-verified-programs-128304 v1 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  kevinsmith94624/santa-2026-verified-programs-128317 v1 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+datasets: 18 downloaded, 58 unchanged since last scan, 0 left for the next run
+  notebook viktorbarbarich/search-animated-in-3blue1brown-style-125-023: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook jinusun/santa-2026-lb-125-023-register-wall-atlas: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-125-023: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook evgendvorkin/santa-2026-inside-the-elf-s-calculator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook prvsiyan/santa-is-not-happy: 5 new output files, 3 with programs, 3000 programs; improves 0 puzzles by 0
+  notebook zhurunda/santa-2026-register-wall-live-range-atlas: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook zhurunda/santa-2026-verified-frontier-cf-audit: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sefacicek46/santa-2026-beam-dict-open-frontier-lb-125-023: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sefacicek46/santa-2026-hyperwalk-pollard-rho-lb-125-023: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook goodpjw2008/santa-2026-triwalk-live-annealing-lb-125-023: 2 new output files, 2 with programs, 2000 programs; improves 0 puzzles by 0
+  notebook viktorbarbarich/three-free-points-fit-it-into-48-registers: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 41 checked, 18 new output files read, 58 unchanged, 0 skip-list, 1 listing failures (rate limit?), 0 left for the next run
+scanned 46 program files (46330 programs) in 54 s; store after 125020 (public gain 1)
+saved
+ledger: 1 public-best updates; our lead over the public: 2 instructions
