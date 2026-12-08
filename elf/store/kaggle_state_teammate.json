@@ -3419,6 +3419,43 @@
    "accelerator": null,
    "text_kb": 85,
    "running_at": 1796689950.4147518
+  },
+  "elf-g11": {
+   "state": "pushed",
+   "ids": [
+    "scored_0319",
+    "scored_0565",
+    "scored_0758"
+   ],
+   "lids": [],
+   "tag": "elf-g11_1796693779",
+   "version": 1,
+   "busy_h": {
+    "scored_0319": "2c0561faf809",
+    "scored_0565": "182e792880f7",
+    "scored_0758": "5455ce986d63"
+   },
+   "pushed_at": 1796693781.0655422,
+   "budget_s": 28200.0,
+   "base_total": 496,
+   "engines": [
+    "tw_anneal",
+    "tw_spare"
+   ],
+   "url": "https://www.kaggle.com/code/preeth980/elf-g11",
+   "profile": "tasks_gpu",
+   "workers": 4,
+   "mode": "tasks",
+   "arms_planned": {
+    "tw_anneal@big_rand": 2,
+    "tw_spare@fresh": 1,
+    "tw_anneal@fresh": 1
+   },
+   "fresh": [
+    "scored_0758"
+   ],
+   "accelerator": "gpu",
+   "text_kb": 57
   }
  },
  "coverage": {},
@@ -3595,7 +3632,7 @@
   "scored_0312": 2,
   "scored_0315": 2,
   "scored_0316": 2,
-  "scored_0319": 1,
+  "scored_0319": 2,
   "scored_0321": 2,
   "scored_0325": 2,
   "scored_0326": 2,
@@ -3725,7 +3762,7 @@
   "scored_0561": 3,
   "scored_0562": 3,
   "scored_0563": 3,
-  "scored_0565": 1,
+  "scored_0565": 2,
   "scored_0567": 3,
   "scored_0568": 2,
   "scored_0569": 2,
@@ -3834,7 +3871,7 @@
   "scored_0753": 3,
   "scored_0755": 3,
   "scored_0757": 2,
-  "scored_0758": 3,
+  "scored_0758": 4,
   "scored_0760": 3,
   "scored_0761": 3,
   "scored_0762": 2,
@@ -4999,14 +5036,18 @@
  },
  "fresh": {
   "scored_0062": 1796693439.75532,
-  "scored_0621": 1796693439.75532,
-  "scored_0758": 1796693439.75532
+  "scored_0621": 1796693439.75532
  },
  "accel_quota": {
   "tpu": {
    "allowed_h": 20.0,
    "used_h": 0.0,
    "at": 1796688723.4739797
+  },
+  "gpu": {
+   "allowed_h": 30.0,
+   "used_h": 0.29305555555555557,
+   "at": 1796693781.190537
   }
  },
  "kmeta": {

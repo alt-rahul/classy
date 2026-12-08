@@ -947,3 +947,6 @@ Site tpu:
 - 2026-12-08 01:30:38 UTC fleet loop started (pid 198)
 - 2026-12-08 01:30:39 UTC fresh: 3 puzzles changed since last look (scored_0062,scored_0621,scored_0758); fresh queue now 3
 - 2026-12-08 01:31:17 UTC dataset versioned Preeth980/elf-compute with store total 125037 (52 files)
+- 2026-12-08 01:36:17 UTC fleet code changed, re-exec
+- 2026-12-08 01:36:17 UTC fleet loop started (pid 198)
+- 2026-12-08 01:36:21 UTC launched elf-g11 v1 [tasks_gpu/gpu]: 4 tasks on 3 puzzles + 0 lineages, budget 7.83 h, 1 fresh; arms {"tw_anneal@big_rand": 2, "tw_anneal@fresh": 1, "tw_spare@fresh": 1} (57 KB)

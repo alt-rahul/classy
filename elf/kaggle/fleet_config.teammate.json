@@ -864,6 +864,145 @@
      "fam_rr": true
     }
    ]
+  },
+  "tasks_gpu": {
+   "mode": "tasks",
+   "budget_s": 28200,
+   "workers": 4,
+   "min_len": 20,
+   "min_task_s": 60,
+   "fresh_runs": 2,
+   "fresh_share": 0.6,
+   "lin_rel": 0.0,
+   "prior_gain": 1.0,
+   "prior_hours": 2.0,
+   "drop_hours": 60,
+   "drop_rate": 0.02,
+   "overfill": 1.2,
+   "max_tasks": 1200,
+   "engines": [
+    {
+     "name": "tw_anneal",
+     "kind": "elf",
+     "main": "triwalk.cpp",
+     "bin": "triwalk",
+     "secs": 900,
+     "args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--pu0",
+      "0.02",
+      "--pu1",
+      "0.0005"
+     ],
+     "queues": [
+      "fresh",
+      "lin",
+      "conv_mul",
+      "conv_pure",
+      "conv"
+     ]
+    },
+    {
+     "name": "tw_spare",
+     "kind": "elf",
+     "main": "twspare.cpp",
+     "bin": "twspare",
+     "secs": 600,
+     "arg_sets": [
+      "--spare 30 --shrink 0.2 --rb 0.6 --deep 0.2",
+      "--spare 40 --shrink 0.3 --rb 0.85 --deep 0.4"
+     ],
+     "queues": [
+      "fresh",
+      "lin",
+      "conv_mul",
+      "conv_pure",
+      "conv"
+     ]
+    },
+    {
+     "name": "tw_anneal_s",
+     "kind": "elf",
+     "main": "triwalk.cpp",
+     "bin": "triwalk",
+     "secs": 180,
+     "args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--pu0",
+      "0.02",
+      "--pu1",
+      "0.0005"
+     ],
+     "queues": [
+      "fresh",
+      "lin",
+      "conv_mul",
+      "conv_pure",
+      "conv"
+     ]
+    },
+    {
+     "name": "tw_rex",
+     "kind": "elf",
+     "main": "tw_rex_fast.cpp",
+     "bin": "tw_rex",
+     "secs": 1800,
+     "args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--reps",
+      "6",
+      "--pmin",
+      "0.0003",
+      "--pmax",
+      "0.03",
+      "--xevery",
+      "4000",
+      "--chkcold",
+      "2",
+      "--adapt",
+      "1"
+     ],
+     "queues": [
+      "fresh",
+      "lin",
+      "conv_mul",
+      "conv_pure",
+      "conv"
+     ]
+    }
+   ],
+   "queue_prior": {
+    "fresh": 1.0,
+    "lin": 1.0,
+    "conv_pure": 1.0,
+    "conv_mul": 0.5,
+    "conv": 0.1
+   },
+   "skip_classes": [
+    "small",
+    "rand"
+   ],
+   "demote_resid": -0.5,
+   "big_rand": {
+    "min_len": 200,
+    "share": 0.3,
+    "engine": "tw_anneal",
+    "secs": 1800
+   },
+   "parity": [
+    2,
+    1
+   ],
+   "accelerator": "gpu"
   }
  },
  "slot_profiles": {
@@ -882,6 +1021,20 @@
    "accelerator": "tpu",
    "profile": "tasks_tpu",
    "weekly_hours": 20,
+   "reserve_hours": 0.5,
+   "budget_s": 28200,
+   "min_budget_s": 7200
+  },
+  {
+   "prefix": "elf-g",
+   "slots": [
+    "elf-g11",
+    "elf-g12"
+   ],
+   "max": 2,
+   "accelerator": "gpu",
+   "profile": "tasks_gpu",
+   "weekly_hours": 29,
    "reserve_hours": 0.5,
    "budget_s": 28200,
    "min_budget_s": 7200
