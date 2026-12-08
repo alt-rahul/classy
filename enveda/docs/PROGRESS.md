@@ -992,3 +992,9 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Second src_mask reader found and confirmed by main: the e160 FC catalogue (pool_src_mask.npy + annotation src_mask, breadth term). W18's src0 will cover it. GPU push on HOLD until then.
 - 04:15 UTC W15 bank-np PUSHED: casmi26-0527-bank-np v1 (private, T4; 222 molecules; src0 from W18's fd4fabb; make_src0 all-layer check OK, 0 loads or uses; lease 210 min, expected 2.8-3.0 GPU h).
   - Ready for after the fetch: scripts/eval_bank_np.py (the bank v1 replay reproduces W2's C3 +0.0119, C4 +0.0013, C5 +0.0419, P4R-all +0.0051 / +0.0073); make_glft banknp-cpu-push / -wait (own slugs w15-glbanknp-cpu-p0/p1; the bank v1 notebooks build byte-identical); pytest 692 pass.
+- 04:20 UTC W15 PUSHED casmi26-0527-bank-np v1 (04:14; private, T4, internet off; about 2.8-3.0 GPU h; lease 210 min).
+  - 222 NP molecules (<= 600 Da) on the src0 base (make_src0 at fd4fabb).
+  - All-layer checks show 0 loads or uses of pc_src_mask / src_mask. External masks (ExtLib A/B, frozen ext-ref) are kept.
+  - Rules committed before results (a3cefe9, docs/W15_NP_JUDGE.md).
+  - Next: DreaMS CPU scoring + 2 GLACIER CPU parts (P4R) after the fetch.
+  - GPU left after this is about 1.2 h, reserved for the src0 board commit (W18's fix-dreams-swapb-last-src0) for 12-09.
