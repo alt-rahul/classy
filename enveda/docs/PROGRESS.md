@@ -998,3 +998,4 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Rules committed before results (a3cefe9, docs/W15_NP_JUDGE.md).
   - Next: DreaMS CPU scoring + 2 GLACIER CPU parts (P4R) after the fetch.
   - GPU left after this is about 1.2 h, reserved for the src0 board commit (W18's fix-dreams-swapb-last-src0) for 12-09.
+- 04:16 UTC W15 handed off (run ended early, results pending). Main started a detached chain (logs/w15_main_chain.log): it waits for the bank-np fetch (W15's waiter pid 5764), removes the lease, then runs W15's after_fetch.sh. That script runs the DreaMS CPU kernel + 2 GLACIER CPU parts, then eval_bank_np.py, writing logs/w15_np_eval*.md. Check at 08:20 UTC (send_later). Note: PROGRESS labels 04:15 and 04:20 above were estimates; the machine clock read 04:14 at this entry's start.
