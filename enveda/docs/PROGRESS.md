@@ -889,3 +889,9 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Attribution stays clean: it differs from swap-dreams only by the swap-b-last pass + LIB-TAIL.
   - nlc-swap is demoted to a later day, if ever.
 - 23:05 UTC SESSIONS still saturated. GPU: swap-dreams (pushed 21:22) and dreams-swapb-last (22:15) are both QUEUED; swap-b had run 21:20-22:10. CPU: W1's w1-glbank-cpu-p0 refused 24 times (21:07-23:02, 'Maximum batch CPU session count of 5'); the only CPU session of ours is W13's window kernel (self-stops about 04:30). The other sessions are outside our kernels. W1 keeps a 300 s CPU retry; no GPU job for GLACIER-ft (only needed for 12-09).
+- 00:04 UTC 12-08 SUBMITTED 3 of 5 (each validated first with scripts/validate_submission.py; 400 rows, ids match, 1-25 guesses, no InChIKey14 duplicates):
+  - #12 swap v1 (ref 59515979): arm a only, the single-change attribution read.
+  - #13 swap-fix v1 (ref 59516006): swap + W10 bug-fix bundle; 1/400 lists differ from swap in the commit smoke.
+  - #14 swap-b v1 (ref 59516030): swap arms a+b.
+  - Slots 4-5 are held for swap-dreams and dreams-swapb-last; both kernels are RUNNING (watchers pid 29390 and 2591, polling every 300 s).
+  - W1's w1-glbank-cpu-p0 is still refused by the 5-session CPU cap (last retry 00:02), so the primary-4 verdict is still pending.
