@@ -81,3 +81,5 @@
 - 2026-12-08 22:47:11 UTC launched elf-c05 v3 [tasks]: 216 tasks on 186 puzzles + 30 lineages, budget 11.00 h, 0 fresh; arms {"tw_anneal@big_rand": 32, "tw_anneal@conv_pure": 16, "tw_anneal@mid_rand": 32, "tw_anneal_s@conv_pure": 88, "tw_anneal_s@lin": 20, "tw_rex@conv_pure": 8, "tw_rex@lin": 5, "tw_spare@conv_pure": 10, "tw_spare@lin": 5} (180 KB)
 - 2026-12-08 23:45:51 UTC elf-g12 is 12.2 h past push and still running
 - 2026-12-08 23:45:51 UTC fresh: 3 puzzles changed since last look (scored_0023,scored_0297,scored_0832); fresh queue now 77
+- 2026-12-09 00:45:46 UTC fresh: 1 puzzles changed since last look (scored_0248); fresh queue now 77
+- 2026-12-09 00:46:23 UTC dataset versioned Preeth980/elf-compute with store total 124943 (52 files)
