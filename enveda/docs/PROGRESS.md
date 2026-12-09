@@ -1195,3 +1195,9 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Step 0, bank v1: of the 69 in-PubChem truths that miss our top 25, 11 (16%) are cut at the pre-shortlist; 18 are inside it but beyond S rank 25; 10 sit at channel ranks 6-25; 30 are in the channel top 5. 16% is under the quarter bar. bank-np cannot be measured (every truth is a pool structure, which the channel drops). VT is already scored with all bits on every row (no shortlist).
   - Value: FPNet's whole-window full f.z ranks 9 of the 11 at 79 or deeper. Whole-window S puts 2 into the channel's 25 (ranks 11 and 25), none into the top 5. Over all 381 in-PubChem truths: rank 1 206 -> 211, top 5 317 -> 317, top 25 352 -> 355, est. +0.005 bank v1 MRR. 27 of the 29 rank changes are truths already in the shortlist, re-ordered because the z-score over a bigger set rescales the popularity weight. Projected on the NP-heavy test: +0.0003 to +0.0008.
   - Cost if built: raw fingerprint 5.24 ms per row and core; whole window on the fly +1.17 h of rerun on bank v1, +0.49 h on NP-like windows; own store 154 core-hours and 135 GB. Not worth it.
+- 00:05 UTC 12-09 SUBMITTED (4 of 5, each validated first in its own command; trigger trig_01U3J1z1psPfi5gV2iW9p6q4):
+  - #17 F2 casmi26-0527-swap-fix-nlc-src0 v1 (ref 59572200, 00:03), finals candidate;
+  - #18 REF casmi26-0527-swap-fix-src0-fast v1 (ref 59572235), veto and probe baseline;
+  - #19 NOSWAP casmi26-0527-fix-nlc-noswap-src0 v1 (ref 59572284), finals candidate (G12);
+  - #20 P1 casmi26-0527-swap-fix-src0-probe-msgtrain v1 (ref 59572312), diagnostic probe, never a final.
+  - b15 arms dropped. Slot 5 held for the 09:00 read-out (fix / P2 / vote arm / F1, per the trigger rules). These are the first full runs of W19 fast commits: the scoring rerun is their first pipeline run, about 5-6 h.
