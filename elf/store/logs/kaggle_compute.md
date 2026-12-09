@@ -1253,3 +1253,72 @@ Site kaggle:
 - 2026-12-09 02:45:41 UTC elf-t01 is 12.0 h past push and still queued
 - 2026-12-09 02:45:42 UTC fresh: 2 puzzles changed since last look (scored_0726,scored_0836); fresh queue now 80
 - 2026-12-09 02:46:18 UTC dataset versioned Preeth980/elf-compute with store total 124938 (52 files)
+- 2026-12-09 03:45:50 UTC harvested elf-g11 v2 [tasks_gpu] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 2 updated (+0), 31.3 CPU-h, store now 124936; arms tw_anneal@big_rand 0/8.0h, tw_anneal@mid_rand 0/21.1h, tw_anneal_s@conv_pure 0/0.2h, tw_rex@lin 0/1.5h, tw_spare@lin 0/0.5h
+- 2026-12-09 03:45:52 UTC harvested elf-g12 v1 [tasks_gpu] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 53 updated (+2), 31.3 CPU-h, store now 124936; arms tw_anneal@big_rand 0/11.5h, tw_anneal@conv_pure 0/0.2h, tw_anneal@lin 0/2.7h, tw_anneal@mid_rand 0/5.8h, tw_anneal_s@conv_mul 0/0.3h, tw_anneal_s@conv_pure 0/0.5h, tw_anneal_s@fresh 0/0.1h, tw_anneal_s@lin 0/1.6h, tw_rex@fresh 0/1.0h, tw_rex@lin 0/1.5h, tw_spare@conv_mul 0/4.3h, tw_spare@conv_pure 0/0.3h, tw_spare@lin 0/1.5h
+- 2026-12-09 03:45:52 UTC fresh: 2 puzzles changed since last look (scored_0734,scored_0797); fresh queue now 82
+
+#### Arms at 2026-12-09 03:45:52 UTC (store 124936), all sites
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| tw_anneal | big_rand | 10 | 221.5 | 2.0 | 0.01 | 2 | 0 |
+| tw_anneal | conv_mul | 3 | 5.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | conv_pure | 9 | 15.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | fresh | 1 | 5.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | hot_rand | 2 | 46.9 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | lin | 6 | 19.9 | 0.0 | 0.00 | 1 | 12 |
+| tw_anneal | mid_rand | 7 | 71.1 | 2.0 | 0.03 | 2 | 0 |
+| tw_anneal_s | conv_mul | 4 | 8.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | conv_pure | 10 | 15.4 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | fresh | 1 | 0.1 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | lin | 6 | 13.7 | 0.0 | 0.00 | 0 | 17 |
+| tw_rex | conv_mul | 3 | 14.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | conv_pure | 7 | 20.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | fresh | 1 | 1.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | lin | 7 | 22.2 | 1.0 | 0.04 | 1 | 8 |
+| tw_spare | conv_mul | 4 | 17.7 | 1.0 | 0.06 | 1 | 0 |
+| tw_spare | conv_pure | 9 | 18.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 1 | 3.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | lin | 8 | 12.5 | 0.0 | 0.00 | 0 | 4 |
+| all | all | | 533.3 | 6.0 | 0.01 | | |
+
+Site gpu:
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| tw_anneal | big_rand | 3 | 41.6 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | conv_pure | 1 | 0.2 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | fresh | 1 | 5.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | lin | 1 | 2.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | mid_rand | 2 | 26.9 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | conv_pure | 2 | 0.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | fresh | 1 | 0.1 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | lin | 1 | 1.6 | 0.0 | 0.00 | 0 | 1 |
+| tw_rex | fresh | 1 | 1.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | lin | 2 | 3.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_mul | 1 | 4.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_pure | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 1 | 3.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | lin | 2 | 2.0 | 0.0 | 0.00 | 0 | 1 |
+| all | all | | 93.9 | 0.0 | 0.00 | | |
+
+Site kaggle:
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| tw_anneal | big_rand | 7 | 179.9 | 2.0 | 0.01 | 2 | 0 |
+| tw_anneal | conv_mul | 3 | 5.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | conv_pure | 8 | 15.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | hot_rand | 2 | 46.9 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | lin | 5 | 17.2 | 0.0 | 0.00 | 1 | 12 |
+| tw_anneal | mid_rand | 5 | 44.2 | 2.0 | 0.05 | 2 | 0 |
+| tw_anneal_s | conv_mul | 3 | 8.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | conv_pure | 8 | 14.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | lin | 5 | 12.1 | 0.0 | 0.00 | 0 | 16 |
+| tw_rex | conv_mul | 3 | 14.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | conv_pure | 7 | 20.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | lin | 5 | 19.2 | 1.0 | 0.05 | 1 | 8 |
+| tw_spare | conv_mul | 3 | 13.3 | 1.0 | 0.07 | 1 | 0 |
+| tw_spare | conv_pure | 8 | 17.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | lin | 6 | 10.5 | 0.0 | 0.00 | 0 | 3 |
+| all | all | | 439.5 | 6.0 | 0.01 | | |
+
+- 2026-12-09 03:45:54 UTC launched elf-g11 v3 [tasks_gpu/gpu]: 25 tasks on 22 puzzles + 2 lineages, budget 4.47 h, 1 fresh; arms {"tw_anneal@big_rand": 7, "tw_anneal@conv_pure": 1, "tw_anneal@mid_rand": 13, "tw_anneal_s@fresh": 1, "tw_anneal_s@lin": 1, "tw_rex@fresh": 1, "tw_rex@lin": 1} (73 KB)
