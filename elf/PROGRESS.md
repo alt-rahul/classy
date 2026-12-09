@@ -734,3 +734,4 @@ same CPU as a batch CPU session.
   mid_rand passes its kill test so far (> 1/3 of lin / conv_pure); revisit shifting big_rand share to mid_rand at
   ~100 CPU-h of mid_rand. Store 124,945.
 - 8 Dec 23:29 UTC submission 124,943 (ref 59570562, scored 124,943): rank ~242 of 5,081, exactly on the silver line (#245 124,943; ties broken by submission time). Bronze 124,955, #100 124,812, gold 123,760.
+- 9 Dec 03:46 UTC teammate: g11 v2 + g12 v1 (62.6 CPU-h) gain 0 (mid_rand 0 / 26.9, big_rand 0 / 19.5). Cumulative: mid_rand 2 / 71 CPU-h, big_rand 2 / 221.5, fleet merged 6 / 533 CPU-h (0.011). GPU quota nearly spent for the week (g11 v3 at 4.47 h, g12 waits for the 12 Dec reset). elf-t01 v2 started on a TPU after 13 h queued (803 tasks, 7.83 h, harvest ~11:45); c01-c05 harvest ~09:50. Store 124,933.
