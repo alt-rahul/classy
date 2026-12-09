@@ -1250,3 +1250,6 @@ Site kaggle:
 - 2026-12-09 00:45:46 UTC fresh: 1 puzzles changed since last look (scored_0248); fresh queue now 77
 - 2026-12-09 00:46:23 UTC dataset versioned Preeth980/elf-compute with store total 124943 (52 files)
 - 2026-12-09 01:45:50 UTC fresh: 3 puzzles changed since last look (scored_0023,scored_0363,scored_0412); fresh queue now 78
+- 2026-12-09 02:45:41 UTC elf-t01 is 12.0 h past push and still queued
+- 2026-12-09 02:45:42 UTC fresh: 2 puzzles changed since last look (scored_0726,scored_0836); fresh queue now 80
+- 2026-12-09 02:46:18 UTC dataset versioned Preeth980/elf-compute with store total 124938 (52 files)
