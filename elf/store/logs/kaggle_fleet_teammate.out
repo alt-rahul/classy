@@ -106,3 +106,9 @@
 - 2026-12-13 18:17:56 UTC launched elf-g11 v4 [tasks_gpu/gpu]: 225 tasks on 225 puzzles + 0 lineages, budget 7.83 h, 0 fresh; arms {"tw_anneal@conv_mul": 18, "tw_anneal@conv_pure": 8, "tw_anneal_s@conv_mul": 50, "tw_anneal_s@conv_pure": 60, "tw_rex@conv_mul": 4, "tw_rex@conv_pure": 9, "tw_spare@conv_mul": 40, "tw_spare@conv_pure": 36} (143 KB)
 - 2026-12-13 18:18:01 UTC launched elf-c03 v4 [tasks_hot]: 6 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"tw_anneal@hot_rand": 6} (56 KB)
 - 2026-12-13 18:18:03 UTC launched elf-c04 v4 [tasks_hot]: 6 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"tw_anneal@hot_rand": 6} (56 KB)
+- 2026-12-13 18:21:51 UTC dataset versioned Preeth980/elf-compute with store total 124475 (52 files)
+- 2026-12-13 18:22:32 UTC fresh: 253 puzzles changed since last look (scored_0001,scored_0002,scored_0004,scored_0010,scored_0020,scored_0028,scored_0030,scored_0033,scored_0034,scored_0037,scored_0043,scored_0048...); fresh queue now 304
+- 2026-12-13 18:22:34 UTC launched elf-g12 v2 [tasks_gpu/gpu]: 62 tasks on 54 puzzles + 0 lineages, budget 7.83 h, 8 fresh; arms {"tw_anneal@big_rand": 23, "tw_anneal@fresh": 4, "tw_anneal@mid_rand": 23, "tw_anneal_s@fresh": 5, "tw_rex@fresh": 7} (102 KB)
+- 2026-12-13 18:22:38 UTC launched elf-c01 v5 [tasks]: 64 tasks on 64 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"tw_anneal@big_rand": 32, "tw_anneal@mid_rand": 32} (113 KB)
+- 2026-12-13 18:22:40 UTC launched elf-c02 v4 [tasks]: 57 tasks on 57 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"tw_anneal@big_rand": 25, "tw_anneal@mid_rand": 32} (101 KB)
+- 2026-12-13 18:22:42 UTC launched elf-c05 v4 [tasks]: 29 tasks on 29 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"tw_anneal@mid_rand": 29} (77 KB)
