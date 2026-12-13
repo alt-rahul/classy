@@ -11,7 +11,8 @@ OUT=$(python3 src/validate.py data/puzzles.csv $F)
 echo "$OUT"
 echo "$OUT" | grep -q "invalid 0" || { echo "NOT VALID, not submitting"; exit 1; }
 LOCAL=$(echo "$OUT" | awk '{print $4}')
-curl -s --max-time 60 "$API/competitions/submissions/list/santa-2026" -o $TMP/subs.json || { echo "list failed"; exit 1; }
+CODE=$(curl -s --max-time 60 -w '%{http_code}' "$API/competitions/submissions/list/santa-2026" -o $TMP/subs.json) || { echo "list failed"; exit 1; }
+[ "$CODE" = "200" ] || { echo "list HTTP $CODE, not submitting"; head -c 200 $TMP/subs.json; echo; exit 1; }
 read BEST AGE PENDING < <(python3 -I -c "
 import json,datetime
 d=json.load(open('$TMP/subs.json'))
@@ -21,6 +22,11 @@ ages=[(now-datetime.datetime.fromisoformat(s['date'].replace('Z','+00:00'))).tot
 pend=sum(1 for s in d if s.get('status')=='pending')
 print(min(sc) if sc else 10**9, int(min(ages)) if ages else 10**6, pend)")
 echo "local $LOCAL, best kaggle $BEST, minutes since last submission $AGE, pending $PENDING"
+# Fail closed (13 Dec fix): a rate-limited (429) list once left these empty, every check below errored as false and
+# the script went on to upload. Never submit unless all four values are plain integers.
+for v in "$LOCAL" "$BEST" "$AGE" "$PENDING"; do
+  [[ "$v" =~ ^[0-9]+$ ]] || { echo "could not read submission state ('$v'), not submitting"; exit 1; }
+done
 GAP=${GAP:-50}
 if [ "$AGE" -lt "$GAP" ]; then echo "last submission was $AGE min ago (<$GAP), not submitting"; exit 0; fi
 if [ "$PENDING" -gt 0 ]; then echo "a submission is still pending, not submitting"; exit 0; fi
