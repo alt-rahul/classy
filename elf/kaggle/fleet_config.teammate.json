@@ -1196,17 +1196,15 @@
   },
   {
    "prefix": "elf-g",
-   "slots": [
-    "elf-g11",
-    "elf-g12"
-   ],
-   "max": 2,
+   "slots": [],
+   "max": 0,
    "accelerator": "gpu",
    "profile": "tasks_gpu",
    "weekly_hours": 29,
    "reserve_hours": 0.5,
    "budget_s": 28200,
-   "min_budget_s": 7200
+   "min_budget_s": 7200,
+   "_hold": "gpud2 trial: no new GPU sessions until it has run (13 Dec)"
   }
  ],
  "local_slots": [],
