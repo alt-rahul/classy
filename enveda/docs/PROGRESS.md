@@ -1230,6 +1230,7 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Kaggle: the fast-commit preflight runs the cell's own code end to end on 3 visible test molecules (np4ens sha256 pins, child process, fusion, KEEP1).
     - CPU checks h1-cpu-keep1-f2 v1 and h1-cpu-keep1-noswap v1: COMPLETE and valid.
     - **casmi26-h1-keep1-f2-src0 v1 GPU fast commit: COMPLETE, preflight on cuda, placeholder OK 400 x 25.**
-    - casmi26-h1-keep1-noswap-src0: GPU push waiting for a slot at 18:50.
+    - **casmi26-h1-keep1-noswap-src0 v1 GPU fast commit: COMPLETE, preflight on cuda, placeholder OK 400 x 25.**
   - Bank read skipped: 178/178 cv178 truths are in train.parquet, which np4ens trained on (leak-inflated).
   - Submit commands: docs/H1_532.md section 6.
+- 19:05 UTC 12-13: slot 3 of 12-13 submitted (row 23, ref 59824618): casmi26-h1-keep1-noswap-src0 v1 = NOSWAP + KEEP1 (the hedge final with the same ranks 2-25 fusion). Main re-checked it: kernel COMPLETE, placeholder valid (400 x 25), make_src0 CHECK OK. Two slots are left for H3's MT8 arms.
