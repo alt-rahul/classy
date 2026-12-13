@@ -1297,3 +1297,8 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - No bank read: both scorers trained on the bank molecules.
   - Flags: np4ens weights are CC BY-NC 4.0 (inherited); the PhysBreak cache-builder gap above.
   - Submit commands: docs/H4_VARIANTS.md section 7 (--version 1 for both).
+- 20:12 UTC 12-13 main on H4: two 12-14 candidates are ready and validated, neither submitted.
+  - casmi26-h4-stack-ref-src0 v1 = REF + GL-ft + KEEP1 + MT8, no NLC.
+  - casmi26-h4-stack-f2pb-src0 v1 = STACK-F2 with PhysBreak added to the KEEP1 fusion.
+  - Compliance call on PhysBreak: grey. The training script exists, but the script that builds its training cache is not published, and the bundle's LightGBM trees (436-450 rounds) do not match the published script (stops at 320). Main's default: PhysBreak is NOT in either final unless the 01:40 reads give a strong reason, and even then only as a slot read, not a final.
+  - STACK-REF is the no-NLC option for the swap final. The choice depends on the 01:40 reads of rows 21-25.
