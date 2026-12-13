@@ -1,0 +1,220 @@
+#### [markdown]
+# Santa 2026 Cloud Division-Lift, Cascade Horner-3 & Depth-7 MITM (`div_macro_search` + `cascade_horner3` + `mulshape_div_resynth` + `mitm_cone7`)
+
+**Author:** Sid (`sid0sid`) — Public Kaggle Cloud 4-Core C++20 Swarm (zero local compute)
+
+Runs 4 exact algebraic cone & division-lift engines across all 1,000 puzzles + prioritized high-slack targets:
+1. `div_macro_search.cpp` (Exact rational lifts `M = X*Q +- d`, cyclotomic/repunit checks) across **all 1,000** puzzles
+2. `cascade_horner3.cpp` (3-stage Horner `T = r0 +- A*(r1 +- B*C)` on hot hubs) across **all 1,000** puzzles
+3. `mulshape_div_resynth.cpp` (`(A*B +- r)/D` exact cone resynthesis) & `mitm_cone7.cpp` (Depth-5..7 32MB Bloom MITM)
+
+
+#### [code]
+import csv, json, os, shutil, subprocess, sys, time
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
+
+csv.field_size_limit(1 << 28)
+T0 = time.monotonic()
+INPUT_ROOT = Path("/kaggle/input")
+WORK = Path("/kaggle/working/div_work")
+WORK.mkdir(parents=True, exist_ok=True)
+
+def find_file(name_hint: str) -> Path:
+    for root, _, files in os.walk(INPUT_ROOT, followlinks=True):
+        for fn in files:
+            if fn == name_hint:
+                return Path(root) / fn
+    raise FileNotFoundError(f"{name_hint} not found under {INPUT_ROOT}")
+
+PUZ_CSV = find_file("puzzles.csv")
+BEST_CSV = find_file("best_programs.csv")
+WHERE_CSV = find_file("where_to_search.csv")
+
+for fn in ("referee.py", "div_macro_search.cpp", "cascade_horner3.cpp", "mulshape_div_resynth.cpp", "mitm_cone7.cpp"):
+    shutil.copy2(find_file(fn), WORK / fn)
+
+sys.path.insert(0, str(WORK))
+import referee
+
+puzzles = referee.load_puzzles(PUZ_CSV)
+puzzle_order = list(puzzles.keys())
+best_progs = {
+    r["id"]: json.loads(r["program"])
+    for r in csv.DictReader(open(BEST_CSV, encoding="utf-8-sig", newline=""))
+    if r["id"] in puzzles
+}
+start_score = sum(len(v) for v in best_progs.values())
+print(f"[init] Loaded {len(best_progs)} puzzles | Start={start_score:,d} | CPUs={os.cpu_count()}")
+assert start_score < 126000
+
+
+#### [code]
+bins = {}
+for src, name in [
+    ("div_macro_search.cpp", "div_bin"),
+    ("cascade_horner3.cpp", "casc_bin"),
+    ("mulshape_div_resynth.cpp", "mul_bin"),
+    ("mitm_cone7.cpp", "mitm7_bin"),
+]:
+    out_bin = WORK / name
+    res = subprocess.run(["g++", "-O3", "-std=c++20", "-pthread", "-pipe", str(WORK / src), "-o", str(out_bin)], capture_output=True, text=True)
+    if res.returncode == 0:
+        bins[name] = str(out_bin)
+        print(f"[g++] compiled {src} -> {name}")
+    else:
+        print(f"[g++] WARN {src}: {res.stderr[:400]}")
+
+
+#### [code]
+def format_pfmt_block(pid: str, prog: list) -> str:
+    pz = puzzles[pid]
+    lines = [
+        " ".join(
+            ["P", pid, str(len(pz.starts))]
+            + [str(x) for x in pz.starts]
+            + [str(len(pz.targets))]
+            + [str(x) for x in pz.targets]
+            + [str(pz.value_limit), str(pz.registers), str(len(prog))]
+        )
+    ]
+    for op, ra, rb, rd in prog:
+        lines.append(f"{op} {ra} {rb} {rd}")
+    return "\n".join(lines) + "\n"
+
+
+def apply_r_file(txt: str, engine_tag: str, wins: list):
+    lines = [ln.strip() for ln in txt.splitlines() if ln.strip()]
+    i = 0
+    while i < len(lines):
+        tk = lines[i].split()
+        if tk and tk[0] == "R" and len(tk) >= 4:
+            pid = tk[1]
+            nops = int(tk[3])
+            prog = [[pt[0], int(pt[1]), int(pt[2]), int(pt[3])] for pt in (ln.split() for ln in lines[i + 1 : i + 1 + nops])]
+            i += 1 + nops
+            if pid in puzzles:
+                try:
+                    referee.replay_program(puzzles[pid], prog)
+                    if len(prog) < len(best_progs[pid]):
+                        old_len = len(best_progs[pid])
+                        best_progs[pid] = prog
+                        wins.append((engine_tag, pid, old_len, len(prog), old_len - len(prog)))
+                        print(f"  [WIN {engine_tag}] {pid}: {old_len} -> {len(prog)} (-{old_len - len(prog)})")
+                except Exception:
+                    pass
+        else:
+            i += 1
+
+
+def write_all_pfmt(path: Path, pids: list[str]):
+    with open(path, "w", encoding="utf-8") as f:
+        for pid in pids:
+            f.write(format_pfmt_block(pid, best_progs[pid]))
+
+
+wins = []
+all_pfmt = WORK / "all_1000.pfmt"
+write_all_pfmt(all_pfmt, puzzle_order)
+
+# Pass 1: div_macro_search across ALL 1,000 puzzles
+if "div_bin" in bins:
+    out_r = WORK / "div_wins.r"
+    print("[Pass 1] div_macro_search across all 1,000 puzzles...")
+    subprocess.run([bins["div_bin"], "--in", str(all_pfmt), "--out", str(out_r), "--min-mffc", "4", "--threads", "4", "--max-qs", "60"], timeout=900)
+    if out_r.exists():
+        apply_r_file(out_r.read_text(errors="ignore"), "div_macro", wins)
+
+# Pass 2: cascade_horner3 across ALL 1,000 puzzles
+if "casc_bin" in bins:
+    write_all_pfmt(all_pfmt, puzzle_order)
+    out_r = WORK / "casc_wins.r"
+    print("[Pass 2] cascade_horner3 across all 1,000 puzzles...")
+    subprocess.run([bins["casc_bin"], "--in", str(all_pfmt), "--out", str(out_r), "--min-mffc", "5", "--threads", "4"], timeout=900)
+    if out_r.exists():
+        apply_r_file(out_r.read_text(errors="ignore"), "cascade_h3", wins)
+
+# Pass 3: mulshape_div_resynth + mitm_cone7 on top 150 where_to_search targets
+where_rows = list(csv.DictReader(open(WHERE_CSV, encoding="utf-8-sig")))
+ranked = sorted(
+    [
+        (float(r.get("helper_share") or 0.0) * 100.0 + min(float(r.get("hours_since_last_win") or 0.0), 96.0) * 0.5 + len(best_progs[r["id"]]) * 0.05, r["id"])
+        for r in where_rows if r["id"] in best_progs
+    ],
+    reverse=True,
+)
+top_pids = [pid for _, pid in ranked[:140]]
+
+def run_cone_worker(args):
+    pid, cur_prog, seed = args
+    best_c = None
+    if "mul_bin" in bins:
+        try:
+            r1 = subprocess.run([bins["mul_bin"], "--time", "12", "--reloc", "1"], input=format_pfmt_block(pid, cur_prog), capture_output=True, text=True, timeout=40)
+            lines = [ln.strip() for ln in r1.stdout.splitlines() if ln.strip()]
+            for i, ln in enumerate(lines):
+                tk = ln.split()
+                if tk and tk[0] == "R" and len(tk) >= 4 and tk[1] == pid:
+                    nops = int(tk[3])
+                    cand = [[pt[0], int(pt[1]), int(pt[2]), int(pt[3])] for pt in (x.split() for x in lines[i+1:i+1+nops])]
+                    referee.replay_program(puzzles[pid], cand)
+                    if best_c is None or len(cand) < len(best_c):
+                        best_c = cand
+        except Exception:
+            pass
+    if "mitm7_bin" in bins:
+        base = best_c or cur_prog
+        try:
+            r2 = subprocess.run([bins["mitm7_bin"], "--time", "18", "--seed", str(seed)], input=format_pfmt_block(pid, base), capture_output=True, text=True, timeout=45)
+            lines = [ln.strip() for ln in r2.stdout.splitlines() if ln.strip()]
+            for i, ln in enumerate(lines):
+                tk = ln.split()
+                if tk and tk[0] == "R" and len(tk) >= 4 and tk[1] == pid:
+                    nops = int(tk[3])
+                    cand = [[pt[0], int(pt[1]), int(pt[2]), int(pt[3])] for pt in (x.split() for x in lines[i+1:i+1+nops])]
+                    referee.replay_program(puzzles[pid], cand)
+                    if best_c is None or len(cand) < len(best_c):
+                        best_c = cand
+        except Exception:
+            pass
+    if best_c is not None and len(best_c) < len(cur_prog):
+        return pid, best_c
+    return pid, None
+
+print(f"[Pass 3] mulshape_div_resynth + mitm_cone7 on top {len(top_pids)} targets (4 workers)...")
+with ProcessPoolExecutor(max_workers=4) as ex:
+    for fut in as_completed([ex.submit(run_cone_worker, (pid, best_progs[pid], 20261213 + i * 41)) for i, pid in enumerate(top_pids)]):
+        pid, cand = fut.result()
+        if cand is not None and len(cand) < len(best_progs[pid]):
+            old_len = len(best_progs[pid])
+            best_progs[pid] = cand
+            wins.append(("mul_mitm7", pid, old_len, len(cand), old_len - len(cand)))
+            print(f"  [WIN mul/mitm7] {pid}: {old_len} -> {len(cand)} (-{old_len - len(cand)})")
+        if time.monotonic() - T0 > 2400:
+            break
+
+
+#### [code]
+for pid in puzzle_order:
+    referee.replay_program(puzzles[pid], best_progs[pid])
+
+final_score = sum(len(v) for v in best_progs.values())
+out_sub = Path("/kaggle/working/submission.csv")
+with open(out_sub, "w", encoding="utf-8", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(["id", "program"])
+    for pid in puzzle_order:
+        w.writerow([pid, json.dumps(best_progs[pid], separators=(",", ":"))])
+
+with open("/kaggle/working/wins_summary.csv", "w", encoding="utf-8", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(["engine", "id", "old_len", "new_len", "saved"])
+    for row in wins:
+        w.writerow(row)
+
+print("=" * 72)
+print(f"Start score : {start_score:,d}")
+print(f"Final score : {final_score:,d}  (saved -{start_score - final_score} ops, wins={len(wins)})")
+print(f"Elapsed     : {(time.monotonic() - T0)/60.0:.2f} min")
+print("=" * 72)
+

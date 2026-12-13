@@ -1,0 +1,260 @@
+#### [markdown]
+# Santa 2026 Cloud 2x T4 GPU Bilinear MITM + `rb_wrs` + `window_superopt` + `mitm_cone7`
+
+**Author:** Sid (`sid0sid`) — Public Kaggle 2x Tesla T4 Cloud Pipeline
+
+Mounts `sid0sid/santa-2026-elf-frontier-solver` + `santa-2026` and runs our deepest non-local bilinear & window engines:
+1. **GPU Shard 0 & Shard 1 (`gpu_bilinear_driver.py`):** Depth-1..7 Two-Big-Operand Bilinear MITM (`B3 +- B3`), upstream middle-layer hub smash (`fanout >= 2`), coupled multi-target ALNS, and `pebble48_flex.cpp`.
+2. **Parallel C++20 Swarm (`rb_wrs.cpp`, `window_superopt.cpp`, `mitm_cone7.cpp`):** Bilinear window resynthesis (`K=1..10`) + multi-output sub-DAG superoptimization + Depth-7 Bloom MITM.
+
+
+#### [code]
+import csv, json, os, shutil, subprocess, sys, time
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
+
+csv.field_size_limit(1 << 28)
+T0 = time.monotonic()
+INPUT_ROOT = Path("/kaggle/input")
+WORK = Path("/kaggle/working/bilin_io")
+CPP_DIR = WORK / "cpp"
+CPP_DIR.mkdir(parents=True, exist_ok=True)
+
+def find_file(name_hint: str) -> Path:
+    for root, _, files in os.walk(INPUT_ROOT, followlinks=True):
+        for fn in files:
+            if fn == name_hint:
+                return Path(root) / fn
+    raise FileNotFoundError(f"{name_hint} not found under {INPUT_ROOT}")
+
+PUZ_CSV = find_file("puzzles.csv")
+BEST_CSV = find_file("best_programs.csv")
+WHERE_CSV = find_file("where_to_search.csv")
+
+shutil.copy2(PUZ_CSV, WORK / "puzzles.csv")
+shutil.copy2(BEST_CSV, WORK / "best.csv")
+for fn in (
+    "referee.py", "math_lattice_seeds.txt", "hy_gpu_cones.txt", "hy_pool.txt",
+    "gpu_bilinear_driver.py", "gpu_bilinear_mitm.py",
+    "rb_wrs.cpp", "window_superopt.cpp", "mitm_cone7.cpp",
+):
+    shutil.copy2(find_file(fn), WORK / fn)
+shutil.copy2(find_file("pebble48_flex.cpp"), CPP_DIR / "pebble48_flex.cpp")
+
+sys.path.insert(0, str(WORK))
+import referee
+
+puzzles = referee.load_puzzles(PUZ_CSV)
+puzzle_order = list(puzzles.keys())
+best_progs = {
+    r["id"]: json.loads(r["program"])
+    for r in csv.DictReader(open(BEST_CSV, encoding="utf-8-sig", newline=""))
+    if r["id"] in puzzles
+}
+start_score = sum(len(v) for v in best_progs.values())
+print(f"[init] Loaded {len(best_progs)} puzzles | Start={start_score:,d} | CPUs={os.cpu_count()}")
+assert start_score < 126000
+
+has_cupy = False
+gpu_count = 0
+try:
+    import cupy as cp
+    gpu_count = cp.cuda.runtime.getDeviceCount()
+    has_cupy = gpu_count > 0
+except Exception as e:
+    print(f"[gpu note] CuPy check: {e}")
+print(f"[gpu] has_cupy={has_cupy} | gpu_count={gpu_count}")
+
+
+#### [code]
+# Compile C++20 engines (rb_wrs, window_superopt, mitm_cone7)
+bins = {}
+for src, name in [
+    ("rb_wrs.cpp", "rb_wrs_bin"),
+    ("window_superopt.cpp", "win_bin"),
+    ("mitm_cone7.cpp", "mitm7_bin"),
+]:
+    out_bin = WORK / name
+    res = subprocess.run(["g++", "-O3", "-std=c++20", "-pipe", str(WORK / src), "-o", str(out_bin)], capture_output=True, text=True)
+    if res.returncode == 0:
+        bins[name] = str(out_bin)
+        print(f"[g++] compiled {src} -> {name}")
+    else:
+        print(f"[g++] WARN {src}: {res.stderr[:400]}")
+
+
+#### [code]
+# Launch parallel GPU Bilinear MITM shards (if CuPy present) + CPU RB-WRS / Window-Superopt workers!
+def format_pfmt_block(pid: str, prog: list) -> str:
+    pz = puzzles[pid]
+    lines = [
+        " ".join(
+            ["P", pid, str(len(pz.starts))]
+            + [str(x) for x in pz.starts]
+            + [str(len(pz.targets))]
+            + [str(x) for x in pz.targets]
+            + [str(pz.value_limit), str(pz.registers), str(len(prog))]
+        )
+    ]
+    for op, ra, rb, rd in prog:
+        lines.append(f"{op} {ra} {rb} {rd}")
+    return "\n".join(lines) + "\n"
+
+
+def parse_r_output(stdout_txt: str, pid: str):
+    lines = [ln.strip() for ln in stdout_txt.splitlines() if ln.strip()]
+    best_cand = None
+    i = 0
+    while i < len(lines):
+        tk = lines[i].split()
+        if tk and tk[0] == "R" and len(tk) >= 4 and tk[1] == pid:
+            nops = int(tk[3])
+            prog = [[pt[0], int(pt[1]), int(pt[2]), int(pt[3])] for pt in (ln.split() for ln in lines[i + 1 : i + 1 + nops])]
+            try:
+                referee.replay_program(puzzles[pid], prog)
+                if best_cand is None or len(prog) < len(best_cand):
+                    best_cand = prog
+            except Exception:
+                pass
+            i += 1 + nops
+        else:
+            i += 1
+    return best_cand
+
+
+gpu_procs = []
+gpu_out_files = []
+if has_cupy:
+    shards = min(2, gpu_count)
+    for sh in range(shards):
+        out_f = WORK / f"gpu_res_shard{sh}.csv"
+        gpu_out_files.append(out_f)
+        env = dict(os.environ)
+        env["CUDA_VISIBLE_DEVICES"] = str(sh)
+        cmd = [
+            sys.executable, "-u", str(WORK / "gpu_bilinear_driver.py"),
+            "--io", str(WORK),
+            "--out", str(out_f),
+            "--secs", "55",
+            "--minutes", "32",
+            "--max-depth", "7",
+            "--num-shards", str(shards),
+            "--shard", str(sh),
+        ]
+        log_f = open(WORK / f"gpu_shard{sh}.log", "w")
+        gpu_procs.append((sh, subprocess.Popen(cmd, env=env, stdout=log_f, stderr=subprocess.STDOUT), log_f))
+    print(f"[gpu] Spawned {len(gpu_procs)} parallel GPU Bilinear MITM process(es) (32 min budget)")
+
+# Build target queue for RB-WRS & Window-Superopt CPU swarm running concurrently!
+where_rows = list(csv.DictReader(open(WHERE_CSV, encoding="utf-8-sig")))
+scored = []
+for r in where_rows:
+    pid = r["id"]
+    if pid not in best_progs:
+        continue
+    hshare = float(r.get("helper_share") or 0.0)
+    hrs = float(r.get("hours_since_last_win") or 0.0)
+    scored.append((hshare * 100.0 + min(hrs, 96.0) * 0.5 + len(best_progs[pid]) * 0.05, pid))
+scored.sort(reverse=True)
+cpu_pids = [pid for _, pid in scored[:120]]
+
+def run_cpu_pair_worker(args):
+    pid, cur_prog, seed = args
+    best_cand = None
+    if "rb_wrs_bin" in bins:
+        try:
+            r1 = subprocess.run(
+                [bins["rb_wrs_bin"], "--time", "20", "--maxk", "10", "--beam", "28", "--seed", str(seed)],
+                input=format_pfmt_block(pid, cur_prog), capture_output=True, text=True, timeout=60,
+            )
+            c1 = parse_r_output(r1.stdout, pid)
+            if c1 is not None and len(c1) < len(cur_prog):
+                best_cand = c1
+        except Exception:
+            pass
+    if "win_bin" in bins:
+        base = best_cand or cur_prog
+        try:
+            r2 = subprocess.run(
+                [bins["win_bin"], "--time", "14", "--seed", str(seed + 13)],
+                input=format_pfmt_block(pid, base), capture_output=True, text=True, timeout=45,
+            )
+            c2 = parse_r_output(r2.stdout, pid)
+            if c2 is not None and len(c2) < len(base):
+                best_cand = c2
+        except Exception:
+            pass
+    if best_cand is not None and len(best_cand) < len(cur_prog):
+        return pid, best_cand
+    return pid, None
+
+cpu_workers = 2 if has_cupy else min(4, os.cpu_count() or 4)
+wins = []
+print(f"[cpu] Running rb_wrs + window_superopt across {len(cpu_pids)} targets ({cpu_workers} workers)...")
+tasks = [(pid, best_progs[pid], 20261213 + i * 37) for i, pid in enumerate(cpu_pids)]
+with ProcessPoolExecutor(max_workers=cpu_workers) as ex:
+    for fut in as_completed([ex.submit(run_cpu_pair_worker, t) for t in tasks]):
+        pid, cand = fut.result()
+        if cand is not None and len(cand) < len(best_progs[pid]):
+            old_len = len(best_progs[pid])
+            best_progs[pid] = cand
+            wins.append(("cpu_rb_win", pid, old_len, len(cand), old_len - len(cand)))
+            print(f"  [WIN rb/win] {pid}: {old_len} -> {len(cand)} (-{old_len - len(cand)})")
+        if time.monotonic() - T0 > 2050:
+            break
+
+# Wait for GPU Bilinear MITM shards to finish and merge any wins!
+for sh, proc, lf in gpu_procs:
+    try:
+        proc.wait(timeout=300)
+    except subprocess.TimeoutExpired:
+        proc.terminate()
+    lf.close()
+    log_txt = (WORK / f"gpu_shard{sh}.log").read_text(errors="ignore")
+    print(f"--- GPU Shard {sh} log tail ---")
+    print("\n".join(log_txt.splitlines()[-25:]))
+
+for out_f in gpu_out_files:
+    if not out_f.exists():
+        continue
+    for r in csv.DictReader(open(out_f, encoding="utf-8-sig", newline="")):
+        pid = r["id"]
+        if pid not in puzzles:
+            continue
+        cand = json.loads(r["program"])
+        try:
+            referee.replay_program(puzzles[pid], cand)
+            if len(cand) < len(best_progs[pid]):
+                old_len = len(best_progs[pid])
+                best_progs[pid] = cand
+                wins.append(("gpu_bilin", pid, old_len, len(cand), old_len - len(cand)))
+                print(f"  [WIN GPU-Bilin] {pid}: {old_len} -> {len(cand)} (-{old_len - len(cand)})")
+        except Exception:
+            pass
+
+
+#### [code]
+# Final exact verification & output submission.csv
+for pid in puzzle_order:
+    referee.replay_program(puzzles[pid], best_progs[pid])
+
+final_score = sum(len(v) for v in best_progs.values())
+out_sub = Path("/kaggle/working/submission.csv")
+with open(out_sub, "w", encoding="utf-8", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(["id", "program"])
+    for pid in puzzle_order:
+        w.writerow([pid, json.dumps(best_progs[pid], separators=(",", ":"))])
+
+with open("/kaggle/working/wins_summary.csv", "w", encoding="utf-8", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(["engine", "id", "old_len", "new_len", "saved"])
+    for row in wins:
+        w.writerow(row)
+
+print("=" * 72)
+print(f"Start score : {start_score:,d}")
+print(f"Final score : {final_score:,d}  (saved -{start_score - final_score} ops, wins={len(wins)})")
+print(f"Elapsed     : {(time.monotonic() - T0)/60.0:.2f} min")
+print("=" * 72)
+

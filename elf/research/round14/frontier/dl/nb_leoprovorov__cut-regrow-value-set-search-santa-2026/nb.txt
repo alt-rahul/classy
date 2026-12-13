@@ -1,0 +1,847 @@
+#### [markdown]
+<div style="background:linear-gradient(135deg,#0f2a1d 0%,#173d2a 55%,#2b2a12 100%);color:#f8fafc;border-radius:14px;padding:22px 26px;border:1px solid #2f6b47">
+  <div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#86efac;font-weight:700">Santa 2026 · The Elf Calculator · a search that runs inside this notebook</div>
+  <h1 style="margin:6px 0 8px 0;color:#ffffff">🔓 Cut & Regrow · LB 124,487</h1>
+  <p style="margin:0 0 8px 0">A program is a <b>set of values</b>. One move of the search <b>cuts</b> a value out together with every value that only it needs,
+  then <b>regrows</b> what broke from the values that are left, with at most three new ones. If the program did not get longer, the move is kept.
+  Thousands of such moves walk across programs of equal length until a shorter one appears.</p>
+  <p style="margin:0;color:#cbd5e1">This notebook explains the move on a real puzzle, then runs the search for eight minutes on the programs that changed most recently
+  on the public frontier. Whatever it finds is replayed by an exact referee and goes straight into <code>submission.csv</code>.</p>
+</div>
+
+#### [code]
+import csv, json, glob, os, shutil, subprocess, threading, time, random
+from pathlib import Path
+import pandas as pd
+csv.field_size_limit(10**9)
+
+INPUT = os.environ.get("NB_INPUT", "/kaggle/input"); OUTDIR = os.environ.get("NB_OUT", "/kaggle/working")
+
+def find(name):
+    hits = sorted(glob.glob(f"{INPUT}/**/{name}", recursive=True))
+    if not hits: raise FileNotFoundError(name)
+    return hits[0]
+
+PUZ = {}
+for r in csv.DictReader(open(find("puzzles.csv"), encoding="utf-8")):
+    PUZ[r["id"]] = dict(start=json.loads(r["starting_values"]), targets=json.loads(r["targets"]), limit=int(r["value_limit"]))
+
+def read_sub(path):
+    return {r["id"]: json.loads(r["program"]) for r in csv.DictReader(open(path, encoding="utf-8"))}
+
+def replay(p, prog):
+    """Exact referee: the length of a valid program, ValueError otherwise (official rules)."""
+    if len(prog) > 4096: raise ValueError("more than 4096 instructions")
+    reg = [None] * 48
+    for i, v in enumerate(p["start"]): reg[i] = v
+    need = set(p["targets"]) - set(p["start"])
+    for n, (op, a, b, d) in enumerate(prog):
+        if not all(isinstance(x, int) and 0 <= x < 48 for x in (a, b, d)): raise ValueError(f"step {n}: register")
+        x, y = reg[a], reg[b]
+        if x is None or y is None: raise ValueError(f"step {n}: empty register")
+        if op == "+": z = x + y
+        elif op == "-":
+            if x <= y: raise ValueError(f"step {n}: non-positive")
+            z = x - y
+        elif op == "*": z = x * y
+        elif op == "/":
+            if x % y: raise ValueError(f"step {n}: inexact division")
+            z = x // y
+        else: raise ValueError(f"step {n}: op {op}")
+        if z > p["limit"]: raise ValueError(f"step {n}: above value_limit")
+        reg[d] = z; need.discard(z)
+    if need: raise ValueError(f"{len(need)} targets missing")
+    return len(prog)
+
+BASE = read_sub(find("public_merge.csv"))
+
+#### [code]
+# One real cut-and-regrow move on a real public program, found and replayed right here, drawn in the 3Blue1Brown manner.
+import time as _t
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation, PillowWriter
+try: from IPython.display import Image, display
+except ImportError: Image = display = None   # plain python (local test)
+_t0 = _t.time()
+
+def _op(op, a, b):
+    if op == "+": return a + b
+    if op == "-": return a - b if a > b else None
+    if op == "*": return a * b
+    return a // b if b and a % b == 0 else None
+
+def _rows(p, prog):
+    reg = [None] * 48
+    for i, v in enumerate(p["start"]): reg[i] = v
+    out = []
+    for op, a, b, d in prog:
+        z = _op(op, reg[a], reg[b]); out.append((z, op, reg[a], reg[b])); reg[d] = z
+    return out
+
+def _cone(rows, keep, root):
+    users = {}
+    for v, op, x, y in rows:
+        for u in {x, y}: users.setdefault(u, set()).add(v)
+    made = {v: (x, y) for v, op, x, y in rows}
+    cone, grow = {root}, True
+    while grow:
+        grow = False
+        for v in list(cone):
+            for u in made.get(v, ()):
+                if u not in keep and u not in cone and users.get(u, set()) <= cone: cone.add(u); grow = True
+    return cone
+
+def _alloc(p, rows):
+    """value rows -> register program (greedy, frees a register after its value's last use)."""
+    S = p["start"]; idx = {v: i for i, v in enumerate(S)}
+    for j, (v, *_) in enumerate(rows): idx[v] = len(S) + j
+    last = {}
+    for j, (v, op, x, y) in enumerate(rows): last[idx[x]] = last[idx[y]] = j
+    reg = {i: i for i in range(len(S))}; free = list(range(47, len(S) - 1, -1))
+    for i in range(len(S)):
+        if i not in last: free.append(reg.pop(i))
+    prog = []
+    for j, (v, op, x, y) in enumerate(rows):
+        rx, ry = reg[idx[x]], reg[idx[y]]
+        for z in {idx[x], idx[y]}:
+            if last[z] == j: free.append(reg.pop(z))
+        if not free: return None
+        d = free.pop(); prog.append([op, rx, ry, d])
+        if last.get(len(S) + j, -1) > j: reg[len(S) + j] = d
+        else: free.append(d)
+    return prog
+
+def _topo(rows, prio):
+    made = {v for v, *_ in rows}; done = set(); out = []; todo = sorted(rows, key=lambda r: prio[r[0]])
+    while todo:
+        for r in todo:
+            if all(u in done or u not in made for u in (r[2], r[3])):
+                out.append(r); done.add(r[0]); todo.remove(r); break
+        else: return None
+    return out
+
+def find_move(k, prog):
+    """a cut of one target with h helpers, regrown with at most h+1 new values, that replays."""
+    p = PUZ[k]; rows = _rows(p, prog); S0 = set(p["start"]); T = set(p["targets"]) - S0
+    vs = [v for v, *_ in rows]
+    if len(set(vs)) != len(vs) or S0 & set(vs): return None
+    lim = p["limit"]; rec = {v: (op, x, y) for v, op, x, y in rows}
+    for t in sorted(T):
+        C = _cone(rows, S0 | (T - {t}), t); h = len(C) - 1
+        if not 1 <= h <= 2: continue
+        R = S0 | (set(vs) - C)
+        dep, grow = {t}, True                       # values that need t cannot be used to make t
+        while grow:
+            grow = False
+            for v, op, x, y in rows:
+                if v not in dep and (x in dep or y in dep): dep.add(v); grow = True
+        A = sorted(R - dep)
+        W = {}
+        for a in A:
+            for c in A:
+                for op in "+-*/":
+                    w = _op(op, a, c)
+                    if w and w <= lim and w not in R and w != t and w not in W: W[w] = (op, a, c)
+        for b in A:
+            for op, w in (("+", t - b), ("-", t + b), ("*", t // b if t % b == 0 else 0), ("/", t * b)):
+                if w in W and _op(op, w, b) == t:
+                    yield_w = W[w]
+                    if (op, w, b) == rec[t] or w in C: continue
+                    new_rows = [r for r in rows if r[0] not in C] + [(w, *yield_w), (t, op, w, b)]
+                    prio = {v: j for j, (v, *_) in enumerate(rows)}; prio[w] = prio[t] - 0.5
+                    order = _topo(new_rows, prio)
+                    if order is None: continue
+                    np_ = _alloc(p, order)
+                    if np_ is None: continue
+                    try: L = replay(p, np_)
+                    except ValueError: continue
+                    if L <= len(prog): return dict(k=k, t=t, cone=C, rows=rows, new=[(w, *yield_w), (t, op, w, b)], L=L, prog=np_)
+    return None
+
+ANIM_AROUND = globals().get("ANIM_AROUND", 22); ANIM_HEAD = globals().get("ANIM_HEAD", "Cut & Regrow")
+move = None
+for k in sorted(PUZ, key=lambda k: (abs(len(BASE[k]) - ANIM_AROUND), k)):
+    if 16 <= len(BASE[k]) <= 28:
+        move = find_move(k, BASE[k])
+        if move: break
+
+# ---------- layout: columns by depth, rows ordered by the mean height of the ingredients
+m = move; p = PUZ[m["k"]]; rows = m["rows"]; S0 = list(p["start"]); T = set(p["targets"]) - set(S0); n0 = len(rows)
+depth = {v: 0 for v in S0}
+for v, op, x, y in rows: depth[v] = 1 + max(depth[x], depth[y])
+cols = {}
+for v in depth: cols.setdefault(depth[v], []).append(v)
+pos = {}
+for d in sorted(cols):
+    vs = cols[d]
+    if d: vs.sort(key=lambda v: sum(pos[u][1] for u in (dict((r[0], r) for r in rows)[v][2:])) / 2)
+    for i, v in enumerate(vs): pos[v] = (d, (i - (len(vs) - 1) / 2) * 0.62 + (0.12 if d % 2 else 0) * (len(vs) % 2 == 0))
+YM = max(abs(y) for x, y in pos.values()) + 0.45
+(w, wop, wa, wc), (t, top, _, tb) = m["new"]
+pos[w] = ((pos[wa][0] + pos[wc][0]) / 2 + 0.5, (pos[wa][1] + pos[wc][1]) / 2 + 0.31)
+pos_t_new = pos[t]
+
+BG, GREY, BLUE, YEL, RED, GREEN, WHITE = "#0c0c0f", "#6b6b73", "#58C4DD", "#FFFF66", "#FC6255", "#83C167", "#ECECEC"
+plt.rcParams.update({"mathtext.fontset": "cm", "font.family": "serif", "font.serif": ["DejaVu Serif"]})
+SYM = {"+": "+", "-": "-", "*": r"\times", "/": r"\div"}
+def ease(x): x = min(1, max(0, x)); return x * x * (3 - 2 * x)
+def mix(c, a):
+    c1 = [int(c[i:i + 2], 16) for i in (1, 3, 5)]; c0 = [int(BG[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(c0[i] + (c1[i] - c0[i]) * a):02x}" for i in range(3))
+def eq(v, op, x, y): return rf"${v:,} = {x:,} {SYM[op]} {y:,}$".replace(",", "{,}")
+
+# scenes (frame counts)
+B = len(rows) + 8; HL, CO, CU, RG, END = 14, 16, 16, 30, 34
+s1, s2, s3, s4, s5 = B, B + HL, B + HL + CO, B + HL + CO + CU, B + HL + CO + CU + RG
+NF = s5 + END
+fig = plt.figure(figsize=(8, 4.5), facecolor=BG); ax = fig.add_axes([0.02, 0.02, 0.96, 0.8]); ax.set_facecolor(BG)
+order = {v: j for j, (v, *_) in enumerate(rows)}
+
+def node(v, s, col, a=1.0, ring=None):
+    if s <= 0: return
+    x, y = pos[v]
+    ax.scatter([x], [y], s=95 * s, color=mix(col, 0.35 * a), edgecolor=mix(col, a), linewidth=1.6, zorder=3)
+    if ring: ax.scatter([x], [y], s=230 * s, facecolor="none", edgecolor=ring, linewidth=1.4, zorder=4)
+
+def edge(u, v, s, col, lw=0.9):
+    if s <= 0: return
+    (x0, y0), (x1, y1) = pos[u], pos[v]
+    ax.plot([x0, x0 + (x1 - x0) * s], [y0, y0 + (y1 - y0) * s], color=col, lw=lw, zorder=1, solid_capstyle="round")
+
+def label(v, col, a=1.0, dy=0.075):
+    x, y = pos[v]; ax.text(x, y + dy, f"{v:,}", color=mix(col, a), fontsize=8.5, ha="center", va="bottom", zorder=5)
+
+def frame(f):
+    ax.clear(); ax.set_facecolor(BG); ax.axis("off")
+    ax.set_xlim(-0.4, max(depth.values()) + 0.9); ax.set_ylim(-YM, YM)
+    for t_ in fig.texts[:]: t_.remove()
+    cut = ease((f - s3) / CU); grow = (f - s4) / RG
+    gw, gt = ease(grow * 2), ease(grow * 2 - 1)
+    tv = 1.0 if f < s3 else (1 - cut if f < s4 else gt)   # how visible t is: cut away, then regrown
+    count = n0 if f < s3 else (n0 - round(len(m["cone"]) * cut) if f < s4 else n0 - len(m["cone"]) + (f >= s4 + RG // 3) + (f >= s4 + 2 * RG // 3))
+    for v in S0: node(v, ease(f / 4), GREY); label(v, GREY, ease(f / 4) * 0.9, dy=0.09)
+    for v, op, x, y in rows:
+        s = ease((f - order[v]) / 6)
+        gone = v in m["cone"]
+        col = RED if gone and f >= s2 else (YEL if v in T else BLUE)
+        a = 1 - cut if gone else 1.0
+        if gone and a <= 0.02: continue
+        for u in {x, y}:
+            ea = a if gone else (tv if u == t else 1.0)
+            ec = mix(RED, ea) if gone and f >= s2 else mix("#4a4a52", ea)
+            if ea > 0.02: edge(u, v, s, ec, 1.3 if gone and f >= s2 else 0.9)
+        node(v, s * (1 - 0.6 * cut if gone else 1), col, a)
+    if s1 <= f < s3: node(t, 1, YEL, ring=mix(YEL, 0.5 + 0.5 * abs(((f - s1) % 10) / 5 - 1)))
+    if f >= s1 and tv > 0.02: label(t, YEL, tv)
+    # regrow: w then t, each with its edges growing in from the ingredients
+    if f >= s4:
+        for u in (wa, wc):
+            edge(u, w, gw, GREEN, 1.4)
+            if u not in S0: label(u, WHITE, 0.7 * gw)
+        node(w, gw, GREEN); label(w, GREEN, gw)
+        for u in (w, tb): edge(u, t, gt, GREEN, 1.4)
+        if tb not in S0: label(tb, WHITE, 0.7 * gt)
+        if gt > 0: node(t, gt, YEL, ring=mix(GREEN, gt))
+    # captions
+    head = ANIM_HEAD
+    if f < s1: sub = f"{m['k']}: the public program, value by value"
+    elif f < s2: sub = "pick one target"
+    elif f < s3: sub = f"its private cone: {len(m['cone']) - 1} helper{'s' if len(m['cone']) > 2 else ''} that nothing else needs"
+    elif f < s4: sub = "cut"
+    elif f < s5: sub = "regrow it from what is left"
+    else: sub = ("one instruction shorter" if m["L"] < n0 else "same length, a different set of values: one step of the plateau walk")
+    fig.text(0.04, 0.91, head, color=WHITE, fontsize=17, ha="left", va="center")
+    fig.text(0.04, 0.845, sub, color=mix(WHITE, 0.75), fontsize=10.5, ha="left", va="center")
+    fig.text(0.96, 0.91, f"{count}", color=YEL, fontsize=19, ha="right", va="center")
+    fig.text(0.96, 0.845, "instructions", color=mix(WHITE, 0.6), fontsize=9, ha="right", va="center")
+    if f >= s4:
+        a1, a2 = ease(grow * 2), ease(grow * 2 - 1)
+        if a1 > 0: fig.text(0.5, 0.075, eq(w, wop, wa, wc), color=mix(GREEN, a1), fontsize=13, ha="center")
+        if a2 > 0: fig.text(0.5, 0.025, eq(t, top, w, tb), color=mix(YEL, a2), fontsize=13, ha="center")
+    if f >= s5: fig.text(0.96, 0.79, "replayed: valid", color=mix(GREEN, ease((f - s5) / 8)), fontsize=9, ha="right")
+
+anim = FuncAnimation(fig, frame, frames=NF)
+gif = f"{OUTDIR}/cut_and_regrow.gif"
+anim.save(gif, writer=PillowWriter(fps=15), dpi=90); plt.close(fig)
+if display: display(Image(filename=gif))
+print(f"{m['k']}: cut {m['t']:,} with {len(m['cone']) - 1} helper(s), regrown as {w:,} and {t:,}; {n0} -> {m['L']} instructions, replayed valid"
+      f" ({_t.time() - _t0:.0f} s)")
+
+#### [markdown]
+> **About this notebook.** It held our ARC-AGI-3 agent analysis before; from this version on it is a Santa 2026 notebook.
+> **This version:** public merge 124,487
+
+#### [code]
+# Our programs that are strictly shorter than every public program we could replay (section 6).
+OURS = {}
+
+#### [code]
+print("public merge:", sum(replay(PUZ[k], BASE[k]) for k in PUZ), "instructions, all 1,000 programs valid")
+FINAL = dict(BASE)
+for k, prog in OURS.items():
+    if replay(PUZ[k], prog) < len(FINAL[k]): FINAL[k] = prog
+print("start of this run:", sum(map(len, FINAL.values())), "instructions")
+
+#### [markdown]
+## 1. A program is a set of values
+
+Registers only decide *where* a value is kept. What a program really is: the list of values it computes, each one a single operation on two
+earlier values. Here is one short puzzle read that way (picked automatically so that the cut below has something to show). Targets are marked; everything else is a **helper** that exists only
+because some later value needs it.
+
+#### [code]
+OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a // b}
+
+def value_list(p, prog):
+    """[(value, op, left, right)] in program order, operands by value."""
+    reg = [None] * 48
+    for i, v in enumerate(p["start"]): reg[i] = v
+    rows = []
+    for op, a, b, d in prog:
+        z = OPS[op](reg[a], reg[b]); rows.append((z, op, reg[a], reg[b])); reg[d] = z
+    return rows
+
+def private_cone(rows, start, targets, root):
+    """root plus every helper used only by values already in the cone."""
+    users = {}
+    for v, op, x, y in rows:
+        for u in {x, y}: users.setdefault(u, set()).add(v)
+    made = {v: (x, y) for v, op, x, y in rows}
+    cone = {root}; changed = True
+    while changed:
+        changed = False
+        for v in list(cone):
+            for u in made.get(v, ()):
+                if u in start or u in targets or u in cone: continue
+                if users.get(u, set()) <= cone: cone.add(u); changed = True
+    return cone
+
+def biggest_cut(k):
+    p = PUZ[k]; rows = value_list(p, FINAL[k]); T = set(p["targets"]); S0 = set(p["start"])
+    return max((len(private_cone(rows, S0, T, t)) - 1 for t in T if t not in S0), default=0)
+
+# the example: the shortest program (14-26 instructions) whose biggest cut takes the most helpers
+EX = max((k for k in PUZ if 14 <= len(FINAL[k]) <= 26), key=lambda k: (biggest_cut(k), -len(FINAL[k]), k))
+p = PUZ[EX]; rows = value_list(p, FINAL[EX]); T = set(p["targets"])
+print(EX, len(rows), "instructions")
+print("start values:", p["start"])
+pd.DataFrame([dict(step=i + 1, value=v, recipe=f"{x} {op} {y}", role="target" if v in T else "helper")
+              for i, (v, op, x, y) in enumerate(rows)])
+
+#### [markdown]
+## 2. Cut
+
+Pick one value and cut it out, together with its **private cone**: every helper that is used only by values already being cut. Nothing else in the
+program depends on the cone, so the rest stays valid. Below: for each target of the same puzzle, how many helpers go with it. The biggest cone is
+listed in full.
+
+#### [code]
+S0 = set(p["start"])
+cones = {t: private_cone(rows, S0, T, t) for t in T if t not in S0}
+tab = pd.DataFrame([dict(target=t, helpers_cut=len(c) - 1) for t, c in cones.items()]).sort_values("helpers_cut", ascending=False)
+big = tab.iloc[0].target
+print(f"cutting {big} frees {len(cones[big]) - 1} helpers:", sorted(cones[big] - {big}))
+tab
+
+#### [markdown]
+## 3. Regrow
+
+After the cut, the target (and any other target in the cone) is missing. The search rebuilds it from the values that are still there:
+
+1. **One new value:** `t = x ∘ d`, where `d` is any value left and `x` is one operation away from them.
+2. **Two new values:** the same one step deeper, or `t = x ∘ y` with both `x` and `y` one step away (meet in the middle: all pairwise results
+   of the remaining values go into a hash set, and each candidate partner of `t` is looked up in it).
+3. **Three new values**, now and then: `t = w ∘ d` with `w = x ∘ y`.
+
+The cut freed *h* helpers; if the regrow needs fewer than *h* new values, the program got shorter. If it needs exactly *h*, the program has the same
+length but a different set of values, and the move is still kept: that is the **plateau walk**. Most of the time the search wanders between equally
+short programs; a shorter one turns up when the wandering reaches a set where some cone regrows cheaper. Before a move is accepted, the values are
+put back in order and checked against the 48-register limit; when they do not fit, the order is reshuffled greedily before the move is thrown away.
+
+The engine is Victor Barbarich's value-set LNS (`lns.cpp` v3, notebook *100k is probably out of reach*, Apache 2.0, unchanged; please upvote it).
+The driver around it (which programs, how long, turning values back into register programs, replay) is ours.
+
+#### [markdown]
+## 4. Where to cut: the freshest programs
+
+A program that has been frozen for days has had its cheap cones tried by many engines and seeds. A program that just got shorter is a new set of
+values: its neighbourhood has not been walked yet. The leading public search logs (goodpjw2008, Victor Barbarich) both report that almost every find
+comes in the first minutes on such programs. So the search here starts with the programs that changed most recently on the public frontier
+(hours ago, as seen by our merge loop when this version was built), then fills the time with random programs of 60-250 instructions.
+
+#### [code]
+FRESH = [["scored_0754", 0.6], ["scored_0724", 0.6], ["scored_0410", 2.1], ["scored_0633", 2.6], ["scored_0915", 5.7], ["scored_0295", 6.6], ["scored_0932", 7.5], ["scored_0848", 7.6], ["scored_0781", 7.8], ["scored_0129", 12.3], ["scored_0899", 12.7], ["scored_0747", 12.8], ["scored_0788", 12.9], ["scored_0223", 13.1], ["scored_0403", 13.1], ["scored_0739", 16.8], ["scored_0367", 17.8], ["scored_0244", 18.5], ["scored_0902", 18.5], ["scored_0572", 18.5], ["scored_0454", 18.5], ["scored_0992", 18.7], ["scored_0571", 20.9], ["scored_0369", 21.4], ["scored_0312", 21.4], ["scored_0581", 21.4], ["scored_0762", 21.7], ["scored_0269", 21.7], ["scored_0254", 22.7], ["scored_0480", 23.1], ["scored_0944", 23.1], ["scored_0698", 23.1], ["scored_0551", 25.5], ["scored_0476", 25.8], ["scored_0729", 25.8], ["scored_0405", 25.8], ["scored_0331", 25.8], ["scored_0165", 25.8], ["scored_0786", 25.8], ["scored_0094", 25.8], ["scored_0808", 25.8], ["scored_0744", 25.8], ["scored_0146", 25.8], ["scored_0384", 26.7], ["scored_0020", 28.0], ["scored_0010", 29.3], ["scored_0352", 29.3], ["scored_0552", 29.3], ["scored_0140", 29.3], ["scored_0969", 29.3], ["scored_0832", 29.3], ["scored_0797", 29.3], ["scored_0712", 29.3], ["scored_0917", 29.3], ["scored_0482", 29.3], ["scored_0979", 29.3], ["scored_0719", 29.3], ["scored_0661", 29.3], ["scored_0264", 29.3], ["scored_0793", 29.3], ["scored_0030", 29.3], ["scored_0167", 29.3], ["scored_0918", 29.3], ["scored_0446", 29.3], ["scored_0497", 29.3], ["scored_0450", 29.3], ["scored_0725", 29.3], ["scored_0592", 29.3], ["scored_0291", 29.3], ["scored_0859", 29.3], ["scored_0415", 29.3], ["scored_0508", 29.3], ["scored_0491", 29.3], ["scored_0438", 29.3], ["scored_0037", 29.3], ["scored_0179", 29.3], ["scored_0504", 29.3], ["scored_0120", 29.3], ["scored_0605", 29.3], ["scored_0057", 29.3], ["scored_0466", 29.3], ["scored_0054", 29.3], ["scored_0209", 29.3], ["scored_0796", 29.3], ["scored_0817", 29.3], ["scored_0242", 29.3], ["scored_0374", 29.3], ["scored_0573", 29.3], ["scored_0349", 29.3], ["scored_0255", 29.3], ["scored_0397", 29.3], ["scored_0440", 29.3], ["scored_0067", 29.3], ["scored_0391", 29.3], ["scored_0447", 29.3], ["scored_0906", 29.3], ["scored_0998", 29.3], ["scored_0790", 29.3], ["scored_0043", 29.3], ["scored_0319", 29.3], ["scored_0771", 29.3], ["scored_0315", 29.3], ["scored_0610", 29.3], ["scored_0974", 29.3], ["scored_0033", 29.3], ["scored_0544", 29.3], ["scored_0442", 29.3], ["scored_0448", 29.3], ["scored_0912", 29.3], ["scored_0306", 29.3], ["scored_0408", 29.3], ["scored_0764", 29.3], ["scored_0090", 29.3], ["scored_0375", 29.3], ["scored_0381", 29.3], ["scored_0867", 29.3], ["scored_0946", 29.3], ["scored_0916", 29.3], ["scored_0060", 29.3], ["scored_0690", 29.3], ["scored_0934", 29.3], ["scored_0612", 29.3], ["scored_0117", 29.3], ["scored_0959", 29.3], ["scored_0680", 29.3], ["scored_0700", 29.3], ["scored_0795", 29.3], ["scored_0565", 29.3], ["scored_0593", 29.3], ["scored_0905", 29.3], ["scored_0478", 29.3], ["scored_0742", 29.3], ["scored_0370", 29.3], ["scored_0802", 29.3], ["scored_0865", 29.3], ["scored_0218", 29.3], ["scored_0407", 29.3], ["scored_0706", 29.3], ["scored_0844", 29.3], ["scored_0194", 29.3], ["scored_0441", 29.3], ["scored_0766", 29.3], ["scored_0074", 29.3], ["scored_0204", 29.3], ["scored_0445", 29.3], ["scored_0493", 29.3], ["scored_0845", 29.3], ["scored_0268", 29.3], ["scored_0001", 29.3], ["scored_0530", 29.3], ["scored_0112", 29.3], ["scored_0110", 29.3], ["scored_0285", 29.3], ["scored_0636", 29.3], ["scored_0249", 29.3], ["scored_0123", 29.3], ["scored_0155", 29.3], ["scored_0776", 29.3], ["scored_0813", 29.3], ["scored_0004", 29.3], ["scored_0580", 29.3], ["scored_0763", 29.3], ["scored_0827", 29.3], ["scored_0939", 29.3], ["scored_0815", 29.3], ["scored_0518", 29.3], ["scored_0546", 29.3], ["scored_0386", 29.7], ["scored_0513", 30.2], ["scored_0953", 30.7], ["scored_0426", 30.7], ["scored_0287", 31.7], ["scored_0160", 32.0], ["scored_0588", 32.5], ["scored_0663", 34.0], ["scored_0076", 35.7], ["scored_0972", 36.7], ["scored_0080", 37.2], ["scored_0968", 38.2], ["scored_0172", 40.8], ["scored_0261", 41.2], ["scored_0621", 41.9], ["scored_0034", 43.4], ["scored_0540", 44.4], ["scored_0344", 46.2]]
+fresh = pd.DataFrame(FRESH, columns=["puzzle", "hours_ago"])
+fresh["length_now"] = [len(FINAL[k]) for k in fresh.puzzle]
+print(len(fresh), "programs changed in the last 48 hours")
+fresh.head(20)
+
+#### [markdown]
+## 5. Eight minutes of cutting and regrowing
+
+All CPU cores, 20 seconds per program, freshest first. Every result is turned back into a register program and replayed before it can enter the
+submission. On a converged frontier most runs find nothing; when one does, the table below shows it.
+
+#### [code]
+LNS_CPP = r'''// Santa 2026 - LNS v3: v2 + register-pressure reordering, 3-value repair, per-puzzle time.
+// I/O identical to lns.cpp. Args: seconds_per_puzzle seed
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <iostream>
+#include <numeric>
+#include <random>
+#include <string>
+#include <unordered_map>
+#include <vector>
+using namespace std;
+typedef long long ll;
+typedef __int128 LL;
+
+struct HSet {
+    vector<ll> t; int mask; vector<int> log;
+    HSet(int cap = 2048) { int s = 1; while (s < cap * 2) s <<= 1; t.assign(s, 0); mask = s - 1; }
+    static inline unsigned h(ll x) { unsigned long long z = (unsigned long long)x * 0x9E3779B97F4A7C15ULL; return (unsigned)(z >> 32); }
+    inline bool has(ll x) const { int i = h(x) & mask; while (t[i]) { if (t[i] == x) return true; i = (i + 1) & mask; } return false; }
+    inline void add(ll x) { int i = h(x) & mask; while (t[i]) { if (t[i] == x) return; i = (i + 1) & mask; } t[i] = x; log.push_back(i); }
+    size_t mark() const { return log.size(); }
+    void rollback(size_t m) { while (log.size() > m) { t[log.back()] = 0; log.pop_back(); } }
+};
+
+static mt19937_64 rng;
+static ll LIM;
+
+static inline bool derivable(ll x, const vector<ll>& D, const HSet& hs) {
+    for (ll a : D) {
+        if (a < x) { if (hs.has(x - a)) return true; }
+        else if (a > x) { if (hs.has(a - x)) return true; }
+        if (x % a == 0 && hs.has(x / a)) return true;
+        if ((LL)a * x <= LIM && hs.has(a * x)) return true;
+    }
+    return false;
+}
+static bool derive(ll x, const vector<ll>& D, const HSet& hs, char& op, ll& p, ll& q) {
+    for (ll a : D) {
+        if (a < x && hs.has(x - a)) { op = '+'; p = a; q = x - a; return true; }
+        if (a > x && hs.has(a - x)) { op = '-'; p = a; q = a - x; return true; }
+        if (x % a == 0 && hs.has(x / a)) { op = '*'; p = a; q = x / a; return true; }
+        if ((LL)a * x <= LIM && hs.has(a * x)) { op = '/'; p = a * x; q = a; return true; }
+    }
+    return false;
+}
+
+static bool order_values(const vector<ll>& S, const vector<ll>& vals, const vector<double>& prio, vector<ll>& order) {
+    vector<ll> D(S.begin(), S.end()); HSet hs(1024); for (ll s : S) hs.add(s);
+    vector<int> idx(vals.size()); iota(idx.begin(), idx.end(), 0);
+    sort(idx.begin(), idx.end(), [&](int a, int b) { return prio[a] < prio[b]; });
+    vector<char> done(vals.size(), 0); order.clear();
+    size_t cnt = 0, start = 0;
+    while (cnt < vals.size()) {
+        bool prog = false;
+        while (start < idx.size() && done[idx[start]]) start++;
+        for (size_t z = start; z < idx.size(); z++) {
+            int i = idx[z]; if (done[i]) continue;
+            if (hs.has(vals[i])) { done[i] = 1; cnt++; prog = true; break; }
+            if (derivable(vals[i], D, hs)) { done[i] = 1; cnt++; D.push_back(vals[i]); hs.add(vals[i]); order.push_back(vals[i]); prog = true; break; }
+        }
+        if (!prog) return false;
+    }
+    return true;
+}
+
+struct Built { vector<ll> vals; vector<char> op; vector<int> a, b; };
+
+static bool build(const vector<ll>& S, const vector<ll>& order, Built& B, int& peak) {
+    int ns = S.size();
+    B.vals.assign(S.begin(), S.end()); B.op.assign(ns, 0); B.a.assign(ns, -1); B.b.assign(ns, -1);
+    unordered_map<ll, int> pos; for (int i = 0; i < ns; i++) pos.emplace(S[i], i);
+    vector<ll> D(S.begin(), S.end()); HSet hs(1024); for (ll s : S) hs.add(s);
+    for (ll x : order) {
+        char op; ll p, q;
+        if (!derive(x, D, hs, op, p, q)) return false;
+        B.vals.push_back(x); B.op.push_back(op); B.a.push_back(pos[p]); B.b.push_back(pos[q]);
+        pos.emplace(x, (int)B.vals.size() - 1); D.push_back(x); hs.add(x);
+    }
+    int n = B.vals.size();
+    vector<int> last(n, -1);
+    for (int k = ns; k < n; k++) { last[B.a[k]] = max(last[B.a[k]], k); last[B.b[k]] = max(last[B.b[k]], k); }
+    vector<int> diff(n + 2, 0);
+    for (int j = 0; j < n; j++) if (last[j] > j) { int from = max(j + 1, ns); if (from <= last[j] - 1) { diff[from]++; diff[last[j]]--; } }
+    peak = 0; int cur = 0;
+    for (int k = 0; k < n; k++) { cur += diff[k]; if (k >= ns) peak = max(peak, cur + 1); }
+    return true;
+}
+
+static int peak_of(const Built& B, int ns) {
+    int n = B.vals.size();
+    std::vector<int> last(n, -1);
+    for (int k = ns; k < n; k++) { last[B.a[k]] = std::max(last[B.a[k]], k); last[B.b[k]] = std::max(last[B.b[k]], k); }
+    std::vector<int> diff(n + 2, 0);
+    for (int j = 0; j < n; j++) if (last[j] > j) { int from = std::max(j + 1, ns); if (from <= last[j] - 1) { diff[from]++; diff[last[j]]--; } }
+    int peak = 0, cur = 0;
+    for (int k = 0; k < n; k++) { cur += diff[k]; if (k >= ns) peak = std::max(peak, cur + 1); }
+    return peak;
+}
+
+// Re-schedule a program with fixed derivations to lower the number of live values.
+// Greedy list scheduling: prefer nodes that free registers. Returns true if peak <= 48.
+static bool reorder(Built& B, int ns, int tries) {
+    int n = B.vals.size();
+    std::vector<int> users(n, 0);
+    for (int k = ns; k < n; k++) { users[B.a[k]]++; if (B.b[k] != B.a[k]) users[B.b[k]]++; }
+    for (int t = 0; t < tries; t++) {
+        std::vector<int> rem(users), order; order.reserve(n - ns);
+        std::vector<char> done(n, 0); for (int i = 0; i < ns; i++) done[i] = 1;
+        std::vector<unsigned> noise(n); for (auto& x : noise) x = rng() & 1023;
+        for (int step = ns; step < n; step++) {
+            int best = -1; long bs = 0;
+            for (int c = ns; c < n; c++) {
+                if (done[c] || !done[B.a[c]] || !done[B.b[c]]) continue;
+                int delta = (rem[c] > 0 ? 1 : 0);
+                if (rem[B.a[c]] == 1) delta--;
+                if (B.b[c] != B.a[c] && rem[B.b[c]] == 1) delta--;
+                long sc = (long)delta * 1000000 + (t == 0 ? c : (long)noise[c] * 1000 + c);
+                if (best < 0 || sc < bs) { best = c; bs = sc; }
+            }
+            done[best] = 1; order.push_back(best);
+            rem[B.a[best]]--; if (B.b[best] != B.a[best]) rem[B.b[best]]--;
+        }
+        std::vector<int> pos(n); for (int i = 0; i < ns; i++) pos[i] = i;
+        for (int i = 0; i < (int)order.size(); i++) pos[order[i]] = ns + i;
+        Built R; R.vals.resize(n); R.op.resize(n); R.a.resize(n); R.b.resize(n);
+        for (int i = 0; i < ns; i++) { R.vals[i] = B.vals[i]; R.op[i] = 0; R.a[i] = R.b[i] = -1; }
+        for (int c = ns; c < n; c++) { int p = pos[c]; R.vals[p] = B.vals[c]; R.op[p] = B.op[c]; R.a[p] = pos[B.a[c]]; R.b[p] = pos[B.b[c]]; }
+        if (peak_of(R, ns) <= 48) { B = R; return true; }
+    }
+    return false;
+}
+
+// branches: values x such that u = x op d (or d op x) for some d in D, plus u/2, sqrt(u)
+static void branches(ll u, const vector<ll>& D, vector<ll>& out) {
+    out.clear();
+    for (ll d : D) {
+        if (u > d) out.push_back(u - d);           // u = x + d
+        if (d > u) out.push_back(d - u);           // u = d - x
+        if ((LL)u + d <= LIM) out.push_back(u + d); // u = x - d
+        if (u % d == 0) out.push_back(u / d);      // u = x * d
+        if (d % u == 0) out.push_back(d / u);      // u = d / x
+        if ((LL)u * d <= LIM) out.push_back(u * d); // u = x / d
+    }
+    if (u % 2 == 0) out.push_back(u / 2);
+    ll r = (ll)sqrtl((long double)u); while (r * r > u) r--; while ((r + 1) * (r + 1) <= u) r++;
+    if (r * r == u) out.push_back(r);
+}
+
+struct Solver {
+    vector<ll> S, T; HSet tset; vector<ll> V; string id;
+    HSet P1{1 << 18};
+    Built best;
+
+    void buildP1(const vector<ll>& D) {
+        P1.rollback(0);
+        int n = D.size();
+        for (int i = 0; i < n; i++) for (int j = i; j < n; j++) {
+            ll a = D[i], b = D[j]; if (a < b) swap(a, b);
+            if ((LL)a + b <= LIM) P1.add(a + b);
+            if ((LL)a * b <= LIM) P1.add(a * b);
+            if (a > b) P1.add(a - b);
+            if (a % b == 0) P1.add(a / b);
+            if (P1.log.size() > (size_t)(P1.mask / 2)) return;
+        }
+    }
+
+    // make u derivable using <= b new values; W gets new values. D/hs extended with W on success.
+    bool make(ll u, int b, vector<ll>& D, HSet& hs, vector<ll>& W) {
+        if (derivable(u, D, hs)) return true;
+        if (b <= 0) return false;
+        buildP1(D);
+        vector<ll> br; branches(u, D, br);
+        // b>=1: u = x op d with x in P1
+        vector<ll> order(br); shuffle(order.begin(), order.end(), rng);
+        for (ll x : order) if (x > 0 && !hs.has(x) && P1.has(x)) { W.push_back(x); D.push_back(x); hs.add(x); return true; }
+        if (b < 2) return false;
+        // b>=2 (a): u = x op d, x = y op d', y in P1
+        vector<ll> br2;
+        for (ll x : order) {
+            if (x <= 0 || hs.has(x) || x > LIM) continue;
+            branches(x, D, br2);
+            for (ll y : br2) if (y > 0 && y != x && !hs.has(y) && P1.has(y)) {
+                W.push_back(y); W.push_back(x); D.push_back(y); hs.add(y); D.push_back(x); hs.add(x); return true;
+            }
+        }
+        // b>=2 (b): u = x op y, x,y in P1 (MITM over P1)
+        for (int i : P1.log) {
+            ll x = P1.t[i]; if (hs.has(x)) continue;
+            ll c[4]; int nc = 0;
+            if (u > x) c[nc++] = u - x;
+            if (x > u) c[nc++] = x - u;
+            if (u % x == 0) c[nc++] = u / x;
+            if ((LL)u * x <= LIM) c[nc++] = u * x;
+            for (int k = 0; k < nc; k++) { ll y = c[k]; if (y > 0 && !hs.has(y) && P1.has(y)) {
+                W.push_back(x); D.push_back(x); hs.add(x);
+                if (y != x) { W.push_back(y); D.push_back(y); hs.add(y); }
+                return true; } }
+        }
+        if (b < 3 || rng() % 16) return false;
+        // b>=3: u = w op d with w = x op y, x,y in P1 (MITM per branch w)
+        int lim = 0;
+        for (ll w : order) {
+            if (w <= 0 || hs.has(w) || ++lim > 40) break;
+            for (int i : P1.log) {
+                ll x = P1.t[i]; if (hs.has(x) || x == w) continue;
+                ll c[4]; int nc = 0;
+                if (w > x) c[nc++] = w - x;
+                if (x > w) c[nc++] = x - w;
+                if (w % x == 0) c[nc++] = w / x;
+                if ((LL)w * x <= LIM) c[nc++] = w * x;
+                for (int k = 0; k < nc; k++) { ll y = c[k]; if (y > 0 && y != w && !hs.has(y) && P1.has(y)) {
+                    W.push_back(x); D.push_back(x); hs.add(x);
+                    if (y != x) { W.push_back(y); D.push_back(y); hs.add(y); }
+                    W.push_back(w); D.push_back(w); hs.add(w);
+                    return true; } }
+            }
+        }
+        return false;
+    }
+
+    static void closure(vector<ll>& D, HSet& hs, vector<ll>& U) {
+        bool ch = true;
+        while (ch && !U.empty()) {
+            ch = false;
+            for (size_t i = 0; i < U.size();) {
+                if (derivable(U[i], D, hs)) { D.push_back(U[i]); hs.add(U[i]); U.erase(U.begin() + i); ch = true; }
+                else i++;
+            }
+        }
+    }
+
+    void run(double secs) {
+        tset = HSet(); for (ll t : T) tset.add(t);
+        int ns = S.size();
+        auto t0 = chrono::steady_clock::now();
+        int snaps = 0; long it = 0, gains = 0, side = 0, nfixed = 0;
+        Built B; int peak;
+        build(S, V, B, peak);
+        best = B; vector<ll> bestV = V; long lastImp = 0;
+        int SLACK = getenv("SLACK") ? atoi(getenv("SLACK")) : 2;
+        double PUP = getenv("PUP") ? atof(getenv("PUP")) : 0.02;
+        long RESET = getenv("RESET") ? atol(getenv("RESET")) : 30000;
+        while (true) {
+            if (it - lastImp > RESET && V.size() > bestV.size()) { V = bestV; build(S, V, B, peak); lastImp = it; }
+            if ((it & 7) == 0) {
+                double el = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
+                if (el > secs) break;
+                // snapshot equal-best variants a few times per puzzle, as material for recombination
+                if (el > secs * (snaps + 1) / 7.0 && V.size() == bestV.size()) {
+                    snaps++;
+                    std::string ln = id + " " + std::to_string(B.vals.size() - ns);
+                    for (size_t k = ns; k < B.vals.size(); k++) ln += " " + std::to_string(B.vals[k]) + " " + B.op[k] + " " + std::to_string(B.a[k]) + " " + std::to_string(B.b[k]);
+                    ln += "\n"; FILE* ff = fopen("variants.txt", "a"); if (ff) { fwrite(ln.data(), 1, ln.size(), ff); fclose(ff); }
+                }
+            }
+            it++;
+            int n = B.vals.size(); if (n <= ns) break;
+            vector<vector<int>> cons(n);
+            for (int k = ns; k < n; k++) { cons[B.a[k]].push_back(k); if (B.b[k] != B.a[k]) cons[B.b[k]].push_back(k); }
+            // roots
+            vector<char> inR(n, 0); vector<int> R;
+            int nroots = (rng() % 10 < 3) ? 2 : 1;
+            for (int q = 0; q < nroots; q++) { int r = ns + rng() % (n - ns); if (!inR[r]) { inR[r] = 1; R.push_back(r); } }
+            // private cone
+            bool ch = true; int cap = (rng() % 8 == 0) ? 8 + rng() % 16 : 3 + rng() % 8;
+            while (ch && (int)R.size() < cap) {
+                ch = false;
+                for (size_t z = 0; z < R.size() && (int)R.size() < cap; z++) {
+                    int x = R[z];
+                    for (int p : {B.a[x], B.b[x]}) {
+                        if (p < ns || inR[p]) continue;
+                        bool priv = true; for (int c : cons[p]) if (!inR[c]) { priv = false; break; }
+                        if (priv) { inR[p] = 1; R.push_back(p); ch = true; }
+                    }
+                }
+            }
+            int tR = 0; for (int x : R) if (tset.has(B.vals[x])) tR++;
+            int nonT = R.size() - tR;
+            bool plateau = rng() % 2;
+            int budget = nonT - 1 + (plateau ? 1 : 0) + ((rng() % 4 == 0) ? 1 + rng() % SLACK : 0);
+            if (budget < 0) continue;
+            // pool & closure
+            vector<ll> D(S.begin(), S.end()); HSet hs(1024); for (ll s : S) hs.add(s);
+            vector<ll> U;
+            for (int k = ns; k < n; k++) if (!inR[k]) U.push_back(B.vals[k]);
+            for (int x : R) if (tset.has(B.vals[x])) U.push_back(B.vals[x]);
+            // keep U in program order for closure determinism
+            closure(D, hs, U);
+            vector<ll> W; bool ok = true;
+            while (!U.empty()) {
+                ll u = U.front();
+                int nb = min(3, budget - (int)W.size());
+                if (nb < 0 || !make(u, nb, D, hs, W)) { ok = false; break; }
+                closure(D, hs, U);
+            }
+            if (!ok || (int)W.size() > budget) continue;
+            // new value list
+            int newlen = (n - ns) - (int)R.size() + tR + (int)W.size();
+            if (newlen > (int)bestV.size() + SLACK) continue;
+            vector<ll> vals; vector<double> prio;
+            int rmin = *min_element(R.begin(), R.end());
+            for (int k = ns; k < n; k++) if (!inR[k] || tset.has(B.vals[k])) { vals.push_back(B.vals[k]); prio.push_back(k); }
+            for (size_t j = 0; j < W.size(); j++) { vals.push_back(W[j]); prio.push_back(rmin - 0.5 + 0.001 * j); }
+            // dedupe values
+            { HSet sx(1024); for (ll s : S) sx.add(s); vector<ll> v2; vector<double> p2;
+              for (size_t j = 0; j < vals.size(); j++) if (!sx.has(vals[j])) { sx.add(vals[j]); v2.push_back(vals[j]); p2.push_back(prio[j]); }
+              vals.swap(v2); prio.swap(p2); }
+            vector<ll> order;
+            if (!order_values(S, vals, prio, order)) continue;
+            Built B2; int pk;
+            if (!build(S, order, B2, pk)) continue;
+            if (pk > 48) {
+                if (order.size() > bestV.size() + SLACK || !reorder(B2, ns, 4)) continue;
+                nfixed++;
+                order.assign(B2.vals.begin() + ns, B2.vals.end());
+            }
+            if (order.size() > bestV.size() + SLACK) continue;
+            if (order.size() > V.size() && std::uniform_real_distribution<double>(0, 1)(rng) > PUP) continue;
+            if (order.size() < bestV.size()) { gains += bestV.size() - order.size(); fprintf(stderr, "%s: %zu -> %zu\n", id.c_str(), bestV.size(), order.size()); bestV = order; best = B2; lastImp = it;
+                std::string ln = id + " " + std::to_string(B2.vals.size() - ns);
+                for (size_t k = ns; k < B2.vals.size(); k++) ln += " " + std::to_string(B2.vals[k]) + " " + B2.op[k] + " " + std::to_string(B2.a[k]) + " " + std::to_string(B2.b[k]);
+                ln += "\n"; FILE* ff = fopen("found.txt", "a"); if (ff) { fwrite(ln.data(), 1, ln.size(), ff); fclose(ff); } }
+            else side++;
+            V = order; B = B2;
+        }
+        fprintf(stderr, "%s it=%ld side=%ld gain=%ld regfix=%ld\n", id.c_str(), it, side, gains, nfixed);
+    }
+};
+
+int main(int argc, char** argv) {
+    bool autos = argc > 1 && std::string(argv[1]) == "auto";
+    double secs = (argc > 1 && !autos) ? atof(argv[1]) : 5;
+    rng.seed(argc > 2 ? atoll(argv[2]) : 1);
+    string id;
+    while (cin >> id) {
+        double psecs = secs; if (autos) std::cin >> psecs;
+        Solver s; s.id = id; int n;
+        cin >> n; s.S.resize(n); for (auto& x : s.S) cin >> x;
+        cin >> n; s.T.resize(n); for (auto& x : s.T) cin >> x;
+        cin >> LIM;
+        cin >> n; vector<ll> V(n); for (auto& x : V) cin >> x;
+        HSet seen(1024); for (ll x : s.S) seen.add(x);
+        for (ll x : V) if (!seen.has(x)) { seen.add(x); s.V.push_back(x); }
+        s.run(psecs);
+        Built B = s.best;
+        printf("%s %zu", id.c_str(), B.vals.size() - s.S.size());
+        for (size_t k = s.S.size(); k < B.vals.size(); k++) printf(" %lld %c %d %d", B.vals[k], B.op[k], B.a[k], B.b[k]);
+        printf("\n"); fflush(stdout);
+    }
+}'''
+Path(OUTDIR, 'lns.cpp').write_text(LNS_CPP)
+print(len(LNS_CPP.splitlines()), 'lines of C++ written')
+
+#### [code]
+def to_line(k, p, prog):
+    vals = [v for v, *_ in value_list(p, prog)]
+    return " ".join(map(str, [k, len(p["start"]), *p["start"], len(p["targets"]), *p["targets"], p["limit"], len(vals), *vals]))
+
+def to_program(p, toks):
+    """engine output (value op i j, operands by index into start+values) -> register program, in the engine's order."""
+    S = p["start"]; ns = len(S); n = len(toks) // 4
+    steps = [(int(toks[4*i]), toks[4*i+1], int(toks[4*i+2]), int(toks[4*i+3])) for i in range(n)]
+    last = {}
+    for i, (v, op, x, y) in enumerate(steps): last[x] = last[y] = i
+    reg = {i: i for i in range(ns)}; free = list(range(47, ns - 1, -1))
+    for i in range(ns):
+        if i not in last: free.append(reg.pop(i))
+    prog = []
+    for i, (v, op, x, y) in enumerate(steps):
+        rx, ry = reg[x], reg[y]
+        for z in {x, y}:
+            if last[z] == i: free.append(reg.pop(z))
+        if not free: return None
+        d = free.pop(); prog.append([op, rx, ry, d])
+        if last.get(ns + i, -1) > i: reg[ns + i] = d
+        else: free.append(d)
+    return prog
+
+ENGINE_SECONDS = float(os.environ.get("ENGINE_SECONDS", 480)); PER_PUZZLE = 20.0
+cores = os.cpu_count() or 4
+exe = str(Path(OUTDIR, "lns"))
+found = []
+if shutil.which("g++") is None:
+    print("no g++ here: the search is skipped, the submission is the merge above")
+else:
+    subprocess.run(["g++", "-O2", "-march=native", *(["-static"] if os.name == "nt" else []), "-o", exe, str(Path(OUTDIR, "lns.cpp"))], check=True)
+    order = [k for k, h in FRESH if 40 <= len(FINAL[k]) <= 260]
+    rest = [k for k in PUZ if k not in order and 60 <= len(FINAL[k]) <= 250]
+    random.Random(int(time.time())).shuffle(rest)
+    work = (order + rest)[:max(cores, int(ENGINE_SECONDS * cores / PER_PUZZLE))]
+    shards = [work[j::cores] for j in range(cores)]
+    lock = threading.Lock()
+    def take(line):
+        t = line.split()
+        if len(t) < 2 or t[0] not in PUZ: return
+        k = t[0]; prog = to_program(PUZ[k], t[2:])
+        if prog is None: return
+        try: L = replay(PUZ[k], prog)
+        except ValueError: return
+        with lock:
+            if L < len(FINAL[k]):
+                found.append((k, len(FINAL[k]), L)); FINAL[k] = prog
+    def worker(j):
+        d = Path(OUTDIR, f"search_{j}"); d.mkdir(exist_ok=True)
+        inp = "\n".join(to_line(k, PUZ[k], FINAL[k]) for k in shards[j]) + "\n"
+        r = subprocess.run([exe, str(PER_PUZZLE), str(int(time.time()) % 100000 + j)], input=inp, capture_output=True, text=True, cwd=d)
+        for ln in r.stdout.splitlines(): take(ln)
+        if (d / "found.txt").exists():
+            for ln in open(d / "found.txt"): take(ln)
+    t0 = time.time()
+    th = [threading.Thread(target=worker, args=(j,)) for j in range(cores) if shards[j]]
+    [x.start() for x in th]; [x.join() for x in th]
+    print(f"{len(work)} programs searched on {cores} cores in {time.time() - t0:.0f} s, {len(found)} shorter")
+pd.DataFrame(found, columns=["puzzle", "before", "after"])
+
+#### [markdown]
+## 6. Two value sets that almost fit, and our own programs
+
+Victor Barbarich published two value sets one instruction shorter than the best program anybody has: `scored_0450` (258 values) and `scored_0470`
+(239 values). Neither fits into 48 registers: his best orders need 50 and 49. We tried an annealing search that changes both the order of the steps
+and the **recipe** of each value (in `scored_0470`, 212 of the 239 values can be made in more than one way from the rest of the set: 705 extra
+recipes). Four runs of three million moves each ended at exactly 50 and 49 again. Our reading: these two sets do not fit as they are; the way to
+those two points goes through a different value set of the same size, which is exactly what cut-and-regrow searches for.
+
+Below: puzzles where our program is strictly shorter than every public program we could replay, before this run of the search.
+
+#### [code]
+mine = [dict(puzzle=k, public=len(BASE[k]), ours=len(OURS[k]), saved=len(BASE[k]) - len(OURS[k])) for k in OURS if len(OURS[k]) < len(BASE[k])]
+print("none in this version" if not mine else f"{len(mine)} puzzles, {sum(m['saved'] for m in mine)} instructions saved")
+pd.DataFrame(mine)
+
+#### [markdown]
+## 7. Submission
+
+#### [code]
+total = sum(replay(PUZ[k], FINAL[k]) for k in PUZ)
+with open(f"{OUTDIR}/submission.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f); w.writerow(["id", "program"])
+    for k in sorted(PUZ): w.writerow([k, json.dumps(FINAL[k], separators=(",", ":"))])
+for j in range(os.cpu_count() or 4): shutil.rmtree(Path(OUTDIR, f"search_{j}"), ignore_errors=True)
+for f in ("lns", "lns.exe", "lns.cpp"):
+    if Path(OUTDIR, f).exists(): Path(OUTDIR, f).unlink()
+print(f"submission.csv: {total:,} instructions ({sum(map(len, BASE.values())) - total} below the public merge)")
+
+#### [markdown]
+<div style="background:#171a14;color:#ffffff;border:4px solid #4ade80;border-radius:14px;padding:18px 22px;margin:18px 0">
+  <div style="color:#86efac;font-size:20px;font-weight:800;letter-spacing:.04em">BEFORE YOU CONTINUE</div>
+  <p style="margin:8px 0 0 0"><b>If cut-and-regrow is useful, please upvote, and fork it: every fork that runs starts from the newest merge and searches
+  the freshest programs. If your run finds something, tell me in the comments.</b></p>
+</div>
+
+#### [markdown]
+## Credits
+
+Engine: Victor Barbarich, value-set LNS (`lns.cpp` v3, notebook *100k is probably out of reach*), used unchanged under Apache 2.0.
+The public merge replays the output files of the top public notebooks, all merges of earlier work: goodpjw2008 (triwalk, Deep Rebuild Annealing),
+Sefa Çiçek (Beam-Dict Open Frontier, HYPERWALK), Bo Rui Kang, Ertuğrul Özer, Evgeny Dvorkin, Alex Chilton and everyone they credit
+(Tony Li and konbu17 for the backward dictionary search, Nagi and xinzex for the deep-rebuild ideas, Ross Wade, Atakan Aldemir, wilan, Georgy Mamarin).
+Please upvote their notebooks too.

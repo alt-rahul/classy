@@ -1,0 +1,1078 @@
+#### [code]
+# ── Hero dashboard (code hidden; click "Show hidden code" to read it) ─────────────────────────────
+import csv, json, os, sys, glob, math, time, collections, subprocess, shutil, datetime
+from pathlib import Path
+import numpy as np, pandas as pd, matplotlib.pyplot as plt
+csv.field_size_limit(10**9)
+INPUT = Path("/kaggle/input") if Path("/kaggle/input").is_dir() else Path("input")
+def find(name, must=True):
+    hits = sorted(INPUT.rglob(name))
+    if not hits and must: raise FileNotFoundError(name)
+    return hits[0] if hits else None
+DS = find("our_programs.csv").parent              # our dataset
+class Puzzle:
+    __slots__ = ("id", "starts", "targets", "limit", "registers")
+    def __init__(s, *a): s.id, s.starts, s.targets, s.limit, s.registers = a
+def load_puzzles(path):
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        return {r["id"]: Puzzle(r["id"], json.loads(r["starting_values"]), json.loads(r["targets"]),
+                                int(r["value_limit"]), int(r["registers"])) for r in csv.DictReader(f)}
+def read_submission(path):
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        rd = csv.reader(f); assert next(rd) == ["id", "program"]
+        return {pid: json.loads(prog) for pid, prog in rd}
+PUZ = load_puzzles(find("puzzles.csv"))
+OURS = read_submission(DS / "our_programs.csv"); FRONTIER = read_submission(DS / "public_frontier.csv")
+BASE = read_submission(DS / "frontier_22nov.csv")
+import base64, zlib   # programs changed since the attached dataset version (applied on top of it)
+_PATCH = json.loads(zlib.decompress(base64.b64decode('eNplV0tuHTkMvMtbxgosiVKrlasYwSxmJssYcJJVkLsPi+LvYWAvWk8SyS6Sxerfj/dfHz8eX34/fvz9/vHvP3/VRvvx5e3t8elRKv+Nr+Xt8flRRqEy8fyC31u59Hfi5+W/93Ljme/OcpXtZ2ZpVQ91XGl66uLH0rqeu/lUaaR7i322obcaYdcC4Efeu8II21/umHdvu1axu3ULrntVZ60jXguk4mi3QNqFk+QWeTHiWh+lWyRDVhZJh/3SLRQOZJdusfBjK90w4XPDwe03nzXkOl6mUI1YOgfe1MpEJixOHOVQLVDqcEHD4eQfaDqcDDVdBkxD4GSZY3/zpBEeOW69dwJlsOl2M3hDC44GLh6PvMkH+9Z3xJtcCNaguhCQl8RkmBQpOGly2Gtk83NgRfV5KdnZXk9w6T44hCuSz9lqI16rBwDUjlk7u2B2WDm0ev6j4Pmso86p9DRuFN+gSMigMoanfAxdwejE0ou431K3hjNvccXPAGTMKE9aAlGLN+NdP8xmONPDqhAtZYZxl3eKlQhfY0yG4U5wqWWAGBp6Pt4Fbj1cdtgVBBjqAq53zJID/jIc4FI30iVwGiGokxd5a47OUkSAlrrf4gxRjYptlzIHNgkAjukcAEBWNIL20yk1Pux9cCgh+b+jRLl/+UWcShpJfsnjCXDYCm01o/mJlkGjtWgubhjs29kGuwH5RHv37hTFOejelbwVvMY7ZFXPBlFOzet+BSMvqWZ3wIGR5g0wCg05JbJJLkOnVXZxBxkrmx9guD8j2/Up+XFUuoNPOnfC+koEuQ9H2FugFJVbztKxOJZ6iQU5LqAYr2gGW8v78FG6cgnHOHFyNYU1Rs97DSVo6F3Iqy26TC6Dhy6fQXKwOXBNeMeZBlRGOp8+S8J3HJ127/QbxQrBjnDAJ7cmSmnYli+Ho3eac0t+SblL9S/lEKFx8uzakMqMg8PPIcxdRvTe0GI/00oJUHLB1bz9TSlA2cAuUplJmmvSW24lPFCZ1Q3IMIlhxiDbJUwPN9dkQGWairi7kHySKhHQcj/cHmjsr3/K49vH+/efWQ2tPkQNyZUahvlPPL6isFQNCQ1d3rCrLAeaOcYRWwjEyGBI+C2Iw9pKOn6WpHhCGTHi+PfBNpCFZ200HOseQmlJoa5E2VoyZ48yLbQklXp1qaSzOgjrlialUICmldDtQ+gmzbT9ZMaI4dTlTnJglSScuN7Qys4hx6XP/6M5nqSUDw20vAmS15N1ag49F+uIWqsxeUhIzHUV5iuFyulJWJ1WGaEr5F66ipW9MkmHkStqnwOnEK4YkSG5pJEoK6cdrySBD1UxYhIzsSW90WJGjBaRHVQhqpKuu+MsGr7FsGc28dl/RM/oScreMQ0+naa71LDu7qgsRLEUrqPltJPP2B411C2yMJ+W0Joz7d7q5lUo4YoEtvuEEfFDNLr2EzdZpI40x03evkrhL5fFS2qbEgVRAqzGriaJImdoeUv05tX2dtklNCYpq6ryoPT9BH73gE+reh7P4ZhYmIGU6j8FjbQmuiF8K+VNnF3p26LF2S77UTuURzN60DzeEk/m/RbfLq351JWe8mTKh4sLVtKFiidfkCgitwd+SbQonu/MAw5SnliHampEWJOwmFlwGAWeCf/03TNlmZQBWNGv9icORpm6WaTuSnuihwLjiIVGipnSJwde+Y7VTls7TYwm0zQkyHKwW6G8UUMcrIT1YY+kjFF3Sf5mr/KN+L9PsCOS9pOiuX0kcn9GsDPLNlifqSh95wJ6odqyggtlXpMuG+UJgtAju0QxOxynopLGHyYS1GwNdjmC4c9/6umItg==')))
+OURS.update(_PATCH['ours']); FRONTIER.update(_PATCH['front'])
+FAM = pd.read_csv(DS / "families.csv").set_index("id").fam.to_dict()
+LADDER = json.load(open(DS / "ladder_full.json"))
+ts = lambda s: datetime.datetime.strptime(s, "%Y-%m-%d %H:%M")
+import re
+clean = lambda t: re.sub(r"\s+", " ", re.sub(r"[^\x20-\u024F\u2010-\u2027\u00B7]", "", t)).strip()   # drop emoji (no glyph in the plot font)
+STATS = [(r.pass_, r.gain, r.hours, r.runs) for r in pd.read_csv(DS / "search_stats.csv").rename(columns={"pass": "pass_"}).itertuples()]
+RACE = [(datetime.datetime.strptime(r.time_kst, "%Y-%m-%d %H:%M:%S"), r.frontier, r.best_single, r.ours) for r in pd.read_csv(DS / "race.csv").itertuples()]
+
+# """Hero dashboard for the notebook: where our instructions were saved, and what a rewrite looks like."""
+import math, json, collections
+import numpy as np
+import matplotlib.pyplot as plt
+import matplotlib.patches as mpatches
+from matplotlib.lines import Line2D
+
+# reference palette (validated light-mode categorical order) + text/surface tokens
+SURF, INK, INK2, MUTED, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#8a8984", "#e6e5e0"
+BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN, VIOLET, RED = (
+    "#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948")
+SEQ = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"]
+
+def style():
+    plt.rcParams.update({
+        "figure.facecolor": SURF, "axes.facecolor": SURF, "savefig.facecolor": SURF,
+        "axes.edgecolor": GRID, "axes.labelcolor": INK2, "axes.titlecolor": INK,
+        "axes.titleweight": "bold", "axes.titlesize": 12.5, "axes.titlelocation": "left",
+        "axes.labelsize": 10, "xtick.color": INK2, "ytick.color": INK2,
+        "xtick.labelsize": 9, "ytick.labelsize": 9, "text.color": INK,
+        "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.7,
+        "axes.spines.top": False, "axes.spines.right": False, "axes.spines.left": False,
+        "legend.frameon": False, "legend.fontsize": 9, "font.family": "DejaVu Sans",
+        "axes.axisbelow": True, "figure.dpi": 110,
+    })
+
+OPF = {'+': lambda a, b: a + b, '-': lambda a, b: a - b, '*': lambda a, b: a * b, '/': lambda a, b: a // b}
+
+def dag_of(p, prog):
+    """value -> (op, a, b, step) for every value the program computes and a target depends on."""
+    regs = list(p.starts) + [None] * (p.registers - len(p.starts))
+    nodes = {v: (None, None, None, -1) for v in p.starts}
+    for k, (op, i, j, d) in enumerate(prog):
+        a, b = regs[i], regs[j]; v = OPF[op](a, b); regs[d] = v
+        nodes.setdefault(v, (op, a, b, k))
+    need, st = set(), list(set(p.targets))
+    while st:
+        x = st.pop()
+        if x in need: continue
+        need.add(x); op, a, b, _ = nodes[x]
+        if op: st += [a, b]
+    return {v: nodes[v] for v in need | set(p.starts)}
+
+def layered_positions(dag):
+    depth = {}
+    for v in sorted(dag, key=lambda v: dag[v][3]):
+        op, a, b, _ = dag[v]
+        depth[v] = 0 if op is None else 1 + max(depth[a], depth[b])
+    by = collections.defaultdict(list)
+    for v, d in depth.items(): by[d].append(v)
+    pos = {}
+    for d, vs in by.items():
+        vs.sort(key=lambda v: dag[v][3])
+        for i, v in enumerate(vs): pos[v] = (d, (i + 0.5) / len(vs))
+    return pos, depth
+
+def draw_dag(ax, p, dag, highlight=frozenset(), title="", hl_color=ORANGE):
+    pos, depth = layered_positions(dag)
+    T = set(p.targets)
+    for v, (op, a, b, _) in dag.items():
+        if op is None: continue
+        for u in {a, b}:
+            x0, y0 = pos[u]; x1, y1 = pos[v]
+            new = v in highlight
+            ax.plot([x0, x1], [y0, y1], color=hl_color if new else "#c9c8c2", lw=1.1 if new else 0.5,
+                    alpha=0.9 if new else 0.55, zorder=1 if not new else 2)
+    for v in dag:
+        x, y = pos[v]; op = dag[v][0]
+        if op is None: c, s, m = INK, 46, "s"
+        elif v in T: c, s, m = (hl_color if v in highlight else BLUE), 44, "o"
+        else: c, s, m = (hl_color if v in highlight else "#b9b8b2"), 16, "o"
+        ax.scatter([x], [y], s=s, c=c, marker=m, zorder=3, edgecolors=SURF, linewidths=1.2)
+    ax.set_title(title, fontsize=11)
+    ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
+    for sp in ax.spines.values(): sp.set_visible(False)
+    ax.set_xlabel("arithmetic depth from the starting values  →", fontsize=9, color=INK2)
+
+def _comma(ax, axis="y"):
+    from matplotlib.ticker import FuncFormatter
+    f = FuncFormatter(lambda v, _: f"{v:,.0f}")
+    (ax.yaxis if axis == "y" else ax.xaxis).set_major_formatter(f)
+
+def dashboard(P, base, ours, fam, ladder, history, public_hist, showcase, out_png=None, score_label="ours", lb=None):
+    """P: puzzles; base: public frontier programs; ours: our programs; fam: {pid: family};
+    ladder: [(name, total)] public outputs; history: [(minutes, total)] ours;
+    public_hist: [(minutes, total)] public frontier; showcase: pid for the rewrite anatomy."""
+    style()
+    fig = plt.figure(figsize=(17, 17.5))
+    gs = fig.add_gridspec(3, 6, height_ratios=[1.0, 1.0, 1.15], hspace=0.42, wspace=0.6, top=0.875, bottom=0.04)
+    b_tot = sum(len(base[k]) for k in P); o_tot = sum(len(ours[k]) for k in P)
+    gain = {k: len(base[k]) - len(ours[k]) for k in P}
+    n_imp = sum(1 for g in gain.values() if g > 0)
+    n_t = sum(len(set(p.targets) - set(p.starts)) for p in P.values())
+    fig.text(0.125, 0.985, "Santa 2026 \u00b7 Elf Calculator \u2014 a value-DAG search that shortens the public frontier",
+             fontsize=18, fontweight="bold", va="top")
+    tiles = [(f"{lb if lb else o_tot:,}", "Kaggle LB score (total instructions)" if lb else "total instructions"),
+             (f"\u2212{b_tot - o_tot:,}", f"vs best public merge ({b_tot:,})"),
+             (f"{n_imp}", "puzzles beat every public program"),
+             (f"{o_tot / n_t:.3f}", f"instructions per target ({n_t:,} targets)")]
+    for i, (big, small) in enumerate(tiles):
+        x = 0.125 + i * 0.205
+        fig.text(x, 0.955, big, fontsize=30, fontweight="bold", color=BLUE if i == 1 else INK, va="top")
+        fig.text(x, 0.912, small, fontsize=10.5, color=INK2, va="top")
+
+    # score ladder
+    ax = fig.add_subplot(gs[0, :3])
+    lad = sorted(ladder, key=lambda x: x[1])[:9]
+    names = [n for n, _ in lad] + [score_label]; vals = [v for _, v in lad] + [o_tot]
+    order = np.argsort(vals)[::-1]; names = [names[i] for i in order]; vals = [vals[i] for i in order]
+    cols = [BLUE if n == score_label else "#b9cde6" for n in names]
+    y = np.arange(len(vals))
+    ax.barh(y, vals, color=cols, height=0.7)
+    lo = min(vals) - 0.35 * (max(vals) - min(vals) + 100); hi = max(vals) + 0.22 * (max(vals) - lo)
+    ax.set_xlim(lo, hi)
+    ax.set_yticks(y); ax.set_yticklabels([n if len(n) < 42 else n[:40] + "\u2026" for n in names], fontsize=8.6)
+    for yi, v, n in zip(y, vals, names):
+        ax.text(v + 0.01 * (hi - lo), yi, f"{v:,}", va="center", fontsize=8.8,
+                color=INK if n == score_label else INK2, fontweight="bold" if n == score_label else None)
+    ax.set_title("Every public output we replayed, and ours")
+    ax.set_xlabel("total instructions over 1,000 puzzles (lower is better)"); ax.grid(axis="y", visible=False); _comma(ax, "x")
+
+    # progress
+    ax = fig.add_subplot(gs[0, 3:])
+    if public_hist:
+        px = [h[0] for h in public_hist] + [max(h[0] for h in history + public_hist)]
+        py = [h[1] for h in public_hist] + [public_hist[-1][1]]
+        ax.step(px, py, where="post", color=MUTED, lw=1.6, ls="--")
+        ax.text(px[0], py[0], "  best public notebook", va="bottom", ha="left", fontsize=9, color=INK2)
+    if history:
+        hx = [h[0] for h in history]; hy = [h[1] for h in history]
+        ax.step(hx, hy, where="post", color=BLUE, lw=2.2)
+        ax.scatter(hx, hy, color=BLUE, s=14, zorder=3)
+        ax.text(hx[-1], hy[-1], f" {hy[-1]:,}", va="top", ha="right", fontsize=10, fontweight="bold", color=INK)
+    ax.set_title("Score over search time (20 CPU cores)")
+    ax.set_xlabel("minutes since we started"); ax.set_ylabel("total instructions"); _comma(ax)
+
+    # savings map
+    ax = fig.add_subplot(gs[1, :4])
+    ids = sorted(P); W = 50
+    grid = np.full((len(ids) // W, W), np.nan)
+    for i, k in enumerate(ids): grid[i // W, i % W] = gain[k]
+    from matplotlib.colors import ListedColormap, BoundaryNorm
+    gmax = max(1, int(np.nanmax(grid)))
+    cm = ListedColormap(["#efeeea"] + SEQ[2:][:min(5, gmax)])
+    bounds = [-0.5, 0.5] + [x + 0.5 for x in range(1, min(5, gmax) + 1)]
+    if gmax > 5: bounds[-1] = gmax + 0.5
+    ax.imshow(grid, cmap=cm, norm=BoundaryNorm(bounds, cm.N), aspect="auto", interpolation="nearest")
+    ax.set_xticks([]); ax.set_yticks(range(0, len(ids) // W, 5)); ax.set_yticklabels([f"{r * W + 1:04d}" for r in range(0, len(ids) // W, 5)], fontsize=8)
+    ax.grid(False)
+    ax.set_title("The 1,000 puzzles, one cell each \u2014 colour = instructions we removed")
+    hand = [mpatches.Patch(color="#efeeea", label="unchanged")] + [mpatches.Patch(color=cm(i + 1), label=(f"\u2212{i + 1}" if i + 1 < min(5, gmax) or gmax <= 5 else f"\u2212{i + 1}+")) for i in range(min(5, gmax))]
+    ax.legend(handles=hand, loc="upper left", bbox_to_anchor=(0, -0.02), ncol=7, fontsize=9)
+    ax.set_ylabel("puzzle id (rows of 50)")
+
+    # by family
+    ax = fig.add_subplot(gs[1, 4:])
+    fams = ["independent", "mixed", "shared", "multiplicative", "tiny"]
+    cnt = [sum(1 for k in P if fam[k] == f) for f in fams]
+    sv = [sum(gain[k] for k in P if fam[k] == f) for f in fams]
+    imp = [sum(1 for k in P if fam[k] == f and gain[k] > 0) for f in fams]
+    ax.barh(range(len(fams))[::-1], sv, color=BLUE, height=0.6)
+    for i, (v, c, m) in enumerate(zip(sv, cnt, imp)):
+        ax.text(v, len(fams) - 1 - i, f"  \u2212{v:,}  ({m}/{c} puzzles)", va="center", fontsize=9, color=INK2)
+    ax.set_yticks(range(len(fams))[::-1]); ax.set_yticklabels(fams)
+    ax.set_xlim(0, max(sv + [1]) * 1.9)
+    ax.set_title("Instructions removed, by puzzle family*"); ax.grid(axis="y", visible=False)
+
+    # rewrite anatomy
+    p = P[showcase]; d0, d1 = dag_of(p, base[showcase]), dag_of(p, ours[showcase])
+    ax = fig.add_subplot(gs[2, :3])
+    rewrite_panel(ax, p, d0, d1, "old", f"{showcase} \u00b7 public program: the part we removed ({len(base[showcase])} instr.)")
+    ax = fig.add_subplot(gs[2, 3:])
+    rewrite_panel(ax, p, d0, d1, "new", f"{showcase} \u00b7 our replacement ({len(ours[showcase])} instr.)")
+    handles = [mpatches.Patch(color="#eeede8", label="value kept from the program"),
+               mpatches.Patch(color=BLUE, label="target"),
+               mpatches.Patch(color=RED, label="removed instruction (op \u2192 value)"),
+               mpatches.Patch(color=AQUA, label="new instruction (op \u2192 value)")]
+    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(-0.1, -0.02), ncol=4, fontsize=9.5)
+    fig.text(0.0, 0.005, "*family inferred from practice-set fingerprints (start-value size, target relations). "
+             "Every program counted here was replayed by an exact referee.", fontsize=8.5, color=INK2)
+    if out_png: fig.savefig(out_png, bbox_inches="tight", dpi=110)
+    return fig
+
+def fmt_val(v):
+    return f"{v:,}"
+
+def rewrite_panel(ax, p, dag_old, dag_new, which, title):
+    """Draw only the part of the program that changed: nodes unique to `which` side, their operands
+    (context) and the targets they feed. Each node is labelled with its value and recipe."""
+    d = dag_old if which == "old" else dag_new
+    other = dag_new if which == "old" else dag_old
+    changed = [v for v in d if v not in other]
+    T = set(p.targets)
+    ctx = set()
+    for v in changed:
+        op, a, b, _ = d[v]
+        if op: ctx.update(x for x in (a, b) if x not in changed)
+    consumers = set()
+    for v, (op, a, b, _) in d.items():
+        if op and (a in changed or b in changed) and v not in changed:
+            consumers.add(v); ctx.update(x for x in (a, b) if x not in changed)
+    nodes = list(dict.fromkeys(list(ctx) + changed + list(consumers)))
+    if not changed:
+        ax.text(0.5, 0.5, "same program", ha="center", va="center", color=INK2); ax.axis("off"); ax.set_title(title, fontsize=11.5); return
+    # depth inside the sub-graph
+    dep = {}
+    for v in sorted(nodes, key=lambda v: (d[v][3], v)):
+        op, a, b, _ = d[v]
+        if (v in ctx and v not in consumers) or op is None: dep[v] = 0
+        else: dep[v] = 1 + max(dep.get(a, 0), dep.get(b, 0))
+    cols = collections.defaultdict(list)
+    for v in nodes: cols[dep[v]].append(v)
+    pos = {}
+    for c, vs in cols.items():
+        vs.sort(key=lambda v: d[v][3])
+        for i, v in enumerate(vs): pos[v] = (c, 1 - (i + 0.5) / max(len(vs), 1))
+    hl = RED if which == "old" else AQUA
+    for v in nodes:
+        op, a, b, _ = d[v]
+        if not op or (v in ctx and v not in consumers): continue
+        for u in {a, b}:
+            if u in pos:
+                ax.annotate("", xy=pos[v], xytext=pos[u],
+                            arrowprops=dict(arrowstyle="-|>", color=hl if v in changed else "#b9b8b2", lw=1.2,
+                                            shrinkA=9, shrinkB=9, mutation_scale=9))
+    for v in nodes:
+        x, y = pos[v]; op, a, b, _ = d[v]
+        if v in changed: fc, ec, tc = hl, hl, "white"
+        elif v in T: fc, ec, tc = BLUE, BLUE, "white"
+        else: fc, ec, tc = "#eeede8", "#c9c8c2", INK2
+        label = fmt_val(v)
+        if (v in changed or v in consumers) and op: label = f"{op} → {label}"
+        ax.text(x, y, label, ha="center", va="center", fontsize=7.6, color=tc, zorder=4,
+                bbox=dict(boxstyle="round,pad=0.32", fc=fc, ec=ec, lw=1))
+    ax.set_xlim(-0.6, max(dep.values()) + 0.6 if dep else 1); ax.set_ylim(-0.05, 1.05)
+    ax.axis("off"); ax.set_title(title, fontsize=11.5)
+
+"""Hero dashboard for the 'Fresh-Program Re-Search' notebook: which search passes still find savings on a converged
+frontier, the last 30 hours of the public race, where those savings landed, and one real rewrite.
+Uses style / dag_of / rewrite_panel / _comma and the palette from viz.py."""
+
+def dashboard3(P, base, now, ours, fam, stats, race, showcase, lb, best_single, base_label="22 Nov 09:00"):
+    """P: puzzles; base: public frontier at the baseline; now: merged public frontier; ours: our programs;
+    stats: [(pass kind, gain, hours, runs)]; race: [(datetime, frontier, best_single, ours)]; best_single: (name, total)."""
+    style()
+    from matplotlib.colors import ListedColormap, BoundaryNorm
+    import matplotlib.dates as mdates
+    fig = plt.figure(figsize=(17, 18.5))
+    gs = fig.add_gridspec(3, 6, height_ratios=[1.0, 1.0, 1.1], hspace=0.45, wspace=0.65, top=0.88, bottom=0.04)
+    b_tot = sum(len(base[k]) for k in P); n_tot = sum(len(now[k]) for k in P)
+    drop = {k: len(base[k]) - len(now[k]) for k in P}
+    pub = [r for r in stats if "ours" not in r[0]]   # public engines only
+    agg = lambda pre, rows: sum(g for k, g, h, _ in rows if k.startswith(pre)) / max(1e-9, sum(h for k, g, h, _ in rows if k.startswith(pre)))
+    fresh, conv = agg("fresh", pub), agg(("converged", "hot"), pub)   # totals over all fresh passes vs all converged / hot-list passes
+    own = agg("annealing", stats)
+    fig.text(0.125, 0.985, "Santa 2026 · What still saves instructions on a converged frontier",
+             fontsize=18, fontweight="bold", va="top")
+    tiles = [(f"{lb:,}", "Kaggle LB score of this notebook"),
+             (f"−{best_single[1] - lb:,}", f"vs best single public notebook ({best_single[1]:,})"),
+             (f"−{own:.0f}/h" if own > 0 else f"×{fresh / max(conv, 1e-9):.0f}", f"our annealing (public: {fresh:.0f}/h fresh, {conv:.1f}/h rest)" if own > 0 else "per search-hour: fresh vs converged"),
+             (f"−{b_tot - n_tot:,}", f"public frontier since {base_label} ({b_tot:,})")]
+    for i, (big, small) in enumerate(tiles):
+        x = 0.125 + i * 0.205
+        fig.text(x, 0.958, big, fontsize=30, fontweight="bold", color=BLUE if i in (0, 2) else INK, va="top")
+        fig.text(x, 0.915, small, fontsize=10.5, color=INK2, va="top")
+
+    # 1. savings per hour by search pass
+    ax = fig.add_subplot(gs[0, :3])
+    st = sorted(stats, key=lambda r: r[1] / max(r[2], 1e-9))
+    y = np.arange(len(st))
+    vals = [g / max(h, 1e-9) for _, g, h, _ in st]
+    ax.barh(y, vals, color=[BLUE if "ours" in k else AQUA if k.startswith("fresh") else "#b9cde6" for k, *_ in st], height=0.65)
+    ax.set_yticks(y); ax.set_yticklabels([k.replace(" · ", "\n") for k, *_ in st], fontsize=8.6)
+    for yi, (k, g, h, r) in zip(y, st):
+        ax.text(g / max(h, 1e-9), yi, f"  {g / max(h, 1e-9):.1f}/h  (−{int(g)} in {h:.1f} h, {int(r)} runs)", va="center", fontsize=8.6, color=INK2)
+    ax.set_xlim(0, max(vals + [1]) * 1.9)
+    ax.set_title("Instructions saved per hour of search, by pass type"); ax.set_xlabel("instructions saved per wall-clock hour (20 cores)")
+    ax.grid(axis="y", visible=False)
+
+    # 2. the race over the last 30 hours
+    ax = fig.add_subplot(gs[0, 3:])
+    if race:
+        t = [r[0] for r in race]
+        ax.step(t, [r[1] for r in race], where="post", color=MUTED, lw=1.4, ls="--", label="merged public frontier")
+        ax.step(t, [r[2] for r in race], where="post", color=ORANGE, lw=1.6, label="best single public notebook")
+        ax.step(t, [r[3] for r in race], where="post", color=BLUE, lw=2.0, label="our notebook (LB)")
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%d %b\n%H:%M"))
+    ax.set_title(f"The race since {base_label} (KST)"); ax.set_ylabel("total instructions"); _comma(ax)
+    ax.legend(loc="upper right")
+
+    # 3. where the savings of the last 30 hours landed
+    ax = fig.add_subplot(gs[1, :4])
+    ids = sorted(P); W = 50
+    grid = np.full((len(ids) // W, W), np.nan)
+    for i, k in enumerate(ids): grid[i // W, i % W] = drop[k]
+    cm = ListedColormap(["#efeeea"] + SEQ[1:6])
+    bounds = [-0.5, 0.5, 1.5, 2.5, 4.5, 9.5, max(10.5, np.nanmax(grid) + 0.5)]
+    ax.imshow(grid, cmap=cm, norm=BoundaryNorm(bounds, cm.N), aspect="auto", interpolation="nearest")
+    ax.set_xticks([]); ax.set_yticks(range(0, len(ids) // W, 5)); ax.set_yticklabels([f"{r * W + 1:04d}" for r in range(0, len(ids) // W, 5)], fontsize=8)
+    ax.grid(False); ax.set_ylabel("puzzle id (rows of 50)")
+    ax.set_title(f"The 1,000 puzzles — instructions removed by everyone since {base_label}")
+    labels = ["unchanged", "−1", "−2", "−3–4", "−5–9", "−10+"]
+    ax.legend(handles=[mpatches.Patch(color=cm(i), label=l) for i, l in enumerate(labels)], loc="upper left", bbox_to_anchor=(0, -0.02), ncol=6, fontsize=9)
+
+    # 4. concentration: a few puzzles carry most of the savings
+    ax = fig.add_subplot(gs[1, 4:])
+    d = np.array(sorted((v for v in drop.values() if v > 0), reverse=True))
+    if len(d):
+        cx = np.arange(1, len(d) + 1) / len(P) * 100; cy = np.cumsum(d) / d.sum() * 100
+        ax.plot(cx, cy, color=BLUE, lw=2.2)
+        for q in (50, 80):
+            j = int(np.searchsorted(cy, q)); ax.scatter([cx[j]], [cy[j]], color=BLUE, s=22, zorder=3)
+            ax.text(cx[j] + 1.5, cy[j] - 4, f"{q}% of the savings\nin {cx[j]:.0f}% of the puzzles", fontsize=8.8, color=INK2)
+        ax.set_xlim(0, max(cx) * 1.25); ax.set_ylim(0, 105)
+    ax.set_title(f"Savings since {base_label} are concentrated"); ax.set_xlabel("% of all 1,000 puzzles (largest drops first)")
+    ax.set_ylabel("% of all instructions removed")
+
+    # 5. one real rewrite
+    p = P[showcase]; ref = now if any(len(ours[k]) < len(now[k]) for k in [showcase]) else base
+    newer = ours if ref is now else now
+    d0, d1 = dag_of(p, ref[showcase]), dag_of(p, newer[showcase])
+    lab0 = "best public program" if ref is now else f"public program on {base_label}"
+    lab1 = "our re-search" if ref is now else "today's frontier"
+    ax = fig.add_subplot(gs[2, :3])
+    rewrite_panel(ax, p, d0, d1, "old", f"{showcase} · {lab0}: replaced part ({len(ref[showcase])} instr.)")
+    ax = fig.add_subplot(gs[2, 3:])
+    rewrite_panel(ax, p, d0, d1, "new", f"{showcase} · {lab1}: the replacement ({len(newer[showcase])} instr.)")
+    handles = [mpatches.Patch(color="#eeede8", label="value kept from the program"), mpatches.Patch(color=BLUE, label="target"),
+               mpatches.Patch(color=RED, label="removed instruction (op → value)"), mpatches.Patch(color=AQUA, label="new instruction (op → value)")]
+    ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(-0.1, -0.02), ncol=4, fontsize=9.5)
+    fig.text(0.0, 0.005, "Pass statistics come from our search logs (wall-clock hours on 20 shared CPU cores). "
+             "Every program counted here was replayed by an exact referee.", fontsize=8.5, color=INK2)
+    return fig
+
+"""Two figures for the 'Fresh-Program Re-Search' notebook: how triwalk sees a program (value set + triples), and the live annealing demo."""
+
+def prog_values(p, prog):
+    regs = list(p.starts) + [None] * (p.registers - len(p.starts)); out = []
+    for op, i, j, d in prog:
+        v = OPF[op](regs[i], regs[j]); regs[d] = v; out.append(v)
+    return out
+
+def value_triples(V):
+    V = sorted(V); H = set(V); out = []
+    for i, a in enumerate(V):
+        for b in V[i:]:
+            if a + b in H: out.append((a, b, a + b, "+"))
+            if a > 1 and a * b in H: out.append((a, b, a * b, "×"))
+    return out
+
+def triple_layout(nodes, tris, seed=7, iters=2500):
+    """Left-right position follows the value's size (log scale); a small force layout (values and triples repel each other) spreads the rest."""
+    rng = np.random.default_rng(seed); n, m = len(nodes), len(tris); ix = {v: i for i, v in enumerate(nodes)}
+    lg = np.log10(np.array(nodes, float)); x0 = (lg - lg.min()) / max(1e-9, lg.max() - lg.min()) * 15
+    X = np.c_[x0 + rng.normal(0, .3, n), rng.uniform(-4, 4, n)]
+    E = np.array([[ix[t[0]], ix[t[1]], ix[t[2]]] for t in tris]); M = X[E].mean(1) + rng.normal(0, .2, (m, 2))
+    R = np.r_[np.full(n, 0.85), np.full(m, 0.42)]
+    for it in range(iters):
+        Z = np.r_[X, M]; D = Z[:, None] - Z[None]; D[..., 0] *= 0.75; d = np.sqrt((D ** 2).sum(-1)) + 1e-6
+        F = (np.clip(R[:, None] + R[None] + 0.35 - d, 0, None)[..., None] * D / d[..., None]).sum(1) * 0.55
+        for j, e in enumerate(E):
+            F[n + j] += (X[e].mean(0) - M[j]) * 0.5
+            F[e] += (M[j] - X[e]) * 0.016
+        F[:n, 0] += (x0 - X[:, 0]) * 0.16; F[:n, 1] -= X[:, 1] * 0.004
+        Z = Z + F * 0.35 * (1 - it / iters) ** 0.4; X, M = Z[:n], Z[n:]
+        X[:, 1] = np.clip(X[:, 1], -4.6, 4.6)
+    return {v: X[ix[v]] for v in nodes}, {t: M[j] for j, t in enumerate(tris)}
+
+def triple_figure(p, before, after, pid):
+    """One real improvement, drawn the way triwalk sees it."""
+    style()
+    B, A = set(prog_values(p, before)), set(prog_values(p, after)); S = set(p.starts); T = set(p.targets)
+    nodes = sorted(S | B | A); pos, tpos = triple_layout(nodes, value_triples(S | B | A))
+    xs = [q[0] for q in pos.values()]; ys = [q[1] for q in pos.values()]
+    fig, axs = plt.subplots(1, 2, figsize=(17, 6.8))
+    for ax, V, title, mark, col in ((axs[0], B, f"Before: {len(before)} instructions", B - A, RED), (axs[1], A, f"After: {len(after)} instructions", A - B, GREEN)):
+        tr = value_triples(S | V)
+        for a, b, c, op in tr:
+            m = tpos[(a, b, c, op)]; hot = bool({a, b, c} & mark); ec = col if hot else (BLUE if op == "+" else ORANGE)
+            for v in {a, b, c}: ax.plot([m[0], pos[v][0]], [m[1], pos[v][1]], color=ec, lw=1.6 if hot else 1.0, alpha=0.9 if hot else 0.45, zorder=1, solid_capstyle="round")
+            ax.scatter(*m, s=120, color=SURF, edgecolor=ec, linewidth=1.4, zorder=2); ax.text(*m, op, ha="center", va="center", fontsize=9.5, color=INK, zorder=3)
+        for v in sorted(S | V):
+            if v in S: fc, tc, ec = "#e6e5e0", INK, "#b9b8b2"
+            elif v in mark: fc, tc, ec = col, "white", col
+            elif v in T: fc, tc, ec = BLUE, "white", BLUE
+            else: fc, tc, ec = "white", INK, "#b9b8b2"
+            ax.text(*pos[v], f"{v:,}", ha="center", va="center", fontsize=9.5, color=tc, zorder=4, fontweight="bold" if v in mark else None,
+                    bbox=dict(boxstyle="round,pad=0.32", fc=fc, ec=ec, lw=1.2))
+        ax.set_title(f"{pid} · {title}   ({len(S | V)} values, {len(tr)} triples)"); ax.axis("off")
+        ax.set_xlim(min(xs) - 1.2, max(xs) + 1.2); ax.set_ylim(min(ys) - 0.8, max(ys) + 0.8)
+    L = [mpatches.Patch(color="#e6e5e0", label="starting value"), mpatches.Patch(color=BLUE, label="target"), mpatches.Patch(fc="white", ec="#b9b8b2", label="helper value"),
+         mpatches.Patch(color=RED, label="dropped"), mpatches.Patch(color=GREEN, label="added"),
+         Line2D([], [], color=BLUE, marker="$+$", markersize=8, label="sum triple a + b = c"), Line2D([], [], color=ORANGE, marker="$×$", markersize=8, label="product triple a × b = c")]
+    fig.legend(handles=L, loc="lower center", ncol=7, fontsize=10, bbox_to_anchor=(0.5, -0.01)); plt.tight_layout(rect=(0, 0.04, 1, 1))
+    return fig
+
+def demo_figure(runs, secs, machine):
+    """runs: [dict(pid, start, public, trace=[(t, cost, best)], final)]"""
+    style(); n = len(runs); rows = (n + 1) // 2
+    fig, axs = plt.subplots(rows, 2, figsize=(17, 4.7 * rows), squeeze=False)
+    for ax in axs.flat[n:]: ax.axis("off")
+    for ax, r in zip(axs.flat, runs):
+        t = [x[0] for x in r["trace"]] or [0]; cost = [x[1] for x in r["trace"]] or [r["start"]]; best = [x[2] for x in r["trace"]] or [r["start"]]
+        t, cost, best = t + [secs], cost + [min(cost[-1], r["final"]) if r["final"] < best[-1] else cost[-1]], best + [min(best[-1], r["final"])]
+        lo, hi = min(min(best), r["public"], r["final"]) - 2, max(max(cost), r["start"]) + 2
+        ax.imshow(np.linspace(1, 0, 256)[None], extent=(0, secs, lo, hi), aspect="auto", cmap="Oranges", alpha=0.22, zorder=0, vmin=0, vmax=1.6)
+        ax.plot(t, cost, color="#9ec5f4", lw=1.6, zorder=2, label="current state")
+        ax.step(t, best, where="post", color=BLUE, lw=2.6, zorder=3, label="best valid program so far")
+        ax.axhline(r["start"], color=MUTED, lw=1.3, ls=":", zorder=1); ax.axhline(r["public"], color=ORANGE, lw=1.4, ls="--", zorder=1)
+        bb = dict(boxstyle="round,pad=0.2", fc=SURF, ec="none", alpha=0.85)
+        ax.text(secs * 0.99, r["start"], f"22 Nov public: {r['start']}", ha="right", va="center", fontsize=9, color=INK2, bbox=bb, zorder=4)
+        ax.text(secs * 0.99, r["public"], f"best public today: {r['public']}", ha="right", va="center", fontsize=9, color=INK2, bbox=bb, zorder=4)
+        ax.set_xlim(0, secs); ax.set_ylim(lo, hi); ax.grid(False)
+        d = r["start"] - r["final"]
+        ax.set_title(f"{r['pid']}: {r['start']} → {r['final']} instructions (−{d})" if d else f"{r['pid']}: no shorter program this time"); ax.set_ylabel("instructions")
+        ax.text(0.012, 0.03, "hot", transform=ax.transAxes, fontsize=9, color=INK2); ax.text(0.988, 0.03, "cold", transform=ax.transAxes, fontsize=9, color=INK2, ha="right")
+    for ax in axs[-1]: ax.set_xlabel("seconds")
+    axs.flat[0].legend(loc="upper center", ncol=2, fontsize=9)
+    s0, s1 = sum(r["start"] for r in runs), sum(r["final"] for r in runs)
+    fig.suptitle(f"Live on this machine ({machine}): {s0} → {s1} instructions in {secs} seconds per puzzle", x=0.01, ha="left", fontsize=15, fontweight="bold")
+    plt.tight_layout(rect=(0, 0, 1, 0.97))
+    return fig
+
+"""Hero dashboard (v5) for the 'Triwalk Live Annealing' notebook: how the public frontier converged, where annealing still
+finds shorter programs, why large programs are hard (48 registers), and which search passes paid off.
+Uses style / _comma and the palette from viz.py."""
+
+SIZE_BUCKETS = [(0, 60, "<60"), (60, 100, "60–99"), (100, 150, "100–149"), (150, 200, "150–199"), (200, 10**9, "200+")]
+
+def bucket_of(n):
+    return next(lab for lo, hi, lab in SIZE_BUCKETS if lo <= n < hi)
+
+def peak_registers(p, prog):
+    """Most registers in use at any step: registers whose value is read later, plus the one being written."""
+    live, after = set(), [None] * len(prog)
+    for i in range(len(prog) - 1, -1, -1):
+        _, a, b, d = prog[i]
+        live.discard(d); live.add(a); live.add(b)
+        after[i] = len(live | {d})
+    return max(after, default=0)
+
+def dashboard5(P, now, ours, stats, size_stats, daily, regcheck, lb, best_single, base_total, base_label="22 Nov"):
+    """now: merged public frontier; ours: our programs; stats: [(pass kind, gain, hours, runs)];
+    size_stats: {bucket: (runs, shorter)}; daily: [(date, frontier total at end of day)]; regcheck: [(pid, length, checks, failed)]."""
+    style()
+    fig = plt.figure(figsize=(17, 14.6))
+    gs = fig.add_gridspec(2, 2, hspace=0.34, wspace=0.28, top=0.83, bottom=0.07, left=0.07, right=0.97)
+    n_tot = sum(len(now[k]) for k in P)
+    labs = [lab for _, _, lab in SIZE_BUCKETS]
+    rate = {b: 1000 * size_stats.get(b, (0, 0))[1] / max(1, size_stats.get(b, (0, 0))[0]) for b in labs}
+    mid = (size_stats.get("60–99", (0, 0))[1] + size_stats.get("100–149", (0, 0))[1]) / max(1, size_stats.get("60–99", (0, 0))[0] + size_stats.get("100–149", (0, 0))[0]) * 1000
+    big = rate["200+"]
+    bound = {b: [0, 0] for b in labs}
+    for k in P:
+        b = bucket_of(len(ours[k])); bound[b][0] += 1; bound[b][1] += peak_registers(P[k], ours[k]) >= P[k].registers
+
+    fig.text(0.07, 0.985, "Santa 2026 · Triwalk Live Annealing", fontsize=21, fontweight="bold", va="top")
+    fig.text(0.07, 0.952, "Where annealing still shortens a converged frontier, and why large programs resist it", fontsize=12.5, color=INK2, va="top")
+    tiles = [(f"{lb:,}", "Kaggle LB score of this notebook", BLUE),
+             (f"−{best_single[1] - lb:,}", f"vs best other public notebook ({best_single[1]:,})", INK),
+             (f"{mid / max(big, 1e-9):.1f}×", f"annealing success: 60–149 vs 200+ instructions", BLUE),
+             (f"{sum(v[1] for v in bound.values())}", "programs that need all 48 registers", INK)]
+    for i, (bigtxt, small, col) in enumerate(tiles):
+        x = 0.07 + i * 0.235
+        fig.text(x, 0.918, bigtxt, fontsize=30, fontweight="bold", color=col, va="top")
+        fig.text(x, 0.872, small, fontsize=10.5, color=INK2, va="top")
+
+    # A. the public frontier per day: fast at first, converged now
+    ax = fig.add_subplot(gs[0, 0])
+    if daily:
+        dd = [d for d, _ in daily]; tot = [t for _, t in daily]
+        drops = [base_total - tot[0]] + [tot[i - 1] - tot[i] for i in range(1, len(tot))]
+        x = np.arange(len(dd))
+        bars = ax.bar(x, drops, color=[SEQ[3] if v > 0 else GRID for v in drops], width=0.72)
+        for xi, v in zip(x, drops): ax.text(xi, v, f"{v:,}", ha="center", va="bottom", fontsize=9, color=INK2)
+        ax.set_xticks(x); ax.set_xticklabels([d.strftime("%d %b") + ("\n(so far)" if i == len(dd) - 1 else "") for i, d in enumerate(dd)], fontsize=9)
+        ax.set_yscale("symlog", linthresh=10); ax.set_ylim(0, max(drops + [10]) * 3)
+        ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{int(v):,}"))
+    ax.set_title(f"Instructions removed from the public frontier, per day (KST)")
+    ax.set_ylabel("instructions (log scale)")
+    ax.text(0.99, 0.97, f"{base_total:,} → {n_tot:,}", transform=ax.transAxes, ha="right", va="top", fontsize=11, fontweight="bold", color=INK)
+    ax.grid(axis="x", visible=False)
+
+    # B. annealing success by program size  +  C. register-bound share by size (same buckets, twin story)
+    ax = fig.add_subplot(gs[0, 1])
+    x = np.arange(len(labs)); w = 0.38
+    r1 = [rate[b] for b in labs]
+    ax.bar(x - w / 2, r1, width=w, color=BLUE, label="shorter programs per 1,000 annealing runs (left)")
+    for xi, b in zip(x, labs):
+        ax.text(xi - w / 2, rate[b], f"{rate[b]:.0f}", ha="center", va="bottom", fontsize=9.5, color=BLUE, fontweight="bold")
+        ax.text(xi - w / 2, -0.06 * max(r1 + [1]), f"{size_stats.get(b, (0, 0))[0]:,} runs", ha="center", va="top", fontsize=7.8, color=MUTED)
+    ax.set_ylim(-0.12 * max(r1 + [1]), max(r1 + [1]) * 1.35)
+    ax.set_ylabel("shorter programs per 1,000 runs", color=BLUE)
+    ax2 = ax.twinx(); ax2.grid(False)
+    r2 = [100 * bound[b][1] / max(1, bound[b][0]) for b in labs]
+    ax2.bar(x + w / 2, r2, width=w, color=ORANGE, alpha=0.85, label="programs that need all 48 registers, % (right)")
+    for xi, v, b in zip(x, r2, labs): ax2.text(xi + w / 2, v, f"{v:.0f}%", ha="center", va="bottom", fontsize=9.5, color=ORANGE, fontweight="bold")
+    ax2.set_ylim(-12, 135); ax2.set_yticks([0, 25, 50, 75, 100]); ax2.set_ylabel("% of today's programs at 48 / 48 registers", color=ORANGE)
+    ax2.spines["right"].set_visible(False); ax2.tick_params(axis="y", length=0)
+    ax.set_xticks(x); ax.set_xticklabels([f"{b}\ninstructions" for b in labs], fontsize=9)
+    ax.set_title("Large programs are register-bound, and annealing finds less there")
+    h1, l1 = ax.get_legend_handles_labels(); h2, l2 = ax2.get_legend_handles_labels()
+    ax.legend(h1 + h2, l1 + l2, loc="upper left", fontsize=8.8)
+    ax.grid(axis="x", visible=False)
+
+    # C. the periodic 48-register check during annealing on large programs
+    ax = fig.add_subplot(gs[1, 0])
+    if regcheck:
+        rc = sorted(regcheck, key=lambda r: r[1])
+        y = np.arange(len(rc))
+        fail = [100 * f / max(1, c) for _, _, c, f in rc]
+        ax.barh(y, [100] * len(rc), color=GRID, height=0.6)
+        ax.barh(y, fail, color=RED, height=0.6)
+        for yi, (pid, n, c, f), v in zip(y, rc, fail):
+            ax.text(101.5, yi, f"{v:.0f}%  ({f:,} of {c:,} checks)", va="center", fontsize=9.5, color=INK2)
+        ax.set_yticks(y); ax.set_yticklabels([f"{pid}\n{n} instructions" for pid, n, _, _ in rc], fontsize=9)
+        ax.set_xlim(0, 150); ax.set_xticks([0, 25, 50, 75, 100])
+    ax.set_title("While annealing a large program, the 48-register check keeps failing")
+    ax.set_xlabel("% of periodic schedule checks that failed and sent the walk back (60 CPU-s runs, our build)")
+    ax.grid(axis="y", visible=False)
+
+    # D. instructions saved per hour, by search pass (only passes with >= 2 hours of data)
+    ax = fig.add_subplot(gs[1, 1])
+    st = sorted([r for r in stats if r[2] >= 2], key=lambda r: r[1] / max(r[2], 1e-9))
+    y = np.arange(len(st)); vals = [g / max(h, 1e-9) for _, g, h, _ in st]
+    ax.barh(y, vals, color=[BLUE if "ours" in k else AQUA if k.startswith("fresh") else "#b9cde6" for k, *_ in st], height=0.62)
+    ax.set_yticks(y); ax.set_yticklabels([k.replace(" · ", ": ") for k, *_ in st], fontsize=9)
+    for yi, (k, g, h, r) in zip(y, st):
+        ax.text(g / max(h, 1e-9), yi, f"  {g / max(h, 1e-9):.1f}/h   (−{int(g):,} in {h:.0f} h)", va="center", fontsize=9, color=INK2)
+    ax.set_xlim(0, max(vals + [1]) * 1.6)
+    ax.set_title("Instructions saved per hour of search, by pass (≥ 2 h of data)")
+    ax.set_xlabel("instructions saved per wall-clock hour (20 shared cores)")
+    ax.legend(handles=[mpatches.Patch(color=BLUE, label="triwalk (ours)"), mpatches.Patch(color=AQUA, label="public engines on fresh programs"),
+                       mpatches.Patch(color="#b9cde6", label="public engines on converged programs")], loc="lower right", fontsize=8.8)
+    ax.grid(axis="y", visible=False)
+
+    fig.text(0.07, 0.012, "Sources: our search logs (runs since 22 Nov), the public frontier as replayed by an exact referee, and today's programs in this notebook. "
+             "Register use = registers whose value is read later, plus the one being written.", fontsize=8.6, color=INK2)
+    return fig
+
+"""Hero dashboard (v6) for the 'Deep Rebuild Annealing' notebook: where our savings came from since the GPU deep rebuild
+started (5 Dec), which program lengths it pays on, how the savings accumulated as we changed the move, and which rebuild
+shapes were worth their GPU time in side-by-side tests. Uses style() and the palette from viz.py.
+All numbers come from our own run log, aggregated by the notebook builder and embedded in the notebook (GPU_STORY)."""
+import datetime as _dt
+import matplotlib, matplotlib.dates
+
+
+def dashboard6(story, lb, best_single):
+    """story: {"daily": [[day, gpu_points, cpu_points]], "bylen": {mode: {bucket: [runs, points]}},
+    "cum": [[unix time, cumulative GPU points]], "events": [[unix time, label]], "tests": [[label, change %, kept, note]]}"""
+    style()
+    fig = plt.figure(figsize=(17, 14.6))
+    gs = fig.add_gridspec(2, 2, hspace=0.36, wspace=0.26, top=0.83, bottom=0.07, left=0.07, right=0.97)
+    KST = _dt.timezone(_dt.timedelta(hours=9))
+    daily = story["daily"]; bylen = story["bylen"]
+    g_tot = sum(d[1] for d in daily); c_tot = sum(d[2] for d in daily)
+    rate = lambda mode, b: 100 * bylen[mode][b][1] / max(1, bylen[mode][b][0]) if b in bylen.get(mode, {}) else 0.0
+    big_runs = sum(bylen["best"].get(b, [0, 0])[0] for b in ("180–219", "220+"))
+    big_pts = sum(bylen["best"].get(b, [0, 0])[1] for b in ("180–219", "220+"))
+
+    fig.text(0.07, 0.985, "Santa 2026 · Deep Rebuild Annealing", fontsize=21, fontweight="bold", va="top")
+    fig.text(0.07, 0.952, "Since 5 Dec almost every instruction we saved came from one move: rebuilding a large value two steps deep, searched on a GPU",
+             fontsize=12.5, color=INK2, va="top")
+    tiles = [(f"{lb:,}", "Kaggle LB score of this notebook", BLUE),
+             (f"−{best_single[1] - lb:,}", f"vs best other public notebook ({best_single[1]:,})", INK),
+             (f"{g_tot} / {g_tot + c_tot}", "instructions our search saved since 5 Dec\nthat came from the GPU deep rebuild", BLUE),
+             (f"{rate('best', '150–179'):.1f} vs {100 * big_pts / max(1, big_runs):.1f}", "saved per 100 GPU runs:\n150–179 vs 180+ instructions", INK)]
+    for i, (bigtxt, small, col) in enumerate(tiles):
+        x = 0.07 + i * 0.235
+        fig.text(x, 0.918, bigtxt, fontsize=30, fontweight="bold", color=col, va="top")
+        fig.text(x, 0.872, small, fontsize=10.5, color=INK2, va="top")
+
+    # A. instructions saved per day by our own search, GPU deep rebuild vs CPU annealing
+    ax = fig.add_subplot(gs[0, 0])
+    x = np.arange(len(daily)); gv = [d[1] for d in daily]; cv = [d[2] for d in daily]
+    ax.bar(x, gv, color=BLUE, width=0.62, label="GPU deep rebuild (our CUDA, our machine)")
+    ax.bar(x, cv, bottom=gv, color=ORANGE, width=0.62, label="CPU triwalk annealing")
+    for xi, a_, b_ in zip(x, gv, cv): ax.text(xi, a_ + b_, f"{a_ + b_}", ha="center", va="bottom", fontsize=10, color=INK, fontweight="bold")
+    ax.set_xticks(x); ax.set_xticklabels([_dt.datetime.strptime(d[0], "%m-%d").strftime("%d %b") + (" (from 20:35)" if i == 0 else "\n(so far)" if i == len(daily) - 1 else "")
+                                          for i, d in enumerate(daily)], fontsize=9.5)
+    ax.set_ylim(0, max([a_ + b_ for a_, b_ in zip(gv, cv)] + [1]) * 1.25)
+    ax.set_title("Instructions our own search saved per day (KST)")
+    ax.set_ylabel("instructions saved (new best programs)")
+    ax.legend(loc="upper left", fontsize=9.5); ax.grid(axis="x", visible=False)
+
+    # B. GPU yield by program length (best-program runs vs other-lineage runs)
+    ax = fig.add_subplot(gs[0, 1])
+    labs = ["100–149", "150–179", "180–219", "220+"]; x = np.arange(len(labs)); w = 0.38
+    for off, mode, col, name in ((-w / 2, "best", BLUE, "annealing the best program"), (w / 2, "lineage", AQUA, "annealing another lineage")):
+        vals = [rate(mode, b) for b in labs]
+        ax.bar(x + off, vals, width=w, color=col, label=name)
+        for xi, b, v in zip(x, labs, vals):
+            if b in bylen.get(mode, {}):
+                ax.text(xi + off, v, f"{v:.1f}", ha="center", va="bottom", fontsize=9.5, color=col, fontweight="bold")
+                ax.text(xi + off, -0.25, f"{bylen[mode][b][0]:,}\nruns", ha="center", va="top", fontsize=7.6, color=MUTED)
+    ax.set_ylim(-1.0, max(rate("best", b) for b in labs) * 1.3 + 0.2)
+    ax.set_xticks(x); ax.set_xticklabels([f"{b}\ninstructions" for b in labs], fontsize=9.5); ax.tick_params(axis="x", pad=26)
+    ax.set_title("GPU deep rebuild: saved per 100 runs (150 s each), by length")
+    ax.set_ylabel("saved per 100 runs"); ax.legend(loc="upper right", fontsize=9.5); ax.grid(axis="x", visible=False)
+
+    # C. cumulative GPU savings, with the changes we made to the move and the run plan
+    ax = fig.add_subplot(gs[1, 0])
+    cum = story["cum"]
+    if cum:
+        ts = [_dt.datetime.fromtimestamp(t, KST).replace(tzinfo=None) for t, _ in cum]; ys = [v for _, v in cum]
+        ax.step(ts, ys, where="post", color=BLUE, lw=2.4)
+        ax.fill_between(ts, ys, step="post", color=SEQ[0], alpha=0.6)
+        top = max(ys); t_lo, t_hi = ts[0].timestamp(), ts[-1].timestamp()
+        for i, (t, lab) in enumerate(story["events"]):
+            te = _dt.datetime.fromtimestamp(t, KST).replace(tzinfo=None)
+            ax.axvline(te, color=MUTED, lw=1, ls="--")
+            right = (te.timestamp() - t_lo) / max(1, t_hi - t_lo) > 0.7   # late events: label to the left of the line
+            ax.text(te, top * (1.04 + 0.085 * (i % 3)), (lab + " ") if right else (" " + lab), fontsize=8.6, color=INK2,
+                    ha="right" if right else "left", va="bottom")
+        ax.set_ylim(0, top * 1.36)
+        ax.xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%d %b\n%H:%M"))
+        ax.text(ts[-1], ys[-1] + 0.02 * top, f"{ys[-1]}", fontsize=12, fontweight="bold", color=BLUE, va="bottom", ha="center")
+    ax.set_title("Cumulative instructions saved by the GPU deep rebuild (KST)")
+    ax.set_ylabel("instructions saved")
+
+    # D. which rebuild shapes paid for their GPU time (side-by-side tests on the same programs and seeds)
+    ax = fig.add_subplot(gs[1, 1])
+    tests = story["tests"]; y = np.arange(len(tests))[::-1]
+    cols = [BLUE if kept else GRID for _, _, kept, _ in tests]
+    ax.barh(y, [c for _, c, _, _ in tests], color=cols, height=0.55)
+    for yi, (lab, c, kept, note) in zip(y, tests):
+        ax.text(c + (0.6 if c >= 0 else -0.6), yi, "≈0%" if abs(c) < 1 else f"{c:+.0f}%", va="center", ha="left" if c >= 0 else "right", fontsize=11, fontweight="bold", color=BLUE if kept else MUTED)
+        ax.text(-19.5, yi - 0.36, ("kept · " if kept else "not used · ") + note, fontsize=8.4, color=INK2, va="top")
+    ax.set_yticks(y); ax.set_yticklabels([t[0] for t in tests], fontsize=10)
+    ax.axvline(0, color=INK, lw=1); ax.set_xlim(-20, 25); ax.set_ylim(-0.95, len(tests) - 0.45)
+    ax.set_xlabel("change in rewrites that shortened the program inside the walk, same GPU time")
+    ax.set_title("Which rebuild shapes were worth their GPU time")
+    ax.grid(axis="y", visible=False)
+    return fig
+
+
+drop = {k: len(BASE[k]) - len(FRONTIER[k]) for k in PUZ}
+MINE = sorted([k for k in PUZ if len(OURS[k]) < len(FRONTIER[k])],
+              key=lambda k: len(dag_of(PUZ[k], FRONTIER[k]).keys() ^ dag_of(PUZ[k], OURS[k]).keys()))
+MINE = [k for k in MINE if len(dag_of(PUZ[k], FRONTIER[k]).keys() ^ dag_of(PUZ[k], OURS[k]).keys()) <= 36]   # keep the rewrite drawing readable
+SHOW = sorted([k for k in PUZ if drop[k] >= 3],
+              key=lambda k: len(dag_of(PUZ[k], BASE[k]).keys() ^ dag_of(PUZ[k], FRONTIER[k]).keys()))
+SHOW = SHOW or [max(PUZ, key=lambda k: drop[k])]
+BEST1 = min(((clean(r["title"])[:44], r["total"]) for r in LADDER), key=lambda x: x[1])
+SIZE = {r.bucket: (r.runs, r.shorter) for r in pd.read_csv(DS / "anneal_by_size.csv").itertuples()}
+REGCHECK = [(r.puzzle, r.length, r.checks, r.failed) for r in pd.read_csv(DS / "regcheck.csv").itertuples()]
+_h = pd.read_csv(DS / "public_history_ts.csv"); _h["day"] = pd.to_datetime(_h.time_kst).dt.date
+_h = _h[pd.to_datetime(_h.time_kst) >= pd.Timestamp("2026-11-22 08:55")]
+DAILY = [(d, int(g.total.iloc[-1])) for d, g in _h.groupby("day")]
+GPU_STORY = json.loads('{"daily": [["12-05", 13, 0], ["12-06", 45, 4], ["12-07", 34, 4], ["12-08", 38, 4], ["12-09", 42, 2], ["12-10", 23, 0], ["12-11", 20, 1], ["12-12", 24, 1], ["12-13", 11, 1], ["12-14", 6, 0]], "bylen": {"best": {"150–179": [4635, 80], "180–219": [1107, 2], "220+": [480, 1], "100–149": [5370, 63]}, "lineage": {"100–149": [6607, 47], "180–219": [2609, 6], "150–179": [4550, 57]}}, "cum": [[1796470500, 0], [1796470688, 2], [1796470688, 4], [1796471181, 6], [1796471691, 7], [1796474313, 8], [1796474484, 9], [1796477424, 10], [1796482173, 12], [1796482648, 13], [1796484698, 15], [1796486786, 16], [1796488641, 18], [1796496209, 21], [1796498238, 23], [1796503151, 24], [1796503914, 25], [1796504207, 26], [1796507848, 27], [1796509257, 30], [1796509398, 32], [1796511850, 33], [1796512935, 34], [1796514834, 35], [1796526298, 36], [1796526875, 37], [1796527611, 39], [1796530121, 40], [1796532217, 41], [1796533844, 42], [1796537274, 43], [1796540240, 44], [1796541236, 45], [1796546447, 46], [1796548025, 48], [1796548502, 49], [1796548516, 50], [1796548976, 51], [1796551142, 52], [1796555935, 53], [1796558932, 55], [1796560972, 56], [1796564170, 57], [1796567480, 58], [1796571064, 59], [1796574492, 60], [1796579715, 61], [1796579968, 62], [1796581289, 63], [1796587656, 64], [1796588758, 65], [1796590295, 68], [1796591844, 70], [1796594212, 71], [1796599773, 72], [1796602443, 73], [1796608001, 74], [1796609305, 75], [1796609471, 76], [1796610608, 77], [1796611469, 78], [1796615403, 80], [1796617137, 81], [1796621661, 82], [1796626223, 83], [1796626945, 84], [1796627139, 85], [1796631282, 86], [1796631994, 87], [1796644738, 88], [1796646227, 89], [1796648087, 90], [1796652422, 91], [1796653445, 92], [1796661042, 93], [1796668167, 94], [1796672396, 95], [1796675469, 98], [1796679011, 99], [1796682652, 100], [1796683453, 101], [1796686627, 102], [1796688697, 103], [1796689906, 104], [1796699159, 105], [1796699559, 106], [1796701461, 108], [1796713942, 109], [1796716007, 110], [1796716037, 111], [1796716247, 112], [1796717511, 116], [1796720144, 119], [1796724003, 120], [1796724308, 121], [1796727348, 122], [1796730400, 125], [1796730400, 126], [1796730788, 127], [1796733458, 128], [1796735630, 129], [1796741864, 130], [1796745116, 131], [1796745269, 132], [1796746815, 133], [1796750452, 134], [1796751931, 135], [1796752184, 136], [1796752189, 137], [1796753529, 138], [1796753903, 139], [1796754470, 140], [1796756961, 141], [1796757746, 142], [1796763600, 144], [1796767712, 145], [1796769371, 147], [1796770060, 148], [1796773098, 149], [1796773842, 150], [1796774101, 151], [1796778483, 152], [1796780068, 153], [1796784825, 154], [1796784826, 155], [1796786959, 156], [1796787111, 157], [1796787448, 158], [1796788420, 159], [1796788816, 161], [1796789513, 162], [1796795306, 163], [1796797455, 164], [1796801303, 165], [1796810365, 166], [1796814962, 167], [1796817317, 169], [1796820932, 171], [1796825699, 172], [1796828650, 173], [1796829902, 175], [1796831819, 176], [1796841216, 177], [1796843494, 178], [1796844081, 179], [1796846764, 180], [1796848340, 181], [1796849378, 182], [1796857159, 183], [1796859692, 184], [1796860604, 185], [1796865913, 186], [1796866076, 187], [1796866311, 188], [1796871973, 189], [1796877744, 190], [1796877762, 191], [1796881491, 192], [1796892088, 193], [1796893772, 194], [1796905240, 195], [1796916397, 196], [1796917614, 197], [1796920644, 198], [1796922851, 199], [1796925185, 200], [1796926239, 201], [1796926899, 202], [1796930135, 203], [1796953390, 205], [1796957840, 206], [1796966832, 208], [1796968575, 209], [1796972103, 211], [1796981645, 213], [1796981923, 214], [1796991854, 215], [1797017794, 216], [1797024320, 217], [1797027612, 218], [1797035468, 219], [1797046317, 220], [1797049848, 221], [1797050003, 222], [1797055451, 223], [1797058561, 226], [1797059258, 227], [1797060856, 228], [1797065634, 229], [1797068310, 230], [1797069794, 231], [1797072072, 232], [1797072245, 233], [1797073650, 234], [1797075788, 235], [1797076474, 236], [1797079842, 238], [1797087589, 239], [1797088742, 240], [1797092521, 241], [1797099263, 242], [1797118260, 243], [1797120861, 245], [1797137811, 246], [1797159672, 247], [1797162584, 248], [1797170690, 250], [1797174662, 251], [1797179321, 253], [1797179321, 254], [1797181283, 255], [1797184263, 256], [1797184338, 256]], "events": [[1796470500, "GPU deep rebuild on"], [1796525160, "8 GPU engines"], [1796544960, "recently improved puzzles drawn 6x"], [1796697360, "+ Horner chains"], [1796708400, "150-179 drawn 2x, 180+ rarely"]], "tests": [["Horner chains\\nX = ((s∘c)∘b)∘a", 15.3, true, "16 programs × 90 s: 334 → 385 (vs the (2,2) split alone)"], ["S1×S1 chains\\nX = (s1∘s2)∘a", -0.3, false, "8 × 60 s: 6.3% of the shortening rewrites for 6.5% of GPU time"], ["prefer \'hot\' values\\non ties", -10.5, false, "8 × 90 s: 200 → 179"]]}')   # aggregated from our run log by the notebook builder (no engine settings)
+fig = dashboard6(GPU_STORY, lb=124486, best_single=BEST1)
+plt.show()
+
+#### [markdown]
+# Santa 2026 | Deep Rebuild Annealing | LB 124,486
+
+> **124,486 instructions**, all 1,000 programs replayed by the exact referee below.
+> Best other public notebook we replayed: **124,487** ([Santa 2026 · LB 124,487 · Register Wall Atlas](https://www.kaggle.com/code/jinusun/santa-2026-lb-124-487-register-wall-atlas)).
+> The public frontier was **132,236** on 22 Nov, 09:00 KST and is **124,487** now, about 522 hours later.
+
+**Why a new notebook.** Our [Triwalk Live Annealing](https://www.kaggle.com/code/goodpjw2008/santa-2026-triwalk-live-annealing-lb-125-012) notebook told the story of our engine triwalk on the CPU, and it received a gold medal —
+thank you to everyone who voted. Since 5 Dec almost every instruction we saved came from one move, a **deep rebuild searched on a GPU**, so this notebook
+starts from that move and what we measured about it. The pipeline below (exact referee, live triwalk demo, merge of every public source) is the same one.
+The GPU search runs on our own machine; this notebook runs on Kaggle's CPU and needs no accelerator.
+
+**The move.** Pick a large value X of a program. If X can be rebuilt from values that are only a step or two away from the *rest* of the value set,
+the instructions that existed only to build X can be dropped. We search two shapes exhaustively on the GPU:
+
+| Shape | New values | Idea from |
+|---|---|---|
+| **(2,2) split**: X = d1 ∘ d2, each of d1, d2 at most two instructions away from the set | up to 4 | Nagi, [GPU D2 Lateral Rebuild](https://www.kaggle.com/code/nagendraadisesha/santa-2026-gpu-d2-lateral-rebuild-lb-125-190) |
+| **Horner chain**: X = ((s ∘ c) ∘ b) ∘ a, with a, b in the set and s one instruction away (since 8 Dec) | 3 | xinzex, [Cross Cone Cascade](https://www.kaggle.com/code/xinzex/santa-2026-cross-cone-cascade-lb-125-061) (T = r0 ± A×(r1 ± B×C)) |
+
+∘ is any of + − × ÷. The GPU only proposes candidates through a Bloom filter; the CPU re-derives every new value exactly before the walk uses it, and every
+program is replayed by the referee before it counts. Both ideas come from the notebooks named above (their code was read, not run); the CUDA code is ours and,
+like every engine build after 25 Nov, is not in the dataset — the dataset keeps the 25 Nov triwalk build that the demo below compiles.
+
+**What you will find here**
+
+| | Section | Why open it |
+|---|---|---|
+| 📈 | the dashboard above | where our savings came from since 5 Dec, which program lengths pay, and which rebuild shapes were worth their GPU time |
+| 🔥 | [2 · Live demo](#demo) | compiles triwalk on this machine and anneals four real puzzles for 90 seconds: programs first get *longer*, then collapse into a new structure |
+| 🧩 | [3 · How triwalk sees a program](#how) | a program is a *set of values*, held together by sums and products — the picture behind the rebuild move |
+| 📊 | [4 · What still saves instructions](#measured) | saved-per-hour for every search pass we ran since 22 Nov |
+| 🔍 | [5](#merge) · [6](#where) · [7](#rewrites) | live merge of every attached source, where the top notebooks keep their programs, and real before/after rewrites |
+| 🙏 | [Credits](#credits) | everything we reused, and from whom |
+
+**Quick start.** *Copy & Edit → Run All → submit `submission.csv`.* To try the engine on your own program, call `anneal(puzzle_id, program, seconds)` from section 2.
+
+Built on the public work of Nagi, xinzex, Wang Jakie, E-Max AI (royalacecat), Atakan Aldemir, Ross Wade, wilan, prvsiyan, Tony Li, Hansen0223 and everyone whose programs the frontier merges.
+
+#### [markdown]
+## 1 · The calculator and an exact referee
+
+48 registers; the starting values sit in registers `0..k-1`. An instruction `["op", i, j, d]` writes `R[i] op R[j]` into `R[d]`,
+`op ∈ {+, −, ×, ÷}`. Every result must be a positive integer `≤ value_limit`, division must be exact, and every target must appear
+in some register at least once. **Score = total number of instructions over 1,000 puzzles (lower is better).**
+
+#### [code]
+def replay(p, prog):
+    """Length of a valid program; raises ValueError otherwise (official rules)."""
+    if len(prog) > 4096: raise ValueError("more than 4096 instructions")
+    R = p.registers; regs = list(p.starts) + [None] * (R - len(p.starts))
+    need = set(p.targets) - set(p.starts); L = p.limit
+    for k, ins in enumerate(prog):
+        if not (isinstance(ins, list) and len(ins) == 4): raise ValueError(f"{k}: malformed")
+        op, i, j, d = ins
+        for r in (i, j, d):
+            if type(r) is not int or not 0 <= r < R: raise ValueError(f"{k}: bad register")
+        a, b = regs[i], regs[j]
+        if a is None or b is None: raise ValueError(f"{k}: empty register")
+        if op == "+": v = a + b
+        elif op == "-": v = a - b
+        elif op == "*": v = a * b
+        elif op == "/":
+            if a % b: raise ValueError(f"{k}: inexact division")
+            v = a // b
+        else: raise ValueError(f"{k}: operator {op!r}")
+        if not 1 <= v <= L: raise ValueError(f"{k}: value out of range")
+        regs[d] = v; need.discard(v)
+    if need: raise ValueError(f"{len(need)} targets never produced")
+    return len(prog)
+
+toy = Puzzle("toy", [3], [1, 2, 5, 8], 9, 48)
+assert replay(toy, [["/", 0, 0, 1], ["-", 0, 1, 2], ["+", 0, 2, 3], ["+", 0, 3, 4]]) == 4
+for bad in ([["-", 0, 0, 1]], [["*", 0, 0, 1], ["*", 1, 1, 1]], [["+", 2, 2, 1]], [], [["/", 0, 0, 48]]):
+    try: replay(toy, bad); raise AssertionError(bad)
+    except ValueError: pass
+print("referee self-test passed")
+
+#### [markdown]
+<a id="demo"></a>
+## 2 · 🔥 Live demo: anneal real puzzles now
+
+The next cell compiles `triwalk.cpp` (C++20, from our dataset) and anneals the **public programs of 22 Nov** of four puzzles, one process each, for 90 s.
+The engine is heated so that it accepts longer programs, then cooled. *Light line*: the current state. *Dark line*: the best program that is valid with 48 registers.
+We picked these four because the re-structuring shows well on them; on most puzzles 90 s saves less, and results differ from run to run.
+Every result is replayed by the referee. **Nothing from this cell goes into `submission.csv`.**
+
+#### [code]
+DEMO = ["scored_0940", "scored_0341", "scored_0613", "scored_0339"]
+DEMO_SECS = int(os.environ.get("TRIWALK_DEMO_SECS", "90"))
+EXE = "/tmp/triwalk_demo"
+HAVE = subprocess.run(["g++", "-O3", "-march=native", "-std=c++20", "-o", EXE, str(DS / "triwalk.cpp")], capture_output=True).returncode == 0
+
+def anneal(pid, prog, secs=90, seed=1, opts="--rb 0.85 --deep 0.4 --pu0 0.02 --pu1 0.0005"):
+    # anneal one program with triwalk; returns (best valid program, trace [(seconds, current length, best length)])
+    p = PUZ[pid]
+    text = " ".join(map(str, ["P", pid, len(p.starts), *p.starts, len(p.targets), *p.targets, p.limit, p.registers, len(prog)])) + "\n"
+    text += "".join("%s %d %d %d\n" % tuple(x) for x in prog)
+    r = subprocess.run([EXE, "--time", str(secs), "--seed", str(seed), "--trace", str(max(1, int(secs))), *opts.split()],
+                       input=text, capture_output=True, text=True, timeout=secs * 3 + 120)
+    trace = [(float(t), int(c), int(b)) for t, c, b in re.findall(r"t ([\d.]+) pUp [\d.e-]+ cost (\d+) best (\d+)", r.stderr)]
+    lines, best = r.stdout.split("\n"), prog
+    for i, ln in enumerate(lines):
+        if ln.startswith("R "):
+            n = int(ln.split()[3]); cand = [[o, int(x), int(y), int(d)] for o, x, y, d in (l.split() for l in lines[i + 1:i + 1 + n])]
+            if replay(p, cand) < len(best): best = cand
+    return best, trace
+
+if not HAVE: print("g++ could not compile triwalk.cpp here, demo skipped")
+else:
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(len(DEMO)) as ex:
+        out = list(ex.map(lambda a: anneal(a[1], BASE[a[1]], DEMO_SECS, seed=a[0] + 1), enumerate(DEMO)))
+    runs = [dict(pid=k, start=len(BASE[k]), public=len(FRONTIER[k]), trace=tr, final=replay(PUZ[k], pr)) for k, (pr, tr) in zip(DEMO, out)]
+    demo_figure(runs, DEMO_SECS, f"{os.cpu_count()} CPU threads"); plt.show()
+    print("live demo:", ", ".join(f"{r['pid']} {r['start']} -> {r['final']}" for r in runs))
+    display(pd.DataFrame([{"puzzle": r["pid"], "family": FAM[r["pid"]], "public 22 Nov": r["start"], "after the anneal": r["final"],
+                           "saved": r["start"] - r["final"], "best public today": r["public"]} for r in runs]))
+
+#### [markdown]
+<a id="how"></a>
+## 3 · 🧩 How triwalk sees a program
+
+A program of *n* instructions computes *n* values, and no good program computes a value twice. So forget the order, the registers and even which instruction made what:
+**a state is just the set of values.** Inside the set, every sum `a + b = c` and every product `a × b = c` is a *triple*: any two of its members give the third
+(`c = a + b`, `a = c − b`, `b = c − a`; with division for products). A set is a valid program exactly when the starting values generate all of it through its triples.
+The picture is a real improvement, 22 → 21 instructions: 5, 133 and 272 go, 32 and 968 come in, and every target is still reachable.
+
+#### [code]
+X = json.load(open(DS / "explainer.json"))
+assert replay(PUZ[X["pid"]], X["before"]) == 22 and replay(PUZ[X["pid"]], X["after"]) == 21
+triple_figure(PUZ[X["pid"]], X["before"], X["after"], X["pid"]); plt.show()
+
+#### [markdown]
+* **Swap**: add a value that takes part in at least two triples (one to derive it, one to help somebody else) and drop one that is no longer needed. A pair table of every
+  sum, difference, product and quotient of the set keeps the candidates up to date.
+* **Rebuild**: pick a value, remove it together with everything that exists only for it, and re-derive it with one to four new values, searched over all pair
+  results of the remaining set plus product near-misses `A × B ± R`.
+* **Anneal**: let the set grow by useful values with a small probability that falls from 2% to 0.05%. This is what re-structures whole programs in section 2.
+* **Schedule**: a small order annealer fits each candidate best into 48 registers before it counts.
+
+Small single-run comparisons on our machine, same starts and seconds: the first build (swaps only) saved 33 instructions on 24 programs of the 20 Nov frontier (20 s each) against 7 for
+Ross Wade's slack annealing (slack 2, kick 6, no variant pool), and 19 against 4 on 57 alternative programs (30 s each); our older `elfopt` saved 0 there. Adding the rebuild move took
+triwalk from 21 to 45 on 114 such programs (15 s each).
+
+**triwalk in other public notebooks** (as we read them on 27 Nov): Asterios Panoras'
+[Santa is Back: a Gift per Run](https://www.kaggle.com/code/asteriospanoras/santa-2026-santa-is-back-a-gift-per-run) publishes a shorter program
+(`scored_0524`, 107 → 106) that it found by running the public triwalk from an older lineage, and Arsen Zakaryan's
+[Diverse Programs, Exact Replay](https://www.kaggle.com/code/arsen123/elf-calculator-diverse-programs-exact-replay) lists our `triwalk.cpp` as its engine.
+Thank you both for crediting it.
+
+#### [markdown]
+<a id="measured"></a>
+## 4 · 📊 What still saves instructions on a converged frontier
+
+Once every top notebook merges everyone else's programs, re-running the public engines on the whole frontier finds almost nothing. Until 25 Nov the best use of CPU was **re-searching a
+program the moment someone had just changed it**; since 25 Nov it is **annealing whole programs** with triwalk. From our own search logs since 22 Nov (`search_stats.csv`):
+
+| Search pass | Runs | Hours | Saved | Saved per hour |
+|---|---:|---:|---:|---:|
+| converged · triwalk (ours) | 4 | 0.4 | −17 | **38.7** |
+| fresh · triwalk (ours) | 6 | 0.1 | −3 | **27.3** |
+| fresh · WJ diverse multi-seed | 365 | 5.4 | −60 | **11.0** |
+| fresh · Atakan optimizers | 537 | 0.3 | −2 | **5.8** |
+| annealing · triwalk (ours) | 1,332 | 304.6 | −711 | **2.3** |
+| converged · Atakan long passes | 34 | 0.5 | −1 | **2.2** |
+| converged · deep sweep 20k rounds | 305 | 40.2 | −53 | **1.3** |
+| converged · Ross Wade slack annealing | 34 | 4.0 | −5 | **1.2** |
+| hot list · 20k rounds | 57 | 15.2 | −18 | **1.2** |
+| other lineages · triwalk (ours) | 418 | 91.5 | −91 | **1.0** |
+| converged · focus sweep 1.5k rounds | 47 | 1.9 | −0 | **0.0** |
+| fresh · Ross Wade slack annealing | 2 | 0.0 | −0 | **0.0** |
+
+With the public engines, fresh programs gave **10.7** instructions per search-hour and converged ones **1.2** (about **9×**).
+triwalk annealing saved **711** in 304.6 h, **2** per hour, on programs the other passes had left converged. These are wall-clock hours on a shared 20-core machine, and the passes ran on
+different puzzles at different times, so read them as a rough guide rather than a controlled test. The triwalk rows of this table come mostly from newer, faster builds than the one in the dataset.
+
+**Program size matters.** In the last 7 days our annealing runs found a shorter program **1** times per 1,000 runs on programs of 100–149 instructions,
+but only **0** times per 1,000 on programs of 200+ (with up to 3× more time per run). The hero chart shows why we think this happens: 88% of today's 200+ programs need all
+48 registers at some step, and while triwalk anneals such a program, its periodic 48-register check fails on 86–100% of the checks we measured, sending the walk back to its last schedulable state.
+With a much stronger check (3 tries × 60,000 iterations instead of 1 × 4,000) the failure rate fell to 51–63% on two of four programs and stayed at 97–99% on the other two, so it is partly a weak scheduler
+and partly a real shortage of registers. Making the walk register-aware is what we are working on next.
+
+#### [markdown]
+<a id="merge"></a>
+## 5 · Live merge of every attached source
+
+Every attached CSV with the header `id,program` is replayed program by program; the shortest valid program per puzzle is kept.
+`our_programs.csv` is this version's submission; `public_frontier.csv` is the merged public frontier (outputs **and** sources) as it
+stood when we ran. Ties are credited to the public author.
+
+#### [code]
+banks = {}
+for path in sorted(INPUT.rglob("*.csv")):
+    if path.name in ("puzzles.csv", "practice_puzzles.csv", "sample_submission.csv", "families.csv"): continue
+    try: S = read_submission(path)
+    except Exception: continue
+    name = path.stem if path.parent == DS else path.parent.name
+    banks[name] = S
+banks["our_programs"], banks["public_frontier"] = OURS, FRONTIER     # as loaded above (incl. any patch)
+order = sorted(banks, key=lambda n: (n in ("our_programs", "public_frontier", "frontier_20nov", "frontier_22nov"), n == "our_programs", n))
+rows, BEST, WHO = [], {}, {}
+for name in order:
+    S = banks[name]; ok = tot = 0
+    for pid, p in PUZ.items():
+        if pid not in S: continue
+        try: n = replay(p, S[pid])
+        except ValueError: continue
+        ok += 1; tot += n
+        if pid not in BEST or n < len(BEST[pid]): BEST[pid], WHO[pid] = S[pid], name
+    rows.append(dict(source=name, valid_programs=ok, total=tot if ok == len(PUZ) else None))
+display(pd.DataFrame(rows).sort_values("total").reset_index(drop=True))
+print(f"per-puzzle best over all sources: {sum(len(v) for v in BEST.values()):,} instructions")
+
+#### [markdown]
+<a id="where"></a>
+## 6 · Where the top notebooks keep their programs
+
+Output files are what most merge notebooks read. The table counts, for each public notebook in our last refresh, whether its
+programs came from its **output file** or had to be read from its **source / attached dataset** — and the total each one reaches.
+
+#### [code]
+style()
+lad = pd.DataFrame(LADDER).sort_values("total").head(15)
+fig, ax = plt.subplots(figsize=(13, 0.42 * len(lad) + 1.2))
+cols = [ORANGE if k == "source" else BLUE for k in lad.kind]
+ax.barh(range(len(lad))[::-1], lad.total, color=cols, height=0.65)
+lo = lad.total.min() - 0.5 * (lad.total.max() - lad.total.min() + 20)
+ax.set_xlim(lo, lad.total.max() + 0.15 * (lad.total.max() - lo))
+ax.set_yticks(range(len(lad))[::-1]); ax.set_yticklabels([clean(t)[:60] for t in lad.title], fontsize=8.6)
+for i, v in enumerate(lad.total): ax.text(v, len(lad) - 1 - i, f" {v:,}", va="center", fontsize=8.6, color=INK2)
+ax.legend(handles=[mpatches.Patch(color=BLUE, label="programs in the output file"),
+                   mpatches.Patch(color=ORANGE, label="programs only in source / attached dataset")], loc="upper right")
+ax.set_title("Public notebooks at our last refresh (zoomed; lower is better)"); ax.grid(axis="y", visible=False); _comma(ax, "x")
+plt.tight_layout(); plt.show()
+
+#### [markdown]
+<a id="rewrites"></a>
+## 7 · How programs were rewritten since 22 Nov
+
+Each pair shows only the part of a program that changed between the public frontier of 22 Nov 09:00 (132,236) and today (124,487).
+Left: removed instructions (red) and the values they fed; right: the replacement (green). Grey boxes are values the program already
+had; blue boxes are targets. The usual trick is **re-using a value the program already computes** instead of building a fresh chain.
+
+#### [code]
+style()
+picks = SHOW[1:4] or SHOW[:1]
+fig, axs = plt.subplots(max(len(picks), 1), 2, figsize=(17, 5.2 * max(len(picks), 1)), squeeze=False)
+for r, k in enumerate(picks):
+    d0, d1 = dag_of(PUZ[k], BASE[k]), dag_of(PUZ[k], FRONTIER[k])
+    rewrite_panel(axs[r, 0], PUZ[k], d0, d1, "old", f"{k} · 22 Nov ({len(BASE[k])} instructions): removed")
+    rewrite_panel(axs[r, 1], PUZ[k], d0, d1, "new", f"{k} · today ({len(FRONTIER[k])} instructions): replacement")
+plt.tight_layout(); plt.show()
+
+#### [markdown]
+## 8 · Our own programs in this version
+
+Puzzles where our program is **strictly shorter** than every public program we could read (outputs, sources and datasets).
+
+#### [code]
+mine = sorted((len(FRONTIER[k]) - len(OURS[k]), k) for k in PUZ if len(OURS[k]) < len(FRONTIER[k]))[::-1]
+if not mine: print("none in this version — this version equals the merged public frontier")
+else:
+    display(pd.DataFrame([dict(puzzle=k, family=FAM[k], public=len(FRONTIER[k]), ours=len(OURS[k]), saved=g) for g, k in mine]))
+    style(); k = mine[0][1]; d0, d1 = dag_of(PUZ[k], FRONTIER[k]), dag_of(PUZ[k], OURS[k])
+    fig, axs = plt.subplots(1, 2, figsize=(17, 5.2))
+    rewrite_panel(axs[0], PUZ[k], d0, d1, "old", f"{k} · best public ({len(FRONTIER[k])}): removed")
+    rewrite_panel(axs[1], PUZ[k], d0, d1, "new", f"{k} · ours ({len(OURS[k])}): replacement")
+    plt.tight_layout(); plt.show()
+
+#### [markdown]
+## 9 · Write the submission
+
+`submission.csv` is **exactly the attached `our_programs.csv`**, so its score is the score in the title and on this version's
+leaderboard chip (124,486). The per-puzzle best over every attached source is written separately to `submission_live_merge.csv`.
+
+#### [code]
+WORK_DIR = Path("/kaggle/working") if Path("/kaggle/working").is_dir() else Path(".")
+def write_and_check(path, progs):
+    with open(path, "w", newline="") as f:
+        w = csv.writer(f); w.writerow(["id", "program"])
+        for pid in PUZ:
+            cell = json.dumps(progs[pid], separators=(",", ":")); assert len(cell.encode()) <= 131072
+            w.writerow([pid, cell])
+    check = read_submission(path)
+    return sum(replay(PUZ[pid], check[pid]) for pid in PUZ)
+total = write_and_check(WORK_DIR / "submission.csv", OURS)
+live = write_and_check(WORK_DIR / "submission_live_merge.csv", BEST)
+assert total == 124486, (total, 124486)
+print(f"submission.csv            : 1000 programs, all valid, total = {total:,} instructions (= title score)")
+print(f"submission_live_merge.csv : 1000 programs, all valid, total = {live:,} instructions")
+for f in WORK_DIR.glob("*.txt"): f.unlink()
+
+#### [markdown]
+<a id="credits"></a>
+## Credits: what we reused — thank you 🙏
+
+| Source | Author | What we used |
+|---|---|---|
+| [Santa 2026 · LB 124,487 · Register Wall Atlas](https://www.kaggle.com/code/jinusun/santa-2026-lb-124-487-register-wall-atlas) | jindata | programs (its output file); total 124,487 |
+| [OpPrime & Six Public Programs in 1 place](https://www.kaggle.com/code/farshidamira/opprime-six-public-programs-in-1-place) | OpPrime | programs (its output file); total 124,487 |
+| [Santa 2026 · 20 Dead Ends, Measured · LB 124,487](https://www.kaggle.com/code/omralinovtllama/santa-2026-20-dead-ends-measured-lb-124-487) | Omralinov Tamerlan | programs (its output file); total 124,487 |
+| [The Elf Calculator, Drawn · Santa 2026](https://www.kaggle.com/code/proamari/the-elf-calculator-drawn-santa-2026) | Marina Afanaseva | programs (its output file); total 124,487 |
+| [Rudolph the Red-Nosed Register Allocator](https://www.kaggle.com/code/alexchilton/rudolph-the-red-nosed-register-allocator) | alex chilton | programs (its output file); total 124,487 |
+| [Santa 2026 Live Fusion Frontier](https://www.kaggle.com/code/royalacecat/santa-2026-live-fusion-frontier) | E-Max AI | programs (its output file); total 124,487 |
+| [Santa 2026 · Beam-Dict Open Frontier · LB 124,487](https://www.kaggle.com/code/sefacicek46/santa-2026-beam-dict-open-frontier-lb-124-487) | Sefa Çiçek | programs (its output file); total 124,487 |
+| [Santa 2026 · HYPERWALK Pollard-Rho · LB 124,487](https://www.kaggle.com/code/sefacicek46/santa-2026-hyperwalk-pollard-rho-lb-124-487) | Sefa Çiçek | programs (its output file); total 124,487 |
+| [Santa 2026 Error-Chunk Merge](https://www.kaggle.com/code/ghazarosbarseghyan91/santa-2026-error-chunk-merge) | Ghazaros Barseghyan | programs (its output file); total 124,488 |
+| [Santa's not real](https://www.kaggle.com/code/eldlabl0/santa-s-not-real) | CYPHERION | programs (its output file); total 124,488 |
+| [Santa is not happy](https://www.kaggle.com/code/prvsiyan/santa-is-not-happy) | prvsiyan | programs (its output file); total 124,488 |
+| [Santa 2026 · SOTA Portfolio Merge · LB 124,795](https://www.kaggle.com/code/jakiduy/santa-2026-sota-portfolio-merge-lb-124-795) | Jakiduy | programs (its output file); total 124,488 |
+| [Arithmetic Recipe Pool and MILP](https://www.kaggle.com/code/wangjakie/santa-2026-arithmetic-recipe-pool-and-milp) | Wang Jakie | **search engine** — its public C++ graph-search strategies, run unchanged at scale (our `*_seeded` variants add a two-line edit) |
+| [Public Frontier · seeded / retained graph search](https://www.kaggle.com/code/royalacecat/santa-2026-public-frontier-score-134-459) | E-Max AI (royalacecat) | the near-length seeding idea and the donor-retaining `*_diverse` crossover pool from its public dataset [Retained Graph Search Source](https://www.kaggle.com/datasets/royalacecat/santa-2026-retained-graph-search-source), run unchanged |
+| [Joint Recipes for Large Puzzles](https://www.kaggle.com/code/atakanaldemir/santa-2026-joint-recipes-for-large-puzzles) | Atakan Aldemir | **optimizers** — its public multiplier-frontier and interface-closure C++ code, run unchanged (source + NOTICE in our dataset) |
+| [Elf Calculator With Register Reuse](https://www.kaggle.com/code/tonylica/elf-calculator-with-register-reuse) | Tony Li | the backward dictionary search (with konbu17's wider dictionary) that produced the programs everyone builds on |
+| [GPU D2 Lateral Rebuild](https://www.kaggle.com/code/nagendraadisesha/santa-2026-gpu-d2-lateral-rebuild-lb-125-190) | Nagi (nagendraadisesha) | **idea** — rebuild a large value on the GPU from two values that are each two instructions away, inside the annealing walk (their engine builds on our public triwalk). Since 5 Dec we run our own CUDA version of this move; their code was read, not run |
+| [Cross Cone Cascade](https://www.kaggle.com/code/xinzex/santa-2026-cross-cone-cascade-lb-125-061) | xinzex | **idea** — Horner-type cascades T = r0 ± A×(r1 ± B×C). Since 8 Dec our GPU rebuild also tries every such three-step chain over all pairs of values in the set; their code was read, not run |
+| [Santa 2026 Elf Calculator Proved (dataset)](https://www.kaggle.com/datasets/rosswade/santa-2026-elf-calculator-proved) | Ross Wade | **search engines** (CC0) — his slack-annealing C++ engine `sa.cpp` and his GPU exact-repair search, run unchanged from 24 Nov to 5 Dec on our programs with our archive of equal-length alternatives as the variant pool; every result is replayed by our referee |
+| [Santa_2026 (GitHub)](https://github.com/Hansen0223/Santa_2026) | Hansen0223 | programs from its public-assisted checkpoint and independent-solver candidate (its README credits the Apache-2.0 upstream work) |
+
+The public programs are themselves merges of earlier work (IceFire credits Tony Li, konbu17, lightningv08, Atakan Aldemir, Aman Atar,
+Elias T.-H. Shieh, Ángel Jacinto Sánchez Ruiz, Georgy Mamarin, Bikram Basnet, Hanif Noer Rofiq, Nilanjan Saha and lucifer19).
+Please upvote their notebooks too.
+
+## What we added
+
+1. **triwalk** (`triwalk.cpp`, sections 2 and 3), a search engine over value sets with swap, rebuild and annealing moves. The dataset has the build of 25 Nov, 09:54 KST, the one the demo compiles;
+   the builds that run on our machine now are faster and tuned, and are not included.
+2. **Polishing other lineages** (`lineages.py`, `tri_driver.py`): public and archived programs within 8% of the best length that share less than 70% of their intermediate values with it
+   are polished instead of the best program itself. That a different lineage is worth more than polishing one further is the finding of wilan's
+   [177-experiment write-up](https://www.kaggle.com/code/wilanw/santa-2026-claude-coding-lb-128524) — thank you.
+3. **The measurements in section 4**, from our own run logs.
+4. **Fresh-program re-search** (22–25 Nov, `schedule21.sh`): a puzzle whose best program just changed was re-searched next with Atakan Aldemir's optimizers, Wang Jakie's graph search with royalacecat's
+   donor-retaining pool and Ross Wade's engine, on many seeds. Today most of our CPU time goes to triwalk annealing.
+7. **GPU deep rebuild** (since 5 Dec): on programs of 150+ instructions the GPU now runs triwalk with one more rebuild move: a large value is re-derived from two values that are
+   each up to two instructions away from the rest of the set, searched over all such pairs on the GPU and checked exactly on the CPU. The idea is Nagi's
+   [GPU D2 Lateral Rebuild](https://www.kaggle.com/code/nagendraadisesha/santa-2026-gpu-d2-lateral-rebuild-lb-125-190) (credited above); the CUDA code is ours and, like the other
+   builds after 25 Nov, is not in the dataset. First comparison, 12 programs of 150–260 instructions, 120 s each: one saving with the move (`scored_0850`, 166 → 164), none without it.
+   Since 8 Dec the GPU also checks every linear chain X = ((s op c) op b) op a, with a and b from the set and the inner value looked up in the same GPU filter
+   (xinzex's Horner-type cascades in [Cross Cone Cascade](https://www.kaggle.com/code/xinzex/santa-2026-cross-cone-cascade-lb-125-061), credited above).
+   Side by side on 16 programs of 150–250 instructions, 90 s each, same seeds: rewrites that shortened the program inside the walk went from 334 to 385.
+5. **Source-aware merge** (from our second notebook, [Source-Aware Frontier](https://www.kaggle.com/code/goodpjw2008/santa-2026-source-aware-frontier-lb-130-841)): programs that top notebooks keep only in their source or
+   attached datasets are parsed as data — nothing is executed — and replayed before they count.
+6. Our first notebook, [LNS + CP-SAT Recombine](https://www.kaggle.com/code/goodpjw2008/santa-2026-lns-cp-sat-recombine-lb-132-256), documents our value-DAG LNS engine and CP-SAT recombination.
+
+<details><summary><b>The current top public notebooks: what each one does</b> (click to open)</summary>
+
+Notes are based on each notebook's own text or code; notebooks we have not read are marked. *Total* = the total of its programs as we replayed them at our last refresh.
+
+| # | Notebook | Author | Total | Where its programs live | Method |
+|---:|---|---|---:|---|---|
+| 1 | [Santa 2026 · LB 124,487 · Register Wall Atlas](https://www.kaggle.com/code/jinusun/santa-2026-lb-124-487-register-wall-atlas) | jindata | 124,487 | output file | *not read by us yet* |
+| 2 | [OpPrime & Six Public Programs in 1 place](https://www.kaggle.com/code/farshidamira/opprime-six-public-programs-in-1-place) | OpPrime | 124,487 | output file | *not read by us yet* |
+| 3 | [Santa 2026 · 20 Dead Ends, Measured · LB 124,487](https://www.kaggle.com/code/omralinovtllama/santa-2026-20-dead-ends-measured-lb-124-487) | Omralinov Tamerlan | 124,487 | output file | *not read by us yet* |
+| 4 | [The Elf Calculator, Drawn · Santa 2026](https://www.kaggle.com/code/proamari/the-elf-calculator-drawn-santa-2026) | Marina Afanaseva | 124,487 | output file | *not read by us yet* |
+| 5 | [Rudolph the Red-Nosed Register Allocator](https://www.kaggle.com/code/alexchilton/rudolph-the-red-nosed-register-allocator) | alex chilton | 124,487 | output file | merge of public datasets and notebook outputs, plus its own backward beam builder and register allocator |
+| 6 | [Santa 2026 Live Fusion Frontier](https://www.kaggle.com/code/royalacecat/santa-2026-live-fusion-frontier) | E-Max AI | 124,487 | output file | merges named public banks; earlier versions ran Wang Jakie's search with retained/diverse donor pools |
+| 7 | [Santa 2026 · Beam-Dict Open Frontier · LB 124,487](https://www.kaggle.com/code/sefacicek46/santa-2026-beam-dict-open-frontier-lb-124-487) | Sefa Çiçek | 124,487 | output file | *not read by us yet* |
+| 8 | [Santa 2026 · HYPERWALK Pollard-Rho · LB 124,487](https://www.kaggle.com/code/sefacicek46/santa-2026-hyperwalk-pollard-rho-lb-124-487) | Sefa Çiçek | 124,487 | output file | *not read by us yet* |
+| 9 | [Santa 2026 Error-Chunk Merge](https://www.kaggle.com/code/ghazarosbarseghyan91/santa-2026-error-chunk-merge) | Ghazaros Barseghyan | 124,488 | output file | *not read by us yet* |
+| 10 | [Santa's not real](https://www.kaggle.com/code/eldlabl0/santa-s-not-real) | CYPHERION | 124,488 | output file | *not read by us yet* |
+
+</details>
+
+<details><summary><b>Version history of this notebook</b> (click to open)</summary>
+
+| Version | Date (KST) | Our LB | Merged public frontier then | What changed |
+|---:|---|---:|---:|---|
+| v184 | 2026-12-14 02:52 | **124,486** | 124,487 | Re-merged the public frontier (124,487); added 1 of our shorter programs (−1) |
+| v183 | 2026-12-14 02:15 | **124,487** | 124,488 | Re-merged the public frontier (124,488); added 1 of our shorter programs (−1) |
+| v182 | 2026-12-14 02:05 | **124,488** | 124,488 | Re-merged the public frontier (124,488); added 0 of our shorter programs (−0) |
+| v181 | 2026-12-14 01:51 | **124,490** | 124,491 | Re-merged the public frontier (124,491); added 1 of our shorter programs (−1) |
+| v180 | 2026-12-14 01:32 | **124,491** | 124,492 | Re-merged the public frontier (124,492); added 1 of our shorter programs (−1) |
+| v179 | 2026-12-14 00:47 | **124,492** | 124,492 | Re-merged the public frontier (124,492); added 0 of our shorter programs (−0) |
+| v178 | 2026-12-14 00:15 | **124,493** | 124,494 | Re-merged the public frontier (124,494); added 1 of our shorter programs (−1) |
+| v177 | 2026-12-13 23:51 | **124,494** | 124,495 | Re-merged the public frontier (124,495); added 1 of our shorter programs (−1) |
+| v176 | 2026-12-13 23:09 | **124,495** | 124,496 | Re-merged the public frontier (124,496); added 1 of our shorter programs (−1) |
+| v175 | 2026-12-13 20:54 | **124,496** | 124,497 | Re-merged the public frontier (124,497); added 1 of our shorter programs (−1) |
+| v174 | 2026-12-13 20:06 | **124,497** | 124,498 | Re-merged the public frontier (124,498); added 1 of our shorter programs (−1) |
+| v173 | 2026-12-13 19:29 | **124,498** | 124,498 | Re-merged the public frontier (124,498); added 0 of our shorter programs (−0) |
+
+</details>
+
+**Notes.** Nothing from other notebooks is executed by our merge; their programs are parsed as data and replayed. Programs, merge pipeline (`publish_cycle.py`, `src_extract.py`),
+drivers and engine source (triwalk: the build named above) are in the attached dataset. In this version **1** puzzle is shorter than every public program we could read.
+
+*If this helped you, an upvote here and on the credited notebooks is appreciated.*

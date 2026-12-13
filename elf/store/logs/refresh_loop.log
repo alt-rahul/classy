@@ -1809,3 +1809,10 @@ notebook listing (scoreAscending) failed
 notebooks: 0 listed (100 most recently run + top 40 by score), 0 checked, 0 new output files read, 0 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
 scanned 0 program files (0 programs) in 5 s; store after 124480 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 5 instructions
+2026-12-13T18:22:08Z refresh (hourly pass)
+store before 124480; datasets: 176 found by 4 searches, 90 openly licensed Santa 2026 candidates (skipped: 21 license, 8 skip-list, 57 unrelated)
+datasets: 0 downloaded, 90 unchanged since last scan, 0 left for the next run
+  notebook eldlabl0/santa-s-not-real: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 42 checked, 1 new output files read, 12 unchanged, 0 skip-list, 3 listing failures (rate limit?), 43 left for the next run
+scanned 1 program files (1000 programs) in 38 s; store after 124480 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 5 instructions

@@ -1,0 +1,1453 @@
+#### [markdown]
+<div style="background:linear-gradient(135deg,#1e1b4b 0%,#312e81 55%,#4c1d95 100%);color:#f8fafc;border-radius:14px;padding:22px 26px;border:1px solid #4338ca">
+  <div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#c4b5fd;font-weight:700">Santa 2026 · The Elf Calculator · two open engines, same puzzles, same clock</div>
+  <h1 style="margin:6px 0 8px 0;color:#ffffff">♫ Engine Race · LB 124,491</h1>
+  <p style="margin:0 0 8px 0">Which open search engine still pays on this competition? Instead of arguing, this notebook <b>races</b> them:
+  goodpjw2008's <b>triwalk</b> (annealing over value sets) against Victor Barbarich's <b>value-set LNS</b> (cut a cone, regrow it),
+  on the same puzzles, with the same seconds per puzzle and the same number of CPU cores.</p>
+  <p style="margin:0;color:#ddd6fe">Round 1 replays history: programs from the public frontier of 20 November, whose shorter versions the whole
+  competition found over the following weeks. Round 2 is live: the programs that changed most recently today. Every result is replayed by an exact
+  referee; anything shorter than the frontier goes into <code>submission.csv</code>.</p>
+</div>
+
+#### [code]
+import csv, json, glob, os, shutil, subprocess, threading, time, random
+from pathlib import Path
+import numpy as np, pandas as pd, matplotlib.pyplot as plt
+csv.field_size_limit(10**9)
+
+INPUT = os.environ.get("NB_INPUT", "/kaggle/input"); OUTDIR = os.environ.get("NB_OUT", "/kaggle/working")
+
+def find(name):
+    hits = sorted(glob.glob(f"{INPUT}/**/{name}", recursive=True))
+    if not hits: raise FileNotFoundError(name)
+    return hits[0]
+
+PUZ = {}
+for r in csv.DictReader(open(find("puzzles.csv"), encoding="utf-8")):
+    PUZ[r["id"]] = dict(id=r["id"], start=json.loads(r["starting_values"]), targets=json.loads(r["targets"]),
+                        limit=int(r["value_limit"]), regs=int(r["registers"]))
+
+def read_sub(path):
+    return {r["id"]: json.loads(r["program"]) for r in csv.DictReader(open(path, encoding="utf-8"))}
+
+def replay(p, prog):
+    """Exact referee: the length of a valid program, ValueError otherwise (official rules)."""
+    if len(prog) > 4096: raise ValueError("more than 4096 instructions")
+    reg = [None] * 48
+    for i, v in enumerate(p["start"]): reg[i] = v
+    need = set(p["targets"]) - set(p["start"])
+    for n, (op, a, b, d) in enumerate(prog):
+        if not all(isinstance(x, int) and 0 <= x < 48 for x in (a, b, d)): raise ValueError(f"step {n}: register")
+        x, y = reg[a], reg[b]
+        if x is None or y is None: raise ValueError(f"step {n}: empty register")
+        if op == "+": z = x + y
+        elif op == "-":
+            if x <= y: raise ValueError(f"step {n}: non-positive")
+            z = x - y
+        elif op == "*": z = x * y
+        elif op == "/":
+            if x % y: raise ValueError(f"step {n}: inexact division")
+            z = x // y
+        else: raise ValueError(f"step {n}: op {op}")
+        if z > p["limit"]: raise ValueError(f"step {n}: above value_limit")
+        reg[d] = z; need.discard(z)
+    if need: raise ValueError(f"{len(need)} targets missing")
+    return len(prog)
+
+def ok(p, prog):
+    try: replay(p, prog); return True
+    except (ValueError, TypeError, KeyError): return False
+
+BASE = read_sub(find("public_merge.csv"))
+
+#### [code]
+ANIM_AROUND = 27; ANIM_HEAD = "Value-Set LNS: one move"
+# One real cut-and-regrow move on a real public program, found and replayed right here, drawn in the 3Blue1Brown manner.
+import time as _t
+import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation, PillowWriter
+try: from IPython.display import Image, display
+except ImportError: Image = display = None   # plain python (local test)
+_t0 = _t.time()
+
+def _op(op, a, b):
+    if op == "+": return a + b
+    if op == "-": return a - b if a > b else None
+    if op == "*": return a * b
+    return a // b if b and a % b == 0 else None
+
+def _rows(p, prog):
+    reg = [None] * 48
+    for i, v in enumerate(p["start"]): reg[i] = v
+    out = []
+    for op, a, b, d in prog:
+        z = _op(op, reg[a], reg[b]); out.append((z, op, reg[a], reg[b])); reg[d] = z
+    return out
+
+def _cone(rows, keep, root):
+    users = {}
+    for v, op, x, y in rows:
+        for u in {x, y}: users.setdefault(u, set()).add(v)
+    made = {v: (x, y) for v, op, x, y in rows}
+    cone, grow = {root}, True
+    while grow:
+        grow = False
+        for v in list(cone):
+            for u in made.get(v, ()):
+                if u not in keep and u not in cone and users.get(u, set()) <= cone: cone.add(u); grow = True
+    return cone
+
+def _alloc(p, rows):
+    """value rows -> register program (greedy, frees a register after its value's last use)."""
+    S = p["start"]; idx = {v: i for i, v in enumerate(S)}
+    for j, (v, *_) in enumerate(rows): idx[v] = len(S) + j
+    last = {}
+    for j, (v, op, x, y) in enumerate(rows): last[idx[x]] = last[idx[y]] = j
+    reg = {i: i for i in range(len(S))}; free = list(range(47, len(S) - 1, -1))
+    for i in range(len(S)):
+        if i not in last: free.append(reg.pop(i))
+    prog = []
+    for j, (v, op, x, y) in enumerate(rows):
+        rx, ry = reg[idx[x]], reg[idx[y]]
+        for z in {idx[x], idx[y]}:
+            if last[z] == j: free.append(reg.pop(z))
+        if not free: return None
+        d = free.pop(); prog.append([op, rx, ry, d])
+        if last.get(len(S) + j, -1) > j: reg[len(S) + j] = d
+        else: free.append(d)
+    return prog
+
+def _topo(rows, prio):
+    made = {v for v, *_ in rows}; done = set(); out = []; todo = sorted(rows, key=lambda r: prio[r[0]])
+    while todo:
+        for r in todo:
+            if all(u in done or u not in made for u in (r[2], r[3])):
+                out.append(r); done.add(r[0]); todo.remove(r); break
+        else: return None
+    return out
+
+def find_move(k, prog):
+    """a cut of one target with h helpers, regrown with at most h+1 new values, that replays."""
+    p = PUZ[k]; rows = _rows(p, prog); S0 = set(p["start"]); T = set(p["targets"]) - S0
+    vs = [v for v, *_ in rows]
+    if len(set(vs)) != len(vs) or S0 & set(vs): return None
+    lim = p["limit"]; rec = {v: (op, x, y) for v, op, x, y in rows}
+    for t in sorted(T):
+        C = _cone(rows, S0 | (T - {t}), t); h = len(C) - 1
+        if not 1 <= h <= 2: continue
+        R = S0 | (set(vs) - C)
+        dep, grow = {t}, True                       # values that need t cannot be used to make t
+        while grow:
+            grow = False
+            for v, op, x, y in rows:
+                if v not in dep and (x in dep or y in dep): dep.add(v); grow = True
+        A = sorted(R - dep)
+        W = {}
+        for a in A:
+            for c in A:
+                for op in "+-*/":
+                    w = _op(op, a, c)
+                    if w and w <= lim and w not in R and w != t and w not in W: W[w] = (op, a, c)
+        for b in A:
+            for op, w in (("+", t - b), ("-", t + b), ("*", t // b if t % b == 0 else 0), ("/", t * b)):
+                if w in W and _op(op, w, b) == t:
+                    yield_w = W[w]
+                    if (op, w, b) == rec[t] or w in C: continue
+                    new_rows = [r for r in rows if r[0] not in C] + [(w, *yield_w), (t, op, w, b)]
+                    prio = {v: j for j, (v, *_) in enumerate(rows)}; prio[w] = prio[t] - 0.5
+                    order = _topo(new_rows, prio)
+                    if order is None: continue
+                    np_ = _alloc(p, order)
+                    if np_ is None: continue
+                    try: L = replay(p, np_)
+                    except ValueError: continue
+                    if L <= len(prog): return dict(k=k, t=t, cone=C, rows=rows, new=[(w, *yield_w), (t, op, w, b)], L=L, prog=np_)
+    return None
+
+ANIM_AROUND = globals().get("ANIM_AROUND", 22); ANIM_HEAD = globals().get("ANIM_HEAD", "Cut & Regrow")
+move = None
+for k in sorted(PUZ, key=lambda k: (abs(len(BASE[k]) - ANIM_AROUND), k)):
+    if 16 <= len(BASE[k]) <= 28:
+        move = find_move(k, BASE[k])
+        if move: break
+
+# ---------- layout: columns by depth, rows ordered by the mean height of the ingredients
+m = move; p = PUZ[m["k"]]; rows = m["rows"]; S0 = list(p["start"]); T = set(p["targets"]) - set(S0); n0 = len(rows)
+depth = {v: 0 for v in S0}
+for v, op, x, y in rows: depth[v] = 1 + max(depth[x], depth[y])
+cols = {}
+for v in depth: cols.setdefault(depth[v], []).append(v)
+pos = {}
+for d in sorted(cols):
+    vs = cols[d]
+    if d: vs.sort(key=lambda v: sum(pos[u][1] for u in (dict((r[0], r) for r in rows)[v][2:])) / 2)
+    for i, v in enumerate(vs): pos[v] = (d, (i - (len(vs) - 1) / 2) * 0.62 + (0.12 if d % 2 else 0) * (len(vs) % 2 == 0))
+YM = max(abs(y) for x, y in pos.values()) + 0.45
+(w, wop, wa, wc), (t, top, _, tb) = m["new"]
+pos[w] = ((pos[wa][0] + pos[wc][0]) / 2 + 0.5, (pos[wa][1] + pos[wc][1]) / 2 + 0.31)
+pos_t_new = pos[t]
+
+BG, GREY, BLUE, YEL, RED, GREEN, WHITE = "#0c0c0f", "#6b6b73", "#58C4DD", "#FFFF66", "#FC6255", "#83C167", "#ECECEC"
+plt.rcParams.update({"mathtext.fontset": "cm", "font.family": "serif", "font.serif": ["DejaVu Serif"]})
+SYM = {"+": "+", "-": "-", "*": r"\times", "/": r"\div"}
+def ease(x): x = min(1, max(0, x)); return x * x * (3 - 2 * x)
+def mix(c, a):
+    c1 = [int(c[i:i + 2], 16) for i in (1, 3, 5)]; c0 = [int(BG[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(c0[i] + (c1[i] - c0[i]) * a):02x}" for i in range(3))
+def eq(v, op, x, y): return rf"${v:,} = {x:,} {SYM[op]} {y:,}$".replace(",", "{,}")
+
+# scenes (frame counts)
+B = len(rows) + 8; HL, CO, CU, RG, END = 14, 16, 16, 30, 34
+s1, s2, s3, s4, s5 = B, B + HL, B + HL + CO, B + HL + CO + CU, B + HL + CO + CU + RG
+NF = s5 + END
+fig = plt.figure(figsize=(8, 4.5), facecolor=BG); ax = fig.add_axes([0.02, 0.02, 0.96, 0.8]); ax.set_facecolor(BG)
+order = {v: j for j, (v, *_) in enumerate(rows)}
+
+def node(v, s, col, a=1.0, ring=None):
+    if s <= 0: return
+    x, y = pos[v]
+    ax.scatter([x], [y], s=95 * s, color=mix(col, 0.35 * a), edgecolor=mix(col, a), linewidth=1.6, zorder=3)
+    if ring: ax.scatter([x], [y], s=230 * s, facecolor="none", edgecolor=ring, linewidth=1.4, zorder=4)
+
+def edge(u, v, s, col, lw=0.9):
+    if s <= 0: return
+    (x0, y0), (x1, y1) = pos[u], pos[v]
+    ax.plot([x0, x0 + (x1 - x0) * s], [y0, y0 + (y1 - y0) * s], color=col, lw=lw, zorder=1, solid_capstyle="round")
+
+def label(v, col, a=1.0, dy=0.075):
+    x, y = pos[v]; ax.text(x, y + dy, f"{v:,}", color=mix(col, a), fontsize=8.5, ha="center", va="bottom", zorder=5)
+
+def frame(f):
+    ax.clear(); ax.set_facecolor(BG); ax.axis("off")
+    ax.set_xlim(-0.4, max(depth.values()) + 0.9); ax.set_ylim(-YM, YM)
+    for t_ in fig.texts[:]: t_.remove()
+    cut = ease((f - s3) / CU); grow = (f - s4) / RG
+    gw, gt = ease(grow * 2), ease(grow * 2 - 1)
+    tv = 1.0 if f < s3 else (1 - cut if f < s4 else gt)   # how visible t is: cut away, then regrown
+    count = n0 if f < s3 else (n0 - round(len(m["cone"]) * cut) if f < s4 else n0 - len(m["cone"]) + (f >= s4 + RG // 3) + (f >= s4 + 2 * RG // 3))
+    for v in S0: node(v, ease(f / 4), GREY); label(v, GREY, ease(f / 4) * 0.9, dy=0.09)
+    for v, op, x, y in rows:
+        s = ease((f - order[v]) / 6)
+        gone = v in m["cone"]
+        col = RED if gone and f >= s2 else (YEL if v in T else BLUE)
+        a = 1 - cut if gone else 1.0
+        if gone and a <= 0.02: continue
+        for u in {x, y}:
+            ea = a if gone else (tv if u == t else 1.0)
+            ec = mix(RED, ea) if gone and f >= s2 else mix("#4a4a52", ea)
+            if ea > 0.02: edge(u, v, s, ec, 1.3 if gone and f >= s2 else 0.9)
+        node(v, s * (1 - 0.6 * cut if gone else 1), col, a)
+    if s1 <= f < s3: node(t, 1, YEL, ring=mix(YEL, 0.5 + 0.5 * abs(((f - s1) % 10) / 5 - 1)))
+    if f >= s1 and tv > 0.02: label(t, YEL, tv)
+    # regrow: w then t, each with its edges growing in from the ingredients
+    if f >= s4:
+        for u in (wa, wc):
+            edge(u, w, gw, GREEN, 1.4)
+            if u not in S0: label(u, WHITE, 0.7 * gw)
+        node(w, gw, GREEN); label(w, GREEN, gw)
+        for u in (w, tb): edge(u, t, gt, GREEN, 1.4)
+        if tb not in S0: label(tb, WHITE, 0.7 * gt)
+        if gt > 0: node(t, gt, YEL, ring=mix(GREEN, gt))
+    # captions
+    head = ANIM_HEAD
+    if f < s1: sub = f"{m['k']}: the public program, value by value"
+    elif f < s2: sub = "pick one target"
+    elif f < s3: sub = f"its private cone: {len(m['cone']) - 1} helper{'s' if len(m['cone']) > 2 else ''} that nothing else needs"
+    elif f < s4: sub = "cut"
+    elif f < s5: sub = "regrow it from what is left"
+    else: sub = ("one instruction shorter" if m["L"] < n0 else "same length, a different set of values: one step of the plateau walk")
+    fig.text(0.04, 0.91, head, color=WHITE, fontsize=17, ha="left", va="center")
+    fig.text(0.04, 0.845, sub, color=mix(WHITE, 0.75), fontsize=10.5, ha="left", va="center")
+    fig.text(0.96, 0.91, f"{count}", color=YEL, fontsize=19, ha="right", va="center")
+    fig.text(0.96, 0.845, "instructions", color=mix(WHITE, 0.6), fontsize=9, ha="right", va="center")
+    if f >= s4:
+        a1, a2 = ease(grow * 2), ease(grow * 2 - 1)
+        if a1 > 0: fig.text(0.5, 0.075, eq(w, wop, wa, wc), color=mix(GREEN, a1), fontsize=13, ha="center")
+        if a2 > 0: fig.text(0.5, 0.025, eq(t, top, w, tb), color=mix(YEL, a2), fontsize=13, ha="center")
+    if f >= s5: fig.text(0.96, 0.79, "replayed: valid", color=mix(GREEN, ease((f - s5) / 8)), fontsize=9, ha="right")
+
+anim = FuncAnimation(fig, frame, frames=NF)
+gif = f"{OUTDIR}/cut_and_regrow.gif"
+anim.save(gif, writer=PillowWriter(fps=15), dpi=90); plt.close(fig)
+if display: display(Image(filename=gif))
+print(f"{m['k']}: cut {m['t']:,} with {len(m['cone']) - 1} helper(s), regrown as {w:,} and {t:,}; {n0} -> {m['L']} instructions, replayed valid"
+      f" ({_t.time() - _t0:.0f} s)")
+
+#### [markdown]
+> **This version:** public merge 124,491
+
+#### [code]
+# Our programs that are strictly shorter than every public program we could replay.
+OURS = {}
+
+#### [code]
+print("public merge:", sum(replay(PUZ[k], BASE[k]) for k in PUZ), "instructions, all 1,000 programs valid")
+FINAL = dict(BASE)
+for k, prog in OURS.items():
+    if replay(PUZ[k], prog) < len(FINAL[k]): FINAL[k] = prog
+print("start of this run:", sum(map(len, FINAL.values())), "instructions")
+
+#### [markdown]
+## 1. The two engines
+
+Both engines treat a program as its **set of values** (registers only decide where a value is kept) and both walk across programs of equal length,
+keeping moves that do not make the program longer, until a shorter one appears. They differ in the move:
+
+- **triwalk** (goodpjw2008, Apache 2.0). Inside a value set, `a + b = c` and `a × b = c` are *triples*: any two members give the third.
+  A move adds a value that takes part in at least two triples (one to make it, one to help somebody else) and then drops a value that is no longer
+  needed. Simulated annealing decides which moves to keep.
+- **value-set LNS** (Victor Barbarich, `lns.cpp` v3, Apache 2.0). A move **cuts** a value together with every helper that only it needs, then
+  **regrows** what broke from the values that are left with at most three new ones, found by meet-in-the-middle over pairwise results.
+
+Both are compiled here from their published sources, unchanged. The driver (which puzzles, how long, turning results back into register
+programs, the referee, the clock) is ours and is the same for both.
+
+#### [code]
+TRI_CPP = r'''// triwalk: annealing over VALUE SETS instead of programs.
+// A state is only the set V of values a program computes. a+b=c and a*b=c inside V are "triples": any two members give the third
+// (c=a+b, a=c-b, b=c-a; c=a*b, a=c/b, b=c/a), so V is a valid program iff the triple closure of the starting values is V.
+// Cost = |V \ starts|. Derivation choice and instruction order are implicit, so all programs with the same values are one state.
+// Moves: add a value w that takes part in >= 2 triples of V (one to derive it, one to help somebody else), then drop a value that
+// is no longer needed. Candidates w are kept incrementally in a pair table (counts of every y+z, |y-z|, y*z, y/z over V).
+// Input: our P-block text format (src/pfmt.py); output: R blocks for strictly shorter, register-feasible programs.
+#include <bits/stdc++.h>
+using namespace std;
+typedef unsigned long long u64; typedef long long ll;
+static bool CPU_CLOCK = false;
+static inline double now() { timespec t; clock_gettime(CPU_CLOCK ? CLOCK_PROCESS_CPUTIME_ID : CLOCK_MONOTONIC, &t); return t.tv_sec + 1e-9 * t.tv_nsec; }
+struct Rng { u64 s; u64 next() { s ^= s << 13; s ^= s >> 7; s ^= s << 17; return s; } u64 operator()(u64 n) { return (u64)(((unsigned __int128)next() * n) >> 64); } double u() { return (next() >> 11) * 0x1.0p-53; } } rng{88172645463325252ULL};
+struct Puzzle { string id; vector<u64> start, targets; u64 L; int regs; vector<array<int, 4>> prog; };
+static bool readPuzzle(istream& in, Puzzle& p) {
+    string tag; if (!(in >> tag) || tag != "P") return false;
+    int k, m; in >> p.id >> k; p.start.resize(k); for (auto& x : p.start) in >> x;
+    in >> m; p.targets.resize(m); for (auto& x : p.targets) in >> x;
+    int n; in >> p.L >> p.regs >> n; p.prog.resize(n);
+    for (auto& x : p.prog) { string op; in >> op >> x[1] >> x[2] >> x[3]; x[0] = op[0]; }
+    return true;
+}
+static const int MV = 512, MT = 1 << 14, HC = 4096;
+static inline u64 hsh(u64 v) { return v * 0x9E3779B97F4A7C15ULL; }
+
+struct PairTable {   // value -> number of relations with pairs of V; candidates = values with count >= 2
+    int bits = 0; u64 mask = 0; vector<u64> key; vector<int> cnt, pos; size_t used = 0; vector<u64> cand;
+    void init(int b) { bits = b; mask = (1ULL << b) - 1; key.assign(mask + 1, 0); cnt.assign(mask + 1, 0); pos.assign(mask + 1, -1); used = 0; cand.clear(); }
+    inline size_t find(u64 v) const { size_t i = hsh(v) >> (64 - bits); while (key[i] && key[i] != v) i = (i + 1) & mask; return i; }
+    inline void inc(u64 v) {
+        size_t i = find(v); if (!key[i]) { key[i] = v; used++; }
+        if (++cnt[i] == 2) { pos[i] = cand.size(); cand.push_back(v); }
+    }
+    inline void dec(u64 v) {
+        size_t i = find(v);
+        if (--cnt[i] == 1) { int p = pos[i]; u64 last = cand.back(); cand.pop_back(); if (last != v) { cand[p] = last; pos[find(last)] = p; } pos[i] = -1; }
+    }
+};
+
+struct Engine {
+    const Puzzle& P; u64 L;
+    u64 val[MV]; bool alive[MV], isS[MV], isT[MV]; int apos[MV], al[MV]; u64 av[MV]; int nal = 0; vector<int> freeS; int nStart = 0, one = -1;
+    u64 hk[HC]; int16_t hv[HC];
+    int16_t ta[MT], tb[MT], tc[MT], tx[MT]; uint8_t tt[MT]; int16_t tpa[MT], tpb[MT], tpc[MT]; vector<int> freeT; int tHigh = 0, nTri = 0;
+    vector<int> inc[MV]; int deg[MV], crit[MV]; PairTable pt;
+    vector<int> zeroed;   // values worth testing for removal after a move
+    int sup[MV];          // acyclic choice of one deriving triple per value (-1 for starts and 1)
+    ll stProp = 0, stU = 0, stSwap = 0, stUp = 0, stClos = 0, stClos2 = 0, stDown = 0, stReb = 0, stSched = 0, stSchedFail = 0;
+
+    Engine(const Puzzle& p) : P(p), L(p.L) {
+        memset(hk, 0, sizeof hk); memset(alive, 0, sizeof alive); memset(isS, 0, sizeof isS); memset(isT, 0, sizeof isT);
+        for (int i = MV - 1; i >= 0; i--) freeS.push_back(i);
+        for (int i = MT - 1; i >= 0; i--) freeT.push_back(i);
+        memset(deg, 0, sizeof deg); memset(crit, 0, sizeof crit);
+    }
+    inline int look(u64 v) const { size_t i = hsh(v) >> 52; while (hk[i]) { if (hk[i] == v) return hv[i]; i = (i + 1) & (HC - 1); } return -1; }
+    void hput(u64 v, int s) { size_t i = hsh(v) >> 52; while (hk[i]) i = (i + 1) & (HC - 1); hk[i] = v; hv[i] = s; }
+    void hdel(u64 v) {
+        size_t i = hsh(v) >> 52; while (hk[i] != v) i = (i + 1) & (HC - 1);
+        size_t j = i;
+        for (;;) { j = (j + 1) & (HC - 1); if (!hk[j]) break; size_t k = hsh(hk[j]) >> 52; if (((j - k) & (HC - 1)) >= ((j - i) & (HC - 1))) { hk[i] = hk[j]; hv[i] = hv[j]; i = j; } }
+        hk[i] = 0;
+    }
+    inline bool fre(int x) const { return isS[x] || x == one; }
+    inline bool derives(int t, int x) const { return ta[t] != tb[t] || tc[t] == x; }
+    int sole(int x) const { for (int t : inc[x]) if (derives(t, x)) return t; return -1; }
+    inline void critAdd(int t, int x, int d) {
+        int a = ta[t], b = tb[t], c = tc[t];
+        if (a != x) crit[a] += d;
+        if (b != x && b != a) crit[b] += d;
+        if (c != x) crit[c] += d;
+    }
+    void addTri(int a, int b, int c, int type) {
+        int t = freeT.back(); freeT.pop_back(); tHigh = max(tHigh, t + 1); nTri++;
+        int D[3], nd = 0; if (a == b) D[nd++] = c; else { D[0] = a; D[1] = b; D[2] = c; nd = 3; }
+        for (int i = 0; i < nd; i++) if (!fre(D[i]) && deg[D[i]] == 1) critAdd(sole(D[i]), D[i], -1);
+        ta[t] = a; tb[t] = b; tc[t] = c; tt[t] = type; tx[t] = a ^ b ^ c;
+        tpa[t] = inc[a].size(); inc[a].push_back(t);
+        if (b != a) { tpb[t] = inc[b].size(); inc[b].push_back(t); }
+        tpc[t] = inc[c].size(); inc[c].push_back(t);
+        for (int i = 0; i < nd; i++) { deg[D[i]]++; if (!fre(D[i]) && deg[D[i]] == 1) critAdd(t, D[i], +1); }
+    }
+    inline void unlinkAt(int x, int p) {
+        int l = inc[x].back(); inc[x].pop_back(); if (p == (int)inc[x].size()) return;
+        inc[x][p] = l; if (ta[l] == x) tpa[l] = p; else if (tb[l] == x) tpb[l] = p; else tpc[l] = p;
+    }
+    void delTri(int t) {
+        int a = ta[t], b = tb[t], c = tc[t];
+        int D[3], nd = 0; if (a == b) D[nd++] = c; else { D[0] = a; D[1] = b; D[2] = c; nd = 3; }
+        for (int i = 0; i < nd; i++) if (!fre(D[i]) && deg[D[i]] == 1) critAdd(t, D[i], -1);
+        unlinkAt(a, tpa[t]); if (b != a) unlinkAt(b, tpb[t]); unlinkAt(c, tpc[t]);
+        for (int i = 0; i < nd; i++) { deg[D[i]]--; if (!fre(D[i]) && deg[D[i]] == 1) critAdd(sole(D[i]), D[i], +1); }
+        freeT.push_back(t); nTri--;
+    }
+    // triples of value w (not in V) with pairs of V: (y slot, z slot, kind): 0 y+w=z, 1 y+z=w, 2 y*w=z, 3 y*z=w, 4 w+w=z, 5 w*w=z
+    struct Rel { int y, z, k; };
+    Rel rel[4 * MV]; int nrel = 0;
+    void enumerate(u64 w) {
+        nrel = 0; u64 Lw = L / w; int z;
+        for (int i = 0; i < nal; i++) {
+            u64 y = av[i]; int s = al[i];
+            if (y <= L - w && (z = look(w + y)) >= 0) rel[nrel++] = {s, z, 0};
+            if (w > y) {
+                u64 d = w - y;
+                if (d >= y && (z = look(d)) >= 0) rel[nrel++] = {s, z, 1};
+                if (y > 1) { u64 q = w / y; if (q >= y && q * y == w && (z = look(q)) >= 0) rel[nrel++] = {s, z, 3}; }
+            }
+            if (w > 1 && y > 1 && y <= Lw && (z = look(w * y)) >= 0) rel[nrel++] = {s, z, 2};
+        }
+        if (w <= L - w && (z = look(w + w)) >= 0) rel[nrel++] = {-1, z, 4};
+        if (w <= Lw && w > 1 && (z = look(w * w)) >= 0) rel[nrel++] = {-1, z, 5};
+    }
+    // put value into V (slot, hash, triples); pair table not touched
+    int addLight(u64 w) {   // uses rel[] from enumerate(w)
+        int s = freeS.back(); freeS.pop_back(); val[s] = w; alive[s] = true; apos[s] = nal; al[nal] = s; av[nal] = w; nal++; hput(w, s); deg[s] = 0; crit[s] = 0; inc[s].clear();
+        if (w == 1) one = s;
+        for (int i = 0; i < nrel; i++) { auto& r = rel[i];
+            switch (r.k) { case 0: addTri(r.y, s, r.z, 0); break; case 1: addTri(r.y, r.z, s, 0); break; case 2: addTri(r.y, s, r.z, 1); break;
+                           case 3: addTri(r.y, r.z, s, 1); break; case 4: addTri(s, s, r.z, 0); break; case 5: addTri(s, s, r.z, 1); break; } }
+        return s;
+    }
+    void delLight(int s) {
+        while (!inc[s].empty()) delTri(inc[s].back());
+        hdel(val[s]); int p = apos[s]; nal--; if (p != nal) { al[p] = al[nal]; av[p] = av[nal]; apos[al[p]] = p; }
+        alive[s] = false; freeS.push_back(s); if (s == one) one = -1;
+    }
+    template <bool ADD> inline void pairs(u64 w) {   // all relations of w with the current V (w itself must be in V)
+        u64 Lw = L / w;
+        auto f = [&](u64 r) { if (ADD) pt.inc(r); else pt.dec(r); };
+        for (int i = 0; i < nal; i++) {
+            u64 y = av[i];
+            if (y <= L - w) f(w + y);
+            if (y <= Lw) f(w * y);
+            if (w > y) { f(w - y); u64 q = w / y; if (q * y == w) f(q); }
+            else if (y > w) { f(y - w); u64 q = y / w; if (q * w == y) f(q); }
+        }
+        if (!(w & 1)) f(w >> 1);
+        u64 r = (u64)sqrtl((long double)w); if (r * r == w && r > 1) f(r);
+    }
+    void rebuildPairs() {
+        int b = 14; while ((1ULL << b) < (size_t)nal * nal * 5) b++;
+        pt.init(min(b, 20)); stReb++;
+        int n = nal;
+        for (nal = 0; nal < n;) { u64 w = av[nal]; nal++; pairs<true>(w); }
+    }
+    void addFull(u64 w) { enumerate(w); addLight(w); pairs<true>(w); }
+    void delFull(int s) { pairs<false>(val[s]); delLight(s); }
+    int cost() const { return nal - nStart; }
+    // closure of the starting values without slot u covers everything else?
+    int16_t rem_[MT]; uint8_t tk[MT]; bool vis[MV]; int que[MV];
+    bool closureOK(int u) {
+        stClos++;
+        memcpy(rem_, tx, sizeof(int16_t) * tHigh); memset(tk, 0, tHigh); memset(vis, 0, sizeof vis);
+        if (u >= 0) vis[u] = true;
+        int qh = 0, qt = 0;
+        for (int i = 0; i < nStart; i++) { int s = startSlots[i]; vis[s] = true; que[qt++] = s; }
+        if (one >= 0 && one != u && !vis[one]) { vis[one] = true; que[qt++] = one; }
+        while (qh < qt) {
+            int v = que[qh++];
+            for (int t : inc[v]) {
+                int th;
+                if (ta[t] == tb[t]) { if (ta[t] != v) continue; th = tc[t]; }
+                else { rem_[t] ^= v; if (++tk[t] != 2) continue; th = rem_[t]; }
+                if (!vis[th]) { vis[th] = true; que[qt++] = th; }
+            }
+        }
+        return qt == nal - (u >= 0 ? 1 : 0);
+    }
+    void buildSupport() {
+        for (int i = 0; i < nal; i++) sup[al[i]] = -1;
+        vector<int> q; memset(vis, 0, sizeof vis); memcpy(rem_, tx, sizeof(int16_t) * tHigh); memset(tk, 0, tHigh);
+        for (int s : startSlots) { vis[s] = true; q.push_back(s); }
+        if (one >= 0 && !vis[one]) { vis[one] = true; q.push_back(one); }
+        for (size_t h = 0; h < q.size(); h++) { int v = q[h];
+            for (int t : inc[v]) { int th;
+                if (ta[t] == tb[t]) { if (ta[t] != v) continue; th = tc[t]; } else { rem_[t] ^= v; if (++tk[t] != 2) continue; th = rem_[t]; }
+                if (!vis[th]) { vis[th] = true; sup[th] = t; q.push_back(th); } } }
+    }
+    // remove-test of u on the support DAG: mark everything supported through u as lost, then try to re-derive it without u
+    bool lost[MV], gone[MV] = {}; vector<int> L1, Q1; vector<pair<int, int>> ns;
+    inline bool partnersOK(int t, int x) const {   // can t derive x from non-lost values?
+        int a = ta[t], b = tb[t], c = tc[t];
+        if (a == b) return c == x && !lost[a];
+        return (a == x || !lost[a]) && (b == x || !lost[b]) && (c == x || !lost[c]);
+    }
+    int freeX = -1;
+    bool tryRemove(int u) {
+        stClos++;
+        stClos2++; L1.clear(); ns.clear(); L1.push_back(u); lost[u] = true;
+        for (size_t h = 0; h < L1.size(); h++) { int v = L1[h];
+            for (int t : inc[v]) { int a = ta[t], b = tb[t], c = tc[t];
+                if (a != v && sup[a] == t && !lost[a] && a != freeX) { lost[a] = true; L1.push_back(a); }
+                if (b != v && sup[b] == t && !lost[b] && b != freeX) { lost[b] = true; L1.push_back(b); }
+                if (c != v && sup[c] == t && !lost[c] && c != freeX) { lost[c] = true; L1.push_back(c); } } }
+        size_t need = L1.size() - 1; Q1.clear();
+        for (size_t i = 1; i < L1.size(); i++) { int x = L1[i]; if (!lost[x]) continue;
+            for (int t : inc[x]) if (partnersOK(t, x)) { lost[x] = false; ns.push_back({x, t}); Q1.push_back(x); break; }
+            while (!Q1.empty()) { int v = Q1.back(); Q1.pop_back();
+                for (int t : inc[v]) { int a = ta[t], b = tb[t], c = tc[t];
+                    for (int y : {a, b, c}) if (y != v && y != u && lost[y] && !gone[y] && partnersOK(t, y)) { lost[y] = false; ns.push_back({y, t}); Q1.push_back(y); } } } }
+        bool ok = ns.size() == need;
+        for (int x : L1) lost[x] = false;
+        return ok;
+    }
+    void commitRemove(int u) {   // after a successful tryRemove(u)
+        auto touch = [&](int t) { if (t < 0) return; for (int y : {ta[t], tb[t], tc[t]}) zeroed.push_back(y); };
+        for (auto& [x, t] : ns) { touch(sup[x]); sup[x] = t; }
+        touch(sup[u]); delFull(u);
+    }
+    vector<int> startSlots;
+    inline bool removable(int u) const { return !isS[u] && !isT[u]; }
+    // ---------------------------------------------------------------- scheduling
+    // State of the scheduler: an order of all non-start values plus one derivation per value (both operands earlier in the order).
+    // Annealing moves: relocate a value inside its precedence window, or switch its derivation. Cost = register overflow.
+    double posv[MV];
+    struct Sch { vector<int> seq; int da[MV], db[MV]; uint8_t op[MV]; } sc;
+    vector<array<int, 3>> ders[MV];   // (a, b, op) of a value
+    int idxOf[MV], lastU[MV]; vector<int> die_;
+    static inline int opOf(int t2, int kind) { return t2 == 0 ? (kind == 0 ? '+' : '-') : (kind == 0 ? '*' : '/'); }
+    bool initSchedule() {   // guided closure: smallest position first among the derivable values
+        sc.seq.clear(); typedef pair<double, int> PD; priority_queue<PD, vector<PD>, greater<PD>> pq; vector<char> inq(MV, 0), done(MV, 0);
+        int anyS = startSlots[0];
+        auto pushReady = [&](int v) { for (int t : inc[v]) { int a = ta[t], b = tb[t], c = tc[t];
+            if (a == b) { if (a == v && !inq[c]) { inq[c] = 1; pq.push({posv[c], c}); } continue; }
+            int cnt = done[a] + done[b] + done[c]; if (cnt != 2) continue; int th = !done[a] ? a : !done[b] ? b : c; if (!inq[th]) { inq[th] = 1; pq.push({posv[th], th}); } } };
+        for (int s : startSlots) { done[s] = 1; inq[s] = 1; }
+        for (int s : startSlots) pushReady(s);
+        if (one >= 0 && !isS[one]) { if (!inq[one]) { inq[one] = 1; pq.push({posv[one], one}); } }
+        while (!pq.empty()) {
+            int x = pq.top().second; pq.pop(); bool ok = false;
+            if (x == one) { sc.da[x] = sc.db[x] = anyS; sc.op[x] = '/'; ok = true; }
+            int nd = 0;
+            for (int t : inc[x]) { int a = ta[t], b = tb[t], c = tc[t], p = -1, q = -1, op = 0;
+                if (a == b) { if (c != x || !done[a]) continue; p = q = a; op = opOf(tt[t], 0); }
+                else if (c == x) { if (!done[a] || !done[b]) continue; p = a; q = b; op = opOf(tt[t], 0); }
+                else { int o = a == x ? b : a; if (!done[c] || !done[o]) continue; p = c; q = o; op = opOf(tt[t], 1); }
+                if (rng(++nd) == 0) { sc.da[x] = p; sc.db[x] = q; sc.op[x] = op; ok = true; } }
+            if (!ok) return false;
+            done[x] = 1; sc.seq.push_back(x); pushReady(x);
+        }
+        return (int)sc.seq.size() == nal - nStart;
+    }
+    int overflow(int limit) {   // sum over steps of max(0, registers needed - limit), weighted
+        int n = sc.seq.size(); if ((int)die_.size() < n + 1) die_.assign(n + 1, 0);
+        memset(lastU, 255, sizeof lastU);
+        for (int i = 0; i < n; i++) { int x = sc.seq[i]; lastU[sc.da[x]] = i; lastU[sc.db[x]] = i; }
+        std::fill(die_.begin(), die_.begin() + n + 1, 0); int cur = 0, ov = 0;
+        for (int s : startSlots) if (lastU[s] >= 0) { cur++; die_[lastU[s]]++; }
+        for (int i = 0; i < n; i++) { int x = sc.seq[i]; int need = cur - die_[i] + 1; if (need > limit) ov += (need - limit); cur -= die_[i]; if (lastU[x] > i) { cur++; die_[lastU[x]]++; } }
+        return ov;
+    }
+    bool annealOrder(int iters) {
+        int n = sc.seq.size(); int cur = overflow(P.regs); if (!cur) return true;
+        for (int i = 0; i < n; i++) idxOf[sc.seq[i]] = i; for (int s : startSlots) idxOf[s] = -1;
+        vector<vector<int>> users(MV); for (int x : sc.seq) { users[sc.da[x]].push_back(x); if (sc.db[x] != sc.da[x]) users[sc.db[x]].push_back(x); }
+        auto rmUser = [&](int p, int x) { auto& v = users[p]; for (size_t i = 0; i < v.size(); i++) if (v[i] == x) { v[i] = v.back(); v.pop_back(); return; } };
+        double Ts = 1.5;
+        for (int it = 0; it < iters; it++) {
+            double T = Ts * (1.0 - (double)it / iters) + 0.05;
+            int i = rng(n), x = sc.seq[i];
+            if (rng(8) == 0 && x != one) {   // other derivation
+                auto& I = inc[x]; if (I.size() < 2) continue; int t = I[rng(I.size())]; int a = ta[t], b = tb[t], c = tc[t], p, q, op;
+                if (a == b) { if (c != x) continue; p = q = a; op = opOf(tt[t], 0); } else if (c == x) { p = a; q = b; op = opOf(tt[t], 0); } else { p = c; q = a == x ? b : a; op = opOf(tt[t], 1); }
+                if (idxOf[p] >= i || idxOf[q] >= i || (p == sc.da[x] && q == sc.db[x])) continue;
+                int oa = sc.da[x], ob = sc.db[x], oo = sc.op[x]; sc.da[x] = p; sc.db[x] = q; sc.op[x] = op; int c2 = overflow(P.regs);
+                if (c2 <= cur || rng.u() < exp((cur - c2) / T)) { cur = c2; rmUser(oa, x); if (ob != oa) rmUser(ob, x); users[p].push_back(x); if (q != p) users[q].push_back(x); if (!cur) return true; }
+                else { sc.da[x] = oa; sc.db[x] = ob; sc.op[x] = oo; }
+                continue;
+            }
+            int lo = max(idxOf[sc.da[x]], idxOf[sc.db[x]]) + 1, hi = n - 1; for (int u : users[x]) hi = min(hi, idxOf[u] - 1);
+            if (hi <= lo) continue;
+            int j = lo + rng(hi - lo + 1); if (j == i) continue;
+            auto mv = [&](int f, int t) { if (f < t) rotate(sc.seq.begin() + f, sc.seq.begin() + f + 1, sc.seq.begin() + t + 1); else rotate(sc.seq.begin() + t, sc.seq.begin() + f, sc.seq.begin() + f + 1); };
+            mv(i, j); int c2 = overflow(P.regs);
+            if (c2 <= cur || rng.u() < exp((cur - c2) / T)) { cur = c2; for (int k = min(i, j); k <= max(i, j); k++) idxOf[sc.seq[k]] = k; if (!cur) return true; }
+            else mv(j, i);
+        }
+        return false;
+    }
+    bool emitSchedule(vector<array<int, 4>>& out) {
+        int n = sc.seq.size(); memset(lastU, 255, sizeof lastU);
+        for (int i = 0; i < n; i++) { int x = sc.seq[i]; lastU[sc.da[x]] = i; lastU[sc.db[x]] = i; }
+        vector<int> reg(MV, -1), occ(P.regs, -1);
+        for (int k = 0; k < (int)P.start.size(); k++) { int s = look(P.start[k]); if (reg[s] < 0 && lastU[s] >= 0) { reg[s] = k; occ[k] = s; } }
+        out.clear();
+        for (int i = 0; i < n; i++) {
+            int x = sc.seq[i], a = sc.da[x], b = sc.db[x], r1 = reg[a], r2 = reg[b];
+            if (lastU[a] == i) occ[r1] = -1;
+            if (lastU[b] == i) occ[r2] = -1;
+            int d = -1; for (int r = 0; r < P.regs; r++) if (occ[r] < 0) { d = r; break; }
+            if (d < 0) return false;
+            out.push_back({sc.op[x], r1, r2, d}); reg[x] = d; if (lastU[x] > i) occ[d] = x;
+        }
+        return true;
+    }
+    double schedTime = 0;
+    bool schedule(vector<array<int, 4>>& out, int tries, int iters) {
+        stSched++; double t0 = now(); bool ok = false;
+        for (int i = 0; i < tries && !ok; i++) if (initSchedule() && (overflow(P.regs) == 0 || annealOrder(iters)) && emitSchedule(out)) ok = true;
+        schedTime += now() - t0; if (!ok) stSchedFail++; return ok;
+    }
+    vector<u64> orderedSet() const { vector<u64> r; for (int x : sc.seq) r.push_back(val[x]); return r; }
+    // ---------------------------------------------------------------- walk
+    vector<u64> bestSet, feasSet, endSet; vector<array<int, 4>> endProg; int best = 0; vector<array<int, 4>> bestProg;
+    void loadSet(const vector<u64>& S) {
+        while (nal) { int s = al[nal - 1]; delLight(s); }
+        memset(isS, 0, sizeof isS); memset(isT, 0, sizeof isT); nStart = 0; startSlots.clear(); one = -1;
+        auto put = [&](u64 v) { int s = look(v); if (s >= 0) return s; enumerate(v); return addLight(v); };
+        // starts first; flags are set before triples exist so crit bookkeeping stays consistent
+        for (u64 v : P.start) if (look(v) < 0) { nrel = 0; int s = addLight(v); isS[s] = true; startSlots.push_back(s); nStart++; }
+        // triples among the starts themselves
+        { vector<u64> st; for (int s : startSlots) st.push_back(val[s]);
+          while (nal) delLight(al[nal - 1]);
+          startSlots.clear(); nStart = 0;
+          for (u64 v : st) { int s = freeS.back(); isS[s] = true; enumerate(v); int s2 = addLight(v); assert(s == s2); startSlots.push_back(s2); nStart++; } }
+        for (int i = 0; i < nal; i++) posv[al[i]] = -1;
+        { int ix = 0; for (u64 v : S) if (look(v) < 0) { int sl = put(v); posv[sl] = ix++; } }
+        for (u64 t : P.targets) { int s = look(t); assert(s >= 0); isT[s] = true; }
+        rebuildPairs(); zeroed.clear(); memset(lost, 0, sizeof lost); buildSupport();
+    }
+    vector<u64> curSet() const { vector<u64> r; for (int i = 0; i < nal; i++) if (!isS[al[i]]) r.push_back(av[i]); return r; }
+    int mark[MV], mark2[MV], mark3[MV], ep = 0; vector<int> lst, U;
+    double T = 0.25, big = 0, rbFrac = 0; int cap = 2; int critFull = 64;
+    vector<vector<u64>> plateau; int plateauMax = 0;
+    ll accSince = 0;
+    int pruneZeroed(int keep) {   // drop values that became unneeded; returns number removed
+        int removed = 0;
+        while (!zeroed.empty()) {
+            int j = rng(zeroed.size()); int u = zeroed[j]; zeroed[j] = zeroed.back(); zeroed.pop_back();
+            if (u == keep || !alive[u] || !removable(u) || crit[u] != 0) continue;
+            if (tryRemove(u)) { commitRemove(u); removed++; }
+        }
+        return removed;
+    }
+    int pruneAll(int keep) {
+        int removed = 0; bool ch = true;
+        while (ch) { ch = false; vector<int> o; for (int i = 0; i < nal; i++) if (removable(al[i]) && crit[al[i]] == 0 && al[i] != keep) o.push_back(al[i]);
+            for (size_t i = o.size(); i > 1; i--) swap(o[i - 1], o[rng(i)]);
+            for (int u : o) if (alive[u] && crit[u] == 0 && tryRemove(u)) { commitRemove(u); removed++; ch = true; } }
+        zeroed.clear(); return removed;
+    }
+    // ---------------------------------------------------------------- rebuild of one value with up to two new values
+    vector<u64> bits_; vector<u64> s1; vector<u64> sorted_; double deepP = 0.2, deepTime = 0; ll stDeep = 0, stDeepHit = 0, stDeepAcc = 0, lastF[8] = {}; ll stRb = 0, stRbHit = 0, stRbAcc = 0, stRbGain = 0; double rbTime = 0;
+    static const int BB = 21;
+    inline bool bit(u64 v) const { u64 h = hsh(v) >> (64 - BB); return bits_[h >> 6] >> (h & 63) & 1; }
+    u64 kv[MV]; int nk = 0; static const int SB = 18; vector<u64> s1k = vector<u64>(1 << SB, 0); vector<uint32_t> s1pos;
+    inline bool s1has(u64 v) const { size_t i = hsh(v) >> (64 - SB); while (s1k[i]) { if (s1k[i] == v) return true; i = (i + 1) & ((1 << SB) - 1); } return false; }
+    inline bool s1put(u64 v) { size_t i = hsh(v) >> (64 - SB); while (s1k[i]) { if (s1k[i] == v) return false; i = (i + 1) & ((1 << SB) - 1); } if (s1pos.size() > (1u << SB) * 3 / 4) return false; s1k[i] = v; s1pos.push_back(i); return true; }
+    template <class F> static inline void inv(u64 x, u64 a, u64 L, F f) {   // all w with x derivable from (w, a) in one triple
+        if (x > a) f(x - a); else if (a > x) f(a - x);
+        if (x <= L - a) f(x + a);
+        if (a > 1) { u64 q = x / a; if (q * a == x) f(q); if (a > x && a % x == 0) f(a / x); if (x <= L / a) f(x * a); }
+    }
+    inline bool inS1K(u64 w) const { return bit(w) && s1has(w); }
+    bool rebuildMove() {
+        stRb++;
+        int x; do x = al[rng(nal)]; while (fre(x));
+        // what becomes removable if x were free?
+        vector<int> Rm; vector<pair<int, int>> undo; vector<int> qu; freeX = x;
+        auto pushT = [&](int t) { if (t < 0) return; int m[3] = {ta[t], tb[t], tc[t]}; for (int y : m) if (y != x) qu.push_back(y); };
+        pushT(sup[x]);
+        while (!qu.empty() && Rm.size() < 6) {
+            int j = rng(qu.size()), r = qu[j]; qu[j] = qu.back(); qu.pop_back();
+            if (gone[r] || !removable(r)) continue;
+            if (tryRemove(r)) { for (auto& [y, t] : ns) { undo.push_back({y, sup[y]}); pushT(sup[y]); sup[y] = t; } pushT(sup[r]); gone[r] = lost[r] = true; Rm.push_back(r); }
+        }
+        int f = Rm.size(); bool found = false; u64 W1 = 0, W2 = 0; int g = 0; vector<u64> Wn;
+        bool up1 = cost() + 1 <= best + cap;
+        if (f >= 2 || (f == 1 && up1 && rng(4) == 0)) {
+            // K = values derivable without x
+            memcpy(rem_, tx, sizeof(int16_t) * tHigh); memset(tk, 0, tHigh); memset(vis, 0, sizeof vis); int qh = 0, qt = 0;
+            for (int s : startSlots) { vis[s] = true; que[qt++] = s; }
+            if (one >= 0 && !vis[one] && !gone[one] && one != x) { vis[one] = true; que[qt++] = one; }
+            while (qh < qt) { int v = que[qh++];
+                for (int t : inc[v]) { int th; if (ta[t] == tb[t]) { if (ta[t] != v) continue; th = tc[t]; } else { rem_[t] ^= v; if (++tk[t] != 2) continue; th = rem_[t]; }
+                    if (!vis[th] && th != x && !gone[th]) { vis[th] = true; que[qt++] = th; } } }
+            nk = qt; for (int i = 0; i < qt; i++) kv[i] = val[que[i]];
+            bits_.assign((1ULL << BB) >> 6, 0); s1.clear(); for (uint32_t i : s1pos) s1k[i] = 0; s1pos.clear();
+            auto put = [&](u64 r) { u64 h = hsh(r) >> (64 - BB); u64& w = bits_[h >> 6]; bool seen = w >> (h & 63) & 1; w |= 1ULL << (h & 63); if (s1put(r)) s1.push_back(r); (void)seen; };
+            for (int i = 0; i < nk; i++) { u64 y = kv[i], Ly = L / y; for (int j = 0; j <= i; j++) { u64 z = kv[j];
+                if (z <= L - y) put(y + z); if (z <= Ly && z > 1 && y > 1) put(y * z);
+                if (y > z) { put(y - z); if (z > 1) { u64 q = y / z; if (q * z == y) put(q); } } else if (z > y) { put(z - y); if (y > 1) { u64 q = z / y; if (q * y == z) put(q); } } } }
+            u64 X = val[x]; int nh = 0; int nOK = 0;
+            auto offer = [&](u64 w1, u64 w2, int gg) {   // w2 == 0: single new value
+                if (nh > 400) return; nh++;
+                if (w1 == X || w2 == X) return; int s1_ = look(w1); if (s1_ >= 0 && !gone[s1_]) return; if (w2) { int s2_ = look(w2); if (s2_ >= 0 && !gone[s2_]) return; }
+                if (s1_ >= 0 && gone[s1_] && w2 && look(w2) >= 0 && gone[look(w2)]) return;   // the old way
+                if (!inS1K(w1)) return;
+                if (gg == 3 && !inS1K(w2)) return;
+                int real = (gg == 3 ? 2 : gg);
+                if (real > f + (up1 ? 1 : 0)) return;
+                if (!found || real < g || (real == g && rng(++nOK) == 0)) { if (!found || real < g) nOK = 1; found = true; W1 = w1; W2 = w2; g = real; }
+            };
+            for (int i = 0; i < nk; i++) inv(X, kv[i], L, [&](u64 w) { if (bit(w)) offer(w, 0, 1); });
+            if (!found || g > 1) {
+                if (f >= 2 || up1) {
+                    int off = rng(nk);
+                    for (int ii = 0; ii < nk && nh < 400; ii++) { int i = ii + off; if (i >= nk) i -= nk;
+                        inv(X, kv[i], L, [&](u64 w2) { if (w2 == X || look(w2) >= 0) return; for (int j = 0; j < nk; j++) inv(w2, kv[j], L, [&](u64 w1) { if (bit(w1)) offer(w1, w2, 2); }); }); }
+                    size_t ns1 = s1.size(), o2 = ns1 ? rng(ns1) : 0;
+                    for (size_t q = 0; q < ns1 && nh < 400; q++) { u64 w1 = s1[q + o2 < ns1 ? q + o2 : q + o2 - ns1]; inv(X, w1, L, [&](u64 w2) { if (bit(w2) && w2 != w1) offer(w1, w2, 3); }); }
+                }
+            }
+            // three or four new values: product near-misses x = A*B +- R and sampled longer chains
+            int lim = f + (up1 ? 1 : 0); lastF[min(f, 7)]++;
+            if (!found && lim >= 3 && f >= 2 && rng.u() < deepP) {
+                stDeep++; double td0 = now();
+                sorted_ = s1; for (int i = 0; i < nk; i++) sorted_.push_back(kv[i]); sort(sorted_.begin(), sorted_.end()); sorted_.erase(unique(sorted_.begin(), sorted_.end()), sorted_.end());
+                auto inK = [&](u64 v) { int z = look(v); return z >= 0 && vis[z]; };
+                auto isNew = [&](u64 v) { int z = look(v); return z < 0; };
+                int bestN = lim + 1, ties = 0, checks = 0;
+                auto take = [&](initializer_list<u64> l) {   // values needed; those in K are free, others must be in S1(K) unless listed last (the product)
+                    vector<u64> nv; size_t i = 0; for (u64 v : l) { i++; if (v == X) return; if (inK(v)) continue; if (look(v) >= 0 && !gone[look(v)]) return; if (find(nv.begin(), nv.end(), v) != nv.end()) continue; if (i < l.size() && !inS1K(v)) return; nv.push_back(v); }
+                    int n = nv.size(); if (n > lim || n > bestN) return;
+                    bool old = true; for (u64 v : nv) if (look(v) < 0) old = false; if (old) return;
+                    if (n < bestN) { bestN = n; ties = 0; } if (rng(++ties) == 0) Wn = nv; };
+                // A*B +- R with B in K or S1, A near X/B in S1+K, R in K or S1
+                size_t nb = sorted_.size(); size_t st = nb > 6000 ? nb / 6000 : 1, o = rng(st);
+                auto tryB = [&](u64 B) { if (B < 2 || B > X) return; u64 q = X / B; auto itp = lower_bound(sorted_.begin(), sorted_.end(), q); size_t c = itp - sorted_.begin();
+                    for (int d = -3; d <= 3; d++) { ll ix = (ll)c + d; if (ix < 0 || ix >= (ll)nb) continue; u64 A = sorted_[ix]; if (A < 2 || A > L / B) continue; u64 Pp = A * B; if (Pp == X || Pp == 0) continue; u64 R = Pp > X ? Pp - X : X - Pp;
+                        if (R != X && (inK(R) || bit(R)) && checks < 20000) { checks++; take({A, B, R, Pp}); } } };
+                for (int i = 0; i < nk; i++) tryB(kv[i]);
+                for (size_t i = o; i < nb; i += st) tryB(sorted_[i]);
+                // (w1 op w2) op a for sampled a; ((w1 op c) op b) op a for sampled a
+                if (lim >= 3 && X < (1ULL << 40)) for (int rep = 0; rep < 6; rep++) { u64 a = kv[rng(nk)];
+                    inv(X, a, L, [&](u64 y) { if (look(y) >= 0) return;
+                        if (rep < 2) { for (u64 w1 : s1) inv(y, w1, L, [&](u64 w2) { if (w2 != w1 && bit(w2) && checks < 20000) { checks++; take({w1, w2, y}); } }); }
+                        else { u64 b = 0; for (int r2 = 0; r2 < 12; r2++) { b = kv[rng(nk)]; inv(y, b, L, [&](u64 z) { if (look(z) >= 0) return; for (int j = 0; j < nk; j++) inv(z, kv[j], L, [&](u64 w1) { if (bit(w1) && checks < 20000) { checks++; if (inS1K(w1)) { vector<u64> nv{w1, z, y}; bool bad = false; for (u64 v : nv) if (v == X || (look(v) >= 0 && !gone[look(v)])) bad = true; if (bad) return; bool old = true; for (u64 v : nv) if (look(v) < 0) old = false; if (old || 3 > lim || 3 > bestN) return; if (3 < bestN) { bestN = 3; ties = 0; } if (rng(++ties) == 0) Wn = nv; } } }); }); } } }); }
+                if (!Wn.empty() && bestN <= lim) { found = true; g = bestN; stDeepHit++; } else Wn.clear();
+                deepTime += now() - td0;
+            }
+        }
+        // restore
+        for (size_t i = undo.size(); i-- > 0;) sup[undo[i].first] = undo[i].second;
+        for (int r : Rm) gone[r] = lost[r] = false;
+        freeX = -1;
+        if (!found) return false;
+        stRbHit++;
+        // apply for real: add the new values, then remove what became unnecessary
+        vector<int> added; zeroed.clear();
+        auto addReal = [&](u64 w) { if (look(w) >= 0) return; enumerate(w); int s = addLight(w); sup[s] = -1; int nd = 0; for (int t : inc[s]) if (derives(t, s) && rng(++nd) == 0) sup[s] = t;
+            posv[s] = posv[x] - 1e-3 * (1 + rng.u()); if (sup[s] < 0) { delLight(s); return; } pairs<true>(w); added.push_back(s); };
+        if (!Wn.empty()) { for (u64 w : Wn) addReal(w); if ((int)added.size() < (int)Wn.size()) { /* some value could not be derived in this order */ for (u64 w : Wn) if (look(w) < 0) addReal(w); } }
+        else { addReal(W1); if (W2) addReal(W2); }
+        if (nal >= MV - 4) return false;
+        int removed = 0;
+        for (int r : Rm) if (alive[r] && removable(r) && find(added.begin(), added.end(), r) == added.end() && crit[r] == 0 && tryRemove(r)) { commitRemove(r); removed++; }
+        int net = (int)added.size() - removed;
+        if (net > (up1 ? 1 : 0)) { for (size_t i = added.size(); i-- > 0;) if (alive[added[i]] && tryRemove(added[i])) commitRemove(added[i]); zeroed.clear(); return false; }
+        stRbAcc++; if (!Wn.empty()) stDeepAcc++; int r2 = pruneZeroed(-1); if (net - r2 < 0) { stRbGain++; }
+        onState(); return true;
+    }
+    void onState() {
+        int c = cost();
+        if (c < best) {
+            vector<array<int, 4>> out;
+            if (schedule(out, 3, 60000)) { best = c; bestProg = out; bestSet = orderedSet(); stDown++; feasSet = bestSet; }
+        }
+    }
+    double pu0 = 0, pu1 = 0; int cycles = 1, trace = 0, chkEvery = 0, chkIters = 4000; ll stBack = 0;
+    void run(double secs, double resetEvery) {
+        double t0 = now(), tReset = t0, pUpCur = 0; int cyc = 0, lastTr = -1; memset(mark, 0, sizeof mark); memset(mark2, 0, sizeof mark2); memset(mark3, 255, sizeof mark3);
+        const double pUp0 = exp(-1.0 / T); feasSet = bestSet; if (nal >= 150) chkEvery = 400;
+        for (ll it = 0;; it++) {
+            if ((it & 63) == 0) { double t = now(); if (t - t0 > secs) break;
+                if (pu0 > 0) {   // annealing cycles: up-move probability decays geometrically from pu0 to pu1
+                    double f = (t - t0) / secs * cycles; int c = min((int)f, cycles - 1); f = min(1.0, f - c);
+                    if (c != cyc) { cyc = c; loadSet(bestSet); }
+                    pUpCur = pu0 * pow(pu1 / pu0, f);
+                    if (trace) { int tr = (int)((t - t0) / secs * trace); if (tr != lastTr) { lastTr = tr; cerr << "  t " << fixed << setprecision(1) << t - t0 << " pUp " << setprecision(5) << pUpCur << " cost " << cost() << " best " << best << " cand " << pt.cand.size() << " tri " << nTri << "\n"; } }
+                } else if (t - tReset > resetEvery) { tReset = t; loadSet(chkEvery ? feasSet : bestSet); } }
+            if (pt.cand.empty()) { break; }
+            if (pt.used > pt.mask * 0.6) rebuildPairs();
+            if (rbFrac > 0 && (it & 15) == 0 && rbTime < rbFrac * (now() - t0)) { double tb0 = now(); rebuildMove(); rbTime += now() - tb0; if (pt.used > pt.mask * 0.6) rebuildPairs(); }
+            u64 w = pt.cand[rng(pt.cand.size())];
+            if (big > 0 && rng.u() < big) for (int q = 0; q < 5; q++) { u64 w2 = pt.cand[rng(pt.cand.size())]; if (w2 > w) w = w2; }
+            if (w == 1 || look(w) >= 0) continue;
+            stProp++;
+            enumerate(w);
+            bool der = false; for (int i = 0; i < nrel; i++) if (rel[i].k < 4) { der = true; break; }
+            if (!der || nrel < 2) continue;
+            if (nal >= MV - 2 || nTri + nrel > MT - 8) continue;
+            // values that w helps: the partners in their current support may become unnecessary
+            lst.clear(); U.clear(); ep++;
+            auto gain = [&](int x) { if (fre(x) || mark[x] == ep) return; mark[x] = ep;
+                int t = sup[x]; for (int p : {ta[t], tb[t], tc[t]}) if (p != x && removable(p) && mark2[p] != ep) { mark2[p] = ep; lst.push_back(p); } };
+            for (int i = 0; i < nrel; i++) { auto& r = rel[i]; if (r.k < 4) { gain(r.y); gain(r.z); } else gain(r.z); }
+            // hard filter: p may still be the only way to somebody that w does not help
+            for (int p : lst) { int c = crit[p]; if (c) for (int t : inc[p]) { for (int x : {ta[t], tb[t], tc[t]}) if (x != p && !fre(x) && deg[x] == 1 && mark[x] == ep && derives(t, x) && mark3[x] != p) { mark3[x] = p; c--; } } for (int t : inc[p]) for (int x : {ta[t], tb[t], tc[t]}) mark3[x] = -1; if (c <= 0) U.push_back(p); }
+            bool upOK = pu0 > 0 ? rng.u() < pUpCur : (cost() + 1 <= best + cap && rng.u() < pUp0);
+            if (U.empty() && !upOK) continue;
+            zeroed.clear();
+            int s = addLight(w); int u = -1; sup[s] = -1;
+            { int nd = 0; for (int t : inc[s]) if (derives(t, s) && rng(++nd) == 0) sup[s] = t;
+              double pm = -1, um = 1e18; for (int y : {ta[sup[s]], tb[sup[s]], tc[sup[s]]}) if (y != s) pm = max(pm, posv[y]);
+              for (int t : inc[s]) for (int y : {ta[t], tb[t], tc[t]}) if (y != s && posv[y] > pm) um = min(um, posv[y]);
+              posv[s] = um < 1e17 ? (rng(2) ? um - 1e-3 * rng.u() : pm + (um - pm) * rng.u()) : pm + 1e-3 * rng.u(); }
+            if (!U.empty()) { stU++; for (size_t i = U.size(); i > 1; i--) swap(U[i - 1], U[rng(i)]); for (int x : U) if (crit[x] == 0 && tryRemove(x)) { u = x; break; } }
+            if (u < 0 && !upOK) { delLight(s); zeroed.clear(); continue; }
+            pairs<true>(w);
+            if (u >= 0) {
+                stSwap++; commitRemove(u); accSince++;
+                int r = pruneZeroed(s);
+                if (accSince % critFull == 0) r += pruneAll(s);
+                if (r) onState();
+                if (chkEvery > 0 && accSince % chkEvery == 0 && cost() <= best + 1) {   // stay where a 48-register schedule exists
+                    vector<array<int, 4>> o2; if (schedule(o2, 1, chkIters)) feasSet = orderedSet(); else { stBack++; loadSet(feasSet); } }
+            } else { stUp++; zeroed.clear(); }
+        }
+    }
+};
+
+int main(int argc, char** argv) {
+    double tper = 10, T = 0.25, reset = 5; u64 seed = 1; int cap = 2, verbose = 0, cycles = 1, trace = 0; double pu0 = 0, pu1 = 1e-5, big = 0, rbFrac = 0, deepP = 0;
+    for (int i = 1; i < argc; i++) { string a = argv[i];
+        if (a == "--time") tper = atof(argv[++i]); else if (a == "--seed") seed = atoll(argv[++i]); else if (a == "--T") T = atof(argv[++i]);
+        else if (a == "--cap") cap = atoi(argv[++i]); else if (a == "--reset") reset = atof(argv[++i]); else if (a == "--verbose") verbose = 1; else if (a == "--cpu") CPU_CLOCK = true;
+        else if (a == "--pu0") pu0 = atof(argv[++i]); else if (a == "--pu1") pu1 = atof(argv[++i]); else if (a == "--big") big = atof(argv[++i]); else if (a == "--rb") rbFrac = atof(argv[++i]); else if (a == "--deep") deepP = atof(argv[++i]); else if (a == "--cycles") cycles = atoi(argv[++i]); else if (a == "--trace") trace = atoi(argv[++i]); }
+    ios::sync_with_stdio(false);
+    Puzzle p; u64 idx = 0;
+    while (readPuzzle(cin, p)) {
+        rng.s = (seed * 0x9E3779B97F4A7C15ULL) ^ (hash<string>{}(p.id) + idx++); if (!rng.s) rng.s = 1; for (int i = 0; i < 10; i++) rng.next();
+        auto E = make_unique<Engine>(p); double t0 = now();
+        vector<u64> regs(p.regs, 0), S; for (size_t i = 0; i < p.start.size(); i++) regs[i] = p.start[i];
+        bool bad = false; set<u64> seen(p.start.begin(), p.start.end());
+        for (auto& x : p.prog) { u64 a = regs[x[1]], b = regs[x[2]], r = x[0] == '+' ? a + b : x[0] == '-' ? a - b : x[0] == '*' ? a * b : (b ? a / b : 0); regs[x[3]] = r; if (!r) bad = true; if (seen.insert(r).second) S.push_back(r); }
+        for (u64 t : p.targets) if (!seen.count(t)) bad = true;
+        if (bad || S.size() + p.start.size() > MV - 8) { cerr << p.id << " skipped\n"; continue; }
+        E->T = T; E->big = big; E->rbFrac = rbFrac; E->deepP = deepP; E->cap = cap; E->pu0 = pu0; E->pu1 = pu1; E->cycles = cycles; E->trace = trace; E->best = p.prog.size(); E->bestProg = p.prog; E->bestSet = S;
+        E->loadSet(S);
+        if (!E->closureOK(-1)) { cerr << p.id << " closure-fail\n"; continue; }
+        int c0 = E->cost(); E->pruneAll(-1); E->onState();
+        int tri0 = E->nTri, cand0 = E->pt.cand.size(); int z = 0; for (int i = 0; i < E->nal; i++) if (E->removable(E->al[i]) && E->crit[E->al[i]] == 0) z++;
+        E->run(tper, reset);
+        // equal-length end state (for the archive / the next round)
+        if (E->best == (int)p.prog.size()) { for (int k = 0; k < 2 && E->endProg.empty(); k++) { if (k) E->loadSet(E->feasSet.empty() ? E->bestSet : E->feasSet); E->pruneAll(-1);
+            vector<array<int, 4>> o; if (E->cost() <= E->best && E->schedule(o, 2, 20000) && (int)o.size() <= E->best) E->endProg = o; } }
+        double dt = now() - t0;
+        if (verbose) cerr << p.id << " prog " << p.prog.size() << " set " << c0 << " tri " << tri0 << " cand " << cand0 << " crit0 " << z << " | prop/s " << (ll)(E->stProp / dt) << " U/s " << (ll)(E->stU / dt) << " swap/s " << (ll)(E->stSwap / dt)
+            << " up/s " << (ll)(E->stUp / dt) << " clos/s " << (ll)(E->stClos / dt) << "(" << (ll)(E->stClos2 / dt) << ")" << " rebuilds " << E->stReb << " sched " << E->stSched << " fail " << E->stSchedFail << " rb " << E->stRb << "/" << E->stRbHit << "/" << E->stRbAcc << "/" << E->stRbGain << " rbT " << fixed << setprecision(1) << E->rbTime << " deep " << E->stDeep << "/" << E->stDeepHit << "/" << E->stDeepAcc << " deepT " << E->deepTime << " f " << E->lastF[2] << "," << E->lastF[3] << "," << E->lastF[4] << "," << E->lastF[5] << "," << E->lastF[6] << " back " << E->stBack << " schedT " << fixed << setprecision(2) << E->schedTime << " ->";
+        cerr << " " << p.id << " " << p.prog.size() << " -> " << E->best << "\n";
+        if (E->best < (int)p.prog.size()) {
+            cout << "R " << p.id << " " << p.prog.size() << " " << E->bestProg.size() << "\n";
+            for (auto& x : E->bestProg) cout << (char)x[0] << " " << x[1] << " " << x[2] << " " << x[3] << "\n";
+            cout.flush();
+        } else if (!E->endProg.empty() && E->endProg.size() <= p.prog.size()) {   // "R" if it is even shorter, "V" for an equal-length variant
+            cout << (E->endProg.size() < p.prog.size() ? "R " : "V ") << p.id << " " << p.prog.size() << " " << E->endProg.size() << "\n";
+            for (auto& x : E->endProg) cout << (char)x[0] << " " << x[1] << " " << x[2] << " " << x[3] << "\n";
+            cout.flush();
+        }
+    }
+}
+'''
+LNS_CPP = r'''// Santa 2026 - LNS v3: v2 + register-pressure reordering, 3-value repair, per-puzzle time.
+// I/O identical to lns.cpp. Args: seconds_per_puzzle seed
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <iostream>
+#include <numeric>
+#include <random>
+#include <string>
+#include <unordered_map>
+#include <vector>
+using namespace std;
+typedef long long ll;
+typedef __int128 LL;
+
+struct HSet {
+    vector<ll> t; int mask; vector<int> log;
+    HSet(int cap = 2048) { int s = 1; while (s < cap * 2) s <<= 1; t.assign(s, 0); mask = s - 1; }
+    static inline unsigned h(ll x) { unsigned long long z = (unsigned long long)x * 0x9E3779B97F4A7C15ULL; return (unsigned)(z >> 32); }
+    inline bool has(ll x) const { int i = h(x) & mask; while (t[i]) { if (t[i] == x) return true; i = (i + 1) & mask; } return false; }
+    inline void add(ll x) { int i = h(x) & mask; while (t[i]) { if (t[i] == x) return; i = (i + 1) & mask; } t[i] = x; log.push_back(i); }
+    size_t mark() const { return log.size(); }
+    void rollback(size_t m) { while (log.size() > m) { t[log.back()] = 0; log.pop_back(); } }
+};
+
+static mt19937_64 rng;
+static ll LIM;
+
+static inline bool derivable(ll x, const vector<ll>& D, const HSet& hs) {
+    for (ll a : D) {
+        if (a < x) { if (hs.has(x - a)) return true; }
+        else if (a > x) { if (hs.has(a - x)) return true; }
+        if (x % a == 0 && hs.has(x / a)) return true;
+        if ((LL)a * x <= LIM && hs.has(a * x)) return true;
+    }
+    return false;
+}
+static bool derive(ll x, const vector<ll>& D, const HSet& hs, char& op, ll& p, ll& q) {
+    for (ll a : D) {
+        if (a < x && hs.has(x - a)) { op = '+'; p = a; q = x - a; return true; }
+        if (a > x && hs.has(a - x)) { op = '-'; p = a; q = a - x; return true; }
+        if (x % a == 0 && hs.has(x / a)) { op = '*'; p = a; q = x / a; return true; }
+        if ((LL)a * x <= LIM && hs.has(a * x)) { op = '/'; p = a * x; q = a; return true; }
+    }
+    return false;
+}
+
+static bool order_values(const vector<ll>& S, const vector<ll>& vals, const vector<double>& prio, vector<ll>& order) {
+    vector<ll> D(S.begin(), S.end()); HSet hs(1024); for (ll s : S) hs.add(s);
+    vector<int> idx(vals.size()); iota(idx.begin(), idx.end(), 0);
+    sort(idx.begin(), idx.end(), [&](int a, int b) { return prio[a] < prio[b]; });
+    vector<char> done(vals.size(), 0); order.clear();
+    size_t cnt = 0, start = 0;
+    while (cnt < vals.size()) {
+        bool prog = false;
+        while (start < idx.size() && done[idx[start]]) start++;
+        for (size_t z = start; z < idx.size(); z++) {
+            int i = idx[z]; if (done[i]) continue;
+            if (hs.has(vals[i])) { done[i] = 1; cnt++; prog = true; break; }
+            if (derivable(vals[i], D, hs)) { done[i] = 1; cnt++; D.push_back(vals[i]); hs.add(vals[i]); order.push_back(vals[i]); prog = true; break; }
+        }
+        if (!prog) return false;
+    }
+    return true;
+}
+
+struct Built { vector<ll> vals; vector<char> op; vector<int> a, b; };
+
+static bool build(const vector<ll>& S, const vector<ll>& order, Built& B, int& peak) {
+    int ns = S.size();
+    B.vals.assign(S.begin(), S.end()); B.op.assign(ns, 0); B.a.assign(ns, -1); B.b.assign(ns, -1);
+    unordered_map<ll, int> pos; for (int i = 0; i < ns; i++) pos.emplace(S[i], i);
+    vector<ll> D(S.begin(), S.end()); HSet hs(1024); for (ll s : S) hs.add(s);
+    for (ll x : order) {
+        char op; ll p, q;
+        if (!derive(x, D, hs, op, p, q)) return false;
+        B.vals.push_back(x); B.op.push_back(op); B.a.push_back(pos[p]); B.b.push_back(pos[q]);
+        pos.emplace(x, (int)B.vals.size() - 1); D.push_back(x); hs.add(x);
+    }
+    int n = B.vals.size();
+    vector<int> last(n, -1);
+    for (int k = ns; k < n; k++) { last[B.a[k]] = max(last[B.a[k]], k); last[B.b[k]] = max(last[B.b[k]], k); }
+    vector<int> diff(n + 2, 0);
+    for (int j = 0; j < n; j++) if (last[j] > j) { int from = max(j + 1, ns); if (from <= last[j] - 1) { diff[from]++; diff[last[j]]--; } }
+    peak = 0; int cur = 0;
+    for (int k = 0; k < n; k++) { cur += diff[k]; if (k >= ns) peak = max(peak, cur + 1); }
+    return true;
+}
+
+static int peak_of(const Built& B, int ns) {
+    int n = B.vals.size();
+    std::vector<int> last(n, -1);
+    for (int k = ns; k < n; k++) { last[B.a[k]] = std::max(last[B.a[k]], k); last[B.b[k]] = std::max(last[B.b[k]], k); }
+    std::vector<int> diff(n + 2, 0);
+    for (int j = 0; j < n; j++) if (last[j] > j) { int from = std::max(j + 1, ns); if (from <= last[j] - 1) { diff[from]++; diff[last[j]]--; } }
+    int peak = 0, cur = 0;
+    for (int k = 0; k < n; k++) { cur += diff[k]; if (k >= ns) peak = std::max(peak, cur + 1); }
+    return peak;
+}
+
+// Re-schedule a program with fixed derivations to lower the number of live values.
+// Greedy list scheduling: prefer nodes that free registers. Returns true if peak <= 48.
+static bool reorder(Built& B, int ns, int tries) {
+    int n = B.vals.size();
+    std::vector<int> users(n, 0);
+    for (int k = ns; k < n; k++) { users[B.a[k]]++; if (B.b[k] != B.a[k]) users[B.b[k]]++; }
+    for (int t = 0; t < tries; t++) {
+        std::vector<int> rem(users), order; order.reserve(n - ns);
+        std::vector<char> done(n, 0); for (int i = 0; i < ns; i++) done[i] = 1;
+        std::vector<unsigned> noise(n); for (auto& x : noise) x = rng() & 1023;
+        for (int step = ns; step < n; step++) {
+            int best = -1; long bs = 0;
+            for (int c = ns; c < n; c++) {
+                if (done[c] || !done[B.a[c]] || !done[B.b[c]]) continue;
+                int delta = (rem[c] > 0 ? 1 : 0);
+                if (rem[B.a[c]] == 1) delta--;
+                if (B.b[c] != B.a[c] && rem[B.b[c]] == 1) delta--;
+                long sc = (long)delta * 1000000 + (t == 0 ? c : (long)noise[c] * 1000 + c);
+                if (best < 0 || sc < bs) { best = c; bs = sc; }
+            }
+            done[best] = 1; order.push_back(best);
+            rem[B.a[best]]--; if (B.b[best] != B.a[best]) rem[B.b[best]]--;
+        }
+        std::vector<int> pos(n); for (int i = 0; i < ns; i++) pos[i] = i;
+        for (int i = 0; i < (int)order.size(); i++) pos[order[i]] = ns + i;
+        Built R; R.vals.resize(n); R.op.resize(n); R.a.resize(n); R.b.resize(n);
+        for (int i = 0; i < ns; i++) { R.vals[i] = B.vals[i]; R.op[i] = 0; R.a[i] = R.b[i] = -1; }
+        for (int c = ns; c < n; c++) { int p = pos[c]; R.vals[p] = B.vals[c]; R.op[p] = B.op[c]; R.a[p] = pos[B.a[c]]; R.b[p] = pos[B.b[c]]; }
+        if (peak_of(R, ns) <= 48) { B = R; return true; }
+    }
+    return false;
+}
+
+// branches: values x such that u = x op d (or d op x) for some d in D, plus u/2, sqrt(u)
+static void branches(ll u, const vector<ll>& D, vector<ll>& out) {
+    out.clear();
+    for (ll d : D) {
+        if (u > d) out.push_back(u - d);           // u = x + d
+        if (d > u) out.push_back(d - u);           // u = d - x
+        if ((LL)u + d <= LIM) out.push_back(u + d); // u = x - d
+        if (u % d == 0) out.push_back(u / d);      // u = x * d
+        if (d % u == 0) out.push_back(d / u);      // u = d / x
+        if ((LL)u * d <= LIM) out.push_back(u * d); // u = x / d
+    }
+    if (u % 2 == 0) out.push_back(u / 2);
+    ll r = (ll)sqrtl((long double)u); while (r * r > u) r--; while ((r + 1) * (r + 1) <= u) r++;
+    if (r * r == u) out.push_back(r);
+}
+
+struct Solver {
+    vector<ll> S, T; HSet tset; vector<ll> V; string id;
+    HSet P1{1 << 18};
+    Built best;
+
+    void buildP1(const vector<ll>& D) {
+        P1.rollback(0);
+        int n = D.size();
+        for (int i = 0; i < n; i++) for (int j = i; j < n; j++) {
+            ll a = D[i], b = D[j]; if (a < b) swap(a, b);
+            if ((LL)a + b <= LIM) P1.add(a + b);
+            if ((LL)a * b <= LIM) P1.add(a * b);
+            if (a > b) P1.add(a - b);
+            if (a % b == 0) P1.add(a / b);
+            if (P1.log.size() > (size_t)(P1.mask / 2)) return;
+        }
+    }
+
+    // make u derivable using <= b new values; W gets new values. D/hs extended with W on success.
+    bool make(ll u, int b, vector<ll>& D, HSet& hs, vector<ll>& W) {
+        if (derivable(u, D, hs)) return true;
+        if (b <= 0) return false;
+        buildP1(D);
+        vector<ll> br; branches(u, D, br);
+        // b>=1: u = x op d with x in P1
+        vector<ll> order(br); shuffle(order.begin(), order.end(), rng);
+        for (ll x : order) if (x > 0 && !hs.has(x) && P1.has(x)) { W.push_back(x); D.push_back(x); hs.add(x); return true; }
+        if (b < 2) return false;
+        // b>=2 (a): u = x op d, x = y op d', y in P1
+        vector<ll> br2;
+        for (ll x : order) {
+            if (x <= 0 || hs.has(x) || x > LIM) continue;
+            branches(x, D, br2);
+            for (ll y : br2) if (y > 0 && y != x && !hs.has(y) && P1.has(y)) {
+                W.push_back(y); W.push_back(x); D.push_back(y); hs.add(y); D.push_back(x); hs.add(x); return true;
+            }
+        }
+        // b>=2 (b): u = x op y, x,y in P1 (MITM over P1)
+        for (int i : P1.log) {
+            ll x = P1.t[i]; if (hs.has(x)) continue;
+            ll c[4]; int nc = 0;
+            if (u > x) c[nc++] = u - x;
+            if (x > u) c[nc++] = x - u;
+            if (u % x == 0) c[nc++] = u / x;
+            if ((LL)u * x <= LIM) c[nc++] = u * x;
+            for (int k = 0; k < nc; k++) { ll y = c[k]; if (y > 0 && !hs.has(y) && P1.has(y)) {
+                W.push_back(x); D.push_back(x); hs.add(x);
+                if (y != x) { W.push_back(y); D.push_back(y); hs.add(y); }
+                return true; } }
+        }
+        if (b < 3 || rng() % 16) return false;
+        // b>=3: u = w op d with w = x op y, x,y in P1 (MITM per branch w)
+        int lim = 0;
+        for (ll w : order) {
+            if (w <= 0 || hs.has(w) || ++lim > 40) break;
+            for (int i : P1.log) {
+                ll x = P1.t[i]; if (hs.has(x) || x == w) continue;
+                ll c[4]; int nc = 0;
+                if (w > x) c[nc++] = w - x;
+                if (x > w) c[nc++] = x - w;
+                if (w % x == 0) c[nc++] = w / x;
+                if ((LL)w * x <= LIM) c[nc++] = w * x;
+                for (int k = 0; k < nc; k++) { ll y = c[k]; if (y > 0 && y != w && !hs.has(y) && P1.has(y)) {
+                    W.push_back(x); D.push_back(x); hs.add(x);
+                    if (y != x) { W.push_back(y); D.push_back(y); hs.add(y); }
+                    W.push_back(w); D.push_back(w); hs.add(w);
+                    return true; } }
+            }
+        }
+        return false;
+    }
+
+    static void closure(vector<ll>& D, HSet& hs, vector<ll>& U) {
+        bool ch = true;
+        while (ch && !U.empty()) {
+            ch = false;
+            for (size_t i = 0; i < U.size();) {
+                if (derivable(U[i], D, hs)) { D.push_back(U[i]); hs.add(U[i]); U.erase(U.begin() + i); ch = true; }
+                else i++;
+            }
+        }
+    }
+
+    void run(double secs) {
+        tset = HSet(); for (ll t : T) tset.add(t);
+        int ns = S.size();
+        auto t0 = chrono::steady_clock::now();
+        int snaps = 0; long it = 0, gains = 0, side = 0, nfixed = 0;
+        Built B; int peak;
+        build(S, V, B, peak);
+        best = B; vector<ll> bestV = V; long lastImp = 0;
+        int SLACK = getenv("SLACK") ? atoi(getenv("SLACK")) : 2;
+        double PUP = getenv("PUP") ? atof(getenv("PUP")) : 0.02;
+        long RESET = getenv("RESET") ? atol(getenv("RESET")) : 30000;
+        while (true) {
+            if (it - lastImp > RESET && V.size() > bestV.size()) { V = bestV; build(S, V, B, peak); lastImp = it; }
+            if ((it & 7) == 0) {
+                double el = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
+                if (el > secs) break;
+                // snapshot equal-best variants a few times per puzzle, as material for recombination
+                if (el > secs * (snaps + 1) / 7.0 && V.size() == bestV.size()) {
+                    snaps++;
+                    std::string ln = id + " " + std::to_string(B.vals.size() - ns);
+                    for (size_t k = ns; k < B.vals.size(); k++) ln += " " + std::to_string(B.vals[k]) + " " + B.op[k] + " " + std::to_string(B.a[k]) + " " + std::to_string(B.b[k]);
+                    ln += "\n"; FILE* ff = fopen("variants.txt", "a"); if (ff) { fwrite(ln.data(), 1, ln.size(), ff); fclose(ff); }
+                }
+            }
+            it++;
+            int n = B.vals.size(); if (n <= ns) break;
+            vector<vector<int>> cons(n);
+            for (int k = ns; k < n; k++) { cons[B.a[k]].push_back(k); if (B.b[k] != B.a[k]) cons[B.b[k]].push_back(k); }
+            // roots
+            vector<char> inR(n, 0); vector<int> R;
+            int nroots = (rng() % 10 < 3) ? 2 : 1;
+            for (int q = 0; q < nroots; q++) { int r = ns + rng() % (n - ns); if (!inR[r]) { inR[r] = 1; R.push_back(r); } }
+            // private cone
+            bool ch = true; int cap = (rng() % 8 == 0) ? 8 + rng() % 16 : 3 + rng() % 8;
+            while (ch && (int)R.size() < cap) {
+                ch = false;
+                for (size_t z = 0; z < R.size() && (int)R.size() < cap; z++) {
+                    int x = R[z];
+                    for (int p : {B.a[x], B.b[x]}) {
+                        if (p < ns || inR[p]) continue;
+                        bool priv = true; for (int c : cons[p]) if (!inR[c]) { priv = false; break; }
+                        if (priv) { inR[p] = 1; R.push_back(p); ch = true; }
+                    }
+                }
+            }
+            int tR = 0; for (int x : R) if (tset.has(B.vals[x])) tR++;
+            int nonT = R.size() - tR;
+            bool plateau = rng() % 2;
+            int budget = nonT - 1 + (plateau ? 1 : 0) + ((rng() % 4 == 0) ? 1 + rng() % SLACK : 0);
+            if (budget < 0) continue;
+            // pool & closure
+            vector<ll> D(S.begin(), S.end()); HSet hs(1024); for (ll s : S) hs.add(s);
+            vector<ll> U;
+            for (int k = ns; k < n; k++) if (!inR[k]) U.push_back(B.vals[k]);
+            for (int x : R) if (tset.has(B.vals[x])) U.push_back(B.vals[x]);
+            // keep U in program order for closure determinism
+            closure(D, hs, U);
+            vector<ll> W; bool ok = true;
+            while (!U.empty()) {
+                ll u = U.front();
+                int nb = min(3, budget - (int)W.size());
+                if (nb < 0 || !make(u, nb, D, hs, W)) { ok = false; break; }
+                closure(D, hs, U);
+            }
+            if (!ok || (int)W.size() > budget) continue;
+            // new value list
+            int newlen = (n - ns) - (int)R.size() + tR + (int)W.size();
+            if (newlen > (int)bestV.size() + SLACK) continue;
+            vector<ll> vals; vector<double> prio;
+            int rmin = *min_element(R.begin(), R.end());
+            for (int k = ns; k < n; k++) if (!inR[k] || tset.has(B.vals[k])) { vals.push_back(B.vals[k]); prio.push_back(k); }
+            for (size_t j = 0; j < W.size(); j++) { vals.push_back(W[j]); prio.push_back(rmin - 0.5 + 0.001 * j); }
+            // dedupe values
+            { HSet sx(1024); for (ll s : S) sx.add(s); vector<ll> v2; vector<double> p2;
+              for (size_t j = 0; j < vals.size(); j++) if (!sx.has(vals[j])) { sx.add(vals[j]); v2.push_back(vals[j]); p2.push_back(prio[j]); }
+              vals.swap(v2); prio.swap(p2); }
+            vector<ll> order;
+            if (!order_values(S, vals, prio, order)) continue;
+            Built B2; int pk;
+            if (!build(S, order, B2, pk)) continue;
+            if (pk > 48) {
+                if (order.size() > bestV.size() + SLACK || !reorder(B2, ns, 4)) continue;
+                nfixed++;
+                order.assign(B2.vals.begin() + ns, B2.vals.end());
+            }
+            if (order.size() > bestV.size() + SLACK) continue;
+            if (order.size() > V.size() && std::uniform_real_distribution<double>(0, 1)(rng) > PUP) continue;
+            if (order.size() < bestV.size()) { gains += bestV.size() - order.size(); fprintf(stderr, "%s: %zu -> %zu\n", id.c_str(), bestV.size(), order.size()); bestV = order; best = B2; lastImp = it;
+                std::string ln = id + " " + std::to_string(B2.vals.size() - ns);
+                for (size_t k = ns; k < B2.vals.size(); k++) ln += " " + std::to_string(B2.vals[k]) + " " + B2.op[k] + " " + std::to_string(B2.a[k]) + " " + std::to_string(B2.b[k]);
+                ln += "\n"; FILE* ff = fopen("found.txt", "a"); if (ff) { fwrite(ln.data(), 1, ln.size(), ff); fclose(ff); } }
+            else side++;
+            V = order; B = B2;
+        }
+        fprintf(stderr, "%s it=%ld side=%ld gain=%ld regfix=%ld\n", id.c_str(), it, side, gains, nfixed);
+    }
+};
+
+int main(int argc, char** argv) {
+    bool autos = argc > 1 && std::string(argv[1]) == "auto";
+    double secs = (argc > 1 && !autos) ? atof(argv[1]) : 5;
+    rng.seed(argc > 2 ? atoll(argv[2]) : 1);
+    string id;
+    while (cin >> id) {
+        double psecs = secs; if (autos) std::cin >> psecs;
+        Solver s; s.id = id; int n;
+        cin >> n; s.S.resize(n); for (auto& x : s.S) cin >> x;
+        cin >> n; s.T.resize(n); for (auto& x : s.T) cin >> x;
+        cin >> LIM;
+        cin >> n; vector<ll> V(n); for (auto& x : V) cin >> x;
+        HSet seen(1024); for (ll x : s.S) seen.add(x);
+        for (ll x : V) if (!seen.has(x)) { seen.add(x); s.V.push_back(x); }
+        s.run(psecs);
+        Built B = s.best;
+        printf("%s %zu", id.c_str(), B.vals.size() - s.S.size());
+        for (size_t k = s.S.size(); k < B.vals.size(); k++) printf(" %lld %c %d %d", B.vals[k], B.op[k], B.a[k], B.b[k]);
+        printf("\n"); fflush(stdout);
+    }
+}'''
+
+Path(OUTDIR, "triwalk.cpp").write_text(TRI_CPP); Path(OUTDIR, "lns.cpp").write_text(LNS_CPP)
+HAVE_GPP = shutil.which("g++") is not None
+EXE = {}
+if HAVE_GPP:
+    for name in ("triwalk", "lns"):
+        exe = str(Path(OUTDIR, name + (".exe" if os.name == "nt" else "")))
+        # "-include cassert": newer g++ no longer pulls assert() in through bits/stdc++.h; the sources stay unchanged
+        subprocess.run(["g++", "-O2", "-march=native", "-include", "cassert", *(["-static"] if os.name == "nt" else []), "-o", exe,
+                        str(Path(OUTDIR, name + ".cpp"))], check=True)
+        EXE[name] = exe
+print("compiled:", sorted(EXE) or "nothing (no g++ here: the race is skipped, the submission is the merge above)")
+
+#### [code]
+CORES = int(os.environ.get("NB_CORES", os.cpu_count() or 4))
+TRI_FLAGS = ["--rb", "0.85", "--deep", "0.4", "--pu0", "0.02", "--pu1", "0.0005"]
+
+def p_block(p, prog):
+    """triwalk input: one P block per program."""
+    s = ["P", p["id"], len(p["start"]), *p["start"], len(p["targets"]), *p["targets"], p["limit"], p["regs"], len(prog)]
+    return " ".join(map(str, s)) + "\n" + "".join(f"{op} {x} {y} {d}\n" for op, x, y, d in prog)
+
+def value_rows(p, prog):
+    reg = [None] * 48
+    for i, v in enumerate(p["start"]): reg[i] = v
+    out = []
+    for op, x, y, d in prog:
+        a, b = reg[x], reg[y]
+        z = a + b if op == "+" else a - b if op == "-" else a * b if op == "*" else a // b
+        out.append(z); reg[d] = z
+    return out
+
+def lns_line(p, prog):
+    vals = value_rows(p, prog)
+    return " ".join(map(str, [p["id"], len(p["start"]), *p["start"], len(p["targets"]), *p["targets"], p["limit"], len(vals), *vals])) + "\n"
+
+def lns_program(p, toks):
+    """LNS output (value op i j, operands by index into start+values) -> a register program in the engine's order."""
+    S = p["start"]; ns = len(S); n = len(toks) // 4
+    steps = [(int(toks[4*i]), toks[4*i+1], int(toks[4*i+2]), int(toks[4*i+3])) for i in range(n)]
+    last = {}
+    for i, (v, op, x, y) in enumerate(steps): last[x] = last[y] = i
+    reg = {i: i for i in range(ns)}; free = list(range(47, ns - 1, -1))
+    for i in range(ns):
+        if i not in last: free.append(reg.pop(i))
+    prog = []
+    for i, (v, op, x, y) in enumerate(steps):
+        rx, ry = reg[x], reg[y]
+        for z in {x, y}:
+            if last[z] == i: free.append(reg.pop(z))
+        if not free: return None
+        d = free.pop(); prog.append([op, rx, ry, d])
+        if last.get(ns + i, -1) > i: reg[ns + i] = d
+        else: free.append(d)
+    return prog
+
+def run_one(name, shard, start_progs, per, seed, t0, emit):
+    """One engine process on a shard of puzzles; emit(name, seconds_since_t0, puzzle, program) for every replayed result."""
+    d = Path(OUTDIR, f"run_{name}_{seed}"); d.mkdir(exist_ok=True)
+    if name == "triwalk":
+        cmd = [EXE[name], "--time", str(per), "--seed", str(seed), *TRI_FLAGS]
+        text_in = "".join(p_block(PUZ[k], start_progs[k]) for k in shard)
+    else:
+        cmd = [EXE[name], str(per), str(seed)]
+        text_in = "".join(lns_line(PUZ[k], start_progs[k]) for k in shard)
+    pr = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, cwd=d)
+    def feed():
+        try: pr.stdin.write(text_in); pr.stdin.close()
+        except (BrokenPipeError, OSError): pass
+    threading.Thread(target=feed, daemon=True).start()
+    hdr, rows = None, []
+    for line in pr.stdout:
+        t = line.split()
+        if not t: continue
+        if name == "lns":
+            if t[0] in PUZ:
+                prog = lns_program(PUZ[t[0]], t[2:])
+                if prog: emit(name, time.time() - t0, t[0], prog)
+            continue
+        if hdr is None:
+            if t[0] in ("R", "V") and len(t) == 4: hdr, rows = (t[0], t[1], int(t[3])), []
+            continue
+        rows.append([t[0], int(t[1]), int(t[2]), int(t[3])])
+        if len(rows) == hdr[2]:
+            if hdr[0] == "R": emit(name, time.time() - t0, hdr[1], rows)
+            hdr = None
+    pr.wait(); shutil.rmtree(d, ignore_errors=True)
+
+def race(puzzles, start_progs, per, seed=1):
+    """Both engines on the same puzzles, CORES//2 processes each, same seconds per puzzle.
+    Returns the events [engine, seconds, puzzle, length] of every strict improvement over that engine's own best so far."""
+    half = max(1, CORES // 2); lock = threading.Lock(); t0 = time.time()
+    own = {e: {k: len(start_progs[k]) for k in puzzles} for e in EXE}; events = []
+    def emit(e, t, k, prog):
+        if not ok(PUZ[k], prog): return
+        with lock:
+            if len(prog) < own[e][k]:
+                own[e][k] = len(prog); events.append((e, t, k, len(prog)))
+            if len(prog) < len(FINAL[k]): FINAL[k] = prog
+    th = []
+    for e in EXE:
+        for j in range(half):
+            shard = puzzles[j::half]
+            if shard: th.append(threading.Thread(target=run_one, args=(e, shard, start_progs, per, seed * 100 + j, t0, emit)))
+    [x.start() for x in th]; [x.join() for x in th]
+    return pd.DataFrame(events, columns=["engine", "seconds", "puzzle", "length"]), time.time() - t0
+
+ENGINE_SECONDS = float(os.environ.get("ENGINE_SECONDS", 1500))   # the whole race, both rounds (the push caps a run at 30 min)
+PER = 15.0 if ENGINE_SECONDS >= 600 else 5.0
+print(f"{CORES} cores: {max(1, CORES // 2)} for each engine, {PER:.0f} s per puzzle, {ENGINE_SECONDS / 60:.0f} minutes in all")
+
+#### [markdown]
+## 2. Round 1: replaying three weeks of the frontier
+
+On 20 November the best public programs totalled about 136,000 instructions; today the public merge is about 124,800. For each puzzle that
+improved since, we know exactly how many instructions the whole competition, with many engines and many CPU-days, found below the 20 November
+program. Each engine gets those old programs and the same seconds per puzzle. The question: **how much of three weeks of progress does each engine
+recover, and how fast?**
+
+#### [code]
+OLD = read_sub(find("2026-11-20.csv"))
+gap = {k: len(OLD[k]) - len(FINAL[k]) for k in PUZ if k in OLD and ok(PUZ[k], OLD[k]) and len(OLD[k]) > len(FINAL[k])}
+pool = sorted(k for k in gap if 40 <= len(OLD[k]) <= 260)
+n1 = max(2, int(0.4 * ENGINE_SECONDS * max(1, CORES // 2) / PER))
+BENCH = random.Random(2026).sample(pool, min(n1, len(pool)))
+print(f"{len(gap)} puzzles improved since 20 Nov ({sum(gap.values()):,} instructions); {len(BENCH)} drawn for the race, "
+      f"{sum(gap[k] for k in BENCH):,} instructions to recover")
+if EXE:
+    EV1, T1 = race(BENCH, OLD, PER, seed=1)
+    print(f"round 1 took {T1:.0f} s")
+else:
+    EV1 = pd.DataFrame(columns=["engine", "seconds", "puzzle", "length"])
+
+#### [code]
+def recovered(ev, puzzles, start):
+    """cumulative instructions an engine took off the starting programs, as a step function of time"""
+    out = {}
+    for e in EXE:
+        best = {k: len(start[k]) for k in puzzles}; xs, ys = [0.0], [0]
+        for _, r in ev[ev.engine == e].sort_values("seconds").iterrows():
+            best[r.puzzle] = min(best[r.puzzle], r.length)
+            xs.append(r.seconds / 60); ys.append(sum(len(start[k]) - best[k] for k in puzzles))
+        out[e] = (xs, ys, best)
+    return out
+
+COL = {"triwalk": "#7c3aed", "lns": "#f59e0b"}
+R1C = recovered(EV1, BENCH, OLD)
+goal = sum(gap[k] for k in BENCH)
+fig, ax = plt.subplots(figsize=(11, 4.6), constrained_layout=True)
+for e, (xs, ys, _) in R1C.items():
+    end = T1 / 60 if EXE else 1
+    pct = [100 * y / max(1, goal) for y in ys]
+    ax.step(xs + [end], pct + [pct[-1]], where="post", lw=2.5, color=COL[e], label=f"{e}: {ys[-1]} instructions ({pct[-1]:.0f}%)")
+ax.set_xlabel("minutes"); ax.set_ylabel("% of the competition's progress recovered"); ax.grid(alpha=.3); ax.legend(loc="upper left")
+ax.set_title(f"Round 1: {len(BENCH)} programs from 20 November; the competition later took {goal:,} instructions off them")
+plt.show()
+summary = []
+for e, (xs, ys, best) in R1C.items():
+    summary.append(dict(engine=e, puzzles_improved=sum(best[k] < len(OLD[k]) for k in BENCH), instructions=ys[-1],
+                        share_of_progress=f"{ys[-1] / max(1, goal):.0%}", beat_todays_frontier=sum(best[k] < len(BASE[k]) for k in BENCH)))
+pd.DataFrame(summary)
+
+#### [markdown]
+Where the engines disagree is the interesting part: puzzles where one recovered much more than the other show which kind of move a program needed.
+
+#### [code]
+rows = []
+for k in BENCH:
+    r = dict(puzzle=k, nov20=len(OLD[k]), today=len(BASE[k]))
+    for e, (_, _, best) in R1C.items(): r[e] = best[k]
+    rows.append(r)
+cmp = pd.DataFrame(rows)
+if len(EXE) == 2:
+    cmp["difference"] = cmp["triwalk"] - cmp["lns"]
+    cmp = cmp.reindex(cmp["difference"].abs().sort_values(ascending=False).index)
+cmp.head(15)
+
+#### [markdown]
+## 3. Round 2: live, on the freshest frontier programs
+
+Now the real thing. A program that just got shorter is a new set of values, and its neighbourhood has not been walked yet; a program frozen for days
+has had its cheap moves tried by many engines. So round 2 takes the programs that changed most recently on the public frontier (as seen by our merge
+loop when this version was built), then random programs of 60 to 250 instructions. Same split of cores, same seconds per puzzle. A shorter program
+from either engine goes straight into the submission.
+
+#### [code]
+FRESH = [["scored_0754", 0.2], ["scored_0410", 1.0], ["scored_0633", 1.5], ["scored_0915", 4.6], ["scored_0295", 5.5], ["scored_0932", 6.3], ["scored_0848", 6.5], ["scored_0781", 6.7], ["scored_0129", 11.1], ["scored_0899", 11.5], ["scored_0747", 11.7], ["scored_0788", 11.8], ["scored_0223", 12.0], ["scored_0403", 12.0], ["scored_0739", 15.6], ["scored_0367", 16.7], ["scored_0244", 17.4], ["scored_0902", 17.4], ["scored_0572", 17.4], ["scored_0454", 17.4], ["scored_0992", 17.6], ["scored_0571", 19.7], ["scored_0369", 20.2], ["scored_0312", 20.2], ["scored_0581", 20.2], ["scored_0762", 20.6], ["scored_0269", 20.6], ["scored_0254", 21.6], ["scored_0944", 21.9], ["scored_0698", 21.9], ["scored_0480", 22.0], ["scored_0551", 24.3], ["scored_0476", 24.7], ["scored_0729", 24.7], ["scored_0405", 24.7], ["scored_0331", 24.7], ["scored_0165", 24.7], ["scored_0786", 24.7], ["scored_0094", 24.7], ["scored_0808", 24.7], ["scored_0744", 24.7], ["scored_0146", 24.7], ["scored_0384", 25.6], ["scored_0020", 26.9], ["scored_0010", 28.2], ["scored_0352", 28.2], ["scored_0552", 28.2], ["scored_0140", 28.2], ["scored_0969", 28.2], ["scored_0832", 28.2], ["scored_0797", 28.2], ["scored_0712", 28.2], ["scored_0917", 28.2], ["scored_0482", 28.2], ["scored_0979", 28.2], ["scored_0719", 28.2], ["scored_0661", 28.2], ["scored_0264", 28.2], ["scored_0793", 28.2], ["scored_0030", 28.2], ["scored_0167", 28.2], ["scored_0918", 28.2], ["scored_0446", 28.2], ["scored_0497", 28.2], ["scored_0450", 28.2], ["scored_0725", 28.2], ["scored_0592", 28.2], ["scored_0291", 28.2], ["scored_0859", 28.2], ["scored_0415", 28.2], ["scored_0508", 28.2], ["scored_0491", 28.2], ["scored_0438", 28.2], ["scored_0037", 28.2], ["scored_0179", 28.2], ["scored_0504", 28.2], ["scored_0120", 28.2], ["scored_0605", 28.2], ["scored_0057", 28.2], ["scored_0466", 28.2], ["scored_0054", 28.2], ["scored_0209", 28.2], ["scored_0796", 28.2], ["scored_0817", 28.2], ["scored_0242", 28.2], ["scored_0374", 28.2], ["scored_0573", 28.2], ["scored_0349", 28.2], ["scored_0255", 28.2], ["scored_0397", 28.2], ["scored_0440", 28.2], ["scored_0067", 28.2], ["scored_0391", 28.2], ["scored_0447", 28.2], ["scored_0906", 28.2], ["scored_0998", 28.2], ["scored_0790", 28.2], ["scored_0043", 28.2], ["scored_0319", 28.2], ["scored_0771", 28.2], ["scored_0315", 28.2], ["scored_0610", 28.2], ["scored_0974", 28.2], ["scored_0033", 28.2], ["scored_0544", 28.2], ["scored_0442", 28.2], ["scored_0448", 28.2], ["scored_0912", 28.2], ["scored_0306", 28.2], ["scored_0408", 28.2], ["scored_0764", 28.2], ["scored_0090", 28.2], ["scored_0375", 28.2], ["scored_0381", 28.2], ["scored_0867", 28.2], ["scored_0946", 28.2], ["scored_0916", 28.2], ["scored_0060", 28.2], ["scored_0690", 28.2], ["scored_0934", 28.2], ["scored_0612", 28.2], ["scored_0117", 28.2], ["scored_0959", 28.2], ["scored_0680", 28.2], ["scored_0700", 28.2], ["scored_0795", 28.2], ["scored_0565", 28.2], ["scored_0593", 28.2], ["scored_0905", 28.2], ["scored_0478", 28.2], ["scored_0742", 28.2], ["scored_0370", 28.2], ["scored_0802", 28.2], ["scored_0865", 28.2], ["scored_0218", 28.2], ["scored_0407", 28.2], ["scored_0706", 28.2], ["scored_0844", 28.2], ["scored_0194", 28.2], ["scored_0441", 28.2], ["scored_0766", 28.2], ["scored_0074", 28.2], ["scored_0204", 28.2], ["scored_0445", 28.2], ["scored_0493", 28.2], ["scored_0845", 28.2], ["scored_0268", 28.2], ["scored_0001", 28.2], ["scored_0530", 28.2], ["scored_0112", 28.2], ["scored_0110", 28.2], ["scored_0285", 28.2], ["scored_0636", 28.2], ["scored_0249", 28.2], ["scored_0123", 28.2], ["scored_0155", 28.2], ["scored_0776", 28.2], ["scored_0813", 28.2], ["scored_0004", 28.2], ["scored_0580", 28.2], ["scored_0763", 28.2], ["scored_0827", 28.2], ["scored_0939", 28.2], ["scored_0815", 28.2], ["scored_0518", 28.2], ["scored_0546", 28.2], ["scored_0386", 28.5], ["scored_0513", 29.1], ["scored_0953", 29.5], ["scored_0426", 29.5], ["scored_0287", 30.6], ["scored_0160", 30.8], ["scored_0588", 31.4], ["scored_0663", 32.8], ["scored_0076", 34.6], ["scored_0972", 35.6], ["scored_0080", 36.1], ["scored_0968", 37.1], ["scored_0172", 39.7], ["scored_0261", 40.1], ["scored_0621", 40.8], ["scored_0034", 42.3], ["scored_0540", 43.3], ["scored_0344", 45.1], ["scored_0475", 47.2]]
+order = [k for k, h in FRESH if 40 <= len(FINAL[k]) <= 260]
+rest = [k for k in PUZ if k not in order and 60 <= len(FINAL[k]) <= 250]
+random.Random(int(time.time())).shuffle(rest)
+n2 = max(2, int(0.6 * ENGINE_SECONDS * max(1, CORES // 2) / PER))
+LIVE = (order + rest)[:n2]
+before = {k: len(FINAL[k]) for k in LIVE}
+print(f"{len(order)} programs changed in the last 48 hours; {len(LIVE)} programs in round 2")
+if EXE:
+    EV2, T2 = race(LIVE, dict(FINAL), PER, seed=2)
+    print(f"round 2 took {T2:.0f} s")
+else:
+    EV2 = pd.DataFrame(columns=["engine", "seconds", "puzzle", "length"])
+found = [dict(puzzle=k, frontier=before[k], now=len(FINAL[k]), by=", ".join(sorted(set(EV2[EV2.puzzle == k].engine))))
+         for k in LIVE if len(FINAL[k]) < before[k]]
+print("shorter than the frontier:", len(found), "programs,", sum(f["frontier"] - f["now"] for f in found), "instructions")
+pd.DataFrame(found)
+
+#### [markdown]
+## 4. Our own programs
+
+Puzzles where our program is strictly shorter than every public program we could replay, before this run.
+
+#### [code]
+mine = [dict(puzzle=k, public=len(BASE[k]), ours=len(OURS[k]), saved=len(BASE[k]) - len(OURS[k])) for k in OURS if len(OURS[k]) < len(BASE[k])]
+print("none in this version" if not mine else f"{len(mine)} puzzles, {sum(m['saved'] for m in mine)} instructions saved")
+pd.DataFrame(mine)
+
+#### [markdown]
+## 5. Submission
+
+#### [code]
+total = sum(replay(PUZ[k], FINAL[k]) for k in PUZ)
+with open(f"{OUTDIR}/submission.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f); w.writerow(["id", "program"])
+    for k in sorted(PUZ): w.writerow([k, json.dumps(FINAL[k], separators=(",", ":"))])
+for f in os.listdir(OUTDIR):
+    if f.startswith(("run_", "triwalk", "lns")): (shutil.rmtree if Path(OUTDIR, f).is_dir() else os.remove)(str(Path(OUTDIR, f)))
+print(f"submission.csv: {total:,} instructions ({sum(map(len, BASE.values())) - total} below the public merge)")
+
+#### [markdown]
+<div style="background:#1e1b4b;color:#ffffff;border:4px solid #a78bfa;border-radius:14px;padding:18px 22px;margin:18px 0">
+  <div style="color:#c4b5fd;font-size:20px;font-weight:800;letter-spacing:.04em">BEFORE YOU CONTINUE</div>
+  <p style="margin:8px 0 0 0"><b>If the race helped you choose where to spend your CPU, please upvote. Fork it and drop your own engine into the
+  driver: anything that reads a program and prints a shorter one can join the race. Tell me in the comments which engine you would add.</b></p>
+</div>
+
+#### [markdown]
+## Credits
+
+Engines, both compiled unchanged from their published sources under Apache 2.0: **triwalk** by goodpjw2008 (dataset *santa-2026-dag-lns-programs*),
+**value-set LNS** `lns.cpp` v3 by Victor Barbarich (notebook *100k is probably out of reach*). The public merge replays the output files of the top
+public notebooks: goodpjw2008, Sefa Çiçek, Bo Rui Kang, Ertuğrul Özer, Evgeny Dvorkin, Alex Chilton, Victor Barbarich and everyone they credit
+(Tony Li and konbu17, Nagi and xinzex, Ross Wade, Atakan Aldemir, wilan, Georgy Mamarin). The 20 November snapshot comes from goodpjw2008's public
+dataset. Please upvote their work too.

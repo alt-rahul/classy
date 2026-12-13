@@ -1,0 +1,243 @@
+#### [markdown]
+# Santa 2026 Cloud Pure-Math Frontier: `hcub_synth` + `alg_refactor` (k-Sink/Div-Lift/Pollard-Rho) + `triwalk_unshackled`
+
+**Author:** Sid (`sid0sid`) — Public Kaggle Cloud 4-Core C++20 Swarm (zero local compute)
+
+1. **From-Scratch Diverse DAG Discovery (`hcub_synth.cpp`):** Builds completely fresh DAGs using CF Hidden Base Extraction, Multiplicative Ratio Extraction, Hcub Cumulative-Benefit Prefix Building, and `math_lattice_seeds.txt`.
+2. **Pure-Math Middle-Layer Refactoring (`alg_refactor.cpp`):** Runs `k=2..4`-sink cluster destruction, modular division lifting `(A +- B)/d`, 64-bit Brent Pollard-Rho factoring, and 1-remat `49->48` rescue on BOTH fresh `hcub_synth` candidates and incumbent `best_programs.csv`.
+3. **Unshackled TriWalk & Exact Verification (`triwalk_unshackled.cpp` + `referee.py`).**
+
+
+#### [code]
+import csv, json, os, shutil, subprocess, sys, time
+from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
+
+csv.field_size_limit(1 << 28)
+T0 = time.monotonic()
+INPUT_ROOT = Path("/kaggle/input")
+WORK = Path("/kaggle/working/alg_work")
+WORK.mkdir(parents=True, exist_ok=True)
+
+def find_file(name_hint: str) -> Path:
+    for root, _, files in os.walk(INPUT_ROOT, followlinks=True):
+        for fn in files:
+            if fn == name_hint:
+                return Path(root) / fn
+    raise FileNotFoundError(f"{name_hint} not found under {INPUT_ROOT}")
+
+PUZ_CSV = find_file("puzzles.csv")
+BEST_CSV = find_file("best_programs.csv")
+WHERE_CSV = find_file("where_to_search.csv")
+PAIR_CSV = find_file("pair_priorities.csv")
+SEEDS_TXT = find_file("math_lattice_seeds.txt")
+
+for src in ("referee.py", "hcub_synth.cpp", "alg_refactor.cpp", "triwalk_unshackled.cpp", "reg_pack_sa.cpp"):
+    shutil.copy2(find_file(src), WORK / src)
+shutil.copy2(SEEDS_TXT, WORK / "math_lattice_seeds.txt")
+
+sys.path.insert(0, str(WORK))
+import referee
+
+puzzles = referee.load_puzzles(PUZ_CSV)
+puzzle_order = list(puzzles.keys())
+best_progs = {
+    r["id"]: json.loads(r["program"])
+    for r in csv.DictReader(open(BEST_CSV, encoding="utf-8-sig", newline=""))
+    if r["id"] in puzzles
+}
+assert len(best_progs) == 1000
+start_score = sum(len(v) for v in best_progs.values())
+print(f"[init] Loaded {len(best_progs)} verified programs | Start={start_score:,d} ops | CPUs={os.cpu_count()}")
+assert start_score < 126000
+
+
+#### [code]
+bins = {}
+for src, name in [
+    ("hcub_synth.cpp", "hcub_bin"),
+    ("alg_refactor.cpp", "alg_bin"),
+    ("triwalk_unshackled.cpp", "tri_bin"),
+]:
+    out_bin = WORK / name
+    res = subprocess.run(["g++", "-O3", "-std=c++20", "-pipe", str(WORK / src), "-o", str(out_bin)], capture_output=True, text=True)
+    if res.returncode == 0:
+        bins[name] = str(out_bin)
+        print(f"[g++] compiled {src} -> {name}")
+    else:
+        print(f"[g++] WARN {src}: {res.stderr[:400]}")
+
+
+#### [code]
+def format_pfmt_block(pid: str, prog: list) -> str:
+    pz = puzzles[pid]
+    lines = [
+        " ".join(
+            ["P", pid, str(len(pz.starts))]
+            + [str(x) for x in pz.starts]
+            + [str(len(pz.targets))]
+            + [str(x) for x in pz.targets]
+            + [str(pz.value_limit), str(pz.registers), str(len(prog))]
+        )
+    ]
+    for op, ra, rb, rd in prog:
+        lines.append(f"{op} {ra} {rb} {rd}")
+    return "\n".join(lines) + "\n"
+
+
+def parse_r_output(stdout_txt: str, pid: str) -> list | None:
+    lines = [ln.strip() for ln in stdout_txt.splitlines() if ln.strip()]
+    best_cand = None
+    i = 0
+    while i < len(lines):
+        tk = lines[i].split()
+        if tk and tk[0] in ("R", "V") and len(tk) >= 4 and tk[1] == pid:
+            nops = int(tk[3])
+            prog = []
+            for ln in lines[i + 1 : i + 1 + nops]:
+                pt = ln.split()
+                prog.append([pt[0], int(pt[1]), int(pt[2]), int(pt[3])])
+            try:
+                referee.replay_program(puzzles[pid], prog)
+                if best_cand is None or len(prog) < len(best_cand):
+                    best_cand = prog
+            except Exception:
+                pass
+            i += 1 + nops
+        else:
+            i += 1
+    return best_cand
+
+
+def parse_pfmt_blocks(txt: str) -> list[tuple[str, list]]:
+    out = []
+    lns = txt.splitlines()
+    i = 0
+    while i < len(lns):
+        tk = lns[i].split()
+        if not tk or tk[0] != "P":
+            i += 1
+            continue
+        pid = tk[1]
+        ns = int(tk[2])
+        nt = int(tk[3 + ns])
+        nops = int(tk[3 + ns + 1 + nt + 2])
+        prog = [[l.split()[0], int(l.split()[1]), int(l.split()[2]), int(l.split()[3])] for l in lns[i + 1 : i + 1 + nops]]
+        out.append((pid, prog))
+        i += 1 + nops
+    return out
+
+
+where_rows = list(csv.DictReader(open(WHERE_CSV, encoding="utf-8-sig")))
+pair_rows = list(csv.DictReader(open(PAIR_CSV, encoding="utf-8-sig")))
+pair_boost = defaultdict(int)
+for r in pair_rows:
+    if r.get("needs_new_value") in ("True", "true", "1") or int(r.get("replaceable") or 0) >= 3:
+        pair_boost[r["id"]] += int(r.get("replaceable") or 0) + 2
+
+ranked = []
+for r in where_rows:
+    pid = r["id"]
+    if pid not in best_progs:
+        continue
+    hshare = float(r.get("helper_share") or 0.0)
+    hrs = float(r.get("hours_since_last_win") or 0.0)
+    score = hshare * 100.0 + min(hrs, 96.0) * 0.5 + pair_boost[pid] * 3.0 + len(best_progs[pid]) * 0.05
+    ranked.append((score, pid))
+ranked.sort(reverse=True)
+top_pids = [pid for _, pid in ranked[:120]]
+print(f"[plan] Ranked {len(ranked)} puzzles | Top batch={len(top_pids)}")
+
+
+#### [code]
+def run_fresh_and_alg_worker(args):
+    pid, cur_prog, secs_alg, seed = args
+    pz = puzzles[pid]
+    best_found = None
+
+    # 1) Try from-scratch hcub_synth -> alg_refactor on diverse fresh lineages
+    if "hcub_bin" in bins and "alg_bin" in bins:
+        hcub_in = (
+            f"{pid} {pz.value_limit} {len(pz.starts)} {len(pz.targets)} "
+            + " ".join(str(x) for x in pz.starts) + " "
+            + " ".join(str(x) for x in pz.targets) + "\n"
+        )
+        try:
+            r1 = subprocess.run(
+                [bins["hcub_bin"], "--trials", "100", "--emit", "3", "--seed", str(seed), "--seeds", str(WORK / "math_lattice_seeds.txt")],
+                input=hcub_in, capture_output=True, text=True, timeout=45,
+            )
+            if r1.returncode == 0 and r1.stdout.strip():
+                fresh_blocks = parse_pfmt_blocks(r1.stdout)
+                for _, fp in fresh_blocks:
+                    referee.replay_program(pz, fp)
+                    if best_found is None or len(fp) < len(best_found):
+                        if len(fp) < len(cur_prog):
+                            best_found = fp
+                # Refine shortest fresh lineage + incumbent via alg_refactor
+                cands = [cur_prog] + [fp for _, fp in fresh_blocks[:2]]
+                pfmt_in = "".join(format_pfmt_block(pid, c) for c in cands)
+                r2 = subprocess.run(
+                    [bins["alg_bin"], "--time", str(secs_alg), "--cycles", "2", "--seed", str(seed + 17), "--seeds", str(WORK / "math_lattice_seeds.txt")],
+                    input=pfmt_in, capture_output=True, text=True, timeout=int(secs_alg * len(cands) + 45),
+                )
+                cand = parse_r_output(r2.stdout, pid)
+                if cand is not None and len(cand) < len(best_found or cur_prog):
+                    best_found = cand
+        except Exception:
+            pass
+
+    # 2) Also attack current best with triwalk_unshackled
+    if "tri_bin" in bins:
+        base = best_found or cur_prog
+        try:
+            r3 = subprocess.run(
+                [bins["tri_bin"], "--time", "22", "--cycles", "2", "--cap", "3", "--seed", str(seed + 99)],
+                input=format_pfmt_block(pid, base), capture_output=True, text=True, timeout=70,
+            )
+            cand3 = parse_r_output(r3.stdout, pid)
+            if cand3 is not None and len(cand3) < len(base):
+                best_found = cand3
+        except Exception:
+            pass
+
+    if best_found is not None and len(best_found) < len(cur_prog):
+        return pid, best_found
+    return pid, None
+
+
+#### [code]
+workers = min(4, os.cpu_count() or 4)
+wins = []
+print(f"[run] Starting hcub_synth + alg_refactor + triwalk_unshackled across {len(top_pids)} targets ({workers} workers)...")
+tasks = [(pid, best_progs[pid], 24.0, 20261213 + i * 29) for i, pid in enumerate(top_pids)]
+with ProcessPoolExecutor(max_workers=workers) as ex:
+    futs = [ex.submit(run_fresh_and_alg_worker, t) for t in tasks]
+    for fut in as_completed(futs):
+        pid, cand = fut.result()
+        if cand is not None and len(cand) < len(best_progs[pid]):
+            old_len = len(best_progs[pid])
+            best_progs[pid] = cand
+            wins.append((pid, old_len, len(cand), old_len - len(cand)))
+            print(f"  [WIN alg+hcub] {pid}: {old_len} -> {len(cand)} (-{old_len - len(cand)})")
+        if time.monotonic() - T0 > 2400:
+            break
+
+for pid in puzzle_order:
+    referee.replay_program(puzzles[pid], best_progs[pid])
+
+final_score = sum(len(v) for v in best_progs.values())
+out_sub = Path("/kaggle/working/submission.csv")
+with open(out_sub, "w", encoding="utf-8", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(["id", "program"])
+    for pid in puzzle_order:
+        w.writerow([pid, json.dumps(best_progs[pid], separators=(",", ":"))])
+
+print("=" * 72)
+print(f"Start score : {start_score:,d}")
+print(f"Final score : {final_score:,d}  (saved -{start_score - final_score} ops across {len(wins)} puzzles)")
+print(f"Elapsed     : {(time.monotonic() - T0)/60.0:.2f} min")
+print("=" * 72)
+

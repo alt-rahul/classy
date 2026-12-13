@@ -1,0 +1,450 @@
+#### [markdown]
+# Santa 2026 Cloud C++20 Multi-Engine: Cluster-Destroy LNS (`cons.cpp`) + `lns_v3` + `hyperwalk` + Live-Range Pack
+
+**Author:** Sid (`sid0sid`) — Public Kaggle Cloud CPU Swarm (zero local compute)
+
+Mounts `sid0sid/santa-2026-elf-frontier-solver` + `santa-2026` and attacks the highest-leverage targets from `where_to_search.csv` and `pair_priorities.csv` across 4 parallel workers:
+1. **Wave A:** Dominated-cone destroy/rebuild Plateau LNS (`cons.cpp` mode `L`)
+2. **Wave B:** Multi-lineage Crossover + HyperWalk (`hyperwalk.cpp --variants variants_pool_v9.pfmt`) + Cut-Regrow (`lns_v3.cpp`)
+3. **Wave C:** Live-range compaction & `R<=48` Register Packing SA (`reg_pack_sa.cpp`) + exact `referee.py` verification
+
+
+#### [code]
+import csv, json, os, shutil, subprocess, time
+from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
+
+csv.field_size_limit(1 << 28)
+T0 = time.monotonic()
+INPUT_ROOT = Path("/kaggle/input")
+WORK = Path("/kaggle/working/c_work")
+WORK.mkdir(parents=True, exist_ok=True)
+
+def find_file(name_hint: str) -> Path:
+    for root, _, files in os.walk(INPUT_ROOT, followlinks=True):
+        for fn in files:
+            if fn == name_hint:
+                return Path(root) / fn
+    tree = [str(p) for p in Path(INPUT_ROOT).rglob("*")][:40]
+    raise FileNotFoundError(f"{name_hint} not found under {INPUT_ROOT}; tree={tree}")
+
+PUZ_CSV = find_file("puzzles.csv")
+BEST_CSV = find_file("best_programs.csv")
+WHERE_CSV = find_file("where_to_search.csv")
+PAIR_CSV = find_file("pair_priorities.csv")
+VAR_PFMT = find_file("variants_pool_v9.pfmt")
+
+# Copy referee & C++ sources into WORK
+for src_name in ("referee.py", "cons.cpp", "lns_v3.cpp", "hyperwalk.cpp", "reg_pack_sa.cpp", "pebble48_flex.cpp"):
+    shutil.copy2(find_file(src_name), WORK / src_name)
+
+import sys
+sys.path.insert(0, str(WORK))
+import referee
+
+puzzles = referee.load_puzzles(PUZ_CSV)
+puzzle_order = list(puzzles.keys())
+
+best_progs = {}
+with open(BEST_CSV, encoding="utf-8-sig", newline="") as f:
+    for r in csv.DictReader(f):
+        pid = r["id"]
+        if pid in puzzles:
+            prog = json.loads(r["program"])
+            best_progs[pid] = prog
+assert len(best_progs) == 1000
+start_score = sum(len(v) for v in best_progs.values())
+print(f"[init] Loaded {len(best_progs)} verified programs | Start total={start_score:,d} ops | CPUs={os.cpu_count()}")
+assert start_score < 126000, f"Safety fuse triggered: start_score={start_score}"
+
+
+#### [code]
+# Compile C++20 engines with -O3
+bins = {}
+for src, name in [
+    ("cons.cpp", "cons_bin"),
+    ("lns_v3.cpp", "lns_bin"),
+    ("hyperwalk.cpp", "hyperwalk_bin"),
+    ("reg_pack_sa.cpp", "reg_pack_bin"),
+]:
+    out_bin = WORK / name
+    cmd = ["g++", "-O3", "-std=c++20", "-pipe", str(WORK / src), "-o", str(out_bin)]
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if res.returncode == 0:
+        bins[name] = str(out_bin)
+        print(f"[g++] compiled {src} -> {name}")
+    else:
+        print(f"[g++] WARN {src}: {res.stderr[:400]}")
+
+
+#### [code]
+# Schedule SSA step list under R<=48 + edge-sliding live-range compactor
+def schedule_ssa_under_48(pid: str, ssa_steps: list[tuple[str, int, int, int]]) -> list | None:
+    pz = puzzles[pid]
+    starts = pz.starts
+    targets = frozenset(pz.targets)
+    nreg = pz.registers
+    lim = pz.value_limit
+    roots = set(starts)
+
+    graph = {}
+    for op, a, b, val in ssa_steps:
+        if val not in roots and val not in graph:
+            graph[val] = (op, a, b)
+
+    needed = set(targets)
+    for v in reversed(list(graph)):
+        if v in needed:
+            _, a, b = graph[v]
+            needed.add(a)
+            needed.add(b)
+        else:
+            del graph[v]
+
+    order = list(graph)
+    if not order:
+        return [] if targets.issubset(roots) else None
+
+    args = {v: tuple(dict.fromkeys(graph[v][1:])) for v in order}
+    users = defaultdict(set)
+    for v in order:
+        for x in args[v]:
+            users[x].add(v)
+    pos = {v: i for i, v in enumerate(order)}
+    last = {x: max(pos[v] for v in readers) for x, readers in users.items()}
+    live = len(set(starts) & last.keys())
+    before, usage = [], []
+    for i, v in enumerate(order):
+        before.append(live)
+        live -= sum(last[x] == i for x in args[v])
+        usage.append(live + 1)
+        live += int(bool(users[v]))
+
+    for seq in (order.copy(), order[::-1]):
+        for v in seq:
+            i = pos[v]
+            low = 1 + max((pos.get(x, -1) for x in args[v]), default=-1)
+            high = min((pos[y] for y in users[v]), default=len(order)) - 1
+            for dest in (low, high):
+                i = pos[v]
+                if i == dest or not (0 <= dest < len(order)):
+                    continue
+                lo, hi = sorted((i, dest))
+                block = order[lo : hi + 1]
+                block = block[1:] + [v] if i < dest else [v] + block[:-1]
+                end = {}
+                for k, y in enumerate(block, lo):
+                    for x in args[y]:
+                        if last[x] <= hi:
+                            end[x] = k
+                active = before[lo]
+                l_before, l_usage = [], []
+                for k, y in enumerate(block, lo):
+                    l_before.append(active)
+                    active -= sum(end.get(x) == k for x in args[y])
+                    l_usage.append(active + 1)
+                    active += int(bool(users[y]))
+                old = usage[lo : hi + 1]
+                pk, ar = max(l_usage), sum(l_usage)
+                if pk <= max(old) and ar <= sum(old) and (pk < max(old) or ar < sum(old)):
+                    order[lo : hi + 1] = block
+                    before[lo : hi + 1] = l_before
+                    usage[lo : hi + 1] = l_usage
+                    last.update(end)
+                    pos.update((y, k) for k, y in enumerate(block, lo))
+
+    last_s = {}
+    for i, v in enumerate(order):
+        _, a, b = graph[v]
+        last_s[a] = last_s[b] = i
+    live_m = {v: i for i, v in enumerate(starts) if v in last_s}
+    slots = sorted(set(range(nreg)) - set(live_m.values()), reverse=True)
+    packed = []
+    for i, v in enumerate(order):
+        op, a, b = graph[v]
+        if a not in live_m or b not in live_m:
+            return None
+        ia, ib = live_m[a], live_m[b]
+        if last_s[a] == i:
+            slots.append(live_m.pop(a))
+        if b != a and last_s[b] == i:
+            slots.append(live_m.pop(b))
+        if not slots:
+            return None
+        dst = slots.pop()
+        if v < 1 or v > lim:
+            return None
+        packed.append([op, ia, ib, dst])
+        if v in last_s:
+            live_m[v] = dst
+        else:
+            slots.append(dst)
+    try:
+        referee.replay_program(pz, packed)
+        return packed
+    except Exception:
+        return None
+
+
+def prog_to_ssa(pid: str, prog: list) -> list[tuple[str, int, int, int]]:
+    pz = puzzles[pid]
+    regs = list(pz.starts) + [None] * (pz.registers - len(pz.starts))
+    ssa = []
+    for op, ra, rb, rd in prog:
+        a, b = regs[ra], regs[rb]
+        v = a + b if op == "+" else a - b if op == "-" else a * b if op == "*" else a // b
+        regs[rd] = v
+        ssa.append((op, a, b, v))
+    return ssa
+
+
+def format_pfmt_block(pid: str, prog: list) -> str:
+    pz = puzzles[pid]
+    lines = [
+        " ".join(
+            ["P", pid, str(len(pz.starts))]
+            + [str(x) for x in pz.starts]
+            + [str(len(pz.targets))]
+            + [str(x) for x in pz.targets]
+            + [str(pz.value_limit), str(pz.registers), str(len(prog))]
+        )
+    ]
+    for op, ra, rb, rd in prog:
+        lines.append(f"{op} {ra} {rb} {rd}")
+    return "\n".join(lines) + "\n"
+
+
+def parse_pfmt_output(txt: str) -> dict[str, list]:
+    res = {}
+    lns = txt.splitlines()
+    i = 0
+    while i < len(lns):
+        tk = lns[i].split()
+        if not tk or tk[0] != "P":
+            i += 1
+            continue
+        pid = tk[1]
+        ns = int(tk[2])
+        nt = int(tk[3 + ns])
+        nops = int(tk[3 + ns + 1 + nt + 2])
+        prog = [[l.split()[0], int(l.split()[1]), int(l.split()[2]), int(l.split()[3])] for l in lns[i + 1 : i + 1 + nops]]
+        res[pid] = prog
+        i += 1 + nops
+    return res
+
+
+#### [code]
+# Rank top target puzzles using where_to_search.csv & pair_priorities.csv
+where_rows = list(csv.DictReader(open(WHERE_CSV, encoding="utf-8-sig")))
+pair_rows = list(csv.DictReader(open(PAIR_CSV, encoding="utf-8-sig")))
+pair_boost = defaultdict(int)
+for r in pair_rows:
+    if r.get("needs_new_value") in ("True", "true", "1") or int(r.get("replaceable") or 0) >= 3:
+        pair_boost[r["id"]] += int(r.get("replaceable") or 0) + 2
+
+scored_targets = []
+for r in where_rows:
+    pid = r["id"]
+    if pid not in best_progs:
+        continue
+    hshare = float(r.get("helper_share") or 0.0)
+    hrs = float(r.get("hours_since_last_win") or 0.0)
+    cur_len = len(best_progs[pid])
+    score = hshare * 100.0 + min(hrs, 96.0) * 0.5 + pair_boost[pid] * 3.0 + cur_len * 0.05
+    scored_targets.append((score, pid))
+scored_targets.sort(reverse=True)
+top_cons_pids = [pid for _, pid in scored_targets[:140]]
+top_hw_pids = [pid for _, pid in scored_targets[:96]]
+print(f"[plan] Ranked {len(scored_targets)} non-trivial puzzles | Top cons batch={len(top_cons_pids)}, Top hyperwalk batch={len(top_hw_pids)}")
+
+
+#### [code]
+# Worker functions for Wave A (cons.cpp LNS) & Wave B (hyperwalk.cpp + lns_v3.cpp)
+def run_cons_worker(args):
+    pid, prog, seed, iters = args
+    if "cons_bin" not in bins:
+        return pid, None
+    pz = puzzles[pid]
+    ssa = prog_to_ssa(pid, prog)
+    header = f"L {pz.value_limit} {len(pz.starts)} {len(pz.targets)} {len(ssa)} {iters} {seed} 2 1.3 0.02 0.35\n"
+    payload = (
+        header
+        + " ".join(str(x) for x in pz.starts) + "\n"
+        + " ".join(str(x) for x in pz.targets) + "\n"
+        + "".join(f"{op} {a} {b} {v}\n" for op, a, b, v in ssa)
+    )
+    try:
+        res = subprocess.run([bins["cons_bin"]], input=payload, capture_output=True, text=True, timeout=45)
+        if res.returncode != 0 or not res.stdout.strip():
+            return pid, None
+        lines = [ln.strip() for ln in res.stdout.strip().splitlines() if ln.strip()]
+        n = int(lines[0])
+        if n >= len(prog):
+            return pid, None
+        new_ssa = []
+        for ln in lines[1 : 1 + n]:
+            op, a, b, v = ln.split()
+            new_ssa.append((op, int(a), int(b), int(v)))
+        cand = schedule_ssa_under_48(pid, new_ssa)
+        if cand is not None and len(cand) < len(prog):
+            return pid, cand
+    except Exception:
+        pass
+    return pid, None
+
+
+def run_hyperwalk_worker(args):
+    pid, prog, secs, seed = args
+    if "hyperwalk_bin" not in bins:
+        return pid, None
+    payload = format_pfmt_block(pid, prog)
+    cmd = [
+        bins["hyperwalk_bin"],
+        "--time", str(secs),
+        "--seed", str(seed),
+        "--cycles", "2",
+        "--rb", "0.55",
+        "--pair", "0.25",
+        "--variants", str(VAR_PFMT),
+    ]
+    try:
+        res = subprocess.run(cmd, input=payload, capture_output=True, text=True, timeout=int(secs + 40))
+        if res.returncode == 0 and res.stdout.strip():
+            out_map = parse_pfmt_output(res.stdout)
+            cand = out_map.get(pid)
+            if cand is not None:
+                referee.replay_program(puzzles[pid], cand)
+                if len(cand) < len(prog):
+                    return pid, cand
+    except Exception:
+        pass
+    return pid, None
+
+
+def run_lns_v3_worker(args):
+    pid, prog, secs, seed = args
+    if "lns_bin" not in bins:
+        return pid, None
+    pz = puzzles[pid]
+    ssa = prog_to_ssa(pid, prog)
+    vals = [v for _, _, _, v in ssa]
+    payload = (
+        f"{pid}\n"
+        f"{len(pz.starts)} " + " ".join(str(x) for x in pz.starts) + "\n"
+        f"{len(pz.targets)} " + " ".join(str(x) for x in pz.targets) + "\n"
+        f"{pz.value_limit}\n"
+        f"{len(vals)} " + " ".join(str(x) for x in vals) + "\n"
+    )
+    try:
+        res = subprocess.run([bins["lns_bin"], str(secs), str(seed)], input=payload, capture_output=True, text=True, timeout=int(secs + 25))
+        if res.returncode == 0 and res.stdout.strip():
+            tk = res.stdout.strip().split()
+            if len(tk) >= 2 and tk[0] == pid:
+                n_ops = int(tk[1])
+                if n_ops < len(prog):
+                    all_v = list(pz.starts) + [int(tk[2 + 4 * k]) for k in range(n_ops)]
+                    new_ssa = []
+                    for k in range(n_ops):
+                        v = int(tk[2 + 4 * k])
+                        op = tk[2 + 4 * k + 1]
+                        ia = int(tk[2 + 4 * k + 2])
+                        ib = int(tk[2 + 4 * k + 3])
+                        new_ssa.append((op, all_v[ia], all_v[ib], v))
+                    cand = schedule_ssa_under_48(pid, new_ssa)
+                    if cand is not None and len(cand) < len(prog):
+                        return pid, cand
+    except Exception:
+        pass
+    return pid, None
+
+
+#### [code]
+# Execute Wave A (cons.cpp) + Wave B (hyperwalk.cpp) + Wave C (lns_v3.cpp) across 4 cloud workers
+wins = []
+workers = min(4, os.cpu_count() or 4)
+
+# Wave A: cons.cpp Cluster-Destroy LNS (~12 min budget)
+print(f"[Wave A] Launching cons.cpp LNS across {len(top_cons_pids)} puzzles ({workers} workers)...")
+t_wave_a = time.monotonic()
+tasks_a = [(pid, best_progs[pid], 20261213 + i * 17, 1600) for i, pid in enumerate(top_cons_pids)]
+with ProcessPoolExecutor(max_workers=workers) as ex:
+    futs = [ex.submit(run_cons_worker, t) for t in tasks_a]
+    for fut in as_completed(futs):
+        pid, cand = fut.result()
+        if cand is not None and len(cand) < len(best_progs[pid]):
+            old_len = len(best_progs[pid])
+            best_progs[pid] = cand
+            wins.append(("cons_L", pid, old_len, len(cand), old_len - len(cand)))
+            print(f"  [WIN cons_L] {pid}: {old_len} -> {len(cand)} (-{old_len - len(cand)})")
+        if time.monotonic() - t_wave_a > 780:
+            break
+
+# Wave B: hyperwalk.cpp with 6,425 variants_pool_v9.pfmt (~16 min budget)
+print(f"[Wave B] Launching hyperwalk.cpp across top puzzles ({workers} workers)...")
+t_wave_b = time.monotonic()
+tasks_b = [(pid, best_progs[pid], 35.0, 991213 + i * 31) for i, pid in enumerate(top_hw_pids)]
+with ProcessPoolExecutor(max_workers=workers) as ex:
+    futs = [ex.submit(run_hyperwalk_worker, t) for t in tasks_b]
+    for fut in as_completed(futs):
+        pid, cand = fut.result()
+        if cand is not None and len(cand) < len(best_progs[pid]):
+            old_len = len(best_progs[pid])
+            best_progs[pid] = cand
+            wins.append(("hyperwalk", pid, old_len, len(cand), old_len - len(cand)))
+            print(f"  [WIN hyperwalk] {pid}: {old_len} -> {len(cand)} (-{old_len - len(cand)})")
+        if time.monotonic() - t_wave_b > 960:
+            break
+
+# Wave C: lns_v3.cpp cut-regrow (~10 min budget)
+print(f"[Wave C] Launching lns_v3.cpp across top {len(top_hw_pids)} puzzles ({workers} workers)...")
+t_wave_c = time.monotonic()
+tasks_c = [(pid, best_progs[pid], 18.0, 771213 + i * 19) for i, pid in enumerate(top_hw_pids)]
+with ProcessPoolExecutor(max_workers=workers) as ex:
+    futs = [ex.submit(run_lns_v3_worker, t) for t in tasks_c]
+    for fut in as_completed(futs):
+        pid, cand = fut.result()
+        if cand is not None and len(cand) < len(best_progs[pid]):
+            old_len = len(best_progs[pid])
+            best_progs[pid] = cand
+            wins.append(("lns_v3", pid, old_len, len(cand), old_len - len(cand)))
+            print(f"  [WIN lns_v3] {pid}: {old_len} -> {len(cand)} (-{old_len - len(cand)})")
+        if time.monotonic() - t_wave_c > 600:
+            break
+
+
+#### [code]
+# Final live-range polish + full 1,000-puzzle exact referee verification & submission.csv output
+compacted_cnt = 0
+for pid in puzzle_order:
+    ssa = prog_to_ssa(pid, best_progs[pid])
+    compacted = schedule_ssa_under_48(pid, ssa)
+    if compacted is not None and len(compacted) <= len(best_progs[pid]):
+        if len(compacted) < len(best_progs[pid]):
+            compacted_cnt += 1
+        best_progs[pid] = compacted
+
+for pid in puzzle_order:
+    referee.replay_program(puzzles[pid], best_progs[pid])
+
+final_score = sum(len(v) for v in best_progs.values())
+out_sub = Path("/kaggle/working/submission.csv")
+with open(out_sub, "w", encoding="utf-8", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(["id", "program"])
+    for pid in puzzle_order:
+        w.writerow([pid, json.dumps(best_progs[pid], separators=(",", ":"))])
+
+with open("/kaggle/working/wins_summary.csv", "w", encoding="utf-8", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(["engine", "id", "old_len", "new_len", "saved"])
+    for row in wins:
+        w.writerow(row)
+
+print("=" * 72)
+print(f"Start score : {start_score:,d}")
+print(f"Final score : {final_score:,d}  (saved -{start_score - final_score} ops, wins={len(wins)}, compacted={compacted_cnt})")
+print(f"Elapsed     : {(time.monotonic() - T0)/60.0:.2f} min")
+print(f"Verified submission saved -> {out_sub}")
+print("=" * 72)
+
