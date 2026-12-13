@@ -1269,3 +1269,31 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Not used as a slot: MT8 on its own (honest cv178 +0.0000, bank v1 +0.0011); it rides in the stacks instead.
   - The read-out is scheduled for 01:40 UTC 12-14 (the 21:20 check moved; all slots are used).
   - Finals flag: np4ens weights are CC BY-NC 4.0. That matters only for prize licensing, not for medals.
+- 20:10 UTC 12-13 H4 DONE (docs/H4_VARIANTS.md; scripts/make_h4.py, tests/test_make_h4.py): two more finals options, built as src0 W19 fast commits for main's 01:40 decision. Not submitted.
+  - STACK-REF = casmi26-h4-stack-ref-src0 v1 (code 296de806). It is REF swap-fix-src0-fast v1 (0.531, no NLC) + GL-ft + KEEP1 + MT8, which equals STACK-F2 minus the NLC cell, cell dict for cell dict.
+    - All 44 REF cells are byte-identical; 6 cells were copied from STACK-F2, each asserted equal to its own builder's output.
+    - Order: ... swap -> KEEP1 -> W10 dedup -> MT8 -> proof.
+  - STACK-F2-PB = casmi26-h4-stack-f2pb-src0 v1 (code 7bc8d103). It is STACK-F2 with H1's two KEEP1 cells replaced in place by KEEP1-PB: np4ens + zjzdgrzh/casmi26-physbreak-isomer-v1 as a second scorer, 0.5 / 0.5 inside the 55% neural half.
+    - The weights follow Iter17's own averaging: a weighted mean of z columns, renormalised over the scorers that produced a column. The weights are equal because Iter17's tuned weights belong to its own 8 scorers.
+    - The Z-RRF rule is unchanged (0.75 z + 0.25 RRF_k4 over all columns, w_log 0.31, lib shield 0.80, rank 1 locked).
+    - Without a PhysBreak column, the output equals H1's KEEP1 exactly (tested on 300 lists, and byte for byte in the stub runs).
+    - PhysBreak runs in its own child process with sha256 pins and `torch.load(weights_only=True)`. It is skipped after 7.9 h with timeout min(1200 s, 8.6 h - el). On any PhysBreak failure the lists equal STACK-F2's.
+  - PhysBreak compliance (static review only; nothing executed or imported locally): it passes with one restriction.
+    - CC0 licence; train.parquet only; no NIST and no MassSpecGym test.
+    - We use only the 5 refit set-transformer folds, which the published train_physbreak.py writes.
+    - The bundle's LightGBM refit trees (436-450 per fold) match no published training run, because train_physbreak.py's lambdarank stops at 320 rounds. They are not used.
+    - Gap for main: the script that builds cache/scorer_data from train.parquet is not published.
+  - Checks:
+    - make_src0 CHECK OK on both arms; smoke OK on both; 14 new tests.
+    - Full pytest: 822 passed, 1 skipped.
+    - Sizes are 997,868 and 1,033,255 bytes, both under the 1 MiB limit.
+  - Kaggle (private, internet off):
+    - CPU copies h4-cpu-stack-ref v1 and h4-cpu-stack-f2pb v3: COMPLETE and valid. The PB v1 copy failed on the numpy-2 dtype allowlist, which is fixed.
+    - GPU fast commits: both v1 COMPLETE. The PB commit sat QUEUED 10 min twice; each time we deleted our own kernel and re-pushed.
+    - Preflights on cuda: "[h1] KEEP1 preflight ok" (STACK-REF) and "[h4] KEEP1-PB preflight ok" (np4ens 3 scored, PhysBreak 3 scored, 2 neural columns).
+    - PhysBreak timing probe: 20 / 20 lists in 9.0 s.
+    - validate_submission.py: OK rows 400, 25 x 400 on both (placeholder dcbae0eb). Pulled code equals local on both.
+  - Rerun estimates: STACK-REF about 5.2-6.4 h; STACK-F2-PB about 5.3-6.5 h (PhysBreak about 3 min).
+  - No bank read: both scorers trained on the bank molecules.
+  - Flags: np4ens weights are CC BY-NC 4.0 (inherited); the PhysBreak cache-builder gap above.
+  - Submit commands: docs/H4_VARIANTS.md section 7 (--version 1 for both).

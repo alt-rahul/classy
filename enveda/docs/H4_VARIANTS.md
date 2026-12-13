@@ -17,7 +17,7 @@ Builder `scripts/make_h4.py` (ours). It imports `make_fast`, `make_h1_keep1`, `m
 | arm | slug | what | code sha256 (16) | CPU check | GPU fast commit | validate |
 |---|---|---|---|---|---|---|
 | STACK-REF | `casmi26-h4-stack-ref-src0` | REF v1 + GL-ft + KEEP1 + MT8 (= STACK-F2 minus the NLC cell) | `296de8069c5cdd66` | `h4-cpu-stack-ref` v1 COMPLETE | **v1 COMPLETE** (151 s; KEEP1 preflight on cuda) | **OK rows 400, 25 x 400** |
-| STACK-F2-PB | `casmi26-h4-stack-f2pb-src0` | STACK-F2 with KEEP1-PB (np4ens + PhysBreak 0.5 / 0.5 in the 55% neural half) | `7bc8d1038ebce1aa` | `h4-cpu-stack-f2pb` v3 COMPLETE | __PB_GPU__ | __PB_VAL__ |
+| STACK-F2-PB | `casmi26-h4-stack-f2pb-src0` | STACK-F2 with KEEP1-PB (np4ens + PhysBreak 0.5 / 0.5 in the 55% neural half) | `7bc8d1038ebce1aa` | `h4-cpu-stack-f2pb` v3 COMPLETE | **v1 COMPLETE** (95 s log; KEEP1-PB preflight on cuda, PhysBreak on cuda) | **OK rows 400, 25 x 400** |
 
 - **Both arms pass make_src0 `check`:** "CHECK OK: no load or use of the source-group column".
 - **Structure:**
@@ -239,7 +239,7 @@ Local:
   - Other tests cover the session guard and rerun fail-closed path, clean texts (no `weights_only=False`; only
     `ck['st_folds_refit']` read), the pins against the static download, the structure and tamper cases for both
     arms, and dist = builder.
-- Full `python3 -m pytest -q`: __PYTEST__.
+- Full `python3 -m pytest -q`: **822 passed, 1 skipped** (11 min; `logs/h4/pytest_full.log`).
 
 Kaggle (private, internet off):
 
@@ -248,7 +248,12 @@ Kaggle (private, internet off):
 | `h4-cpu-stack-f2pb` v1 | CPU check | 19:37:36 | ERROR: `weights_only` refused `numpy.dtypes.Int32DType` (numpy 2) | - | - | - |
 | `h4-cpu-stack-f2pb` v2 | CPU check | 19:40:06 | COMPLETE (superseded: the scorer still used the LightGBM refit trees, removed after 3.2) | device cpu, np4ens 3 scored, PhysBreak 3 scored, 2 neural columns | 20 / 20 lists, 10.1 s | OK 400 x 25 |
 | `h4-cpu-stack-f2pb` v3 | CPU check (final code) | 19:43:07 | **COMPLETE** | device cpu; np4ens 3 scored, 12 spectra, 3 invalid; PhysBreak 3 scored, 0 failed, 3 invalid, 4.3 s; `neural_columns {"2": 3}`; written | 20 / 20 lists, 500 structures, 57 spectra, child 10.6 s wall (6.9 s scoring) | OK rows 400, 25 x 400, unparsable 0 |
-| `casmi26-h4-stack-f2pb-src0` | GPU T4 fast commit | 19:43:18; QUEUED 602 s, deleted 19:53:22 (own kernel, status '' re-checked) and re-pushed 19:53:48 | __PB_GPU_ROW__ | __PB_GPU_PRE__ | __PB_GPU_PROBE__ | __PB_GPU_VAL__ |
+| `casmi26-h4-stack-f2pb-src0` | GPU T4 fast commit | 19:43:18; QUEUED 602 s twice, each time deleted (own kernel, status '' re-checked first: 19:53:22, 20:06:21) and re-pushed fresh (19:53:48, 20:06:48) | **v1 COMPLETE** at about 20:09 (95 s log) | **device cuda**; np4ens 3 scored, 12 spectra, 3 invalid, 11.9 s; PhysBreak 3 scored, 0 failed, 3 invalid, **pb_device cuda**, 4.3 s; `neural_columns {"2": 3}`; written | 20 / 20 lists, 500 structures, 57 spectra, child 9.0 s wall (5.5 s scoring, cuda); 400 lists about 180 s | **OK rows 400, 25 x 400, unparsable 0** |
+
+- GPU log: `[w19] GL-ft preflight ok` (sha256 `72b891f88ffba5bb`, 264 tensors, 185 differ), the Stage 0 line (pins
+  `cb9e98a1d1bbee95`, placeholder sha256 `dcbae0ebd972ad2a`, the same as every earlier fast commit), 0 Tracebacks.
+- Pulled code of the GPU kernel and of the CPU copy v3: `7bc8d1038ebce1aa` = local. The GPU lease file is released
+  (`gpu_slots.py`: busy 0/2 afterwards).
 
 ## 6. Rerun time and the late-session guards
 
@@ -257,7 +262,7 @@ Kaggle (private, internet off):
 | base pipeline (G4 projection for this lineage) | 5.1 to 6.3 h (REF has no NLC cell; NLC is seconds) | 5.1 to 6.3 h |
 | GL-ft drop-in | about 0 (same GLACIER jobs, other checkpoint) | about 0 |
 | KEEP1 np4ens child (H1) | about 1 to 3 min | about 1 to 3 min |
-| PhysBreak child | - | about 2 to 4 min: the Kaggle probe took 6.9 s of scoring for 20 lists x 25 new structures on CPU, so about 140 s for 400 lists, plus model load; features are CPU (RDKit), and the GPU kernel's CPU is similar |
+| PhysBreak child | - | about 2 to 4 min: the GPU fast commit's probe took 9.0 s wall (5.5 s scoring) for 20 lists x 25 new structures, so about 180 s for 400 lists (CPU copy: 10.6 s / 6.9 s); the RDKit features are CPU-bound |
 | MASS-TOP8 | under 1 s | under 1 s |
 | **total** | **about 5.2 to 6.4 h** | **about 5.3 to 6.5 h** |
 
@@ -290,7 +295,7 @@ python3 scripts/kaggle_submit.py --kernel casmi26-h4-stack-ref-src0 --version 1 
 STACK-F2-PB:
 
 ```
-python3 scripts/kaggle_submit.py --kernel casmi26-h4-stack-f2pb-src0 --version __PB_VER__ --config swap_fix_1234_nlc_glft0_keep1np4pb_mt8_src0 --local-score "n/a (fast commit; rerun = STACK-F2 casmi26-h3-stack-f2-src0 v1 with KEEP1-PB: np4ens + PhysBreak refit set-transformer folds, 0.5 / 0.5 in the 55% neural half, Iter17 rule; PhysBreak fail-closed to STACK-F2; not bank-read: both scorers trained on bank molecules)" --message "final 2 + GL-ft drop-in + KEEP1-PB ranks 2-25 fusion (np4ens + PhysBreak 0.5/0.5 + jnliang e160 4P) + MASS-TOP8, rank 1 locked: 0527 swap + bug-fix bundle + NLC, src0; fast commit (H4 stack-f2pb)"
+python3 scripts/kaggle_submit.py --kernel casmi26-h4-stack-f2pb-src0 --version 1 --config swap_fix_1234_nlc_glft0_keep1np4pb_mt8_src0 --local-score "n/a (fast commit; rerun = STACK-F2 casmi26-h3-stack-f2-src0 v1 with KEEP1-PB: np4ens + PhysBreak refit set-transformer folds, 0.5 / 0.5 in the 55% neural half, Iter17 rule; PhysBreak fail-closed to STACK-F2; not bank-read: both scorers trained on bank molecules)" --message "final 2 + GL-ft drop-in + KEEP1-PB ranks 2-25 fusion (np4ens + PhysBreak 0.5/0.5 + jnliang e160 4P) + MASS-TOP8, rank 1 locked: 0527 swap + bug-fix bundle + NLC, src0; fast commit (H4 stack-f2pb)"
 ```
 
 ## 8. Residual risk
@@ -318,7 +323,7 @@ python3 scripts/kaggle_submit.py --kernel casmi26-h4-stack-f2pb-src0 --version _
 | tests | `tests/test_make_h4.py` (14) |
 | parents (snapshots, sha256 pinned) | `dist/kaggle/h4/parents/casmi26-0527-swap-fix-src0-fast.ipynb` (`1eb1deff...`), `dist/kaggle/h4/parents/casmi26-h3-stack-f2-src0.ipynb` (`e90c699c...`) |
 | notebooks | `dist/kaggle/h4/casmi26-h4-stack-ref-src0.ipynb` (`296de8069c5cdd66`), `dist/kaggle/h4/casmi26-h4-stack-f2pb-src0.ipynb` (`7bc8d1038ebce1aa`) |
-| GPU kernels | `casmi26-h4-stack-ref-src0` v1, `casmi26-h4-stack-f2pb-src0` v__PB_VER__ |
+| GPU kernels | `casmi26-h4-stack-ref-src0` v1, `casmi26-h4-stack-f2pb-src0` v1 |
 | CPU copies | `h4-cpu-stack-ref` v1, `h4-cpu-stack-f2pb` v3 |
 | outputs | `dist/kaggle/output/<slug>_v<N>/` |
 | push ledger, logs | `dist/kaggle/h4/pushes.jsonl`; `logs/h4/gpu_push_stack_*.log` |
