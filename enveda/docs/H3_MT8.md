@@ -11,6 +11,10 @@ Files: `scripts/h3_mt8_cell.py` (the cell, our own code), `scripts/make_mt8.py` 
 
 ## 0. Answer first
 
+- **STACK (later request, section 9):** GL-ft + KEEP1 + MT8 on both bases, `casmi26-h3-stack-f2-src0` v1 and
+  `casmi26-h3-stack-noswap-src0` v1. Both are CHECK OK, CPU-checked, GPU fast-committed with the GL-ft and KEEP1
+  preflights passing on Kaggle, and validated. Submit commands are in 9.5. Rerun estimate about 5.2 to 6.4 h of 9 h.
+  Every late cell fails closed.
 - **Bank read (decision rule: proceed).**
   - **Honest cv178: +0.0000 [+0.0000, +0.0000] (90% and 95% CI), +0 / -0** for both F2 + MT8 vs F2 and NOSWAP + MT8
     vs NOSWAP. The cell reorders 3 of the 178 scored lists (4 of 222). In all 3 the truth is already at rank 1, so
@@ -255,5 +259,160 @@ python3 -m pytest -q tests/test_h3_mt8_cell.py
 python3 scripts/make_mt8.py bankread --boot 5000
 python3 scripts/make_mt8.py cpu-push --arm all ; python3 scripts/make_mt8.py cpu-fetch --arm ARM --version-tag v1
 python3 scripts/make_mt8.py push --arm ARM --wait --fetch      # quota >= 0.3 h, gpu_slots, lease; requeue after 8 min QUEUED
+python3 scripts/validate_submission.py dist/kaggle/output/<slug>_v<N>
+```
+
+## 9. STACK: GL-ft + KEEP1 + MASS-TOP8 on both finals bases
+
+Main's request (12-13 evening): MT8 alone reads too flat to spend a slot on, so it rides in a stack. Two arms:
+
+- **STACK-F2** = final 2 + GL-ft drop-in + KEEP1 ranks 2-25 fusion + MT8;
+- **STACK-NOSWAP** = NOSWAP + GL-ft drop-in + KEEP1 + MT8.
+
+Builder `scripts/make_stack.py` (ours; H1's `scripts/make_h1_keep1.py` is neither imported nor edited), tests
+`tests/test_make_stack.py` (5 tests).
+
+### 9.1 Build
+
+- **Parents:** H1's KEEP1 notebooks as pushed, `casmi26-h1-keep1-f2-src0` v1 (code sha256 `8db1b8af87a05aa4`) and
+  `casmi26-h1-keep1-noswap-src0` v1 (`66ddadea0a26e6a4`). They are snapshotted once into `dist/kaggle/stack/parents/`
+  with the sha256 pinned in the builder, so later edits by H1 cannot change these arms.
+- **Data sources:** H1's, unchanged (the fork's 23 datasets + `c0nn1e/casmi26-spectrum-scorer-np4ens`, the fork's
+  kernel source `popwenman/casmi26-scorer-train-v80`, the fork's Docker image), plus the GL-ft checkpoint's public
+  training kernel `hukumjailer/casmi26-timstof-glacier-fold0-np` (`glacier_timstof.pt`, sha256 `72b891f8...`), as in
+  the submitted twin `casmi26-0527-swap-fix-nlc-glft-src0` v1. Private, internet off, GPU T4.
+- **Edits (4 cells inserted, nothing else changed):**
+  - `w1-glft` right before the e160 cell (`035e4aed`) and `w1-glft-audit` right after it: `make_fast.glft_cells('ft0')`,
+    the same text as the GL-ft twin;
+  - `w19-glft-check` (fast commit only) right before H1's `h1-keep1-check`, which stays right before the W19 gate;
+  - `h3-mass-top8` (section 1's cell, the same generated text as the MT8 arms) right after the W10 dedup and right
+    before the proof cell `7b19f7a0`.
+- **Order (checked by `smoke` and the tests):** ... `w1-glft` -> e160 -> `w1-glft-audit` -> ... STRAT -> NLC ->
+  `c2-swap` (F2: on; NOSWAP: G11's switch, off) -> `h1-keep1` -> `w10-dedup` -> `h3-mass-top8` -> proof. **MT8 is
+  the last list writer and runs after KEEP1.** The fast prefix is `55ad3d85` -> `w19-glft-check` -> `h1-keep1-check`
+  -> `w19-fast-gate`.
+- **What `diff_report` proves (both arms):**
+  - every H1 cell is byte-identical (as a cell dict);
+  - the stack minus `h1-keep1`, `h1-keep1-check` and `h3-mass-top8` equals the GL-ft twin cell for cell (for NOSWAP,
+    with G11's one switch line in `c2-swap`);
+  - the stack minus the three GL-ft cells and H1's two cells equals the MT8 arm of the same base;
+  - the metadata adds only `h3_stack`;
+  - the COMMIT_MODE reads equal H1's;
+  - the notebook source is under Kaggle's 1 MiB limit with 8 KiB to spare.
+- **Notebooks:** `dist/kaggle/stack/casmi26-h3-stack-f2-src0.ipynb` (51 cells, code sha256 `e90c699ccfc133c1`,
+  1,027,254 bytes) and `dist/kaggle/stack/casmi26-h3-stack-noswap-src0.ipynb` (51 cells, `9cf053ace688121c`, 1,027,793
+  bytes).
+- **Interaction check (static):** KEEP1 reads only e160's V10 / V9 / CP / V11 member-score dicts from
+  `_C2_E160_STATE` (H1's bridge). GL-ft changes GLACIER's scores (`_gl_out`) and e160's lists, not those four dicts.
+  So under GL-ft, KEEP1 sees the same scorer inputs and re-orders ranks 2-25 of GL-ft's lists. The swap + GL-ft
+  interaction is the same as in the submitted GL-ft twin. MT8 then partitions positions 2-8 by mass, rank 1 locked.
+
+### 9.2 Checks
+
+- `python3 scripts/make_stack.py smoke --arm all`: OK on both.
+  - the src0 scan finds 215 layers and 0 uses; static checks find 0;
+  - the gate stubs pass;
+  - the twin comparison differs only in `c2-swap`.
+- `python3 scripts/make_src0.py check dist/kaggle/stack/<slug>.ipynb`: **CHECK OK** on both.
+- `python3 -m pytest -q tests/test_make_stack.py`: 5 passed (structure of both arms, tamper detection, dist equals the
+  builder plus the twin).
+- Full `python3 -m pytest -q`: 808 passed, 1 skipped (the real-IPython test).
+
+Kaggle (private, internet off; GPU T4 for the fast commits):
+
+| kernel | type | status | `[w19] GL-ft preflight ok` | `[h1] KEEP1 preflight ok` | `validate_submission.py` |
+|---|---|---|---|---|---|
+| `h3-stack-cpu-f2` v1 | CPU check | COMPLETE (pushed 19:04:30, 73 s log) | sha256 `72b891f88ffba5bb`, pkg `ahmedberatozer/casmi26-glacier`, 264 tensors, 185 differ (= the GL-ft twin's log) | device cpu, 3 molecules scored, status written | OK rows 400, 25 x 400, unparsable 0 |
+| `h3-stack-cpu-noswap` v1 | CPU check | COMPLETE (pushed 19:04:37, 70 s log) | same | device cpu, same | OK rows 400, 25 x 400, unparsable 0 |
+| `casmi26-h3-stack-f2-src0` | GPU T4 fast commit | **v1 COMPLETE** (pushed 19:07:06, COMPLETE by 19:12, 56 s log; pulled code `e90c699ccfc133c1`, private, internet off) | same as the CPU check | **device cuda**, 3 scored, 12 spectra, 3 invalid candidates, written, 6.8 s | **OK rows 400, 25 x 400, unparsable 0** |
+| `casmi26-h3-stack-noswap-src0` | GPU T4 fast commit | **v1 COMPLETE** (pushed 19:11:44 after three HTTP 429 retries, COMPLETE by 19:17, 55 s log; pulled code `9cf053ace688121c`, private, internet off) | same as the CPU check | **device cuda**, 3 scored, 12 spectra, 3 invalid candidates, written, 7.1 s | **OK rows 400, 25 x 400, unparsable 0** |
+
+Every log has the Stage 0 line (pipeline pins `cb9e98a1`, placeholder sha256 `dcbae0eb`, 400 rows x 25) and no
+Traceback. The MT8 cell has no Kaggle preflight: it sits after the gate. Its code was run in the generated form on
+the bank lists (section 3) and is byte-identical to the MT8 arms' cell.
+
+### 9.3 Rerun time and the late-session guards
+
+Rough estimate for the hidden scoring rerun (Kaggle limit 9 h):
+
+| part | time |
+|---|---|
+| base (final 2 / NOSWAP lineage; G4 projection) | 5.1 to 6.3 h |
+| GL-ft drop-in (same GLACIER jobs, a different checkpoint; W1 measured 273 s for 21,250 predictions with ft0 on the bank) | about 0 extra (checkpoint load seconds) |
+| KEEP1 np4ens pass (one child process, at most 400 x 25 candidates; H1) | about 1 to 3 min |
+| MASS-TOP8 | under 1 s |
+| **total** | **about 5.2 to 6.4 h** |
+
+Every late cell is fail-closed (an error, a timeout or a late start keeps `submission.csv` as the previous cell left
+it):
+
+- **GL-ft:** in the rerun, if the checkpoint or the package is not found, or the run scores nothing, e160 runs
+  stock GLACIER (the commit run raises instead). The GLACIER budget is re-derived from `NB_T0` at call time.
+- **KEEP1:** skipped if the cell starts after 8.0 h; the np4ens child is killed at min(1,500 s, 8.6 h - elapsed);
+  any error keeps the swap's lists (H1).
+- **W10 dedup:** skipped if it starts after 8.90 h; it stops at 8.95 h and leaves the lists it did not reach as they
+  are.
+- **MASS-TOP8:** skipped if it starts after 8.90 h; work budget 120 s; any guard failure keeps the file byte for
+  byte.
+
+Each failure falls back to the lists the cell before it left:
+- GL-ft not applied: stock GLACIER in e160, so the run equals H1's KEEP1 arm + MT8;
+- KEEP1 skipped or failed: the GL-ft twin's lists + MT8;
+- MT8 skipped or failed: GL-ft + KEEP1.
+
+### 9.4 Read
+
+No bank read of the stack as a whole. KEEP1's np4ens trained on every train.parquet molecule, and all cv178 truths
+are in train.parquet, so a bank read is leak-inflated (H1, docs/H1_532.md 5). The parts read separately: GL-ft honest
+delta 0.0000 (W20); MT8 honest cv178 +0.0000, bank v1 +0.0011 (section 5). Expected board effect: KEEP1's (no honest
+read) plus about zero from the other two.
+
+### 9.5 Submit commands (main only; H3 never submits)
+
+Submit only versions that are COMPLETE and validated (9.2). Both are v1 (no re-push was needed).
+
+STACK-F2:
+
+```
+python3 scripts/kaggle_submit.py --kernel casmi26-h3-stack-f2-src0 --version 1 --config swap_fix_1234_nlc_glft0_keep1np4_mt8_src0 --local-score "n/a (fast commit; rerun = final 2 swap-fix-nlc-src0 v1 + GL-ft drop-in glacier_timstof.pt 72b891f8 + KEEP1 ranks 2-25 fusion np4ens + jnliang e160 4P + MASS-TOP8; stack not bank-read: np4ens trained on bank molecules; parts: GL-ft honest 0.0000, MT8 honest cv178 +0.0000, bank v1 +0.0011)" --message "final 2 + GL-ft drop-in + KEEP1 ranks 2-25 fusion (np4ens + jnliang e160 4P) + MASS-TOP8, rank 1 locked in both late cells: 0527 swap + bug-fix bundle + NLC, src0; fast commit (H3 stack)"
+```
+
+STACK-NOSWAP:
+
+```
+python3 scripts/kaggle_submit.py --kernel casmi26-h3-stack-noswap-src0 --version 1 --config fix_1234_nlc_noswap_glft0_keep1np4_mt8_src0 --local-score "n/a (fast commit; rerun = NOSWAP fix-nlc-noswap-src0 v1 + GL-ft drop-in glacier_timstof.pt 72b891f8 + KEEP1 ranks 2-25 fusion np4ens + jnliang e160 4P + MASS-TOP8; stack not bank-read: np4ens trained on bank molecules; parts: GL-ft honest 0.0000, MT8 honest cv178 +0.0000, bank v1 +0.0011)" --message "NOSWAP + GL-ft drop-in + KEEP1 ranks 2-25 fusion (np4ens + jnliang e160 4P) + MASS-TOP8, rank 1 locked in both late cells: 0527 + bug-fix bundle + NLC, sanpier swap OFF, src0; fast commit (H3 stack)"
+```
+
+Run `python3 scripts/kaggle_submit.py --check` first (5 per UTC day). If both stacks go in, they replace the two
+MT8-only arms (section 6) as the candidates for tonight's last slots.
+
+### 9.6 Residual risk
+
+- **The fast commit does not run the pipeline.** The rerun is the first time GL-ft, KEEP1 and MT8 run together on
+  real lists. Each part has run on Kaggle on its own: the GL-ft twin (submitted), KEEP1 (H1's two arms, submitted),
+  and MT8 (section 1 locally on the bank lists).
+- **np4ens weights licence:** CC BY-NC 4.0 (code Apache-2.0), as in H1's KEEP1 arms. Flag it with the finals choice.
+- **Source size:** 1,027,254 / 1,027,793 bytes, against Kaggle's 1,048,576 limit (about 21 KB left).
+
+### 9.7 Files and commands
+
+| item | value |
+|---|---|
+| builder | `scripts/make_stack.py` (imports `make_fast`, `make_mt8`, `make_src0`, `make_rrf`, `kaggle_common`; not H1's script) |
+| tests | `tests/test_make_stack.py` |
+| parents (snapshots) | `dist/kaggle/stack/parents/` (H1 KEEP1 v1, code `8db1b8af...` / `66ddadea...`) |
+| notebooks | `dist/kaggle/stack/casmi26-h3-stack-f2-src0.ipynb` (`e90c699ccfc133c1`), `dist/kaggle/stack/casmi26-h3-stack-noswap-src0.ipynb` (`9cf053ace688121c`) |
+| GPU kernels | `casmi26-h3-stack-f2-src0` v1 (config `swap_fix_1234_nlc_glft0_keep1np4_mt8_src0`), `casmi26-h3-stack-noswap-src0` v1 (config `fix_1234_nlc_noswap_glft0_keep1np4_mt8_src0`) |
+| CPU copies | `h3-stack-cpu-f2` v1, `h3-stack-cpu-noswap` v1 |
+| push ledger | `dist/kaggle/stack/pushes.jsonl`; logs `logs/h3/gpu_push_stack_*.log` |
+
+```
+python3 scripts/make_stack.py notebook --arm all
+python3 scripts/make_stack.py smoke --arm all
+python3 scripts/make_src0.py check dist/kaggle/stack/casmi26-h3-stack-f2-src0.ipynb
+python3 scripts/make_src0.py check dist/kaggle/stack/casmi26-h3-stack-noswap-src0.ipynb
+python3 -m pytest -q tests/test_make_stack.py
+python3 scripts/make_stack.py cpu-push --arm all ; python3 scripts/make_stack.py cpu-fetch --arm ARM --version-tag v1
+python3 scripts/make_stack.py push --arm ARM --wait --fetch      # quota >= 0.3 h, gpu_slots, lease; requeue after 8 min QUEUED
 python3 scripts/validate_submission.py dist/kaggle/output/<slug>_v<N>
 ```

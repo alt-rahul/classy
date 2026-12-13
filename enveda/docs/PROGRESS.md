@@ -1245,3 +1245,19 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
     - bank-np 222 (leaky): +0.0000.
     - Truth ppm is in band for 577 of 578 bank truths (median -1.54 / -2.08 ppm). Expected board effect: about zero.
   - Submit commands: docs/H3_MT8.md section 6 (--version 1 for both).
+- 19:20 UTC 12-13 H3 STACK DONE (docs/H3_MT8.md section 9; scripts/make_stack.py, tests/test_make_stack.py): GL-ft drop-in + KEEP1 ranks 2-25 fusion + MASS-TOP8 on both finals bases, as src0 W19 fast-commit arms. Not submitted.
+  - STACK-F2 = casmi26-h3-stack-f2-src0 v1 (code e90c699c): H1's casmi26-h1-keep1-f2-src0 v1 + W1's GL-ft cells (as in the submitted twin casmi26-0527-swap-fix-nlc-glft-src0 v1, glacier_timstof.pt sha256 72b891f8 from hukumjailer/casmi26-timstof-glacier-fold0-np) + H3's MT8 cell.
+  - STACK-NOSWAP = casmi26-h3-stack-noswap-src0 v1 (code 9cf053ac): H1's casmi26-h1-keep1-noswap-src0 v1 + the same.
+  - Data sources are H1's (fork + np4ens) plus the GL-ft kernel source. Order: GL-ft setup -> e160 -> GL-ft audit -> ... STRAT -> NLC -> swap (on / off) -> KEEP1 -> W10 dedup -> MT8 -> proof. MT8 is the last list writer, after KEEP1.
+  - Checks:
+    - diff_report: every H1 cell byte-identical; the stack minus H1's cells and MT8 = the GL-ft twin (+ G11's switch for NOSWAP); the stack minus GL-ft and H1 cells = the MT8 arm; metadata only adds h3_stack; 1,027,254 / 1,027,793 bytes, under the 1 MiB limit.
+    - make_src0 CHECK OK on both; smoke OK; 5 new tests; full pytest 808 passed, 1 skipped.
+  - Kaggle:
+    - CPU checks h3-stack-cpu-f2 v1 and h3-stack-cpu-noswap v1 COMPLETE and valid.
+    - GPU fast commits: both v1 COMPLETE. Logs show "[w19] GL-ft preflight ok" (sha256 72b891f88ffba5bb, 264 tensors, 185 differ) and "[h1] KEEP1 preflight ok" (device cuda, 3 scored), no Traceback.
+    - validate_submission.py: OK rows 400, 25 x 400, unparsable 0 (both; placeholder dcbae0eb). Pulled code matches the local notebooks. GPU 29.95 -> 29.92 h.
+  - Rerun estimate: base 5.1-6.3 h (G4) + np4ens about 1-3 min + GL-ft about 0 (same jobs, other checkpoint) + MT8 under 1 s, so about 5.2-6.4 h of 9 h.
+  - Late-session guards all fail closed: GL-ft falls back to stock GLACIER in the rerun; KEEP1 is skipped after 8.0 h and its child is killed at min(1500 s, 8.6 h - elapsed); W10 dedup is skipped after 8.90 h and stops at 8.95 h; MT8 is skipped after 8.90 h with a 120 s cap. Any failure keeps the previous cell's lists.
+  - No stack bank read: np4ens is leak-inflated on the bank, as in H1's arms. The parts: GL-ft honest 0.0000, MT8 honest +0.0000 and bank v1 +0.0011.
+  - Inherited flag: np4ens weights are CC BY-NC 4.0.
+  - Submit commands: docs/H3_MT8.md 9.5 (--version 1 for both).
