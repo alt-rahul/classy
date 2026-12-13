@@ -754,3 +754,13 @@ same CPU as a batch CPU session.
   - Status: awaiting the user's decision.
 - 13 Dec ~20:30 UTC USER DECISION: "Run GPU trial" (silver insurance; gold judged unreachable). Implementation agent (round 14 gpud2) launched to build nagendraadisesha's depth-2 GPU oracle walk (Apache 2.0, on goodpjw triwalk) as fleet engine kaggle/engines/extra/gpud2/. The build includes a CPU-oracle fallback for a local end-to-end test, an nvcc compile check, and a GPU-only profile (workers 1, random-like puzzles 150-179). The operator request will go to kaggle/requests/gpud2_trial.md. Plan: 20-30 min smoke session, then one 9 h kill-test session (kill at <= 3 strict kernel gains; 9-15 expected). Teammate asked to hold at least 10 h of this week's GPU quota for it.
 - 13 Dec 21:17 teammate: GPU hold in place (GPU accel slots set to none until the gpud2 trial has run). Quota: 2.9 of 30 GPU-h used this week, reset 19 Dec 00:00 UTC. g12 v2 is running (~5 h left) and g11 v4 is queued (7.8 h); worst case about 14 h stays free for the trial.
+- 13 Dec ~22:05 UTC gpud2 engine READY (implementation agent; reviewed).
+  - Files: kaggle/engines/gpud2/ (gpud2.cu, gpud2_engine.hpp, gpud2_build.sh), research/round14/gpud2/ (profile_tasks_gpud2.json, run_local.py, test outputs) and kaggle/requests/gpud2_trial.md (operator steps).
+  - Changes to upstream: elf protocol; exact in-engine replay (48 registers, value limits, all targets); regcheck strong-scheduler fallback; a fix so a chain's best is replaced only by a strictly shorter program (upstream could take a longer one); Horner kernel (--horner 1); --selftest; -DGPUD2_CPU_ORACLE stand-in for local tests.
+  - Build: gpud2_build.sh never falls back to CPU and prints "GPUD2 BUILD FAILED: <reason>".
+  - runner.py: opt-in log_engine() helper (10 lines plus 2 call sites), used only by engines with log_tag (only gpud2). Existing engines are unaffected.
+  - nvcc 12.6 locally: fat binary with sm_60 and sm_75 cubins plus compute_60 PTX (checked with cuobjdump). The self-test fails loudly without a driver, as intended.
+  - Local CPU-fallback end-to-end through the real runner: 5 tasks x 40 s, exit 0, built engines ['gpud2']; a padded 180-instruction program came back at 178 and validated; invalid 0.
+  - Profile tasks_gpud2: gpu, workers 1, 150 s tasks, random-like puzzles 150-179, all parity, other queues off; 138 tasks on 138 puzzles.
+  - Plan: smoke on elf-g12 (1500 s), then 9 h (32400 s). Kill rule: kernel gain <= 3 kill; 4-8 or >= 9 report and wait for the user.
+  - Risks not retired locally: real GPU speed, Kaggle nvcc and driver match, P100 vs T4.

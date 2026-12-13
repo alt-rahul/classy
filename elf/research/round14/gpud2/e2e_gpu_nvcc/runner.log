@@ -1,0 +1,10 @@
+[    0.0 min] shard 1 puzzles, 178 instructions, budget 120 s, cpus 4
+[    0.0 min] env {'python': '3.13.18', 'cpus': 4, 'cpu': 'Intel(R) Xeon(R) Processor @ 2.10GHz', 'ortools': '9.15.6755', 'self': '/home/user/classy/elf/kaggle/runner.py'}
+[    0.0 min] hardware {"nproc": 4, "mem_gb": 15.7, "affinity": 4, "lscpu": {"CPU(s)": "4", "Model name": "Intel(R) Xeon(R) Processor @ 2.10GHz", "Thread(s) per core": "1", "Core(s) per socket": "4", "Socket(s)": "1", "NUMA node(s)": "1"}, "gxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"}
+[    0.5 min] compile gpud2 failed, engine dropped: nvcc: /tmp/claude-0/-home-user-classy/1d160dbb-3e03-591e-a40c-f5c8c1649727/scratchpad/mamba/cuda126/bin/nvcc (Build cuda_12.6.r12.6/compiler.35059454_0)
+nvidia-smi: /home/user/classy/elf/research/round14/gpud2/e2e_gpu_nvcc/bin/src/gpud2_build.sh: line 30: nvidia-smi: command not found
+gencode: -gencode arch=compute_60,code=sm_60 -gencode arch=compute_75,code=sm_75 -gencode arch=compute_60,code=compute_60
+CUDA error CUDA driver version is insufficient for CUDA runtime version at line 347
+GPUD2 BUILD FAILED: GPU self-test (no usable GPU, driver too old for this nvcc, or wrong results)
+
+no engine could be built

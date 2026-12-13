@@ -1,0 +1,6 @@
+[    0.0 min] shard 1 puzzles, 178 instructions, budget 120 s, cpus 4
+[    0.0 min] env {'python': '3.13.18', 'cpus': 4, 'cpu': 'Intel(R) Xeon(R) Processor @ 2.10GHz', 'ortools': '9.15.6755', 'self': '/home/user/classy/elf/kaggle/runner.py'}
+[    0.0 min] hardware {"nproc": 4, "mem_gb": 15.7, "affinity": 4, "lscpu": {"CPU(s)": "4", "Model name": "Intel(R) Xeon(R) Processor @ 2.10GHz", "Thread(s) per core": "1", "Core(s) per socket": "4", "Socket(s)": "1", "NUMA node(s)": "1"}, "gxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"}
+[    0.0 min] compile gpud2 failed, engine dropped: GPUD2 BUILD FAILED: nvcc not found (PATH, /usr/local/cuda/bin, /usr/local/cuda-*/bin)
+
+no engine could be built

@@ -375,6 +375,18 @@ def run_build(e, exe, p, prog, secs, seed, rng, tmpdir):
     return out, time.time() - t0
 
 
+def log_engine(e, pid, r=None):
+    """Opt-in per engine ('log_tag', e.g. gpud2): copy the engine's stderr lines that start with the tag into the kernel log,
+    and log a failed exit or a timeout (r None), so that a broken engine is never silent."""
+    tag = e['log_tag']
+    if r is None:
+        log('%s %s: timeout' % (tag, pid)); return
+    for ln in (r.stderr or '').split('\n'):
+        if ln.startswith(tag): log(ln[:500])
+    if r.returncode:
+        log('%s %s: exit %s: %s' % (tag, pid, r.returncode, (r.stderr or '')[-800:].replace('\n', ' | ')))
+
+
 def run_once(e, exe, p, prog, secs, seed, rng, tmpdir):
     """One engine run for `secs` seconds on one program; returns (list of candidate programs, wall seconds)."""
     t0 = time.time(); kind = e.get('kind', 'elf')
@@ -395,8 +407,10 @@ def run_once(e, exe, p, prog, secs, seed, rng, tmpdir):
             return parse_bank(txt, p.id), time.time() - t0
         cmd = [exe, '--time', '%.1f' % secs, '--seed', str(seed)] + args
         r = subprocess.run(cmd, input=enc_elf(p, prog), capture_output=True, text=True, timeout=secs * 2 + 120)
+        if e.get('log_tag'): log_engine(e, p.id, r)
         return parse_blocks(r.stdout, p.id), time.time() - t0
     except subprocess.TimeoutExpired:
+        if e.get('log_tag'): log_engine(e, p.id)
         return [], time.time() - t0
 
 

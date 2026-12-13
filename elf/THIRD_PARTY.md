@@ -39,6 +39,12 @@ rosswade/santa-2026-elf-calculator-proved (CC0). Lineage sources for the fleet's
 
 Engine speed-ups (7 Dec, `kaggle/engines/tri/triwalk.cpp` and `twspare.cpp`, outputs identical): the sparse bloom-filter reset, single-hash S1 puts, reused scratch buffers and flat `users` lists follow johntaylorai/santa-2026-gpu-io `triwalk2.cpp` (CC0); its new search moves are not used. Details in `research/round8/NOTES.md`.
 
+GPU engine trial (13 Dec, `kaggle/engines/gpud2/`, GPU profile `tasks_gpud2` only): `gpud2.cu` / `gpud2_engine.hpp` are
+modified copies of `gpu_d2_triwalk.cu` / `gpjw_engine_ts.hpp` from the public notebook
+nagendraadisesha/santa-2026-gpu-d2-lateral-rebuild-lb-125-190 (Apache 2.0), itself built on goodpjw2008's triwalk
+(Apache 2.0). The GPU oracle is unchanged; our changes (elf protocol, exact program check, strict-best fix, register
+scheduler fallback, optional Horner probe kernel, self-test, CPU stand-in) are listed in `kaggle/engines/NOTICE_engines.md`.
+
 Lineage pool additions (7 Dec, `research/round9/lineages/add_sources.py`; only programs within 1 instruction of our best
 and sharing < 70% of values with it): sefacicek46/santa-2026-verified-excess0-lineages-pool (`verified_lineages.csv`,
 Apache 2.0), suyongan/santa-2026-elf-calculator-125303-programs (`best_programs.csv`, Apache 2.0),

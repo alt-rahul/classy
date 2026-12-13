@@ -1,0 +1,15 @@
+[    0.0 min] shard 5 puzzles, 881 instructions, budget 240 s, cpus 4
+[    0.0 min] env {'python': '3.13.18', 'cpus': 4, 'cpu': 'Intel(R) Xeon(R) Processor @ 2.10GHz', 'ortools': '9.15.6755', 'self': '/home/user/classy/elf/kaggle/runner.py'}
+[    0.0 min] hardware {"nproc": 4, "mem_gb": 15.7, "affinity": 4, "lscpu": {"CPU(s)": "4", "Model name": "Intel(R) Xeon(R) Processor @ 2.10GHz", "Thread(s) per core": "1", "Core(s) per socket": "4", "Socket(s)": "1", "NUMA node(s)": "1"}, "gxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"}
+[    0.1 min] built engines ['gpud2']
+[    0.1 min] tasks 5 ({"mid_rand": 5}), lineages 0, engines ['gpud2']
+[    0.8 min] [GPUD2] scored_0508 180 -> 178 vset 178 dev=cpu-oracle chains=4 calls=211 acc=17 drop=10 kinds=3/2/2/4/1/5 qms=228.6 strong=0/0 invalid=0 minJ=0.687 dt=40.9s
+[    0.8 min] GAIN scored_0508 gpud2@mid_rand 180 -> 178 (base 180)
+[    1.1 min] progress gain 2, cycle 0 pos 1/5, arms {'gpud2@mid_rand': (1, 2, 0)}
+[    1.5 min] [GPUD2] scored_0508 178 -> 178 vset 178 dev=cpu-oracle chains=4 calls=269 acc=25 drop=21 kinds=6/5/1/1/1/11 qms=171.5 strong=0/0 invalid=0 minJ=0.714 dt=40.4s
+[    2.1 min] progress gain 2, cycle 0 pos 2/5, arms {'gpud2@mid_rand': (2, 2, 0)}
+[    2.2 min] [GPUD2] scored_0681 177 -> 177 vset 177 dev=cpu-oracle chains=4 calls=104 acc=2 drop=2 kinds=1/0/0/0/0/1 qms=449.4 strong=0/0 invalid=0 minJ=0.764 dt=42.6s
+[    2.9 min] [GPUD2] scored_0098 175 -> 175 vset 175 dev=cpu-oracle chains=4 calls=437 acc=154 drop=137 kinds=103/17/1/0/0/33 qms=116.4 strong=0/0 invalid=0 minJ=0.707 dt=40.4s
+[    3.1 min] progress gain 2, cycle 0 pos 4/5, arms {'gpud2@mid_rand': (4, 2, 0)}
+[    3.5 min] [GPUD2] scored_0293 175 -> 175 vset 175 dev=cpu-oracle chains=4 calls=256 acc=51 drop=35 kinds=21/17/0/0/8/5 qms=170.2 strong=0/0 invalid=0 minJ=0.647 dt=38.4s
+[    3.5 min] done: gain 2; arms {"gpud2@mid_rand": {"runs": 5, "cpu_s": 202.76313424110413, "gain": 2, "hits": 1, "lin_gain": 0, "lin_hits": 0, "invalid": 0, "walks": 0}}

@@ -1,0 +1,32 @@
+{
+ "tasks_gpud2": {
+  "mode": "tasks",
+  "accelerator": "gpu",
+  "budget_s": 32400,
+  "workers": 1,
+  "min_len": 0,
+  "min_task_s": 60,
+  "fresh_share": 0,
+  "parity": null,
+  "skip_classes": [],
+  "max_tasks": 400,
+  "overfill": 1.2,
+  "engines": [
+   {
+    "name": "gpud2",
+    "kind": "elf",
+    "main": "gpud2.cu",
+    "includes": ["gpud2_engine.hpp", "gpud2_build.sh"],
+    "bin": "gpud2",
+    "compile": ["bash", "{src}/gpud2_build.sh", "gpu", "{exe}", "{src}"],
+    "secs": 150,
+    "args": ["--chains", "4", "--horner", "1"],
+    "log_tag": "[GPUD2]",
+    "queues": []
+   }
+  ],
+  "big_rand": {"share": 0},
+  "hot_rand": {"share": 0},
+  "mid_rand": {"min_len": 150, "max_len": 180, "share": 1.0, "engine": "gpud2", "secs": 150}
+ }
+}
