@@ -1,0 +1,1843 @@
+#### [markdown]
+# Santa 2026 | Cross-Cone Cascade | LB 125,061
+
+> **125,061 instructions** across all 1,000 puzzles, two instructions below the **125,063** public frontier (`ozertuu`, `goodpjw2008`, `alexchilton`, `prvsiyan`). Every program is replayed by the verifier below before it is kept.
+
+Where the two instructions come from:
+
+1. **`scored_0799` (218 -> 217)** — found live in this notebook by a small C++20 Horner-3 search anchored on values that appear in at least two triples outside the target cone. The rewrite itself uses the same number of steps locally (`+5 / -5`), then lets triple-closure pruning drop an unrelated helper (`192,838`).
+2. **`scored_0774` (259 -> 258)** — claims one of the two open points from Viktor Barbarich's [two free points](https://www.kaggle.com/code/viktorbarbarich/two-free-points-fit-it-into-48-registers) challenge. Starting from Viktor's public 258-step value set (stuck at 49 registers), Ross Wade's Theorem-5 spare-value annealing moves to an isomorphic 258-step set (`235/258` values shared, `Jaccard = 0.836`) that packs into 48 registers with zero recomputations.
+
+Contents:
+1. Verifier and baseline (`125,063`)
+2. Which puzzles still have slack (OLS residuals and the 48-register wall)
+3. Cost-neutral Horner-3 rewrites that prune elsewhere (`scored_0799: 218 -> 217`, run live)
+4. Packing Viktor's `scored_0774` into 48 registers (`259 -> 258`)
+5. Ideas we tried on the public frontier that found `0`
+6. Write and re-verify `submission.csv` (`125,061`)
+7. Credits
+
+
+#### [markdown]
+## 1. Verifier and baseline (125,063)
+
+Every candidate program is checked against the exact calculator rules: 48 registers, starting values in `0..k-1`, positive integer results `<= value_limit`, exact division, every target hit at least once, length `<= 4,096`, JSON cell `<= 131,072` bytes. Peak register pressure is tracked per register-resident instance (so an evicted and recomputed value like `63,814` in `scored_0470` does not double-count across the gap).
+
+
+#### [code]
+import csv, hashlib, json, os, subprocess, time
+from pathlib import Path
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+csv.field_size_limit(10**9)
+
+def verify_program(puzzle: dict, prog: list):
+    n_regs = puzzle["registers"]
+    limit = puzzle["value_limit"]
+    starts = puzzle["starting_values"]
+    targets = puzzle["targets"]
+    if not isinstance(prog, list) or len(prog) > 4096:
+        return False, "bad length", {}
+
+    regs = [None] * n_regs
+    tok = [None] * n_regs
+    for idx, val in enumerate(starts):
+        regs[idx] = val
+        tok[idx] = ("S", idx)
+
+    seen = set(starts)
+    reads = []
+    for step_idx, ins in enumerate(prog):
+        if not isinstance(ins, list) or len(ins) != 4:
+            return False, f"step {step_idx}: malformed", {}
+        op, i, j, d = ins
+        if not (0 <= i < n_regs and 0 <= j < n_regs and 0 <= d < n_regs):
+            return False, f"step {step_idx}: bad reg", {}
+        a, b = regs[i], regs[j]
+        if a is None or b is None:
+            return False, f"step {step_idx}: unread reg", {}
+        if op == "+":
+            r = a + b
+        elif op == "-":
+            if a <= b:
+                return False, f"step {step_idx}: non-positive sub", {}
+            r = a - b
+        elif op == "*":
+            r = a * b
+        elif op == "/":
+            if b == 0 or a % b != 0:
+                return False, f"step {step_idx}: non-exact div", {}
+            r = a // b
+        else:
+            return False, f"step {step_idx}: bad op", {}
+        if r <= 0 or r > limit:
+            return False, f"step {step_idx}: out of bounds", {}
+        td = ("O", step_idx)
+        reads.append((td, tok[i], tok[j]))
+        regs[d] = r
+        tok[d] = td
+        seen.add(r)
+
+    if any(t not in seen for t in targets):
+        return False, "missing target", {}
+
+    last = {}
+    for idx, (_, ta, tb) in enumerate(reads):
+        last[ta] = idx
+        last[tb] = idx
+    live = {("S", i) for i in range(len(starts)) if last.get(("S", i), -1) >= 0}
+    peak = len(live)
+    for idx, (td, ta, tb) in enumerate(reads):
+        if last.get(ta, -1) == idx:
+            live.discard(ta)
+        if last.get(tb, -1) == idx:
+            live.discard(tb)
+        live.add(td)
+        if len(live) > peak:
+            peak = len(live)
+        if last.get(td, -1) <= idx:
+            live.discard(td)
+
+    uniq = len(seen) - len(set(starts))
+    return True, "ok", {
+        "length": len(prog),
+        "unique_nodes": uniq,
+        "recompute_tax": len(prog) - uniq,
+        "peak_live": peak,
+    }
+
+# Quick sanity check on a toy puzzle
+_toy = {"starting_values": [3, 5], "targets": [16, 1], "value_limit": 100, "registers": 48}
+assert verify_program(_toy, [["+", 0, 1, 2], ["+", 2, 2, 2], ["/", 0, 0, 3]])[0]
+assert not verify_program(_toy, [["/", 1, 0, 2]])[0]
+assert not verify_program(_toy, [["-", 0, 1, 2]])[0]
+
+def discover_inputs():
+    k_in = Path("/kaggle/input")
+    if k_in.is_dir():
+        puz_path = sorted(k_in.rglob("puzzles.csv"))[0]
+        csvs = []
+        for p in sorted(k_in.rglob("*.csv")):
+            if p.name in ("puzzles.csv", "practice_puzzles.csv", "sample_submission.csv"):
+                continue
+            try:
+                with open(p, encoding="utf-8-sig") as f:
+                    if f.readline().strip() == "id,program":
+                        csvs.append(p)
+            except Exception:
+                pass
+        return puz_path, csvs
+    repo = Path.cwd()
+    while not (repo / "puzzles.csv").exists() and repo.parent != repo:
+        repo = repo.parent
+    return repo / "puzzles.csv", [
+        p for p in [
+            repo / "research/public_notebook/study/live125063/ozertuu/submission.csv",
+            repo / "research/public_notebook/study/live125063/goodpjw/submission.csv",
+            repo / "research/public_notebook/study/live125063/alex/submission.csv",
+        ] if p.exists()
+    ]
+
+PUZ_PATH, BASE_CSVS = discover_inputs()
+WORK_DIR = Path("/kaggle/working") if Path("/kaggle/working").is_dir() else Path.cwd()
+WORK_DIR.mkdir(parents=True, exist_ok=True)
+
+PUZZLES, PUZZLE_ORDER = {}, []
+with open(PUZ_PATH, newline="", encoding="utf-8-sig") as f:
+    for r in csv.DictReader(f):
+        pid = r["id"]
+        PUZZLE_ORDER.append(pid)
+        PUZZLES[pid] = {
+            "id": pid,
+            "starting_values": json.loads(r["starting_values"]),
+            "targets": json.loads(r["targets"]),
+            "value_limit": int(r["value_limit"]),
+            "registers": int(r["registers"]),
+        }
+
+t0 = time.perf_counter()
+BEST_PROGS, BEST_STATS = {}, {}
+for csv_path in BASE_CSVS:
+    tot, ok_n = 0, 0
+    with open(csv_path, newline="", encoding="utf-8-sig") as f:
+        for row in csv.DictReader(f):
+            pid = row["id"]
+            if pid not in PUZZLES:
+                continue
+            prog = json.loads(row["program"])
+            ok, _, st = verify_program(PUZZLES[pid], prog)
+            if not ok:
+                continue
+            ok_n += 1
+            tot += st["length"]
+            if pid not in BEST_PROGS or st["length"] < BEST_STATS[pid]["length"]:
+                BEST_PROGS[pid] = prog
+                BEST_STATS[pid] = st
+    if ok_n == 1000:
+        print(f"source: {csv_path.parent.name}/{csv_path.name:28s} -> {tot:,}")
+
+assert len(BEST_PROGS) == 1000
+BASE_SCORE = sum(BEST_STATS[pid]["length"] for pid in PUZZLE_ORDER)
+print(f"baseline: {BASE_SCORE:,} instructions across 1,000 puzzles ({time.perf_counter() - t0:.2f}s)")
+print(f"peak == 48: {sum(s['peak_live'] == 48 for s in BEST_STATS.values())} puzzles | "
+      f"recompute tax > 0: {[pid for pid, s in BEST_STATS.items() if s['recompute_tax'] > 0]}")
+
+
+#### [markdown]
+## 2. Which puzzles still have slack
+
+Fitting a linear model $L \approx c_0 + c_T T + c_S S + c_B (\sum b_t - B T)$ within each dense-random bit bucket (`40b`, `50b`, `60b`) gives $R^2 \in [0.96, 0.99]$ and splits the remaining work into two regimes:
+
+- **Positive OLS residuals (`L - L_hat >= +2.0`, 32 puzzles):** puzzles that sit noticeably above the trend line for their target count and bit-width, such as `scored_0799` (`+2.14`). These are the candidates we pass to the cross-cone search in Section 3.
+- **The 48-register wall:** all **58 / 58 (100%)** dense-random 60-bit puzzles hit `peak_live == 48`. Puzzles like `scored_0774` (`-0.78`, already below the OLS line) are blocked by register pressure rather than missing a shorter target chain.
+
+
+#### [code]
+rows = []
+for pid in PUZZLE_ORDER:
+    pz, st = PUZZLES[pid], BEST_STATS[pid]
+    tv = pz["targets"]
+    maxB = max(t.bit_length() for t in tv)
+    minB = min(t.bit_length() for t in tv)
+    sumB = sum(t.bit_length() for t in tv)
+    bkt = 40 if maxB <= 44 else (50 if maxB <= 54 else 60)
+    top2 = sum(1 for t in tv if t.bit_length() >= maxB - 1) / len(tv)
+    is_rand = (top2 >= 0.65 and minB >= bkt - 8)
+    fam = f"{bkt}b {'dense-random' if is_rand else 'structured'}"
+    rows.append(dict(pid=pid, S=len(pz["starting_values"]), T=len(tv), L=st["length"],
+                     peak=st["peak_live"], bkt=bkt, is_rand=is_rand, sumB=sumB, fam=fam))
+df = pd.DataFrame(rows)
+
+ols_parts, ols_info = [], {}
+for bkt in (40, 50, 60):
+    sub = df[(df["bkt"] == bkt) & (df["is_rand"])].copy()
+    X = np.column_stack([np.ones(len(sub)), sub["T"], sub["S"], sub["sumB"] - bkt * sub["T"]])
+    y = sub["L"].to_numpy(float)
+    w, _, _, _ = np.linalg.lstsq(X, y, rcond=None)
+    sub["exc"] = y - X @ w
+    ols_info[bkt] = (bkt / w[1], len(sub))
+    ols_parts.append(sub)
+df_ols = pd.concat(ols_parts, ignore_index=True)
+
+# Select all dense-random puzzles with residual >= +2.0 ops for the live C++ pass
+CAND_IDS = df_ols[df_ols["exc"] >= 2.0].sort_values("exc", ascending=False)["pid"].tolist()
+print(f"OLS candidates with residual >= +2.0 ops: {len(CAND_IDS)} puzzles (includes scored_0799: {'scored_0799' in CAND_IDS})")
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 4.3), dpi=150, facecolor="white",
+                               gridspec_kw={"width_ratios": [1.1, 1.0], "wspace": 0.30})
+for ax in (ax1, ax2):
+    ax.set_facecolor("white")
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+
+rng = np.random.default_rng(7)
+ax1.axhline(0.0, color="#999999", lw=0.8, ls=":")
+ax1.axhline(2.0, color="#444444", lw=0.9, ls="--")
+ax1.text(2.38, 2.15, "scan cutoff (+2.0)", ha="right", fontsize=8, color="#333333")
+
+for i, bkt in enumerate((40, 50, 60)):
+    sub = df_ols[df_ols["bkt"] == bkt]
+    xj = i + rng.uniform(-0.18, 0.18, size=len(sub))
+    ax1.scatter(xj, sub["exc"], s=16, color="#999999", alpha=0.55, edgecolors="none")
+    bpo, n_sub = ols_info[bkt]
+    ax1.text(i, -5.2, f"{bkt}b (n={n_sub})\n{bpo:.2f} bits/op", ha="center", va="top", fontsize=8.2, color="#333333")
+
+r799 = df_ols[df_ols["pid"] == "scored_0799"].iloc[0]
+r774 = df_ols[df_ols["pid"] == "scored_0774"].iloc[0]
+ax1.scatter([1.0], [r799["exc"]], s=55, color="#111111", zorder=5)
+ax1.annotate(f"scored_0799 ({r799['exc']:+.2f})", xy=(1.0, r799["exc"]), xytext=(0.22, 3.65),
+             fontsize=8.3, color="#111111",
+             arrowprops=dict(arrowstyle="->", color="#111111", lw=0.9))
+ax1.scatter([2.0], [r774["exc"]], s=55, facecolors="white", edgecolors="#111111", lw=1.4, zorder=5)
+ax1.annotate(f"scored_0774 ({r774['exc']:+.2f})", xy=(2.0, r774["exc"]), xytext=(0.98, -3.55),
+             fontsize=8.3, color="#111111",
+             arrowprops=dict(arrowstyle="->", color="#111111", lw=0.9))
+
+ax1.set_xlim(-0.45, 2.45)
+ax1.set_ylim(-4.9, 4.9)
+ax1.set_xticks([])
+ax1.set_ylabel("L - OLS prediction (ops)", fontsize=9)
+ax1.set_title("OLS residuals on dense-random puzzles (n = 215)", loc="left", fontsize=10)
+ax1.yaxis.grid(True, color="#e8e8e8", lw=0.6)
+ax1.set_axisbelow(True)
+
+fam_order = ["40b structured", "50b structured", "40b dense-random",
+             "60b structured", "50b dense-random", "60b dense-random"]
+fam_stats = [(f, 100.0 * (df[df["fam"] == f]["peak"] == 48).mean(),
+              int((df[df["fam"] == f]["peak"] == 48).sum()), int((df["fam"] == f).sum()))
+             for f in fam_order]
+
+y_pos = np.arange(len(fam_stats))
+colors = ["#222222" if "60b dense" in f else ("#555555" if "50b dense" in f else "#bbbbbb") for f, _, _, _ in fam_stats]
+ax2.barh(y_pos, [p for _, p, _, _ in fam_stats], height=0.58, color=colors)
+for idx, (f, pct, cnt, tot) in enumerate(fam_stats):
+    ax2.text(pct + 2.0, idx, f"{pct:.1f}% ({cnt}/{tot})", va="center", fontsize=8.3, color="#222222")
+ax2.set_yticks(y_pos)
+ax2.set_yticklabels([f for f, _, _, _ in fam_stats], fontsize=8.5)
+ax2.set_xlim(0, 134)
+ax2.set_xticks([0, 20, 40, 60, 80, 100])
+ax2.set_xlabel("% of puzzles with peak_live == 48", fontsize=9)
+ax2.set_title("Share of puzzles pinned at 48 registers (n = 1,000)", loc="left", fontsize=10)
+ax2.xaxis.grid(True, color="#e8e8e8", lw=0.6)
+ax2.set_axisbelow(True)
+
+plt.subplots_adjust(left=0.07, right=0.98, top=0.89, bottom=0.17)
+fig.savefig(WORK_DIR / "fig1_slack_and_regwall.png", dpi=150, facecolor="white")
+plt.show()
+
+
+#### [markdown]
+## 3. Cost-neutral rewrites that prune elsewhere (`scored_0799: 218 -> 217`)
+
+Drop a target $T$'s exclusive cone (its MFFC, of size $m$) and call the remaining values $K$. Standard cone-rewrite searches ask for a replacement of size $< m$. On the `125,063` frontier, strictly shorter single-cone Horner-3 rewrites return `0 / 1,000`.
+
+A **same-size** replacement ($|N| = m$) can still save an instruction globally if at least one new intermediate $B \in N$ creates a second arithmetic triple in $K$ and allows triple-closure pruning to drop some unrelated helper whose critical-consumer count falls from `1 -> 0`. A necessary condition for $B \in D_1(K)$ to do that is:
+
+$$B \in C_{\text{hot}}(K) = \{ w \in D_1(K) : \operatorname{cnt}_K(w) \ge 2 \}$$
+
+where $\operatorname{cnt}_K(w)$ is the number of distinct triples over $K$ containing $w$. Because $|C_{\text{hot}}(K)| \approx 1{,}150$ (roughly 2% of $|D_1(K)| \approx 60{,}000$), anchoring 3-stage Horner factorizations
+
+$$T = r_0 \pm A \cdot (r_1 \pm B \cdot C), \qquad A, r_0, r_1 \in K,\; B \in C_{\text{hot}}(K),\; C \in K \cup D_1(K)$$
+
+cuts the exact modular search by $>50\times$. Below we compile `cascade_horner3_standalone.cpp` and run it live on the 32 OLS-flagged puzzles (`exc >= +2.0`) in a few seconds. (We also ran the same binary across all 1,000 puzzles in ~143 s on Kaggle CPU; `scored_0799` is the only hit.)
+
+
+#### [code]
+# Write cascade_horner3_standalone.cpp (expand to read full C++20 source)
+CASCADE_CPP_SRC = r"""// cascade_horner3_standalone.cpp
+// Self-contained C++20 Cross-Cone Cascade Horner-3 Surgeon for Santa 2026 (The Elf Calculator).
+//
+// Key Idea (Cross-Cone Cascade Necessary Condition):
+//   On a converged ~125k frontier, strictly-shorter local single-cone rewrites (|N| < |Rm|) are
+//   nearly exhausted. However, a cost-neutral local rewrite (|N| == |Rm|) can still yield a
+//   global -1 instruction reduction if at least one newly introduced intermediate B lies in:
+//       C_hot = { w in D1(K) : cnt_K(w) >= 2 }
+//   i.e., w participates in >= 2 arithmetic triples over K (one to derive w, and >= 1 extra triple
+//   that unlocks an alternative derivation for an unrelated region of K, triggering a cascade
+//   deletion under triple-closure pruning).
+//
+//   Because |C_hot| is ~98% smaller than |D1(K)| (~1,000 vs ~60,000), anchoring 3-stage exact
+//   Horner factorizations T = r0 +- A * (r1 +- B * C) on B in C_hot makes exact arbitrary-shift
+//   modular search (T +- r0) % A == 0, (Q +- r1) % B == 0 fast enough to scan all 1,000 puzzles
+//   in ~20 seconds on 4 CPU threads.
+//
+// Attribution:
+//   The value-set triple closure, incremental crit[] pruning, and 48-register order-annealing
+//   scheduler follow goodpjw2008's open-source `triwalk` representation.
+//
+// Build: g++ -O3 -std=c++20 -fopenmp cascade_horner3_standalone.cpp -o cascade_horner3
+
+#include <algorithm>
+#include <array>
+#include <cassert>
+#include <chrono>
+#include <cmath>
+#include <cstdint>
+#include <cstring>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <memory>
+#include <queue>
+#include <string>
+#include <unordered_map>
+#include <unordered_set>
+#include <vector>
+#include <omp.h>
+
+using namespace std;
+using u64 = uint64_t;
+using u128 = unsigned __int128;
+
+static inline double nowSec() {
+    using namespace chrono;
+    return duration<double>(steady_clock::now().time_since_epoch()).count();
+}
+
+struct Rng {
+    u64 s = 88172645463325252ULL;
+    inline u64 next() { s ^= s << 13; s ^= s >> 7; s ^= s << 17; return s; }
+    inline u64 operator()(u64 n) { return (u64)(((u128)next() * n) >> 64); }
+    inline double u() { return (next() >> 11) * 0x1.0p-53; }
+};
+
+struct Puzzle {
+    string id;
+    vector<u64> start, targets;
+    u64 L = 0;
+    int regs = 48;
+    vector<array<int, 4>> prog;
+};
+
+static bool readPuzzle(istream& in, Puzzle& p) {
+    string tag;
+    if (!(in >> tag) || tag != "P") return false;
+    int k, m, n;
+    in >> p.id >> k;
+    p.start.resize(k);
+    for (auto& x : p.start) in >> x;
+    in >> m;
+    p.targets.resize(m);
+    for (auto& x : p.targets) in >> x;
+    in >> p.L >> p.regs >> n;
+    p.prog.resize(n);
+    for (auto& x : p.prog) {
+        string op;
+        in >> op >> x[1] >> x[2] >> x[3];
+        x[0] = (int)op[0];
+    }
+    return true;
+}
+
+// Exact zero-trust 48-register program verifier
+static bool verifyProgStrict(const Puzzle& P, const vector<array<int, 4>>& prog) {
+    if ((int)prog.size() > 4096) return false;
+    vector<u64> reg(P.regs, 0);
+    vector<bool> valid(P.regs, false);
+    for (size_t i = 0; i < P.start.size(); i++) { reg[i] = P.start[i]; valid[i] = true; }
+    unordered_set<u64> hit(P.start.begin(), P.start.end());
+    for (const auto& ins : prog) {
+        int op = ins[0], i = ins[1], j = ins[2], d = ins[3];
+        if (i < 0 || i >= P.regs || j < 0 || j >= P.regs || d < 0 || d >= P.regs) return false;
+        if (!valid[i] || !valid[j]) return false;
+        u64 a = reg[i], b = reg[j], r = 0;
+        if (op == '+') { if (b > P.L - a) return false; r = a + b; }
+        else if (op == '-') { if (a <= b) return false; r = a - b; }
+        else if (op == '*') { if ((u128)a * b > (u128)P.L) return false; r = a * b; }
+        else if (op == '/') { if (b == 0 || a % b != 0) return false; r = a / b; }
+        else return false;
+        if (r == 0 || r > P.L) return false;
+        reg[d] = r; valid[d] = true; hit.insert(r);
+    }
+    for (u64 t : P.targets) if (!hit.count(t)) return false;
+    return true;
+}
+
+// Minimal Value-Set Triple Closure, Pruning, and 48-Register Scheduler (after goodpjw2008's triwalk)
+struct ValueSetEngine {
+    static constexpr int MV = 512, MT = 1 << 14, HC = 4096;
+    static inline u64 hsh(u64 v) { return v * 0x9E3779B97F4A7C15ULL; }
+
+    const Puzzle& P;
+    u64 L;
+    Rng rng;
+    u64 val[MV];
+    bool alive[MV], isS[MV], isT[MV];
+    int apos[MV], al[MV];
+    u64 av[MV];
+    int nal = 0, nStart = 0, one = -1;
+    vector<int> freeS, startSlots;
+    u64 hk[HC]; int16_t hv[HC];
+    int16_t ta[MT], tb[MT], tc[MT], tx[MT];
+    uint8_t tt[MT];
+    int16_t tpa[MT], tpb[MT], tpc[MT];
+    vector<int> freeT;
+    int tHigh = 0;
+    vector<int> inc[MV];
+    int deg[MV], crit[MV], sup[MV];
+    double posv[MV];
+    struct Rel { int y, z, k; } rel[4 * MV];
+    int nrel = 0;
+
+    int16_t rem_[MT]; uint8_t tk[MT]; bool vis[MV], lost[MV];
+    int que[MV];
+    vector<int> L1, Q1; vector<pair<int, int>> ns;
+
+    struct Sch { vector<int> seq; int da[MV], db[MV]; uint8_t op[MV]; } sc;
+    int idxOf[MV], lastU[MV]; vector<int> die_;
+
+    explicit ValueSetEngine(const Puzzle& p, u64 seed = 1) : P(p), L(p.L) {
+        rng.s = seed ? seed : 1;
+        memset(hk, 0, sizeof hk); memset(alive, 0, sizeof alive);
+        memset(isS, 0, sizeof isS); memset(isT, 0, sizeof isT);
+        memset(deg, 0, sizeof deg); memset(crit, 0, sizeof crit);
+        memset(lost, 0, sizeof lost);
+        for (int i = MV - 1; i >= 0; i--) freeS.push_back(i);
+        for (int i = MT - 1; i >= 0; i--) freeT.push_back(i);
+    }
+
+    inline int look(u64 v) const {
+        size_t i = hsh(v) >> 52;
+        while (hk[i]) { if (hk[i] == v) return hv[i]; i = (i + 1) & (HC - 1); }
+        return -1;
+    }
+    void hput(u64 v, int s) { size_t i = hsh(v) >> 52; while (hk[i]) i = (i + 1) & (HC - 1); hk[i] = v; hv[i] = (int16_t)s; }
+    void hdel(u64 v) {
+        size_t i = hsh(v) >> 52; while (hk[i] != v) i = (i + 1) & (HC - 1);
+        size_t j = i;
+        for (;;) {
+            j = (j + 1) & (HC - 1); if (!hk[j]) break;
+            size_t k = hsh(hk[j]) >> 52;
+            if (((j - k) & (HC - 1)) >= ((j - i) & (HC - 1))) { hk[i] = hk[j]; hv[i] = hv[j]; i = j; }
+        }
+        hk[i] = 0;
+    }
+    inline bool fre(int x) const { return isS[x] || x == one; }
+    inline bool removable(int x) const { return !isS[x] && !isT[x]; }
+    inline bool derives(int t, int x) const { return ta[t] != tb[t] || tc[t] == x; }
+    int sole(int x) const { for (int t : inc[x]) if (derives(t, x)) return t; return -1; }
+    inline void critAdd(int t, int x, int d) {
+        int a = ta[t], b = tb[t], c = tc[t];
+        if (a != x) crit[a] += d;
+        if (b != x && b != a) crit[b] += d;
+        if (c != x) crit[c] += d;
+    }
+    void addTri(int a, int b, int c, int type) {
+        int t = freeT.back(); freeT.pop_back(); tHigh = max(tHigh, t + 1);
+        int D[3], nd = 0; if (a == b) D[nd++] = c; else { D[0] = a; D[1] = b; D[2] = c; nd = 3; }
+        for (int i = 0; i < nd; i++) if (!fre(D[i]) && deg[D[i]] == 1) critAdd(sole(D[i]), D[i], -1);
+        ta[t] = (int16_t)a; tb[t] = (int16_t)b; tc[t] = (int16_t)c; tt[t] = (uint8_t)type; tx[t] = (int16_t)(a ^ b ^ c);
+        tpa[t] = (int16_t)inc[a].size(); inc[a].push_back(t);
+        if (b != a) { tpb[t] = (int16_t)inc[b].size(); inc[b].push_back(t); }
+        tpc[t] = (int16_t)inc[c].size(); inc[c].push_back(t);
+        for (int i = 0; i < nd; i++) { deg[D[i]]++; if (!fre(D[i]) && deg[D[i]] == 1) critAdd(t, D[i], +1); }
+    }
+    inline void unlinkAt(int x, int p) {
+        int l = inc[x].back(); inc[x].pop_back(); if (p == (int)inc[x].size()) return;
+        inc[x][p] = l; if (ta[l] == x) tpa[l] = (int16_t)p; else if (tb[l] == x) tpb[l] = (int16_t)p; else tpc[l] = (int16_t)p;
+    }
+    void delTri(int t) {
+        int a = ta[t], b = tb[t], c = tc[t];
+        int D[3], nd = 0; if (a == b) D[nd++] = c; else { D[0] = a; D[1] = b; D[2] = c; nd = 3; }
+        for (int i = 0; i < nd; i++) if (!fre(D[i]) && deg[D[i]] == 1) critAdd(t, D[i], -1);
+        unlinkAt(a, tpa[t]); if (b != a) unlinkAt(b, tpb[t]); unlinkAt(c, tpc[t]);
+        for (int i = 0; i < nd; i++) { deg[D[i]]--; if (!fre(D[i]) && deg[D[i]] == 1) critAdd(sole(D[i]), D[i], +1); }
+        freeT.push_back(t);
+    }
+    void enumerate(u64 w) {
+        nrel = 0; u64 Lw = L / w; int z;
+        for (int i = 0; i < nal; i++) {
+            u64 y = av[i]; int s = al[i];
+            if (y <= L - w && (z = look(w + y)) >= 0) rel[nrel++] = {s, z, 0};
+            if (w > y) {
+                u64 d = w - y;
+                if (d >= y && (z = look(d)) >= 0) rel[nrel++] = {s, z, 1};
+                if (y > 1) { u64 q = w / y; if (q >= y && q * y == w && (z = look(q)) >= 0) rel[nrel++] = {s, z, 3}; }
+            }
+            if (w > 1 && y > 1 && y <= Lw && (z = look(w * y)) >= 0) rel[nrel++] = {s, z, 2};
+        }
+        if (w <= L - w && (z = look(w + w)) >= 0) rel[nrel++] = {-1, z, 4};
+        if (w <= Lw && w > 1 && (z = look(w * w)) >= 0) rel[nrel++] = {-1, z, 5};
+    }
+    int addLight(u64 w) {
+        int s = freeS.back(); freeS.pop_back();
+        val[s] = w; alive[s] = true; apos[s] = nal; al[nal] = s; av[nal] = w; nal++;
+        hput(w, s); deg[s] = 0; crit[s] = 0; inc[s].clear();
+        if (w == 1) one = s;
+        for (int i = 0; i < nrel; i++) {
+            auto& r = rel[i];
+            switch (r.k) {
+                case 0: addTri(r.y, s, r.z, 0); break;
+                case 1: addTri(r.y, r.z, s, 0); break;
+                case 2: addTri(r.y, s, r.z, 1); break;
+                case 3: addTri(r.y, r.z, s, 1); break;
+                case 4: addTri(s, s, r.z, 0); break;
+                case 5: addTri(s, s, r.z, 1); break;
+            }
+        }
+        return s;
+    }
+    void delLight(int s) {
+        while (!inc[s].empty()) delTri(inc[s].back());
+        hdel(val[s]); int p = apos[s]; nal--;
+        if (p != nal) { al[p] = al[nal]; av[p] = av[nal]; apos[al[p]] = p; }
+        alive[s] = false; freeS.push_back(s); if (s == one) one = -1;
+    }
+    int cost() const { return nal - nStart; }
+    bool closureOK() {
+        memcpy(rem_, tx, sizeof(int16_t) * tHigh); memset(tk, 0, tHigh); memset(vis, 0, sizeof vis);
+        int qh = 0, qt = 0;
+        for (int s : startSlots) { vis[s] = true; que[qt++] = s; }
+        if (one >= 0 && !vis[one]) { vis[one] = true; que[qt++] = one; }
+        while (qh < qt) {
+            int v = que[qh++];
+            for (int t : inc[v]) {
+                int th;
+                if (ta[t] == tb[t]) { if (ta[t] != v) continue; th = tc[t]; }
+                else { rem_[t] ^= v; if (++tk[t] != 2) continue; th = rem_[t]; }
+                if (!vis[th]) { vis[th] = true; que[qt++] = th; }
+            }
+        }
+        return qt == nal;
+    }
+    void buildSupport() {
+        for (int i = 0; i < nal; i++) sup[al[i]] = -1;
+        vector<int> q; memset(vis, 0, sizeof vis); memcpy(rem_, tx, sizeof(int16_t) * tHigh); memset(tk, 0, tHigh);
+        for (int s : startSlots) { vis[s] = true; q.push_back(s); }
+        if (one >= 0 && !vis[one]) { vis[one] = true; q.push_back(one); }
+        for (size_t h = 0; h < q.size(); h++) {
+            int v = q[h];
+            for (int t : inc[v]) {
+                int th;
+                if (ta[t] == tb[t]) { if (ta[t] != v) continue; th = tc[t]; }
+                else { rem_[t] ^= v; if (++tk[t] != 2) continue; th = rem_[t]; }
+                if (!vis[th]) { vis[th] = true; sup[th] = t; q.push_back(th); }
+            }
+        }
+    }
+    inline bool partnersOK(int t, int x) const {
+        int a = ta[t], b = tb[t], c = tc[t];
+        if (a == b) return c == x && !lost[a];
+        return (a == x || !lost[a]) && (b == x || !lost[b]) && (c == x || !lost[c]);
+    }
+    bool tryRemove(int u) {
+        L1.clear(); ns.clear(); L1.push_back(u); lost[u] = true;
+        for (size_t h = 0; h < L1.size(); h++) {
+            int v = L1[h];
+            for (int t : inc[v]) {
+                int a = ta[t], b = tb[t], c = tc[t];
+                if (a != v && sup[a] == t && !lost[a]) { lost[a] = true; L1.push_back(a); }
+                if (b != v && sup[b] == t && !lost[b]) { lost[b] = true; L1.push_back(b); }
+                if (c != v && sup[c] == t && !lost[c]) { lost[c] = true; L1.push_back(c); }
+            }
+        }
+        size_t need = L1.size() - 1; Q1.clear();
+        for (size_t i = 1; i < L1.size(); i++) {
+            int x = L1[i]; if (!lost[x]) continue;
+            for (int t : inc[x]) if (partnersOK(t, x)) { lost[x] = false; ns.push_back({x, t}); Q1.push_back(x); break; }
+            while (!Q1.empty()) {
+                int v = Q1.back(); Q1.pop_back();
+                for (int t : inc[v]) {
+                    for (int y : {(int)ta[t], (int)tb[t], (int)tc[t]})
+                        if (y != v && y != u && lost[y] && partnersOK(t, y)) { lost[y] = false; ns.push_back({y, t}); Q1.push_back(y); }
+                }
+            }
+        }
+        bool ok = ns.size() == need;
+        for (int x : L1) lost[x] = false;
+        return ok;
+    }
+    void loadSet(const vector<u64>& S) {
+        while (nal) delLight(al[nal - 1]);
+        memset(isS, 0, sizeof isS); memset(isT, 0, sizeof isT); nStart = 0; startSlots.clear(); one = -1;
+        vector<u64> st;
+        for (u64 v : P.start) if (find(st.begin(), st.end(), v) == st.end()) st.push_back(v);
+        for (u64 v : st) {
+            int s = freeS.back(); isS[s] = true; enumerate(v); int s2 = addLight(v);
+            assert(s == s2); startSlots.push_back(s2); nStart++; posv[s2] = -1;
+        }
+        int ix = 0;
+        for (u64 v : S) if (look(v) < 0) { enumerate(v); int sl = addLight(v); posv[sl] = ix++; }
+        for (u64 t : P.targets) { int s = look(t); assert(s >= 0); isT[s] = true; }
+        memset(lost, 0, sizeof lost); buildSupport();
+    }
+    int pruneAll() {
+        int removed = 0; bool ch = true;
+        while (ch) {
+            ch = false; vector<int> o;
+            for (int i = 0; i < nal; i++) if (removable(al[i]) && crit[al[i]] == 0) o.push_back(al[i]);
+            for (size_t i = o.size(); i > 1; i--) swap(o[i - 1], o[rng(i)]);
+            for (int u : o) if (alive[u] && crit[u] == 0 && tryRemove(u)) {
+                for (auto& [x, t] : ns) sup[x] = t;
+                delLight(u); removed++; ch = true;
+            }
+        }
+        return removed;
+    }
+    static inline int opOf(int t2, int kind) { return t2 == 0 ? (kind == 0 ? '+' : '-') : (kind == 0 ? '*' : '/'); }
+    bool initSchedule() {
+        sc.seq.clear();
+        using PD = pair<double, int>;
+        priority_queue<PD, vector<PD>, greater<PD>> pq;
+        vector<char> inq(MV, 0), done(MV, 0);
+        int anyS = startSlots[0];
+        auto pushReady = [&](int v) {
+            for (int t : inc[v]) {
+                int a = ta[t], b = tb[t], c = tc[t];
+                if (a == b) { if (a == v && !inq[c]) { inq[c] = 1; pq.push({posv[c], c}); } continue; }
+                if (done[a] + done[b] + done[c] != 2) continue;
+                int th = !done[a] ? a : !done[b] ? b : c;
+                if (!inq[th]) { inq[th] = 1; pq.push({posv[th], th}); }
+            }
+        };
+        for (int s : startSlots) { done[s] = 1; inq[s] = 1; }
+        for (int s : startSlots) pushReady(s);
+        if (one >= 0 && !isS[one] && !inq[one]) { inq[one] = 1; pq.push({posv[one], one}); }
+        while (!pq.empty()) {
+            int x = pq.top().second; pq.pop(); bool ok = false;
+            if (x == one) { sc.da[x] = sc.db[x] = anyS; sc.op[x] = '/'; ok = true; }
+            int nd = 0;
+            for (int t : inc[x]) {
+                int a = ta[t], b = tb[t], c = tc[t], p = -1, q = -1, op = 0;
+                if (a == b) { if (c != x || !done[a]) continue; p = q = a; op = opOf(tt[t], 0); }
+                else if (c == x) { if (!done[a] || !done[b]) continue; p = a; q = b; op = opOf(tt[t], 0); }
+                else { int o = a == x ? b : a; if (!done[c] || !done[o]) continue; p = c; q = o; op = opOf(tt[t], 1); }
+                if (rng(++nd) == 0) { sc.da[x] = p; sc.db[x] = q; sc.op[x] = (uint8_t)op; ok = true; }
+            }
+            if (!ok) return false;
+            done[x] = 1; sc.seq.push_back(x); pushReady(x);
+        }
+        return (int)sc.seq.size() == nal - nStart;
+    }
+    int overflow(int limit) {
+        int n = (int)sc.seq.size(); if ((int)die_.size() < n + 1) die_.assign(n + 1, 0);
+        memset(lastU, 255, sizeof lastU);
+        for (int i = 0; i < n; i++) { int x = sc.seq[i]; lastU[sc.da[x]] = i; lastU[sc.db[x]] = i; }
+        fill(die_.begin(), die_.begin() + n + 1, 0); int cur = 0, ov = 0;
+        for (int s : startSlots) if (lastU[s] >= 0) { cur++; die_[lastU[s]]++; }
+        for (int i = 0; i < n; i++) {
+            int x = sc.seq[i]; int need = cur - die_[i] + 1;
+            if (need > limit) ov += (need - limit);
+            cur -= die_[i]; if (lastU[x] > i) { cur++; die_[lastU[x]]++; }
+        }
+        return ov;
+    }
+    bool annealOrder(int iters) {
+        int n = (int)sc.seq.size(), cur = overflow(P.regs); if (!cur) return true;
+        for (int i = 0; i < n; i++) idxOf[sc.seq[i]] = i;
+        for (int s : startSlots) idxOf[s] = -1;
+        vector<vector<int>> users(MV);
+        for (int x : sc.seq) { users[sc.da[x]].push_back(x); if (sc.db[x] != sc.da[x]) users[sc.db[x]].push_back(x); }
+        auto rmUser = [&](int p, int x) { auto& v = users[p]; for (size_t i = 0; i < v.size(); i++) if (v[i] == x) { v[i] = v.back(); v.pop_back(); return; } };
+        for (int it = 0; it < iters; it++) {
+            double T = 1.5 * (1.0 - (double)it / iters) + 0.05;
+            int i = (int)rng(n), x = sc.seq[i];
+            if (rng(8) == 0 && x != one) {
+                auto& I = inc[x]; if (I.size() < 2) continue;
+                int t = I[rng(I.size())], a = ta[t], b = tb[t], c = tc[t], p, q, op;
+                if (a == b) { if (c != x) continue; p = q = a; op = opOf(tt[t], 0); }
+                else if (c == x) { p = a; q = b; op = opOf(tt[t], 0); }
+                else { p = c; q = (a == x ? b : a); op = opOf(tt[t], 1); }
+                if (idxOf[p] >= i || idxOf[q] >= i || (p == sc.da[x] && q == sc.db[x])) continue;
+                int oa = sc.da[x], ob = sc.db[x], oo = sc.op[x];
+                sc.da[x] = p; sc.db[x] = q; sc.op[x] = (uint8_t)op; int c2 = overflow(P.regs);
+                if (c2 <= cur || rng.u() < exp((cur - c2) / T)) {
+                    cur = c2; rmUser(oa, x); if (ob != oa) rmUser(ob, x);
+                    users[p].push_back(x); if (q != p) users[q].push_back(x);
+                    if (!cur) return true;
+                } else { sc.da[x] = oa; sc.db[x] = ob; sc.op[x] = (uint8_t)oo; }
+                continue;
+            }
+            int lo = max(idxOf[sc.da[x]], idxOf[sc.db[x]]) + 1, hi = n - 1;
+            for (int u : users[x]) hi = min(hi, idxOf[u] - 1);
+            if (hi <= lo) continue;
+            int j = lo + (int)rng(hi - lo + 1); if (j == i) continue;
+            auto mv = [&](int f, int t) {
+                if (f < t) rotate(sc.seq.begin() + f, sc.seq.begin() + f + 1, sc.seq.begin() + t + 1);
+                else rotate(sc.seq.begin() + t, sc.seq.begin() + f, sc.seq.begin() + f + 1);
+            };
+            mv(i, j); int c2 = overflow(P.regs);
+            if (c2 <= cur || rng.u() < exp((cur - c2) / T)) {
+                cur = c2; for (int k = min(i, j); k <= max(i, j); k++) idxOf[sc.seq[k]] = k;
+                if (!cur) return true;
+            } else mv(j, i);
+        }
+        return false;
+    }
+    bool emitSchedule(vector<array<int, 4>>& out) {
+        int n = (int)sc.seq.size(); memset(lastU, 255, sizeof lastU);
+        for (int i = 0; i < n; i++) { int x = sc.seq[i]; lastU[sc.da[x]] = i; lastU[sc.db[x]] = i; }
+        vector<int> reg(MV, -1), occ(P.regs, -1);
+        for (int k = 0; k < (int)P.start.size(); k++) { int s = look(P.start[k]); if (reg[s] < 0 && lastU[s] >= 0) { reg[s] = k; occ[k] = s; } }
+        out.clear();
+        for (int i = 0; i < n; i++) {
+            int x = sc.seq[i], a = sc.da[x], b = sc.db[x], r1 = reg[a], r2 = reg[b];
+            if (lastU[a] == i) occ[r1] = -1;
+            if (lastU[b] == i) occ[r2] = -1;
+            int d = -1; for (int r = 0; r < P.regs; r++) if (occ[r] < 0) { d = r; break; }
+            if (d < 0) return false;
+            out.push_back({sc.op[x], r1, r2, d}); reg[x] = d; if (lastU[x] > i) occ[d] = x;
+        }
+        return true;
+    }
+    bool schedule(vector<array<int, 4>>& out, int tries = 6, int iters = 120000) {
+        for (int i = 0; i < tries; i++)
+            if (initSchedule() && (overflow(P.regs) == 0 || annealOrder(iters)) && emitSchedule(out)) return true;
+        return false;
+    }
+};
+
+struct DagNode { u64 v; int a, b; char op; };
+struct SimpleDag { vector<DagNode> nodes; int nStart = 0; };
+
+static bool extractDag(const Puzzle& P, const vector<array<int, 4>>& prog, SimpleDag& D) {
+    D.nodes.clear(); unordered_map<u64, int> idx; vector<u64> reg(P.regs, 0);
+    for (size_t i = 0; i < P.start.size(); i++) {
+        reg[i] = P.start[i];
+        if (!idx.count(P.start[i])) { idx[P.start[i]] = (int)D.nodes.size(); D.nodes.push_back({P.start[i], -1, -1, 0}); }
+    }
+    D.nStart = (int)D.nodes.size();
+    for (const auto& ins : prog) {
+        u64 a = reg[ins[1]], b = reg[ins[2]], r = 0; char op = (char)ins[0];
+        if (op == '+') r = a + b; else if (op == '-') r = a - b; else if (op == '*') r = a * b; else if (op == '/') r = a / b; else return false;
+        reg[ins[3]] = r;
+        if (!idx.count(r)) { idx[r] = (int)D.nodes.size(); D.nodes.push_back({r, idx.at(a), idx.at(b), op}); }
+    }
+    return true;
+}
+
+// L3-resident K u D1(K) dictionary tracking exact triple multiplicity cnt[w] -> C_hot = {w : cnt[w] >= 2}
+struct KD1Cascade {
+    static constexpr uint32_t BITS = 19, MASK = (1u << BITS) - 1u;
+    vector<u64> key; vector<int8_t> cost; vector<uint8_t> cnt; vector<uint32_t> used;
+    vector<u64> K, CHot;
+
+    KD1Cascade() : key(1u << BITS, 0), cost(1u << BITS, -1), cnt(1u << BITS, 0) { used.reserve(160000); }
+    static inline uint32_t slot0(u64 x) { x ^= x >> 30; x *= 0xbf58476d1ce4e5b9ULL; x ^= x >> 27; return (uint32_t)x & MASK; }
+    inline int getCost(u64 v) const {
+        if (!v) return -1;
+        uint32_t i = slot0(v);
+        while (key[i]) { if (key[i] == v) return cost[i]; i = (i + 1u) & MASK; }
+        return -1;
+    }
+    inline void addD1(u64 v, u64 L) {
+        if (!v || v > L) return;
+        uint32_t i = slot0(v);
+        while (key[i]) {
+            if (key[i] == v) {
+                if (cost[i] == 1 && cnt[i] < 250 && ++cnt[i] == 2) CHot.push_back(v);
+                return;
+            }
+            i = (i + 1u) & MASK;
+        }
+        if (used.size() * 4 >= key.size() * 3) return;
+        key[i] = v; cost[i] = 1; cnt[i] = 1; used.push_back(i);
+    }
+    inline void addK(u64 v, u64 L) {
+        if (!v || v > L) return;
+        uint32_t i = slot0(v);
+        while (key[i]) { if (key[i] == v) return; i = (i + 1u) & MASK; }
+        key[i] = v; cost[i] = 0; cnt[i] = 0; used.push_back(i);
+        K.push_back(v);
+    }
+    void build(const vector<u64>& baseK, u64 L) {
+        for (uint32_t i : used) { key[i] = 0; cost[i] = -1; cnt[i] = 0; }
+        used.clear(); K.clear(); CHot.clear();
+        for (u64 x : baseK) addK(x, L);
+        int nK = (int)K.size();
+        if (nK > 0) addD1(1, L);
+        for (int i = 0; i < nK; i++) {
+            u64 x = K[i];
+            if (x <= L - x) addD1(x + x, L);
+            if (x > 1 && x <= L / x) addD1(x * x, L);
+            if ((x & 1ULL) == 0 && (x >> 1) > 0) addD1(x >> 1, L);
+            for (int j = 0; j < i; j++) {
+                u64 y = K[j]; u64 hi = x > y ? x : y, lo = x > y ? y : x;
+                if (hi <= L - lo) addD1(hi + lo, L);
+                addD1(hi - lo, L);
+                if (lo > 1 && hi <= L / lo) addD1(hi * lo, L);
+                if (lo > 1 && hi % lo == 0) addD1(hi / lo, L);
+            }
+        }
+        sort(CHot.begin(), CHot.end());
+    }
+};
+
+struct QTask { u64 A, Q, r0, P; int baseOps; };
+
+int main(int argc, char** argv) {
+    string inPath, outPath = "cascade_wins.r";
+    int minMffc = 6, threads = 4;
+    for (int i = 1; i < argc; i++) {
+        string a = argv[i];
+        if (a == "--in" && i + 1 < argc) inPath = argv[++i];
+        else if (a == "--out" && i + 1 < argc) outPath = argv[++i];
+        else if (a == "--min-mffc" && i + 1 < argc) minMffc = stoi(argv[++i]);
+        else if (a == "--threads" && i + 1 < argc) threads = stoi(argv[++i]);
+    }
+    if (inPath.empty()) { cerr << "Usage: cascade_horner3 --in puz.txt --out wins.r [--min-mffc 6] [--threads 4]\n"; return 1; }
+    omp_set_num_threads(threads);
+    ifstream fin(inPath);
+    vector<Puzzle> puzs; Puzzle pz;
+    while (readPuzzle(fin, pz)) puzs.push_back(move(pz));
+
+    KD1Cascade tbl;
+    ofstream fout(outPath);
+    int totalWins = 0, totalSaved = 0, conesScanned = 0;
+    double t0 = nowSec();
+
+    for (const auto& P : puzs) {
+        int initCost = (int)P.prog.size(), bestCost = initCost;
+        vector<array<int, 4>> bestProg = P.prog;
+        SimpleDag D;
+        if (!extractDag(P, bestProg, D)) continue;
+        int N = (int)D.nodes.size();
+        unordered_set<u64> tset(P.targets.begin(), P.targets.end());
+        vector<int> od(N, 0);
+        for (int i = D.nStart; i < N; i++) { od[D.nodes[i].a]++; if (D.nodes[i].b != D.nodes[i].a) od[D.nodes[i].b]++; }
+
+        bool puzWon = false;
+        for (int x = D.nStart; x < N && !puzWon; x++) {
+            if (!tset.count(D.nodes[x].v)) continue;
+            // Exclusive MFFC cone of target node x
+            vector<int> remOd = od; vector<uint8_t> inCone(N, 0); vector<int> st = {x}; inCone[x] = 1; int mffc = 0;
+            while (!st.empty()) {
+                int u = st.back(); st.pop_back(); mffc++;
+                int pa = D.nodes[u].a, pb = D.nodes[u].b; int ps[2] = {pa, pb}; int np = (pa == pb) ? 1 : 2;
+                for (int k = 0; k < np; k++) {
+                    int p = ps[k];
+                    if (p < D.nStart || tset.count(D.nodes[p].v)) continue;
+                    if (--remOd[p] == 0 && !inCone[p]) { inCone[p] = 1; st.push_back(p); }
+                }
+            }
+            if (mffc < minMffc) continue;
+            conesScanned++;
+
+            u64 T = D.nodes[x].v;
+            vector<uint8_t> desc(N, 0); desc[x] = 1;
+            for (int i = x + 1; i < N; i++) if (desc[D.nodes[i].a] || desc[D.nodes[i].b]) desc[i] = 1;
+            vector<u64> Ka, Kf;
+            for (int i = 0; i < N; i++) if (!inCone[i]) { Kf.push_back(D.nodes[i].v); if (!desc[i]) Ka.push_back(D.nodes[i].v); }
+            tbl.build(Ka, P.L);
+            int nHot = (int)tbl.CHot.size();
+            if (nHot == 0) continue;
+
+            // Stage 1: Exact outer reductions T = A * Q +- r0 (A in K, r0 in {0} u K)
+            vector<QTask> qtasks;
+            for (u64 A : tbl.K) {
+                if (A < 2 || A > T / 4) continue;
+                if (T % A == 0) qtasks.push_back({A, T / A, 0, T, 1});
+                u64 tm = T % A, tmNeg = tm ? (A - tm) : 0;
+                for (u64 r0 : tbl.K) {
+                    u64 rm = (r0 < A) ? r0 : (r0 % A);
+                    if (rm == tm && T > r0) qtasks.push_back({A, (T - r0) / A, r0, T - r0, 2});
+                    if (rm == tmNeg && T <= P.L - r0) qtasks.push_back({A, (T + r0) / A, r0, T + r0, 2});
+                }
+            }
+
+            // Stage 2: Exact Horner-3 inner factoring Q = B * C +- r1 anchored on B in C_hot!
+            vector<vector<vector<u64>>> tlsSols(threads);
+            #pragma omp parallel
+            {
+                int tid = omp_get_thread_num(); auto& sv = tlsSols[tid];
+                #pragma omp for schedule(dynamic, 4)
+                for (size_t qi = 0; qi < qtasks.size(); qi++) {
+                    const auto& tk = qtasks[qi];
+                    u64 Q = tk.Q; int remB = mffc - tk.baseOps;
+                    if (Q < 4 || remB < 2) continue;
+                    for (int hi = 0; hi < nHot; hi++) {
+                        u64 B = tbl.CHot[hi];
+                        if (B < 2 || B > Q / 2) break;
+                        if (Q % B == 0) {
+                            u64 C = Q / B; int cC = tbl.getCost(C);
+                            if (cC >= 0 && 1 + (C == B ? 0 : cC) + 1 <= remB) sv.push_back({B, C, Q, tk.P, T});
+                        }
+                        if (remB < 4) continue;
+                        u64 qm = Q % B, qmNeg = qm ? (B - qm) : 0;
+                        for (u64 r1 : tbl.K) {
+                            u64 rm = (r1 < B) ? r1 : (r1 % B);
+                            if (rm == qm && Q > r1) {
+                                u64 Qp = Q - r1, C = Qp / B; int cC = tbl.getCost(C);
+                                if (cC >= 0 && 1 + (C == B ? 0 : cC) + 2 <= remB) sv.push_back({B, C, Qp, Q, tk.P, T});
+                            }
+                            if (rm == qmNeg && Q <= P.L - r1) {
+                                u64 Qp = Q + r1, C = Qp / B; int cC = tbl.getCost(C);
+                                if (cC >= 0 && 1 + (C == B ? 0 : cC) + 2 <= remB) sv.push_back({B, C, Qp, Q, tk.P, T});
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Stage 3: Verify cross-cone cascade pruning + exact 48-register scheduling
+            unordered_set<u64> Kset(Kf.begin(), Kf.end());
+            int tested = 0;
+            for (int t = 0; t < threads && !puzWon; t++) {
+                for (const auto& raw : tlsSols[t]) {
+                    if (puzWon || tested >= 40) break;
+                    vector<u64> full = Kf; unordered_set<u64> seen(Kset); int na = 0;
+                    for (u64 v : raw) if (v > 0 && seen.insert(v).second) { full.push_back(v); na++; }
+                    if (na > mffc || (int)full.size() >= ValueSetEngine::MV - 8) continue;
+                    tested++;
+
+                    ValueSetEngine E(P, 0x123456789ABCDEFULL ^ ((u64)x * 1000003ULL) ^ (u64)tested);
+                    E.loadSet(full);
+                    if (!E.closureOK()) continue;
+                    int pruned = E.pruneAll();
+                    if (E.cost() < bestCost) {
+                        vector<array<int, 4>> schedProg;
+                        if (E.schedule(schedProg, 6, 120000) && (int)schedProg.size() == E.cost() && verifyProgStrict(P, schedProg)) {
+                            cerr << "[CASCADE-HORNER3 WIN] " << P.id << " T=" << T << " (mffc=" << mffc
+                                 << ", |CHot|=" << nHot << ", pruned=" << pruned << "): "
+                                 << bestCost << " -> " << E.cost() << " (-" << (bestCost - E.cost())
+                                 << ") in " << fixed << setprecision(2) << (nowSec() - t0) << "s\n";
+                            bestCost = E.cost(); bestProg = schedProg; puzWon = true;
+                        }
+                    }
+                }
+            }
+        }
+        if (bestCost < initCost && verifyProgStrict(P, bestProg)) {
+            totalWins++; totalSaved += (initCost - bestCost);
+            fout << "R " << P.id << " " << initCost << " " << bestCost << "\n";
+            for (const auto& ins : bestProg) fout << (char)ins[0] << " " << ins[1] << " " << ins[2] << " " << ins[3] << "\n";
+            fout.flush();
+        }
+    }
+    cerr << "[CASCADE-HORNER3 DONE] puzzles=" << puzs.size() << " conesScanned=" << conesScanned
+         << " wins=" << totalWins << " saved=" << totalSaved
+         << " elapsed=" << fixed << setprecision(2) << (nowSec() - t0) << "s\n";
+    return 0;
+}
+"""
+(WORK_DIR / "cascade_horner3_standalone.cpp").write_text(CASCADE_CPP_SRC, encoding="utf-8")
+print(f"wrote cascade_horner3_standalone.cpp ({len(CASCADE_CPP_SRC.splitlines())} lines)")
+
+
+#### [code]
+def export_puzzles_txt(path: Path, pids: list, progs: dict):
+    with open(path, "w", encoding="utf-8") as f:
+        for pid in pids:
+            pz, prog = PUZZLES[pid], progs[pid]
+            sv, tv = pz["starting_values"], pz["targets"]
+            f.write(f"P {pid} {len(sv)} " + " ".join(map(str, sv)) + "\n")
+            f.write(f"{len(tv)} " + " ".join(map(str, tv)) + "\n")
+            f.write(f"{pz['value_limit']} {pz['registers']} {len(prog)}\n")
+            for op, a, b, d in prog:
+                f.write(f"{op} {a} {b} {d}\n")
+
+def compile_cpp(src: Path, exe: Path):
+    for std in ("-std=c++20", "-std=c++17"):
+        res = subprocess.run(["g++", "-O3", std, "-fopenmp", str(src), "-o", str(exe)],
+                             capture_output=True, text=True)
+        if res.returncode == 0:
+            print(f"compiled {src.name} ({std})")
+            return exe
+    raise RuntimeError(res.stderr)
+
+CAND_TXT = WORK_DIR / "ols_candidates.txt"
+WINS_R = WORK_DIR / "cascade_wins.r"
+CASCADE_BIN = WORK_DIR / ("cascade_horner3.exe" if os.name == "nt" else "cascade_horner3")
+
+export_puzzles_txt(CAND_TXT, CAND_IDS, BEST_PROGS)
+compile_cpp(WORK_DIR / "cascade_horner3_standalone.cpp", CASCADE_BIN)
+
+N_THREADS = min(4, os.cpu_count() or 4)
+t0 = time.perf_counter()
+proc = subprocess.run(
+    [str(CASCADE_BIN), "--in", str(CAND_TXT), "--out", str(WINS_R),
+     "--min-mffc", "6", "--threads", str(N_THREADS)],
+    capture_output=True, text=True, check=True
+)
+print(proc.stderr.strip())
+print(f"elapsed: {time.perf_counter() - t0:.2f}s on {N_THREADS} threads")
+
+LIVE_PROGS = {pid: list(BEST_PROGS[pid]) for pid in PUZZLE_ORDER}
+LIVE_STATS = {pid: dict(BEST_STATS[pid]) for pid in PUZZLE_ORDER}
+
+if WINS_R.exists():
+    lines = [ln.strip() for ln in WINS_R.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    idx = 0
+    while idx < len(lines):
+        _, pid, old_l, new_l = lines[idx].split()
+        new_l = int(new_l)
+        prog = [[p[0], int(p[1]), int(p[2]), int(p[3])]
+                for p in (lines[idx + 1 + k].split() for k in range(new_l))]
+        idx += 1 + new_l
+        ok, reason, st = verify_program(PUZZLES[pid], prog)
+        assert ok and st["length"] < LIVE_STATS[pid]["length"], f"{pid}: {reason}"
+        LIVE_PROGS[pid], LIVE_STATS[pid] = prog, st
+        print(f"verified live win: {pid} {old_l} -> {st['length']} (peak={st['peak_live']}/48)")
+
+AFTER_CASCADE = sum(LIVE_STATS[pid]["length"] for pid in PUZZLE_ORDER)
+print(f"total after cross-cone search: {BASE_SCORE:,} -> {AFTER_CASCADE:,} ({AFTER_CASCADE - BASE_SCORE:+d})")
+
+# Exact value-set diff on scored_0799
+def replay_map(pz, prog):
+    regs = [None] * pz["registers"]
+    for i, v in enumerate(pz["starting_values"]):
+        regs[i] = v
+    rec = {}
+    for st_i, (op, a, b, d) in enumerate(prog):
+        va, vb = regs[a], regs[b]
+        vc = va + vb if op == "+" else va - vb if op == "-" else va * vb if op == "*" else va // vb
+        regs[d] = vc
+        rec.setdefault(vc, (va, op, vb, st_i))
+    return rec
+
+r_old = replay_map(PUZZLES["scored_0799"], BEST_PROGS["scored_0799"])
+r_new = replay_map(PUZZLES["scored_0799"], LIVE_PROGS["scored_0799"])
+rem = sorted(set(r_old) - set(r_new))
+add = sorted(set(r_new) - set(r_old))
+print("\nscored_0799 diff (-6 values, +5 values):")
+print("  removed:")
+for v in rem:
+    va, op, vb, _ = r_old[v]
+    tag = "  <-- unrelated helper pruned by cascade" if v == 192838 else ""
+    print(f"    - {v:>15,} = {va:,} {op} {vb:,}{tag}")
+print("  added:")
+for v in add:
+    va, op, vb, _ = r_new[v]
+    tag = "  <-- B in C_hot; also gives 15,121 = 15,379 - 258" if v == 15379 else ""
+    print(f"    + {v:>15,} = {va:,} {op} {vb:,}{tag}")
+
+
+#### [markdown]
+## 4. Packing Viktor's `scored_0774` into 48 registers (`259 -> 258`)
+
+In [two free points — fit it into 48 registers](https://www.kaggle.com/code/viktorbarbarich/two-free-points-fit-it-into-48-registers), Viktor Barbarich shared two 258-step DAGs (`scored_0774` at 49 registers, `scored_0450` at 50) that are one instruction shorter than the public 259-step programs, noting: *"if you can put those 258 steps (or any other 258 that make the same targets) into 48 registers, the two points are yours."*
+
+Re-ordering Viktor's fixed 258-step value set for `scored_0774` alone stayed stuck at `peak = 49` (`23` steps above 48) across multiple schedulers and seeds. Instead, we move laterally across equal-length (`|V| = 258`) value sets using Ross Wade's **Theorem-5 bit-parallel Knaster-Tarski removability**:
+
+- Swell the set with up to `16` cross-linked spare values from $P_1(V)$ plus small private-cone rebuilds.
+- Compute exact acyclic removability $\rho[u]$ for all $N \le 384$ nodes simultaneously with 6-word bitsets (bit $j$ set iff $u$ remains derivable without node $j$), then greedily collapse back to `|V| = 258`.
+- Feed the resulting diverse 258-step basins into a ridge-guided 48-register scheduler.
+
+Below we run a 4-second live demo of the Theorem-5 basin hopper on Viktor's public `scored_0774` seed, then replay and verify the 258-step, 48-register program found by that pipeline (stored in plain text below rather than re-running a longer stochastic packing loop on every notebook commit).
+
+
+#### [code]
+# Write t5_sva_demo.cpp and Viktor's public scored_0774 258-step seed
+T5_SVA_SRC = r"""// t5_sva_demo.cpp
+// Self-contained C++17/20 Live Demo: Theorem-5 Bit-Parallel Knaster-Tarski
+// Spare-Value Annealing + P1-MITM Private-Cone Basin Hopper (Santa 2026).
+//
+// Key Idea (after Ross Wade's Theorem 5 & Viktor Barbarich's 48-Reg Challenge):
+//   Viktor Barbarich's public 258-step DAG for `scored_0774` is stuck at
+//   peak_live = 49 registers across every pure scheduling order.
+//   To break the 48-register wall WITHOUT sacrificing length 258, we hop across
+//   isomorphic 258-step value-set basins:
+//     1. Swell |V| by injecting cross-linked values from P1(V) up to |V| + spare.
+//     2. Apply private-cone destroy + b<=2 P1-MITM rebuilds inside the hot superset.
+//     3. Evaluate exact acyclic removability rho(v) of ALL N <= 384 nodes at once
+//        via 384-bit Knaster-Tarski fixed-point iteration (Ross Wade Theorem 5):
+//          bit j of rho[u] == 1  <=>  u stays derivable when node j is removed.
+//     4. Collapse back to minimal |V| <= 258 via randomized Theorem-5 drops,
+//        accumulating a diverse basin bank (low Jaccard overlap) for 48-reg packing.
+//
+// Build: g++ -O3 -std=c++20 -fopenmp t5_sva_demo.cpp -o t5_sva_demo
+
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstdint>
+#include <cstring>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <mutex>
+#include <string>
+#include <unordered_set>
+#include <vector>
+#include <omp.h>
+
+using namespace std;
+using u64 = uint64_t;
+using u128 = unsigned __int128;
+
+static constexpr int MAXN = 384;
+
+static inline double nowSec() {
+    using namespace chrono;
+    return duration<double>(steady_clock::now().time_since_epoch()).count();
+}
+static inline u64 mix64(u64 x) {
+    x ^= x >> 30; x *= 0xbf58476d1ce4e5b9ULL;
+    x ^= x >> 27; x *= 0x94d049bb133111ebULL;
+    return x ^ (x >> 31);
+}
+static inline int bitlen64(u64 v) { return v ? (64 - __builtin_clzll(v)) : 0; }
+
+struct Rng {
+    u64 s;
+    explicit Rng(u64 seed = 0x9e3779b97f4a7c15ULL) : s(seed ? seed : 0x9e3779b97f4a7c15ULL) {}
+    inline u64 next() { return mix64(s += 0x9e3779b97f4a7c15ULL); }
+    inline int ri(int n) { return (int)(next() % (u64)n); }
+};
+
+struct Bits384 {
+    u64 w[6];
+    inline void clear() { memset(w, 0, sizeof w); }
+    inline void setAll(int m) {
+        for (int i = 0; i < 6; i++) {
+            int rem = m - i * 64;
+            w[i] = (rem >= 64) ? ~0ULL : (rem > 0 ? ((1ULL << rem) - 1ULL) : 0ULL);
+        }
+    }
+    inline void clrBit(int b) { w[b >> 6] &= ~(1ULL << (b & 63)); }
+    inline bool getBit(int b) const { return (w[b >> 6] >> (b & 63)) & 1ULL; }
+    inline int popcnt() const {
+        int c = 0; for (int i = 0; i < 6; i++) c += __builtin_popcountll(w[i]); return c;
+    }
+};
+
+struct FlatSet64 {
+    vector<u64> tab; vector<int> used; u64 mask = 0;
+    void init(int bits = 18) { size_t sz = 1ULL << bits; tab.assign(sz, 0ULL); used.reserve(sz / 3); mask = sz - 1; }
+    void clear() { for (int i : used) tab[i] = 0ULL; used.clear(); }
+    inline bool insert(u64 k) {
+        if (!k || used.size() * 3 >= tab.size() * 2) return false;
+        size_t p = mix64(k) & mask;
+        while (tab[p]) { if (tab[p] == k) return false; p = (p + 1) & mask; }
+        tab[p] = k; used.push_back((int)p); return true;
+    }
+    inline bool has(u64 k) const {
+        if (!k) return false;
+        size_t p = mix64(k) & mask;
+        while (tab[p]) { if (tab[p] == k) return true; p = (p + 1) & mask; }
+        return false;
+    }
+};
+
+struct OpenMap64 {
+    vector<u64> key; vector<int> val, used; u64 mask = 0;
+    void init(int bits = 11) { size_t sz = 1ULL << bits; key.assign(sz, 0ULL); val.assign(sz, -1); used.clear(); mask = sz - 1; }
+    void clear() { for (int i : used) key[i] = 0ULL; used.clear(); }
+    inline int find(u64 k) const {
+        if (!k) return -1;
+        size_t p = mix64(k) & mask;
+        while (key[p]) { if (key[p] == k) return val[p]; p = (p + 1) & mask; }
+        return -1;
+    }
+    inline bool insert(u64 k, int v) {
+        if (!k) return false;
+        size_t p = mix64(k) & mask;
+        while (key[p]) { if (key[p] == k) return false; p = (p + 1) & mask; }
+        key[p] = k; val[p] = v; used.push_back((int)p); return true;
+    }
+};
+
+struct Triple { int16_t a, b, c; };
+
+struct SVAState {
+    u64 L = 0; int k = 0, N = 0;
+    vector<u64> vals, startsOrig, targetsOrig;
+    vector<uint8_t> isT; unordered_set<u64> tset;
+    OpenMap64 vmap;
+    vector<Triple> trips; vector<vector<int>> inc;
+    Bits384 rho[MAXN], remMask;
+    int nRemovable = 0;
+
+    void init(u64 limit, const vector<u64>& starts, const vector<u64>& targets, const vector<u64>& nonSeeds) {
+        L = limit; startsOrig = starts; targetsOrig = targets;
+        tset.clear(); tset.insert(targets.begin(), targets.end());
+        vmap.init(11); vals.clear(); isT.clear();
+        for (u64 s : starts) if (vmap.find(s) < 0) { vmap.insert(s, (int)vals.size()); vals.push_back(s); isT.push_back(tset.count(s) ? 1 : 0); }
+        k = (int)vals.size();
+        for (u64 v : nonSeeds) if (v >= 1 && v <= L && vmap.find(v) < 0 && (int)vals.size() < MAXN) {
+            vmap.insert(v, (int)vals.size()); vals.push_back(v); isT.push_back(tset.count(v) ? 1 : 0);
+        }
+        N = (int)vals.size();
+        rebuildTriples();
+    }
+    inline int cost() const { return N - k; }
+
+    void rebuildTriples() {
+        trips.clear(); inc.assign(N, {});
+        for (int i = 0; i < N; i++) {
+            u64 a = vals[i];
+            for (int j = i; j < N; j++) {
+                u64 b = vals[j];
+                if (b <= L - a) {
+                    int ci = vmap.find(a + b);
+                    if (ci >= 0 && ci != i && ci != j) {
+                        int tid = (int)trips.size(); trips.push_back({(int16_t)i, (int16_t)j, (int16_t)ci});
+                        inc[i].push_back(tid); if (j != i) inc[j].push_back(tid); inc[ci].push_back(tid);
+                    }
+                }
+                if (a > 1ULL && b > 1ULL && (u128)a * b <= (u128)L) {
+                    int ci = vmap.find(a * b);
+                    if (ci >= 0 && ci != i && ci != j) {
+                        int tid = (int)trips.size(); trips.push_back({(int16_t)i, (int16_t)j, (int16_t)ci});
+                        inc[i].push_back(tid); if (j != i) inc[j].push_back(tid); inc[ci].push_back(tid);
+                    }
+                }
+            }
+        }
+    }
+
+    bool addVal(u64 v) {
+        if (v < 1 || v > L || N >= MAXN || vmap.find(v) >= 0) return false;
+        int u = N++; vals.push_back(v); isT.push_back(tset.count(v) ? 1 : 0);
+        vmap.insert(v, u); inc.emplace_back();
+        auto link = [&](int a, int b, int c) {
+            int tid = (int)trips.size(); trips.push_back({(int16_t)a, (int16_t)b, (int16_t)c});
+            inc[a].push_back(tid); if (b != a) inc[b].push_back(tid); inc[c].push_back(tid);
+        };
+        for (int i = 0; i < u; i++) {
+            u64 a = vals[i];
+            if (a < v) { u64 b = v - a; if (b >= a) { int bi = vmap.find(b); if (bi >= 0 && bi < u && (bi > i || (bi == i && a + a == v))) link(i, bi, u); } }
+            if (v <= L - a) { int ci = vmap.find(a + v); if (ci >= 0 && ci < u && ci != i) link(i, u, ci); }
+            if (a > 1ULL && v % a == 0ULL) { u64 b = v / a; if (b >= a) { int bi = vmap.find(b); if (bi >= 0 && bi < u && (bi > i || (bi == i && a * a == v))) link(i, bi, u); } }
+            if (a > 1ULL && v > 1ULL && (u128)a * v <= (u128)L) { int ci = vmap.find(a * v); if (ci >= 0 && ci < u && ci != i) link(i, u, ci); }
+        }
+        if (v <= L - v) { int ci = vmap.find(v + v); if (ci >= 0 && ci < u) link(u, u, ci); }
+        if (v > 1ULL && (u128)v * v <= (u128)L) { int ci = vmap.find(v * v); if (ci >= 0 && ci < u) link(u, u, ci); }
+        return true;
+    }
+
+    void removeNode(int u) {
+        if (u < k || u >= N) return;
+        int last = N - 1;
+        vals[u] = vals[last]; isT[u] = isT[last];
+        vals.pop_back(); isT.pop_back(); N--;
+        vmap.clear(); for (int i = 0; i < N; i++) vmap.insert(vals[i], i);
+        rebuildTriples();
+    }
+
+    // Theorem 5 (Ross Wade): Exact Bit-Parallel Knaster-Tarski Fixed Point for ALL N nodes at once!
+    void computeRho() {
+        int m = N - k;
+        Bits384 allOnes; allOnes.setAll(m);
+        uint8_t inQ[MAXN]; memset(inQ, 0, N);
+        int q[MAXN * 4], qh = 0, qt = 0;
+        auto pushQ = [&](int x) { if (!inQ[x]) { inQ[x] = 1; q[qt++] = x; if (qt == MAXN * 4) qt = 0; } };
+        for (int i = 0; i < k; i++) { rho[i] = allOnes; pushQ(i); }
+        for (int i = k; i < N; i++) {
+            if (vals[i] == 1ULL && k > 0) { rho[i] = allOnes; rho[i].clrBit(i - k); pushQ(i); }
+            else rho[i].clear();
+        }
+        auto prop = [&](int dst, int s1, int s2) {
+            if (dst < k) return;
+            int bd = dst - k; u64 ch = 0;
+            for (int wi = 0; wi < 6; wi++) {
+                u64 nw = rho[s1].w[wi] & rho[s2].w[wi];
+                if (wi == (bd >> 6)) nw &= ~(1ULL << (bd & 63));
+                u64 diff = nw & ~rho[dst].w[wi];
+                if (diff) { rho[dst].w[wi] |= diff; ch |= diff; }
+            }
+            if (ch) pushQ(dst);
+        };
+        while (qh != qt) {
+            int x = q[qh++]; if (qh == MAXN * 4) qh = 0; inQ[x] = 0;
+            for (int tid : inc[x]) {
+                const auto& tr = trips[tid]; int a = tr.a, b = tr.b, c = tr.c;
+                if (a == b) { if (x == a) prop(c, a, a); }
+                else if (x == a) { prop(c, a, b); prop(b, c, a); }
+                else if (x == b) { prop(c, a, b); prop(a, c, b); }
+                else { prop(a, c, b); prop(b, c, a); }
+            }
+        }
+        remMask = allOnes;
+        for (int u = k; u < N; u++) {
+            int bu = u - k;
+            for (int wi = 0; wi < 6; wi++) {
+                u64 ru = rho[u].w[wi];
+                if (wi == (bu >> 6)) ru |= (1ULL << (bu & 63));
+                remMask.w[wi] &= ru;
+            }
+        }
+        for (int u = k; u < N; u++) if (isT[u]) remMask.clrBit(u - k);
+        nRemovable = remMask.popcnt();
+    }
+
+    bool verifyClosure() const {
+        uint8_t done[MAXN]; memset(done, 0, N);
+        for (int i = 0; i < k; i++) done[i] = 1;
+        int rem = N - k;
+        while (rem > 0) {
+            bool prog = false;
+            for (int u = k; u < N; u++) {
+                if (done[u]) continue;
+                bool ok = (vals[u] == 1ULL && k > 0);
+                if (!ok) for (int tid : inc[u]) {
+                    const auto& tr = trips[tid];
+                    if (tr.a == tr.b) { if (tr.c == u && done[tr.a]) { ok = true; break; } }
+                    else {
+                        int o1, o2;
+                        if (tr.a == u) { o1 = tr.b; o2 = tr.c; }
+                        else if (tr.b == u) { o1 = tr.a; o2 = tr.c; }
+                        else { o1 = tr.a; o2 = tr.b; }
+                        if (done[o1] && done[o2]) { ok = true; break; }
+                    }
+                }
+                if (ok) { done[u] = 1; rem--; prog = true; }
+            }
+            if (!prog) return false;
+        }
+        return true;
+    }
+
+    vector<u64> nonSeedVals() const { return vector<u64>(vals.begin() + k, vals.end()); }
+};
+
+static double jaccard(vector<u64> a, vector<u64> b) {
+    sort(a.begin(), a.end()); sort(b.begin(), b.end());
+    size_t i = 0, j = 0, inter = 0;
+    while (i < a.size() && j < b.size()) {
+        if (a[i] == b[j]) { inter++; i++; j++; }
+        else if (a[i] < b[j]) i++; else j++;
+    }
+    size_t uni = a.size() + b.size() - inter;
+    return uni ? (double)inter / (double)uni : 1.0;
+}
+static u64 setSig(vector<u64> v) {
+    sort(v.begin(), v.end()); u64 h = 0x9e3779b97f4a7c15ULL;
+    for (u64 x : v) h = mix64(h ^ x); return h;
+}
+
+static void buildP1(const SVAState& S, FlatSet64& P1) {
+    P1.clear(); u64 L = S.L; int N = S.N;
+    if (S.k > 0 && S.vmap.find(1ULL) < 0) P1.insert(1ULL);
+    for (int i = 0; i < N; i++) {
+        u64 a = S.vals[i];
+        for (int j = i; j < N; j++) {
+            u64 b = S.vals[j]; u64 hi = max(a, b), lo = min(a, b);
+            if (hi <= L - lo && S.vmap.find(hi + lo) < 0) P1.insert(hi + lo);
+            if (hi > lo && S.vmap.find(hi - lo) < 0) P1.insert(hi - lo);
+            if (lo > 1ULL && (u128)hi * lo <= (u128)L && S.vmap.find(hi * lo) < 0) P1.insert(hi * lo);
+            if (lo > 1ULL && hi % lo == 0ULL && S.vmap.find(hi / lo) < 0) P1.insert(hi / lo);
+        }
+    }
+}
+
+static bool injectUsefulP1(SVAState& S, const FlatSet64& P1, Rng& rng) {
+    if (S.N >= MAXN - 2) return false;
+    u64 L = S.L;
+    for (int tr = 0; tr < 48; tr++) {
+        int u = S.k + rng.ri(S.N - S.k);
+        int ci = rng.ri(S.N); if (ci == u) continue;
+        u64 U = S.vals[u], C = S.vals[ci], cand[6]; int nc = 0;
+        if (U > C) cand[nc++] = U - C;
+        if (C > U) cand[nc++] = C - U;
+        if (U <= L - C) cand[nc++] = U + C;
+        if (C > 1ULL && U % C == 0ULL) cand[nc++] = U / C;
+        if (U > 1ULL && C > U && C % U == 0ULL) cand[nc++] = C / U;
+        if (C > 1ULL && (u128)U * C <= (u128)L) cand[nc++] = U * C;
+        int off = rng.ri(max(1, nc));
+        for (int q = 0; q < nc; q++) {
+            u64 w = cand[(off + q) % nc];
+            if (w >= 1 && w <= L && S.vmap.find(w) < 0 && P1.has(w)) return S.addVal(w);
+        }
+    }
+    return false;
+}
+
+static bool dropOneRemovable(SVAState& S, Rng& rng, int biasMode) {
+    S.computeRho();
+    if (S.nRemovable == 0) return false;
+    int cands[MAXN], nc = 0, m = S.N - S.k;
+    for (int i = 0; i < m; i++) if (S.remMask.getBit(i)) cands[nc++] = S.k + i;
+    if (!nc) return false;
+    int pick = cands[rng.ri(nc)];
+    if (biasMode == 1 && nc > 1) {
+        int bestDeg = (int)S.inc[pick].size();
+        for (int t = 0; t < min(4, nc); t++) {
+            int c = cands[rng.ri(nc)];
+            if ((int)S.inc[c].size() < bestDeg) { bestDeg = (int)S.inc[c].size(); pick = c; }
+        }
+    } else if (biasMode == 2 && nc > 1) {
+        int bestB = bitlen64(S.vals[pick]);
+        for (int t = 0; t < min(4, nc); t++) {
+            int c = cands[rng.ri(nc)];
+            if (bitlen64(S.vals[c]) > bestB) { bestB = bitlen64(S.vals[c]); pick = c; }
+        }
+    }
+    S.removeNode(pick);
+    return true;
+}
+
+// Private-cone destroy + b<=2 P1-MITM rebuild inside the heated spare-value superset
+static bool coneRebuildMove(SVAState& S, Rng& rng, int curBudget, int baseBest) {
+    int m = S.N - S.k; if (m < 8) return false;
+    int pa[MAXN], pb[MAXN], ord[MAXN], osz = 0;
+    uint8_t done[MAXN]; memset(done, 0, S.N);
+    for (int i = 0; i < S.k; i++) done[i] = 1;
+    while (osz < m) {
+        bool prog = false;
+        for (int u = S.k; u < S.N; u++) {
+            if (done[u]) continue;
+            if (S.vals[u] == 1ULL && S.k > 0) { done[u] = 1; pa[u] = pb[u] = 0; ord[osz++] = u; prog = true; continue; }
+            for (int tid : S.inc[u]) {
+                const auto& tr = S.trips[tid]; int o1 = -1, o2 = -1;
+                if (tr.a == tr.b) { if (tr.c == u) o1 = o2 = tr.a; }
+                else if (tr.a == u) { o1 = tr.b; o2 = tr.c; }
+                else if (tr.b == u) { o1 = tr.a; o2 = tr.c; }
+                else { o1 = tr.a; o2 = tr.b; }
+                if (o1 >= 0 && done[o1] && done[o2]) { done[u] = 1; pa[u] = o1; pb[u] = o2; ord[osz++] = u; prog = true; break; }
+            }
+        }
+        if (!prog) return false;
+    }
+    vector<int> cons[MAXN];
+    for (int i = 0; i < osz; i++) { int u = ord[i]; cons[pa[u]].push_back(u); if (pb[u] != pa[u]) cons[pb[u]].push_back(u); }
+
+    uint8_t inR[MAXN]; memset(inR, 0, S.N);
+    vector<int> R;
+    int root = S.k + rng.ri(m); inR[root] = 1; R.push_back(root);
+    int cap = 3 + rng.ri(8);
+    bool ch = true;
+    while (ch && (int)R.size() < cap) {
+        ch = false;
+        for (size_t z = 0; z < R.size() && (int)R.size() < cap; z++) {
+            int x = R[z];
+            for (int p : {pa[x], pb[x]}) {
+                if (p < S.k || inR[p]) continue;
+                bool priv = true;
+                for (int c : cons[p]) if (!inR[c]) { priv = false; break; }
+                if (priv) { inR[p] = 1; R.push_back(p); ch = true; }
+            }
+        }
+    }
+    vector<u64> D, U; FlatSet64 dset; dset.init(11);
+    for (int i = 0; i < S.k; i++) { D.push_back(S.vals[i]); dset.insert(S.vals[i]); }
+    for (int i = 0; i < osz; i++) { int u = ord[i]; if (!inR[u] || S.isT[u]) U.push_back(S.vals[u]); }
+    u64 L = S.L;
+    auto derivable = [&](u64 x) {
+        if (x == 1ULL && S.k > 0) return true;
+        for (u64 a : D) {
+            if (a < x && dset.has(x - a)) return true;
+            if (a > x && dset.has(a - x)) return true;
+            if (a > 1ULL && x % a == 0ULL && dset.has(x / a)) return true;
+            if (a > 1ULL && (u128)a * x <= (u128)L && dset.has(a * x)) return true;
+        }
+        return false;
+    };
+    auto closeU = [&]() {
+        bool pr = true;
+        while (pr && !U.empty()) {
+            pr = false;
+            for (size_t i = 0; i < U.size();) {
+                if (dset.has(U[i])) { U.erase(U.begin() + i); pr = true; }
+                else if (derivable(U[i])) { D.push_back(U[i]); dset.insert(U[i]); U.erase(U.begin() + i); pr = true; }
+                else i++;
+            }
+        }
+    };
+    closeU();
+    int tR = 0; for (int x : R) if (S.isT[x]) tR++;
+    int nonT = (int)R.size() - tR;
+    int budget = min(nonT + max(0, baseBest + curBudget - S.cost()), nonT + 2);
+    if (budget <= 0) return false;
+
+    FlatSet64 P1; P1.init(18); vector<u64> p1v; p1v.reserve(65536);
+    auto addP1 = [&](u64 r) { if (r >= 1 && r <= L && !dset.has(r) && P1.insert(r)) p1v.push_back(r); };
+    if (S.k > 0) addP1(1ULL);
+    for (size_t i = 0; i < D.size() && p1v.size() < 80000; i++) {
+        u64 a = D[i];
+        for (size_t j = i; j < D.size() && p1v.size() < 80000; j++) {
+            u64 b = D[j], hi = max(a, b), lo = min(a, b);
+            if (hi <= L - lo) addP1(hi + lo);
+            if (hi > lo) addP1(hi - lo);
+            if (lo > 1ULL && (u128)hi * lo <= (u128)L) addP1(hi * lo);
+            if (lo > 1ULL && hi % lo == 0ULL) addP1(hi / lo);
+        }
+    }
+    vector<u64> W, br, br2;
+    auto branches = [&](u64 u, vector<u64>& out) {
+        out.clear();
+        for (u64 d : D) {
+            if (u > d) out.push_back(u - d);
+            if (d > u) out.push_back(d - u);
+            if (u <= L - d) out.push_back(u + d);
+            if (d > 1ULL && u % d == 0ULL) out.push_back(u / d);
+            if (u > 1ULL && d > u && d % u == 0ULL) out.push_back(d / u);
+            if (d > 1ULL && (u128)u * d <= (u128)L) out.push_back(u * d);
+        }
+    };
+    while (!U.empty()) {
+        u64 u = U.front(); int nb = min(2, budget - (int)W.size());
+        if (nb <= 0) return false;
+        bool fixed = false;
+        branches(u, br);
+        for (int i = (int)br.size() - 1; i > 0; i--) swap(br[i], br[rng.ri(i + 1)]);
+        for (u64 x : br) if (!dset.has(x) && P1.has(x)) { W.push_back(x); D.push_back(x); dset.insert(x); fixed = true; break; }
+        if (!fixed && nb >= 2) {
+            for (size_t bi = 0; bi < br.size() && bi < 50 && !fixed; bi++) {
+                u64 x = br[bi]; if (dset.has(x)) continue;
+                branches(x, br2);
+                for (u64 y : br2) if (y != x && !dset.has(y) && P1.has(y)) {
+                    W.push_back(y); W.push_back(x); D.push_back(y); dset.insert(y); D.push_back(x); dset.insert(x);
+                    fixed = true; break;
+                }
+            }
+        }
+        if (!fixed && nb >= 2) {
+            int step = max(1, (int)p1v.size() / 12000), off = rng.ri(step);
+            for (size_t i = off; i < p1v.size() && !fixed; i += step) {
+                u64 x = p1v[i]; if (dset.has(x)) continue;
+                u64 c[4]; int nc = 0;
+                if (u > x) c[nc++] = u - x;
+                if (x > u) c[nc++] = x - u;
+                if (x > 1ULL && u % x == 0ULL) c[nc++] = u / x;
+                if (x > 1ULL && (u128)u * x <= (u128)L) c[nc++] = u * x;
+                for (int q = 0; q < nc; q++) if (c[q] >= 1 && !dset.has(c[q]) && P1.has(c[q])) {
+                    W.push_back(x); D.push_back(x); dset.insert(x);
+                    if (c[q] != x) { W.push_back(c[q]); D.push_back(c[q]); dset.insert(c[q]); }
+                    fixed = true; break;
+                }
+            }
+        }
+        if (!fixed) return false;
+        closeU();
+    }
+    if ((int)W.size() > budget) return false;
+    unordered_set<u64> rVals, stSet(S.vals.begin(), S.vals.begin() + S.k);
+    for (int x : R) rVals.insert(S.vals[x]);
+    bool changed = ((int)W.size() < nonT);
+    for (u64 w : W) if (!rVals.count(w)) { changed = true; break; }
+    if (!changed) return false;
+    vector<u64> keep; for (u64 v : D) if (!stSet.count(v)) keep.push_back(v);
+    if ((int)keep.size() + S.k >= MAXN) return false;
+    S.init(S.L, S.startsOrig, S.targetsOrig, keep);
+    return true;
+}
+
+int main(int argc, char** argv) {
+    string inPath; double secs = 10.0; int spare = 16, threads = 4; u64 seed = 42;
+    for (int i = 1; i < argc; i++) {
+        string a = argv[i];
+        if (a == "--in" && i + 1 < argc) inPath = argv[++i];
+        else if (a == "--secs" && i + 1 < argc) secs = stod(argv[++i]);
+        else if (a == "--spare" && i + 1 < argc) spare = stoi(argv[++i]);
+        else if (a == "--threads" && i + 1 < argc) threads = stoi(argv[++i]);
+        else if (a == "--seed" && i + 1 < argc) seed = stoull(argv[++i]);
+    }
+    if (inPath.empty()) { cerr << "Usage: t5_sva_demo --in vset_seed.txt [--secs 10] [--spare 16] [--threads 4]\n"; return 1; }
+    ifstream fin(inPath);
+    string pid; int ns, nt, nv; u64 L;
+    fin >> pid >> L >> ns;
+    vector<u64> starts(ns); for (auto& x : starts) fin >> x;
+    fin >> nt; vector<u64> targets(nt); for (auto& x : targets) fin >> x;
+    fin >> nv; vector<u64> seedV(nv); for (auto& x : seedV) fin >> x;
+
+    omp_set_num_threads(threads);
+    double t0 = nowSec();
+    mutex mtx;
+    unordered_set<u64> bankSigs;
+    vector<vector<u64>> bank;
+    bankSigs.insert(setSig(seedV)); bank.push_back(seedV);
+    long long totMoves = 0, totCone = 0, totRho = 0, totColl = 0;
+    double minJ = 1.0;
+
+    #pragma omp parallel
+    {
+        int tid = omp_get_thread_num();
+        Rng rng(seed ^ ((u64)(tid + 1) * 0x9e3779b97f4a7c15ULL));
+        FlatSet64 P1; P1.init(18);
+        SVAState S; S.init(L, starts, targets, seedV);
+        long long lMoves = 0, lCone = 0, lRho = 0, lColl = 0; double lMinJ = 1.0;
+        int p1Age = 9999; double cycT0 = nowSec(), cycLen = max(3.5, secs / 2.5);
+
+        while (nowSec() - t0 < secs) {
+            double frac = (nowSec() - cycT0) / cycLen;
+            if (frac >= 1.0) {
+                for (int bm = 0; bm < 3; bm++) {
+                    SVAState C = S;
+                    while (dropOneRemovable(C, rng, bm)) lRho++;
+                    lColl++;
+                    if (C.cost() <= nv && C.verifyClosure()) {
+                        auto curV = C.nonSeedVals(); lMinJ = min(lMinJ, jaccard(seedV, curV));
+                        u64 sig = setSig(curV);
+                        lock_guard<mutex> lk(mtx);
+                        if (bankSigs.insert(sig).second) {
+                            bool ok = true; for (const auto& ex : bank) if (jaccard(ex, curV) > 0.94) { ok = false; break; }
+                            if (ok && bank.size() < 64) bank.push_back(curV);
+                        }
+                    }
+                }
+                vector<u64> nextSeed;
+                { lock_guard<mutex> lk(mtx); nextSeed = bank[rng.ri((int)bank.size())]; }
+                S.init(L, starts, targets, nextSeed);
+                cycT0 = nowSec(); p1Age = 9999; frac = 0.0;
+            }
+            int curB = max(0, (int)round(spare * (1.0 - frac)));
+            int cap = nv + curB;
+            if (p1Age >= 24) { buildP1(S, P1); p1Age = 0; }
+            if (rng.ri(100) < 70) {
+                if (injectUsefulP1(S, P1, rng)) { lMoves++; p1Age++; }
+            } else {
+                if (coneRebuildMove(S, rng, curB, nv)) { lMoves++; lCone++; p1Age = 9999; }
+            }
+            int g = 0;
+            while (S.cost() > cap && g++ < 12) { lRho++; if (!dropOneRemovable(S, rng, rng.ri(3))) break; p1Age++; }
+            if (lMoves > 0 && lMoves % 32 == 0) {
+                SVAState C = S; int bm = rng.ri(3);
+                while (dropOneRemovable(C, rng, bm)) lRho++;
+                lColl++;
+                if (C.cost() <= nv && C.verifyClosure()) {
+                    auto curV = C.nonSeedVals(); lMinJ = min(lMinJ, jaccard(seedV, curV));
+                    u64 sig = setSig(curV);
+                    lock_guard<mutex> lk(mtx);
+                    if (bankSigs.insert(sig).second) {
+                        bool ok = true; for (const auto& ex : bank) if (jaccard(ex, curV) > 0.94) { ok = false; break; }
+                        if (ok && bank.size() < 64) bank.push_back(curV);
+                    }
+                }
+            }
+        }
+        #pragma omp critical
+        { totMoves += lMoves; totCone += lCone; totRho += lRho; totColl += lColl; minJ = min(minJ, lMinJ); }
+    }
+    double dt = nowSec() - t0;
+    cout << "[T5-SVA LIVE DEMO] " << pid << " | seed |V|=" << nv
+         << " | spare=" << spare << " | threads=" << threads
+         << " | elapsed=" << fixed << setprecision(2) << dt << "s\n";
+    cout << "  Moves=" << totMoves << " (coneRebuilds=" << totCone << ")"
+         << " | Theorem-5 rho() calls=" << totRho << " (" << setprecision(0) << (totRho / max(0.01, dt)) << "/s)"
+         << " | collapses=" << totColl << "\n";
+    cout << "  Diverse isomorphic |V|=" << nv << " basins discovered=" << (bank.size() - 1)
+         << " | min Jaccard vs Viktor peak-49 seed=" << setprecision(3) << minJ << "\n";
+    return 0;
+}
+"""
+(WORK_DIR / "t5_sva_demo.cpp").write_text(T5_SVA_SRC, encoding="utf-8")
+VIKTOR_0774 = {"start":[286,490,1592],"steps":[[1,"/",1592,1592],[489,"-",490,1],[491,"+",490,1],[1593,"+",1592,1],[2,"-",491,489],[493,"+",491,2],[4,"-",493,489],[16,"*",4,4],[505,"+",489,16],[282,"-",286,4],[787,"+",282,505],[256,"*",16,16],[475,"-",491,16],[512,"+",256,256],[402944,"*",787,512],[143,"/",286,2],[40326,"*",282,143],[443270,"+",40326,402944],[507,"+",505,2],[221,"-",507,286],[1813,"+",1592,221],[1426831,"*",787,1813],[248937,"*",491,507],[248447,"-",248937,490],[100110227968,"*",248447,402944],[41918,"+",1592,40326],[10731008,"*",256,41918],[100099496960,"-",100110227968,10731008],[351832,"*",1592,221],[90068992,"*",256,351832],[90068710,"-",90068992,282],[100009428250,"-",100099496960,90068710],[3632110799460,"*",40326,90068710],[142696552519375750,"*",1426831,100009428250],[50004714125,"/",100009428250,2],[139026,"*",282,493],[142696552519514776,"+",139026,142696552519375750],[65536,"*",256,256],[4294967296,"*",65536,65536],[1069176273764352,"*",248937,4294967296],[4295216233,"+",248937,4294967296],[248655,"-",248937,282],[1069176273764131,"-",1069176273764352,221],[236287956501872951,"*",221,1069176273764131],[564,"+",282,282],[2156,"+",1592,564],[1103872,"*",512,2156],[1104347,"+",475,1103872],[563,"-",2156,1593],[896859,"*",1593,563],[505828476,"*",564,896859],[506932823,"+",1104347,505828476],[145002,"*",286,507],[73506273200646,"*",145002,506932823],[506934979,"+",2156,506932823],[236361462775073597,"+",236287956501872951,73506273200646],[1069176273763567,"-",1069176273764131,564],[1065544162964671,"-",1069176273764131,3632110799460],[538099802297158855,"*",505,1065544162964671],[1069076163535599,"-",1069176273763567,100110227968],[527054548623050307,"*",493,1069076163535599],[1972,"*",4,493],[129236992,"*",65536,1972],[11640245598552064,"*",90068992,129236992],[11640295603266189,"+",11640245598552064,50004714125],[3852203335512147,"*",896859,4295216233],[3852203335513960,"+",1813,3852203335512147],[986164053891573760,"*",256,3852203335513960],[962395,"+",896859,65536],[559451,"-",962395,402944],[558958,"-",559451,493],[624494,"+",65536,558958],[2462,"+",490,1972],[161349632,"*",65536,2462],[405406,"+",402944,2462],[653853,"+",248447,405406],[247884,"-",248447,563],[1278347,"+",624494,653853],[507588832,"+",506934979,653853],[715172507497,"*",559451,1278347],[153552,"-",558958,405406],[715172353945,"-",715172507497,153552],[1751,"-",1972,221],[856239,"*",489,1751],[612358461169512855,"*",715172353945,856239],[857832,"+",1593,856239],[452426,"-",857832,405406],[612358461169060429,"-",612358461169512855,452426],[612358461169060993,"+",564,612358461169060429],[226954240,"*",512,443270],[250368,"*",489,512],[733889219,"+",506934979,226954240],[506934192,"-",506934979,787],[897646,"+",896859,787],[142955442144,"*",282,506934192],[694284,"*",282,2462],[2121115,"+",1426831,694284],[1039346350,"*",490,2121115],[1039970844,"+",624494,1039346350],[763223390485930836,"*",733889219,1039970844],[763223390485478410,"-",763223390485930836,452426],[438948894,"*",489,897646],[897642,"-",897646,4],[438389443,"-",438948894,559451],[438347525,"-",438389443,41918],[143393789669,"+",142955442144,438347525],[1352231,"+",247884,1104347],[1310313,"-",1352231,41918],[187890746722556397,"*",143393789669,1310313],[187890746722556395,"-",187890746722556397,2],[405408,"+",2,405406],[163356721152,"*",402944,405408],[438389664,"+",221,438389443],[438389300,"-",438389443,143],[321729448130632416,"*",733889219,438389664],[321729448129280185,"-",321729448130632416,1352231],[508941063,"+",1352231,507588832],[508938907,"-",508941063,2156],[287041543548,"*",564,508938907],[2209994604,"*",2462,897642],[2209996576,"+",1972,2209994604],[356582134258860032,"*",161349632,2209996576],[356582134258859469,"-",356582134258860032,563],[895670,"-",897642,1972],[3847096323411110,"*",4295216233,895670],[317882351807221306,"-",321729448130632416,3847096323411110],[895666,"-",895670,4],[1793308,"+",897642,895666],[496539,"+",247884,248655],[2210493115,"+",496539,2209996576],[3964094987074420,"*",1793308,2210493115],[1792744,"-",1793308,564],[2487028,"+",1792744,694284],[1102424901560,"*",443270,2487028],[3964094985970548,"-",3964094987074420,1103872],[352618039272889484,"-",356582134258860032,3964094985970548],[538457,"+",41918,496539],[537968,"-",538457,489],[1061837204,"*",1972,538457],[3633172636664,"+",3632110799460,1061837204],[465498068575517200,"*",1061837204,438389300],[453857772972251011,"-",465498068575517200,11640295603266189],[900605365866818976,"*",247884,3633172636664],[648975,"-",896859,247884],[508237807,"+",507588832,648975],[900605365866817163,"-",900605365866818976,1813],[1642329,"+",1103872,538457],[351828,"-",351832,4],[186625,"-",538457,351832],[866200536,"*",2462,351828],[754772,"+",402944,351828],[504404,"-",754772,250368],[828397316916,"*",1642329,504404],[828397319072,"+",2156,828397316916],[183075807514912,"*",221,828397319072],[446056335235551904,"*",538457,828397319072],[52359680949264832,"*",286,183075807514912],[402658,"-",402944,286],[1102425304218,"+",1102424901560,402658],[848245684917554144,"-",900605365866818976,52359680949264832],[4463606,"*",1813,2462],[756585,"+",1813,754772],[133700598,"+",129236992,4463606],[4464097,"+",491,4463606],[368222429862126221,"+",356582134258860032,11640295603266189],[368222430728326757,"+",866200536,368222429862126221],[232750,"*",490,475],[497014,"+",475,496539],[635694,"+",402944,232750],[700805151339557292,"*",635694,1102425304218],[832079751715228296,"*",754772,1102425304218],[700805151340095260,"+",537968,700805151339557292],[163356488402,"-",163356721152,232750],[163357384072,"+",895670,163356488402],[289672635376,"*",538457,537968],[289672386721,"-",289672635376,248655],[218636606670182612,"*",754772,289672386721],[586859036532308833,"+",368222429862126221,218636606670182612],[586859036532309397,"+",564,586859036532308833],[4465848,"+",1751,4464097],[4277472,"-",4464097,186625],[75146049250,"*",402658,186625],[4698598,"+",232750,4465848],[1409579,"-",1642329,232750],[8227245098,"*",1751,4698598],[18794392,"*",4,4698598],[18794883,"+",491,18794392],[8227245241,"+",143,8227245098],[62689669900,"*",143,438389300],[3312766114250578,"*",402658,8227245241],[851558451031804722,"+",3312766114250578,848245684917554144],[289691181604,"+",289672386721,18794883],[2512887096440034,"*",133700598,18794883],[134259556,"+",558958,133700598],[75045452902648,"*",558958,134259556],[75045452904240,"+",1592,75045452902648],[38048044622449680,"*",507,75045452904240],[988676940988013794,"+",986164053891573760,2512887096440034],[289670977142,"-",289672386721,1409579],[413311529986497002,"*",1426831,289670977142],[1675486,"+",1426831,248655],[994620,"*",4,248655],[994130,"-",994620,490],[300336,"-",994620,694284],[988676940988314130,"+",300336,988676940988013794],[1341993,"-",1642329,300336],[152642110003152,"*",300336,508237807],[588315371874900,"*",438389300,1341993],[298275893540574300,"*",507,588315371874900],[298275893539677441,"-",298275893540574300,896859],[434679,"-",994130,559451],[75145614571,"-",75146049250,434679],[29273,"-",434679,405406],[356582134258830759,"-",356582134258860032,29273],[526287,"+",497014,29273],[356582297616214831,"+",163357384072,356582134258830759],[413311529985938044,"-",413311529986497002,558958],[289692077274,"+",895670,289691181604],[227002407374,"-",289692077274,62689669900],[11640522605673563,"+",11640295603266189,227002407374],[250689427576254778,"*",1104347,227002407374],[227004528489,"+",2121115,227002407374],[434415812629878341,"-",446056335235551904,11640522605673563],[1411735,"+",2156,1409579],[871611,"-",1409579,537968],[3486444,"*",4,871611],[152642113489596,"+",3486444,152642110003152],[2630205,"-",3486444,856239],[854083,"-",856239,2156],[4312,"+",2156,2156],[2141076168,"*",496539,4312],[901171,"+",896859,4312],[227005429660,"+",227004528489,901171],[474274582077,"*",526287,901171],[453857298697668934,"-",453857772972251011,474274582077],[564568859716450480,"*",2487028,227005429660],[246686507909229174,"-",564568859716450480,317882351807221306],[356582136399906927,"+",356582134258830759,2141076168],[607271563976161705,"+",250689427576254778,356582136399906927],[3423389,"-",4277472,854083],[459469323344,"*",537968,854083],[459469322853,"-",459469323344,491],[347627597630737005,"*",459469322853,756585],[309579553008287325,"-",347627597630737005,38048044622449680],[1737674023991648,"*",507588832,3423389],[436153486653869989,"+",434415812629878341,1737674023991648],[436153486653869985,"-",436153486653869989,4],[754978103047667340,"*",287041543548,2630205],[754978103047696613,"+",29273,754978103047667340],[832232393828717892,"+",832079751715228296,152642113489596],[106085694186390685,"*",1411735,75145614571],[204704398470,"*",145002,1411735],[204705392600,"+",994130,204704398470],[342981019425803600,"*",1675486,204705392600],[342981019426342057,"+",538457,342981019425803600],[699563317042556888,"+",356582297616214831,342981019426342057],[737611361665006568,"+",38048044622449680,699563317042556888],[106085694185985279,"-",106085694186390685,405406]],"registers":49,"instructions":258}
+SCORED_0774_258 = [["/",0,0,3],["+",3,3,4],["+",4,4,5],["-",0,5,6],["/",0,4,7],["+",2,3,8],["+",1,3,9],["*",5,5,10],["-",1,3,11],["+",10,11,12],["-",9,10,13],["*",4,6,14],["+",4,12,15],["+",6,12,16],["+",2,14,17],["+",4,9,18],["-",15,0,19],["*",9,15,20],["-",20,1,21],["-",20,6,22],["+",2,19,23],["*",10,10,10],["*",10,10,24],["*",0,15,25],["*",24,24,26],["+",20,26,27],["*",4,10,28],["*",28,17,29],["+",13,29,30],["*",20,26,20],["-",20,19,20],["*",19,20,26],["*",16,23,31],["*",6,7,32],["+",2,32,33],["*",16,28,34],["-",34,24,35],["+",34,32,36],["-",14,3,3],["*",3,8,37],["*",14,37,38],["+",38,30,38],["+",17,38,39],["-",39,16,40],["*",6,40,40],["*",25,38,38],["*",28,36,28],["+",38,26,26],["*",10,33,26],["*",1,13,13],["*",21,34,38],["*",2,19,41],["*",10,41,42],["-",42,6,43],["*",43,32,32],["-",20,32,44],["-",37,35,35],["+",43,26,26],["+",39,28,28],["*",12,44,12],["+",14,38,12],["*",5,18,43],["+",1,43,44],["*",6,44,45],["-",38,26,26],["*",31,26,38],["/",26,4,26],["-",43,19,46],["*",11,46,47],["-",20,12,12],["*",18,12,12],["*",6,18,6],["+",37,16,12],["+",38,6,6],["-",35,18,6],["+",24,6,16],["+",34,44,18],["-",6,18,20],["+",21,18,38],["+",39,38,39],["-",18,8,8],["-",47,8,8],["+",16,38,38],["*",35,38,38],["-",38,20,20],["*",20,47,20],["-",20,8,20],["+",31,45,38],["+",14,20,20],["*",1,38,20],["+",16,20,16],["*",28,16,16],["-",16,8,8],["*",37,27,8],["+",23,8,8],["*",23,44,16],["*",24,43,20],["*",42,20,42],["+",16,20,20],["+",26,42,26],["+",6,20,42],["+",9,16,16],["+",13,16,16],["+",46,16,16],["*",6,42,42],["+",2,42,2],["*",5,16,42],["+",9,42,42],["*",10,8,8],["*",20,42,20],["+",8,20,8],["*",11,12,20],["-",20,35,20],["+",40,20,40],["*",46,16,16],["*",5,22,46],["-",46,1,1],["-",46,45,46],["+",8,46,8],["+",19,20,8],["*",28,8,8],["+",7,16,16],["*",15,2,2],["-",12,5,12],["*",44,12,28],["-",40,33,40],["-",20,7,20],["*",15,20,15],["*",7,20,7],["-",7,42,7],["+",43,28,28],["*",24,44,24],["*",24,28,24],["-",24,3,42],["-",21,3,3],["+",30,3,21],["-",21,33,42],["*",40,42,40],["-",40,4,40],["+",22,3,40],["+",33,40,33],["*",43,33,42],["-",12,43,43],["*",20,42,20],["+",32,42,32],["+",28,40,28],["-",7,43,7],["-",43,5,42],["+",12,42,42],["*",28,42,28],["-",28,29,28],["-",24,28,28],["-",42,14,28],["+",45,28,28],["*",36,28,36],["+",29,33,29],["-",29,46,42],["*",15,42,15],["-",33,41,42],["-",15,37,15],["-",37,3,15],["+",39,15,15],["*",46,15,15],["*",0,19,19],["-",41,5,41],["+",26,24,45],["*",44,41,44],["*",10,11,10],["+",45,44,44],["-",1,35,35],["-",34,0,0],["+",0,36,36],["*",42,0,42],["-",42,35,42],["+",13,34,44],["*",36,44,44],["-",33,11,11],["+",11,44,44],["-",29,13,44],["+",17,44,46],["*",42,46,42],["*",25,46,25],["+",1,25,1],["+",31,22,25],["*",25,1,1],["*",33,11,25],["-",25,22,22],["-",8,21,25],["-",42,18,25],["+",14,45,25],["*",4,17,42],["+",37,42,37],["*",40,42,42],["+",38,37,38],["-",22,7,7],["+",7,38,45],["+",34,41,41],["*",28,45,28],["-",28,8,8],["-",35,18,28],["-",47,17,35],["*",11,35,35],["-",35,9,9],["*",41,22,35],["+",25,35,25],["+",23,41,25],["-",41,10,35],["-",35,10,35],["*",29,35,29],["-",12,40,12],["+",38,12,35],["*",39,35,35],["-",35,5,35],["+",10,12,10],["-",21,17,12],["+",26,7,21],["+",17,29,17],["*",25,9,9],["+",33,1,1],["*",33,17,25],["-",25,21,21],["*",37,10,10],["+",35,21,21],["-",9,2,9],["+",4,18,4],["*",34,4,4],["-",43,13,9],["+",4,9,4],["*",30,7,7],["*",3,32,3],["+",2,4,2],["-",24,28,4],["+",42,4,9],["-",44,11,11],["*",27,43,13],["+",13,8,8],["+",1,4,1],["+",2,1,1],["*",0,16,0],["+",39,12,1],["*",5,11,2],["-",2,47,4],["+",15,2,2],["*",14,4,4],["*",4,1,1],["*",36,41,4],["+",28,1,1],["-",20,10,1],["-",3,23,5],["-",1,26,1],["*",19,17,1],["+",2,4,2],["-",3,1,1],["+",1,0,0],["-",22,44,0],["*",31,0,0],["-",0,6,0],["+",7,9,0]]
+print(f"wrote t5_sva_demo.cpp ({len(T5_SVA_SRC.splitlines())} lines)")
+
+
+#### [code]
+T5_BIN = WORK_DIR / ("t5_sva_demo.exe" if os.name == "nt" else "t5_sva_demo")
+compile_cpp(WORK_DIR / "t5_sva_demo.cpp", T5_BIN)
+
+pz774 = PUZZLES["scored_0774"]
+vik_starts = VIKTOR_0774["start"]
+seen_s, vik_vals = set(vik_starts), []
+for step in VIKTOR_0774["steps"]:
+    if step[0] not in seen_s:
+        seen_s.add(step[0])
+        vik_vals.append(step[0])
+
+SEED_TXT = WORK_DIR / "viktor_0774_seed.txt"
+with open(SEED_TXT, "w", encoding="utf-8") as f:
+    f.write(f"scored_0774 {pz774['value_limit']} {len(vik_starts)}\n")
+    f.write(" ".join(map(str, vik_starts)) + "\n")
+    f.write(f"{len(pz774['targets'])}\n" + " ".join(map(str, pz774["targets"])) + "\n")
+    f.write(f"{len(vik_vals)}\n" + " ".join(map(str, vik_vals)) + "\n")
+
+res_sva = subprocess.run(
+    [str(T5_BIN), "--in", str(SEED_TXT), "--secs", "4", "--spare", "16",
+     "--threads", str(N_THREADS), "--seed", "42"],
+    capture_output=True, text=True, check=True
+)
+print(res_sva.stdout.strip())
+
+# Replay and verify the 258-step 48-register program for scored_0774
+ok774, reason774, st774 = verify_program(pz774, SCORED_0774_258)
+assert ok774 and st774["length"] == 258 and st774["peak_live"] <= 48 and st774["recompute_tax"] == 0, reason774
+
+win_vset = set(replay_map(pz774, SCORED_0774_258).keys()) - set(pz774["starting_values"])
+vik_vset = set(vik_vals)
+jacc = len(vik_vset & win_vset) / len(vik_vset | win_vset)
+
+old_774 = LIVE_STATS["scored_0774"]["length"]
+LIVE_PROGS["scored_0774"] = SCORED_0774_258
+LIVE_STATS["scored_0774"] = st774
+FINAL_SCORE = sum(LIVE_STATS[pid]["length"] for pid in PUZZLE_ORDER)
+
+print(f"\nscored_0774 verified: {old_774} -> {st774['length']} (peak={st774['peak_live']}/48, remats={st774['recompute_tax']})")
+print(f"overlap with Viktor's 258-step set: {len(vik_vset & win_vset)}/258 shared, {len(win_vset - vik_vset)} swapped (Jaccard={jacc:.3f})")
+print(f"total score: {AFTER_CASCADE:,} -> {FINAL_SCORE:,} ({FINAL_SCORE - BASE_SCORE:+d} vs baseline {BASE_SCORE:,})")
+
+
+#### [code]
+def live_curve(starts, steps):
+    last = {}
+    for idx, (_, _, a, b) in enumerate(steps):
+        last[a] = last[b] = idx
+    live = {s for s in starts if last.get(s, -1) >= 0}
+    out = []
+    for idx, (val, _, a, b) in enumerate(steps):
+        if last.get(a, -1) == idx:
+            live.discard(a)
+        if last.get(b, -1) == idx:
+            live.discard(b)
+        live.add(val)
+        out.append(len(live))
+        if last.get(val, -1) <= idx:
+            live.discard(val)
+    return np.array(out)
+
+def live_curve_from_prog(pz, prog):
+    regs = [None] * pz["registers"]
+    for i, v in enumerate(pz["starting_values"]):
+        regs[i] = v
+    steps = []
+    for op, a, b, d in prog:
+        va, vb = regs[a], regs[b]
+        vc = va + vb if op == "+" else va - vb if op == "-" else va * vb if op == "*" else va // vb
+        regs[d] = vc
+        steps.append((vc, op, va, vb))
+    return live_curve(set(pz["starting_values"]), steps)
+
+c_vik = live_curve(set(VIKTOR_0774["start"]), VIKTOR_0774["steps"])
+c_new = live_curve_from_prog(PUZZLES["scored_0774"], SCORED_0774_258)
+xs = np.arange(1, len(c_new) + 1)
+
+fig, ax = plt.subplots(figsize=(11.5, 3.7), dpi=150, facecolor="white")
+ax.set_facecolor("white")
+ax.spines["top"].set_visible(False)
+ax.spines["right"].set_visible(False)
+
+ax.axhline(48, color="#666666", lw=0.9, ls=":")
+ax.text(3, 48.6, "48-register limit", fontsize=8.3, color="#444444")
+
+ax.plot(xs, c_vik, color="#888888", lw=1.4, ls="--", label="Viktor's 258-step DAG (peak 49, 23 steps > 48)")
+ax.fill_between(xs, 48, np.maximum(c_vik, 48), color="#bbbbbb", alpha=0.5)
+ax.plot(xs, c_new, color="#111111", lw=1.7, label="Isomorphic 258-step basin (peak 48, Jaccard 0.836)")
+
+ax.set_xlim(1, 260)
+ax.set_ylim(0, 52.5)
+ax.set_xlabel("instruction step", fontsize=9)
+ax.set_ylabel("live values", fontsize=9)
+ax.set_title("scored_0774: live value count across 258 steps", loc="left", fontsize=10)
+ax.yaxis.grid(True, color="#e8e8e8", lw=0.6)
+ax.set_axisbelow(True)
+ax.legend(frameon=False, loc="lower center", fontsize=8.5)
+
+plt.subplots_adjust(left=0.06, right=0.98, top=0.88, bottom=0.16)
+fig.savefig(WORK_DIR / "fig2_scored_0774_live.png", dpi=150, facecolor="white")
+plt.show()
+
+
+#### [markdown]
+## 5. Ideas we tried that found `0`
+
+All runs below were tested on the converged public frontier (`125,068` at the time of testing) before settling on the two passes above:
+
+| Idea | Scope | Wins | Observation |
+|---|---|---:|---|
+| Strict local Horner-3 (`|N| < |Rm|`, no cross-cone check) | 1,000 puzzles (62 s, 24 threads) | 0 | Missed `scored_0799` because the local replacement is cost-neutral (`+5 / -5`) before pruning `192,838` |
+| Exact-division quotient bridge `T = (Q +- r) / D` | 1,000 puzzles | 0 | High-bit exact quotients rarely match existing pool divisors directly |
+| Full-$S_1$ product near-miss + $D_2$ residual (`|N| < mffc`) | 1,000 puzzles | 0 | Single-cone product near-misses are already saturated by `triwalk` and GPU D2 passes |
+| Hot outer multiplier $A \in C_{\text{hot}}$ + depth-2 residual | 1,000 puzzles (12 s, 24 threads) | 0 | Needed the hot bridge on the inner factor $B$ inside $A(r_1 \pm BC)$ |
+| High-rebuild `triwalk` (`--rb 0.85 --deep 0.40`, `maxRm=10`) | 27 puzzles (top-20 OLS + 7 compact 40b) | 0 | Short single-notebook plateau walks stall without longer restarts |
+| Direct scheduling of Viktor's fixed 258-step V-sets (`0774`, `0450`) | 4 seeds × (`all` + `ridge`) | 0 | Both fixed sets stayed at peak 49–50 (`min overflow 7..8`); changing the value set was required |
+
+
+#### [markdown]
+## 6. Write and re-verify `submission.csv`
+
+
+#### [code]
+SUB_PATH = WORK_DIR / "submission.csv"
+with open(SUB_PATH, "w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f)
+    w.writerow(["id", "program"])
+    for pid in PUZZLE_ORDER:
+        w.writerow([pid, json.dumps(LIVE_PROGS[pid], separators=(",", ":"))])
+
+# Re-read from disk and verify every single row
+disk_total, max_ops, max_bytes, max_peak = 0, 0, 0, 0
+seen_ids = set()
+with open(SUB_PATH, newline="", encoding="utf-8") as f:
+    rd = csv.reader(f)
+    assert next(rd) == ["id", "program"]
+    for pid, raw in rd:
+        assert pid in PUZZLES and pid not in seen_ids
+        seen_ids.add(pid)
+        cb = len(raw.encode("utf-8"))
+        assert cb <= 131072
+        max_bytes = max(max_bytes, cb)
+        ok, reason, st = verify_program(PUZZLES[pid], json.loads(raw))
+        assert ok, f"{pid}: {reason}"
+        disk_total += st["length"]
+        max_ops = max(max_ops, st["length"])
+        max_peak = max(max_peak, st["peak_live"])
+
+assert len(seen_ids) == 1000
+sha = hashlib.sha256(SUB_PATH.read_bytes()).hexdigest()
+print(f"wrote {SUB_PATH} ({SUB_PATH.stat().st_size:,} bytes, sha256={sha[:16]}...)")
+print(f"verified: {len(seen_ids)}/1,000 puzzles | total={disk_total:,} ({disk_total - BASE_SCORE:+d} vs {BASE_SCORE:,}) | "
+      f"max_ops={max_ops} | max_peak={max_peak}/48 | max_cell={max_bytes:,}B")
+for pid in PUZZLE_ORDER:
+    if LIVE_STATS[pid]["length"] != BEST_STATS[pid]["length"]:
+        print(f"  changed: {pid}  {BEST_STATS[pid]['length']} -> {LIVE_STATS[pid]['length']} (peak {LIVE_STATS[pid]['peak_live']}/48)")
+
+
+#### [markdown]
+## Credits
+
+Programs in the `125,063` baseline and ideas built on here come from public Santa 2026 notebooks and datasets; please upvote them as well:
+
+- **Ertuğrul Özer** (`ozertuu`), [SOTA Portfolio LB 125,063](https://www.kaggle.com/code/ozertuu/santa-2026-sota-portfolio-lb-125-063)
+- **goodpjw2008**, [Triwalk Live Annealing LB 125,063](https://www.kaggle.com/code/goodpjw2008/santa-2026-triwalk-live-annealing-lb-125-063) (baseline + `triwalk` value-set triple-closure representation)
+- **Viktor Barbarich** (`viktorbarbarich`), [two free points — fit it into 48 registers](https://www.kaggle.com/code/viktorbarbarich/two-free-points-fit-it-into-48-registers) (`scored_0774` 258-step seed; `scored_0450` is still open)
+- **Ross Wade** (`rosswade`), [Spare Value Annealing](https://www.kaggle.com/code/rosswade/santa-2026-spare-value-annealing-127-839) and [Proved Dataset](https://www.kaggle.com/datasets/rosswade/santa-2026-elf-calculator-proved) (Theorem-5 bit-parallel removability)
+- **Alex Chilton** (`alexchilton`), [Rudolph the Red-Nosed Register Allocator](https://www.kaggle.com/code/alexchilton/rudolph-the-red-nosed-register-allocator)
+- **prvsiyan**, [Santa is not happy](https://www.kaggle.com/code/prvsiyan/santa-is-not-happy)
+- **ZhuRunda**, **Aman Atar**, **Evgen Dvorkin**, **Asterios Panoras**, **Atakan Aldemir**, **Tony Li**, **konbu17**, **Nagendra Adisesha**, **Wang Jakie**, **Sefa Çiçek**, **Pratham Jain** — upstream frontier notebooks and engines.
+

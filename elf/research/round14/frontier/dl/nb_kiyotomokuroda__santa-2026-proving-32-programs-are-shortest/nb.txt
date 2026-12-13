@@ -1,0 +1,253 @@
+#### [markdown]
+# Santa 2026 · Prove a shortest program on every tiny case
+
+How do you debug a heuristic when you do not know the right answer? Here we compute the right answer on a tractable subset. The [official competition files](https://www.kaggle.com/competitions/santa-2026/data) contain 16 practice puzzles marked tiny and 16 scored puzzles with a value limit of at most 16. We solve both sets exactly.
+
+**Result.** The 16 practice puzzles need 50 instructions in total and the 16 scored puzzles need 57. Counting missing targets gives the exact answer on just 10 of the 32 rows.
+
+The result for each puzzle has two parts. A legal register program proves an upper bound. A list of all reachable value sets at every smaller depth proves the matching lower bound. A separate verifier recomputes those layers using ordered operand pairs. At the end we deliberately corrupt a proof to see whether the checker notices.
+
+Outputs are `tiny_proofs.json` and `tiny_optima.csv`. These cover only the small instances. They are useful regression tests for a larger solver.
+
+#### [code]
+from pathlib import Path
+import csv, json
+import pandas as pd
+import matplotlib.pyplot as plt
+from IPython.display import display
+
+def locate(filename):
+    for base in [Path('/kaggle/input/competitions/santa-2026'),
+                 Path('/kaggle/input/santa-2026'), Path('.'), Path('../official')]:
+        if (base / filename).is_file():
+            return base / filename
+    hits = list(Path('/kaggle/input').rglob(filename))
+    if len(hits) != 1:
+        raise FileNotFoundError(f'Add Santa 2026 competition data. Found {hits} for {filename}.')
+    return hits[0]
+
+def records(filename):
+    with locate(filename).open(encoding='utf-8-sig', newline='') as stream:
+        for row in csv.DictReader(stream):
+            yield (row['id'], tuple(json.loads(row['starting_values'])),
+                   tuple(json.loads(row['targets'])), int(row['value_limit']), int(row['registers']))
+
+puzzles = list(records('puzzles.csv'))
+assert len(puzzles) == len({p[0] for p in puzzles}) == 1000
+assert all(0 < min(s+t) <= max(s+t) <= limit for _,s,t,limit,_ in puzzles)
+plt.rcParams.update({'axes.spines.top': False, 'axes.spines.right': False,
+                     'axes.titlelocation': 'left', 'axes.titleweight': 'bold',
+                     'font.size': 11, 'figure.dpi': 110})
+print(f'{len(puzzles):,} scored puzzles • {sum(len(p[2]) for p in puzzles):,} target entries')
+
+practice = list(records('practice_puzzles.csv'))
+with locate('practice_puzzles.csv').open(encoding='utf-8-sig', newline='') as stream:
+    official = {r['id']: int(r['lower_bound']) for r in csv.DictReader(stream)
+                if r['family'] == 'tiny'}
+cases = [p for p in practice if p[0] in official] + [p for p in puzzles if p[3] <= 16]
+assert len(official) == 16 and len(cases) == 32
+assert all(limit <= 16 and len(starts) + limit <= regs for _, starts, _, limit, regs in cases)
+print(f'{len(official)} practice and {len(cases) - len(official)} scored puzzles')
+
+#### [markdown]
+## 1 · When does memory stop mattering?
+
+Let $L$ be the value limit. At most $L$ distinct positive integers can ever appear. Here the initial registers plus $L$ spare slots fit inside the machine. Any valid program can therefore be transformed as follows.
+
+1. Keep a permanent register for the first occurrence of each number.
+2. Whenever the old program reads a value, read that value's permanent register.
+3. Skip instructions that would produce an already seen number.
+
+The transformed program is no longer than the original. Both operands may refer to the same register, so keeping just one copy is sufficient. Conversely, every path that adds one new value at a time can be written to fresh registers. This proves equivalence on these instances. On a larger instance an unlimited-memory search would only give a relaxation.
+
+Store the value $v$ as bit $v-1$. Each transition sets one new bit. The depth of a set is fixed by its size, so no cross-layer visited table is needed. At most $2^{L-|S|}$ different sets exist for distinct starts $S$.
+
+#### [code]
+from itertools import combinations_with_replacement
+
+def bit(v):
+    return 1 << (v - 1)
+
+def mask(values):
+    return sum(bit(v) for v in set(values))
+
+def numbers(state):
+    while state:
+        low = state & -state
+        yield low.bit_length()
+        state ^= low
+
+def extend(state, limit):
+    # Keep one witness for each possible next state.
+    options = {}
+    for b, a in combinations_with_replacement(numbers(state), 2):
+        for op, out in (('+', a+b), ('*', a*b), ('-', a-b),
+                        ('/', a//b if a % b == 0 else 0)):
+            if 1 <= out <= limit and not state & bit(out):
+                options.setdefault(state | bit(out), (op, a, b, out))
+    return options
+
+print('First moves from {2, 3} with limit 8')
+for nxt, move in extend(mask([2, 3]), 8).items():
+    print(move, '→', list(numbers(nxt)))
+
+#### [markdown]
+## 2 · Stop at the first winning layer
+
+A breadth-first search visits every set at depth $d$ before any set at depth $d+1$. Test for success before saving each layer. The saved layers therefore describe exactly the depths at which success is impossible. Store one parent per child, then turn the winning chain into a register program.
+
+#### [code]
+def solve(row):
+    key, seeds, targets, limit, registers = row
+    assert len(seeds) + limit <= registers and min(seeds + targets) >= 1
+    initial, goal = mask(seeds), mask(targets)
+    layers, parents = [], {}
+    frontier = {initial}
+    while frontier:
+        winner = next((s for s in sorted(frontier) if (s & goal) == goal), None)
+        if winner is not None:
+            break
+        layers.append(sorted(frontier))
+        following = set()
+        for state in layers[-1]:
+            for child, move in extend(state, limit).items():
+                if child not in following:
+                    parents[child] = state, move
+                    following.add(child)
+        frontier = following
+    else:
+        raise ValueError(f'Unreachable puzzle {key}')
+    steps = []
+    while winner != initial:
+        winner, move = parents[winner]
+        steps.append(move)
+    slots = {v: i for i, v in enumerate(seeds)}
+    program = []
+    for dest, (op, a, b, out) in enumerate(reversed(steps), start=len(seeds)):
+        program.append([op, slots[a], slots[b], dest])
+        slots[out] = dest
+    return {'id': key, 'program': program, 'losing_layers': layers}
+
+proofs = {p[0]: solve(p) for p in cases}
+Path('tiny_proofs.json').write_text(json.dumps(proofs, separators=(',', ':')), encoding='utf-8')
+print('Certificate bytes', Path('tiny_proofs.json').stat().st_size)
+
+#### [markdown]
+## 3 · Verify the output without trusting the search
+
+The verifier uses Python sets of integers and loops over **ordered** operand pairs, including equal operands. It reads the original starts and targets from the input file. At each losing depth the stored masks must exactly equal the regenerated frontier, and no state may already contain the goal. Finally we replay the program under actual register semantics. An empty program is optimal when all targets are present initially.
+
+Completeness follows by induction. The root is the actual set of starts. If the current layer contains all reachable states, taking all legal one-value extensions yields the full next layer. There is no need to store a winning layer because the program itself proves attainability.
+
+#### [code]
+def verify(row, cert):
+    key, starts, goals, limit, registers = row
+    assert cert['id'] == key and len(starts) + limit <= registers
+    depth = len(cert['program'])
+    assert depth == len(cert['losing_layers'])
+    frontier = {frozenset(starts)}
+    for d, saved in enumerate(cert['losing_layers']):
+        assert sorted(sum(2**(x-1) for x in state) for state in frontier) == saved, 'missing state'
+        assert all(not set(goals).issubset(state) for state in frontier), 'shorter solution'
+        if d + 1 == depth:
+            break
+        following = set()
+        for state in frontier:
+            for a in state:
+                for b in state:
+                    for x in (a+b, a-b, a*b, a//b if a%b == 0 else -1):
+                        if 0 < x <= limit and x not in state:
+                            following.add(state | {x})
+        frontier = following
+    memory = list(starts) + [None] * (registers - len(starts))
+    seen, trace = set(starts), []
+    for step, (op, i, j, dest) in enumerate(cert['program'], 1):
+        assert all(type(n) is int and 0 <= n < registers for n in (i,j,dest))
+        a, b = memory[i], memory[j]
+        assert None not in (a,b) and op in ('+', '-', '*', '/')
+        assert op != '/' or a % b == 0
+        result = {'+': a+b, '-': a-b, '*': a*b, '/': a//b}[op]
+        assert 0 < result <= limit
+        seen.add(result)
+        memory[dest] = result
+        trace.append(dict(step=step, expression=f'{a} {op} {b} = {result}',
+                          register=dest, still_needed=sorted(set(goals) - seen)))
+    assert set(goals) <= seen
+    return trace
+
+checked = json.loads(Path('tiny_proofs.json').read_text(encoding='utf-8'))
+assert set(checked) == {row[0] for row in cases}
+stats = []
+for row in cases:
+    key, starts, goals, limit, _ = row
+    cert = checked[key]
+    trace = verify(row, cert)
+    count = len(set(goals) - set(starts))
+    if key in official:
+        assert official[key] == count
+    stats.append(dict(id=key, split=key.split('_')[0], limit=limit, missing=count,
+                      optimum=len(trace), helpers=len(trace)-count,
+                      losing_states=sum(map(len, cert['losing_layers']))))
+results = pd.DataFrame(stats)
+results.to_csv('tiny_optima.csv', index=False)
+display(results.groupby('split').agg({'id':'size','missing':'sum','optimum':'sum',
+                                      'helpers':'sum','losing_states':'sum'}))
+
+#### [markdown]
+## 4 · Inspect the most expensive proof
+
+The bars count reachable sets at each strictly losing depth. A set with several different arithmetic derivations is counted once. Large bars measure the cost of verifying the lower bound. They do not count individual programs.
+
+#### [code]
+key = results.loc[results.losing_states.idxmax(), 'id']
+example = next(p for p in cases if p[0] == key)
+cert = checked[key]
+print(key, '• starts', example[1], '• goals', example[2], '• limit', example[3])
+display(pd.DataFrame(verify(example, cert)))
+widths = [len(layer) for layer in cert['losing_layers']]
+fig, (ax,bx) = plt.subplots(1, 2, figsize=(11, 3.7), layout='constrained')
+bars = ax.bar(range(len(widths)), widths, color='#405a96', width=.72)
+ax.bar_label(bars, padding=2)
+ax.set(xticks=range(len(widths)), xlabel='Depth before the first solution', ylabel='Distinct sets')
+ax.set_title(f'{key} · losing layers')
+ax.margins(y=.15)
+hist = pd.crosstab(results.helpers, results.split)
+hist.plot.bar(ax=bx, color=['#137069','#d1723f'], rot=0, width=.8)
+bx.set(xlabel='Instructions beyond the missing-target count', ylabel='Puzzles')
+bx.set_title('How often is the simple bound tight?')
+bx.legend(frameon=False)
+plt.show()
+display(results.sort_values(['helpers','losing_states'], ascending=False).head(8))
+
+#### [markdown]
+## 5 · Make sure corrupted proofs fail
+
+Removing even a single reachable state from a losing layer must be detectable. So must a move that reads an undefined register. A final zero-depth case exercises the initial-coverage rule.
+
+#### [code]
+from copy import deepcopy
+
+def expect_rejection(bad):
+    try:
+        verify(example, bad)
+    except AssertionError:
+        return
+    raise RuntimeError('A faulty certificate passed verification')
+
+bad = deepcopy(cert)
+bad['losing_layers'][-1].pop()
+expect_rejection(bad)
+bad = deepcopy(cert)
+bad['program'][0][1] = example[4] - 1
+expect_rejection(bad)
+already = ('unit', (2, 3), (2,), 4, 48)
+assert verify(already, solve(already)) == []
+print(f'{len(results)} checked proofs and 3 regression checks passed.')
+print(f'The target-count bound is tight in {(results.helpers == 0).sum()} of {len(results)} cases.')
+
+#### [markdown]
+## What transfers to larger puzzles?
+
+A program that beats a certified optimum reveals a bug in at least one implementation. A program matching the optimum provides a useful regression test. The 32 cases deliberately favor tiny integers, so their average gap says little about a solver's performance on the full leaderboard.
+
+For an extension, attach a heuristic's program lengths by puzzle ID, subtract `optimum`, and inspect the concrete cases where the gap grows. The shortest trace often reveals where sharing a small intermediate would help.

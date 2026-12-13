@@ -207,4 +207,8 @@ upload 200
 wrote submissions/submission.csv score 124475
 KeyError: 'createUrl'
 no upload url
-{"code":429,"message":"TooManyRequests"}
+{"code":429,"message":"TooManyRequests"}== 2026-12-13T19:18:22Z (hourly pass)
+wrote submissions/submission.csv score 124474
+invalid 0 score 124474
+local 124474, best kaggle 124480, minutes since last submission 59, pending 0
+last submission was 59 min ago (<300), not submitting

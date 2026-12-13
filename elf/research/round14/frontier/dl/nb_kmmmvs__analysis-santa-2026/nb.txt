@@ -1,0 +1,1104 @@
+#### [code]
+# -*- coding: utf-8 -*-
+"""
+Santa 2026 - Full Pipeline (Merge + Analysis + Progress GIF + Author Race GIF + Submission)
+----------------------------------------------------------------------------------------
+1. Reads all valid `id,program` CSVs under /kaggle/input, replays each program under
+   competition rules, and selects the shortest valid program per puzzle.
+2. Replays the merged candidate submission to compute live/dead/tail instructions,
+   op mix, error counts, and residual z-scores -> per_puzzle_analysis.csv &
+   submission_analysis.png.
+3. Builds submission progress GIF (santa2026_progress.gif) and author race GIF
+   (santa2026_author_race.gif).
+4. Verifies 100% validity and writes the final /kaggle/working/submission.csv.
+"""
+
+import csv
+import glob
+import io
+import json
+import os
+import sys
+import unicodedata
+from collections import Counter
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from IPython.display import Image, display
+from matplotlib.animation import FuncAnimation, PillowWriter
+
+csv.field_size_limit(1 << 30)
+INPUT, WORK = "/kaggle/input", "/kaggle/working"
+COMPETITION = "santa-2026"
+N_REG = 48
+OPS = ["+", "-", "*", "/"]
+ERR_COLS = [
+    "undefined",
+    "div_zero",
+    "inexact_div",
+    "below_one",
+    "over_limit",
+    "too_long",
+    "too_big",
+]
+
+os.makedirs(WORK, exist_ok=True)
+
+
+# ---------------------------------------------------------------------------
+# 1. Replay & Best-of Merge
+# ---------------------------------------------------------------------------
+def replay(start, targets, limit, prog):
+    if not isinstance(prog, list) or len(prog) > 4096:
+        raise ValueError("invalid program length")
+    regs = list(start) + [None] * (N_REG - len(start))
+    seen = set(start)
+    for ins in prog:
+        if not isinstance(ins, list) or len(ins) != 4 or ins[0] not in OPS:
+            raise ValueError("malformed")
+        op, i, j, d = ins
+        if any(type(x) is not int or not 0 <= x < N_REG for x in (i, j, d)):
+            raise ValueError("register out of range")
+        a, b = regs[i], regs[j]
+        if a is None or b is None:
+            raise ValueError("undefined register")
+        if op == "+":
+            v = a + b
+        elif op == "-":
+            v = a - b
+        elif op == "*":
+            v = a * b
+        elif b != 0 and a % b == 0:
+            v = a // b
+        else:
+            raise ValueError("invalid or inexact division")
+        if not 1 <= v <= limit:
+            raise ValueError("out of bounds")
+        regs[d] = v
+        seen.add(v)
+    if not set(targets) <= seen:
+        raise ValueError("missing targets")
+    return len(prog)
+
+
+puzzle_path = next(
+    p for p in sorted(glob.glob(f"{INPUT}/**/puzzles.csv", recursive=True)) if "santa-2026" in p
+)
+puzzles = {}
+with open(puzzle_path, encoding="utf-8-sig", newline="") as f:
+    for r in csv.DictReader(f):
+        puzzles[r["id"]] = (
+            json.loads(r["starting_values"]),
+            json.loads(r["targets"]),
+            int(r["value_limit"]),
+        )
+print(f"Loaded {len(puzzles)} puzzles from {puzzle_path}")
+
+best_prog, bank_src = {}, {}
+for path in sorted(glob.glob(f"{INPUT}/**/*.csv", recursive=True)):
+    if os.path.basename(path) in ("puzzles.csv", "practice_puzzles.csv", "sample_submission.csv"):
+        continue
+    with open(path, encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        if not reader.fieldnames or not {"id", "program"} <= set(reader.fieldnames):
+            continue
+        valid = total_ins = 0
+        for row in reader:
+            pid = row["id"]
+            if pid not in puzzles or len(row["program"].encode("utf-8")) > 131072:
+                continue
+            try:
+                prog = json.loads(row["program"])
+                n = replay(*puzzles[pid], prog)
+            except (ValueError, TypeError, json.JSONDecodeError):
+                continue
+            valid += 1
+            total_ins += n
+            if pid not in best_prog or n < len(best_prog[pid]):
+                best_prog[pid], bank_src[pid] = prog, path
+        print(
+            f"bank {path}: {valid} valid programs"
+            + (f", total {total_ins:,}" if valid == len(puzzles) else "")
+        )
+
+missing_puzzles = sorted(set(puzzles) - set(best_prog))
+assert not missing_puzzles, f"no valid program for {len(missing_puzzles)} puzzles"
+
+candidate_path = os.path.join(WORK, "_candidate_submission.csv")
+merged_total = 0
+with open(candidate_path, "w", encoding="utf-8", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(["id", "program"])
+    for pid in sorted(puzzles):
+        merged_total += replay(*puzzles[pid], best_prog[pid])
+        w.writerow([pid, json.dumps(best_prog[pid], separators=(",", ":"))])
+
+print(f"Merged candidate written: {merged_total:,} instructions over {len(puzzles)} puzzles")
+print("Shortest program per puzzle came from:")
+for path, n in Counter(bank_src[p] for p in puzzles).most_common():
+    print(f"  {n:4d}  {path.replace(INPUT + '/', '')}")
+
+
+# ---------------------------------------------------------------------------
+# 2. Detailed Simulation & Analysis
+# ---------------------------------------------------------------------------
+def simulate(prog, start, targets, limit):
+    R = list(start) + [None] * (N_REG - len(start))
+    writer = [-1] * N_REG
+    deps, first_hit = [], {}
+    errors = dict(
+        undefined=0,
+        div_zero=0,
+        inexact_div=0,
+        below_one=0,
+        over_limit=0,
+        too_long=int(len(prog) > 4096),
+    )
+    for t in targets:
+        if t in start:
+            first_hit[t] = -1
+    for i, (op, a, b, d) in enumerate(prog):
+        x, y = R[a], R[b]
+        deps.append((writer[a], writer[b]))
+        if x is None or y is None:
+            errors["undefined"] += 1
+            x, y = x or 0, y or 0
+        if op == "+":
+            v = x + y
+        elif op == "-":
+            v = x - y
+        elif op == "*":
+            v = x * y
+        else:
+            if y == 0:
+                errors["div_zero"] += 1
+                v = 0
+            else:
+                errors["inexact_div"] += int(x % y != 0)
+                v = x // y
+        errors["below_one"] += int(v < 1)
+        errors["over_limit"] += int(v > limit)
+        R[d], writer[d] = v, i
+        if v in targets and v not in first_hit:
+            first_hit[v] = i
+
+    live = np.zeros(len(prog), dtype=bool)
+    stack = [idx for idx in first_hit.values() if idx >= 0]
+    while stack:
+        idx = stack.pop()
+        if idx < 0 or live[idx]:
+            continue
+        live[idx] = True
+        stack.extend(deps[idx])
+
+    last_hit = max(first_hit.values(), default=-1)
+    return dict(
+        targets_hit=len(first_hit),
+        live_len=int(live.sum()),
+        tail_len=max(0, len(prog) - last_hit - 1),
+        **errors,
+    )
+
+
+sub_df = pd.read_csv(candidate_path, dtype=str)
+sub_cells = dict(zip(sub_df.id, sub_df.program))
+programs = {pid: json.loads(p) for pid, p in sub_cells.items()}
+
+analysis_rows = []
+for pid in sorted(puzzles):
+    start, targets, limit = puzzles[pid]
+    prog = programs[pid]
+    sim = simulate(prog, start, set(targets), limit)
+    ops = pd.Series([ins[0] for ins in prog], dtype=object).value_counts()
+    sim["too_big"] = int(len(sub_cells[pid].encode("utf-8")) > 131072)
+    analysis_rows.append(
+        dict(
+            id=pid,
+            program_len=len(prog),
+            n_targets=len(targets),
+            n_start=len(start),
+            log10_max_target=np.log10(max(targets)),
+            log10_max_start=np.log10(max(start)),
+            log10_limit=np.log10(limit),
+            max_reg=max((max(ins[1:]) for ins in prog), default=0),
+            **{f"n_{o}": int(ops.get(o, 0)) for o in OPS},
+            **sim,
+        )
+    )
+
+r = pd.DataFrame(analysis_rows).sort_values("id").reset_index(drop=True)
+r["all_hit"] = r.targets_hit == r.n_targets
+r["errors"] = r[ERR_COLS].sum(axis=1)
+r["valid"] = r.all_hit & (r.errors == 0)
+r["dead_len"] = r.program_len - r.live_len
+r["len_per_target"] = r.program_len / r.n_targets
+r["excess"] = r.program_len - r.n_targets
+r["size_band"] = pd.cut(
+    r.log10_max_target,
+    [-1, 6, 9, 12, 15, 19],
+    labels=["<1e6", "1e6-1e9", "1e9-1e12", "1e12-1e15", "1e15-1e18"],
+)
+
+sample_path = os.path.join(os.path.dirname(puzzle_path), "sample_submission.csv")
+if os.path.exists(sample_path):
+    base = pd.read_csv(sample_path, dtype=str)
+    base_len = {i: len(json.loads(p)) for i, p in zip(base.id, base.program)}
+    r["sample_len"] = r.id.map(base_len)
+    r["saving_vs_sample"] = r.sample_len - r.program_len
+
+
+def design(df):
+    L = df.log10_max_target.values
+    nt = df.n_targets.values.astype(float)
+    return np.c_[
+        np.ones(len(df)),
+        nt,
+        L,
+        L**2,
+        nt * L,
+        nt * (L**2),
+        df.n_start.values,
+        df.log10_max_start.values,
+    ]
+
+
+X = design(r)
+y = np.log(r.program_len.values)
+coef, *_ = np.linalg.lstsq(X, y, rcond=None)
+r["expected_len"] = np.exp(X @ coef)
+res = y - X @ coef
+mad = 1.4826 * np.median(np.abs(res - np.median(res)))
+r["len_resid_z"] = (res - np.median(res)) / (mad if mad > 0 else 1.0)
+r2 = 1.0 - res.var() / y.var()
+
+total_ins = int(r.program_len.sum())
+print("\n=== Analysis Summary ===")
+print(f"Total instructions          : {total_ins:,}")
+print(f"Lower bound sum(n_targets)  : {int(r.n_targets.sum()):,}  (ratio {total_ins / r.n_targets.sum():.2f}x)")
+print(f"Valid puzzles               : {int(r.valid.sum())} / {len(r)}")
+print("Errors                      : " + ", ".join(f"{c} {int(r[c].sum())}" for c in ERR_COLS))
+print(f"Dead instructions           : {int(r.dead_len.sum()):,} ({r.dead_len.sum() / total_ins:.1%})")
+print(f"Tail after last target      : {int(r.tail_len.sum()):,}")
+if "saving_vs_sample" in r:
+    print(
+        f"Saving vs sample            : {int(r.saving_vs_sample.sum()):,} "
+        f"({r.sample_len.sum() / total_ins:.1f}x shorter)"
+    )
+print("Op mix                      : " + ", ".join(f"{o} {r[f'n_{o}'].sum() / total_ins:.1%}" for o in OPS))
+print(f"Residual model R^2 (log)    : {r2:.4f}")
+
+analysis_cols = [
+    "id",
+    "program_len",
+    "n_targets",
+    "n_start",
+    "log10_max_target",
+    "log10_max_start",
+    "log10_limit",
+    "len_per_target",
+    "excess",
+    "live_len",
+    "dead_len",
+    "tail_len",
+    "expected_len",
+    "len_resid_z",
+    "targets_hit",
+    "all_hit",
+    *ERR_COLS,
+    "valid",
+    "max_reg",
+] + [f"n_{o}" for o in OPS] + [c for c in ["sample_len", "saving_vs_sample"] if c in r]
+
+per_puzzle_path = os.path.join(WORK, "per_puzzle_analysis.csv")
+r[analysis_cols].to_csv(per_puzzle_path, index=False)
+
+# Analysis 2x2 Chart
+BLUE, ORANGE, AQUA, YELLOW = "#2A78D6", "#EB6834", "#1BAF7A", "#EDA100"
+INK, MUTED, GREY = "#333333", "#777777", "#BBBBBB"
+OP_COLORS = dict(zip(OPS, [BLUE, ORANGE, AQUA, YELLOW]))
+OP_NAMES = {"+": "+ add", "-": "- sub", "*": "* mul", "/": "/ div"}
+thousands = plt.FuncFormatter(lambda v, _: f"{v:,.0f}")
+
+
+def style(ax, title, xlabel, ylabel):
+    ax.set_title(title, loc="left", color=INK, fontsize=12)
+    ax.set_xlabel(xlabel, color=INK)
+    ax.set_ylabel(ylabel, color=INK)
+    ax.tick_params(colors=MUTED)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    for sp in ("left", "bottom"):
+        ax.spines[sp].set_color(GREY)
+
+
+fig, ax = plt.subplots(2, 2, figsize=(13, 9))
+a1 = ax[0, 0]
+a1.scatter(r.log10_max_target, r.len_per_target, s=8, c=BLUE, alpha=0.7, linewidths=0)
+fit = np.polyfit(r.log10_max_target, r.len_per_target, 2)
+xx = np.linspace(r.log10_max_target.min(), r.log10_max_target.max(), 100)
+a1.plot(xx, np.polyval(fit, xx), c="#999999", lw=1)
+a1.axhline(1, c=GREY, lw=1, ls="--")
+a1.text(xx[0], 1.1, "1 instruction per target", color=MUTED, fontsize=9)
+style(a1, "1. Instructions per target grow with target size", "log10(largest target)", "program length / # targets")
+
+a2 = ax[0, 1]
+mix = r.groupby("size_band", observed=False)[[f"n_{o}" for o in OPS]].sum()
+share = mix.div(mix.sum(axis=1), axis=0).fillna(0.0)
+left = np.zeros(len(share))
+for o in OPS:
+    vals = share[f"n_{o}"].values
+    a2.barh(
+        share.index.astype(str),
+        vals,
+        left=left,
+        color=OP_COLORS[o],
+        edgecolor="white",
+        linewidth=2,
+        label=OP_NAMES[o],
+        height=0.7,
+    )
+    for y_idx, (lft, v) in enumerate(zip(left, vals)):
+        if v > 0.08:
+            a2.text(lft + v / 2, y_idx, f"{v:.0%}", ha="center", va="center", color="white", fontsize=8)
+    left += vals
+a2.set_xlim(0, 1)
+a2.xaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0%}"))
+a2.legend(ncol=4, loc="lower right", bbox_to_anchor=(1.0, 1.0), frameon=False, fontsize=9, handlelength=1, columnspacing=1)
+style(a2, "2. Operation mix", "share of instructions", "largest target")
+
+a3 = ax[1, 0]
+a3.scatter(r.log10_max_target, r.len_resid_z, s=8, c=BLUE, alpha=0.7, linewidths=0)
+weak = r[r.len_resid_z > 2]
+a3.scatter(weak.log10_max_target, weak.len_resid_z, s=14, c=ORANGE)
+top_weak = r.nlargest(3, "len_resid_z")
+a3.text(0.01, 0.98, "Top: " + ", ".join(top_weak.id.str.replace("scored_", "")), transform=a3.transAxes, va="top", fontsize=9, color=INK)
+a3.axhline(2, c=GREY, lw=1, ls="--")
+style(a3, f"3. Puzzles longer than similar ones (orange: z > 2, {len(weak)} puzzles)", "log10(largest target)", "residual z (log length)")
+
+a4 = ax[1, 1]
+band = r.groupby("size_band", observed=False)[["live_len", "dead_len", "n_targets"]].sum()
+labels = band.index.astype(str)
+a4.bar(labels, band.live_len, color=BLUE, edgecolor="white", linewidth=2, label="live")
+if band.dead_len.sum() > 0:
+    a4.bar(labels, band.dead_len, bottom=band.live_len, color=ORANGE, edgecolor="white", linewidth=2, label="dead (deletable)")
+a4.yaxis.set_major_formatter(thousands)
+a4.scatter(labels, band.n_targets, marker="_", s=400, c=INK, linewidths=2, label="# targets", zorder=3)
+for i_b, (lv, dd) in enumerate(zip(band.live_len, band.dead_len)):
+    a4.text(i_b, lv + dd + total_ins * 0.005, f"{lv + dd:,}", ha="center", color=INK, fontsize=9)
+a4.legend(frameon=False, fontsize=9, loc="upper left")
+dead_note = "" if band.dead_len.sum() else ", no dead code"
+style(a4, f"4. Instructions by largest target (total {total_ins:,}{dead_note})", "largest target", "instructions")
+
+plt.tight_layout()
+analysis_png = os.path.join(WORK, "submission_analysis.png")
+plt.savefig(analysis_png, dpi=130)
+if "ipykernel" in sys.modules:
+    plt.show()
+else:
+    plt.close(fig)
+
+
+# ---------------------------------------------------------------------------
+# 3. Submission Progress GIF & Author Race GIF
+# ---------------------------------------------------------------------------
+SNAPSHOT_SUBS = """date,score,status
+2026-11-29T07:26:07.250Z,126674,COMPLETE
+2026-11-29T11:26:00.437Z,126637,COMPLETE
+2026-11-29T14:44:59.157Z,126626,COMPLETE
+2026-11-29T23:21:48.937Z,126576,COMPLETE
+2026-11-30T09:59:39.543Z,125294,COMPLETE
+2026-11-30T11:55:26.890Z,125292,COMPLETE
+2026-11-30T14:36:24.590Z,125288,COMPLETE
+2026-11-30T15:43:29.653Z,125287,COMPLETE
+2026-11-30T21:39:44.643Z,125283,COMPLETE
+2026-11-30T22:43:22.533Z,125272,COMPLETE
+2026-11-30T23:43:22.217Z,125271,COMPLETE
+2026-12-01T04:16:12.527Z,125270,COMPLETE
+2026-12-01T05:41:34.863Z,125270,COMPLETE
+2026-12-01T07:50:12.683Z,125269,COMPLETE
+2026-12-01T10:50:12.223Z,125268,COMPLETE
+2026-12-01T11:20:07.250Z,125267,COMPLETE
+2026-12-01T11:50:07.633Z,125266,COMPLETE
+2026-12-01T12:05:13.953Z,125265,COMPLETE
+2026-12-01T12:50:31.363Z,125264,COMPLETE
+2026-12-01T17:05:15.397Z,125262,COMPLETE
+2026-12-01T19:20:17.447Z,125261,COMPLETE
+2026-12-01T19:35:17.137Z,125260,COMPLETE
+2026-12-01T19:50:11.030Z,125259,COMPLETE
+2026-12-02T01:05:13.243Z,125258,COMPLETE
+2026-12-02T08:02:12.993Z,125256,COMPLETE
+2026-12-02T08:52:06.960Z,125255,COMPLETE
+2026-12-02T10:22:08.167Z,125254,COMPLETE
+2026-12-02T10:52:09.823Z,125253,COMPLETE
+2026-12-02T12:02:08.237Z,125252,COMPLETE
+2026-12-02T13:12:04.367Z,125251,COMPLETE
+2026-12-02T17:02:14.297Z,125250,COMPLETE
+2026-12-02T17:42:09.303Z,125249,COMPLETE
+2026-12-02T18:02:07.637Z,125248,COMPLETE
+2026-12-02T19:12:08.977Z,125233,COMPLETE
+2026-12-03T04:02:09.750Z,125232,COMPLETE
+2026-12-03T07:32:05.853Z,125231,COMPLETE
+2026-12-03T12:22:11.867Z,125230,COMPLETE
+2026-12-03T14:42:05.393Z,125229,COMPLETE
+2026-12-03T16:42:02.957Z,125228,COMPLETE
+2026-12-03T22:22:09.233Z,125227,COMPLETE
+2026-12-03T22:32:13.793Z,125226,COMPLETE
+2026-12-04T02:49:42.413Z,125224,COMPLETE
+2026-12-04T07:02:50.633Z,125223,COMPLETE
+2026-12-04T07:22:07.390Z,125222,COMPLETE
+2026-12-04T09:02:19.113Z,125221,COMPLETE
+2026-12-04T12:32:07.387Z,125220,COMPLETE
+2026-12-04T12:52:10.253Z,125214,COMPLETE
+2026-12-04T13:02:10.047Z,125213,COMPLETE
+2026-12-04T23:31:06.683Z,125212,COMPLETE
+2026-12-05T04:32:19.590Z,125190,COMPLETE"""
+
+SNAPSHOT_LB = """rank,team,score
+1,"Smart Santa 🎅",122607
+2,"ghostmaxxx",122608
+3,"wata",122948
+4,"Mateo Llallire Meza",123333
+5,"KaizaburoChubachi",123371
+6,"无风可掇",123379
+7,"Yiheng  & Oleh  & Tony",123388
+8,"Elias & Luis",123665
+9,"Amin_Anii",123770
+10,"Shun_PI",123782
+11,"Amin Eb",123786
+12,"Steven_Y",123856
+13,"JonathanSlomka",123976
+14,"DoomsDay",123984
+15,"shinya",123984
+16,"Grinch's Ultimatum",123994
+17,"WMMA",124037
+18,"Aurora",124038
+19,"エメラルド🟢메달くれチーム",124109
+20,"クリパクリーパー",124181
+21,"Iya yada yada",124237
+22,"LeiYi",124240
+23,"Tufaben",124271
+24,"Snorlax",124275
+25,"Ali B",124278
+26,"kmmmvs (us)",125190"""
+
+RACE_RAW = """day,Byer,CYPHERION,E-Max AI,Elias T.-H. Shieh,Ertuğrul Özer,Hillside Collective,Ishan Karnick,Muhammad Hafiz,Pardheev Krishna,Ross Wade,goodpjw2008,wilan2026-11-20,0.0,0.0,23.0,0.0,35.0,0.0,0.0,0.0,0.0,0.0,19.0,0.0
+2026-11-21,7.0,92.0,52.0,8.0,352.0,0.0,92.0,0.0,792.0,0.0,82.0,0.0
+2026-11-22,7.0,92.0,52.0,8.0,496.0,0.0,97.0,0.0,827.0,0.0,122.0,0.0
+2026-11-23,7.0,101.0,87.0,8.0,583.0,16.0,123.0,0.0,837.0,6.0,190.0,986.0
+2026-11-24,7.0,101.0,87.0,8.0,658.0,16.0,123.0,0.0,837.0,6.0,190.0,986.0
+2026-11-25,7.0,130.0,246.0,73.0,795.0,16.0,159.0,0.0,877.0,29.0,280.0,986.0
+2026-11-26,117.0,353.0,246.0,173.0,1016.0,16.0,159.0,0.0,877.0,130.0,292.0,986.0
+2026-11-27,117.0,390.0,265.0,289.0,1348.0,16.0,171.0,0.0,877.0,130.0,638.0,986.0
+2026-11-28,117.0,390.0,265.0,549.0,1773.0,85.0,201.0,0.0,877.0,130.0,811.0,986.0
+2026-11-29,117.0,474.0,265.0,549.0,2367.0,85.0,201.0,0.0,877.0,130.0,1012.0,986.0
+2026-12-01,117.0,474.0,265.0,549.0,6988.0,110.0,201.0,0.0,877.0,130.0,1125.0,986.0
+2026-12-02,117.0,484.0,265.0,549.0,7137.0,123.0,201.0,39.0,877.0,130.0,1209.0,986.0
+2026-12-03,117.0,484.0,265.0,549.0,7137.0,123.0,201.0,39.0,877.0,130.0,1209.0,986.0
+2026-12-04,117.0,484.0,265.0,549.0,7158.0,123.0,201.0,164.0,877.0,130.0,1209.0,986.0"""
+
+# Frontier-event attribution fallback (offline, per-puzzle method): for each day
+# 2026-11-19..12-04, the end-of-day public-frontier drop (daily_frontier.csv of the
+# asteriospanoras snapshot dataset) is rescaled per day over per-puzzle frontier
+# improvements (an event earns best_before - new_len only when it beats the running
+# per-puzzle best). Non-person artifacts ("dataset ...", "merge ..." notes) are
+# dropped. CJK display names are romanized (DejaVu Sans has no CJK glyphs).
+# Used only when the live frontier_events.csv is not mounted in the kernel.
+NOV_RAW = """day,author,driven
+2026-11-19,Aman Atar,23.07
+2026-11-19,Atakan Aldemir,62.3
+2026-11-19,Atakan frontier kaggle shard 0 round 0 5 38 7 9 7 1046909,2.31
+2026-11-19,Atakan frontier kaggle shard 1 round 0 5 38 7 9 7 1838809,2.31
+2026-11-19,Atakan frontier kaggle shard 3 round 0 4 32 7 8 6 3793916,2.31
+2026-11-19,Atakan multiplier frontier 1 22 7 8 0 104201,9.23
+2026-11-19,Atakan multiplier frontier 1 22 7 8 0 120039,2.31
+2026-11-19,Atakan multiplier frontier 1 22 7 8 0 127958,4.61
+2026-11-19,Atakan multiplier frontier 1 22 7 8 0 135877,385.33
+2026-11-19,Atakan multiplier frontier 1 22 7 8 0 48768,9.23
+2026-11-19,Atakan multiplier frontier 1 22 7 8 0 64606,32.3
+2026-11-19,Atakan multiplier frontier 1 22 7 8 0 72525,32.3
+2026-11-19,Atakan multiplier frontier 1 22 7 8 0 80444,18.46
+2026-11-19,Atakan multiplier frontier 1 22 7 8 0 88363,6.92
+2026-11-19,Atakan multiplier frontier 1 22 7 8 0 96282,4.61
+2026-11-19,Atakan multiplier frontier 4 22 7 8 0 104201,6.92
+2026-11-19,Atakan multiplier frontier 4 22 7 8 0 135877,106.14
+2026-11-19,Atakan multiplier frontier 4 22 7 8 0 64606,2.31
+2026-11-19,Atakan multiplier frontier 4 22 7 8 0 72525,11.54
+2026-11-19,Atakan multiplier frontier 4 22 7 8 0 88363,2.31
+2026-11-19,Atakan multiplier frontier 4 32 7 8 6 610478,18.46
+2026-11-19,Atakan multiplier frontier 4 32 7 8 6 650073,2.31
+2026-11-19,Atakan multiplier frontier 4 32 7 8 6 657992,4.61
+2026-11-19,Atakan multiplier frontier 4 32 7 8 6 665911,11.54
+2026-11-19,Atakan multiplier frontier 4 32 7 8 6 673830,2.31
+2026-11-19,Atakan multiplier frontier 4 32 7 8 6 681749,2.31
+2026-11-19,Atakan multiplier frontier 4 32 7 8 6 689668,2.31
+2026-11-19,Atakan multiplier frontier 4 32 7 8 6 697587,4.61
+2026-11-19,Atakan multiplier frontier 4 32 7 8 6 721344,2.31
+2026-11-19,Atakan multiplier frontier 4 32 7 8 6 737182,9.23
+2026-11-19,Atakan multiplier frontier 5 38 7 9 7 239171,32.3
+2026-11-19,Atakan multiplier frontier 5 38 7 9 7 278766,2.31
+2026-11-19,Atakan multiplier frontier 5 38 7 9 7 286685,13.84
+2026-11-19,Atakan multiplier frontier 5 38 7 9 7 294604,11.54
+2026-11-19,Atakan multiplier frontier 5 38 7 9 7 302523,4.61
+2026-11-19,Atakan multiplier frontier 5 38 7 9 7 310442,9.23
+2026-11-19,Atakan multiplier frontier 5 38 7 9 7 318361,6.92
+2026-11-19,Atakan multiplier frontier 5 38 7 9 7 334199,4.61
+2026-11-19,Atakan multiplier frontier 5 38 7 9 7 342118,2.31
+2026-11-19,Atakan multiplier frontier 5 38 7 9 7 365875,18.46
+2026-11-19,Atakan multiplier frontier 5 42 8 9 5 104840,9.23
+2026-11-19,Atakan multiplier frontier 5 42 8 9 5 112759,4.61
+2026-11-19,Atakan multiplier frontier 5 42 8 9 5 120678,4.61
+2026-11-19,Atakan multiplier frontier 5 42 8 9 5 136516,4.61
+2026-11-19,Atakan multiplier frontier 5 42 8 9 5 144435,140.75
+2026-11-19,Atakan multiplier frontier 5 42 8 9 5 57326,4.61
+2026-11-19,Atakan multiplier frontier 5 42 8 9 5 73164,6.92
+2026-11-19,Atakan multiplier frontier 5 42 8 9 5 81083,13.84
+2026-11-19,Atakan multiplier frontier 5 42 8 9 5 89002,16.15
+2026-11-19,Atakan multiplier frontier 5 42 8 9 5 96921,9.23
+2026-11-19,"Atakan multiplier frontier, 2nd pass",9.23
+2026-11-19,"Atakan multiplier frontier, full run on merge v6",103.83
+2026-11-19,"Atakan multiplier frontier, salts 1,2",2.31
+2026-11-19,E-Max AI,30.0
+2026-11-19,Kozykorpesh,6.92
+2026-11-19,Mizero Lucky Gall,80.76
+2026-11-19,Rishabh Bafna,13.84
+2026-11-19,Roman Rozen,793.73
+2026-11-19,Sargis Khachatryan,4.61
+2026-11-19,alex chilton,4.61
+2026-11-19,hidsaito,99.22
+2026-11-19,kindasomethin,272.27
+2026-11-19,ozertuu,2457.32
+2026-11-19,prvsiyan,131.52
+2026-11-19,Ángel Jacinto Sánchez Ruiz,2.31
+2026-11-20,Aman Atar,1.04
+2026-11-20,Arlene,2.09
+2026-11-20,Atakan multiplier frontier 1 22 7 8 0 143796,25.03
+2026-11-20,Atakan multiplier frontier 1 22 7 8 0 151715,3.13
+2026-11-20,Atakan multiplier frontier 1 22 7 8 0 159634,6.26
+2026-11-20,Atakan multiplier frontier 1 22 7 8 0 167553,5.21
+2026-11-20,Atakan multiplier frontier 1 22 7 8 0 175472,4.17
+2026-11-20,Atakan multiplier frontier 1 22 7 8 0 183391,1.04
+2026-11-20,Atakan multiplier frontier 1 22 7 8 0 191310,5.21
+2026-11-20,Atakan multiplier frontier 1 22 7 8 0 199229,4.17
+2026-11-20,Atakan multiplier frontier 4 22 7 8 0 143796,5.21
+2026-11-20,Atakan multiplier frontier 4 22 7 8 0 159634,4.17
+2026-11-20,Atakan multiplier frontier 4 22 7 8 0 167553,8.34
+2026-11-20,Atakan multiplier frontier 4 22 7 8 0 175472,5.21
+2026-11-20,Atakan multiplier frontier 4 22 7 8 0 222986,3.13
+2026-11-20,Atakan multiplier frontier 4 32 7 8 6 737182,2.09
+2026-11-20,Atakan multiplier frontier 4 32 7 8 6 753020,2.09
+2026-11-20,Atakan multiplier frontier 4 32 7 8 6 760939,1.04
+2026-11-20,Atakan multiplier frontier 4 32 7 8 6 768858,1.04
+2026-11-20,Atakan multiplier frontier 4 32 7 8 6 792615,2.09
+2026-11-20,Atakan multiplier frontier 5 38 7 9 7 365875,1.04
+2026-11-20,Atakan multiplier frontier 5 38 7 9 7 373794,3.13
+2026-11-20,Atakan multiplier frontier 5 38 7 9 7 381713,9.39
+2026-11-20,Atakan multiplier frontier 5 38 7 9 7 389632,2.09
+2026-11-20,Atakan multiplier frontier 5 38 7 9 7 397551,6.26
+2026-11-20,Atakan multiplier frontier 5 38 7 9 7 405470,5.21
+2026-11-20,Atakan multiplier frontier 5 38 7 9 7 421308,4.17
+2026-11-20,Atakan multiplier frontier 5 42 8 9 5 152354,10.43
+2026-11-20,Atakan multiplier frontier 5 42 8 9 5 160273,8.34
+2026-11-20,Atakan multiplier frontier 5 42 8 9 5 168192,6.26
+2026-11-20,Atakan multiplier frontier 5 42 8 9 5 176111,2.09
+2026-11-20,Atakan multiplier frontier 5 42 8 9 5 184030,2.09
+2026-11-20,Atakan multiplier frontier 5 42 8 9 5 191949,1.04
+2026-11-20,Atakan multiplier frontier 5 42 8 9 5 199868,4.17
+2026-11-20,E-Max AI,292.02
+2026-11-20,Hanif Noer Rofiq,11.47
+2026-11-20,Mizero Lucky Gall,20.86
+2026-11-20,Pablo Diego Pereira,1.04
+2026-11-20,Roman Rozen,89.69
+2026-11-20,Sung Heo,21.9
+2026-11-20,goodpjw2008,342.08
+2026-11-20,kindasomethin,21.9
+2026-11-20,ozertuu,1187.89
+2026-11-20,prvsiyan,3.13
+2026-11-20,wang Jakie,183.55
+2026-11-20,wangjakie search anneal r4 s6,2.09
+2026-11-20,wangjakie search compact_mask r2 s61422,30.24
+2026-11-20,wangjakie search compact_rotate r4 s3,6.26
+2026-11-20,wangjakie search incremental r4 s5,1.04
+2026-11-20,wangjakie search on public compact_mask r2 s109,1.04
+2026-11-20,wangjakie search on public compact_rotate r4 s102,2.09
+2026-11-20,wangjakie search quartet r4 s4,1.04
+2026-11-20,Ángel Jacinto Sánchez Ruiz,4.17
+2026-11-21,Adaptive Agent Systems,2.14
+2026-11-21,E-Max AI,56.69
+2026-11-21,Hanif Noer Rofiq,7.49
+2026-11-21,Jakie Wang,16.04
+2026-11-21,Mizero Lucky Gall,7.49
+2026-11-21,Pablo Diego Pereira,4.28
+2026-11-21,Pardheev Krishna,958.41
+2026-11-21,Sargis Khachatryan,10.7
+2026-11-21,Speedy Gonzales,4.28
+2026-11-21,Sung Heo,6.42
+2026-11-21,Try,2.14
+2026-11-21,goodpjw2008,99.48
+2026-11-21,ishankarnick,249.23
+2026-11-21,kindasomethin,11.77
+2026-11-21,ozertuu,157.24
+2026-11-21,prvsiyan,3.21
+2026-11-22,Aman Atar,1.93
+2026-11-22,Arlene,0.97
+2026-11-22,ENES ÖZDOĞAN,33.83
+2026-11-22,Nailong,1.93
+2026-11-22,Nevska,862.22
+2026-11-22,Pablo Diego Pereira,0.97
+2026-11-22,Pardheev Krishna,129.53
+2026-11-22,Sadam Torres,0.97
+2026-11-22,Speedy Gonzales,0.97
+2026-11-22,VELVRIN,5.8
+2026-11-22,goodpjw2008,111.16
+2026-11-22,ishankarnick,5.8
+2026-11-22,jiaobinliu,32.87
+2026-11-22,kindasomethin,1.93
+2026-11-22,ozertuu,141.13
+2026-11-23,Areeb Ali,0.98
+2026-11-23,Nailong,1.96
+2026-11-23,Pardheev Krishna,49.9
+2026-11-23,Sung Heo,3.91
+2026-11-23,Tamerlan Omralinov,0.98
+2026-11-23,Try,1.96
+2026-11-23,goodpjw2008,33.27
+2026-11-23,ishankarnick,9.78
+2026-11-23,jazivxt,53.81
+2026-11-23,jiaobinliu,1.96
+2026-11-23,ozertuu,0.98
+2026-11-23,tkm2261,640.84
+2026-11-23,wilan,1598.68
+2026-11-24,E-Max AI,4.0
+2026-11-24,Kou,156.0
+2026-11-24,Ryo,1.0
+2026-11-24,goodpjw2008,11.0
+2026-11-24,ishankarnick,4.0
+2026-11-24,jiaobinliu,1.0
+2026-11-24,ozertuu,37.0
+2026-11-25,111,22.0
+2026-11-25,Atakan Aldemir,3.0
+2026-11-25,Daniel Korbelainen,7.0
+2026-11-25,E-Max AI,1.0
+2026-11-25,Elias T.-H. Shieh,8.0
+2026-11-25,Igor Zharov,10.0
+2026-11-25,Ross Wade,7.0
+2026-11-25,Sargis Khachatryan,5.0
+2026-11-25,Try,1.0
+2026-11-25,ZhuRunda,1.0
+2026-11-25,goodpjw2008,27.0
+2026-11-25,ishankarnick,11.0
+2026-11-25,kindasomethin,2.0
+2026-11-25,ozertuu,93.0
+2026-11-25,viktorbarbarich,1.0
+2026-11-26,CYPHERION,9.89
+2026-11-26,E-Max AI,6.18
+2026-11-26,Elias T.-H. Shieh,51.94
+2026-11-26,Nailong,43.29
+2026-11-26,OpPrime,51.94
+2026-11-26,Ross Wade,66.78
+2026-11-26,Sargis Khachatryan,25.97
+2026-11-26,goodpjw2008,7.42
+2026-11-26,lovesang,1.24
+2026-11-26,ozertuu,310.42
+2026-11-26,sefacicek46,4.95
+2026-11-26,viktorbarbarich,25.97
+2026-11-27,AADIGUPTA,2.0
+2026-11-27,Aman Atar,4.0
+2026-11-27,CYPHERION,83.0
+2026-11-27,Elias T.-H. Shieh,52.0
+2026-11-27,Hillside Collective,2.0
+2026-11-27,Nailong,3.0
+2026-11-27,OpPrime,2.0
+2026-11-27,Sargis Khachatryan,1.0
+2026-11-27,Try,1.0
+2026-11-27,goodpjw2008,28.0
+2026-11-27,ishankarnick,8.0
+2026-11-27,ozertuu,142.0
+2026-11-28,CYPHERION,17.0
+2026-11-28,Elias T.-H. Shieh,198.3
+2026-11-28,Hillside Collective,15.11
+2026-11-28,goodpjw2008,30.22
+2026-11-28,ishankarnick,11.33
+2026-11-28,kindasomethin,0.94
+2026-11-28,ozertuu,83.1
+2026-11-29,CYPHERION,15.0
+2026-11-29,Hillside Collective,7.0
+2026-11-29,Nailong,1.0
+2026-11-29,Yusuke Togashi,3.0
+2026-11-29,goodpjw2008,25.0
+2026-11-29,jeminm,26.0
+2026-11-29,ozertuu,143.0
+2026-11-29,sefacicek46,2.0
+2026-11-29,yamakawanin,7.0
+2026-11-30,Hillside Collective,2.94
+2026-11-30,goodpjw2008,4.91
+2026-11-30,jinusun,2.94
+2026-11-30,ozertuu,1289.23
+2026-11-30,sefacicek46,0.98
+2026-12-01,goodpjw2008,8.67
+2026-12-01,ozertuu,4.33
+2026-12-02,CYPHERION,1.79
+2026-12-02,Hillside Collective,0.89
+2026-12-02,Muhammad Hafiz,1.79
+2026-12-02,goodpjw2008,7.14
+2026-12-02,ozertuu,13.39
+2026-12-03,CYPHERION,1.0
+2026-12-03,Sargis Khachatryan,3.0
+2026-12-03,jiaobinliu,3.0
+2026-12-03,kozykappa,1.0
+2026-12-04,Muhammad Hafiz,8.0
+2026-12-04,ozertuu,1.0
+2026-12-04,sefacicek46,3.0"""
+
+
+def load_live():
+    from kaggle.api.kaggle_api_extended import KaggleApi
+
+    api = KaggleApi()
+    api.authenticate()
+    rows = []
+    items = api.competition_submissions(COMPETITION)
+    if not isinstance(items, list):
+        items = list(items)
+    for s in items:
+        d = s.to_dict() if hasattr(s, "to_dict") else vars(s)
+        if d.get("publicScore"):
+            rows.append((
+                d.get("date") or d.get("submissionDate"),
+                int(float(d["publicScore"])),
+                d.get("status"),
+            ))
+    rows.sort(key=lambda x: str(x[0]))
+    return pd.DataFrame(rows, columns=["date", "score", "status"])
+
+
+try:
+    subs = load_live()
+    sub_source = "live Kaggle API"
+except Exception as exc:
+    sub_hits = glob.glob(f"{INPUT}/**/our_submissions.csv", recursive=True)
+    if sub_hits:
+        subs = pd.read_csv(sub_hits[0])
+        sub_source = "dataset our_submissions.csv"
+    else:
+        print(f"live API unavailable ({type(exc).__name__}: {exc}) - using snapshot")
+        subs = pd.read_csv(io.StringIO(SNAPSHOT_SUBS))
+        sub_source = "embedded snapshot"
+
+subs["date"] = pd.to_datetime(subs["date"])
+subs = subs.sort_values("date").reset_index(drop=True)
+lb_hits = glob.glob(f"{INPUT}/**/lb_top.csv", recursive=True)
+lb = pd.read_csv(lb_hits[0]) if lb_hits else pd.read_csv(io.StringIO(SNAPSHOT_LB))
+print(f"History source: {sub_source} | submissions: {len(subs)} | best: {subs.score.min():,}")
+
+# Progress GIF
+progress_gif = os.path.join(WORK, "santa2026_progress.gif")
+xs = list(range(len(subs)))
+ys = list(subs.score)
+fig1, ax1 = plt.subplots(figsize=(8, 4))
+
+
+def update_progress(i):
+    ax1.clear()
+    ax1.plot(xs[: i + 1], ys[: i + 1], "-o", color="tab:green")
+    ax1.set_ylim(min(ys[: i + 1]) - 400, max(ys[: i + 1]) + 400)
+    status_val = subs.status.iloc[i] if "status" in subs and pd.notna(subs.status.iloc[i]) else "COMPLETE"
+    ax1.set_title(f"Santa 2026 - submission #{i + 1}: {ys[i]:,} ({status_val})")
+    ax1.set_xlabel("submission (chronological)")
+    ax1.set_ylabel("public score (lower is better)")
+    ax1.grid(alpha=0.3)
+    return (ax1,)
+
+
+anim1 = FuncAnimation(fig1, update_progress, frames=len(subs), blit=False)
+anim1.save(progress_gif, writer=PillowWriter(fps=6))
+plt.close(fig1)
+display(Image(filename=progress_gif))
+
+# Author Race GIF - top public-code contributors by cumulative improvement driven
+contrib_hits = glob.glob("/kaggle/input/**/contrib_top30.csv", recursive=True)
+hist_hits = glob.glob("/kaggle/input/**/contrib_history.csv", recursive=True)
+race_gif = os.path.join(WORK, "santa2026_author_race.gif")
+
+if contrib_hits and hist_hits:
+    top30 = pd.read_csv(contrib_hits[0]).sort_values("rank")
+    hist = pd.read_csv(hist_hits[0])
+    hist["day"] = pd.to_datetime(hist["day"])
+    roster = top30.username.astype(str).tolist()
+    score_of = {str(u): float(s) for u, s in zip(top30.username, top30.score)}
+    piv = hist.pivot_table(index="day", columns="username", values="score", aggfunc="min")
+    days = list(piv.index)
+    rank_of = {u: i for i, u in enumerate(roster)}
+
+    # Display-name -> username map (mojibake repair + confirmed overrides). CJK
+    # display names are romanized: the kernel font (DejaVu Sans) has no CJK glyphs.
+    def _norm(s):
+        s = unicodedata.normalize("NFKD", str(s))
+        s = "".join(c for c in s if not unicodedata.combining(c))
+        return "".join(c for c in s.lower() if c.isalnum())
+
+    def _unmojibake(s):
+        try:
+            return str(s).encode("cp949").decode("utf-8")
+        except Exception:
+            return str(s)
+
+    OVERRIDES = {
+        "Ertuğrul Özer": "ozertuu", "Sefa Çiçek": "sefacicek46",
+        "Ishan Karnick": "ishankarnick", "Jemin Morabiya": "jeminm",
+        "Kydyrbek Kozykorpesh": "kozykappa", "Pratham Jain": "kindasomethin",
+        "jindata": "jinusun", "yamakawanin": "yamakawanin",
+        "goodpjw2008": "goodpjw2008", "奶龙": "Nailong", "永雏塔菲": "jiaobinliu",
+    }
+    disp_to_user = {}
+    for _, trow in top30.iterrows():
+        u = str(trow.username)
+        for key in {_norm(trow.display_name), _norm(_unmojibake(trow.display_name)), _norm(u)}:
+            disp_to_user.setdefault(key, u)
+    for disp, u in OVERRIDES.items():
+        disp_to_user[_norm(disp)] = u
+
+    # Per-puzzle frontier-event attribution. An event earns credit only when it
+    # beats the running per-puzzle best (credit = best_before - new_len); each
+    # day's credits are rescaled so their sum equals the actual end-of-day
+    # frontier drop. Primary source: the live frontier_events.csv +
+    # report_cards/daily_frontier.csv of the asteriospanoras snapshot dataset
+    # (already mounted under /kaggle/input). Fallback: embedded NOV_RAW (same
+    # method, computed offline, window 2026-11-19..12-04).
+    ATTR_START = "2026-11-19"  # baseline = 2026-11-18 close
+    attr_by_day = {}
+    attr_source = "embedded NOV_RAW"
+    try:
+        fe_hits = sorted(glob.glob("/kaggle/input/**/frontier_events.csv", recursive=True),
+                         key=lambda p: ("elf-programs" not in p, p))
+        df_hits = sorted(glob.glob("/kaggle/input/**/daily_frontier.csv", recursive=True),
+                         key=lambda p: ("elf-programs" not in p, p))
+        if not fe_hits or not df_hits:
+            raise FileNotFoundError("frontier_events.csv / daily_frontier.csv not mounted")
+        fev = pd.read_csv(fe_hits[0])
+        fev["utc"] = pd.to_datetime(fev["utc"])
+        fev["day"] = fev["utc"].dt.date.astype(str)
+        fev = fev.sort_values("utc", kind="stable")
+        fev = fev[~fev["author"].astype(str).str.startswith(("dataset ", "merge "))]
+        dfr = pd.read_csv(df_hits[0])
+        dfr["day"] = pd.to_datetime(dfr["day"]).dt.date.astype(str)
+        frontier = dict(zip(dfr["day"], dfr["best_public_score_end_of_day"].astype(float)))
+        best_len = {}
+        raw_by_day = {}
+        for e in fev.itertuples():
+            b = best_len.get(e.id)
+            if e.day < ATTR_START:  # seed running per-puzzle bests, no credit
+                if b is None or e.new_len < b:
+                    best_len[e.id] = e.new_len
+                continue
+            if b is None:
+                b = e.old_len
+            if e.new_len < b:
+                u = disp_to_user.get(_norm(e.author), str(e.author))
+                raw_by_day.setdefault(e.day, {})
+                raw_by_day[e.day][u] = raw_by_day[e.day].get(u, 0.0) + float(b - e.new_len)
+                best_len[e.id] = e.new_len
+        dcur = pd.Timestamp(ATTR_START)
+        dend = pd.Timestamp(max(raw_by_day))
+        dprev = dcur - pd.Timedelta(days=1)
+        while dcur <= dend:
+            ds = dcur.strftime("%Y-%m-%d")
+            if ds in raw_by_day:
+                fp = frontier.get(dprev.strftime("%Y-%m-%d"))
+                fc = frontier.get(ds)
+                tot = sum(raw_by_day[ds].values())
+                if fp is None or fc is None:
+                    factor = 1.0
+                else:
+                    factor = (fp - fc) / tot if tot > 0 else 0.0
+                attr_by_day[ds] = {a: round(c * factor, 2) for a, c in raw_by_day[ds].items()}
+            dprev = dcur
+            dcur = dcur + pd.Timedelta(days=1)
+        if not attr_by_day:
+            raise ValueError("no event attribution computed")
+        attr_source = "live frontier_events.csv"
+    except Exception as exc:
+        print(f"[race] live event attribution unavailable ({type(exc).__name__}: {exc})"
+              f" - falling back to NOV_RAW")
+        attr_by_day = {}
+    if not attr_by_day:
+        novfb = pd.read_csv(io.StringIO(NOV_RAW))
+        for nrow in novfb.itertuples():
+            attr_by_day.setdefault(str(nrow.day), {})
+            attr_by_day[str(nrow.day)][str(nrow.author)] = (
+                attr_by_day[str(nrow.day)].get(str(nrow.author), 0.0) + float(nrow.driven))
+    last_attr_day = max(attr_by_day)
+
+    # Watcher tail: all-time-low credit for days beyond the event coverage. Days
+    # covered by events are attributed per-puzzle above; crediting them again
+    # from the watcher would double-count the same frontier drop.
+    tail_by_day = {}
+    alltime = None
+    for i, d in enumerate(days):
+        ds = d.strftime("%Y-%m-%d")
+        rowd = piv.iloc[i].dropna()
+        if rowd.empty:
+            continue
+        dmin = rowd.min()
+        if alltime is not None and dmin < alltime and ds > last_attr_day:
+            tied = [u for u in rowd.index if rowd[u] == dmin]
+            tail_by_day.setdefault(ds, {})
+            for u in tied:
+                tail_by_day[ds][u] = (alltime - dmin) / len(tied)
+        if alltime is None or dmin < alltime:
+            alltime = dmin
+
+    # Persistent cumulative leaderboard: every frame shows all authors who have
+    # driven improvement so far (top 40), so earlier contributors do not vanish
+    # when later days take over the chart.
+    frame_days = sorted(set(attr_by_day) | set(tail_by_day))
+    run = {}
+    frame_data = []
+    for ds in frame_days:
+        for src in (attr_by_day, tail_by_day):
+            if ds in src:
+                for a, c in src[ds].items():
+                    run[a] = run.get(a, 0.0) + c
+        d = pd.Timestamp(ds)
+        vals = {}
+        for a in run:
+            if d in piv.index and a in piv.columns and pd.notna(piv.loc[d].get(a)):
+                vals[a] = float(piv.loc[d].get(a))
+            elif a in score_of:
+                vals[a] = score_of[a]
+            else:
+                vals[a] = None
+        frame_data.append((d, dict(run), vals))
+    nov_base = pd.Timestamp(frame_days[0]) - pd.Timedelta(days=1)
+    print(f"[race] contributor chart: attribution={attr_source}; window "
+          f"{frame_days[0]}..{frame_days[-1]} (baseline {nov_base:%Y-%m-%d}); "
+          f"{len(run)} drivers, {sum(run.values()):,.0f} instructions; watcher tail "
+          f"days: {sorted(tail_by_day) if tail_by_day else 'none'}")
+    top_drv = sorted(run.items(), key=lambda kv: -kv[1])[:5]
+    print("[race] cumulative public-score improvement driven since "
+          f"{nov_base:%Y-%m-%d}; top drivers: "
+          + ", ".join(f"{u} {v:,.1f}" for u, v in top_drv))
+    max_bars = min(40, max((sum(1 for v in drv.values() if v > 0)
+                            for _, drv, _ in frame_data), default=10))
+    fig2, ax2 = plt.subplots(figsize=(10.5, max(6, min(28, 0.45 * max_bars + 3))))
+    fig2.subplots_adjust(left=0.25)  # 2x default margin so full y-label names fit
+    max_drv_final = max((max(drv.values()) for _, drv, _ in frame_data if drv), default=0.0)
+    drv_x_hi = max(10.0, max_drv_final * 1.18)
+
+    def update_race(i):
+        ax2.clear()
+        day, drv, vals = frame_data[i]
+        order = [
+            a for a in sorted(
+                vals,
+                key=lambda a: (-drv.get(a, 0.0),
+                               vals[a] if vals[a] is not None else float("inf"),
+                               rank_of.get(a, 99)),
+            )
+            if drv.get(a, 0.0) > 0  # skip authors who drove no improvement
+        ][:40]
+        y_pos = list(range(len(order)))
+        bars = [drv.get(a, 0.0) for a in order]
+        ax2.barh(
+            y_pos,
+            bars,
+            color=plt.cm.viridis([k / max(1, len(order) - 1) for k in range(len(order))]),
+        )
+        ax2.set_yticks(y_pos)
+        ax2.set_yticklabels(
+            [a if vals[a] is None else f"{a}  {int(vals[a]):,}" for a in order], fontsize=8
+        )
+        ax2.invert_yaxis()
+        ax2.set_xlim(0, drv_x_hi)
+        span = drv_x_hi
+        for k, a in enumerate(order):
+            d = drv.get(a, 0.0)
+            if d > 0:
+                ax2.text(d + span * 0.008, k, f"{d:,.0f}", va="center", fontsize=7.5)
+        ax2.set_title(
+            "Top public-code contributors - cumulative public-score improvement driven "
+            f"(since {nov_base:%Y-%m-%d}) - {day:%Y-%m-%d}"
+        )
+        ax2.set_xlabel("cumulative instructions of public-score improvement driven")
+        ax2.grid(axis="x", alpha=0.25)
+        return (ax2,)
+
+    race_frames = list(range(len(frame_data))) + [len(frame_data) - 1] * 4
+    anim2 = FuncAnimation(fig2, update_race, frames=race_frames, blit=False)
+    anim2.save(race_gif, writer=PillowWriter(fps=2))
+    plt.close(fig2)
+    display(Image(filename=race_gif))
+else:
+    # Fallback: legacy frontier-savings race (author_race.csv / embedded RACE_RAW)
+    race_hits = glob.glob("/kaggle/input/**/author_race.csv", recursive=True)
+    if race_hits:
+        race = pd.read_csv(race_hits[0])
+    else:
+        race_lines = RACE_RAW.strip().splitlines()
+        race_header = "day,Byer,CYPHERION,E-Max AI,Elias T.-H. Shieh,Ertuğrul Özer,Hillside Collective,Ishan Karnick,Muhammad Hafiz,Pardheev Krishna,Ross Wade,goodpjw2008,wilan"
+        if race_lines[0].startswith(race_header) and len(race_lines[0]) > len(race_header):
+            race_lines = [race_header, race_lines[0][len(race_header) :]] + race_lines[1:]
+        race = pd.read_csv(io.StringIO("\n".join(race_lines)))
+    race["day"] = pd.to_datetime(race["day"])
+    authors = [c for c in race.columns if c != "day"]
+    fig2, ax2 = plt.subplots(figsize=(10, max(6, min(24, 0.5 * len(authors) + 3))))
+    max_race_val = float(race[authors].max().max())
+
+    def update_race(i):
+        ax2.clear()
+        row = race.iloc[i]
+        vals = {a: float(row[a]) for a in authors}
+        order = sorted(vals, key=lambda a: vals[a])[-30:]
+        y_pos = range(len(order))
+        ax2.barh(
+            list(y_pos),
+            [vals[a] for a in order],
+            color=plt.cm.viridis([k / max(1, len(order) - 1) for k in range(len(order))]),
+        )
+        ax2.set_yticks(list(y_pos))
+        ax2.set_yticklabels(order, fontsize=9)
+        ax2.set_xlim(0, max(1.0, max_race_val * 1.1))
+        for k, a in enumerate(order):
+            ax2.text(vals[a] + max_race_val * 0.01, k, f"{int(vals[a]):,}", va="center", fontsize=8)
+        ax2.set_title(f"Cumulative instructions saved - {row.day:%Y-%m-%d}")
+        ax2.set_xlabel("instructions saved on the public frontier")
+        ax2.grid(axis="x", alpha=0.25)
+        return (ax2,)
+
+    race_frames = list(range(len(race))) + [len(race) - 1] * 4
+    anim2 = FuncAnimation(fig2, update_race, frames=race_frames, blit=False)
+    anim2.save(race_gif, writer=PillowWriter(fps=2))
+    plt.close(fig2)
+    display(Image(filename=race_gif))
+
+
+# ---------------------------------------------------------------------------
+# 4. Final Submission Generation & Verification (/kaggle/working/submission.csv)
+# ---------------------------------------------------------------------------
+final_sub_path = os.path.join(WORK, "submission.csv")
+assert r.valid.all(), f"Validation failed on {(~r.valid).sum()} puzzles"
+
+with open(final_sub_path, "w", encoding="utf-8", newline="") as f:
+    w = csv.writer(f)
+    w.writerow(["id", "program"])
+    for pid in sorted(puzzles):
+        w.writerow([pid, json.dumps(best_prog[pid], separators=(",", ":"))])
+
+if os.path.exists(candidate_path):
+    os.remove(candidate_path)
+
+# Final read-back check
+check_df = pd.read_csv(final_sub_path, dtype=str)
+assert len(check_df) == len(puzzles) and check_df.id.is_unique
+final_replay_total = sum(
+    replay(*puzzles[pid], json.loads(prog_str))
+    for pid, prog_str in zip(check_df.id, check_df.program)
+)
+
+print("\n=== Final Submission Ready ===")
+print(f"File              : {final_sub_path} ({os.path.getsize(final_sub_path):,} bytes)")
+print(f"Puzzles verified  : {len(check_df)} / {len(puzzles)}")
+print(f"Total instructions: {final_replay_total:,}")
+print(f"Artifacts written : {per_puzzle_path}, {analysis_png}, {progress_gif}, {race_gif}")
+
+#### [code]
+

@@ -1,0 +1,894 @@
+#### [markdown]
+# 100k is probably out of reach. trying to prove it
+
+the public frontier is just under 125,000 and the top of the leaderboard at 122,457. my bet is that nobody gets below 100k: that would put even the leader 22% above the optimum, while the public frontier sits about 10% above a counting estimate in every kind of puzzle. so i tried to prove it. short version: i can prove 29,703, and the reason i can't prove more is a famous open problem.
+
+**what can be proven: 29,703**
+
+every target that is not a start value costs an instruction: 26,898. a target that can't be made in one step from the start values and the other targets needs a helper value somewhere, and a helper costs an instruction too. one helper together with the known values makes only a handful of numbers, so you can count how many helpers each puzzle needs at least: 2,805 more. that is a real proof for these exact puzzles, and it is about a quarter of what anybody has.
+
+**what counting says: 60,972, if the targets were random**
+
+a step picks an op and three registers (two operands and where to write), so there are at most 4·48³ ≈ 2^18.75 choices per step. a puzzle with 30 targets below 2^60 has about 2^1680 possible target sets. a program of L steps can only hit a tiny share of them unless 18.75·L gets near 1680, so around 85 steps for such a puzzle (the real programs for those are 100-250, mostly around 190). add up the per-puzzle numbers and you get 60,972: below that, a program works for less than one random target set in a thousand. but the targets here are not random (lots of near multiples), and that is exactly what good programs use, so this does not bound our puzzles. the code for both numbers is in section 7.
+
+a rougher count that drops the obvious duplicates (independent steps in any order, a+b = b+a) lands around 115k-125k, depending on assumptions i can't pin down. the frontier sits about the same distance from it in every kind of puzzle, no weak family. my guess for the true optimum is 110k-120k. it is a guess.
+
+**why the proof stops so low**
+
+it's the same wall as in [circuit complexity](https://en.wikipedia.org/wiki/Circuit_complexity). counting shows that almost every boolean function needs a huge circuit ([shannon, 1949](https://doi.org/10.1002/j.1538-7305.1949.tb03624.x)), but nobody can prove it for one explicit function, and that is the heart of p vs np. here it is the same: "almost every target set needs a lot of steps" is easy, "these targets need a lot of steps" is not.
+
+for single numbers this has a name. τ(n) is the fewest +, −, × steps that make n from 1 (it is behind [smale's 4th problem](https://en.wikipedia.org/wiki/Smale%27s_problems)). [shub and smale](https://doi.org/10.1215/S0012-7094-95-08105-8) showed that if n! (times any nonzero integer) needs more than polylog(n) steps, then p ≠ np over the complex numbers. [bürgisser](https://doi.org/10.1007/s00037-009-0260-x) tied the same kind of statement to the permanent needing big arithmetic circuits, the algebraic version of p vs np. so a strong lower bound for explicit numbers would settle problems a lot bigger than this competition. 29,703 is what is left when you only use what can actually be proven.
+
+**finding the optimum is hard too**
+
+a close cousin, the shortest [addition chain](https://en.wikipedia.org/wiki/Addition_chain) that contains a given set of numbers, is np-complete ([downey, leong, sethi 1981](https://doi.org/10.1137/0210047)). i also tried the "just throw a solver at it" idea: [z3](https://github.com/Z3Prover/z3) with bit-vectors on the same queries as my meet-in-the-middle search ("can this target be made from the rest of the program in k instructions?"). with a 300 s limit z3 handles 1 and 2 instructions; from 3 on it times out on everything. the meet-in-the-middle search answers all of them in 0.5-14 s, including the proof that 5 is not enough. a sat solver has to rediscover arithmetic through a multiplier circuit; sorting 30 million two-step values and sweeping them does not.
+
+**two free points**
+
+without the 48-register limit the best known total would be just 2 lower, so the limit costs almost nothing. those 2 points are in section 2: one instruction below the public best, needing 49 and 50 registers. if you have a good scheduler, they are yours.
+
+if i got something wrong somewhere (i might have), please tell me in the comments.
+
+#### [markdown]
+---
+
+every puzzle that used to be here as a free point has been fit into 48 registers by now, so the list in section 2 is empty.
+
+scored_0450 was on this list too: somebody has fit 258 instructions into 48 registers since, and that program is public now. scored_0774 was on this list too: somebody has fit 258 instructions into 48 registers since, and that program is public now. scored_0470 was on this list too: somebody has fit 239 instructions into 48 registers since, and that program is public now.
+
+the rest is how i got there. under an earlier version someone pointed out that "no order found" is not a proof that a program needs all 48 registers. fair. i went back to the puzzles at the register limit, did not get a proof either way, but ended up staring at single targets instead, and that is where 7 instructions below the public frontier came from (section 6). they are in the public merges by now. thanks for the comment.
+
+257 of the best public programs have all 48 registers busy at some step, 222 of them don't need to (section 3). read "need 48" as "nobody found a tighter order yet", not as a lower bound.
+
+the file is 124,486: the per-puzzle best of every public notebook plus whatever this search has found.
+
+#### [markdown]
+what's here:
+
+1. the problem on one small example
+2. 0 free points: programs one instruction short that need more than 48 registers
+3. the 48-register limit and the few puzzles where it really matters
+4. how the search works, the c++ source, compiled and run on a few puzzles
+5. one target at a time, seven instructions deep
+6. where the programs come from, full replay of all 1,000 programs and `submission.csv`
+7. how short can it get: the code behind the numbers at the top
+
+#### [code]
+import csv
+import json
+import subprocess
+import time
+from collections import Counter
+from pathlib import Path
+
+csv.field_size_limit(1 << 26)
+
+INPUT = Path("/kaggle/input")
+
+
+def find(name, fallback):
+    if INPUT.exists():
+        hits = sorted(INPUT.rglob(name))
+        if hits:
+            return hits[0]
+    return Path(fallback)
+
+
+PUZZLES = find("puzzles.csv", "../data/puzzles.csv")
+PROGRAMS = find("best_programs.csv", "best_programs.csv")
+
+puzzles = {}
+with PUZZLES.open() as f:
+    for row in csv.DictReader(f):
+        puzzles[row["id"]] = {
+            "start": json.loads(row["starting_values"]),
+            "targets": json.loads(row["targets"]),
+            "limit": int(row["value_limit"]),
+        }
+
+with PROGRAMS.open() as f:
+    programs = {row["id"]: json.loads(row["program"]) for row in csv.DictReader(f)}
+
+print(len(puzzles), "puzzles,", len(programs), "programs")
+
+#### [markdown]
+## replay
+
+every program gets replayed with the calculator rules before anything else uses it: 48 registers, values stay positive and under `value_limit`, subtraction only when the result is positive, exact division, every target shows up at least once.
+
+#### [code]
+OPS = {
+    "+": lambda a, b: a + b,
+    "-": lambda a, b: a - b,
+    "*": lambda a, b: a * b,
+    "/": lambda a, b: a // b,
+}
+
+
+def replay(puzzle, program):
+    regs = [None] * 48
+    for i, v in enumerate(puzzle["start"]):
+        regs[i] = v
+    seen = set(puzzle["start"])
+    for op, i, j, d in program:
+        a, b = regs[i], regs[j]
+        assert a is not None and b is not None, "read of an undefined register"
+        if op == "/":
+            assert a % b == 0, "division is not exact"
+        r = OPS[op](a, b)
+        assert 0 < r <= puzzle["limit"], "value out of range"
+        regs[d] = r
+        seen.add(r)
+    assert set(puzzle["targets"]) <= seen, "a target is missing"
+    assert len(program) <= 4096
+    return len(program)
+
+
+t0 = time.time()
+total = sum(replay(puzzles[k], programs[k]) for k in puzzles)
+print(f"all programs valid, {total:,} instructions, {time.time() - t0:.1f}s")
+
+#### [markdown]
+## the problem on one puzzle
+
+scored_0149 starts from 3, 12 and 17 and needs 1389, 1572, 1864, 3071, 4671 and 1,687,392. the program below does it in 16 instructions. 6 of them produce targets, the other 10 build helpers, and the helpers get reused: 1557 feeds three targets, 168 and 336 show up all over the place.
+
+that is the whole game. a program is a set of values where each one is a single operation on two earlier ones, the score is the size of that set, and everything you save comes from sharing.
+
+#### [code]
+def values(puzzle, program):
+    regs = list(puzzle["start"]) + [None] * (48 - len(puzzle["start"]))
+    rows = []
+    for op, i, j, d in program:
+        a, b = regs[i], regs[j]
+        r = OPS[op](a, b)
+        rows.append((a, op, b, r))
+        regs[d] = r
+    return rows
+
+
+p = puzzles["scored_0149"]
+for a, op, b, r in values(p, programs["scored_0149"]):
+    mark = "  <- target" if r in p["targets"] else ""
+    print(f"{a:>8} {op} {b:<8} = {r}{mark}")
+
+#### [markdown]
+## 0 free points
+
+for each puzzle the steps below make every target with one instruction less than the best program anybody has: none left. each step is `[value, op, a, b]` with the operands by value; `registers` is how many values the order needs alive at once at its busiest step.
+
+`to_program` gives every value a register in the order of the steps and frees it after its last read. with 48 registers it runs out on all 0. change the order, the way a value is made, or the values themselves, stay one below the best length, and run `check` on the result.
+
+#### [code]
+CHALLENGE = json.loads(r"""{}""")
+
+
+def needed_registers(start, steps):
+    last = {}
+    for i, (v, op, a, b) in enumerate(steps):
+        last[a] = last[b] = i
+    alive = sum(1 for v in start if v in last)
+    worst = 0
+    for i, (v, op, a, b) in enumerate(steps):
+        alive -= sum(1 for x in {a, b} if last[x] == i)
+        worst = max(worst, alive + 1)
+        if last.get(v, -1) > i:
+            alive += 1
+    return worst
+
+
+def to_program(start, steps, nreg=48):
+    last = {}
+    for i, (v, op, a, b) in enumerate(steps):
+        last[a] = last[b] = i
+    reg = {v: i for i, v in enumerate(start)}
+    free = list(range(nreg - 1, len(start) - 1, -1))
+    for v in start:
+        if v not in last:
+            free.append(reg.pop(v))
+    program = []
+    for i, (v, op, a, b) in enumerate(steps):
+        ra, rb = reg[a], reg[b]
+        for x in {a, b}:
+            if last[x] == i:
+                free.append(reg.pop(x))
+        if not free:
+            return None
+        d = free.pop()
+        program.append([op, ra, rb, d])
+        if last.get(v, -1) > i:
+            reg[v] = d
+        else:
+            free.append(d)
+    return program
+
+
+def check(pid, program):
+    n = replay(puzzles[pid], program)
+    print(f"{pid}: valid, {n} instructions, best known {len(programs[pid])}")
+    return n
+
+
+for pid, c in CHALLENGE.items():
+    steps = [tuple(s) for s in c["steps"]]
+    print(
+        f"{pid}: {len(steps)} steps, best program {len(programs[pid])}, needs {needed_registers(c['start'], steps)} registers"
+    )
+    print("   fits into 48:", to_program(c["start"], steps) is not None)
+
+#### [markdown]
+## 257 programs use all 48 registers. 222 don't have to
+
+a program may keep at most 48 values alive at once. 257 of the best public programs have exactly 48 alive at their busiest step, so it looks as if the register limit is what holds them back.
+
+mostly it isn't. i took every program, kept its values and its length, and changed only the order of the steps and, where a value can be made in several ways from the values around it, which way is used. the goal: as few values alive at once as possible.
+
+- **222** of the 257 fit in 47 registers or fewer, **192** in 46 or fewer. the lowest is 27.
+- **35** stay at 48: i found no order that needs fewer.
+
+so for most of these programs the limit is not as tight as it looks: there is room to spare. for a few dozen there is none. scored_0450 is the clearest case. its best program makes 587 twice: the 256 values it needs do not fit into 48 registers in any order i could find, so one of them is dropped and made again later, which costs an instruction.
+
+the re-ordered programs are in the dataset as `rescheduled_programs.csv`. the cell below replays them, checks that each one has the same values and the same length as the program in the submission, and counts registers before and after. the full table is in the output as `registers.csv`.
+
+#### [code]
+import matplotlib.pyplot as plt
+
+
+def busiest(puzzle, program):
+    """most values alive at one step. a value lives from the step that makes it to its last read."""
+    holds = {r: ("start", r) for r in range(len(puzzle["start"]))}
+    last = {}
+    for step, (_, i, j, d) in enumerate(program):
+        last[holds[i]] = last[holds[j]] = step
+        holds[d] = ("made", step)
+    holds = {r: ("start", r) for r in range(len(puzzle["start"]))}
+    alive = {v for v in holds.values() if v in last}
+    peak = 0
+    for step, (_, i, j, d) in enumerate(program):
+        alive -= {v for v in (holds[i], holds[j]) if last[v] == step}
+        peak = max(peak, len(alive) + 1)
+        holds[d] = ("made", step)
+        if holds[d] in last:
+            alive.add(holds[d])
+    return peak
+
+
+def touched(program):
+    return len({r for _, i, j, d in program for r in (i, j, d)})
+
+
+def made(puzzle, program):
+    return {r for *_, r in values(puzzle, program)}
+
+
+with find("rescheduled_programs.csv", "rescheduled_programs.csv").open() as f:
+    reordered = {row["id"]: json.loads(row["program"]) for row in csv.DictReader(f)}
+
+table = []
+for k, p in puzzles.items():
+    assert replay(p, reordered[k]) == len(programs[k])  # valid, same length
+    assert made(p, reordered[k]) == made(p, programs[k])  # same values
+    table.append((k, len(programs[k]), busiest(p, programs[k]), touched(reordered[k])))
+
+with open("registers.csv", "w", newline="") as f:
+    writer = csv.writer(f)
+    writer.writerow(["id", "length", "alive_before", "registers_after"])
+    writer.writerows(table)
+
+wall = [row for row in table if row[2] == 48]
+after = Counter(row[3] for row in wall)
+fit47 = sum(n for r, n in after.items() if r <= 47)
+fit46 = sum(n for r, n in after.items() if r <= 46)
+stay = sorted(row[0][-4:] for row in wall if row[3] == 48)
+print(len(wall), "programs have 48 values alive at their busiest step")
+print(fit47, "of them touch 47 registers or fewer after re-ordering")
+print(fit46, "touch 46 or fewer, the lowest is", min(after))
+print(len(stay), "stay at 48:", " ".join(stay))
+
+xs = list(range(min(after), 49))
+fig, ax = plt.subplots(figsize=(9, 4))
+bars = ax.bar(xs, [after.get(x, 0) for x in xs], color="#257de0", width=0.78)
+ax.bar_label(bars, labels=[after.get(x) or "" for x in xs], fontsize=8, color="#666666")
+ax.set_xticks(xs)
+ax.tick_params(labelsize=8, length=0)
+ax.set_xlabel("registers the program touches after re-ordering")
+ax.set_ylabel("puzzles")
+title = f"{len(wall)} programs use all 48 registers. {fit47} of them do not have to."
+ax.set_title(title, loc="left")
+ax.yaxis.grid(True, color="#e6e6e6")
+ax.set_axisbelow(True)
+ax.spines[["top", "right", "left"]].set_visible(False)
+plt.show()
+
+#### [markdown]
+how the re-ordering works: nothing is computed until something needs it. the one exception is a value that costs no register, because one of its operands is read for the last time right there; that one is computed at once. what is left to choose is the order in which the targets pull their values in, which operand of a step is prepared first, which recipe a value uses, and a few "compute this one early" hints. simulated annealing moves those around until the busiest step is as low as it gets. for most programs that takes a fraction of a second.
+
+#### [markdown]
+## how the search works
+
+the search works on values, not registers. one move:
+
+1. pick a random value, target or helper, and drop it together with every value only it depends on (its private cone).
+2. re-derive whatever broke from all values that are still there. a broken value can be fixed with up to two new values: either `u = x op d` with `x` one step away from the pool, or `u = x op y` with both `x` and `y` one step away (meet in the middle over all pairwise results).
+3. put the values back in order, check that at most 48 are alive at any point, and keep the result if it is not longer.
+
+keeping equal-length results matters more than anything else here. most moves land on a different program of the same length, and the search walks across that plateau until a shorter one turns up.
+
+what changed since the first version, roughly in order of how much it helped:
+
+- **fresh starts.** every time a new public file or a new find comes in, all workers drop what they are doing and restart from the merged best file, with the puzzle order shuffled. most finds come in the first minutes after a restart, on programs the search has not seen yet.
+- **uphill moves.** the walk may go one or two instructions above the best length with a small probability, and goes back to the best program if nothing improves for a while. without this it stays stuck in the same plateau.
+- **bigger cuts.** now and then the destroy step removes up to ~24 values instead of ~10, and the repair may add three new values instead of two.
+- **register-aware repair.** when a candidate needs more than 48 live values, the order of computation is reshuffled greedily before the candidate is thrown away.
+- **time where finds happen.** programs of 60-250 instructions get twice the base time, the rest a third of it. almost no finds come from the shortest or the longest programs.
+
+all of this ran on one 32-vcpu cpu machine for most of a day, with a second one for an hour or so. on the current frontier that is roughly three found instructions per machine-hour.
+
+registers are assigned at the end: each value gets a register from the step it is computed until its last use.
+
+#### [code]
+%%writefile /tmp/lns.cpp
+// Santa 2026 - LNS v3: v2 + register-pressure reordering, 3-value repair, per-puzzle time.
+// I/O identical to lns.cpp. Args: seconds_per_puzzle seed
+#include <algorithm>
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <iostream>
+#include <numeric>
+#include <random>
+#include <string>
+#include <unordered_map>
+#include <vector>
+using namespace std;
+typedef long long ll;
+typedef __int128 LL;
+
+struct HSet {
+    vector<ll> t; int mask; vector<int> log;
+    HSet(int cap = 2048) { int s = 1; while (s < cap * 2) s <<= 1; t.assign(s, 0); mask = s - 1; }
+    static inline unsigned h(ll x) { unsigned long long z = (unsigned long long)x * 0x9E3779B97F4A7C15ULL; return (unsigned)(z >> 32); }
+    inline bool has(ll x) const { int i = h(x) & mask; while (t[i]) { if (t[i] == x) return true; i = (i + 1) & mask; } return false; }
+    inline void add(ll x) { int i = h(x) & mask; while (t[i]) { if (t[i] == x) return; i = (i + 1) & mask; } t[i] = x; log.push_back(i); }
+    size_t mark() const { return log.size(); }
+    void rollback(size_t m) { while (log.size() > m) { t[log.back()] = 0; log.pop_back(); } }
+};
+
+static mt19937_64 rng;
+static ll LIM;
+
+static inline bool derivable(ll x, const vector<ll>& D, const HSet& hs) {
+    for (ll a : D) {
+        if (a < x) { if (hs.has(x - a)) return true; }
+        else if (a > x) { if (hs.has(a - x)) return true; }
+        if (x % a == 0 && hs.has(x / a)) return true;
+        if ((LL)a * x <= LIM && hs.has(a * x)) return true;
+    }
+    return false;
+}
+static bool derive(ll x, const vector<ll>& D, const HSet& hs, char& op, ll& p, ll& q) {
+    for (ll a : D) {
+        if (a < x && hs.has(x - a)) { op = '+'; p = a; q = x - a; return true; }
+        if (a > x && hs.has(a - x)) { op = '-'; p = a; q = a - x; return true; }
+        if (x % a == 0 && hs.has(x / a)) { op = '*'; p = a; q = x / a; return true; }
+        if ((LL)a * x <= LIM && hs.has(a * x)) { op = '/'; p = a * x; q = a; return true; }
+    }
+    return false;
+}
+
+static bool order_values(const vector<ll>& S, const vector<ll>& vals, const vector<double>& prio, vector<ll>& order) {
+    vector<ll> D(S.begin(), S.end()); HSet hs(1024); for (ll s : S) hs.add(s);
+    vector<int> idx(vals.size()); iota(idx.begin(), idx.end(), 0);
+    sort(idx.begin(), idx.end(), [&](int a, int b) { return prio[a] < prio[b]; });
+    vector<char> done(vals.size(), 0); order.clear();
+    size_t cnt = 0, start = 0;
+    while (cnt < vals.size()) {
+        bool prog = false;
+        while (start < idx.size() && done[idx[start]]) start++;
+        for (size_t z = start; z < idx.size(); z++) {
+            int i = idx[z]; if (done[i]) continue;
+            if (hs.has(vals[i])) { done[i] = 1; cnt++; prog = true; break; }
+            if (derivable(vals[i], D, hs)) { done[i] = 1; cnt++; D.push_back(vals[i]); hs.add(vals[i]); order.push_back(vals[i]); prog = true; break; }
+        }
+        if (!prog) return false;
+    }
+    return true;
+}
+
+struct Built { vector<ll> vals; vector<char> op; vector<int> a, b; };
+
+static bool build(const vector<ll>& S, const vector<ll>& order, Built& B, int& peak) {
+    int ns = S.size();
+    B.vals.assign(S.begin(), S.end()); B.op.assign(ns, 0); B.a.assign(ns, -1); B.b.assign(ns, -1);
+    unordered_map<ll, int> pos; for (int i = 0; i < ns; i++) pos.emplace(S[i], i);
+    vector<ll> D(S.begin(), S.end()); HSet hs(1024); for (ll s : S) hs.add(s);
+    for (ll x : order) {
+        char op; ll p, q;
+        if (!derive(x, D, hs, op, p, q)) return false;
+        B.vals.push_back(x); B.op.push_back(op); B.a.push_back(pos[p]); B.b.push_back(pos[q]);
+        pos.emplace(x, (int)B.vals.size() - 1); D.push_back(x); hs.add(x);
+    }
+    int n = B.vals.size();
+    vector<int> last(n, -1);
+    for (int k = ns; k < n; k++) { last[B.a[k]] = max(last[B.a[k]], k); last[B.b[k]] = max(last[B.b[k]], k); }
+    vector<int> diff(n + 2, 0);
+    for (int j = 0; j < n; j++) if (last[j] > j) { int from = max(j + 1, ns); if (from <= last[j] - 1) { diff[from]++; diff[last[j]]--; } }
+    peak = 0; int cur = 0;
+    for (int k = 0; k < n; k++) { cur += diff[k]; if (k >= ns) peak = max(peak, cur + 1); }
+    return true;
+}
+
+static int peak_of(const Built& B, int ns) {
+    int n = B.vals.size();
+    std::vector<int> last(n, -1);
+    for (int k = ns; k < n; k++) { last[B.a[k]] = std::max(last[B.a[k]], k); last[B.b[k]] = std::max(last[B.b[k]], k); }
+    std::vector<int> diff(n + 2, 0);
+    for (int j = 0; j < n; j++) if (last[j] > j) { int from = std::max(j + 1, ns); if (from <= last[j] - 1) { diff[from]++; diff[last[j]]--; } }
+    int peak = 0, cur = 0;
+    for (int k = 0; k < n; k++) { cur += diff[k]; if (k >= ns) peak = std::max(peak, cur + 1); }
+    return peak;
+}
+
+// Re-schedule a program with fixed derivations to lower the number of live values.
+// Greedy list scheduling: prefer nodes that free registers. Returns true if peak <= 48.
+static bool reorder(Built& B, int ns, int tries) {
+    int n = B.vals.size();
+    std::vector<int> users(n, 0);
+    for (int k = ns; k < n; k++) { users[B.a[k]]++; if (B.b[k] != B.a[k]) users[B.b[k]]++; }
+    for (int t = 0; t < tries; t++) {
+        std::vector<int> rem(users), order; order.reserve(n - ns);
+        std::vector<char> done(n, 0); for (int i = 0; i < ns; i++) done[i] = 1;
+        std::vector<unsigned> noise(n); for (auto& x : noise) x = rng() & 1023;
+        for (int step = ns; step < n; step++) {
+            int best = -1; long bs = 0;
+            for (int c = ns; c < n; c++) {
+                if (done[c] || !done[B.a[c]] || !done[B.b[c]]) continue;
+                int delta = (rem[c] > 0 ? 1 : 0);
+                if (rem[B.a[c]] == 1) delta--;
+                if (B.b[c] != B.a[c] && rem[B.b[c]] == 1) delta--;
+                long sc = (long)delta * 1000000 + (t == 0 ? c : (long)noise[c] * 1000 + c);
+                if (best < 0 || sc < bs) { best = c; bs = sc; }
+            }
+            done[best] = 1; order.push_back(best);
+            rem[B.a[best]]--; if (B.b[best] != B.a[best]) rem[B.b[best]]--;
+        }
+        std::vector<int> pos(n); for (int i = 0; i < ns; i++) pos[i] = i;
+        for (int i = 0; i < (int)order.size(); i++) pos[order[i]] = ns + i;
+        Built R; R.vals.resize(n); R.op.resize(n); R.a.resize(n); R.b.resize(n);
+        for (int i = 0; i < ns; i++) { R.vals[i] = B.vals[i]; R.op[i] = 0; R.a[i] = R.b[i] = -1; }
+        for (int c = ns; c < n; c++) { int p = pos[c]; R.vals[p] = B.vals[c]; R.op[p] = B.op[c]; R.a[p] = pos[B.a[c]]; R.b[p] = pos[B.b[c]]; }
+        if (peak_of(R, ns) <= 48) { B = R; return true; }
+    }
+    return false;
+}
+
+// branches: values x such that u = x op d (or d op x) for some d in D, plus u/2, sqrt(u)
+static void branches(ll u, const vector<ll>& D, vector<ll>& out) {
+    out.clear();
+    for (ll d : D) {
+        if (u > d) out.push_back(u - d);           // u = x + d
+        if (d > u) out.push_back(d - u);           // u = d - x
+        if ((LL)u + d <= LIM) out.push_back(u + d); // u = x - d
+        if (u % d == 0) out.push_back(u / d);      // u = x * d
+        if (d % u == 0) out.push_back(d / u);      // u = d / x
+        if ((LL)u * d <= LIM) out.push_back(u * d); // u = x / d
+    }
+    if (u % 2 == 0) out.push_back(u / 2);
+    ll r = (ll)sqrtl((long double)u); while (r * r > u) r--; while ((r + 1) * (r + 1) <= u) r++;
+    if (r * r == u) out.push_back(r);
+}
+
+struct Solver {
+    vector<ll> S, T; HSet tset; vector<ll> V; string id;
+    HSet P1{1 << 18};
+    Built best;
+
+    void buildP1(const vector<ll>& D) {
+        P1.rollback(0);
+        int n = D.size();
+        for (int i = 0; i < n; i++) for (int j = i; j < n; j++) {
+            ll a = D[i], b = D[j]; if (a < b) swap(a, b);
+            if ((LL)a + b <= LIM) P1.add(a + b);
+            if ((LL)a * b <= LIM) P1.add(a * b);
+            if (a > b) P1.add(a - b);
+            if (a % b == 0) P1.add(a / b);
+            if (P1.log.size() > (size_t)(P1.mask / 2)) return;
+        }
+    }
+
+    // make u derivable using <= b new values; W gets new values. D/hs extended with W on success.
+    bool make(ll u, int b, vector<ll>& D, HSet& hs, vector<ll>& W) {
+        if (derivable(u, D, hs)) return true;
+        if (b <= 0) return false;
+        buildP1(D);
+        vector<ll> br; branches(u, D, br);
+        // b>=1: u = x op d with x in P1
+        vector<ll> order(br); shuffle(order.begin(), order.end(), rng);
+        for (ll x : order) if (x > 0 && !hs.has(x) && P1.has(x)) { W.push_back(x); D.push_back(x); hs.add(x); return true; }
+        if (b < 2) return false;
+        // b>=2 (a): u = x op d, x = y op d', y in P1
+        vector<ll> br2;
+        for (ll x : order) {
+            if (x <= 0 || hs.has(x) || x > LIM) continue;
+            branches(x, D, br2);
+            for (ll y : br2) if (y > 0 && y != x && !hs.has(y) && P1.has(y)) {
+                W.push_back(y); W.push_back(x); D.push_back(y); hs.add(y); D.push_back(x); hs.add(x); return true;
+            }
+        }
+        // b>=2 (b): u = x op y, x,y in P1 (MITM over P1)
+        for (int i : P1.log) {
+            ll x = P1.t[i]; if (hs.has(x)) continue;
+            ll c[4]; int nc = 0;
+            if (u > x) c[nc++] = u - x;
+            if (x > u) c[nc++] = x - u;
+            if (u % x == 0) c[nc++] = u / x;
+            if ((LL)u * x <= LIM) c[nc++] = u * x;
+            for (int k = 0; k < nc; k++) { ll y = c[k]; if (y > 0 && !hs.has(y) && P1.has(y)) {
+                W.push_back(x); D.push_back(x); hs.add(x);
+                if (y != x) { W.push_back(y); D.push_back(y); hs.add(y); }
+                return true; } }
+        }
+        if (b < 3 || rng() % 16) return false;
+        // b>=3: u = w op d with w = x op y, x,y in P1 (MITM per branch w)
+        int lim = 0;
+        for (ll w : order) {
+            if (w <= 0 || hs.has(w) || ++lim > 40) break;
+            for (int i : P1.log) {
+                ll x = P1.t[i]; if (hs.has(x) || x == w) continue;
+                ll c[4]; int nc = 0;
+                if (w > x) c[nc++] = w - x;
+                if (x > w) c[nc++] = x - w;
+                if (w % x == 0) c[nc++] = w / x;
+                if ((LL)w * x <= LIM) c[nc++] = w * x;
+                for (int k = 0; k < nc; k++) { ll y = c[k]; if (y > 0 && y != w && !hs.has(y) && P1.has(y)) {
+                    W.push_back(x); D.push_back(x); hs.add(x);
+                    if (y != x) { W.push_back(y); D.push_back(y); hs.add(y); }
+                    W.push_back(w); D.push_back(w); hs.add(w);
+                    return true; } }
+            }
+        }
+        return false;
+    }
+
+    static void closure(vector<ll>& D, HSet& hs, vector<ll>& U) {
+        bool ch = true;
+        while (ch && !U.empty()) {
+            ch = false;
+            for (size_t i = 0; i < U.size();) {
+                if (derivable(U[i], D, hs)) { D.push_back(U[i]); hs.add(U[i]); U.erase(U.begin() + i); ch = true; }
+                else i++;
+            }
+        }
+    }
+
+    void run(double secs) {
+        tset = HSet(); for (ll t : T) tset.add(t);
+        int ns = S.size();
+        auto t0 = chrono::steady_clock::now();
+        int snaps = 0; long it = 0, gains = 0, side = 0, nfixed = 0;
+        Built B; int peak;
+        build(S, V, B, peak);
+        best = B; vector<ll> bestV = V; long lastImp = 0;
+        int SLACK = getenv("SLACK") ? atoi(getenv("SLACK")) : 2;
+        double PUP = getenv("PUP") ? atof(getenv("PUP")) : 0.02;
+        long RESET = getenv("RESET") ? atol(getenv("RESET")) : 30000;
+        while (true) {
+            if (it - lastImp > RESET && V.size() > bestV.size()) { V = bestV; build(S, V, B, peak); lastImp = it; }
+            if ((it & 7) == 0) {
+                double el = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
+                if (el > secs) break;
+                // snapshot equal-best variants a few times per puzzle, as material for recombination
+                if (el > secs * (snaps + 1) / 7.0 && V.size() == bestV.size()) {
+                    snaps++;
+                    std::string ln = id + " " + std::to_string(B.vals.size() - ns);
+                    for (size_t k = ns; k < B.vals.size(); k++) ln += " " + std::to_string(B.vals[k]) + " " + B.op[k] + " " + std::to_string(B.a[k]) + " " + std::to_string(B.b[k]);
+                    ln += "\n"; FILE* ff = fopen("variants.txt", "a"); if (ff) { fwrite(ln.data(), 1, ln.size(), ff); fclose(ff); }
+                }
+            }
+            it++;
+            int n = B.vals.size(); if (n <= ns) break;
+            vector<vector<int>> cons(n);
+            for (int k = ns; k < n; k++) { cons[B.a[k]].push_back(k); if (B.b[k] != B.a[k]) cons[B.b[k]].push_back(k); }
+            // roots
+            vector<char> inR(n, 0); vector<int> R;
+            int nroots = (rng() % 10 < 3) ? 2 : 1;
+            for (int q = 0; q < nroots; q++) { int r = ns + rng() % (n - ns); if (!inR[r]) { inR[r] = 1; R.push_back(r); } }
+            // private cone
+            bool ch = true; int cap = (rng() % 8 == 0) ? 8 + rng() % 16 : 3 + rng() % 8;
+            while (ch && (int)R.size() < cap) {
+                ch = false;
+                for (size_t z = 0; z < R.size() && (int)R.size() < cap; z++) {
+                    int x = R[z];
+                    for (int p : {B.a[x], B.b[x]}) {
+                        if (p < ns || inR[p]) continue;
+                        bool priv = true; for (int c : cons[p]) if (!inR[c]) { priv = false; break; }
+                        if (priv) { inR[p] = 1; R.push_back(p); ch = true; }
+                    }
+                }
+            }
+            int tR = 0; for (int x : R) if (tset.has(B.vals[x])) tR++;
+            int nonT = R.size() - tR;
+            bool plateau = rng() % 2;
+            int budget = nonT - 1 + (plateau ? 1 : 0) + ((rng() % 4 == 0) ? 1 + rng() % SLACK : 0);
+            if (budget < 0) continue;
+            // pool & closure
+            vector<ll> D(S.begin(), S.end()); HSet hs(1024); for (ll s : S) hs.add(s);
+            vector<ll> U;
+            for (int k = ns; k < n; k++) if (!inR[k]) U.push_back(B.vals[k]);
+            for (int x : R) if (tset.has(B.vals[x])) U.push_back(B.vals[x]);
+            // keep U in program order for closure determinism
+            closure(D, hs, U);
+            vector<ll> W; bool ok = true;
+            while (!U.empty()) {
+                ll u = U.front();
+                int nb = min(3, budget - (int)W.size());
+                if (nb < 0 || !make(u, nb, D, hs, W)) { ok = false; break; }
+                closure(D, hs, U);
+            }
+            if (!ok || (int)W.size() > budget) continue;
+            // new value list
+            int newlen = (n - ns) - (int)R.size() + tR + (int)W.size();
+            if (newlen > (int)bestV.size() + SLACK) continue;
+            vector<ll> vals; vector<double> prio;
+            int rmin = *min_element(R.begin(), R.end());
+            for (int k = ns; k < n; k++) if (!inR[k] || tset.has(B.vals[k])) { vals.push_back(B.vals[k]); prio.push_back(k); }
+            for (size_t j = 0; j < W.size(); j++) { vals.push_back(W[j]); prio.push_back(rmin - 0.5 + 0.001 * j); }
+            // dedupe values
+            { HSet sx(1024); for (ll s : S) sx.add(s); vector<ll> v2; vector<double> p2;
+              for (size_t j = 0; j < vals.size(); j++) if (!sx.has(vals[j])) { sx.add(vals[j]); v2.push_back(vals[j]); p2.push_back(prio[j]); }
+              vals.swap(v2); prio.swap(p2); }
+            vector<ll> order;
+            if (!order_values(S, vals, prio, order)) continue;
+            Built B2; int pk;
+            if (!build(S, order, B2, pk)) continue;
+            if (pk > 48) {
+                if (order.size() > bestV.size() + SLACK || !reorder(B2, ns, 4)) continue;
+                nfixed++;
+                order.assign(B2.vals.begin() + ns, B2.vals.end());
+            }
+            if (order.size() > bestV.size() + SLACK) continue;
+            if (order.size() > V.size() && std::uniform_real_distribution<double>(0, 1)(rng) > PUP) continue;
+            if (order.size() < bestV.size()) { gains += bestV.size() - order.size(); fprintf(stderr, "%s: %zu -> %zu\n", id.c_str(), bestV.size(), order.size()); bestV = order; best = B2; lastImp = it;
+                std::string ln = id + " " + std::to_string(B2.vals.size() - ns);
+                for (size_t k = ns; k < B2.vals.size(); k++) ln += " " + std::to_string(B2.vals[k]) + " " + B2.op[k] + " " + std::to_string(B2.a[k]) + " " + std::to_string(B2.b[k]);
+                ln += "\n"; FILE* ff = fopen("found.txt", "a"); if (ff) { fwrite(ln.data(), 1, ln.size(), ff); fclose(ff); } }
+            else side++;
+            V = order; B = B2;
+        }
+        fprintf(stderr, "%s it=%ld side=%ld gain=%ld regfix=%ld\n", id.c_str(), it, side, gains, nfixed);
+    }
+};
+
+int main(int argc, char** argv) {
+    bool autos = argc > 1 && std::string(argv[1]) == "auto";
+    double secs = (argc > 1 && !autos) ? atof(argv[1]) : 5;
+    rng.seed(argc > 2 ? atoll(argv[2]) : 1);
+    string id;
+    while (cin >> id) {
+        double psecs = secs; if (autos) std::cin >> psecs;
+        Solver s; s.id = id; int n;
+        cin >> n; s.S.resize(n); for (auto& x : s.S) cin >> x;
+        cin >> n; s.T.resize(n); for (auto& x : s.T) cin >> x;
+        cin >> LIM;
+        cin >> n; vector<ll> V(n); for (auto& x : V) cin >> x;
+        HSet seen(1024); for (ll x : s.S) seen.add(x);
+        for (ll x : V) if (!seen.has(x)) { seen.add(x); s.V.push_back(x); }
+        s.run(psecs);
+        Built B = s.best;
+        printf("%s %zu", id.c_str(), B.vals.size() - s.S.size());
+        for (size_t k = s.S.size(); k < B.vals.size(); k++) printf(" %lld %c %d %d", B.vals[k], B.op[k], B.a[k], B.b[k]);
+        printf("\n"); fflush(stdout);
+    }
+}
+
+#### [code]
+subprocess.run(
+    ["g++", "-O2", "-march=native", "-o", "/tmp/lns", "/tmp/lns.cpp"], check=True
+)
+
+#### [markdown]
+## a short live run
+
+the binary reads one puzzle per line (start values, targets, limit, current values in program order) and writes the values back with one derivation each. here it runs for a few seconds on a handful of puzzles. on most of them it walks the plateau and finds nothing, which is expected at this level.
+
+#### [code]
+def program_values(puzzle, program):
+    return [r for _, _, _, r in values(puzzle, program)]
+
+
+def to_line(pid):
+    p = puzzles[pid]
+    vals = program_values(p, programs[pid])
+    parts = [pid, len(p["start"]), *p["start"], len(p["targets"]), *p["targets"]]
+    parts += [p["limit"], len(vals), *vals]
+    return " ".join(map(str, parts))
+
+
+demo = ["scored_0005", "scored_0149", "scored_0691", "scored_0892"]
+run = subprocess.run(
+    ["/tmp/lns", "3", "1"],
+    input="\n".join(to_line(k) for k in demo) + "\n",
+    capture_output=True,
+    text=True,
+    check=True,
+    cwd="/tmp",  # the binary also writes found.txt / variants.txt next to itself
+)
+print(run.stderr)
+
+#### [markdown]
+## one target, seven instructions
+
+take one target and throw away every value that only this target needs. call what is thrown away its chain. if the target can be made again from the rest of the program with fewer instructions than the chain had, the program gets shorter. the public engines do this with an exact search of up to five or six instructions, so chains of seven are mostly as short as they get.
+
+chains of eight are another story. there were only a handful in the whole frontier, and about a third of them had a seven-instruction derivation nobody had looked for. i have an exact search for six instructions, not seven, so the trick is a shift: instead of the target u, ask for u - g, u + g or g - u for every value g the program already has. each of those is a six-instruction search, and one more instruction gets back to u. it does not see every seven-instruction derivation (the last step has to add or subtract a value that is already there), but it found these:
+
+- scored_0235, 185 -> 184
+- scored_0094, 237 -> 236
+
+an earlier, sloppier version of the same idea (trying typical shapes of six to nine instructions) gave scored_0146, scored_0172, scored_0444 and scored_0786. scored_0565 came from a different move: swap one value of the program for another one at no cost, then search the target again.
+
+one more thing that the register comment led to. a derivation that does not fit into 48 registers the way the search wrote it down may fit with its sums added up in another order: same pieces, other values in between. with this search scored_0444 only goes through that way.
+
+the same search found a shorter set of values for two more puzzles that i cannot fit into 48 registers (49 and 50 is the best i get). if you have an exact scheduler, those are waiting.
+
+#### [markdown]
+## the other new programs
+
+over the day this search found a bit over 30 instructions that were not public at the time. the biggest single one was scored_0691, 126 -> 123, three finds in a row within a few minutes after a restart. all of them are in public files by now. none of them is a neat rewrite: after a walk across equal-length programs a few dozen helpers end up different, and somewhere along the way one value stops being needed.
+
+this cell replays scored_0691 and lists the targets with the step that produces them.
+
+#### [code]
+p = puzzles["scored_0691"]
+rows = values(p, programs["scored_0691"])
+print(len(rows), "instructions")
+targets = set(p["targets"])
+hit = [(n, r) for n, (_, _, _, r) in enumerate(rows, 1) if r in targets]
+for n, r in hit[:10]:
+    print(f"step {n:>3}: {r}")
+print("...")
+
+#### [markdown]
+## where the programs come from
+
+all 1,000 programs are the per-puzzle best of public notebooks, replayed one by one before being kept. most of them are identical across the top public files, so credit goes to everyone who built the frontier, in particular:
+
+- [ertuğrul özer, multi-engine frontier](https://www.kaggle.com/code/ozertuu/santa-2026-multi-engine-frontier-lb-127-668)
+- [alex chilton, rudolph the red-nosed register allocator](https://www.kaggle.com/code/alexchilton/rudolph-the-red-nosed-register-allocator)
+- [goodpjw2008, fresh-program re-search](https://www.kaggle.com/code/goodpjw2008/santa-2026-fresh-program-re-search-lb-128-095)
+- [ishan karnick, frontier programs](https://www.kaggle.com/code/ishankarnick/santa-2026-frontier-programs-128-097)
+- [ross wade, value-set walk](https://www.kaggle.com/code/rosswade/santa-2026-spare-value-annealing-127-839)
+- [atakan aldemir, joint recipes for large puzzles](https://www.kaggle.com/code/atakanaldemir/santa-2026-joint-recipes-for-large-puzzles)
+- [tony li, register reuse](https://www.kaggle.com/code/tonylica/elf-calculator-with-register-reuse), where most of this started
+
+if one of your programs is in here and you're not listed, tell me in the comments and i'll add you.
+
+#### [code]
+ops = Counter(ins[0] for prog in programs.values() for ins in prog)
+lengths = sorted(len(prog) for prog in programs.values())
+print("operators:", dict(ops))
+print("shortest:", lengths[:3], " longest:", lengths[-3:])
+print("median length:", lengths[len(lengths) // 2])
+
+#### [markdown]
+## submission
+
+#### [code]
+with open("submission.csv", "w", newline="") as f:
+    writer = csv.writer(f)
+    writer.writerow(["id", "program"])
+    for pid in sorted(puzzles):
+        writer.writerow([pid, json.dumps(programs[pid], separators=(",", ":"))])
+
+with open("submission.csv") as f:
+    check = {row["id"]: json.loads(row["program"]) for row in csv.DictReader(f)}
+assert len(check) == 1000
+print(
+    f"submission.csv: {sum(replay(puzzles[k], check[k]) for k in puzzles):,} instructions"
+)
+
+#### [markdown]
+## how short can it get?
+
+the code behind the numbers at the top: the proven floor first, then the count for random targets.
+
+#### [code]
+import math
+
+
+def one_step(t, known):
+    # can t be made by one instruction from the known values, without reading t itself?
+    for x in known:
+        if x == t:
+            continue
+        if t - x in known or t + x in known:  # x + y = t, y - x = t
+            return True
+        if x > 1 and (
+            (t % x == 0 and t // x in known) or t * x in known
+        ):  # x * y = t, y / x = t
+            return True
+    return False
+
+
+def helpers_needed(hard, known, limit):
+    # every hard target reads a helper (a value that is neither a start value nor a target).
+    # a helper h and a known value make at most a few numbers, so count what each h can reach.
+    # two helpers make at most 3 m^2 + m more numbers between them.
+    cover = {}
+    for t in hard:
+        for x in known:
+            if x == t:
+                continue
+            hs = [t - x, x - t, t + x, t * x]
+            if t % x == 0:
+                hs.append(t // x)
+            if x % t == 0:
+                hs.append(x // t)
+            for h in hs:
+                if 0 < h <= limit and h not in known:
+                    cover.setdefault(h, set()).add(t)
+    best = sorted((len(s) for s in cover.values()), reverse=True)
+    m = 0
+    while sum(best[:m]) + 3 * m * m + m < len(hard):
+        m += 1
+    return m
+
+
+def squarings(start, targets):
+    # a value can at most square per step, so the largest target needs this many steps
+    v, t, k = max(max(start), 2), max(targets), 0
+    while v < t:
+        v, k = v * v, k + 1
+    return k
+
+
+def proven_floor(p):
+    start = set(p["start"])
+    todo = set(p["targets"]) - start
+    if not todo:
+        return 0, 0, 0
+    known = start | set(p["targets"])
+    hard = [t for t in todo if not one_step(t, known)]
+    m = helpers_needed(hard, known, p["limit"])
+    return max(len(todo) + m, squarings(p["start"], p["targets"])), len(todo), m
+
+
+floors = {k: proven_floor(p) for k, p in puzzles.items()}
+print(f"targets that are not start values: {sum(f[1] for f in floors.values()):,}")
+print(f"helpers needed at least:           {sum(f[2] for f in floors.values()):,}")
+print(f"proven floor:                      {sum(f[0] for f in floors.values()):,}")
+print(f"this file:                         {sum(len(p) for p in programs.values()):,}")
+
+#### [code]
+STEP_BITS = math.log2(
+    4 * 48**3
+)  # an op, two operand registers and a destination register
+
+
+def log2_choose(n, k):
+    # log2 of n choose k, summed term by term so that n around 1e18 stays exact enough
+    return sum(math.log2(n - i) for i in range(k)) - math.lgamma(k + 1) / math.log(2)
+
+
+def counting_floor(p):
+    # the shortest L at which programs of L steps (times the ways to pick which of their values are the
+    # targets) reach at least one in a thousand of all possible target sets
+    n = len(set(p["targets"]) - set(p["start"]))
+    if not n:
+        return 0
+    need = log2_choose(p["limit"], n) - 10
+    L = n
+    while L * STEP_BITS + log2_choose(L, n) < need:
+        L += 1
+    return L
+
+
+counted = {k: counting_floor(p) for k, p in puzzles.items()}
+print(f"{STEP_BITS:.2f} bits per step")
+print(f"counting floor for random targets: {sum(counted.values()):,}")
+
+#### [markdown]
+## what's next
+
+at this level the search finds roughly three instructions per 32-vcpu machine-hour, and almost all of them right after a fresh start. so if you run it, restart often from the newest merged file instead of polishing one file for hours. if it finds something on your frontier, i'd like to hear about it.

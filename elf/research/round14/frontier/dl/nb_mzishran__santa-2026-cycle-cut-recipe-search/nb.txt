@@ -1,0 +1,668 @@
+#### [markdown]
+# Santa 2026 | Cycle-Cut Recipe Search
+
+| Benchmark | Instructions | Evidence |
+|---|---:|---|
+| Best user result documented in this thread | 125,164 | Earlier V5/V6 submission screenshot |
+| V11 Kaggle result | Unknown | No run or leaderboard result supplied |
+| Attached Özer donor | 124,810 | Saved exact replay of 1,000 programs |
+| Benchmark to beat | 124,809 | User target |
+| V12 strict target | ≤124,808 | Integer instruction count, lower is better |
+| Leaderboard #1 and #20 | Unknown | Outside the available screenshot |
+| Leaderboard #10 | 123,384 | Prior screenshot reviewed 9 December 2026, capture date unavailable |
+| V12 measured score | Printed after replay | Full Kaggle run required |
+
+Leaderboard checked 10 December 2026. The live page did not expose ranked rows in retrieval. The older #10 point is 1,426 instructions below the donor, or 1,427 to beat it strictly. A tie has the same instruction count and a strict improvement is one instruction lower. The 1,000 scored puzzles are published, so exact replay and the total instruction count provide validation.
+
+#### [code]
+import csv
+import hashlib
+import io
+import json
+import math
+import os
+import time
+from collections import Counter
+from graphlib import CycleError, TopologicalSorter
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from IPython.display import display
+from scipy.optimize import Bounds, LinearConstraint, milp
+from scipy.sparse import coo_matrix
+
+INPUT = Path(os.environ.get("SANTA_INPUT_ROOT", "/kaggle/input"))
+OUTPUT = Path(os.environ.get("SANTA_OUTPUT_DIR", "/kaggle/working"))
+DONOR_CSV = ""
+PARENT_CSV = ""
+EXTRA_CSVS = {}  # Contributor name to exact mounted id,program CSV.
+DONOR_SNAPSHOT_SCORE = 124_810
+GOAL = 124_808
+HISTORICAL_TOP_10 = 123_384
+PUZZLE_SHA = "b0c70d849eca078a0e1cf9a4f7b47fd40b7435663f6f84de6725f84724500428"
+MAX_FRESH = 20
+SOLVE_SECONDS = 0.8
+TOTAL_SEARCH_SECONDS = 900
+MAX_CYCLE_CUTS = 32
+STOP_AT_TARGET = True
+csv.field_size_limit(1 << 24)
+
+def mounted(raw):
+    p = Path(raw)
+    return p if p.is_absolute() else INPUT / p
+
+#### [markdown]
+## Inputs
+
+| Attach | Expected path or location | Purpose |
+|---|---|---|
+| Santa 2026 competition | `/kaggle/input/competitions/santa-2026/puzzles.csv` | Official tasks, checked by checksum |
+| ozertuu / Santa 2026 Verified Programs | `/kaggle/input/datasets/ozertuu/santa-2026-verified-programs/best_programs.csv` | Donor used dataset version ID **23913237** |
+| Your prior output, optional | Set its mounted path in `PARENT_CSV` | Exact comparison and potential improvements |
+| Other public portfolio outputs, optional | Map names to CSV paths in `EXTRA_CSVS` | Additional valid programs and recipes |
+
+Accelerator **None**, Internet **Off**. A newer donor snapshot can be used if its replay score is 124,810 or lower. No external models or compilers are required.
+
+#### [code]
+# Exact replay and structural profiling adapted from the attached Özer notebook.
+def replay_and_profile(puzzle: dict, program: list) -> dict:
+    """Exact competition referee plus SSA liveness, DAG uniqueness, and live-register pressure."""
+    starts = puzzle['starting_values']
+    targets = puzzle['targets']
+    cap = puzzle['value_limit']
+    nreg = puzzle['registers']
+
+    if not isinstance(program, list) or len(program) > 4096:
+        raise ValueError(f"Invalid program length: {len(program) if isinstance(program, list) else type(program)}")
+
+    L = len(program)
+    regs = list(starts) + [None] * (nreg - len(starts))
+    seen = set(starts)
+
+    # Track SSA producer nodes: -1-r for initial register r, t >= 0 for step t output
+    reg_writer = [-1 - r if r < len(starts) else None for r in range(nreg)]
+    step_deps = [None] * L
+    step_val = [0] * L
+    direct_users = [[] for _ in range(L)]
+    last_read = {}
+
+    op_counts = Counter()
+    max_val = max(starts) if starts else 0
+
+    for t, ins in enumerate(program):
+        if not isinstance(ins, list) or len(ins) != 4:
+            raise ValueError(f"Step {t}: malformed instruction {ins}")
+        op, i, j, d = ins
+        if any(type(x) is not int or not 0 <= x < nreg for x in (i, j, d)):
+            raise ValueError(f"Step {t}: register index out of bounds [0, {nreg})")
+        a, b = regs[i], regs[j]
+        if a is None or b is None:
+            raise ValueError(f"Step {t}: read from undefined register ({i}, {j})")
+
+        if op == '+':
+            v = a + b
+        elif op == '-':
+            v = a - b
+        elif op == '*':
+            v = a * b
+        elif op == '/' and a % b == 0:
+            v = a // b
+        else:
+            raise ValueError(f"Step {t}: invalid op {op!r} on ({a}, {b})")
+
+        if not 1 <= v <= cap:
+            raise ValueError(f"Step {t}: value {v} outside [1, {cap}]")
+
+        pi, pj = reg_writer[i], reg_writer[j]
+        step_deps[t] = (pi, pj)
+        step_val[t] = v
+        if pi is not None and pi >= 0:
+            direct_users[pi].append(t)
+        if pj is not None and pj >= 0 and pj != pi:
+            direct_users[pj].append(t)
+        if pi is not None:
+            last_read[pi] = t
+        if pj is not None:
+            last_read[pj] = t
+
+        regs[d] = v
+        reg_writer[d] = t
+        seen.add(v)
+        op_counts[op] += 1
+        if v > max_val:
+            max_val = v
+
+    missing = set(targets) - seen
+    if missing:
+        raise ValueError(f"Missing {len(missing)} target(s): {sorted(missing)[:5]}")
+
+    # Backward SSA liveness from targets
+    sset = set(starts)
+    producers = {}
+    for t, v in enumerate(step_val):
+        producers.setdefault(v, []).append(t)
+
+    live_steps = set()
+    needed_targets = [tgt for tgt in targets if tgt not in sset]
+    needed_targets.sort(key=lambda tgt: len(producers[tgt]))
+    for tgt in needed_targets:
+        plist = producers[tgt]
+        if any(t in live_steps for t in plist):
+            continue
+        chosen = next((t for t in plist if direct_users[t]), plist[0])
+        stk = [chosen]
+        while stk:
+            cur = stk.pop()
+            if cur is None or cur < 0 or cur in live_steps:
+                continue
+            live_steps.add(cur)
+            pi, pj = step_deps[cur]
+            stk.append(pi)
+            stk.append(pj)
+
+    dead_instructions = L - len(live_steps)
+    unique_dag_nodes = len({step_val[t] for t in live_steps} - sset)
+    recompute_tax = L - unique_dag_nodes - dead_instructions
+
+    # Exact forward scan of true live register occupancy (variables needed at future steps > t)
+    rw = [-1 - r if r < len(starts) else None for r in range(nreg)]
+    live_trace = []
+    init_live = sum(1 for r in range(len(starts)) if last_read.get(-1 - r, -1) >= 0)
+    peak_live = init_live
+    for t, (op, i, j, d) in enumerate(program):
+        rw[d] = t
+        cur_live = sum(1 for w in rw if w is not None and last_read.get(w, -1) > t)
+        live_trace.append(cur_live)
+        if cur_live > peak_live:
+            peak_live = cur_live
+
+    target_bits = sum(math.log2(max(1, tgt)) for tgt in targets)
+    steps_per_target = L / max(1, len(targets))
+    bits_per_step = target_bits / max(1, L)
+
+    return {
+        'length': L,
+        'unique_dag_nodes': unique_dag_nodes,
+        'dead_instructions': dead_instructions,
+        'recompute_tax': recompute_tax,
+        'op_counts': op_counts,
+        'max_val': max_val,
+        'peak_live_regs': peak_live,
+        'avg_live_regs': float(np.mean(live_trace)) if live_trace else float(init_live),
+        'steps_per_target': steps_per_target,
+        'bits_per_step': bits_per_step,
+    }
+
+#### [code]
+def read_table(data):
+    reader = csv.DictReader(io.StringIO(data.decode("utf-8-sig"), newline=""), strict=True)
+    return reader.fieldnames, list(reader)
+
+def load_puzzles(path, expected=1000):
+    data = path.read_bytes()
+    _, rows = read_table(data)
+    puzzles = {r["id"]: dict(starting_values=tuple(json.loads(r["starting_values"])),
+                              targets=tuple(json.loads(r["targets"])),
+                              value_limit=int(r["value_limit"]), registers=int(r["registers"]))
+               for r in rows}
+    if len(puzzles) != expected or len(rows) != expected:
+        raise ValueError("Incorrect puzzle count or duplicate puzzle IDs")
+    return puzzles
+
+def load_portfolio(data, puzzles):
+    fields, rows = read_table(data)
+    if fields != ["id", "program"] or len(rows) != len(puzzles):
+        raise ValueError("Invalid id,program header or puzzle count")
+    out, stats = {}, {}
+    for row in rows:
+        key, text = row["id"], row["program"]
+        if key not in puzzles or key in out or text is None or None in row:
+            raise ValueError(f"Unexpected or duplicate puzzle row: {key}")
+        if len(text.encode("utf-8")) > 131072:
+            raise ValueError(f"{key}: program field exceeds 128 KiB")
+        out[key] = json.loads(text)
+        try:
+            stats[key] = replay_and_profile(puzzles[key], out[key])
+        except ValueError as error:
+            raise ValueError(f"{key}: {error}") from error
+    return out, stats
+
+def score(portfolio):
+    return sum(map(len, portfolio.values()))
+
+#### [code]
+official = next((path for path in sorted(INPUT.rglob("puzzles.csv"))
+                 if hashlib.sha256(path.read_bytes()).hexdigest() == PUZZLE_SHA), None)
+if official is None:
+    raise FileNotFoundError("Attach the official Santa 2026 competition data.")
+puzzles = load_puzzles(official)
+candidates = ([mounted(DONOR_CSV)] if DONOR_CSV else
+              [p for p in sorted(INPUT.rglob("best_programs.csv"))
+               if "santa-2026-verified-programs" in p.parts])
+valid = []
+for path in candidates:
+    data = path.read_bytes()
+    programs, stats = load_portfolio(data, puzzles)
+    measured = score(programs)
+    print(f"Donor candidate: {measured:,} | {path} | SHA-256 {hashlib.sha256(data).hexdigest()}")
+    if measured <= DONOR_SNAPSHOT_SCORE:
+        valid.append((measured, path, programs, stats))
+if not valid:
+    raise ValueError("Attach the 124,810-or-better Özer snapshot, or set DONOR_CSV to its exact path.")
+base_score, donor_path, baseline, initial_profiles = min(valid, key=lambda item: item[0])
+
+fig, axes = plt.subplots(1, 2, figsize=(10, 3.4), layout="constrained")
+axes[0].hist([p["length"] for p in initial_profiles.values()], bins=22, color="#287c71")
+axes[0].set(title="Donor program lengths", xlabel="Instructions", ylabel="Puzzles")
+axes[1].hist([p["peak_live_regs"] for p in initial_profiles.values()], bins=20, color="#bb7050")
+axes[1].axvline(46, linestyle="--", color="#36434a")
+axes[1].set(title="Donor register pressure", xlabel="Peak live registers", ylabel="Puzzles")
+plt.show()
+display(pd.DataFrame([
+    ("Mounted donor", base_score),
+    ("V12 strict target", GOAL),
+    ("Savings needed", max(0, base_score - GOAL)),
+    ("Savings to strictly beat pictured #10", max(0, base_score - HISTORICAL_TOP_10 + 1)),
+], columns=["Checkpoint", "Instructions"]))
+
+#### [markdown]
+## Search plan
+
+| Priority | Change | Evidence, cost and check |
+|---|---|---|
+| 1 | Select shortest valid program per puzzle | A portfolio can lose overall and still win some puzzles. Exact replay checks each source. Low compute cost. |
+| 2 | Optimize a pooled arithmetic catalog | Donor audit recorded zero dead instructions and zero recomputation. Try alternative producers across the whole dependency graph. A bounded mixed-integer search and full replay test for real savings. |
+| 3 | Allocate across alternate topological orders | Donor reported 316 puzzles at peak register use of 46 or higher. Try several ready-node orders, then retain only programs that fit and replay. |
+
+### Worked example
+
+Start with 2 and 3, and target 14. One program computes 4, 8, 16, then 16 − 2. The recipe catalog can introduce 7 = 4 + 3 and reach 14 via 7 × 2. That saves one instruction. The candidate also needs a valid execution order. If selected recipes make A depend on B and B depend on A, a cycle cut tells the solver to choose a different combination.
+
+V12 adds a bounded set of new values from one arithmetic operation on known values. The solver chooses one producer for each required value and excludes cycles. It searches a finite catalog and can time out before finding a better program. Every accepted program is strictly shorter and passes the donor replay.
+
+#### [code]
+def arithmetic(x, y, limit):
+    for op, value in (("+", x + y), ("-", x - y), ("*", x * y)):
+        if 0 < value <= limit:
+            yield op, value
+    if x % y == 0 and x // y <= limit:
+        yield "/", x // y
+
+def known_recipes(puzzle, programs):
+    original = {}
+    for program in programs:
+        registers = list(puzzle["starting_values"])
+        registers += [None] * (puzzle["registers"] - len(registers))
+        for op, a, b, dest in program:
+            x, y = registers[a], registers[b]
+            value = next(v for operation, v in arithmetic(x, y, puzzle["value_limit"])
+                         if operation == op)
+            original.setdefault(value, {})[(op, x, y)] = None
+            registers[dest] = value
+    return original
+
+def wanted_other(value, x):
+    yield value - x
+    yield x - value
+    yield value + x
+    yield value * x
+    if value % x == 0:
+        yield value // x
+    if x % value == 0:
+        yield x // value
+
+def make_catalog(puzzle, programs):
+    starts = set(puzzle["starting_values"])
+    targets = set(puzzle["targets"]) - starts
+    original = known_recipes(puzzle, programs)
+    stable = starts | original.keys()
+    limit = puzzle["value_limit"]
+    # Count how many known results a one-operation bridge could help produce.
+    bridge_users = Counter()
+    for output in stable - starts:
+        desired = {y for x in stable for y in wanted_other(output, x)
+                   if 0 < y <= limit and y not in stable}
+        bridge_users.update(desired)
+    bridge_values = set()
+    for x in stable:
+        for y in stable:
+            for _, result in arithmetic(x, y, limit):
+                if result in bridge_users:
+                    bridge_values.add(result)
+    fresh = set(sorted(bridge_values, key=lambda v: (-bridge_users[v], v))[:MAX_FRESH])
+    available = sorted(stable | fresh)
+    catalog = {v: {} for v in (stable | fresh) - starts}
+    for v, recipes in original.items():
+        if v in catalog:
+            catalog[v].update(recipes)
+    for x in available:
+        for y in available:
+            for op, v in arithmetic(x, y, limit):
+                if v in catalog and v not in (x, y) and len(catalog[v]) < 32:
+                    if op in ("+", "*") and x > y:
+                        continue
+                    catalog[v][(op, x, y)] = None
+    return catalog, targets
+
+def assemble(puzzle, selected, targets, style):
+    starts = puzzle["starting_values"]
+    ready_graph = TopologicalSorter()
+    pending = list(targets)
+    used = set()
+    while pending:
+        v = pending.pop()
+        if v in used or v in starts:
+            continue
+        used.add(v)
+        _, x, y = selected[v]
+        upstream = {p for p in (x, y) if p not in starts}
+        ready_graph.add(v, *sorted(upstream))
+        pending.extend(sorted(upstream))
+    ready_graph.prepare()
+    counts = Counter(p for v in used for p in set(selected[v][1:]))
+    at = {v: i for i, v in enumerate(starts) if counts[v]}
+    free = set(range(puzzle["registers"])) - set(at.values())
+    ready = set()
+    out = []
+    while ready_graph.is_active():
+        ready.update(ready_graph.get_ready())
+        if style == 0:
+            def priority(v):
+                freed = sum(counts[p] == 1 for p in set(selected[v][1:]))
+                return (-(freed - int(counts[v] > 0)), v)
+        elif style == 1:
+            def priority(v):
+                return (counts[v], v)
+        else:
+            def priority(v):
+                return (-counts[v], -v)
+        node = min(ready, key=priority)
+        ready.remove(node)
+        op, x, y = selected[node]
+        a, b = at[x], at[y]
+        for p in {x, y}:
+            counts[p] -= 1
+            if counts[p] == 0:
+                free.add(at.pop(p))
+        if not free:
+            return None
+        dest = min(free)
+        out.append([op, a, b, dest])
+        if counts[node]:
+            free.remove(dest)
+            at[node] = dest
+        ready_graph.done(node)
+    return out
+
+def recipe_search(puzzle, incumbent, variants, seconds):
+    catalog, targets = make_catalog(puzzle, [incumbent, *variants])
+    if not targets:
+        return []
+    yvar = {value: i for i, value in enumerate(sorted(catalog))}
+    recipe_vars = []
+    rr, cc, coefficients, lower, upper = [], [], [], [], []
+
+    def constraint(entries, lo, hi):
+        for var, coefficient in entries:
+            rr.append(len(lower))
+            cc.append(var)
+            coefficients.append(coefficient)
+        lower.append(lo)
+        upper.append(hi)
+
+    for value, y in yvar.items():
+        terms = [(y, -1)]
+        for recipe in catalog[value]:
+            var = len(yvar) + len(recipe_vars)
+            recipe_vars.append((value, recipe))
+            terms.append((var, 1))
+            for p in set(recipe[1:]):
+                if p in yvar:
+                    constraint([(var, 1), (yvar[p], -1)], -np.inf, 0)
+        constraint(terms, 0, 0)
+    for v in targets:
+        constraint([(yvar[v], 1)], 1, 1)
+    constraint([(v, 1) for v in yvar.values()], 0, len(incumbent) - 1)
+    size = len(yvar) + len(recipe_vars)
+    objective = np.zeros(size)
+    objective[:len(yvar)] = 1
+    deadline = time.monotonic() + seconds
+    for _ in range(MAX_CYCLE_CUTS + 1):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            break
+        matrix = coo_matrix((coefficients, (rr, cc)), shape=(len(lower), size)).tocsc()
+        result = milp(objective, integrality=np.ones(size), bounds=Bounds(0, 1),
+                      constraints=LinearConstraint(matrix, lower, upper),
+                      options={"time_limit": remaining})
+        if result.x is None:
+            break
+        picked = {v: (recipe, i) for i, (v, recipe) in enumerate(recipe_vars, len(yvar))
+                  if result.x[i] > 0.5}
+        chosen = {v: recipe for v, (recipe, _) in picked.items()}
+        try:
+            for style in range(3):
+                program = assemble(puzzle, chosen, targets, style)
+                if program is not None and len(program) < len(incumbent):
+                    replay_and_profile(puzzle, program)
+                    return program
+        except CycleError as error:
+            cycle = set(error.args[1])
+            constraint([(picked[v][1], 1) for v in cycle], 0, len(cycle) - 1)
+            continue
+        except (KeyError, ValueError):
+            pass
+        # Exclude this specific recipe combination if it did not fit or replay.
+        if not picked:
+            break
+        constraint([(var, 1) for _, var in picked.values()], 0, len(picked) - 1)
+    return incumbent
+
+toy = dict(starting_values=(2, 3), targets=(14,), value_limit=20, registers=48)
+toy_old = [["+", 0, 0, 2], ["+", 2, 2, 3], ["+", 3, 3, 4], ["-", 4, 0, 5]]
+toy_new = recipe_search(toy, toy_old, [], 10)
+assert replay_and_profile(toy, toy_new)["length"] <= 3
+try:
+    assemble(toy, {14: ("+", 2, 12), 12: ("-", 14, 2)}, {14}, 0)
+except CycleError:
+    pass
+else:
+    raise AssertionError("A cyclic catalog was accepted")
+print(f"Worked example: {len(toy_old)} to {len(toy_new)} instructions. Cycle rejection passed.")
+
+#### [code]
+banks = {"Özer donor": baseline}
+parent = None
+if PARENT_CSV:
+    path = mounted(PARENT_CSV)
+    parent, _ = load_portfolio(path.read_bytes(), puzzles)
+    banks["User parent"] = parent
+    print(f"Parent: {score(parent):,} | {path}")
+for label, raw in EXTRA_CSVS.items():
+    if label in banks:
+        raise ValueError(f"Duplicate source label: {label}")
+    path = mounted(raw)
+    data = path.read_bytes()
+    programs, _ = load_portfolio(data, puzzles)
+    banks[label] = programs
+    print(f"Replayed {label}: {score(programs):,} | {path} | SHA-256 {hashlib.sha256(data).hexdigest()}")
+
+chosen = dict(baseline)
+provenance = dict.fromkeys(chosen, "Özer donor")
+for label, bank in banks.items():
+    for key, program in bank.items():
+        if len(program) < len(chosen[key]):
+            chosen[key] = program
+            provenance[key] = label
+merged_score = score(chosen)
+assert merged_score <= min(map(score, banks.values()))
+running_score = merged_score
+deadline = time.monotonic() + TOTAL_SEARCH_SECONDS
+order = sorted(chosen, key=lambda k: (initial_profiles[k]["peak_live_regs"] >= 46,
+                                      -len(chosen[k]), k))
+searched = 0
+for key in order:
+    remaining = deadline - time.monotonic()
+    if remaining <= 0 or (STOP_AT_TARGET and running_score <= GOAL):
+        break
+    program = chosen[key]
+    variants = []
+    for bank in banks.values():
+        variant = bank[key]
+        if variant != program and variant not in variants and len(variant) <= len(program) + 8:
+            variants.append(variant)
+    candidate = recipe_search(puzzles[key], program, variants[:2], min(remaining, SOLVE_SECONDS))
+    searched += 1
+    if len(candidate) < len(program):
+        chosen[key] = candidate
+        running_score -= len(program) - len(candidate)
+        provenance[key] = "V12 recipe search / " + provenance[key]
+        print(f"{key}: saved {len(program) - len(candidate)} | total {running_score:,}")
+    if searched % 50 == 0:
+        print(f"Recipe search: {searched:,} of {len(chosen):,} puzzles checked")
+
+final_score = score(chosen)
+assert final_score == running_score <= merged_score <= base_score
+assert all(len(chosen[k]) <= len(baseline[k]) for k in chosen)
+display(pd.DataFrame([
+    ("Donor replay", base_score),
+    ("Per-puzzle merge", merged_score),
+    ("After recipe search", final_score),
+    ("V12 strict target", GOAL),
+], columns=["Stage", "Instructions"]))
+print(f"Recipe search attempted {searched:,} puzzles.")
+
+#### [code]
+def compare(reference):
+    return {
+        "improved": sum(len(chosen[k]) < len(reference[k]) for k in chosen),
+        "regressed": sum(len(chosen[k]) > len(reference[k]) for k in chosen),
+        "identical": sum(chosen[k] == reference[k] for k in chosen),
+        "changed_at_equal_length": sum(len(chosen[k]) == len(reference[k]) and
+                                      chosen[k] != reference[k] for k in chosen),
+    }
+
+donor_changes = compare(baseline)
+summary = [dict(source="Donor", **donor_changes)]
+if parent is not None:
+    parent_changes = compare(parent)
+    summary.append(dict(source="User parent", **parent_changes))
+    if parent_changes["identical"] == len(chosen):
+        print("Output programs are identical to the attached parent. No new score gain.")
+display(pd.DataFrame(summary))
+if donor_changes["improved"] or donor_changes["changed_at_equal_length"]:
+    items = [(name.replace("_", " "), number) for name, number in donor_changes.items() if number]
+    fig, ax = plt.subplots(figsize=(5, 3.5), layout="constrained")
+    wedges, _ = ax.pie([n for _, n in items], wedgeprops={"width": 0.4})
+    ax.legend(wedges, [f"{k}: {n:,}" for k, n in items], loc="center left", bbox_to_anchor=(1, 0.5))
+    ax.set_title("Puzzle changes versus donor")
+    plt.show()
+else:
+    print("The final programs match the mounted donor program-for-program.")
+
+#### [markdown]
+## Submission checks
+
+The export is reopened, replayed for all 1,000 puzzle IDs and rescored. The verifier enforces four-field instructions, initialized registers, exact division, value bounds, target coverage, instruction and CSV field-size limits. Use `submission.csv` for Kaggle. `v12_puzzle_audit.csv` records the source and instruction changes. If the score target stays open, the notebook still retains the strongest replay-valid solution among its trials.
+
+#### [code]
+OUTPUT.mkdir(parents=True, exist_ok=True)
+draft = OUTPUT / ".santa-v12-draft.tmp"
+submission = OUTPUT / "submission.csv"
+with draft.open("w", encoding="utf-8", newline="") as handle:
+    writer = csv.writer(handle)
+    writer.writerow(["id", "program"])
+    writer.writerows((key, json.dumps(chosen[key], separators=(",", ":"))) for key in sorted(chosen))
+verified, _ = load_portfolio(draft.read_bytes(), puzzles)
+assert verified == chosen and score(verified) == final_score
+draft.replace(submission)
+with (OUTPUT / "v12_puzzle_audit.csv").open("w", encoding="utf-8", newline="") as handle:
+    writer = csv.writer(handle)
+    writer.writerow(["id", "donor_steps", "v12_steps", "parent_steps", "source"])
+    writer.writerows((k, len(baseline[k]), len(chosen[k]), len(parent[k]) if parent else "", provenance[k])
+                     for k in sorted(chosen))
+print(f"Verified puzzles: {len(verified):,}")
+print(f"Verified local score: {final_score:,}")
+print(f"Target <= {GOAL:,}: {'MET' if final_score <= GOAL else 'OPEN'}")
+print(f"SHA-256: {hashlib.sha256(submission.read_bytes()).hexdigest()}")
+print(f"Output: {submission}")
+
+#### [markdown]
+## Credits & References
+
+- **Ertuğrul Özer (ozertuu)** provided the attached 124,810 portfolio and exact replay and profiling code reused in V12. V12 adds bounded arithmetic catalogs, cycle cuts and register scheduling. The attached notebook declares Apache 2.0 for the public portfolio contributions. [Attached portfolio](https://chatgpt.com/library?file_id=libfile_fde3_f-938c38a4f87881918e401eb62cd4157e_88fbed0e771081919169aaa5be49bd6c&account_id=personal) · [Verified Programs dataset](https://www.kaggle.com/datasets/ozertuu/santa-2026-verified-programs) · [Apache 2.0 text](https://www.apache.org/licenses/LICENSE-2.0)
+- **SciPy and HiGHS contributors** provide the mixed-integer solver. Python's standard library provides cycle detection. [SciPy MILP](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.milp.html) · [Python graphlib](https://docs.python.org/3/library/graphlib.html)
+- **Kaggle competition organizers** provide the puzzle inputs, arithmetic rules and leaderboard. [Competition](https://www.kaggle.com/competitions/santa-2026) · [Rules](https://www.kaggle.com/competitions/santa-2026/rules) · [Leaderboard](https://www.kaggle.com/competitions/santa-2026/leaderboard)
+
+### Upstream contributors as credited in the attached portfolio
+
+| Author | Source Notebook / Dataset | Verified Savings | License |
+| :--- | :--- | ---: | :--- |
+| **Su-YongAn** | Dataset: [Santa 2026 Elf Calculator 125303 programs](https://www.kaggle.com/datasets/suyongan/santa-2026-elf-calculator-125303-programs) · Notebook: [Santa 2026 Elf Calculator 125303 Programs Notes](https://www.kaggle.com/code/suyongan/santa-2026-elf-calculator-125303-programs-notes) | **-1,263 steps** | Apache 2.0 / Kaggle Public |
+| **goodpjw2008** | Dataset: [Santa 2026 DAG-LNS programs](https://www.kaggle.com/datasets/goodpjw2008/santa-2026-dag-lns-programs) · Notebook: [Santa 2026 \| Deep Rebuild Annealing \| LB 124,810](https://www.kaggle.com/code/goodpjw2008/santa-2026-deep-rebuild-annealing-lb-124-810) | **-344 steps** | Apache 2.0 / Kaggle Public |
+| **Elias T.-H. Shieh** | Dataset: [Santa 2026: Basin & Lineage Topology Programs](https://www.kaggle.com/datasets/b05204047elias/santa-2026-basin-lineage-programs) · Notebook: [Santa 2026 \| 🧬 Sub-127k Basin Autopsy](https://www.kaggle.com/code/b05204047elias/santa-2026-sub-127k-basin-autopsy) | **-172 steps** | Apache 2.0 / Kaggle Public |
+| **Catalyst** | Dataset: [Santa 2026 v21.6 Frontier 126756 & CPU/GPU Solvers](https://www.kaggle.com/datasets/vibekaggler/santa-2026-v216-frontier-126756) · Notebook: [Santa 2026 v21.6 Hybrid CPU GPU Frontier LB 126756](https://www.kaggle.com/code/vibekaggler/santa-2026-v21-6-hybrid-cpu-gpu-frontier-lb-126756) | **-75 steps** | Apache 2.0 / Kaggle Public |
+| **Hillside Collective** | Dataset: [santa-2026-elf-r27-frontier](https://www.kaggle.com/datasets/hillsidecollective/santa-2026-elf-r27-frontier) · Notebook: [Hillside Open Frontier Verified](https://www.kaggle.com/code/hillsidecollective/hillside-open-frontier-verified) | **-71 steps** | Apache 2.0 / Kaggle Public |
+| **Hillside Collective** | Dataset: [Hillside Santa 2026 Open Frontier](https://www.kaggle.com/datasets/hillsidecollective/hillside-santa-2026-frontier) · Notebook: [Hillside Open Frontier Verified](https://www.kaggle.com/code/hillsidecollective/hillside-open-frontier-verified) | **-56 steps** | Apache 2.0 / Kaggle Public |
+| **alex chilton** | Dataset: [Santa 2026 Rudolph programs](https://www.kaggle.com/datasets/alexchilton/santa-2026-rudolph-programs) · Notebook: [Rudolph the Red-Nosed Register Allocator](https://www.kaggle.com/code/alexchilton/rudolph-the-red-nosed-register-allocator) | **-55 steps** | Apache 2.0 / Kaggle Public |
+| **醇久** | Dataset: [Santa 2026 verified frontier 124,849](https://www.kaggle.com/datasets/deepios/santa-2026-verified-frontier-124849) · Notebook: [Santa 2026 \| 124,848 frontier + what does not work](https://www.kaggle.com/code/deepios/santa-2026-124-848-frontier-what-does-not-work) | **-52 steps** | Apache 2.0 / Kaggle Public |
+| **Jemin Morabiya** | Dataset: [Santa 2026 Elf Calculator: 13 shorter programs](https://www.kaggle.com/datasets/jeminm/santa-2026-elf-calculator-13-shorter-programs) · Notebook: [Santa 2026 \| Elf Calculator Toolkit \| LB 126,638](https://www.kaggle.com/code/jeminm/santa-2026-elf-calculator-toolkit-lb-126-638) | **-24 steps** | Apache 2.0 / Kaggle Public |
+| **Elias T.-H. Shieh** | Dataset: [Santa 2026: Division & Overflow Physics Programs](https://www.kaggle.com/datasets/b05204047elias/santa-2026-division-physics-programs) · Notebook: [Santa 2026 \| Why Overshoot & Div Win \| 126,820 (Division & Overflow Lab)](https://www.kaggle.com/code/b05204047elias/santa-2026-why-overshoot-div-win-126-820) | **-23 steps** | Apache 2.0 / Kaggle Public |
+| **Nagi** | Notebook: [Santa 2026 \| GPU D2 Lateral Rebuild \| LB 125,190](https://www.kaggle.com/code/nagendraadisesha/santa-2026-gpu-d2-lateral-rebuild-lb-125-190) | **-22 steps** | Apache 2.0 / Kaggle Public |
+| **AlekseiProvorov** | Notebook: [❄️🔥 A Song of Ice and Fire](https://www.kaggle.com/code/leoprovorov/a-song-of-ice-and-fire) | **-22 steps** | Apache 2.0 / Kaggle Public |
+| **johntaylorai** | Dataset: [santa-2026-gpu-io](https://www.kaggle.com/datasets/johntaylorai/santa-2026-gpu-io) | **-21 steps** | Apache 2.0 / Kaggle Public |
+| **Elias T.-H. Shieh** | Dataset: [Santa 2026: Bounds & Triage Programs (127,545)](https://www.kaggle.com/datasets/b05204047elias/santa-2026-bounds-triage-programs) · Notebook: [Santa 2026 \| 🧭 Where 3,000 Steps Hide \| 127,280](https://www.kaggle.com/code/b05204047elias/santa-2026-where-3-000-steps-hide-127-280) | **-20 steps** | Apache 2.0 / Kaggle Public |
+| **goodpjw2008** | Notebook: [Santa 2026 \| Deep Rebuild Annealing \| LB 124,810](https://www.kaggle.com/code/goodpjw2008/santa-2026-deep-rebuild-annealing-lb-124-810) | **-20 steps** | Apache 2.0 / Kaggle Public |
+| **Asterios Panoras** | Notebook: [Santa 2026 \| 🙏 Best Public Score + Who Built It](https://www.kaggle.com/code/asteriospanoras/santa-2026-best-public-score-who-built-it) | **-19 steps** | Apache 2.0 / Kaggle Public |
+| **Fire_Fir** | Dataset: [Santa 2026 Verified Open Frontier (125,235)](https://www.kaggle.com/datasets/firefir/santa-2026-verified-frontier-125235) · Notebook: [Santa 2026 Open Frontier Overview (LB 125,235)](https://www.kaggle.com/code/firefir/santa-2026-open-frontier-overview-lb-125-235) | **-15 steps** | Apache 2.0 / Kaggle Public |
+| **dsinghvi** | Dataset: [Santa 2026 125020 programs](https://www.kaggle.com/datasets/gamerdsinghvi/santa-2026-125020-programs) · Notebook: [Santa 2026 \| Triwalk Live Annealing \| LB 124,919](https://www.kaggle.com/code/gamerdsinghvi/santa-2026-triwalk-live-annealing-lb-124-919) | **-15 steps** | Apache 2.0 / Kaggle Public |
+| **Asterios Panoras** | Dataset: [Santa 2026 Elf Calculator: Programs + Experiments](https://www.kaggle.com/datasets/asteriospanoras/santa-2026-elf-programs-and-experiments) · Notebook: [Santa 2026 \| LB 125,232 and How We Reached Here](https://www.kaggle.com/code/asteriospanoras/santa-2026-lb-125-232-and-how-we-reached-here) | **-14 steps** | Apache 2.0 / Kaggle Public |
+| **奶龙** | Notebook: [Santa 2026 \| 132391-step Public Baseline](https://www.kaggle.com/code/dennis6886/santa-2026-132391-step-public-baseline) | **-14 steps** | Apache 2.0 / Kaggle Public |
+| **E-Max AI** | Dataset: [Santa 2026 Verified Frontier Inputs 126,963](https://www.kaggle.com/datasets/royalacecat/santa-2026-verified-frontier-inputs-126963) · Notebook: [Santa 2026 \| Public Frontier Score \| 127,359](https://www.kaggle.com/code/royalacecat/santa-2026-public-frontier-score-127-359) | **-11 steps** | Apache 2.0 / Kaggle Public |
+| **Yusuke Togashi** | Dataset: [Santa 2026: Frontier + Hourly History + Pool](https://www.kaggle.com/datasets/yusuketogashi/santa-2026-frontier-history-pool) · Notebook: [Santa 2026: Hourly Frontier History & Submission](https://www.kaggle.com/code/yusuketogashi/santa-2026-hourly-frontier-history-submission) | **-10 steps** | Apache 2.0 / Kaggle Public |
+| **Muhammad Hafiz** | Notebook: [Santa 2026 \| Elf Calculator Replay](https://www.kaggle.com/code/hyzentech/santa-2026-elf-calculator-replay) | **-9 steps** | Apache 2.0 / Kaggle Public |
+| **Victor Barbarich** | Dataset: [santa 2026 value-graph lns programs](https://www.kaggle.com/datasets/viktorbarbarich/santa-2026-value-graph-lns-programs) · Notebook: [search animated in 3blue1brown style \| 124,813](https://www.kaggle.com/code/viktorbarbarich/search-animated-in-3blue1brown-style-124-813) | **-9 steps** | Apache 2.0 / Kaggle Public |
+| **Sefa Çiçek** | Dataset: [Santa 2026 HYPERWALK Programs & C++20 Engine](https://www.kaggle.com/datasets/sefacicek46/santa-2026-hyperwalk-programs-127988) · Notebook: [Santa 2026 \| Beam-Dict Open Frontier \| LB 124,813](https://www.kaggle.com/code/sefacicek46/santa-2026-beam-dict-open-frontier-lb-124-813) | **-9 steps** | Apache 2.0 / Kaggle Public |
+| **Asterios Panoras** | Notebook: [Santa 2026 \| Best Public Score + My Last Gifts](https://www.kaggle.com/code/asteriospanoras/santa-2026-best-public-score-my-last-gifts) | **-8 steps** | Apache 2.0 / Kaggle Public |
+| **Sefa Çiçek** | Notebook: [Santa 2026 \| Beam-Dict Open Frontier \| LB 124,813](https://www.kaggle.com/code/sefacicek46/santa-2026-beam-dict-open-frontier-lb-124-813) | **-8 steps** | Apache 2.0 / Kaggle Public |
+| **yamakawanin** | Dataset: [Santa 2026 Verified Submission Programs](https://www.kaggle.com/datasets/yamakawanin/santa-2026-verified-submission-programs) · Notebook: [Santa 2026 \| Verified Submission \| LB 126,710](https://www.kaggle.com/code/yamakawanin/santa-2026-verified-submission-lb-126-710) | **-7 steps** | Apache 2.0 / Kaggle Public |
+| **jindata** | Notebook: [Santa 2026 \| LB 125,002 \| Register Wall Atlas](https://www.kaggle.com/code/jinusun/santa-2026-lb-125-002-register-wall-atlas) | **-7 steps** | Apache 2.0 / Kaggle Public |
+| **E-Max AI** | Dataset: [Santa 2026 Local Triwalk Search Patches 126,887](https://www.kaggle.com/datasets/royalacecat/santa-2026-local-search-patches-126887) · Notebook: [Santa 2026 \| Public Frontier Score \| 127,359](https://www.kaggle.com/code/royalacecat/santa-2026-public-frontier-score-127-359) | **-6 steps** | Apache 2.0 / Kaggle Public |
+| **Elias T.-H. Shieh** | Notebook: [Santa 2026 \| 10 Silent Submission Bugs](https://www.kaggle.com/code/b05204047elias/santa-2026-10-silent-submission-bugs) | **-6 steps** | Apache 2.0 / Kaggle Public |
+| **Дворкин Евгений Владимирович** | Notebook: [Santa 2026 \| Inside the Elf's Calculator 🔍](https://www.kaggle.com/code/evgendvorkin/santa-2026-inside-the-elf-s-calculator) | **-6 steps** | Apache 2.0 / Kaggle Public |
+| **Ishan Karnick** | Notebook: [Santa 2026 \| Frontier Programs \| 126,804](https://www.kaggle.com/code/ishankarnick/santa-2026-frontier-programs-126-804) | **-5 steps** | Apache 2.0 / Kaggle Public |
+| **Ishan Karnick** | Dataset: [Santa 2026 Frontier Programs](https://www.kaggle.com/datasets/ishankarnick/santa-2026-frontier-programs) · Notebook: [Santa 2026 \| Frontier Programs \| 126,804](https://www.kaggle.com/code/ishankarnick/santa-2026-frontier-programs-126-804) | **-5 steps** | Apache 2.0 / Kaggle Public |
+| **Ermao Wang** | Dataset: [Santa 2026 — verified delta programs](https://www.kaggle.com/datasets/wyhgoodjob/santa-2026-verified-delta-programs) · Notebook: [Santa 2026 delta report](https://www.kaggle.com/code/wyhgoodjob/santa-2026-delta-report) | **-5 steps** | Apache 2.0 / Kaggle Public |
+| **jindata** | Dataset: [Santa 2026 Lineage Annealing Engine](https://www.kaggle.com/datasets/jinusun/santa-2026-lineage-annealing-engine) · Notebook: [Santa 2026 \| LB 125,277 \| Lineage Annealing Engine](https://www.kaggle.com/code/jinusun/santa-2026-lb-125-277-lineage-annealing-engine) | **-4 steps** | Apache 2.0 / Kaggle Public |
+| **Pratham Jain** | Dataset: [Santa 2026 Exact Portfolio Checkpoints](https://www.kaggle.com/datasets/kindasomethin/santa-2026-exact-portfolio-checkpoints) · Notebook: [Santa 2026 \| Exact Portfolio Frontier [124906]](https://www.kaggle.com/code/kindasomethin/santa-2026-exact-portfolio-frontier-124906) | **-4 steps** | Apache 2.0 / Kaggle Public |
+| **Sung Heo** | Notebook: [Analysis \| Santa 2026](https://www.kaggle.com/code/kmmmvs/analysis-santa-2026) | **-4 steps** | Apache 2.0 / Kaggle Public |
+| **mhdaw** | Dataset: [Santa 2026 Leaderboard History](https://www.kaggle.com/datasets/mahdiseddigh/santa-2026-leaderboard-history) · Notebook: [🎅 Santa 2026—Rudolph Prize & Leaderboard Tracker](https://www.kaggle.com/code/mahdiseddigh/santa-2026-rudolph-prize-leaderboard-tracker) | **-3 steps** | Apache 2.0 / Kaggle Public |
+| **goodpjw2008** | Notebook: [Santa 2026 \| Triwalk Live Annealing \| LB 125,012](https://www.kaggle.com/code/goodpjw2008/santa-2026-triwalk-live-annealing-lb-125-012) | **-3 steps** | Apache 2.0 / Kaggle Public |
+| **dsinghvi** | Notebook: [Santa 2026 \| Triwalk Live Annealing \| LB 124,919](https://www.kaggle.com/code/gamerdsinghvi/santa-2026-triwalk-live-annealing-lb-124-919) | **-3 steps** | Apache 2.0 / Kaggle Public |
+| **Sefa Çiçek** | Notebook: [Santa 2026 \| HYPERWALK Pollard-Rho \| LB 124,813](https://www.kaggle.com/code/sefacicek46/santa-2026-hyperwalk-pollard-rho-lb-124-813) | **-3 steps** | Apache 2.0 / Kaggle Public |
+| **CYPHERION** | Notebook: [Santa likes Elfs](https://www.kaggle.com/code/eldlabl0/santa-likes-elfs) | **-3 steps** | Apache 2.0 / Kaggle Public |
+| **Simon Makumi** | Dataset: [Santa 2026 Annealed Programs](https://www.kaggle.com/datasets/mufasasimon/santa-2026-annealed-programs) · Notebook: [Santa 2026 \| Verified Merge + DAG Polish \| 126,694](https://www.kaggle.com/code/mufasasimon/santa-2026-verified-merge-dag-polish-126-694) | **-2 steps** | Apache 2.0 / Kaggle Public |
+| **Sefa Çiçek** | Notebook: [Santa 2026 \| HYPERWALK v3 Pollard-Rho \| LB 126,614](https://www.kaggle.com/code/sefacicek46/santa-2026-hyperwalk-v3-pollard-rho-lb-126-614) | **-2 steps** | Apache 2.0 / Kaggle Public |
+| **Xinzex** | Notebook: [Santa 2026 \| Cross-Cone Cascade \| LB 125,061](https://www.kaggle.com/code/xinzex/santa-2026-cross-cone-cascade-lb-125-061) | **-2 steps** | Apache 2.0 / Kaggle Public |
+| **Borui** | Notebook: [Santa 2026 \| Live Intel & Frontier \| LB 124,813](https://www.kaggle.com/code/boruikang/santa-2026-live-intel-frontier-lb-124-813) | **-2 steps** | Apache 2.0 / Kaggle Public |
+| **Victor Barbarich** | Notebook: [three free points - fit it into 48 registers](https://www.kaggle.com/code/viktorbarbarich/three-free-points-fit-it-into-48-registers) | **-2 steps** | Apache 2.0 / Kaggle Public |
+| **jindata** | Notebook: [Santa 2026 \| LB 124,974 \| Register Wall Atlas](https://www.kaggle.com/code/jinusun/santa-2026-lb-124-974-register-wall-atlas) | **-2 steps** | Apache 2.0 / Kaggle Public |
+| **ZhuRunda** | Dataset: [Santa 2026 Verified Frontier Programs](https://www.kaggle.com/datasets/zhurunda/santa-2026-verified-frontier-programs) · Notebook: [Santa 2026 Register Wall & Live-Range Atlas](https://www.kaggle.com/code/zhurunda/santa-2026-register-wall-live-range-atlas) | **-2 steps** | Apache 2.0 / Kaggle Public |
+| **Sarvesh M** | Notebook: [Santa 2026 Elf Calculator Search Notes \| 124811](https://www.kaggle.com/code/kuantumknight/santa-2026-elf-calculator-search-notes-124811) | **-2 steps** | Apache 2.0 / Kaggle Public |
+| **Hanif Noer Rofiq** | Dataset: [Santa 2026 Elf Calculator Peephole Programs](https://www.kaggle.com/datasets/hanifnoerrofiq/santa-2026-elf-calculator-peephole-programs) · Notebook: [Santa 2026 Elf Calculator - Verified Portfolio](https://www.kaggle.com/code/hanifnoerrofiq/santa-2026-elf-calculator-verified-portfolio) | **-1 step** | Apache 2.0 / Kaggle Public |
+| **Adaptive Agent Systems** | Notebook: [🐈‍⬛ Santa 2026 \| The Elf Calculator X-Ray](https://www.kaggle.com/code/lucifer19/santa-2026-the-elf-calculator-x-ray) | **-1 step** | Apache 2.0 / Kaggle Public |
+| **Cornelius Kristianto** | Notebook: [🎄 Santa 2026 · The Elf Calculator](https://www.kaggle.com/code/corneliuskristianto/santa-2026-the-elf-calculator) | **-1 step** | Apache 2.0 / Kaggle Public |
+| **Georgy Mamarin** | Dataset: [Santa 2026 Public Frontier Tracker](https://www.kaggle.com/datasets/georgymamarin/santa-2026-two-program-lineages) · Notebook: [Santa 2026: Why the First Target Costs 8x More](https://www.kaggle.com/code/georgymamarin/santa-2026-why-the-first-target-costs-8x-more) | **-1 step** | Apache 2.0 / Kaggle Public |
+| **永雏塔菲** | Notebook: [Santa 2026 \| 125229 Verified Merge](https://www.kaggle.com/code/jiaobinliu/santa-2026-125229-verified-merge) | **-1 step** | Apache 2.0 / Kaggle Public |
+| **Sharad9369** | Notebook: [Santa 2026 v67 base fork](https://www.kaggle.com/code/sharad9369/santa-2026-v67-base-fork) | **-1 step** | Apache 2.0 / Kaggle Public |
+| **Raunak Dey** | Dataset: [Santa 2026 Solver \| 125221](https://www.kaggle.com/datasets/raunakdey07/santa-2026-solver) · Notebook: [Santa 2026 Elf Calculator \| 124,833](https://www.kaggle.com/code/raunakdey07/santa-2026-elf-calculator-124-833) | **-1 step** | Apache 2.0 / Kaggle Public |
+| **Less** | Notebook: [Analysis \| Santa 2026 public](https://www.kaggle.com/code/jiaoyouzhang/analysis-santa-2026-public) | **-1 step** | Apache 2.0 / Kaggle Public |
+| **Ghazaros Barseghyan** | Notebook: [Santa 2026 Verified Merge](https://www.kaggle.com/code/ghazarosbarseghyan91/santa-2026-verified-merge) | **-1 step** | Apache 2.0 / Kaggle Public |
+| **dsinghvi** | Notebook: [Santa 2026 \| 125009](https://www.kaggle.com/code/gamerdsinghvi/santa-2026-125009) | **-1 step** | Apache 2.0 / Kaggle Public |
+| **Roman Rozen** | Notebook: [Santa 2026 \| Polaris Frontier Merge](https://www.kaggle.com/code/romanrozen/santa-2026-polaris-frontier-merge) | **-1 step** | Apache 2.0 / Kaggle Public |
+| **AlekseiProvorov** | Notebook: [❄️🔥 A Song of Ice and Fire \| Final Update](https://www.kaggle.com/code/leoprovorov/a-song-of-ice-and-fire-final-update) | **-1 step** | Apache 2.0 / Kaggle Public |
+| **Victor Barbarich** | Notebook: [search animated in 3blue1brown style \| 124,813](https://www.kaggle.com/code/viktorbarbarich/search-animated-in-3blue1brown-style-124-813) | **-1 step** | Apache 2.0 / Kaggle Public |
+| **Ghazaros Barseghyan** | Notebook: [Santa 2026 Error-Chunk Merge](https://www.kaggle.com/code/ghazarosbarseghyan91/santa-2026-error-chunk-merge) | **-1 step** | Apache 2.0 / Kaggle Public |
+| **AlekseiProvorov** | Notebook: [🔓 Cut & Regrow \| Value-Set Search, Santa 2026](https://www.kaggle.com/code/leoprovorov/cut-regrow-value-set-search-santa-2026) | **-1 step** | Apache 2.0 / Kaggle Public |

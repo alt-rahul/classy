@@ -1,0 +1,97 @@
+#### [markdown]
+# Santa 2026 | 124,486 instructions
+
+This version copies the published program file from [goodpjw2008](https://www.kaggle.com/code/goodpjw2008/santa-2026-deep-rebuild-annealing-lb-124-486) byte for byte. The notebook replays all 1,000 programs and saves the verified file as its competition output.
+
+#### [code]
+import os
+"""Independent Elf Calculator validator + scoring."""
+import csv, json, sys
+
+
+def load_puzzles(path):
+    with open(path, encoding="utf-8", newline="") as f:
+        return {r["id"]: {
+            "starts": tuple(json.loads(r["starting_values"])),
+            "targets": tuple(sorted(json.loads(r["targets"]))),
+            "limit": int(r["value_limit"]),
+            "registers": int(r["registers"]),
+        } for r in csv.DictReader(f)}
+
+
+def replay(puzzle, cell):
+    if len(cell.encode("utf-8")) > 131072:
+        raise ValueError("program cell > 131072 bytes")
+    program = json.loads(cell)
+    if not isinstance(program, list) or len(program) > 4096:
+        raise ValueError("expected list of <= 4096 instructions")
+    regs = list(puzzle["starts"]) + [None] * (puzzle["registers"] - len(puzzle["starts"]))
+    missing = set(puzzle["targets"]) - set(puzzle["starts"])
+    limit = puzzle["limit"]
+    for step, insn in enumerate(program, 1):
+        if not isinstance(insn, list) or len(insn) != 4:
+            raise ValueError(f"step {step}: expected 4 elements")
+        op, i, j, d = insn
+        if op not in ("+", "-", "*", "/"):
+            raise ValueError(f"step {step}: bad op {op!r}")
+        if any(type(k) is not int or not 0 <= k < puzzle["registers"] for k in (i, j, d)):
+            raise ValueError(f"step {step}: bad register index")
+        a, b = regs[i], regs[j]
+        if a is None or b is None:
+            raise ValueError(f"step {step}: undefined source")
+        if op == "+": v = a + b
+        elif op == "-": v = a - b
+        elif op == "*": v = a * b
+        else:
+            if a % b: raise ValueError(f"step {step}: inexact division {a}/{b}")
+            v = a // b
+        if not 1 <= v <= limit:
+            raise ValueError(f"step {step}: value {v} outside limits")
+        regs[d] = v
+        missing.discard(v)
+    if missing:
+        raise ValueError(f"uncovered targets: {sorted(missing)[:5]}")
+    return len(program)
+
+
+def score_file(puzzles, path):
+    counts = {}
+    with open(path, encoding="utf-8", newline="") as f:
+        reader = csv.reader(f, strict=True)
+        header = next(reader, None)
+        if header != ["id", "program"]:
+            raise ValueError("expected header id,program")
+        for row in reader:
+            if len(row) != 2:
+                raise ValueError("expected exactly 2 columns")
+            pid, cell = row
+            if pid not in puzzles:
+                raise ValueError(f"unexpected id {pid}")
+            if pid in counts:
+                raise ValueError(f"duplicate id {pid}")
+            counts[pid] = replay(puzzles[pid], cell)
+    missing = set(puzzles) - set(counts)
+    if missing:
+        raise ValueError(f"missing {len(missing)} puzzles, e.g. {sorted(missing)[:5]}")
+    return counts
+
+from hashlib import sha256
+from pathlib import Path
+
+input_root = Path(os.environ.get("SANTA_INPUT_ROOT", "/kaggle/input"))
+working_dir = Path(os.environ.get("SANTA_WORKING_DIR", "/kaggle/working"))
+expected_sha256 = 'cbbe7812cd657159a03cbb8e224cb48d5422ef05de59bef1bc541e0f465660fe'
+source_path = next((path for path in sorted(input_root.rglob('submission.csv'))
+                    if sha256(path.read_bytes()).hexdigest() == expected_sha256), None)
+if source_path is None:
+    raise FileNotFoundError("The attached public output does not match the verified SHA-256.")
+puzzles_path = next(path for path in sorted(input_root.rglob("puzzles.csv")))
+puzzles = load_puzzles(puzzles_path)
+counts = score_file(puzzles, source_path)
+assert len(counts) == 1000 and sum(counts.values()) == 124486
+output = working_dir / "submission.csv"
+output.write_bytes(source_path.read_bytes())
+assert sha256(output.read_bytes()).hexdigest() == expected_sha256
+assert score_file(puzzles, output) == counts
+print(f"Verified {len(counts):,} programs with {sum(counts.values()):,} instructions.")
+

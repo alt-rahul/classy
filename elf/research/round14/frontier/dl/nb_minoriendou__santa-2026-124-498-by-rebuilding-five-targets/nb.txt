@@ -1,0 +1,1018 @@
+#### [markdown]
+# Santa 2026 | 124,498 by rebuilding five targets
+
+**Why keep a 203-value candidate for a 201-step puzzle?** On 0932, bringing back the fifth target introduced eleven values. Four older values became unnecessary. That left a **199-step program** and moved the total from **124,500 to 124,498**.
+
+| Keep other targets | Restore two | Third | Fourth | Fifth | Remove four |
+|---:|---:|---:|---:|---:|---:|
+| 164 | 178 | 185 | 192 | 203 | **199** |
+
+Try the arithmetic below. Section 4 checks the four deletions against the actual program and replays all 1,000 puzzles. The candidate search ran offline on a GPU. This notebook runs on CPU.
+
+Starting from [Ishan Karnick’s v1576](https://www.kaggle.com/datasets/ishankarnick/santa-2026-frontier-programs/versions/1576) at 124,509, my rebuilds saved ten steps. [goodpjw2008’s v167](https://www.kaggle.com/code/goodpjw2008/santa-2026-deep-rebuild-annealing-lb-124-505) saved one on 0747. The last cell measures your actual gain if you start from a newer file.
+
+#### [code]
+# These leaves are already available when the first four targets are restored.
+x = ((24_684_461 + 21_514_712_222_300) + (430_125_746_411_328 - 391_582)) + 90_352
+y = (792_389 - 2_797) * 250_233_055_150
+z = (771_885_973_204_153_612 - 1_102_046_540_400_018) - (5_363_405_598_213_960 - 435_645_224_559_728)
+last_target = (x + y) + z
+assert last_target == 963_889_825_255_115_021
+print(f'Fifth target {last_target:,}   |   192 + 11 − 4 = 199')
+
+#### [markdown]
+# A smaller example · two targets on CPU
+
+What if one intermediate could finish two targets? On puzzle **0572**, changing the order of three operations exposes a number that saves one step on a second target. The pair takes **8 instructions instead of 9**.
+
+**Run the first example** to rediscover the shared value on CPU. **Bring your own CSV** to find pairs worth rebuilding and check which rows need genuinely new numbers. The final cell writes a verified submission and a separate search priority file.
+
+The worked example reconstructs a public improvement by sefacicek46 using an older row by liuyfu. The reference input already contains the saving.
+
+#### [code]
+from IPython.display import SVG, display
+chart = []
+def label(x,y,text,size=18,color='#17324B',weight=500,align='start'):
+    chart.append(f'<text x="{x}" y="{y}" text-anchor="{align}" font-size="{size}" font-weight="{weight}" fill="{color}">{text}</text>')
+def box(x,y,w,text,fill,fg):
+    chart.append(f'<rect x="{x}" y="{y}" width="{w}" height="54" rx="9" fill="{fill}"/>')
+    label(x+w/2,y+34,text,18,fg,650,'middle')
+ink,teal,warm = '#17324B','#087667','#A74623'
+label(18,34,'0572   /   TWO TARGETS',17,ink,700)
+label(940,34,'One instruction saved',18,teal,650,'end')
+chart.append('<path d="M18 52 H940" stroke="#D8E2EB" stroke-width="2"/>')
+label(18,108,'Separate',19,ink,650)
+box(155,73,226,'A   ·   3 steps','#E2EAF0',ink)
+box(395,73,450,'B   ·   6 steps','#FCEADB',warm)
+label(905,112,'9',32,ink,700,'middle')
+label(18,217,'Shared',19,ink,650)
+box(155,183,215,'W   ·   1 step',teal,'white')
+for y,text in [(149,'A   ·   2 more steps'),(217,'B   ·   5 more steps')]:
+    chart.append(f'<path d="M375 210 L451 {y+27}" stroke="#087667" stroke-width="3"/>')
+    chart.append(f'<circle cx="451" cy="{y+27}" r="4.5" fill="#087667"/>')
+    box(460,y,385,text,'#DFF4EE',teal)
+label(905,222,'8',32,teal,700,'middle')
+label(155,303,'W is computed once. Both branches read the same value.',16,ink)
+svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="100%" font-family="Arial,sans-serif"><rect width="960" height="320" rx="12" fill="white"/>' + ''.join(chart) + '</svg>'
+display(SVG(svg))
+
+#### [markdown]
+## 1 · Find the number both targets can use
+
+Start with the 206 numbers available outside these two branches, including the five inputs. Call the large anchor **U**. The old expression for A is
+
+`A = U + 496,635,584 + 38,080 − 1,510`
+
+Only the difference between the last two numbers matters. Search the available numbers for another pair with the same difference. If we add the first number to U early, the intermediate **W** becomes available to B.
+
+For B, try `B = (W − r) + p × q`. Both factors must be a sum or difference of two available numbers. Index those factors once. Then use exact division to look up the partner for each trial factor.
+
+#### [code]
+# Numbers from the unaffected part of the historical 0572 row.
+K = {
+    2, 4, 16, 36, 74, 117,
+    118, 236, 256, 267, 321, 449,
+    523, 524, 913, 957, 973, 987,
+    989, 993, 1100, 1104, 1294, 1510,
+    2380, 2829, 12931, 12933, 13806, 13924,
+    14018, 15028, 15310, 15312, 16538, 36348,
+    36584, 37557, 38080, 65536, 72002, 72975,
+    87312, 146336, 254208, 303894, 316827, 316945,
+    442639, 443163, 458473, 517188, 518103, 518119,
+    518123, 518236, 556203, 860097, 878373, 899885,
+    937442, 950301, 950375, 1121870, 1527898, 1622414,
+    1637726, 1640106, 7929709, 7995245, 8008176, 8022440,
+    9767928, 9769032, 10718229, 14571268, 14922483, 14922804,
+    15202436, 15204816, 15795272, 16099166, 16732714, 47325772,
+    47339696, 47339814, 48978698, 48979766, 48979802, 81137920,
+    264317768, 264760407, 264761320, 264835871, 391155708, 486866552,
+    486902900, 496635584, 591635743, 591647681, 591648130, 591648674,
+    591673823, 599577839, 600021002, 949547088, 949864033, 1073629590,
+    9640426813, 9640944936, 46873636062, 46873638891, 100135861248, 131711011584,
+    154255118976, 201170926008, 254390980224, 268439008257, 301298779080, 301298780069,
+    301306787256, 749961823776, 1109571447600, 1109571449110, 1556453847250, 3424146343731,
+    4276524472224, 6961837616512, 6961837617469, 8300108353212, 9923147184740, 9923147331076,
+    14487397995910, 42509292388224, 121365058174148, 121566229099920, 121566229100156, 137693542491533,
+    137694134139663, 137694134205199, 232258964944512, 232258964944779, 232258965882221, 232624678517883,
+    240164202807538, 240164204429952, 241974032118481, 260673501911054, 271266472652279, 275085786202997,
+    275387084983066, 275688383762146, 298803900715632, 298804291871340, 303182794299278, 306606940592521,
+    306606940630078, 306606940643009, 306606940909348, 308163394477328, 350410233798924, 353081336168929,
+    354190907617921, 354190907618039, 379668166323680, 379668166841916, 413382517901809, 413383591531399,
+    492253737005788, 492253737522976, 569510980972382, 569510980987410, 569510980990239, 569779418338329,
+    569779418339433, 569779419979539, 569779419980639, 570529381803315, 574492284477778, 574492284478301,
+    574623995489885, 574724131351133, 574771004990024, 632710835865948, 690876039161558, 706427561708453,
+    706427569638162, 784024424279693, 788300948605581, 788300948751917, 802788346734021, 802788346734994,
+    802788346747827, 814656487285316, 869654791941244, 869654807143680, 873574905705656, 894054160382239,
+    903977307566979, 903977307638981, 903977308504421, 903977308504538, 903977308518227, 910939145184448,
+    941147477951107, 949447586304319,
+}
+assert len(K) == 206
+
+#### [code]
+from itertools import combinations_with_replacement
+from math import isqrt
+
+A, B = 784024920951847, 799132697046643
+U, shift = 784024424279693, 496635584
+limit = 1202747158536158
+
+def shared_plans(pool, a, b, anchor, shift, limit):
+    factors = {}
+    for lo, hi in combinations_with_replacement(sorted(pool), 2):
+        for value in (hi + lo, hi - lo):
+            if 1 < value <= limit:
+                factors.setdefault(value, (hi, lo))
+    small = sorted(v for v in factors if v <= isqrt(limit))
+    for x in sorted(pool):
+        y = x - (a - anchor - shift)
+        w = anchor + x
+        if y not in pool or w + shift > limit:
+            continue
+        for r in sorted(pool):
+            target = b - (w - r)
+            if w <= r or not 0 < target <= limit:
+                continue
+            for p in small:
+                if p*p > target:
+                    break
+                if target % p == 0 and target//p in factors:
+                    q = target//p
+                    yield w, x, y, r, p, q, factors[p], factors[q]
+
+plans = list(shared_plans(K, A, B, U, shift, limit))
+print(f'{len(plans)} compatible arithmetic plan(s)')
+for w,x,y,r,p,q,*_ in plans[:4]:
+    print(f'W = {U:,} + {x:,}   /   A = W + {shift:,} − {y:,}   /   B = W − {r:,} + {p:,} × {q:,}')
+
+#### [code]
+def verify_plan(plan):
+    w,x,y,r,p,q,(p1,p2),(q1,q2) = plan
+    assert {U, shift, x, y, r, p1, p2, q1, q2} <= K
+    assert w == U + x and w + shift - y == A
+    assert p in {p1+p2,p1-p2} and q in {q1+q2,q1-q2}
+    assert w - r + p*q == B
+    values = [w, w+shift, A, p, q, p*q, w-r, B]
+    assert all(0 < z <= limit for z in values)
+    return values
+
+assert plans and all(verify_plan(plan) for plan in plans)
+print('Eight results in order', verify_plan(plans[0]))
+
+#### [markdown]
+This proves the arithmetic for this pair. Scheduling is a separate constraint. Keeping W alive too long can push another part of the program over 48 registers. The full-file check below tests the actual register program in the attached CSV.
+
+#### [markdown]
+## 2 · Which targets would you try next?
+
+Attach `puzzles.csv` and one `submission.csv`. Set **CSV_PATH** if several submissions are attached. A pair gets credit for a step only if neither the other targets nor later operations need it. The table ranks candidates by how many instructions a fresh construction could replace.
+
+I count steps using the actual producer of each register read. This also handles repeated computations of the same number.
+
+#### [code]
+CSV_PATH = None  # Optionally set the path of one attached submission.
+from pathlib import Path
+from collections import Counter
+from itertools import combinations_with_replacement
+import csv, json, hashlib
+
+root = Path('/kaggle/input')
+if not root.exists():
+    root = Path('input')
+
+def find_file(name):
+    matches = sorted(root.rglob(name))
+    if len(matches) != 1:
+        raise ValueError(f'Expected one {name} under the input directory, found {len(matches)}')
+    return matches[0]
+
+def read_csv(path):
+    with path.open(encoding='utf-8-sig', newline='') as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == len({r['id'] for r in rows}) == 1000
+    return {r['id']: r for r in rows}
+
+puzzles = read_csv(find_file('puzzles.csv'))
+source = Path(CSV_PATH) if CSV_PATH else find_file('submission.csv')
+original = {k: json.loads(r['program']) for k, r in read_csv(source).items()}
+assert original.keys()==puzzles.keys()
+before=sum(map(len, original.values()))
+print(f'{len(original):,} puzzles, {before:,} instructions')
+
+#### [code]
+def replay(puzzle, program):
+    starts = json.loads(puzzle['starting_values'])
+    width = int(puzzle['registers'])
+    assert width == 48 and len(program) <= 4096
+    assert len(json.dumps(program, separators=(',', ':')).encode()) <= 131072
+    reg = starts + [None] * (width - len(starts))
+    missing = set(json.loads(puzzle['targets'])) - set(starts)
+    bound = int(puzzle['value_limit'])
+    trace = []
+    for op, i, j, dst in program:
+        assert all(type(r) is int and 0 <= r < width for r in (i, j, dst))
+        a, b = reg[i], reg[j]
+        assert a and b and op in ['+', '-', '*', '/']
+        if op == '/':
+            assert a % b == 0
+        value = {'+': a+b, '-': a-b, '*': a*b, '/': a//b}[op]
+        assert 0 < value <= bound
+        reg[dst] = value
+        missing.discard(value)
+        trace.append((value, a, b))
+    assert not missing
+    return trace
+
+
+result = original.copy()
+
+#### [code]
+from itertools import combinations
+import pandas as pd
+
+def target_masks(puzzle, program, trace):
+    goals = set(json.loads(puzzle['targets'])) - set(json.loads(puzzle['starting_values']))
+    regs, first = [0]*48, {}
+    for i, ((_,a,b,d), (value,_,_)) in enumerate(zip(program, trace)):
+        regs[d] = regs[a] | regs[b] | (1 << i)
+        if value in goals:
+            first.setdefault(value, regs[d])
+    assert first.keys() == goals
+    return first
+
+def top_pair(masks):
+    if len(masks)<2:
+        return (0,0,0,0)
+    once = twice = many = 0
+    for mask in masks.values():
+        many |= twice & mask
+        twice |= once & mask
+        once |= mask
+    exclusive = once & ~twice
+    pair_only = twice & ~many
+    best = (0,0,0,0)
+    for a,b in combinations(masks,2):
+        shared = (masks[a] & masks[b] & pair_only).bit_count()
+        removable = ((masks[a] | masks[b]) & exclusive).bit_count() + shared
+        best = max(best, (removable,shared,a,b))
+    return best
+
+traces = {k:replay(puzzles[k], q) for k,q in original.items()}
+rows = []
+for k,q in original.items():
+    masks = target_masks(puzzles[k], q, traces[k])
+    n,shared,a,b = top_pair(masks)
+    rows.append(dict(id=k, steps=len(q), replaceable=n, shared=shared, target_A=str(a), target_B=str(b)))
+pairs = pd.DataFrame(rows).sort_values(['replaceable','shared','id'], ascending=[False,False,True])
+display(pairs.head(8).reset_index(drop=True))
+
+#### [markdown]
+**How to read the table.** A high count gives you room to try alternatives. It makes no promise of a saving. The count is relative to the first production of each goal in the supplied program. The two target columns are decimal strings to protect the final digits.
+
+#### [markdown]
+## 3 · Should you keep the same numbers?
+
+For each row, generate every legal one-step formula over its current set of values. Bit i tracks what can still be produced when the i-th value is banned. Both inputs must be reachable, so a recipe uses bitwise AND. Different recipes use OR. Repeating to a fixed point prevents circular proofs.
+
+If all non-starting values are mandatory and the program computes each once, a shorter row requires at least one new value. This test ignores register pressure. The bound is local to the chosen value set.
+
+#### [code]
+def rules_for(S,V):
+    rules={x:set() for x in V}
+    for b,a in combinations_with_replacement(sorted(S|V),2):
+        for x in (a+b,a-b,a*b,a//b if a%b==0 else 0):
+            if x in V and x!=a and x!=b:
+                rules[x].add((a,b))
+    return rules
+
+def probe(S,T,V,rules):
+    bit={x:1<<i for i,x in enumerate(sorted(V))}
+    full=(1<<len(V))-1
+    live={x:full for x in S}
+    live.update({x:0 for x in V})
+    changed=True
+    while changed:
+        changed=False
+        for x,recipes in rules.items():
+            allowed=full^bit[x]
+            mask=live[x]
+            if mask==allowed:continue
+            for a,b in recipes:
+                mask |= live[a] & live[b]
+            mask &= allowed
+            if mask!=live[x]:
+                live[x]=mask
+                changed=True
+    ok=full
+    for x in T:ok &= live[x]
+    must={x for x in V if not (ok & bit[x])}
+    valid={x:{(a,b) for a,b in rules[x] if live[a]&live[b]&bit[x]} for x in V}
+    return must,valid
+
+#### [code]
+audit = []
+for k,trace in traces.items():
+    S = set(json.loads(puzzles[k]['starting_values']))
+    T = set(json.loads(puzzles[k]['targets'])) - S
+    V = {x for x,_,_ in trace} - S
+    must, viable = probe(S, T, V, rules_for(S,V))
+    audit.append(dict(id=k, mandatory=len(must), distinct=len(V),
+                      needs_new_value=(len(must)==len(trace))))
+report = pairs.merge(pd.DataFrame(audit), on='id', validate='one_to_one')
+report.to_csv('pair_priorities.csv', index=False)
+print(f"{report.needs_new_value.sum():,} of {len(report):,} rows need a new value for any improvement.")
+display(report.loc[~report.needs_new_value, ['id','steps','distinct','mandatory']].head(8))
+
+#### [markdown]
+## 4 · Rebuild the targets
+
+#### [markdown]
+### 0932 · Give the last target a bigger budget
+
+In the 201-step program by deepios, five targets accounted for 37 exclusive instructions. I removed those branches and rebuilt four of them in 28 steps. That left eight steps for the last target if I wanted to improve the score.
+
+For that target I widened the GPU search from 2,800 to 42,000 candidate offsets. The smaller run returned no matches. The larger one gave me five sets of 203 values. I tested which old intermediates I could remove together, allowing other expressions to take over their jobs. All five sets yielded legal 199-step programs. The one below needs all 48 registers on only six instructions.
+
+**Try this on another puzzle.** Keep a candidate even when it overshoots the budget. Combine its intermediate values with the retained graph, then test deletions on the union. The code below verifies that the 192-value partial plan lacks exactly the fifth target and that the four discarded values are absent from the final schedule.
+
+### 0781 · How to find a useful fourth target
+
+I traced each instruction in alexchilton’s 228-step row back to the targets it serves. Four targets had **29 exclusive steps**. Removing them left 199 steps. The target values were 267178623222934835, 526402538367837968, 540594109676890232 and 865946136530264457.
+
+I rebuilt three branches and merged their value sets. Four different 220-value partial solutions survived. I held out 540594109676890232 and reran the search with the other branches present. In the selected candidate, the last target introduced eight values. The new sum in the opening example let me remove 1,334,239,705,423,666 from the old part of the graph. That gives **220 + 8 − 1 = 227**.
+
+Across the four partial solutions, 32 distinct candidates survived the arithmetic screen in this pass. The scheduler found a legal order for four. The submitted one peaks at 48 live values. The last cell checks the sum and both of its uses in the actual execution trace.
+
+### 0848 · Rebuild two, then one, then one
+
+The starting program by liuyfu used 235 steps. Removing the branches exclusive to four targets left 206. I first rebuilt 621768561003410689 and 695028739850602234. Combining their partial graphs produced a 220-value plan. With those results available, I rebuilt 492196044479637057 and finally 902672835013854396. Each stage added seven values.
+
+The first scheduling pass could not fit any of the eight final candidates into 48 registers. I kept the original instruction order wherever dependencies allowed it, tried different formulas for the new values, and optimized both the formulas and the order together. The program below reaches 48 live values on 21 steps and never exceeds the limit.
+
+| Other targets | First two restored | Third restored | Fourth restored |
+|---:|---:|---:|---:|
+| 206 | 220 | 227 | 234 |
+
+#### [markdown]
+### 0129 · Keep the near miss
+
+In alexchilton’s 255-step program, three targets accounted for 22 exclusive instructions. I rebuilt these branches and merged the candidate values. A 254-step candidate still needed 49 values live at the same time. I saved the full order, restarted the search from it, and allowed both formula changes and moves that preserve dependencies. The winning schedule uses 14 intermediate values absent from that near miss.
+
+For a fixed order, count the values still needed just before each instruction. Retire an operand after its final read. This lets the result reuse its register. The counter below assumes the program computes each value once. The separate interpreter checks the actual register addresses.
+
+#### [code]
+def live_profile(puzzle, plan):
+    trace = replay(puzzle, plan)
+    starts = set(json.loads(puzzle['starting_values']))
+    assert len({v for v,_,_ in trace} | starts) == len(trace) + len(starts)
+    last = {v:i for i,(_,a,b) in enumerate(trace) for v in (a,b)}
+    live = starts & set(last)
+    profile = []
+    for i,(v,a,b) in enumerate(trace):
+        assert {a,b} <= live
+        profile.append(len(live))
+        live -= {x for x in (a,b) if last[x] == i}
+        assert len(live) < 48
+        if v in last:
+            live.add(v)
+    return profile
+
+#### [markdown]
+### 0899 · How the last eight steps became seven
+
+I marked which targets depend on each instruction in liuyfu’s 195-step program. Only three targets depended on a block of 23 instructions. Removing it left 172 calculations for the other targets. I rebuilt 231300789261690619 in seven extra steps, then 249085425844468233 in seven more, making the first set of intermediates available to the second search.
+
+The first working solution used eight operations for the third target. It needed a multiplication after combining two short expressions. I reran the search with the first two targets in place and built a dictionary of results reachable in up to two operations. For each candidate offset C, I looked for a pair A and B whose difference was T − C. This time the extra multiplication disappeared.
+
+Here is the winning split. Two steps build A, two build B, one builds C, and two combine them. The modulo and register checks are handled separately by the verifier. I found the candidates offline on a GPU. Four 193-step programs passed scheduling on CPU. I picked the one with the smallest total number of live values across its steps.
+
+#### [code]
+T = 581_863_638_266_631_885
+A = (536 + 146_875) * 217_392_794_334                    # 1, 2
+B = (236_346 + 214_607_312_825_406) + 4                  # 3, 4
+C = 947_835_329_968_900_254 - 397_803_173_594_775_887    # 5
+answer = (A - B) + C                                      # 6, 7
+assert answer == T
+print(f'Gap {A - B:,}   |   Target {answer:,}')
+print('172 + 7 + 7 + 7 = 193 steps')
+
+#### [markdown]
+### Earlier pair results
+
+I ranked target pairs by the size of their combined private subgraph. The top five rows in v1576 had 15 steps that no other target needed. I removed both branches. On 0223 and 0403 I searched for a seven-step expression for one target, then made its intermediates available when rebuilding the second. On 0403 I also changed formulas and instruction order to fit the register limit. The expression search runs offline on a local GPU. The cell below contains the winning register programs and replays them on CPU before accepting any change.
+
+| Puzzle | v1576 source | First target in pair | Second target in pair | Steps | New values |
+|---|---|---:|---:|---:|---:|
+| scored_0223 | liuyfu | 760,468,925,918,166,186 | 770,737,989,433,821,565 | 184 → 183 | 14 |
+| scored_0403 | goodpjw2008 (DAG-LNS) | 743,814,511,623,971,251 | 732,564,253,021,924,048 | 206 → 205 | 23 |
+| scored_0788 | alexchilton (Rudolph programs, CC0) | 728,740,833,249,223,246 | 850,798,187,878,037,979 | 203 → 202 | 15 |
+
+### Why keep a 205-step candidate for a 203-step puzzle?
+
+For **0788**, I solved the two targets independently. Each partial solution covers every target except one. Each uses 195 computed values. The two sets overlap on 185 values, so their union contains 205. This looks two steps too expensive.
+
+Run the deletion test on that union. It identifies three values that can each be removed. Individual tests can conflict, so the cell checks all three deletions together by reconstructing every remaining value from the starting numbers. **202 values survive.** The schedule below turns them into a legal program.
+
+#### [code]
+left = set(map(int, """
+2 3 4 9 30 41 60 62 65 194 240 253 270 272 286 447 480 481 484 487 719 759 962 968 992 1175
+1461 2665 3964 3968 7196 7200 7265 12987 17801 23588 26820 27539 30788 34752 51948 54613
+90905 104674 106547 107028 121693 125657 131490 131494 145281 155078 179805 205634 206081
+213346 213349 214108 304058 304099 311299 337534 337575 417846 446400 492612 553428 6368760
+6369046 7088812 7089780 7102225 7102287 7102767 7103248 7413586 13786666 14203337 14204512
+14410593 14903205 28412992 29106542 36208829 40897094 41389706 44352308 51125741 58939166
+66028905 66028946 72397992 73131130 80233355 240700065 899528110 899528304 904227772
+2770724502 4322668009 4329770296 5716561162 5731464367 5904241409 5976639401 5976746429
+5976746443 8263718960 8263719025 10780332783 11953462070 11953492858 17290146060
+17290672036 17290672066 17304556653 17930101471 21613340045 21957312307 30687228555
+30687255375 44780893860 44780894579 44780894822 44780912380 65101250264 89561787718
+89561787720 92054677313 92061764664 92061766125 166293495900 166293496868 518720161080
+518720184668 717207724200 717207731400 2910689851410 14725552808712 14729882579008
+14729882580000 31157027050016 94157225692896 164590672464139 164590716816447
+236169117365520 236169117366000 418631163272322 418631163273081 665431513305451
+665431513305460 2326277924213256 3281311061190565 3281311061370370 4652555748374664
+6376587035734848 7085073520980000 8051831950485900 19709642850131804 76132280801129746
+76132345873273468 76132345902380010 162782423109714090 162782423116802902
+200594890329999984 200594890330553412 202617483024170724 202617483024171204
+382595222144090880 382598132593242225 382598132833942290 414946511390351064
+414946511426559893 491674229745235776 491674229745449122 511742400428026641
+511742411208359424 632727989297717031 652437601460289361 652437601460395908
+652437632147544736 652437632147848835 652608552448093500 684052244658889440
+684052244658889442 692104076609230059 692104076609375340 728740833249223246
+813378474103727558 813378474176858688 813378480007968967 883998421748464240
+883998421762250906 938454946209829524 938454963500501590
+""".split()))
+right = set(map(int, """
+2 3 4 9 30 41 60 62 65 194 240 253 270 272 286 447 480 481 484 487 719 759 962 968 992 1175
+1461 2665 3964 3968 7196 7200 7265 12987 17801 23588 26820 27539 30788 34752 51948 54613
+90905 104674 106547 107028 121693 125657 131490 131494 145281 155078 179805 205634 206081
+213346 213349 214108 304099 311299 337534 337575 417781 417846 446400 492612 553428 6368760
+7088812 7089780 7102225 7102287 7102767 7103248 7413586 13786666 14203337 14204512 14410593
+14903205 21305624 28412992 36208829 40897094 41389706 44352308 51125741 58939166 66028905
+66028946 72397706 72397992 73131130 80233355 240700065 899528110 899528304 904227772
+2770724502 4322668009 4329770296 5716561162 5731464367 5976639401 5976746429 5976746443
+8263718960 8263719025 10780332783 11953462070 11953492858 17290146060 17290672036
+17290672066 17304556653 17930101471 21613340045 21957312307 30687228555 30687255375
+44780893860 44780894579 44780894822 44780912380 89561787718 89561787720 92054677313
+92061764664 92061766125 166293495900 166293496868 518720161080 518720184668 625153054087
+717207724200 717207731400 2500612216348 2910689851410 14725552808712 14729882579008
+14729882580000 31157027050016 94157225692896 164590672464139 164590716816447
+236169117365520 236169117366000 418631163272322 418631163273081 665431513305451
+665431513305460 2326277924213256 3281311061190565 3281311061370370 4652555748374664
+6376587035734848 7085073520980000 8051831950485900 19709642850131804 37417213234613758
+37419713846830106 162782423109714090 162782423116802902 200594890329999984
+200594890330553412 202617483024170724 202617483024171204 382595222144090880
+382598132593242225 382598132833942290 414946511390351064 414946511426559893
+491674229745235776 491674229745449122 511742400428026641 511742411208359424
+632727989297717031 652437601460289361 652437601460395908 652437632147544736
+652437632147848835 684052244658889440 684052244658889442 692104076609230059
+692104076609375340 813378474031207873 813378474031329566 813378474103727558
+813378474176858688 813378480007968967 850798187878037979 883998421748464240
+883998421762250906 938454946209829524 938454963500501590
+""".split()))
+
+p = puzzles['scored_0788']
+starts = set(json.loads(p['starting_values']))
+goals = set(json.loads(p['targets'])) - starts
+def reachable(values):
+    seen = starts.copy()
+    recipes = rules_for(starts, values)
+    while True:
+        add = {x for x in values - seen if any(a in seen and b in seen for a,b in recipes[x])}
+        if not add:
+            return seen
+        seen.update(add)
+for part in (left, right):
+    assert len(goals - reachable(part)) == 1
+merged = left | right
+required, _ = probe(starts, goals, merged, rules_for(starts, merged))
+assert (goals | required) <= reachable(required)
+print(f'{len(left)} + {len(right)} − {len(left & right)} = {len(merged)} computed values')
+print('Removed together', sorted(merged - required))
+print(f'{len(required)} values left, all targets reachable')
+assert len(required) == 202
+
+#### [markdown]
+### Check the register schedules
+
+The reachability test above ignores storage. Here are the actual instruction sequences that fit in 48 registers. Expand the cell to inspect them.
+
+#### [code]
+# The register order matters on scored_0129.
+key = 'scored_0129'
+plan = [
+    ['-', 2, 1, 4], ['+', 4, 4, 6], ['*', 0, 4, 7], ['/', 6, 4, 8], ['+', 2, 1, 9],
+    ['+', 8, 8, 10], ['*', 10, 10, 11], ['*', 11, 11, 12], ['/', 5, 11, 13], ['*', 12, 12, 14],
+    ['+', 13, 7, 15], ['+', 5, 15, 16], ['+', 15, 14, 17], ['*', 3, 16, 16], ['+', 9, 16, 9],
+    ['*', 17, 9, 9], ['+', 8, 4, 18], ['-', 5, 18, 19], ['*', 0, 19, 20], ['+', 1, 20, 21],
+    ['+', 8, 6, 22], ['*', 1, 22, 23], ['-', 21, 22, 24], ['+', 12, 2, 25], ['-', 1, 10, 26],
+    ['-', 13, 0, 27], ['+', 7, 15, 28], ['*', 26, 28, 29], ['-', 1, 27, 30], ['*', 30, 25, 31],
+    ['-', 5, 25, 32], ['-', 29, 18, 29], ['*', 24, 31, 33], ['*', 28, 33, 34], ['+', 11, 19, 35],
+    ['*', 32, 3, 36], ['+', 27, 3, 37], ['*', 37, 33, 33], ['*', 12, 18, 38], ['*', 30, 14, 39],
+    ['*', 13, 14, 40], ['+', 22, 5, 41], ['-', 36, 28, 28], ['-', 39, 31, 42], ['-', 41, 13, 13],
+    ['-', 42, 35, 42], ['-', 40, 25, 43], ['*', 40, 42, 40], ['+', 26, 40, 44], ['*', 37, 44, 44],
+    ['*', 35, 40, 40], ['+', 2, 38, 44], ['+', 6, 15, 6], ['*', 32, 38, 38], ['-', 38, 4, 45],
+    ['*', 45, 39, 39], ['+', 9, 40, 9], ['+', 9, 39, 9], ['-', 39, 7, 9], ['*', 25, 9, 9],
+    ['-', 9, 37, 9], ['*', 43, 29, 39], ['+', 39, 0, 46], ['-', 9, 46, 9], ['-', 9, 4, 9],
+    ['+', 32, 29, 32], ['-', 34, 32, 34], ['*', 2, 34, 34], ['*', 12, 38, 12], ['+', 28, 12, 12],
+    ['*', 41, 39, 39], ['*', 26, 12, 12], ['+', 12, 39, 12], ['+', 10, 34, 12], ['+', 11, 2, 2],
+    ['*', 2, 15, 34], ['-', 45, 34, 39], ['-', 25, 30, 45], ['*', 20, 16, 20], ['+', 45, 20, 20],
+    ['+', 18, 34, 34], ['-', 34, 17, 46], ['-', 46, 15, 15], ['*', 23, 20, 20], ['*', 22, 46, 20],
+    ['-', 34, 35, 22], ['*', 2, 14, 46], ['*', 46, 46, 47], ['+', 47, 33, 33], ['+', 33, 22, 33],
+    ['-', 41, 1, 47], ['*', 47, 43, 43], ['*', 22, 43, 22], ['*', 1, 44, 1], ['*', 1, 46, 46],
+    ['+', 46, 22, 22], ['+', 19, 46, 46], ['*', 27, 21, 21], ['*', 27, 46, 46], ['-', 9, 33, 9],
+    ['+', 27, 17, 27], ['+', 27, 31, 33], ['+', 30, 25, 46], ['+', 27, 20, 20], ['*', 46, 27, 27],
+    ['+', 1, 27, 1], ['+', 37, 21, 27], ['*', 45, 27, 46], ['-', 22, 27, 22], ['+', 31, 21, 21],
+    ['-', 46, 41, 22], ['*', 45, 17, 17], ['+', 19, 31, 27], ['*', 13, 7, 31], ['*', 31, 22, 22],
+    ['-', 17, 33, 33], ['+', 31, 34, 31], ['-', 12, 22, 22], ['+', 31, 38, 31], ['+', 26, 44, 38],
+    ['*', 26, 38, 46], ['-', 46, 19, 19], ['*', 19, 1, 1], ['+', 1, 22, 1], ['+', 5, 22, 1],
+    ['-', 23, 47, 19], ['-', 31, 3, 22], ['*', 19, 22, 22], ['*', 27, 15, 31], ['+', 24, 22, 22],
+    ['*', 3, 22, 22], ['-', 1, 22, 1], ['+', 21, 31, 22], ['*', 37, 22, 22], ['+', 22, 1, 1],
+    ['-', 1, 30, 1], ['-', 12, 1, 1], ['-', 9, 1, 9], ['+', 44, 34, 9], ['*', 10, 9, 9],
+    ['+', 16, 9, 12], ['*', 12, 20, 12], ['+', 12, 38, 12], ['+', 12, 26, 12], ['-', 37, 26, 12],
+    ['*', 17, 20, 22], ['+', 1, 22, 1], ['*', 0, 26, 26], ['-', 21, 47, 31], ['/', 31, 8, 8],
+    ['-', 20, 34, 20], ['*', 31, 9, 44], ['-', 44, 46, 44], ['*', 37, 44, 44], ['+', 36, 31, 31],
+    ['+', 0, 44, 0], ['+', 26, 31, 0], ['+', 2, 36, 44], ['*', 5, 0, 0], ['*', 12, 14, 5],
+    ['+', 39, 5, 12], ['*', 12, 29, 12], ['*', 12, 47, 12], ['+', 35, 44, 29], ['-', 20, 29, 20],
+    ['*', 20, 9, 20], ['*', 29, 9, 9], ['*', 7, 31, 31], ['-', 24, 26, 35], ['+', 24, 18, 24],
+    ['+', 0, 22, 0], ['-', 17, 2, 17], ['-', 7, 2, 2], ['-', 38, 3, 22], ['-', 7, 30, 7],
+    ['-', 0, 15, 0], ['+', 0, 9, 0], ['+', 7, 32, 0], ['+', 26, 32, 9], ['*', 29, 24, 15],
+    ['-', 9, 41, 24], ['*', 24, 18, 26], ['*', 18, 23, 30], ['+', 0, 31, 32], ['+', 22, 0, 38],
+    ['*', 10, 41, 39], ['-', 0, 13, 13], ['*', 14, 32, 14], ['+', 14, 15, 14], ['-', 24, 25, 15],
+    ['*', 15, 31, 15], ['*', 13, 33, 31], ['*', 3, 13, 3], ['+', 3, 31, 13], ['*', 35, 35, 32],
+    ['*', 30, 19, 41], ['+', 13, 2, 13], ['*', 41, 7, 41], ['*', 2, 22, 2], ['-', 44, 22, 22],
+    ['+', 22, 12, 12], ['-', 41, 8, 8], ['-', 32, 39, 32], ['*', 36, 32, 32], ['*', 4, 32, 4],
+    ['+', 15, 23, 15], ['+', 10, 12, 10], ['+', 4, 10, 4], ['-', 34, 19, 4], ['-', 4, 25, 12],
+    ['-', 22, 35, 19], ['*', 19, 22, 22], ['+', 30, 19, 23], ['+', 45, 19, 19], ['-', 23, 7, 7],
+    ['*', 24, 42, 23], ['+', 15, 36, 15], ['-', 17, 21, 15], ['-', 10, 40, 10], ['-', 10, 13, 10],
+    ['+', 0, 20, 0], ['+', 29, 22, 13], ['-', 20, 9, 9], ['-', 21, 6, 20], ['*', 19, 2, 19],
+    ['*', 11, 13, 13], ['*', 20, 43, 20], ['-', 23, 34, 21], ['-', 40, 21, 22], ['*', 38, 12, 12],
+    ['*', 18, 15, 15], ['-', 8, 0, 0], ['*', 25, 21, 18], ['+', 7, 0, 0], ['*', 31, 11, 7],
+    ['+', 8, 7, 7], ['-', 7, 16, 7], ['*', 27, 13, 7], ['-', 32, 4, 4], ['*', 26, 33, 8],
+    ['-', 8, 5, 5], ['+', 7, 3, 3], ['*', 6, 4, 4], ['+', 15, 4, 4], ['-', 10, 19, 4],
+    ['*', 37, 17, 4], ['+', 4, 41, 4], ['-', 18, 12, 4], ['*', 2, 47, 2], ['-', 3, 2, 2],
+    ['-', 4, 28, 2], ['-', 0, 20, 0], ['+', 14, 9, 0], ['-', 1, 13, 0],
+]
+replay(puzzles[key], plan)
+if len(plan) < len(result[key]):
+    result[key] = plan
+print(key, len(original[key]), len(result[key]))
+pressure = live_profile(puzzles[key], plan)
+assert (len(plan), max(pressure), pressure.count(48)) == (254, 48, 18)
+print('0129 | 254 instructions | peak 48 | 18 steps at the limit')
+
+# The register order matters on scored_0223.
+key = 'scored_0223'
+plan = [
+    ['*', 0, 3, 5], ['+', 1, 2, 6], ['*', 3, 6, 7], ['-', 7, 0, 8], ['+', 0, 7, 9],
+    ['*', 8, 9, 10], ['-', 2, 0, 11], ['*', 4, 11, 12], ['+', 3, 12, 13], ['+', 6, 9, 14],
+    ['*', 3, 14, 15], ['*', 6, 15, 16], ['+', 13, 16, 17], ['*', 10, 17, 18], ['*', 5, 18, 19],
+    ['+', 0, 2, 20], ['-', 20, 3, 21], ['+', 21, 19, 19], ['*', 4, 19, 22], ['-', 18, 21, 22],
+    ['*', 5, 22, 22], ['+', 21, 16, 23], ['-', 11, 0, 24], ['+', 24, 6, 25], ['+', 25, 5, 26],
+    ['+', 1, 26, 27], ['+', 21, 27, 28], ['*', 28, 23, 29], ['-', 8, 1, 30], ['*', 30, 10, 31],
+    ['+', 4, 31, 4], ['-', 31, 29, 32], ['*', 1, 13, 33], ['+', 7, 33, 34], ['*', 6, 34, 35],
+    ['+', 3, 35, 35], ['*', 35, 17, 36], ['*', 25, 36, 25], ['+', 27, 25, 37], ['-', 36, 1, 37],
+    ['*', 24, 36, 36], ['*', 1, 20, 1], ['-', 16, 7, 16], ['*', 5, 7, 7], ['*', 16, 18, 18],
+    ['*', 1, 25, 36], ['/', 25, 1, 25], ['/', 25, 17, 37], ['*', 17, 17, 38], ['*', 0, 38, 38],
+    ['+', 0, 38, 39], ['-', 27, 0, 39], ['+', 39, 36, 36], ['*', 35, 10, 40], ['+', 26, 40, 41],
+    ['-', 40, 1, 41], ['-', 19, 41, 19], ['+', 8, 14, 42], ['-', 10, 42, 10], ['*', 12, 10, 10],
+    ['+', 28, 10, 10], ['-', 36, 10, 36], ['+', 25, 36, 25], ['*', 2, 25, 25], ['-', 36, 19, 19],
+    ['-', 10, 8, 10], ['*', 28, 19, 19], ['+', 11, 28, 19], ['*', 19, 36, 28], ['-', 28, 25, 25],
+    ['+', 22, 25, 22], ['*', 24, 40, 25], ['-', 25, 41, 28], ['+', 24, 25, 25], ['*', 21, 25, 28],
+    ['+', 14, 28, 28], ['*', 35, 35, 36], ['+', 34, 35, 35], ['-', 36, 5, 41], ['+', 2, 36, 36],
+    ['*', 5, 36, 5], ['+', 9, 10, 9], ['*', 21, 41, 36], ['-', 36, 20, 36], ['+', 0, 22, 36],
+    ['-', 32, 13, 36], ['+', 2, 6, 41], ['-', 38, 41, 38], ['*', 41, 5, 38], ['+', 38, 38, 38],
+    ['+', 25, 38, 25], ['-', 38, 3, 38], ['+', 3, 33, 3], ['/', 38, 21, 21], ['-', 13, 6, 38],
+    ['*', 38, 16, 16], ['*', 38, 25, 38], ['+', 10, 16, 16], ['+', 16, 25, 25], ['*', 19, 25, 25],
+    ['*', 11, 26, 43], ['*', 13, 43, 13], ['*', 43, 40, 40], ['-', 40, 0, 40], ['*', 11, 40, 40],
+    ['+', 13, 38, 38], ['+', 36, 38, 38], ['+', 36, 16, 36], ['-', 16, 31, 38], ['-', 38, 1, 1],
+    ['-', 22, 1, 22], ['-', 31, 14, 31], ['*', 14, 34, 14], ['-', 34, 2, 34], ['-', 10, 2, 2],
+    ['*', 10, 32, 10], ['+', 33, 10, 10], ['+', 37, 10, 10], ['*', 24, 37, 10], ['-', 10, 30, 37],
+    ['*', 37, 4, 37], ['*', 24, 38, 24], ['-', 28, 1, 1], ['-', 10, 42, 10], ['-', 32, 42, 28],
+    ['*', 28, 36, 28], ['*', 34, 10, 34], ['-', 34, 32, 32], ['+', 32, 21, 21], ['*', 2, 31, 2],
+    ['-', 2, 24, 2], ['-', 24, 3, 24], ['+', 24, 29, 24], ['/', 24, 41, 29], ['-', 1, 29, 31],
+    ['-', 31, 23, 31], ['+', 23, 16, 16], ['*', 11, 31, 11], ['+', 11, 18, 11], ['-', 2, 3, 2],
+    ['+', 3, 13, 2], ['-', 13, 27, 3], ['+', 3, 28, 11], ['+', 3, 14, 3], ['+', 3, 36, 3],
+    ['-', 3, 17, 11], ['*', 29, 11, 11], ['+', 37, 11, 11], ['-', 22, 11, 11], ['-', 3, 8, 8],
+    ['*', 4, 3, 3], ['-', 2, 7, 4], ['+', 30, 2, 2], ['-', 2, 6, 6], ['+', 26, 2, 2],
+    ['*', 20, 6, 7], ['+', 6, 3, 3], ['-', 8, 7, 3], ['-', 3, 7, 6], ['*', 9, 3, 3],
+    ['+', 15, 3, 3], ['+', 0, 6, 0], ['+', 10, 6, 3], ['+', 3, 21, 7], ['*', 39, 7, 7],
+    ['+', 5, 7, 5], ['+', 33, 5, 5], ['-', 5, 14, 5], ['-', 3, 27, 5], ['-', 25, 3, 3],
+    ['*', 32, 5, 3], ['-', 3, 24, 3], ['-', 6, 12, 3], ['+', 2, 6, 2], ['-', 2, 24, 2],
+    ['+', 2, 1, 1], ['*', 35, 1, 1], ['+', 30, 1, 1], ['*', 16, 3, 1], ['+', 2, 1, 1],
+    ['*', 19, 4, 1], ['*', 1, 0, 0], ['-', 0, 34, 0],
+]
+replay(puzzles[key], plan)
+if len(plan) < len(result[key]):
+    result[key] = plan
+print(key, len(original[key]), len(result[key]))
+# The register order matters on scored_0403.
+key = 'scored_0403'
+plan = [
+    ['-', 3, 0, 4], ['/', 2, 0, 5], ['*', 4, 0, 6], ['-', 3, 2, 7], ['*', 7, 5, 8],
+    ['*', 7, 8, 9], ['-', 8, 6, 10], ['+', 10, 3, 11], ['-', 9, 2, 2], ['*', 0, 11, 12],
+    ['*', 8, 12, 13], ['+', 7, 8, 14], ['+', 10, 14, 15], ['+', 15, 2, 16], ['+', 8, 2, 17],
+    ['-', 17, 12, 18], ['-', 16, 12, 19], ['+', 6, 17, 20], ['+', 0, 19, 21], ['*', 16, 20, 16],
+    ['*', 3, 11, 22], ['+', 14, 22, 23], ['+', 2, 23, 2], ['+', 21, 2, 24], ['*', 3, 24, 25],
+    ['+', 18, 25, 26], ['*', 26, 16, 27], ['*', 11, 27, 28], ['-', 28, 17, 29], ['+', 10, 21, 29],
+    ['-', 12, 14, 30], ['*', 1, 18, 1], ['*', 7, 1, 18], ['*', 29, 0, 31], ['+', 4, 31, 32],
+    ['-', 32, 30, 33], ['*', 3, 19, 34], ['+', 3, 34, 35], ['+', 33, 35, 36], ['+', 1, 36, 37],
+    ['+', 30, 27, 27], ['-', 37, 19, 38], ['*', 36, 25, 36], ['*', 4, 24, 39], ['+', 17, 39, 39],
+    ['-', 2, 29, 40], ['*', 0, 40, 41], ['*', 12, 12, 42], ['*', 42, 33, 42], ['*', 39, 16, 43],
+    ['-', 2, 30, 30], ['*', 41, 27, 27], ['*', 43, 29, 44], ['*', 43, 0, 45], ['+', 7, 44, 44],
+    ['/', 43, 0, 44], ['+', 44, 14, 46], ['*', 34, 27, 27], ['+', 25, 27, 25], ['-', 44, 12, 27],
+    ['+', 46, 40, 34], ['*', 32, 42, 34], ['-', 45, 1, 1], ['+', 24, 39, 1], ['*', 12, 27, 12],
+    ['+', 5, 8, 12], ['+', 17, 38, 17], ['*', 6, 17, 27], ['+', 9, 27, 44], ['-', 42, 19, 42],
+    ['*', 26, 42, 45], ['-', 45, 13, 13], ['*', 15, 45, 46], ['+', 21, 46, 21], ['*', 39, 42, 42],
+    ['+', 42, 21, 21], ['+', 19, 13, 46], ['*', 12, 46, 46], ['+', 33, 44, 46], ['-', 46, 19, 19],
+    ['*', 35, 12, 35], ['*', 1, 19, 47], ['+', 47, 25, 25], ['+', 14, 25, 14], ['+', 13, 28, 13],
+    ['*', 29, 40, 14], ['-', 45, 14, 45], ['*', 46, 45, 45], ['/', 14, 0, 14], ['+', 30, 14, 46],
+    ['*', 14, 42, 42], ['-', 34, 17, 34], ['*', 46, 13, 13], ['-', 25, 13, 13], ['-', 14, 30, 14],
+    ['-', 46, 40, 25], ['*', 6, 14, 47], ['*', 14, 9, 14], ['+', 45, 14, 14], ['*', 35, 28, 14],
+    ['-', 19, 11, 35], ['*', 18, 25, 25], ['+', 25, 14, 14], ['-', 35, 31, 25], ['*', 39, 25, 45],
+    ['+', 2, 45, 2], ['*', 15, 45, 2], ['+', 3, 2, 2], ['*', 22, 1, 1], ['*', 16, 25, 2],
+    ['+', 5, 22, 3], ['-', 14, 30, 14], ['*', 36, 3, 25], ['*', 19, 25, 19], ['+', 14, 19, 14],
+    ['*', 22, 2, 19], ['+', 18, 39, 18], ['*', 26, 21, 21], ['*', 6, 33, 6], ['-', 46, 6, 22],
+    ['*', 15, 2, 2], ['+', 15, 15, 15], ['*', 22, 27, 22], ['-', 19, 6, 6], ['*', 26, 26, 6],
+    ['-', 45, 6, 19], ['*', 7, 19, 7], ['+', 9, 6, 6], ['*', 23, 6, 6], ['-', 19, 9, 19],
+    ['*', 8, 34, 8], ['*', 23, 46, 27], ['*', 5, 45, 5], ['*', 37, 19, 19], ['-', 5, 4, 36],
+    ['*', 39, 26, 36], ['-', 44, 3, 37], ['+', 32, 36, 36], ['*', 40, 37, 37], ['+', 37, 36, 39],
+    ['*', 1, 39, 39], ['*', 38, 27, 38], ['*', 4, 29, 40], ['+', 41, 40, 41], ['*', 23, 19, 23],
+    ['-', 40, 29, 29], ['*', 18, 2, 18], ['+', 38, 21, 38], ['+', 31, 17, 31], ['-', 26, 0, 26],
+    ['*', 15, 2, 45], ['+', 7, 1, 1], ['+', 10, 45, 7], ['+', 16, 44, 7], ['-', 41, 11, 11],
+    ['*', 40, 41, 40], ['+', 1, 27, 1], ['*', 9, 19, 19], ['*', 27, 34, 41], ['*', 4, 2, 2],
+    ['+', 19, 35, 4], ['+', 11, 25, 19], ['*', 31, 1, 1], ['-', 1, 10, 1], ['+', 4, 27, 4],
+    ['-', 14, 2, 10], ['+', 38, 11, 11], ['*', 7, 19, 7], ['+', 9, 7, 7], ['-', 41, 40, 7],
+    ['-', 37, 20, 9], ['-', 10, 46, 14], ['+', 37, 6, 6], ['-', 34, 9, 19], ['*', 29, 19, 19],
+    ['+', 43, 19, 19], ['-', 16, 26, 20], ['+', 28, 19, 25], ['*', 32, 9, 9], ['*', 24, 2, 2],
+    ['+', 9, 2, 9], ['+', 9, 4, 4], ['*', 16, 6, 4], ['-', 4, 3, 3], ['*', 33, 25, 4],
+    ['+', 29, 42, 6], ['-', 14, 13, 6], ['*', 20, 5, 5], ['+', 5, 19, 5], ['-', 21, 10, 9],
+    ['*', 31, 20, 10], ['*', 15, 1, 1], ['-', 39, 10, 1], ['+', 3, 22, 1], ['+', 4, 47, 1],
+    ['-', 6, 1, 1], ['+', 5, 2, 1], ['-', 1, 17, 1], ['-', 23, 0, 0], ['+', 0, 13, 0],
+    ['+', 11, 30, 0], ['+', 9, 1, 0], ['-', 0, 36, 0], ['-', 18, 8, 0], ['+', 7, 12, 0],
+]
+replay(puzzles[key], plan)
+if len(plan) < len(result[key]):
+    result[key] = plan
+print(key, len(original[key]), len(result[key]))
+# The register order matters on scored_0747.
+key = 'scored_0747'
+plan = [
+    ['-', 1, 0, 2], ['+', 2, 1, 3], ['+', 2, 3, 4], ['-', 4, 0, 5], ['/', 5, 2, 6],
+    ['+', 6, 6, 7], ['+', 2, 6, 8], ['-', 0, 8, 9], ['+', 0, 6, 10], ['-', 5, 6, 11],
+    ['*', 7, 4, 12], ['*', 8, 11, 13], ['*', 2, 9, 14], ['+', 9, 10, 15], ['-', 14, 6, 16],
+    ['+', 3, 14, 17], ['*', 6, 17, 18], ['-', 18, 8, 19], ['*', 2, 18, 20], ['+', 8, 20, 21],
+    ['*', 5, 14, 22], ['+', 18, 22, 23], ['+', 23, 14, 14], ['-', 12, 1, 24], ['*', 12, 24, 25],
+    ['+', 24, 14, 26], ['+', 7, 26, 27], ['-', 27, 23, 28], ['+', 28, 26, 29], ['*', 29, 29, 30],
+    ['*', 11, 30, 31], ['*', 31, 13, 32], ['-', 32, 11, 33], ['*', 11, 33, 34], ['*', 31, 14, 14],
+    ['-', 14, 12, 14], ['+', 4, 14, 35], ['-', 34, 32, 32], ['+', 27, 30, 30], ['+', 12, 27, 34],
+    ['*', 34, 17, 17], ['*', 28, 17, 35], ['-', 17, 8, 17], ['*', 9, 17, 36], ['*', 25, 36, 37],
+    ['-', 17, 18, 18], ['*', 18, 36, 18], ['+', 0, 28, 36], ['+', 10, 36, 38], ['*', 38, 31, 39],
+    ['+', 39, 39, 40], ['-', 40, 11, 41], ['-', 39, 35, 35], ['+', 29, 30, 39], ['-', 24, 4, 24],
+    ['*', 22, 24, 41], ['*', 0, 34, 34], ['*', 36, 34, 36], ['+', 36, 4, 42], ['/', 34, 5, 5],
+    ['*', 5, 34, 34], ['+', 34, 38, 42], ['*', 12, 34, 43], ['*', 7, 43, 44], ['-', 39, 5, 39],
+    ['*', 39, 19, 19], ['-', 19, 7, 19], ['*', 29, 5, 5], ['*', 5, 6, 6], ['+', 6, 24, 29],
+    ['+', 28, 5, 5], ['-', 5, 25, 28], ['+', 28, 15, 29], ['*', 10, 5, 5], ['+', 28, 23, 5],
+    ['+', 29, 33, 5], ['*', 12, 5, 12], ['-', 12, 1, 23], ['+', 23, 35, 28], ['+', 40, 23, 23],
+    ['+', 17, 23, 17], ['-', 17, 36, 29], ['/', 34, 2, 2], ['+', 2, 26, 26], ['-', 2, 27, 2],
+    ['*', 10, 2, 10], ['*', 9, 10, 27], ['+', 25, 2, 2], ['+', 12, 2, 2], ['-', 14, 27, 2],
+    ['-', 18, 10, 12], ['+', 43, 12, 25], ['*', 11, 2, 2], ['+', 7, 6, 11], ['-', 11, 13, 13],
+    ['-', 11, 21, 21], ['*', 9, 21, 9], ['+', 21, 37, 21], ['*', 0, 9, 0], ['-', 44, 0, 0],
+    ['-', 0, 6, 0], ['-', 19, 9, 0], ['-', 32, 13, 0], ['*', 0, 3, 3], ['+', 10, 3, 3],
+    ['*', 1, 11, 1], ['-', 1, 8, 1], ['*', 38, 1, 1], ['+', 1, 1, 3], ['-', 12, 1, 1],
+    ['+', 30, 1, 1], ['+', 19, 14, 1], ['-', 17, 5, 3], ['+', 41, 3, 3], ['+', 1, 44, 3],
+    ['+', 15, 3, 3], ['-', 3, 26, 3], ['-', 3, 39, 5], ['+', 2, 3, 2], ['+', 2, 28, 2],
+    ['-', 2, 0, 0], ['-', 0, 29, 0], ['+', 0, 35, 2], ['-', 18, 20, 2], ['-', 2, 31, 2],
+    ['-', 2, 22, 3], ['-', 3, 23, 3], ['-', 3, 11, 3], ['-', 2, 27, 2], ['-', 2, 24, 3],
+    ['-', 3, 1, 1], ['-', 2, 13, 1], ['-', 1, 42, 1], ['+', 4, 1, 2], ['-', 1, 16, 1],
+    ['/', 1, 7, 1], ['+', 0, 1, 0],
+]
+replay(puzzles[key], plan)
+if len(plan) < len(result[key]):
+    result[key] = plan
+print(key, len(original[key]), len(result[key]))
+# The register order matters on scored_0781.
+key = 'scored_0781'
+plan = [
+    ['/', 0, 0, 4], ['+', 4, 4, 5], ['+', 5, 5, 6], ['-', 3, 0, 7], ['*', 6, 6, 8],
+    ['*', 3, 7, 9], ['*', 0, 9, 10], ['-', 3, 1, 11], ['+', 8, 11, 12], ['*', 8, 8, 13],
+    ['*', 13, 13, 14], ['-', 2, 8, 15], ['*', 0, 8, 16], ['*', 9, 9, 17], ['-', 1, 6, 18],
+    ['+', 8, 18, 19], ['-', 15, 13, 20], ['*', 0, 19, 21], ['-', 12, 4, 22], ['+', 1, 5, 23],
+    ['-', 14, 0, 24], ['+', 3, 12, 25], ['-', 21, 15, 26], ['+', 20, 15, 27], ['+', 3, 26, 28],
+    ['*', 15, 27, 29], ['*', 23, 19, 30], ['+', 16, 28, 31], ['-', 22, 0, 32], ['*', 20, 28, 33],
+    ['*', 31, 17, 34], ['+', 11, 33, 33], ['-', 33, 29, 35], ['+', 19, 35, 36], ['*', 32, 14, 37],
+    ['*', 5, 36, 5], ['+', 2, 11, 38], ['-', 5, 14, 39], ['-', 19, 13, 40], ['*', 11, 39, 41],
+    ['*', 26, 41, 42], ['+', 6, 30, 30], ['-', 29, 30, 29], ['-', 39, 30, 39], ['*', 38, 38, 38],
+    ['*', 9, 38, 9], ['+', 7, 15, 7], ['+', 7, 28, 28], ['-', 35, 37, 35], ['*', 26, 9, 9],
+    ['-', 9, 12, 9], ['-', 30, 2, 12], ['-', 34, 5, 43], ['+', 41, 34, 41], ['+', 18, 38, 38],
+    ['*', 1, 7, 43], ['*', 11, 35, 11], ['*', 13, 24, 13], ['+', 13, 39, 35], ['+', 4, 13, 13],
+    ['*', 37, 35, 44], ['*', 27, 12, 45], ['-', 45, 12, 12], ['*', 27, 38, 46], ['+', 32, 12, 47],
+    ['+', 46, 17, 17], ['-', 16, 4, 46], ['*', 23, 45, 45], ['-', 42, 45, 42], ['*', 7, 39, 42],
+    ['+', 39, 17, 39], ['+', 16, 44, 16], ['+', 43, 16, 44], ['+', 44, 34, 34], ['+', 26, 43, 44],
+    ['*', 7, 45, 45], ['-', 45, 37, 45], ['*', 0, 45, 45], ['-', 45, 40, 45], ['*', 44, 35, 44],
+    ['*', 25, 14, 45], ['+', 12, 34, 12], ['-', 12, 45, 12], ['-', 12, 44, 12], ['-', 27, 1, 12],
+    ['*', 15, 28, 28], ['*', 20, 38, 34], ['*', 33, 34, 44], ['*', 22, 12, 12], ['*', 12, 39, 45],
+    ['*', 2, 29, 45], ['-', 24, 4, 4], ['-', 44, 23, 44], ['-', 42, 37, 42], ['+', 2, 19, 2],
+    ['+', 2, 29, 29], ['*', 29, 36, 36], ['+', 1, 12, 12], ['*', 23, 36, 36], ['-', 4, 27, 27],
+    ['+', 32, 43, 43], ['*', 0, 43, 44], ['+', 4, 44, 4], ['*', 29, 4, 4], ['*', 20, 47, 29],
+    ['+', 43, 29, 43], ['*', 31, 42, 42], ['+', 34, 43, 34], ['+', 40, 2, 43], ['+', 1, 43, 43],
+    ['-', 31, 8, 31], ['+', 43, 34, 34], ['*', 12, 34, 12], ['+', 32, 12, 12], ['*', 0, 1, 12],
+    ['+', 45, 39, 34], ['*', 20, 7, 39], ['-', 39, 19, 39], ['+', 39, 4, 4], ['-', 37, 40, 39],
+    ['-', 13, 37, 37], ['*', 40, 19, 40], ['+', 22, 47, 47], ['-', 37, 43, 43], ['-', 40, 0, 0],
+    ['-', 37, 31, 31], ['*', 15, 15, 37], ['*', 8, 37, 40], ['*', 3, 40, 3], ['+', 31, 3, 3],
+    ['+', 44, 35, 31], ['*', 44, 35, 35], ['*', 19, 3, 3], ['+', 26, 13, 13], ['-', 40, 2, 19],
+    ['+', 37, 38, 37], ['*', 23, 37, 44], ['-', 44, 19, 19], ['+', 40, 33, 40], ['+', 6, 32, 44],
+    ['+', 22, 18, 22], ['*', 6, 10, 6], ['*', 44, 37, 37], ['-', 35, 37, 35], ['*', 14, 31, 14],
+    ['-', 38, 12, 44], ['-', 9, 35, 9], ['+', 40, 5, 5], ['+', 40, 10, 35], ['*', 25, 13, 40],
+    ['*', 23, 15, 23], ['-', 23, 25, 25], ['*', 35, 47, 35], ['+', 44, 13, 47], ['-', 31, 26, 26],
+    ['+', 7, 47, 7], ['-', 15, 1, 1], ['*', 13, 5, 5], ['-', 44, 21, 15], ['+', 43, 40, 21],
+    ['*', 8, 15, 8], ['*', 1, 27, 15], ['*', 24, 25, 24], ['-', 21, 25, 25], ['+', 25, 36, 36],
+    ['-', 15, 43, 15], ['+', 40, 25, 25], ['*', 46, 25, 25], ['+', 23, 15, 23], ['+', 38, 31, 43],
+    ['+', 23, 31, 31], ['+', 32, 31, 31], ['+', 18, 42, 32], ['-', 9, 3, 3], ['-', 0, 22, 3],
+    ['+', 19, 17, 42], ['+', 40, 32, 40], ['-', 24, 2, 46], ['+', 14, 36, 14], ['-', 14, 41, 36],
+    ['*', 0, 42, 0], ['*', 1, 23, 1], ['+', 33, 36, 23], ['*', 13, 46, 13], ['+', 26, 21, 33],
+    ['+', 6, 23, 6], ['-', 40, 6, 36], ['-', 13, 17, 17], ['-', 34, 46, 40], ['-', 33, 20, 20],
+    ['*', 44, 10, 10], ['-', 40, 38, 33], ['-', 43, 2, 2], ['*', 30, 33, 30], ['-', 8, 38, 33],
+    ['-', 34, 7, 7], ['+', 31, 5, 5], ['-', 25, 27, 25], ['+', 11, 10, 10], ['+', 8, 25, 8],
+    ['*', 33, 37, 11], ['*', 3, 21, 3], ['*', 28, 26, 21], ['-', 13, 12, 12], ['-', 10, 29, 12],
+    ['*', 47, 2, 2], ['+', 25, 9, 9], ['-', 9, 18, 9], ['+', 23, 32, 13], ['+', 4, 36, 4],
+    ['+', 10, 13, 4], ['-', 9, 2, 2], ['-', 24, 45, 2], ['*', 39, 2, 2], ['-', 13, 12, 9],
+    ['+', 19, 2, 2], ['-', 11, 3, 2], ['-', 0, 29, 0], ['+', 22, 30, 0], ['+', 2, 4, 0],
+    ['-', 14, 8, 0], ['+', 5, 17, 0], ['*', 47, 20, 0], ['+', 7, 0, 0], ['-', 35, 15, 0],
+    ['+', 16, 6, 0], ['+', 1, 21, 0],
+]
+replay(puzzles[key], plan)
+if len(plan) < len(result[key]):
+    result[key] = plan
+print(key, len(original[key]), len(result[key]))
+trace_781 = replay(puzzles[key], plan)
+w = 1_335_260_320_942_890
+uses = {v for v,x,y in trace_781 if w in (x,y)}
+assert {1_334_416_342_766_556, 529_072_215_031_547_414} <= uses
+assert 1_334_239_705_423_666 not in {v for v,_,_ in trace_781}
+assert max(live_profile(puzzles[key], plan)) == 48
+print('0781 | 227 instructions | shared sum verified in both branches')
+
+# The register order matters on scored_0788.
+key = 'scored_0788'
+plan = [
+    ['+', 2, 2, 3], ['/', 3, 2, 4], ['-', 2, 1, 2], ['-', 3, 4, 5], ['*', 2, 5, 6],
+    ['+', 6, 6, 7], ['/', 5, 4, 8], ['*', 8, 6, 6], ['+', 2, 7, 9], ['+', 9, 9, 10],
+    ['-', 8, 1, 11], ['*', 11, 11, 12], ['-', 9, 11, 13], ['-', 10, 13, 14], ['*', 11, 14, 15],
+    ['*', 12, 8, 16], ['*', 16, 14, 17], ['+', 4, 16, 18], ['+', 18, 14, 14], ['+', 0, 18, 19],
+    ['-', 7, 19, 20], ['/', 14, 11, 21], ['*', 21, 13, 22], ['+', 20, 21, 21], ['+', 18, 21, 18],
+    ['*', 4, 13, 23], ['+', 8, 23, 24], ['*', 2, 24, 25], ['-', 25, 2, 26], ['*', 5, 21, 27],
+    ['+', 25, 27, 25], ['*', 19, 18, 28], ['+', 21, 28, 21], ['+', 2, 17, 28], ['-', 25, 6, 29],
+    ['*', 17, 28, 30], ['+', 29, 17, 17], ['*', 19, 17, 31], ['+', 0, 1, 32], ['+', 28, 21, 33],
+    ['-', 33, 32, 34], ['+', 17, 34, 17], ['*', 33, 17, 35], ['+', 10, 35, 35], ['+', 11, 3, 35],
+    ['*', 32, 35, 36], ['*', 36, 34, 34], ['+', 20, 34, 34], ['*', 36, 36, 37], ['+', 3, 37, 38],
+    ['*', 1, 13, 39], ['*', 1, 26, 1], ['*', 3, 6, 3], ['+', 1, 3, 3], ['-', 22, 25, 40],
+    ['*', 40, 33, 33], ['-', 33, 27, 41], ['*', 7, 33, 41], ['-', 41, 24, 24], ['*', 13, 41, 41],
+    ['/', 41, 8, 41], ['-', 41, 7, 41], ['*', 19, 21, 41], ['+', 7, 38, 42], ['*', 42, 41, 43],
+    ['+', 14, 43, 43], ['*', 9, 43, 9], ['-', 9, 7, 7], ['-', 42, 39, 7], ['+', 7, 41, 9],
+    ['-', 7, 10, 7], ['+', 13, 42, 10], ['*', 2, 10, 10], ['*', 16, 29, 41], ['+', 19, 41, 41],
+    ['-', 9, 32, 42], ['+', 37, 42, 42], ['*', 40, 40, 43], ['-', 43, 35, 43], ['-', 1, 13, 13],
+    ['+', 35, 6, 43], ['+', 43, 21, 44], ['*', 39, 44, 45], ['+', 41, 9, 46], ['*', 46, 45, 45],
+    ['+', 3, 45, 3], ['*', 28, 28, 3], ['+', 8, 3, 45], ['*', 8, 3, 8], ['+', 29, 8, 8],
+    ['/', 3, 2, 8], ['+', 8, 3, 3], ['*', 25, 3, 3], ['-', 3, 12, 3], ['*', 2, 39, 3],
+    ['+', 36, 3, 12], ['+', 37, 38, 36], ['+', 21, 36, 47], ['+', 47, 30, 30], ['*', 10, 30, 10],
+    ['+', 44, 10, 10], ['+', 17, 47, 10], ['-', 28, 27, 30], ['*', 12, 30, 12], ['+', 10, 12, 12],
+    ['+', 29, 22, 29], ['*', 46, 12, 12], ['*', 40, 28, 47], ['*', 30, 34, 30], ['*', 43, 30, 30],
+    ['+', 25, 47, 43], ['*', 41, 43, 41], ['/', 43, 4, 43], ['+', 0, 43, 0], ['-', 43, 1, 0],
+    ['+', 18, 27, 1], ['*', 1, 0, 1], ['+', 31, 1, 1], ['*', 26, 1, 1], ['-', 25, 39, 27],
+    ['+', 26, 25, 25], ['+', 38, 8, 8], ['-', 24, 8, 24], ['*', 25, 24, 24], ['+', 25, 40, 25],
+    ['-', 6, 2, 26], ['*', 26, 8, 8], ['*', 26, 25, 8], ['*', 34, 8, 8], ['-', 8, 42, 8],
+    ['-', 8, 46, 8], ['-', 8, 22, 22], ['+', 0, 8, 8], ['+', 0, 47, 0], ['+', 37, 42, 0],
+    ['*', 13, 21, 8], ['+', 11, 44, 21], ['*', 20, 21, 20], ['-', 20, 17, 20], ['*', 40, 17, 17],
+    ['+', 18, 17, 18], ['+', 27, 18, 18], ['+', 23, 17, 23], ['*', 3, 23, 23], ['-', 1, 13, 1],
+    ['+', 33, 1, 1], ['*', 4, 17, 17], ['-', 17, 4, 17], ['*', 3, 17, 3], ['*', 19, 15, 3],
+    ['-', 3, 35, 23], ['*', 23, 17, 17], ['*', 11, 33, 23], ['-', 23, 15, 25], ['-', 9, 10, 9],
+    ['-', 15, 19, 15], ['-', 36, 15, 15], ['+', 15, 10, 10], ['-', 3, 13, 13], ['-', 36, 3, 3],
+    ['*', 14, 15, 15], ['-', 24, 15, 24], ['+', 14, 21, 14], ['*', 16, 15, 15], ['+', 4, 30, 4],
+    ['*', 7, 34, 4], ['*', 5, 4, 4], ['+', 15, 4, 4], ['+', 38, 10, 15], ['+', 15, 12, 12],
+    ['*', 9, 45, 9], ['-', 9, 3, 3], ['+', 10, 41, 3], ['*', 5, 47, 5], ['+', 6, 5, 5],
+    ['-', 23, 7, 9], ['-', 5, 9, 5], ['*', 2, 5, 2], ['+', 2, 17, 2], ['+', 2, 22, 2],
+    ['-', 13, 28, 2], ['*', 2, 18, 5], ['+', 5, 30, 5], ['-', 5, 29, 5], ['+', 13, 38, 5],
+    ['*', 5, 8, 5], ['-', 5, 7, 5], ['*', 20, 0, 5], ['-', 5, 2, 2], ['*', 19, 2, 2],
+    ['-', 2, 45, 2], ['-', 13, 6, 2], ['-', 2, 32, 5], ['*', 14, 5, 5], ['-', 3, 5, 3],
+    ['*', 7, 23, 5], ['+', 3, 5, 3], ['*', 14, 9, 3], ['+', 2, 1, 1], ['-', 1, 3, 1],
+    ['*', 11, 0, 0], ['-', 4, 0, 0],
+]
+replay(puzzles[key], plan)
+if len(plan) < len(result[key]):
+    result[key] = plan
+print(key, len(original[key]), len(result[key]))
+# The register order matters on scored_0848.
+key = 'scored_0848'
+plan = [
+    ['/', 0, 0, 1], ['+', 1, 1, 2], ['+', 2, 2, 3], ['-', 0, 3, 4], ['*', 3, 3, 5],
+    ['*', 5, 5, 6], ['*', 6, 6, 7], ['-', 6, 5, 8], ['/', 0, 5, 9], ['-', 4, 9, 10],
+    ['-', 10, 9, 11], ['+', 4, 6, 12], ['+', 0, 7, 13], ['+', 1, 4, 14], ['-', 7, 14, 15],
+    ['+', 12, 10, 16], ['*', 11, 16, 17], ['+', 10, 16, 18], ['+', 4, 13, 19], ['-', 19, 18, 20],
+    ['+', 1, 11, 21], ['*', 4, 20, 22], ['-', 22, 8, 23], ['-', 10, 3, 24], ['-', 7, 24, 25],
+    ['*', 23, 16, 23], ['+', 4, 17, 26], ['*', 23, 10, 23], ['-', 11, 3, 27], ['+', 27, 17, 28],
+    ['-', 14, 11, 29], ['*', 0, 28, 30], ['+', 26, 30, 31], ['*', 12, 31, 31], ['+', 23, 31, 31],
+    ['+', 10, 31, 32], ['+', 2, 8, 33], ['*', 2, 33, 34], ['*', 17, 33, 35], ['+', 12, 29, 36],
+    ['*', 3, 24, 37], ['*', 10, 24, 24], ['*', 14, 27, 38], ['-', 38, 16, 38], ['+', 15, 35, 15],
+    ['*', 26, 15, 39], ['-', 22, 12, 22], ['/', 22, 2, 2], ['-', 39, 31, 22], ['+', 0, 17, 31],
+    ['*', 37, 13, 40], ['-', 36, 8, 41], ['+', 10, 41, 42], ['*', 4, 41, 43], ['+', 27, 42, 44],
+    ['*', 18, 44, 18], ['*', 22, 21, 22], ['+', 1, 25, 1], ['+', 31, 23, 23], ['-', 27, 33, 27],
+    ['*', 10, 19, 10], ['-', 39, 1, 19], ['*', 14, 23, 23], ['-', 22, 44, 39], ['*', 29, 1, 44],
+    ['-', 44, 17, 17], ['*', 8, 19, 19], ['*', 11, 31, 19], ['-', 19, 20, 45], ['+', 28, 45, 46],
+    ['+', 19, 44, 19], ['*', 8, 19, 47], ['+', 47, 22, 22], ['+', 46, 15, 22], ['*', 40, 31, 31],
+    ['+', 25, 31, 31], ['*', 12, 31, 12], ['+', 44, 12, 12], ['+', 22, 18, 22], ['*', 25, 22, 22],
+    ['-', 22, 33, 22], ['*', 42, 22, 22], ['+', 6, 33, 25], ['+', 29, 25, 40], ['+', 40, 1, 44],
+    ['+', 44, 43, 44], ['+', 32, 44, 44], ['*', 38, 40, 40], ['-', 40, 9, 40], ['*', 43, 34, 43],
+    ['-', 8, 9, 8], ['*', 8, 21, 9], ['+', 26, 9, 47], ['*', 36, 47, 36], ['-', 23, 8, 23],
+    ['-', 47, 21, 23], ['-', 36, 6, 36], ['-', 28, 9, 28], ['*', 33, 9, 9], ['*', 14, 31, 47],
+    ['-', 47, 32, 32], ['-', 22, 17, 22], ['-', 15, 33, 22], ['-', 33, 5, 32], ['*', 29, 32, 33],
+    ['*', 43, 22, 22], ['*', 29, 34, 29], ['-', 22, 29, 22], ['*', 26, 32, 29], ['+', 22, 29, 22],
+    ['+', 17, 26, 22], ['+', 22, 21, 21], ['*', 21, 25, 21], ['*', 21, 3, 21], ['+', 29, 15, 22],
+    ['-', 22, 33, 22], ['*', 40, 22, 40], ['-', 29, 6, 29], ['+', 40, 9, 9], ['+', 5, 1, 1],
+    ['*', 1, 29, 40], ['+', 10, 40, 10], ['*', 14, 10, 14], ['-', 10, 3, 3], ['-', 29, 17, 10],
+    ['-', 10, 33, 29], ['*', 27, 29, 27], ['+', 4, 33, 29], ['+', 35, 24, 40], ['*', 45, 40, 45],
+    ['-', 40, 34, 40], ['*', 19, 40, 40], ['-', 40, 36, 40], ['-', 45, 26, 40], ['+', 33, 40, 33],
+    ['*', 25, 29, 25], ['-', 35, 10, 45], ['+', 14, 33, 14], ['*', 6, 42, 14], ['-', 10, 14, 14],
+    ['-', 9, 14, 9], ['+', 29, 27, 9], ['*', 3, 41, 3], ['*', 17, 14, 17], ['*', 11, 29, 27],
+    ['-', 25, 11, 33], ['*', 46, 10, 10], ['-', 39, 29, 29], ['*', 23, 33, 33], ['+', 6, 27, 27],
+    ['*', 46, 27, 39], ['-', 9, 8, 9], ['+', 17, 27, 17], ['-', 37, 4, 4], ['*', 6, 4, 6],
+    ['-', 10, 6, 10], ['-', 26, 34, 10], ['-', 31, 10, 27], ['*', 35, 22, 22], ['-', 29, 39, 29],
+    ['*', 7, 7, 7], ['-', 7, 30, 29], ['-', 29, 19, 19], ['+', 31, 33, 29], ['+', 19, 4, 4],
+    ['*', 4, 18, 4], ['+', 45, 23, 18], ['+', 37, 37, 31], ['+', 11, 6, 6], ['+', 6, 8, 33],
+    ['*', 0, 6, 0], ['*', 5, 0, 5], ['*', 11, 29, 6], ['+', 5, 42, 29], ['+', 29, 1, 29],
+    ['+', 29, 43, 39], ['+', 35, 39, 35], ['*', 34, 35, 35], ['*', 23, 0, 23], ['+', 18, 0, 18],
+    ['-', 35, 19, 19], ['*', 15, 18, 15], ['*', 37, 19, 35], ['-', 15, 35, 35], ['+', 13, 5, 5],
+    ['+', 5, 22, 42], ['-', 23, 44, 23], ['+', 42, 2, 2], ['-', 0, 8, 2], ['+', 29, 25, 29],
+    ['*', 29, 28, 29], ['-', 3, 29, 3], ['*', 11, 31, 11], ['-', 30, 11, 11], ['+', 16, 25, 16],
+    ['*', 34, 0, 0], ['+', 38, 0, 0], ['*', 31, 0, 0], ['*', 45, 2, 2], ['-', 19, 36, 19],
+    ['+', 2, 47, 2], ['-', 2, 26, 2], ['-', 2, 1, 1], ['+', 19, 0, 1], ['+', 13, 14, 2],
+    ['*', 11, 2, 11], ['-', 10, 37, 13], ['*', 16, 39, 14], ['+', 3, 22, 16], ['+', 4, 16, 4],
+    ['-', 40, 24, 16], ['-', 2, 32, 2], ['+', 1, 44, 1], ['-', 15, 21, 15], ['-', 7, 18, 7],
+    ['+', 7, 32, 7], ['*', 7, 13, 7], ['-', 16, 7, 7], ['+', 12, 3, 3], ['+', 15, 41, 3],
+    ['*', 10, 9, 3], ['+', 1, 3, 1], ['*', 2, 37, 1], ['-', 15, 1, 1], ['-', 11, 8, 2],
+    ['-', 1, 23, 1], ['+', 40, 0, 0], ['+', 27, 20, 0], ['+', 33, 14, 3], ['+', 1, 6, 1],
+    ['+', 4, 0, 0], ['+', 2, 28, 0], ['+', 17, 35, 0], ['-', 0, 5, 0],
+]
+replay(puzzles[key], plan)
+if len(plan) < len(result[key]):
+    result[key] = plan
+print(key, len(original[key]), len(result[key]))
+pressure_848 = live_profile(puzzles[key], plan)
+assert (len(plan), max(pressure_848), pressure_848.count(48)) == (234, 48, 21)
+print('0848 | 234 instructions | peak 48 | 21 steps at the limit')
+
+# The register order matters on scored_0899.
+key = 'scored_0899'
+plan = [
+    ['*', 1, 3, 5], ['-', 3, 1, 6], ['+', 4, 6, 7], ['+', 1, 2, 8], ['/', 7, 1, 1],
+    ['-', 8, 6, 9], ['*', 0, 9, 10], ['*', 1, 10, 11], ['*', 7, 7, 12], ['+', 4, 5, 13],
+    ['+', 4, 13, 14], ['*', 1, 13, 15], ['+', 3, 11, 16], ['-', 5, 9, 17], ['-', 16, 17, 18],
+    ['+', 18, 13, 19], ['*', 14, 19, 20], ['*', 4, 17, 21], ['*', 13, 21, 13], ['+', 1, 20, 22],
+    ['*', 15, 22, 23], ['*', 4, 22, 22], ['*', 22, 22, 24], ['+', 21, 24, 24], ['*', 3, 24, 25],
+    ['+', 15, 12, 25], ['-', 23, 25, 23], ['+', 2, 21, 26], ['-', 12, 8, 27], ['-', 27, 3, 28],
+    ['+', 7, 25, 25], ['-', 25, 28, 29], ['-', 29, 0, 30], ['-', 30, 17, 17], ['*', 8, 17, 31],
+    ['+', 3, 31, 3], ['+', 29, 3, 29], ['-', 5, 18, 32], ['*', 4, 14, 33], ['+', 33, 29, 34],
+    ['*', 32, 34, 35], ['*', 22, 35, 36], ['-', 36, 27, 37], ['+', 29, 13, 37], ['*', 37, 35, 38],
+    ['-', 38, 7, 7], ['+', 8, 7, 7], ['+', 6, 38, 39], ['+', 14, 36, 39], ['*', 25, 39, 40],
+    ['-', 39, 17, 17], ['*', 1, 37, 17], ['*', 21, 17, 21], ['*', 18, 38, 39], ['*', 3, 39, 40],
+    ['-', 40, 30, 30], ['+', 16, 12, 30], ['-', 39, 30, 39], ['*', 6, 39, 40], ['*', 37, 17, 40],
+    ['-', 40, 31, 31], ['+', 6, 13, 40], ['*', 6, 13, 6], ['-', 31, 10, 13], ['*', 11, 13, 13],
+    ['+', 14, 35, 13], ['*', 1, 13, 1], ['*', 28, 1, 41], ['-', 1, 25, 1], ['-', 1, 6, 6],
+    ['*', 37, 22, 42], ['*', 37, 6, 37], ['/', 37, 17, 17], ['+', 14, 12, 14], ['+', 14, 37, 37],
+    ['*', 9, 37, 37], ['*', 3, 37, 43], ['+', 10, 43, 43], ['+', 9, 3, 9], ['+', 9, 36, 36],
+    ['+', 25, 17, 36], ['-', 31, 28, 31], ['*', 36, 38, 36], ['+', 20, 17, 20], ['+', 15, 20, 15],
+    ['*', 9, 15, 9], ['-', 20, 33, 20], ['*', 20, 39, 38], ['+', 3, 42, 39], ['*', 4, 39, 39],
+    ['-', 39, 34, 39], ['*', 15, 39, 39], ['-', 39, 7, 7], ['*', 2, 35, 7], ['+', 11, 7, 39],
+    ['*', 32, 7, 7], ['+', 3, 34, 34], ['+', 34, 9, 9], ['-', 41, 23, 43], ['*', 9, 43, 9],
+    ['*', 33, 29, 43], ['+', 43, 31, 31], ['+', 40, 41, 41], ['*', 25, 34, 34], ['*', 16, 26, 43],
+    ['-', 34, 43, 34], ['*', 26, 34, 34], ['+', 32, 34, 32], ['-', 9, 32, 9], ['+', 19, 9, 9],
+    ['-', 7, 19, 7], ['+', 20, 7, 9], ['*', 27, 9, 27], ['+', 9, 37, 9], ['-', 42, 19, 19],
+    ['*', 20, 23, 37], ['+', 2, 37, 37], ['-', 28, 2, 42], ['+', 42, 20, 20], ['*', 20, 24, 20],
+    ['*', 0, 35, 24], ['+', 1, 24, 44], ['*', 30, 44, 30], ['*', 24, 24, 44], ['-', 44, 2, 2],
+    ['+', 35, 34, 44], ['-', 38, 9, 9], ['-', 2, 23, 2], ['*', 4, 6, 9], ['+', 24, 23, 23],
+    ['-', 1, 29, 1], ['*', 28, 30, 24], ['*', 22, 37, 37], ['+', 28, 37, 28], ['*', 11, 22, 22],
+    ['*', 17, 22, 22], ['+', 10, 22, 22], ['*', 39, 31, 22], ['*', 6, 9, 6], ['+', 33, 9, 9],
+    ['-', 9, 43, 31], ['*', 39, 31, 31], ['*', 29, 23, 29], ['*', 23, 32, 32], ['-', 32, 10, 10],
+    ['*', 11, 9, 9], ['*', 23, 41, 11], ['-', 10, 18, 10], ['*', 15, 9, 15], ['/', 9, 25, 18],
+    ['+', 34, 27, 23], ['*', 18, 23, 18], ['+', 8, 15, 8], ['+', 3, 8, 15], ['+', 19, 15, 15],
+    ['-', 15, 35, 15], ['+', 9, 2, 2], ['*', 13, 7, 7], ['-', 7, 21, 9], ['+', 40, 9, 19],
+    ['+', 0, 19, 19], ['-', 20, 19, 19], ['-', 36, 9, 9], ['-', 7, 8, 7], ['-', 15, 24, 8],
+    ['+', 3, 8, 3], ['*', 14, 3, 3], ['-', 8, 33, 14], ['+', 13, 18, 13], ['*', 16, 2, 15],
+    ['-', 2, 6, 2], ['*', 17, 2, 2], ['*', 4, 1, 1], ['-', 10, 1, 4], ['-', 4, 3, 3],
+    ['+', 44, 3, 4], ['-', 13, 7, 6], ['-', 28, 6, 6], ['+', 0, 1, 0], ['*', 26, 14, 1],
+    ['*', 0, 44, 0], ['-', 2, 5, 1], ['-', 22, 1, 2], ['+', 8, 15, 5], ['*', 12, 5, 5],
+    ['-', 22, 42, 6], ['+', 11, 1, 1], ['-', 5, 30, 1], ['+', 16, 0, 0], ['+', 19, 2, 0],
+    ['-', 13, 29, 0], ['+', 31, 3, 0], ['+', 9, 4, 0],
+]
+replay(puzzles[key], plan)
+if len(plan) < len(result[key]):
+    result[key] = plan
+print(key, len(original[key]), len(result[key]))
+trace_899 = replay(puzzles[key], plan)
+last_seven = {536 + 146875, A, 236346 + 214607312825406, B, C, A - B, answer}
+assert len(last_seven) == 7 and last_seven <= {v for v,_,_ in trace_899}
+print('All seven values are in the legal 193-step schedule.')
+# The register order matters on scored_0932.
+key = 'scored_0932'
+plan = [
+    ['+', 1, 1, 3], ['-', 3, 0, 4], ['+', 4, 4, 5], ['*', 0, 5, 6], ['-', 2, 4, 7],
+    ['-', 6, 7, 8], ['+', 0, 8, 9], ['+', 9, 6, 10], ['+', 5, 5, 11], ['-', 1, 7, 12],
+    ['*', 12, 11, 13], ['-', 10, 13, 14], ['*', 0, 6, 15], ['+', 12, 15, 16], ['+', 12, 16, 17],
+    ['-', 17, 2, 18], ['*', 14, 18, 19], ['+', 15, 19, 20], ['*', 12, 6, 21], ['/', 3, 1, 22],
+    ['-', 21, 22, 23], ['*', 8, 23, 24], ['*', 5, 23, 25], ['-', 24, 25, 26], ['*', 20, 26, 27],
+    ['+', 3, 27, 27], ['-', 27, 5, 28], ['*', 16, 27, 28], ['-', 28, 16, 28], ['*', 26, 26, 28],
+    ['+', 22, 28, 29], ['+', 8, 28, 28], ['*', 7, 28, 28], ['-', 19, 25, 29], ['*', 29, 26, 30],
+    ['*', 22, 29, 29], ['-', 30, 2, 31], ['*', 7, 31, 31], ['*', 3, 31, 32], ['*', 20, 29, 32],
+    ['-', 32, 9, 9], ['/', 3, 12, 3], ['+', 3, 19, 19], ['*', 16, 9, 32], ['+', 9, 32, 9],
+    ['*', 29, 29, 9], ['+', 3, 9, 33], ['*', 2, 33, 33], ['-', 33, 17, 34], ['*', 7, 16, 7],
+    ['*', 11, 15, 34], ['+', 11, 17, 11], ['-', 11, 0, 35], ['-', 9, 35, 9], ['*', 2, 11, 36],
+    ['-', 36, 0, 0], ['-', 36, 5, 37], ['*', 37, 26, 26], ['*', 13, 26, 38], ['*', 37, 20, 38],
+    ['*', 7, 38, 7], ['-', 16, 4, 39], ['-', 7, 39, 7], ['*', 39, 24, 39], ['*', 1, 7, 7],
+    ['+', 10, 26, 40], ['*', 16, 40, 40], ['-', 40, 3, 40], ['+', 16, 26, 26], ['*', 37, 37, 40],
+    ['*', 34, 40, 41], ['+', 17, 41, 41], ['-', 26, 18, 41], ['*', 6, 41, 42], ['*', 8, 6, 6],
+    ['+', 3, 30, 42], ['*', 4, 8, 43], ['*', 43, 20, 20], ['*', 36, 20, 20], ['*', 43, 43, 44],
+    ['*', 43, 26, 26], ['+', 24, 26, 24], ['-', 19, 43, 45], ['*', 8, 19, 19], ['+', 10, 19, 10],
+    ['-', 45, 37, 19], ['*', 19, 9, 9], ['*', 14, 19, 46], ['+', 0, 19, 47], ['*', 23, 45, 45],
+    ['+', 45, 41, 41], ['*', 4, 42, 45], ['-', 45, 41, 41], ['*', 25, 41, 41], ['-', 41, 33, 33],
+    ['+', 21, 40, 41], ['-', 33, 41, 33], ['*', 1, 25, 33], ['-', 33, 8, 33], ['-', 33, 5, 5],
+    ['*', 25, 5, 25], ['-', 31, 25, 31], ['-', 31, 12, 31], ['*', 6, 31, 6], ['+', 12, 6, 6],
+    ['*', 8, 0, 6], ['+', 3, 23, 8], ['-', 6, 8, 6], ['*', 3, 23, 3], ['+', 16, 3, 12],
+    ['-', 33, 3, 23], ['-', 44, 23, 31], ['-', 7, 31, 7], ['-', 40, 1, 33], ['*', 31, 33, 31],
+    ['+', 23, 46, 33], ['+', 13, 13, 13], ['*', 13, 6, 6], ['*', 3, 6, 40], ['-', 6, 3, 3],
+    ['*', 11, 6, 6], ['*', 18, 6, 41], ['+', 25, 6, 6], ['*', 11, 6, 11], ['+', 23, 11, 11],
+    ['-', 31, 10, 10], ['+', 14, 29, 10], ['*', 21, 10, 11], ['+', 11, 45, 11], ['+', 17, 10, 14],
+    ['*', 12, 14, 12], ['+', 34, 12, 12], ['+', 39, 12, 17], ['-', 26, 17, 17], ['-', 17, 19, 19],
+    ['-', 17, 6, 17], ['*', 1, 17, 17], ['+', 40, 17, 17], ['-', 19, 27, 21], ['+', 11, 24, 11],
+    ['+', 13, 11, 25], ['-', 17, 25, 17], ['-', 25, 44, 25], ['+', 3, 25, 25], ['+', 20, 25, 20],
+    ['-', 5, 16, 25], ['*', 25, 12, 12], ['-', 12, 8, 12], ['*', 4, 12, 12], ['-', 8, 4, 4],
+    ['*', 4, 11, 4], ['*', 2, 14, 2], ['-', 2, 22, 4], ['-', 38, 4, 8], ['*', 47, 8, 8],
+    ['+', 16, 14, 11], ['*', 0, 11, 0], ['-', 42, 33, 11], ['-', 33, 15, 12], ['*', 36, 12, 14],
+    ['-', 29, 47, 15], ['-', 0, 15, 0], ['+', 10, 2, 2], ['-', 2, 23, 2], ['*', 18, 2, 16],
+    ['*', 2, 3, 2], ['-', 2, 14, 2], ['+', 10, 5, 3], ['*', 3, 11, 5], ['-', 16, 22, 11],
+    ['*', 3, 11, 3], ['+', 28, 3, 3], ['+', 20, 9, 9], ['-', 12, 29, 9], ['*', 15, 9, 9],
+    ['+', 4, 9, 4], ['+', 4, 19, 9], ['+', 37, 9, 9], ['+', 35, 4, 4], ['*', 43, 4, 4],
+    ['-', 4, 23, 4], ['-', 10, 13, 4], ['-', 4, 18, 10], ['*', 10, 30, 10], ['+', 9, 10, 9],
+    ['*', 1, 4, 1], ['-', 2, 1, 2], ['-', 2, 7, 2], ['-', 2, 32, 4], ['-', 4, 17, 7],
+    ['+', 17, 2, 2], ['*', 1, 0, 0], ['+', 24, 0, 0], ['+', 6, 0, 0], ['-', 41, 21, 0],
+    ['+', 9, 7, 0], ['-', 4, 8, 0], ['-', 5, 13, 0], ['+', 28, 3, 0],
+]
+replay(puzzles[key], plan)
+if len(plan) < len(result[key]):
+    result[key] = plan
+print(key, len(original[key]), len(result[key]))
+trace932 = replay(puzzles[key], plan)
+v932 = {v for v, _, _ in trace932}
+discarded = {22_527_922_626_662_888, 24_687_369, 310_581_860_602, 777_249_378_802_367_572}
+added = {430125746019746, 4927760373654232, 21514736906761, 451640482926507,
+         451640483016859, 789592, 197582018481998800, 198033658965015659,
+         770783926663753594, 765856166290099362, 963889825255115021}
+partial = (v932 - added) | discarded
+s932 = set(json.loads(puzzles[key]['starting_values']))
+g932 = set(json.loads(puzzles[key]['targets']))
+def closure932(pool):
+    seen = s932.copy()
+    recipes = rules_for(seen, pool)
+    while True:
+        more = {v for v in pool - seen if any(a in seen and b in seen for a,b in recipes[v])}
+        if not more:
+            return seen
+        seen.update(more)
+assert g932 - closure932(partial) == {963889825255115021}
+assert not discarded & v932 and added <= v932
+assert (len(partial), len(partial | added), len(v932)) == (192, 203, 199)
+pressure932 = live_profile(puzzles[key], plan)
+assert (max(pressure932), pressure932.count(48)) == (48, 6)
+print('0932 | 192 + 11 − 4 = 199 verified | 6 steps at the register limit')
+
+#### [markdown]
+## Verify the submission
+
+Replay every saved instruction and check the targets, bounds, exact division and register addresses. Keep the input when no verified improvement is available.
+
+#### [code]
+output = Path('submission.csv')
+assert output.resolve() != source.resolve()
+with output.open('w', encoding='utf-8', newline='') as stream:
+    writer = csv.writer(stream)
+    writer.writerow(['id', 'program'])
+    for key, program in result.items():
+        writer.writerow([key, json.dumps(program, separators=(',', ':'))])
+
+saved = read_csv(output)
+assert saved.keys() == puzzles.keys()
+after = 0
+for key, row in saved.items():
+    program = json.loads(row['program'])
+    assert program == result[key]
+    replay(puzzles[key], program)
+    after += len(program)
+changed = [k for k in result if result[k] != original[k]]
+assert after <= before and set(changed) <= {'scored_0781', 'scored_0129', 'scored_0788', 'scored_0848', 'scored_0223', 'scored_0747', 'scored_0899', 'scored_0403', 'scored_0932'}
+print(f'{len(saved):,} valid programs   |   {before:,} → {after:,}   |   {before-after} saved')
+print('Changed rows', changed)
+
+#### [markdown]
+## Sources and scope
+
+The starting programs and attribution files are from [Ishan Karnick’s frontier collection](https://www.kaggle.com/datasets/ishankarnick/santa-2026-frontier-programs). The worked example uses the [v1556 snapshot](https://www.kaggle.com/datasets/ishankarnick/santa-2026-frontier-programs/versions/1556) and the 209-step public improvement credited to sefacicek46 in v1576. Credit to liuyfu for the earlier row and to the other contributors listed in the dataset's sources.csv and CREDITS.md.
+
+The worked examples, pair ranking, local bound and verification run on CPU. The offline GPU candidate search is described in Section 4. See [the deletion test](https://www.kaggle.com/competitions/santa-2026/discussion/767475) for the underlying argument and [Georgy Mamarin’s recombination experiments](https://www.kaggle.com/competitions/santa-2026/discussion/761295) for context.

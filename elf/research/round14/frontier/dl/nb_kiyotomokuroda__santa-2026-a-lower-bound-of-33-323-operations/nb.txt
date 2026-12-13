@@ -1,0 +1,250 @@
+#### [markdown]
+# How many intermediate values must an Elf program build?
+
+A puzzle with 30 missing targets costs at least 30 instructions. Can we prove it needs *more* without running a solver? Take the operation that first creates each target and work backwards. Two unknown operands usually explain only one target, and the exceptions can be enumerated exactly.
+
+**Result on the 1,000 scored cases.** Counting missing targets gives 26,898 instructions. The two proofs together raise the floor to 33,323. The last-operation argument beats the growth argument in 988 cases.
+
+This notebook builds two independent lower bounds from the [official puzzle file](https://www.kaggle.com/competitions/santa-2026/data), tests their algebra on small integers, then exports one row per puzzle in `bounds.csv`. Use the table to check a solver or to measure how much room remains between a known program and a provable floor.
+
+**Conventions.** Registers hold positive integers at most the puzzle limit. Division is exact. A target counts as soon as it is present, including at initialization. All arithmetic in the proofs and the code uses integers.
+
+#### [code]
+from pathlib import Path
+import csv, json
+import pandas as pd
+import matplotlib.pyplot as plt
+from IPython.display import display
+
+def locate(filename):
+    for base in [Path('/kaggle/input/competitions/santa-2026'),
+                 Path('/kaggle/input/santa-2026'), Path('.'), Path('../official')]:
+        if (base / filename).is_file():
+            return base / filename
+    hits = list(Path('/kaggle/input').rglob(filename))
+    if len(hits) != 1:
+        raise FileNotFoundError(f'Add Santa 2026 competition data. Found {hits} for {filename}.')
+    return hits[0]
+
+def records(filename):
+    with locate(filename).open(encoding='utf-8-sig', newline='') as stream:
+        for row in csv.DictReader(stream):
+            yield (row['id'], tuple(json.loads(row['starting_values'])),
+                   tuple(json.loads(row['targets'])), int(row['value_limit']), int(row['registers']))
+
+puzzles = list(records('puzzles.csv'))
+assert len(puzzles) == len({p[0] for p in puzzles}) == 1000
+assert all(0 < min(s+t) <= max(s+t) <= limit for _,s,t,limit,_ in puzzles)
+plt.rcParams.update({'axes.spines.top': False, 'axes.spines.right': False,
+                     'axes.titlelocation': 'left', 'axes.titleweight': 'bold',
+                     'font.size': 11, 'figure.dpi': 110})
+print(f'{len(puzzles):,} scored puzzles • {sum(len(p[2]) for p in puzzles):,} target entries')
+
+#### [markdown]
+## 1 · How soon can a target appear?
+
+Let $m$ be the number of distinct targets missing at time zero. If every current value is at most $M$, the next result is at most $\max(2M,M^2)$, capped at the limit. The $2M$ matters when the only seed is 1. Write $e(t)$ for the earliest step when this envelope reaches $t$.
+
+Sort missing targets increasingly as $t_1,\ldots,t_m$. At least $m-i+1$ distinct outputs must occur **at or after** step $e(t_i)$. The total length is at least
+
+$$L_{growth}=\max\left(m,\;\max_{1\le i\le m}[e(t_i)+m-i]\right).$$
+
+We need no assumption on the order in which the program actually visits targets. In particular, adding the depth for the largest number to the whole target count would double count work.
+
+#### [code]
+from itertools import combinations, combinations_with_replacement, accumulate
+from collections import Counter
+from math import isqrt, comb
+
+def growth(seeds, missing, limit):
+    bound = len(missing)
+    ceiling, step = max(seeds), 0
+    for i, t in enumerate(sorted(missing), 1):
+        while ceiling < t:
+            ceiling = min(limit, max(2 * ceiling, ceiling * ceiling))
+            step += 1
+        bound = max(bound, step + len(missing) - i)
+    return bound
+
+assert growth({1}, {2, 4, 16}, 16) == 3
+assert growth({1}, {15, 16}, 16) == 4
+
+#### [markdown]
+## 2 · Count the distinct helpers forced by the last operations
+
+Call the starts and all targets **known** values $K$. Every other distinct value ever produced is a *helper*. A program with $h$ helpers costs at least $m+h$ instructions. We let all known values be available for free, even targets a real program has yet to create. This relaxation can only make the lower bound weaker.
+
+For the first production of $t$, its operands cannot be $t$ itself. Remove from consideration every target obtainable from two members of $K\setminus\{t\}$. Call the remaining targets $U$. Each member of $U$ needs one of two explanations.
+
+* **One helper.** Combine it with a known value, or use it twice. For each $t,k$, solve the four operations backwards. For example, $k/h=t$ requires $k$ divisible by $t$. A repeated operand accounts for doubling or squaring. Division of a helper by itself gives 1, already covered by dividing a seed by itself.
+* **Two different helpers.** Each unordered pair is good for one target, plus a bonus if the pair can make multiple members of $U$. We will recover every such bonus pair algebraically.
+
+#### [code]
+def outputs(a, b, limit):
+    a, b = max(a, b), min(a, b)
+    values = {a + b, a * b, a - b}
+    if a % b == 0:
+        values.add(a // b)
+    return {x for x in values if 1 <= x <= limit}
+
+def one_helper(t, known, limit):
+    options = set()
+    for k in known - {t}:
+        options.update([t - k, t + k, k - t, k * t])
+        if t % k == 0:
+            options.add(t // k)
+        if k % t == 0:
+            options.add(k // t)
+    if t % 2 == 0:
+        options.add(t // 2)
+    if isqrt(t)**2 == t:
+        options.add(isqrt(t))
+    return {v for v in options if 1 <= v <= limit and v not in known}
+
+def unexplained(known, missing, limit):
+    direct = set()
+    for a, b in combinations_with_replacement(known, 2):
+        direct.update(outputs(a, b, limit) - {a, b})
+    return missing - direct
+
+#### [markdown]
+### Recover two helpers from two results
+
+Write $a>b>0$, with sum $s$, difference $d$, product $p$ and exact quotient $q$. Any two distinct outputs can be assigned to two different operation types. There are six choices and two assignments for each choice. For instance, $d,p$ imply $a+b=\sqrt{d^2+4p}$ and $s,q$ imply $b=s/(q+1)$. Integer square roots avoid floating-point errors near $10^{18}$. We verify every candidate with forward arithmetic.
+
+#### [code]
+def inverse_pair(x, y, limit):
+    pairs = set()
+    for u, v in ((x, y), (y, x)):
+        # In each line u,v stand for a different pair of observed operations.
+        candidates = [((u+v)//2, (u-v)//2)]          # sum, difference
+        if u*u >= 4*v:
+            root = isqrt(u*u - 4*v)
+            candidates.append(((u+root)//2, (u-root)//2))  # sum, product
+        b = u // (v+1)
+        candidates.append((v*b, b))                    # sum, quotient
+        root = isqrt(u*u + 4*v)
+        candidates.append(((root+u)//2, (root-u)//2))  # difference, product
+        if v > 1:
+            b = u // (v-1)
+            candidates.append((v*b, b))                # difference, quotient
+        b = isqrt(u // v)
+        candidates.append((v*b, b))                    # product, quotient
+        for a, b in candidates:
+            if 1 <= b < a <= limit and {x, y} <= outputs(a, b, limit):
+                pairs.add((a, b))
+    return pairs
+
+# Exhaust all pairs with small limits, including collisions such as 4-2 = 4/2.
+for limit in range(2, 37):
+    domain = set(range(1, limit+1))
+    for b, a in combinations(sorted(domain), 2):
+        for x, y in combinations(outputs(a, b, limit), 2):
+            assert (a, b) in inverse_pair(x, y, limit)
+    for k in domain:
+        for t in domain - {k, 1}:
+            expected = {h for h in domain - {k, t}
+                        if t in outputs(k, h, limit) | outputs(h, h, limit)}
+            assert one_helper(t, {k, t}, limit) == expected
+print('Every two-output witness and every one-helper inverse passed for limits 2 through 36.')
+
+#### [markdown]
+### Turn capacities into a bound
+
+Let $c(v)$ count targets in $U$ explainable by helper $v$ alone with the known values. For pair $a,b$ let $w(a,b)$ be the number of outputs in $U$ beyond the first, floored at zero. Charge half this bonus to each endpoint. Define $D(v)=2c(v)+\sum_b w(v,b)$.
+
+For any actual set $H$ of $h$ helpers,
+
+$$|U|\le {h\choose 2}+\left\lfloor\frac{\sum_{v\in H}D(v)}{2}\right\rfloor
+\le {h\choose 2}+\left\lfloor\frac{\sum_{j=1}^{h}D_{(j)}}{2}\right\rfloor,$$
+
+where the degrees are sorted from largest to smallest and padded by zeros. Counting edges leaving $H$ or explaining a target several times only increases capacity. A second cap uses just the largest $h$ single-helper counts and the largest $\binom h2$ bonuses. Taking the smaller capacity is safe. The first $h$ that satisfies both inequalities is a necessary helper count. It need not be achievable.
+
+#### [code]
+def prefix(values):
+    return [0, *accumulate(sorted(values, reverse=True))]
+
+def at(sums, n):
+    return sums[min(n, len(sums)-1)]
+
+def helper_floor(known, missing, limit):
+    U = unexplained(known, missing, limit)
+    counts = Counter(v for t in U for v in one_helper(t, known, limit))
+    pairs = {pair for x, y in combinations(U, 2)
+             for pair in inverse_pair(x, y, limit) if known.isdisjoint(pair)}
+    degrees = Counter({v: 2*c for v,c in counts.items()})
+    bonuses = []
+    for a,b in pairs:
+        w = len(outputs(a, b, limit) & U) - 1
+        bonuses.append(w)
+        degrees[a] += w
+        degrees[b] += w
+    D, C, W = map(prefix, (degrees.values(), counts.values(), bonuses))
+    h = 0
+    while True:
+        edges = comb(h, 2)
+        capacity = edges + min(at(D, h)//2, at(C, h) + at(W, edges))
+        if capacity >= len(U):
+            return h, len(U), len(pairs)
+        h += 1
+
+def evaluate(row):
+    key, seeds, targets, limit, registers = row
+    S, T = set(seeds), set(targets)
+    missing = T - S
+    g = growth(S, missing, limit)
+    h, u, pairs = helper_floor(S | T, missing, limit)
+    m = len(missing)
+    return dict(id=key, count=m, growth=g, last_op=m+h, bound=max(g, m+h),
+                unresolved=u, bonus_pairs=pairs, target_bits=max(T).bit_length())
+
+table = pd.DataFrame(map(evaluate, puzzles))
+table['extra'] = table.bound - table['count']
+display(table.nlargest(6, 'extra'))
+
+#### [markdown]
+## 3 · Measure the remaining slack
+
+We can bracket the optimum without a seed solution. As a deliberately simple upper bound, make 1 by exact self-division if needed. Rebuild each missing target from its binary digits using repeated doubling and adding 1. Every prefix stays within the limit and only two extra registers are necessary. The difference between this length and our lower bound is an **upper bound on possible savings** from this particular construction. It is not an estimate of actual savings.
+
+#### [code]
+def binary_length(row):
+    key, seeds, targets, limit, registers = row
+    assert len(seeds) + 2 <= registers
+    missing = set(targets) - set(seeds)
+    if not missing:
+        return 0
+    return int(1 not in seeds) + sum(t.bit_length() + t.bit_count() - 2 for t in missing)
+
+table['binary_length'] = list(map(binary_length, puzzles))
+table['slack'] = table.binary_length - table.bound
+assert (table.slack >= 0).all()
+table.to_csv('bounds.csv', index=False)
+display(table[['count', 'growth', 'last_op', 'bound', 'binary_length']].sum().to_frame('Total instructions'))
+print(f"Strict improvement over count alone on {(table.extra > 0).sum():,} puzzles.")
+print(f"Growth wins on {(table.growth > table.last_op).sum()}, last operations on "
+      f"{(table.last_op > table.growth).sum()}, ties on {(table.last_op == table.growth).sum()}.")
+print(f"Matching lower and upper bounds on {(table.slack == 0).sum()} puzzles.")
+
+#### [code]
+fig, (ax, bx) = plt.subplots(1, 2, figsize=(11.5, 4), layout='constrained')
+freq = table.extra.value_counts().sort_index()
+bars = ax.bar(freq.index, freq.values, color='#14766f', width=.74)
+ax.bar_label(bars, fontsize=9, padding=3)
+ax.set(xticks=freq.index, xlabel='Instructions above missing-target count', ylabel='Puzzles')
+ax.set_title('How much can we prove?')
+ax.margins(y=.14)
+bx.scatter(table.target_bits, table.slack, s=11, alpha=.32, color='#315d91', edgecolors='none')
+med = table.groupby('target_bits').slack.median()
+bx.plot(med.index, med.values, lw=1.5, color='#bd570f', label='Median for this bit length')
+bx.set(xlabel='Bits in largest target', ylabel='Binary length minus lower bound')
+bx.set_title('How wide is the interval?')
+bx.legend(frameon=False)
+plt.show()
+
+#### [markdown]
+## 4 · A safe stopping rule
+
+If a replayed program has exactly `bound` instructions, its length is optimal for that puzzle. If it is shorter, investigate the checker and the bound. A positive gap alone cannot tell us where an improvement is possible.
+
+The key weakness is that an arbitrary pair of helpers gets credit for one target even if no consistent choice of their values realizes it. Also, known targets are allowed to participate in cyclic explanations. An interesting next experiment is to enforce a common value for all pairs sharing a helper and measure the additional cost of that constraint.

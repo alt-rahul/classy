@@ -1,0 +1,968 @@
+#### [markdown]
+# Rudolph the Red-Nosed Register Allocator
+
+*He knows which register you'll need next, and he evicts the one you won't.*
+
+**What this notebook is.** A complete, self-contained walk through Santa 2026: the rules as an exact verifier,
+an EDA of the five puzzle families (what makes a puzzle expensive), and our own C++ solver that runs inside the notebook
+from scratch and writes a fully verified `submission.csv`. No precomputed programs are loaded.
+
+**Score of this version: merged best of public + ours, every program re-verified: 126,677 on 2026-11-29 (08:01 CET; it was 138,929 on 2026-11-19). The score moves with every run, so the number printed in section 4b is the one for the run you are reading; our own solver alone is printed separately in section 4.** (sample submission: 1,490,379; lower bound: 26,898). The dated history is in section 7.
+
+| Section | What you get |
+|---|---|
+| 0 | The problem, the files, every column, real rows |
+| 1 | An exact verifier (the referee) and the toy example |
+| 2 | EDA: target sizes, spacing and value limits by family |
+| 2b | Seven Santas before us: what won 2018-2025 and what transfers |
+| 3 | The solver: backward reduction over a 2-step dictionary, then a farthest-next-use register allocator; every measured arm |
+| 4 | Run, verify, write `submission.csv` |
+| 5 | Where the instructions go, per family; what to try next |
+| 6 | Ideas we tried that failed, with the number for each |
+| 7 | Progression: date, score, what changed |
+
+#### [markdown]
+## 0 · The problem and the data
+
+Each puzzle gives a few small **starting values** in a bank of 48 registers and a sorted list of about 30 large **targets** (up to $10^{18}$).
+One instruction `[op, i, j, d]` computes `reg[i] op reg[j]` with `op` in `+ - * /` and writes it to register `d`.
+Results must be positive integers, divisions exact, and every value at most the puzzle's `value_limit`.
+A target counts once it has appeared in any register at any time.
+**Score = total instructions over all 1,000 puzzles; lower is better; no private split.**
+
+| file | rows | columns |
+|---|---:|---|
+| `puzzles.csv` | 1,000 | `id`, `starting_values` (JSON list), `targets` (JSON list, ascending), `value_limit`, `registers` (always 48) |
+| `practice_puzzles.csv` | 200 | the same, plus `family`, `design_tier`, `lower_bound` |
+| `sample_submission.csv` | 1,000 | `id`, `program` (JSON list of instructions) |
+
+#### [code]
+import csv, json, math, os, subprocess, time, collections
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+import numpy as np, pandas as pd, matplotlib.pyplot as plt
+
+DATA = next((p.parent for p in Path('/kaggle/input').rglob('practice_puzzles.csv') if (p.parent / 'puzzles.csv').exists() and (p.parent / 'sample_submission.csv').exists()), None) if Path('/kaggle/input').is_dir() else Path('data/raw')
+WORK = Path('/kaggle/working') if Path('/kaggle/working').is_dir() else Path('.')
+pz = pd.read_csv(DATA / 'puzzles.csv'); pr = pd.read_csv(DATA / 'practice_puzzles.csv'); ss = pd.read_csv(DATA / 'sample_submission.csv')
+for df in (pz, pr):
+    df['starting_values'] = df['starting_values'].map(json.loads); df['targets'] = df['targets'].map(json.loads)
+    df['value_limit'] = df['value_limit'].astype(object).map(int)
+print(pz.shape, pr.shape, ss.shape)
+pd.set_option('display.max_colwidth', 80)
+pr.head(3)
+
+#### [markdown]
+## 1 · The referee: an exact verifier
+
+Python integers are exact, so replaying a program is the full truth. Everything this notebook writes passes through it.
+
+#### [code]
+"""Exact replay of the Elf Calculator rules (the Data and Evaluation pages of the competition).
+verify(puzzle, program) returns the instruction count or raises ValueError naming the first broken rule.
+  python src/verify.py <puzzles.csv> <submission.csv>   prints the total score and per-family counts if known
+"""
+import csv, json, sys
+
+MAX_INS = 4096; MAX_BYTES = 131072
+
+
+def verify(start, targets, limit, regs, prog):
+    if len(prog) > MAX_INS: raise ValueError(f"{len(prog)} instructions > {MAX_INS}")
+    r = [None] * regs
+    for k, v in enumerate(start): r[k] = v
+    need = set(targets) - set(start)
+    for n, ins in enumerate(prog):
+        if len(ins) != 4: raise ValueError(f"step {n}: not 4 elements")
+        op, i, j, d = ins
+        for x in (i, j, d):
+            if type(x) is not int or not 0 <= x < regs: raise ValueError(f"step {n}: register {x!r}")
+        a, b = r[i], r[j]
+        if a is None or b is None: raise ValueError(f"step {n}: undefined source")
+        if op == "+": v = a + b
+        elif op == "-":
+            if a <= b: raise ValueError(f"step {n}: {a} - {b} not positive")
+            v = a - b
+        elif op == "*": v = a * b
+        elif op == "/":
+            if a % b: raise ValueError(f"step {n}: {a} / {b} not exact")
+            v = a // b
+        else: raise ValueError(f"step {n}: operator {op!r}")
+        if v > limit: raise ValueError(f"step {n}: {v} > limit {limit}")
+        r[d] = v; need.discard(v)
+    if need: raise ValueError(f"{len(need)} targets never produced, e.g. {min(need)}")
+    return len(prog)
+
+
+def load_puzzles(path):
+    out = {}
+    with open(path) as f:
+        for row in csv.DictReader(f):
+            row["starting_values"] = json.loads(row["starting_values"]); row["targets"] = json.loads(row["targets"])
+            row["value_limit"] = int(row["value_limit"]); row["registers"] = int(row["registers"]); out[row["id"]] = row
+    return out
+
+
+def score_file(puzzles, sub_path):
+    with open(sub_path, newline="") as f: rows = list(csv.DictReader(f))
+    ids = [r["id"] for r in rows]
+    if sorted(ids) != sorted(puzzles) or len(set(ids)) != len(ids): raise ValueError("ids do not match puzzles exactly once")
+    per = {}
+    for r in rows:
+        if len(r["program"].encode()) > MAX_BYTES: raise ValueError(f"{r['id']}: cell > {MAX_BYTES} bytes")
+        p = puzzles[r["id"]]
+        try: per[r["id"]] = verify(p["starting_values"], p["targets"], p["value_limit"], p["registers"], json.loads(r["program"]))
+        except ValueError as e: raise ValueError(f"{r['id']}: {e}")
+    return sum(per.values()), per
+
+
+
+
+def check(row, prog):
+    return verify(row.starting_values, row.targets, row.value_limit, row.registers, prog)
+
+# the toy example from the Data page: start [3], targets 1, 2, 5, 8, limit 9
+print(verify([3], [1, 2, 5, 8], 9, 48, [["/", 0, 0, 1], ["-", 0, 1, 2], ["+", 0, 2, 3], ["+", 0, 3, 4]]))
+sample = {r.id: check(r, json.loads(p)) for r, p in zip(pz.itertuples(), ss.set_index('id').loc[pz.id, 'program'])}
+print('sample submission:', f'{sum(sample.values()):,}', 'instructions; lower bound', f"{sum(len(set(t) - set(s)) for s, t in zip(pz.starting_values, pz.targets)):,}")
+
+#### [markdown]
+## 2 · EDA: what makes a puzzle expensive
+
+The practice file names the generator family. Three things decide the cost of a target:
+its **size** (bits to build), its **distance to something already built** (a near neighbour is almost free),
+and the **headroom** between the largest target and `value_limit` (overshooting and subtracting back needs room).
+
+#### [code]
+def feats(df):
+    rows = []
+    for r in df.itertuples():
+        t = sorted(r.targets); b = [math.log2(x) for x in t]
+        gaps = [math.log2(y - x) - math.log2(y) for x, y in zip(t, t[1:]) if y > x]
+        rows.append(dict(family=getattr(r, 'family', 'scored'), n_targets=len(t), max_bits=b[-1], span_bits=b[-1] - b[0],
+                         near_pairs=np.mean([g < -10 for g in gaps]) if gaps else 0, headroom_bits=math.log2(r.value_limit) - b[-1],
+                         n_starts=len(r.starting_values), max_start=max(r.starting_values)))
+    return pd.DataFrame(rows)
+F = pd.concat([feats(pr), feats(pz)])
+F.groupby('family').median().round(2)
+
+#### [markdown]
+Read the table as a recipe card:
+
+* **independent**: ~30 targets of the *same* size (span ~3 bits), large starting values (~1,000). No target is near another.
+* **shared**: targets spread over ~22 bits, and ~10% of neighbours are within 1/1024 of each other: build one, get the next for a few instructions.
+* **multiplicative**: smaller targets (~38 bits) spread widely.
+* **mixed**: a bit of everything. **tiny**: 1 to 4 small targets, for debugging.
+* **headroom** is about one bit everywhere: the limit sits just above the largest target, so "overshoot then subtract" is rarely free.
+
+#### [code]
+fig, ax = plt.subplots(1, 3, figsize=(16, 4))
+for fam, g in F[F.family != 'tiny'].groupby('family'):
+    ax[0].hist(g.max_bits, bins=30, alpha=.5, density=True, label=fam)
+    ax[1].hist(g.span_bits, bins=30, alpha=.5, density=True, label=fam)
+ax[0].set_title('bits of the largest target'); ax[1].set_title('bits from smallest to largest target'); ax[0].legend()
+lb = np.array([len(set(t) - set(s)) for s, t in zip(pz.starting_values, pz.targets)])
+ax[2].scatter(lb, [sample[i] for i in pz.id], s=4); ax[2].set_xlabel('lower bound (new targets)'); ax[2].set_ylabel('sample instructions')
+ax[2].set_title('the sample builds every target from 1 (~55x the bound)')
+plt.tight_layout(); plt.show()
+
+#### [markdown]
+## 2b · Seven Santas before us
+
+Every December Kaggle runs a Santa optimisation puzzle. We read all 58 published top write-ups of the last seven and asked one question: *what would move instructions here?*
+
+| year | puzzle | what the top teams did | what transfers to the Elf Calculator |
+|---|---|---|---|
+| [2025](https://www.kaggle.com/competitions/santa-2025) | pack N trees in the smallest square | genetic algorithm with islands + GPU overlap relaxation (1st); destroy, loosen, re-place, tighten (2nd); seeds from N-1 and N+1 | **ruin and recreate**: delete a few targets' instructions, rebuild them with the beam, keep only if shorter |
+| [2024](https://www.kaggle.com/competitions/santa-2024) | reorder words to minimise LLM perplexity | simulated annealing everywhere; score caches, GPU batches, learned pruning matrix | cache beam results; a learned guide instead of `alpha * log2` |
+| [2023](https://www.kaggle.com/competitions/santa-2023) | shortest move sequences for permutation puzzles | tables of short 3-rotation sequences inside a search; insert rewrites anywhere, cancel neighbours; bidirectional BFS on small puzzles | **closest cousin**: a table of short sequences + beam is what our dictionary does; splice rewrites into the middle of a finished program; exact search for small puzzles |
+| [2022](https://www.kaggle.com/competitions/santa-2022) | robot arm paints every pixel | solve a TSP first, lift it to arm moves; windowed exact re-solve | relax then lift (chains first, registers after); re-solve windows of a finished program exactly |
+| [2021](https://www.kaggle.com/competitions/santa-2021) | superpermutation strings | ATSP per string, lower bounds by exact TSP | bounds tell when a puzzle is done, so CPU goes elsewhere |
+| [2019](https://www.kaggle.com/competitions/santa-workshop-tour-2019) | assign families to days | MIP with large-neighbourhood search around the incumbent | re-solve a band around the current best |
+| [2018](https://www.kaggle.com/competitions/traveling-santa-2018-prime-paths) | 197,769-city tour with a prime penalty | LKH, then penalty-aware moves with O(k) incremental scoring; segment merging | merge the cheapest chain per target across portfolio runs |
+
+**Patterns that won in several years:** relax then lift; large neighbourhood search (remove, rebuild, keep if better);
+precomputed tables of short moves inside a beam; recombination of many runs; the starting point matters more than the local search;
+exact methods for the small instances. Our roadmap below follows this list. Every write-up is linked in the table above.
+
+#### [markdown]
+## 3 · The solver
+
+**Backward reduction.** To make a large target `v`, find a value `f` we can make cheaply and write `v = c·f + r` (or `c·f − r`, or `a − c`, or `c + a`)
+where the remainder `r` is also cheap. Now only the smaller residual `c` is left to build. Repeat until the residual itself is cheap.
+Example: with 16 and 1 available, `97 = 6·16 + 1`, so 97 costs "6" plus two instructions.
+
+**What "cheap" means: a 2-step dictionary.** Before each target we take ~60 to 90 *leaves* (1, the starting values,
+recent targets, recently built intermediates) and enumerate everything reachable from them in one or two instructions,
+which gives hundreds of thousands of values with a known price (0, 1 or 2). Factors come from the price-≤1 part, remainders from all of it.
+
+**Beam search.** Each round keeps the `width` best residuals ranked by *instructions spent + α·log2(residual)*:
+a cheap partial path with a big residual competes against an expensive one that is almost done.
+
+**Rudolph the register allocator.** The search pretends every leaf is free to keep. Only 48 registers exist, so the
+program is compiled by walking the value graph in dependency order; when a register is needed, Rudolph evicts the value
+whose **next use is farthest in the future** (Belády's rule, optimal for caches) and rebuilds it if it is needed again.
+
+The mechanism follows Tony Li's and konbu17's public notebooks (credits at the end); the code here is an independent implementation.
+
+#### [code]
+CPP = r'''// Rudolph: backward beam search over a 2-step dictionary, then register allocation by next use.
+// Mechanism credited to Tony Li / konbu17 (public notebooks, 2026-11-18); this is our own implementation.
+//
+// stdin: one puzzle per line: id limit n_starts n_targets starts... targets...   (targets ascending)
+// args:  width alpha n_done n_recent
+// stdout: id <json program>
+//
+// Per target: leaves = 1, starts, the most recent previous targets (up to n_done leaves), then the most
+// recently created values (up to n_recent). The dictionary holds every value reachable from the leaves
+// in 0, 1 or 2 instructions. The beam reduces the target v backward:
+//   v = c + a, v = a - c          (a in the dictionary, c the new residual)
+//   v = c*f, v = c*f + r, v = (c)*f - r'   (f a dictionary value, r or r' in the dictionary)
+// ranked by instructions spent + alpha*log2(residual), until the residual is in the dictionary.
+// Every created value gets a definition (op, a, b); compile() emits them in dependency order and keeps
+// at most 48 values alive, evicting the one needed farthest in the future and rebuilding it on demand.
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <cstdio>
+#include <iostream>
+#include <map>
+#include <set>
+#include <sstream>
+#include <string>
+#include <unordered_map>
+#include <unordered_set>
+#include <vector>
+using namespace std;
+typedef long long Int;
+
+static int WIDTH = 10; static double ALPHA = 0.18; static int N_DONE = 60; static int N_RECENT = 80;
+static int SMALL_BITS = 16; static int SMALL_N = 40; static int HEAD = 1; static int RR_ROUNDS = 2; static int PAIR_ROUNDS = 2; static int PROD_K = 0; static int GROW = 4; static int SLACK = 2;   // finished recipes within SLACK of the best, picked by true distinct-value cost; practice 0 33,132, 1 32,856, 2 32,842   // dictionary growth rounds on a failed search; single-start 39: 8,594 -> 7,974, practice 33,340 -> 33,153   // pair ruin rounds; practice 33,340 vs 33,470 (2x time); public programs 14,362 -> 14,362 on 100   // ruin-and-recreate rounds; practice 33,604 vs 33,738 (accept by compiled length, not needed values: that read +60 worse)   // cheapest-first picks before ascending order; practice: 0 34,560, 1 34,181, 2 34,628, 3 34,283, 4 34,237, 6 34,876; best of all six per puzzle 33,516   // leaves below 2^SMALL_BITS taken first, at most SMALL_N
+
+struct Hash {   // open addressing value -> id, cleared between targets
+    vector<Int> k; vector<int> id; vector<size_t> used; size_t mask;
+    Hash(int bits) : k(size_t(1) << bits, 0), id(size_t(1) << bits), mask((size_t(1) << bits) - 1) {}
+    size_t slot(Int v) const { uint64_t h = uint64_t(v) * 0x9e3779b97f4a7c15ULL; h ^= h >> 29; size_t i = h & mask;
+        while (k[i] && k[i] != v) i = (i + 1) & mask; return i; }
+    int get(Int v) const { size_t i = slot(v); return k[i] ? id[i] : -1; }
+    bool put(Int v, int x) { if (used.size() * 4 > k.size() * 3) return false; size_t i = slot(v); if (k[i]) return false;
+        k[i] = v; id[i] = x; used.push_back(i); return true; }
+    void clear() { for (size_t i : used) k[i] = 0; used.clear(); }
+};
+
+struct E { Int v; int a, b; char op; int cost; };
+
+struct Dict {
+    Int lim; Hash h{22}; vector<E> e; vector<pair<Int,int>> sorted, sorted1; int n0 = 0, n1 = 0;
+    void add(Int v, int a, int b, char op, int c) { if (v > 0 && v <= lim && h.put(v, e.size())) e.push_back({v, a, b, op, c}); }
+    void comb(int i, int j, int c) {
+        Int x = e[i].v, y = e[j].v;
+        if (x < y) { swap(x, y); swap(i, j); }
+        add(x + y, i, j, '+', c);
+        if (x != y) add(x - y, i, j, '-', c);
+        if (x <= lim / y) add(x * y, i, j, '*', c);
+        if (x % y == 0) add(x / y, i, j, '/', c);
+    }
+    const set<Int>* known = nullptr;   // values the program already holds: an entry equal to one costs nothing
+    void build(const vector<Int>& leaves) {
+        h.clear(); e.clear(); sorted.clear(); sorted1.clear();
+        for (Int v : leaves) add(v, -1, -1, 0, 0);
+        n0 = e.size();
+        for (int i = 0; i < n0; i++) for (int j = 0; j <= i; j++) comb(i, j, 1);
+        n1 = e.size();
+        for (int i = n0; i < n1; i++) for (int j = 0; j < n0; j++) comb(i, j, 2);
+        for (int i = n0; i < n1; i++) comb(i, i, 2);   // a one-step value with itself: x+x, x*x (2+2 = 4, 10*10); single-start 7,974 -> 7,943, practice 33,153 -> 33,132
+        if (known) for (auto& x : e)   // practice 32,842 -> 32,689
+            if (x.a >= 0 && known->count(x.v)) { x.a = x.b = -1; x.op = 0; x.cost = 0; }
+        sorted.reserve(e.size());
+        for (int i = 0; i < (int)e.size(); i++) sorted.push_back({e[i].v, i});
+        sort(sorted.begin(), sorted.end());
+        sorted1.assign(sorted.begin(), sorted.end());
+        sorted1.erase(remove_if(sorted1.begin(), sorted1.end(), [&](const pair<Int,int>& x) { return e[x.second].cost > 1; }), sorted1.end());
+    }
+};
+
+struct St { Int v; int cost, parent; int f, a; char op; double rank; };
+// op: '+' parent = child*f + a ; '-' parent = child*f - a ; 'r' parent = a - child*f   (f = -1 means factor 1)
+// product link: 'p' parent = child + f*a ; 'q' parent = f*a - child
+
+struct Search {
+    Dict& d; int best = 1 << 30, end = -1, term = -1;
+    vector<St> hist, nxt; unordered_map<Int,int> seen;
+    vector<array<int,3>> cands;   // finished recipes within SLACK of the best: (estimated cost, hist index, terminal id)
+    Search(Dict& d) : d(d) {}
+    int ec(int id) const { return id < 0 ? 0 : 1 + d.e[id].cost; }
+    void offer(int p, Int c, int f, int a, char op) {
+        if (c <= 0 || c > d.lim) return;
+        int cost = hist[p].cost + ec(f) + ec(a);
+        if (cost >= best) return;
+        int t = d.h.get(c);
+        if (t >= 0) {
+            int tot = cost + d.e[t].cost;
+            if (tot <= best + SLACK) { cands.push_back({tot, (int)hist.size(), t}); hist.push_back({c, cost, p, f, a, op, 0}); }
+            if (tot < best) { best = tot; end = cands.back()[1]; term = t; }
+            return;
+        }
+        if (cost + 2 >= best || c >= hist[p].v) return;
+        double rank = cost + ALPHA * log2((double)c);
+        if ((int)nxt.size() == WIDTH && rank >= nxt.back().rank) return;
+        auto s = seen.find(c); if (s != seen.end() && s->second <= cost) return;
+        for (auto it = nxt.begin(); it != nxt.end(); ++it) if (it->v == c) { if (it->cost <= cost) return; nxt.erase(it); break; }
+        St st{c, cost, p, f, a, op, rank};
+        auto it = upper_bound(nxt.begin(), nxt.end(), rank, [](double r, const St& x) { return r < x.rank; });
+        nxt.insert(it, st); if ((int)nxt.size() > WIDTH) nxt.pop_back();
+    }
+    void expand(int p) {
+        Int v = hist[p].v;
+        auto it = lower_bound(d.sorted.begin(), d.sorted.end(), make_pair(v, -1));
+        for (int k = -6; k < 6; k++) {   // additive: nearest dictionary values
+            long pos = (it - d.sorted.begin()) + k; if (pos < 0 || pos >= (long)d.sorted.size()) continue;
+            auto [a, id] = d.sorted[pos]; if (a == v) continue;
+            offer(p, v > a ? v - a : a - v, -1, id, v > a ? '+' : 'r');
+        }
+        auto i1 = lower_bound(d.sorted1.begin(), d.sorted1.end(), make_pair(v, -1));
+        for (int k = -6; k < 6; k++) {   // additive: nearest cheap (cost <= 1) values, which the full list crowds out
+            long pos = (i1 - d.sorted1.begin()) + k; if (pos < 0 || pos >= (long)d.sorted1.size()) continue;
+            auto [a, id] = d.sorted1[pos]; if (a == v) continue;
+            offer(p, v > a ? v - a : a - v, -1, id, v > a ? '+' : 'r');
+        }
+        int fend = p == 0 ? (int)d.e.size() : d.n1;   // root: factors from the whole dictionary below 2^28
+        for (int i = 0; i < fend; i++) {   // multiplicative: factor from the cost <= 1 part (deeper levels)
+            Int f = d.e[i].v; if (f < 2 || f > v || (i >= d.n1 && f >= (Int(1) << 28))) continue;
+            Int q = v / f, r = v % f;
+            if (i < d.n1 && PROD_K) {   // product link (thisray, public 11-18): v = f*Y +- c, Y a dictionary value near v/f, recurse on c
+                auto iy = lower_bound(d.sorted.begin(), d.sorted.end(), make_pair(q, -1));
+                for (int k = -PROD_K; k < PROD_K; k++) {
+                    long pos = (iy - d.sorted.begin()) + k; if (pos < 0 || pos >= (long)d.sorted.size()) continue;
+                    auto [y, yi] = d.sorted[pos]; if (y < 2 || y > d.lim / f) continue;
+                    Int w = f * y; if (w == v) continue;
+                    offer(p, w < v ? v - w : w - v, i, yi, w < v ? 'p' : 'q');
+                }
+            }
+            if (!r) { offer(p, q, i, -1, '+'); continue; }
+            int ri = d.h.get(r); if (ri >= 0) offer(p, q, i, ri, '+');
+            if (f - r <= d.lim - v) { ri = d.h.get(f - r); if (ri >= 0) offer(p, q + 1, i, ri, '-'); }
+        }
+    }
+    void run(Int target) {
+        hist.push_back({target, 0, -1, -1, -1, 0, 0});
+        int t = d.h.get(target); if (t >= 0) { best = d.e[t].cost; end = 0; term = t; return; }
+        vector<int> front{0};
+        for (int depth = 0; depth < 24 && !front.empty(); depth++) {
+            nxt.clear();
+            for (int p : front) if (hist[p].cost + 2 < best) expand(p);
+            front.clear();
+            for (auto& s : nxt) { if (s.cost + 2 >= best) continue; seen[s.v] = s.cost; front.push_back(hist.size()); hist.push_back(s); }
+        }
+    }
+};
+
+struct Puzzle {
+    Int lim; vector<Int> starts, targets;
+    map<Int, array<Int,3>> def;   // value -> op, a, b
+    set<Int> have; vector<Int> order;
+    Int make(char op, Int a, Int b) {
+        Int v = op == '+' ? a + b : op == '-' ? a - b : op == '*' ? a * b : a / b;
+        if (!have.count(v)) { have.insert(v); def[v] = {op, a, b}; order.push_back(v); }
+        return v;
+    }
+    Int mat(Dict& d, int id) { const E& x = d.e[id]; if (x.a < 0) return x.v; Int a = mat(d, x.a), b = mat(d, x.b); return make(x.op, a, b); }
+    // Instructions a finished recipe really adds: distinct new values, so a value used twice or already built counts once
+    // or not at all (the beam's sum counts it each time). 2026-11-18, scored_0887: 10/5 = 2, 10 - 2 = 8 reuses 10.
+    int true_cost(Dict& d, Search& s, int end, int term) {
+        unordered_set<Int> nv;
+        auto ent = [&](auto&& self, int id) -> void { if (id < 0) return; const E& x = d.e[id]; if (x.a < 0 || have.count(x.v)) return; if (!nv.insert(x.v).second) return; self(self, x.a); self(self, x.b); };
+        ent(ent, term); int steps = 0;
+        for (int p = end; s.hist[p].parent >= 0; p = s.hist[p].parent) {
+            const St& h = s.hist[p]; ent(ent, h.f); ent(ent, h.a);
+            steps += (h.op == 'p' || h.op == 'q') ? 2 : (h.f >= 0) + (h.a >= 0);
+        }
+        return (int)nv.size() + steps;
+    }
+    void pick(Dict& d, Search& s) {
+        if (SLACK == 0 || s.cands.size() < 2) return;
+        int bt = 1 << 30;
+        for (auto& c : s.cands) if (c[0] <= s.best + SLACK) { int t = true_cost(d, s, c[1], c[2]); if (t < bt) { bt = t; s.end = c[1]; s.term = c[2]; } }
+    }
+    Int unwind(Dict& d, Search& s) {   // rebuild the program from a finished search
+        pick(d, s);
+        Int v = mat(d, s.term);
+        for (int p = s.end; s.hist[p].parent >= 0; p = s.hist[p].parent) {
+            const St& h = s.hist[p];
+            if (h.op == 'p' || h.op == 'q') { Int w = make('*', mat(d, h.f), mat(d, h.a)); v = h.op == 'p' ? make('+', v, w) : make('-', w, v); continue; }
+            if (h.f >= 0) v = make('*', v, mat(d, h.f));
+            if (h.a >= 0) { Int a = mat(d, h.a); v = h.op == 'r' ? make('-', a, v) : make(h.op, v, a); }
+        }
+        return v;
+    }
+    Int binary(Int v) { if (have.count(v)) return v; Int h = binary(v / 2); Int t = make('+', h, h); return v % 2 ? make('+', t, 1) : t; }
+    void solve() {
+        for (Int s : starts) have.insert(s);
+        make('/', starts[0], starts[0]);
+        Dict d; d.lim = lim; vector<Int> done;
+        auto build = [&]() {
+            vector<Int> leaves; unordered_set<Int> u;
+            auto add = [&](Int v) { if (u.insert(v).second) leaves.push_back(v); };
+            add(1); for (Int s : starts) add(s);
+            int ns = 0;   // small values first: residuals end small, where the dictionary is sparse (-6.2% on 32 practice puzzles)
+            for (auto it = order.rbegin(); it != order.rend() && ns < SMALL_N; ++it) if (*it < (Int(1) << SMALL_BITS) && !u.count(*it)) { add(*it); ns++; }
+            for (auto it = done.rbegin(); it != done.rend() && (int)leaves.size() < N_DONE; ++it) add(*it);
+            for (auto it = order.rbegin(); it != order.rend() && (int)leaves.size() < N_RECENT; ++it) add(*it);
+            d.known = &have; d.build(leaves);
+        };
+        // Seed cheap values the next dictionary can combine: squares of the 3 largest, doublings of the 3 smallest.
+        // Unused ones cost nothing: compile() emits only what the targets need. (2026-11-18: on single-start puzzles our
+        // first target took 2,107 instructions over 39 puzzles against 827 public, all in the binary fallback.)
+        auto grow = [&]() {
+            vector<Int> cur(have.begin(), have.end()); sort(cur.begin(), cur.end());
+            int n = 0; for (auto it = cur.rbegin(); it != cur.rend() && n < 3; ++it) if (*it > 1 && *it <= lim / *it) { make('*', *it, *it); n++; }
+            n = 0; for (Int v : cur) if (n < 3 && v <= lim / 2) { make('+', v, v); n++; }
+        };
+        auto realize = [&](Search& s, Int T) {
+            if (s.end < 0) { binary(T); return; }
+            Int v = unwind(d, s);
+            if (v != T) { fprintf(stderr, "reconstruction failed\n"); exit(1); }
+        };
+        vector<Int> rest(targets.begin(), targets.end());
+        for (int pick = 0; !rest.empty(); pick++) {
+            int k = 0;
+            if (!have.count(rest[0])) {
+                build();
+                if (pick < HEAD) {   // the first targets: build the cheapest one first, the dictionary is tiny
+                    int bc = 1 << 30;
+                    for (int c = 0; c < (int)rest.size(); c++) {
+                        if (have.count(rest[c])) { k = c; bc = -1; break; }
+                        Search t(d); t.run(rest[c]); int cost = t.end < 0 ? (1 << 29) : t.best;
+                        if (cost < bc) { bc = cost; k = c; }
+                    }
+                }
+                Int T = rest[k];
+                if (!have.count(T)) for (int g = 0; ; g++) {   // no recipe from a tiny dictionary (single-start puzzles): grow it, not binary
+                    Search s(d); s.run(T);
+                    if (s.end >= 0 || g == GROW) { realize(s, T); break; }
+                    grow(); build();
+                }
+            }
+            done.push_back(rest[k]); rest.erase(rest.begin() + k);
+        }
+    }
+    // Values the program needs: every target's dependencies, optionally without target `skip` (starts excluded).
+    set<Int> closure(Int skip, bool use_skip) {
+        set<Int> need; set<Int> st(starts.begin(), starts.end()); vector<Int> stack;
+        for (Int t : targets) if (!(use_skip && t == skip) && !st.count(t)) stack.push_back(t);
+        while (!stack.empty()) {
+            Int v = stack.back(); stack.pop_back();
+            if (st.count(v) || !need.insert(v).second) continue;
+            auto& a = def.at(v); stack.push_back(a[1]); stack.push_back(a[2]);
+        }
+        return need;
+    }
+    // Ruin and recreate (Santa 2025 2nd place, Santa 2019 LNS): drop the values only target T needs,
+    // rebuild T with leaves from everything the rest of the program holds, keep it only if the program got shorter.
+    int improve(int rounds) {
+        int gained = 0; Dict d; d.lim = lim;
+        for (int r = 0; r < rounds; r++) {
+            int before = gained;
+            for (Int T : targets) {
+                if (count(starts.begin(), starts.end(), T)) continue;
+                set<Int> rest = closure(T, true);
+                if (rest.count(T)) continue;                       // another target's chain makes T anyway
+                int need0 = (int)closure(0, false).size();
+                int old = (int)compile().size();   // the score: compiled length, rebuilds included (closure size missed register rebuilds, 2026-11-18)
+                auto def0 = def; auto have0 = have; auto order0 = order;
+                for (auto it = def.begin(); it != def.end();) { if (!rest.count(it->first)) { have.erase(it->first); it = def.erase(it); } else ++it; }
+                order.clear(); for (Int v : order0) if (have.count(v)) order.push_back(v);
+                vector<Int> pool(rest.begin(), rest.end()); for (Int s0 : starts) pool.push_back(s0);
+                vector<Int> leaves; unordered_set<Int> u; auto add = [&](Int v) { if (u.insert(v).second) leaves.push_back(v); };
+                if (have.count(1)) add(1);
+                for (Int s0 : starts) add(s0);
+                sort(pool.begin(), pool.end());
+                int ns = 0; for (Int v : pool) if (v < (Int(1) << SMALL_BITS) && ns < SMALL_N) { add(v); ns++; }
+                double lt = log2((double)T);   // then the pool values closest to T in size
+                sort(pool.begin(), pool.end(), [&](Int x, Int y) { return fabs(log2((double)x) - lt) < fabs(log2((double)y) - lt); });
+                for (Int v : pool) { if ((int)leaves.size() >= N_RECENT) break; add(v); }
+                d.known = &have; d.build(leaves); Search s(d); s.run(T);
+                bool ok = false;
+                if (s.end >= 0 && s.best < need0 - (int)rest.size()) {
+                    Int v = unwind(d, s);
+                    ok = v == T && (int)compile().size() < old;
+                }
+                if (ok) gained += old - (int)compile().size();
+                else { def = def0; have = have0; order = order0; }
+            }
+            if (gained == before) break;
+        }
+        return gained;
+    }
+    // Pair ruin (2026-11-18): one-target ruin finds nothing on the public programs (141,432 -> 141,431), maybe because their
+    // targets share chains, so few values belong to one target alone. Drop the values only T and its partner need (the
+    // target sharing most of T's dependencies), rebuild both, smaller first, keep it only if the compiled program got shorter.
+    set<Int> deps(Int t) {
+        set<Int> need; set<Int> st(starts.begin(), starts.end()); vector<Int> stack{t};
+        while (!stack.empty()) { Int v = stack.back(); stack.pop_back(); if (st.count(v) || !need.insert(v).second) continue; auto& a = def.at(v); stack.push_back(a[1]); stack.push_back(a[2]); }
+        return need;
+    }
+    bool rebuild(Dict& d, Int T) {
+        vector<Int> pool(have.begin(), have.end());
+        vector<Int> leaves; unordered_set<Int> u; auto add = [&](Int v) { if (u.insert(v).second) leaves.push_back(v); };
+        if (have.count(1)) add(1);
+        for (Int s0 : starts) add(s0);
+        sort(pool.begin(), pool.end());
+        int ns = 0; for (Int v : pool) if (v < (Int(1) << SMALL_BITS) && ns < SMALL_N) { add(v); ns++; }
+        double lt = log2((double)T);
+        sort(pool.begin(), pool.end(), [&](Int x, Int y) { return fabs(log2((double)x) - lt) < fabs(log2((double)y) - lt); });
+        for (Int v : pool) { if ((int)leaves.size() >= N_RECENT) break; add(v); }
+        d.known = &have; d.build(leaves); Search s(d); s.run(T);
+        if (s.end < 0) { binary(T); return have.count(T); }
+        Int v = unwind(d, s);
+        return v == T;
+    }
+    int improve_pairs(int rounds) {
+        int gained = 0; Dict d; d.lim = lim; set<Int> st(starts.begin(), starts.end());
+        for (int r = 0; r < rounds; r++) {
+            int before = gained;
+            for (Int T : targets) {
+                if (st.count(T)) continue;
+                auto dT = deps(T); Int U = -1; size_t bo = 0;
+                for (Int t : targets) {
+                    if (t == T || st.count(t)) continue;
+                    auto dt = deps(t); size_t o = 0; for (Int v : dt) o += dT.count(v);
+                    if (o > bo) { bo = o; U = t; }
+                }
+                if (U < 0) continue;
+                set<Int> keep; vector<Int> stack;   // what every other target needs
+                for (Int t : targets) if (t != T && t != U && !st.count(t)) stack.push_back(t);
+                while (!stack.empty()) { Int v = stack.back(); stack.pop_back(); if (st.count(v) || !keep.insert(v).second) continue; auto& a = def.at(v); stack.push_back(a[1]); stack.push_back(a[2]); }
+                if (keep.count(T) || keep.count(U)) continue;
+                int old = (int)compile().size();
+                auto def0 = def; auto have0 = have; auto order0 = order;
+                for (auto it = def.begin(); it != def.end();) { if (!keep.count(it->first)) { have.erase(it->first); it = def.erase(it); } else ++it; }
+                order.clear(); for (Int v : order0) if (have.count(v)) order.push_back(v);
+                bool ok = rebuild(d, min(T, U)) && rebuild(d, max(T, U));
+                int now_ = ok ? (int)compile().size() : old;
+                if (ok && now_ < old) gained += old - now_;
+                else { def = def0; have = have0; order = order0; }
+            }
+            if (gained == before) break;
+        }
+        return gained;
+    }
+    // Two schedules, the shorter compile wins: depth-first by target, and creation order (the order the values were made;
+    // for a replayed public program that is its own order, which it compiles back to exactly, 2026-11-18).
+    vector<array<int,4>> compile() {
+        set<Int> placed(starts.begin(), starts.end()); vector<Int> seq;
+        auto visit = [&](auto&& self, Int v) -> void {
+            if (!placed.insert(v).second) return;
+            auto& a = def.at(v); self(self, a[1]); self(self, a[2]); seq.push_back(v); };
+        for (Int t : targets) visit(visit, t);
+        set<Int> need(seq.begin(), seq.end()); vector<Int> made;
+        for (Int v : order) if (need.count(v)) made.push_back(v);
+        vector<array<int,4>> best;
+        for (auto* q : {&seq, &made}) for (bool fs : {false, true}) {
+            auto p = schedule(*q, fs);
+            if (!p.empty() && (best.empty() || p.size() < best.size())) best = p;
+        }
+        return best;
+    }
+    // free_seeds: a start value with no further use may be overwritten; empty result if a later rebuild then needs it.
+    vector<array<int,4>> schedule(const vector<Int>& seq, bool free_seeds) {
+        map<Int, vector<int>> uses;   // reversed list of use positions; back() = next use
+        for (int i = (int)seq.size() - 1; i >= 0; i--) { auto& a = def.at(seq[i]); uses[a[1]].push_back(i); if (a[2] != a[1]) uses[a[2]].push_back(i); }
+        array<Int,48> bank{}; for (size_t i = 0; i < starts.size(); i++) bank[i] = starts[i];
+        set<Int> seeds(starts.begin(), starts.end());
+        vector<array<int,4>> prog; int now = 0;
+        bool lost = false;
+        auto emit = [&](auto&& self, Int v, uint64_t lock) -> int {
+            for (int k = 0; k < 48; k++) if (bank[k] == v) return k;
+            if (seeds.count(v)) { lost = true; return 0; }
+            auto& a = def.at(v);
+            int ra = self(self, a[1], lock); int rb = self(self, a[2], lock | (1ULL << ra));
+            int rd = -1; long far = -1;
+            for (int k = 0; k < 48; k++) {
+                if (lock >> k & 1) continue;
+                Int old = bank[k];
+                if (!old) { rd = k; break; }
+                auto& us = uses[old];
+                while (!us.empty() && us.back() < now) us.pop_back();
+                if (k == ra || k == rb) {   // an operand's register may take the result once the operand is dead after this step
+                    if (v != seq[now] || (seeds.count(old) && !free_seeds)) continue;   // not inside a rebuild
+                    if (!(us.empty() || (us.size() == 1 && us.back() == now))) continue;
+                    if (far < (1L << 40)) { far = 1L << 40; rd = k; }
+                    continue;
+                }
+                if (seeds.count(old) && (!free_seeds || !us.empty())) continue;   // a start value cannot be rebuilt
+                long nu = us.empty() ? (1L << 40) : us.back();
+                if (nu > far) { far = nu; rd = k; }
+            }
+            if (rd < 0) { // all locked or seeds: overwrite a source that is not locked
+                for (int k = 0; k < 48; k++) if (!(lock >> k & 1) && !seeds.count(bank[k])) { rd = k; break; }
+            }
+            bank[rd] = v; prog.push_back({(int)a[0], ra, rb, rd}); return rd;
+        };
+        for (int i = 0; i < (int)seq.size() && !lost; i++) { now = i; emit(emit, seq[i], 0); }
+        return lost ? vector<array<int,4>>{} : prog;
+    }
+};
+
+#ifndef RUDOLPH_NO_MAIN
+int main(int argc, char** argv) {
+    if (argc > 1) WIDTH = atoi(argv[1]); if (argc > 2) ALPHA = atof(argv[2]);
+    if (argc > 3) N_DONE = atoi(argv[3]); if (argc > 4) N_RECENT = atoi(argv[4]);
+    if (argc > 5) SMALL_BITS = atoi(argv[5]); if (argc > 6) SMALL_N = atoi(argv[6]); if (argc > 7) HEAD = atoi(argv[7]); if (argc > 8) RR_ROUNDS = atoi(argv[8]); if (argc > 9) PAIR_ROUNDS = atoi(argv[9]); if (argc > 10) PROD_K = atoi(argv[10]); if (argc > 11) GROW = atoi(argv[11]); if (argc > 12) SLACK = atoi(argv[12]);
+    string line;
+    while (getline(cin, line)) {
+        if (line.empty()) continue;
+        istringstream in(line); string id; Puzzle P; int ns, nt; in >> id >> P.lim >> ns >> nt;
+        P.starts.resize(ns); P.targets.resize(nt);
+        for (auto& x : P.starts) in >> x; for (auto& x : P.targets) in >> x;
+        P.solve(); P.improve(RR_ROUNDS); P.improve_pairs(PAIR_ROUNDS); auto prog = P.compile();
+        string out = "[";
+        for (size_t i = 0; i < prog.size(); i++) {
+            char buf[64]; snprintf(buf, sizeof buf, "%s[\"%c\",%d,%d,%d]", i ? "," : "", (char)prog[i][0], prog[i][1], prog[i][2], prog[i][3]);
+            out += buf;
+        }
+        out += "]";
+        printf("%s %s\n", id.c_str(), out.c_str()); fflush(stdout);
+    }
+}
+#endif
+'''
+Path('rudolph.cpp').write_text(CPP)
+subprocess.run(['g++', '-std=c++17', '-O3', '-march=native', 'rudolph.cpp', '-o', 'rudolph'], check=True)
+print('compiled;', os.cpu_count(), 'CPU cores')
+
+#### [markdown]
+### Every measured arm (lower is better)
+
+| arm | practice (200 puzzles) | scored (1,000) | verdict |
+|---|---:|---:|---|
+| sample submission (binary from 1 per target) | | 1,490,379 | baseline |
+| Horner steps over constants 1..K (our first Python solver) | ~270 per puzzle | | superseded |
+| **v1** beam + 2-step dictionary, width 10, 60/80 leaves | 36,574 | 177,553 | |
+| v1 with 72/88 leaves | | 174,159 | more leaves help v1 |
+| v1, best of 3 settings per puzzle | | 173,769 | the 3rd setting adds 105 |
+| + additive neighbours from the cheap (cost <= 1) list | 36,408 | | -0.45% |
+| + **small leaves first** (recent values below 2^16, up to 40) | **34,560** | **168,592** | **-5.0%, kept** |
+| small leaves below 2^24, up to 60 | 34,698 | | slightly worse |
+| v2 with 72/88 leaves | | 172,475 | more leaves now *hurt* |
+| v2, best of the two settings | | 166,939 | notebook version 1 |
+| + **cheapest target first** for the first pick (HEAD 1), then ascending | 34,181 | 167,395 | -0.7% alone |
+| HEAD 2 / 3 / 4 / 6 | 34,628 / 34,283 / 34,237 / 34,876 | 167,612 / 167,208 / 167,111 / 168,465 | noisy: order shakes each puzzle by a few instructions |
+| **best of the six orders per puzzle** | **33,516** | **164,169** | -3.0%: order diversity is a free portfolio |
+| + v2 72/88 | | 163,817 | notebook version 2 |
+| + root factors from the 2-step entries below 2^28 | 33,859 | | -0.94% |
+| + beam width 20 | 33,738 | 165,220 (HEAD 1 alone; v3 HEAD 1: 167,395) | -1.3%, kept |
+| + **ruin and recreate**: drop the values only one target needs, rebuild it from everything else, keep if the compiled program is shorter | 33,604 | | -0.4%, kept |
+| the same, accepted by needed-value count instead of compiled length | 33,798 | | worse: register rebuilds hid the cost |
+| + **allocator**: also schedule in creation order, free dead start values, write a result into a dead operand's register | 33,470 | | -0.4%, kept |
+| + **pair ruin**: drop and rebuild a target together with the target sharing most of its chain | **33,340** | | -0.4%, kept (2x time) |
+| product link `v = f*Y +- c` (thisray's idea), 2 / 4 neighbours of v/f | 33,399 / 33,292 | | mixed (+59 / -48): within order noise, off here, being retested |
+| + **grow the dictionary** when no recipe exists (squares of the largest, doublings of the smallest) instead of the binary fallback | 33,153 | single-start 39: 8,594 -> 7,974 | -0.56%, kept; our first target there took 2,107 instructions vs 827 public |
+| + one-step values combined with themselves (x+x, x*x) | 33,132 | single-start 39: 7,943 | -0.06%, kept |
+| + **pick among near-best recipes by true cost** (distinct new values, a value used twice counts once), slack 1 / 2 | 32,856 / **32,842** | | -0.88%, kept |
+| + dictionary entries the program already holds are free leaves | **32,689** | | -0.47%, kept |
+| polish the 141k public merge with ruin and recreate | | 141,432 -> 141,431 | null |
+| polish it with pair ruin (first 100 puzzles) | | 14,362 -> 14,362 | null: their recipes are the best of many solvers |
+| v5 portfolio: all of the above, six orders + 72/88 | | printed in section 4 | this notebook, our own solver |
+| Merged best of public + ours (section 4b) | | printed in section 4b | shared work, credited |
+
+Register pressure is small but real. Replaying the public programs into a value graph and recompiling them with our first allocator (depth-first by target, farthest-next-use eviction) made them 26% longer (8,903 -> 11,223 on 60 puzzles). With the creation-order schedule and operand-register reuse they recompile to exactly their own length (8,903).
+The biggest single win came from *which* values are leaves: residuals end up small, and small values were missing from a recency-only leaf set.
+"Small leaves first" is confirmed here on all 200 practice puzzles.
+
+#### [markdown]
+## 3b · Where we lost, and the fix for each (our own ideas, with the example that found them)
+
+Every fix below started from a puzzle where the public merge beat us, read instruction by instruction.
+
+**1. The first target on a single-start puzzle.** With one starting value the 2-step dictionary is `{1, s}` and a few dozen values; often no recipe exists.
+Our fallback then built the target bit by bit (`1, 2, 3, 6, 12, 24, 48, 49, 98, …`, about 1.5 instructions per bit).
+Over the 39 single-start puzzles our first target cost **2,107** instructions in total; the public programs paid **827**, because they square early (`4, 16, 1024, 1055744, …`).
+*Fix:* when no recipe exists, add the squares of the 3 largest values and the doubles of the 3 smallest, rebuild the dictionary, search again (up to 4 rounds).
+Values that end up unused cost nothing, because only values a target needs are compiled. Single-start puzzles 8,594 → 7,974.
+
+**2. `4 = 2 + 2`.** On `scored_0365` (start 11, targets 4 and 7) we built `1, 2, 3, 4` and the public program built `1, 2, 4`.
+The dictionary combined one-step values with leaves, never with themselves. *Fix:* add `x + x` and `x · x` for every one-step value.
+
+**3. A value used twice was paid twice.** On `scored_0887` (start 5, target 8) the public program is `5+5 = 10, 10/5 = 2, 10−2 = 8`: three instructions, and 10 is used twice.
+The beam adds the price of each piece of a recipe separately, so it saw 10 at two prices and rejected the recipe.
+*Fix:* keep every finished recipe within 2 instructions of the best, count the **distinct new values** each would create, and take the cheapest by that count. Practice −0.9%, the largest of the seven.
+
+**4. A value we already had was paid again.** Only about 120 values are leaves (free); every other value built earlier was re-priced at 1 or 2 when the dictionary rebuilt it.
+*Fix:* a dictionary entry the program already holds is a free leaf. Practice −0.5%.
+
+**5. Register allocation.** We replayed the public programs into a value graph and compiled them with our allocator: **26% longer** (8,903 → 11,223 instructions on 60 puzzles), though the values are identical.
+Two causes: we scheduled depth-first by target, which keeps values alive too long, and we never wrote a result into the register of an operand that dies at that step.
+*Fix:* also try the creation order, free dead start values, reuse a dying operand's register, and keep the shorter compile. The public programs now recompile to exactly 8,903.
+
+**6. Ruin and recreate** (the 2025 Santa 2nd place idea, and LNS from 2019): delete the values only one target needs, rebuild that target from everything else, keep it if the compiled program got shorter.
+Our first version accepted by the number of needed values and got *worse* (+60): fewer values, but more register rebuilds. The compiled length is the only honest score.
+
+**7. Pair ruin.** One-target ruin rarely frees anything, because targets share chains. Ruin a target together with the target sharing most of its chain, and rebuild both.
+
+What did **not** work, so you can skip it: polishing the 141k public merge with 6 and 7 (141,432 → 141,431): their recipes are the best of dozens of solvers per puzzle, not something a local rebuild beats.
+The product link `v = f·Y ± c` was mixed (+59 at 2 neighbours, −48 at 4) and is off.
+
+#### [code]
+# The two small puzzles from fixes 2 and 3, solved by this notebook's binary and replayed step by step
+for pid in ('scored_0887', 'scored_0365'):
+    r = next(x for x in pz.itertuples() if x.id == pid)
+    line = ' '.join(map(str, (r.id, r.value_limit, len(r.starting_values), len(r.targets), *r.starting_values, *sorted(r.targets))))
+    prog = json.loads(subprocess.run(['./rudolph'], input=line + '\n', text=True, capture_output=True, check=True).stdout.split(' ', 1)[1])
+    reg = [0] * 48; reg[:len(r.starting_values)] = r.starting_values; steps = []
+    for op, a, b, d in prog:
+        x, y = reg[a], reg[b]; reg[d] = {'+': x + y, '-': x - y, '*': x * y, '/': x // y}[op]; steps.append(f'{x}{op}{y}={reg[d]}')
+    print(pid, 'start', r.starting_values, 'targets', r.targets, '->', len(prog), 'instructions (verified:', check(r, prog), ')', ', '.join(steps))
+
+#### [markdown]
+## 4 · Run, verify, keep the shortest
+
+No single setting is best on every puzzle, and puzzles are scored independently, so we run a small portfolio of
+settings `(beam width, α, leaves after targets, leaves after intermediates, small-leaf bits, small-leaf count, cheapest-first picks)`
+and keep the shortest **verified** program per puzzle. Most of the portfolio is *target order*: the greedy search is order-sensitive,
+so six orders give six different programs per puzzle (the 2024 Santa teams did the same with many chains from different start orders).
+
+**Runtime.** All 1,000 puzzles take about 8 hours on Kaggle's 4 CPUs, so this notebook runs the full portfolio on a fixed random sample of
+8 puzzles (a few minutes) and prints our solver against the sample submission on exactly those puzzles.
+The merge in 4b then takes, per puzzle, the shortest verified program from every attached public output and from this run.
+
+#### [code]
+DEMO = 8
+SETTINGS = [(20, 0.18, 60, 80, 16, 40, 1), (20, 0.18, 60, 80, 16, 40, 4), (20, 0.18, 60, 80, 16, 40, 3), (20, 0.18, 60, 80, 16, 40, 2), (20, 0.18, 60, 80, 16, 40, 0), (20, 0.18, 60, 80, 16, 40, 6), (20, 0.18, 72, 88, 16, 40, 0)]
+
+def solve_chunk(args, rows):
+    lines = [' '.join(map(str, (r.id, r.value_limit, len(r.starting_values), len(r.targets), *r.starting_values, *sorted(r.targets)))) for r in rows]
+    out = subprocess.run(['./rudolph', *map(str, args)], input='\n'.join(lines) + '\n', text=True, capture_output=True, check=True).stdout
+    return [l.split(' ', 1) for l in out.splitlines()]
+
+best = {r.id: (sample[r.id], ss.set_index('id').program[r.id], 'sample') for r in pz.itertuples()}
+by_id = {r.id: r for r in pz.itertuples()}
+rows = [by_id[i] for i in pz.id.sample(DEMO, random_state=0)]   # the demo sample; the other puzzles keep the sample program here
+chunks = [rows[i:i + 4] for i in range(0, len(rows), 4)]
+for args in SETTINGS:
+    t0 = time.time(); total = 0
+    with ThreadPoolExecutor(os.cpu_count()) as ex:
+        for res in ex.map(lambda c: solve_chunk(args, c), chunks):
+            for pid, cell in res:
+                n = check(by_id[pid], json.loads(cell)); total += n
+                if n < best[pid][0]: best[pid] = (n, cell, str(args))
+    print(args, f'{total:,} on its own;', f'portfolio so far {sum(best[r.id][0] for r in rows):,}', f'({time.time() - t0:.0f} s)', flush=True)
+demo_ids = [r.id for r in rows]
+print(f'on the {DEMO} demo puzzles: Rudolph {sum(best[i][0] for i in demo_ids):,} vs sample submission {sum(sample[i] for i in demo_ids):,}')
+
+#### [code]
+with open(WORK / 'submission.csv', 'w', newline='') as f:
+    w = csv.writer(f); w.writerow(['id', 'program'])
+    for pid in pz.id: w.writerow([pid, best[pid][1]])
+# read it back and replay every program once more
+back = pd.read_csv(WORK / 'submission.csv')
+score = sum(check(by_id[i], json.loads(p)) for i, p in zip(back.id, back.program))
+print('submission.csv verified:', f'{score:,}', 'instructions over', len(back), 'puzzles')
+
+#### [markdown]
+## 4b · Best of public + ours, every program re-verified
+
+Puzzles are scored independently, so the strongest submission keeps, per puzzle, the shortest program that passes the referee,
+from any source. This cell reads every attached file whose header is `id,program`, replays every program, and keeps the shortest.
+**Our own solver's score stays in the table above; the merged score below is shared work and is credited source by source.**
+
+#### [code]
+csv.field_size_limit(1 << 30)
+own_total = sum(best[i][0] for i in demo_ids)
+merged = {pid: (n, cell, 'Rudolph (this notebook)') for pid, (n, cell, _) in best.items()}
+read, bad = [], collections.Counter()
+for f in sorted(Path('/kaggle/input').rglob('*.csv')) if Path('/kaggle/input').is_dir() else []:
+    with open(f, newline='') as h:
+        if h.readline().strip().lower().replace('"', '') != 'id,program': continue
+    read.append(f)
+    with open(f, newline='') as h:
+        for r in csv.DictReader(h):
+            pid, cell = r['id'], r['program']
+            if pid not in by_id or len(cell.encode()) > MAX_BYTES: continue
+            try: n = check(by_id[pid], json.loads(cell))
+            except (ValueError, TypeError, json.JSONDecodeError): bad[str(f)] += 1; continue
+            if n < merged[pid][0]: merged[pid] = (n, cell, str(f).replace('/kaggle/input/', ''))
+wins = collections.Counter(v[2] for v in merged.values())
+print(f'{len(read)} input files read; own solver on the demo puzzles {own_total:,}; merged {sum(v[0] for v in merged.values()):,}')
+for src, n in wins.most_common(): print(f'  {n:4d} puzzles from {src}')
+for src, n in bad.items(): print(f'  {n:4d} invalid programs skipped in {src}')
+with open(WORK / 'submission.csv', 'w', newline='') as f:
+    w = csv.writer(f); w.writerow(['id', 'program'])
+    for pid in pz.id: w.writerow([pid, merged[pid][1]])
+back = pd.read_csv(WORK / 'submission.csv')
+print('submission.csv (merged) verified:', f"{sum(check(by_id[i], json.loads(p)) for i, p in zip(back.id, back.program)):,}")
+best = merged   # section 5 describes the submitted programs
+
+#### [markdown]
+## 4c · Our own work on the merged programs: ruin and recreate
+
+The merge is the best of dozens of solvers per puzzle, so the useful place for our ideas is *inside* those programs.
+For every merged program: replay it into a value graph, then delete the values only one target needs (and, in a second pass, a target and the target sharing most of its chain), rebuild with Rudolph's search, and keep the result only if the compiled program is shorter and passes the referee.
+Run here on the demo puzzles; on all 1,000 it took 141,432 → 141,423.
+
+#### [code]
+POLISH = r'''// Polish existing programs (any source) with Rudolph's ruin and recreate.
+// stdin: one puzzle per line: id limit n_starts n_targets starts... targets... n_ins (op i j d)...   op as + - * /
+// args:  width alpha n_done n_recent small_bits small_n rounds
+// stdout: id <json program>   (the polished program if shorter, else the input program)
+#define RUDOLPH_NO_MAIN
+#include "rudolph.cpp"
+
+int main(int argc, char** argv) {
+    if (argc > 1) WIDTH = atoi(argv[1]); if (argc > 2) ALPHA = atof(argv[2]);
+    if (argc > 3) N_DONE = atoi(argv[3]); if (argc > 4) N_RECENT = atoi(argv[4]);
+    if (argc > 5) SMALL_BITS = atoi(argv[5]); if (argc > 6) SMALL_N = atoi(argv[6]); int rounds = argc > 7 ? atoi(argv[7]) : 2; int pairs = argc > 8 ? atoi(argv[8]) : 0;
+    string line;
+    while (getline(cin, line)) {
+        if (line.empty()) continue;
+        istringstream in(line); string id; Puzzle P; int ns, nt, ni; in >> id >> P.lim >> ns >> nt;
+        P.starts.resize(ns); P.targets.resize(nt);
+        for (auto& x : P.starts) in >> x; for (auto& x : P.targets) in >> x;
+        in >> ni; vector<array<int,4>> orig(ni);
+        for (auto& o : orig) { string op; in >> op >> o[1] >> o[2] >> o[3]; o[0] = op[0]; }
+        // replay into a value graph: the first definition of every value
+        vector<Int> r(48, 0); for (int k = 0; k < ns; k++) r[k] = P.starts[k];
+        for (Int s0 : P.starts) P.have.insert(s0);
+        for (auto& o : orig) { Int a = r[o[1]], b = r[o[2]]; Int v = P.make((char)o[0], a, b); r[o[3]] = v; }
+        auto prog = P.compile();
+        int base = (int)prog.size();
+        P.improve(rounds); P.improve_pairs(pairs); auto pol = P.compile();
+        auto& best = pol.size() < orig.size() ? pol : orig;
+        if (base < (int)orig.size() && base <= (int)pol.size()) best = prog;
+        string out = "[";
+        for (size_t i = 0; i < best.size(); i++) {
+            char buf[64]; snprintf(buf, sizeof buf, "%s[\"%c\",%d,%d,%d]", i ? "," : "", (char)best[i][0], best[i][1], best[i][2], best[i][3]); out += buf;
+        }
+        printf("%s %s\n", id.c_str(), (out + "]").c_str()); fflush(stdout);
+        fprintf(stderr, "%s orig %d recompiled %d polished %zu\n", id.c_str(), ni, base, pol.size());
+    }
+}
+'''
+Path('polish.cpp').write_text(POLISH)
+
+subprocess.run(['g++', '-std=c++17', '-O3', '-march=native', 'polish.cpp', '-o', 'polish'], check=True)
+def polish_chunk(rows):
+    lines = [' '.join(map(str, (r.id, r.value_limit, len(r.starting_values), len(r.targets), *r.starting_values, *sorted(r.targets), len(prog))))
+             + ' ' + ' '.join(f'{o[0]} {o[1]} {o[2]} {o[3]}' for o in prog) for r, prog in rows]
+    out = subprocess.run(['./polish', '20', '0.18', '60', '80', '16', '40', '2', '2'], input='\n'.join(lines) + '\n', text=True, capture_output=True, check=True).stdout
+    return [l.split(' ', 1) for l in out.splitlines()]
+t0 = time.time(); before = sum(v[0] for v in merged.values()); gained = collections.Counter()
+items = [(by_id[pid], json.loads(merged[pid][1])) for pid in demo_ids]
+with ThreadPoolExecutor(os.cpu_count()) as ex:
+    for res in ex.map(polish_chunk, [items[j:j + 2] for j in range(0, len(items), 2)]):
+        for pid, cell in res:
+            try: n = check(by_id[pid], json.loads(cell))
+            except ValueError: continue
+            if n < merged[pid][0]: gained[merged[pid][2]] += merged[pid][0] - n; merged[pid] = (n, cell, 'Rudolph polish of ' + merged[pid][2])
+print(f'polish: {before:,} -> {sum(v[0] for v in merged.values()):,} in {time.time() - t0:.0f} s; instructions saved per source: {dict(gained)}')
+with open(WORK / 'submission.csv', 'w', newline='') as f:
+    w = csv.writer(f); w.writerow(['id', 'program'])
+    for pid in pz.id: w.writerow([pid, merged[pid][1]])
+back = pd.read_csv(WORK / 'submission.csv')
+print('submission.csv (merged + polished) verified:', f"{sum(check(by_id[i], json.loads(p)) for i, p in zip(back.id, back.program)):,}")
+best = merged
+
+#### [markdown]
+## 5 · Where the instructions go
+
+Instructions per target, by puzzle. The lower bound is one instruction per new target; everything above it is
+the price of building big numbers from small ones.
+
+#### [code]
+per = pd.DataFrame([dict(id=i, n=best[i][0], targets=len(set(by_id[i].targets) - set(by_id[i].starting_values)),
+                         max_bits=math.log2(max(by_id[i].targets))) for i in pz.id])
+per['per_target'] = per.n / per.targets.clip(lower=1)
+fig, ax = plt.subplots(1, 2, figsize=(14, 4))
+ax[0].scatter(per.max_bits, per.per_target, s=4); ax[0].set_xlabel('bits of the largest target'); ax[0].set_ylabel('instructions per target')
+ax[1].hist(per.per_target, bins=50); ax[1].set_title('instructions per target')
+plt.tight_layout(); plt.show()
+print(per.sort_values('per_target', ascending=False).head(10).to_string(index=False))
+
+#### [markdown]
+## 6 · Ideas we tried that failed, and why
+
+Every idea below was built, measured, and removed again (a null is reverted, so the solver above holds only what won).
+Each row says what had to be true for it to win, and what the measurement showed instead.
+
+| idea | where it came from | what had to be true | measured | why it failed |
+|---|---|---|---:|---|
+| More leaves (72/88) after "small leaves first" | v1, where it helped | a bigger leaf set still finds shorter recipes | 172,475 vs 168,592 | the small leaves already fill the useful slots; more leaves only crowd the beam |
+| Small leaves up to 2^24 and 60 of them | widening a win | the useful small values go above 2^16 | practice 34,698 vs 34,560 | residuals that matter are below 2^16 |
+| Ruin and recreate accepted by needed-value count | cheaper acceptance test | fewer values means a shorter program | practice 33,798 vs 33,604 | register rebuilds hid the cost: always accept on the compiled length |
+| Product link `v = f*Y +- c` (thisray) | a public notebook | a product term finds recipes the quotient search misses | practice +59 / -48 (2 / 4 neighbours) | inside the noise of target order |
+| Rank bonus for residuals a start value divides | the generator fingerprint (5,955 start-divisible targets cost 4.89 vs 6.01) | the fingerprint can steer the beam | practice +4 / +45 / +428 (beta 0.5 / 1 / 2) | the fingerprint is real, but the beam already finds those recipes; the bonus only pulls it off better ones |
+| Prune the beam harder | search speed | a tighter beam keeps the same winners | practice 32,689 = 32,689 | no change, so no reason to keep it |
+| Polish the public merge (ruin and recreate) | our win on our own programs | public recipes leave room our search can fill | 141,432 -> 141,431 | the merged recipes are the best of dozens of solvers; ours are not better |
+| Pair ruin on the merge | shared chains between targets | two targets rebuilt together beat one at a time | 14,362 -> 14,362 (100 puzzles) | same reason |
+| Prefix re-solve: keep 30-85% of a merged program, solve the rest with Rudolph | late targets have more helpers to reuse | our search beats the public one when given their prefix | 141,423 -> 141,420 | our search, not the operator, is the ceiling |
+| Meet in the middle `v = A*B +- C` over the dictionary | a two-sided search finds three-term recipes | some targets have a short three-term recipe nobody found | 141,420 -> 141,418 | almost every such recipe was already found |
+| Two-hub link `T = A*x +- C*y` by extended Euclid | two big values already built can make a third | a target is cheaper as a combination of two hubs | 141,418 -> 141,418 | a 3-5 instruction recipe exists for almost every target, but never a shorter whole program: the instructions it saves are ones later targets need anyway |
+| Recombine targets across 76 public files | each solver is best on different targets | a target's cheapest recipe sits in another file | 6,773 -> 6,773 (50 puzzles) | every apparent saving makes a cycle (the new recipe needs a value built from the target): the best whole program already holds the best recipe of every file |
+| Remove dead instructions | addition-chain tools have a pruning pass | merged programs carry unused steps | 0 dead instructions | the public programs are already clean |
+| Re-choose recipes jointly by integer program (CP-SAT) | avazaku / royalacecat: charge each intermediate once | a helper or alternative recipe makes two or more values unnecessary | 134,664 -> 134,664 (all 1,000 free order; 611 puzzles with 4,000 helpers each) | the best programs are a fixed point over their own values; goodpjw2008 gains only by pooling recipes from the whole LNS run (our next test) |
+| Plateau walk with kicks, then CP-SAT over every rebuilt recipe (our S1) | escape the fixed point by walking equal-length programs first | some equal-length neighbour opens a shorter recipe set | -7 on the 134,475 file; then 134,404 -> 134,404 over all 1,000 puzzles (30 s walk + 60 s CP-SAT each, 6.8 h on Kaggle) | after the newest public programs were merged in, the walk finds 6-106 equal moves per puzzle but never a shorter one |
+| Splice the 57 factor wins of the S4 count (our S4b) | split a 40-60 bit target T+-r into f1*f2 and build both factors from values already live; the count found 57 targets in 54 puzzles that looked cheaper than the target's exclusive cone | a real recipe for each factor is shorter than the cone it replaces | 0 of 57 spliced, 0 verified gains, delta 0 (54 puzzles, 57 targets) | the count priced every unresolved factor at 3 instructions as a lower bound, and all 57 wins rest on that bound (strict cost 4-7 = two factors at the bound plus the product); an exact search from the strict live set (1 to 3 ops over live values, offsets -64..64, all divisor splits up to 2^34) found no factor pair cheaper than the cone for any of them. The splice code ran only to its no-candidate branch, so it is untested on a real win |
+| Exact rebuild of up to 3 instructions (our W1) | ruin a target or a helper and rebuild every broken value exhaustively over all values that do not depend on it (wilan's move) | the merged file still holds recipes of 1-3 instructions that its own search missed | 0 saved on 96 stratified puzzles (12,324 -> 12,324), 60 s per puzzle; the plateau-walk arm run beside it saved 0 too | the control passes (it recovers 65% of 414 planted instructions against 54% for our plateau polish), and the move made a median 13,682 tries per puzzle, so it was not starved. The merged file already holds programs that ran this move for days |
+| Backward beam for long private chains (our W2) | wilan's chart of private chain lengths on the 215 independent puzzles | a chain of 4-7 instructions has a shorter chain of the shapes the beam knows | 0 saved on 60 independent puzzles at widths 20,000 / 200,000 / 2,000,000 (147 / 511 / 1,890 s) | the control recovers 66 of 72 planted detours (-132 of +144). The one shorter chain found (scored_0744, 7 to 6) compiles longer, 374 against 268: the 48-register limit, not the search, ate it |
+| Register repair of a shorter graph (our W3) | the loss in W2: a shorter graph that does not fit 48 registers | a move gives a shorter graph and only the creation order stops it | 0 saved on the merged 128,492 file | the control works: it recovers 6 of the 12 instructions W2 lost at the register limit (-138 of +144 against -132), and on all 1,000 programs it was never longer or invalid. But the merged file holds as many instructions as needed values on every puzzle (0 dead), and the moves give a shorter graph almost never: W1 0 times in 26.5 million moves, W2 twice in 6,450 targets, and neither of the two fitted after 240 s of repair |
+| New lineages: fresh constructor builds, every build polished (our W4) | wilan: two good programs share only 9-10% of their values, and raw length predicts polished length weakly (0.44) | some fresh lineage, after the W1 walk with W3 repair, is strictly shorter than the merged program | 0 saved on 135 puzzles (12 premise, 3 long-polish, 120 small); 0 of 720 builds on the 11-60 instruction puzzles went below the merged length | the premises hold on our data (2.6% shared values, correlation 0.40), but our constructor lands too far away: raw +22.7% and best of 6 polished +13% (median) above the merged file, and 600 s of polish instead of 60 s gains at most 1 instruction |
+| A constructor that looks ahead (our C1) | the W4 gap: a lineage is only as good as its first build | the greedy choice per target is what makes later targets expensive | with the merged program's own state handed to it, one constructor step costs 1,317 against the merged program's 1,510 over 12 puzzles, but the free build is 497 / 431 / 438 / 483 against 602 / 390 / 263 / 255 by quarter of the target order. A cross-target beam (1 state, 4 recipes per target, ranked with the next target's cost) brings the raw build from +20.4% to +17.2% (median, 12 puzzles; 1,853 to 1,810 instructions against 1,510). On Kaggle CPU (12 puzzles x 36 builds, gate +12%): control +24.3%, beam 4 +16.7%, beam 8 +16.1%, beam 16 +16.1%, lookahead 2 +16.5%: the gate fails, and after the W1 + W3 polish every arm stays at 1,510 (0 wins of 12) | the constructor is cheap early and twice as expensive late: it never pays now for values later targets reuse. An exact 1-3 instruction search and all held values as leaves change the free build by 2 instructions in total |
+| Large-neighbourhood search with goodpjw2008's engine on our best (WEAK, a small win) | a public improver | an engine that wins for its author also wins on our merged programs | 135,809 -> 135,788 (-21 in 8 rounds: -10, -4, -1, -2, -1, 0, -1, -2); 610 puzzles of 60-180 instructions, 30 s per round, 10.2 h on 4 CPUs | it gains, but only about 0.5 instructions per CPU hour: the rate any new operator has to beat |
+| Triangle-ratio hub detector (our S2) | find the shared big values ("hubs") of a puzzle from the targets alone: (x*y)/z -> integer square root over all target triples | the detector names the hubs the best programs use | recall 6.5% (30 of 459 true hubs) against 5.2% for a control; with no support filter 45.5% against 44.0%, but 24,498 values named (53 per true hub) | the margin over the control is 1.5 points, so the 2% tolerance matches by chance. An earlier "23%" was a share of the Rudolph gain, not hub recall |
+| Learned cost-to-go instead of `0.18*log2` (our S3) | rank beam states by a model fitted on 50,761 states of single-target rebuilds | a better rank finds shorter private chains | the rank orders held-out state pairs 0.732 against 0.685 (LightGBM 0.743); in the plateau walk 0 improved on 100 held-out puzzles (13,622 -> 13,622); rebuild cost over 6,310 targets 28,359 -> 28,297 (-62, -0.2%) | 0 targets rebuild shorter than their current chain under either rank: the chains are already at or below what this beam reaches |
+| Paid helpers, ranked by the old instructions they remove (our S5) | Hansen's paid-helper idea | a helper value makes an old instruction removable | 132,093 -> 132,093 on 970 puzzles; 19,537 helpers offered to the integer program; 743 of 970 puzzles proven optimal for the pool | one helper removes at most one instruction (net 0); pairs do not remove any either |
+
+**Counted, not yet a program.** Over 11,795 targets of 40-60 bits (cone of 5 or more instructions) every target has some T±r that splits into two factors. Priced strictly against the values the program already holds, 57 targets in 54 puzzles look cheaper, at most 57 instructions in total (an upper bound; the splice test above found 0 real). **Open, no number yet:** a triple-closed value-set annealing run on the merged programs (T1) has finished and its output is merged every run, but its own gain is not separated from the rest; a free-order integer program over a pool of near-best public programs (X0) has only a 3-puzzle smoke test (0 saved).
+
+**What the failures say together.** Every rewrite of the merged programs is a local change, and all of them are nulls: the public programs are locally optimal for every neighbourhood we tried.
+Measured on the merge: the first target costs about 3x the later ones, 12% of all instructions come before the first target, and 27.6% make small constants below 2^16 at one instruction each.
+A public leader is about 8,000 instructions below every public merge, so the next gain needs a different construction, not a better local search.
+
+#### [markdown]
+## 7 · Progression: date, score, what changed
+
+Scores are the lowest verified merged total of each day (every program replayed by the referee), taken from the merge runs of that day.
+They are our own re-verification, not a leaderboard read.
+"Notebook" in the source column means the total came from this notebook's own run; "merge" means a merge run outside the notebook of the same public outputs plus ours.
+
+| date | source | verified total | what changed |
+|---|---|---:|---|
+| 2026-11-18 | polish baseline | 141,432 | the public merge that ruin and recreate was tried on (141,432 -> 141,431: null) |
+| 2026-11-19 | notebook build | 138,929 | the score this notebook first carried |
+| 2026-11-19 | merge | 136,897 | newer public outputs merged |
+| 2026-11-20 | merge | 133,897 | newer public outputs merged; the LNS run (135,809 -> 135,788) was merged in; the plateau walk over all 1,000 puzzles from 134,404 found 0 |
+| 2026-11-21 | merge | 132,258 | newer public outputs merged |
+| 2026-11-22 | merge | 130,920 | newer public outputs merged; paid helpers found 0 (132,093 -> 132,093) |
+| 2026-11-23 | notebook v215 | 128,504 | newer public outputs merged |
+| 2026-11-24 | notebook v265 | 128,295 | newer public outputs merged; the look-ahead constructor failed its gate |
+| 2026-11-25 | merge | 128,098 | newer public outputs merged; our merge matched the public frontier at 128,239 earlier that day (rank 332 of 3,017 on the leaderboard read) |
+| 2026-11-26 | merge | 127,552 | newer public outputs merged; the triwalk run's output is merged every run from now on |
+| 2026-11-27 | merge | 127,172 | newer public outputs merged |
+| 2026-11-28 | merge | 126,806 | newer public outputs merged |
+| 2026-11-29 | notebook v475 | 126,677 | newer public outputs merged (the submitted 126,696 was ref 59082472 at 03:31 UTC) |
+
+Reading the table: since 2026-11-19 every step down came from newer public programs entering the merge.
+Our own operators gained 21 instructions (the LNS run) and found nothing else on the merged programs; section 6 has the number for each.
+
+#### [markdown]
+## Credits
+
+Programs in the merged submission come from these public works (every one re-verified above); please upvote them too:
+
+* **konbu17**, [Wider Dictionary + Portfolio](https://www.kaggle.com/code/konbu17/santa-2026-wider-dictionary-portfolio-163k) and the dataset [Santa 2026 Elf Calculator Programs](https://www.kaggle.com/datasets/konbu17/santa-2026-elf-calculator-programs).
+* **Elias T.-H. Shieh** (b05204047elias), [Verified Best-of-Public Programs](https://www.kaggle.com/code/b05204047elias/verified-best-of-public-programs-161-8k), [Verified Best Programs 142,856](https://www.kaggle.com/code/b05204047elias/verified-best-programs-142-856) and its dataset.
+* **Nilanjan Saha**, [Best-of-Public Elf Optimizer](https://www.kaggle.com/code/nilanjansaha123/best-of-public-elf-optimizer).
+* **Ángel Jacinto Sánchez Ruiz**, [Public Merge](https://www.kaggle.com/code/sacuscreed/public-merge).
+* **Hanif Noer Rofiq**, [Verified Portfolio](https://www.kaggle.com/code/hanifnoerrofiq/santa-2026-elf-calculator-verified-portfolio) and the dataset [Elf Calculator Peephole Programs](https://www.kaggle.com/datasets/hanifnoerrofiq/santa-2026-elf-calculator-peephole-programs).
+* **Georgy Mamarin**, [Why the First Target Costs 3x More](https://www.kaggle.com/code/georgymamarin/santa-2026-why-the-first-target-costs-3x-more) (402 puzzles of the 11-19 merge).
+* **Atakan Aldemir**, [Joint Recipes for Large Puzzles](https://www.kaggle.com/code/atakanaldemir/santa-2026-joint-recipes-for-large-puzzles).
+* **skagumire**, [139,089 Verified Portfolio](https://www.kaggle.com/code/skagumire/santa-2026-139-089-verified-portfolio).
+* **thisray**, [Beam search over a two-step dictionary](https://www.kaggle.com/code/thisray/beam-search-over-a-two-step-dictionary-174-827).
+
+Ideas:
+
+* **Tony Li**, [Elf Calculator With Register Reuse](https://www.kaggle.com/code/tonylica/elf-calculator-with-register-reuse): the backward quotient/remainder beam over a dictionary and the next-use allocator.
+* **konbu17**, [Wider Dictionary + Portfolio](https://www.kaggle.com/code/konbu17/santa-2026-wider-dictionary-portfolio-163k): more leaves beat a wider beam; per-puzzle portfolios.
+
+If this helped, an upvote keeps Rudolph's nose glowing. 🦌

@@ -1,0 +1,3221 @@
+#### [markdown]
+# 124,518 · How to find a shortcut from scratch
+
+Can you shorten a 238-step program without knowing which step to change? In puzzle **0581**, a number worth squaring is missing. You can create it for free by rewriting an earlier calculation.
+
+**Try it on your CPU.** The new `shortcut.py` takes the old program, finds the exchanges, searches both seven-step branches and schedules the result in 48 registers. It needs no list of winning numbers. The first figure shows the one match it finds.
+
+**Run All** checks all 1,000 puzzles and writes `submission.csv`. The score includes seven reductions I found here and two from [Ertuğrul Özer's Open Frontier v9](https://www.kaggle.com/code/ozertuu/santa-2026-open-frontier-lb-124-518?scriptVersionId=381938061).
+
+#### [code]
+from matplotlib import pyplot as plt
+from matplotlib.patches import Rectangle
+import numpy as np
+
+paper, ink, subtle = '#FCFAF5', '#142F30', '#566D6B'
+forest, rust, rule = '#007F69', '#C4452B', '#D5DEDA'
+plt.rcParams.update({'font.family':'DejaVu Sans', 'axes.unicode_minus':False,
+                     'savefig.facecolor':paper, 'figure.facecolor':paper})
+
+
+def label(fig, x, y, text, size=11, color=ink, bold=False, mono=False, **kwargs):
+    fig.text(x, y, text, color=color, fontsize=size,
+             fontfamily='DejaVu Sans Mono' if mono else 'DejaVu Sans',
+             fontweight='bold' if bold else 'normal', **kwargs)
+
+
+def divider(fig, x, y, w, h, color=rule):
+    fig.add_artist(Rectangle((x,y), w, h, color=color, linewidth=0, transform=fig.transFigure))
+
+
+def example_figure():
+    fig = plt.figure(figsize=(11, 4.05), dpi=124)
+    fig.add_axes([0,0,1,1]).set_axis_off()
+    label(fig,.036,.906,'01    /    THE SMALLEST COLLISION',10,forest,True,True)
+    label(fig,.964,.906,'SCORED_0883',10,subtle,True,True,ha='right')
+    label(fig,.035,.789,'Can 8 replace both 2 and 3?',21,ink,True)
+    label(fig,.036,.701,'Start with 10. Make 6, 9, 11 and 13. All three versions can reach 1, 9, 11 and 8.',12,subtle)
+    divider(fig,.036,.64,.928,.003)
+    for i, (title, left, right, result) in enumerate([
+        ('Drop 2', '3 = 11 − 8', '6 = 3 + 3     13 = 10 + 3', '4 / 4 targets'),
+        ('Drop 3', '2 = 1 + 1', '6 = 8 − 2     13 = 11 + 2', '4 / 4 targets'),
+        ('Drop both', 'Reachable set', '1, 8, 9, 10, 11', '2 / 4 targets')]):
+        x=.036+i*.32
+        if i: divider(fig,x-.02,.102,.0013,.48)
+        tone=forest if i<2 else rust
+        label(fig,x,.508,title,15,ink,True)
+        label(fig,x,.375,left,11,subtle,False,True)
+        label(fig,x,.28,right,10.4,ink,False,True)
+        label(fig,x,.126,result,12,tone,True)
+    plt.show()
+
+
+def distribution_figure(audit, edits, pair_count):
+    fig=plt.figure(figsize=(11,4.55), dpi=124)
+    label(fig,.036,.917,'02    /    THE FULL RUN',10,forest,True,True)
+    label(fig,.964,.917,f'{len(audit):,} PUZZLES',10,subtle,True,True,ha='right')
+    label(fig,.035,.807,'How many replacements survive the second deletion?',17,ink,True)
+    divider(fig,.036,.745,.928,.0025)
+    values=[(f'{audit.helpers.sum():,}','helpers tested'),(f'{len(edits):,}','single swaps'),
+            (f'{pair_count:,}','pairs tested'),(f'{audit.wins.sum():,}','pairs that work')]
+    for j,(v,t) in enumerate(values):
+        x=.036+.241*j
+        label(fig,x,.61,v,21,rust if j==3 else ink,True)
+        label(fig,x,.541,t,11,subtle)
+    ax=fig.add_axes([.087,.16,.864,.285],facecolor=paper)
+    bins=np.arange(0,max(135,audit.swaps.max()+10),5)
+    ax.hist(audit.swaps,bins=bins,color=forest,edgecolor=paper,linewidth=1.3)
+    ax.spines[:].set_visible(False)
+    ax.tick_params(length=0,colors=subtle,pad=5,labelsize=9)
+    ax.set_xlim(0,bins[-1])
+    ax.set_axisbelow(True)
+    ax.grid(axis='y',color=rule,linewidth=.65)
+    label(fig,.036,.451,'Puzzles',9,subtle)
+    label(fig,.52,.035,'Feasible one-for-one swaps per puzzle',10,subtle,ha='center')
+    plt.show()
+
+
+def pressure_figure(profiles, key):
+    before,after=profiles[key]
+    old=np.array([max(x) for x,y in profiles.values()])
+    new=np.array([max(y) for x,y in profiles.values()])
+    fig=plt.figure(figsize=(11,4.75),dpi=124)
+    label(fig,.036,.91,'03    /    LIVE REGISTERS',10,forest,True,True)
+    label(fig,.964,.91,key.upper(),10,subtle,True,True,ha='right')
+    label(fig,.035,.804,f'Same {len(before)} instructions. Peak demand falls from {max(before)} to {max(after)}.',17,ink,True)
+    label(fig,.036,.73,f'Across the file, {(old>new).sum():,} programs need fewer registers. '
+          f'The number reaching 48 falls from {(old==48).sum()} to {(new==48).sum()}.',11.5,subtle)
+    ax=fig.add_axes([.084,.163,.86,.48],facecolor=paper)
+    ax.set_axisbelow(True)
+    ax.grid(axis='y',color=rule,linewidth=.7)
+    ax.spines[:].set_visible(False)
+    ax.tick_params(length=0,colors=subtle,pad=7,labelsize=9)
+    ax.axhline(48,color=rust,linestyle=(0,(4,4)),linewidth=1)
+    x=np.arange(1,len(before)+1)
+    ax.step(x,before,where='mid',color='#829794',lw=1.85,label='Public order')
+    ax.step(x,after,where='mid',color=forest,lw=2.25,label='Reordered')
+    ax.fill_between(x,0,after,step='mid',color=forest,alpha=.08)
+    ax.set(ylim=(0,51), xlim=(1,len(before)), yticks=[0,12,24,36,48])
+    ax.legend(loc='lower center', bbox_to_anchor=(.5,-.31),ncol=2,frameon=False,fontsize=10)
+    label(fig,.945,.058,'Instruction',9.5,subtle,ha='right')
+    plt.show()
+
+def square_figure():
+    x,a,b,c,d,e = 487094760,868265,1564,26078511292277,4,87834863
+    goal = 949149529578968531
+    q,r = divmod(goal-e,d)
+    assert not r and q-c==x*x-a*b
+    fig=plt.figure(figsize=(11,5.55),dpi=128)
+    fig.add_axes([0,0,1,1]).set_axis_off()
+    label(fig,.036,.93,'PUZZLE 0581    /    ONE STEP SAVED',10,forest,True,True)
+    label(fig,.963,.93,'238 → 237 INSTRUCTIONS',10,ink,True,True,ha='right')
+    label(fig,.035,.823,'How close is the nearest useful square?',18,ink,True)
+    divider(fig,.035,.772,.93,.003)
+    label(fig,.036,.705,'WORK BACK FROM THE GOAL',10,subtle,True,True)
+    label(fig,.536,.705,'LOOK UP THE GAP',10,subtle,True,True)
+    divider(fig,.498,.331,.001,.405)
+    for i,(a1,b1,a2,b2) in enumerate([
+        ('Subtract 87,834,863',goal-e,'Square 487,094,760',x*x),
+        ('Divide by 4',q,'Subtract the residual',x*x-(q-c)),
+        ('Subtract 26,078,511,292,277',q-c,'Find the two factors','868,265 × 1,564')]):
+        yy=.625-.118*i
+        label(fig,.036,yy,a1,10.5,subtle)
+        label(fig,.036,yy-.052,f'{b1:,}',12.2,ink,True,True)
+        label(fig,.536,yy,a2,10.5,subtle)
+        label(fig,.536,yy-.052,b2 if isinstance(b2,str) else f'{b2:,}',12.2,rust if i==2 else ink,True,True)
+    divider(fig,.035,.102,.93,.171,'#DBEFE7')
+    label(fig,.050,.213,'THE SIX STEPS    /    CHECK THE IDENTITY',9.5,forest,True,True)
+    label(fig,.050,.133,'((487094760² − 868265 × 1564) + 26078511292277) × 4 + 87834863',13,ink,True,True)
+    label(fig,.036,.037,'Both factors are available before the branch begins. Multiplying them takes one instruction.',10.3,subtle)
+    plt.show()
+
+
+square_figure()
+
+#### [markdown]
+### Reproduce 238 → 237 with the old program
+
+Download **`shortcut.py`**, **`exact.cpp`** and **`seed0581.csv`** from Output. Put them next to the competition's `puzzles.csv`. The Python script only needs the standard library.
+
+```sh
+g++ -O3 -std=c++17 exact.cpp -o exact
+python shortcut.py puzzles.csv seed0581.csv scored_0581
+```
+
+The output `improved.csv` has one row because the input has one row. To try another puzzle, pass a full program file in place of `seed0581.csv` and change the ID. The solver writes a file only if it finds and verifies a shorter program.
+
+| What the solver tries on 0581 | Result |
+|:--|:--|
+| Swap one helper for twice a number already available | 2 choices |
+| Rewrite a four-step branch as $e(abc+d)$ | 9 choices |
+| Pool the candidate operands, including those from conflicting choices | 13 new numbers |
+| Search both seven-step branches for a six-step square expression | 1 match |
+| Check the selected changes together, then find a legal order | **237 steps, peak 48** |
+
+The first pass packs many experiments into one Python integer. Each bit stands for a deleted helper and a proposed replacement. An instruction can run in the experiments where both inputs are available and its output is allowed. A bitwise AND gives all of them at once. Keep the bits where every target was reached.
+
+Pooling the results makes the search cheaper. It can also create false matches. The script rebuilds the whole graph after each match, then checks one choice of input pairs with the exact scheduler in section 6. A different formula or choice of pairs could still work when this search fails.
+
+### Try just the square search in Python
+
+Use `square.txt` from Output to run only the final arithmetic search.
+
+Write the goal as $T = ((x^2 - ab) + c)d + e$. For every exact division $q = (T-e)/d$, ask whether $x^2 - (q-c)$ is in the table of products. The loop only tries valid positive intermediates, with $2 \le d \le 4096$.
+
+```python
+label, goal, limit, count, *values = open('square.txt').read().split()
+T, L = int(goal), int(limit)
+V = sorted(set(map(int, values)))
+assert len(V) == int(count)
+products = {a*b: (a,b) for a in V for b in V if b <= a and a*b <= L}
+squares = {x*x: x for x in V if x*x <= L}
+for d in V:
+    if not 2 <= d <= 4096:
+        continue
+    for e in V:
+        q, remainder = divmod(T-e, d)
+        if remainder or q <= 0:
+            continue
+        for c in V:
+            if c >= q:
+                break
+            for square, x in squares.items():
+                gap = square - (q-c)
+                if gap in products:
+                    a, b = products[gap]
+                    assert ((x*x-a*b)+c)*d+e == T
+                    print(x, a, b, c, d, e)
+```
+
+The short calculation needs **487094760**. The old program never made it.
+
+### What makes the square available?
+
+The original program uses three helpers on its way to 44234857947447174. Replace them at equal cost. The same final value appears and one of the new helpers is the base of the square. A separate swap replaces 785 with 1564. Both changes are checked by computing the full program again.
+
+| Step | Old calculation | Replacement |
+|---:|:--|:--|
+| 1 | 130353950 × 114954 | **165005 × 2952 = 487094760** |
+| 2 | Step 1 × 2952 | Step 1 × 617780 |
+| 3 | 147 × 170242 | Step 2 + 170242 |
+| 4 | Step 2 + Step 3 | Step 3 × 147 |
+
+Both columns give **44234857947447174** in four steps. The new first result can serve a second purpose.
+
+The GPU discovery run mixed 444 candidate values. Here the CPU solver rediscovers the exchanges and leaves 235 compatible operands. On that basis the Python search tests 135 exact quotients and makes 337,336 product lookups. It checks this expression family only.
+
+### How the other six savings work
+
+I started with [goodpjw2008’s 124,527](https://www.kaggle.com/code/goodpjw2008/santa-2026-deep-rebuild-annealing-lb-124-518?scriptVersionId=381902655). The first three savings came from 0254, 0698 and 0944. Three more came from 0269, 0403 and 0762. The one in 0581 brings the total to seven. That was [v13 at 124,520](https://www.kaggle.com/code/kirilltym/124-518-find-a-shortcut-from-scratch-on-cpu?scriptVersionId=381934411).
+
+**The two further reductions** come from [Open Frontier v9](https://www.kaggle.com/code/ozertuu/santa-2026-open-frontier-lb-124-518?scriptVersionId=381938061). Puzzle 0312 goes from 233 to 232 instructions, and 0369 from 197 to 196. I checked both, recorded their differences and rebuilt the arithmetic and register assignments. The search below explains my seven reductions.
+
+Two of the earlier cuts start at helpers. Building a number between targets lets us run an old calculation backwards. For 0269, the shorter calculation still required 51 registers in the first order I tried. The machine has 48.
+
+#### [code]
+pressure_demo = ([4, 5, 6, 7, 8, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 22, 23, 24, 25, 26, 26,
+    26, 27, 27, 28, 29, 30, 31, 31, 32, 32, 33, 33, 33, 33, 32, 33, 33, 34, 34, 35, 36, 36, 37,
+    38, 38, 39, 38, 39, 40, 40, 41, 42, 42, 41, 40, 41, 41, 42, 42, 43, 43, 43, 43, 43, 44, 45,
+    45, 46, 47, 48, 48, 47, 47, 47, 48, 48, 49, 49, 48, 48, 48, 47, 48, 48, 48, 48, 49, 50, 49,
+    49, 49, 49, 50, 50, 50, 50, 49, 50, 50, 49, 49, 50, 50, 49, 49, 49, 50, 50, 50, 49, 49, 48,
+    49, 49, 49, 50, 50, 51, 50, 49, 50, 50, 50, 50, 50, 50, 49, 48, 47, 48, 48, 48, 47, 48, 48,
+    48, 47, 48, 48, 47, 46, 46, 45, 45, 46, 46, 45, 45, 44, 44, 44, 44, 44, 45, 44, 45, 44, 43,
+    44, 45, 45, 43, 44, 44, 44, 44, 43, 42, 42, 42, 42, 41, 41, 41, 40, 39, 40, 40, 40, 40, 40,
+    40, 39, 39, 38, 38, 38, 37, 36, 37, 36, 36, 35, 34, 33, 32, 32, 32, 33, 33, 33, 32, 31, 31,
+    30, 30, 30, 30, 30, 31, 31, 30, 30, 29, 28, 28, 27, 27, 27, 26, 26, 25, 25, 25, 24, 23, 23,
+    23, 22, 22, 23, 23, 22, 21, 20, 19, 19, 17, 16, 15, 14, 12, 11, 10, 10, 8, 6, 5, 4, 3, 1],
+    [4, 5, 6, 7, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28,
+    29, 29, 29, 30, 31, 31, 32, 32, 33, 34, 35, 36, 36, 37, 38, 39, 39, 40, 41, 42, 42, 42, 42,
+    43, 42, 43, 43, 43, 42, 42, 41, 41, 41, 41, 41, 41, 41, 42, 42, 42, 43, 44, 45, 46, 46, 46,
+    46, 45, 45, 46, 46, 46, 46, 45, 45, 44, 45, 46, 46, 46, 47, 47, 46, 46, 47, 47, 47, 47, 47,
+    47, 46, 47, 47, 46, 46, 47, 47, 46, 46, 47, 47, 47, 47, 46, 46, 45, 46, 47, 46, 47, 47, 48,
+    47, 46, 47, 47, 47, 47, 47, 47, 46, 45, 45, 46, 46, 46, 46, 45, 45, 44, 45, 45, 45, 45, 45,
+    45, 44, 43, 44, 44, 43, 44, 44, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 45, 44, 42, 42, 42,
+    43, 44, 44, 42, 43, 43, 44, 44, 44, 43, 42, 43, 44, 45, 45, 45, 45, 44, 44, 44, 44, 44, 44,
+    45, 45, 45, 45, 44, 45, 44, 43, 43, 43, 43, 42, 42, 43, 41, 40, 40, 40, 40, 40, 39, 39, 39,
+    39, 39, 38, 38, 38, 38, 39, 38, 38, 38, 38, 38, 37, 35, 35, 34, 33, 32, 32, 32, 31, 30, 30,
+    30, 29, 29, 28, 27, 26, 25, 23, 22, 21, 20, 18, 16, 14, 13, 12, 11, 9, 8, 6, 5, 4, 3, 1])
+
+def register_figure(before,after):
+    fig = plt.figure(figsize=(11,4.95), dpi=128)
+    fig.add_axes([0,0,1,1]).set_axis_off()
+    label(fig,.036,.924,'PUZZLE 0269    /    SAME 257 RESULTS',10,forest,True,True)
+    label(fig,.963,.924,'LIMIT   48',10,subtle,True,True,ha='right')
+    label(fig,.034,.812,'Can a shorter program fit in memory?',19,ink,True)
+    for i,(data,tint,caption) in enumerate([(before,rust,'FIRST ORDER'),(after,forest,'FINAL ORDER')]):
+        d = np.asarray(data)
+        x0=.038+.486*i
+        label(fig,x0,.704,caption,10,tint,True,True)
+        label(fig,x0+.432,.704,f'peak {max(d)}',11,tint,True,True,ha='right')
+        ax = fig.add_axes([x0,.244,.437,.401])
+        ax.set_facecolor(paper)
+        ax.set_xlim(1,len(d));ax.set_ylim(0,54)
+        xs=np.arange(1,len(d)+1)
+        ax.fill_between(xs,0,d,color=tint,alpha=.12,linewidth=0)
+        ax.plot(xs,d,color=tint,lw=1.35)
+        ax.axhline(48,color=ink,ls=(0,(4,3)),lw=1)
+        ax.scatter(xs[d>48],d[d>48],s=9,c=rust,zorder=3)
+        ax.set_xticks([1,64,128,192,257]);ax.set_yticks([])
+        ax.tick_params(axis='x',length=0,labelsize=9,colors=subtle,pad=5)
+        for spine in ax.spines.values():spine.set_visible(False)
+        ax.spines['bottom'].set_visible(True);ax.spines['bottom'].set_color(rule)
+        label(fig,x0,.105,f'{(d>48).sum()} writes over the limit',12.5,tint,True)
+    label(fig,.037,.028,'Horizontal axis shows instruction number. Height counts values still needed after the reads, plus one slot for the result.',10,subtle)
+    plt.show()
+
+
+register_figure(*pressure_demo)
+
+#### [markdown]
+Both orders for 0269 compute the same 257 distinct numbers. In the first, 42 writes exceed capacity. In the second, just one touches the limit. I changed the order **and** the input pairs used for some results. When two formulas are equivalent, the better one can be the one that releases an old input sooner.
+
+### Run the three searches from v12
+
+Download `bridges.cpp` and `bridges.txt` from Output. Each line of the text file contains a goal and the operands available before it. No intermediate or final pair is provided. The solver prints the seven operands and both sides of the last instruction.
+
+```sh
+g++ -O3 -std=c++17 bridges.cpp -o bridges
+./bridges < bridges.txt
+```
+
+| Puzzle | v11 job | Build this first | Length | Formula |
+|:--|:--|:--|:--|:--|
+| 0269 | 106 | Helper | 258 → **257** | A · (a+b) × (c×d) + (e×f − g) |
+| 0403 | 136 | Target | 207 → **206** | C · (c − (a+b) × d) + (e×f − g) |
+| 0762 | 212 | Helper | 250 → **249** | B · (f−g) − e × ((c−d) − a×b) |
+
+**Try A and C together.** Store the positive values of $ef-g$ below the goal in a hash table. For each possible left side, look up the missing right side. For B, first subtract the goal from a difference, then divide exactly by $e$. The bounds are $d \le 2{,}000{,}000$ for C and $e \le 4096$ for B.
+
+The discovery run used a GPU locally and tried many possible exchanges at once, with 456, 400 and 372 candidate numbers respectively. Some cannot coexist. The CPU replay fixes the six deletions and the compatible **equal-length** exchanges. It constructs the smaller operand sets of 249, 204 and 242 numbers, then rediscovers the three expressions. It uses a saved order and selected input pairs to fit 48 registers. Section 5 replays the resulting file from disk.
+
+**For your own search**, try a line from `jobs.txt`, which contains 256 places to try a six-step replacement. The labels change when a problem is removed. In `cuts.csv`, a false value in the `direct` column means a different choice of first result exposes the six deletions.
+
+### Why build a helper first?
+
+Here is a smaller example from puzzle 0003. You need X and Z. It takes seven instructions to reach X. Two subtractions then give Y and Z, using amounts already available elsewhere.
+
+#### [code]
+def cut_figure():
+    fig=plt.figure(figsize=(11,5.42),dpi=128)
+    fig.add_axes([0,0,1,1]).set_axis_off()
+    label(fig,.035,.928,'PUZZLE 0003    /    REVERSE THE CHAIN',10,forest,True,True)
+    label(fig,.963,.928,'175 INPUTS   ·   6 STEPS',10,subtle,True,True,ha='right')
+    label(fig,.034,.811,'Which number would you build first?',19,ink,True)
+    label(fig,.036,.738,'The same six helpers can disappear in all three cases. Only the direction of the last two steps changes.',11.2,subtle)
+    divider(fig,.036,.685,.928,.003)
+    for x,key,kind,value in [(.189,'X','TARGET','981948142255411800'),(.500,'Y','HELPER','981948142255385896'),(.811,'Z','TARGET','940828852519298971')]:
+        label(fig,x,.610,key+'   /   '+kind,10,forest if key!='Y' else rust,True,True,ha='center')
+        label(fig,x,.545,value,12.5,ink,True,True,ha='center')
+    for x in [.343,.655]:
+        divider(fig,x,.523,.001,.112)
+    divider(fig,.036,.471,.928,.003)
+    for x,k in [(.048,'BUILD FIRST'),(.328,'NEXT OPERATION'),(.669,'LAST OPERATION')]:
+        label(fig,x,.401,k,9.8,subtle,True,True)
+    for i,(first,second,last) in enumerate([('X   original','Y = X − a','Z = Y − b'),('Y   middle','X = Y + a','Z = Y − b'),('Z   reverse','Y = Z + b','X = Y + a')]):
+        y=.31-.09*i
+        if i==1:divider(fig,.036,y-.025,.928,.074,'#DBEFE7')
+        label(fig,.048,y,first,11.6,forest if i else ink,True,True)
+        label(fig,.328,y,second,12,ink,False,True)
+        label(fig,.669,y,last,12,ink,False,True)
+    label(fig,.045,.041,'a = 25,904       b = 41,119,289,736,086,925       Both are already available.',10.2,subtle,False,True)
+    plt.show()
+
+cut_figure()
+
+#### [markdown]
+If you can make **Y** in six steps, one addition recovers X and one subtraction produces Z. Nine instructions become eight. You can also start from Z and reverse both arrows. All three searches can use exactly the same 175 numbers.
+
+### Try it on your CPU
+
+Download `quotient.cpp`, `quotient.txt` and `jobs.txt`. First reproduce the successful search on 0254. Then try the three entry points above. A line beginning with `hit` gives an arithmetic identity. A `stats` line without a hit means the specified formula did not work.
+
+```sh
+g++ -O3 -std=c++17 quotient.cpp -o quotient
+./quotient < quotient.txt
+grep -E '^scored_0003_(007|009|010) ' jobs.txt | ./quotient
+```
+
+The first number on each input line after the label is the value to build. `cuts.csv` gives its six removable helpers and the program's current register peak. The same target can appear twice with different helpers. Use the full label to join the files. Section 5.1 constructs the list from scratch.
+
+### Three earlier shortcuts
+
+Starting with [goodpjw2008's 124,527](https://www.kaggle.com/code/goodpjw2008/santa-2026-deep-rebuild-annealing-lb-124-518?scriptVersionId=381902655), I previously saved one instruction each on **0254**, **0698** and **0944**. Together with the other four cuts, the saving is seven instructions. `new_programs.csv` includes the full traces. On 0254, the key is to work backwards from the final addition. After subtracting a possible last operand, can we divide what remains by a number on hand?
+
+### How to find the multiple
+
+Write the target as $T=eQ+R$. First index all positive differences of two available numbers. Each difference is a possible $R$. For every multiplier $1<e\le 4096$ in the program, keep only **exact** divisions $Q=(T-R)/e$. For each product $ab<Q$, look up $Q-ab$ in the same difference table. A match gives
+
+$$T = \big(ab+(c-d)\big)e + (f-g).$$
+
+On 0254, the CPU program tries **10,820** quotients and checks **57,143,702** residuals. Exactly one works in this search. The outer multiplier is 11. That only solves the arithmetic. The new program also has to fit 48 registers.
+
+Here is the full calculation for 0254.
+
+| Step | Operation | Result |
+|---:|:--|---:|
+| 1 | 562271265837 × 18 | 10120882785066 |
+| 2 | 6607039260690 − 13489225 | 6607025771465 |
+| 3 | Step 1 + Step 2 | 16727908556531 |
+| 4 | Step 3 × 11 | 184006994121841 |
+| 5 | 590231829788821819 − 2242542256 | 590231827546279563 |
+| 6 | Step 4 + Step 5 | 590415834540401404 |
+
+### Two other ways to use six instructions
+
+| Puzzle | Before | After | Method | Available operands |
+|:--|--:|--:|:--|--:|
+| 0254 | 195 | **194** | Quotients and differences | 191 |
+| 0698 | 203 | **202** | Three steps plus two, then add | 201 |
+| 0944 | 192 | **191** | Three steps plus two, then subtract | 188 |
+
+For 0698 and 0944, index two-operation expressions. Generate three-operation expressions on the other side. A single lookup for each residual tells us if the last addition or subtraction can hit the goal. Here are the two winning identities.
+
+```text
+0698
+A = (734559852768 − 717414 × 226) × 95264
+B = (457274720058 + 1522141) + 470932394828229897
+A + B = 540894516236193952
+
+0944
+A = (407153 × 842 + 47959874) × 961600
+B = (1028648 × 803063436314) + 439957
+B − A = 825693820993643429
+```
+
+### Run the solvers locally
+
+The other search uses `join32.cpp` and `operands.txt`. Both programs use standard C++17 and one CPU thread.
+
+```sh
+g++ -O3 -std=c++17 join32.cpp -o join32
+./join32 < operands.txt
+```
+
+**Where the inputs come from.** Remove the goal and helpers used only for it. Exchange a few remaining helpers without changing the step count. For instance, 0698 replaces 1721148 with 1522141 and 3893 with 457274720058. The code checks reachability of the entire retained set before searching. Section 6 explains the separate scheduling problem.
+
+The local GPU discovery search included many possible exchanges together, giving 309, 268 and 372 candidate numbers for these three puzzles. Some choices conflict. The CPU examples use just the compatible exchanges chosen for each solution. They search all operands in that set within the formula families and bounds given here. Each arithmetic match is checked in Python, then I use an order certificate to allocate registers.
+
+**Can one new number save the next step?** The rest of the notebook checks 31,133 feasible single swaps and shows why 0450 still has to compute 587 twice within that restriction. The unrestricted optimum remains open.
+
+#### [markdown]
+## 1. A seven-instruction example
+
+Take puzzle 0883. The only starting number is 10. The targets are 6, 9, 11 and 13. The public program makes three other numbers along the way, namely 1, 2 and 3. I call these **helpers**.
+
+Make 1 by dividing 10 by itself, then make 9 and 11 by subtracting and adding 1. Now 8 is just one subtraction away from 9.
+
+#### [code]
+example_figure()
+
+#### [markdown]
+Keeping either 2 or 3 is enough. Drop both and the calculator gets stuck. Every legal operation on the five reachable numbers that stays within our allowed set produces a number we already have. Neither 6 nor 13 appears.
+
+There is a useful lesson for search here. A shortcut must still work when we deny the program **both** of the values we plan to remove. Checking the two deletions separately can be misleading.
+
+#### [markdown]
+## 2. What the search rules out
+
+For one puzzle let $V$ contain the starting numbers and every distinct result in its seed program. Keep the targets fixed. Allow any change of arithmetic, dependencies or order, and at most one new result $z$ outside $V$.
+
+With unlimited registers, reachability is simple. Start with the given numbers. Whenever two available operands yield an allowed number, add it to the set. Stop when nothing changes. This **closure** includes exactly the numbers we can produce. Each addition to the set has a valid instruction, and every instruction in any valid program has its operands in the set by induction.
+
+1. **Try every deletion.** If removing any single helper from $V$ makes some target unreachable, removing more cannot help.
+2. **Enumerate possible new numbers.** The first computation of $z$ has two old operands. Its first useful consumer produces an old number. Each arithmetic identity can be rotated, so both steps leave a record in a table of pair results. For example, $a - z = b$ gives $z = a - b$. Handle $z + z$ and $z$ squared separately. A self-division gives 1, which any starting number can already provide.
+3. **Test single swaps.** After banning helper $h$, the new number must be producible and must unlock a previously unreachable old result. A bit per helper lets us check both conditions for many bans at once. Forward closure then verifies each surviving swap.
+4. **Test joint removals.** A shorter distinct-value program that introduces $z$ must omit at least two old helpers. If omitting both works, restoring either one to the allowed set cannot hurt. That puts the pair on our list. Test each pair together.
+
+The bound is local to the seed's value set. Several new numbers, or a schedule that avoids recomputing an old one, remain fair game.
+
+#### [code]
+"""Exact replay and conversion between register programs and value DAGs."""
+from pathlib import Path
+from collections import namedtuple, Counter
+import csv
+import json
+
+Puzzle = namedtuple('Puzzle', 'starts targets limit registers')
+
+
+def read_puzzles(path):
+    with open(path, newline='') as stream:
+        return {row['id']: Puzzle(json.loads(row['starting_values']),
+                                  set(json.loads(row['targets'])),
+                                  int(row['value_limit']), int(row['registers']))
+                for row in csv.DictReader(stream)}
+
+
+def read_programs(path):
+    programs = {}
+    with open(path, newline='') as stream:
+        for row in csv.DictReader(stream):
+            key, encoded = row['id'], row['program']
+            if key in programs or len(encoded.encode('utf-8')) > 131072:
+                raise ValueError(f'Duplicate ID or oversize cell in {key}')
+            programs[key] = json.loads(encoded)
+    return programs
+
+
+def write_programs(path, programs):
+    with open(path, 'w', newline='') as stream:
+        writer = csv.writer(stream)
+        writer.writerow(['id', 'program'])
+        for key in sorted(programs):
+            writer.writerow([key, json.dumps(programs[key], separators=(',', ':'))])
+
+
+def operate(op, left, right, limit):
+    if op == '+':
+        value = left + right
+    elif op == '-':
+        value = left - right
+    elif op == '*':
+        value = left * right
+    elif op == '/' and left % right == 0:
+        value = left // right
+    else:
+        raise ValueError(f'Invalid operation: {left} {op} {right}')
+    if not 1 <= value <= limit:
+        raise ValueError(f'Value {value} outside [1, {limit}]')
+    return value
+
+
+def replay(puzzle, program):
+    """Return the arithmetic trace. Read both source registers before replacing d."""
+    if not isinstance(program, list) or len(program) > 4096:
+        raise ValueError('Invalid instruction list')
+    registers = puzzle.starts[:] + [None] * (puzzle.registers - len(puzzle.starts))
+    missing = puzzle.targets.difference(puzzle.starts)
+    trace = []
+    for step, ins in enumerate(program):
+        if not isinstance(ins, list) or len(ins) != 4:
+            raise ValueError(f'Bad format at step {step}')
+        op, i, j, d = ins
+        if any(type(r) is not int or not 0 <= r < puzzle.registers for r in (i, j, d)):
+            raise ValueError(f'Bad register at step {step}')
+        a, b = registers[i], registers[j]
+        if a is None or b is None:
+            raise ValueError(f'Uninitialized register at step {step}')
+        result = operate(op, a, b, puzzle.limit)
+        registers[d] = result
+        missing.discard(result)
+        trace.append((result, op, a, b))
+    if missing:
+        raise ValueError(f'{len(missing)} missing targets')
+    return trace
+
+
+def score(puzzles, programs):
+    if puzzles.keys() != programs.keys():
+        raise ValueError('Missing or extra puzzle IDs')
+    return sum(len(replay(puzzles[k], program)) for k, program in programs.items())
+
+
+def pack(puzzle, trace):
+    """Last-use allocation. A final read frees its slot before the new value is written."""
+    remaining = Counter(arg for _, _, a, b in trace for arg in (a, b))
+    location = {x: i for i, x in enumerate(puzzle.starts) if remaining[x]}
+    free = sorted(set(range(puzzle.registers)) - set(location.values()), reverse=True)
+    program, pressure = [], []
+    for v, op, a, b in trace:
+        i, j = location[a], location[b]
+        for arg in (a, b):
+            remaining[arg] -= 1
+            if remaining[arg] == 0:
+                free.append(location.pop(arg))
+        pressure.append(len(location) + 1)
+        if not free:
+            raise ValueError('Register pressure exceeds capacity')
+        d = free.pop()
+        program.append([op, i, j, d])
+        if remaining[v]:
+            location[v] = d
+        else:
+            free.append(d)
+    return program, pressure
+
+def encode_basis(key, starts, targets, values, cap):
+    given = list(dict.fromkeys(starts))
+    required = sorted(set(targets).difference(given))
+    helpers = sorted(set(values).difference(given, required))
+    basis = given + required + helpers
+    return ' '.join(map(str, [key, len(given), len(given)+len(required),
+                              len(basis), cap, *basis])) + '\n'
+
+
+def make_cases(puzzles, programs):
+    rows = []
+    for key, p in sorted(puzzles.items()):
+        trace = replay(p, programs[key])
+        rows.append(encode_basis(key, p.starts, p.targets, (r[0] for r in trace), p.limit))
+    return ''.join(rows)
+
+def reconstruct_0480(p, seed):
+    """Rebuild the 129-step v154 value set, starting from v152, v153 or v154."""
+    required = set(p.starts) | p.targets
+    given = {v for v,*_ in replay(p,seed)} - required
+    changes = []
+    # Each change lists the exact difference between successive public outputs.
+    for version,removed,added in [
+        (153,
+         [31, 46, 62, 66, 76, 138, 151, 186, 289, 391, 401, 437, 602, 2116, 2155, 12040, 34168, 68534, 68610, 501228, 7093169, 17152494, 17152500, 17375091, 167577212, 171874065, 278016672, 1319329327, 1319329434, 1319330067, 1669048537, 1675771763, 1675773980, 1986102118, 2590026594, 3231943812, 3236240665, 5021654174, 10014291222, 37273965700, 37273966184, 56699394354, 85401754760, 85569332158, 90423408934, 99305024000, 170928719826, 199218840117, 250286286275, 260300577096, 260300577497, 277715407966, 372739657000, 390959199473, 391131107805, 391364915925, 391469171349, 476934248083, 515857766857, 515874919351, 725551485821, 940558167569, 993434269497, 996024296091, 999260536756, 1190844453844, 1366173926208, 1366173926497],
+         [7, 56, 70, 125, 126, 131, 132, 490, 1248, 1764, 1950, 2006, 5032, 7093027, 7093146, 7093152, 7093402, 17375834, 17376098, 35465894, 42559296, 78192441, 167577378, 425592960, 425593062, 893736396, 893736403, 1170411330, 1563848820, 1563848985, 1563849002, 1675772670, 1731426363, 1753965111, 1986090064, 4343991494, 6206562236, 6206562243, 12503561318, 12510654050, 14186427968, 35399788498, 35692740864, 99304995776, 99304995907, 146630205750, 181927108659, 205332609105, 209136380544, 209136380551, 219350639113, 266128818995, 279556330517, 279556330568, 279556330607, 281232104435, 389290185203, 391063489203, 573406877208, 574570195322, 574577288538, 700990067145, 721207494288, 775820280375, 776158343939, 991680304777, 993049959070]),
+        (154,
+         [56, 70, 102, 490, 1950, 68796, 7093027, 7093146, 17375904, 35465894, 42559296, 425592960, 425593062, 893736396, 893736403, 1753965111, 1986090064, 6206562243, 12503561318, 12510654050, 181927108659, 205332609105, 209136380551, 266128818995, 279556330517, 279556330568, 279556330607, 281232104435, 391063489203, 574570195322, 700990067145, 775820280375, 776158343939],
+         [22, 36, 150, 2100, 191646, 7093252, 104255004, 111348156, 141861120, 141866034, 141868040, 283727154, 893736277, 893737152, 1035602311, 1035602461, 219350639239, 266128819002, 276837861496, 277873463957, 279549237875, 279660586031, 306246319893, 389185929740, 390959233756, 422951821855, 475272292762, 775820279500, 776158343064, 776158343078, 991680304784, 991758497218]),
+    ]:
+        for label,values in [('removed',removed),('added',added)]:
+            changes.extend((version,label,x) for x in values)
+        if set(removed) <= given:
+            given.difference_update(removed)
+            given.update(added)
+    assert len(given)==99
+    allowed = sorted(required | given)
+    # Derive every input pair ourselves. Try the small operands first.
+    pairs = {}
+    for a in allowed:
+        for b in allowed:
+            for v,op in ((a+b,'+'),(a-b,'-'),(a*b,'*'),(a//b if not a%b else 0,'/')):
+                if v in allowed and v not in (a,b):
+                    pairs.setdefault((a,b),[]).append((v,op))
+    seen = set(p.starts)
+    trace = []
+    while len(seen) < len(allowed):
+        old_size = len(seen)
+        for (a,b),ways in pairs.items():
+            if a not in seen or b not in seen:
+                continue
+            for v,op in ways:
+                if v not in seen:
+                    trace.append((v,op,a,b))
+                    seen.add(v)
+        assert len(seen)>old_size
+    program, live = pack(p,trace)
+    assert len(program)==129 and replay(p,program)==trace
+    pd.DataFrame(changes,columns=['version','change','helper']).to_csv('changes_0480.csv',index=False)
+    print(f'0480 rebuilt from goodpjw2008 v154. 129 steps. Peak {max(live)} before scheduling.')
+    return program
+
+# Each entry contains just the helper substitutions and a topological order.
+# The order indexes the sorted list of non-start results, with zero-based ranks.
+REWRITES = {
+    # Two public improvements from Ertuğrul Özer's Open Frontier v9.
+    # Apache 2.0. Re-encoded as differences, order ranks and selected pairs.
+    # https://www.kaggle.com/code/ozertuu/santa-2026-open-frontier-lb-124-518
+    "scored_0312": (
+        [12642, 116273, 2646174, 20564016, 302197623, 302198631, 3326538654, 4253708501, 17112776688,
+        17159059879, 17159305168, 17179869168, 21258657682, 76905719502, 2801725902635,
+        2802752089386, 2878590363342, 4955879312973, 6552781435600, 6552781499255,
+        302749226698108969, 334089736806016227, 616707373495285968, 709519197477343958,
+        740740349230638271, 751681705241550693, 877106599276813190, 993454008437590047],
+        [3734519, 41164853, 48239043, 233538929, 3326683902, 4294968320, 17112776704, 116982559499,
+        117216109534, 2725846369884, 2725846553376, 2802711013776, 315363475611801,
+        315363757180880, 743189041775434, 143308181084049332, 143958798176420978,
+        143958798176427029, 287266979260470310, 302780985360909371, 616707373454027173,
+        616707376992262405, 667476199693958595, 709522000188174242, 740740349234372790,
+        755739793441076101, 993454008437775212],
+        [0, 1, 3, 4, 6, 16, 15, 32, 7, 12, 13, 14, 11, 22, 25, 8, 9, 41, 39, 31, 18, 61, 59, 24, 64, 23,
+        95, 145, 62, 94, 151, 10, 30, 152, 153, 189, 70, 74, 75, 29, 71, 115, 227, 226, 47, 92,
+        150, 93, 21, 149, 147, 148, 191, 80, 77, 36, 103, 105, 166, 187, 186, 79, 86, 20, 174, 76,
+        173, 53, 52, 114, 111, 81, 216, 217, 17, 60, 185, 51, 110, 28, 183, 184, 130, 129, 197,
+        35, 84, 85, 113, 143, 175, 177, 176, 58, 126, 125, 198, 116, 54, 199, 55, 158, 117, 45,
+        157, 165, 118, 120, 119, 155, 56, 63, 112, 50, 82, 89, 218, 219, 40, 154, 57, 68, 100,
+        133, 134, 211, 97, 44, 69, 101, 108, 106, 66, 109, 48, 121, 132, 146, 26, 210, 212, 214,
+        213, 98, 99, 160, 215, 37, 83, 179, 178, 161, 34, 65, 124, 156, 182, 78, 2, 139, 140, 202,
+        201, 27, 43, 87, 144, 200, 164, 163, 42, 96, 127, 128, 162, 172, 72, 171, 223, 225, 107,
+        170, 169, 5, 19, 142, 46, 38, 141, 67, 131, 159, 209, 88, 91, 220, 180, 181, 90, 205, 221,
+        222, 73, 137, 122, 123, 224, 204, 135, 136, 138, 203, 49, 206, 207, 33, 196, 168, 208,
+        188, 167, 190, 104, 102, 231, 229, 195, 194, 192, 193, 230, 228]),
+    "scored_0369": (
+        [1020, 9257, 50379, 164579, 245296, 276385, 402864, 510256, 3236401, 8462498, 15740742, 25276416,
+        131135792, 5673687552, 9104067532, 28395865634, 32191358404, 328422885886, 4182051542672,
+        20100749010048, 29645272179432, 6965392256557664, 15058826880163247, 15058826881171624,
+        66238096879582420, 88430158154970720, 446971820781816876, 446972149204702762,
+        562186222359873950, 576675319189461481, 630914537126880081, 665362095683869345,
+        728819391928010712, 947575366694522595],
+        [530336, 530352, 1131761, 1252838, 33870544, 261776093, 919072644, 1761991920, 28395856626,
+        32191389755, 149234099762, 1080165518704, 1799847527246, 1799847527262, 4120497888640,
+        12700235175701, 16820733060227, 27421451439273, 52241259977382, 350461662478092,
+        350790060087562, 646207673252715, 905573215414770, 15059798266143079, 34447558555857503,
+        446621359144615168, 446621359144615200, 549615828856676955, 562186147742298937,
+        562186147742422297, 562188535488421353, 615852954350274403, 954523938218020032],
+        [0, 2, 5, 1, 3, 6, 16, 17, 20, 11, 31, 47, 22, 21, 19, 39, 36, 45, 32, 38, 27, 26, 51, 48, 50, 89,
+        90, 140, 111, 110, 42, 15, 57, 14, 72, 60, 135, 136, 43, 41, 73, 67, 58, 59, 12, 7, 8, 30,
+        53, 29, 33, 25, 83, 133, 132, 159, 160, 54, 52, 108, 141, 157, 156, 101, 151, 152, 28,
+        144, 71, 98, 143, 9, 107, 99, 100, 10, 55, 18, 82, 130, 131, 129, 182, 188, 189, 104, 88,
+        93, 40, 92, 115, 34, 116, 4, 37, 66, 63, 23, 77, 76, 120, 121, 122, 106, 145, 146, 46, 69,
+        113, 112, 109, 94, 138, 139, 167, 166, 168, 62, 191, 123, 13, 87, 86, 127, 68, 126, 125,
+        128, 118, 119, 192, 193, 190, 61, 97, 95, 103, 105, 150, 35, 96, 142, 148, 70, 114, 154,
+        134, 158, 164, 165, 137, 44, 84, 74, 24, 163, 161, 162, 181, 176, 175, 174, 79, 80, 155,
+        149, 178, 180, 170, 169, 64, 56, 81, 195, 194, 102, 117, 183, 85, 75, 186, 124, 49, 147,
+        91, 179, 78, 185, 187, 171, 172, 173, 177, 65, 153, 184]),
+    # Six changes from our earlier versions. The seventh runs from scratch.
+    "scored_0269": (
+        [5221353, 14915433, 5998837020, 6008596730, 41311144035832, 898416763351806620, 898416763366722053],
+        [6480525, 13183948800, 119331601136, 85438909797120000, 662081293233356345, 665565442097977520],
+        [12, 15, 0, 9, 1, 2, 10, 3, 13, 8, 19, 18, 28, 17, 38, 7, 30, 40, 5, 59, 60, 39, 37, 138, 139,
+        121, 137, 58, 43, 61, 80, 167, 44, 32, 104, 41, 70, 46, 122, 103, 210, 79, 91, 110, 67,
+        111, 204, 170, 169, 238, 237, 188, 202, 203, 213, 212, 214, 92, 168, 191, 207, 208, 42,
+        56, 120, 134, 62, 24, 20, 142, 205, 82, 143, 206, 123, 144, 149, 192, 193, 105, 140, 135,
+        25, 147, 190, 229, 113, 228, 231, 227, 73, 16, 118, 117, 119, 211, 242, 177, 226, 83, 221,
+        11, 220, 148, 151, 29, 173, 45, 114, 172, 196, 244, 74, 75, 93, 76, 109, 164, 232, 26, 68,
+        51, 50, 53, 136, 178, 245, 201, 94, 48, 95, 49, 112, 255, 256, 157, 27, 209, 96, 52, 55,
+        158, 54, 159, 99, 116, 115, 6, 128, 161, 162, 163, 98, 106, 150, 141, 107, 218, 97, 200,
+        199, 219, 4, 64, 63, 125, 243, 198, 14, 23, 85, 86, 33, 180, 182, 88, 47, 81, 65, 181,
+        124, 187, 185, 77, 160, 35, 34, 31, 90, 165, 127, 126, 130, 216, 215, 78, 131, 132, 133,
+        234, 235, 166, 89, 21, 184, 156, 36, 152, 247, 236, 233, 69, 146, 171, 175, 71, 72, 22,
+        225, 153, 183, 222, 223, 145, 84, 189, 241, 195, 66, 174, 57, 102, 176, 240, 179, 129, 87,
+        246, 108, 224, 100, 194, 254, 253, 239, 197, 101, 155, 154, 248, 186, 217, 252, 251, 250,
+        249, 230]),
+    "scored_0403": (
+        [857095, 71324928, 71377651, 71377656, 48392613467, 48392613537, 14116702026700, 16421620324402, 16634887738272, 16634887748244, 61177427783845, 210540357917771845],
+        [4940, 213267791472, 213267791772, 560611271824, 645806540716848, 102386648339672379, 108092580542929088, 210479180490045319, 210479228882601467, 805966562814626302, 805966562814626304],
+        [4, 6, 3, 0, 7, 8, 18, 14, 2, 10, 20, 11, 9, 1, 15, 16, 17, 22, 24, 23, 50, 79, 19, 21, 5, 25, 28,
+        31, 62, 30, 32, 78, 13, 52, 53, 105, 136, 38, 39, 27, 33, 55, 57, 106, 107, 149, 171, 137,
+        34, 48, 101, 100, 172, 29, 35, 127, 104, 110, 129, 155, 128, 175, 102, 123, 40, 45, 121,
+        145, 146, 119, 49, 147, 122, 148, 44, 46, 69, 130, 71, 74, 54, 73, 115, 173, 174, 67, 120,
+        166, 64, 159, 63, 66, 81, 202, 93, 167, 72, 65, 103, 177, 61, 176, 92, 165, 164, 85, 76,
+        26, 68, 80, 89, 133, 116, 70, 183, 113, 139, 140, 114, 37, 43, 84, 83, 182, 42, 41, 87,
+        88, 132, 134, 58, 86, 56, 47, 51, 94, 191, 193, 117, 143, 200, 118, 199, 203, 138, 131,
+        204, 135, 95, 97, 59, 36, 60, 189, 190, 77, 96, 99, 112, 181, 161, 82, 124, 162, 98, 160,
+        111, 152, 168, 198, 169, 141, 12, 153, 151, 179, 150, 205, 170, 196, 75, 90, 144, 109,
+        108, 154, 158, 142, 187, 125, 126, 157, 186, 188, 197, 163, 185, 195, 194, 192, 156, 201,
+        180, 91, 178, 184]),
+    "scored_0762": (
+        [72082, 249958118, 249960757, 557214001, 4849664230, 22957583015185500, 22957583015257582, 150740358780287379],
+        [8203, 814577854434, 148526092163717, 149340670018151, 150740358774563627, 283239257756208319, 840051253335184723],
+        [9, 52, 51, 0, 1, 12, 112, 111, 8, 11, 2, 4, 5, 10, 15, 26, 42, 43, 45, 19, 24, 44, 77, 75, 76, 7,
+        23, 22, 66, 137, 13, 59, 57, 56, 14, 58, 3, 138, 139, 29, 32, 63, 27, 145, 72, 28, 20,
+        141, 41, 46, 144, 143, 194, 195, 40, 86, 54, 150, 181, 197, 168, 190, 132, 140, 174, 142,
+        91, 149, 205, 204, 136, 162, 161, 173, 170, 192, 62, 191, 60, 169, 167, 166, 213, 124,
+        125, 171, 74, 98, 189, 79, 18, 88, 90, 121, 188, 55, 177, 120, 187, 84, 123, 118, 47, 39,
+        85, 193, 233, 232, 231, 25, 100, 101, 154, 163, 223, 21, 80, 199, 81, 116, 50, 172, 133,
+        83, 241, 201, 135, 224, 103, 17, 82, 16, 146, 104, 61, 93, 92, 147, 97, 148, 215, 105, 89,
+        216, 217, 67, 94, 126, 69, 31, 129, 128, 37, 110, 109, 212, 225, 65, 99, 30, 49, 203, 226,
+        108, 71, 211, 210, 95, 115, 131, 127, 184, 182, 200, 48, 114, 113, 175, 238, 246, 245,
+        102, 64, 176, 6, 33, 35, 73, 34, 78, 248, 134, 185, 87, 117, 152, 183, 153, 178, 107, 202,
+        229, 155, 156, 180, 244, 38, 230, 68, 70, 130, 207, 243, 242, 151, 208, 122, 206, 186,
+        157, 214, 218, 158, 159, 209, 237, 53, 228, 196, 119, 247, 36, 165, 164, 198, 106, 234,
+        235, 227, 96, 240, 219, 160, 222, 220, 179, 239, 221, 236]),
+    "scored_0254": (
+        [750077, 4827162, 6403816, 27629713, 27629904, 562277555371, 6607040749298, 12933163257085, 13495440812456, 176936821313664, 176936821355024],
+        [13489225, 101380323726, 562271265837, 6607025771465, 10120882785066, 13034543580811, 16727908556531, 184006994121841, 590231827546279563, 590231829788821819],
+        [0, 4, 2, 3, 1, 13, 11, 10, 5, 7, 23, 14, 15, 9, 6, 8, 17, 16, 18, 21, 49, 50, 46, 42, 43, 93, 94,
+        103, 82, 141, 92, 151, 32, 12, 30, 19, 106, 105, 27, 48, 22, 98, 96, 41, 97, 115, 114, 99,
+        128, 77, 45, 116, 25, 135, 134, 149, 62, 63, 174, 108, 175, 129, 140, 20, 113, 125, 137,
+        107, 152, 109, 143, 31, 29, 126, 39, 33, 139, 53, 71, 176, 86, 138, 136, 120, 117, 66, 65,
+        150, 142, 87, 54, 52, 26, 153, 79, 40, 24, 34, 36, 35, 172, 173, 38, 68, 69, 70, 148, 147,
+        170, 76, 171, 74, 75, 73, 28, 84, 72, 164, 85, 83, 64, 102, 44, 127, 90, 58, 91, 104, 60,
+        156, 88, 37, 182, 47, 56, 57, 110, 132, 67, 61, 163, 51, 78, 144, 184, 183, 160, 162, 167,
+        123, 122, 100, 131, 179, 177, 180, 193, 112, 111, 146, 159, 185, 89, 154, 80, 121, 158,
+        124, 101, 119, 130, 118, 95, 189, 191, 55, 187, 188, 190, 192, 165, 133, 161, 145, 186,
+        59, 81, 168, 178, 166, 181, 157, 169, 155]),
+    "scored_0698": (
+        [3893, 1182957, 1721148, 22821226428, 41808486816096, 540894523652704144, 540936332139460656, 540936332139520240],
+        [1522141, 162135564, 457274720058, 734397717204, 69961664131721856, 470932852102949955, 470932852104472096],
+        [1, 2, 0, 3, 10, 8, 9, 24, 32, 17, 13, 4, 25, 50, 28, 69, 5, 18, 19, 35, 55, 27, 6, 23, 54, 33,
+        16, 22, 89, 21, 60, 49, 30, 34, 57, 59, 109, 110, 111, 39, 41, 127, 42, 98, 43, 45, 128,
+        164, 64, 48, 15, 38, 77, 163, 162, 29, 96, 130, 129, 20, 139, 108, 140, 63, 122, 7, 165,
+        151, 76, 73, 74, 12, 75, 84, 62, 104, 152, 153, 95, 161, 136, 100, 133, 186, 185, 65, 183,
+        11, 184, 192, 107, 14, 31, 82, 92, 81, 72, 106, 66, 51, 68, 53, 52, 116, 174, 173, 172,
+        47, 149, 36, 99, 37, 56, 79, 80, 150, 87, 46, 105, 124, 44, 90, 117, 91, 134, 118, 160,
+        61, 58, 167, 121, 120, 94, 93, 126, 138, 137, 145, 144, 143, 103, 102, 154, 67, 155, 70,
+        83, 78, 119, 158, 71, 157, 112, 113, 115, 148, 147, 85, 199, 86, 156, 197, 198, 40, 26,
+        123, 88, 159, 114, 146, 166, 193, 175, 132, 131, 179, 178, 180, 181, 168, 170, 182, 191,
+        135, 194, 188, 201, 187, 125, 196, 195, 141, 200, 142, 101, 97, 169, 190, 171, 176, 177,
+        189]),
+    "scored_0944": (
+        [678, 257162, 9969783, 9972183, 46485785, 262602368, 262722062, 12557943411, 209566959642768, 825693820992505920, 825693820993238760],
+        [842, 407153, 1028648, 9969779, 47959874, 342822826, 390782700, 375776644320000, 826069597637523472, 826069597637963429],
+        [3, 1, 0, 7, 4, 6, 5, 14, 13, 20, 24, 10, 25, 26, 41, 2, 33, 8, 65, 19, 23, 17, 54, 28, 27, 72,
+        75, 74, 18, 21, 22, 11, 39, 45, 73, 32, 31, 91, 120, 16, 29, 83, 121, 52, 49, 50, 42, 80,
+        141, 179, 44, 180, 63, 67, 100, 85, 79, 134, 133, 173, 15, 77, 68, 92, 69, 93, 107, 109,
+        108, 162, 84, 87, 30, 88, 153, 82, 78, 154, 160, 123, 38, 76, 89, 95, 86, 161, 37, 105,
+        104, 64, 106, 101, 152, 48, 62, 61, 124, 138, 34, 90, 181, 183, 182, 137, 97, 96, 98, 94,
+        99, 174, 47, 12, 136, 135, 60, 81, 56, 55, 58, 151, 164, 165, 163, 46, 51, 35, 103, 157,
+        158, 57, 36, 43, 59, 53, 159, 9, 102, 187, 188, 122, 113, 112, 110, 129, 130, 143, 175,
+        40, 144, 155, 66, 185, 118, 119, 111, 139, 147, 145, 125, 127, 128, 176, 149, 126, 117,
+        140, 114, 156, 150, 148, 131, 146, 186, 184, 178, 168, 169, 116, 70, 71, 172, 171, 115,
+        177, 189, 190, 132, 167, 142, 166, 170]),
+}
+
+
+# On tight programs, a locally correct alternative can extend an operand's
+# lifetime past the available 48 registers. Keep those pair choices fixed.
+RECIPE_HINTS = {'scored_0269': {1: ('/', 57, 57), 65532: ('-', 65560, 28), 65703: ('+', 65617, 86), 1115404: ('+', 1049787, 65617), 24: ('-', 88, 64), 1024: ('*', 64, 16)}, 'scored_0403': {7: ('-', 65, 58), 6: ('/', 78, 13), 618: ('*', 309, 2), 2476: ('*', 1238, 2), 4282953960: ('/', 8565907920, 2), 43436006236: ('-', 46754573010, 3318566774), 154: ('+', 78, 76)}, 'scored_0762': {1: ('/', 1405, 1405), 1394: ('*', 697, 2), 1661: ('+', 962, 699), 3322: ('*', 1661, 2), 1917: ('-', 3322, 1405), 65540: ('+', 65538, 2), 4599697650: ('/', 212833713890586000, 46271240)}}
+
+
+def apply_rewrite(key, p, old_program):
+    """Recover input pairs using the old trace, new values and an order certificate."""
+    old = replay(p, old_program)
+    drop, add, order = REWRITES[key]
+    formulas = {v:(op,a,b) for v,op,a,b in old}
+    numbers = sorted((set(formulas) - set(drop)) | set(add))
+    original = set(drop) <= set(formulas)
+    assert original or set(add) <= set(formulas)
+    assert len(add)+1 == len(drop) and len(numbers)+int(original) == len(old)
+    assert sorted(order) == list(range(len(numbers)))
+    seen = set(p.starts)
+    built = []
+    for i in order:
+        v = numbers[i]
+        candidates = []
+        if v in formulas:
+            op,a,b = formulas[v]
+            if a in seen and b in seen:
+                candidates.append((op,a,b))
+        for a in sorted(seen):
+            if v-a in seen:
+                candidates.append(('+',a,v-a))
+            if v+a in seen:
+                candidates.append(('-',v+a,a))
+            if v%a==0 and v//a in seen:
+                candidates.append(('*',a,v//a))
+            if v*a in seen:
+                candidates.append(('/',v*a,a))
+        assert candidates, (key,v)
+        recipe = RECIPE_HINTS.get(key,{}).get(v,candidates[0])
+        assert set(recipe[1:]) <= seen and operate(*recipe,p.limit)==v
+        built.append((v,*recipe))
+        seen.add(v)
+
+    program, live = pack(p,built)
+    assert replay(p,program)==built and len(program)+int(original)==len(old_program)
+    rows = [(key,i,v,op,a,b,load) for i,((v,op,a,b),load) in enumerate(zip(built,live),1)]
+    print(f'{key}  {len(program)+1} → {len(program)} steps   |   {len(drop)} out, {len(add)} in   |   peak {max(live)}')
+    return program,rows
+
+# Only the cost-neutral changes are supplied here. The CPU has to discover
+# the two remaining halves without knowing their operands or values.
+SEARCH_CASES = {
+    'scored_0254': (590415834540401404,
+        [750077,562277555371,6607040749298,12933163257085,13495440812456],
+        [13489225,101380323726,562271265837,13034543580811,590231829788821819]),
+    'scored_0698': (540894516236193952,
+        [1721148,3893], [1522141,457274720058]),
+    'scored_0944': (825693820993643429,
+        [678,257162,46485785,9969783,9972183], [842,1028648,47959874,9969779,407153])
+}
+
+
+def operands(p, old, goal, drop, add):
+    """Remove the goal and all unshared ancestors, then activate neutral changes."""
+    trace = replay(p,old)
+    users = {}
+    for v,op,a,b in trace:
+        for u in (a,b):
+            users.setdefault(u,set()).add(v)
+    remove = {goal}
+    for v,*_ in reversed(trace):
+        if v not in p.targets and users.get(v) and users[v] <= remove:
+            remove.add(v)
+    keep = (set(p.starts) | {v for v,*_ in trace}) - remove
+    # Some later sources already include the two programs published in v8.
+    # Strip the six private results in that case, leaving exactly the same basis.
+    assert len(drop)==len(add)
+    if set(add) <= keep:
+        assert len(remove)==6 and not set(drop)&keep
+    else:
+        assert len(remove)==7 and set(drop)<=keep
+    basis = (keep - set(drop)) | set(add)
+    assert len(basis)==len(keep)
+    # Ensure the retained values, including each alternative, can be made
+    # without needing the missing goal. Keep all calculations integral.
+    have = set(p.starts)
+    queue = list(p.starts)
+    for a in queue:
+        for b in list(have):
+            for v in (a+b,abs(a-b),a*b,a//b if a%b==0 else 0,b//a if b%a==0 else 0):
+                if v in basis and v not in have:
+                    have.add(v)
+                    queue.append(v)
+    assert have==basis
+    return sorted(basis)
+
+
+def join_32(goal, limit, values, small=2_000_000, label='test'):
+    """Return arithmetic matches for one goal. A match still needs register allocation."""
+    values = sorted(set(values))
+    assert values and 0<min(values) and max(values)<=limit<=10**18 and 0<goal<=limit
+    line = ' '.join(map(str,[label,goal,limit,len(values),*values])) + '\n'
+    output = subprocess.run([str(WORK/'join32'),str(small)], input=line, text=True,
+                            capture_output=True, check=True).stdout
+    found = []
+    for record in output.splitlines():
+        kind,key,*fields = record.split()
+        if kind=='stats':
+            stats = list(map(int,fields))
+            continue
+        a,b,sign,c,d,e,op,f,g,left,right = fields
+        a,b,c,d,e,f,g,left,right = map(int,[a,b,c,d,e,f,g,left,right])
+        assert {a,b,c,d,e,f,g} <= set(values)
+        x = operate('*',a,b,limit)
+        y = operate(sign,max(x,c),min(x,c),limit)
+        assert operate('*',y,d,limit) == left
+        assert operate('+',operate(op,e,f,limit),g,limit) == right
+        assert goal==left+right or goal==right-left
+        found.append((a,b,sign,c,d,e,op,f,g,left,right))
+    return found,stats,line
+
+
+def quotient_search(goal, limit, values, bound=4096, label='test'):
+    """Enumerate exact quotients and look up the missing difference."""
+    values = sorted(set(values))
+    assert values and 0<min(values) and max(values)<=limit<=10**18 and 0<goal<=limit
+    line = ' '.join(map(str,[label,goal,limit,len(values),*values])) + '\n'
+    out = subprocess.run([str(WORK/'quotient'),str(bound)],input=line,text=True,
+                         capture_output=True,check=True).stdout
+    hits = []
+    for record in out.splitlines():
+        kind,key,*fields = record.split()
+        if kind=='stats':
+            work = list(map(int,fields))
+            continue
+        a,b,c,d,e,f,g,q,r = map(int,fields)
+        assert {a,b,c,d,e,f,g} <= set(values)
+        x,y = operate('*',a,b,limit),operate('-',c,d,limit)
+        assert operate('+',x,y,limit)==q and operate('-',f,g,limit)==r
+        left = operate('*',e,q,limit)
+        assert operate('+',left,r,limit)==goal
+        hits.append((a,b,c,d,e,f,g,left,r))
+    return hits,work,line
+
+
+def rediscover(programs, puzzles):
+    """Use only the retained basis and search target. Check the order later."""
+    for name in ('join32','quotient'):
+        subprocess.run(['g++','-std=c++17','-O3','-march=native',name+'.cpp',
+                        '-o',str(WORK/name)],check=True)
+    matches,inputs,stats = {},[],[]
+    for key,(goal,drop,add) in SEARCH_CASES.items():
+        p = puzzles[key]
+        basis = operands(p,programs[key],goal,drop,add)
+        if key=='scored_0254':
+            matches[key],work,line = quotient_search(goal,p.limit,basis,label=key)
+            Path('quotient.txt').write_text(line)
+            method = 'quotient'
+        else:
+            matches[key],work,line = join_32(goal,p.limit,basis,label=key)
+            inputs.append(line)
+            method = '3 + 2'
+        assert len(matches[key])==work[-1]==1
+        stats.append([key,method,*work])
+    Path('operands.txt').write_text(''.join(inputs))
+    display(pd.DataFrame(stats,columns=['puzzle','method','operands','indexed or divided','probes','hits']))
+    return matches
+
+Path('join32.cpp').write_text(r'''
+// Meet in the middle for six-operation replacements. Standard C++17.
+// Each input row contains a label, target, limit, count and available operands.
+// Output rows contain a six-operation identity or a work-count summary.
+#include <algorithm>
+#include <cstdint>
+#include <iostream>
+#include <string>
+#include <vector>
+using I = int64_t;
+using std::vector;
+
+struct Right {
+    I value;
+    int e, f, g;
+    char op;
+    bool operator<(const Right &q) const { return value < q.value; }
+};
+
+void search(const std::string &name, I target, I cap, vector<I> v, I small) {
+    std::sort(v.begin(), v.end());
+    v.erase(std::unique(v.begin(), v.end()), v.end());
+    const int n = int(v.size());
+    const I low = (target + 1) / 2, high = std::min(cap, target + target/2);
+    vector<Right> right;
+    // A bitmap of occupied intervals skips most unsuccessful binary searches.
+    // All final lookups check the original integer.
+    constexpr int bits = 26;
+    int shift = 0;
+    while ((cap >> shift) >= (I(1) << bits)) ++shift;
+    vector<uint64_t> present((cap >> (shift + 6)) + 1);
+    for (int i=0; i<n; ++i) for (int j=0; j<=i; ++j) {
+        auto append = [&](I t, char op) {
+            if (t >= high) return;
+            int k = std::lower_bound(v.begin(),v.end(),low-t)-v.begin();
+            for (; k<n && v[k]<=high-t; ++k) {
+                I result = t+v[k];
+                if (result == target) continue;
+                I b = result >> shift;
+                present[b>>6] |= uint64_t(1) << (b&63);
+                right.push_back({result,i,j,k,op});
+            }
+        };
+        if (v[i] <= cap-v[j]) append(v[i]+v[j], '+');
+        if (v[i] <= cap/v[j]) append(v[i]*v[j], '*');
+    }
+    std::sort(right.begin(), right.end());
+    int m = std::upper_bound(v.begin(),v.end(),small)-v.begin();
+    I hits = 0, tried = 0;
+    for (int i=0; i<m; ++i) for (int j=0; j<=i; ++j) {
+        I a=v[i], b=v[j];
+        if (a>cap/b) continue;
+        I product = a*b;
+        for (I c : v) {
+            auto extend = [&](I t, char sign) {
+                if (!t || t>target/2) return;
+                I bound=target/2/t;
+                for (int k=0; k<m && v[k]<=bound; ++k) {
+                    I d=v[k], left=t*d;
+                    ++tried;
+                    for (I want : {target-left,target+left}) {
+                        if (want>high) continue;
+                        I bit = want >> shift;
+                        if (!(present[bit>>6] >> (bit&63) & 1)) continue;
+                        auto it=std::lower_bound(right.begin(),right.end(),Right{want});
+                        if (it==right.end() || it->value!=want) continue;
+                        if (++hits>200) continue;
+                        std::cout << "hit " << name << ' ' << a << ' ' << b << ' '
+                            << sign << ' ' << c << ' ' << d << ' ' << v[it->e] << ' '
+                            << it->op << ' ' << v[it->f] << ' ' << v[it->g] << ' '
+                            << left << ' ' << want << '\n';
+                    }
+                }
+            };
+            if (product <= cap-c) extend(product+c, '+');
+            extend(std::abs(product-c), '-');
+        }
+    }
+    std::cout << "stats " << name << ' ' << n << ' ' << right.size() << ' '
+              << tried << ' ' << hits << '\n';
+}
+int main(int argc, char **argv) {
+    I small = argc>1 ? std::stoll(argv[1]) : 2000000;
+    std::string key;
+    I target, limit;
+    int n;
+    while (std::cin >> key >> target >> limit >> n) {
+        vector<I> values(n);
+        for (I &x: values) std::cin >> x;
+        search(key,target,limit,values,small);
+    }
+}
+''')
+Path('quotient.cpp').write_text(r'''
+// Search goal = ((a*b) + (c-d))*e + (f-g), where every letter is available.
+// Each input line contains a label, a goal, a limit, n and n positive integers.
+// Set the largest outer multiplier e on the command line.
+#include <algorithm>
+#include <cstdint>
+#include <iostream>
+#include <string>
+#include <unordered_map>
+#include <vector>
+using I = int64_t;
+using namespace std;
+
+struct Terms { I x,y; };
+int main(int argc,char **argv) {
+    I bound = argc>1 ? stoll(argv[1]) : 4096;
+    string name;
+    I goal,limit;
+    int n;
+    while(cin>>name>>goal>>limit>>n) {
+        vector<I> b(n);
+        for(auto &x:b) cin>>x;
+        sort(b.begin(),b.end());
+        b.erase(unique(b.begin(),b.end()),b.end());
+        if(b.empty() || b.front()<=0 || b.back()>limit || goal<=0 || goal>limit) return 2;
+        unordered_map<I,Terms> diff;
+        for(auto x:b) for(auto y:b) {
+            if(y>=x) break;
+            diff.emplace(x-y,Terms{x,y});
+        }
+        unordered_map<I,Terms> multiplication;
+        for(auto x:b) for(auto y:b) {
+            if(y>x || y>goal/x) break;
+            multiplication.emplace(x*y,Terms{x,y});
+        }
+        vector<I> prod;
+        for(auto &t:multiplication) prod.push_back(t.first);
+        sort(prod.begin(),prod.end());
+        I quotients=0, probes=0, hits=0;
+        for(auto e:b) {
+            if(e>bound) break;
+            if(e<=1) continue;
+            for(auto [r,fg]:diff) {
+                if(r>=goal || (goal-r)%e) continue;
+                I q=(goal-r)/e;
+                ++quotients;
+                for(I x:prod) {
+                    if(x>=q) break;
+                    ++probes;
+                    auto it=diff.find(q-x);
+                    if(it==diff.end()) continue;
+                    ++hits;
+                    if(hits>200) continue;
+                    auto ab=multiplication.at(x);
+                    auto cd=it->second;
+                    cout<<"hit "<<name<<' '<<ab.x<<' '<<ab.y<<' '<<cd.x<<' '<<cd.y
+                        <<' '<<e<<' '<<fg.x<<' '<<fg.y<<' '<<q<<' '<<r<<'\n';
+                }
+            }
+        }
+        cout<<"stats "<<name<<' '<<b.size()<<' '<<quotients<<' '<<probes<<' '<<hits<<'\n';
+    }
+}
+''')
+
+# Keep 0424 fixed for measurement. V156 changed its arithmetic at equal length.
+# These 18 substitutions recover the numbers of v155. The order is given
+# as ranks in the sorted list of results. All operations are derived again.
+def original_0424(p, program):
+    remove = [21, 1794, 6268, 93942, 687281, 1833482, 63442504, 65639431, 835526744, 3684974000, 7138551420,
+        309628622217, 372939205514, 35040110618758014, 35056530302895396, 390590929535129476,
+        425647459838024893, 858109252107415970]
+    restore = [695, 36400, 93249, 93944, 94610, 836115592, 372335953714, 373172066813, 1003035226480,
+        3671201022592, 43945664407295, 35056903474962259, 35057276647029072, 124550056632431672,
+        391364383963510832, 425647828488910675, 854954695792497958, 893444629436827110]
+    order = [25, 10, 3, 0, 4, 9, 7, 1, 2, 5, 6, 8, 11, 24, 20, 23, 12, 13, 21, 18, 14, 22, 59, 16, 34, 30, 31,
+        60, 58, 62, 35, 124, 56, 49, 48, 113, 55, 110, 114, 52, 53, 137, 115, 117, 139, 61, 97, 111,
+        138, 112, 116, 27, 142, 73, 96, 51, 140, 32, 66, 126, 109, 101, 127, 37, 29, 105, 41, 19,
+        63, 141, 39, 164, 121, 72, 119, 26, 147, 143, 84, 68, 171, 71, 131, 17, 15, 89, 144, 118,
+        40, 83, 65, 46, 47, 74, 33, 100, 43, 76, 87, 75, 108, 28, 45, 132, 190, 42, 95, 107, 77, 54,
+        80, 82, 151, 120, 102, 86, 81, 146, 165, 188, 50, 99, 67, 78, 57, 181, 79, 104, 103, 70,
+        182, 133, 145, 44, 36, 88, 136, 135, 156, 85, 69, 90, 98, 91, 92, 123, 155, 154, 149, 163,
+        172, 187, 189, 148, 157, 185, 128, 150, 184, 93, 158, 94, 122, 129, 153, 162, 134, 173, 161,
+        130, 175, 106, 179, 166, 170, 183, 38, 167, 168, 125, 64, 178, 174, 169, 192, 177, 160, 191,
+        176, 180, 152, 186, 159]
+    old = {x for x,*_ in replay(p,program)}
+    if set(restore) <= old:
+        return program
+    assert set(remove) <= old
+    numbers = sorted((old-set(remove)) | set(restore))
+    assert len(numbers)==len(program) and sorted(order)==list(range(len(numbers)))
+    seen, steps = set(p.starts), []
+    for i in order:
+        v = numbers[i]
+        for x in sorted(seen):
+            if v-x in seen:
+                step=('+',x,v-x)
+            elif v+x in seen:
+                step=('-',v+x,x)
+            elif v%x==0 and v//x in seen:
+                step=('*',x,v//x)
+            elif v*x in seen:
+                step=('/',v*x,x)
+            else:
+                continue
+            break
+        else:
+            raise ValueError(f'Missing operands for {v}')
+        seen.add(v)
+        steps.append((v,*step))
+    result, peak = pack(p,steps)
+    assert replay(p,result)==steps and len(result)==193
+    return result
+
+
+Path('bridges.cpp').write_text(r'''
+// CPU search for three six-instruction expressions. One input problem per line.
+// label, required integer, upper bound, number of operands, then the operands.
+// Each hit gives one representative of its two final inputs. To get more
+// representations, retain all pairs with equal value instead of the first.
+#include <algorithm>
+#include <cstdint>
+#include <iostream>
+#include <map>
+#include <bitset>
+#include <set>
+#include <stdexcept>
+#include <unordered_map>
+#include <utility>
+#include <vector>
+using namespace std;
+using I = int64_t;
+using Pair = pair<I,I>;
+struct Diff { I e,f,g; };
+
+int main() {
+    string id;
+    I T,L;
+    int n;
+    while (cin >> id >> T >> L >> n) {
+        if (!(0<T && T<=L && L<=1000000000000000000LL && n>0 && n<=600)) return 2;
+        vector<I> base(n);
+        for (I &x : base) if (!(cin >> x) || x<=0 || x>L) return 2;
+        sort(base.begin(),base.end());
+        // One bit per interval of 2^36. Empty intervals avoid hash lookups.
+        // A set bit still requires a full 64-bit match.
+        static bitset<(1u<<24)> diffPage,productPage;
+        diffPage.reset(); productPage.reset();
+        map<I,Pair> sums,prod;
+        unordered_map<I,Pair> dif;
+        for (I x : base) for (I y : base) {
+            if (x<y) continue;
+            if (x>y) dif.emplace(x-y,Pair{x,y});
+            if (x+y<=L) sums.emplace(x+y,Pair{x,y});
+            if (x<=L/y) prod.emplace(x*y,Pair{x,y});
+        }
+        for (const auto& e : dif) diffPage.set(e.first>>36);
+        I countA=0,countB=0,countC=0;
+        set<pair<char,I>> seen;
+        // A. T = (a+b)*(c*d) + (e*f-g). Store positive right sides.
+        unordered_map<I,Diff> index;
+        index.reserve(min<size_t>(prod.size()*base.size(),2000000));
+        for (auto [p,ef] : prod) for (I g : base) {
+            if (g>=p) break;
+            if (p-g<T) index.emplace(p-g,Diff{ef.first,ef.second,g});
+        }
+        for (const auto& e : index) productPage.set(e.first>>36);
+        for (auto [s,ab] : sums) for (auto [p,cd] : prod) {
+            if (p>(T-1)/s) break;
+            I left=s*p;
+            ++countA;
+            if (!productPage[(T-left)>>36]) continue;
+            auto it=index.find(T-left);
+            if (it==index.end() || !seen.emplace('A',left).second) continue;
+            auto [e,f,g]=it->second;
+            cout<<"A "<<id<<' '<<ab.first<<' '<<ab.second<<' '<<cd.first<<' '<<cd.second<<' '
+                <<e<<' '<<f<<' '<<g<<' '<<left<<' '<<T-left<<'\n';
+        }
+        // B. T = (f-g) - e*((c-d) - a*b). Only exact quotients survive.
+        // The multiplier bound is a search choice. All other operands may be large.
+        for (auto [left,fg] : dif) if (left>T) {
+            for (I e : base) {
+                if (e>4096) break;
+                if ((left-T)%e!=0) continue;
+                I q=(left-T)/e;
+                for (auto [abval,ab] : prod) {
+                    if (abval>L-q) break;
+                    ++countB;
+                    if (!diffPage[(q+abval)>>36]) continue;
+                    auto it=dif.find(q+abval);
+                    if (it==dif.end() || !seen.emplace('B',left).second) continue;
+                    auto [c,d]=it->second;
+                    cout<<"B "<<id<<' '<<ab.first<<' '<<ab.second<<' '<<c<<' '<<d<<' '
+                        <<e<<' '<<fg.first<<' '<<fg.second<<' '<<left<<' '<<left-T<<'\n';
+                }
+            }
+        }
+        // C. T = (c-(a+b)*d) + (e*f-g). Reuse the index for A.
+        for (I d : base) {
+            if (d>2000000) break;
+            for (auto [s,ab] : sums) {
+                if (s>(L-1)/d) break;
+                I product=s*d;
+                for (auto it=base.rbegin(); it!=base.rend() && *it>product; ++it) {
+                    I c=*it,left=c-product;
+                    if (left>=T) continue;
+                    ++countC;
+                    if (!productPage[(T-left)>>36]) continue;
+                    auto found=index.find(T-left);
+                    if (found==index.end() || !seen.emplace('C',left).second) continue;
+                    auto [e,f,g]=found->second;
+                    cout<<"C "<<id<<' '<<ab.first<<' '<<ab.second<<' '<<c<<' '<<d<<' '
+                        <<e<<' '<<f<<' '<<g<<' '<<left<<' '<<T-left<<'\n';
+                }
+            }
+        }
+        cout<<"stats "<<id<<' '<<n<<' '<<index.size()<<' '<<countA<<' '<<countB<<' '<<countC<<' '<<seen.size()<<'\n';
+    }
+}
+''')
+
+# Entry point, six deleted values, then optional same-length replacements.
+# These correspond to jobs 106, 136 and 212 from the v11 list before the replacements.
+HIDDEN = {
+    'scored_0403': (908353211154298681,
+        [857095,71324928,71377651,71377656,61177427783845,210540357917771845],
+        [(16421620324402,4940),(16634887738272,213267791472),(16634887748244,213267791772),
+         (48392613537,210479180490045319),(48392613467,210479228882601467),
+         (14116702026700,645806540716848)]),
+    'scored_0269': (747520203030476345,
+        [5998837020,6008596730,898416763351806620,5221353,14915433,898416763366722053],
+        [(41311144035832,119331601136)]),
+    'scored_0762': (556811995578976404,
+        [249958118,249960757,4849664230,72082,22957583015185500,22957583015257582],
+        [(150740358780287379,150740358774563627),(557214001,8203)])
+}
+
+
+def root_operands(p, original, key):
+    root, deleted, swaps = HIDDEN[key]
+    numbers = {v for v,*_ in replay(p,original)} | set(p.starts)
+    drop,add,_ = REWRITES[key]
+    if set(add)<=numbers:
+        numbers = (numbers - set(add)) | set(drop)
+    assert {root,*deleted} <= numbers and not set(deleted) & p.targets
+    assert set(drop) == set(deleted) | {x for x,y in swaps}
+    allowed = (numbers - set(drop) - {root}) | {y for x,y in swaps}
+    def close(given):
+        queue = list(given)
+        have = set(given)
+        for a in queue:
+            for b in list(have):
+                for v in (a+b,abs(a-b),a*b,a//b if a%b==0 else 0,b//a if b%a==0 else 0):
+                    if v in allowed and v not in have:
+                        have.add(v)
+                        queue.append(v)
+        return have
+    early = close(p.starts)
+    assert {y for x,y in swaps} <= early
+    assert p.targets <= close(p.starts+[root])
+    return sorted(early)
+
+
+def bridge_search(goal,limit,values,label='test'):
+    values = sorted(set(values))
+    assert values and 0<min(values) and max(values)<=limit<=10**18
+    line = ' '.join(map(str,[label,goal,limit,len(values),*values]))+'\n'
+    out = subprocess.run([str(WORK/'bridges')],input=line,text=True,capture_output=True,check=True)
+    hits = []
+    for row in out.stdout.splitlines():
+        tag,key,*fields = row.split()
+        assert key==label
+        if tag=='stats':
+            stats = list(map(int,fields))
+            continue
+        a,b,c,d,e,f,g,left,right = map(int,fields)
+        assert {a,b,c,d,e,f,g} <= set(values)
+        op = lambda sign,x,y: operate(sign,x,y,limit)
+        if tag in ('A','C'):
+            if tag=='A':
+                assert op('*',op('+',a,b),op('*',c,d))==left
+            else:
+                assert op('-',c,op('*',op('+',a,b),d))==left
+            assert op('-',op('*',e,f),g)==right and op('+',left,right)==goal
+        else:
+            assert tag=='B'
+            q = op('-',op('-',c,d),op('*',a,b))
+            assert op('-',f,g)==left and op('*',e,q)==right and op('-',left,right)==goal
+        hits.append((tag,a,b,c,d,e,f,g,left,right))
+    assert len(hits)==stats[-1]
+    return hits,stats,line
+
+
+def rediscover_hidden(programs,puzzles,matches):
+    subprocess.run(['g++','-std=c++17','-O3','-march=native','bridges.cpp','-o',str(WORK/'bridges')],check=True)
+    stats,lines = [],[]
+    for key,(root,*_) in HIDDEN.items():
+        p = puzzles[key]
+        basis = root_operands(p,programs[key],key)
+        hits,counts,line = bridge_search(root,p.limit,basis,key)
+        assert hits
+        matches[key] = hits
+        stats.append([key,*counts])
+        lines.append(line)
+    Path('bridges.txt').write_text(''.join(lines))
+    display(pd.DataFrame(stats,columns=['puzzle','operands','indexed','A lookups','B lookups','C lookups','hits']))
+
+#### [code]
+import hashlib, io, os, subprocess, tempfile
+import pandas as pd
+
+ROOT = Path(os.environ.get('SANTA_INPUT', '/kaggle/input'))
+WORK = Path(tempfile.mkdtemp(prefix='elf-'))
+REF_DIGEST = '60c60ee2a087d68db4bba4134023fc8be8cf2de4d3d22561280c82ec1d0abebe'
+# Set an explicit path here to audit a different program file.
+ALT_DIGEST = '76af299c3e9b96a2a363edafd57d58c8b96f9ba35f75d5f9bfd425e667280316'
+V154_DIGEST = '4beff4acd24c18537297ded2a81d5d15e2d63b4897005b4834a775bd30e74823'
+V155_DIGEST = 'f8942ac1a796cf3e3333d052f9eb4e9dbb8772a04b6598400313bf517cc71dee'
+V156_DIGEST = 'bde1f12f807e657e6feedaae0b672847e003c0555363133e6932efcfc74c7194'
+V157_DIGEST = '799c92127c629d9033e37a541cf7a4dd2fd0056d865b2c41cbdddf035397e40b'
+V158_DIGEST = '69019e52e45db242ff6dca7ede0ed3c2266a67b3131a0dfeeb7ae2509ecdd924'
+V159_DIGEST = 'd0aa0dd4fb50c009bceb5a8c06dc4700ecc86fbbc9002c93946e460875fb2a11'
+CUSTOM = None
+
+# The CLI file below is also the code that runs the new search.
+import importlib.util,sys
+Path('shortcut.py').write_text(r'''"""Exact replay and conversion between register programs and value DAGs."""
+from pathlib import Path
+from collections import namedtuple, Counter
+import csv
+import json
+
+Puzzle = namedtuple('Puzzle', 'starts targets limit registers')
+
+
+def read_puzzles(path):
+    with open(path, newline='') as stream:
+        return {row['id']: Puzzle(json.loads(row['starting_values']),
+                                  set(json.loads(row['targets'])),
+                                  int(row['value_limit']), int(row['registers']))
+                for row in csv.DictReader(stream)}
+
+
+def read_programs(path):
+    programs = {}
+    with open(path, newline='') as stream:
+        for row in csv.DictReader(stream):
+            key, encoded = row['id'], row['program']
+            if key in programs or len(encoded.encode('utf-8')) > 131072:
+                raise ValueError(f'Duplicate ID or oversize cell in {key}')
+            programs[key] = json.loads(encoded)
+    return programs
+
+
+def write_programs(path, programs):
+    with open(path, 'w', newline='') as stream:
+        writer = csv.writer(stream)
+        writer.writerow(['id', 'program'])
+        for key in sorted(programs):
+            writer.writerow([key, json.dumps(programs[key], separators=(',', ':'))])
+
+
+def operate(op, left, right, limit):
+    if op == '+':
+        value = left + right
+    elif op == '-':
+        value = left - right
+    elif op == '*':
+        value = left * right
+    elif op == '/' and left % right == 0:
+        value = left // right
+    else:
+        raise ValueError(f'Invalid operation: {left} {op} {right}')
+    if not 1 <= value <= limit:
+        raise ValueError(f'Value {value} outside [1, {limit}]')
+    return value
+
+
+def replay(puzzle, program):
+    """Return the arithmetic trace. Read both source registers before replacing d."""
+    if not isinstance(program, list) or len(program) > 4096:
+        raise ValueError('Invalid instruction list')
+    registers = puzzle.starts[:] + [None] * (puzzle.registers - len(puzzle.starts))
+    missing = puzzle.targets.difference(puzzle.starts)
+    trace = []
+    for step, ins in enumerate(program):
+        if not isinstance(ins, list) or len(ins) != 4:
+            raise ValueError(f'Bad format at step {step}')
+        op, i, j, d = ins
+        if any(type(r) is not int or not 0 <= r < puzzle.registers for r in (i, j, d)):
+            raise ValueError(f'Bad register at step {step}')
+        a, b = registers[i], registers[j]
+        if a is None or b is None:
+            raise ValueError(f'Uninitialized register at step {step}')
+        result = operate(op, a, b, puzzle.limit)
+        registers[d] = result
+        missing.discard(result)
+        trace.append((result, op, a, b))
+    if missing:
+        raise ValueError(f'{len(missing)} missing targets')
+    return trace
+
+
+def score(puzzles, programs):
+    if puzzles.keys() != programs.keys():
+        raise ValueError('Missing or extra puzzle IDs')
+    return sum(len(replay(puzzles[k], program)) for k, program in programs.items())
+
+
+def pack(puzzle, trace):
+    """Last-use allocation. A final read frees its slot before the new value is written."""
+    remaining = Counter(arg for _, _, a, b in trace for arg in (a, b))
+    location = {x: i for i, x in enumerate(puzzle.starts) if remaining[x]}
+    free = sorted(set(range(puzzle.registers)) - set(location.values()), reverse=True)
+    program, pressure = [], []
+    for v, op, a, b in trace:
+        i, j = location[a], location[b]
+        for arg in (a, b):
+            remaining[arg] -= 1
+            if remaining[arg] == 0:
+                free.append(location.pop(arg))
+        pressure.append(len(location) + 1)
+        if not free:
+            raise ValueError('Register pressure exceeds capacity')
+        d = free.pop()
+        program.append([op, i, j, d])
+        if remaining[v]:
+            location[v] = d
+        else:
+            free.append(d)
+    return program, pressure
+
+
+def export_graph(puzzle, program):
+    """Collapse repeated values and remove instructions outside the target ancestry."""
+    trace = replay(puzzle, program)
+    first = {}
+    for v, op, a, b in trace:
+        if v not in puzzle.starts:
+            first.setdefault(v, (op, a, b))
+    need = set(puzzle.targets)
+    for v in reversed(first):
+        if v in need:
+            _, a, b = first[v]
+            need.update((a, b))
+    return [(v, *recipe) for v, recipe in first.items() if v in need]
+
+
+def square_search(goal, limit, values, bound=4096):
+    """Return expressions ((x*x - a*b) + c) * d + e, using exact arithmetic."""
+    numbers = sorted(set(values))
+    assert 0<goal<=limit and numbers and 0<numbers[0] and numbers[-1]<=limit
+    pairs = {}
+    squares = []
+    for a in numbers:
+        if a*a<=limit:
+            squares.append((a*a,a))
+        for b in numbers:
+            if b>a or a*b>limit:
+                break
+            pairs.setdefault(a*b,(a,b))
+    hits,quotients,lookups = [],0,0
+    for d in numbers:
+        if d>bound:
+            break
+        if d==1:
+            continue
+        for e in numbers:
+            if e>=goal:
+                break
+            q,r = divmod(goal-e,d)
+            if r:
+                continue
+            quotients += 1
+            for c in numbers:
+                if c>=q:
+                    break
+                residual = q-c
+                for sq,x in squares:
+                    if sq<=residual:
+                        continue
+                    lookups += 1
+                    factors = pairs.get(sq-residual)
+                    if factors is None:
+                        continue
+                    a,b = factors
+                    assert 0<x*x-a*b<q<=limit and q*d+e==goal
+                    hits.append((x,a,b,c,d,e,q*d,e))
+    return hits,(len(numbers),len(pairs),len(squares),quotients,lookups,len(hits))
+
+
+from collections import defaultdict, deque
+from itertools import combinations_with_replacement, product
+
+
+def recipes(x, y, cap):
+    if x+y<=cap:
+        yield x+y, '+', x, y
+    if x!=y:
+        yield abs(x-y), '-', max(x,y), min(x,y)
+    if x*y<=cap:
+        yield x*y, '*', x, y
+    if max(x,y)%min(x,y)==0:
+        yield max(x,y)//min(x,y), '/', max(x,y), min(x,y)
+
+
+def recipe_index(values, cap):
+    using = defaultdict(list)
+    for a,b in combinations_with_replacement(sorted(values),2):
+        for r in recipes(a,b,cap):
+            v,op,x,y = r
+            if v not in values or v in (x,y):
+                continue
+            using[x].append(r)
+            if x!=y:
+                using[y].append(r)
+    return using
+
+
+def doubled_helpers(p, old):
+    """A mask bit represents one deleted helper and one proposed double."""
+    helpers = sorted(old - p.targets - set(p.starts))
+    extra = sorted({2*x for x in old if 2*x<=p.limit} - old)
+    if not helpers or not extra:
+        return
+    edges = recipe_index(old | set(extra),p.limit)
+    size = len(extra)
+    row = (1<<size)-1
+    full = (1<<(size*len(helpers)))-1
+    pattern = full//row
+    allowed = {v:full for v in old}
+    for i,h in enumerate(helpers):
+        allowed[h] ^= row << (i*size)
+    for j,x in enumerate(extra):
+        allowed[x] = pattern << j
+    have = {v:0 for v in allowed}
+    for x in p.starts:
+        have[x] = full
+    queue = deque(p.starts)
+    pending = set(queue)
+    while queue:
+        x = queue.popleft()
+        pending.remove(x)
+        for v,op,a,b in edges[x]:
+            new = have[a] & have[b] & allowed[v] & ~have[v]
+            if new:
+                have[v] |= new
+                if v not in pending:
+                    queue.append(v)
+                    pending.add(v)
+    valid = full
+    for target in p.targets:
+        valid &= have[target]
+    while valid:
+        first = valid & -valid
+        i,j = divmod(first.bit_length()-1,size)
+        if have[extra[j]] & first:
+            yield frozenset([helpers[i]]),frozenset([extra[j]])
+        valid ^= first
+
+
+def branches(p, trace):
+    """For each result find its helpers with no users outside this branch."""
+    users = defaultdict(set)
+    for v,op,a,b in trace:
+        users[a].add(v)
+        users[b].add(v)
+    for root,*_ in trace:
+        gone = {root}
+        for x,*_ in reversed(trace):
+            if x not in p.targets and users[x] and users[x] <= gone:
+                gone.add(x)
+        yield root, frozenset(gone-{root})
+
+
+def rebalanced_products(p, old, cuts):
+    """Replace a four-step branch with r = e * (a*b*c + d)."""
+    for root,removed in cuts:
+        if len(removed)!=3:
+            continue
+        keep = sorted(old-removed-{root})
+        pairs = {a*b for a,b in combinations_with_replacement(keep,2) if a*b<=p.limit}
+        for e in keep:
+            if e==1 or root%e:
+                continue
+            y = root//e
+            for d in keep:
+                if d>=y:
+                    break
+                z = y-d
+                for c in keep:
+                    if c==1 or z%c:
+                        continue
+                    x = z//c
+                    if x in pairs:
+                        new = frozenset([x,z,y])
+                        if len(new)==3 and not new & old:
+                            yield removed,new
+
+
+def reachable_trace(p, values):
+    """Find one route, rejecting cycles or incompatible simultaneous swaps."""
+    edges = recipe_index(values,p.limit)
+    have = set(p.starts)
+    queue = list(p.starts)
+    order = []
+    for x in queue:
+        for r in edges[x]:
+            v,op,a,b = r
+            if v not in have and a in have and b in have:
+                order.append(r)
+                have.add(v)
+                queue.append(v)
+    if p.targets <= have:
+        # Some helpers can become unnecessary once a different formula is used.
+        need = set(p.targets)
+        short = []
+        for v,op,a,b in reversed(order):
+            if v in need:
+                need.update((a,b))
+                short.append((v,op,a,b))
+        return short[::-1]
+
+
+def discover(p, trace):
+    """The input is just one old program with its starting values and targets."""
+    old = set(p.starts) | {v for v,*_ in trace}
+    cuts = list(branches(p,trace))
+    doubles = set(doubled_helpers(p,old))
+    products = set(rebalanced_products(p,old,cuts))
+    supports = defaultdict(list)
+    for remove,add in sorted(doubles | products, key=lambda z:(sorted(z[0]),sorted(z[1]))):
+        for x in add:
+            supports[x].append((remove,add))
+    print(len(doubles),'one-helper changes and',len(products),'product changes')
+    print(len(supports),'distinct candidate operands')
+    results = {}
+    for root,gone in cuts:
+        if len(gone)!=6:
+            continue
+        base = old-gone-{root}
+        hits,work = square_search(root,p.limit,base|set(supports))
+        print('Root',root,'· matches',len(hits),'· operands',work[0])
+        for x,a,b,c,d,e,left,right in hits:
+            leaves = {x,a,b,c,d,e}
+            middle = {x*x, a*b, x*x-a*b, x*x-a*b+c, left, root}
+            required = sorted(leaves-base)
+            for group in product(*(supports[w] for w in required)):
+                remove = set().union(*(t[0] for t in group))
+                add = set().union(*(t[1] for t in group))
+                if gone & remove or len(add)!=len(remove):
+                    continue
+                allowed = (base-remove) | add | middle
+                if not leaves<=allowed or not p.targets<=allowed:
+                    continue
+                plan = reachable_trace(p,allowed)
+                if plan and len(plan)<len(trace):
+                    fingerprint = tuple(sorted(r[0] for r in plan))
+                    results[fingerprint] = (plan,root,gone,remove,add)
+    return list(results.values())
+
+
+import subprocess
+
+
+def assign_registers(p, plan, solver):
+    """Try a complete order search on this particular dependency graph."""
+    ids = {v:i for i,v in enumerate(p.starts)}
+    s = len(ids)
+    rows = [f'graph {s} {s+len(plan)} {p.registers}']
+    for v,op,a,b in plan:
+        assert v not in ids
+        rows.append(f'{ids[a]} {ids[b]}')
+        ids[v] = len(ids)
+    data = '\n'.join(rows)+'\n'
+    out = subprocess.run([str(Path(solver).resolve())], input=data, text=True,
+                         capture_output=True, check=True).stdout.split()
+    label,ok,count,*order = out
+    if ok=='0':
+        return None
+    order = [int(i)-s for i in order]
+    assert label=='graph' and sorted(order)==list(range(len(plan)))
+    scheduled = [plan[i] for i in order]
+    program,loads = pack(p,scheduled)
+    if replay(p,program) != scheduled:
+        raise ValueError('Replay disagrees with the intended calculations')
+    print(f'Scheduled after {int(count):,} states. Peak {max(loads)} of {p.registers} registers.')
+    return program,loads
+
+
+def before_root(p, values):
+    """Operands actually derivable before writing a chosen branch."""
+    using = recipe_index(values,p.limit)
+    queue,have = list(p.starts),set(p.starts)
+    for x in queue:
+        for v,op,a,b in using[x]:
+            if a in have and b in have and v not in have:
+                queue.append(v)
+                have.add(v)
+    return sorted(have)
+
+
+def improve(p, program, solver='exact'):
+    trace = export_graph(p,program)
+    old = set(p.starts) | {v for v,*_ in trace}
+    proposals = discover(p,trace)
+    for plan,root,gone,remove,add in sorted(proposals,key=lambda z:len(z[0])):
+        basis = before_root(p, (old-gone-remove-{root}) | add)
+        hits,counts = square_search(root,p.limit,basis)
+        if not hits:
+            continue
+        allocated = assign_registers(p,plan,solver)
+        if allocated is None:
+            continue
+        better,loads = allocated
+        if len(better) >= len(program):
+            continue
+        print('Remove',sorted(remove),'and introduce',sorted(add))
+        print(f'{len(program)} → {len(better)} instructions. All targets checked.')
+        return better,loads,root,basis,hits,counts
+    return None
+
+
+def main():
+    import argparse
+    ap = argparse.ArgumentParser(description='Search for a six-step square shortcut on a CPU')
+    ap.add_argument('puzzles')
+    ap.add_argument('programs')
+    ap.add_argument('puzzle_id')
+    ap.add_argument('--solver',default='exact')
+    ap.add_argument('-o','--output',default='improved.csv')
+    args = ap.parse_args()
+    p = read_puzzles(args.puzzles)[args.puzzle_id]
+    programs = read_programs(args.programs)
+    result = improve(p,programs[args.puzzle_id],args.solver)
+    if not result:
+        print('No scheduled improvement in this search. No file written.')
+        return
+    if Path(args.output).resolve() in (Path(args.programs).resolve(),Path(args.puzzles).resolve()):
+        raise ValueError('Choose a new output path')
+    programs[args.puzzle_id] = result[0]
+    write_programs(args.output,programs)
+    print(f'Wrote {len(programs)} program(s) to {args.output}')
+
+
+if __name__ == "__main__":
+    main()
+''')
+spec = importlib.util.spec_from_file_location('square_shortcut','shortcut.py')
+shortcut = importlib.util.module_from_spec(spec)
+previous = sys.dont_write_bytecode
+try:
+    sys.dont_write_bytecode = True
+    spec.loader.exec_module(shortcut)
+finally:
+    sys.dont_write_bytecode = previous
+improve = shortcut.improve
+square_search = shortcut.square_search
+# Original 238-step input from Deep Rebuild v157.
+# This is the same row that precedes our v13 shortcut.
+Path('seed0581.csv').write_text(r'''id,program
+scored_0581,"[[""*"",0,2,4],[""+"",1,1,5],[""+"",5,5,6],[""/"",6,1,7],[""/"",5,7,8],[""+"",2,7,9],[""+"",2,8,10],[""+"",7,9,11],[""-"",0,7,12],[""*"",7,12,13],[""+"",2,6,14],[""*"",0,12,15],[""+"",0,3,16],[""-"",2,0,17],[""+"",17,10,18],[""-"",18,3,19],[""-"",16,1,20],[""/"",6,20,21],[""*"",2,19,22],[""-"",11,21,23],[""+"",21,22,22],[""*"",11,22,24],[""*"",2,14,25],[""*"",14,11,26],[""+"",2,19,27],[""-"",27,12,28],[""*"",9,17,29],[""*"",8,29,30],[""+"",2,21,31],[""+"",31,14,31],[""*"",7,10,32],[""+"",15,26,33],[""*"",32,33,33],[""-"",32,31,34],[""+"",8,34,35],[""*"",9,35,36],[""*"",2,17,37],[""-"",14,18,38],[""-"",38,34,39],[""*"",20,18,40],[""-"",40,19,40],[""*"",24,37,41],[""+"",25,35,25],[""+"",2,25,35],[""*"",10,35,35],[""*"",35,24,35],[""-"",35,15,35],[""+"",13,39,35],[""*"",35,26,42],[""+"",6,35,43],[""*"",4,25,25],[""*"",18,28,18],[""+"",35,28,28],[""*"",41,6,6],[""*"",31,40,40],[""+"",22,28,41],[""*"",17,41,44],[""+"",4,41,45],[""-"",25,8,46],[""+"",44,6,6],[""+"",20,40,40],[""*"",31,40,40],[""*"",40,35,35],[""*"",4,19,19],[""-"",24,19,19],[""*"",34,23,35],[""+"",15,15,15],[""+"",15,35,40],[""-"",37,2,44],[""*"",45,44,44],[""+"",25,44,25],[""-"",19,22,44],[""*"",9,46,45],[""*"",12,23,47],[""-"",25,47,25],[""+"",33,40,33],[""+"",29,35,40],[""*"",40,25,25],[""+"",17,44,17],[""*"",33,17,17],[""-"",17,14,17],[""-"",17,20,17],[""+"",9,42,17],[""-"",17,1,25],[""*"",32,40,40],[""+"",16,45,42],[""-"",46,14,45],[""*"",14,20,14],[""+"",32,26,32],[""*"",32,17,17],[""*"",0,42,42],[""-"",42,6,6],[""+"",3,42,42],[""+"",42,17,17],[""+"",17,37,17],[""+"",16,20,17],[""-"",30,37,20],[""+"",4,14,37],[""+"",27,37,42],[""*"",4,36,46],[""+"",24,46,46],[""*"",42,46,42],[""-"",24,30,24],[""-"",42,26,42],[""+"",33,20,20],[""*"",3,26,26],[""+"",26,43,33],[""/"",30,16,16],[""-"",14,31,30],[""*"",39,33,31],[""*"",9,10,10],[""*"",32,10,33],[""+"",11,33,33],[""+"",33,22,33],[""+"",8,29,39],[""*"",39,33,33],[""+"",9,33,33],[""*"",9,15,9],[""+"",27,9,33],[""-"",33,35,35],[""*"",5,35,5],[""+"",8,42,35],[""+"",8,41,8],[""*"",43,16,42],[""+"",17,42,17],[""+"",12,36,42],[""-"",26,42,26],[""*"",19,26,19],[""+"",40,24,26],[""*"",2,11,11],[""+"",43,26,26],[""*"",7,11,43],[""-"",32,43,46],[""*"",0,46,46],[""*"",33,46,33],[""-"",33,41,33],[""*"",28,43,33],[""-"",33,1,1],[""-"",5,38,5],[""-"",33,29,33],[""-"",33,24,33],[""+"",40,33,40],[""*"",11,40,40],[""+"",3,29,43],[""+"",4,43,4],[""+"",0,4,0],[""*"",38,0,0],[""*"",38,10,38],[""+"",46,38,46],[""-"",38,13,38],[""+"",38,4,38],[""*"",37,38,37],[""-"",37,28,28],[""+"",17,46,37],[""*"",2,21,38],[""+"",2,27,2],[""-"",32,11,11],[""+"",39,38,46],[""*"",46,31,31],[""-"",31,41,31],[""-"",5,46,5],[""+"",31,44,31],[""+"",42,38,31],[""-"",14,3,14],[""*"",14,2,38],[""*"",44,38,38],[""*"",2,31,2],[""-"",2,18,41],[""+"",41,29,29],[""*"",26,29,26],[""-"",38,10,10],[""-"",32,46,29],[""+"",29,4,4],[""-"",9,8,29],[""*"",4,25,4],[""*"",21,46,25],[""-"",4,25,4],[""-"",9,15,9],[""*"",17,9,9],[""*"",7,8,17],[""+"",17,9,9],[""+"",46,9,32],[""*"",27,31,31],[""+"",36,31,32],[""*"",0,32,0],[""*"",8,47,8],[""+"",39,8,32],[""+"",34,2,2],[""*"",2,29,2],[""-"",2,23,2],[""+"",0,17,0],[""-"",17,34,0],[""*"",45,0,2],[""+"",12,0,0],[""+"",2,28,12],[""*"",11,32,11],[""-"",12,36,12],[""+"",3,26,3],[""+"",37,0,17],[""-"",2,18,2],[""-"",40,47,2],[""+"",6,11,6],[""*"",31,17,11],[""+"",24,8,8],[""+"",19,6,17],[""*"",1,0,17],[""*"",30,43,19],[""-"",14,27,23],[""+"",19,23,19],[""*"",0,19,19],[""-"",19,27,19],[""*"",17,34,17],[""-"",8,29,8],[""*"",30,8,8],[""-"",6,10,6],[""+"",39,24,10],[""-"",0,22,0],[""*"",10,0,0],[""-"",35,9,9],[""-"",9,0,0],[""+"",0,14,0],[""-"",12,4,0],[""+"",13,8,0],[""*"",16,25,0],[""+"",5,0,0],[""*"",24,42,4],[""-"",4,33,4],[""-"",3,21,3],[""+"",3,2,2],[""*"",7,4,2],[""+"",2,17,2],[""+"",20,11,2],[""-"",35,1,1],[""-"",0,18,0],[""-"",15,39,1],[""*"",1,0,0],[""-"",0,32,0],[""-"",6,5,0]]"
+''')
+
+def compile_cpp(filename):
+    path = Path(filename)
+    dest = WORK / path.name
+    import shutil
+    shutil.move(str(path), str(dest))
+    subprocess.run(['g++', '-std=c++17', '-O3', '-march=native', str(dest), '-o', str(WORK/path.stem)], check=True)
+
+def run_tool(name, data, *args):
+    return subprocess.run([str(WORK/name), *map(str,args)], input=data, text=True,
+                          capture_output=True, check=True).stdout
+
+Path('exact.cpp').write_text(r'''
+// Exact one-shot register scheduling on an ordered DAG, with 0, 1 or 2 inputs.
+// Input: name s n k, then n-s lines of the form a b, numbered from 0.
+// The s starts precede all writes. Use a a for one input, -1 -1 for none.
+// Output: name feasible states, then the write order on a positive instance.
+// Build with g++ -O3 -std=c++17 exact.cpp -o exact
+#include <algorithm>
+#include <array>
+#include <cstdint>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <unordered_set>
+#include <vector>
+using namespace std;
+
+constexpr int W = 5;
+struct Set {
+    uint64_t word[W]{};
+    void put(int x) { word[x/64] |= uint64_t(1) << (x%64); }
+    void erase(int x) { word[x/64] &= ~(uint64_t(1) << (x%64)); }
+    bool has(int x) const { return (word[x/64] >> (x%64)) & 1; }
+    bool operator==(const Set& b) const {
+        for (int i=0;i<W;++i) if (word[i]!=b.word[i]) return false;
+        return true;
+    }
+    Set operator|(const Set& b) const {
+        Set r;
+        for (int i=0;i<W;++i) r.word[i]=word[i]|b.word[i];
+        return r;
+    }
+    Set operator&(const Set& b) const {
+        Set r;
+        for (int i=0;i<W;++i) r.word[i]=word[i]&b.word[i];
+        return r;
+    }
+    Set operator-(const Set& b) const {
+        Set r;
+        for (int i=0;i<W;++i) r.word[i]=word[i]&~b.word[i];
+        return r;
+    }
+    int first() const {
+        for (int i=0;i<W;++i) if (word[i]) return 64*i+__builtin_ctzll(word[i]);
+        return -1;
+    }
+    int high() const {
+        for (int i=W-1;i>=0;--i) if (word[i]) return 64*i+63-__builtin_clzll(word[i]);
+        return -1;
+    }
+    int size() const {
+        int r=0;
+        for (auto w : word) r+=__builtin_popcountll(w);
+        return r;
+    }
+    template<class F> void each(F visit) const {
+        for (int i=0;i<W;++i)
+            for (uint64_t w=word[i];w;w&=w-1) visit(i*64+__builtin_ctzll(w));
+    }
+};
+struct Hash {
+    size_t operator()(const Set& s) const {
+        uint64_t h=15485863;
+        for (auto x:s.word) {
+            h=(h^x)*0xd6e8feb86659fd93ULL;
+            h^=h>>32;
+        }
+        return h;
+    }
+};
+
+struct State {
+    Set done, ready, last;
+    // Each input with pending readers designates one of those readers.
+    // one and two record nodes with at least one or two designations.
+    Set one,two;
+    void assign(int x) {
+        if (one.has(x)) two.put(x);
+        one.put(x);
+    }
+    int live=0, pos=0;
+};
+struct Event {
+    Set need, tails, earlier_leaves;
+    int pivot;
+};
+
+struct Solver {
+    int s,n,k;
+    vector<vector<int>> input, users;
+    vector<Set> readers, ancestors, release;
+    Set leaf;
+    vector<Event> events;
+    vector<int> order;
+    unordered_set<Set,Hash> seen;
+
+    Solver(int s,int n,int k) : s(s),n(n),k(k),input(n),users(n),readers(n),
+                                  ancestors(n),release(n),order(n) {}
+    void read(istream& in) {
+        for (int i=s;i<n;++i) {
+            int a,b;
+            if (!(in>>a>>b) || a < -1 || b < -1 || max(a,b)>=i)
+                throw runtime_error("The input must be topologically numbered.");
+            if (a>=0) input[i].push_back(a);
+            if (b>=0 && a!=b) input[i].push_back(b);
+            ancestors[i].put(i);
+            for (int p:input[i]) {
+                readers[p].put(i);
+                users[p].push_back(i);
+                ancestors[i]=ancestors[i]|ancestors[p];
+            }
+        }
+        for (int i=0;i<n;++i) {
+            if (i>=s && users[i].empty()) leaf.put(i);
+            for (int v:users[i]) release[i]=release[i]|ancestors[v];
+        }
+        // An event consists of the operations needed for a possible drop
+        // in live count, or to perform a terminal write.
+        for (int x=s;x<n;++x) {
+            if (leaf.has(x)) {
+                Set last;
+                last.put(x);
+                events.push_back({ancestors[x],last,{},x});
+                // If the terminal write reuses an input, also try bringing
+                // every other reader of that input forward.
+                for (int p:input[x]) if (!(release[p]==ancestors[x]))
+                    events.push_back({release[p],last,(release[p]&leaf)-last,x});
+            } else if (input[x].size()==2) {
+                int a=input[x][0], b=input[x][1];
+                Set h=release[a]|release[b], tails;
+                // x can be the final reader of both inputs only if none
+                // of the other required operations has to come after it.
+                if ((readers[x]&h).first()>=0) continue;
+                (readers[a]|readers[b]).each([&](int y) {
+                    if ((readers[y]&h).first()<0) tails.put(y);
+                });
+                events.push_back({h,tails,h&leaf,x});
+            }
+        }
+        if (n>80) seen.reserve(65536);
+    }
+    bool ready(int x,const State& z) const {
+        for (int p:input[x]) if (!z.done.has(p)) return false;
+        return true;
+    }
+    // The caller has established that x is ready. Both reads happen
+    // before the write, so the last read of a value releases its slot.
+    bool write(State& z,int x) {
+        z.done.put(x);
+        z.ready.erase(x);
+        for (int p:input[x]) {
+            Set left=readers[p]-z.done;
+            int count=left.size();
+            if (!count) --z.live;
+            else if (left.high()<x) z.assign(left.high());
+            if (count==1) z.last.put(left.first());
+        }
+        if (z.live>=k) return false;
+        if (!leaf.has(x)) ++z.live;
+        for (int w:users[x]) if (ready(w,z)) z.ready.put(w);
+        order[z.pos++]=x;
+        return true;
+    }
+    bool dfs(State z) {
+        // Eager steps never increase the live count.
+        for (;;) {
+            int x=(z.ready&z.last).first();
+            if (x<0 && z.live<k) x=(z.ready&leaf).first();
+            if (x<0) break;
+            if (!write(z,x)) return false;
+        }
+        if (z.pos==n) return true;
+        if (z.live==k) return false;
+        if (!seen.insert(z.done).second) return false;
+
+        for (const auto& e:events) {
+            if (z.done.has(e.pivot) || (e.earlier_leaves-z.done).first()>=0) continue;
+            // Every freed input needs its designated reader in this block.
+            // Charge one slot for each new write, counting the terminal
+            // write only at its instant. This is an optimistic bound.
+            Set pending=e.need-z.done;
+            int cost=(pending-z.one).size()-(pending&z.two).size();
+            if (z.live+cost>k) continue;
+            Set tails=e.tails-z.done;
+            while (tails.first()>=0) {
+                int last=tails.first();
+                tails.erase(last);
+                // Project the prefix onto the event. All prerequisites
+                // use ID order, except the final operation chosen above.
+                State t=z;
+                Set todo=e.need-z.done;
+                todo.erase(last);
+                int x;
+                while ((x=todo.first())>=0) {
+                    if (!write(t,x)) break;
+                    todo.erase(x);
+                }
+                if (x>=0 || !write(t,last)) continue;
+                if (dfs(t)) return true;
+                // Any other valid tail gives the same completed set.
+                break;
+            }
+        }
+        return false;
+    }
+    bool solve() {
+        State z;
+        z.pos=s;
+        for (int i=0;i<s;++i) {
+            z.done.put(i);
+            z.live+=!users[i].empty();
+        }
+        for (int i=s;i<n;++i) if (ready(i,z)) z.ready.put(i);
+        for (int i=0;i<n;++i) {
+            if (users[i].size()==1) z.last.put(users[i][0]);
+            if (!users[i].empty()) z.assign(users[i].back());
+        }
+        return z.live<=k && dfs(z);
+    }
+};
+
+int main() {
+    ios::sync_with_stdio(false);
+    string label;
+    int s,n,k;
+    while (cin>>label>>s>>n>>k) {
+        if (n>W*64 || s>n || s<0 || k<0) return 2;
+        Solver solver(s,n,k);
+        solver.read(cin);
+        bool ok=solver.solve();
+        cout<<label<<' '<<ok<<' '<<solver.seen.size();
+        if (ok) for (int i=s;i<n;++i) cout<<' '<<solver.order[i];
+        cout<<'\n'<<flush;
+    }
+}
+''')
+compile_cpp('exact.cpp')
+
+def square_example(key,p):
+    """Start from the 238-step public input even if an attached file is newer."""
+    old = read_programs('seed0581.csv')[key]
+    print('Square search from the old program alone')
+    result = improve(p,old,WORK/'exact')
+    if result is None:
+        raise RuntimeError('Could not reproduce the shortcut')
+    program,loads,goal,basis,hits,counts = result
+    assert counts == (235,10676,113,135,337336,1)
+    x,a,b,c,d,e,left,right = hits[0]
+    assert next({u,w} for v,_,u,w in replay(p,program) if v==goal)=={left,right}
+    print(f'(({x}² − {a} × {b}) + {c}) × {d} + {e} = {goal}')
+    line = ' '.join(map(str,[key,goal,p.limit,len(basis),*basis]))
+    Path('square.txt').write_text(line+'\n')
+    rows = [(key,i,v,op,a,b,load) for i,((v,op,a,b),load)
+            in enumerate(zip(replay(p,program),loads),1)]
+    return program,rows
+
+def digest(programs):
+    data = json.dumps(programs, sort_keys=True, separators=(',', ':')).encode()
+    return hashlib.sha256(data).hexdigest()
+
+def choose_seed():
+    if CUSTOM is not None:
+        return read_programs(Path(CUSTOM))
+    for filename in ('submission.csv', 'our_programs.csv', 'best_programs.csv'):
+        for file in sorted(ROOT.rglob(filename)):
+            if file.stat().st_size > 8_000_000:
+                continue
+            candidate = read_programs(file)
+            if digest(candidate) in (REF_DIGEST, ALT_DIGEST, V154_DIGEST, V155_DIGEST, V156_DIGEST,
+                                     V157_DIGEST, V158_DIGEST, V159_DIGEST):
+                candidate['scored_0424'] = original_0424(puzzles['scored_0424'], candidate['scored_0424'])
+                row = 'scored_0480'
+                candidate[row] = reconstruct_0480(puzzles[row],candidate[row])
+                return candidate
+    raise FileNotFoundError('Attach the referenced v152 through v159 output or set CUSTOM to a program file.')
+
+puzzles = read_puzzles(next(ROOT.rglob('puzzles.csv')))
+base = choose_seed()
+if CUSTOM is None:
+    assert score(puzzles,base) in (124518,124519,124520,124521,124524,124525,124527)
+    matches = rediscover(base,puzzles)
+    rediscover_hidden(base,puzzles,matches)
+    key = 'scored_0581'
+    base[key], rows = square_example(key,puzzles[key])
+    for key in REWRITES:
+        base[key], trace_rows = apply_rewrite(key,puzzles[key],base[key])
+        rows.extend(trace_rows)
+        if key=='scored_0269':
+            assert [r[-1] for r in trace_rows] == pressure_demo[1]
+        if key in ('scored_0312','scored_0369'):
+            continue  # The two rows credited to Open Frontier v9.
+        goal = (HIDDEN if key in HIDDEN else SEARCH_CASES)[key][0]
+        last_pair = next({a,b} for v,_,a,b in replay(puzzles[key],base[key]) if v==goal)
+        assert last_pair in [set(hit[-2:]) for hit in matches[key]]
+    trace_columns = ['id','step','value','op','left','right','registers_needed']
+    pd.DataFrame(rows,columns=trace_columns).to_csv('new_programs.csv',index=False)
+    values = {k:sorted({v for v,*_ in replay(puzzles[k],base[k])}) for k in base}
+    assert digest(values)=="a7f7871fb1b06f21b5193ee536819d6a20681242fbed9b495575f88d9470c87d"
+seed_score = score(puzzles, base)
+print(f'{len(base):,} programs checked. Total length {seed_score:,}.')
+print('Program SHA-256', digest(base))
+
+#### [markdown]
+### Check the checker
+
+The C++ code below uses only integer operations for calculator arithmetic. It guards multiplication before computing a product and verifies every square root by multiplication. All code cells can be expanded.
+
+For an independent check the Python implementation tries every new positive number up to the limit and every pair of removals on small generated examples. Positive examples matter here. A checker that always said “no improvement” would otherwise sound convincing.
+
+#### [code]
+# The compiler and run_tool were defined with the square solver.
+print('Compiler', subprocess.check_output(['g++','--version'],text=True).splitlines()[0])
+
+#### [code]
+Path('audit.cpp').write_text(r'''
+// Input order is starts, targets not already present, then distinct helpers.
+// The input contains no recipes. Every operation below is re-derived.
+#include <algorithm>
+#include <bitset>
+#include <cmath>
+#include <cstdint>
+#include <fstream>
+#include <iostream>
+#include <unordered_map>
+#include <vector>
+using namespace std;
+using I = int64_t;
+constexpr int MAX_V = 384;
+using Bits = bitset<MAX_V>;
+struct Pair { int a, b, prev; };
+struct Rule { int a, b, out; };
+
+struct Audit {
+    string name;
+    int s, t, n;                         // [0,s) given, [s,t) required, [t,n) helpers
+    I cap;
+    vector<I> value;
+    vector<vector<Rule>> uses;
+    vector<Pair> pairs;
+    unordered_map<I,int> head;
+    vector<I> repeated;
+
+    // Any two known numbers in a+b=c or a*b=c give the third. The reverse
+    // division is exact because the triple was generated with integers.
+    void connect(int a, int b, int c) {
+        auto edge = [&](int x, int y, int z) {
+            if (z < s || z == x || z == y) return;
+            uses[x].push_back({x,y,z});
+            if (x != y) uses[y].push_back({x,y,z});
+        };
+        edge(a,b,c);
+        if (a != b) { edge(a,c,b); edge(b,c,a); }
+    }
+
+    Bits close(int ban = -1, int ban2 = -1) const {
+        Bits found;
+        int q[MAX_V], tail = 0;
+        for (int i = 0; i < s; ++i) { found.set(i); q[tail++] = i; }
+        for (int i = 0; i < tail; ++i) {
+            for (Rule r : uses[q[i]]) {
+                if (found[r.out] || r.out == ban || r.out == ban2) continue;
+                if (found[r.a] && found[r.b]) {
+                    found.set(r.out);
+                    q[tail++] = r.out;
+                }
+            }
+        }
+        return found;
+    }
+    bool solved(Bits got) const {
+        for (int i = s; i < t; ++i) if (!got[i]) return false;
+        return true;
+    }
+
+    // Index both possible producers and consumers of a fresh value.
+    // b = -1 denotes a consumer z+z or z*z that requires no other input.
+    void index(I z, int a, int b) {
+        auto [it, fresh] = head.emplace(z, -1);
+        int prev = it->second;
+        if (prev >= 0 && pairs[prev].prev < 0) repeated.push_back(z);
+        it->second = int(pairs.size());
+        pairs.push_back({a,b,prev});
+    }
+    void build() {
+        uses.resize(n+1);
+        head.reserve(2*n*n);
+        pairs.reserve(2*n*n);
+        unordered_map<I,int> old;
+        for (int i = 0; i < n; ++i) old[value[i]] = i;
+        auto put = [&](I z, int a, int b) {
+            auto it = old.find(z);
+            if (it == old.end()) index(z,a,b);
+            else connect(a,b,it->second);
+        };
+        for (int i = 0; i < n; ++i) {
+            I x = value[i];
+            for (int j = 0; j <= i; ++j) {
+                I a = max(x,value[j]), b = min(x,value[j]);
+                if (a <= cap-b) put(a+b,i,j);
+                if (a > b) put(a-b,i,j);
+                if (a <= cap/b) put(a*b,i,j);
+                if (a%b == 0) put(a/b,i,j);
+            }
+            if (x%2 == 0 && !old.count(x/2)) index(x/2,i,-1);
+            I root = llround(sqrt((long double)x));
+            if (root*root == x && !old.count(root)) index(root,i,-1);
+        }
+    }
+
+    void run(ostream& edits) {
+        build();
+        if (!solved(close())) throw runtime_error("Invalid basis: " + name);
+        int loose=0, checks=0, swaps=0, wins=0, multi=0;
+        vector<Bits> available(n);
+        Bits helpers;
+        for (int h = t; h < n; ++h) {
+            Bits got = close(h);
+            if (solved(got)) { ++loose; continue; }
+            helpers.set(h);
+            for (int i = 0; i < n; ++i) available[i][h] = got[i];
+        }
+        // A standalone deletion is already an improvement. No certificate
+        // is issued on that row. Otherwise test every relevant fresh number.
+        vector<int> saved(n+1);
+        for (int i = 0; i <= n; ++i) saved[i] = uses[i].size();
+        if (!loose) for (I z : repeated) {
+            int first = head.at(z);
+            Bits make, unlock;
+            for (int k = first; k >= 0; k = pairs[k].prev) {
+                auto [a,b,prev] = pairs[k];
+                if (b < 0) { unlock |= ~available[a]; continue; }
+                make |= available[a] & available[b];
+                unlock |= available[a] ^ available[b];
+            }
+            Bits possible = helpers & make & unlock;
+            if (possible.none()) continue;
+            // Node n is scratch space for this z. Attach only incident edges.
+            for (int k = first; k >= 0; k = pairs[k].prev) {
+                auto [a,b,prev] = pairs[k];
+                if (b < 0) connect(n,n,a);
+                else connect(a,b,n);
+            }
+            vector<int> ok;
+            for (int h = t; h < n; ++h) if (possible[h]) {
+                ++checks;
+                if (solved(close(h))) {
+                    ok.push_back(h);
+                    ++swaps;
+                    edits << name << ',' << value[h] << ',' << z << '\n';
+                }
+            }
+            if (ok.size()>1) ++multi;
+            // If a pair can be omitted, either member can be omitted alone.
+            for (int a : ok) for (int b : ok)
+                if (a < b && solved(close(a,b))) ++wins;
+            uses[n].clear();
+            for (int k = first; k >= 0; k = pairs[k].prev) {
+                auto [a,b,prev] = pairs[k];
+                uses[a].resize(saved[a]);
+                if (b >= 0) uses[b].resize(saved[b]);
+            }
+        }
+        cout << name << ',' << n-s << ',' << n-t << ',' << loose << ','
+             << head.size() << ',' << repeated.size() << ',' << checks << ','
+             << swaps << ',' << multi << ',' << wins << '\n';
+    }
+};
+
+int main(int argc, char** argv) {
+    if (argc != 2) return 1;
+    ofstream edits(argv[1]);
+    edits << "id,drop,add\n";
+    cout << "id,distinct,helpers,free_deletions,indexed,two_roles,checks,swaps,multi,wins\n";
+    Audit p;
+    while (cin >> p.name >> p.s >> p.t >> p.n >> p.cap) {
+        if (!(0<p.s && p.s<=p.t && p.t<=p.n && p.n<MAX_V && p.cap<=1000000000000000000LL))
+            throw runtime_error("Input exceeds audit bounds");
+        p.value.resize(p.n);
+        for (I& x : p.value) if (!(cin>>x) || x<=0 || x>p.cap) return 2;
+        p.run(edits);
+        p = Audit{};
+    }
+}
+''')
+compile_cpp('audit.cpp')
+
+#### [code]
+from itertools import combinations
+from random import Random
+
+
+def closure(starts, allowed):
+    """A deliberately slow, independent oracle for small value sets."""
+    have = set(starts)
+    while True:
+        nxt = set(have)
+        for a in have:
+            for b in have:
+                for v in (a+b, a-b, a*b, a//b if a%b == 0 else 0):
+                    if v in allowed:
+                        nxt.add(v)
+        if have == nxt:
+            return have
+        have = nxt
+
+
+def brute(starts, targets, helpers, cap):
+    old = starts | targets | helpers
+    solve = lambda numbers: targets <= closure(starts, numbers)
+    assert solve(old)
+    free = sum(solve(old - {h}) for h in helpers)
+    swaps = wins = 0
+    if not free:
+        for z in set(range(1,cap+1)) - old:
+            swaps += sum(solve((old-{a})|{z}) for a in helpers)
+            wins += sum(solve((old-{a,b})|{z}) for a,b in combinations(helpers,2))
+    return free, swaps, wins
+
+
+def fixtures(count=60):
+    rng = Random(450)
+    cases, answers = [], []
+    for i in range(count):
+        cap = rng.randrange(9, 24)
+        full = set(range(1,cap+1))
+        while True:
+            starts = set(rng.sample(sorted(full), rng.randint(1, 3)))
+            pool = starts | set(rng.sample(sorted(full), rng.randint(4,8)))
+            candidates = sorted(closure(starts, pool) - starts)
+            if len(candidates) >= 3:
+                break
+        targets = set(rng.sample(candidates, rng.randint(1,min(3,len(candidates)))))
+        helpers = set(candidates) - targets
+        # Keep most fixtures irreducible under single deletions.
+        if i % 5:
+            for h in sorted(helpers):
+                if targets <= closure(starts, (starts|targets|helpers)-{h}):
+                    helpers.remove(h)
+        cases.append(encode_basis(f'unit_{i}', sorted(starts), targets, helpers, cap))
+        answers.append(brute(starts, targets, helpers, cap))
+    return ''.join(cases), answers
+
+#### [code]
+tiny, expected = fixtures(1500)
+output = run_tool('audit', tiny, WORK/'test_swaps.csv')
+actual = pd.read_csv(io.StringIO(output))
+cols = ['free_deletions','swaps','wins']
+assert list(actual[cols].itertuples(index=False, name=None)) == expected
+print(f'{len(actual):,} / {len(actual):,} agree with brute force, including {actual.wins.sum():,} successful pairs.')
+
+#### [markdown]
+## 3. Count the collisions
+
+I grouped the swaps by puzzle and new number, then checked every pair of distinct old helpers in each group. The `drop` and `add` columns contain exact integers. Read them as 64-bit integers to avoid rounding.
+
+#### [code]
+table = run_tool('audit', make_cases(puzzles, base), 'exchanges.csv')
+audit = pd.read_csv(io.StringIO(table))
+edits = pd.read_csv('exchanges.csv', dtype={'drop':'int64', 'add':'int64'})
+assert set(audit.id) == set(puzzles) and len(audit) == len(puzzles)
+assert len(edits) == audit.swaps.sum()
+groups = edits.groupby(['id','add']).size()
+pair_count = int((groups * (groups-1) // 2).sum())
+assert (groups>1).sum() == audit.multi.sum()
+if CUSTOM is None:
+    assert audit.free_deletions.sum() == audit.wins.sum() == 0
+    assert (len(edits), audit.multi.sum(), pair_count) == (31133, 162, 194)
+distribution_figure(audit, edits, pair_count)
+
+#### [markdown]
+**A second check on the real data.** Let's recompute every proposed pair with the slow Python closure. To keep this independent, the Python checker starts from a set of allowed integers and tries the four operations directly. It has no access to the C++ reachability graph.
+
+#### [code]
+def check_collisions(puzzles, programs, edits):
+    for (key,z), group in edits.groupby(['id','add'], sort=False):
+        if len(group) < 2:
+            continue
+        p = puzzles[key]
+        old = set(p.starts) | {v for v,*_ in replay(p,programs[key])}
+        for a,b in combinations(group['drop'].tolist(),2):
+            allowed = (old - {a,b}) | {int(z)}
+            got = closure(p.starts, allowed)
+            missing = p.targets - got
+            yield key, a, b, z, len(missing)
+
+pairs = pd.DataFrame(check_collisions(puzzles,base,edits),
+                     columns=['id','first','second','add','missed_targets'])
+assert len(pairs)==pair_count and (pairs.missed_targets==0).sum()==audit.wins.sum()
+pairs.to_csv('pairs.csv',index=False)
+print(f'{len(pairs)} joint checks. {(pairs.missed_targets==0).sum()} reach every target.')
+display(pairs.sort_values(['add','id']).head(6).reset_index(drop=True))
+
+#### [markdown]
+For this seed **124,517** is a lower bound under the one-new-number restriction per puzzle. It is the sum of distinct computed values other than starts. Every other row already meets its bound. The one-instruction gap comes from puzzle 0450, which computes 587 twice.
+
+The arithmetic check deliberately ignores the 48-register constraint. In the existing order, merging the copies of 587 needs 49 registers at the peak. That observation alone says nothing about other orders or formulas. Section 6 checks them using a relaxation of the dependency graph.
+
+#### [code]
+def peak_if_merged(p, program):
+    first = {}
+    for v, op, a, b in replay(p, program):
+        if v not in p.starts:
+            first.setdefault(v, (a,b))
+    pending, peak = set(), 0
+    for v in reversed(first):
+        pending.discard(v)
+        peak = max(peak, len(pending)+1)
+        pending.update(first[v])
+    return peak
+
+audit['instructions'] = audit.id.map(lambda k: len(base[k]))
+audit['repeats'] = audit.instructions-audit.distinct
+print(f'{audit.distinct.sum():,} distinct results across the puzzles')
+for row in audit.query('repeats > 0').itertuples():
+    p, prog = puzzles[row.id], base[row.id]
+    counts = Counter(v for v,*_ in replay(p,prog))
+    print(row.id, 'recomputed', [v for v,c in counts.items() if c>1],
+          'peak in merged order', peak_if_merged(p,prog))
+
+#### [markdown]
+## 4. Leave room for the next search
+
+A promising change in a crowded program can fail because two intermediate results need the same register. Here is a cheap way to start the next search with some free space.
+
+Pick an instruction and a destination in the order. When moving it earlier, pull its prerequisites along. When moving it later, push its dependents along. Keeping the relative order inside each group preserves every dependency. A reverse scan scores the proposed order. The search penalizes crowded steps exponentially and remembers the lowest peak it has seen.
+
+The final register allocator reads both operands first and immediately recycles a register on its last read. The two writes of 587 have separate identities throughout.
+
+#### [code]
+Path('schedule.cpp').write_text(r'''
+// Reorder a fixed arithmetic DAG. Node IDs identify writes, so producing the
+// same number twice does not inadvertently extend the first copy's lifetime.
+#include <algorithm>
+#include <array>
+#include <bitset>
+#include <cmath>
+#include <cstdint>
+#include <iostream>
+#include <numeric>
+#include <random>
+#include <vector>
+using namespace std;
+constexpr int N = 384;
+using Mask = bitset<N>;
+
+int main(int argc, char** argv) {
+    mt19937 rng(882104);
+    int steps = stoi(argv[1]);
+    string key;
+    int s,n;
+    while (cin >> key >> s >> n) {
+        if (!(0 < s && s <= n && n < N)) return 2;
+        vector<array<int,2>> in(n);
+        vector<Mask> parents(n), children(n);
+        vector<int> order(n), trial(n);
+        iota(order.begin(),order.end(),0);
+        for (int i = 0; i < n; ++i) {
+            parents[i].set(i);
+            children[i].set(i);
+            if (i < s) continue;
+            for (int& a : in[i]) {
+                if (!(cin >> a) || a<0 || a>=i) return 3;
+                parents[i] |= parents[a];
+            }
+        }
+        for (int i=n-1; i>=s; --i)
+            for (int a : in[i]) children[a] |= children[i];
+
+        // Reverse scan. A write always needs a slot, including a final target.
+        vector<double> weight(n+2,1);
+        for (int i=1; i<=n+1; ++i) weight[i]=weight[i-1]*1.65;
+        auto cost = [&](const vector<int>& schedule) {
+            array<unsigned char,N> live{};
+            int count=0, peak=0;
+            double energy=0;
+            for (int i=n-1; i>=s; --i) {
+                int x=schedule[i];
+                count -= live[x];
+                peak=max(peak,count+1);
+                energy+=weight[count+1];
+                for (int a : in[x]) { count+=1-live[a]; live[a]=1; }
+            }
+            return make_pair(peak,energy);
+        };
+        auto best=order;
+        auto record=cost(order);
+        double current=record.second;
+        for (int it=0; it<steps && n-s>1; ++it) {
+            int i=s+rng()%(n-s), j=s+rng()%(n-s);
+            if (i==j) continue;
+            int x=order[i], lo=min(i,j), hi=max(i,j);
+            // Pull all required computations earlier, or push every dependent
+            // computation later. Preserve the order inside each half.
+            const Mask& group=i<j ? children[x] : parents[x];
+            trial=order;
+            int k=lo;
+            for (int m=lo; m<=hi; ++m) if (group[order[m]]==(i>j)) trial[k++]=order[m];
+            for (int m=lo; m<=hi; ++m) if (group[order[m]]!=(i>j)) trial[k++]=order[m];
+            if (order==trial) continue;
+            auto candidate=cost(trial);
+            if (candidate<record) { record=candidate; best=trial; }
+            double temp=weight[record.first]*0.6*exp(-7.*it/steps);
+            if (candidate.second<=current ||
+                (rng()+0.5)/4294967296. < exp((current-candidate.second)/temp)) {
+                current=candidate.second;
+                order.swap(trial);
+            }
+        }
+        cout << key << ' ' << record.first;
+        for (int j=s; j<n; ++j) cout << ' ' << best[j];
+        cout << '\n';
+    }
+}
+''')
+compile_cpp('schedule.cpp')
+
+#### [code]
+def dependencies(p, program):
+    # Assign an identity to each write, even when numbers happen to be equal.
+    current = list(range(p.registers))
+    dag = {}
+    for uid, (op, i, j, dest) in enumerate(program, len(p.starts)):
+        dag[uid] = (op, current[i], current[j])
+        current[dest] = uid
+    return dag
+
+
+def schedule_data(puzzles, programs):
+    result = []
+    for key, p in sorted(puzzles.items()):
+        n = len(p.starts)
+        dag = dependencies(p, programs[key])
+        result.append(f'{key} {n} {n+len(dag)}')
+        result.extend(f'{i} {j}' for _, i, j in dag.values())
+    return '\n'.join(result) + '\n'
+
+
+def allocate(p, dag, order):
+    if len(order) != len(dag) or set(order) != dag.keys():
+        raise ValueError('Expected a permutation of all writes')
+    uses = Counter(source for _, a, b in dag.values() for source in (a, b))
+    slot = {i: i for i in range(len(p.starts)) if uses[i]}
+    free = sorted(set(range(p.registers))-set(slot.values()), reverse=True)
+    program, demand = [], []
+    for uid in order:
+        op, a, b = dag[uid]
+        i, j = slot[a], slot[b]
+        for inp in (a,b):
+            uses[inp] -= 1
+            if uses[inp] == 0:
+                free.append(slot.pop(inp))
+        demand.append(len(slot)+1)
+        if not free:
+            raise ValueError('Too many live values')
+        d = free.pop()
+        program.append([op,i,j,d])
+        if uses[uid]:
+            slot[uid] = d
+        else:
+            free.append(d)
+    return program, demand
+
+
+def apply_orders(puzzles, programs, orders):
+    packed, profiles = {}, {}
+    for line in orders.splitlines():
+        key, bound, *ids = line.split()
+        p = puzzles[key]
+        dag = dependencies(p, programs[key])
+        _, before = allocate(p, dag, list(dag))
+        new_program, after = allocate(p, dag, list(map(int,ids)))
+        assert max(after,default=0) == int(bound) <= max(before,default=0)
+        replay(p, new_program)
+        packed[key] = new_program
+        profiles[key] = before, after
+    assert packed.keys() == puzzles.keys()
+    return packed, profiles
+
+#### [code]
+def reorder(puzzle_map, programs, steps):
+    order = run_tool('schedule', schedule_data(puzzle_map, programs), steps)
+    return apply_orders(puzzle_map, programs, order)
+
+packed, profiles = reorder(puzzles, base, 18_000)
+for _ in range(2):
+    tight = {k:puzzles[k] for k,(_,after) in profiles.items() if max(after,default=0)==48}
+    if not tight:
+        break
+    improved, changes = reorder(tight, packed, 130_000)
+    packed.update(improved)
+    for k,(_,after) in changes.items():
+        profiles[k] = profiles[k][0], after
+
+example = max(profiles, key=lambda k:max(profiles[k][0], default=0)-max(profiles[k][1], default=0))
+pressure_figure(profiles, example)
+
+#### [markdown]
+## 5. Replay the file from disk
+
+The checker enforces initialized reads, exact division, positive values, each puzzle's own upper bound, all target hits and the register indices. A target counts as soon as it appears. We can overwrite its register later.
+
+#### [code]
+audit['peak_before'] = audit.id.map(lambda k:max(profiles[k][0],default=0))
+audit['peak_after'] = audit.id.map(lambda k:max(profiles[k][1],default=0))
+assert (audit.peak_after <= audit.peak_before).all()
+audit.to_csv('audit.csv', index=False)
+write_programs('submission.csv', packed)
+on_disk = read_programs('submission.csv')
+total = score(puzzles,on_disk)
+assert total == seed_score and all(len(on_disk[k])==len(base[k]) for k in base)
+print(f'Validated {len(on_disk):,} programs. Total length {total:,}.')
+print(f'{(audit.peak_after<audit.peak_before).sum():,} lower peaks. '
+      f'{(audit.peak_after==48).sum()} programs still touch the limit.')
+
+#### [markdown]
+### 5.1 Find every six-helper deletion set for one free result
+
+Fix the set of numbers in one program. Pick a non-start value $r$, called the root, and imagine we get $r$ for free. Which six **other** helpers can we drop together and still reach every target?
+
+1. Enumerate all valid arithmetic rules among the old values. Use one bit per helper to test all single deletions at once. A rule can fire in the scenarios common to its two operands.
+2. Grant $r$ and propagate the new possibilities. Keep the helpers whose individual removal still leaves every target reachable.
+3. Search subsets of these candidates. When a deletion fails, adding more deletions cannot repair it. Prune that branch. If the entire remaining group works, keep only the maximal set.
+4. Remove the grant, forbid the root and the discarded helpers, then compute the closure again. These are the inputs we can actually use to rebuild $r$ without depending on $r$ itself.
+
+The test allows **any choice of arithmetic over the old values**, even if it changes the order and dependencies. It ignores the register limit during discovery. For this snapshot the largest feasible groups have size six. Building the root with six operations replaces seven old results, including the root. The final register check remains essential.
+
+The next cell also tests the search against every subset on 1,500 small examples. To run the standalone tool on the exported values, use `g++ -O3 -std=c++17 cuts.cpp -o cuts` and `./cuts 6 < basis.txt`.
+
+#### [code]
+source_cuts = r'''
+// Find maximal groups of helpers that can be dropped if one result is free.
+// Input per line: name, s, t, n, limit, then starts, remaining goals, helpers.
+// A group of k deletions gives a budget of k operations to rebuild the root
+// while saving at least one step. Register pressure is checked separately.
+#include <algorithm>
+#include <bitset>
+#include <cstdint>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <unordered_map>
+#include <vector>
+using namespace std;
+using I = int64_t;
+constexpr int N = 384;
+using Set = bitset<N>;
+struct Edge { int other, out; };
+
+struct Cuts {
+    string id;
+    int s,t,n,need;
+    I limit;
+    vector<I> v;
+    vector<vector<Edge>> use;
+    vector<Set> maximal, single;
+    Set targets, helpers;
+    int root;
+
+    void build() {
+        unordered_map<I,int> pos;
+        for (int i=0;i<n;i++) {
+            if (v[i]<=0 || v[i]>limit || !pos.emplace(v[i],i).second)
+                throw runtime_error("input must contain distinct legal values");
+            if (s<=i && i<t) targets.set(i);
+            if (i>=t) helpers.set(i);
+        }
+        use.resize(n);
+        for (int i=0;i<n;i++) for (int j=0;j<=i;j++) {
+            auto offer = [&](I value) {
+                auto it=pos.find(value);
+                if (it==pos.end()) return;
+                int k=it->second;
+                if (k<s || k==i || k==j) return;
+                use[i].push_back({j,k});
+                if (i!=j) use[j].push_back({i,k});
+            };
+            I a=v[i], b=v[j];
+            if (a<=limit-b) offer(a+b);
+            if (a>b) offer(a-b);
+            if (b>a) offer(b-a);
+            if (a<=limit/b) offer(a*b);
+            if (a%b==0) offer(a/b);
+            if (b%a==0) offer(b/a);
+        }
+    }
+
+    // Bit h of reach[i] means that value i can be produced with h forbidden.
+    // Each edge propagates the intersection of its two inputs. Run to closure.
+    void extend(vector<Set>& reach, vector<int> queue) const {
+        Set pending;
+        for (int v:queue) pending.set(v);
+        for (size_t p=0;p<queue.size();p++) {
+            int i=queue[p];
+            pending.reset(i);
+            for (auto [j,k]:use[i]) {
+                auto gain=reach[i] & reach[j] & ~reach[k];
+                gain.reset(k);
+                if (gain.none()) continue;
+                reach[k]|=gain;
+                if (!pending[k]) { pending.set(k); queue.push_back(k); }
+            }
+        }
+    }
+
+    // With no root granted this is exactly the set of usable operands.
+    Set close(Set banned, bool grant) const {
+        Set have;
+        int queue[N],m=0;
+        for(int i=0;i<s;i++) { have.set(i); queue[m++]=i; }
+        if(grant) { have.set(root); queue[m++]=root; }
+        for(int p=0;p<m;p++) for(auto [j,k]:use[queue[p]]) {
+            if(!banned[k] && !have[k] && have[j]) {
+                have.set(k); queue[m++]=k;
+            }
+        }
+        return have;
+    }
+    bool ok(Set deleted) const { return (targets & ~close(deleted,true)).none(); }
+    void accept(Set d) {
+        for(auto m:maximal) if ((d & ~m).none()) return;
+        maximal.erase(remove_if(maximal.begin(),maximal.end(),
+                      [&](Set m){return (m & ~d).none();}),maximal.end());
+        maximal.push_back(d);
+    }
+
+    // Nothing extending a failed deletion set can work. Tighten the upper
+    // bound after every decision, then try the whole remaining group first.
+    void visit(Set gone, Set can) {
+        if ((gone|can).count()<need) return;
+        if (gone.any()) for(int h=t;h<n;h++)
+            if (can[h] && !ok(Set(gone).set(h))) can.reset(h);
+        if ((gone|can).count()<need) return;
+        if (ok(gone|can)) { accept(gone|can); return; }
+        for(int h=t;h<n;h++) if (can[h]) {
+            if ((gone|can).count()<need) break;
+            can.reset(h);
+            visit(Set(gone).set(h),can);
+        }
+    }
+    void run() {
+        build();
+        single.resize(n);
+        vector<int> starts;
+        for(int i=0;i<s;i++) { single[i]=helpers; starts.push_back(i); }
+        extend(single,starts);
+        for(root=s;root<n;root++) {
+            auto reach=single;
+            reach[root]=helpers;
+            reach[root].reset(root);
+            extend(reach,{root});
+            Set candidates=helpers;
+            candidates.reset(root);
+            for(int i=s;i<t;i++) candidates&=reach[i];
+            if(candidates.count()<need) continue;
+            maximal.clear();
+            visit({},candidates);
+            for(auto d:maximal) {
+                auto before=close(Set(d).set(root),false);
+                cout<<id<<' '<<v[root]<<' '<<d.count();
+                for(int i=t;i<n;i++) if(d[i]) cout<<' '<<v[i];
+                cout<<' '<<before.count();
+                for(int i=0;i<n;i++) if(before[i]) cout<<' '<<v[i];
+                cout<<'\n';
+            }
+        }
+    }
+};
+int main(int argc,char **argv) {
+    int need=argc>1?stoi(argv[1]):6;
+    if(need<1) return 2;
+    for(;;) {
+        Cuts c;
+        if(!(cin>>c.id>>c.s>>c.t>>c.n>>c.limit)) break;
+        if(!(0<c.s && c.s<=c.t && c.t<=c.n && c.n<=N)) return 2;
+        c.need=need;
+        c.v.resize(c.n);
+        for(auto& a:c.v) if(!(cin>>a)) return 2;
+        c.run();
+    }
+}
+'''
+Path('cuts.cpp').write_text(source_cuts)
+compile_cpp('cuts.cpp')
+Path('cuts.cpp').write_text(source_cuts)
+
+def read_cuts(lines):
+    """Yield (puzzle, root, removed helpers, permitted inputs)."""
+    for line in lines.splitlines():
+        key, *tokens = line.split()
+        root, size, *rest = map(int,tokens)
+        dropped, n, basis = rest[:size], rest[size], rest[size+1:]
+        assert n == len(set(basis)) == len(basis)
+        assert size == len(set(dropped)) and root not in dropped
+        assert not (set(dropped)|{root}).intersection(basis)
+        yield key, root, tuple(sorted(dropped)), tuple(sorted(basis))
+
+
+def slow_cuts(cases, minimum):
+    """Check all subsets on tiny puzzles. No assumptions about which inputs matter."""
+    for line in cases.splitlines():
+        key, *tokens = line.split()
+        s,t,n,limit,*v=map(int,tokens)
+        starts, targets = set(v[:s]),set(v[s:t])
+        for root in v[s:]:
+            helpers = sorted(set(v[t:])-{root})
+            maximal = []
+            for size in range(len(helpers), minimum-1, -1):
+                for gone in combinations(helpers,size):
+                    dropped = set(gone)
+                    if any(dropped <= m for m in maximal):
+                        continue
+                    remain = set(v) - dropped
+                    if targets <= closure(starts | {root}, remain):
+                        maximal.append(dropped)
+                        basis = closure(starts, remain-{root})
+                        yield key, root, gone, tuple(sorted(basis))
+
+
+def old_branch(p,trace,root):
+    """Which helpers are only used for this result in the recorded program?"""
+    users = {}
+    for out,op,a,b in trace:
+        for u in (a,b):
+            users.setdefault(u,set()).add(out)
+    discard = {root}
+    for out,*_ in reversed(trace):
+        if out not in p.targets and users.get(out) and users[out] <= discard:
+            discard.add(out)
+    return discard - {root}
+
+
+def make_jobs(cuts, puzzles, programs, load):
+    traces = {k:replay(puzzles[k], prog) for k,prog in programs.items()}
+    records, jobs = [], []
+    for key,root,gone,basis in cuts:
+        p = puzzles[key]
+        assert not p.targets.intersection(gone)
+        direct = old_branch(p,traces[key], root) == set(gone)
+        label = f'{key}_{len(records):03}'
+        records.append(dict(label=label, id=key, root=root, target=root in p.targets,
+                            direct=direct, budget=len(gone), available=len(basis),
+                            peak=int(load[key]), drop=' '.join(map(str,gone))))
+        jobs.append(' '.join(map(str,[label,root,p.limit,len(basis),*basis])))
+    cols = ['label','id','root','target','direct','budget','available','peak','drop']
+    frame = pd.DataFrame(records,columns=cols)
+    frame.to_csv('cuts.csv',index=False)
+    Path('jobs.txt').write_text(''.join(line+'\n' for line in jobs))
+    return frame
+
+# Independent subset enumeration with three different minimum sizes.
+for minimum in (1,2,3):
+    expected_cuts = list(slow_cuts(tiny,minimum))
+    test = list(read_cuts(run_tool('cuts',tiny,minimum)))
+    assert len(test)==len(set(test))==len(expected_cuts) and set(test)==set(expected_cuts)
+    print(f'Minimum {minimum} · all {len(test):,} maximal sets and operand lists agree.')
+
+case_file = make_cases(puzzles,on_disk)
+Path('basis.txt').write_text(case_file)
+solutions = list(read_cuts(run_tool('cuts',case_file,6)))
+load = audit.set_index('id').peak_after.to_dict()
+catalog = make_jobs(solutions,puzzles,on_disk,load)
+root_count = len(catalog[['id','root']].drop_duplicates())
+if CUSTOM is None:
+    assert (len(catalog),root_count,catalog.id.nunique())==(256,251,99)
+    assert set(catalog.budget)=={6}
+    for key,goal_number,dropped,values in (solutions[i] for i in (7,9,10)):
+        assert key=='scored_0003' and len(values)==175
+        assert {25904,41119289736086925} <= set(values)
+        assert dropped==solutions[7][2] and values==solutions[7][3]
+    assert {solutions[i][1] for i in (7,9,10)}=={981948142255411800,981948142255385896,940828852519298971}
+print(f'{len(catalog):,} jobs for {root_count:,} roots in {catalog.id.nunique():,} puzzles.')
+if not catalog.empty:
+    direct=int(catalog.direct.sum())
+    print(f'{direct} direct branches + {len(catalog)-direct} alternatives.')
+    display(catalog.loc[catalog.id=='scored_0003',['label','root','target','direct','budget','available','peak']])
+
+#### [markdown]
+## 6. Does 0450 really need the extra instruction?
+
+This is the case that [Victor Barbarich highlighted in his register experiments](https://www.kaggle.com/code/viktorbarbarich/100k-is-probably-out-of-reach-trying-to-prove-it). Out of all 1,000 programs in the reference file, only 0450 computes a result twice. At steps 20 and 172 the program subtracts 4 from 591 to get **587**.
+
+Suppose we want to save that one instruction. Section 3 reduces the arithmetic to **73 possibilities**. We can keep the original 256 distinct results, or make one of 72 single swaps. Whichever set we choose, 256 instructions give us exactly one write per result. There is no spare instruction to recompute anything.
+
+#### [code]
+def first_graph(p, program):
+    ids = {v:i for i,v in enumerate(p.starts)}
+    dag = {}
+    for v,op,a,b in replay(p,program):
+        if v in ids:
+            continue
+        dag[len(ids)] = (op,ids[a],ids[b])
+        ids[v] = len(ids)
+    return dag
+
+
+def plot_repeat(p, program):
+    trace = replay(p,program)
+    actual = dependencies(p,program)
+    once = first_graph(p,program)
+    _, original = allocate(p,actual,list(actual))
+    extra = p._replace(registers=49)
+    example, combined = allocate(extra,once,list(once))
+    replay(extra,example)
+    assert (len(original),max(original),len(combined),max(combined)) == (257,48,256,49)
+    writes = [i+1 for i,(v,*_) in enumerate(trace) if v==587]
+    reads = [i+1 for i,(_,op,a,b) in enumerate(trace) if 587 in (a,b)]
+    assert writes==[20,172] and reads==[48,173,226]
+    fig = plt.figure(figsize=(11,5.65),dpi=124)
+    label(fig,.036,.924,'04    /    TWO LIFETIMES FOR 587',10,forest,True,True)
+    label(fig,.964,.924,'SCORED_0450',10,subtle,True,True,ha='right')
+    label(fig,.035,.826,'One extra instruction frees a register for 123 steps',17,ink,True)
+    label(fig,.036,.755,'The first copy is read at step 48. The same subtraction makes the second copy at step 172.',11.5,subtle)
+    timeline=fig.add_axes([.17,.514,.78,.173],facecolor=paper)
+    timeline.axvspan(48.5,171.5,color=rust,alpha=.075,lw=0)
+    for row,spans,tone in [(1,[(20,48),(172,226)],forest),(0,[(20,226)],rust)]:
+        for l,r in spans:
+            timeline.plot([l,r],[row,row],color=tone,lw=5.5,solid_capstyle='round')
+            timeline.scatter([l,r],[row,row],s=42,c=tone,zorder=3)
+    for x in [20,48,172,226]:
+        timeline.text(x,1.39,str(x),fontsize=10,color=ink,ha='center')
+    timeline.text(110,.67,'free in the original',color=rust,ha='center',fontsize=10)
+    timeline.set(xlim=(0,257),ylim=(-.35,1.98),yticks=[1,0],yticklabels=['Two copies','Keep one'],xticks=[])
+    timeline.tick_params(length=0,colors=subtle,pad=3,labelsize=10)
+    timeline.spines[:].set_visible(False)
+    divider(fig,.036,.463,.928,.0023)
+    high=np.flatnonzero(np.asarray(combined)>p.registers)+1
+    label(fig,.036,.393,f'Keeping 587 in the same order would need a 49th register at {len(high)} writes.',11.5,ink,True)
+    ax=fig.add_axes([.17,.145,.78,.194],facecolor=paper)
+    xs=np.arange(99,134)
+    ax.axhline(48,color=ink,linestyle=(0,(3,4)),lw=1)
+    for data,color in [(combined,rust),(original,forest)]:
+        ax.step(xs,np.array(data)[xs-1],where='mid',color=color,lw=2)
+    ax.scatter(high,[49]*len(high),c=rust,s=15,zorder=3)
+    ax.set(xlim=(99.5,132.5),ylim=(43.6,49.8),xticks=range(100,133,4),yticks=[44,46,48,49])
+    ax.spines[:].set_visible(False)
+    ax.tick_params(length=0,colors=subtle,labelsize=9,pad=5)
+    label(fig,.036,.251,'Registers',10,subtle)
+    label(fig,.17,.035,'Original order',10,forest,True)
+    label(fig,.35,.035,'With 587 kept',10,rust,True)
+    label(fig,.95,.035,'Instruction number',10,subtle,ha='right')
+    plt.show()
+
+
+def schedule_once(p, program, capacity):
+    dag = first_graph(p,program)
+    graph = {v:(a,b) for v,(_,a,b) in dag.items()}
+    data = graph_lines('once',range(len(p.starts)),graph,capacity)
+    (label,ok,states,order), = schedules(data)
+    if not ok:
+        return None,states
+    q = p._replace(registers=capacity)
+    packed, demand = allocate(q,dag,order)
+    replay(q,packed)
+    return packed,states
+
+key = 'scored_0450'
+if CUSTOM is None:
+    plot_repeat(puzzles[key],base[key])
+
+#### [markdown]
+### 6.1 Remove every optional dependency
+
+The plot describes just one order. We need to rule out *all* orders, even with different arithmetic.
+
+For each possible result $v$, temporarily forbid $v$ and compute the arithmetic closure of the other allowed numbers. Every recipe that writes $v$ for the first time must have both operands in this closure. Intersect the operand sets of all such recipes. Draw an arrow to $v$ from each surviving operand.
+
+For instance, if $v$ could be made as either $a+b$ or $a-c$, I keep only the arrow from $a$. When the intersection is empty the solver can write $v$ **with no inputs at all**. It still needs a destination register.
+
+Every real program using this result set once per number is a schedule of the relaxed graph. Deleting arrows can only shorten lifetimes or remove precedence constraints. Therefore, if **even the relaxed graph fails**, no choice of arithmetic can make that set fit.
+
+### 6.2 A smaller exact search over schedules
+
+A state is the set $D$ of finished operations. It includes the starts and is closed under prerequisites. A value is **live** if it has been written and some reader is still unfinished. Write $L(D)$ for the number of live values. At a step we count the surviving old values plus one destination. A terminal write has no later readers but still needs this temporary slot.
+
+An operation with a future reader changes $L$ by $1-r$, where $r$ is the number of distinct operands read for the last time. A terminal changes it by $-r$. Adding more completed operations can only make $r$ larger. This gives us two ways to skip permutations.
+
+**Eager steps.** If a ready operation fits and does not increase $L$, execute it now. Moving it earlier cannot increase register pressure at any intervening write. In every larger prefix where it can be inserted, its change to $L$ is still nonpositive.
+
+**Jump to a possible decrease.** For any value $a$ let $R(a)$ be all its readers together with their prerequisites. The only way a nonterminal $x$ can lower $L$ is to be the last reader of two different inputs $a,b$. That requires the entire set $H=R(a)\cup R(b)$. Skip this possibility if some other operation in $H$ must follow $x$.
+
+Try these sets as blocks. For a nonterminal block, try each maximal element as the last step. For a terminal, try its own prerequisites followed by the terminal, and also try bringing all readers of either input forward so the terminal can reuse that slot. The other operations of a block use any fixed topological order.
+
+#### [markdown]
+### 6.3 Why the jumps are complete
+
+Take a feasible continuation after the eager steps. Stop at the first terminal or the first completion of any candidate nonterminal set $H$ for an operation still pending at $D$, whichever happens first. Call the final step $y$ and the prefix just before it $Q$.
+
+1. **Before $y$, live count is monotone on all subprefixes.** Take any two prerequisite-closed sets between $D$ and $Q$, one contained in the other. The smaller set cannot have higher live count. Otherwise some added step decreases it, which would require a terminal or a whole candidate set already inside $Q$.
+2. **Keep only the necessary block.** If $y$ is a terminal, include its prerequisites and, if it frees an input, all readers of one such input with their prerequisites. Otherwise choose a candidate set just completed by $y$. As a maximal element of that set, $y$ is a final reader of at least one of its two defining inputs. All block operations before $y$ belong to $Q$, so in any topological order they fit by step 1. The final write fits as well. A terminal can reuse its chosen input or, if it freed nothing originally, the original prefix had a spare slot.
+3. **Restore the skipped work.** Execute the omitted operations of $Q$ after $y$ in their original order. Without $y$, each new prefix is a prerequisite-closed subset of $Q$. Inserting $y$ changes its live count by at most zero. None of the postponed operations is a terminal. Thus they all fit, and we arrive at exactly the same state as the original continuation.
+
+This proves that at least one of the branches works whenever a feasible continuation exists. A completed set determines all future lifetimes, so we can memoize it exactly.
+
+One more speedup assigns each still-needed value to one pending reader. To release that value a block must contain the assigned reader. Counting these assignments gives an optimistic estimate of how many slots can be freed, so it is safe to reject a block that already overflows with that estimate.
+
+#### [code]
+# Same executable as the 0581 demo. A single last read can reuse the slot.
+probe = run_tool('exact','reuse 1 2 1\n0 0\n')
+assert probe.split()[1]=='1' and probe.split()[-1]=='1'
+print('Last read can be overwritten. See exact.cpp in Output.')
+
+#### [code]
+def required_inputs(starts, numbers):
+    """Relax a once-per-result program by keeping only inevitable inputs."""
+    vals = sorted(numbers)
+    initial = set(starts)
+    options = {v: set() for v in numbers - initial}
+    for i,a in enumerate(vals):
+        for j in range(i+1):
+            b = vals[j]
+            for v in (a+b, a-b, a*b, a//b if a % b == 0 else 0):
+                if v in options and v != a and v != b:
+                    options[v].add((a,b))
+
+    uses = {v: [] for v in numbers}
+    for v, pairs in options.items():
+        for a,b in sorted(pairs):
+            uses[a].append((b,v))
+            if a != b:
+                uses[b].append((a,v))
+    def reach(missing):
+        queue = list(starts)
+        seen = set(starts)
+        for x in queue:
+            for other,v in uses[x]:
+                if other in seen and v != missing and v not in seen:
+                    seen.add(v)
+                    queue.append(v)
+        return queue
+
+    order = reach(None)
+    assert set(order) == numbers
+    graph, available = {}, set(starts)
+    for v in order[len(starts):]:
+        pairs = options[v]
+        assert pairs
+        if len(pairs) > 1:
+            # Whatever recipe first writes v, both of its inputs are reachable
+            # with v still forbidden. The other recipes are circular.
+            before = set(reach(v))
+            pairs = [(a,b) for a,b in pairs if a in before and b in before]
+        required = set.intersection(*(set(pair) for pair in pairs))
+        assert required <= available
+        graph[v] = sorted(required)
+        available.add(v)
+    return graph
+
+
+def relaxed_graphs(puzzle, program, swaps):
+    original = set(puzzle.starts) | {v for v,*_ in replay(puzzle,program)}
+    for drop,add in [(0,0)] + sorted(swaps):
+        allowed = (original - {drop}) | ({add} if add else set())
+        assert len(allowed) == len(original) and puzzle.targets <= allowed
+        yield drop,add,required_inputs(puzzle.starts,allowed)
+
+from functools import lru_cache
+from concurrent.futures import ThreadPoolExecutor
+import shutil
+
+
+def graph_lines(name, starts, graph, capacity):
+    ids = {x: i for i,x in enumerate(starts)}
+    rows = [f'{name} {len(ids)} {len(ids)+len(graph)} {capacity}']
+    for v,inputs in graph.items():
+        pair = [ids[x] for x in sorted(set(inputs))] or [-1]
+        assert v not in ids and len(pair) <= 2
+        rows.append(f'{pair[0]} {pair[-1]}')
+        ids[v] = len(ids)
+    return '\n'.join(rows) + '\n'
+
+
+def brute_peak(starts, graph):
+    """Try every ready node, with no event or last-read reductions."""
+    parents = {x:frozenset(v) for x,v in graph.items()}
+    first = frozenset(starts)
+    @lru_cache(None)
+    def visit(done):
+        todo = parents.keys() - done
+        if not todo:
+            return 0
+        best = 10**6
+        for x in todo:
+            if parents[x] <= done:
+                still_read = set().union(*(parents[y] for y in todo-{x}))
+                cost = 1 + len(still_read & done)
+                best = min(best, max(cost, visit(done | {x})))
+        return best
+    return max(visit(first), len(first & set().union(*parents.values())))
+
+
+def schedules(data):
+    for line in run_tool('exact',data).splitlines():
+        label,ok,states,*order = line.split()
+        yield label,int(ok),int(states),list(map(int,order))
+
+
+def small_checks(n=2500):
+    rng = Random(456)
+    instances, tests = [], []
+    # The leaf at 10 can require other reads to happen first so that it
+    # can reuse an input slot. This example caught a bug during development.
+    cases = [(2, [(1,0),(1,0),(1,2),(2,2),(5,3),(0,0),(3,3),(5,1),
+                  (3,4),(4,8),(7,7),(4,4)])]
+    for _ in range(n-1):
+        s = rng.randrange(1,6)
+        pairs = []
+        for x in range(s,s+rng.randrange(2,11)):
+            pairs.append(tuple(rng.randrange(x) for _ in range(rng.choice((0,1,2,2,2,2)))))
+        cases.append((s,pairs))
+    for s,rows in cases:
+        graph = dict(enumerate(rows,s))
+        peak = brute_peak(range(s),graph)
+        for k in [peak-1,peak]:
+            instances.append(graph_lines(str(len(tests)),range(s),graph,k))
+            tests.append((s,graph,k,peak))
+    results = list(schedules(''.join(instances)))
+    assert len(results) == len(tests)
+    for i,(name,ok,_,order) in enumerate(results):
+        s,g,k,opt = tests[i]
+        assert int(name)==i and ok==(opt<=k)
+        if ok:
+            assert len(order)==len(g) and set(order)==g.keys()
+            done = set(range(s))
+            for x in order:
+                assert set(g[x]) <= done
+                left = set().union(*(g[y] for y in g.keys()-done-{x}))
+                assert 1 + len(done & left) <= k
+                done.add(x)
+    print(f'{len(results):,} decisions agree with exhaustive search on {n:,} small graphs.')
+
+
+def check_sets(p, program, swaps, key):
+    tests = []
+    labels = {}
+    for i,(drop,add,g) in enumerate(relaxed_graphs(p,program,swaps)):
+        name = f'set_{i:02d}'
+        labels[name] = (drop,add,sum(map(len,g.values())))
+        tests.append(graph_lines(name,p.starts,g,p.registers))
+    Path('register_cases.txt').write_text(''.join(tests))
+    shutil.copyfile(WORK/'exact.cpp','exact.cpp')
+    workers = min(3,os.cpu_count() or 1,len(tests))
+    def solve_batch(block):
+        return list(schedules(''.join(block)))
+    batches = [tests[i::workers] for i in range(workers)]
+    with ThreadPoolExecutor(max_workers=workers) as executor:
+        solved = [r for group in executor.map(solve_batch,batches) for r in group]
+    assert {name for name,*_ in solved} == labels.keys() and len(solved)==len(tests)
+    table = pd.DataFrame([(key,name,*labels[name],ok,states) for name,ok,states,_ in sorted(solved)],
+                         columns=['id','case','drop','add','required_edges','fits_relaxation','states'])
+    table.to_csv('register_proof.csv',index=False)
+    return table
+
+#### [markdown]
+### 6.4 Check the exact solver on both sides of the boundary
+
+An independent Python solver tries every ready operation and memoizes the best peak. We test the C++ solver at that optimum and one slot below it, including graphs with zero-input writes. For every successful answer we also check the returned order.
+
+The second check runs the C++ solver on the actual instructions of 0450 after merging 587, first with 48 registers and then with 49. The 49-register run is a diagnostic only. It is kept separate from the competition file.
+
+#### [code]
+small_checks(3000)
+if CUSTOM is None:
+    for cap in [48,49]:
+        answer,states = schedule_once(puzzles[key],base[key],cap)
+        assert (answer is not None) == (cap == 49)
+        outcome = f'{len(answer)} instructions, replayed' if answer else 'infeasible'
+        print(f'{cap} registers, fixed arithmetic. {outcome}. Explored {states:,} states.')
+
+#### [markdown]
+### 6.5 All 73 sets, with every optional dependency removed
+
+This is the longest cell. It runs the exact solver on up to three CPU workers. Every row must finish. All memoized sets are compared in full, even if their hashes coincide. The scheduler has no time cutoff.
+
+#### [code]
+if CUSTOM is None:
+    swaps = list(edits.loc[edits.id==key,['drop','add']].itertuples(index=False,name=None))
+    proof = check_sets(puzzles[key],base[key],swaps,key)
+    assert len(proof)==73 and proof.fits_relaxation.sum()==0
+    lower = int(audit.distinct.sum()) + 1
+    assert lower == seed_score
+    print(f'{len(proof)} result sets checked. {proof.fits_relaxation.sum()} fit in 48 registers.')
+    print(f'{proof.states.sum():,} distinct states summed over the 73 searches.')
+    print(f'One-new-number lower bound {lower:,}. Replayed score {total:,}.')
+    display(proof.head(6))
+
+#### [markdown]
+### The missing instruction is necessary within this search
+
+The 999 other programs cannot get shorter under the arithmetic restriction. Puzzle 0450 cannot use fewer than 256 distinct results, and none of the 73 ways of choosing those results works in 256 steps. Its 257-step program fits. This closes the gap between **124,517** distinct results and **124,518** instructions.
+
+A lower score needs **at least two new numbers in some puzzle**, relative to this particular reference file. They can be intermediate results of a larger rewrite. The unrestricted optimum remains open.
+
+### Use the solver on another program
+
+`answer, states = schedule_once(puzzle, program, 48)` takes the first recipe for each distinct result and tries to schedule that graph. A successful answer is already allocated and replayed. Failure applies to the supplied graph. Section 6.1 shows how to derive a bound across recipes.
+
+For a standalone run, download **`exact.cpp`** and **`register_cases.txt`** from Output. The cases contain the relaxed dependency graphs. The first five node IDs in each are starts. A pair of equal IDs means one input, and two negative IDs mean no inputs. The solver prints the case, feasibility flag, state count and any successful order.
+
+```sh
+g++ -O3 -std=c++17 exact.cpp -o exact
+./exact < register_cases.txt
+```
+
+**`register_proof.csv`** maps each case back to its arithmetic swap. Case 00 keeps the seed numbers. The table records the number of mandatory dependencies and explored states for each case.
+
+#### [markdown]
+### Run a new six-step search
+
+To try formulas A, B and C on a Python list of operands, call `hits, counts, line = bridge_search(goal, limit, values)`. In the C++ output, a letter gives the formula in the three-formula table. After the label come `a b c d e f g left right`. The stats count operands, indexed values, probes for A, B and C and the resulting hits. A single representative is kept for each pair of final operands in each family. Distinct arithmetic identities can share the same two numbers.
+
+For the 0254 method, use `hits, counts, line = quotient_search(goal, limit, values)`. Each C++ hit lists `a b c d e f g Q R`. The solver keeps one representative pair per product or difference. Its summary counts unique operands, exact divisions, residual probes and hits. Change the cap on the multiplier with `./quotient 8000`.
+
+For 0698 and 0944 call `hits, counts, line = join_32(goal, limit, values)` with a list of reachable operands. The same input can be passed to the C++ solver as one line containing a label, the goal, the limit, the number of operands, then the operands themselves. Every hit lists `a b sign c d e op f g A B`. Counts give the number of operands, indexed entries, probes and matches. The solver displays at most 200 matches.
+
+- The left side $A$ is $(ab+c)d$ or $|ab-c|d$. The default caps $a,b,d$ at 2,000,000 and $A$ at half the target. Use `./join32 10000000` to raise the operand cutoff.
+- The right side $B$ is $(e+f)+g$ or $ef+g$. The solver looks for $B+A$ or $B-A$ equal to the target.
+- For a new case, check that the new instructions are reachable and can be scheduled. The arithmetic search alone gives no register guarantee.
+
+### Where to start a deeper search
+
+- **`new_programs.csv`** gives all nine traces (seven from this project and two from Open Frontier) before the final reordering. **`changes_0480.csv`** records the earlier helper changes made by goodpjw2008.
+- **`exchanges.csv`** has one row per feasible single swap. Pick a row, substitute the value, derive fresh recipes and search again from that new set. Each swap preserves arithmetic reachability. You still need to check the register budget.
+- **`pairs.csv`** lists the tempting pairs and how many targets disappear when both helpers go. A row missing just one target gives a specific repair problem.
+- **`audit.csv`** reports the counts and the change in peak register demand for each puzzle. **`submission.csv`** contains the reordered programs.
+
+- **`cuts.csv`** maps search labels to roots, removable helpers and current register peaks. **`jobs.txt`** contains only the operands reachable before the root. The files use the same row order.
+- **`cuts.cpp`** generates the maximal deletion sets. Each line of **`basis.txt`** contains a puzzle ID, three cumulative counts (starts, starts plus targets, all values), the limit and the values in that order.
+
+### Sources and credit
+
+**0312 and 0369** use the shorter programs in [Ertuğrul Özer’s Open Frontier v9](https://www.kaggle.com/code/ozertuu/santa-2026-open-frontier-lb-124-518?scriptVersionId=381938061) under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). For 0312 I also verified the same result set in Deep Rebuild v158. Relative to our v13, the two changes replace 28 and 34 old values by 27 and 33, respectively. The implementation here records the differences and the rank order, derives the operand pairs and allocates registers again. It does not run any external code.
+
+The example in `seed0581.csv` is the 238-step input from [Deep Rebuild v157](https://www.kaggle.com/code/goodpjw2008/santa-2026-deep-rebuild-annealing-lb-124-518?scriptVersionId=381934132). Later inputs can already contain some or all of these nine changes. The comparison uses the original programs as its baseline. You can run the 0581 search with the old row alone, independent of any later file.
+
+The 990 other reference value sets come from [Deep Rebuild Annealing v152](https://www.kaggle.com/code/goodpjw2008/santa-2026-deep-rebuild-annealing-lb-124-518?scriptVersionId=381850824) by goodpjw2008. Their [v153](https://www.kaggle.com/code/goodpjw2008/santa-2026-deep-rebuild-annealing-lb-124-518?scriptVersionId=381894445) and [v154](https://www.kaggle.com/code/goodpjw2008/santa-2026-deep-rebuild-annealing-lb-124-518?scriptVersionId=381902655) reduced 0480 to 130 and then 129 steps. These notebooks use [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
+I first published the new programs for 0698 and 0944 in [v8 here](https://www.kaggle.com/code/kirilltym/124-518-find-a-shortcut-from-scratch-on-cpu?scriptVersionId=381902620). [Deep Rebuild v155](https://www.kaggle.com/code/goodpjw2008/santa-2026-deep-rebuild-annealing-lb-124-518?scriptVersionId=381906110) incorporated those two programs. When reading that version, I remove the six private results before rerunning the search. Versions 152–154 instead start with the former seven. The bases match. The new result on 0254 comes from my quotient search. The final code recomputes formulas, orders and register allocations and checks the reference value sets by SHA-256.
+
+Deep Rebuild and the earlier GPU work it cites inspired the two-sided search. The source notebook credits the upstream programs, including Tony Li, konbu17, Ross Wade, Atakan Aldemir, Wang Jakie and E-Max AI.
+
+Related work includes [Ertuğrul Özer's SOTA Portfolio](https://www.kaggle.com/code/ozertuu/santa-2026-sota-portfolio-lb-124-529), [Victor Barbarich's bounds and register experiments](https://www.kaggle.com/code/viktorbarbarich/100k-is-probably-out-of-reach-trying-to-prove-it) and [20 Dead Ends, Measured](https://www.kaggle.com/code/omralinovtllama/santa-2026-20-dead-ends-measured-lb-124-760), which tested a related one-intermediate search on a sample. This notebook checks all rows by forward closure and publishes every feasible swap.
+
+I first published 0254 in [v10 here](https://www.kaggle.com/code/kirilltym/124-518-find-a-shortcut-from-scratch-on-cpu?scriptVersionId=381911598). [Deep Rebuild v156](https://www.kaggle.com/code/goodpjw2008/santa-2026-deep-rebuild-annealing-lb-124-518?scriptVersionId=381914608) subsequently included that program. V156 also replaces 18 values in 0424 at equal length. For a consistent comparison I restore the earlier 0424 value set before running the audit. The code verifies a hash of all 1,000 sets after the nine replacements.
+
+
+The new searches use the [v11 catalogue](https://www.kaggle.com/code/kirilltym/124-518-find-a-shortcut-from-scratch-on-cpu?scriptVersionId=381919655). For 0269 and 0762 the cut starts at a helper. For 0403 it starts at a target and uses six compatible substitutions from smaller searches. In each case the new six-step path saves one instruction. The CPU and GPU implementations in this project are my own. For the first six shortcuts the GPU discovery and the search for register orders were offline. The CPU search, reconstruction, proof and replay run here.
+
+For 0581, I started with job 169 in [v12](https://www.kaggle.com/code/kirilltym/124-518-find-a-shortcut-from-scratch-on-cpu?scriptVersionId=381931361). File `square.txt` contains the 235 operands *after* the four neutral changes. It is ready for `square_search`. Use the same input structure to try another case from `jobs.txt`.
+

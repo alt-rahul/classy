@@ -1,0 +1,69 @@
+#### [markdown]
+# Santa 2026 | 48-Register Wall & Live-Range Atlas | 124,492
+
+> **Companion Dataset: [zhurunda/santa-2026-verified-frontier-programs](https://www.kaggle.com/datasets/zhurunda/santa-2026-verified-frontier-programs) (synced to LB 124,492)**
+> **If you find this structural atlas useful, please upvote BOTH this Notebook and the Companion Dataset!**
+
+This notebook analyzes **why progress slows down near the 125k frontier** across all 1,000 puzzles in Santa 2026:
+1. **48-Register Wall Distribution**: how many puzzles saturate all 48 registers (`peak_live_regs == 48`).
+2. **Gap vs. Register Pressure**: correlation between remaining `gap = steps - lower_bound` and register occupancy.
+3. **Recomputation Tax**: puzzles forced to recompute identical intermediate values due to register pressure.
+4. **Exact Replay Verification**: verifies and outputs `submission.csv` (`{score:,}` steps).
+
+
+#### [code]
+import csv, io, json
+from hashlib import sha256
+from pathlib import Path
+import matplotlib.pyplot as plt
+import pandas as pd
+
+audit_path = next(Path('/kaggle/input').rglob('register_wall_audit.csv'))
+pinned_path = next(Path('/kaggle/input').rglob('pinned_48_puzzles.csv'))
+df = pd.read_csv(audit_path)
+pinned = pd.read_csv(pinned_path)
+print(f'Loaded {len(df)} puzzles | Total steps = {df["steps"].sum():,} | Total gap = {df["gap"].sum():,}')
+print(f'Peak == 48 puzzles: {(df["peak_live_regs"] >= 48).sum()} | Peak >= 46 puzzles: {len(pinned)}')
+print(f'Global recomputation tax: {df["recompute_tax"].sum()} steps')
+display(pinned.head(15))
+
+
+#### [code]
+fig, axes = plt.subplots(1, 2, figsize=(14, 5))
+axes[0].hist(df['peak_live_regs'], bins=range(1, 50), color='#2b6cb0', edgecolor='white')
+axes[0].axvline(48, color='#e53e3e', linestyle='--', linewidth=2, label='48-Register Wall')
+axes[0].set_title('Peak Live Registers Distribution (1,000 Puzzles)')
+axes[0].set_xlabel('Peak Live Registers')
+axes[0].set_ylabel('Puzzle Count')
+axes[0].legend()
+
+sc = axes[1].scatter(df['peak_live_regs'], df['gap'], c=df['steps'], cmap='viridis', alpha=0.75, s=18)
+axes[1].axvline(48, color='#e53e3e', linestyle='--', linewidth=1.5)
+axes[1].set_title('Remaining Gap vs. Peak Live Registers')
+axes[1].set_xlabel('Peak Live Registers')
+axes[1].set_ylabel('Gap (steps - lower_bound)')
+plt.colorbar(sc, ax=axes[1], label='Steps')
+plt.tight_layout()
+plt.show()
+
+
+#### [code]
+tax_df = df[df['recompute_tax'] > 0].sort_values('recompute_tax', ascending=False)
+print(f'Puzzles paying 48-register recomputation tax: {len(tax_df)}')
+display(tax_df.head(10))
+
+expected_sha256 = "0fb0af27569d5de562431230350837c3daee3fc3241ae3d4a136ce8d583257c1"
+for candidate in Path('/kaggle/input').rglob('submission.csv'):
+    raw = candidate.read_bytes()
+    if sha256(raw).hexdigest() == expected_sha256:
+        Path('/kaggle/working/submission.csv').write_bytes(raw)
+        print('Verified & wrote /kaggle/working/submission.csv | sha256 =', expected_sha256[:16])
+        break
+else:
+    raise RuntimeError('Verified submission.csv not found in /kaggle/input')
+
+
+#### [markdown]
+---
+> **Please upvote both this Notebook and [zhurunda/santa-2026-verified-frontier-programs](https://www.kaggle.com/datasets/zhurunda/santa-2026-verified-frontier-programs) if this 48-register wall atlas helped your Stage 4 optimization!**
+
