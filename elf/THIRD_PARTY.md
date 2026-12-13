@@ -10,6 +10,18 @@ From round 4 on, `store/best.json` holds public programs merged per puzzle (shor
 | pub:rudolph | alexchilton/santa-2026-rudolph-programs | rudolph_programs.csv | CC0 | 133,977 |
 
 | pub:asteriospanoras/<file> | asteriospanoras datasets (newer versions, via `src/refresh_public.py`) | various | Apache 2.0 | - |
+| pub:alexchilton/<file> | alexchilton/santa-2026-rudolph-programs (newer versions) | various | CC0 | - |
+| pub:evgendvorkin/<file> | evgendvorkin/santa-2026-arithmetic-program-atlas | various | Apache 2.0 | - |
+| pub:gamerdsinghvi/<file> | gamerdsinghvi/santa-2026-125020-programs | various | Apache 2.0 | - |
+| pub:goodpjw2008/<file> | goodpjw2008/santa-2026-dag-lns-programs (newer versions) | various | Apache 2.0 | - |
+| pub:hanifnoerrofiq/<file> | hanifnoerrofiq/santa-2026-elf-calculator-peephole-programs | various | Apache 2.0 | - |
+| pub:ishankarnick/<file> | ishankarnick/santa-2026-frontier-programs | various | Apache 2.0 | - |
+| pub:johntaylorai/<file> | johntaylorai/santa-2026-gpu-io | various | CC0 | - |
+| pub:leoprovorov/<file> | leoprovorov/santa-2026-ice-and-fire-programs | various | CC0 | - |
+| pub:prvsiyan/<file> | prvsiyan/santa-is-not-happy-programs | various | Apache 2.0 | - |
+| pub:sefacicek46/<file> | sefacicek46/santa-2026-hyperwalk-programs-127988 | various | Apache 2.0 | - |
+| pub:viktorbarbarich/<file> | viktorbarbarich/santa-2026-best-programs-explained, viktorbarbarich/santa-2026-value-graph-lns-programs | various | CC0 | - |
+| pub:zhurunda/<file> | zhurunda/santa-2026-verified-frontier-programs | various | CC0 | - |
 | pubnb:<owner>/<notebook>/<file> | output files of public competition notebooks (via `src/refresh_public.py`) | various | Apache 2.0 (Kaggle's license for public notebooks) | - |
 
 `src/refresh_public.py` only merges datasets whose Kaggle license is Apache 2.0, CC0, CC BY, CC BY-SA or MIT; datasets licensed "Other" or unlicensed are skipped. Public engine sources used on Kaggle compute are listed in `kaggle/engines/NOTICE_engines.md`.
