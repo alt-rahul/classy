@@ -1234,3 +1234,14 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Bank read skipped: 178/178 cv178 truths are in train.parquet, which np4ens trained on (leak-inflated).
   - Submit commands: docs/H1_532.md section 6.
 - 19:05 UTC 12-13: slot 3 of 12-13 submitted (row 23, ref 59824618): casmi26-h1-keep1-noswap-src0 v1 = NOSWAP + KEEP1 (the hedge final with the same ranks 2-25 fusion). Main re-checked it: kernel COMPLETE, placeholder valid (400 x 25), make_src0 CHECK OK. Two slots are left for H3's MT8 arms.
+- 19:02 UTC 12-13 H3 DONE (docs/H3_MT8.md; scripts/h3_mt8_cell.py, scripts/make_mt8.py, tests/test_h3_mt8_cell.py): MASS-TOP8 on both finals candidates as src0 W19 fast-commit arms. Not submitted.
+  - Cell = our own code from H2 4A's spec (the public port was downloaded as data and read only). For positions 2-8 it does a stable partition, putting first the candidates with |ppm - (-1.5)| <= 7. The neutral mass is Stage 5's (median of precursor_mz - adduct offset, the same `_ADD` table as MASS_PPM). Rank 1 and positions 9-25 are locked. It is idempotent and fails closed (session 8.90 h, 120 s budget, guards). Placed after the W10 dedup, right before the proof cell.
+  - Arms: F2-MT8 casmi26-0527-swap-fix-nlc-mt8-src0 v1 (code e689488d) and NOSWAP-MT8 casmi26-0527-fix-nlc-noswap-mt8-src0 v1 (code 80758ab8). Each = its parent as pushed + one cell; the other 45 cells are byte-identical, and the metadata only adds h3_mt8. The two arms differ only by G11's swap switch line.
+  - Checks: make_src0 check CHECK OK on both; smoke OK (fast prefix and COMMIT_MODE reads equal to the parent's); cell parity on the bank lists 400/400 and 222/222; 19 new tests; full pytest 782 passed, 1 skipped (H1's untracked test_make_h532.py excluded).
+  - Kaggle: CPU copies h3-mt8-cpu-f2 v1 and h3-mt8-cpu-noswap v1 COMPLETE. Both GPU fast commits v1 COMPLETE; F2-MT8's first push sat QUEUED 10 min and was deleted (own kernel) and re-pushed. All four placeholders validate (400 x 25, sha256 dcbae0eb, the same as the parents'). GPU 30.00 -> 29.95 h.
+  - Bank read, MT8 vs base (5,000 paired bootstraps):
+    - honest cv178: +0.0000 [+0.0000, +0.0000], +0/-0 for F2 and for NOSWAP. 3 of 178 lists reordered, the truth at rank 1 in all three. Not negative: proceed.
+    - bank v1 400: +0.0011 [+0.0002, +0.0024] (95% [+0.0000, +0.0027]), 3 improved / 0 worsened, 29 lists reordered.
+    - bank-np 222 (leaky): +0.0000.
+    - Truth ppm is in band for 577 of 578 bank truths (median -1.54 / -2.08 ppm). Expected board effect: about zero.
+  - Submit commands: docs/H3_MT8.md section 6 (--version 1 for both).
