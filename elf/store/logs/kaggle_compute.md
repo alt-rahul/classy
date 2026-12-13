@@ -1322,3 +1322,126 @@ Site kaggle:
 | all | all | | 439.5 | 6.0 | 0.01 | | |
 
 - 2026-12-09 03:45:54 UTC launched elf-g11 v3 [tasks_gpu/gpu]: 25 tasks on 22 puzzles + 2 lineages, budget 4.47 h, 1 fresh; arms {"tw_anneal@big_rand": 7, "tw_anneal@conv_pure": 1, "tw_anneal@mid_rand": 13, "tw_anneal_s@fresh": 1, "tw_anneal_s@lin": 1, "tw_rex@fresh": 1, "tw_rex@lin": 1} (73 KB)
+- 2026-12-13 18:16:23 UTC harvested elf-c01 v4 [tasks] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 62 updated (+3), 43.9 CPU-h, store now 124933; arms tw_anneal@big_rand 0/16.0h, tw_anneal@conv_mul 0/1.1h, tw_anneal@conv_pure 0/0.8h, tw_anneal@lin 0/1.5h, tw_anneal@mid_rand 0/8.0h, tw_anneal_s@conv_mul 0/1.0h, tw_anneal_s@conv_pure 0/0.5h, tw_anneal_s@fresh 0/0.1h, tw_anneal_s@lin 0/2.3h, tw_rex@conv_mul 0/1.0h, tw_rex@conv_pure 0/2.0h, tw_rex@fresh 0/0.5h, tw_rex@lin 0/4.0h, tw_spare@conv_mul 0/2.7h, tw_spare@conv_pure 0/0.3h, tw_spare@fresh 0/0.2h, tw_spare@lin 0/2.0h
+- 2026-12-13 18:16:25 UTC harvested elf-c02 v3 [tasks] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 77 updated (+0), 43.9 CPU-h, store now 124933; arms tw_anneal@big_rand 0/16.0h, tw_anneal@conv_pure 0/1.5h, tw_anneal@lin 0/0.8h, tw_anneal@mid_rand 0/8.0h, tw_anneal_s@conv_pure 0/3.3h, tw_anneal_s@lin 0/2.3h, tw_rex@conv_pure 0/1.0h, tw_rex@lin 0/5.5h, tw_spare@conv_mul 0/0.2h, tw_spare@conv_pure 0/2.0h, tw_spare@lin 0/3.5h
+- 2026-12-13 18:16:27 UTC harvested elf-c03 v3 [tasks_hot] (complete): kernel gain 2, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 43.9 CPU-h, store now 124933; arms tw_anneal@hot_rand 2/37.5h, tw_anneal@mid_rand 0/6.4h
+- 2026-12-13 18:16:28 UTC harvested elf-c04 v3 [tasks_hot] (complete): kernel gain 1, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 43.9 CPU-h, store now 124933; arms tw_anneal@hot_rand 1/37.3h, tw_anneal@mid_rand 0/6.7h
+- 2026-12-13 18:16:30 UTC harvested elf-c05 v3 [tasks] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 29 updated (+2), 43.9 CPU-h, store now 124933; arms tw_anneal@big_rand 0/17.0h, tw_anneal@conv_pure 0/4.0h, tw_anneal@mid_rand 0/8.0h, tw_anneal_s@conv_pure 0/4.4h, tw_anneal_s@lin 0/1.1h, tw_rex@conv_pure 0/4.0h, tw_rex@lin 0/3.0h, tw_spare@conv_pure 0/1.7h, tw_spare@lin 0/0.8h
+- 2026-12-13 18:16:32 UTC harvested elf-g11 v3 [tasks_gpu] (complete): kernel gain 1, merged gain 1 on 1 puzzles (0 rejected), lineages 1 updated (+2), 17.8 CPU-h, store now 124932; arms tw_anneal@big_rand 0/8.4h, tw_anneal@conv_pure 0/0.5h, tw_anneal@mid_rand 0/6.5h, tw_anneal_s@fresh 0/0.1h, tw_anneal_s@lin 0/0.1h, tw_rex@fresh 0/1.0h, tw_rex@lin 1/1.2h; scored_0758 96->95 tw_rex@lin
+- 2026-12-13 18:16:32 UTC elf-t01 v2 ended with status cancelAcknowledged: 
+- 2026-12-13 18:16:34 UTC   elf-t01: 30 new lineages from fresh builds added to the pool (now 3636)
+- 2026-12-13 18:16:34 UTC harvested elf-t01 v2 [tasks_tpu] (cancelAcknowledged): kernel gain 4, merged gain 4 on 2 puzzles (0 rejected), lineages 371 updated (+247), 234.1 CPU-h, store now 124928; arms build_tw@build 0/25.0h, tw_live@big_rand 0/55.3h, tw_live@conv_pure 0/3.0h, tw_live@fresh 1/2.2h, tw_live@lin 1/25.0h, tw_live@mid_rand 0/33.2h, tw_live@mul 0/7.7h, tw_live@replay_180 0/10.0h, tw_live@replay_3600 0/10.0h, tw_live@replay_600 0/10.0h, tw_rex@conv_pure 0/2.0h, tw_rex@fresh 2/2.5h, tw_rex@lin 0/17.5h, tw_rex@mul 0/5.0h, tw_rex@replay_3600 0/10.0h, tw_spareL@conv_pure 0/1.5h, tw_spareL@fresh 0/1.0h, tw_spareL@lin 0/11.0h, tw_spareL@mul 0/2.3h; scored_0740 115->112 tw_rex@fresh, scored_0078 98->97 tw_live@lin
+- 2026-12-13 18:16:35 UTC fresh: 5 puzzles changed since last look (scored_0078,scored_0234,scored_0526,scored_0740,scored_0758); fresh queue now 85
+
+#### Arms at 2026-12-13 18:16:35 UTC (store 124928), all sites
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| build_tw | build | 1 | 25.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | big_rand | 14 | 279.0 | 2.0 | 0.01 | 2 | 0 |
+| tw_anneal | conv_mul | 4 | 6.4 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | conv_pure | 13 | 22.2 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | fresh | 1 | 5.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | hot_rand | 4 | 121.6 | 0.0 | 0.00 | 3 | 0 |
+| tw_anneal | lin | 8 | 22.2 | 0.0 | 0.00 | 1 | 13 |
+| tw_anneal | mid_rand | 13 | 114.7 | 2.0 | 0.02 | 2 | 0 |
+| tw_anneal_s | conv_mul | 5 | 9.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | conv_pure | 13 | 23.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | fresh | 3 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | lin | 10 | 19.4 | 0.0 | 0.00 | 0 | 19 |
+| tw_live | big_rand | 1 | 55.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | conv_pure | 1 | 3.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | fresh | 1 | 2.2 | 1.0 | 0.46 | 1 | 0 |
+| tw_live | lin | 1 | 25.0 | 1.0 | 0.04 | 1 | 16 |
+| tw_live | mid_rand | 1 | 33.2 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | mul | 1 | 7.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | replay_180 | 1 | 10.0 | 0.0 | 0.00 | 0 | 83 |
+| tw_live | replay_3600 | 1 | 10.0 | 0.0 | 0.00 | 0 | 41 |
+| tw_live | replay_600 | 1 | 10.0 | 0.0 | 0.00 | 0 | 69 |
+| tw_rex | conv_mul | 4 | 15.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | conv_pure | 11 | 29.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | fresh | 4 | 5.0 | 2.0 | 0.40 | 2 | 0 |
+| tw_rex | lin | 12 | 53.5 | 2.0 | 0.04 | 2 | 21 |
+| tw_rex | mul | 1 | 5.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | replay_3600 | 1 | 10.0 | 0.0 | 0.00 | 0 | 31 |
+| tw_spare | conv_mul | 6 | 20.5 | 1.0 | 0.05 | 1 | 0 |
+| tw_spare | conv_pure | 12 | 22.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 2 | 3.8 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | lin | 11 | 18.8 | 0.0 | 0.00 | 0 | 4 |
+| tw_spareL | conv_pure | 1 | 1.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_spareL | fresh | 1 | 1.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_spareL | lin | 1 | 11.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_spareL | mul | 1 | 2.3 | 0.0 | 0.00 | 0 | 0 |
+| all | all | | 1005.0 | 11.0 | 0.01 | | |
+
+Site gpu:
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| tw_anneal | big_rand | 4 | 50.1 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | conv_pure | 2 | 0.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | fresh | 1 | 5.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | lin | 1 | 2.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | mid_rand | 3 | 33.4 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | conv_mul | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | conv_pure | 2 | 0.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | fresh | 2 | 0.2 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | lin | 2 | 1.7 | 0.0 | 0.00 | 0 | 1 |
+| tw_rex | fresh | 2 | 2.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | lin | 3 | 4.2 | 1.0 | 0.24 | 1 | 2 |
+| tw_spare | conv_mul | 1 | 4.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_pure | 1 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 1 | 3.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | lin | 2 | 2.0 | 0.0 | 0.00 | 0 | 1 |
+| all | all | | 111.7 | 1.0 | 0.01 | | |
+
+Site kaggle:
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| tw_anneal | big_rand | 10 | 228.9 | 2.0 | 0.01 | 2 | 0 |
+| tw_anneal | conv_mul | 4 | 6.4 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | conv_pure | 11 | 21.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | hot_rand | 4 | 121.6 | 0.0 | 0.00 | 3 | 0 |
+| tw_anneal | lin | 7 | 19.5 | 0.0 | 0.00 | 1 | 13 |
+| tw_anneal | mid_rand | 10 | 81.3 | 2.0 | 0.02 | 2 | 0 |
+| tw_anneal_s | conv_mul | 4 | 9.4 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | conv_pure | 11 | 22.9 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | fresh | 1 | 0.1 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | lin | 8 | 17.7 | 0.0 | 0.00 | 0 | 18 |
+| tw_rex | conv_mul | 4 | 15.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | conv_pure | 10 | 27.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | fresh | 1 | 0.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | lin | 8 | 31.7 | 1.0 | 0.03 | 1 | 10 |
+| tw_spare | conv_mul | 5 | 16.2 | 1.0 | 0.06 | 1 | 0 |
+| tw_spare | conv_pure | 11 | 21.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 1 | 0.2 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | lin | 9 | 16.8 | 0.0 | 0.00 | 0 | 3 |
+| all | all | | 659.2 | 6.0 | 0.01 | | |
+
+Site tpu:
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| build_tw | build | 1 | 25.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | big_rand | 1 | 55.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | conv_pure | 1 | 3.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | fresh | 1 | 2.2 | 1.0 | 0.46 | 1 | 0 |
+| tw_live | lin | 1 | 25.0 | 1.0 | 0.04 | 1 | 16 |
+| tw_live | mid_rand | 1 | 33.2 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | mul | 1 | 7.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | replay_180 | 1 | 10.0 | 0.0 | 0.00 | 0 | 83 |
+| tw_live | replay_3600 | 1 | 10.0 | 0.0 | 0.00 | 0 | 41 |
+| tw_live | replay_600 | 1 | 10.0 | 0.0 | 0.00 | 0 | 69 |
+| tw_rex | conv_pure | 1 | 2.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | fresh | 1 | 2.5 | 2.0 | 0.80 | 2 | 0 |
+| tw_rex | lin | 1 | 17.5 | 0.0 | 0.00 | 0 | 9 |
+| tw_rex | mul | 1 | 5.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | replay_3600 | 1 | 10.0 | 0.0 | 0.00 | 0 | 31 |
+| tw_spareL | conv_pure | 1 | 1.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_spareL | fresh | 1 | 1.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_spareL | lin | 1 | 11.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_spareL | mul | 1 | 2.3 | 0.0 | 0.00 | 0 | 0 |
+| all | all | | 234.1 | 4.0 | 0.02 | | |
+
+- 2026-12-13 18:17:11 UTC dataset versioned Preeth980/elf-compute with store total 124928 (52 files)
+- 2026-12-13 18:17:54 UTC launched elf-t01 v3 [tasks_tpu/tpu]: 2283 tasks on 756 puzzles + 633 lineages, budget 7.83 h, 3 fresh; arms {"build_tw@build": 188, "tw_live@big_rand": 786, "tw_live@conv_pure": 113, "tw_live@fresh": 9, "tw_live@lin": 380, "tw_live@mid_rand": 471, "tw_live@mul": 1, "tw_rex@conv_pure": 36, "tw_rex@fresh": 3, "tw_rex@lin": 127, "tw_rex@mul": 2, "tw_spareL@conv_pure": 37, "tw_spareL@fresh": 3, "tw_spareL@lin": 126, "tw_spareL@mul": 1} (79 KB)
+- 2026-12-13 18:17:56 UTC launched elf-g11 v4 [tasks_gpu/gpu]: 225 tasks on 225 puzzles + 0 lineages, budget 7.83 h, 0 fresh; arms {"tw_anneal@conv_mul": 18, "tw_anneal@conv_pure": 8, "tw_anneal_s@conv_mul": 50, "tw_anneal_s@conv_pure": 60, "tw_rex@conv_mul": 4, "tw_rex@conv_pure": 9, "tw_spare@conv_mul": 40, "tw_spare@conv_pure": 36} (143 KB)
+- 2026-12-13 18:18:01 UTC launched elf-c03 v4 [tasks_hot]: 6 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"tw_anneal@hot_rand": 6} (56 KB)
+- 2026-12-13 18:18:03 UTC launched elf-c04 v4 [tasks_hot]: 6 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"tw_anneal@hot_rand": 6} (56 KB)
