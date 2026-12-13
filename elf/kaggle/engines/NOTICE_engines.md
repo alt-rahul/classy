@@ -28,4 +28,14 @@
 - `twspare.cpp` (from kaggle/engines/tri): goodpjw2008's `triwalk.cpp` (Apache 2.0) with a spare-value budget mode added
   by us (`--spare N --shrink S`, after Ross Wade's public description of spare-value annealing); modified file, marked
   as such in its first line. It carries the same speed-ups as `triwalk.cpp`.
+- `gpud2.cu`, `gpud2_engine.hpp` (from kaggle/engines/gpud2; run only by the GPU profile `tasks_gpud2`): renamed copies of
+  `gpu_d2_triwalk.cu` and `gpjw_engine_ts.hpp` from the public Kaggle notebook by nagendraadisesha (Nagi),
+  nagendraadisesha/santa-2026-gpu-d2-lateral-rebuild-lb-125-190 (Apache 2.0), which builds on goodpjw2008's triwalk
+  (Apache 2.0). The CUDA depth-2 Bloom oracle and its four kernels are unchanged. Modified by us (marked "gpud2 (ours)"):
+  the elf protocol in `main` (stdin, `--time`/`--seed`, an R block only when strictly shorter); an exact replay check of
+  every program before it counts (at most 48 registers, value limits, all targets); a chain's best replaced only when
+  strictly shorter; the schedule refreshed after pruning; a port of our stronger register scheduler from `triwalk.cpp`
+  as a fallback; an optional Horner-chain probe kernel (`--horner 1`, X = ((z op b) op a) with a, b start values, z in the oracle's set); a kernel launch
+  error check and empty-grid guards; a built-in self-test; and a CPU stand-in for the oracle (`-DGPUD2_CPU_ORACLE`,
+  local tests only). `gpud2_build.sh` is ours.
 - `cons7.cpp` (from kaggle/engines/cons): our rolling-pool constructor (research/round6/replan); `*.static`: static x86-64-v2 builds of the engines above, used only when a kernel image has no compiler.
