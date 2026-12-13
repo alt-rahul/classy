@@ -1261,3 +1261,11 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - No stack bank read: np4ens is leak-inflated on the bank, as in H1's arms. The parts: GL-ft honest 0.0000, MT8 honest +0.0000 and bank v1 +0.0011.
   - Inherited flag: np4ens weights are CC BY-NC 4.0.
   - Submit commands: docs/H3_MT8.md 9.5 (--version 1 for both).
+- 19:26 UTC 12-13: slots 4 and 5 submitted, so all 5 of 12-13 are used.
+  - Row 24 (ref 59825521): casmi26-h3-stack-f2-src0 v1 = final 2 + GL-ft + KEEP1 + MT8.
+  - Row 25 (ref 59825522): casmi26-h3-stack-noswap-src0 v1 = NOSWAP + GL-ft + KEEP1 + MT8.
+  - Main re-checked both: kernels COMPLETE; make_src0 CHECK OK; each placeholder validated in its own command (400 x 25).
+  - Cell order: ... swap -> KEEP1 -> W10 dedup -> MT8 -> proof. Estimated rerun 5.2-6.4 h, under the 9 h limit; the late-session skips fail closed.
+  - Not used as a slot: MT8 on its own (honest cv178 +0.0000, bank v1 +0.0011); it rides in the stacks instead.
+  - The read-out is scheduled for 01:40 UTC 12-14 (the 21:20 check moved; all slots are used).
+  - Finals flag: np4ens weights are CC BY-NC 4.0. That matters only for prize licensing, not for medals.
