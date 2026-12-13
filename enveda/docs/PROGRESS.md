@@ -1226,7 +1226,7 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
     - the 8 neon scorers are replaced by `c0nn1e/casmi26-spectrum-scorer-np4ens` v5: training code in `training/`, train.parquet only, members `fold -1`; code Apache-2.0, weights CC BY-NC 4.0;
     - np4ens runs in a child process with its own kit modules first (26-adduct `features.py` isolated);
     - placement: swap -> KEEP1 -> W10 dedup; fail-closed in the rerun; session guard 8.0 h.
-  - Checks: make_src0 CHECK OK on both arms; every base cell byte-identical, 2 cells added; the fusion equals an independent reference on 300 random lists; 11 + 10 new tests; full pytest 773 passed, 1 skipped (before the KEEP1 tests).
+  - Checks: make_src0 CHECK OK on both arms; every base cell byte-identical, 2 cells added; the fusion equals an independent reference on 300 random lists; 11 + 10 new tests; full pytest 803 passed, 1 skipped.
   - Kaggle: the fast-commit preflight runs the cell's own code end to end on 3 visible test molecules (np4ens sha256 pins, child process, fusion, KEEP1).
     - CPU checks h1-cpu-keep1-f2 v1 and h1-cpu-keep1-noswap v1: COMPLETE and valid.
     - **casmi26-h1-keep1-f2-src0 v1 GPU fast commit: COMPLETE, preflight on cuda, placeholder OK 400 x 25.**
