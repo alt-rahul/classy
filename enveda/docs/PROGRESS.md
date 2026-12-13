@@ -1218,3 +1218,18 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
 - Private-rank logic for the finals: the public 0.532 pack is about 1,165 teams on near-identical code, so on private they tie, and ties go to earlier submissions. To medal we must sit strictly above that tie mass on private: any real ranks 2-25 gain (KEEP1, MT8, GL-ft) that rides on both finals.
 - Remaining 12-13 slots (4): H3's two MT8 arms if validated by 22:30, and H1's two KEEP1 arms if validated by 23:15. Otherwise 12-14 morning.
 - 18:55 UTC 12-13: H1 confirmed that cosmorin's neon scorers have no training code anywhere. His provenance note says a training package "was never assembled" and re-training "is not currently possible". H532 GPU kernels deleted while still queued, never submitted. Slot 2 of 12-13 submitted (row 22, ref 59824335): casmi26-h1-keep1-f2-src0 v1 = final 2 + compliant KEEP1 ranks 2-25 fusion (np4ens + jnliang e160 4P, Iter17 rule, rank 1 locked). Main re-checked it: kernel COMPLETE; placeholder valid (400 x 25); make_src0 CHECK OK; sources = final 2's + np4ens only (cosmorin appears only in comments). Bank read skipped: all 178 cv178 truths are in train.parquet, which np4ens trained on. KEEP1 NOSWAP twin: CPU check valid, GPU push waiting for a queue slot.
+- 19:00 UTC 12-13 H1 (docs/H1_532.md; scripts/make_h1_keep1.py, scripts/make_h532.py, tests/test_make_h1_keep1.py, tests/test_make_h532.py): the compliant KEEP1 ranks 2-25 fusion is built on F2 and NOSWAP.
+  - What the 0.532 step is: all four public 0.532 notebooks are sanpier 0.531 + cosmorin's Iter17 cell + `cosmorin/casmi26-neon-3neural-scorers`. cosmorin v1 and banany338 v8 are code-identical (sha256 94673a6c); mizeroluckygall differs only in the proof cell; raunakdey07 is a rewrite. The neon checkpoints have no training code (cosmorin's provenance note; searches; the method note and the full guide read statically). The cell is a no-op without them.
+  - H532 / H532-NOSWAP / H532-FIX (0.532 + src0 + W19 gate + neon preflight): CHECK OK, CPU checks COMPLETE and valid, NOT compliant. The GPU commits were deleted while QUEUED at main's request. Record only.
+  - KEEP1 = our own re-implementation of the Iter17 rule:
+    - kept: the bridge `_C2_E160_STATE -> _E160_JN4_CACHE`, alpha_jn 0.45, Z-RRF 0.75 z + 0.25 RRF_k4, w_log 0.31, lib shield 0.80, rank 1 locked;
+    - the 8 neon scorers are replaced by `c0nn1e/casmi26-spectrum-scorer-np4ens` v5: training code in `training/`, train.parquet only, members `fold -1`; code Apache-2.0, weights CC BY-NC 4.0;
+    - np4ens runs in a child process with its own kit modules first (26-adduct `features.py` isolated);
+    - placement: swap -> KEEP1 -> W10 dedup; fail-closed in the rerun; session guard 8.0 h.
+  - Checks: make_src0 CHECK OK on both arms; every base cell byte-identical, 2 cells added; the fusion equals an independent reference on 300 random lists; 11 + 10 new tests; full pytest 773 passed, 1 skipped (before the KEEP1 tests).
+  - Kaggle: the fast-commit preflight runs the cell's own code end to end on 3 visible test molecules (np4ens sha256 pins, child process, fusion, KEEP1).
+    - CPU checks h1-cpu-keep1-f2 v1 and h1-cpu-keep1-noswap v1: COMPLETE and valid.
+    - **casmi26-h1-keep1-f2-src0 v1 GPU fast commit: COMPLETE, preflight on cuda, placeholder OK 400 x 25.**
+    - casmi26-h1-keep1-noswap-src0: GPU push waiting for a slot at 18:50.
+  - Bank read skipped: 178/178 cv178 truths are in train.parquet, which np4ens trained on (leak-inflated).
+  - Submit commands: docs/H1_532.md section 6.
