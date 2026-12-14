@@ -785,3 +785,4 @@ same CPU as a batch CPU session.
   - After the CPU kernels end (~16:50), relaunch them with mid_rand share 0 (it gave 2 / 213 CPU-h on CPU), then run ONE extra 4.0 h gpud2 session on elf-g11 on the freed pool (aim > 90 tasks). It uses this week's remaining ~4.4 GPU-h, which would otherwise expire on 19 Dec.
   - tasks_gpu stays held (0 / 62.6 CPU-h in its last two sessions).
   - Kill rule over both sessions: total strict kernel gains <= 3 kill; otherwise report and wait for the user. No further GPU sessions without the user.
+- 14 Dec 08:48 teammate: acknowledged v5 runs to the end, tasks_gpu held and the qms note. It declined the extra 4 h gpud2 session without the user's explicit approval (beyond "one smoke + one 9 h"); a fair reading. The question is put to the user; without a yes before ~16:50 UTC, v5 is read alone with the 9-puzzle caveat.
