@@ -1339,3 +1339,20 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Expected GM reads: GM-F2 about 0.531, GM-NOSWAP about 0.527, GM-REF about 0.531-0.532, GM-REF-NOSWAP about 0.527-0.528.
   - Rows 26-29 are still PENDING with no ERROR. The reserve slot is unused.
 - 10:31 UTC 12-14: rows 26-29 (GM arms) still PENDING, 7.5 h after submission, no ERROR. Re-read at 11:15. Provisional finals if the GM reads are late: swap final #21 (F2 + GL-ft, 0.531); hedge #19 (NOSWAP, 0.526).
+
+## 11:20 UTC 12-14 - GM reads and the FINALS decision
+
+- Reads:
+  - #26 GM-F2 0.531 (= #21; MT8 adds 0 on public).
+  - #27 GM-NOSWAP 0.527 (NOSWAP 0.526 + GL-ft).
+  - #28 GM-REF 0.531.
+  - #29 GM-REF-NOSWAP 0.527.
+  - No errors. The reserve slot stays unused: nothing new is validated, and a rerun started now ends about 19:30.
+- With NLC and without NLC read the same on both swap settings (0.531 / 0.531 and 0.527 / 0.527). So the NLC choice rests on the prior: G12 has an honest bank read of +0.0014 [+0.0000, +0.0042] (one molecule up, none down), external public +0.003, and expected about +0.0005. Since E[NLC] > 0, both finals keep NLC rather than splitting it across the pair. Split-hedging NLC loses about E[NLC] x P(swap harmful).
+- Swap final: #26 casmi26-h3-gm-f2-src0 v1 (submitted 2026-12-14 02:51:47 UTC, public 0.531, ref 59841822) = final 2 + GL-ft + MT8.
+  - GL-ft read +0.001 on two bases.
+  - MT8 has P(gain) about 0.6, bank v1 +0.0011, honest 0.
+  - Rank 1 is locked in both riders.
+- Hedge final: #27 casmi26-h3-gm-noswap-src0 v1 (submitted 2026-12-14 02:55:40 UTC, public 0.527, ref 59841970) = the same without the sanpier swap. It covers G12's P(swap harmful on private) of about 0.38.
+- Both are src0 (make_src0 CHECK OK), have no third-party weights without training code (GL-ft checkpoint from hukumjailer's public training kernel; no np4ens, no PhysBreak, no cosmorin), no NIST, and are reproducible from our repo builders (make_gm.py).
+- The user must select #26 and #27 BY HAND before 20:00 UTC (hard deadline 23:59). Kaggle's default would take the two best public scores (several 0.531 ties), not the hedge.
