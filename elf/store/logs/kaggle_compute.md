@@ -2061,3 +2061,5 @@ Site tpu:
 - 2026-12-14 19:46:30 UTC fresh: 1 puzzles changed since last look (scored_0408); fresh queue now 300
 - 2026-12-14 19:47:18 UTC dataset versioned Preeth980/elf-compute with store total 124453 (55 files)
 - 2026-12-14 22:46:37 UTC elf-g12 is 14.0 h past push and still running
+- 2026-12-14 23:46:29 UTC fresh: 1 puzzles changed since last look (scored_0344); fresh queue now 300
+- 2026-12-14 23:47:06 UTC dataset versioned Preeth980/elf-compute with store total 124452 (55 files)
