@@ -1302,3 +1302,4 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - casmi26-h4-stack-f2pb-src0 v1 = STACK-F2 with PhysBreak added to the KEEP1 fusion.
   - Compliance call on PhysBreak: grey. The training script exists, but the script that builds its training cache is not published, and the bundle's LightGBM trees (436-450 rounds) do not match the published script (stops at 320). Main's default: PhysBreak is NOT in either final unless the 01:40 reads give a strong reason, and even then only as a slot read, not a final.
   - STACK-REF is the no-NLC option for the swap final. The choice depends on the 01:40 reads of rows 21-25.
+- 01:41 UTC 12-14 read-out: rows 21-25 all still PENDING, 6.3-6.8 h after submission. The --status run refreshed the SUBMISSIONS.md status cells. Re-read scheduled for 02:45 UTC; nothing resubmitted.
