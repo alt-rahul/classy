@@ -1,8 +1,9 @@
 #!/bin/bash
 # gpud2_build.sh - build the gpud2 engine (ours). Called by kaggle/runner.py build_engines through the engine's "compile"
 # entry:  bash {src}/gpud2_build.sh gpu|cpu {exe} {src}
-#   gpu: nvcc (from PATH, else /usr/local/cuda/bin, else /usr/local/cuda-*/bin), fat binary for sm_60 (P100) and sm_75 (T4)
-#        plus compute_60 PTX (JIT on any newer GPU) plus the GPU found by nvidia-smi when nvcc knows it; then the binary's
+#   gpu: nvcc (from PATH, else /usr/local/cuda/bin, else /usr/local/cuda-*/bin), fat binary for sm_60 (P100), sm_75 (T4)
+#        and the GPU found by nvidia-smi, each only if this nvcc lists it (CUDA 13 has no sm_60), plus PTX for the
+#        lowest of those (JIT on any newer GPU); then the binary's
 #        --selftest must pass on the GPU. Any failure prints "GPUD2 BUILD FAILED: <reason>" and exits 1, so the runner
 #        logs "compile gpud2 failed, engine dropped: ..." and, as gpud2 is the profile's only engine, stops with
 #        "no engine could be built". It never falls back to the CPU build.
@@ -29,10 +30,28 @@ fi
 echo "nvcc: $NVCC ($("$NVCC" --version | tail -1))"
 GPU=$(nvidia-smi --query-gpu=name,compute_cap,memory.total --format=csv,noheader 2>&1 | head -1)
 echo "nvidia-smi: $GPU"
-GENC="-gencode arch=compute_60,code=sm_60 -gencode arch=compute_75,code=sm_75 -gencode arch=compute_60,code=compute_60"
 CC=$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader 2>/dev/null | head -1 | tr -d ' .')
-if [[ "$CC" =~ ^[0-9]+$ ]] && [ "$CC" != 60 ] && [ "$CC" != 75 ] && "$NVCC" --list-gpu-code 2>/dev/null | grep -qx "sm_$CC"; then
-    GENC="$GENC -gencode arch=compute_$CC,code=sm_$CC"
+# Targets: P100 (60), T4 (75) and the GPU found, each only if this nvcc supports it (14 Dec fix: CUDA 13.0 on Kaggle
+# dropped Pascal, so a fixed compute_60 list was fatal even on a T4). PTX for the lowest supported target, for JIT.
+CODES=$("$NVCC" --list-gpu-code 2>/dev/null); ARCHS=$("$NVCC" --list-gpu-arch 2>/dev/null)
+if [ -n "$CODES" ] && [ -n "$ARCHS" ]; then
+    WANT="60 75"; [[ "$CC" =~ ^[0-9]+$ ]] && WANT="$WANT $CC"
+    GENC=""; PTX=""
+    for a in $(printf '%s\n' $WANT | sort -un); do
+        if echo "$CODES" | grep -qx "sm_$a" && echo "$ARCHS" | grep -qx "compute_$a"; then
+            GENC="$GENC -gencode arch=compute_$a,code=sm_$a"; [ -z "$PTX" ] && PTX=$a
+        else
+            echo "gencode: skipping sm_$a (not supported by this nvcc)"
+        fi
+    done
+    [ -n "$PTX" ] || fail "this nvcc supports none of sm_60, sm_75 or the GPU's sm_$CC"
+    GENC="$GENC -gencode arch=compute_$PTX,code=compute_$PTX"
+    if [[ "$CC" =~ ^[0-9]+$ ]] && ! echo "$GENC" | grep -q "sm_$CC "; then
+        echo "gencode: warning, the GPU's sm_$CC is not in the build; the self-test decides"
+    fi
+else
+    # nvcc too old for --list-gpu-code / --list-gpu-arch: the original fixed list
+    GENC="-gencode arch=compute_60,code=sm_60 -gencode arch=compute_75,code=sm_75 -gencode arch=compute_60,code=compute_60"
 fi
 echo "gencode: $GENC"
 # -diag-suppress: three known unused-variable warnings (two upstream, one of ours) that would fill the logged tail
