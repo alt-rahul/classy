@@ -1303,3 +1303,11 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Compliance call on PhysBreak: grey. The training script exists, but the script that builds its training cache is not published, and the bundle's LightGBM trees (436-450 rounds) do not match the published script (stops at 320). Main's default: PhysBreak is NOT in either final unless the 01:40 reads give a strong reason, and even then only as a slot read, not a final.
   - STACK-REF is the no-NLC option for the swap final. The choice depends on the 01:40 reads of rows 21-25.
 - 01:41 UTC 12-14 read-out: rows 21-25 all still PENDING, 6.3-6.8 h after submission. The --status run refreshed the SUBMISSIONS.md status cells. Re-read scheduled for 02:45 UTC; nothing resubmitted.
+
+## 02:50 UTC 12-14 - 12-13 reads: GL-ft +0.001, KEEP1 (np4ens) -0.002 on both bases
+
+- #21 GL-ft twin (F2 + GL-ft) 0.531 (F2 0.530): +0.001. That matches zhenruiweng's +0.001 on the 0.531 code, so GL-ft stays.
+- #22 KEEP1-F2 0.528 (F2 0.530): -0.002. #23 KEEP1-NOSWAP 0.524 (NOSWAP 0.526): -0.002. The compliant KEEP1 fusion with np4ens loses on both bases (the two reads are correlated: same molecules, same ranks 2-25 change). It never had an offline read, since np4ens trained on all bank molecules. KEEP1 is out of the finals.
+- #24 STACK-F2 and #25 STACK-NOSWAP are still PENDING. Both contain KEEP1, so they are expected around 0.529 / 0.525, and they are not finals candidates unless they read well above that.
+- Reruns now take about 7-8 h (submitted 18:50-19:25, scored between 01:40 and 02:45). So 12-14 submissions should go in by about 08:00-10:00 UTC to be scored well before the 20:00 UTC selection target.
+- H3 resumed to build GL-ft + MT8 arms without KEEP1: GM-F2, GM-NOSWAP, GM-REF, GM-REF-NOSWAP. Each gets submitted as soon as it validates. One 12-14 slot is held in reserve.
