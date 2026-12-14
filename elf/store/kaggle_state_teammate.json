@@ -2,8 +2,8 @@
  "dataset": {
   "slug": "elf-compute",
   "total": 124464,
-  "engines": "963232a42a4b",
-  "at": 1797218783.9389858,
+  "engines": "351183758969",
+  "at": 1797219053.6292133,
   "ref": "Preeth980/elf-compute"
  },
  "slots": {
@@ -2929,7 +2929,7 @@
    "running_at": 1797201996.4863262
   },
   "elf-g12": {
-   "state": "done",
+   "state": "pushed",
    "ids": [
     "scored_0042",
     "scored_0257",
@@ -2945,8 +2945,8 @@
     "scored_0977"
    ],
    "lids": [],
-   "tag": "elf-g12_1797216404",
-   "version": 3,
+   "tag": "elf-g12_1797219094",
+   "version": 4,
    "busy_h": {
     "scored_0508": "4738295f7041",
     "scored_0042": "0bc6606e6667",
@@ -2961,7 +2961,7 @@
     "scored_0491": "34a479b077ea",
     "scored_0573": "e7533c527787"
    },
-   "pushed_at": 1797216406.577814,
+   "pushed_at": 1797219096.0777283,
    "budget_s": 1500.0,
    "base_total": 1951,
    "engines": [
@@ -2976,9 +2976,7 @@
    },
    "fresh": [],
    "accelerator": "gpu",
-   "text_kb": 65,
-   "status": "error",
-   "done_at": 1797218746.6522071
+   "text_kb": 65
   }
  },
  "coverage": {},
@@ -3564,18 +3562,18 @@
   "scored_0224": 3,
   "scored_0244": 4,
   "scored_0248": 7,
-  "scored_0257": 4,
+  "scored_0257": 5,
   "scored_0273": 3,
   "scored_0314": 3,
   "scored_0386": 4,
   "scored_0410": 4,
   "scored_0440": 4,
   "scored_0466": 4,
-  "scored_0481": 4,
+  "scored_0481": 5,
   "scored_0482": 4,
-  "scored_0491": 5,
-  "scored_0531": 4,
-  "scored_0573": 5,
+  "scored_0491": 6,
+  "scored_0531": 5,
+  "scored_0573": 6,
   "scored_0632": 3,
   "scored_0671": 3,
   "scored_0689": 6,
@@ -3620,7 +3618,7 @@
   "scored_0850": 3,
   "scored_0853": 3,
   "scored_0979": 4,
-  "scored_0042": 4,
+  "scored_0042": 5,
   "scored_0047": 3,
   "scored_0062": 7,
   "scored_0114": 3,
@@ -3684,22 +3682,22 @@
   "scored_0460": 4,
   "scored_0502": 3,
   "scored_0530": 4,
-  "scored_0576": 4,
+  "scored_0576": 5,
   "scored_0605": 4,
   "scored_0606": 3,
   "scored_0622": 4,
   "scored_0626": 4,
   "scored_0662": 4,
-  "scored_0673": 4,
+  "scored_0673": 5,
   "scored_0678": 4,
   "scored_0724": 4,
   "scored_0817": 4,
   "scored_0854": 3,
   "scored_0861": 3,
-  "scored_0875": 4,
-  "scored_0921": 4,
+  "scored_0875": 5,
+  "scored_0921": 5,
   "scored_0968": 4,
-  "scored_0977": 4,
+  "scored_0977": 5,
   "scored_0049": 3,
   "scored_0080": 4,
   "scored_0105": 3,
@@ -3767,7 +3765,7 @@
   "scored_0936": 3,
   "scored_0115": 2,
   "scored_0526": 4,
-  "scored_0508": 2
+  "scored_0508": 3
  },
  "gains": {
   "scored_0891": 1,
@@ -5618,8 +5616,8 @@
   },
   "gpu": {
    "allowed_h": 30.0,
-   "used_h": 12.391111111111112,
-   "at": 1797216404.6934636
+   "used_h": 13.140833333333333,
+   "at": 1797219094.0690734
   }
  },
  "kmeta": {

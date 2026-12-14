@@ -1575,3 +1575,5 @@ Site tpu:
 - 2026-12-14 03:25:46 UTC   elf-g12 produced no stats.json (files: []); see /home/user/classy/elf/store/kaggle_out_Preeth980/elf-g12_v3
 - 2026-12-14 03:25:46 UTC fresh: 1 puzzles changed since last look (scored_0415); fresh queue now 298
 - 2026-12-14 03:26:23 UTC dataset versioned Preeth980/elf-compute with store total 124464 (55 files)
+- 2026-12-14 03:30:53 UTC dataset versioned Preeth980/elf-compute with store total 124464 (55 files)
+- 2026-12-14 03:31:36 UTC launched elf-g12 v4 [tasks_gpud2/gpu]: 12 tasks on 12 puzzles + 0 lineages, budget 0.42 h, 0 fresh; arms {"gpud2@mid_rand": 12} (65 KB)
