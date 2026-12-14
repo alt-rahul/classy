@@ -2469,3 +2469,18 @@ datasets: 7 downloaded, 86 unchanged since last scan, 0 left for the next run
 notebooks: 100 listed (100 most recently run + top 40 by score), 43 checked, 3 new output files read, 56 unchanged, 0 skip-list, 1 listing failures (rate limit?), 0 left for the next run
 scanned 12 program files (11013 programs) in 43 s; store after 124453 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 10 instructions
+2026-12-14T21:17:38Z refresh (hourly pass)
+store before 124453; datasets: 179 found by 4 searches, 93 openly licensed Santa 2026 candidates (skipped: 20 license, 8 skip-list, 58 unrelated)
+  boruikang/santa-2026-leaderboard-and-baseline-intel v207 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  ishankarnick/santa-2026-frontier-programs v1722 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  wuju28/santa26-colab-b3-bench v3 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  b05204047elias/santa-2026-basin-lineage-programs v15 [Apache 2.0]: 2 program files, 999 programs; improves 0 puzzles by 0
+  hillsidecollective/santa-2026-elf-r27-frontier v31 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+datasets: 5 downloaded, 88 unchanged since last scan, 0 left for the next run
+  notebook boruikang/santa-2026-live-intel-frontier-lb-124-464: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook dxeeeee/santa-2026-csv-checker-step-optimizer: 5 new output files, 3 with programs, 3000 programs; improves 0 puzzles by 0
+  notebook eldlabl0/santa-s-not-real: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 41 checked, 8 new output files read, 58 unchanged, 0 skip-list, 1 listing failures (rate limit?), 0 left for the next run
+scanned 11 program files (9999 programs) in 40 s; store after 124453 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 10 instructions
