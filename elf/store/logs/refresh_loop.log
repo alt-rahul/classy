@@ -2070,3 +2070,14 @@ notebooks: 100 listed (100 most recently run + top 40 by score), 33 checked, 17 
 scanned 33 program files (32002 programs) in 42 s; store after 124464 (public gain 1)
 saved
 ledger: 1 public-best updates; our lead over the public: 10 instructions
+2026-12-14T03:17:30Z refresh (hourly pass)
+store before 124464; datasets: 176 found by 4 searches, 91 openly licensed Santa 2026 candidates (skipped: 20 license, 8 skip-list, 57 unrelated)
+  ishankarnick/santa-2026-frontier-programs v1659 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v189 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+datasets: 2 downloaded, 89 unchanged since last scan, 0 left for the next run
+  notebook boruikang/santa-2026-live-intel-frontier-lb-124-475: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook primeccsoc/santa-2026-optimizer-v1: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-error-chunk-merge: 4 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 34 checked, 6 new output files read, 65 unchanged, 0 skip-list, 1 listing failures (rate limit?), 0 left for the next run
+scanned 4 program files (4000 programs) in 33 s; store after 124464 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 10 instructions
