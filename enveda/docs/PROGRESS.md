@@ -1333,3 +1333,8 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - Slot 5 is held to fix an errored arm.
   - 04:20 check: stack reads and early ERRORs in rows 26-29. 10:30 check: GM reads and the finals decision.
   - Finals pool: swap final from #21 / #26 / #28 / #18; hedge from #27 / #29 / #19. All src0 and compliant.
+- 04:21 UTC 12-14 check:
+  - #24 STACK-F2 read 0.529, which is KEEP1-F2 (0.528) + 0.001. #25 STACK-NOSWAP read 0.525, which is KEEP1-NOSWAP (0.524) + 0.001.
+  - So GL-ft gives +0.001 on the NOSWAP base too (the second read of GL-ft, after #21), and the parts add up. MT8 adds 0 on public, as H3 predicted.
+  - Expected GM reads: GM-F2 about 0.531, GM-NOSWAP about 0.527, GM-REF about 0.531-0.532, GM-REF-NOSWAP about 0.527-0.528.
+  - Rows 26-29 are still PENDING with no ERROR. The reserve slot is unused.
