@@ -1312,3 +1312,4 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
 - Reruns now take about 7-8 h (submitted 18:50-19:25, scored between 01:40 and 02:45). So 12-14 submissions should go in by about 08:00-10:00 UTC to be scored well before the 20:00 UTC selection target.
 - H3 resumed to build GL-ft + MT8 arms without KEEP1: GM-F2, GM-NOSWAP, GM-REF, GM-REF-NOSWAP. Each gets submitted as soon as it validates. One 12-14 slot is held in reserve.
 - 02:53 UTC 12-14: slot 1 of 12-14 submitted (row 26, ref 59841822): casmi26-h3-gm-f2-src0 v1 = GL-ft twin #21 + MT8. Main re-checked it: kernel COMPLETE; make_src0 CHECK OK; validated in its own command (400 x 25).
+- 02:56 UTC 12-14: slot 2 of 12-14 submitted (row 27, ref 59841970): casmi26-h3-gm-noswap-src0 v1 = NOSWAP + GL-ft + MT8, the hedge final candidate. Main re-checked it: kernel COMPLETE; make_src0 CHECK OK; validated in its own command (400 x 25).
