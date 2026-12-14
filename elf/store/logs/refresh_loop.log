@@ -2223,3 +2223,22 @@ notebooks: 100 listed (100 most recently run + top 40 by score), 36 checked, 25 
 scanned 35 program files (34002 programs) in 43 s; store after 124457 (public gain 1)
 saved
 ledger: 1 public-best updates; our lead over the public: 10 instructions
+2026-12-14T09:17:40Z refresh (hourly pass)
+store before 124457; datasets: 176 found by 4 searches, 91 openly licensed Santa 2026 candidates (skipped: 20 license, 8 skip-list, 57 unrelated)
+  ishankarnick/santa-2026-frontier-programs v1681 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v195 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  evgendvorkin/santa-2026-arithmetic-program-atlas v99 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  sid0sid/santa-2026-slp-ml-np-features-and-baselines v15 [CC0: Public Domain]: 2 program files, 2000 programs; improves 0 puzzles by 0
+  sid0sid/santa-2026-elf-frontier-solver v11 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  sid0sid/santa-2026-portfolio-125029-checkpoint v8 [CC0: Public Domain]: 2 program files, 2000 programs; improves 0 puzzles by 0
+datasets: 6 downloaded, 85 unchanged since last scan, 0 left for the next run
+  notebook jakiduy/santa-2026-sota-portfolio-merge-lb-124-795: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook farshidamira/opprime-six-public-programs-in-1-place: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-124-468: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook evgendvorkin/santa-2026-inside-the-elf-s-calculator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-verified-merge: 6 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sid0sid/solver-bloom-reindeer: 5 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 37 checked, 16 new output files read, 62 unchanged, 0 skip-list, 1 listing failures (rate limit?), 0 left for the next run
+scanned 14 program files (14000 programs) in 39 s; store after 124457 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 10 instructions
