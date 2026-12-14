@@ -1570,3 +1570,8 @@ Site tpu:
 | all | all | | 234.1 | 4.0 | 0.02 | | |
 
 - 2026-12-14 02:46:46 UTC launched elf-g12 v3 [tasks_gpud2/gpu]: 12 tasks on 12 puzzles + 0 lineages, budget 0.42 h, 0 fresh; arms {"gpud2@mid_rand": 12} (65 KB)
+- 2026-12-14 03:25:45 UTC elf-g12 v3 ended with status error: 
+- 2026-12-14 03:25:46 UTC harvested elf-g12 v3 [tasks_gpud2] (error): kernel gain ?, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 0.0 CPU-h, store now 124464; arms 
+- 2026-12-14 03:25:46 UTC   elf-g12 produced no stats.json (files: []); see /home/user/classy/elf/store/kaggle_out_Preeth980/elf-g12_v3
+- 2026-12-14 03:25:46 UTC fresh: 1 puzzles changed since last look (scored_0415); fresh queue now 298
+- 2026-12-14 03:26:23 UTC dataset versioned Preeth980/elf-compute with store total 124464 (55 files)

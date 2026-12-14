@@ -1,9 +1,9 @@
 {
  "dataset": {
   "slug": "elf-compute",
-  "total": 124469,
+  "total": 124464,
   "engines": "963232a42a4b",
-  "at": 1797212827.549772,
+  "at": 1797218783.9389858,
   "ref": "Preeth980/elf-compute"
  },
  "slots": {
@@ -2929,7 +2929,7 @@
    "running_at": 1797201996.4863262
   },
   "elf-g12": {
-   "state": "pushed",
+   "state": "done",
    "ids": [
     "scored_0042",
     "scored_0257",
@@ -2976,7 +2976,9 @@
    },
    "fresh": [],
    "accelerator": "gpu",
-   "text_kb": 65
+   "text_kb": 65,
+   "status": "error",
+   "done_at": 1797218746.6522071
   }
  },
  "coverage": {},
@@ -4243,6 +4245,21 @@
    "mode": "tasks",
    "merged_arm": {},
    "lin_gain": 0
+  },
+  {
+   "slot": "elf-g12",
+   "version": 3,
+   "status": "error",
+   "gain_store": 0,
+   "gain_kernel": 0,
+   "cpu_s": 0.0,
+   "n": 12,
+   "finished_at": 1797218746.6350906,
+   "store_total": 124464,
+   "files": [],
+   "mode": "tasks",
+   "merged_arm": {},
+   "lin_gain": 0
   }
  ],
  "engine_totals": {
@@ -4706,7 +4723,7 @@
   "scored_0412": "62128ed2bdfa",
   "scored_0413": "16e531717dcb",
   "scored_0414": "1f44fe8555bc",
-  "scored_0415": "47ccbfb56050",
+  "scored_0415": "10e507a5d566",
   "scored_0416": "dd7e9564ef75",
   "scored_0417": "7d50c9630a59",
   "scored_0418": "9368e5f8d9b4",
@@ -5463,7 +5480,7 @@
   "scored_0405": 1797186152.2216642,
   "scored_0408": 1797186152.2216642,
   "scored_0410": 1797186152.2216642,
-  "scored_0415": 1797186152.2216642,
+  "scored_0415": 1797218746.9087076,
   "scored_0426": 1797186152.2216642,
   "scored_0438": 1797186152.2216642,
   "scored_0440": 1797186152.2216642,
@@ -6850,13 +6867,20 @@
    "cpu_s": 842752.1329474449,
    "gain_merged": 4,
    "gain_kernel": 4
+  },
+  "tasks_gpud2": {
+   "kernels": 1,
+   "cpu_s": 0.0,
+   "gain_merged": 0,
+   "gain_kernel": 0
   }
  },
  "profile_fail": {
   "tasks": 0,
   "tasks_gpu": 0,
   "tasks_tpu": 0,
-  "tasks_hot": 0
+  "tasks_hot": 0,
+  "tasks_gpud2": 0
  },
  "arms": {
   "tw_spare@fresh": {
@@ -7144,6 +7168,9 @@
   "2026-W50": {
    "gpu": 142.52086323559283,
    "tpu": 125.07502550727791
+  },
+  "2026-W51": {
+   "gpu": 0.6500052744812436
   }
  },
  "table_at": 1797216404.5541844,
