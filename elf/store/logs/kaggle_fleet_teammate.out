@@ -142,3 +142,6 @@
 - 2026-12-14 05:48:09 UTC launched elf-c03 v5 [tasks_hot]: 180 tasks on 180 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"tw_anneal@hot_rand": 148, "tw_anneal@mid_rand": 32} (202 KB)
 - 2026-12-14 05:48:11 UTC launched elf-c04 v5 [tasks_hot]: 180 tasks on 180 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"tw_anneal@hot_rand": 148, "tw_anneal@mid_rand": 32} (204 KB)
 - 2026-12-14 05:48:13 UTC launched elf-c05 v5 [tasks]: 63 tasks on 63 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"tw_anneal@big_rand": 31, "tw_anneal@mid_rand": 32} (110 KB)
+- 2026-12-14 06:46:32 UTC harvested elf-g11 v4 [tasks_gpu] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 31.3 CPU-h, store now 124461; arms tw_anneal@conv_mul 0/4.5h, tw_anneal@conv_pure 0/2.0h, tw_anneal_s@conv_mul 0/2.6h, tw_anneal_s@conv_pure 0/3.0h, tw_rex@conv_mul 0/2.0h, tw_rex@conv_pure 0/4.5h, tw_spare@conv_mul 0/6.7h, tw_spare@conv_pure 0/6.0h
+- 2026-12-14 06:46:32 UTC elf-t01 is 12.5 h past push and still queued
+- 2026-12-14 06:46:32 UTC fresh: 1 puzzles changed since last look (scored_0319); fresh queue now 298
