@@ -776,3 +776,12 @@ same CPU as a batch CPU session.
 - hot_rand checkpoint reached: 209.6 CPU-h, kernel gain 3, merged 0. Decision (main session): one more 24 h, since c03 / c04 v5 are the first round with a real fresh list (148 tasks each), judged on MERGED gains. At ~15 Dec 04:30: merged <= 2 kill (c03 / c04 back to standard tasks), >= 5 keep, 3-4 report.
 - gpud2 smoke retry still queued for a GPU (2.3 h); g11 v4 frees the other slot ~06:15.
 - 14 Dec 06:46 teammate: elf-g11 v4 (tasks_gpu, 31.3 CPU-h, conv_mul / conv_pure) gain 0. The gpud2 smoke retry has been queued 3.3 h with no other GPU session of ours running, so the wait is Kaggle T4 capacity. hot_rand extension acknowledged (decision ~15 Dec 05:00 on merged gains).
+- 14 Dec 08:47 UTC gpud2 SMOKE CLEAN (elf-g12 v4 on a Tesla T4).
+  - Results: built engines ['gpud2']; 10 runs of 150 s, dev=Tesla_T4_cc7.5 on every run, invalid 0, no exit or timeout lines; Horner hits 44-424 per run; 1,300-1,850 oracle calls per run.
+  - qms median 57.5 ms, about 2x upstream's 20-35 ms. Not a correctness issue.
+- 14 Dec 08:47 UTC 9 h kill-test session launched (elf-g12 v5, 9.00 h) with a SETUP DEFECT: only 9 tasks on 9 puzzles. The CPU kernels relaunched at 05:48 had taken most 150-179 random-like puzzles through their mid_rand queues, so they were busy. It cannot be cancelled.
+- Decision (main session):
+  - Let v5 run and report its gains per puzzle.
+  - After the CPU kernels end (~16:50), relaunch them with mid_rand share 0 (it gave 2 / 213 CPU-h on CPU), then run ONE extra 4.0 h gpud2 session on elf-g11 on the freed pool (aim > 90 tasks). It uses this week's remaining ~4.4 GPU-h, which would otherwise expire on 19 Dec.
+  - tasks_gpu stays held (0 / 62.6 CPU-h in its last two sessions).
+  - Kill rule over both sessions: total strict kernel gains <= 3 kill; otherwise report and wait for the user. No further GPU sessions without the user.
