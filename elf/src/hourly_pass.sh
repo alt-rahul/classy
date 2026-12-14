@@ -4,7 +4,7 @@
 #  1. fleet poll: status + harvest of kernels still out (no launches on this account: kaggle/STOP_LAUNCH)
 #  2. public refresh: merge newer openly licensed public programs into the store
 #  3. peer sync: merge the teammate branch's store (every program re-validated)
-#  4. resubmit: write the submission; submit only if valid, better than our best Kaggle score, >= 300 min since the last
+#  4. resubmit: write the submission; submit only if valid, better than our best Kaggle score, >= 55 min since the last
 #  5. commit and push
 # usage: bash src/hourly_pass.sh
 cd /home/user/classy/elf || exit 1
@@ -17,7 +17,7 @@ tail -1 store/logs/peer_sync.log
 {
   echo "== $(date -u +%FT%TZ) (hourly pass)"
   python3 src/write_sub.py submissions/submission.csv 2>&1 | tail -1
-  GAP=300 bash src/kaggle_submit.sh "auto resubmit (store merge)" 2>&1 | tail -3
+  GAP=55 bash src/kaggle_submit.sh "auto resubmit (store merge)" 2>&1 | tail -3
 } >> store/logs/resubmit_loop.log 2>&1
 tail -4 store/logs/resubmit_loop.log
 bash /tmp/claude-0/-home-user-classy/1d160dbb-3e03-591e-a40c-f5c8c1649727/scratchpad/commit_safe.sh "Hourly pass: harvest, public refresh, peer sync, resubmit check" 2>&1 | tail -1

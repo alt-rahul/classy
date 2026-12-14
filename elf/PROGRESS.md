@@ -793,3 +793,4 @@ same CPU as a batch CPU session.
   - Since the 13 Dec frontier merge the fleet has merged 0 in ~600 CPU-h; fleet total 11 / 1,507.5 CPU-h.
   - elf-g12 v5 (gpud2, 9 h, 9 puzzles) has NOT started: it has waited 9 h in Kaggle's T4 queue (the "launched 08:47" meant pushed). t01 v3 (TPU) has been queued 23.5 h.
   - Kaggle accelerator capacity, not our quota, now limits the GPU trial.
+- 14 Dec 17:50 UTC RESUBMIT GAP 300 -> 55 min (src/hourly_pass.sh and the hourly trigger prompt). The 300 min was our own conservative choice, not a Kaggle limit: the competition allows 100 submissions a day (maxDailySubmissions 100). The user's rule is "resubmit whenever better", and leaderboard ties are broken by submission time, so prompt submission matters at the silver line.
