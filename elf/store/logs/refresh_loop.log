@@ -2144,3 +2144,15 @@ notebooks: 100 listed (100 most recently run + top 40 by score), 39 checked, 28 
 scanned 37 program files (36002 programs) in 46 s; store after 124461 (public gain 1)
 saved
 ledger: 1 public-best updates; our lead over the public: 10 instructions
+2026-12-14T06:17:35Z refresh (hourly pass)
+store before 124461; datasets: 176 found by 4 searches, 91 openly licensed Santa 2026 candidates (skipped: 20 license, 8 skip-list, 57 unrelated)
+  ishankarnick/santa-2026-frontier-programs v1670 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v192 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+datasets: 2 downloaded, 89 unchanged since last scan, 0 left for the next run
+  notebook primeccsoc/santa-2026-optimizer-v1: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-124-472: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook dennis6886/santa-2026-public-program-portfolio: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 37 checked, 5 new output files read, 62 unchanged, 0 skip-list, 1 listing failures (rate limit?), 0 left for the next run
+scanned 5 program files (5000 programs) in 36 s; store after 124461 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 10 instructions
