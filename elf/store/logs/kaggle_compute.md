@@ -1930,3 +1930,5 @@ Site tpu:
 
 - 2026-12-14 08:47:04 UTC launched elf-g12 v5 [tasks_gpud2/gpu]: 9 tasks on 9 puzzles + 0 lineages, budget 9.00 h, 0 fresh; arms {"gpud2@mid_rand": 9} (63 KB)
 - 2026-12-14 09:47:22 UTC dataset versioned Preeth980/elf-compute with store total 124457 (55 files)
+- 2026-12-14 14:46:32 UTC fresh: 1 puzzles changed since last look (scored_0744); fresh queue now 299
+- 2026-12-14 14:47:10 UTC dataset versioned Preeth980/elf-compute with store total 124456 (55 files)
