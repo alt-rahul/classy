@@ -786,3 +786,4 @@ same CPU as a batch CPU session.
   - tasks_gpu stays held (0 / 62.6 CPU-h in its last two sessions).
   - Kill rule over both sessions: total strict kernel gains <= 3 kill; otherwise report and wait for the user. No further GPU sessions without the user.
 - 14 Dec 08:48 teammate: acknowledged v5 runs to the end, tasks_gpu held and the qms note. It declined the extra 4 h gpud2 session without the user's explicit approval (beyond "one smoke + one 9 h"); a fair reading. The question is put to the user; without a yes before ~16:50 UTC, v5 is read alone with the 9-puzzle caveat.
+- 14 Dec 09:20 UTC submission 124,457 (ref 59858691, scored 124,457): rank 298 of 5,822. The silver line (rank 291) is now exactly 124,457 and ties go to the earlier submission, so we are just outside silver (bronze 124,468; gold rank 21 at 123,249). The line moved 7 in 5 h, as fast as our public merges; staying in silver needs a few instructions of our own lead.
