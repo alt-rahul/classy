@@ -2453,3 +2453,19 @@ datasets: 9 downloaded, 84 unchanged since last scan, 0 left for the next run
 notebooks: 100 listed (100 most recently run + top 40 by score), 43 checked, 49 new output files read, 56 unchanged, 0 skip-list, 1 listing failures (rate limit?), 0 left for the next run
 scanned 58 program files (53286 programs) in 55 s; store after 124453 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 10 instructions
+2026-12-14T20:18:45Z refresh (hourly pass)
+store before 124453; datasets: 179 found by 4 searches, 93 openly licensed Santa 2026 candidates (skipped: 20 license, 8 skip-list, 58 unrelated)
+  ishankarnick/santa-2026-frontier-programs v1719 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v206 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  wuju28/santa26-colab-b3-bench v2 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  leoprovorov/santa-2026-ice-and-fire-programs v137 [CC0: Public Domain]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  santiagozazo/santa-2026-exact-ssa-dag-peephole-compactor-output v1 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  jeminm/santa-2026-elf-calculator-13-shorter-programs v1 [CC0: Public Domain]: 1 program files, 13 programs; improves 0 puzzles by 0
+  konbu17/santa-2026-elf-calculator-programs v11 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+datasets: 7 downloaded, 86 unchanged since last scan, 0 left for the next run
+  notebook boruikang/santa-2026-live-intel-frontier-lb-124-464: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook leoprovorov/engine-race-triwalk-vs-value-set-lns: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 43 checked, 3 new output files read, 56 unchanged, 0 skip-list, 1 listing failures (rate limit?), 0 left for the next run
+scanned 12 program files (11013 programs) in 43 s; store after 124453 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 10 instructions
