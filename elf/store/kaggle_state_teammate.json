@@ -4355,41 +4355,35 @@
    "done_at": 1797230792.7041636
   },
   "elf-g12": {
-   "state": "done",
+   "state": "pushed",
    "ids": [
-    "scored_0042",
-    "scored_0257",
-    "scored_0481",
-    "scored_0491",
-    "scored_0508",
-    "scored_0531",
-    "scored_0573",
-    "scored_0576",
-    "scored_0673",
-    "scored_0875",
-    "scored_0921",
-    "scored_0977"
+    "scored_0010",
+    "scored_0030",
+    "scored_0231",
+    "scored_0234",
+    "scored_0318",
+    "scored_0322",
+    "scored_0422",
+    "scored_0849",
+    "scored_0864"
    ],
    "lids": [],
-   "tag": "elf-g12_1797219094",
-   "version": 4,
+   "tag": "elf-g12_1797238022",
+   "version": 5,
    "busy_h": {
-    "scored_0508": "4738295f7041",
-    "scored_0042": "0bc6606e6667",
-    "scored_0576": "120de031a64b",
-    "scored_0875": "d51f145138dd",
-    "scored_0921": "bd4e22f9bc93",
-    "scored_0977": "31cf5129bdb3",
-    "scored_0673": "38443834f6b4",
-    "scored_0481": "12c62ff2e4da",
-    "scored_0531": "c7baa7d3a67a",
-    "scored_0257": "9ffd13c9d43b",
-    "scored_0491": "34a479b077ea",
-    "scored_0573": "e7533c527787"
+    "scored_0864": "58b8f42e5562",
+    "scored_0849": "ed306ed41a60",
+    "scored_0030": "e6e113806887",
+    "scored_0010": "3c2a84a6f489",
+    "scored_0322": "947417648e00",
+    "scored_0422": "b7a4e5decde6",
+    "scored_0318": "244a888b0951",
+    "scored_0231": "b0f5d7c9e7c2",
+    "scored_0234": "41b9cbd8303b"
    },
-   "pushed_at": 1797219096.0777283,
-   "budget_s": 1500.0,
-   "base_total": 1951,
+   "pushed_at": 1797238024.5346355,
+   "budget_s": 32400.0,
+   "base_total": 1491,
    "engines": [
     "gpud2"
    ],
@@ -4398,13 +4392,11 @@
    "workers": 1,
    "mode": "tasks",
    "arms_planned": {
-    "gpud2@mid_rand": 12
+    "gpud2@mid_rand": 9
    },
    "fresh": [],
    "accelerator": "gpu",
-   "text_kb": 65,
-   "status": "complete",
-   "done_at": 1797237999.067264
+   "text_kb": 63
   }
  },
  "coverage": {},
@@ -4959,13 +4951,13 @@
   "scored_0697": 5,
   "scored_0787": 5,
   "scored_0812": 5,
-  "scored_0030": 5,
+  "scored_0030": 6,
   "scored_0054": 6,
   "scored_0098": 5,
   "scored_0108": 6,
   "scored_0120": 7,
   "scored_0160": 6,
-  "scored_0234": 7,
+  "scored_0234": 8,
   "scored_0265": 5,
   "scored_0287": 6,
   "scored_0293": 5,
@@ -4978,11 +4970,11 @@
   "scored_0680": 7,
   "scored_0681": 7,
   "scored_0836": 7,
-  "scored_0849": 7,
+  "scored_0849": 8,
   "scored_0915": 7,
   "scored_0965": 5,
   "scored_0998": 7,
-  "scored_0010": 7,
+  "scored_0010": 8,
   "scored_0012": 4,
   "scored_0083": 5,
   "scored_0139": 9,
@@ -5012,7 +5004,7 @@
   "scored_0795": 7,
   "scored_0827": 7,
   "scored_0832": 9,
-  "scored_0864": 4,
+  "scored_0864": 5,
   "scored_0953": 6,
   "scored_0013": 7,
   "scored_0026": 7,
@@ -5020,11 +5012,11 @@
   "scored_0040": 4,
   "scored_0090": 5,
   "scored_0096": 5,
-  "scored_0231": 7,
+  "scored_0231": 8,
   "scored_0281": 6,
   "scored_0317": 6,
-  "scored_0318": 7,
-  "scored_0322": 6,
+  "scored_0318": 8,
+  "scored_0322": 7,
   "scored_0338": 4,
   "scored_0349": 5,
   "scored_0389": 5,
@@ -5066,7 +5058,7 @@
   "scored_0344": 6,
   "scored_0346": 5,
   "scored_0417": 4,
-  "scored_0422": 6,
+  "scored_0422": 7,
   "scored_0441": 7,
   "scored_0442": 7,
   "scored_0483": 7,
@@ -6757,7 +6749,7 @@
   "scored_0854": "3d7daa0d0fb0",
   "scored_0855": "083b59671e7d",
   "scored_0856": "37d4c188653b",
-  "scored_0857": "0206c565eab8",
+  "scored_0857": "0fc77f12f739",
   "scored_0858": "32bd1e7c41d8",
   "scored_0859": "8f581b306829",
   "scored_0860": "724a854453c0",
@@ -7171,7 +7163,7 @@
   "scored_0845": 1797186152.2216642,
   "scored_0848": 1797186152.2216642,
   "scored_0856": 1797186152.2216642,
-  "scored_0857": 1797186152.2216642,
+  "scored_0857": 1797238022.4154701,
   "scored_0859": 1797186152.2216642,
   "scored_0865": 1797186152.2216642,
   "scored_0867": 1797186152.2216642,
@@ -7211,8 +7203,8 @@
   },
   "gpu": {
    "allowed_h": 30.0,
-   "used_h": 13.140833333333333,
-   "at": 1797219094.0690734
+   "used_h": 16.069166666666668,
+   "at": 1797238022.5878856
   }
  },
  "kmeta": {
@@ -8807,6 +8799,6 @@
    "gpu": 5.900822170906596
   }
  },
- "table_at": 1797234399.4688866,
- "table_sig": 4634320
+ "table_at": 1797238022.4444132,
+ "table_sig": 4635775
 }
