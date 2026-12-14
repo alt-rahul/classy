@@ -1314,3 +1314,22 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
 - 02:53 UTC 12-14: slot 1 of 12-14 submitted (row 26, ref 59841822): casmi26-h3-gm-f2-src0 v1 = GL-ft twin #21 + MT8. Main re-checked it: kernel COMPLETE; make_src0 CHECK OK; validated in its own command (400 x 25).
 - 02:56 UTC 12-14: slot 2 of 12-14 submitted (row 27, ref 59841970): casmi26-h3-gm-noswap-src0 v1 = NOSWAP + GL-ft + MT8, the hedge final candidate. Main re-checked it: kernel COMPLETE; make_src0 CHECK OK; validated in its own command (400 x 25).
 - 02:58 UTC 12-14: slot 3 of 12-14 submitted (row 28, ref 59842009): casmi26-h3-gm-ref-src0 v1 = REF (no NLC) + GL-ft + MT8, the no-NLC swap final candidate. Main re-checked it: kernel COMPLETE; make_src0 CHECK OK; validated in its own command (400 x 25). GM-REF-NOSWAP is on GPU (slot 4). Slot 5 stays in reserve.
+- 03:05 UTC 12-14 H3 GM DONE (docs/H3_MT8.md section 10; scripts/make_gm.py, tests/test_make_gm.py): GL-ft + MT8 without KEEP1 on four bases, as src0 W19 fast-commit arms. H3 submitted nothing.
+  - Arms, all v1, with code sha256 (16):
+    - GM-F2 casmi26-h3-gm-f2-src0 (ef14c209) = the GL-ft twin #21 + MT8. Minus MT8 it equals the twin byte for byte.
+    - GM-NOSWAP casmi26-h3-gm-noswap-src0 (b7c00ded) = NOSWAP + GL-ft + MT8. It equals STACK-NOSWAP minus the KEEP1 cells.
+    - GM-REF casmi26-h3-gm-ref-src0 (a7bd2aba) = REF + GL-ft + MT8. It equals H4's STACK-REF minus the KEEP1 cells, and GM-F2 minus the NLC cell.
+    - GM-REF-NOSWAP casmi26-h3-gm-ref-noswap-src0 (d0db59c8) = REF + G11's swap switch + GL-ft + MT8. Only c2-swap differs from GM-REF.
+  - Every base cell is byte-identical. The GL-ft cells are the twin's text, and the twin's data sources are used (no np4ens). MT8 runs after the W10 dedup, right before the proof cell.
+  - Checks: make_src0 CHECK OK on all four; smoke OK; 10 new tests.
+  - Kaggle:
+    - CPU checks h3-gm-cpu-* v1: all COMPLETE and validated.
+    - GPU fast commits: all v1 COMPLETE by 03:01 with no re-queue. Every log shows "[w19] GL-ft preflight ok" (sha256 72b891f88ffba5bb) and no Traceback.
+    - validate_submission: OK 400 x 25, unparsable 0 on all four. Pulled code matches the local notebooks. GPU 29.88 -> 29.83 h.
+    - Main was messaged as each arm validated.
+  - Rerun compute is about 5.1-6.3 h. GL-ft falls back to stock in the rerun; W10 dedup and MT8 skip after 8.90 h. Fail-closed.
+  - Submit commands: docs/H3_MT8.md 10.4 (--version 1 for all four).
+- 03:03 UTC 12-14: slot 4 of 12-14 submitted (row 29, ref 59842187): casmi26-h3-gm-ref-noswap-src0 v1 = REF with the swap off + GL-ft + MT8, the no-NLC hedge candidate. Main re-checked it: kernel COMPLETE; make_src0 CHECK OK; validated in its own command (400 x 25).
+  - Slot 5 is held to fix an errored arm.
+  - 04:20 check: stack reads and early ERRORs in rows 26-29. 10:30 check: GM reads and the finals decision.
+  - Finals pool: swap final from #21 / #26 / #28 / #18; hedge from #27 / #29 / #19. All src0 and compliant.
