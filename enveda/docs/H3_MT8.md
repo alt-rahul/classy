@@ -11,6 +11,10 @@ Files: `scripts/h3_mt8_cell.py` (the cell, our own code), `scripts/make_mt8.py` 
 
 ## 0. Answer first
 
+- **GM arms (12-14, section 10):** GL-ft + MT8 without KEEP1 on four bases: `casmi26-h3-gm-f2-src0`,
+  `casmi26-h3-gm-noswap-src0`, `casmi26-h3-gm-ref-src0` and `casmi26-h3-gm-ref-noswap-src0`, all v1.
+  - All four are CHECK OK, CPU-checked, GPU fast-committed with the GL-ft preflight ok, and validated.
+  - Submit commands are in 10.4.
 - **STACK (later request, section 9):** GL-ft + KEEP1 + MT8 on both bases, `casmi26-h3-stack-f2-src0` v1 and
   `casmi26-h3-stack-noswap-src0` v1. Both are CHECK OK, CPU-checked, GPU fast-committed with the GL-ft and KEEP1
   preflights passing on Kaggle, and validated. Submit commands are in 9.5. Rerun estimate about 5.2 to 6.4 h of 9 h.
@@ -415,4 +419,115 @@ python3 -m pytest -q tests/test_make_stack.py
 python3 scripts/make_stack.py cpu-push --arm all ; python3 scripts/make_stack.py cpu-fetch --arm ARM --version-tag v1
 python3 scripts/make_stack.py push --arm ARM --wait --fetch      # quota >= 0.3 h, gpu_slots, lease; requeue after 8 min QUEUED
 python3 scripts/validate_submission.py dist/kaggle/output/<slug>_v<N>
+```
+
+## 10. GM arms: GL-ft + MASS-TOP8 without KEEP1 (12-14)
+
+Main's request (02:50 UTC 12-14), after the 12-13 board reads:
+- the GL-ft twin (#21) read 0.531 against F2's 0.530, so +0.001;
+- KEEP1-F2 (#22) read 0.528 (-0.002) and KEEP1-NOSWAP (#23) read 0.524 against 0.526 (-0.002).
+
+KEEP1 with np4ens is out. GL-ft stays, and MT8 rides along (honest flat, bank v1 +0.0011). Four arms, built in the
+order 1-4. Builder `scripts/make_gm.py` (ours), tests `tests/test_make_gm.py` (10 tests). H1's, H4's and G11's
+scripts and files are not edited; `make_noswap` is imported for its switch text only.
+
+### 10.1 Build
+
+| # | arm | slug | = | code sha256 (16) | cells / bytes |
+|---|---|---|---|---|---|
+| 1 | GM-F2 | `casmi26-h3-gm-f2-src0` | GL-ft twin `casmi26-0527-swap-fix-nlc-glft-src0` v1 (#21) + MT8 | `ef14c209f93294e4` | 49 / 996,862 |
+| 2 | GM-NOSWAP | `casmi26-h3-gm-noswap-src0` | NOSWAP `casmi26-0527-fix-nlc-noswap-src0` v1 + GL-ft cells + MT8 | `b7c00deddd0b3971` | 49 / 997,383 |
+| 3 | GM-REF | `casmi26-h3-gm-ref-src0` | REF `casmi26-0527-swap-fix-src0-fast` v1 (no NLC) + GL-ft cells + MT8 | `a7bd2aba8bb2ab19` | 48 / 967,611 |
+| 4 | GM-REF-NOSWAP | `casmi26-h3-gm-ref-noswap-src0` | REF + G11's one-line swap switch + GL-ft cells + MT8 (no NLC, no swap) | `d0db59c8b9d6109d` | 48 / 967,825 |
+
+- **Inputs:** every input notebook is pinned by code sha256 and copied once into `dist/kaggle/gm/parents/`. The
+  inputs are the twin `bf2eaa64...`, NOSWAP `13f607fb...`, REF `1eb1deff...`, STACK-F2 `e90c699c...`, STACK-NOSWAP
+  `9cf053ac...` and H4's STACK-REF `296de806...`.
+- **Inserted cells:** the same text as the twin, from `make_fast.glft_cells('ft0')`:
+  - `w1-glft` right before the e160 cell and `w1-glft-audit` right after it;
+  - `w19-glft-check` (fast commit only) right before the W19 gate;
+  - `h3-mass-top8` right before the proof cell, after the W10 dedup.
+- **Order:** ... `w1-glft` -> e160 -> `w1-glft-audit` -> ... STRAT -> (NLC) -> `c2-swap` (on / off) -> `w10-dedup`
+  -> `h3-mass-top8` -> proof. The fast prefix is `55ad3d85` -> `w19-glft-check` -> `w19-fast-gate`, as in the twin.
+- **Data sources:** the twin's: the fork's 23 datasets, the competition, the fork's kernel source
+  `popwenman/casmi26-scorer-train-v80`, the Docker image, and `hukumjailer/casmi26-timstof-glacier-fold0-np`. No
+  np4ens. Private, internet off, GPU T4.
+- **What `diff_report` proves:**
+  - all arms: every base cell is byte-identical as a cell dict and in order (for arm 4 the swap cell differs only by
+    G11's switch text); the inserted cells equal their builders; the metadata only adds `h3_gm`; the COMMIT_MODE
+    reads equal the base's; the fast prefix is the base's plus the GL-ft preflight; the size is under 1 MiB - 8 KiB;
+  - GM-F2: minus MT8 (and `h3_gm`) = the GL-ft twin **byte for byte** (sorted JSON); = STACK-F2 minus H1's KEEP1
+    cells; minus the GL-ft cells = F2-MT8;
+  - GM-NOSWAP: minus MT8 = the twin with G11's switch; = STACK-NOSWAP minus the KEEP1 cells; minus GL-ft = NOSWAP-MT8;
+  - GM-REF: = H4's STACK-REF minus the KEEP1 cells; = GM-F2 minus the NLC cell;
+  - GM-REF-NOSWAP: = GM-REF with G11's switch, and `c2-swap` is the only cell that differs.
+
+### 10.2 Checks
+
+- `python3 scripts/make_gm.py smoke --arm all`: OK on all four.
+  - src0 scan: 212 layers (F2, NOSWAP) or 211 (REF arms), 0 uses; static checks 0;
+  - the gate stubs pass in both modes.
+- `make_src0.py check`: **CHECK OK** on all four.
+- `pytest -q tests/test_make_gm.py`: 10 passed.
+
+Kaggle (private, internet off):
+
+| kernel | type | status | `[w19] GL-ft preflight ok` | `validate_submission.py` |
+|---|---|---|---|---|
+| `h3-gm-cpu-f2` v1 | CPU check | COMPLETE (pushed 02:50:22, 58 s log) | sha256 `72b891f88ffba5bb`, 264 tensors, 185 differ | OK rows 400, 25 x 400, unparsable 0 |
+| `h3-gm-cpu-noswap` v1 | CPU check | COMPLETE (pushed 02:50:30, 47 s log) | same | OK rows 400, 25 x 400, unparsable 0 |
+| `h3-gm-cpu-ref` v1 | CPU check | COMPLETE (pushed 02:50:37, 48 s log) | same | OK rows 400, 25 x 400, unparsable 0 |
+| `h3-gm-cpu-ref-noswap` v1 | CPU check | COMPLETE (pushed 02:50:44, 49 s log) | same | OK rows 400, 25 x 400, unparsable 0 |
+| `casmi26-h3-gm-f2-src0` | GPU T4 fast commit | **v1 COMPLETE** (pushed 02:49:55, COMPLETE by 02:51:13, 41 s log; pulled code `ef14c209f93294e4`) | sha256 `72b891f88ffba5bb`, 264 tensors, 185 differ | **OK rows 400, 25 x 400, unparsable 0** |
+| `casmi26-h3-gm-noswap-src0` | GPU T4 fast commit | **v1 COMPLETE** (pushed 02:50:08, COMPLETE by 02:55:16, 64 s log; pulled code `b7c00deddd0b3971`) | same | **OK rows 400, 25 x 400, unparsable 0** |
+| `casmi26-h3-gm-ref-src0` | GPU T4 fast commit | **v1 COMPLETE** (pushed 02:51:07, COMPLETE by 02:56:14, 51 s log; pulled code `a7bd2aba8bb2ab19`) | same | **OK rows 400, 25 x 400, unparsable 0** |
+| `casmi26-h3-gm-ref-noswap-src0` | GPU T4 fast commit | **v1 COMPLETE** (pushed 02:56:20, COMPLETE by 03:01:32, 47 s log; pulled code `d0db59c8b9d6109d`) | same | **OK rows 400, 25 x 400, unparsable 0** |
+
+Every log has the Stage 0 line (pipeline pins `cb9e98a1`, placeholder sha256 `dcbae0eb`, 400 rows x 25) and no
+Traceback. Every pulled kernel is private, internet off, and its code matches the local notebook. The CPU and GPU
+logs show the GL-ft package `ahmedberatozer/casmi26-glacier` and the checkpoint from
+`hukumjailer/casmi26-timstof-glacier-fold0-np`. GPU quota 29.88 -> 29.83 h. Main was messaged as each GPU arm
+validated (about 02:52, 02:56, 02:57 and 03:02 UTC).
+
+### 10.3 Rerun time and fail-closed
+
+- **Estimate:** base 5.1 to 6.3 h (G4) + GL-ft about 0 (the same GLACIER jobs with another checkpoint) + MT8 under
+  1 s = **about 5.1 to 6.3 h** of compute, against the 9 h limit. Without KEEP1 these arms are about 1 to 3 min
+  shorter than the STACK arms.
+- **Fail-closed:**
+  - GL-ft: in the rerun, a missing checkpoint or package, or a run that scores nothing, gives stock GLACIER (the
+    commit run raises instead). The GLACIER budget is re-derived from `NB_T0`.
+  - W10 dedup: skipped after 8.90 h; stops at 8.95 h.
+  - MT8: skipped after 8.90 h; 120 s budget; any guard failure keeps the file byte for byte.
+- **Worst cases:**
+  - if GL-ft does not apply, each arm equals its base + MT8;
+  - if MT8 is skipped, each arm equals its base + GL-ft. For arm 1 that is the twin #21 exactly.
+
+### 10.4 Submit commands (main only; H3 never submits)
+
+Submit only versions that are COMPLETE and validated (10.2). All four are v1 (no re-push was needed). Run
+`python3 scripts/kaggle_submit.py --check` first (5 per UTC day).
+
+1. GM-F2:
+
+```
+python3 scripts/kaggle_submit.py --kernel casmi26-h3-gm-f2-src0 --version 1 --config swap_fix_1234_nlc_glft0_mt8_src0 --local-score "n/a (fast commit; rerun = GL-ft twin swap-fix-nlc-glft-src0 v1 (#21) + MASS-TOP8; MT8 honest cv178 +0.0000, bank v1 +0.0011)" --message "final 2 + GL-ft drop-in + MASS-TOP8 (= GL-ft twin #21 + MT8, rank 1 locked): 0527 swap + bug-fix bundle + NLC, src0; fast commit (H3 gm-f2)"
+```
+
+2. GM-NOSWAP:
+
+```
+python3 scripts/kaggle_submit.py --kernel casmi26-h3-gm-noswap-src0 --version 1 --config fix_1234_nlc_noswap_glft0_mt8_src0 --local-score "n/a (fast commit; rerun = NOSWAP fix-nlc-noswap-src0 v1 + GL-ft drop-in glacier_timstof.pt 72b891f8 + MASS-TOP8; GL-ft board +0.001 on F2 (#21); MT8 honest cv178 +0.0000, bank v1 +0.0011)" --message "NOSWAP + GL-ft drop-in + MASS-TOP8 (rank 1 locked): 0527 bug-fix bundle + NLC, sanpier swap OFF, src0; fast commit (H3 gm-noswap)"
+```
+
+3. GM-REF:
+
+```
+python3 scripts/kaggle_submit.py --kernel casmi26-h3-gm-ref-src0 --version 1 --config swap_fix_1234_glft0_mt8_src0 --local-score "n/a (fast commit; rerun = REF swap-fix-src0-fast v1 + GL-ft drop-in glacier_timstof.pt 72b891f8 + MASS-TOP8 = H4 STACK-REF minus KEEP1; GL-ft board +0.001 on F2 (#21); MT8 honest cv178 +0.0000, bank v1 +0.0011)" --message "REF + GL-ft drop-in + MASS-TOP8 (rank 1 locked): 0527 swap + bug-fix bundle, no NLC, src0; fast commit (H3 gm-ref)"
+```
+
+4. GM-REF-NOSWAP:
+
+```
+python3 scripts/kaggle_submit.py --kernel casmi26-h3-gm-ref-noswap-src0 --version 1 --config fix_1234_noswap_glft0_mt8_src0 --local-score "n/a (fast commit; rerun = REF swap-fix-src0-fast v1 with the swap OFF (G11 switch) + GL-ft drop-in glacier_timstof.pt 72b891f8 + MASS-TOP8; GL-ft board +0.001 on F2 (#21); MT8 honest cv178 +0.0000, bank v1 +0.0011)" --message "REF with the sanpier swap OFF + GL-ft drop-in + MASS-TOP8 (rank 1 locked): 0527 bug-fix bundle, no NLC, no swap, src0; fast commit (H3 gm-ref-noswap)"
 ```
