@@ -1812,3 +1812,5 @@ Site tpu:
 | all | all | | 234.1 | 4.0 | 0.02 | | |
 
 - 2026-12-14 07:47:16 UTC dataset versioned Preeth980/elf-compute with store total 124461 (55 files)
+- 2026-12-14 08:46:39 UTC harvested elf-g12 v4 [tasks_gpud2] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 0.4 CPU-h, store now 124458; arms gpud2@mid_rand 0/0.4h
+- 2026-12-14 08:46:39 UTC fresh: 2 puzzles changed since last look (scored_0319,scored_0864); fresh queue now 299

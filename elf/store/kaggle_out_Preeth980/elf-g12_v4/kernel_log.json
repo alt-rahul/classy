@@ -1,0 +1,27 @@
+[{"stream_name":"stdout","time":1.31047048,"data":"[    0.0 min] shard 12 puzzles, 1951 instructions, budget 1500 s, cpus 4\n"}
+,{"stream_name":"stdout","time":1.310939966,"data":"[    0.0 min] env {'python': '3.13.16', 'cpus': 4, 'cpu': 'Intel(R) Xeon(R) CPU @ 2.00GHz', 'ortools': 'missing: ModuleNotFoundError(\"No module named \\'ortools\\'\")', 'self': '/kaggle/src/script.py'}\n"}
+,{"stream_name":"stdout","time":1.344832725,"data":"[    0.0 min] hardware {\"nproc\": 4, \"mem_gb\": 31.3, \"affinity\": 4, \"lscpu\": {\"CPU(s)\": \"4\", \"Model name\": \"Intel(R) Xeon(R) CPU @ 2.00GHz\", \"Thread(s) per core\": \"2\", \"Core(s) per socket\": \"2\", \"Socket(s)\": \"1\", \"NUMA node(s)\": \"1\"}, \"gxx\": \"g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\"}\n"}
+,{"stream_name":"stdout","time":16.530978456,"data":"[    0.3 min] built engines ['gpud2']\n"}
+,{"stream_name":"stdout","time":16.531062051,"data":"[    0.3 min] tasks 12 ({\"mid_rand\": 12}), lineages 0, engines ['gpud2']\n"}
+,{"stream_name":"stdout","time":167.281436381,"data":"[    2.8 min] [GPUD2] scored_0508 178 -\u003e 178 vset 178 dev=Tesla_T4_cc7.5 chains=4 calls=1297 acc=675 drop=403 kinds=24/185/12/128/241/85 qms=131.4 strong=0/0 invalid=0 minJ=0.556 dt=150.2s\n"}
+,{"stream_name":"stdout","time":316.549819557,"data":"[    5.3 min] progress gain 0, cycle 0 pos 2/12, arms {'gpud2@mid_rand': (1, 0, 0)}\n"}
+,{"stream_name":"stdout","time":317.966683018,"data":"[    5.3 min] [GPUD2] scored_0042 154 -\u003e 154 vset 154 dev=Tesla_T4_cc7.5 chains=4 calls=1845 acc=1124 drop=795 kinds=43/872/0/3/17/189 qms=51.4 strong=0/0 invalid=0 minJ=0.608 dt=150.3s\n"}
+,{"stream_name":"stdout","time":468.695367492,"data":"[    7.8 min] [GPUD2] scored_0576 153 -\u003e 153 vset 153 dev=Tesla_T4_cc7.5 chains=4 calls=1796 acc=1183 drop=767 kinds=132/703/7/1/8/332 qms=58.0 strong=0/0 invalid=0 minJ=0.520 dt=150.3s\n"}
+,{"stream_name":"stdout","time":616.566220217,"data":"[   10.3 min] progress gain 0, cycle 0 pos 4/12, arms {'gpud2@mid_rand': (3, 0, 0)}\n"}
+,{"stream_name":"stdout","time":619.450176464,"data":"[   10.3 min] [GPUD2] scored_0875 153 -\u003e 153 vset 153 dev=Tesla_T4_cc7.5 chains=4 calls=1812 acc=1254 drop=762 kinds=12/869/0/0/9/364 qms=52.0 strong=0/0 invalid=0 minJ=0.598 dt=150.3s\n"}
+,{"stream_name":"stdout","time":770.177008307,"data":"[   12.8 min] [GPUD2] scored_0921 153 -\u003e 153 vset 153 dev=Tesla_T4_cc7.5 chains=4 calls=1861 acc=997 drop=874 kinds=26/802/23/5/27/114 qms=53.8 strong=0/0 invalid=0 minJ=0.582 dt=150.3s\n"}
+,{"stream_name":"stdout","time":916.57927599,"data":"[   15.3 min] progress gain 0, cycle 0 pos 6/12, arms {'gpud2@mid_rand': (5, 0, 0)}\n"}
+,{"stream_name":"stdout","time":920.89691695,"data":"[   15.3 min] [GPUD2] scored_0977 153 -\u003e 153 vset 153 dev=Tesla_T4_cc7.5 chains=4 calls=1798 acc=963 drop=781 kinds=36/691/0/10/19/207 qms=53.5 strong=0/0 invalid=0 minJ=0.640 dt=150.3s\n"}
+,{"stream_name":"stdout","time":1071.708415633,"data":"[   17.8 min] [GPUD2] scored_0673 152 -\u003e 152 vset 152 dev=Tesla_T4_cc7.5 chains=4 calls=1910 acc=763 drop=619 kinds=67/502/1/13/21/159 qms=57.0 strong=0/0 invalid=0 minJ=0.616 dt=150.4s\n"}
+,{"stream_name":"stdout","time":1216.596179436,"data":"[   20.3 min] progress gain 0, cycle 0 pos 8/12, arms {'gpud2@mid_rand': (7, 0, 0)}\n"}
+,{"stream_name":"stdout","time":1222.402993963,"data":"[   20.4 min] [GPUD2] scored_0481 172 -\u003e 172 vset 172 dev=Tesla_T4_cc7.5 chains=4 calls=1766 acc=1071 drop=821 kinds=23/611/0/5/8/424 qms=69.3 strong=0/0 invalid=0 minJ=0.665 dt=150.3s\n"}
+,{"stream_name":"stdout","time":1373.256829627,"data":"[   22.9 min] [GPUD2] scored_0531 172 -\u003e 172 vset 172 dev=Tesla_T4_cc7.5 chains=4 calls=1296 acc=845 drop=584 kinds=34/449/1/79/209/73 qms=121.6 strong=0/0 invalid=0 minJ=0.575 dt=150.4s\n"}
+,{"stream_name":"stdout","time":1471.513201196,"data":"[   24.5 min] [GPUD2] scored_0257 171 -\u003e 171 vset 171 dev=Tesla_T4_cc7.5 chains=4 calls=975 acc=439 drop=224 kinds=170/110/3/48/64/44 qms=104.7 strong=0/0 invalid=0 minJ=0.663 dt=97.8s\n"}
+,{"stream_name":"stdout","time":1471.607428495,"data":"[   24.5 min] done: gain 0; arms {\"gpud2@mid_rand\": {\"runs\": 10, \"cpu_s\": 1454.97997879982, \"gain\": 0, \"hits\": 0, \"lin_gain\": 0, \"lin_hits\": 0, \"invalid\": 0, \"walks\": 0}}\n"}
+,{"stream_name":"stderr","time":1473.84913954,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1473.849169381,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1474.096967797,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1474.097003355,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1475.651542778,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1476.936215166,"data":"[NbConvertApp] Writing 667570 bytes to __results__.html\n"}
+]
