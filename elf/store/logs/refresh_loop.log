@@ -2267,3 +2267,16 @@ datasets: 2 downloaded, 89 unchanged since last scan, 0 left for the next run
 notebooks: 100 listed (100 most recently run + top 40 by score), 40 checked, 15 new output files read, 59 unchanged, 0 skip-list, 1 listing failures (rate limit?), 0 left for the next run
 scanned 5 program files (5000 programs) in 39 s; store after 124457 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 10 instructions
+2026-12-14T12:17:38Z refresh (hourly pass)
+store before 124457; datasets: 176 found by 4 searches, 91 openly licensed Santa 2026 candidates (skipped: 20 license, 8 skip-list, 57 unrelated)
+  ishankarnick/santa-2026-frontier-programs v1692: download failed or not a zip
+  boruikang/santa-2026-leaderboard-and-baseline-intel v198: download failed or not a zip
+  leoprovorov/santa-2026-ice-and-fire-programs v129: download failed or not a zip
+datasets: 3 downloaded, 88 unchanged since last scan, 0 left for the next run
+  notebook avazaku/elf-calc-live-range-compactor: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-124-468: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook proamari/the-elf-calculator-drawn-santa-2026: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 40 checked, 5 new output files read, 59 unchanged, 0 skip-list, 1 listing failures (rate limit?), 0 left for the next run
+scanned 4 program files (4000 programs) in 37 s; store after 124457 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 10 instructions
