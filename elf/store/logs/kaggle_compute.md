@@ -1929,3 +1929,4 @@ Site tpu:
 | all | all | | 234.1 | 4.0 | 0.02 | | |
 
 - 2026-12-14 08:47:04 UTC launched elf-g12 v5 [tasks_gpud2/gpu]: 9 tasks on 9 puzzles + 0 lineages, budget 9.00 h, 0 fresh; arms {"gpud2@mid_rand": 9} (63 KB)
+- 2026-12-14 09:47:22 UTC dataset versioned Preeth980/elf-compute with store total 124457 (55 files)
