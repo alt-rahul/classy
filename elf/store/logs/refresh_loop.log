@@ -2312,3 +2312,21 @@ notebooks: 100 listed (100 most recently run + top 40 by score), 39 checked, 21 
 scanned 31 program files (31000 programs) in 46 s; store after 124456 (public gain 1)
 saved
 ledger: 1 public-best updates; our lead over the public: 10 instructions
+2026-12-14T14:17:40Z refresh (hourly pass)
+store before 124456; datasets: 177 found by 4 searches, 91 openly licensed Santa 2026 candidates (skipped: 20 license, 8 skip-list, 58 unrelated)
+  ishankarnick/santa-2026-frontier-programs v1699 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v200 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  leoprovorov/santa-2026-ice-and-fire-programs v131 [CC0: Public Domain]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  zhurunda/santa-2026-verified-frontier-programs v95 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  zhurunda/santa-2026-register-wall-audit v77 [CC0: Public Domain]: 2 program files, 2000 programs; improves 0 puzzles by 0
+datasets: 5 downloaded, 86 unchanged since last scan, 0 left for the next run
+  notebook boruikang/santa-2026-live-intel-frontier-lb-124-467: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook kmmmvs/analysis-santa-2026: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ramprasadatluri/santa-2026-parallel-triwalk-lns-optimizer: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook leoprovorov/engine-race-triwalk-vs-value-set-lns: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook zhurunda/santa-2026-register-wall-live-range-atlas: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook zhurunda/santa-2026-verified-frontier-cf-audit: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 39 checked, 8 new output files read, 60 unchanged, 0 skip-list, 1 listing failures (rate limit?), 0 left for the next run
+scanned 15 program files (15000 programs) in 40 s; store after 124456 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 10 instructions
