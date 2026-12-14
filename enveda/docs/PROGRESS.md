@@ -1338,3 +1338,4 @@ Medal lines (harvest agent, 12-07 03:28 UTC, 7,025 teams; docs/HARVEST_1207.md):
   - So GL-ft gives +0.001 on the NOSWAP base too (the second read of GL-ft, after #21), and the parts add up. MT8 adds 0 on public, as H3 predicted.
   - Expected GM reads: GM-F2 about 0.531, GM-NOSWAP about 0.527, GM-REF about 0.531-0.532, GM-REF-NOSWAP about 0.527-0.528.
   - Rows 26-29 are still PENDING with no ERROR. The reserve slot is unused.
+- 10:31 UTC 12-14: rows 26-29 (GM arms) still PENDING, 7.5 h after submission, no ERROR. Re-read at 11:15. Provisional finals if the GM reads are late: swap final #21 (F2 + GL-ft, 0.531); hedge #19 (NOSWAP, 0.526).
