@@ -171,3 +171,6 @@
 - 2026-12-14 22:46:37 UTC elf-g12 is 14.0 h past push and still running
 - 2026-12-14 23:46:29 UTC fresh: 1 puzzles changed since last look (scored_0344); fresh queue now 300
 - 2026-12-14 23:47:06 UTC dataset versioned Preeth980/elf-compute with store total 124452 (55 files)
+- 2026-12-15 04:46:35 UTC harvested elf-g12 v5 [tasks_gpud2] (complete): kernel gain 1, merged gain 1 on 1 puzzles (0 rejected), lineages 0 updated (+0), 9.0 CPU-h, store now 124450; arms gpud2@mid_rand 1/9.0h; scored_0010 167->166 gpud2@mid_rand
+- 2026-12-15 04:46:36 UTC fresh: 2 puzzles changed since last look (scored_0010,scored_0977); fresh queue now 301
+- 2026-12-15 04:47:13 UTC dataset versioned Preeth980/elf-compute with store total 124450 (55 files)
