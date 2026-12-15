@@ -2790,3 +2790,21 @@ datasets: 6 downloaded, 87 unchanged since last scan, 0 left for the next run
 notebooks: 100 listed (100 most recently run + top 40 by score), 50 checked, 6 new output files read, 36 unchanged, 0 skip-list, 0 listing failures (rate limit?), 14 left for the next run
 scanned 11 program files (11000 programs) in 46 s; store after 124448 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 11 instructions
+2026-12-15T12:17:32Z refresh (hourly pass)
+store before 124448; datasets: 180 found by 4 searches, 93 openly licensed Santa 2026 candidates (skipped: 21 license, 8 skip-list, 58 unrelated)
+  leoprovorov/santa-2026-ice-and-fire-programs v141 [CC0: Public Domain]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  ishankarnick/santa-2026-frontier-programs v1769 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v222 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  hendrichscullen/santa-2026-1000-puzzle-algebraic-complexity-atlas v1 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  omralinovtllama/santa-2026-frontier-lineage-log v1 [Attribution 4.0 International (CC BY 4.0)]: 0 program files, 0 programs; improves 0 puzzles by 0
+  santiagozazo/santa-2026-elf-calculator-ssa-dag-toolkit v2 [CC0: Public Domain]: 0 program files, 0 programs; improves 0 puzzles by 0
+  rosswade/santa-2026-elf-calculator-proved v142 [CC0: Public Domain]: 3 program files, 3000 programs; improves 0 puzzles by 0
+datasets: 7 downloaded, 86 unchanged since last scan, 0 left for the next run
+  notebook hendrichscullen/santa-2026-algebraic-anatomy-c-20-solver: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-124-460: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook leoprovorov/cut-regrow-value-set-search-santa-2026: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook prvsiyan/santa-is-not-happy: 5 new output files, 3 with programs, 3000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 50 checked, 10 new output files read, 33 unchanged, 0 skip-list, 0 listing failures (rate limit?), 17 left for the next run
+scanned 15 program files (15000 programs) in 47 s; store after 124448 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 11 instructions
