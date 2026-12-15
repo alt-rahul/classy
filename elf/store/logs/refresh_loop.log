@@ -2773,3 +2773,20 @@ notebooks: 100 listed (100 most recently run + top 40 by score), 50 checked, 12 
 scanned 29 program files (27114 programs) in 51 s; store after 124448 (public gain 1)
 saved
 ledger: 1 public-best updates; our lead over the public: 11 instructions
+2026-12-15T11:17:32Z refresh (hourly pass)
+store before 124448; datasets: 180 found by 4 searches, 93 openly licensed Santa 2026 candidates (skipped: 21 license, 8 skip-list, 58 unrelated)
+  ishankarnick/santa-2026-frontier-programs v1766 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v221 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  prvsiyan/santa-is-not-happy-programs v57 [Apache 2.0]: 2 program files, 2000 programs; improves 0 puzzles by 0
+  evgendvorkin/santa-2026-arithmetic-program-atlas v100 [Apache 2.0]: 2 program files, 2000 programs; improves 0 puzzles by 0
+  hanifnoerrofiq/santa-2026-elf-calculator-peephole-programs v36 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  yunshangwu/santa-2026-elf-calculator-program-lengths v1 [CC0: Public Domain]: 0 program files, 0 programs; improves 0 puzzles by 0
+datasets: 6 downloaded, 87 unchanged since last scan, 0 left for the next run
+  notebook proamari/the-elf-calculator-drawn-santa-2026: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-124-460: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook evgendvorkin/santa-2026-inside-the-elf-s-calculator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook omralinovtllama/santa-2026-20-dead-ends-measured-lb-124-460: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 50 checked, 6 new output files read, 36 unchanged, 0 skip-list, 0 listing failures (rate limit?), 14 left for the next run
+scanned 11 program files (11000 programs) in 46 s; store after 124448 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 11 instructions
