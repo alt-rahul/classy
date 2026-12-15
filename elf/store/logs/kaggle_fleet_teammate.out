@@ -184,3 +184,5 @@
 - 2026-12-15 05:00:39 UTC launched elf-c03 v7 [tasks_hot]: 317 tasks on 193 puzzles + 143 lineages, budget 11.00 h, 0 fresh; arms {"tw_anneal@conv_pure": 11, "tw_anneal@hot_rand": 36, "tw_anneal@lin": 16, "tw_anneal@mid_rand": 32, "tw_anneal_s@conv_pure": 75, "tw_anneal_s@lin": 70, "tw_rex@conv_pure": 4, "tw_rex@lin": 23, "tw_spare@conv_pure": 16, "tw_spare@lin": 34} (230 KB)
 - 2026-12-15 05:00:41 UTC launched elf-c04 v7 [tasks_hot]: 147 tasks on 108 puzzles + 15 lineages, budget 11.00 h, 0 fresh; arms {"tw_anneal@conv_pure": 9, "tw_anneal@hot_rand": 36, "tw_anneal@mid_rand": 32, "tw_anneal_s@conv_pure": 30, "tw_anneal_s@lin": 10, "tw_rex@conv_pure": 11, "tw_rex@lin": 5, "tw_spare@conv_pure": 14} (127 KB)
 - 2026-12-15 05:00:43 UTC launched elf-c05 v7 [tasks]: 64 tasks on 64 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"tw_anneal@big_rand": 32, "tw_anneal@mid_rand": 32} (112 KB)
+- 2026-12-15 07:46:36 UTC fresh: 1 puzzles changed since last look (scored_0460); fresh queue now 301
+- 2026-12-15 07:47:14 UTC dataset versioned Preeth980/elf-compute with store total 124449 (55 files)

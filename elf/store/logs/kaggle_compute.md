@@ -2302,3 +2302,5 @@ Site tpu:
 | tw_spareL | mul | 1 | 2.3 | 0.0 | 0.00 | 0 | 0 |
 | all | all | | 234.1 | 4.0 | 0.02 | | |
 
+- 2026-12-15 07:46:36 UTC fresh: 1 puzzles changed since last look (scored_0460); fresh queue now 301
+- 2026-12-15 07:47:14 UTC dataset versioned Preeth980/elf-compute with store total 124449 (55 files)
