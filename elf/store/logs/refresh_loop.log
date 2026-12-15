@@ -2894,3 +2894,24 @@ datasets: 6 downloaded, 87 unchanged since last scan, 0 left for the next run
 notebooks: 101 listed (100 most recently run + top 40 by score), 50 checked, 7 new output files read, 30 unchanged, 0 skip-list, 0 listing failures (rate limit?), 21 left for the next run
 scanned 16 program files (16483 programs) in 46 s; store after 124445 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 11 instructions
+2026-12-15T16:17:47Z refresh (hourly pass)
+store before 124445; datasets: 180 found by 4 searches, 93 openly licensed Santa 2026 candidates (skipped: 21 license, 8 skip-list, 58 unrelated)
+  ishankarnick/santa-2026-frontier-programs v1783 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v226 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  evgendvorkin/santa-2026-arithmetic-program-atlas v101 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  leoprovorov/santa-2026-ice-and-fire-programs v144 [CC0: Public Domain]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  zhurunda/santa-2026-verified-frontier-programs v95 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  sid0sid/santa-2026-elf-frontier-solver v11 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  coltondowning/santa-2026-public-frontier-bank v4 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  farshidamira/santa-2026-share v3 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+datasets: 8 downloaded, 85 unchanged since last scan, 0 left for the next run
+  notebook boruikang/santa-2026-live-intel-frontier-lb-124-457: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook evgendvorkin/santa-2026-inside-the-elf-s-calculator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook farshidamira/opprime-six-public-programs-in-1-place: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook leoprovorov/single-agent-anytime-patch: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook avazaku/elf-calc-live-range-compactor: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook leoprovorov/cut-regrow-value-set-search-santa-2026: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 102 listed (100 most recently run + top 40 by score), 50 checked, 7 new output files read, 29 unchanged, 0 skip-list, 0 listing failures (rate limit?), 23 left for the next run
+scanned 17 program files (17000 programs) in 46 s; store after 124445 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 11 instructions
