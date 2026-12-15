@@ -2626,3 +2626,19 @@ datasets: 6 downloaded, 87 unchanged since last scan, 0 left for the next run
 notebooks: 100 listed (100 most recently run + top 40 by score), 36 checked, 9 new output files read, 64 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
 scanned 13 program files (12994 programs) in 37 s; store after 124451 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 10 instructions
+2026-12-15T04:48:32Z refresh (hourly pass)
+store before 124451; datasets: 179 found by 4 searches, 93 openly licensed Santa 2026 candidates (skipped: 20 license, 8 skip-list, 58 unrelated)
+  ishankarnick/santa-2026-frontier-programs v1743 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+datasets: 1 downloaded, 92 unchanged since last scan, 0 left for the next run
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v80-kaliden-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v80-hyperwalk-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v80-viktor-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v80-omralinov-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v80-boruikang-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v80-ozertuu-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v80-jinusun-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v80-rudolph-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 37 checked, 10 new output files read, 63 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
+scanned 10 program files (10000 programs) in 35 s; store after 124451 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 10 instructions
