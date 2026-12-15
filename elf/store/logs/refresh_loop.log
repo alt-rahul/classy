@@ -2915,3 +2915,14 @@ datasets: 8 downloaded, 85 unchanged since last scan, 0 left for the next run
 notebooks: 102 listed (100 most recently run + top 40 by score), 50 checked, 7 new output files read, 29 unchanged, 0 skip-list, 0 listing failures (rate limit?), 23 left for the next run
 scanned 17 program files (17000 programs) in 46 s; store after 124445 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 11 instructions
+2026-12-15T16:48:37Z refresh (hourly pass)
+store before 124445; datasets: 180 found by 4 searches, 93 openly licensed Santa 2026 candidates (skipped: 21 license, 8 skip-list, 58 unrelated)
+  ishankarnick/santa-2026-frontier-programs v1784 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  ozertuu/santa-2026-sota-portfolio-programs v94 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+datasets: 2 downloaded, 91 unchanged since last scan, 0 left for the next run
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook farshidamira/opprime-six-public-programs-in-1-place: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ozertuu/santa-2026-open-frontier-lb-124-457: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 102 listed (100 most recently run + top 40 by score), 50 checked, 3 new output files read, 29 unchanged, 0 skip-list, 0 listing failures (rate limit?), 23 left for the next run
+scanned 5 program files (5000 programs) in 43 s; store after 124445 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 11 instructions
