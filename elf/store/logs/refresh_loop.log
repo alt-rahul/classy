@@ -2746,3 +2746,30 @@ datasets: 3 downloaded, 90 unchanged since last scan, 0 left for the next run
 notebooks: 100 listed (100 most recently run + top 40 by score), 36 checked, 2 new output files read, 40 unchanged, 0 skip-list, 3 listing failures (rate limit?), 21 left for the next run
 scanned 4 program files (3835 programs) in 34 s; store after 124449 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 11 instructions
+2026-12-15T10:17:43Z refresh (hourly pass)
+store before 124449; datasets: 180 found by 4 searches, 93 openly licensed Santa 2026 candidates (skipped: 21 license, 8 skip-list, 58 unrelated)
+  viktorbarbarich/santa-2026-best-programs-explained [CC0: Public Domain] best_programs.csv: improves 1 puzzles by 1
+  viktorbarbarich/santa-2026-best-programs-explained v202 [CC0: Public Domain]: 1 program files, 1000 programs; improves 1 puzzles by 1
+  viktorbarbarich/santa-2026-value-graph-lns-programs v236 [CC0: Public Domain]: 2 program files, 2000 programs; improves 0 puzzles by 0
+  ishankarnick/santa-2026-frontier-programs v1762 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v220 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  alexchilton/santa-2026-rudolph-programs v885 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  sefacicek46/santa-2026-hyperwalk-programs-127988 v300 [Apache 2.0]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  ozertuu/santa-2026-sota-portfolio-programs v91 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  goodpjw2008/santa-2026-dag-lns-programs v969 [Apache 2.0]: 5 program files, 4002 programs; improves 0 puzzles by 0
+  iit23039maskeensingh/santa-2026-solution v1 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  asteriospanoras/santa-2026-elf-programs-and-experiments v597 [Apache 2.0]: 3 program files, 2112 programs; improves 0 puzzles by 0
+datasets: 10 downloaded, 83 unchanged since last scan, 0 left for the next run
+  notebook dennis6886/santa-2026-public-program-portfolio: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook viktorbarbarich/100k-is-probably-out-of-reach-trying-to-prove-it: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-124-460: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook jinusun/santa-2026-lb-124-460-register-wall-atlas: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sefacicek46/santa-2026-hyperwalk-pollard-rho-lb-124-460: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ozertuu/santa-2026-open-frontier-lb-124-460: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook goodpjw2008/santa-2026-deep-rebuild-annealing-lb-124-460: 2 new output files, 2 with programs, 2000 programs; improves 0 puzzles by 0
+  notebook viktorbarbarich/search-animated-in-3blue1brown-style-124-460: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 50 checked, 12 new output files read, 38 unchanged, 0 skip-list, 0 listing failures (rate limit?), 12 left for the next run
+scanned 29 program files (27114 programs) in 51 s; store after 124448 (public gain 1)
+saved
+ledger: 1 public-best updates; our lead over the public: 11 instructions
