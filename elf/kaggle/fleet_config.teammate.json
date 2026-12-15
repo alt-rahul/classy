@@ -414,14 +414,14 @@
    "demote_resid": -0.5,
    "big_rand": {
     "min_len": 200,
-    "share": 0.3,
+    "share": 0.0,
     "engine": "tw_anneal",
     "secs": 1800
    },
    "mid_rand": {
     "min_len": 100,
     "max_len": 180,
-    "share": 0.15,
+    "share": 0.1,
     "engine": "tw_anneal",
     "secs": 900
    }
