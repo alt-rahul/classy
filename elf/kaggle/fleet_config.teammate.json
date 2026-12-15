@@ -1177,8 +1177,8 @@
  "slot_profiles": {
   "elf-c01": "tasks",
   "elf-c02": "tasks",
-  "elf-c03": "tasks_hot",
-  "elf-c04": "tasks_hot",
+  "elf-c03": "tasks",
+  "elf-c04": "tasks",
   "elf-c05": "tasks"
  },
  "budget_min_s": 39600,
