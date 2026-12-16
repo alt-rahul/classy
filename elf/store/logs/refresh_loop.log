@@ -3361,3 +3361,17 @@ notebooks: 101 listed (100 most recently run + top 40 by score), 38 checked, 26 
 scanned 47 program files (46200 programs) in 46 s; store after 124429 (public gain 1)
 saved
 ledger: 1 public-best updates; our lead over the public: 7 instructions
+2026-12-16T09:17:44Z refresh (hourly pass)
+store before 124429; datasets: 180 found by 4 searches, 93 openly licensed Santa 2026 candidates (skipped: 20 license, 8 skip-list, 59 unrelated)
+  ishankarnick/santa-2026-frontier-programs v1840 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v243 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  leoprovorov/santa-2026-ice-and-fire-programs v158 [CC0: Public Domain]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  alexchilton/santa-2026-rudolph-programs v898 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  danielbay1703/santa-2026-engines v1 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+datasets: 5 downloaded, 88 unchanged since last scan, 0 left for the next run
+  notebook boruikang/santa-2026-live-intel-frontier-lb-124-437: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook leoprovorov/cut-regrow-value-set-search-santa-2026: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook proamari/the-elf-calculator-drawn-santa-2026: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 101 listed (100 most recently run + top 40 by score), 34 checked, 4 new output files read, 67 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
+scanned 10 program files (10000 programs) in 32 s; store after 124429 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 7 instructions
