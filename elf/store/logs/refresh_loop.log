@@ -3217,3 +3217,18 @@ notebooks: 102 listed (100 most recently run + top 40 by score), 33 checked, 20 
 scanned 33 program files (32002 programs) in 37 s; store after 124438 (public gain 1)
 saved
 ledger: 1 public-best updates; our lead over the public: 7 instructions
+2026-12-16T04:17:37Z refresh (hourly pass)
+store before 124438; datasets: 180 found by 4 searches, 93 openly licensed Santa 2026 candidates (skipped: 21 license, 8 skip-list, 58 unrelated)
+  ishankarnick/santa-2026-frontier-programs v1823 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v238 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  leoprovorov/santa-2026-ice-and-fire-programs v153 [CC0: Public Domain]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  wyhgoodjob/santa-2026-verified-delta-programs v3 [CC0: Public Domain]: 1 program files, 5 programs; improves 0 puzzles by 0
+  firefir/santa-2026-verified-frontier-125235 v1 [Apache 2.0]: 2 program files, 2000 programs; improves 0 puzzles by 0
+datasets: 5 downloaded, 88 unchanged since last scan, 0 left for the next run
+  notebook boruikang/santa-2026-live-intel-frontier-lb-124-446: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook leoprovorov/engine-race-triwalk-vs-value-set-lns: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook zhurunda/santa-2026-verified-frontier-cf-audit: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 102 listed (100 most recently run + top 40 by score), 34 checked, 5 new output files read, 68 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
+scanned 12 program files (11005 programs) in 31 s; store after 124438 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 7 instructions
