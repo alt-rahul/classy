@@ -2555,3 +2555,5 @@ Site tpu:
 | all | all | | 475.7 | 4.0 | 0.01 | | |
 
 - 2026-12-15 23:46:43 UTC launched elf-t01 v4 [tasks_tpu/tpu]: 11 tasks on 5 puzzles + 2 lineages, budget 7.83 h, 1 fresh; arms {"tw_live@fresh": 3, "tw_live@lin": 1, "tw_live@mid_rand": 4, "tw_rex@fresh": 1, "tw_rex@lin": 1, "tw_spareL@fresh": 1} (56 KB)
+- 2026-12-16 00:46:31 UTC fresh: 1 puzzles changed since last look (scored_0155); fresh queue now 303
+- 2026-12-16 00:47:09 UTC dataset versioned Preeth980/elf-compute with store total 124441 (55 files)
