@@ -299,7 +299,7 @@
    "drop_hours": 60,
    "drop_rate": 0.02,
    "overfill": 1.2,
-   "max_tasks": 1200,
+   "max_tasks": 150,
    "engines": [
     {
      "name": "tw_anneal",
