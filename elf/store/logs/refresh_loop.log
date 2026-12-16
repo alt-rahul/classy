@@ -3596,3 +3596,19 @@ notebooks: 104 listed (100 most recently run + top 40 by score), 50 checked, 17 
 scanned 37 program files (35005 programs) in 52 s; store after 124423 (public gain 3)
 saved
 ledger: 3 public-best updates; our lead over the public: 7 instructions
+2026-12-16T19:17:39Z refresh (hourly pass)
+store before 124423; datasets: 180 found by 4 searches, 93 openly licensed Santa 2026 candidates (skipped: 21 license, 8 skip-list, 58 unrelated)
+  leoprovorov/santa-2026-ice-and-fire-programs v165 [CC0: Public Domain]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  ishankarnick/santa-2026-frontier-programs v1874 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v253 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+datasets: 3 downloaded, 90 unchanged since last scan, 0 left for the next run
+  notebook boruikang/santa-2026-live-intel-frontier-lb-124-431: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook prvsiyan/santa-is-not-happy: 5 new output files, 3 with programs, 3000 programs; improves 0 puzzles by 0
+  notebook proamari/the-elf-calculator-drawn-santa-2026: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook farshidamira/opprime-six-public-programs-in-1-place: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook kalidenaiarys/santa-2026-register-rewrites-lb-124-431: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook leoprovorov/cut-regrow-value-set-search-santa-2026: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 104 listed (100 most recently run + top 40 by score), 50 checked, 14 new output files read, 35 unchanged, 0 skip-list, 0 listing failures (rate limit?), 19 left for the next run
+scanned 14 program files (14000 programs) in 45 s; store after 124423 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 7 instructions
