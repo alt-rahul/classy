@@ -3612,3 +3612,22 @@ datasets: 3 downloaded, 90 unchanged since last scan, 0 left for the next run
 notebooks: 104 listed (100 most recently run + top 40 by score), 50 checked, 14 new output files read, 35 unchanged, 0 skip-list, 0 listing failures (rate limit?), 19 left for the next run
 scanned 14 program files (14000 programs) in 45 s; store after 124423 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 7 instructions
+2026-12-16T20:17:44Z refresh (hourly pass)
+store before 124423; datasets: 180 found by 4 searches, 93 openly licensed Santa 2026 candidates (skipped: 21 license, 8 skip-list, 58 unrelated)
+  boruikang/santa-2026-leaderboard-and-baseline-intel v254 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  ishankarnick/santa-2026-frontier-programs v1877 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  raunakdey07/santa-2026-solver v38 [Apache 2.0]: 2 program files, 2000 programs; improves 0 puzzles by 0
+  liuyfu/santa-2026-124547-verified-programs v1 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  eldlabl0/santa-2026-127574-baseline v318 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  farisjari/santa-2026-engine-sources v4 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  b05204047elias/elf-calculator-verified-best-programs v13 [Apache 2.0]: 1 program files, 997 programs; improves 0 puzzles by 0
+datasets: 7 downloaded, 86 unchanged since last scan, 0 left for the next run
+  notebook boruikang/santa-2026-live-intel-frontier-lb-124-431: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook akashkushwaha1092/notebookeafa2323c8: 2 new output files, 2 with programs, 2000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-strategy-01-gnn-egraph-extraction: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook raunakdey07/santa-2026-elf-calculator-124-431: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-verified-merge: 6 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook leoprovorov/engine-race-triwalk-vs-value-set-lns: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 104 listed (100 most recently run + top 40 by score), 50 checked, 13 new output files read, 31 unchanged, 0 skip-list, 0 listing failures (rate limit?), 23 left for the next run
+scanned 14 program files (13997 programs) in 48 s; store after 124423 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 7 instructions
