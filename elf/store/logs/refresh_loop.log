@@ -3661,3 +3661,24 @@ datasets: 6 downloaded, 87 unchanged since last scan, 0 left for the next run
 notebooks: 104 listed (100 most recently run + top 40 by score), 50 checked, 13 new output files read, 28 unchanged, 0 skip-list, 0 listing failures (rate limit?), 26 left for the next run
 scanned 14 program files (11996 programs) in 49 s; store after 124423 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 7 instructions
+2026-12-16T23:17:43Z refresh (hourly pass)
+store before 124423; datasets: 180 found by 4 searches, 93 openly licensed Santa 2026 candidates (skipped: 21 license, 8 skip-list, 58 unrelated)
+  ishankarnick/santa-2026-frontier-programs v1888 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v257 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  sid0sid/santa-2026-elf-frontier-solver v11 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+datasets: 3 downloaded, 90 unchanged since last scan, 0 left for the next run
+  notebook sharad9369/santa-2026-v123-ghazaroserror-fork: 3 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-124-431: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v123-omralinov-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v123-viktor3blue-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v122-kaliden-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v122-hyperwalk-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-error-chunk-merge: 3 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v122-ozertuu-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v122-raunak-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v122-boruikang-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v122-rudolph-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 104 listed (100 most recently run + top 40 by score), 50 checked, 16 new output files read, 20 unchanged, 0 skip-list, 0 listing failures (rate limit?), 34 left for the next run
+scanned 14 program files (14000 programs) in 44 s; store after 124423 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 7 instructions
