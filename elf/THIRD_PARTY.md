@@ -18,6 +18,7 @@ From round 4 on, `store/best.json` holds public programs merged per puzzle (shor
 | pub:ishankarnick/<file> | ishankarnick/santa-2026-frontier-programs | various | Apache 2.0 | - |
 | pub:johntaylorai/<file> | johntaylorai/santa-2026-gpu-io | various | CC0 | - |
 | pub:leoprovorov/<file> | leoprovorov/santa-2026-ice-and-fire-programs | various | CC0 | - |
+| pub:ozertuu/<file> | ozertuu/santa-2026-sota-portfolio-programs | various | Apache 2.0 | - |
 | pub:prvsiyan/<file> | prvsiyan/santa-is-not-happy-programs | various | Apache 2.0 | - |
 | pub:sefacicek46/<file> | sefacicek46/santa-2026-hyperwalk-programs-127988 | various | Apache 2.0 | - |
 | pub:viktorbarbarich/<file> | viktorbarbarich/santa-2026-best-programs-explained, viktorbarbarich/santa-2026-value-graph-lns-programs | various | CC0 | - |
