@@ -1,0 +1,147 @@
+#### [markdown]
+# Santa 2026: the slack is not spread evenly — it is a property of the puzzle family
+
+A program's length against its lower bound looks like a smooth distribution on this
+dataset: median 4.10x, 90th percentile 7.26x, worst 8.82x -- barely twice the
+median. That reads as "no puzzle is especially broken, so there is nothing in
+particular to attack."
+
+That reading is wrong, and this notebook is the two-minute check that shows it.
+Split the same ratio by the puzzle's **family** and the smooth distribution turns
+out to be four tight distributions stacked on top of each other:
+
+| family | n | mean length | mean bound | ratio |
+|---|---|---|---|---|
+| independent | 249 | 189.9 | 27.6 | **6.88x** |
+| mixed | 204 | 159.0 | 27.5 | 5.79x |
+| shared | 295 | 108.7 | 27.0 | 4.02x |
+| multiplicative | 235 | 93.9 | 27.3 | **3.45x** |
+| tiny | 17 | 4.6 | 2.8 | 1.68x |
+
+`independent` and `multiplicative` puzzles have **the same number of targets to
+hit** — about 27 either way — and the programs solving them differ by a factor of
+two. The gap is not in what the bound says is hard. It is in how well current
+programs handle each shape.
+
+Everything below runs on this dataset alone and takes about ten seconds.
+
+
+#### [code]
+import csv, glob, os, json, statistics as st
+
+# Kaggle mounts a dataset under /kaggle/input, but not always at the slug you
+# expect -- it can land at /kaggle/input/datasets/<owner>/<slug>/. Glob for the
+# files instead of hardcoding a path, and make the failure print what IS there.
+def find(name):
+    hits = glob.glob(f"/kaggle/input/**/{name}", recursive=True)
+    if not hits:
+        listing = glob.glob("/kaggle/input/*") + glob.glob("/kaggle/input/*/*")
+        raise FileNotFoundError(f"{name} not found. /kaggle/input holds: {listing}")
+    return hits[0]
+
+fam  = {r["id"]: r for r in csv.DictReader(open(find("scored_family_predictions.csv")))}
+prov = {r["id"]: r for r in csv.DictReader(open(find("provenance.csv")))}
+print(f"{len(fam)} family predictions, {len(prov)} programs")
+
+
+#### [code]
+# length comes from provenance.csv, the bound from the family file.
+# The bound is the organisers' own: the number of targets not already present as
+# a starting value. It is provable for this instance and it is LOOSE -- see the
+# caveat at the bottom. It is used here only to compare families against a
+# common yardstick, never as a claim about what is achievable.
+L = {k: int(v["instructions"]) for k, v in prov.items() if v["instructions"]}
+B = {k: int(v["lower_bound"])  for k, v in fam.items()  if v.get("lower_bound")}
+ids = sorted(set(L) & set(B))
+assert len(ids) == 1000, len(ids)
+print(f"{len(ids)} puzzles | total {sum(L[k] for k in ids):,} instructions "
+      f"| total bound {sum(B[k] for k in ids):,} | overall {sum(L[k] for k in ids)/sum(B[k] for k in ids):.2f}x")
+
+
+#### [markdown]
+## The marginal distribution: smooth, and uninformative
+
+This is the view that invites the wrong conclusion.
+
+
+#### [code]
+rat = sorted(L[k] / max(1, B[k]) for k in ids)
+pct = lambda p: rat[int(p / 100 * (len(rat) - 1))]
+print(f"ratio  p10 {pct(10):.2f}   p50 {pct(50):.2f}   p90 {pct(90):.2f}   max {pct(100):.2f}")
+print(f"no puzzle is an order of magnitude worse than the median -- max/p50 = {pct(100)/pct(50):.1f}x")
+
+
+#### [markdown]
+## The conditional distribution: four separate populations
+
+
+#### [code]
+rows = []
+for f in sorted({v["predicted_family"] for v in fam.values()}):
+    v = [(L[k], B[k]) for k in ids if fam[k]["predicted_family"] == f]
+    ml, mb = st.mean(a for a, _ in v), st.mean(b for _, b in v)
+    rows.append((f, len(v), ml, mb, ml / mb, (ml - mb) * len(v)))
+rows.sort(key=lambda r: -r[4])
+print(f'{"family":16s}{"n":>5}{"mean len":>10}{"mean bound":>12}{"ratio":>8}{"total slack":>13}')
+for f, n, ml, mb, r, s in rows:
+    print(f"{f:16s}{n:5d}{ml:10.1f}{mb:12.1f}{r:8.2f}{s:13,.0f}")
+
+
+#### [code]
+import matplotlib.pyplot as plt
+fig, ax = plt.subplots(1, 2, figsize=(11, 4))
+ax[0].hist(rat, bins=40, color="#4C78A8", edgecolor="white")
+ax[0].set_title("All puzzles: length / lower bound"); ax[0].set_xlabel("ratio")
+ax[0].set_ylabel("puzzles")
+data = [[L[k] / max(1, B[k]) for k in ids if fam[k]["predicted_family"] == f]
+        for f, *_ in rows]
+# matplotlib removed boxplot(labels=) in 3.9 in favour of tick_labels=. Set the
+# labels on the axis instead, which works on every version Kaggle might ship.
+ax[1].boxplot(data)
+ax[1].set_xticks(range(1, len(rows) + 1))
+ax[1].set_xticklabels([f for f, *_ in rows])
+ax[1].set_title("Split by family: the same numbers"); ax[1].set_ylabel("ratio")
+ax[1].tick_params(axis="x", rotation=20)
+plt.tight_layout(); plt.show()
+
+
+#### [markdown]
+## Is it stable, or an artifact of one snapshot?
+
+A split that only holds for one set of programs is a curiosity. This one survives
+a change of 9,504 instructions in the programs themselves: between this dataset's
+snapshot and a later set, every family improved and **the ordering did not move**.
+
+| family | ratio at snapshot | ratio 9,504 instructions later |
+|---|---|---|
+| independent | 6.88x | 6.46x |
+| mixed | 5.79x | 5.28x |
+| shared | 4.02x | 3.80x |
+| multiplicative | 3.45x | 3.14x |
+
+The two families with the worst ratios are 45% of the puzzles and supplied 60% of
+the total improvement over that interval. Whatever is being left on the table is
+being left in the same place each time.
+
+
+#### [markdown]
+## What this is and is not
+
+**Is:** evidence that `independent` and `mixed` puzzles are where current programs
+fall furthest short of a common yardstick, and that this is a stable property
+rather than snapshot noise.
+
+**Is not:** a claim that 6.88x can be driven to 3.45x. The bound here is the
+organisers' trivial one — the count of targets not already present as a starting
+value. It is provable for this instance and openly loose: the overall ratio of
+4.98x against it says more about the bound than about the programs. Families may
+genuinely differ in intrinsic difficulty, and nothing here separates "solved
+worse" from "harder to solve".
+
+What it does say is that if you are choosing where to point an operator, the
+marginal distribution will not tell you and the conditional one will. The families
+here are *predicted* (`predicted_family`, with a `confidence` column alongside);
+re-running this against the structural definition rather than the prediction is
+the obvious next check, and this dataset ships both the features and the verifier
+to do it.
+

@@ -1,0 +1,5 @@
+cd /home/user/classy/elf/research/round15/shapes
+nice -n 10 timeout 1500 python3 src/walkconv.py scored_0701,scored_0635,scored_0914,scored_0584,scored_0121,scored_0005,scored_0137,scored_0877,scored_0773,scored_0292 20 > out/walkconv.log 2>&1
+nice -n 10 timeout 1200 python3 src/winx.py /home/user/classy/elf/research/round14/frontier/data/store_43c95b1.json scored_0797,scored_0773,scored_0672,scored_0276,scored_0055,scored_0478,scored_0989,scored_0763,scored_0733 6 60 ctl2_43c > out/ctl2_43c.log 2>&1
+nice -n 10 timeout 1200 python3 src/winx.py /home/user/classy/elf/research/round14/frontier/data/store_531da57.json scored_0701,scored_0635,scored_0914,scored_0584,scored_0121,scored_0005,scored_0292,scored_0137,scored_0541,scored_0877,scored_0350 6 60 ctl2_531 > out/ctl2_531.log 2>&1
+nice -n 10 timeout 2400 python3 src/winx.py cur scored_0701,scored_0635,scored_0914,scored_0773,scored_0584,scored_0121,scored_0005,scored_0292,scored_0137,scored_0541,scored_0877,scored_0350,scored_0672,scored_0252,scored_0276,scored_0797,scored_0055,scored_0253,scored_0478,scored_0898,scored_0911,scored_0989,scored_0378,scored_0867 6 75 cur_small > out/cur_small.log 2>&1

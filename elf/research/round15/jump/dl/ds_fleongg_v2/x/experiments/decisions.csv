@@ -1,0 +1,10 @@
+test,effect_pp,se_pp,n,unit,kept
+Near-miss rebuild moves (3.9+ per target),-4.23,0.63,28,pp,yes
+12x faster engine (under 3.9 per target),-5.80,1.17,19,pp,yes
+Best of many shrinks,-1.0,0.1,47,pp,yes
+Stop weak seeds at 40% (simulated),-0.51,0.15,9,pp,yes
+GPU deep search instead of near-miss (best length),0.65,0.43,28,pp,no
+GPU deep search on long programs,0.24,0.30,12,pp,no
+Near-miss and GPU search together,-0.61,0.48,28,pp,no
+Drop the most expensive GPU query type,0.32,0.09,80,pp,no
+One long run vs best of 4 short (3.9+ per target),0.03,0.62,9,pp,open

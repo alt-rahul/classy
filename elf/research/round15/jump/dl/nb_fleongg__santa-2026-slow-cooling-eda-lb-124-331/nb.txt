@@ -1,0 +1,420 @@
+#### [markdown]
+# Santa 2026 | Slow Cooling Engine + EDA | LB 124,331
+
+<table style="width:100%; border-collapse:separate; border-spacing:10px 0; text-align:left;"><tr><td style="background:#f4f8fe; padding:12px 14px; text-align:left;"><div style="font-size:13px; color:#666;">Total instructions</div><div style="font-size:26px; font-weight:600; color:#191919;">124,331</div></td><td style="background:#f4f8fe; padding:12px 14px; text-align:left;"><div style="font-size:13px; color:#666;">Puzzles improved</div><div style="font-size:26px; font-weight:600; color:#191919;">57</div></td><td style="background:#f4f8fe; padding:12px 14px; text-align:left;"><div style="font-size:13px; color:#666;">Instructions saved</div><div style="font-size:26px; font-weight:600; color:#191919;">90</div></td><td style="background:#f4f8fe; padding:12px 14px; text-align:left;"><div style="font-size:13px; color:#666;">GPU needed</div><div style="font-size:26px; font-weight:600; color:#191919;">none</div></td></tr></table>
+
+> **Original source of the 124,331 file.** The 57 programs that took the public frontier from 124,421 to 124,331 were first published here on 17 December 2026, 18:20 UTC. Feel free to merge them: the license is Apache 2.0. Please name this notebook in your credits when you do, just as we name every author whose programs we use.
+
+**What you get here**
+
+1. An EDA of the 1,000 puzzles and of what short programs look like inside.
+2. A C++ engine that takes a rough program, heats it up and cools it down slowly. In our saved runs it went from a rough start to the best known length, or below it, on 23 of 74 puzzles. The largest gains share almost nothing with the public programs.
+3. The experiments behind it, with errors and sample sizes, including the ideas that failed.
+4. The full submission, with an author for every program we could trace.
+
+**Credit first.** Of the 1,000 programs in this submission, **57 are ours** and **943 come from public work** by other Kagglers. The engine is our own code, but it stands on ideas they published. They are named in [Credits](#credits), and the attached dataset has a per-puzzle `credits.csv`.
+
+#### [markdown]
+## 1. The puzzle in one minute
+
+Santa's calculator has **48 registers**. A program is a list of instructions `[op, i, j, d]`: take registers `i` and `j`, apply `+`, `-`, `*` or `/`, store the result in register `d`.
+
+- All values are positive integers up to the puzzle's `value_limit`, and division must be exact.
+- A puzzle gives a few starting values and up to 32 targets. Every target has to appear at some point.
+- The score is the total number of instructions over 1,000 puzzles. Lower is better.
+
+So the game is to find helper values that serve many targets at once.
+
+#### [code]
+import glob, json, os, re, shutil, subprocess, time
+from collections import Counter, defaultdict
+import numpy as np, pandas as pd, matplotlib.pyplot as plt
+from IPython.display import display
+
+ROOTS = ['/kaggle/input', os.environ.get('SANTA_INPUT', './input')]
+def find(name):
+    hits = [p for root in ROOTS for p in glob.glob(root + '/**/' + name, recursive=True)]
+    return sorted(hits, key=len)[0]
+
+DATA, PUZ = os.path.dirname(find('credits.csv')), find('puzzles.csv')
+puz = pd.read_csv(PUZ).set_index('id')
+sub = pd.read_csv(DATA + '/submission.csv').set_index('id')
+credits = pd.read_csv(DATA + '/credits.csv').set_index('id')
+
+for c in ('starting_values', 'targets'): puz[c] = puz[c].map(json.loads)
+prog = {i: json.loads(p) for i, p in sub.program.items()}
+OPS = {'+': lambda a, b: a + b, '-': lambda a, b: a - b, '*': lambda a, b: a * b, '/': lambda a, b: a // b}
+
+def replay(pid, program):
+    '''Exact replay. Returns the list of produced values, or raises an error.'''
+    p = puz.loc[pid]; reg = [None] * 48; limit = int(p.value_limit)
+    for k, v in enumerate(p.starting_values): reg[k] = v
+    out = []
+    for op, i, j, d in program:
+        a, b = reg[i], reg[j]
+        assert a is not None and b is not None, 'empty register'
+        assert op != '/' or a % b == 0, 'inexact division'
+        v = OPS[op](a, b)
+        assert 0 < v <= limit, 'value out of range'
+        reg[d] = v; out.append(v)
+    assert set(p.targets) <= set(out) | set(p.starting_values), 'missing target'
+    return out
+
+values = {i: replay(i, prog[i]) for i in puz.index}
+length = pd.Series({i: len(prog[i]) for i in puz.index})
+print(f'{len(prog):,} programs replayed, all valid, total {length.sum():,} instructions')
+
+#### [code]
+# one quiet chart style for the whole notebook
+INK, MUTED, GRID = '#191919', '#666666', '#e6e6e6'
+BLUE, ORANGE, AQUA = '#257de0', '#f47230', '#00b894'
+BLUES = ['#9dc8f7', '#338ced', '#0f4a96']
+plt.rcParams.update({'figure.facecolor': 'white', 'axes.facecolor': 'white', 'font.size': 11, 'axes.edgecolor': GRID, 'axes.labelcolor': MUTED, 'text.color': INK,
+                     'xtick.color': MUTED, 'ytick.color': MUTED, 'axes.grid': True, 'grid.color': GRID, 'grid.linewidth': 0.8, 'axes.axisbelow': True, 'axes.spines.top': False,
+                     'axes.spines.right': False, 'axes.spines.left': False, 'xtick.major.size': 0, 'ytick.major.size': 0, 'legend.frameon': False, 'lines.linewidth': 2, 'figure.dpi': 110})
+
+def title(ax, text, sub=None):
+    ax.set_title(text, loc='left', fontsize=13, fontweight='bold', color=INK, pad=28 if sub else 12)
+    if sub: ax.text(0, 1.03, sub, transform=ax.transAxes, fontsize=10.5, color=MUTED, va='bottom')
+
+def refline(ax, value, text, axis='y', where=1.0):
+    (ax.axhline if axis == 'y' else ax.axvline)(value, color=MUTED, lw=1.5, ls=(0, (4, 3)), zorder=1)
+    if axis == 'y': ax.text(where, value, text, transform=ax.get_yaxis_transform(), color=MUTED, fontsize=10, ha='right', va='bottom')
+    else: ax.text(value, where, ' ' + text, transform=ax.get_xaxis_transform(), color=MUTED, fontsize=10, ha='left', va='top')
+
+#### [markdown]
+## 2. EDA: the puzzles
+
+Half of the puzzles have 30 or more targets, and the numbers are big: value limits run up to 60 bits.
+
+#### [code]
+bits = lambda v: int(v).bit_length()
+df = pd.DataFrame({'length': length, 'targets': puz.targets.map(len), 'limit_bits': puz.value_limit.map(bits), 'max_start': puz.starting_values.map(max)})
+df['per_target'] = df.length / df.targets
+all_targets = [bits(t) for ts in puz.targets for t in ts]
+
+fig, ax = plt.subplots(1, 3, figsize=(14, 3.8))
+for a, data, bins, name, unit in ((ax[0], df.targets, range(1, 34), 'Targets per puzzle', 'puzzles'), (ax[1], all_targets, range(1, 62, 2), 'Size of a target, bits', 'targets'), (ax[2], df.limit_bits, range(2, 63, 2), 'Value limit, bits', 'puzzles')):
+    a.hist(data, bins=bins, color=BLUE, rwidth=0.86); a.grid(axis='x', visible=False); title(a, name); a.set_ylabel(unit)
+plt.tight_layout(); plt.show()
+print(f"puzzles with 30+ targets: {(df.targets >= 30).sum()}, median value limit: {df.limit_bits.median():.0f} bits, targets in total: {len(all_targets):,}")
+
+#### [code]
+edges = [0, 50, 100, 150, 200, 400]; names = ['under 50', '50-99', '100-149', '150-199', '200 and more']
+g = df.groupby(pd.cut(df.length, edges, right=False, labels=names), observed=False).length.agg(['size', 'sum'])
+share = (100 * g['sum'] / g['sum'].sum()).values
+
+fig, ax = plt.subplots(figsize=(9, 4.2))
+ax.bar(range(5), share, width=0.45, color=BLUE); ax.grid(visible=False); ax.set_yticks([])
+for k, s in enumerate(share): ax.text(k, s + 0.8, f'{s:.0f}%', ha='center', fontweight='bold')
+ax.set_xticks(range(5)); ax.set_xticklabels([f'{a}\n{n} puzzles' for a, n in zip(names, g['size'])]); ax.set_ylim(0, share.max() * 1.15)
+title(ax, f'Programs of 150 instructions and more hold {share[3:].sum():.0f}% of the score', 'Share of all instructions by program length'); plt.tight_layout(); plt.show()
+
+#### [markdown]
+### Two families, and one number that explains the difficulty
+
+Puzzles whose largest starting value is 100 or more have targets that look like uniform random numbers. The others carry hidden structure (shared bases, products), and good programs exploit it.
+
+The most useful number turned out to be **instructions per target**. Our engine behaves very differently in the three zones below, as section 5 shows.
+
+#### [code]
+df['family'] = np.where(df.max_start >= 100, 'random-looking targets', 'structured targets')
+fig, ax = plt.subplots(figsize=(11, 5.4)); d = df[df.length >= 20]; jit = np.random.default_rng(0)
+for fam, col in (('structured targets', BLUE), ('random-looking targets', ORANGE)):
+    q = d[d.family == fam]; ax.scatter(q.limit_bits + jit.uniform(-.3, .3, len(q)), q.per_target, s=32, color=col, alpha=.75, edgecolor='white', linewidth=.7, label=f'{fam} ({len(q)} puzzles)')
+refline(ax, 3.9, '3.9'); refline(ax, 5, '5'); ax.set_xlim(d.limit_bits.min() - 1, 63)
+ax.set_xlabel('Value limit, bits'); ax.set_ylabel('Instructions per target'); ax.legend(loc='upper left')
+title(ax, 'Random-looking targets near 60 bits cost the most', 'One dot per puzzle of 20 or more instructions, from the submission in this notebook'); plt.tight_layout(); plt.show()
+hard = d[(d.family == 'random-looking targets') & (d.limit_bits >= 58)]
+print(f'random-looking puzzles with a limit of 58+ bits: {len(hard)}, median {hard.per_target.median():.1f} instructions per target; all other puzzles: {d.drop(hard.index).per_target.median():.1f}')
+
+#### [markdown]
+## 3. EDA: inside a short program
+
+`scored_0045` is one of our two largest gains: 151 instructions in the best public program, 145 here, with only 2% of the helper values in common. The picture shows the typical anatomy: small and medium helpers first, then targets dropping out one after another.
+
+#### [code]
+def live_registers(pid):
+    '''registers holding a value that is still needed, after every instruction'''
+    P = prog[pid]; n = len(P); last, birth, spans = {}, {r: -1 for r in range(len(puz.loc[pid].starting_values))}, []
+    for k, (op, i, j, d) in enumerate(P):
+        last[i] = last[j] = k
+        if d in birth: spans.append((birth[d], last.get(d, birth[d])))
+        birth[d] = k; last[d] = k
+    spans += [(birth[r], last.get(r, birth[r])) for r in birth]
+    live = np.zeros(n + 1, int)
+    for a, b in spans:
+        if b > a: live[a + 1:b + 1] += 1
+    return live[1:]
+
+pid = 'scored_0045'; v = values[pid]; T = set(puz.loc[pid].targets); x = np.arange(1, len(v) + 1); is_t = np.array([a in T for a in v]); b = np.array([bits(a) for a in v])
+fig, ax = plt.subplots(2, 1, figsize=(12, 7), sharex=True, gridspec_kw={'height_ratios': [2, 1]})
+ax[0].scatter(x[~is_t], b[~is_t], s=44, color=BLUE, edgecolor='white', linewidth=1, label=f'helper values ({(~is_t).sum()})')
+ax[0].scatter(x[is_t], b[is_t], s=44, color=ORANGE, edgecolor='white', linewidth=1, label=f'targets ({is_t.sum()})')
+ax[0].legend(loc='lower right', ncol=2); ax[0].set_ylabel('Size of the value, bits'); title(ax[0], f'{pid}: helpers first, then the targets', 'Every dot is one instruction')
+live = live_registers(pid); ax[1].step(x, live, where='mid', color=BLUE); ax[1].fill_between(x, live, step='mid', color=BLUE, alpha=.1); refline(ax[1], 48, '48 registers'); ax[1].set_ylim(0, 56)
+ax[1].set_ylabel('Registers in use'); ax[1].set_xlabel('Instruction'); plt.tight_layout(); plt.show()
+
+#### [code]
+peak = pd.Series({i: live_registers(i).max() for i in puz.index})
+users = defaultdict(Counter)
+for i in puz.index:      # how many later instructions read every helper value
+    reg = {r: ('s', r) for r in range(len(puz.loc[i].starting_values))}; cnt = Counter(); T = set(puz.loc[i].targets)
+    for k, (op, a, b_, d) in enumerate(prog[i]):
+        for r in {a, b_}: cnt[reg[r]] += 1
+        reg[d] = ('v', k)
+    for k, val in enumerate(values[i]):
+        if val not in T: users[min((bits(val) - 1) // 10, 5)][min(3, max(1, cnt[('v', k)]))] += 1
+
+fig, ax = plt.subplots(1, 2, figsize=(14, 4.6))
+ax[0].hist(peak, bins=np.arange(0.5, 49.5, 1), color=BLUE, rwidth=.86); ax[0].grid(axis='x', visible=False); ax[0].set_xlabel('Most registers in use at once'); ax[0].set_ylabel('puzzles')
+title(ax[0], f'{(peak >= 47).sum()} programs need 47 or 48 registers', 'The register limit binds only on part of the puzzles')
+lab = ['1-10', '11-20', '21-30', '31-40', '41-50', '51-60']; bottom = np.zeros(6)
+for k, (nm, c) in enumerate(zip(('1 user', '2 users', '3 and more users'), BLUES)):
+    h = np.array([users[q][k + 1] for q in range(6)], float); ax[1].bar(lab, h, bottom=bottom, width=.5, color=c, label=nm, edgecolor='white', linewidth=1.5); bottom += h
+ax[1].grid(axis='x', visible=False); ax[1].legend(loc='upper right'); ax[1].set_xlabel('Size of the helper value, bits'); ax[1].set_ylabel('helper values'); ax[1].yaxis.set_major_formatter(lambda v_, _: f'{v_:,.0f}')
+title(ax[1], 'Small helpers are shared, large ones mostly serve one purpose', 'Helper values of all 1,000 programs by the number of instructions that read them'); plt.tight_layout(); plt.show()
+
+#### [markdown]
+## 4. The engine: heat up, then cool slowly
+
+**State.** Forget instructions and registers. A program is a *set of values* that can all be built from each other: every value has at least one recipe `a+b`, `a-b`, `a*b` or `a/b` inside the set. The cost is the size of the set. A register schedule is found at the end.
+
+**Spares.** Extra values that nobody needs are allowed. They are added at rate *s*, and each removable value is removed at rate 1, so *s* acts like a temperature: about *s* spares float around. While they do, they sometimes open a cheaper way to build something else.
+
+**Cooling.** Lower *s* geometrically from 1 to 0.01 in **one** long sweep. When the spares are gone, what remains is the program.
+
+| move | what it does |
+|---|---|
+| add / remove | add a value that has at least two relations to the set; remove a value nobody needs |
+| rebuild | free a value with its private helpers and build it again with up to 2 new values |
+| **near-miss rebuild** | for large values: find products `A*B` close to the value and pay for the small remainder, up to 5 new values |
+| shrink | while cool, copy the state, delete everything redundant in many random orders, keep the shortest |
+| schedule and repair | order the values for 48 registers; if that fails, walk among sets of equal size until one fits |
+
+**Speed.** An exact bit matrix tells which values depend on which, so removal tests never fail. Pair tables and lookups use AVX2 or AVX-512. That made one thread about 12 times faster than our first version.
+
+**Many seeds, early stopping.** In production we ran 8 seeds per puzzle, stopped them at 40% of the cooling and finished only the best. Section 5 shows why.
+
+#### [code]
+SRC = DATA + '/engine'; os.makedirs('build', exist_ok=True)
+flags = open('/proc/cpuinfo').read() if os.path.exists('/proc/cpuinfo') else ''
+march = 'x86-64-v4' if 'avx512dq' in flags else 'x86-64-v3'
+t = time.time(); subprocess.run(['g++', '-O3', f'-march={march}', '-std=c++20', '-pthread', SRC + '/gcg.cpp', '-o', 'build/anneal'], check=True)
+print(f'built for {march} in {time.time() - t:.0f} s')
+
+def anneal(jobs, seconds, threads=4, cfg='anneal.cfg', tag='run'):
+    '''jobs: list of (puzzle id, seed, program). One cooling per job.
+    Returns {(puzzle, seed): best program} and the cooling trace. Every program is replayed exactly.'''
+    out, tr = f'build/{tag}.out', f'build/{tag}.trace'
+    for old in glob.glob(out) + glob.glob(tr + '*'): os.remove(old)
+    with open(f'build/{tag}.jobs', 'w') as f:
+        for pid, seed, p in jobs:
+            f.write(f'J {pid} {seconds} {seed} {len(p)}\n'); f.writelines(f'{op} {a} {b} {d}\n' for op, a, b, d in p)
+    log = subprocess.run(['build/anneal', '--puzzles', PUZ, '--best', DATA + '/submission.csv', '--jobs', f'build/{tag}.jobs', '--threads', str(threads), '--secs', str(seconds), '--cyc', str(seconds),
+                          '--rb', '0.5', '--cfg', f'{SRC}/{cfg}', '--trace', tr, '--out', out], capture_output=True, text=True)
+    assert 'TOTAL' in log.stdout, (log.stdout + log.stderr)[-2000:]
+    found, cur = defaultdict(list), None
+    for line in open(out) if os.path.exists(out) else []:
+        w = line.split()
+        if w and w[0] == 'R': cur = []; found[w[1]].append(cur)
+        elif w and cur is not None: cur.append([w[0], *map(int, w[1:4])])
+    res = {}
+    for pid, seed, p in jobs:
+        best = min(found.get(pid, []) + [p], key=len); replay(pid, best); res[pid, seed] = best
+    parts = [pd.read_csv(f, sep=' ', header=None, usecols=range(6), names=['id', 'start', 'progress', 's', 'size', 'shrunk']) for f in glob.glob(tr + '*')]
+    return res, (pd.concat(parts) if parts else None)
+
+#### [markdown]
+### Live demo: two minutes per puzzle
+
+These starts come from our constructor. They are clearly longer than the submission and share less than 35% of its helper values, so the engine cannot simply slide back into a known program. The demo is deliberately short so that this notebook runs in a few minutes; the long runs follow below.
+
+#### [code]
+SECONDS = int(os.environ.get('SANTA_SECONDS', 120)); threads = min(4, os.cpu_count())
+starts = pd.read_csv(DATA + '/starts.csv'); demo = ['scored_0039', 'scored_0769', 'scored_0059', 'scored_0080']
+jobs = [(pid, 1000 + k, json.loads(starts[starts.id == pid].program.iloc[0])) for k, pid in enumerate(demo)]
+t = time.time(); result, trace = anneal(jobs, SECONDS, threads=threads); print(f'{len(jobs)} runs of {SECONDS} s on {threads} threads took {time.time() - t:.0f} s')
+
+tab = pd.DataFrame([{'puzzle': pid, 'rough start': len(p), 'after the demo': len(result[pid, s]), 'this submission': length[pid]} for pid, s, p in jobs])
+tab['above the submission, %'] = 100 * (tab['after the demo'] / tab['this submission'] - 1)
+display(tab.style.hide(axis='index').format({'above the submission, %': '{:+.1f}'}))
+
+#### [markdown]
+### The long runs: 127 saved results
+
+The next two charts use **saved results of our own runs**. They are not computed in this notebook; the data is in `experiments/production_runs.csv` and `experiments/cooling_traces.csv`.
+
+- *First chart:* 127 production runs, one desktop CPU thread each. 47 runs took 96 minutes. The other 80 took 25 minutes and are already a selection: the best two of eight seeds, chosen at 40% of the cooling. 17 of the long runs used an older version with extra search moves on a GPU; they are marked.
+- *Second chart:* 96 short test runs of 160 seconds, so they end higher than the production runs.
+
+#### [code]
+E = DATA + '/experiments/'
+runs = pd.read_csv(E + 'production_runs.csv'); runs = runs[runs.start_length > 0].copy()
+runs['from'] = 100 * (runs.start_length / runs.record_at_that_time - 1); runs['to'] = 100 * (runs.end_length / runs.record_at_that_time - 1)
+q = runs.sort_values('end_length').groupby('id', as_index=False).first(); q = q[q.to <= 0].sort_values(['to', 'from'], ascending=[False, True]).reset_index(drop=True)
+fig, ax = plt.subplots(figsize=(11.5, 7.4))
+for k, r in q.iterrows(): ax.plot([r['to'], r['from']], [k, k], color='#c9c9c9', lw=2, zorder=1)
+ax.scatter(q['from'], q.index, s=60, color=ORANGE, edgecolor='white', linewidth=1.5, zorder=3, label='rough start'); cpu = q.hardware == 'CPU'
+ax.scatter(q['to'][cpu], q.index[cpu], s=60, color=BLUE, edgecolor='white', linewidth=1.5, zorder=3, label='best run, CPU only'); ax.scatter(q['to'][~cpu], q.index[~cpu], s=46, color='white', edgecolor=BLUE, linewidth=2, zorder=3, label='best run, older version with GPU moves')
+for k, r in q.iterrows(): ax.text(r['from'] + .7, k, f"{r.start_length} to {r.end_length}", va='center', color=MUTED, fontsize=9.5)
+ax.axvline(0, color=MUTED, lw=1.5, ls=(0, (4, 3)), zorder=1, label='record at that time'); ax.set_yticks(q.index); ax.set_yticklabels(q.id, fontsize=9.5); ax.grid(axis='y', visible=False); ax.legend(loc='lower right'); ax.set_xlim(-6, q['from'].max() + 9); ax.set_ylim(-.8, len(q) - .2)
+ax.set_xlabel('Length above the best program known at that time, %')
+title(ax, f'From a rough start to the record: {len(q)} of {runs.id.nunique()} puzzles', f'{len(runs)} saved runs; mean length above the record {runs["from"].mean():.1f}% before and {runs["to"].mean():.1f}% after. Shown: puzzles where a run tied or beat the record'); plt.tight_layout(); plt.show()
+print(f"runs shorter than the record: {(runs.end_length < runs.record_at_that_time).sum()}, equal: {(runs.end_length == runs.record_at_that_time).sum()}, longer: {(runs.end_length > runs.record_at_that_time).sum()}")
+
+#### [code]
+tr = pd.read_csv(E + 'cooling_traces.csv'); zone = lambda r: 0 if r < 3.9 else 1 if r < 5 else 2
+names3 = ['under 3.9 instructions per target', '3.9 to 5', '5 and more']; tr['zone'] = tr.id.map(lambda i: zone(df.per_target[i])); tr['excess'] = 100 * (tr.shrunk / tr.id.map(length) - 1)
+fig, ax = plt.subplots(1, 3, figsize=(14, 4.6), sharey=True)
+for z, c in enumerate((BLUE, ORANGE, AQUA)):
+    q = tr[tr.zone == z]
+    for _, g_ in q.groupby(['id', 'start', 'seed']): ax[z].plot(100 * g_.progress, g_.excess, color=c, alpha=.16, lw=1)
+    m = q.groupby((q.progress * 50).round() / 50).excess.median(); ax[z].plot(100 * m.index, m, color=c, lw=3); refline(ax[z], 0, 'this submission'); ax[z].set_xlabel('Progress of the cooling, %')
+    title(ax[z], names3[z], f"{q.groupby(['id', 'start', 'seed']).ngroups} runs on {q.id.nunique()} puzzles")
+ax[0].set_ylabel('Length above the submission, %'); ax[0].set_ylim(-2, 32); fig.suptitle('Below 5 instructions per target most of the gain comes in the first 40% of the cooling', x=.01, ha='left', fontweight='bold', fontsize=14); plt.tight_layout(); plt.show()
+
+#### [markdown]
+## 5. What the experiments say
+
+All numbers below come from our own runs on one desktop PC (CPU, and an RTX 4080 where a GPU is mentioned). "Excess" means percent above the best program we knew at that time. For the deciding tests the rule (usually: better by two standard errors) was written down first. Where something was chosen after seeing the data, the text says so.
+
+#### [code]
+E = DATA + '/experiments/'
+a = pd.read_csv(E + 'excess_vs_time.csv'); nm = pd.read_csv(E + 'near_miss_test.csv')
+fig, ax = plt.subplots(1, 2, figsize=(14, 4.8))
+for name, c in (('plateau walk', ORANGE), ('slow cooling', BLUE)):
+    q = a[a.engine == name]; ax[0].plot(q.seconds_per_run, q.excess_pct, color=c, marker='o', ms=8, mec='white', mew=1.5); ax[0].text(q.seconds_per_run.iloc[-1] * 1.08, q.excess_pct.iloc[-1], name, va='center')
+ax[0].set_xscale('log'); ax[0].set_xticks([40, 160, 640]); ax[0].set_xticklabels(['40 s', '160 s', '640 s']); ax[0].minorticks_off(); ax[0].set_xlim(34, 1500); ax[0].set_ylim(0, 13)
+ax[0].set_ylabel('Excess, %'); ax[0].set_xlabel('Time per run'); title(ax[0], 'Slow cooling keeps gaining with time', '47 rough starts (+13.5%), one thread, first version of the engine')
+w = .3; X = np.arange(2)
+for k, (col, lab_, c) in enumerate((('without_pct', 'without near-miss moves', BLUES[0]), ('with_pct', 'with near-miss moves', BLUE))):
+    bars = ax[1].bar(X + (k - .5) * (w + .02), nm[col], w, color=c, label=lab_)
+    for r, val in zip(bars, nm[col]): ax[1].text(r.get_x() + w / 2, val + .15, f'{val:.1f}', ha='center')
+ax[1].set_xticks(X); ax[1].set_xticklabels([f'{c} instructions per target\n{n} starts' for c, n in zip(['3.9 and more', 'under 3.9'], nm.n_starts)]); ax[1].grid(axis='x', visible=False); ax[1].set_ylim(0, 13); ax[1].legend(loc='upper right'); ax[1].set_ylabel('Excess after 160 s, %')
+title(ax[1], 'Near-miss moves unlock the harder puzzles', 'Difference -4.2 ± 0.6 points on the left, -0.1 ± 0.7 on the right'); plt.tight_layout(); plt.show()
+
+#### [code]
+s = pd.read_csv(E + 'seeds_at_40pct.csv'); s['gap'] = s.best_length_of_8_seeds_at_40pct.map(lambda x: min(map(int, x.split()))) - s.record
+labels = ['at or below the record', '1 to 2 above', '3 to 5 above', 'more than 5 above']; s['bucket'] = pd.cut(s.gap, [-99, 0, 2, 5, 99], labels=labels)
+s['outcome'] = np.where(s.final_best < s.record, 'record beaten', np.where(s.final_best == s.record, 'tied', 'longer'))
+c = s.groupby(['bucket', 'outcome'], observed=False).size().unstack(fill_value=0).reindex(index=labels, columns=['record beaten', 'tied', 'longer'], fill_value=0)
+fig, ax = plt.subplots(figsize=(10.5, 4.2)); left = np.zeros(len(c))
+for col, k in zip((BLUE, BLUES[0], '#dddddd'), c.columns):
+    ax.barh(labels, c[k].values, left=left, height=.5, color=col, label=k, edgecolor='white', linewidth=1.5)
+    for y, (l, v_) in enumerate(zip(left, c[k].values)):
+        if v_: ax.text(l + v_ / 2, y, str(v_), ha='center', va='center', color='white' if col == BLUE else INK)
+    left += c[k].values
+ax.invert_yaxis(); ax.grid(axis='y', visible=False); ax.set_xlabel('puzzles'); ax.legend(loc='lower center', bbox_to_anchor=(.5, -.42), ncol=3)
+title(ax, 'Winners are visible at 40% of the cooling', f'Best of 8 seeds at that point against the final result, {len(s)} puzzles. The grouping was chosen after seeing the data'); plt.tight_layout(); plt.show()
+
+#### [code]
+q = pd.read_csv(E + 'decisions.csv').iloc[::-1].reset_index(drop=True)
+fig, ax = plt.subplots(figsize=(12, 5.4)); col = {'yes': BLUE, 'no': ORANGE, 'open': '#8a8a8a'}
+for k, r in q.iterrows():
+    ax.plot([r.effect_pp - 2 * r.se_pp, r.effect_pp + 2 * r.se_pp], [k, k], color=col[r.kept], solid_capstyle='round'); ax.plot(r.effect_pp, k, 'o', ms=9, color=col[r.kept], mec='white', mew=1.5)
+ax.axvline(0, color=MUTED, lw=1); ax.set_yticks(range(len(q))); ax.set_yticklabels([f'{t}  (n={n})' for t, n in zip(q.test, q.n)], color=INK); ax.grid(axis='y', visible=False)
+for name, k in (('kept', 'yes'), ('rejected', 'no'), ('undecided', 'open')): ax.plot([], [], 'o', ms=9, color=col[k], label=name)
+ax.legend(loc='lower left'); ax.set_xlabel('Change of the excess, percentage points (left is better)')
+title(ax, 'What we kept and what we threw away', 'Dot: mean effect. Line: two standard errors'); plt.tight_layout(); plt.show()
+
+#### [markdown]
+### Why the hardest class barely moves
+
+Take a 60-bit target and count how many *really different* ways there are to build it with *n* new values from the values already present. By our estimate that number is close to zero until *n* reaches six, while the private part of such a target in a good program has only two to five values. There is nothing to swap, so a search that rebuilds one target at a time stays where it started. In our four instrumented runs on 60-bit puzzles, 79% of the shared helpers survived an entire cooling.
+
+We think the remaining gains there need different toolkits from the start, not deeper search. That is an argument from an estimate, not a proof.
+
+#### [code]
+a = pd.read_csv(E + 'alternatives.csv'); fig, ax = plt.subplots(figsize=(10, 4.8))
+for b_, c in (('49-52', BLUE), ('57-60', ORANGE)):
+    q = a[a.target_bits == b_]; ax.plot(q.new_values, q.expected_constructions, color=c); e = q[q.note == 'estimate']; h = q[q.note != 'estimate']
+    ax.plot(e.new_values, e.expected_constructions, 'o', ms=9, color=c, mec='white', mew=1.5); ax.plot(h.new_values, h.expected_constructions, 'o', ms=8, mfc='white', mec=c, mew=2)
+    ax.text(q.new_values.iloc[-1] + .08, q.expected_constructions.iloc[-1], f'{b_}-bit targets', va='center')
+ax.set_yscale('log'); refline(ax, 1, 'one alternative', where=.17); ax.set_xticks([4, 5, 6, 7]); ax.set_xlim(3.8, 8); ax.set_xlabel('New helper values allowed'); ax.set_ylabel('Expected different constructions')
+title(ax, 'Large targets have almost no second way to be built', 'Filled: estimate, checked by full enumeration on smaller numbers. Hollow: extrapolated'); plt.tight_layout(); plt.show()
+
+#### [markdown]
+### Dead ends, so you can skip them
+
+| idea | what happened |
+|---|---|
+| Kicking a record program and repairing it | it falls back into the same construction; with 10% of its shared helpers banned, 0 of 24 runs got back to record length |
+| Greedy construction with exact look-ahead, even with the record's own toolkit | 14 to 28% longer than the record (2 puzzles) |
+| Recombining many programs of one puzzle with CP-SAT | 0 gains on 22 puzzles |
+| One large helper shared by two targets, searched from the targets | 0 gains on 24 records and 47 rough programs |
+| Running the whole annealer on an RTX 4080 | about as fast as 16 CPU threads |
+| A new GPU deep search | looked better once, did not repeat on new seeds, rejected |
+| Short weak reheats of record programs | 0 gains in 78 runs; on rough programs close to the record they do help |
+| 600 s of near-miss search from 99 long records | 3 gains |
+
+#### [markdown]
+## 6. Where the gains are
+
+Each dot is one of the 57 puzzles where this submission is shorter than every public program we know of (17 December 2026). On the left are programs with a construction of their own, on the right ones that stay close to the public program. We split them at 50% common helper values. Part of the right group came from an older GPU engine that polished public programs; we have since retired it.
+
+#### [code]
+r = pd.read_csv(E + 'improved_puzzles.csv').set_index('id'); r['saved'] = r.best_public_length - r.our_length; r['x'] = 100 * r.share_of_helpers_in_common_with_public
+new = r.x < 50; jit = np.random.default_rng(3).uniform(-.13, .13, len(r))
+fig, ax = plt.subplots(figsize=(11.5, 5))
+for m, c, name in ((new, BLUE, 'new construction'), (~new, ORANGE, 'close to the public program')):
+    ax.scatter(r.x[m], (r.saved + jit)[m], s=70, color=c, edgecolor='white', linewidth=1.5, alpha=.9, label=f'{name}: {m.sum()} puzzles, {r.saved[m].sum()} instructions')
+for pid, q in r[r.saved >= 4].iterrows(): ax.annotate(pid[7:], (q.x, q.saved), xytext=(10, 6), textcoords='offset points', color=MUTED, fontsize=10)
+ax.legend(loc='upper right'); ax.set_xlabel('Helper values in common with the best public program, %'); ax.set_ylabel('Instructions saved'); ax.set_ylim(0.5, 7.4); ax.set_yticks(range(1, 8))
+title(ax, f'{r.saved.sum()} instructions below the public frontier', 'One dot per puzzle, split at 50% common helpers; dots are shifted a little so that they do not hide each other'); plt.tight_layout(); plt.show()
+show = r.sort_values(['saved', 'our_length'], ascending=[False, True])[['best_public_length', 'our_length', 'saved', 'share_of_helpers_in_common_with_public']]
+show.columns = ['best public', 'ours', 'saved', 'common helpers']; display(show.head(15).style.format({'common helpers': '{:.0%}'}))
+
+#### [markdown]
+## 7. Use the engine on your own programs
+
+```python
+# my_program: your own list of [op, i, j, d] for this puzzle; 4 seeds, 20 minutes each
+jobs = [('scored_0324', seed, my_program) for seed in range(4)]
+result, trace = anneal(jobs, seconds=1200)
+```
+
+Tips from our runs:
+
+- Give it a **rough, independent** start. From a record it usually stays where it is.
+- Use several seeds: the seed decided more than the start. Runs much shorter than ten minutes on a desktop core rarely set records.
+- A finished program that is 1 to 3 above the record deserves one short reheat: `anneal(jobs, 240, cfg='reheat.cfg')`.
+- The best hunting ground was 3.9 to 5 instructions per target and fewer than 150 instructions.
+- Puzzles with random-looking 60-bit targets resist this engine. If you find a way in, please write it up.
+
+#### [markdown]
+## 8. Submission
+
+#### [code]
+final = dict(prog); better = 0
+for (pid, seed), p in result.items():          # use a live result if it is shorter
+    if len(p) < len(final[pid]): final[pid] = p; better += 1
+for pid, p in final.items(): replay(pid, p)
+pd.DataFrame({'id': list(final), 'program': [json.dumps(p, separators=(',', ':')) for p in final.values()]}).to_csv('submission.csv', index=False)
+shutil.rmtree('build', ignore_errors=True)
+print(f'submission.csv written: {sum(map(len, final.values())):,} instructions, {better} puzzles improved by the live run')
+
+#### [markdown]
+<a id="credits"></a>
+## Credits
+
+**943 of the 1,000 programs are public work of other participants.** The table counts them by author, as far as we could trace them. For 870 programs we rely on the per-puzzle source list that [ishankarnick](https://www.kaggle.com/datasets/ishankarnick/santa-2026-frontier-programs) maintains; for the others we name the first public file in which we found exactly this program. If a name is wrong or missing, please leave a comment and it will be corrected.
+
+#### [code]
+c = credits.author.str.replace(r' \(.*', '', regex=True).value_counts().rename_axis('author').reset_index(name='programs'); display(c.style.hide(axis='index'))
+
+#### [markdown]
+**Ideas this engine builds on**
+
+- [goodpjw2008](https://www.kaggle.com/code/goodpjw2008/santa-2026-triwalk-live-annealing-lb-125-012): the value-set walk with triples (triwalk) and the GPU deep rebuild.
+- [rosswade](https://www.kaggle.com/code/rosswade/santa-2026-value-set-walk-proved-127-984): spare values, removability tests on value sets, and the limits of single-target search.
+- [sefacicek46](https://www.kaggle.com/datasets/sefacicek46/santa-2026-hyperwalk-programs-127988) (hyperwalk), xinzex (Horner chains and lateral moves) and [alexchilton](https://www.kaggle.com/code/alexchilton/rudolph-the-red-nosed-register-allocator) (register allocation).
+- [georgymamarin](https://www.kaggle.com/datasets/georgymamarin/santa-2026-two-program-lineages), whose forum analyses shaped our picture of the problem.
+
+We studied their write-ups and code, then wrote our own implementation.
+
+**How this was made.** The engine, the experiments and this notebook were developed together with an AI coding assistant (Claude).
+
+**License.** Engine, text and our programs: Apache 2.0. Public programs keep the license of their authors (Apache 2.0 or CC0 as far as stated, see `credits.csv`).
+
+If something here helps you, an upvote is appreciated. Questions and corrections are welcome in the comments.

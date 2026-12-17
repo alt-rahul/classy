@@ -1,0 +1,59 @@
+scored_0701 frontier 26 plain insertion 31 t=0s
+ best of 300 random orders: 28 t=7s
+  hub step 0: best candidate (660, '+', 422, 238) -> 28 (current 28) t=13s queries=66422
+  hub step 1: best candidate (4356, '*', 66, 66) -> 28 (current 28) t=14s queries=75151
+  hub step 2: best candidate (7326, '*', 111, 66) -> 28 (current 28) t=16s queries=85809
+  hub step 3: best candidate (578, '+', 340, 238) -> 28 (current 28) t=17s queries=96508
+  hub step 4: best candidate (8712, '+', 4356, 4356) -> 28 (current 28) t=20s queries=107278
+  hub step 5: best candidate (104618, '*', 578, 181) -> 28 (current 28) t=22s queries=118044
+  hub step 6: best candidate (37740, '*', 340, 111) -> 28 (current 28) t=24s queries=128835
+  hub step 7: best candidate (64158, '*', 578, 111) -> 28 (current 28) t=25s queries=139549
+RESULT scored_0701 hubscan 28 plain 31 frontier 26 check None cpu 25s
+scored_0635 frontier 32 plain insertion 39 t=0s
+ best of 300 random orders: 36 t=5s
+  hub step 0: best candidate (599, '+', 440, 159) -> 36 (current 36) t=5s queries=63863
+  hub step 1: best candidate (25281, '*', 159, 159) -> 36 (current 36) t=6s queries=72247
+  hub step 2: best candidate (51516, '*', 324, 159) -> 36 (current 36) t=7s queries=82456
+  hub step 3: best candidate (556, '+', 324, 232) -> 36 (current 36) t=8s queries=94764
+  hub step 4: best candidate (75168, '*', 324, 232) -> 36 (current 36) t=9s queries=109890
+  hub step 5: best candidate (104976, '*', 324, 324) -> 36 (current 36) t=11s queries=127712
+  hub step 6: best candidate (104536, '-', 104976, 440) -> 36 (current 36) t=13s queries=145350
+  hub step 7: best candidate (53460, '-', 104976, 51516) -> 36 (current 36) t=15s queries=162327
+RESULT scored_0635 hubscan 36 plain 39 frontier 32 check None cpu 15s
+scored_0914 frontier 35 plain insertion 44 t=0s
+ best of 300 random orders: 41 t=6s
+  hub step 0: best candidate (125, '-', 210, 85) -> 41 (current 41) t=7s queries=75005
+  hub step 1: best candidate (17850, '*', 210, 85) -> 40 (current 41) t=8s queries=86307
+  hub step 2: best candidate (420, '+', 210, 210) -> 40 (current 40) t=10s queries=104264
+  hub step 3: best candidate (62160, '*', 296, 210) -> 40 (current 40) t=11s queries=115395
+  hub step 4: best candidate (592, '+', 296, 296) -> 40 (current 40) t=12s queries=128748
+  hub step 5: best candidate (215296, '*', 464, 464) -> 40 (current 40) t=14s queries=144787
+  hub step 6: best candidate (40, '-', 125, 85) -> 40 (current 40) t=16s queries=162347
+  hub step 7: best candidate (17765, '-', 17850, 85) -> 40 (current 40) t=18s queries=180013
+RESULT scored_0914 hubscan 40 plain 44 frontier 35 check None cpu 18s
+scored_0584 frontier 41 plain insertion 53 t=0s
+ best of 300 random orders: 47 t=7s
+  hub step 0: best candidate (254, '+', 127, 127) -> 48 (current 47) t=8s queries=100170
+RESULT scored_0584 hubscan 47 plain 53 frontier 41 check None cpu 8s
+scored_0121 frontier 42 plain insertion 54 t=0s
+ best of 300 random orders: 49 t=17s
+  hub step 0: best candidate (16, '-', 226, 210) -> 49 (current 49) t=22s queries=146651
+  hub step 1: best candidate (212, '-', 299, 87) -> 49 (current 49) t=28s queries=192278
+  hub step 2: best candidate (7520, '*', 16, 470) -> 49 (current 49) t=32s queries=226352
+  hub step 3: best candidate (2209, '*', 47, 47) -> 49 (current 49) t=36s queries=260170
+  hub step 4: best candidate (7473, '-', 7520, 47) -> 49 (current 49) t=40s queries=293487
+  hub step 5: best candidate (2162, '-', 2209, 47) -> 49 (current 49) t=45s queries=326477
+  hub step 6: best candidate (47912, '*', 212, 226) -> 49 (current 49) t=50s queries=359243
+  hub step 7: best candidate (26013, '*', 299, 87) -> 49 (current 49) t=55s queries=391976
+RESULT scored_0121 hubscan 49 plain 54 frontier 42 check None cpu 55s
+scored_0005 frontier 46 plain insertion 56 t=0s
+ best of 300 random orders: 53 t=26s
+  hub step 0: best candidate (822, '+', 411, 411) -> 52 (current 53) t=35s queries=164625
+  hub step 1: best candidate (889, '+', 478, 411) -> 51 (current 52) t=41s queries=196521
+  hub step 2: best candidate (3016, '*', 58, 52) -> 51 (current 51) t=48s queries=235104
+  hub step 3: best candidate (3494, '+', 3016, 478) -> 51 (current 51) t=57s queries=274153
+  hub step 4: best candidate (46228, '*', 889, 52) -> 51 (current 51) t=67s queries=313158
+  hub step 5: best candidate (49722, '+', 46228, 3494) -> 51 (current 51) t=73s queries=351682
+  hub step 6: best candidate (12750, '*', 250, 51) -> 51 (current 51) t=77s queries=390073
+  hub step 7: best candidate (36972, '-', 49722, 12750) -> 51 (current 51) t=82s queries=428657
+RESULT scored_0005 hubscan 51 plain 56 frontier 46 check None cpu 82s

@@ -1,0 +1,1907 @@
+#### [markdown]
+# Santa 2026 | Register Rewrites
+### Official Public Score 124,431 · 1,000 puzzles · [Scored V45](https://www.kaggle.com/code/kalidenaiarys/santa-2026-register-rewrites-lb-124-431?scriptVersionId=383830158)
+
+Three programs each save one instruction compared with [V44](https://www.kaggle.com/code/kalidenaiarys/santa-2026-register-rewrites-lb-124-431?scriptVersionId=383780547). The shorter arithmetic comes from [Deep Rebuild Annealing V233](https://www.kaggle.com/code/goodpjw2008/santa-2026-deep-rebuild-annealing-lb-124-431?scriptVersionId=383820695) by goodpjw2008. [Open Frontier V66](https://www.kaggle.com/code/ozertuu/santa-2026-open-frontier-lb-124-431?scriptVersionId=383824213) by Ertuğrul Özer contains the same programs. Both notebooks use the [Apache 2.0 license](https://www.apache.org/licenses/LICENSE-2.0).
+
+| Puzzle | V44 steps | New steps | Original peak | Rescheduled peak |
+|---|---:|---:|---:|---:|
+| 0745 | 164 | 163 | 48 | 37 |
+| 0803 | 112 | 111 | 34 | 26 |
+| 0936 | 136 | 135 | 45 | 32 |
+
+I used simulated annealing to reorder independent operations in these three programs. The last cell reconstructs each schedule from the saved order and assigns registers again. It then searches all 1,000 programs with a faster pair lookup. A replacement can now leave other temporary values unreachable as long as every target remains reachable. The next backward pass drops unused work.
+
+**Results from the full scan.** After the three shorter programs were included, the search tested 123,126 removals. It selected 965 rewrites and changed the intermediate values in 799 puzzles. Steps at the 48-register limit fell from 4,966 to 1,726. These rewrites saved no further instructions.
+
+### Can a different set of intermediate numbers save an instruction?
+
+The last cell now searches **all 1,000 puzzles**. It starts with the values each program computes and builds an index of exact arithmetic operations. Removing one temporary can break several calculations. The search works backward from a broken calculation to find a replacement, then checks which other values become reachable. It accepts equal-length changes so the next round can explore a different set of values.
+
+The C++ search removes unused calculations and moves each operation between its last input and first consumer. Python assigns physical registers, replays each candidate against the original targets, then checks the exported CSV. A candidate that fails to fit in 48 registers leaves the original program available.
+
+**Reading the results.** Only a drop in instruction count improves the Kaggle score. The final table reports that count separately from register use. The plots show how much the schedules changed. The search is heuristic and does not establish a lower bound.
+
+### Earlier experiments
+
+### Puzzle 0235 · 183 instructions in 39 registers
+
+[Open Frontier V63 by Ertuğrul Özer](https://www.kaggle.com/code/ozertuu/santa-2026-open-frontier-lb-124-431?scriptVersionId=383744940) includes a shorter program from [Roman M and team, One More Slot, One Less Move V7](https://www.kaggle.com/code/helloromiro/s26-one-more-slot-one-less-move-lb-124-434). Both notebooks use the Apache 2.0 license. The new arithmetic saves one instruction. We kept all 183 operations and changed their order to free nine registers at the busiest point.
+
+| Program for 0235 | Instructions | Peak registers | Steps at 48 | Register-steps |
+|---|---:|---:|---:|---:|
+| Register Rewrites V40 | 184 | 47 | 0 | 5,866 |
+| Open Frontier V63 | 183 | 48 | 4 | 6,153 |
+| Our reordered graph | **183** | **39** | **0** | **5,086** |
+
+The two arithmetic graphs share 158 results. Switching graphs removes 26 values and introduces 25. We then used simulated annealing offline to move a calculation together with any inputs or consumers that had to move with it. The 0235 cell rebuilds the winning order, reassigns each register at its last read and plots both traces. All 30 targets must be reached. Only instruction count contributes to the score.
+
+### Earlier improvements
+
+**Puzzle 0269 now takes 256 instructions.** [Roman M and team, 48 Slots, 256 Moves V6](https://www.kaggle.com/code/helloromiro/s26-one-more-slot-one-less-move-lb-124-434?scriptVersionId=383739904) published the shorter arithmetic graph under Apache 2.0. We recover the dependencies from their program and search for an order that uses fewer registers over time. All three schedules reach the same 32 targets.
+
+| Puzzle 0269 | Instructions | Peak registers | Steps at 48 | Register-steps |
+|---|---:|---:|---:|---:|
+| Open Frontier V61 | 257 | 48 | 2 | 8,939 |
+| Roman M V6 | 256 | 48 | 27 | 9,866 |
+| Our reordered graph | 256 | 48 | 23 | 8,834 |
+
+The shorter graph keeps 227 old results, drops 30 and introduces 29. That accounts for the one-step gain. Reordering saves 1,032 register-steps. It leaves the Kaggle score unchanged. The notebook includes both original programs and the permutation found offline so you can reproduce the comparison.
+
+**Previous gain on 0670.** [Open Frontier V61 by Ertuğrul Özer](https://www.kaggle.com/code/ozertuu/santa-2026-open-frontier-lb-124-431?scriptVersionId=383717419) computes the targets in 160 instructions. Our V36 took 161. This is the only length change between V36 and Open Frontier V61. The notebook includes the V61 row under Apache 2.0 and checks it against the puzzle before use.
+
+### Can we save another step on 0450?
+
+The 256-instruction candidate needs a 49th register at steps **109 and 122–126**. The window search checks whether changing the order can fix this. With the first 79 instructions fixed, **no ordering of steps 80–256 fits** for this particular set of operations. The exact search exhausted 17,613 failed states for that window. Other formulas or earlier changes remain open.
+
+The search tracks which operations are still pending. It can overwrite an input on its last read. If a ready instruction fits and leaves no more live values than before, we can safely run it first. Otherwise the search tries each feasible next instruction and remembers failed states. A budget stop is reported separately.
+
+| Puzzle 0450 | Instructions | Peak registers | Steps at 48 |
+|---|---:|---:|---:|
+| V35 | 257 | 48 | 24 |
+| Rebuild 7,688,542 when needed | 257 | 48 | 6 |
+| Drop the second calculation | 256 | 49 | Rejected |
+
+**Running the notebook.** Set `FOCUS` to `None` to run the earlier experiments on every puzzle. The last cell always scans the full portfolio. By default we optimize 0269, 0450 and 0670, apply the 0235 schedule, then replay every program in `submission.csv`. The 0450 section compares four schedules and an independent 381-step solution built from the starting numbers. Only instruction count affects the score.
+
+### Can two independent branches replace a longer chain?
+
+For each result, the tree search identifies instructions used only to make that result. A target or an operand needed elsewhere must stay. The search tries to build two numbers independently, then combine them with one exact operation. For instance, given 3, 5, 7 and 11, we can build 8 and 18 in parallel and multiply them to get 144. The notebook repacks registers and replays each feasible candidate. It tests up to 96 trees per puzzle.
+
+### Can a different intermediate value save a step?
+
+[Open Frontier V60 by Ertuğrul Özer](https://www.kaggle.com/code/ozertuu/santa-2026-open-frontier-lb-124-431?scriptVersionId=383606256) solves puzzle **0337 in 106 instructions**. V32 used 107. The input cell includes the 106-step program under Apache 2.0 and keeps any shorter version in the mounted input.
+
+The pair search looks for a new number that can replace a temporary value with a single consumer. For example, if the consumer must produce 35, we can try 5 × 7 or 40 − 5. The search works backwards from 35 and checks whether the required intermediate can be built from earlier values. It then discards unused instructions and assigns registers again.
+
+Each replacement must preserve all targets and fit in 48 registers. We compare instruction count first, then peak register use, time at capacity and total occupancy. Only instruction count affects the competition score. The last cell prints the SHA-256 hash of the verified CSV.
+
+### Can a different instruction order free a register?
+
+Before changing arithmetic, the notebook tries three scheduling strategies with five trials per puzzle and strategy. The first chart shows puzzle 0670 when the focused search is enabled. Call `show_pressure('scored_0450')` to inspect another puzzle.
+
+### Why combining the two portfolios works
+
+[Open Frontier V58 by Ertuğrul Özer](https://www.kaggle.com/code/ozertuu/santa-2026-open-frontier-lb-124-431?scriptVersionId=383566101) uses 124,444 instructions. [5 Puzzle Families Explained V2 by Kavinda Mihiran](https://www.kaggle.com/code/kavindamihiran/santa-2026-124-442-5-puzzle-families-explained?scriptVersionId=383591754) uses 124,442. Only seven puzzles differ in length. Keeping the shorter program on each of those seven saves six steps over the first portfolio and four over the second.
+
+| Puzzle | Open Frontier | Five Families | Selected |
+|---|---:|---:|---:|
+| 0248 | 160 | 161 | **160** |
+| 0324 | 157 | 156 | **156** |
+| 0413 | 139 | 142 | **139** |
+| 0452 | 191 | 190 | **190** |
+| 0592 | 183 | 182 | **182** |
+| 0677 | 213 | 211 | **211** |
+| 0796 | 205 | 204 | **204** |
+
+**What changed inside each program?** For each improved row, the input cell compares the actual numbers computed by the two programs. It removes starting values and targets, then divides the number of shared intermediate values by the number of distinct intermediate values in either program. Register numbering and instruction order do not affect this Jaccard similarity.
+
+**Reproduction.** Attach Santa 2026 and Open Frontier V58 or its successor. The input cell includes the five changed rows from both snapshots as compressed JSON, verifies them against the competition puzzles and reports any further gain against the mounted data separately. Both sources are published under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). [Upstream program credits](https://www.kaggle.com/datasets/ozertuu/santa-2026-sota-portfolio-programs). The optional [Inside the Elf’s Calculator](https://www.kaggle.com/code/evgendvorkin/santa-2026-inside-the-elf-s-calculator) input supplies alternate schedules.
+
+#### [code]
+"""Exact replay for the Elf Calculator VM."""
+import csv
+import json
+from pathlib import Path
+
+CSV_FIELDS = ["id", "program"]
+MAX_INSTRUCTIONS = 4096
+MAX_CELL_BYTES = 128 * 1024
+
+
+def read_puzzles(path):
+    with Path(path).open(encoding="utf-8-sig", newline="") as stream:
+        return {row["id"]: (json.loads(row["starting_values"]),
+                            json.loads(row["targets"]), int(row["value_limit"]),
+                            int(row["registers"]))
+                for row in csv.DictReader(stream)}
+
+
+def read_programs(path, expected_ids=None):
+    csv.field_size_limit(MAX_CELL_BYTES + 1)
+    with Path(path).open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.reader(stream)
+        if next(reader) != CSV_FIELDS:
+            raise ValueError(f"{path}: invalid submission columns")
+        result = {}
+        for key, cell in reader:
+            if key in result or len(cell.encode("utf-8")) > MAX_CELL_BYTES:
+                raise ValueError(f"{path}: duplicate ID or oversized program at {key}")
+            result[key] = json.loads(cell)
+    if expected_ids is not None and set(result) != set(expected_ids):
+        raise ValueError(f"{path}: submission and puzzle IDs differ")
+    return result
+
+
+def replay(puzzle, program, collect=False):
+    starts, targets, limit, registers = puzzle
+    if not isinstance(program, list) or len(program) > MAX_INSTRUCTIONS:
+        raise ValueError("invalid program size")
+    slots = starts[:] + [None] * (registers - len(starts))
+    missing = set(targets).difference(starts)
+    expressions = []
+    for instruction in program:
+        if not isinstance(instruction, list) or len(instruction) != 4:
+            raise ValueError("invalid instruction shape")
+        op, i, j, d = instruction
+        if any(type(k) is not int or not 0 <= k < registers for k in (i, j, d)):
+            raise ValueError("invalid register index")
+        a, b = slots[i], slots[j]
+        if a is None or b is None:
+            raise ValueError("undefined operand")
+        if op == "+":
+            value = a + b
+        elif op == "-":
+            value = a - b
+        elif op == "*":
+            value = a * b
+        elif op == "/" and a % b == 0:
+            value = a // b
+        else:
+            raise ValueError("illegal operation")
+        if not 1 <= value <= limit:
+            raise ValueError("value outside bounds")
+        slots[d] = value
+        missing.discard(value)
+        if collect:
+            expressions.append((value, op, a, b))
+    if missing:
+        raise ValueError(f"missing {len(missing)} targets")
+    return expressions if collect else len(program)
+
+
+def score(puzzles, programs):
+    if set(puzzles) != set(programs):
+        raise ValueError("portfolio and puzzle IDs differ")
+    return sum(replay(puzzles[key], programs[key]) for key in puzzles)
+
+
+def write_programs(path, programs):
+    path = Path(path)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    with tmp.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(CSV_FIELDS)
+        for key, program in sorted(programs.items()):
+            writer.writerow((key, json.dumps(program, separators=(",", ":"))))
+    tmp.replace(path)
+
+#### [code]
+fixture = ([7, 8], [1], 10, 48)
+assert replay(fixture, [["-", 1, 0, 0]]) == 1
+bad = [
+    [["+", 0, 1, 48]], [["+", 2, 0, 0]], [["/", 0, 1, 0]],
+    [["-", 0, 1, 0]], [["*", 0, 1, 0]], [["%", 0, 1, 0]], [],
+]
+for program in bad:
+    try:
+        replay(fixture, program)
+    except ValueError:
+        continue
+    raise AssertionError(f"Invalid program passed replay: {program}")
+print(f"Replay checks passed, including {len(bad)} negative tests")
+
+#### [markdown]
+## Replay the public portfolios
+
+#### [code]
+import os
+import hashlib
+from collections import Counter
+from itertools import chain
+root = Path(os.environ.get("ELF_INPUT_ROOT", "/kaggle/input"))
+work = Path("/kaggle/working") if Path("/kaggle/working").is_dir() else Path.cwd()
+
+def inputs_named(*names):
+    # Kaggle can expose a mounted input through a symbolic link.
+    seen, paths = set(), []
+    for parent, dirs, files in os.walk(root, followlinks=True):
+        real = os.path.realpath(parent)
+        if real in seen:
+            dirs.clear()
+            continue
+        seen.add(real)
+        paths.extend(Path(parent) / f for f in files if f in names)
+    return sorted(paths)
+
+puzzle_files = inputs_named("puzzles.csv")
+puzzle_file = next(p for p in puzzle_files if hashlib.sha256(p.read_bytes()).hexdigest()
+                   == "b0c70d849eca078a0e1cf9a4f7b47fd40b7435663f6f84de6725f84724500428")
+puzzles = read_puzzles(puzzle_file)
+assert set(puzzles) == {f"scored_{i:04d}" for i in range(1, 1001)}
+
+portfolios = []
+for path in inputs_named("submission.csv", "best_programs.csv"):
+    rows = read_programs(path, puzzles)
+    cost = score(puzzles, rows)
+    print(cost, path)
+    portfolios.append((cost, path, rows))
+reference_cost, reference_path, frontier = min(portfolios, key=lambda item: item[0])
+assert reference_cost <= 124444, 'Update Open Frontier to V58 or later'
+print('Starting portfolio', reference_cost, reference_path)
+
+# Five unmodified rows from Kavinda Mihiran, 5 Puzzle Families Explained, V2.
+# https://www.kaggle.com/code/kavindamihiran/santa-2026-124-442-5-puzzle-families-explained?scriptVersionId=383591754
+# Apache 2.0 | https://www.apache.org/licenses/LICENSE-2.0
+# The compressed JSON contains only the rows that improve Open Frontier V58.
+import base64, zlib
+packed = (
+    'eNp1Ws2OLqkNfZde9q1WAwYK8iqjqywmWUdKllHePdgGn8PMHakXXzVUAf49Pua/H//5/V///uc//p6k1I+//fbbx4+PJz3ytJ+P'
+    '/S5Pe7r+/vpYv8rz7v/Xpz9j/37XyNTf3x/PXG/ntF+o6+eT856W8zOeXPZTXz+fLPtJ7KmemevF9R/bw6e9qI99P66J6+V3r6G/'
+    '1/Sx18+vbmDGztZny9lOnuubT4n9iP6nnA2tN8uaLGfR9fMp9awp9neksl5bH4oNZfs7j2vR8ZSzv9KXGPgz/SkjhLi+MiGe8u5H'
+    'fa/queTsvUw7aT/HXNJ/5Jwk6bOUc8y8tiDnHLIGHjmSXb/Xl6TtqdL0M3QOWd95z5vd/sYRSLXHsz/R9Z+aQlyyzn1WWQrzhy8T'
+    'ZMc80a3tNb7sscHWmg2f9QcNDV2vhYB5X0uma6zm2MiyuXpkUYtp6py35qW6ejS+BnUvIamMRz9gp0H9/VQhOZZtO7poOUrWF0XH'
+    'pOCza0ehKzM5rFKTfTfeLWYEL4xA2ArfNXNP/jabWEcN6a3B9lRSZl1yP8Jcv82GwyrqkuJ+sKHz3trecG/Wj6TnmKvuZqiTuOe5'
+    'q6l7v3BauV244vHV9WJqMjc9M4ce5Fqk7DDxZdpVtz1OstRQM1ls0v+UMMKm/ynny1Lx6J64dAqvNYX3s4tyGVVNbv7QIalQPWhc'
+    'nrr8KJSkCp77SxYQVRNHoRoOn9huN6nksPfQkFv8E0Ft+RC+kc2jIqyq11JUk27xMkPv9UzeXpu2DEwtseSWdUecXdLUx7Y3UTWs'
+    'vGTwZY/9MKXdYx2BfgmjRwpZ39wT1fY1oUTUMns68i4UQMzz4gOqmjNS1HjOSJXztR8frnfsb5whd6Jr1fKQrFb8CUNsui4M0QwV'
+    'Kthn2h4NCWuIjCGNifH5oi/lBkkISbCrZ+OQy3RpVw3zllOlMKCl9xR+VAoU7z7WnhSbWskuQRg1RoraAHygYBOqtjdQQI2zawJL'
+    'Eew0hYXla7RokdHbI1DalRyw6bVjbExXST9/PoFJaiuGSb71OAnKVd+NZSTWr7qbWLKFFgqdpB/c8qWCqM+M+Qe3fCrQaVBofgTG'
+    'nBTCCDY/EeKSBTzGLAW+NGwQ4hzPiLXyRi+ugbyDnSf5iuBWzdBiV+pxpbBbRegwbZejIbWLuVOgx/e6A4AbOfxRM9qVe9QgxoXJ'
+    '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'
+)
+raw_rows = zlib.decompress(base64.b64decode(packed))
+assert hashlib.sha256(raw_rows).hexdigest() == '8eeba073b60051db538e13f7f2cf1d77f113a1e3261bd005d6baee977cee9b76'
+extra = json.loads(raw_rows)
+combined = frontier.copy()
+
+# Matching historical rows from Özer's V58. Keeping this snapshot makes the
+# comparison reproducible when Kaggle advances the attached notebook version.
+previous = json.loads(zlib.decompress(base64.b64decode(
+    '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'
+)))
+assert set(previous) == set(extra)
+
+def intermediate_values(puzzle, row):
+    values = {v for v, op, a, b in replay(puzzle, row, collect=True)}
+    return values.difference(puzzle[0], puzzle[1])
+
+print('Puzzle         V58    V2    Saved    Shared helpers    Jaccard')
+historical_gain = 0
+for key in sorted(extra):
+    puzzle = puzzles[key]
+    old, new = previous[key], extra[key]
+    left = intermediate_values(puzzle, old)
+    right = intermediate_values(puzzle, new)
+    overlap = len(left & right)
+    jac = overlap / max(1, len(left | right))
+    gain = len(old) - len(new)
+    historical_gain += gain
+    print(f'{key} {len(old):6} {len(new):5} {gain:8} {overlap:17} {jac:10.1%}')
+    combined[key] = min((combined[key], new, old), key=len)
+assert historical_gain == 6
+combined_cost = score(puzzles, combined)
+assert combined_cost <= 124438
+portfolios.insert(0, (combined_cost, 'Open Frontier + selected rows', combined))
+print('Saved against V58 on these five puzzles', historical_gain)
+print('Saved against the best mounted source', reference_cost - combined_cost)
+print('Verified portfolio', combined_cost)
+
+# One row from Open Frontier V60 by Ertuğrul Özer, Apache 2.0.
+# https://www.kaggle.com/code/ozertuu/santa-2026-open-frontier-lb-124-437?scriptVersionId=383606256
+# Preserve this snapshot if a fork has an older mounted input.
+row337 = [["+",0,0,3],["+",2,3,4],["-",3,2,5],["+",5,1,6],["*",0,6,7],["-",2,5,8],["+",2,8,9],["*",0,8,10],["-",10,4,11],["-",8,0,12],["+",4,4,13],["-",13,5,14],["+",14,7,15],["*",1,15,16],["-",16,11,17],["+",7,17,18],["*",12,15,19],["*",12,19,20],["+",20,14,21],["*",0,21,22],["-",22,9,22],["+",11,20,23],["+",0,23,0],["-",0,2,24],["*",9,24,25],["*",11,25,26],["+",0,25,0],["+",24,0,0],["-",20,8,0],["+",1,0,26],["+",1,26,27],["*",26,5,5],["*",21,5,28],["+",27,0,28],["+",5,28,29],["+",28,4,4],["+",4,27,29],["*",2,13,30],["+",27,30,31],["*",29,31,31],["*",14,30,31],["-",31,2,2],["-",27,8,8],["+",3,8,3],["-",23,3,31],["*",31,17,32],["*",20,32,20],["-",18,3,20],["*",31,24,24],["+",22,24,22],["-",2,31,2],["*",20,2,2],["*",20,4,22],["-",22,17,17],["+",20,7,17],["-",29,17,20],["+",1,20,22],["*",17,22,17],["-",17,28,17],["*",19,17,17],["*",11,17,17],["-",20,3,17],["+",5,17,22],["-",22,23,24],["+",24,26,24],["*",10,24,24],["*",12,22,24],["+",5,24,24],["-",22,19,19],["+",19,18,26],["-",19,3,3],["*",29,3,26],["-",32,3,3],["+",3,0,0],["-",3,25,0],["*",1,0,25],["-",25,9,25],["/",3,12,3],["-",3,31,12],["+",16,3,3],["-",0,3,3],["*",18,0,3],["*",1,12,1],["*",9,1,9],["+",9,26,9],["+",4,1,1],["-",24,19,1],["-",1,22,4],["+",1,13,1],["-",1,23,1],["*",15,1,4],["+",0,1,0],["+",1,8,0],["+",10,0,1],["*",20,1,1],["+",21,1,4],["-",1,2,1],["*",0,14,1],["-",1,27,2],["*",5,1,1],["*",15,1,1],["*",11,0,0],["*",6,0,0],["+",30,3,0],["*",7,17,1],["-",0,1,0]]
+assert replay(puzzles['scored_0337'], row337) == 106
+updated = combined.copy()
+updated['scored_0337'] = min((row337, updated['scored_0337']), key=len)
+updated_cost = score(puzzles, updated)
+assert updated_cost <= 124437
+portfolios.insert(0, (updated_cost, 'Open Frontier V60 row 0337 + previous portfolio', updated))
+print('With puzzle 0337 from V60', updated_cost)
+
+
+#### [markdown]
+## Reschedule within 48 registers
+
+Each write has a unique node. An edge records which earlier write supplies an operand. The V24 scheduler moves ready instructions forward when doing so releases registers. It also supplies an alternative execution order for testing joins.
+
+#### [code]
+"""Reorder an arithmetic program while preserving exact register dependencies."""
+from random import Random
+
+
+def trace_graph(puzzle, program):
+    starts, _, _, registers = puzzle
+    writer = list(range(len(starts))) + [-1] * (registers - len(starts))
+    edges = [None] * len(starts)
+    for op, a, b, destination in program:
+        edges.append((op, writer[a], writer[b]))
+        writer[destination] = len(edges) - 1
+    children = [[] for _ in edges]
+    for node in range(len(starts), len(edges)):
+        _, a, b = edges[node]
+        children[a].append(node)
+        if b != a:
+            children[b].append(node)
+    return edges, children
+
+
+def slots_for_order(start_count, registers, edges, children, order):
+    pending_reads = list(map(len, children))
+    slots = {node: node for node in range(start_count) if pending_reads[node]}
+    free = set(range(registers)).difference(slots.values())
+    width = len(slots)
+    output, pressure = [], []
+    for node in order:
+        op, a, b = edges[node]
+        ra, rb = slots[a], slots[b]
+        pending_reads[a] -= 1
+        if not pending_reads[a]:
+            free.add(slots.pop(a))
+        if b != a:
+            pending_reads[b] -= 1
+            if not pending_reads[b]:
+                free.add(slots.pop(b))
+        if not free:
+            return None
+        d = min(free)
+        output.append([op, ra, rb, d])
+        pressure.append(len(slots) + 1)
+        width = max(width, pressure[-1])
+        if pending_reads[node]:
+            slots[node] = d
+            free.remove(d)
+    return output, width, pressure
+
+
+def pressure_schedule(puzzle, program, seed, trials=12):
+    starts, _, _, registers = puzzle
+    start_count = len(starts)
+    edges, children = trace_graph(puzzle, program)
+    base_order = tuple(range(start_count, len(edges)))
+    _, old_peak, old_trace = slots_for_order(start_count, registers, edges, children, base_order)
+    best = (program, old_peak, old_trace)
+    best_order = base_order
+    rng = Random(seed)
+
+    for trial in range(trials):
+        reads = list(map(len, children))
+        unmet = [0] * len(edges)
+        ready = []
+        weights = [rng.randrange(24) for _ in edges]
+        release_weight = (5, 16, 35, 60)[trial % 4]
+        nominal_order = best_order if trial % 3 == 0 else base_order
+        rank = {node: pos for pos, node in enumerate(nominal_order)}
+
+        for node in base_order:
+            _, a, b = edges[node]
+            unmet[node] = int(a >= start_count) + int(b != a and b >= start_count)
+            if unmet[node] == 0:
+                ready.append(node)
+
+        order = []
+        live = sum(reads[i] > 0 for i in range(start_count))
+        while ready:
+            winner = None
+            winner_key = None
+            for index, node in enumerate(ready):
+                _, a, b = edges[node]
+                deaths = int(reads[a] == 1) + int(b != a and reads[b] == 1)
+                if live + 1 - deaths > best[1]:
+                    continue
+                growth = int(bool(reads[node])) - deaths
+                key = (release_weight * growth + rank[node] + weights[node], rank[node])
+                if winner_key is None or key < winner_key:
+                    winner, winner_key = index, key
+            if winner is None:
+                break
+            node = ready[winner]
+            ready[winner] = ready[-1]
+            ready.pop()
+            order.append(node)
+            _, a, b = edges[node]
+            live -= int(reads[a] == 1) + int(b != a and reads[b] == 1)
+            live += int(bool(reads[node]))
+            reads[a] -= 1
+            if a != b:
+                reads[b] -= 1
+            for child in children[node]:
+                unmet[child] -= 1
+                if unmet[child] == 0:
+                    ready.append(child)
+
+        if len(order) < len(base_order):
+            continue
+        candidate = slots_for_order(start_count, registers, edges, children, order)
+        if (candidate[1], sum(candidate[2])) < (best[1], sum(best[2])):
+            best, best_order = candidate, order
+
+    return best[0], old_peak, best[1], old_trace, best[2]
+
+#### [markdown]
+## Test cuts in both directions
+
+Keep the shortest verified row for each puzzle. At each pair of cuts, the prefix must have seen every target missing from the suffix. It must also supply every live input of the suffix. If a one-to-one register mapping exists, the suffix can run without extra move instructions. Test shorter joins, replay every accepted candidate, and keep the shortest witness found.
+
+#### [code]
+def snapshots(puzzle, program):
+    """Record register contents and the targets produced before each cut."""
+    starts, targets, _, capacity = puzzle
+    trace = replay(puzzle, program, collect=True)
+    slots = starts[:] + [None] * (capacity - len(starts))
+    target_bit = {v: 1 << n for n, v in enumerate(sorted(set(targets)))}
+    hit = sum(target_bit.get(v, 0) for v in set(starts))
+    prefix = [(tuple(slots), hit)]
+    for (_, _, _, dest), (value, *_) in zip(program, trace):
+        slots[dest] = value
+        hit |= target_bit.get(value, 0)
+        prefix.append((tuple(slots), hit))
+
+    # Keep only registers that the remaining code reads before overwriting.
+    live, covered = set(), 0
+    suffix = [None] * (len(program) + 1)
+    full = (1 << len(target_bit)) - 1
+    for cut in range(len(program), -1, -1):
+        values = prefix[cut][0]
+        suffix[cut] = (tuple((s, values[s]) for s in sorted(live)), full ^ covered)
+        if cut:
+            _, a, b, dest = program[cut - 1]
+            live.discard(dest)
+            live.update((a, b))
+            covered |= target_bit.get(trace[cut - 1][0], 0)
+    return prefix, suffix
+
+
+def splice(puzzle, prefix_program, suffix_program, prefixes, suffixes, best):
+    capacity = puzzle[3]
+    for i, (slots, seen) in enumerate(prefixes):
+        if i >= len(best):
+            break
+        by_value = {}
+        for s, value in enumerate(slots):
+            if value is not None:
+                by_value.setdefault(value, []).append(s)
+        first = max(0, len(suffix_program) + i - len(best) + 1)
+        for j in range(first, len(suffix_program) + 1):
+            needed, must_have_seen = suffixes[j]
+            if must_have_seen & ~seen or any(v not in by_value for _, v in needed):
+                continue
+            mapping, counts = {}, Counter()
+            for old, value in needed:
+                k = counts[value]
+                if k == len(by_value[value]):
+                    break
+                mapping[old] = by_value[value][k]
+                counts[value] += 1
+            else:
+                spare = iter(sorted(set(range(capacity)) - set(mapping.values())))
+                for s in range(capacity):
+                    if s not in mapping:
+                        mapping[s] = next(spare)
+                candidate = prefix_program[:i] + [
+                    [op, mapping[a], mapping[b], mapping[d]]
+                    for op, a, b, d in suffix_program[j:]
+                ]
+                if len(candidate) < len(best):
+                    replay(puzzle, candidate)
+                    best = candidate
+                break
+    return best
+
+#### [code]
+from math import isqrt
+
+def last_step(goal, registers):
+    """Find an exact one-instruction expression for goal from live values."""
+    for a, i in registers.items():
+        for op, b in (("+", goal-a), ("-", a-goal), ("/", a//goal if a%goal==0 else 0)):
+            if b in registers:
+                return op, i, registers[b]
+        if goal % a == 0 and goal//a in registers:
+            return "*", i, registers[goal//a]
+    return None
+
+def finish_one(puzzle, row):
+    starts, targets, cap, width = puzzle
+    prefixes, _ = snapshots(puzzle, row)
+    goals = sorted(set(targets))
+    full = (1 << len(goals)) - 1
+    best = row
+    for cut in range(max(0, len(row)-14), len(row)-1):
+        slots, hit = prefixes[cut]
+        missing = full ^ hit
+        if missing.bit_count() != 1 or cut + 1 >= len(best):
+            continue
+        goal = goals[missing.bit_length()-1]
+        regs = {v: i for i, v in enumerate(slots) if v is not None}
+        expr = last_step(goal, regs)
+        if expr:
+            best = row[:cut] + [[*expr, 0]]
+        elif cut + 2 < len(best):
+            # Invert the final operation. A helper can also be both operands.
+            helpers = {goal//2} if goal % 2 == 0 else set()
+            root_value = isqrt(goal)
+            if root_value**2 == goal:
+                helpers.add(root_value)
+            for value in regs:
+                helpers.update((goal-value, goal+value, value-goal, goal*value))
+                if goal % value == 0:
+                    helpers.add(goal//value)
+                if value % goal == 0:
+                    helpers.add(value//goal)
+            for helper in sorted(helpers):
+                if not 0 < helper <= cap or helper in regs:
+                    continue
+                build = last_step(helper, regs)
+                if build is None:
+                    continue
+                # Choose a destination after choosing the final operands.
+                final = last_step(goal, {**regs, helper: width})
+                if final is None:
+                    continue
+                op, a, b = final
+                dest = next(i for i in range(width) if i not in (a, b))
+                finish = [op, dest if a == width else a, dest if b == width else b, dest]
+                best = row[:cut] + [[*build, dest], finish]
+                break
+    if len(best) < len(row):
+        replay(puzzle, best)
+    return best
+
+
+#### [code]
+# Set FOCUS to None to repeat the full historical search.
+FOCUS = {'scored_0269','scored_0450','scored_0670'}
+
+# Open Frontier V61 by Ertuğrul Özer, Apache 2.0. Only puzzle 0670 changed length.
+# https://www.kaggle.com/code/ozertuu/santa-2026-open-frontier-lb-124-435?scriptVersionId=383717419
+row670 = [["-",1,0,5],["+",5,1,6],["+",6,4,7],["+",0,4,8],["*",5,8,9],["+",4,9,10],["-",10,3,11],["+",10,11,12],["-",11,5,13],["-",13,5,14],["+",6,6,15],["+",1,8,16],["*",4,11,17],["-",17,1,18],["*",6,18,19],["-",19,12,20],["*",7,12,21],["*",3,20,22],["*",20,20,23],["-",23,5,23],["*",22,21,24],["*",7,16,25],["*",7,25,26],["*",26,26,27],["*",0,26,28],["*",20,28,29],["*",9,10,10],["-",27,0,30],["*",3,30,31],["-",18,25,31],["+",29,11,11],["-",11,9,9],["-",18,16,11],["*",2,9,29],["*",4,31,4],["*",8,31,32],["+",32,22,33],["*",32,28,32],["*",20,4,34],["-",34,13,35],["*",6,25,35],["*",33,23,33],["+",31,21,21],["*",21,4,4],["*",21,20,20],["*",21,21,36],["+",22,34,22],["+",13,31,31],["+",28,35,37],["*",25,37,38],["+",2,4,39],["+",38,20,38],["*",37,22,22],["+",3,31,37],["+",37,39,39],["*",6,39,39],["+",13,39,13],["*",6,13,39],["+",17,11,40],["-",40,2,2],["+",5,2,41],["-",41,14,42],["*",2,41,43],["+",41,28,28],["*",14,42,44],["-",44,26,45],["+",0,45,0],["+",4,23,4],["/",0,14,14],["+",14,2,45],["*",25,45,46],["*",26,46,46],["+",12,46,47],["*",1,47,1],["-",10,25,25],["*",41,34,34],["+",18,0,41],["-",32,15,32],["-",23,44,23],["-",29,23,23],["-",0,3,3],["*",41,41,47],["+",27,3,27],["*",12,27,12],["*",0,4,12],["+",14,34,14],["*",0,38,14],["-",18,37,27],["-",33,14,33],["*",42,23,23],["+",44,31,31],["+",31,31,31],["+",14,10,10],["*",26,31,26],["+",18,26,18],["*",35,31,18],["-",40,6,26],["+",37,33,31],["*",27,41,34],["+",34,31,31],["-",23,10,10],["+",42,12,12],["+",47,12,12],["*",28,0,12],["+",18,40,18],["*",16,11,11],["*",43,20,23],["+",19,11,11],["+",15,23,15],["+",3,4,3],["*",7,15,4],["-",4,26,4],["+",18,16,4],["+",4,12,15],["*",2,15,15],["+",32,15,15],["-",15,5,5],["*",45,4,4],["*",13,26,13],["*",25,11,15],["+",17,30,16],["-",43,2,2],["/",2,8,2],["+",27,2,8],["*",6,8,17],["*",45,17,17],["*",2,9,9],["+",0,15,0],["*",7,8,9],["+",21,9,9],["+",2,31,2],["+",17,12,12],["*",42,12,12],["+",9,12,12],["*",44,9,9],["+",8,36,8],["-",9,8,12],["-",14,0,14],["+",22,14,15],["+",0,3,0],["*",28,0,3],["-",3,16,3],["+",24,3,3],["-",3,8,3],["-",2,13,2],["+",46,3,3],["-",0,7,0],["-",0,11,0],["+",0,12,0],["*",7,0,0],["+",4,14,0],["-",0,39,0],["+",20,9,0],["+",5,0,0],["-",2,29,0],["-",0,8,0],["-",3,10,0],["+",6,0,0],["-",0,1,0],["-",0,33,0]]
+assert replay(puzzles['scored_0670'],row670) == 160
+v61 = updated.copy()
+v61['scored_0670'] = min([row670,v61['scored_0670']],key=len)
+portfolios.insert(0,(score(puzzles,v61),'V61 row 0670 + V60 portfolio',v61))
+print('Row 0670 after replay',len(v61['scored_0670']),'instructions')
+print('Active search',sorted(FOCUS) if FOCUS else 'all puzzles')
+
+
+# Puzzle 0269, Roman M (helloromiro), 48 Slots, 256 Moves, V6, Apache 2.0.
+# https://www.kaggle.com/code/helloromiro/s26-48-slots-256-moves-lb-124-435?scriptVersionId=383739904
+# Extract dependency indices from both source programs. Reassign the physical slots.
+source269 = [["/",0,0,3],["+",3,3,4],["+",4,4,5],["*",5,5,6],["*",6,6,7],["+",1,4,8],["-",1,3,3],["-",3,5,9],["*",7,7,10],["+",10,9,11],["*",6,11,12],["*",3,8,13],["-",1,6,14],["+",4,12,15],["+",7,11,16],["-",11,0,17],["*",10,15,18],["+",0,1,19],["*",7,9,20],["+",14,17,21],["+",21,16,22],["*",9,22,23],["*",3,18,24],["-",2,19,25],["+",7,23,26],["-",13,2,27],["+",24,26,26],["-",27,0,28],["+",1,11,1],["*",1,26,26],["+",14,26,29],["*",20,13,29],["*",12,28,30],["+",25,30,31],["-",3,0,32],["-",17,32,33],["+",27,18,18],["+",12,33,12],["-",18,30,34],["-",12,11,35],["+",32,29,36],["*",17,36,36],["*",3,12,37],["*",11,8,38],["*",18,38,39],["+",26,39,26],["*",9,17,9],["-",9,22,40],["*",23,30,30],["/",33,4,33],["+",7,12,41],["-",26,41,26],["/",41,14,42],["*",18,40,18],["*",40,42,43],["+",23,43,43],["+",8,42,44],["-",37,14,45],["+",31,18,31],["-",36,0,36],["-",38,27,46],["*",34,46,34],["+",30,31,30],["-",20,14,14],["-",39,14,31],["+",25,20,25],["*",25,24,24],["-",36,45,31],["+",30,31,30],["-",42,28,30],["*",16,36,31],["-",31,17,17],["+",33,46,31],["+",41,43,33],["*",15,30,36],["+",33,36,33],["+",24,33,24],["+",24,45,24],["+",15,45,24],["-",33,2,39],["*",31,39,45],["*",15,39,15],["*",10,44,39],["-",45,39,39],["+",15,45,15],["-",39,2,39],["-",27,2,2],["*",35,2,45],["*",3,11,47],["-",45,47,45],["+",31,45,45],["*",37,45,37],["+",18,37,18],["*",10,45,37],["+",10,38,10],["-",39,37,37],["*",43,10,10],["+",6,3,37],["-",10,37,10],["-",33,37,10],["*",7,10,37],["+",45,10,10],["*",7,3,45],["+",11,45,11],["*",25,11,11],["-",37,11,11],["*",13,11,13],["+",17,13,13],["-",13,39,13],["+",27,47,17],["+",31,17,31],["+",20,45,20],["+",32,17,17],["+",19,17,37],["-",29,37,39],["*",45,39,39],["+",15,39,15],["+",8,40,15],["-",17,15,17],["+",32,17,39],["*",27,39,27],["-",17,42,17],["+",16,17,39],["-",36,39,36],["*",16,41,16],["-",16,36,36],["*",28,36,36],["+",13,36,13],["*",16,44,13],["*",7,29,16],["+",46,16,36],["*",23,36,23],["+",8,23,8],["+",19,42,23],["-",43,35,36],["-",35,22,35],["+",19,36,36],["*",35,36,36],["+",5,21,42],["*",7,42,7],["*",35,42,35],["+",34,35,34],["+",34,30,34],["+",34,36,34],["*",3,17,36],["-",36,38,36],["*",5,36,36],["+",46,36,42],["*",41,42,41],["+",34,41,34],["-",32,5,34],["*",1,34,34],["-",34,21,41],["*",30,41,42],["+",18,42,18],["*",7,42,7],["-",26,7,18],["-",46,41,26],["-",20,4,20],["*",17,20,41],["-",8,41,8],["-",46,22,41],["+",33,36,33],["+",43,10,42],["*",5,6,5],["+",9,36,36],["+",6,22,22],["-",11,22,11],["-",12,22,22],["*",5,22,22],["-",45,30,43],["-",22,26,26],["*",26,43,26],["-",26,4,4],["*",3,29,26],["+",14,26,43],["+",43,37,37],["+",35,15,35],["*",19,37,19],["/",29,6,29],["-",18,19,18],["*",27,36,18],["-",38,21,19],["+",21,29,21],["-",21,3,3],["*",39,21,21],["+",23,21,21],["*",38,14,36],["*",6,5,37],["-",44,37,39],["+",47,34,43],["-",39,2,2],["*",16,5,5],["+",5,42,5],["-",20,23,23],["*",47,36,42],["+",38,14,14],["+",37,43,37],["*",24,37,24],["+",40,24,24],["*",36,43,36],["*",47,39,37],["*",0,24,0],["*",32,16,24],["-",3,14,38],["+",15,38,15],["*",30,19,19],["+",28,34,30],["*",27,30,27],["*",10,30,30],["-",1,2,34],["-",37,28,28],["*",6,15,6],["+",40,39,15],["+",25,39,25],["+",9,34,9],["+",45,9,37],["-",30,34,30],["*",4,2,2],["-",5,29,4],["*",22,14,14],["+",16,38,16],["*",10,37,10],["+",20,19,19],["*",31,28,20],["*",33,25,22],["+",12,9,9],["*",9,26,9],["-",24,16,12],["+",32,19,16],["*",17,41,17],["*",3,15,3],["-",9,22,9],["+",11,28,11],["*",23,11,11],["*",31,16,15],["+",0,15,0],["-",18,5,0],["+",9,42,0],["-",13,4,4],["*",41,35,5],["-",0,17,9],["+",12,36,9],["+",11,5,5],["+",5,4,4],["+",30,0,0],["+",3,38,3],["-",0,22,0],["-",20,3,3],["+",8,2,2],["-",0,27,0],["-",10,6,2],["-",7,21,2],["+",0,1,0],["+",23,15,1],["-",0,14,0]]
+before269 = [["+",0,1,3],["-",2,3,4],["/",0,0,5],["+",5,5,6],["+",6,6,7],["*",7,7,8],["*",8,8,9],["*",9,9,10],["-",1,8,11],["-",1,5,5],["-",5,7,12],["+",12,10,13],["*",8,13,14],["-",5,0,15],["-",13,0,16],["*",9,12,17],["+",4,17,18],["+",11,16,19],["+",9,13,20],["+",20,19,21],["*",12,21,22],["+",13,1,23],["+",1,6,1],["*",5,1,24],["-",24,2,25],["-",25,0,26],["*",14,26,27],["+",6,14,28],["*",10,28,29],["*",5,29,30],["-",14,5,14],["*",18,30,31],["+",9,22,32],["+",25,29,29],["+",30,32,32],["*",23,32,32],["+",11,32,32],["+",4,27,4],["+",14,13,32],["*",22,27,30],["*",12,16,12],["-",12,21,33],["*",33,29,34],["+",4,34,4],["+",30,4,4],["*",24,17,30],["+",15,30,35],["*",16,35,35],["-",35,0,35],["*",5,32,36],["-",36,11,37],["-",4,37,4],["+",35,4,4],["*",20,35,35],["-",35,16,35],["-",16,15,16],["/",16,6,16],["-",29,27,4],["-",27,0,27],["*",1,13,38],["*",38,29,29],["-",17,11,39],["-",29,39,29],["-",38,25,29],["+",16,29,16],["*",29,4,4],["-",25,2,40],["*",40,14,41],["-",14,21,14],["*",5,13,42],["-",41,42,41],["+",16,41,41],["*",41,36,36],["+",34,36,36],["+",7,19,34],["*",14,34,14],["+",9,32,43],["/",43,11,44],["-",44,26,45],["+",45,4,4],["+",14,4,4],["*",44,33,4],["+",22,4,4],["*",43,20,14],["+",43,4,43],["*",28,45,46],["+",46,43,43],["-",14,46,46],["+",43,31,31],["+",31,37,31],["+",28,37,37],["-",43,2,31],["*",28,31,28],["*",16,31,31],["+",31,28,28],["+",1,44,14],["*",10,14,47],["-",31,47,47],["-",47,2,2],["*",10,41,47],["-",2,47,47],["+",10,38,10],["*",4,10,10],["+",5,8,47],["-",10,47,10],["-",43,47,47],["+",47,41,41],["*",9,47,47],["*",5,9,10],["+",13,10,13],["*",18,13,13],["-",47,13,13],["*",24,13,24],["+",35,24,24],["+",25,42,35],["+",16,35,16],["+",15,35,35],["+",3,35,47],["-",30,47,47],["*",10,47,31],["+",31,28,28],["+",3,44,3],["+",1,33,28],["-",35,28,35],["-",35,44,44],["+",20,44,20],["+",46,20,46],["*",26,46,46],["+",24,46,46],["-",46,2,2],["*",15,20,2],["+",21,2,2],["+",47,2,2],["*",27,2,2],["+",21,14,27],["+",17,27,27],["+",27,2,2],["*",16,27,27],["+",15,35,35],["+",34,35,2],["+",27,2,27],["-",2,11,11],["+",47,27,27],["*",25,35,35],["*",25,11,11],["*",9,34,34],["*",9,30,9],["*",5,44,25],["-",25,38,25],["-",4,25,47],["*",12,47,47],["+",27,47,47],["*",7,25,47],["+",43,47,43],["+",12,47,47],["*",7,8,7],["*",9,7,27],["+",41,27,27],["+",4,27,27],["*",35,47,47],["-",47,27,27],["+",17,10,17],["+",29,9,27],["*",22,27,27],["-",17,6,17],["*",17,44,22],["-",22,1,22],["-",27,22,22],["-",1,7,1],["-",25,44,25],["-",29,21,27],["*",27,44,44],["+",8,21,21],["-",13,21,13],["-",32,21,21],["*",7,21,21],["*",7,8,7],["-",14,7,14],["+",18,14,18],["*",18,43,43],["-",21,29,29],["*",23,1,1],["-",1,19,18],["+",18,29,29],["*",45,18,18],["+",18,36,36],["*",34,18,18],["-",10,45,34],["*",34,29,29],["-",29,6,6],["-",14,40,40],["*",40,6,6],["+",6,22,22],["*",34,25,25],["*",34,25,25],["-",23,40,40],["+",12,40,12],["+",10,12,10],["*",41,10,10],["-",10,25,25],["+",25,11,11],["+",26,1,11],["*",41,11,41],["+",32,12,12],["*",11,35,35],["-",35,23,23],["*",5,30,35],["*",12,35,35],["*",39,38,12],["-",41,40,40],["+",38,39,39],["*",39,21,21],["*",42,12,41],["-",41,43,41],["+",35,41,41],["+",40,41,40],["-",40,43,43],["-",43,23,23],["-",23,21,21],["+",42,1,1],["+",1,7,7],["*",37,7,7],["+",33,7,7],["*",0,7,7],["/",30,8,30],["+",19,30,30],["*",30,20,20],["-",38,19,19],["*",42,14,42],["+",3,20,20],["-",30,5,5],["+",33,14,14],["-",18,20,20],["*",5,14,14],["-",17,3,3],["*",1,12,12],["*",15,9,1],["-",5,39,39],["+",9,39,9],["+",39,28,28],["*",8,28,28],["+",39,14,14],["-",12,9,9],["+",1,9,9],["-",10,28,28],["-",42,26,26],["*",16,26,42],["-",42,14,14],["*",45,19,19],["+",15,19,19],["+",26,13,13],["+",17,19,19],["*",16,19,19],["+",7,19,7],["+",3,19,19],["-",41,44,44],["*",3,13,13]]
+def compile269(row):
+    puzzle = puzzles['scored_0269']
+    first = len(puzzle[0])
+    edges, children = trace_graph(puzzle,row)
+    program,peak,pressure = slots_for_order(first,puzzle[3],edges,children,range(first,len(edges)))
+    numbers = {v for v,*_ in replay(puzzle,program,True)}
+    return program, numbers, (len(program),peak,pressure.count(48),sum(pressure))
+
+old269, nums_old, stats_old = compile269(before269)
+new269, nums_new, stats_new = compile269(source269)
+print('Puzzle 0269           Steps    Peak    Full steps    Register-steps')
+for name,stats in [('Open Frontier V61',stats_old),('Roman M V6',stats_new)]:
+    print(f'{name:<20} {stats[0]:6} {stats[1]:7} {stats[2]:13} {stats[3]:17,}')
+print('Unique results shared',len(nums_old & nums_new))
+print('Only in old program',len(nums_old-nums_new),'| Only in new program',len(nums_new-nums_old))
+assert (len(old269),len(new269)) == (257,256)
+
+# Offline search moved operations together with required predecessors or
+# successors. Rebuild the best ordering here and verify the assigned slots.
+order269 = (3,9,4,8,14,5,10,6,7,21,11,37,12,18,34,43,44,62,17,73,74,15,22,38,49,23,24,27,31,20,13,16,19,25,29,32,33,52,40,28,39,26,68,69,30,35,36,50,56,61,51,65,45,60,70,71,41,46,47,48,66,67,53,54,55,57,58,76,72,77,78,79,80,81,63,64,75,82,84,83,87,59,85,86,88,89,42,90,91,92,93,94,95,96,98,97,99,100,101,102,104,103,105,106,107,108,109,110,111,112,113,115,116,117,118,119,120,121,122,123,124,127,125,126,128,129,130,132,133,134,135,138,137,139,140,141,143,142,144,145,146,147,148,149,150,151,152,166,165,168,131,184,167,195,196,240,182,222,242,186,177,188,187,136,178,179,181,153,154,155,156,157,158,189,255,159,183,160,164,169,170,185,209,171,172,174,173,175,176,114,161,226,191,197,162,163,192,194,221,252,233,217,228,180,243,204,214,236,237,246,247,232,238,257,227,210,193,200,201,202,205,239,216,199,190,198,203,223,234,207,249,251,206,224,231,245,208,215,213,218,219,225,254,229,230,235,241,244,212,220,248,211,250,253,256,258)
+graph269, readers269 = trace_graph(puzzles['scored_0269'],source269)
+m269 = len(puzzles['scored_0269'][0])
+assert sorted(order269) == list(range(m269,len(graph269)))
+scheduled269, _, _ = slots_for_order(m269,48,graph269,readers269,order269)
+scheduled269, nums_scheduled, stats_scheduled = compile269(scheduled269)
+assert nums_scheduled == nums_new and stats_scheduled < stats_new
+print('Rescheduled 0269 | steps, peak, full steps, occupancy',stats_scheduled)
+
+with269 = v61.copy()
+with269['scored_0269'] = min([scheduled269,with269['scored_0269']],key=len)
+portfolios.insert(0,(score(puzzles,with269),'Roman M V6 row 0269 + previous portfolio',with269))
+
+def coalesce(puzzle, program):
+    # Keep the first producer of each integer, then rebuild use lists.
+    starts, targets, limit, cap = puzzle
+    index = {v:i for i,v in enumerate(starts)}
+    edges = [None]*len(starts)
+    repeated = []
+    for value, op, x, y in replay(puzzle, program, collect=True):
+        if value in index:
+            repeated.append(value)
+            continue
+        index[value] = len(edges)
+        edges.append((op,index[x],index[y]))
+    if not repeated:
+        return program
+    children = [[] for _ in edges]
+    n = len(starts)
+    order = list(range(n,len(edges)))
+    for v in order:
+        for parent in set(edges[v][1:]):
+            children[parent].append(v)
+    def evaluate(seq):
+        return slots_for_order(n, len(edges), edges, children, seq)
+    trial, peak, widths = evaluate(order)
+    print('Repeated values', repeated, 'peak after merging', peak, 'over-capacity steps', sum(w>cap for w in widths))
+    # Move one instruction up to its last dependency or down to its first use.
+    for sweep in range(5):
+        if peak <= cap:
+            replay(puzzle,trial)
+            return trial
+        positions = {v:i for i,v in enumerate(order)}
+        loss = sum(max(0,w-cap) for w in widths)
+        chosen = None
+        for i,v in enumerate(order):
+            low = 1+max(positions.get(j,-1) for j in edges[v][1:])
+            high = min((positions[j] for j in children[v]), default=len(order))-1
+            for j in (low,high):
+                if j==i: continue
+                candidate = order.copy()
+                candidate.insert(j,candidate.pop(i))
+                proposal, p, trace = evaluate(candidate)
+                cost = sum(max(0,w-cap) for w in trace)
+                if cost < loss:
+                    loss = cost
+                    chosen = candidate, proposal, p, trace
+        if chosen is None: break
+        order, trial, peak, widths = chosen
+        print('Sweep', sweep+1, 'peak', peak, 'excess register-steps', loss)
+    if peak <= cap:
+        replay(puzzle,trial)
+        return trial
+    print('Keeping the legal schedule with recomputation.')
+    return program
+
+result = {}
+merged_cost = 0
+join_cost = 0
+for key, puzzle in sorted(puzzles.items()):
+    options = [table[key] for _, _, table in portfolios]
+    raw = min(options, key=len)
+    merged_cost += len(raw)
+    if FOCUS and key not in FOCUS:
+        result[key] = raw
+        join_cost += len(raw)
+        continue
+    best = coalesce(puzzle, raw)
+    pre, post = snapshots(puzzle, raw)
+    best = splice(puzzle, raw, raw, pre, post, best)
+    ordered = pressure_schedule(puzzle, raw, seed=int(key[-4:]), trials=4)[0]
+    for alternative in chain((ordered,), options):
+        if alternative == raw:
+            continue
+        other_pre, other_post = snapshots(puzzle, alternative)
+        best = splice(puzzle, raw, alternative, pre, other_post, best)
+        best = splice(puzzle, alternative, raw, other_pre, post, best)
+    if len(best) < len(raw):
+        print(key, "saved by coalescing or a join", len(raw)-len(best))
+    result[key] = finish_one(puzzle, best)
+    if len(result[key]) < len(best):
+        print(key, "saved by a shorter ending", len(best)-len(result[key]))
+    join_cost += len(best)
+
+output = work / "submission.csv"
+write_programs(output, result)
+final_score = score(puzzles, read_programs(output, puzzles))
+assert final_score <= merged_cost <= reference_cost
+print(f"Row-wise minimum {merged_cost:,}; saved by coalescing and joins {merged_cost-join_cost:,}; saved by endings {join_cost-final_score:,}")
+print(f"Verified {len(result):,} programs, {final_score:,} instructions")
+print("SHA-256", hashlib.sha256(output.read_bytes()).hexdigest())
+
+#### [code]
+# Three independent schedule searches. Each alternative must pass a full replay.
+# Reuse a result across multiple consumers only if all reads still see the right integer.
+from statistics import mean
+
+def live_metrics(puzzle, program):
+    edges, children = trace_graph(puzzle, program)
+    start = len(puzzle[0])
+    packed, peak, trace = slots_for_order(start, puzzle[3], edges, children, range(start, len(edges)))
+    return (len(program), peak, trace.count(puzzle[3]), sum(trace))
+
+def search_batch(seed, trials, schedule):
+    chosen = {}
+    for key, row in sorted(result.items()):
+        if FOCUS and key not in FOCUS:
+            chosen[key] = row
+            continue
+        puzzle = puzzles[key]
+        alternate, peak, new_peak, old_trace, new_trace = pressure_schedule(
+            puzzle, row, seed=seed+int(key[-4:]), trials=trials)
+        if alternate == row:
+            chosen[key] = row
+            continue
+        # Try to close the last target from a different set of live operands.
+        candidate = finish_one(puzzle, alternate)
+        if len(candidate) == len(row) and peak == puzzle[3]:
+            pre, post = snapshots(puzzle, row)
+            ap, az = snapshots(puzzle, alternate)
+            candidate = splice(puzzle, row, alternate, pre, az, candidate)
+            candidate = splice(puzzle, alternate, row, ap, post, candidate)
+        def objective(x):
+            length, peak, full, area = live_metrics(puzzle, x)
+            if schedule == 'occupancy':
+                return length, area, peak, full
+            if schedule == 'capacity':
+                return length, full, peak, area
+            return length, peak, full, area
+        chosen[key] = min((row, candidate), key=objective)
+    return chosen
+
+def audit_batch(label, table):
+    steps = score(puzzles, table)
+    stats = [live_metrics(puzzles[k], row) for k, row in table.items()]
+    changed = sum(row != result[k] for k, row in table.items())
+    print(f'{label:<15} {steps:8,d} {changed:9} {mean(m[1] for m in stats):10.2f} '
+          f'{sum(m[2] for m in stats):12,d} {sum(m[3] for m in stats):15,d}')
+    return stats
+
+print('Method             Steps   Changed  Mean peak   Full steps  Register-steps')
+baseline_stats = audit_batch('Source', result)
+runs = {}
+for method, seed in [('peak', 78187), ('capacity', 192817), ('occupancy', 301027)]:
+    runs[method] = search_batch(seed, 5, method)
+    audit_batch(method, runs[method])
+champion = {k: min([row]+[run[k] for run in runs.values()], key=lambda x:live_metrics(puzzles[k],x))
+            for k,row in result.items()}
+chosen_stats = audit_batch('Best by puzzle', champion)
+
+# Inspect the puzzle with the largest decrease in time at full capacity.
+import matplotlib.pyplot as plt
+import numpy as np
+
+def show_pressure(key):
+    fig, ax = plt.subplots(figsize=(11, 3.7), dpi=120)
+    for caption, row, color in [('Before',result[key],'#9c4869'),('After',champion[key],'#076860')]:
+        p = puzzles[key]
+        first = len(p[0])
+        edges, children = trace_graph(p, row)
+        _, peak, ys = slots_for_order(first,p[3],edges,children,range(first,len(edges)))
+        xs = np.arange(1,len(ys)+1)
+        ax.plot(xs, ys, color=color, lw=1.6, label=f'{caption}   {ys.count(p[3])} steps at capacity')
+        ax.scatter(xs[np.asarray(ys)==p[3]], [p[3]]*ys.count(p[3]), s=12, color=color)
+    ax.axhline(48, ls='--', lw=0.9, color='#64748b', zorder=0)
+    ax.set(xlim=(1,max(len(result[key]),len(champion[key]))),ylim=(0,52),
+           xlabel='Instruction number',ylabel='Registers required',yticks=[0,12,24,36,48])
+    ax.set_title(f'Puzzle {key[-4:]}   |   When do all 48 registers fill up?',loc='left',pad=14,fontweight='bold')
+    ax.spines[['top','right','left']].set_visible(False)
+    ax.grid(axis='y',color='#e1e7ed',lw=.65)
+    ax.legend(loc='lower center',ncol=2,frameon=False)
+    fig.tight_layout()
+    plt.show()
+    plt.close(fig)
+
+keys = list(result)
+example = max(range(len(keys)),key=lambda i:baseline_stats[i][2]-chosen_stats[i][2])
+show_pressure('scored_0670' if FOCUS else keys[example])
+
+
+#### [code]
+# Search over arithmetic identities. The same destination can receive a different
+# intermediate integer as long as the only consumer recovers its exact old result.
+from collections import defaultdict
+
+def expressions(x, y, limit):
+    if x + y <= limit:
+        yield x+y, '+'
+    if x > y:
+        yield x-y, '-'
+    if x*y <= limit:
+        yield x*y, '*'
+    if x % y == 0:
+        yield x//y, '/'
+
+def invert(goal, operand, limit):
+    # Each tuple gives the missing value, operator and operand order.
+    if goal > operand:
+        yield goal-operand, '+', False
+    if goal+operand <= limit:
+        yield goal+operand, '-', False
+    if operand > goal:
+        yield operand-goal, '-', True
+    if goal % operand == 0:
+        yield goal//operand, '*', False
+    if goal*operand <= limit:
+        yield goal*operand, '/', False
+    if operand % goal == 0:
+        yield operand//goal, '/', True
+
+def prune_and_pack(puzzle, values, edges):
+    starts, targets, _, capacity = puzzle
+    keep = set()
+    needed = set(targets).difference(starts)
+    for i, value in enumerate(values):
+        if value in needed:
+            keep.add(i)
+            needed.remove(value)
+    first = len(starts)
+    users = [[] for _ in values]
+    for i in range(len(values)-1, first-1, -1):
+        if i in keep:
+            for parent in set(edges[i][1:]):
+                keep.add(parent)
+                users[parent].append(i)
+    return slots_for_order(first, capacity, edges, users, sorted(i for i in keep if i >= first))
+
+def rewrite_pair(puzzle, row):
+    starts, targets, limit, capacity = puzzle
+    edges, users = trace_graph(puzzle, row)
+    values = starts + [v for v, *_ in replay(puzzle, row, True)]
+    if len(set(values)) != len(values):
+        return row, 0
+    best, selected = live_metrics(puzzle, row), row
+    first = len(starts)
+    pivots = [i for i in range(first,len(values)) if len(users[i]) == 1 and values[i] not in targets]
+    if not pivots:
+        return row, 0
+    # Index pairs incrementally so both producers always precede the new helper.
+    prior = {}
+    original = set(values)
+    seen, tested = 0, 0
+    for i in pivots:
+        while seen < i:
+            for j in range(seen+1):
+                x, y = (seen,j) if values[seen]>=values[j] else (j,seen)
+                for h, op in expressions(values[x], values[y], limit):
+                    if h not in original:
+                        prior[h] = op,x,y
+            seen += 1
+        child = users[i][0]
+        goal = values[child]
+        for j in range(child):
+            if j == i:
+                continue
+            for h, op, reverse in invert(goal, values[j], limit):
+                if h not in prior:
+                    continue
+                tested += 1
+                proposal = edges.copy()
+                proposal[i] = prior[h]
+                proposal[child] = (op,j,i) if reverse else (op,i,j)
+                # h is fresh and cannot be a target. Target indices stay valid.
+                trial = prune_and_pack(puzzle, values, proposal)
+                if trial is None:
+                    continue
+                code, peak, trace = trial
+                metric = len(code), peak, trace.count(capacity), sum(trace)
+                if metric < best:
+                    replay(puzzle, code)
+                    best, selected = metric, code
+    return selected, tested
+
+rewritten = {}
+tested = 0
+changes = []
+for key, row in champion.items():
+    if FOCUS and key not in FOCUS:
+        rewritten[key] = row
+        continue
+    puzzle = puzzles[key]
+    candidate, count = rewrite_pair(puzzle, row)
+    tested += count
+    rewritten[key] = candidate
+    if candidate != row:
+        before = live_metrics(puzzle, row)
+        after = live_metrics(puzzle, candidate)
+        changes.append((key, *[a-b for a,b in zip(before, after)]))
+
+print(f'{tested:,} candidate rewrites across {len(FOCUS or champion):,} puzzles')
+print(f'{len(changes)} programs changed, {sum(x[1] for x in changes)} instructions saved by pair rewrites')
+print('Biggest drops in register occupancy')
+print('Puzzle         Steps   Peak   Full steps   Register-steps saved')
+for key, steps, peak, full, area in sorted(changes, key=lambda x:-x[-1])[:8]:
+    print(f'{key} {steps:7} {peak:6} {full:12} {area:22}')
+write_programs(output, rewritten)
+verified = score(puzzles, read_programs(output, puzzles))
+assert verified <= final_score
+print('submission.csv', verified, hashlib.sha256(output.read_bytes()).hexdigest())
+
+
+#### [code]
+# A balanced three-operation tree can replace a longer chain. Its two
+# independent branches can execute in either order, using the same inputs.
+# Search only among operands available before the first replaced operation.
+
+def circuit_stats(puzzle, row):
+    edges, children = trace_graph(puzzle, row)
+    m = len(puzzle[0])
+    depth = [0] * m
+    for op, a, b in edges[m:]:
+        depth.append(max(depth[a], depth[b]) + 1)
+    _, peak, trace = slots_for_order(m, puzzle[3], edges, children, range(m, len(edges)))
+    return len(row), max(depth), sum(depth), peak, sum(trace)
+
+def private_branches(values, edges, children, first, targets):
+    # A value can disappear only once every consumer belongs to the cut.
+    for root in range(first, len(values)):
+        cut = {root}
+        todo = [root]
+        while todo:
+            node = todo.pop()
+            for j in edges[node][1:]:
+                if j < first or j in cut or values[j] in targets:
+                    continue
+                if all(k in cut for k in children[j]):
+                    cut.add(j)
+                    todo.append(j)
+        if len(cut) >= 3:
+            yield min(cut), root, cut
+
+def tree_search(puzzle, row):
+    starts, targets, limit, capacity = puzzle
+    first = len(starts)
+    values = starts + [v for v, *_ in replay(puzzle, row, True)]
+    edges, children = trace_graph(puzzle, row)
+    stats = circuit_stats(puzzle, row)
+    plans = [(stats, row)]
+    if len(set(values)) != len(values):
+        return plans, 0, 0
+    cuts = sorted(private_branches(values, edges, children, first, set(targets)))
+    known, built, proposals, tested = {}, 0, set(), 0
+    for begin, root, cut in cuts:
+        # Keep one exact producer per integer. Both new results must be
+        # available before the root. The old private nodes can be discarded.
+        while built < begin:
+            for j in range(built + 1):
+                x,y = (built,j) if values[built] >= values[j] else (j,built)
+                for h,op in expressions(values[x],values[y],limit):
+                    known[h] = (op,x,y)
+            built += 1
+        goal = values[root]
+        private = sorted(cut - {root})
+        a,b = private[:2]
+        def consider(u,v,op):
+            nonlocal tested
+            if (root,u,v,op) in proposals:
+                return
+            proposals.add((root,u,v,op))
+            tested += 1
+            patch = edges.copy()
+            patch[a], patch[b] = known[u], known[v]
+            patch[root] = (op,a,b) if u != v else (op,a,a)
+            trial = prune_and_pack(puzzle, values, patch)
+            if trial is None:
+                return
+            candidate = trial[0]
+            replay(puzzle, candidate)
+            plans.append((circuit_stats(puzzle, candidate), candidate))
+        for u in known:
+            v = goal - u
+            if v >= u and v in known:
+                consider(u,v,'+')
+            if u > goal and u-goal in known:
+                consider(u,u-goal,'-')
+            if u*u >= goal and goal % u == 0 and goal//u in known:
+                consider(u,goal//u,'*')
+            if u % goal == 0 and u//goal in known:
+                consider(u,u//goal,'/')
+            if len(proposals) >= 96:
+                break
+        if len(proposals) >= 96:
+            break
+    return plans, len(cuts), tested
+
+def select_plan(plans, mode):
+    def objective(item):
+        (steps, depth, total, peak, area), _ = item
+        if mode == 'depth':
+            return steps, depth, total, peak, area
+        return steps, peak, area, depth, total
+    return min(plans, key=objective)[1]
+
+short_path, low_pressure = {}, {}
+n_cuts = n_trees = 0
+for key in sorted(puzzles):
+    if FOCUS and key not in FOCUS:
+        short_path[key] = low_pressure[key] = rewritten[key]
+        continue
+    puzzle = puzzles[key]
+    plans, cuts, tested = tree_search(puzzle, rewritten[key])
+    n_cuts += cuts
+    n_trees += tested
+    for alt in (result[key], champion[key], runs['occupancy'][key], runs['capacity'][key]):
+        if alt != rewritten[key]:
+            plans.append((circuit_stats(puzzle, alt), alt))
+    short_path[key] = select_plan(plans, 'depth')
+    low_pressure[key] = select_plan(plans, 'pressure')
+
+print(f'{n_cuts:,} private subgraphs, {n_trees:,} balanced trees tested')
+def report(name, table):
+    metrics = [circuit_stats(puzzles[k], row) for k,row in table.items()]
+    print(f'{name:<16}', *[f'{sum(col):>12,}' for col in zip(*metrics)])
+print('Portfolio               Steps        Depth    Depth sum    Peak sum    Occupancy')
+report('Pair search', rewritten)
+report('Short path', short_path)
+report('Low pressure', low_pressure)
+different = sum(short_path[k] != low_pressure[k] for k in puzzles)
+print('Puzzles with different instructions', different)
+print('Puzzles with different intermediates', sum(
+    intermediate_values(puzzles[k],short_path[k]) != intermediate_values(puzzles[k],low_pressure[k])
+    for k in puzzles))
+for filename, rows in [('submission.csv', low_pressure)]:
+    path = work / filename
+    write_programs(path, rows)
+    checked = score(puzzles, read_programs(path, puzzles))
+    assert checked <= verified
+    print(filename, checked, hashlib.sha256(path.read_bytes()).hexdigest())
+
+
+#### [code]
+# A fresh synthesis from the puzzle alone. Keep a small bank of constants
+# and one accumulator. Every reduction must terminate at a bank value.
+def build_without_trace(puzzle, bank_size, seed):
+    starts, goals, bound, capacity = puzzle
+    rng = Random(seed)
+    constants = list(starts)
+    prefix = []
+    def put(op, x, y, v):
+        if v not in constants and 1 <= v <= bound:
+            prefix.append([op,constants.index(x),constants.index(y),len(constants)])
+            constants.append(v)
+    put('/',starts[0],starts[0],1)
+    put('+',1,1,2)
+    put('*',2,2,4)
+    put('*',4,4,16)
+    put('*',16,16,256)
+    for _attempt in range(2000):
+        if len(constants) >= min(bank_size, capacity-1):
+            break
+        if rng.random() < .35:
+            u = rng.choice(constants)
+            put('+',u,1,u+1)
+        else:
+            u,v = rng.sample(constants,2)
+            op,n = rng.choice([('+',u+v),('-',abs(u-v)),('*',u*v)])
+            if n <= 180000:
+                put(op,max(u,v),min(u,v),n)
+    index = {v:i for i,v in enumerate(constants)}
+    tmp = len(constants)
+    factors = [v for v in constants if v > 1]
+    # In reverse, x = q*d +/- r. For each divisor only the nearest
+    # two multiples are tested. Large quotients also admit exact division.
+    def path(goal):
+        frontier = {goal: ()}
+        best = None
+        for _ in range(24):
+            pending = {}
+            for value,tail in frontier.items():
+                if value in index:
+                    if best is None or len(tail) < len(best):
+                        best = tail
+                    continue
+                if best is not None and len(tail) + 1 >= len(best):
+                    continue
+                for d in factors:
+                    q, rem = divmod(value,d)
+                    def emit(z,op,r):
+                        if not 0 < z < value or z*d > bound:
+                            return
+                        p = (('*',index.get(z,tmp),index[d],tmp),)
+                        if r:
+                            p += ((op,tmp,index[r],tmp),)
+                        code = p + tail
+                        if z not in pending or len(code)<len(pending[z]):
+                            pending[z] = code
+                    if not rem or rem in index:
+                        emit(q,'+',rem)
+                    if rem and d-rem in index:
+                        emit(q+1,'-',d-rem)
+                for r in constants:
+                    if value-r in index:
+                        pending.setdefault(value-r,(('+',index[value-r],index[r],tmp),)+tail)
+                    if value+r in index:
+                        pending.setdefault(value+r,(('-',index[value+r],index[r],tmp),)+tail)
+                if value-1 > 0:
+                    u = value-1
+                    pending.setdefault(u,(('+',index.get(u,tmp),index[1],tmp),)+tail)
+            if not pending:
+                break
+            frontier = dict(sorted(pending.items(),key=lambda it:
+                    4*len(it[1]) + (0 if it[0] in index else it[0].bit_length()))[:16])
+        return best
+    code = prefix.copy()
+    for goal in goals:
+        result = path(goal)
+        if result is None:
+            return None
+        code.extend(list(ins) for ins in result)
+    replay(puzzle,code)
+    return code
+
+key450 = 'scored_0450'
+puzzle450 = puzzles[key450]
+independent = build_without_trace(puzzle450, 46, 94)
+print('Independent synthesis from five starting numbers', replay(puzzle450, independent))
+
+# Use values as node identifiers. Throw away the register numbers and the schedule.
+# These are priority orders from offline local search on the V35 arithmetic graph.
+# Each search moved an operation with the parents or consumers that must move with it.
+# The objective was excess above 48, time at 48, then total live registers.
+# The second occurrence of a value starts a fresh lifetime.
+
+import matplotlib.pyplot as plt
+from collections import Counter
+
+# Explicit calculations keep the experiment reproducible when a mounted
+# source changes. Each tuple contains the operation and two operand indices.
+# Slots 0 to 4 denote the five starting values, and index 5 is the first result.
+recipes450 = (
+    ('/', 4, 4),('+', 5, 5),('*', 6, 6),('*', 7, 7),('*', 8, 8),('*', 4, 9),
+    ('*', 0, 8),('*', 9, 9),('+', 4, 12),('-', 10, 5),('-', 0, 7),('-', 13, 11),
+    ('*', 15, 14),('*', 10, 16),('+', 3, 13),('*', 11, 19),('+', 19, 18),('+', 18, 21),
+    ('*', 2, 16),('-', 2, 7),('-', 19, 4),('*', 4, 11),('-', 9, 5),('-', 17, 27),
+    ('*', 28, 13),('+', 11, 29),('*', 15, 16),('+', 28, 20),('-', 31, 0),('+', 15, 11),
+    ('+', 1, 34),('*', 11, 35),('/', 36, 6),('-', 37, 33),('-', 38, 1),('*', 6, 39),
+    ('*', 13, 30),('*', 2, 21),('-', 23, 40),('+', 32, 22),('-', 42, 8),('*', 33, 20),
+    ('+', 43, 44),('*', 13, 45),('*', 26, 47),('+', 8, 35),('+', 34, 19),('+', 51, 24),
+    ('-', 38, 12),('-', 38, 52),('*', 25, 54),('+', 46, 48),('+', 13, 49),('-', 16, 9),
+    ('-', 14, 5),('*', 58, 55),('+', 59, 60),('-', 27, 6),('*', 52, 50),('-', 36, 62),
+    ('-', 56, 64),('+', 49, 53),('+', 61, 66),('-', 63, 27),('-', 64, 7),('*', 69, 63),
+    ('-', 57, 70),('+', 5, 68),('*', 15, 9),('-', 4, 9),('*', 1, 6),('*', 75, 72),
+    ('-', 73, 74),('-', 43, 77),('*', 3, 7),('+', 5, 79),('-', 26, 6),('+', 3, 5),
+    ('*', 59, 78),('+', 81, 74),('-', 53, 59),('-', 80, 62),('+', 86, 71),('+', 16, 35),
+    ('-', 41, 80),('+', 16, 88),('+', 90, 84),('*', 19, 91),('-', 92, 62),('*', 54, 93),
+    ('-', 35, 15),('-', 37, 95),('+', 96, 94),('*', 9, 69),('+', 98, 83),('-', 96, 14),
+    ('-', 18, 14),('+', 14, 23),('*', 35, 83),('+', 102, 68),('-', 54, 51),('-', 38, 19),
+    ('*', 101, 102),('-', 88, 58),('+', 108, 76),('*', 26, 82),('-', 106, 27),('+', 35, 111),
+    ('*', 112, 109),('+', 32, 82),('+', 100, 113),('*', 22, 100),('-', 12, 35),('*', 117, 106),
+    ('+', 51, 32),('-', 106, 51),('*', 8, 34),('+', 27, 121),('+', 12, 122),('*', 22, 123),
+    ('-', 107, 119),('-', 82, 15),('-', 118, 126),('-', 107, 127),('-', 128, 124),('+', 128, 103),
+    ('*', 7, 69),('-', 131, 58),('*', 114, 132),('*', 126, 88),('+', 110, 134),('-', 38, 15),
+    ('-', 110, 136),('+', 69, 136),('*', 69, 137),('+', 62, 139),('-', 135, 131),('*', 138, 141),
+    ('*', 108, 50),('+', 138, 143),('*', 79, 86),('-', 138, 145),('+', 146, 133),('+', 145, 131),
+    ('-', 80, 126),('-', 149, 74),('*', 23, 150),('-', 17, 23),('+', 17, 145),('+', 153, 151),
+    ('+', 126, 137),('*', 145, 155),('+', 38, 156),('+', 38, 111),('*', 155, 158),('*', 7, 105),
+    ('*', 82, 160),('*', 144, 161),('+', 162, 159),('-', 163, 104),('-', 162, 119),('+', 165, 39),
+    ('*', 80, 74),('-', 144, 167),('-', 86, 62),('-', 148, 167),('+', 82, 105),('-', 171, 2),
+    ('*', 95, 62),('*', 168, 172),('-', 174, 173),('-', 31, 24),('-', 142, 176),('*', 149, 175),
+    ('+', 8, 88),('+', 95, 111),('-', 108, 80),('-', 137, 34),('+', 82, 171),('-', 127, 121),
+    ('/', 184, 7),('+', 152, 185),('+', 180, 160),('*', 81, 186),('*', 21, 122),('+', 85, 183),
+    ('*', 122, 73),('+', 116, 191),('*', 179, 154),('+', 177, 193),('+', 171, 190),('-', 195, 95),
+    ('-', 188, 190),('-', 154, 31),('+', 36, 173),('*', 169, 152),('-', 187, 74),('-', 199, 31),
+    ('+', 95, 199),('*', 79, 173),('-', 204, 117),('-', 201, 8),('+', 8, 181),('*', 74, 205),
+    ('*', 176, 170),('*', 181, 160),('*', 121, 206),('-', 173, 171),('+', 160, 210),('+', 181, 200),
+    ('+', 117, 202),('-', 191, 215),('*', 195, 198),('+', 207, 217),('*', 105, 216),('-', 99, 213),
+    ('-', 208, 196),('*', 117, 221),('*', 203, 182),('-', 222, 34),('+', 189, 224),('-', 121, 108),
+    ('+', 202, 225),('*', 25, 207),('*', 24, 220),('-', 211, 226),('+', 209, 163),('*', 85, 214),
+    ('*', 184, 187),('-', 216, 119),('+', 90, 226),('+', 36, 195),('+', 81, 95),('+', 73, 231),
+    ('+', 238, 121),('+', 235, 233),('-', 192, 228),('*', 121, 88),('+', 74, 232),('+', 242, 234),
+    ('-', 218, 210),('+', 214, 244),('+', 245, 119),('-', 237, 235),('*', 120, 246),('-', 157, 229),
+    ('+', 85, 223),('*', 84, 248),('+', 154, 249),('-', 157, 252),('+', 108, 241),('-', 48, 82),
+    ('-', 256, 219),('-', 130, 236),('*', 230, 212),('-', 259, 108),
+)
+
+def pack450(order):
+    starts, targets, limit, cap = puzzle450
+    m = len(starts)
+    edges = [None]*m
+    last = {j:j for j in range(m)}
+    for original in order:
+        op, a, b = recipes450[original-m]
+        edges.append((op, last[a], last[b]))
+        last[original] = len(edges)-1
+    children = [[] for _ in edges]
+    for j in range(m,len(edges)):
+        for parent in set(edges[j][1:]):
+            children[parent].append(j)
+    # Measure even rejected plans using virtual slots. Only legal ones can enter the CSV.
+    row, peak, widths = slots_for_order(m,len(edges),edges,children,range(m,len(edges)))
+    if peak > cap:
+        return None,widths
+    replay(puzzle450,row)
+    return row,widths
+
+orders450 = {
+    7688542: (
+    5,82,6,7,79,80,15,8,9,12,13,19,10,14,27,11,17,28,
+    29,30,41,89,16,18,21,42,45,48,101,22,20,32,31,33,46,56,
+    256,34,35,36,37,38,62,64,26,23,65,39,75,40,44,81,43,47,
+    69,49,57,50,51,86,110,24,52,63,70,71,87,68,72,76,54,25,
+    74,59,58,55,60,61,53,66,67,85,98,73,77,78,83,99,103,88,
+    90,84,91,92,93,94,95,96,97,100,102,107,104,106,105,108,109,111,
+    112,113,115,117,116,143,121,122,123,124,118,120,119,125,126,127,128,129,
+    130,114,131,132,133,136,137,138,139,140,134,135,141,142,144,145,146,147,
+    148,155,158,159,156,157,153,152,149,150,151,154,179,193,176,177,194,167,
+    170,209,169,184,200,168,185,186,160,161,162,163,231,164,165,166,191,238,
+    239,189,188,171,183,190,197,172,174,173,175,178,195,204,236,258,199,212,
+    196,182,205,208,221,222,224,225,203,223,251,202,227,215,216,192,219,257,
+    234,242,244,198,217,181,214,246,249,253,232,243,210,207,218,228,241,255,
+    245,247,213,220,229,250,180,187,233,201,206,226,211,230,259,260,237,235,
+    240,84,248,252,254,
+),
+    587: (
+    5,6,7,15,8,11,9,12,13,16,31,33,27,10,18,14,17,28,
+    29,30,41,79,80,89,82,19,20,32,21,42,45,48,46,74,56,34,
+    256,26,35,22,25,62,36,64,65,23,101,37,38,39,40,75,43,81,
+    110,44,47,49,57,69,24,53,51,66,52,54,59,55,58,60,61,67,
+    85,73,98,77,78,83,99,50,63,70,71,68,72,76,86,87,102,103,
+    104,107,88,90,84,91,92,93,94,95,96,97,100,105,106,108,109,111,
+    112,113,115,116,117,121,122,123,124,120,119,118,125,126,127,128,129,130,
+    143,114,131,132,133,136,138,137,139,140,134,135,141,144,142,145,146,147,
+    169,148,158,155,159,156,157,153,152,149,150,151,154,200,180,184,185,186,
+    188,237,226,235,248,252,254,160,187,233,240,161,162,165,166,163,164,201,
+    206,211,230,167,24,176,170,168,209,231,177,181,210,213,220,229,250,238,
+    239,179,193,194,242,189,191,214,207,228,192,241,255,173,171,172,174,175,
+    178,212,259,260,183,190,197,195,236,258,199,198,217,218,245,247,202,215,
+    216,219,257,234,244,246,249,253,203,182,223,251,232,243,196,204,205,208,
+    221,222,224,225,227,
+),
+    4028: (
+    5,82,6,7,8,9,12,13,19,79,15,11,16,31,33,27,10,18,
+    14,17,28,29,80,30,41,89,20,46,32,21,42,45,48,56,34,35,
+    36,62,64,65,69,75,37,38,39,26,23,40,43,81,101,22,44,47,
+    110,49,57,24,51,86,52,50,63,70,71,87,25,68,74,54,72,76,
+    59,53,66,55,58,60,61,67,85,73,77,78,83,98,99,102,104,107,
+    95,96,100,103,88,90,84,91,92,93,94,97,106,105,108,109,111,112,
+    113,115,116,117,121,122,123,124,120,119,118,125,126,127,128,129,130,114,
+    131,132,133,136,138,137,139,140,143,134,135,184,141,144,142,86,145,146,
+    147,148,155,149,150,151,152,153,154,156,157,158,159,169,200,185,186,188,
+    237,226,235,248,252,254,180,160,187,233,240,161,162,163,165,166,164,167,
+    170,168,189,181,210,213,220,229,250,191,176,177,209,231,238,239,179,193,
+    194,201,206,242,211,207,228,214,192,241,230,255,256,171,172,174,183,173,
+    175,178,190,212,259,197,260,195,236,258,198,217,218,245,204,199,247,203,
+    202,215,216,219,257,234,244,196,246,249,253,205,208,221,222,224,225,227,
+    182,232,243,223,251,
+),
+    8062: (
+    5,82,6,7,8,9,12,11,13,79,19,16,10,18,21,42,45,48,
+    14,27,80,15,17,28,29,30,41,89,20,32,31,33,46,34,56,35,
+    36,37,26,38,62,64,65,39,75,40,81,22,69,23,101,43,74,25,
+    44,47,49,57,110,24,50,51,52,63,70,71,68,72,76,59,54,58,
+    55,60,61,53,66,67,73,77,78,83,98,85,102,107,104,86,87,99,
+    103,88,90,108,109,84,91,92,93,94,95,96,97,100,106,111,112,113,
+    115,117,105,116,121,122,123,124,120,119,118,125,126,127,128,129,130,136,
+    114,134,135,137,139,140,138,131,141,142,132,133,108,143,144,145,146,147,
+    184,148,149,150,151,152,153,154,155,156,157,158,159,169,200,185,186,160,
+    161,162,163,165,166,164,180,187,188,233,226,235,240,237,248,252,254,181,
+    210,213,220,229,250,167,176,177,168,170,209,231,238,189,239,179,193,194,
+    173,171,172,174,175,178,214,207,191,228,192,241,255,201,206,211,230,212,
+    259,260,256,242,183,190,195,236,199,258,197,204,203,182,223,251,196,205,
+    208,221,232,243,198,217,218,245,202,222,224,225,227,247,215,216,234,219,
+    257,244,246,249,253,
+),
+}
+
+def widths450(row):
+    edges, children = trace_graph(puzzle450,row)
+    return slots_for_order(5,48,edges,children,range(5,len(edges)))[2]
+
+original450 = low_pressure[key450]
+candidates450 = [original450,independent]
+print('Repeated value     Steps    Peak    At capacity    Occupancy')
+for repeated,order in orders450.items():
+    row, widths = pack450(order)
+    if row is None:
+        continue
+    counts = Counter(v for v,*_ in replay(puzzle450,row,True))
+    assert counts[repeated] == 2
+    print(f'{repeated:>14,} {len(row):9} {max(widths):7} {widths.count(48):14} {sum(widths):12,}')
+    candidates450.append(row)
+
+winner450 = min(candidates450,key=lambda row:live_metrics(puzzle450,row))
+# Remove the second calculation and resolve every read to the first copy.
+merged_order = tuple(dict.fromkeys(orders450[7688542]))
+collapsed,virtual = pack450(merged_order)
+if collapsed is not None:
+    winner450 = min([winner450,collapsed],key=lambda row:live_metrics(puzzle450,row))
+print('Try once per value', len(virtual), 'instructions, peak', max(virtual))
+print('Steps over the limit', [i+1 for i,w in enumerate(virtual) if w>48])
+
+def pressure450():
+    fig, axes = plt.subplots(2,1,figsize=(11,5.4),dpi=120,sharex=True)
+    for ax,values,label,color in zip(axes,[virtual,widths450(winner450)],
+            ['One calculation per value','Selected legal schedule'],['#933557','#08766c']):
+        x = np.arange(1,len(values)+1)
+        ax.plot(x,values,color=color,lw=1.5)
+        ax.axhline(48,ls='--',color='#334155',lw=1)
+        hot = np.asarray(values) >= 48
+        ax.scatter(x[hot],np.asarray(values)[hot],color=color,s=18,zorder=4)
+        ax.set_title(f'{label}   |   {len(values)} instructions, peak {max(values)}',loc='left')
+        ax.set(xlim=(1,257),ylabel='Registers',ylim=(0,54),yticks=[0,16,32,48])
+        ax.spines[['top','right']].set_visible(False)
+    axes[-1].set_xlabel('Instruction')
+    fig.tight_layout()
+    plt.show()
+    plt.close(fig)
+pressure450()
+final450 = low_pressure.copy()
+final450[key450] = winner450
+write_programs(work/'submission.csv',final450)
+total450 = score(puzzles,read_programs(work/'submission.csv',puzzles))
+assert total450 <= score(puzzles,low_pressure)
+print('Selected puzzle 0450',live_metrics(puzzle450,winner450))
+print('submission.csv', total450, hashlib.sha256((work/'submission.csv').read_bytes()).hexdigest())
+
+
+#### [code]
+# Search for a feasible order with fixed arithmetic and fixed exterior.
+# Each bit identifies an instruction still to be scheduled. Prefix values
+# with any remaining consumer are live. The final read can be overwritten.
+def window_search(order, recipes, first, last, cap=48, budget=150000):
+    start = len(puzzle450[0])
+    parents = [set() for _ in range(start)] + [{a,b} for _,a,b in recipes]
+    uses = [0]*len(parents)
+    need = [0]*len(parents)
+    for i in order:
+        for a in parents[i]:
+            uses[a] |= 1 << i
+            need[i] |= 1 << a
+    block = order[first-1:last]
+    remain = sum(1<<i for i in block)
+    tail = sum(1<<i for i in order[last:])
+    width = sum(bool(u & (remain|tail)) for i,u in enumerate(uses)
+                if not (1<<i) & (remain|tail))
+    dead = set()
+    def visit(todo, live):
+        forced = []
+        while todo:
+            if todo in dead:
+                return
+            moves = []
+            for v in block:
+                bit = 1 << v
+                if not (todo & bit) or need[v] & todo:
+                    continue
+                after = todo ^ bit
+                release = sum(not (uses[x] & (after|tail)) for x in parents[v])
+                peak = live + 1 - release
+                if peak > cap:
+                    continue
+                size = peak - int(not uses[v])
+                # A ready instruction with no net growth can move to
+                # the front, since its released inputs have no later use.
+                if size <= live:
+                    forced.append(v)
+                    todo,live = after,size
+                    break
+                moves.append((v,after,size))
+            else:
+                for v,after,size in moves:
+                    path = visit(after,size)
+                    if path is not None:
+                        return forced + [v] + path
+                dead.add(todo)
+                if len(dead) >= budget:
+                    raise OverflowError
+                return
+        return forced
+    try:
+        result = visit(remain,width)
+    except OverflowError:
+        return 'budget reached',len(dead),None
+    if result is None:
+        return 'infeasible',len(dead),None
+    return 'feasible',len(dead),tuple(order[:first-1])+tuple(result)+tuple(order[last:])
+
+for lo,hi in [(109,126),(100,140),(90,150),(80,165),(80,256)]:
+    status, count, attempt = window_search(merged_order, recipes450, lo, hi)
+    print(f'Fixed graph, steps {lo}–{hi} at 48 registers | {status} | {count:,} dead states')
+    if attempt is not None:
+        packed, usage = pack450(attempt)
+        assert packed is not None and max(usage)<=48
+        final450[key450] = min([final450[key450],packed],key=len)
+        break
+    if status == 'budget reached':
+        break
+
+
+# 0235 from Open Frontier V63 (Ertuğrul Özer). The graph was released by
+# Roman M and team in One More Slot, One Less Move V7. Both are Apache 2.0.
+# https://www.kaggle.com/code/ozertuu/santa-2026-open-frontier-lb-124-434?scriptVersionId=383744940
+# https://www.kaggle.com/code/helloromiro/s26-one-more-slot-one-less-move-lb-124-434
+key235 = 'scored_0235'
+p235 = puzzles[key235]
+before235 = [["-",2,1,3],["/",1,3,4],["*",1,4,5],["/",5,3,6],["+",6,2,7],["+",7,5,8],["-",6,0,9],["+",8,9,10],["-",9,3,11],["*",10,11,12],["*",7,7,13],["+",12,13,14],["*",14,14,15],["+",15,11,16],["/",5,0,16],["-",6,16,17],["+",11,17,18],["*",7,18,19],["-",7,4,20],["+",20,8,21],["-",0,3,22],["*",21,22,23],["+",23,19,24],["*",14,24,25],["+",17,4,26],["-",25,26,27],["+",17,3,27],["/",27,3,28],["+",28,16,29],["/",17,3,17],["-",29,17,30],["-",21,30,31],["+",30,2,32],["*",32,22,33],["*",33,31,34],["*",34,34,35],["*",35,4,36],["+",36,9,36],["+",28,2,36],["+",36,19,9],["*",9,22,37],["*",37,9,38],["+",38,28,38],["+",25,21,21],["*",30,1,1],["+",25,1,25],["*",24,9,25],["*",25,17,21],["-",21,18,21],["*",34,14,14],["*",14,28,21],["+",21,8,8],["-",10,28,8],["-",14,8,38],["-",30,3,38],["*",14,38,14],["+",14,5,5],["*",34,24,5],["+",5,8,39],["*",5,29,5],["-",27,38,39],["*",39,2,2],["+",2,3,40],["+",5,40,5],["/",23,3,23],["+",13,23,5],["-",26,22,41],["*",41,12,12],["/",34,3,42],["-",42,8,42],["*",42,41,42],["+",9,16,8],["*",8,18,43],["*",42,43,44],["+",44,39,39],["*",39,26,39],["+",15,9,15],["-",15,38,39],["*",39,32,39],["+",24,22,44],["*",39,44,39],["*",26,27,45],["-",45,0,0],["+",37,0,37],["*",37,20,37],["-",39,37,39],["*",9,38,39],["*",39,34,20],["-",20,16,20],["*",20,1,16],["+",16,24,46],["*",46,27,46],["*",1,6,1],["*",1,0,6],["*",6,33,6],["-",6,12,12],["-",46,6,46],["+",19,0,0],["+",0,30,19],["*",19,38,19],["+",19,18,46],["+",1,28,27],["*",46,27,46],["+",46,23,23],["-",34,24,46],["+",46,10,46],["*",23,46,23],["*",44,3,3],["-",23,3,3],["-",14,20,20],["-",0,30,0],["*",20,0,0],["*",2,17,17],["-",45,7,7],["*",7,11,7],["-",7,17,14],["-",9,29,29],["-",29,13,13],["*",13,14,14],["-",0,14,0],["-",20,25,25],["*",25,1,1],["+",42,10,20],["*",29,20,0],["+",1,0,0],["-",0,17,0],["*",33,8,33],["+",33,32,8],["-",25,8,25],["*",25,18,25],["-",35,32,35],["*",35,34,35],["+",35,25,34],["*",8,19,34],["*",6,24,24],["-",24,34,34],["-",34,46,46],["+",14,33,33],["*",33,28,28],["-",40,36,36],["*",36,10,36],["-",36,11,11],["+",28,11,28],["*",28,22,28],["-",46,28,28],["-",25,20,20],["-",39,4,4],["-",12,4,12],["*",12,31,12],["-",12,4,12],["*",12,38,12],["-",4,44,44],["*",44,8,44],["+",44,38,44],["-",24,44,24],["+",24,20,24],["+",37,7,37],["-",46,37,37],["-",42,43,43],["*",43,26,26],["+",26,8,8],["+",36,29,36],["*",8,36,36],["-",37,36,36],["*",22,26,22],["+",22,40,22],["+",22,44,44],["+",43,19,19],["-",44,19,19],["+",19,26,19],["*",15,7,15],["+",15,19,15],["+",15,30,15],["*",4,2,4],["+",19,4,19],["+",19,5,5],["-",12,5,12],["-",16,5,16],["+",21,45,21],["+",21,21,21],["-",16,21,21],["*",44,41,41],["+",41,35,35],["-",35,21,21]]
+source235 = [["-",2,1,3],["/",1,3,4],["*",1,4,5],["-",5,1,6],["/",5,3,7],["+",2,7,8],["+",5,8,9],["-",7,0,10],["+",9,10,11],["-",10,3,12],["*",11,12,13],["*",8,8,14],["+",13,14,13],["*",13,13,15],["+",12,15,16],["-",6,4,16],["*",8,16,17],["-",8,4,18],["+",9,18,19],["-",0,3,20],["*",19,20,21],["+",17,21,21],["*",13,21,22],["-",6,12,23],["-",22,23,24],["+",19,22,24],["-",6,18,24],["*",2,24,25],["+",3,25,26],["-",23,20,27],["-",7,27,28],["+",2,28,29],["-",19,28,19],["/",5,0,30],["*",20,29,31],["*",19,31,19],["*",19,19,32],["*",4,32,33],["+",10,33,10],["*",1,28,10],["+",22,10,22],["*",13,19,13],["-",28,3,33],["+",33,24,34],["/",34,3,35],["+",30,35,36],["-",36,28,37],["+",2,35,2],["+",17,2,38],["*",20,38,39],["*",38,39,40],["+",35,40,41],["*",21,38,41],["*",37,41,42],["-",42,16,42],["*",35,13,43],["+",9,43,9],["-",11,35,9],["-",13,9,44],["*",13,33,13],["+",5,13,5],["*",21,19,5],["+",9,5,44],["*",36,5,5],["+",5,26,5],["/",19,3,3],["-",3,9,3],["*",27,3,3],["+",15,38,5],["*",7,10,7],["*",37,25,9],["+",30,38,15],["*",16,15,25],["*",3,25,37],["+",24,37,24],["*",23,24,24],["-",19,21,37],["*",23,34,44],["-",44,8,8],["*",12,8,8],["-",44,0,45],["+",39,45,39],["*",18,39,18],["+",17,45,17],["*",31,45,39],["*",38,33,45],["*",7,39,46],["*",19,45,47],["+",40,47,40],["-",47,30,30],["*",10,30,10],["+",21,10,10],["*",34,10,10],["-",10,46,10],["-",13,30,10],["-",5,33,13],["*",29,13,30],["+",20,21,34],["*",30,34,30],["-",30,18,30],["+",28,17,30],["*",33,30,30],["-",17,28,17],["*",10,17,17],["-",38,36,36],["-",36,14,38],["*",21,46,21],["-",8,9,46],["*",46,38,38],["-",17,38,47],["-",10,41,10],["*",7,10,7],["+",11,3,41],["*",36,41,47],["+",7,47,7],["-",7,9,7],["*",31,15,7],["+",29,7,15],["-",10,15,10],["*",16,10,10],["-",32,29,16],["*",19,16,16],["+",10,16,19],["*",30,15,19],["+",11,19,19],["+",22,9,9],["+",37,19,22],["-",21,22,22],["+",38,7,7],["*",35,7,7],["-",26,2,2],["*",11,2,2],["-",2,12,11],["+",7,11,7],["*",20,7,7],["-",22,7,7],["-",10,41,7],["+",21,7,7],["/",7,1,1],["-",45,4,4],["-",4,34,4],["*",15,4,4],["+",33,4,4],["-",7,4,7],["+",18,8,7],["-",22,7,7],["-",3,25,3],["*",23,3,10],["+",15,10,11],["+",36,2,2],["*",11,2,2],["-",7,2,2],["*",20,10,2],["+",26,2,2],["+",4,2,2],["-",2,3,3],["-",3,30,4],["*",5,8,5],["+",4,5,4],["+",10,4,5],["+",43,44,7],["+",7,7,7],["*",27,2,2],["+",16,2,2],["-",24,5,2],["+",28,5,5],["*",33,13,5],["-",2,5,2],["-",3,32,3],["+",14,3,3],["*",12,3,3],["-",2,3,2],["*",42,6,2],["-",17,39,3],["+",2,3,2],["*",0,19,0],["+",0,40,0],["+",2,0,0],["-",4,46,0],["+",1,0,0],["*",29,44,1],["*",1,9,1],["+",0,1,0]]
+# Offline simulated annealing moves an operation with its necessary
+# predecessors or successors. Replay the selected permutation below.
+order235 = (3,22,4,5,7,10,12,8,14,9,11,13,15,16,17,20,21,6,18,23,19,24,25,26,28,27,32,33,35,34,37,38,44,39,40,41,45,62,63,36,29,46,80,81,82,47,58,59,163,164,60,61,68,69,64,65,30,31,48,66,67,50,42,43,72,51,71,88,142,90,92,93,97,94,95,74,49,73,107,128,183,184,55,56,57,175,83,52,53,84,85,91,54,113,86,105,106,87,176,177,89,96,119,114,75,103,120,121,122,104,126,127,178,179,180,133,70,115,134,116,117,118,110,108,111,112,131,132,139,152,135,136,137,79,129,109,140,130,138,123,124,125,76,149,77,78,100,150,155,156,143,144,145,157,146,158,165,166,141,171,172,173,151,159,153,147,148,154,160,161,181,182,185,162,168,98,167,99,101,102,169,170,174)
+
+def assign235(row, order=None):
+    first = len(p235[0])
+    edges, users = trace_graph(p235,row)
+    natural = list(range(first,len(edges)))
+    order = natural if order is None else order
+    assert sorted(order) == natural
+    packed, peak, widths = slots_for_order(first,p235[3],edges,users,order)
+    values = {v for v,*_ in replay(p235,packed,True)}
+    return packed, values, widths
+
+old235, previous_values, previous_trace = assign235(before235)
+raw235, source_values, source_trace = assign235(source235)
+new235, new_values, new_trace = assign235(source235,order235)
+assert len(old235) == 184 and len(new235) == len(raw235) == 183
+assert new_values == source_values and max(new_trace) < max(source_trace)
+print('Shared results',len(previous_values & new_values),
+      '| dropped',len(previous_values - new_values),'| introduced',len(new_values - previous_values))
+
+fig,ax = plt.subplots(figsize=(11,3.6),dpi=120)
+for label,series,color in [('Open Frontier V63',source_trace,'#aa4b38'),
+                           ('Reordered',new_trace,'#00776e')]:
+    print(label, '| steps',len(series),'| peak',max(series),'| register-steps',sum(series))
+    ax.plot(np.arange(1,len(series)+1),series,color=color,lw=1.6,
+            label=f'{label} · peak {max(series)}')
+ax.axhline(48,color='#334155',lw=1,ls='--')
+ax.spines[['top','right']].set_visible(False)
+ax.set(xlim=(1,len(new_trace)),ylim=(0,52),xlabel='Instruction',ylabel='Registers in use',
+       title='Puzzle 0235 · Same 183 instructions in two orders')
+ax.legend(loc='lower center',ncol=2,frameon=False)
+fig.tight_layout()
+plt.show()
+plt.close(fig)
+final450[key235] = min([new235,final450[key235]],key=lambda row:live_metrics(p235,row))
+
+write_programs(work/'submission.csv',final450)
+confirmed = read_programs(work/'submission.csv',puzzles)
+total = score(puzzles, confirmed)
+assert total <= 124434
+print('Verified programs',len(confirmed))
+print('Puzzle 0235',live_metrics(p235,confirmed[key235]))
+print('Puzzle 0269',len(confirmed['scored_0269']),'| Puzzle 0450',len(confirmed[key450]),'| Puzzle 0670',len(confirmed['scored_0670']))
+print('submission.csv',total,hashlib.sha256((work/'submission.csv').read_bytes()).hexdigest())
+
+
+#### [code]
+engine_source = r'''#include <bits/stdc++.h>
+using namespace std;
+using Int = long long;
+using Pair = pair<int,int>;
+struct Step { int a,b; char op; };
+const int N = 320;
+Int lim, value[N];
+int n, m, cap, attempts, exchanges;
+bool goal[N];
+vector<Step> ways[N];
+mt19937 rng(142857);
+int pick(int k) { return rng()%k; }
+
+template<class Emit> void arithmetic(Int a, Int b, Emit emit) {
+    if (a+b<=lim) emit(a+b,'+');
+    if (a>b) emit(a-b,'-');
+    if (a<=lim/b) emit(a*b,'*');
+    if (a%b==0) emit(a/b,'/');
+}
+// Use a generation counter to reset the pair index without reallocating it.
+// There are at most 4*N*(N+1)/2 distinct results in a round.
+struct PairIndex {
+    static constexpr int size=1<<19;
+    Int key[size];
+    Pair edge[size];
+    unsigned stamp[size], generation;
+    void clear() { ++generation; }
+    int slot(Int h) const {
+        int i=(uint64_t(h)*11400714819323198485ULL)>>(64-19);
+        while(stamp[i]==generation && key[i]!=h) i=(i+1)&(size-1);
+        return i;
+    }
+    void emplace(Int h, Pair p) {
+        int i=slot(h);
+        if(stamp[i]!=generation) { stamp[i]=generation; key[i]=h; edge[i]=p; }
+    }
+    bool available(Int h, const bitset<N>& have) const {
+        int i=slot(h);
+        if(stamp[i]!=generation) return false;
+        auto [a,b]=edge[i];
+        return have[a] && have[b];
+    }
+};
+void index_values(PairIndex& pairs) {
+    pairs.clear();
+    unordered_map<Int,int> id;
+    for(int i=0;i<n;i++) { id[value[i]]=i; ways[i].clear(); }
+    for(int i=0;i<n;i++) for(int j=0;j<=i;j++) {
+        int u=value[i]>=value[j]?i:j, v=i+j-u;
+        arithmetic(value[u],value[v],[&](Int z,char op) {
+            auto it=id.find(z);
+            if(it==id.end()) { pairs.emplace(z,Pair{u,v}); return; }
+            int k=it->second;
+            if(k>=m && k!=i && k!=j) ways[k].push_back({u,v,op});
+        });
+    }
+}
+using Mask=bitset<N>;
+Mask closure(int ban, Step* parent, vector<int>& order) {
+    Mask done;
+    order.clear();
+    for(int i=0;i<m;i++) done.set(i);
+    for(;;) {
+        int before=order.size();
+        for(int i=m;i<n;i++) if(i!=ban && !done[i]) {
+            for(auto q:ways[i]) if(done[q.a] && done[q.b]) {
+                parent[i]=q; done.set(i); order.push_back(i); break;
+            }
+        }
+        if(order.size()==before) return done;
+    }
+}
+// Count the live values between writes. A register can be reused at its last read.
+tuple<int,int,int,int> cost(const vector<int>& order, Step* edges) {
+    int last[N]={}, delta[N+2]={};
+    for(int j=0;j<(int)order.size();j++) {
+        auto s=edges[order[j]];
+        last[s.a]=last[s.b]=j+1;
+    }
+    for(int i=0;i<m;i++) if(last[i]) { delta[0]++; delta[last[i]]--; }
+    for(int j=0;j<(int)order.size();j++) {
+        delta[j+1]++; delta[max(j+2,last[order[j]])]--;
+    }
+    int live=delta[0], peak=0, hits=0, area=0;
+    for(int j=1;j<=(int)order.size();j++) {
+        live+=delta[j]; peak=max(peak,live); hits+=live==cap; area+=live;
+    }
+    return {order.size(),peak,hits,area};
+}
+int main() {
+    string key;
+    while(cin>>key>>m>>n>>lim>>cap) {
+        assert(n<N);
+        Int initial[N];
+        vector<int> variables;
+        for(int i=0;i<n;i++) {
+            cin>>initial[i]>>goal[i];
+            if(i>=m&&!goal[i]) variables.push_back(i);
+        }
+        attempts=exchanges=0;
+        tuple<int,int,int,int> best={N,N,N,INT_MAX};
+        string answer;
+        static PairIndex pairs;
+        Step edges[N]={};
+        vector<int> order;
+        auto consider=[&](const vector<int>& seq) {
+            auto metric=cost(seq,edges);
+            if(get<1>(metric)>cap || metric>=best) return;
+            best=metric;
+            int pos[N]={}; for(int i=0;i<m;i++) pos[i]=i;
+            ostringstream os;
+            int p=m;
+            for(int i:seq) {
+                auto q=edges[i];
+                os<<" "<<q.op<<" "<<pos[q.a]<<" "<<pos[q.b];
+                pos[i]=p++;
+            }
+            answer=os.str();
+        };
+        for(int round=0;round<16;round++) {
+            if(round%8==0) copy(initial,initial+n,value);
+            index_values(pairs);
+            for(int i=m;i<n;i++) shuffle(ways[i].begin(),ways[i].end(),rng);
+            Mask done=closure(-1,edges,order), need;
+            for(int i=m;i<n;i++) if(goal[i]) need.set(i);
+            const Mask goal_mask=need;
+            if((need&done)!=need) { copy(initial,initial+n,value); continue; }
+            // Backward slicing removes every calculation not needed by a target.
+            vector<int> seq;
+            for(auto it=order.rbegin();it!=order.rend();++it) if(need[*it]) {
+                seq.push_back(*it);
+                need.set(edges[*it].a); need.set(edges[*it].b);
+            }
+            reverse(seq.begin(),seq.end());
+            consider(seq);
+            // Move a value inside the interval between its last input and first consumer.
+            for(int trial=0;trial<250;trial++) {
+                int p=pick(seq.size()), v=seq[p];
+                auto s=edges[v]; int lo=p, hi=p;
+                while(lo && seq[lo-1]!=s.a && seq[lo-1]!=s.b) lo--;
+                while(hi+1<(int)seq.size()) {
+                    auto c=edges[seq[hi+1]];
+                    if(c.a==v||c.b==v) break;
+                    hi++;
+                }
+                int dst=pick(2)?lo:hi;
+                if(dst==p) continue;
+                auto old=cost(seq,edges);
+                if(dst>p) rotate(seq.begin()+p,seq.begin()+p+1,seq.begin()+dst+1);
+                else rotate(seq.begin()+dst,seq.begin()+p,seq.begin()+p+1);
+                if(cost(seq,edges)<=old) consider(seq);
+                else if(dst>p) rotate(seq.begin()+p,seq.begin()+dst,seq.begin()+dst+1);
+                else rotate(seq.begin()+dst,seq.begin()+dst+1,seq.begin()+p+1);
+            }
+            // Remove one temporary. Search backward from the broken consumers
+            // for a new integer that can also be built from the surviving values.
+            shuffle(variables.begin(),variables.end(),rng);
+            bool changed=false;
+            for(int ban:variables) {
+                attempts++;
+                auto have=closure(ban,edges,order);
+                for(int i=m;i<n&&!changed;i++) if(i!=ban&&!have[i]) {
+                    vector<Int> candidates;
+                    for(int j=0;j<n;j++) if(have[j]) {
+                        arithmetic(max(value[i],value[j]),min(value[i],value[j]),[&](Int h,char) {
+                            if(pairs.available(h,have)) candidates.push_back(h);
+                        });
+                    }
+                    shuffle(candidates.begin(),candidates.end(),rng);
+                    for(Int h:candidates) {
+                        Mask next=have;
+                        bool again=true;
+                        while(again) {
+                            again=false;
+                            for(int u=m;u<n;u++) if(u!=ban&&!next[u]) {
+                                for(auto q:ways[u]) if(next[q.a]&&next[q.b]) { next.set(u);break; }
+                                if(next[u]) {again=true;continue;}
+                                for(int j=0;j<n&&!next[u];j++) if(next[j])
+                                    arithmetic(max(h,value[j]),min(h,value[j]),[&](Int z,char){
+                                        if(z==value[u]) next.set(u);
+                                    });
+                                again|=bool(next[u]);
+                            }
+                        }
+                        if((next & goal_mask)==goal_mask) {
+                            value[ban]=h; exchanges++; changed=true; break;
+                        }
+                    }
+                    if(!candidates.empty()) break;
+                }
+                if(changed) break;
+            }
+            if(!changed&&variables.empty()) break;
+        }
+        cout<<key<<" "<<attempts<<" "<<exchanges<<answer<<"\n";
+    }
+}
+'''
+
+# Apply the value-set search to every puzzle. C++ only proposes arithmetic
+# dependencies. Python allocates the slots and replays each selected row.
+import subprocess
+import tempfile
+
+def value_set_scan(puzzles, reference):
+    text = []
+    for key,puzzle in sorted(puzzles.items()):
+        starts, goals, bound, capacity = puzzle
+        values = list(dict.fromkeys(starts+[v for v,*_ in replay(puzzle,reference[key],True)]))
+        text.append(f'{key} {len(starts)} {len(values)} {bound} {capacity}')
+        text.extend(f'{v} {int(v in goals)}' for v in values)
+    with tempfile.TemporaryDirectory() as tmp:
+        source = Path(tmp)/'value_search.cpp'
+        binary = Path(tmp)/'value_search'
+        source.write_text(engine_source)
+        subprocess.run(['g++','-std=c++17','-O3',str(source),'-o',str(binary)],check=True)
+        scan = subprocess.run([str(binary)],input='\n'.join(text)+'\n',text=True,
+                              capture_output=True,check=True)
+    return scan.stdout.splitlines()
+
+def read_proposal(key, data):
+    puzzle = puzzles[key]
+    first = len(puzzle[0])
+    edges = [None]*first
+    assert len(data)%3 == 0
+    for i in range(0,len(data),3):
+        op,a,b = data[i:i+3]
+        assert 0<=int(a)<len(edges) and 0<=int(b)<len(edges)
+        edges.append((op,int(a),int(b)))
+    children = [[] for _ in edges]
+    for i in range(first,len(edges)):
+        for parent in set(edges[i][1:]):
+            children[parent].append(i)
+    packed = slots_for_order(first,puzzle[3],edges,children,range(first,len(edges)))
+    assert packed is not None
+    row,_,_ = packed
+    replay(puzzle,row)
+    return row
+
+def merge_proposals(lines,reference):
+    best = reference.copy()
+    counts = Counter()
+    seen = set()
+    audit = []
+    for line in lines:
+        key,attempts,exchanges,*data = line.split()
+        assert key not in seen
+        seen.add(key)
+        counts['tested removals'] += int(attempts)
+        counts['accepted temporary replacements'] += int(exchanges)
+        before = reference[key]
+        after = before
+        if data:
+            row = read_proposal(key,data)
+            counts['feasible reconstructions'] += 1
+            after = min([before,row],key=lambda r:live_metrics(puzzles[key],r))
+        best[key] = after
+        counts['selected rewrites'] += before != after
+        counts['shorter rows'] += len(before)>len(after)
+        counts['new sets of intermediates'] += (
+            intermediate_values(puzzles[key],before)!=intermediate_values(puzzles[key],after))
+        audit.append((key,live_metrics(puzzles[key],before),live_metrics(puzzles[key],after)))
+    assert seen == set(puzzles)
+    print(f'{len(audit):,} puzzles scanned')
+    for label,count in counts.items():
+        print(f'{count:9,}  {label}')
+    print('Program set        Steps    Peak sum    Steps at capacity    Register-steps')
+    for label,idx in [('Input',1),('Selected',2)]:
+        sums = [sum(entry[idx][j] for entry in audit) for j in range(4)]
+        print(f'{label:<14} {sums[0]:9,} {sums[1]:11,} {sums[2]:20,} {sums[3]:17,}')
+    return best,audit
+
+# Shorter programs from Deep Rebuild Annealing V233 by goodpjw2008.
+# https://www.kaggle.com/code/goodpjw2008/santa-2026-deep-rebuild-annealing-lb-124-431?scriptVersionId=383820695
+# Also present in Open Frontier V66 by ozertuu.
+# https://www.kaggle.com/code/ozertuu/santa-2026-open-frontier-lb-124-431?scriptVersionId=383824213
+# Apache License 2.0 | https://www.apache.org/licenses/LICENSE-2.0
+# Each record holds the V44 length, original instructions and a new execution
+# order from a local annealing search. Rebuild the registers from scratch.
+import base64, zlib, json
+records45 = json.loads(zlib.decompress(base64.b64decode(
+    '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'
+    'n2SdbkWSngtZjnQu2CUBHP76x5/esJJ4'
+)))
+seed45 = confirmed.copy()
+print('Puzzle     V44   Public   Peak before   Peak after')
+for key, (old_length, source, order) in records45.items():
+    puzzle = puzzles[key]
+    m = len(puzzle[0])
+    replay(puzzle,source)
+    edges, children = trace_graph(puzzle,source)
+    assert sorted(order)==list(range(m,len(edges)))
+    rebuilt, peak, widths = slots_for_order(m,puzzle[3],edges,children,order)
+    assert replay(puzzle,rebuilt)==len(source)
+    old_peak = live_metrics(puzzle,source)[1]
+    print(f'{key[-4:]} {old_length:9} {len(source):8} {old_peak:13} {peak:12}')
+    seed45[key] = min([rebuilt,source,seed45[key]],key=lambda r:live_metrics(puzzle,r))
+assert score(puzzles,seed45)<=124431
+
+proposals43 = value_set_scan(puzzles,seed45)
+best43,audit43 = merge_proposals(proposals43,seed45)
+write_programs(work/'submission.csv',best43)
+export43 = read_programs(work/'submission.csv',puzzles)
+verified43 = score(puzzles,export43)
+assert verified43 <= min(total,124431)
+print('submission.csv',verified43,hashlib.sha256((work/'submission.csv').read_bytes()).hexdigest())
+
+def show_changes(audit):
+    base = np.asarray([r[1] for r in audit])
+    after = np.asarray([r[2] for r in audit])
+    gain = base-after
+    fig,axs = plt.subplots(1,2,figsize=(11.8,4.4),dpi=125,gridspec_kw={'width_ratios':[1.18,1]})
+    ax=axs[0]
+    ax.scatter(base[:,0],gain[:,3],s=12,color='#08796d',alpha=.45,edgecolor='none')
+    ax.axhline(0,color='#263248',lw=.8)
+    ax.set(title='Register-steps saved per puzzle',xlabel='Initial program length',ylabel='Before minus after')
+    ax=axs[1]
+    ids=np.argsort(gain[:,1],kind='stable')[-8:]
+    yy=np.arange(len(ids))
+    ax.hlines(yy,after[ids,1],base[ids,1],color='#bccbd0',lw=3)
+    ax.scatter(base[ids,1],yy,color='#bd553f',s=31,label='Input',zorder=3)
+    ax.scatter(after[ids,1],yy,color='#08796d',s=31,label='Selected',zorder=3)
+    ax.set(yticks=yy,yticklabels=[audit[i][0][-4:] for i in ids],xlabel='Peak registers',
+           title='Largest drops in peak register use',ylim=(-1.65,len(ids)-.3))
+    ax.legend(ncol=2,loc='lower center',frameon=False)
+    for ax in axs:
+        ax.spines[['top','right']].set_visible(False)
+        ax.grid(axis='x',alpha=.15)
+        ax.set_axisbelow(True)
+    fig.tight_layout()
+    plt.show()
+    plt.close(fig)
+show_changes(audit43)
+

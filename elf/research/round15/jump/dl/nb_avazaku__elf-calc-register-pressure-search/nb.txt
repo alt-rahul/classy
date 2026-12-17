@@ -1,0 +1,481 @@
+#### [markdown]
+# Elf Calc | Register Pressure Search
+
+## Can one more register be freed?
+
+On `scored_0154`, repeating the window search leaves a peak of **37 registers**. Letting each instruction move up to six places in either direction cuts that to **36**. The sum of live registers across writes rises from 3,436 to 3,448. If peak pressure matters more than total occupancy, the second schedule wins.
+
+[Run the scheduling comparison](#compare) after loading the inputs. Each pair below gives the peak and the sum across writes. We count the destination after releasing operands read for the last time.
+
+| Puzzle | Source | Compactor | Two window passes | Four window passes | Two passes + band search |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| scored_0154 | 37, 3554 | 37, 3504 | 37, 3456 | 37, 3436 | 36, 3448 |
+| scored_0178 | 32, 2009 | 31, 1933 | 29, 1865 | 29, 1858 | 28, 1854 |
+| scored_0671 | 48, 5813 | 46, 5140 | 46, 4978 | 46, 4909 | 45, 4938 |
+
+On 59 shorter programs, the band search wins 8 times against four window passes, ties 10 times and loses 41 times. Taking the best schedule for each graph reduces the number reaching 48 registers from 22 to 3. All schedules use the same arithmetic recipes. The instruction savings come from the shorter input graphs.
+
+## How to cross window boundaries
+
+Both branches start with the same compactor and two passes over overlapping windows of ten instructions. One branch repeats those passes. The other considers every topological order in which each instruction stays within six positions of its starting index. At position `t`, indices through `t + 6` are eligible. If `t - 6` is still pending, it must run now. This lets operations move across several overlapping windows without enumerating all orders of the graph.
+
+For a fixed pending set the live values are fixed. The first dynamic program keeps the smallest peak per set. The second minimizes the sum under that peak ceiling. A single pass keeping only the best pair can discard a useful prefix if a later write forces both paths to the same peak. The search is exact within the displacement limit. We compare branches by peak, breaking ties by the sum.
+
+## Where the shorter graphs came from
+
+We start with [Register Pressure Search V10](https://www.kaggle.com/sv/384199599) by Sargis Khachatryan (`avazaku`, Apache 2.0). 941 programs stay unchanged. Full replay yields **124,331 instructions**, down from 124,423.
+
+- **fle3n** (`fleongg`) published [Slow Cooling + EDA](https://www.kaggle.com/sv/384262089) and its [engine and programs](https://www.kaggle.com/datasets/fleongg/santa-2026-slow-cooling-engine-and-programs/versions/2). The author uses slow cooling to improve arithmetic graphs. We use the 57 rows marked `this work` and `Apache-2.0` in `credits.csv` (dataset version ID 24432386). They save 90 instructions. We rebuild their schedules and register assignments here. [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+- For `scored_0450` and `scored_0672` we take the two shorter graphs from **Victor Barbarich**'s [V263 portfolio](https://www.kaggle.com/sv/384258450), using [Value Graph LNS Programs V259](https://www.kaggle.com/datasets/viktorbarbarich/santa-2026-value-graph-lns-programs/versions/259) (CC0, dataset version ID 24431977). [Dennis V92](https://www.kaggle.com/sv/384251807) lists [Sefa Çiçek](https://www.kaggle.com/code/sefacicek46/santa-2026-hyperwalk-pollard-rho-lb-124-421) for `scored_0450` and [GoodPJW](https://www.kaggle.com/code/goodpjw2008/santa-2026-deep-rebuild-annealing-lb-124-422) for `scored_0672` in `per_puzzle_sources.csv`. Each saves one instruction.
+- V10 uses **GoodPJW**'s [Deep Rebuild Annealing V241](https://www.kaggle.com/sv/384182399) graph for `scored_0773` (Apache 2.0) and [our V9](https://www.kaggle.com/sv/384121067) for the rest. Earlier credits follow below.
+
+
+#### [markdown]
+## Load the pinned programs
+
+#### [code]
+import csv
+import hashlib
+import io
+import json
+import os
+from collections import defaultdict
+from pathlib import Path
+from urllib.request import urlopen
+from zipfile import ZipFile
+
+input_dir = Path('/kaggle/input')
+csv.field_size_limit(128 * 1024)
+
+
+def verified_bank(name, version, digest):
+  if name in os.environ:
+    data = Path(os.environ[name]).read_bytes()
+  else:
+    data = None
+    for path in input_dir.rglob('best_programs.csv'):
+      raw = path.read_bytes()
+      if hashlib.sha256(raw).hexdigest() == digest:
+        data = raw
+        break
+    if data is None:
+      url = f'https://www.kaggle.com/api/v1/kernels/output/download_zip/{version}'
+      with urlopen(url, timeout=60) as response:
+        payload = response.read(64 * 1024 * 1024 + 1)
+      assert len(payload) <= 64 * 1024 * 1024
+      with ZipFile(io.BytesIO(payload)) as archive:
+        member = archive.getinfo('submission.csv')
+        assert member.file_size < 8 * 1024 * 1024
+        data = archive.read(member)
+  assert hashlib.sha256(data).hexdigest() == digest, (name, version)
+  return read_bank(io.StringIO(data.decode('utf-8-sig'), newline=''))
+
+
+def read_bank(stream):
+  reader = csv.DictReader(stream)
+  assert reader.fieldnames == ['id', 'program']
+  bank = {}
+  for row in reader:
+    assert row['id'] not in bank
+    bank[row['id']] = json.loads(row['program'])
+  return bank
+
+
+def replay(starts, targets, limit, program):
+  regs = starts + [None] * (48 - len(starts))
+  seen = set(starts)
+  assert len(program) <= 4096
+  for op, i, j, d in program:
+    assert all(type(r) is int and 0 <= r < 48 for r in (i,j,d))
+    a, b = regs[i], regs[j]
+    assert a is not None and b is not None
+    if op == '+':
+      v = a + b
+    elif op == '-':
+      v = a - b
+    elif op == '*':
+      v = a * b
+    else:
+      assert op == '/' and a % b == 0
+      v = a // b
+    assert 0 < v <= limit
+    regs[d] = v
+    seen.add(v)
+  assert set(targets) <= seen
+
+def read_recipes(starts, program):
+  recipes = {}
+  regs = list(starts) + [None] * (48 - len(starts))
+  roots = set(starts)
+  for op, i, j, d in program:
+    a, b = regs[i], regs[j]
+    if op == '+':
+      v = a + b
+    elif op == '-':
+      v = a - b
+    elif op == '*':
+      v = a * b
+    else:
+      v = a // b
+    if v not in roots and v not in recipes:
+      recipes[v] = (op, a, b)
+    regs[d] = v
+  return recipes
+
+def pack_circuit(starts, recipes, schedule, upper):
+  last = {}
+  for i, v in enumerate(schedule):
+    _, a, b = recipes[v]
+    last[a] = last[b] = i
+  live = {v: i for i, v in enumerate(starts) if v in last}
+  slots = sorted(set(range(48)) - set(live.values()), reverse=True)
+  steps = []
+  for i, v in enumerate(schedule):
+    op, a, b = recipes[v]
+    ia, ib = live[a], live[b]
+    if last[a] == i:
+      slots.append(live.pop(a))
+    if b != a and last[b] == i:
+      slots.append(live.pop(b))
+    if not slots:
+      return upper
+    dest = slots.pop()
+    steps.append([op, ia, ib, dest])
+    if v in last:
+      live[v] = dest
+    else:
+      slots.append(dest)
+  return steps
+def compact(starts, targets, program):
+  graph = read_recipes(starts, program)
+  needed = set(targets)
+  for v in reversed(list(graph)):
+    if v in needed:
+      needed.update(graph[v][1:])
+    else:
+      del graph[v]
+
+  order = list(graph)
+  args = {v: tuple(dict.fromkeys(rule[1:])) for v, rule in graph.items()}
+  users = defaultdict(set)
+  for v in order:
+    for x in args[v]:
+      users[x].add(v)
+  pos = {v: i for i, v in enumerate(order)}
+  last = {x: max(pos[v] for v in readers) for x, readers in users.items()}
+  live = len(set(starts) & last.keys())
+  before = []
+  usage = []
+  for i, v in enumerate(order):
+    before.append(live)
+    live -= sum(last[x] == i for x in args[v])
+    usage.append(live + 1)
+    live += int(bool(users[v]))
+  initial = (max(usage, default=0), sum(usage))
+
+  for sequence in (order.copy(), order[::-1]):
+    for v in sequence:
+      i = pos[v]
+      low = 1 + max((pos.get(x, -1) for x in args[v]), default=-1)
+      high = min((pos[y] for y in users[v]), default=len(order)) - 1
+      for dest in (low, high):
+        i = pos[v]
+        if i == dest:
+          continue
+        lo, hi = sorted((i, dest))
+        block = order[lo:hi + 1]
+        if i < dest:
+          block = block[1:] + [v]
+        else:
+          block = [v] + block[:-1]
+        end = {}
+        for k, y in enumerate(block, lo):
+          for x in args[y]:
+            if last[x] <= hi:
+              end[x] = k
+        active = before[lo]
+        local_before = []
+        local_usage = []
+        for k, y in enumerate(block, lo):
+          local_before.append(active)
+          active -= sum(end.get(x) == k for x in args[y])
+          local_usage.append(active + 1)
+          active += int(bool(users[y]))
+        old = usage[lo:hi + 1]
+        peak, area = max(local_usage), sum(local_usage)
+        if peak <= max(old) and area <= sum(old) and (peak < max(old) or area < sum(old)):
+          order[lo:hi + 1] = block
+          before[lo:hi + 1] = local_before
+          usage[lo:hi + 1] = local_usage
+          last.update(end)
+          pos.update((y, k) for k, y in enumerate(block, lo))
+
+  packed = pack_circuit(starts, graph, order, None)
+  if packed is None:
+    return program, initial, initial
+  return packed, initial, (max(usage, default=0), sum(usage))
+def unpack_instructions(starts, program):
+  registers = starts + [None] * (48 - len(starts))
+  instructions = []
+  operations = {
+    '+': lambda a, b: a + b, '-': lambda a, b: a - b,
+    '*': lambda a, b: a * b, '/': lambda a, b: a // b,
+  }
+  for op, left, right, dest in program:
+    a, b = registers[left], registers[right]
+    value = operations[op](a, b)
+    instructions.append((a, b, value))
+    registers[dest] = value
+  return instructions
+
+if 'ELF_PUZZLES' in os.environ:
+  puzzles_path = Path(os.environ['ELF_PUZZLES'])
+else:
+  puzzles_path = next(p for p in input_dir.rglob('puzzles.csv') if 'santa-2026' in p.parts)
+assert hashlib.sha256(puzzles_path.read_bytes()).hexdigest() == 'b0c70d849eca078a0e1cf9a4f7b47fd40b7435663f6f84de6725f84724500428'
+with puzzles_path.open(newline='') as stream:
+  puzzles = list(csv.DictReader(stream))
+ids = [row['id'] for row in puzzles]
+assert len(ids) == len(set(ids)) == 1000
+
+
+baseline = verified_bank('ELF_V10', 384199599, 'fe9575031e3d60aa1781c4f2f174b6b545b87007c119ee290fcfcefc1b825379')
+donor = verified_bank('ELF_FLE', 384262089, 'd051cb67a10c3d14fe6b63cf9807f052bfa19a322ebe0a6da5c263ba3ea41bce')
+assert list(baseline) == list(donor) == ids
+selected = ['scored_0003', 'scored_0012', 'scored_0039', 'scored_0045', 'scored_0054', 'scored_0055', 'scored_0059', 'scored_0076', 'scored_0080', 'scored_0098', 'scored_0105', 'scored_0116', 'scored_0129', 'scored_0148', 'scored_0154', 'scored_0161', 'scored_0178', 'scored_0185', 'scored_0201', 'scored_0207', 'scored_0229', 'scored_0276', 'scored_0287', 'scored_0288', 'scored_0294', 'scored_0335', 'scored_0381', 'scored_0382', 'scored_0420', 'scored_0438', 'scored_0463', 'scored_0475', 'scored_0491', 'scored_0505', 'scored_0516', 'scored_0547', 'scored_0549', 'scored_0573', 'scored_0574', 'scored_0576', 'scored_0586', 'scored_0608', 'scored_0624', 'scored_0629', 'scored_0668', 'scored_0671', 'scored_0708', 'scored_0763', 'scored_0764', 'scored_0769', 'scored_0772', 'scored_0802', 'scored_0829', 'scored_0891', 'scored_0917', 'scored_0965', 'scored_0982']
+
+victor = verified_bank('ELF_VICTOR', 384258450, '1b768d0805a72b41da1d38633113a9ec9784548da70ba93e800807c649573851')
+assert list(victor) == ids
+for k in ['scored_0450', 'scored_0672']:
+  donor[k] = victor[k]
+  selected.append(k)
+selected.sort()
+
+
+#### [markdown]
+<a id="compare"></a>
+
+## Run the scheduling comparison
+
+#### [code]
+def window_schedule(starts, program, size=13, passes=3, cap=48):
+  graph = read_recipes(starts, program)
+  order = list(graph)
+  users = defaultdict(set)
+  for value, (_, a, b) in graph.items():
+    users[a].add(value)
+    users[b].add(value)
+
+  def rebuild(left, right, cap):
+    block = order[left:right]
+    local = set(block)
+    earlier = set(order[:left]) | set(starts)
+    later = set(order[right:])
+    bits = {value: 1 << j for j, value in enumerate(block)}
+    deps = [set(graph[v][1:]) for v in block]
+    inputs = [sum(bits[x] for x in args & local) for args in deps]
+    local_reads = {x: sum(bits[v] for v in consumers & local) for x, consumers in users.items()}
+    outside_reads = {x for x, consumers in users.items() if consumers & later}
+    live = sum(x in outside_reads or local_reads.get(x, 0) != 0 for x in earlier)
+    whole = (1 << len(block)) - 1
+    states = {whole: (0, 0, (), live)}
+
+    # A remaining set fixes the live values. Keep its cheapest legal prefix.
+    for _ in block:
+      expanded = {}
+      for pending, (walls, area, prefix, live) in states.items():
+        options = pending
+        while options:
+          bit = options & -options
+          options ^= bit
+          j = bit.bit_length() - 1
+          if inputs[j] & pending:
+            continue
+          value = block[j]
+          after = pending ^ bit
+          dropped = sum(x not in outside_reads and not local_reads[x] & after for x in deps[j])
+          pressure = live - dropped + 1
+          if pressure > cap:
+            continue
+          produced = value in outside_reads or bool(local_reads.get(value, 0) & after)
+          cost = (walls + (pressure == cap), area + pressure, prefix + (j,), pressure - 1 + produced)
+          if after not in expanded or cost < expanded[after]:
+            expanded[after] = cost
+      states = expanded
+      if not states:
+        return None
+    return [block[j] for j in states[0][2]]
+
+  stride = size // 2
+  for sweep in range(passes):
+    offset = sweep * (stride // 2) % stride
+    cuts = sorted({0, max(0, len(order) - size), *range(offset, len(order) - size, stride)})
+    if sweep % 2:
+      cuts.reverse()
+    for left in cuts:
+      right = min(len(order), left + size)
+      block = rebuild(left, right, cap)
+      if block is None:
+        return None
+      order[left:right] = block
+  return pack_circuit(starts, graph, order, None)
+
+
+def register_pressure(starts, program):
+  instructions = unpack_instructions(starts, program)
+  last_read = {value: i for i, (a, b, _) in enumerate(instructions) for value in {a, b}}
+  live = set(starts) & last_read.keys()
+  pressure = []
+  for i, (a, b, value) in enumerate(instructions):
+    live.difference_update(x for x in {a, b} if last_read[x] == i)
+    pressure.append(len(live) + 1)
+    if i < last_read.get(value, -1):
+      live.add(value)
+  return max(pressure), sum(pressure)
+
+def band_schedule(starts, graph, radius=6):
+  order = tuple(graph)
+  n = len(order)
+  bits = {v: 1 << i for i, v in enumerate(order)}
+  args = [set(graph[v][1:]) for v in order]
+  deps = [sum(bits.get(a, 0) for a in pair) for pair in args]
+  readers = defaultdict(int)
+  for v, pair in zip(order, args):
+    for a in pair:
+      readers[a] |= bits[v]
+  inputs = [tuple(readers[a] for a in pair) for pair in args]
+  used = [bool(readers[v]) for v in order]
+  initial = sum(bool(readers[x]) for x in set(starts))
+  whole = (1 << n) - 1
+
+  def search(cap=None):
+    states = {whole: (0, initial)}
+    trace = []
+    for t in range(n):
+      allowed = (1 << min(t + radius + 1, n)) - 1
+      due = 1 << (t - radius) if t >= radius else 0
+      nxt, parent = {}, {}
+      for pending, (cost, live) in states.items():
+        options = (pending & due) or (pending & allowed)
+        while options:
+          bit = options & -options
+          options ^= bit
+          i = bit.bit_length() - 1
+          if deps[i] & pending:
+            continue
+          after = pending ^ bit
+          pressure = live + 1 - sum(not (m & after) for m in inputs[i])
+          if cap is None:
+            score = max(cost, pressure)
+          elif pressure <= cap:
+            score = cost + pressure
+          else:
+            continue
+          if after not in nxt or score < nxt[after][0]:
+            nxt[after] = score, pressure - 1 + used[i]
+            parent[after] = bit
+      states = nxt
+      trace.append(parent)
+    return states[0][0], trace
+
+  peak, _ = search()
+  area, trace = search(peak)
+  pending, path = 0, []
+  for parent in reversed(trace):
+    bit = parent[pending]
+    path.append(order[bit.bit_length() - 1])
+    pending |= bit
+  result = pack_circuit(starts, graph, path[::-1], None)
+  assert register_pressure(starts, result) == (peak, area)
+  return result
+
+replacements, results = {}, []
+for row in puzzles:
+  k = row['id']
+  if k not in selected:
+    continue
+  starts = json.loads(row['starting_values'])
+  targets = json.loads(row['targets'])
+  limit = int(row['value_limit'])
+  program = donor[k]
+  graph = read_recipes(starts, program)
+  assert len(graph) == len(program) < len(baseline[k])
+  seed = compact(starts, targets, program)[0]
+  windows = window_schedule(starts, seed, size=10, passes=2)
+  band = band_schedule(starts, read_recipes(starts, windows))
+  repeated = window_schedule(starts, windows, size=10, passes=2)
+  variants = [program, seed, windows, repeated, band]
+  costs = []
+  for candidate in variants:
+    replay(starts, targets, limit, candidate)
+    assert read_recipes(starts, candidate) == graph
+    costs.append(register_pressure(starts, candidate))
+  best = min(range(len(costs)), key=costs.__getitem__)
+  replacements[k] = variants[best]
+  results.append((k, *costs, costs[best]))
+print('Puzzle, source, compactor, windows, repeated, windows + band, best (peak, sum)')
+for entry in results:
+  print(*entry)
+
+
+#### [markdown]
+## Replay all 1,000 programs
+
+#### [code]
+output = baseline.copy()
+output.update(replacements)
+work = Path(os.environ.get('ELF_WORK', '/kaggle/working'))
+work.mkdir(parents=True, exist_ok=True)
+path = work / 'submission.csv'
+with path.open('w', newline='') as stream:
+  writer = csv.writer(stream)
+  writer.writerow(['id', 'program'])
+  writer.writerows((name, json.dumps(output[name], separators=(',', ':'))) for name in ids)
+with path.open(newline='') as stream:
+  checked = read_bank(stream)
+assert list(checked) == ids and checked == output
+assert [name for name in ids if checked[name] != baseline[name]] == selected
+for row in puzzles:
+  replay(json.loads(row['starting_values']), json.loads(row['targets']),
+         int(row['value_limit']), checked[row['id']])
+
+instructions = sum(map(len, checked.values()))
+assert instructions == 124331
+assert sum(checked[name] != donor[name] for name in ids) > 0
+print(f'Full exact replay of {len(ids)} programs')
+print(f'{instructions:,} instructions')
+digest = hashlib.sha256(path.read_bytes()).hexdigest()
+assert digest == '79a7dac7b4429214e7ac99f064518f42309432e73d4bac6089fb9568c1fe5eb6'
+print(f'Submission SHA-256 {digest}')
+
+
+#### [markdown]
+## Upstream credits
+
+**GoodPJW** (`goodpjw2008`) authored the shorter graph in [Deep Rebuild Annealing V240](https://www.kaggle.com/sv/384115101) under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). The 143-instruction program is the sole entry in the author's own V240 checkpoint patch and matches the corresponding `submission.csv` row. We reschedule it with our window search. The full output differs from GoodPJW V240 on 898 programs and from [Dennis's public portfolio](https://www.kaggle.com/sv/384116589) on 950 programs.
+
+**GoodPJW** (`goodpjw2008`) authored the new graph in [Deep Rebuild Annealing V239](https://www.kaggle.com/sv/384110550), under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). The program in the author's own checkpoint patch matches the published output. The scheduling code and prior portfolio come from [Register Pressure Search V7](https://www.kaggle.com/sv/384101951).
+
+**GoodPJW** (`goodpjw2008`) authored the shorter graph in [Deep Rebuild Annealing V238](https://www.kaggle.com/sv/384098487). The exact output matches the corresponding program in the notebook's own checkpoint patch and its Apache 2.0 data release. [DAG-LNS Programs V998](https://www.kaggle.com/datasets/goodpjw2008/santa-2026-dag-lns-programs/versions/998) · [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0) · [Register Pressure Search V6](https://www.kaggle.com/sv/384041409)
+
+- **Ertuğrul Özer** (`ozertuu`) distributes the shorter `scored_0234` graph in [SOTA Portfolio Programs V118](https://www.kaggle.com/datasets/ozertuu/santa-2026-sota-portfolio-programs/versions/118), under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). His [Open Frontier notebook](https://www.kaggle.com/sv/384012123) lists the upstream contributors, including GoodPJW's Deep Rebuild Annealing.
+- **GoodPJW** (`goodpjw2008`), [Deep Rebuild Annealing V237](https://www.kaggle.com/sv/384037703), authored the 176-operation `scored_0680` graph. The original program is included in the notebook's own checkpoint patch and its output. The notebook is released under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+- **Sargis Khachatryan** (`avazaku`), [Register Pressure Search V4](https://www.kaggle.com/sv/384008758), supplies the remaining programs, the exact replay and the scheduling code. Upstream credits follow.
+
+
+- **GoodPJW** (`goodpjw2008`), [Deep Rebuild Annealing V235](https://www.kaggle.com/sv/384004670), supplies the 144-instruction graph for `scored_0606`. **Ertuğrul Özer** (`ozertuu`) distributes that graph in [SOTA Portfolio Programs V117](https://www.kaggle.com/datasets/ozertuu/santa-2026-sota-portfolio-programs/versions/117) under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). The dataset matches the CSV from [Open Frontier](https://www.kaggle.com/sv/384005833). We reschedule the graph with our window search.
+- **Sargis Khachatryan** (`avazaku`), [Register Pressure Search V3](https://www.kaggle.com/sv/383959390), supplies the other 999 programs and previous scheduling experiments. Upstream credits follow.
+
+
+- **Bonoron** (`minoriendou`), [Six steps, 48 registers](https://www.kaggle.com/sv/383941418), documents the shorter construction for `scored_0744`. **GoodPJW** (`goodpjw2008`), [Deep Rebuild Annealing](https://www.kaggle.com/sv/383941921), credits Bonoron's output. **Ertuğrul Özer** (`ozertuu`), [Open Frontier](https://www.kaggle.com/sv/383943356), distributes the pinned input graph in [SOTA Portfolio Programs V116](https://www.kaggle.com/datasets/ozertuu/santa-2026-sota-portfolio-programs/versions/116) under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). We reschedule it with our compactor and window search.
+- **Sargis Khachatryan** (`avazaku`), [Register Pressure Search V2](https://www.kaggle.com/sv/383827915), supplies the remaining 999 programs. Upstream credits follow.
+
+
+- **GoodPJW** (`goodpjw2008`), [Deep Rebuild Annealing V233](https://www.kaggle.com/sv/383820695), published the three shorter arithmetic graphs. **Ertuğrul Özer** (`ozertuu`), [Open Frontier V66](https://www.kaggle.com/sv/383824213), publishes the byte-identical verified portfolio used by this run under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0), with lineage in its credits.
+- **Sargis Khachatryan** (`avazaku`), [Register Pressure Search V1](https://www.kaggle.com/sv/383758398), supplies the remaining programs and our scheduling experiments. Its upstream credits follow below.
+
+
+- **Sargis Khachatryan** (`avazaku`), [Elf Calc Live Range Compactor V92](https://www.kaggle.com/sv/383482099) (Apache 2.0), provides the baseline and the existing replay and allocation code. The baseline's source credits are listed in V92.
+- **Ertuğrul Özer** (`ozertuu`), [Open Frontier V63](https://www.kaggle.com/sv/383744940), and the [SOTA Portfolio Programs](https://www.kaggle.com/datasets/ozertuu/santa-2026-sota-portfolio-programs), dataset-version ID 24352793 (Apache 2.0), supply the shorter arithmetic graphs. Open Frontier's credits identify further source notebooks and program banks. Özer's [V61](https://www.kaggle.com/sv/383717419) contains the `scored_0670` improvement.
+- **Roman M** (`helloromiro`) and team, [One More Slot, One Less Move V7](https://www.kaggle.com/sv/383744335) and [V6](https://www.kaggle.com/sv/383739904) (Apache 2.0), published the shorter graphs at `scored_0235` and `scored_0269`. **GoodPJW** (`goodpjw2008`), [Deep Rebuild Annealing V230](https://www.kaggle.com/sv/383746777) (Apache 2.0), documents the preceding DAG-LNS contributions. See Open Frontier V63 for the full program-bank lineage, including **Sefa Çiçek** and **Alex Chilton**.
+- The puzzle input and submission follow the [Santa 2026 competition rules](https://www.kaggle.com/competitions/santa-2026/rules). This notebook's original code is provided under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).

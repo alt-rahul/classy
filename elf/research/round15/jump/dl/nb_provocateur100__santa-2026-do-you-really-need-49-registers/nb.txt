@@ -1,0 +1,444 @@
+#### [markdown]
+# Santa 2026 | Do you really need 49 registers?
+
+**261 valid programs would fail a check that reserves a new slot before reading the inputs.** Even with the correct check, we can often free another slot. On HYPERWALK v325, we brought 142 of the 265 programs at the limit below 48 by changing when operations run. All 124,430 instructions remain. The benefit is spare space for your next edit. The score stays the same.
+
+Thanks to [Sefa Çiçek and the HYPERWALK contributors](https://www.kaggle.com/datasets/sefacicek46/santa-2026-hyperwalk-programs-127988/versions/325) for the frontier snapshot, [Victor Barbarich and contributors](https://www.kaggle.com/datasets/viktorbarbarich/santa-2026-value-graph-lns-programs/versions/251) for a demanding rescheduled comparison, [cosmorin](https://www.kaggle.com/code/cosmorin/santa-2026-audit-programs-and-prove-tiny-optima) for making replay easy to check, and [Muhammad Ahmad](https://www.kaggle.com/competitions/santa-2026/discussion/768850) for raising the question of reusing work. The analysis below keeps every individual write, including repeated calculations.
+
+**Run it.** Attach [Santa 2026](https://www.kaggle.com/competitions/santa-2026/data) · [HYPERWALK v325](https://www.kaggle.com/datasets/sefacicek46/santa-2026-hyperwalk-programs-127988/versions/325) · [Value Graph LNS v251](https://www.kaggle.com/datasets/viktorbarbarich/santa-2026-value-graph-lns-programs/versions/251). In the Input sidebar, open **More actions (⋮) → Pin to version** for each dataset. Select **325** for HYPERWALK and **251** for Value Graph LNS, then click **Continue** for each. Kaggle may attach the latest version even when you search by a versioned URL. If the file check fails, verify both pins. The first example runs without files. Run all cells in order on CPU with internet off. Allow roughly one minute for both files on a laptop. Python 3.10+ and the standard library suffice. The last cell checks both file hashes and prints totals only.
+
+**Read the result.** If you already schedule your programs carefully, jump to the second table. The same search helped **zero** rows there.
+
+#### [markdown]
+## 1  Read twice, then write once
+
+A register name can stand for many different values during a program. Give each write a permanent label. A later read points to the last write in that register. This also handles overwriting a source, and reading one source twice in a square or a doubling.
+
+For a fixed order and fixed dependencies, the slots needed at each write equal **one plus the number of older values still needed after that write**. Every such value must survive. Each other slot can hold the result, even a slot just read. A final result still needs a destination even if nothing reads it. Count the initial registers separately.
+
+This is exact for distinct writes with no value merging, spilling or recomputation. The allocator below constructs an assignment attaining the bound. The first cell includes a local replay check for the [contest format](https://www.kaggle.com/competitions/santa-2026/data).
+
+#### [code]
+"""Replay Santa 2026 CSVs offline. No downloads, submissions or external dependencies."""
+import argparse
+import csv
+import hashlib
+import io
+import json
+import zipfile
+from pathlib import Path
+
+
+def invalid_number(value):
+    raise ValueError(value)
+
+
+def decode(text):
+    if len(text.encode('utf8')) > 131072:
+        raise ValueError('cell_bytes')
+    try:
+        program = json.loads(text, parse_constant=invalid_number)
+    except (ValueError, RecursionError):
+        raise ValueError('json') from None
+    if type(program) is not list:
+        raise ValueError('program_shape')
+    if len(program) > 4096:
+        raise ValueError('step_cap')
+    return program
+
+
+def inputs(row):
+    start = json.loads(row['starting_values'])
+    targets = json.loads(row['targets'])
+    limit = int(row['value_limit'])
+    if (int(row['registers']) != 48 or not 1 <= len(start) <= 48 or
+            not 1 <= limit <= 10**18 or
+            any(type(v) is not int or not 1 <= v <= limit for v in start + targets)):
+        raise ValueError('puzzle')
+    return start, targets, limit
+
+
+def evaluate(start, targets, limit, text):
+    program = decode(text)
+    regs = start + [0] * (48-len(start))
+    missing = set(targets).difference(start)
+    for step in program:
+        if type(step) is not list or len(step) != 4:
+            raise ValueError('instruction_shape')
+        op, i, j, d = step
+        if op not in ('+', '-', '*', '/'):
+            raise ValueError('operator')
+        if any(type(k) is not int or k < 0 or k >= 48 for k in (i,j,d)):
+            raise ValueError('index')
+        a, b = regs[i], regs[j]
+        if not a or not b:
+            raise ValueError('undefined')
+        if op == '+':
+            v = a+b
+        elif op == '-':
+            v = a-b
+        elif op == '*':
+            v = a*b
+        else:
+            v, rem = divmod(a,b)
+            if rem:
+                raise ValueError('inexact')
+        if v <= 0:
+            raise ValueError('nonpositive')
+        if v > limit:
+            raise ValueError('over_limit')
+        regs[d] = v
+        missing.discard(v)
+    if missing:
+        raise ValueError('missing')
+    return len(program)
+
+
+def read_rows(path, submission=False):
+    with Path(path).open(encoding='utf-8-sig', newline='') as handle:
+        rows = csv.DictReader(handle, strict=True)
+        if submission and rows.fieldnames != ['id', 'program']:
+            raise ValueError('expected id,program')
+        remaining = {f'scored_{i:04d}' for i in range(1,1001)}
+        for row in rows:
+            if row['id'] not in remaining or None in row or None in row.values():
+                raise ValueError('duplicate, unknown or malformed row')
+            remaining.remove(row['id'])
+            yield row
+        if remaining:
+            raise ValueError(f'{len(remaining)} missing IDs')
+
+
+
+from collections import Counter
+from heapq import heapify, heappop, heappush
+from statistics import median
+from time import perf_counter
+from pathlib import Path
+import csv, json, hashlib
+
+
+def graph(nstart, program):
+    # Negative labels refer to initial registers. Nonnegative labels name writes.
+    where = {i: -i-1 for i in range(nstart)}
+    nodes = []
+    for k,(op,a,b,dest) in enumerate(program):
+        nodes.append((op,where[a],where[b]))
+        where[dest] = k
+    return nodes
+
+def allocate(nstart, nodes, order):
+    """Return the required width, the overly strict fresh-slot estimate and code."""
+    assert sorted(order) == list(range(len(nodes)))
+    uses = Counter(t for _,a,b in nodes for t in {a,b})
+    loc = {-i-1:i for i in range(nstart) if uses[-i-1]}
+    free = list(set(range(nstart+len(nodes))) - set(loc.values()))
+    heapify(free)
+    peak = strict = nstart
+    code = []
+    for k in order:
+        op,x,y = nodes[k]
+        i,j = loc[x],loc[y]                    # both reads happen first
+        strict = max(strict,len(loc)+1)
+        for parent in {x,y}:
+            uses[parent] -= 1
+            if not uses[parent]:
+                heappush(free,loc.pop(parent))
+        peak = max(peak,len(loc)+1)            # even a terminal needs a write
+        dest = heappop(free)
+        code.append([op,i,j,dest])
+        if uses[k]:
+            loc[k] = dest
+        else:
+            heappush(free,dest)
+    assert not loc and all(max(row[1:]) < peak for row in code)
+    return peak,strict,code
+
+#### [markdown]
+## 2  Two different ways to see 49
+
+Starting from 1, build powers of two, then sum them in ascending order. In the first example we have room to overwrite a source. In the second we really do run out of slots. The examples are synthetic.
+
+#### [code]
+def power_sum(n):
+    nodes = [('+',k-1,k-1) for k in range(n-1)]
+    acc = -1
+    for i in range(n-1):
+        nodes.append(('+',acc,i))
+        acc = len(nodes)-1
+    return nodes
+
+print('powers   reserve early   read first   steps')
+for n in (48,49):
+    nodes = power_sum(n)
+    peak,strict,program = allocate(1,nodes,range(len(nodes)))
+    print(f'{n:6} {strict:15} {peak:12} {len(program):7}')
+    assert (peak,strict)==(n,n+1)
+    if peak <= 48:
+        assert evaluate([1],[2**n-1],10**18,json.dumps(program)) == len(nodes)
+
+#### [markdown]
+## 3  Which instruction should run next?
+
+Try asking for a terminal result and building its dependencies on demand. A variant starts with the heavier dependency. Both can keep shared values alive longer than expected.
+
+**Release first** looks at all operations whose inputs are ready. Prefer the smallest net change in live values, then the most inputs released, then the original index. A reverse pass builds a suffix by tracking the inputs it still needs. Try all orders and keep the original as a fallback.
+
+#### [code]
+def postpone(nodes, heavy_first):
+    """Materialize dependencies only when an output with no readers needs them."""
+    consumed = {t for _,a,b in nodes for t in (a,b)}
+    weight = {}
+    for i,(_,a,b) in enumerate(nodes):
+        l,r = weight.get(a,1),weight.get(b,1)
+        weight[i] = max(l,r) + int(a != b and l == r)
+    order,done = [],set()
+    for i in range(len(nodes)):
+        if i in consumed:
+            continue
+        # Iterative postorder also works on deep chains.
+        stack = [(i,False)]
+        while stack:
+            x,expanded = stack.pop()
+            if x < 0 or x in done:
+                continue
+            if expanded:
+                order.append(x)
+                done.add(x)
+                continue
+            _,a,b = nodes[x]
+            if heavy_first and weight.get(a,1) < weight.get(b,1):
+                a,b = b,a
+            stack.extend([(x,True),(b,False),(a,False)])
+    return order
+
+def release_first(nodes):
+    """Prefer ready operations that finish the most old values."""
+    users = {k:[] for k in range(len(nodes))}
+    todo = []
+    parents = []
+    for i,(_,a,b) in enumerate(nodes):
+        parents.append({a,b})
+        todo.append(sum(t>=0 for t in parents[i]))
+        for t in parents[i]:
+            users.setdefault(t,[]).append(i)
+    left = {k:len(v) for k,v in users.items()}
+    ready = {i for i,n in enumerate(todo) if n == 0}
+    order = []
+    while ready:
+        def key(i):
+            freed = sum(left[t] == 1 for t in parents[i])
+            return (int(left[i]>0) - freed,-freed,i)
+        k = min(ready,key=key)
+        ready.remove(k)
+        order.append(k)
+        for t in parents[k]:
+            left[t] -= 1
+        for i in users[k]:
+            todo[i] -= 1
+            if not todo[i]:
+                ready.add(i)
+    return order
+
+def from_end(nodes):
+    """Build a suffix, preferring the smallest set of inputs it still needs."""
+    parents = [{a,b} for _,a,b in nodes]
+    pending = Counter(t for row in parents for t in row)
+    ready = {i for i in range(len(nodes)) if pending[i] == 0}
+    suffix,live = [],set()
+    while ready:
+        def key(k):
+            # First avoid temporary writes, then introduce few new inputs.
+            return (int(k not in live),len(parents[k]-live),-k)
+        k = min(ready,key=key)
+        ready.remove(k)
+        suffix.append(k)
+        live.discard(k)
+        live.update(parents[k])
+        for v in parents[k]:
+            pending[v] -= 1
+            if v >= 0 and not pending[v]:
+                ready.add(v)
+    return suffix[::-1]
+
+#### [code]
+nodes = power_sum(49)
+peak,_,program = allocate(1,nodes,release_first(nodes))
+steps = evaluate([1],[2**49-1],10**18,json.dumps(program))
+assert (peak,steps) == (2,96)
+print(f'49 → {peak} registers, {steps} instructions, replay passed')
+
+#### [markdown]
+The running sum now uses one slot and the next power uses the other. This extreme example shows why dependencies matter. Real programs share many intermediates.
+
+## 4  Can a small edit free the last slot?
+
+Take the best peak found so far and try to reduce it by one. Around each peak, freeze everything outside a block of up to 12 instructions. Work backwards, trying every possible last instruction that has no reader left in the block. Discard choices that exceed the reduced cap. Cache failed subsets. The values needed by a suffix depend only on which instructions it contains and what must survive the block.
+
+There are at most 4,096 subsets per block. The local feasibility test is exact. The block boundaries and initial order are heuristic. Failure leaves the previous order available.
+
+#### [code]
+def improve_blocks(nstart,nodes,order,width=12):
+    """Exactly test peak-1 within each selected block, keeping both boundaries."""
+    bit = lambda t: 1 << (t+48)
+    read = [bit(a)|bit(b) for _,a,b in nodes]
+    def profile(order):
+        live = 0
+        needed = [0]*(len(order)+1)
+        load = [0]*len(order)
+        for j in reversed(range(len(order))):
+            k = order[j]
+            load[j] = (live|bit(k)).bit_count()
+            live = (live & ~bit(k)) | read[k]
+            needed[j] = live
+        return needed,load
+    def block(seq,live,cap):
+        after = {k:0 for k in seq}
+        for i in seq:
+            for v in nodes[i][1:]:
+                if v in after:
+                    after[v] |= bit(i)
+        failed = set()
+        def visit(left,live):
+            if not left:
+                return []
+            if left in failed or live.bit_count()>cap:
+                return None
+            for k in reversed(seq):
+                b = bit(k)
+                if not (b & left) or after[k] & left or (b|live).bit_count()>cap:
+                    continue
+                prior = visit(left ^ b,(live & ~b)|read[k])
+                if prior is not None:
+                    return prior+[k]
+            failed.add(left)
+            return None
+        return visit(sum(bit(k) for k in seq),live)
+    order = list(order)
+    needed,load = profile(order)
+    peak = max([nstart]+load)
+    if peak <= nstart:
+        return order
+    end = 0
+    for j,p in enumerate(load):
+        if p != peak or j < end:
+            continue
+        first = max(end,min(j-width//2,len(order)-width))
+        end = min(first+width,len(order))
+        improved = block(order[first:end],needed[end],peak-1)
+        if improved is None:
+            return order
+        order[first:end] = improved
+    return order
+
+#### [markdown]
+## 5  Replay every order that fits
+
+The input must already be legal. Any new order over 48 is counted and discarded. Every remaining order must hit all targets, pass the arithmetic checks and retain the original instruction count. The final choice includes the original order, so its peak cannot get worse.
+
+For your own program, call `audit(start, targets, limit, program)` with a decoded instruction list. It returns the length, the early-reservation estimate, the six peaks, and one verified program. Keep your data and outputs private.
+
+#### [code]
+def audit(start,targets,limit,program):
+    steps = evaluate(start,targets,limit,json.dumps(program))
+    nodes = graph(len(start),program)
+    widths = []
+    matches = []
+    original_strict = None
+    orders = [list(range(steps)),postpone(nodes,False),postpone(nodes,True),release_first(nodes),from_end(nodes)]
+    for i in range(6):
+        if i==5:
+            best = orders[widths.index(min(widths))]
+            orders.append(improve_blocks(len(start),nodes,best))
+        order = orders[i]
+        peak,strict,code = allocate(len(start),nodes,order)
+        if original_strict is None:
+            original_strict = strict
+        widths.append(peak)
+        if peak <= 48:
+            assert evaluate(start,targets,limit,json.dumps(code)) == steps
+            matches.append((peak,len(widths)-1,code))
+    assert widths[0] <= 48
+    peak,which,code = min(matches)
+    return steps,original_strict,widths,code
+
+def summary(records):
+    cols = list(zip(*(r[2] for r in records)))
+    best = [min(r[2]) for r in records]
+    def stats(width):
+        return dict(median=median(width),peak=max(width),over48=sum(v>48 for v in width),
+                    improved=sum(a<b for a,b in zip(width,cols[0])),
+                    saving=sum(b-a for a,b in zip(width,cols[0])))
+    return dict(rows=len(records),steps=sum(r[0] for r in records),at_cap=cols[0].count(48),
+                false_rejections=sum(r[1]>48 for r in records),
+                methods=[stats(col) for col in cols[:-1]+[best]],
+                freed_from_cap=sum(a==48 and b<48 for a,b in zip(cols[0],best)),
+                beyond_forward=sum(z<min(a,b) for a,b,z in zip(cols[0],cols[3],best)),
+                extra_block=sum(r[2][-1]<min(r[2][:-1]) for r in records),
+                block_at_cap=sum(r[2][-1]<48==min(r[2][:-1]) for r in records),
+                max_drop=max(a-b for a,b in zip(cols[0],best)))
+
+def investigate(puzzles,solutions):
+    tasks = {r['id']:inputs(r) for r in read_rows(puzzles)}
+    records = []
+    for row in read_rows(solutions,True):
+        args = tasks[row['id']]
+        program = decode(row['program'])
+        steps,strict,widths,_ = audit(*args,program)
+        records.append((steps,strict,widths))
+    return summary(records)
+
+#### [markdown]
+## 6  Two public portfolios, 1,000 puzzles each
+
+The input check hashes the two public CSVs. It stops if a different version is attached. Locally, put the competition file in `data/puzzles.csv` and the two public CSVs in `data/register-demo/`. On Kaggle, use the three inputs linked at the top. No external programs are imported.
+
+**Lower** counts rows using fewer slots than their own original order. **Over 48** counts rejected proposals before fallback. A low median can hide failures. The last row is the best of the five orders followed by one block pass.
+
+#### [code]
+def select_file(name, expected=None):
+    if Path('/kaggle/input').is_dir():
+        paths = list(Path('/kaggle/input').rglob(name))
+    else:
+        root = Path('data') if expected is None else Path('data/register-demo')
+        paths = [root/name] if (root/name).is_file() else []
+    if expected:
+        paths = [p for p in paths if hashlib.sha256(p.read_bytes()).hexdigest()==expected]
+    if len(paths)!=1:
+        raise ValueError(f'Check the three pinned inputs. Expected one match for {name}, found {len(paths)}.')
+    return paths[0]
+
+puzzles = select_file('puzzles.csv')
+inputs_to_test = {
+    'HYPERWALK v325': select_file('best_programs.csv',
+        'e09bde6c5c9b2ba1bfd61c79e3a1df9a1906d3a7a3bfa30bd7f9551ca6e6ada9'),
+    'Value Graph LNS v251, rescheduled': select_file('rescheduled_programs.csv',
+        '945b615a50a3336d9b2203409c915acc4e6f1ea68e29e83a47cfee19b8791a23')
+}
+names = ['Original','On demand','Heavy first','Release first','Reverse','Best + blocks']
+reports = {}
+for label,path in inputs_to_test.items():
+    started = perf_counter()
+    r = reports[label] = investigate(puzzles,path)
+    print(label, ' | ', r['steps'], 'instructions')
+    print(f"{'Order':16} {'Median':>7} {'Max':>5} {'Lower':>7} {'Over 48':>8}")
+    for method,record in zip(names,r['methods']):
+        print(f"{method:16} {record['median']:7g} {record['peak']:5} {record['improved']:7} {record['over48']:8}")
+    print('False rejections with early reservation',r['false_rejections'])
+    print('From 48 to fewer slots',r['freed_from_cap'],'of',r['at_cap'])
+    print('Extra improvements from blocks',r['extra_block'],'including',r['block_at_cap'],'at the cap')
+    print('Seconds including replay', round(perf_counter()-started,2))
+    print()
+assert [(v['steps'],v['methods'][-1]['improved'],v['freed_from_cap']) for v in reports.values()] == [
+    (124430,780,142),(124431,0,0)]
+
+#### [markdown]
+## 7  What I would change in a search loop
+
+* **Check before discarding.** HYPERWALK has 265 rows at 48. Early reservation incorrectly rejects 261. Read both operands, release last uses, then write.
+* **Keep the starting order.** On-demand scheduling has a lower median than the original on HYPERWALK, yet overflows on 233 rows. Trying several orders plus the block pass reduces the median from 38 to 33. The block pass helps 249 more rows, including four that were still at 48.
+* **Stop when the easy moves are gone.** On the already rescheduled file, the median starts and ends at 28. All 35 rows at 48 stay there. If a promising new expression still needs 49 slots, examine different dependencies or wider blocks. Failure here does not prove that 48 is impossible.
+
+The two portfolios may share upstream work. Treat them as related examples. Replaying existing programs shows where capacity can be recovered. It does not establish a leaderboard gain or a globally optimal schedule. No competition rows, programs or model files are bundled or written out.
+
+Original implementation and analysis developed with AI assistance. HYPERWALK v325 lists Apache 2.0 and Value Graph LNS v251 lists CC0. Please consult their original credits and the [competition rules](https://www.kaggle.com/competitions/santa-2026/rules).

@@ -1,0 +1,300 @@
+#### [markdown]
+# Santa 2026: Exact-Referee Frontier Merge & Parallel TriWalk LNS Optimizer
+
+Combines an exact-referee multi-source merge across verified public baselines (`our_programs.csv`, `public_frontier.csv`, `ozertuu`, `sefacicek46`, `goodpjw2008`) with a live multi-core C++20 `triwalk.cpp` simulated annealing pass targeting the highest-slack register programs.
+
+Every candidate program is strictly replayed and verified before writing `/kaggle/working/submission.csv`.
+
+#### [code]
+import base64, csv, json, os, re, subprocess, time, zlib
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+import pandas as pd
+csv.field_size_limit(10**9)
+
+INPUT = Path('/kaggle/input') if Path('/kaggle/input').is_dir() else Path('input')
+def find(name):
+    hits = sorted(INPUT.rglob(name))
+    if not hits:
+        raise FileNotFoundError(name)
+    return hits[0]
+
+class Puzzle:
+    __slots__ = ('id', 'starts', 'targets', 'limit', 'registers')
+    def __init__(self, *a):
+        self.id, self.starts, self.targets, self.limit, self.registers = a
+
+def load_puzzles(path):
+    with open(path, newline='', encoding='utf-8-sig') as f:
+        return {r['id']: Puzzle(r['id'], json.loads(r['starting_values']), json.loads(r['targets']),
+                                int(r['value_limit']), int(r['registers'])) for r in csv.DictReader(f)}
+
+def read_submission(path):
+    with open(path, newline='', encoding='utf-8-sig') as f:
+        rd = csv.reader(f)
+        assert next(rd) == ['id', 'program']
+        return {pid: json.loads(prog) for pid, prog in rd}
+
+def replay(p, prog):
+    if len(prog) > 4096: raise ValueError('more than 4096 instructions')
+    R = p.registers
+    regs = list(p.starts) + [None] * (R - len(p.starts))
+    need = set(p.targets) - set(p.starts)
+    L = p.limit
+    for k, ins in enumerate(prog):
+        if not (isinstance(ins, list) and len(ins) == 4): raise ValueError(f'{k}: malformed')
+        op, i, j, d = ins
+        for r in (i, j, d):
+            if type(r) is not int or not 0 <= r < R: raise ValueError(f'{k}: bad register')
+        a, b = regs[i], regs[j]
+        if a is None or b is None: raise ValueError(f'{k}: empty register')
+        if op == '+': v = a + b
+        elif op == '-': v = a - b
+        elif op == '*': v = a * b
+        elif op == '/':
+            if b == 0 or a % b: raise ValueError(f'{k}: bad division')
+            v = a // b
+        else: raise ValueError(f'{k}: bad op')
+        if not 1 <= v <= L: raise ValueError(f'{k}: out of range')
+        regs[d] = v
+        need.discard(v)
+    if need: raise ValueError(f'{len(need)} targets never produced')
+    return len(prog)
+
+PUZ = load_puzzles(find('puzzles.csv'))
+DS = find('our_programs.csv').parent
+OURS = read_submission(DS / 'our_programs.csv')
+FRONTIER = read_submission(DS / 'public_frontier.csv')
+_PATCH = json.loads(zlib.decompress(base64.b64decode('eNrtV0uOHDcMvUstu9VwUaRKJV9lMMjCSZYZYJysDN89JCV+CvYRCtOL4lCfx8evfmwf/31+377+2L5/+/j8688/dqhj+/r2tr22UgsUei9v23MrxH+HfD+2svN3l+8vWzn4+1xrZP1Y3yf/wb42wK4/MBH0V9cRTSU0ZdWf3QtYeoG2JF7Kv8N0/E0F+tqJrAnlEGnYoZ3lgMabFPNLT2Sgwy2DUepu5/NnqeDbjlKrHcifpeI6pE7RMfN3qW0pQWyvh0nIl9S+VopppZ7r0MoXnKUO31h7QeMQeVsrCI5bpGoAhphRzYxKvLCgUcqHIhZ0eCBWYrODKzOHRptcWdAp7boz+4bPOgMS849OMopIxh4z0goZXpy2Ge04BCEZfgLdbXwSQ2pJq6aToWCRF8Q9h/6HAjJREptqfTGjX8qnBC/TfyQezDhBKGFCRhI1hTw8uPjQEHAF1zSse9gx6tAMgWYaQvGZn8e7GOThK+lI28hvYoiyy3hBUtBmatV/UPiKTZhJ9tQY0Myy+yHsmZHn2hnArA1xl5NDBAlvv5QpnJe+Jk0WES+1n2PESeRs4pz09OLFkl+ebWfgn8Zx1jonpL4CPwpj70NjjezkRUyLZK0al+ZnXig/S0FKIS4UoxyGmAJzrX3oWnacB6LcirkmcOBBCMe686l3SoFwBkdoH5pzUkEgRNfOuEGPANYxK14/JFshgZ+JknI5kyQg0l4tL1bccELoEe41kS/Ye8BHCLzTNQRBA++FvqrytBXTyVrP0UxFCF5eWqYvvgD1pN0jZbVeUEi+QioDFLWJRcngHD4j6rx8u+2KAbzDmPDSKGOXg+c235jcPQLO9Bq0BIcuWrzamW9kKjHRJ55IVspCxwNacoOO0IzUeoUGita3p9YnLTGKgBC6X7P+vIhaFsz4HuLsqBJb9RcOtYtKJzuiOZK5/IuSeBYrslUri0co68aqzi+1Q0Lrd4X9qQ1F/GEsSgcoqSWwLtX8dEzjpXvqZ1RaFOF2JefKlYSCB1+T+7xVCxUjlSPhPKRhHnhspQfq14ySY7XiGTTSxsltYlL3yI26suolx6wSPDsVRmzJyFBs2S4xuftxw7+7dI5MV42mNRRHi/4DC9LDEVrlkm9cM4reIMal0N0jITkOtekEMkxDn3ayGPpoznaJpVT7Nc2SiFo0IKZAlsxNuhJjFkAbmtb4MtaEMifNGmsZa1867SA1+Cb6JUNr5Anl+EZtpHGjEu2iGk0xzDKVPunKvFzXBK3jt/CXWuNwaZJTo1SzjbnQXWrmHHAxOrBXxVnueunhaaqxVEg/IipA+0WIMmIttFMU70ZY1D2CTRH5qFf3NCLxkUfkjSBNlsAlYnif9N49oEshgTQx5pp6HX5k4m8B/kwVgakUu05Pk1Chvlq6vwZ6iWTkutpTH0BXiYMLpZ6EHhsnV5sW6VjMssN2TNbJHQ27u32WQ5mP4nkGsVDNjbGQC5fXilQ3SCdyz8fkI86/EYVH3yzv7z/L9vfnxz//3o/F+7F4Pxbvx+L9WLwfi/dj8X4s3o/F+7F4Pxbvx+L9WLwfi/FY/Pk/OObIjg==')))
+OURS.update(_PATCH['ours'])
+FRONTIER.update(_PATCH['front'])
+print(f'Loaded {len(PUZ)} puzzles | DS={DS}')
+
+#### [code]
+# Exact referee merge over all attached SOTA program banks
+banks = {'our_programs': OURS, 'public_frontier': FRONTIER}
+for path in sorted(INPUT.rglob('*.csv')):
+    if path.name in ('puzzles.csv', 'practice_puzzles.csv', 'sample_submission.csv', 'families.csv', 'our_programs.csv', 'public_frontier.csv', 'frontier_22nov.csv', 'search_stats.csv', 'race.csv'):
+        continue
+    try:
+        S = read_submission(path)
+    except Exception:
+        continue
+    banks[path.parent.name + '/' + path.stem] = S
+
+BEST = {}
+WHO = {}
+CANDS = {pid: [] for pid in PUZ}
+SEEN = {pid: set() for pid in PUZ}
+for name, S in banks.items():
+    ok = tot = 0
+    for pid, p in PUZ.items():
+        if pid not in S: continue
+        try:
+            n = replay(p, S[pid])
+        except ValueError:
+            continue
+        ok += 1; tot += n
+        sig = json.dumps(S[pid], separators=(',', ':'))
+        if sig not in SEEN[pid]:
+            SEEN[pid].add(sig)
+            CANDS[pid].append(S[pid])
+        if pid not in BEST or n < len(BEST[pid]):
+            BEST[pid] = S[pid]
+            WHO[pid] = name
+    if ok == len(PUZ):
+        print(f'  {name:55s}: {tot:,}')
+
+assert len(BEST) == len(PUZ)
+base_total = sum(len(BEST[pid]) for pid in PUZ)
+print(f'Merged frontier total across {len(PUZ)} puzzles: {base_total:,}')
+
+#### [code]
+# Shared-expression graph min-cut crossover (dxeeeee) across all distinct valid parent banks
+from collections import Counter
+import networkx as nx
+
+def mc_trace(puzzle, program):
+    start, targets, limit = puzzle
+    regs = [(x, -i - 1) for i, x in enumerate(start)] + [None] * (48 - len(start))
+    first = {x: -i - 1 for i, x in enumerate(start)}
+    parents = []
+    for step, inst in enumerate(program):
+        op, i, j, k = inst
+        x, a = regs[i]; y, b = regs[j]
+        if op == '+': z = x + y
+        elif op == '-': z = x - y
+        elif op == '*': z = x * y
+        else:
+            assert op == '/' and y != 0 and x % y == 0
+            z = x // y
+        assert 0 < z <= limit
+        regs[k] = (z, step)
+        parents.append((a, b))
+        first.setdefault(z, step)
+    return parents, [first[t] for t in targets]
+
+def mc_deps(puzzle, program):
+    parents, hits = mc_trace(puzzle, program)
+    masks = [0] * len(program)
+    for j, h in enumerate(hits):
+        if h >= 0: masks[h] |= 1 << j
+    for step in reversed(range(len(parents))):
+        for pr in parents[step]:
+            if pr >= 0: masks[pr] |= masks[step]
+    return masks
+
+def mc_bits(mask):
+    while mask:
+        bit = mask & -mask
+        yield bit.bit_length() - 1
+        mask ^= bit
+
+def mc_split(n, left, right):
+    g = nx.DiGraph()
+    g.add_nodes_from(['s', 't', *range(n)])
+    big = len(left) + len(right) + 1
+    for side, costs in enumerate([Counter(left), Counter(right)]):
+        for mask, weight in costs.items():
+            if not mask: continue
+            grp = (side, mask)
+            if side == 0:
+                g.add_edge(grp, 't', capacity=weight)
+                for j in mc_bits(mask): g.add_edge(j, grp, capacity=big)
+            else:
+                g.add_edge('s', grp, capacity=weight)
+                for j in mc_bits(mask): g.add_edge(grp, j, capacity=big)
+    _, (src, _) = nx.minimum_cut(g, 's', 't')
+    return sum(1 << j for j in range(n) if j in src)
+
+def mc_recipes(puzzle, code, table):
+    parents, _ = mc_trace(puzzle, code)
+    keys = []
+    for (op, *_), (a, b) in zip(code, parents):
+        x = a if a < 0 else keys[a]
+        y = b if b < 0 else keys[b]
+        if op in ('+', '*') and x > y: x, y = y, x
+        keys.append(table.setdefault((op, x, y), len(table)))
+    return keys
+
+def mc_schedule(puzzle, ops, order):
+    last = {}
+    for step, node in enumerate(order):
+        _, x, y = ops[node]
+        last[x] = last[y] = step
+    reg = {-i - 1: i for i in range(len(puzzle[0])) if -i - 1 in last}
+    free = sorted(set(range(48)) - set(reg.values()), reverse=True)
+    code = []
+    for step, node in enumerate(order):
+        op, x, y = ops[node]
+        i, j = reg[x], reg[y]
+        for key in (x, y) if x != y else (x,):
+            if last[key] == step: free.append(reg.pop(key))
+        if not free: return None
+        dst = free.pop()
+        code.append([op, i, j, dst])
+        if node in last: reg[node] = dst
+        else: free.append(dst)
+    masks = mc_deps(puzzle, code)
+    return [ins for ins, m in zip(code, masks) if m]
+
+def mc_crossover(puzzle, a, b):
+    n = len(puzzle[1])
+    best = min([a, b], key=len)
+    if a == b: return best
+    ma, mb = mc_deps(puzzle, a), mc_deps(puzzle, b)
+    table = {}
+    ka, kb = mc_recipes(puzzle, a, table), mc_recipes(puzzle, b, table)
+    shared = set(ka) & set(kb)
+    ops = list(table)
+    for exempt in (set(), shared):
+        left = [m for m, node in zip(ma, ka) if node not in exempt]
+        right = [m for m, node in zip(mb, kb) if node not in exempt]
+        take = mc_split(n, left, right)
+        pa = [key for m, key in zip(ma, ka) if m & take]
+        pb = [key for m, key in zip(mb, kb) if m & ~take]
+        if pa and pb:
+            for f, s in ((pa, pb), (pb, pa)):
+                child = mc_schedule(puzzle, ops, list(dict.fromkeys(f + s)))
+                if child is not None and len(child) < len(best):
+                    mc_trace(puzzle, child)
+                    best = child
+    return best
+
+t_mc = time.monotonic()
+mc_saved = 0
+for pid, p in PUZ.items():
+    cands = sorted(CANDS[pid], key=len)[:6]
+    if len(cands) < 2: continue
+    ptup = (p.starts, p.targets, p.limit)
+    for other in cands:
+        if other == BEST[pid]: continue
+        try:
+            child = mc_crossover(ptup, BEST[pid], other)
+            if len(child) < len(BEST[pid]) and replay(p, child) < len(BEST[pid]):
+                diff = len(BEST[pid]) - len(child)
+                mc_saved += diff
+                print(f'  [MINCUT SAVED] {pid}: {len(BEST[pid])} -> {len(child)} (-{diff})', flush=True)
+                BEST[pid] = child
+        except Exception:
+            pass
+print(f'Min-cut crossover finished in {time.monotonic() - t_mc:.1f}s | saved={mc_saved}', flush=True)
+
+#### [code]
+# Compile triwalk.cpp and run live parallel multi-seed simulated annealing across longest / highest-potential puzzles
+EXE = '/tmp/triwalk_opt'
+res_comp = subprocess.run(['g++', '-O3', '-march=native', '-std=c++20', '-o', EXE, str(DS / 'triwalk.cpp')], capture_output=True, text=True)
+HAVE = (res_comp.returncode == 0)
+print('Compiled triwalk.cpp:', HAVE, res_comp.stderr[:300] if not HAVE else '')
+
+def anneal_one(args):
+    pid, prog, secs, seed, opts = args
+    p = PUZ[pid]
+    text = ' '.join(map(str, ['P', pid, len(p.starts), *p.starts, len(p.targets), *p.targets, p.limit, p.registers, len(prog)])) + '\n'
+    text += ''.join('%s %d %d %d\n' % tuple(x) for x in prog)
+    r = subprocess.run([EXE, '--time', str(secs), '--seed', str(seed), *opts.split()], input=text, capture_output=True, text=True, timeout=secs * 3 + 60)
+    best = prog
+    for i, ln in enumerate(r.stdout.splitlines()):
+        if ln.startswith('R '):
+            n = int(ln.split()[3])
+            cand = [[o, int(x), int(y), int(d)] for o, x, y, d in (l.split() for l in r.stdout.splitlines()[i + 1:i + 1 + n])]
+            try:
+                if replay(p, cand) < len(best):
+                    best = cand
+            except ValueError:
+                pass
+    return pid, best
+
+if HAVE:
+    # Target longest high-slack puzzles (166..350 instructions) with focused 45s anneal runs
+    long_cands = [pid for pid in PUZ if 166 <= len(BEST[pid]) <= 350]
+    long_cands.sort(key=lambda pid: (-(len(BEST[pid]) - len(set(PUZ[pid].targets) - set(PUZ[pid].starts))), pid))
+    ranked_pids = long_cands[:16]
+    tasks = [(pid, BEST[pid], 45, 202612159 + idx, '--rb 0.90 --deep 0.65 --pu0 0.025 --pu1 0.0005') for idx, pid in enumerate(ranked_pids)]
+    t0 = time.monotonic()
+    n_workers = min(4, os.cpu_count() or 2)
+    saved_total = 0
+    with ThreadPoolExecutor(max_workers=n_workers) as ex:
+        for pid, cand in ex.map(anneal_one, tasks):
+            if len(cand) < len(BEST[pid]):
+                diff = len(BEST[pid]) - len(cand)
+                saved_total += diff
+                print(f'  [IMPROVED] {pid}: {len(BEST[pid])} -> {len(cand)} (-{diff})', flush=True)
+                BEST[pid] = cand
+    print(f'Parallel TriWalk pass finished in {time.monotonic() - t0:.1f}s | saved={saved_total}', flush=True)
+
+#### [code]
+# Strictly verify and export submission.csv
+OUT = Path('/kaggle/working/submission.csv')
+with open(OUT, 'w', newline='') as f:
+    w = csv.writer(f)
+    w.writerow(['id', 'program'])
+    for pid in PUZ:
+        cell = json.dumps(BEST[pid], separators=(',', ':'))
+        assert len(cell.encode()) <= 131072
+        w.writerow([pid, cell])
+
+check = read_submission(OUT)
+final_total = sum(replay(PUZ[pid], check[pid]) for pid in PUZ)
+print(f'FINAL VERIFIED SUBMISSION SCORE: {final_total:,} instructions across {len(check)} puzzles')
+assert len(check) == len(PUZ) and final_total <= 125031

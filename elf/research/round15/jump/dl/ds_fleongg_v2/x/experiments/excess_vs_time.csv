@@ -1,0 +1,6 @@
+engine,class,seconds_per_run,hardware,n,excess_pct
+plateau walk,all,40,CPU thread,47,11.08
+plateau walk,all,160,CPU thread,47,10.43
+plateau walk,all,640,CPU thread,47,9.73
+slow cooling,all,160,CPU thread,47,9.06
+slow cooling,all,640,CPU thread,47,7.74

@@ -1,0 +1,1301 @@
+#### [markdown]
+# Santa 2026 | Every Value, Zero Savings (and Why)
+
+A reproducible, self-updating audit of the public frontier for the Elf Calculator.
+- **Every run** pulls the newest public program sets, replays every program with an independent checker, and keeps the best verified program per puzzle.
+- **The headline in §2 is computed by this run**, so the numbers always match this version's `submission.csv`.
+- **Our own contribution** is a C++ search that rebuilds each target's private calculations from *every value ever computed*, with registers re-allocated from scratch. Its finding (§7) tells you where *not* to spend CPU, and where the remaining gap must come from.
+
+Credits and references are at the bottom (§10).
+> **New notebook V1 — 124,423 locally verified instructions.** Continued from [Every Value, Zero Savings (and Why), V26](https://www.kaggle.com/code/areebbb/santa-2026-every-value-zero-savings-and-why?scriptVersionId=384153989), which Kaggle confirmed at 124,424. We retain all 999 unchanged programs and adopt the one shorter, independently replayed construction from Ertuğrul Özer's Open Frontier V74: `scored_0773`, 39 → 38 instructions. This is a credited public improvement, not a claimed independent algorithmic win. All original notes and plots are retained; the plots below recompute using this portfolio. The exact candidate replays 1,000/1,000 puzzles.
+
+
+#### [markdown]
+## 1. Setup
+
+#### [markdown]
+### 1.1 Imports, data discovery and plot style
+
+#### [code]
+import os, glob, json, csv, math, time, hashlib, subprocess, collections
+import numpy as np, pandas as pd, matplotlib.pyplot as plt
+csv.field_size_limit(1 << 30)
+def find(name):
+    for root in ['/kaggle/input', '/home/claude/data']:
+        hits = sorted(glob.glob(f'{root}/**/{name}', recursive=True))
+        if hits: return hits[0]
+    return None
+PATHS = {k: find(v) for k, v in dict(puzzles='puzzles.csv', practice='practice_puzzles.csv', sample='sample_submission.csv',
+         asterios='best_programs.csv', rudolph='rudolph_programs.csv', ozertuu='santa-2026-verified-programs*.csv').items()}
+PATHS['ozertuu'] = PATHS['ozertuu'] or find('ozertuu_verified*.csv')
+PATHS['rudolph'] = PATHS['rudolph'] or find('rudolph_v*.csv')
+PATHS['asterios'] = PATHS['asterios'] or find('asterios_best_programs*.csv')
+OUT = '/kaggle/working' if os.path.isdir('/kaggle/working') else '/home/claude/nb/work'
+os.makedirs(OUT, exist_ok=True)
+plt.rcParams.update({'figure.facecolor': '#fcfcfb', 'axes.facecolor': '#fcfcfb', 'axes.edgecolor': '#b5b4ad', 'axes.labelcolor': '#52514e',
+                     'xtick.color': '#52514e', 'ytick.color': '#52514e', 'axes.grid': True, 'grid.color': '#ebeae6', 'font.size': 10,
+                     'axes.spines.top': False, 'axes.spines.right': False})
+BLUE, ORANGE, GRAY = '#2a78d6', '#eb6834', '#9b9a94'
+PATHS
+
+#### [markdown]
+### 1.2 Pull the newest public program sets
+Uses `kagglehub` (internet on) to fetch the latest version of each public program set. If a download fails, the attached input version is used instead.
+
+#### [code]
+PUBLIC_SETS = ['goodpjw2008/santa-2026-dag-lns-programs', 'alexchilton/santa-2026-rudolph-programs',
+               'asteriospanoras/santa-2026-elf-programs-and-experiments', 'ozertuu/santa-2026-verified-programs',
+               'ishankarnick/santa-2026-frontier-programs',
+               'pardheev/santa-2026-elf-calculator-132997']
+PUBLIC_KERNELS = ['goodpjw2008/santa-2026-fresh-program-re-search-lb-128-504',
+                  'ishankarnick/santa-2026-frontier-programs-128-504',
+                  'asteriospanoras/santa-2026-top-public-score-a-gift-per-run',
+                  'asteriospanoras/santa-2026-best-score-find-your-lost-points',
+                  'avazaku/elf-calc-backward-frontier-rewrite',
+                  'denpugovkin/santa-2026-verified-submission-portfolio',
+                  'wilanw/santa-2026-claude-coding-lb-128524',
+                  'ozertuu/santa-2026-starter-notebook',
+                  'vigneshsankar1962/santa-2026-free-order-cp-sat-dag-optimizer',
+                  'jiaobinliu/santa-2026-verified-merge-128521',
+                  'asteriospanoras/santa-2026-best-score-what-changed-today',
+                  'kmmmvs/santa-2026-verified-best-of-merge']
+# Pinned original V26 output and public V74 challenger; verify both file hashes.
+PINNED_HANDLE = 'areebbb/santa-2026-every-value-zero-savings-and-why/versions/26'
+PINNED_SHA = 'f32bf3cc01c58bcbdfe36ade076daf6682021c0b1b0660e26c019132cb4367dc'
+APPROVED_SHA = '8bdd35b7252928315b925819dc080a99ebf23516423f869e34baab30be140aa2'
+NEW_HANDLE = 'ozertuu/santa-2026-open-frontier-lb-124-423/versions/74'
+NEW_SHA = '2b1870107e7ff8c0175be4ad7552b288d11767747bf89d2082ded3462e6f4be6'
+import kagglehub
+PINNED_ROOT = kagglehub.notebook_output_download(PINNED_HANDLE)
+NEW_ROOT = kagglehub.notebook_output_download(NEW_HANDLE)
+EXTRA_ROOTS = [PINNED_ROOT, NEW_ROOT]
+print('pinned output:', PINNED_HANDLE)
+try:
+    import kagglehub
+    for h in PUBLIC_SETS:
+        try:
+            p = kagglehub.dataset_download(h); EXTRA_ROOTS.append(p); print('latest:', h)
+        except Exception as e: print('using attached version for', h, '-', type(e).__name__)
+    for h in PUBLIC_KERNELS:
+        try:
+            p = kagglehub.notebook_output_download(h); EXTRA_ROOTS.append(p); print('latest output:', h)
+        except Exception as e: print('using attached version for', h, '-', type(e).__name__)
+except ImportError:
+    print('kagglehub not available; using attached inputs')
+
+#### [markdown]
+### 1.3 The independent checker
+Written separately from every solver, so the two cannot share an arithmetic or register mistake. It uses exact Python integers (no overflow) and requires positive results, `≤ value_limit` at every step, and exact division. Sources are read before the write, coverage survives overwrites, and the limits are inclusive: 4,096 instructions and 131,072 UTF-8 bytes per cell.
+
+#### [code]
+"""Independent replay checker for Santa 2026 - The Elf Calculator.
+
+Deliberately shares NO code with the solver: its own parsing, its own arithmetic,
+its own register model. Python ints are arbitrary precision, so products are
+compared against value_limit exactly (no silent overflow).
+"""
+import json
+
+MAX_INSTR = 4096
+MAX_BYTES = 131072
+NREG = 48
+OPS = ("+", "-", "*", "/")
+
+
+class Invalid(Exception):
+    pass
+
+
+def parse_program(cell):
+    """cell: str (JSON text as it appears in the CSV) or already-parsed list."""
+    if isinstance(cell, str):
+        nbytes = len(cell.encode("utf-8"))
+        if nbytes > MAX_BYTES:
+            raise Invalid(f"cell is {nbytes} bytes > {MAX_BYTES}")
+        try:
+            prog = json.loads(cell)
+        except Exception as e:  # noqa
+            raise Invalid(f"bad JSON: {e}")
+    else:
+        prog = cell
+    if not isinstance(prog, list):
+        raise Invalid("program is not a JSON array")
+    if len(prog) > MAX_INSTR:
+        raise Invalid(f"{len(prog)} instructions > {MAX_INSTR}")
+    return prog
+
+
+def _is_reg(x):
+    # bool is a subclass of int in Python; JSON true/false must not pass as 1/0
+    return type(x) is int and 0 <= x < NREG
+
+
+def replay(start, targets, limit, prog, registers=NREG):
+    """Return number of instructions if valid, else raise Invalid."""
+    if registers != NREG:
+        raise Invalid(f"unexpected register count {registers}")
+    if len(start) > NREG:
+        raise Invalid("too many starting values")
+    reg = [None] * NREG
+    for k, v in enumerate(start):
+        reg[k] = v
+    need = set(targets)
+    need.difference_update(start)
+    for step, ins in enumerate(prog):
+        if not (isinstance(ins, list) and len(ins) == 4):
+            raise Invalid(f"step {step}: instruction must be a 4-element array")
+        op, a, b, d = ins
+        if not (isinstance(op, str) and op in OPS):
+            raise Invalid(f"step {step}: bad operator {op!r}")
+        if not (_is_reg(a) and _is_reg(b) and _is_reg(d)):
+            raise Invalid(f"step {step}: bad register index in {ins}")
+        x, y = reg[a], reg[b]
+        if x is None or y is None:
+            raise Invalid(f"step {step}: read of undefined register in {ins}")
+        if op == "+":
+            r = x + y
+        elif op == "-":
+            r = x - y
+        elif op == "*":
+            r = x * y
+        else:
+            q, rem = divmod(x, y)
+            if rem:
+                raise Invalid(f"step {step}: inexact division {x}/{y}")
+            r = q
+        if r <= 0:
+            raise Invalid(f"step {step}: non-positive result {r}")
+        if r > limit:
+            raise Invalid(f"step {step}: result {r} exceeds limit {limit}")
+        reg[d] = r
+        need.discard(r)
+    if need:
+        raise Invalid(f"{len(need)} targets never produced, e.g. {sorted(need)[:3]}")
+    return len(prog)
+
+
+def load_puzzles(path):
+    import csv
+    csv.field_size_limit(1 << 30)
+    out = {}
+    with open(path, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            out[row["id"]] = dict(
+                start=json.loads(row["starting_values"]),
+                targets=json.loads(row["targets"]),
+                limit=int(row["value_limit"]),
+                registers=int(row["registers"]),
+                row=row,
+            )
+    return out
+
+
+def check_submission(sub_path, puzzles):
+    """Replay every row of a submission CSV read from disk.
+    Returns (total, per_id_lengths, errors)."""
+    import csv
+    csv.field_size_limit(1 << 30)
+    with open(sub_path, newline="", encoding="utf-8") as f:
+        rdr = csv.reader(f)
+        header = next(rdr)
+        rows = list(rdr)
+    errors = {}
+    if header != ["id", "program"]:
+        errors["__header__"] = f"header is {header}"
+    ids = [r[0] for r in rows if r]
+    if len(ids) != len(set(ids)):
+        errors["__dupes__"] = "duplicate ids"
+    want = set(puzzles)
+    if set(ids) != want:
+        errors["__idset__"] = f"missing {len(want - set(ids))}, extra {len(set(ids) - want)}"
+    lengths = {}
+    for r in rows:
+        if len(r) != 2:
+            errors[r[0] if r else "?"] = f"row has {len(r)} fields"
+            continue
+        pid, cell = r
+        if pid not in puzzles:
+            continue
+        p = puzzles[pid]
+        try:
+            lengths[pid] = replay(p["start"], p["targets"], p["limit"], parse_program(cell), p["registers"])
+        except Invalid as e:
+            errors[pid] = str(e)
+    return sum(lengths.values()), lengths, errors
+
+
+#### [markdown]
+## 2. Results at a glance (computed by this run)
+
+#### [code]
+P = load_puzzles(PATHS['puzzles'])
+nt = np.array([len(p['targets']) for p in P.values()]); mag = np.array([math.log10(max(p['targets'])) for p in P.values()])
+ns = np.array([len(p['start']) for p in P.values()])
+
+def read_progs(path, col='program'):
+    with open(path, newline='', encoding='utf-8') as f: return {r['id']: r[col] for r in csv.DictReader(f)}
+def lengths(progs):
+    L = {}
+    for pid, cell in progs.items():
+        if pid not in P: continue
+        p = P[pid]
+        try: L[pid] = replay(p['start'], p['targets'], p['limit'], parse_program(cell))
+        except Invalid: pass
+    return L
+def program_csvs():
+    roots = (['/kaggle/input'] if os.path.isdir('/kaggle/input') else ['/home/claude/data']) + EXTRA_ROOTS
+    out, seen = [], set()
+    for root in roots:
+        for path in sorted(glob.glob(f'{root}/**/*.csv', recursive=True)):
+            try:
+                with open(path, newline='', encoding='utf-8') as f: head = next(csv.reader(f))
+                h = hashlib.sha256(open(path, 'rb').read()).hexdigest()
+            except Exception: continue
+            if 'id' in head and 'program' in head and h not in seen: seen.add(h); out.append(path)
+    return out
+def label(path):
+    for root in ['/kaggle/input/', '/home/claude/data/']:
+        if path.startswith(root): return path[len(root):]
+    parts = path.split('/')
+    i = parts.index('datasets') if 'datasets' in parts else -4
+    return '/'.join(parts[i:i+3] + parts[-1:]) + ' (latest)'
+loaded = []
+for path in program_csvs():
+    progs = read_progs(path); L = lengths(progs)
+    if len(L) == 1000: loaded.append((label(path), progs, L))
+loaded.sort(key=lambda x: ('sample_submission' not in x[0], sum(x[2].values())))
+SRC = collections.OrderedDict((n, (pg, L)) for n, pg, L in loaded)
+# Reproduce exact V26, then compare pinned V74 row by row; ties retain V26.
+import base64, zlib
+def unpack(s): return json.loads(zlib.decompress(base64.b64decode(s)))
+V25_LENGTHS = unpack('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')
+V25_TIE_PATCH = unpack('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')
+V25_TRACES = unpack('eNplVEmO3DAM/IuPbhotUpIt5yszjTlMcg6QHIP8PaQWqjQBfCmT4lIs8s/2+/Pnrx/fP0K8ru3b9vb2vj3eNxIKlF6kaFfElChXZLakttNtmU663Hbpy+I29eueR495OzrpJg4QRojZ43BQRCzuXhQM/KyJ7p72qMgeRMfmG4nTjBe1bM6eLlr2c5rP+s2AnBURl/mjLL1citCazIFvfB9JZnt8KyKBBnP73EM05uQxGJOOxKILYNFfEmf0aPzNbiWZfcZWciQvPzQ1CYxGreficBkh/Qd4TMokWg4s4V4mECspCaavuNfce4g0oSaMYwC9gETwOrkg+ziNTgGliTNyVI1qfWnRg1ezV7vhyag5hPFjb+2N8o6qFzVHUGuGhcgUoBMtrPQdeNSXBYyTtBZVMInUOYOsIsx9TGVpQ2V1w06pEWHxhTPf23ZmVpkhV9fImtwQ405K9MZGtWGs8FFpWHEBvLclSzDDVDUC3bMz/my908z9X6xQRf5FILACF9gf9dwECrieBl8b+f27mPv9a3oKIG7xAdfHixST38YmDIYrEf02tpuTQBfKHoyjzGvYz18a1O+1ev6i1jKo6+swz11L5belH5s8zl2fRBjL9vR0MPoLzlnTjqaUAMt8jmPW4+n0VKiv7e8/BiVr+g==')
+pinned_files = [f for f in glob.glob(f'{PINNED_ROOT}/**/*.csv',recursive=True)
+                if hashlib.sha256(open(f,'rb').read()).hexdigest()==PINNED_SHA]
+assert len(pinned_files)>=1, 'Pinned public output hash mismatch'
+PINNED_FILE = pinned_files[0]
+FRONTIER = read_progs(PINNED_FILE)
+FRONTIER_L = lengths(FRONTIER)
+assert len(FRONTIER_L)==1000 and sum(FRONTIER_L.values())==124424
+base_name = 'areebbb / original V26 (pinned)'
+SRC[base_name] = (FRONTIER, FRONTIER_L)
+SRC = collections.OrderedDict(sorted(SRC.items(),key=lambda item: ('sample_submission' not in item[0],sum(item[1][1].values()))))
+# Every public set is still replayed; detect an unexpected new shorter row
+# rather than silently changing the exact approved submission.
+unrestricted = {pid:min(v[1][pid] for v in SRC.values()) for pid in P}
+if sum(unrestricted.values())<124423: print('New public frontier detected; review separately before changing the pinned candidate.')
+candidate = {**FRONTIER, **V25_TIE_PATCH}
+candidate_L = lengths(candidate)
+assert len(candidate_L)==1000 and sum(candidate_L.values())==124424
+assert all(candidate_L[k] <= V25_LENGTHS[k] for k in P)
+# Strictly improve only one row; reject unexpected differences.
+V26_L = dict(candidate_L)
+new_files = [f for f in glob.glob(f'{NEW_ROOT}/**/*.csv', recursive=True)
+             if hashlib.sha256(open(f,'rb').read()).hexdigest()==NEW_SHA]
+assert new_files, 'Pinned V74 file hash mismatch'
+V74 = read_progs(new_files[0]); V74_L = lengths(V74)
+assert len(V74)==len(V74_L)==1000 and set(V74)==set(P) and sum(V74_L.values())==124423
+new_name = 'ozertuu / Open Frontier V74 (pinned)'
+SRC[new_name] = (V74,V74_L)
+V1_changes = {k:(V26_L[k],V74_L[k]) for k in P if V74_L[k]<V26_L[k]}
+assert V1_changes == {'scored_0773':(39,38)}
+for pid in V1_changes: candidate[pid]=V74[pid]
+candidate_L=lengths(candidate)
+assert len(candidate_L)==1000 and sum(candidate_L.values())==124423
+best = {pid:(candidate_L[pid],candidate[pid],new_name if pid in V1_changes else base_name if candidate_L[pid]<V25_LENGTHS[pid] else 'incumbent V25 (equal-length)') for pid in P}
+LB = sum(len(set(p['targets']) - set(p['start'])) for p in P.values())
+TOTAL = sum(v[0] for v in best.values())
+sample_name = [k for k in SRC if 'sample_submission' in k][0]
+BEST_SINGLE = sum(V74_L.values()); SAMPLE = sum(SRC[sample_name][1].values())
+V25_TOTAL = sum(V25_LENGTHS.values())
+V26_IMPROVED = sum(candidate_L[k]<V25_LENGTHS[k] for k in P)
+assert V25_TOTAL==128504 and V26_IMPROVED==755
+from IPython.display import Markdown
+display(Markdown(f'''**This version's portfolio replays at {TOTAL:,} instructions, 1000/1000 valid** (re-verified from disk in §8).
+
+| reference | instructions |
+|---|---:|
+| `sample_submission.csv` | {SAMPLE:,} |
+| best pinned public set this run (`{new_name}`) | {BEST_SINGLE:,} |
+| **this notebook: per-puzzle portfolio** | **{TOTAL:,}** |
+| merge gain over best single set | {BEST_SINGLE - TOTAL:,} |
+| trivial lower bound (one per new target) | {LB:,} |
+| previous notebook V26 (Kaggle confirmed) | 124,424 |
+| V1 incremental saving vs V26 (1 puzzle) | 1 |
+| prior Kaggle-confirmed V25 | {V25_TOTAL:,} |
+| saved versus V25 ({V26_IMPROVED} puzzles) | {V25_TOTAL - TOTAL:,} |
+| leaderboard #1 at time of writing (reported) | 119,579 |
+
+The {V25_TOTAL-TOTAL:,}-instruction improvement over V25 comes from the credited public V73 benchmark (4,080) and V74 (one extra instruction, `scored_0773`). There are 755 improved rows versus V25 and 245 equal rows. Our independent experiments saved **0** additional instructions; the displayed result is local until Kaggle scores this new version.'''))
+for n, (pg, L) in SRC.items(): print(f"{sum(L.values()):>10,}  {n}")
+
+#### [markdown]
+## 3. Rules as code: regression tests
+
+#### [markdown]
+### 3.1 Toy puzzle and every rule edge
+
+#### [code]
+def bad(start, targets, limit, prog, frag):
+    try: replay(start, targets, limit, prog)
+    except Invalid as e: assert frag in str(e), (frag, str(e)); return
+    raise AssertionError(frag)
+toy = [["/",0,0,1],["-",0,1,2],["+",0,2,3],["+",0,3,4]]
+assert replay([3],[1,2,5,8],9,toy) == 4            # official toy: 4 new targets, 4 steps -> provably optimal
+assert replay([3],[3],9,[]) == 0                    # target present at start
+assert replay([3],[6,9],9,[["+",0,0,1],["+",1,0,1]]) == 2   # overwritten target stays covered
+bad([3],[6],9,[["+",0,5,1]],"undefined"); bad([3,2],[1],9,[["/",0,1,2]],"inexact")
+bad([3],[3,1],8,[["*",0,0,1],["/",1,1,2]],"exceeds limit"); bad([3],[1],9,[["-",0,0,1]],"non-positive")
+assert replay([3],[1,2,5,8],9,toy+[["+",0,0,5]]) == 5   # legal extra instruction costs one
+bad([3],[6],9,[["+",True,0,1]],"register index"); bad([3],[6],9,[["+",0,0,48]],"register index")
+assert replay([10**9],[10**18],10**18,[["*",0,0,1]]) == 1; bad([10**9+1],[1],10**18,[["*",0,0,1]],"exceeds limit")
+print("checker: all regression tests pass")
+
+#### [markdown]
+## 4. Where the instructions go
+
+#### [markdown]
+### 4.1 What the puzzles look like
+
+#### [code]
+nt = np.array([len(p['targets']) for p in P.values()]); mag = np.array([math.log10(max(p['targets'])) for p in P.values()])
+ns = np.array([len(p['start']) for p in P.values()])
+print(f"{len(P)} puzzles | starting values 1-{ns.max()} (max value {max(max(p['start']) for p in P.values())}) | targets per puzzle {nt.min()}-{nt.max()} | largest target up to 1e{mag.max():.1f}")
+fig, axs = plt.subplots(1, 2, figsize=(10, 3))
+axs[0].hist(nt, bins=np.arange(0.5, 33.5, 1), color=BLUE, rwidth=0.8); axs[0].set_xlabel('targets per puzzle'); axs[0].set_ylabel('puzzles')
+axs[0].set_title('85% of puzzles carry 28-32 targets', loc='left', fontsize=10.5, color='#0b0b0b')
+axs[1].hist(mag, bins=np.arange(0, 19, 1), color=BLUE, rwidth=0.8); axs[1].set_xlabel('log10(largest target)')
+axs[1].set_title('Most targets are 10^9-10^18', loc='left', fontsize=10.5, color='#0b0b0b')
+for a in axs: a.grid(axis='x', visible=False)
+plt.tight_layout(); plt.show()
+
+#### [markdown]
+### 4.2 Infer puzzle families from observable properties
+The scored file has no family labels, so we infer them from properties learned on the labelled practice set:
+- **Spread:** independent puzzles keep all targets within about one order of magnitude.
+- **Near-duplicate pairs and large pairwise gcds:** signal the shared family.
+- **Smoothness:** signals the multiplicative family.
+
+On practice, this rule recovers independent 43/45, multiplicative 40/40, shared 34/51 and mixed 32/48.
+
+#### [code]
+def feats(p):
+    T = sorted(set(p['targets'])); n = len(T)
+    close = sum(1 for i in range(1, n) if T[i] - T[i-1] < 10**4)
+    gc = sum(1 for i in range(n) for j in range(i+1, n) if math.gcd(T[i], T[j]) > 1000)
+    smooth = 0
+    for t in T:
+        x = t
+        for q in range(2, 200):
+            while x % q == 0: x //= q
+        smooth += x < 10**6
+    return dict(n=n, close=close, gc=gc, smooth=smooth, spread=math.log10(T[-1]/T[0]), lmax=math.log10(T[-1]))
+def guess(f):
+    if f['n'] <= 4 and f['lmax'] < 3: return 'tiny'
+    if f['spread'] < 1.2 and f['close'] == 0 and f['smooth'] <= 2: return 'independent'
+    if f['smooth'] >= f['n'] * 0.45: return 'multiplicative'
+    if f['close'] >= 2 or f['gc'] >= 3: return 'shared'
+    return 'mixed'
+FAM = {pid: guess(feats(p)) for pid, p in P.items()}
+base_name = [k for k in SRC if 'sample_submission' not in k][0]   # best standalone public set
+Linc = SRC[base_name][1]
+rows = []
+for fam in ['independent', 'mixed', 'shared', 'multiplicative', 'tiny']:
+    ids = [k for k in P if FAM[k] == fam]
+    nt = sum(len(set(P[k]['targets']) - set(P[k]['start'])) for k in ids); ni = sum(Linc[k] for k in ids)
+    rows.append(dict(family=fam, puzzles=len(ids), instructions=ni, new_targets=nt, per_target=round(ni / nt, 2), share=round(ni / sum(Linc.values()), 3)))
+fam_df = pd.DataFrame(rows); display(fam_df)
+
+
+#### [markdown]
+### 4.3 Cost per target by family
+
+#### [code]
+fig, ax = plt.subplots(figsize=(7.5, 3.2))
+d = fam_df.sort_values('per_target')
+ax.barh(d.family, d.per_target, color=BLUE, height=0.55)
+for y, (v, s) in enumerate(zip(d.per_target, d.share)): ax.text(v + 0.08, y, f"{v:.2f} / target  ·  {s:.0%} of total", va='center', color='#52514e', fontsize=9)
+ax.set_xlabel('incumbent instructions per new target'); ax.set_xlim(0, 9.5); ax.grid(axis='y', visible=False)
+ax.set_title('Independent puzzles cost 7 instructions per target and a third of the score', loc='left', fontsize=11, color='#0b0b0b')
+plt.tight_layout(); plt.show()
+
+#### [markdown]
+*Caption: independent-looking puzzles cost ~7 instructions per target and ~34% of the total; multiplicative ones cost ~3. A counting argument puts a random 10¹⁵ target from a 48-value pool at about 6–7 operations.*
+
+#### [markdown]
+### 4.4 Shared hubs vs private cones
+
+#### [code]
+def cone_split(p, cell):
+    T = set(p['targets']); reg = [None]*48; owner = [None]*48
+    for k, v in enumerate(p['start']): reg[k] = v
+    prog = parse_program(cell); srcs = []; cons = collections.defaultdict(set); first = []; cov = set(v for v in p['start'] if v in T)
+    for s, (op, a, b, d) in enumerate(prog):
+        x, y = reg[a], reg[b]; srcs.append((owner[a], owner[b]))
+        for o in (owner[a], owner[b]):
+            if o is not None: cons[o].add(s)
+        r = {'+': x+y, '-': x-y, '*': x*y, '/': x//y}[op]; reg[d] = r; owner[d] = s
+        if r in T and r not in cov: cov.add(r); first.append(s)
+    fs = set(first); private = 0
+    for s in first:
+        cone = {s}; ch = True
+        while ch:
+            ch = False
+            for i in list(cone):
+                for o in srcs[i]:
+                    if o is not None and o not in cone and o not in fs and cons[o] <= cone: cone.add(o); ch = True
+        private += len(cone) - 1
+    return len(first), private, len(prog) - len(first) - private
+split = collections.defaultdict(lambda: np.zeros(3))
+for pid, p in P.items(): split[FAM[pid]] += cone_split(p, SRC[base_name][0][pid])
+sp = pd.DataFrame(split, index=['target-producing', 'private cone', 'shared hub']).T.loc[['independent', 'mixed', 'shared', 'multiplicative']]
+display(sp.astype(int))
+fig, ax = plt.subplots(figsize=(8, 3.3)); left = np.zeros(len(sp))
+for col, c in zip(sp.columns, [GRAY, BLUE, ORANGE]):
+    ax.barh(sp.index, sp[col], left=left, color=c, height=0.55, label=col, edgecolor='#fcfcfb', linewidth=2); left += sp[col].values
+ax.legend(frameon=False, ncol=3, loc='lower center', bbox_to_anchor=(0.5, 1.0), fontsize=8.5); ax.set_xlabel('instructions'); ax.grid(axis='y', visible=False)
+fig.suptitle('About half of non-target work is shared hubs, which cone polishing cannot touch', x=0.02, ha='left', fontsize=10.5, color='#0b0b0b')
+plt.tight_layout(); plt.show()
+
+#### [markdown]
+*Caption: every instruction falls in exactly one class. It produces a target, it is private to one target's cone, or it is a hub serving several targets. Section 7 shows the private cones are already optimal, so the shared hubs are where the remaining slack lives.*
+
+#### [markdown]
+### 4.5 Program length against number of targets
+
+#### [code]
+fig, ax = plt.subplots(figsize=(8, 3.6))
+FCOL = {'independent': BLUE, 'mixed': ORANGE, 'shared': '#1baf7a', 'multiplicative': '#eda100', 'tiny': '#e87ba4'}
+for fam, c in FCOL.items():
+    ids = [k for k in P if FAM[k] == fam]
+    ax.scatter([len(set(P[k]['targets']) - set(P[k]['start'])) for k in ids], [SRC[base_name][1][k] for k in ids], s=14, color=c, alpha=0.7, label=fam, edgecolors='none')
+ax.plot([0, 32], [0, 32], color=GRAY, lw=1, ls='--'); ax.text(30, 40, 'lower bound', color='#52514e', fontsize=8)
+ax.legend(frameon=False, fontsize=8.5, ncol=5, loc='upper left'); ax.set_xlabel('new targets'); ax.set_ylabel('instructions (best single set)')
+ax.set_title('At ~30 targets, length ranges from 60 to 270 depending on family', loc='left', fontsize=10.5, color='#0b0b0b')
+plt.tight_layout(); plt.show()
+
+#### [markdown]
+## 5. Portfolio merge
+
+#### [markdown]
+### 5.1 Incremental contribution of each public set
+
+#### [code]
+inc_rows = []; tmp = {}
+for name, (progs, L) in SRC.items():
+    won = saved = 0
+    for pid, n in L.items():
+        if pid not in tmp or n < tmp[pid]:
+            if pid in tmp: won += 1; saved += tmp[pid] - n
+            tmp[pid] = n
+    inc_rows.append(dict(source=name, standalone=sum(L.values()), rows_won=won, incremental_saving=saved, portfolio_total=sum(tmp.values())))
+inc_df = pd.DataFrame(inc_rows); display(inc_df)
+
+#### [markdown]
+### 5.2 Which source supplies each row
+
+#### [code]
+def short(k):
+    parts = k.split('/')
+    return (parts[1] + ' / ' + parts[-1]) if len(parts) > 2 else parts[-1]
+src_count = pd.Series([short(best[k][2]) for k in sorted(P)]).value_counts()
+fig, ax = plt.subplots(figsize=(8, max(2.2, 0.9 + 0.45 * len(src_count))))
+ax.barh(list(src_count.index)[::-1], src_count.values[::-1], color=BLUE, height=0.5)
+for y, v in enumerate(src_count.values[::-1]): ax.text(v + 8, y, str(v), va='center', fontsize=8.5, color='#52514e')
+ax.set_xlabel('puzzles'); ax.grid(axis='y', visible=False); ax.set_xlim(0, 1100)
+ax.set_title('One public set already holds nearly every per-puzzle best', loc='left', fontsize=10.5, color='#0b0b0b')
+plt.tight_layout(); plt.show()
+
+#### [markdown]
+### 5.3 Per-puzzle savings over the best single set
+
+#### [code]
+ref = V25_LENGTHS
+sav = np.array(sorted([ref[k] - best[k][0] for k in ref if ref[k] - best[k][0] > 0], reverse=True))
+fig, ax = plt.subplots(figsize=(7.5, 2.8))
+if len(sav):
+    ax.plot(range(1, len(sav) + 1), sav, color=BLUE, lw=1.9)
+    ax.fill_between(range(1,len(sav)+1), sav, alpha=0.20, color=BLUE)
+else:
+    ax.set_yticks([]); ax.set_xticks([]); ax.text(0.5, 0.5, 'no row improves on V25', ha='center', va='center', transform=ax.transAxes, color='#52514e')
+ax.set_xlabel('puzzles improved over V25 (sorted)'); ax.set_ylabel('instructions saved'); ax.grid(axis='x', visible=False)
+ax.set_title(f'Public V73 + V74 save {sav.sum():,} instructions on {len(sav)} puzzles versus V25', loc='left', fontsize=10.5, color='#0b0b0b')
+plt.tight_layout(); plt.show()
+
+
+#### [markdown]
+### 5.4 Score ladder
+
+#### [code]
+lad = [((k.split('/')[1] + ' / ' + k.split('/')[-1]) if k.count('/') >= 2 else k.split('/')[-1], sum(v[1].values())) for k, v in SRC.items() if 'sample' not in k][:6]
+lad = [('leaderboard #1 (reported)', 119579)] + lad + [('lower bound: one per new target', LB)]
+fig, ax = plt.subplots(figsize=(9, 3.4))
+names = [n for n, _ in lad][::-1]; vals = [v for _, v in lad][::-1]
+cols = [GRAY if ('leaderboard' in n or 'lower bound' in n) else BLUE for n in names]
+ax.barh(names, vals, color=cols, height=0.55)
+for y, v in enumerate(vals): ax.text(v + 1500, y, f"{v:,}", va='center', fontsize=8.5, color='#52514e')
+ax.set_xlim(0, max(vals) * 1.15); ax.set_xlabel('total instructions (lower is better)'); ax.grid(axis='y', visible=False)
+ax.set_title(f"Public frontier compared with the overall leader; sample = {sum(SRC[[k for k in SRC if 'sample' in k][0]][1].values()):,} (off-scale)", loc='left', fontsize=10, color='#0b0b0b')
+plt.tight_layout(); plt.show()
+
+#### [markdown]
+*Caption: public program sets differ by single-digit instruction counts. The leaderboard top is ~4.8k lower and the trivial bound ~100k lower, so the headroom is in structure, not polishing.*
+
+#### [markdown]
+## 6. A trace you can follow, and a real before/after
+
+#### [markdown]
+### 6.1 The official toy puzzle by hand
+Start 3, targets {1, 2, 5, 8}, limit 9. Every step creates a new target, so 4 steps meet the lower bound and are optimal.
+
+| step | calculation | covered |
+|---|---|---|
+| 1 | 3 / 3 = **1** | 1 |
+| 2 | 3 − 1 = **2** | 1, 2 |
+| 3 | 3 + 2 = **5** | 1, 2, 5 |
+| 4 | 3 + 5 = **8** | 1, 2, 5, 8 |
+
+#### [markdown]
+### 6.2 A real puzzle: calculations unique to each version
+The cell picks an improved row (`scored_0377` when available) and lists the calculations that exist only in the longer or only in the shorter program. In our local run of `scored_0377`, the shorter program builds hub `1025 = 1405 − 380` once and reuses it. It also reaches `54621876 = 372 × 146833` instead of the old `19981 × 2730` chain, which nets one instruction. Both programs are legal because the checker replays every intermediate: positive, at most the limit, exact division, defined sources.
+
+#### [code]
+def trace(pid, cell):
+    p = P[pid]; reg = [None]*48; out = []
+    for k, v in enumerate(p['start']): reg[k] = v
+    for op, a, b, d in parse_program(cell):
+        x, y = reg[a], reg[b]; r = {'+': x+y, '-': x-y, '*': x*y, '/': x//y}[op]; reg[d] = r; out.append((f"{x} {op} {y}", r))
+    return out
+cands = [k for k in V25_TRACES if best[k][0] < V25_LENGTHS[k]]
+pid = 'scored_0377' if 'scored_0377' in cands else (min(cands, key=lambda k: best[k][0]) if cands else None)
+if pid:
+    old = trace(pid, V25_TRACES[pid]); new = trace(pid, best[pid][1])
+    so, sn = {r for _, r in old}, {r for _, r in new}
+    a = [f"{c} = {r}" for c, r in old if r not in sn]; b = [f"{c} = {r}" for c, r in new if r not in so]
+    m = max(len(a), len(b)); a += [''] * (m - len(a)); b += [''] * (m - len(b))
+    print(f"{pid}: before {len(old)} instructions (V25), after {len(new)} ({best[pid][2]})")
+    display(pd.DataFrame({'only in before': a, 'only in after': b}))
+
+#### [markdown]
+## 7. Our search: rebuild every cone from every value ever computed
+
+#### [markdown]
+### 7.1 Hypothesis and method
+**Hypothesis.** Public passes search over values that are still in registers. A cheaper construction may exist using a value the incumbent overwrote, and a different register assignment could keep that value alive.
+
+**Method (C++).**
+1. Convert each program to a value DAG.
+2. For each target's first producer, take its *exclusive cone*: the ancestors used by nothing else.
+3. Search for a shorter construction from **all earlier values**, using meet-in-the-middle tables (`H1 = P⊙P`, `H2 = H1⊙core`) plus sorted `A·B ± C` product windows, up to depth 6.
+4. Splice the new construction in, re-allocate all 48 registers by liveness, and keep it only if the independent checker accepts it and it is shorter.
+
+Variants also allow the target to be rebuilt at the end of the program, using values computed later.
+
+#### [markdown]
+### 7.2 C++ engine source
+
+#### [code]
+%%writefile elfopt.cpp
+// elfopt.cpp - value-pool cone re-synthesis for Santa 2026 Elf Calculator programs.
+// Reads puzzles+programs (simple text), returns improved programs. Python re-verifies everything.
+#include <bits/stdc++.h>
+using namespace std;
+typedef long long ll;
+typedef unsigned long long ull;
+static const int NREG = 48;
+static int CORE = 48;
+static int LATE = 1;
+static int HUBS = 0;
+
+struct Step { int op; ll x, y, r; };        // op: 0 + ,1 - ,2 * ,3 /
+struct Node { int op, a, b; };              // a,b: node ids (<0 leaves: -1-k)
+struct Puzzle { string id; ll lim; vector<ll> start, targets; vector<array<int,4>> prog; };
+
+static inline bool doop(int op, ll x, ll y, ll lim, ll &r) {
+    switch (op) {
+        case 0: r = x + y; return r <= lim;
+        case 1: r = x - y; return r > 0;
+        case 2: { __int128 p = (__int128)x * y; if (p > lim) return false; r = (ll)p; return true; }
+        default: if (y == 0 || x % y) return false; r = x / y; return r > 0;
+    }
+}
+
+// ---------- open addressing hash: value -> (op, x, y) ----------
+struct Tab {
+    vector<ull> key; vector<ll> xs, ys; vector<signed char> op; size_t mask = 0, n = 0;
+    void init(size_t cap) { size_t c = 16; while (c < cap * 2) c <<= 1; key.assign(c, 0); xs.resize(c); ys.resize(c); op.resize(c); mask = c - 1; n = 0; }
+    static inline ull h(ull k) { k ^= k >> 33; k *= 0xff51afd7ed558ccdULL; k ^= k >> 33; k *= 0xc4ceb9fe1a85ec53ULL; k ^= k >> 33; return k; }
+    inline long find(ull k) const { size_t i = h(k) & mask; while (key[i]) { if (key[i] == k) return (long)i; i = (i + 1) & mask; } return -1; }
+    inline bool insert(ull k, int o, ll x, ll y) {
+        if ((n + 1) * 2 > key.size()) grow();
+        size_t i = h(k) & mask; while (key[i]) { if (key[i] == k) return false; i = (i + 1) & mask; }
+        key[i] = k; op[i] = o; xs[i] = x; ys[i] = y; n++; return true;
+    }
+    void grow() {
+        Tab t; t.init(key.size());
+        for (size_t i = 0; i < key.size(); i++) if (key[i]) t.insert(key[i], op[i], xs[i], ys[i]);
+        *this = std::move(t);
+    }
+};
+
+// all (op, ordered operands) producing r from x,y (x,y unordered)
+static inline int combos(ll x, ll y, ll lim, Step out[6]) {
+    int k = 0; ll r;
+    if (doop(0, x, y, lim, r)) out[k++] = {0, x, y, r};
+    if (doop(2, x, y, lim, r)) out[k++] = {2, x, y, r};
+    if (x > y) out[k++] = {1, x, y, x - y}; else if (y > x) out[k++] = {1, y, x, y - x};
+    if (doop(3, x, y, lim, r)) out[k++] = {3, x, y, r};
+    if (x != y && doop(3, y, x, lim, r)) out[k++] = {3, y, x, r};
+    return k;
+}
+// unknown w with known c such that final step gives t. returns steps with w placeholder in x or y.
+struct Inv { ll w; int op; bool wfirst; };
+static inline int inverses(ll t, ll c, ll lim, Inv out[6]) {
+    int k = 0;
+    if (t > c) out[k++] = {t - c, 0, true};            // w + c
+    if (t + c <= lim) out[k++] = {t + c, 1, true};     // w - c
+    if (c > t) out[k++] = {c - t, 1, false};           // c - w
+    if (t % c == 0) out[k++] = {t / c, 2, true};       // w * c
+    { __int128 p = (__int128)t * c; if (p <= lim) out[k++] = {(ll)p, 3, true}; }  // w / c
+    if (c % t == 0) out[k++] = {c / t, 3, false};      // c / w
+    return k;
+}
+static inline Step mkstep(const Inv &iv, ll c, ll t) { return iv.wfirst ? Step{iv.op, iv.w, c, t} : Step{iv.op, c, iv.w, t}; }
+
+struct Searcher {
+    ll lim; vector<ll> pool; unordered_set<ll> pset; Tab H1;
+    void build(const vector<ll> &p, ll L) {
+        lim = L; pool = p; sort(pool.begin(), pool.end()); pool.erase(unique(pool.begin(), pool.end()), pool.end());
+        pset.clear(); pset.reserve(pool.size() * 2); for (ll v : pool) pset.insert(v);
+        H1.init(pool.size() * pool.size() * 3 + 16);
+        Step s[6];
+        for (size_t i = 0; i < pool.size(); i++) for (size_t j = i; j < pool.size(); j++) {
+            int k = combos(pool[i], pool[j], lim, s);
+            for (int q = 0; q < k; q++) if (!pset.count(s[q].r)) H1.insert((ull)s[q].r, s[q].op, s[q].x, s[q].y);
+        }
+    }
+    inline bool inPool(ll v) const { return pset.count(v) > 0; }
+    inline bool h1(ll v, Step &st) const { long i = H1.find((ull)v); if (i < 0) return false; st = {H1.op[i], H1.xs[i], H1.ys[i], v}; return true; }
+    // return steps building t with <= maxd ops, empty if none found
+    vector<Step> search(ll t, int maxd) {
+        Step a, b; Inv iv[6], iv2[6];
+        if (maxd >= 1 && h1(t, a)) return {a};
+        if (maxd < 2) return {};
+        for (ll c : pool) { int k = inverses(t, c, lim, iv); for (int q = 0; q < k; q++) if (h1(iv[q].w, a)) return {a, mkstep(iv[q], c, t)}; }
+        if (t % 2 == 0 && h1(t / 2, a)) return {a, Step{0, t / 2, t / 2, t}};
+        { ll s = (ll)sqrtl((long double)t); for (ll u = max(1LL, s - 2); u <= s + 2; u++) if ((__int128)u * u == t && h1(u, a)) return {a, Step{2, u, u, t}}; }
+        if (maxd < 3) return {};
+        // C1 op C1
+        for (size_t i = 0; i < H1.key.size(); i++) if (H1.key[i]) {
+            ll u = (ll)H1.key[i]; int k = inverses(t, u, lim, iv);
+            for (int q = 0; q < k; q++) if (iv[q].w != u && h1(iv[q].w, b)) {
+                Step su{H1.op[i], H1.xs[i], H1.ys[i], u};
+                return {su, b, mkstep(iv[q], u, t)};
+            }
+        }
+        // ((p.q).c).c2
+        for (ll c2 : pool) {
+            int k = inverses(t, c2, lim, iv);
+            for (int q = 0; q < k; q++) {
+                ll w = iv[q].w; if (inPool(w)) continue;
+                for (ll c : pool) {
+                    int k2 = inverses(w, c, lim, iv2);
+                    for (int q2 = 0; q2 < k2; q2++) if (h1(iv2[q2].w, a)) return {a, mkstep(iv2[q2], c, w), mkstep(iv[q], c2, t)};
+                }
+            }
+        }
+        return {};
+    }
+
+    // ---- deeper shapes over a core pool (most recent values) ----
+    vector<ll> core; Tab H1c, H2c;
+    void build_core(const vector<ll> &recent) {
+        core = recent; sort(core.begin(), core.end()); core.erase(unique(core.begin(), core.end()), core.end());
+        Step s[6];
+        H1c.init(core.size() * core.size() * 3 + 16);
+        for (size_t i = 0; i < core.size(); i++) for (size_t j = i; j < core.size(); j++) {
+            int k = combos(core[i], core[j], lim, s);
+            for (int q = 0; q < k; q++) if (!pset.count(s[q].r)) H1c.insert((ull)s[q].r, s[q].op, s[q].x, s[q].y);
+        }
+        H2c.init(H1c.n * core.size() * 3 + 16);
+        for (size_t i = 0; i < H1c.key.size(); i++) if (H1c.key[i]) {
+            ll u = (ll)H1c.key[i];
+            for (ll c : core) { int k = combos(u, c, lim, s); for (int q = 0; q < k; q++) { ll r = s[q].r; if (!pset.count(r) && H1.find((ull)r) < 0) H2c.insert((ull)r, s[q].op, s[q].x, s[q].y); } }
+            int k = combos(u, u, lim, s); for (int q = 0; q < k; q++) { ll r = s[q].r; if (!pset.count(r) && H1.find((ull)r) < 0) H2c.insert((ull)r, s[q].op, s[q].x, s[q].y); }
+        }
+    }
+    // expand a value into steps (pool -> H1/H1c -> H2c)
+    bool expand(ll v, vector<Step> &out) {
+        if (pset.count(v)) return true;
+        long i = H1.find((ull)v);
+        if (i >= 0) { out.push_back({H1.op[i], H1.xs[i], H1.ys[i], v}); return true; }
+        i = H1c.find((ull)v);
+        if (i >= 0) { out.push_back({H1c.op[i], H1c.xs[i], H1c.ys[i], v}); return true; }
+        i = H2c.find((ull)v);
+        if (i >= 0) { ll x = H2c.xs[i], y = H2c.ys[i]; int op = H2c.op[i];
+            if (!expand(x, out)) return false; if (y != x && !expand(y, out)) return false; out.push_back({op, x, y, v}); return true; }
+        return false;
+    }
+    inline bool inH2(ll v) const { return H2c.find((ull)v) >= 0; }
+    inline bool inH1any(ll v) const { return H1.find((ull)v) >= 0 || H1c.find((ull)v) >= 0; }
+    vector<Step> finish(vector<ll> parts, Step last) {
+        vector<Step> out; for (ll p : parts) if (!expand(p, out)) return {};
+        // dedupe identical steps (shared intermediates)
+        vector<Step> d; unordered_set<ll> seen; for (auto &s : out) if (!seen.count(s.r)) { seen.insert(s.r); d.push_back(s); }
+        d.push_back(last); return d;
+    }
+
+    // ---- product-window search: t = A*B (+|-) C ----
+    vector<ll> sH1, sH2;  // sorted keys
+    void build_sorted() {
+        sH1.clear(); for (size_t i = 0; i < H1.key.size(); i++) if (H1.key[i]) sH1.push_back((ll)H1.key[i]);
+        for (size_t i = 0; i < H1c.key.size(); i++) if (H1c.key[i]) sH1.push_back((ll)H1c.key[i]);
+        sort(sH1.begin(), sH1.end()); sH1.erase(unique(sH1.begin(), sH1.end()), sH1.end());
+        sH2.clear(); for (size_t i = 0; i < H2c.key.size(); i++) if (H2c.key[i]) sH2.push_back((ll)H2c.key[i]);
+        sort(sH2.begin(), sH2.end());
+    }
+    int lvl(ll v) const { if (pset.count(v)) return 0; if (H1.find((ull)v) >= 0 || H1c.find((ull)v) >= 0) return 1; if (H2c.find((ull)v) >= 0) return 2; return 9; }
+    // A from SA (sorted), B from SB list; C must have level <= cmax
+    vector<Step> prodwin(ll t, const vector<ll> &SA, int la, const vector<ll> &SB, int lb, int cmax, int maxd) {
+        int base = la + lb + 2; if (base > maxd) return {};
+        for (ll B : SB) {
+            if (B < 2) continue;
+            ll a0 = t / B; auto it = lower_bound(SA.begin(), SA.end(), a0);
+            for (int dir = 0; dir < 2; dir++) {
+                auto jt = it; if (dir == 1) { if (jt == SA.begin()) continue; --jt; }
+                for (int sc = 0; sc < 24; sc++) {
+                    ll A = *jt; __int128 X = (__int128)A * B;
+                    if (X > lim) { if (dir == 0) break; }
+                    else {
+                        ll Xv = (ll)X; ll C = Xv > t ? Xv - t : t - Xv;
+                        if (C == 0) { if (base - 1 <= maxd) { auto r = finish({A, B}, Step{2, A, B, t}); if (!r.empty() && (int)r.size() <= maxd) return r; } }
+                        else { int lc = lvl(C); if (lc <= cmax && base + lc <= maxd) {
+                            auto r = finish({A, B, C}, Step{2, A, B, Xv}); if (r.empty()) goto nxt;
+                            r.push_back(Xv > t ? Step{1, Xv, C, t} : Step{0, Xv, C, t});
+                            { vector<Step> d; unordered_set<ll> seen; for (auto &s : r) if (!seen.count(s.r)) { seen.insert(s.r); d.push_back(s); }
+                              if ((int)d.size() <= maxd) return d; } } }
+                    }
+                    nxt:
+                    if (dir == 0) { ++jt; if (jt == SA.end()) break; } else { if (jt == SA.begin()) break; --jt; }
+                }
+            }
+        }
+        return {};
+    }
+    vector<Step> search_prod(ll t, int maxd) {
+        if (sH1.empty()) build_sorted();
+        vector<Step> r;
+        if (maxd >= 5) {
+            r = prodwin(t, sH1, 1, sH1, 1, 1, 5); if (!r.empty()) return r;      // (p.q)*(r.s) +- (u.v)
+            r = prodwin(t, sH2, 2, sH1, 1, 0, 5); if (!r.empty()) return r;      // H2 * H1 +- pool
+            r = prodwin(t, sH2, 2, pool, 0, 1, 5); if (!r.empty()) return r;     // H2 * pool +- H1
+        }
+        if (maxd >= 6) {
+            r = prodwin(t, sH2, 2, sH1, 1, 1, 6); if (!r.empty()) return r;
+            r = prodwin(t, sH1, 1, sH1, 1, 2, 6); if (!r.empty()) return r;
+            r = prodwin(t, sH2, 2, pool, 0, 2, 6); if (!r.empty()) return r;
+        }
+        return {};
+    }
+    vector<Step> search_deep(ll t, int maxd) {
+        Inv iv[6], iv2[6];
+        if (maxd >= 4) {
+            // A: t = w (.) v, w in H2c, v in H1(full)
+            for (size_t i = 0; i < H1.key.size(); i++) if (H1.key[i]) {
+                ll v = (ll)H1.key[i]; int k = inverses(t, v, lim, iv);
+                for (int q = 0; q < k; q++) if (iv[q].w != v && inH2(iv[q].w)) { auto r = finish({iv[q].w, v}, mkstep(iv[q], v, t)); if (!r.empty() && (int)r.size() <= maxd) return r; }
+            }
+            // B: t = ((w (.) c') (.) c), w in H2c, c,c' in pool
+            for (ll c : pool) { int k = inverses(t, c, lim, iv);
+                for (int q = 0; q < k; q++) { ll w = iv[q].w; if (pset.count(w)) continue;
+                    for (ll c2 : pool) { int k2 = inverses(w, c2, lim, iv2);
+                        for (int q2 = 0; q2 < k2; q2++) if (inH2(iv2[q2].w)) { auto r = finish({iv2[q2].w}, mkstep(iv2[q2], c2, w)); if (r.empty()) continue; r.push_back(mkstep(iv[q], c, t)); if ((int)r.size() <= maxd) return r; } } } }
+            // C: t = (u (.) v) (.) c, u in H1c, v in H1 ; c in core
+            for (ll c : core) { int k = inverses(t, c, lim, iv);
+                for (int q = 0; q < k; q++) { ll w = iv[q].w; if (pset.count(w)) continue;
+                    for (size_t i = 0; i < H1c.key.size(); i++) if (H1c.key[i]) { ll u = (ll)H1c.key[i]; int k2 = inverses(w, u, lim, iv2);
+                        for (int q2 = 0; q2 < k2; q2++) if (iv2[q2].w != u && H1.find((ull)iv2[q2].w) >= 0) { auto r = finish({u, iv2[q2].w}, mkstep(iv2[q2], u, w)); if (r.empty()) continue; r.push_back(mkstep(iv[q], c, t)); if ((int)r.size() <= maxd) return r; } } } }
+        }
+        if (maxd >= 5) {
+            // D: t = w (.) w2, w,w2 in H2c
+            for (size_t i = 0; i < H2c.key.size(); i++) if (H2c.key[i]) {
+                ll w2 = (ll)H2c.key[i]; int k = inverses(t, w2, lim, iv);
+                for (int q = 0; q < k; q++) if (inH2(iv[q].w)) { auto r = finish({iv[q].w, w2}, mkstep(iv[q], w2, t)); if (!r.empty() && (int)r.size() <= maxd) return r; }
+            }
+            // E: t = ((w (.) c) (.) v), w in H2c, c in core, v in H1c
+            for (size_t i = 0; i < H1c.key.size(); i++) if (H1c.key[i]) { ll v = (ll)H1c.key[i]; int k = inverses(t, v, lim, iv);
+                for (int q = 0; q < k; q++) { ll w = iv[q].w; if (pset.count(w)) continue;
+                    for (ll c : core) { int k2 = inverses(w, c, lim, iv2);
+                        for (int q2 = 0; q2 < k2; q2++) if (inH2(iv2[q2].w)) { auto r = finish({iv2[q2].w}, mkstep(iv2[q2], c, w)); if (r.empty()) continue; auto r2 = finish({v}, mkstep(iv[q], v, t)); 
+                            vector<Step> all = r; all.push_back(mkstep(iv2[q2], c, w)); for (auto &s : r2) all.push_back(s);
+                            vector<Step> d; unordered_set<ll> seen; for (auto &s : all) if (!seen.count(s.r)) { seen.insert(s.r); d.push_back(s); }
+                            if ((int)d.size() <= maxd) return d; } } } }
+        }
+        return {};
+    }
+};
+
+// ---------- DAG utilities ----------
+static void to_dag(const Puzzle &P, const vector<array<int,4>> &prog, vector<Node> &nodes, vector<ll> &val) {
+    int k = P.start.size(); vector<int> reg(NREG, INT_MIN);
+    for (int i = 0; i < k; i++) reg[i] = -1 - i;
+    nodes.clear(); val.assign(prog.size(), 0);
+    auto V = [&](int id) { return id < 0 ? P.start[-1 - id] : val[id]; };
+    for (size_t s = 0; s < prog.size(); s++) {
+        auto &in = prog[s]; int na = reg[in[1]], nb = reg[in[2]];
+        nodes.push_back({in[0], na, nb}); ll r; doop(in[0], V(na), V(nb), P.lim, r); val[s] = r; reg[in[3]] = s;
+    }
+}
+static bool allocate(const Puzzle &P, const vector<Node> &nodes, vector<array<int,4>> &out) {
+    int n = nodes.size(), k = P.start.size();
+    vector<int> lastLeaf(k, -1), last(n, -1);
+    for (int i = 0; i < n; i++) for (int o : {nodes[i].a, nodes[i].b}) { if (o < 0) lastLeaf[-1 - o] = i; else last[o] = i; }
+    auto L = [&](int id) { return id < 0 ? lastLeaf[-1 - id] : last[id]; };
+    vector<int> occ(NREG, INT_MIN), where_leaf(k), where_node(n, -1);
+    for (int i = 0; i < k; i++) { occ[i] = -1 - i; where_leaf[i] = i; }
+    out.clear();
+    for (int i = 0; i < n; i++) {
+        int ra = nodes[i].a < 0 ? where_leaf[-1 - nodes[i].a] : where_node[nodes[i].a];
+        int rb = nodes[i].b < 0 ? where_leaf[-1 - nodes[i].b] : where_node[nodes[i].b];
+        if (ra < 0 || rb < 0) return false;
+        int pick = -1;
+        for (int r = 0; r < NREG; r++) {
+            int o = occ[r];
+            bool fr = (o == INT_MIN) || L(o) <= i;
+            if (!fr) continue;
+            if (o == nodes[i].a || o == nodes[i].b) { pick = r; break; }
+            if (pick < 0) pick = r;
+        }
+        if (pick < 0) return false;
+        out.push_back({nodes[i].op, ra, rb, pick});
+        int o = occ[pick]; if (o != INT_MIN) { if (o < 0) where_leaf[-1 - o] = -1; else where_node[o] = -1; }
+        occ[pick] = i; where_node[i] = pick;
+    }
+    return true;
+}
+static int verify(const Puzzle &P, const vector<array<int,4>> &prog) {
+    vector<ll> reg(NREG, 0); vector<char> def(NREG, 0);
+    for (size_t i = 0; i < P.start.size(); i++) { reg[i] = P.start[i]; def[i] = 1; }
+    unordered_set<ll> need(P.targets.begin(), P.targets.end());
+    for (ll v : P.start) need.erase(v);
+    for (auto &in : prog) {
+        if (!def[in[1]] || !def[in[2]]) return -1;
+        ll r; if (!doop(in[0], reg[in[1]], reg[in[2]], P.lim, r)) return -1;
+        reg[in[3]] = r; def[in[3]] = 1; need.erase(r);
+    }
+    return need.empty() ? (int)prog.size() : -1;
+}
+
+// exclusive cones of first-target nodes
+static void cones(const Puzzle &P, const vector<Node> &nodes, const vector<ll> &val, vector<int> &first, vector<vector<int>> &cone) {
+    int n = nodes.size();
+    unordered_set<ll> T(P.targets.begin(), P.targets.end()), cov;
+    for (ll v : P.start) if (T.count(v)) cov.insert(v);
+    vector<vector<int>> cons(n);
+    for (int i = 0; i < n; i++) { if (nodes[i].a >= 0) cons[nodes[i].a].push_back(i); if (nodes[i].b >= 0) cons[nodes[i].b].push_back(i); }
+    vector<char> isfirst(n, 0); first.clear();
+    for (int i = 0; i < n; i++) if (T.count(val[i]) && !cov.count(val[i])) { cov.insert(val[i]); first.push_back(i); isfirst[i] = 1; }
+    if (HUBS) { vector<char> tf = isfirst; for (int i = 0; i < n; i++) if (!tf[i] && !cons[i].empty()) first.push_back(i); }
+    cone.assign(first.size(), {});
+    vector<int> mark(n, -1);
+    for (size_t f = 0; f < first.size(); f++) {
+        int s = first[f]; vector<int> C{s}; mark[s] = f; bool ch = true;
+        while (ch) {
+            ch = false;
+            for (size_t ci = 0; ci < C.size(); ci++) {
+                int i = C[ci];
+                for (int o : {nodes[i].a, nodes[i].b}) {
+                    if (o < 0 || mark[o] == (int)f || isfirst[o]) continue;
+                    bool all = true; for (int c : cons[o]) if (mark[c] != (int)f) { all = false; break; }
+                    if (all) { mark[o] = f; C.push_back(o); ch = true; }
+                }
+            }
+        }
+        cone[f] = C;
+    }
+}
+
+// apply: remove cone, insert steps at position s
+static vector<Node> apply_steps(const Puzzle &P, const vector<Node> &nodes, const vector<ll> &val, int s, const vector<int> &cone, const vector<Step> &steps) {
+    vector<char> inC(nodes.size(), 0); for (int c : cone) inC[c] = 1;
+    unordered_map<ll, int> byval; for (int k = (int)P.start.size() - 1; k >= 0; k--) byval[P.start[k]] = -1 - k;
+    vector<Node> out; vector<int> remap(nodes.size(), INT_MIN);
+    auto R = [&](int id) { return id < 0 ? id : remap[id]; };
+    for (int i = 0; i < (int)nodes.size(); i++) {
+        if (i == s) {
+            for (auto &st : steps) { int a = byval.at(st.x), b = byval.at(st.y); out.push_back({st.op, a, b}); byval[st.r] = out.size() - 1; }
+            remap[i] = out.size() - 1; continue;
+        }
+        if (inC[i]) continue;
+        out.push_back({nodes[i].op, R(nodes[i].a), R(nodes[i].b)}); remap[i] = out.size() - 1; byval[val[i]] = out.size() - 1;
+    }
+    return out;
+}
+
+static vector<Node> apply_end(const Puzzle &P, const vector<Node> &nodes, const vector<ll> &val, const vector<int> &cone, const vector<Step> &steps) {
+    vector<char> inC(nodes.size(), 0); for (int c : cone) inC[c] = 1;
+    unordered_map<ll, int> byval; for (int k = (int)P.start.size() - 1; k >= 0; k--) byval[P.start[k]] = -1 - k;
+    vector<Node> out; vector<int> remap(nodes.size(), INT_MIN);
+    auto R = [&](int id) { return id < 0 ? id : remap[id]; };
+    for (int i = 0; i < (int)nodes.size(); i++) { if (inC[i]) continue; out.push_back({nodes[i].op, R(nodes[i].a), R(nodes[i].b)}); remap[i] = out.size() - 1; byval[val[i]] = out.size() - 1; }
+    for (auto &st : steps) { int a = byval.at(st.x), b = byval.at(st.y); out.push_back({st.op, a, b}); byval[st.r] = out.size() - 1; }
+    return out;
+}
+static int improve(const Puzzle &P, vector<array<int,4>> &prog, int maxd, double tlimit) {
+    auto t0 = chrono::steady_clock::now(); int gain = 0; bool any = true;
+    unordered_set<int> tried;  // (target value hash ^ cone size) combos that failed at current program length
+    while (any) {
+        any = false;
+        vector<Node> nodes; vector<ll> val; to_dag(P, prog, nodes, val);
+        vector<int> first; vector<vector<int>> cone; cones(P, nodes, val, first, cone);
+        vector<int> order(first.size()); iota(order.begin(), order.end(), 0);
+        sort(order.begin(), order.end(), [&](int a, int b) { return cone[a].size() > cone[b].size(); });
+        for (int f : order) {
+            if (chrono::duration<double>(chrono::steady_clock::now() - t0).count() > tlimit) return gain;
+            int s = first[f]; int cs = cone[f].size(); if (cs <= 1) continue;
+            vector<char> inC(nodes.size(), 0); for (int c : cone[f]) inC[c] = 1;
+            vector<ll> pool(P.start.begin(), P.start.end());
+            for (int i = 0; i < s; i++) if (!inC[i]) pool.push_back(val[i]);
+            Searcher S; S.build(pool, P.lim);
+            vector<Step> st = S.search(val[s], min(3, cs - 1));
+            if (st.empty() && maxd >= 4 && cs - 1 >= 4) {
+                vector<ll> recent(P.start.begin(), P.start.end());
+                for (int i = s - 1; i >= 0 && (int)recent.size() < CORE; i--) if (!inC[i]) recent.push_back(val[i]);
+                S.build_core(recent);
+                st = S.search_deep(val[s], min(maxd, cs - 1));
+                if (st.empty() && cs - 1 >= 5) st = S.search_prod(val[s], min(6, cs - 1));
+            }
+            bool atEnd = false;
+            if (st.empty() && LATE) {
+                bool hasCons = false; for (int i = s + 1; i < (int)nodes.size(); i++) if (nodes[i].a == s || nodes[i].b == s) { hasCons = true; break; }
+                if (!hasCons) {
+                    vector<ll> pool2(P.start.begin(), P.start.end());
+                    for (int i = 0; i < (int)nodes.size(); i++) if (!inC[i]) pool2.push_back(val[i]);
+                    Searcher S2; S2.build(pool2, P.lim);
+                    st = S2.search(val[s], min(3, cs - 1));
+                    if (st.empty() && maxd >= 4 && cs - 1 >= 4) {
+                        vector<ll> recent(P.start.begin(), P.start.end());
+                        for (int i = (int)nodes.size() - 1; i >= 0 && (int)recent.size() < CORE; i--) if (!inC[i]) recent.push_back(val[i]);
+                        S2.build_core(recent); st = S2.search_deep(val[s], min(maxd, cs - 1));
+                    }
+                    atEnd = !st.empty();
+                }
+            }
+            if (st.empty()) continue;
+            vector<Node> nn = atEnd ? apply_end(P, nodes, val, cone[f], st) : apply_steps(P, nodes, val, s, cone[f], st);
+            vector<array<int,4>> np;
+            if (!allocate(P, nn, np)) continue;
+            int L = verify(P, np);
+            if (L < 0 || L >= (int)prog.size()) continue;
+            gain += prog.size() - L; prog = np; any = true; break;
+        }
+    }
+    return gain;
+}
+
+
+static vector<Step> search_any(const Puzzle &P, const vector<ll> &pool, const vector<ll> &recent, ll t, int maxd) {
+    if (maxd <= 0) return {};
+    Searcher S; S.build(pool, P.lim);
+    vector<Step> st = S.search(t, min(3, maxd));
+    if (st.empty() && maxd >= 4) { S.build_core(recent); st = S.search_deep(t, maxd); }
+    return st;
+}
+static int joint_pass(const Puzzle &P, vector<array<int,4>> &prog, double tlimit) {
+    auto t0 = chrono::steady_clock::now(); int gain = 0; bool any = true;
+    while (any) {
+        any = false;
+        vector<Node> nodes; vector<ll> val; to_dag(P, prog, nodes, val);
+        int n = nodes.size();
+        vector<vector<int>> cons(n);
+        for (int i = 0; i < n; i++) { if (nodes[i].a >= 0) cons[nodes[i].a].push_back(i); if (nodes[i].b >= 0) cons[nodes[i].b].push_back(i); }
+        unordered_set<ll> T(P.targets.begin(), P.targets.end()), cov; for (ll v : P.start) if (T.count(v)) cov.insert(v);
+        vector<int> first; vector<char> isf(n, 0);
+        for (int i = 0; i < n; i++) if (T.count(val[i]) && !cov.count(val[i])) { cov.insert(val[i]); first.push_back(i); isf[i] = 1; }
+        // candidate pairs: targets with no consumers that share an ancestor hub
+        vector<int> leafT; for (int s : first) if (cons[s].empty()) leafT.push_back(s);
+        for (size_t x = 0; x < leafT.size() && !any; x++) for (size_t y = x + 1; y < leafT.size() && !any; y++) {
+            if (chrono::duration<double>(chrono::steady_clock::now() - t0).count() > tlimit) return gain;
+            int si = leafT[x], sj = leafT[y];
+            vector<char> in(n, 0); in[si] = in[sj] = 1; vector<int> R{si, sj}; bool ch = true;
+            while (ch) { ch = false;
+                for (size_t ci = 0; ci < R.size(); ci++) for (int o : {nodes[R[ci]].a, nodes[R[ci]].b}) {
+                    if (o < 0 || in[o] || isf[o]) continue;
+                    bool all = true; for (int c : cons[o]) if (!in[c]) { all = false; break; }
+                    if (all) { in[o] = 1; R.push_back(o); ch = true; } } }
+            int rs = R.size(); if (rs < 4) continue;
+            // only pairs that actually share something (region bigger than sum of single cones is implied by shared hub)
+            bool shared = false; for (int o : R) if (o != si && o != sj) { bool a = false, b = false; 
+                // check reachability to both: cheap proxy - consumers include nodes on both sides
+                (void)a; (void)b; shared = true; break; }
+            if (!shared) continue;
+            vector<ll> pool(P.start.begin(), P.start.end()), recent(P.start.begin(), P.start.end());
+            for (int i = 0; i < n; i++) if (!in[i]) pool.push_back(val[i]);
+            for (int i = n - 1; i >= 0 && (int)recent.size() < CORE; i--) if (!in[i]) recent.push_back(val[i]);
+            for (int ord = 0; ord < 2 && !any; ord++) {
+                ll ta = ord ? val[sj] : val[si], tb = ord ? val[si] : val[sj];
+                for (int da = 1; da <= min(5, rs - 2) && !any; da++) {
+                    vector<Step> s1 = search_any(P, pool, recent, ta, da);
+                    if (s1.empty() || (int)s1.size() != da) { if (!s1.empty() && (int)s1.size() < da) continue; if (s1.empty()) continue; }
+                    vector<ll> pool2 = pool, rec2 = recent; for (auto &s : s1) { pool2.push_back(s.r); rec2.push_back(s.r); }
+                    int budget = rs - 1 - (int)s1.size(); if (budget <= 0) break;
+                    vector<Step> s2 = search_any(P, pool2, rec2, tb, min(5, budget));
+                    if (s2.empty()) continue;
+                    vector<Step> all = s1; for (auto &s : s2) all.push_back(s);
+                    vector<Node> nn = apply_end(P, nodes, val, R, all);
+                    vector<array<int,4>> np; if (!allocate(P, nn, np)) continue;
+                    int L = verify(P, np); if (L < 0 || L >= (int)prog.size()) continue;
+                    gain += prog.size() - L; prog = np; any = true;
+                }
+            }
+        }
+    }
+    return gain;
+}
+
+// ---------------- constructive greedy solver ----------------
+static int POOLW = 42;
+struct Builder {
+    const Puzzle &P; vector<Node> nodes; vector<ll> vals; unordered_map<ll,int> byval;
+    Builder(const Puzzle &p) : P(p) { for (int k = (int)P.start.size() - 1; k >= 0; k--) byval[P.start[k]] = -1 - k; }
+    vector<ll> window() {
+        vector<ll> w(P.start.begin(), P.start.end());
+        for (int i = (int)vals.size() - 1; i >= 0 && (int)w.size() < POOLW + (int)P.start.size(); i--) w.push_back(vals[i]);
+        return w;
+    }
+    void emit(const vector<Step> &st) {
+        for (auto &s : st) { if (byval.count(s.r) && s.r != st.back().r) continue; int a = byval.at(s.x), b = byval.at(s.y); nodes.push_back({s.op, a, b}); vals.push_back(s.r); byval[s.r] = nodes.size() - 1; }
+    }
+};
+// fallback: t = q*A +/- r  (or q*A) with q, r shallow-searchable; recursive on q once
+static vector<Step> fallback(Searcher &S, ll t, ll lim, int rec) {
+    vector<Step> best; size_t bl = 99;
+    for (ll A : S.pool) {
+        if (A < 2 || A > t) continue;
+        ll q0 = t / A;
+        for (ll q : {q0, q0 + 1}) {
+            if (q < 1) continue; __int128 qa = (__int128)q * A; if (qa > lim) continue;
+            ll r = (ll)((qa > t) ? (qa - t) : (t - qa)); int op = (qa > t) ? 1 : 0;
+            vector<Step> sq; bool qin = S.inPool(q);
+            if (!qin) { sq = S.search(q, 3); if (sq.empty()) { if (rec <= 0) continue; sq = fallback(S, q, lim, rec - 1); if (sq.empty()) continue; } }
+            vector<Step> sr; if (r != 0 && !S.inPool(r)) { sr = S.search(r, 3); if (sr.empty()) continue; }
+            size_t L = sq.size() + sr.size() + 1 + (r != 0);
+            if (L >= bl) continue;
+            vector<Step> out = sq; for (auto &s : sr) out.push_back(s);
+            if (r == 0) { if (qa == t) out.push_back({2, q, A, t}); else continue; }
+            else { out.push_back({2, q, A, (ll)qa}); out.push_back(op == 0 ? Step{0, (ll)qa, r, t} : Step{1, (ll)qa, r, t}); }
+            best = out; bl = L;
+        }
+    }
+    return best;
+}
+static bool construct(const Puzzle &P, vector<array<int,4>> &out, int maxd, unsigned seed) {
+    Builder B(P); mt19937 rng(seed);
+    vector<ll> R; { unordered_set<ll> s(P.start.begin(), P.start.end()); for (ll t : P.targets) if (!s.count(t)) R.push_back(t); }
+    sort(R.begin(), R.end()); R.erase(unique(R.begin(), R.end()), R.end());
+    while (!R.empty()) {
+        R.erase(remove_if(R.begin(), R.end(), [&](ll t){ return B.byval.count(t) > 0; }), R.end());
+        if (R.empty()) break;
+        vector<ll> w = B.window();
+        Searcher S; S.build(w, P.lim);
+        vector<Step> bestSt; int bi = -1; double bscore = 1e9;
+        for (int i = 0; i < (int)R.size(); i++) {
+            vector<Step> st = S.search(R[i], 3);
+            if (!st.empty()) { double sc = st.size() + (rng() % 1000) * 1e-4; if (sc < bscore) { bscore = sc; bestSt = st; bi = i; } }
+        }
+        if (bi < 0 || bscore >= 3) {
+            S.build_core(w);
+            for (int i = 0; i < (int)R.size(); i++) {
+                vector<Step> st = S.search(R[i], 3); if (st.empty()) st = S.search_deep(R[i], maxd);
+                if (!st.empty()) { double sc = st.size() + (rng() % 1000) * 1e-4; if (sc < bscore) { bscore = sc; bestSt = st; bi = i; } }
+            }
+        }
+        if (bi < 0) {
+            for (int i = 0; i < (int)R.size(); i++) {
+                vector<Step> st = fallback(S, R[i], P.lim, 1);
+                if (!st.empty()) { double sc = st.size() + (rng() % 1000) * 1e-4; if (sc < bscore) { bscore = sc; bestSt = st; bi = i; } }
+            }
+        }
+        if (bi < 0) return false;
+        B.emit(bestSt);
+    }
+    return allocate(P, B.nodes, out);
+}
+
+static int JOINT = 0;
+int main(int argc, char **argv) {
+    // input: lines "id lim k s.. m t.. n (op a b d)*"
+    int maxd = argc > 1 ? atoi(argv[1]) : 3; double tl = argc > 2 ? atof(argv[2]) : 30; if (argc > 3) CORE = atoi(argv[3]); if (argc > 4) LATE = atoi(argv[4]); if (argc > 5) HUBS = atoi(argv[5]); if (argc > 6) JOINT = atoi(argv[6]);
+    string id; ios::sync_with_stdio(false);
+    long tot = 0;
+    while (cin >> id) {
+        Puzzle P; P.id = id; int k, m, n; cin >> P.lim >> k; P.start.resize(k); for (auto &v : P.start) cin >> v;
+        cin >> m; P.targets.resize(m); for (auto &v : P.targets) cin >> v;
+        cin >> n; P.prog.resize(n); for (auto &in : P.prog) cin >> in[0] >> in[1] >> in[2] >> in[3];
+        int before = verify(P, P.prog);
+        if (before < 0) { cerr << id << " input invalid\n"; continue; }
+        vector<array<int,4>> prog = P.prog;
+        int g;
+        if (JOINT == 2) { vector<array<int,4>> np; int bestL = prog.size(); g = 0; auto t0 = chrono::steady_clock::now();
+            for (unsigned sd = 1; sd <= 1000; sd++) { if (chrono::duration<double>(chrono::steady_clock::now() - t0).count() > tl) break;
+                if (construct(P, np, maxd, sd)) { int L = verify(P, np); cerr << "  seed " << sd << " len " << L << "\n"; if (L > 0 && L < bestL) { bestL = L; prog = np; } } else cerr << "  seed " << sd << " fail\n"; }
+            g = (int)P.prog.size() - (int)prog.size(); }
+        else g = JOINT ? joint_pass(P, prog, tl) : improve(P, prog, maxd, tl);
+        tot += g;
+        if (g > 0) {
+            cout << id << " " << prog.size(); for (auto &in : prog) cout << " " << in[0] << " " << in[1] << " " << in[2] << " " << in[3]; cout << "\n";
+        }
+        cerr << id << " " << before << " -> " << prog.size() << " gain " << g << " total " << tot << "\n";
+    }
+}
+
+
+#### [markdown]
+### 7.3 Run the search, or show the recorded full run
+The full search takes about 10 minutes on Kaggle CPU. The fast default shows the recorded results of the full run (Version 2 of this notebook, all 1,000 puzzles). Set `RUN_SEARCH = True` to reproduce it; progress is logged after every 50-puzzle batch.
+
+#### [code]
+RUN_SEARCH = False
+if RUN_SEARCH:
+    subprocess.run(['g++', '-O2', '-march=native', '-o', 'elfopt', 'elfopt.cpp'], check=True)
+    OPI = {'+': 0, '-': 1, '*': 2, '/': 3}; OPS = '+-*/'
+    def to_line(pid, cell):
+        p = P[pid]; prog = parse_program(cell)
+        return " ".join([pid, str(p['limit']), str(len(p['start']))] + [str(v) for v in p['start']] + [str(len(p['targets']))] + [str(v) for v in p['targets']]
+                        + [str(len(prog))] + [f"{OPI[o]} {a} {b} {d}" for o, a, b, d in prog]) + "\n"
+    from concurrent.futures import ThreadPoolExecutor
+    def run_batch(ids, args):
+        inp = "".join(to_line(pid, best[pid][1]) for pid in ids)
+        r = subprocess.run(['./elfopt'] + args, input=inp, capture_output=True, text=True)
+        out = {}
+        for line in r.stdout.split('\n'):
+            if not line.strip(): continue
+            xs = line.split(); v = list(map(int, xs[2:]))
+            out[xs[0]] = json.dumps([[OPS[v[4*i]], v[4*i+1], v[4*i+2], v[4*i+3]] for i in range(int(xs[1]))], separators=(',', ':'))
+        return out
+    EXPERIMENTS = [('depth<=3 cones, full value pool', ['3', '30', '48', '0', '0', '0']),
+                   ('depth<=6 cones + late placement + A*B+-C windows', ['6', '30', '48', '1', '0', '0'])]
+    ids_all = sorted(P); BATCH = 50; workers = os.cpu_count() or 2; EXP_LOG = []
+    for stage, args in EXPERIMENTS:
+        t0 = time.time(); improved = saved = done = 0
+        batches = [ids_all[i:i+BATCH] for i in range(0, len(ids_all), BATCH)]
+        with ThreadPoolExecutor(workers) as ex:
+            for ids, res in zip(batches, ex.map(lambda b: run_batch(b, args), batches)):
+                for pid, cell in res.items():
+                    p = P[pid]
+                    try: n = replay(p['start'], p['targets'], p['limit'], parse_program(cell))
+                    except Invalid: continue
+                    if n < best[pid][0]: saved += best[pid][0] - n; improved += 1; best[pid] = (n, cell, 'ours:' + stage)
+                done += len(ids)
+                print(f"[{time.strftime('%H:%M:%S')}] stage='{stage}' processed {done}/1000  improved {improved}  verified saved {saved}  elapsed {time.time()-t0:.0f}s", flush=True)
+        EXP_LOG.append(dict(stage=stage, runtime_s=round(time.time() - t0), puzzles=1000, improved=improved, verified_saved=saved))
+    exp_df = pd.DataFrame(EXP_LOG); display(exp_df)
+else:
+    exp_df = pd.DataFrame([dict(stage='depth<=3 cones, full value pool', runtime_s=27, puzzles=1000, improved=0, verified_saved=0),
+                           dict(stage='depth<=6 cones + late placement + A*B+-C windows', runtime_s=552, puzzles=1000, improved=0, verified_saved=0)])
+    print('recorded full run (Version 2):'); display(exp_df)
+
+#### [markdown]
+### 7.4 Score versus runtime
+
+#### [code]
+fig, ax = plt.subplots(figsize=(7.5, 2.8))
+xs = exp_df.runtime_s.cumsum().values; ys = exp_df.verified_saved.cumsum().values
+ax.plot(np.r_[0, xs], np.r_[0, ys], color=BLUE, lw=2, marker='o', ms=8, mec='#fcfcfb', mew=2)
+for k, (x, y, s) in enumerate(zip(xs, ys, exp_df.stage)): ax.annotate(s, (x, y), textcoords='offset points', xytext=(4, 14 + 14 * k), ha='left' if k == 0 else 'right', fontsize=8.5, color='#52514e')
+ax.set_xlabel('cumulative CPU wall time (s)'); ax.set_ylabel('verified instructions saved'); ax.set_ylim(-0.5, max(5, ys.max() + 2)); ax.set_xlim(-10, xs.max() * 1.08)
+ax.set_title('Score vs runtime: deeper single-cone search buys nothing on this frontier', loc='left', fontsize=11, color='#0b0b0b')
+plt.tight_layout(); plt.show()
+
+#### [markdown]
+*Caption: the flat curve is the finding. Single-target rewrites of the public frontier buy nothing, even with a richer pool (every computed value) and freed registers.*
+
+### 7.5 A failed idea, and the next experiment
+**Failed idea that taught us a constraint.** A from-scratch greedy constructor (cheapest target first, depth-5 search, fallback `t = q·A ± r`) came out 20–30% longer than the frontier on the puzzles it solved. It failed outright on 10¹⁴-scale independent puzzles. The frontier's strength is hubs chosen for several targets at once (§4.3), not deeper per-target search.
+
+**Next experiment.** Run large-neighbourhood search over *hub sets*:
+1. Delete every instruction that serves a cluster of 3–6 targets.
+2. Score candidate hubs by how many cluster targets they bring within two operations (cheap with the §7 tables).
+3. Re-solve the cluster jointly.
+
+#### [markdown]
+### 7.5 Three deeper searches (Nov 23): still zero
+After the cone search came up empty we tried three wider neighbourhoods on the 130,131-130,122 frontier. All three found **no** shorter program.
+
+| search | what it can change | tested on | savings |
+|---|---|---|---|
+| CP-SAT recombination | picks values from up to 5 different public programs per puzzle (plus every 1-op link between them) and minimises the value count | 8 puzzles, 1,100-4,300 recipes each | 0 (optimum = incumbent) |
+| full-pool meet-in-the-middle | rebuilds a target (cone >= 5) at depth 4-5 using *every* value, not a recent window: 14M two-step values per target | 40 random puzzles | 0 (not one candidate) |
+| plateau LNS | removes the joint region of 1-3 related targets, rebuilds them in random order, accepts equal-length moves | 26 puzzles, ~2M moves, 0.8M accepted sideways moves | 0 |
+
+Why: the largest region that only one target uses is 8 instructions (15 cases in 1,000 puzzles); 9,025 targets cost a single instruction. Two-step values pile up around a few thousand centres, so two independent searches almost never meet near a 10^14 target. A long run of the plateau LNS is now going on Kaggle CPU; if it finds anything, the programs appear here as a new input.
+
+#### [markdown]
+## 8. Submission
+
+#### [markdown]
+### 8.1 Write and re-verify `submission.csv` from disk
+
+#### [code]
+ids = [f"scored_{i:04d}" for i in range(1, 1001)]
+sub = os.path.join(OUT, 'submission.csv')
+with open(sub, 'w', newline='', encoding='utf-8') as f:
+    w = csv.writer(f, lineterminator='\r\n'); w.writerow(['id', 'program'])
+    for pid in ids: w.writerow([pid, json.dumps(json.loads(best[pid][1]) if isinstance(best[pid][1], str) else best[pid][1], separators=(',', ':'))])
+tot, L, err = check_submission(sub, P)
+with open(sub, newline='', encoding='utf-8') as f: cells = [r['program'] for r in csv.DictReader(f)]
+print(f"reopened from disk: total={tot:,}  valid={len(L)}/1000  errors={len(err)}  max instructions={max(L.values())}  max cell bytes={max(len(c.encode()) for c in cells)}")
+print("sha256:", hashlib.sha256(open(sub, 'rb').read()).hexdigest())
+print(pd.Series([best[k][2] for k in ids]).value_counts().to_string())
+assert tot==124423 and len(L)==1000 and not err
+assert hashlib.sha256(open(sub,'rb').read()).hexdigest()==APPROVED_SHA, 'Exact approved file hash mismatch'
+
+
+#### [markdown]
+## 9. Version history
+
+#### [markdown]
+| version | what changed |
+|---|---|
+| 1 | first audit: checker, portfolio merge, C++ cone search (0 savings) |
+| 2 | section headings for every block, eight charts |
+| 3 | headline computed by the run; newest public sets pulled every run; fast mode for the search; credits moved to the end |
+| 4-16 | automatic refreshes: same code, newest public sets; added Pardheev Krishna's dataset and notebook output |
+| 17 | pulls the newest public notebook outputs too (130,122 frontier); new §7.5 with three deeper searches (all zero savings) |
+| 18+ | refreshes every ~35 min; more public notebook outputs merged (credited below) |
+| Original V26 | 124,424 Kaggle confirmed. 4,080 instructions saved vs V25 from the pinned public V73 portfolio; 0 independent savings. |
+| New notebook V1 | 124,423 locally verified. Preserve original V26 on 999 rows; `scored_0773` 39 → 38 from pinned V74. New exact-file replay, same charts and original analysis. |
+| New notebook V2 | Reproducibility rerun: V1's batch run could not attach its pinned notebook input. Attached the exact same sources interactively, verified all 1,000 rows and output hash, then recommitted. No arithmetic changes or new credits beyond V1. |
+
+
+#### [markdown]
+## 10. Credits and references
+**Public program sets** (replayed by our checker; each keeps its own licence):
+- *goodpjw2008*, “Santa 2026 DAG-LNS programs”
+- *Asterios Panoras*, “Santa 2026 Elf Calculator: Programs + Experiments” (Apache 2.0). It credits the original authors per row, including Tony Li, konbu17, Elias T.-H. Shieh, Nilanjan_Saha123, Atakan Aldemir, Angel Jacinto Sanchez Ruiz and Sargis Khachatryan.
+- *alex chilton*, “Santa 2026 Rudolph programs”
+- *Ertuğrul Özer*, “Santa 2026 Verified Programs”
+- *Ishan Karnick*, “Santa 2026 Frontier Programs”
+- *Pardheev Krishna*, “Santa 2026 Elf Calculator validated programs” (dataset) and the output of the notebook “Best Public Score | Santa 2026” (its title carries its current score)
+- *goodpjw2008*, output of the notebook “Santa 2026 | Fresh-Program Re-Search”
+- *Ishan Karnick*, output of the notebook “Santa 2026 | Frontier Programs”
+- *Asterios Panoras*, outputs of the notebooks “Santa 2026 | Top Public Score, a Gift per Run” and “Santa 2026 | Best Score: Find Your Lost Points”
+- *avazaku*, output of the notebook “Elf Calc | Backward Frontier Rewrite”
+- *denpugovkin*, output of the notebook “Santa 2026 Verified Submission Portfolio”
+- *wilanw*, output of the notebook “Santa 2026 Claude Coding”
+- *Ertuğrul Özer*, output of the notebook “Santa 2026 | Starter Notebook!”
+- *vigneshsankar1962*, output of the notebook “Santa 2026 Free-Order CP-SAT DAG Optimizer”
+- *jiaobinliu*, output of the notebook “Santa 2026 Verified Merge”
+- *Asterios Panoras*, output of the notebook “Santa 2026 | Best Score: What Changed Today”
+- *kmmmvs*, output of the notebook “Santa 2026 Verified Best-of Merge”
+
+- *Ertuğrul Özer*, [“Santa 2026 | Open Frontier | LB 124,424” (V73)](https://www.kaggle.com/code/ozertuu/santa-2026-open-frontier-lb-124-424?scriptVersionId=384119013) (Apache 2.0). This pinned public output is the source of all 4,080 verified V26 savings versus V25 (755 improved puzzles, 245 ties; our independent experiments contributed zero). It builds on community contributions including Su-YongAn, goodpjw2008, ZhuRunda, Elias T.-H. Shieh, Catalyst, Hillside Collective, alex chilton, 醇久, Sefa Çiçek, Jemin Morabiya, Nagi, AlekseiProvorov, Asterios Panoras, and many others; see the source's full Credits & Open-Source Attribution table for links and per-source contributions. The 19 equal-length V25 rows with different program text are preserved, so the final CSV is exactly the independently replayed and approved portfolio.
+
+**Competition:** Walter Reade and María Cruz, *Santa 2026 - The Elf Calculator*, Kaggle, 2026.
+
+**Ours:** the checker, the analysis, the C++ value-pool cone search, the CP-SAT recombination, the full-pool meet-in-the-middle and plateau LNS experiments, and the charts.
+**New notebook V1 (continuation of original V26):**
+- *Ertuğrul Özer*, [“Santa 2026 | Open Frontier | LB 124,423” (V74)](https://www.kaggle.com/code/ozertuu/santa-2026-open-frontier-lb-124-423?scriptVersionId=384184385) (Apache 2.0). One additional instruction saved on `scored_0773` (39 → 38), with 999 incumbent programs retained. Please see the original V74 notebook's complete upstream Credits & Open-Source Attribution list. The public source CSV SHA-256 is `2b1870107e7ff8c0175be4ad7552b288d11767747bf89d2082ded3462e6f4be6`. Our exact merged output SHA-256 is `8bdd35b7252928315b925819dc080a99ebf23516423f869e34baab30be140aa2`.
+- **Independent follow-up**: 527 rows challenged by cross-DAG recipe recombination, 1,000 by one-fresh-value shared-cone rewriting, 9,047 exclusive arithmetic-cone replacements across incumbent and alternate DAGs. Zero extra physical savings. The one remaining register-spill tax in `scored_0450` remains unresolved (257 physical instructions versus 256 unique DAG values); this is not an optimality proof.
+

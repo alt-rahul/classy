@@ -1,0 +1,1687 @@
+#### [markdown]
+# Santa 2026 · 20 Dead Ends, Measured
+
+**This version: 124,331 instructions.** `submission.csv` is the program file published by [fleongg](https://www.kaggle.com/code/fleongg/santa-2026-slow-cooling-eda-lb-124-331), replayed here program by program; the atlas below is our own work.
+
+Three weeks, a laptop running 14 search processes day and night, dozens of Kaggle CPU sessions, and **20 ideas that each saved
+zero instructions** against the public frontier. This notebook writes them down with the numbers, so nobody has to spend those
+CPU-hours again, and shows what the numbers say about where the remaining instructions are.
+
+| What you get | |
+|---|---|
+| **`submission.csv`** | the shortest program per puzzle among the attached program files, every one replayed by an exact referee |
+| **The atlas** (section 3) | 20 approaches: what we ran, how much, the result, the lesson |
+| **The lineage log** (section 4) | 5,692 frontier improvements from 635 snapshots (19 Nov to 11 Dec), each tagged with how many values the new program shares with the program it replaced |
+| **An engine** (section 6) | cluster-destroy LNS, the only engine of our own that ever beat the frontier (9 programs), full C++ source, ready to run on the freshest puzzles |
+
+**Three findings** (measured 18 Nov to 11 Dec, when the frontier stood at 124,787; it has moved since)
+
+1. **The frontier is locally optimal far beyond small edits.** Every neighbourhood we could *prove* has no shorter program:
+   one new intermediate value, regions of up to 12 values with two levels of new values, hidden "atoms" on 820 puzzles,
+   private chains rebuilt with up to five operations. CP-SAT certified 4,299 regions and all 820 atom cases optimal.
+2. **Half of all savings came from new lineages.** Improvements whose new program shares less than half of its values with the
+   old one are 30 % of the improvements but **51 % of the saved instructions** (4.1 against 1.7 per improvement), and 77 % of
+   the improvements worth 5 or more. From 1 to 11 December they almost stopped (12 % of the savings).
+3. **Building from scratch is still 3 to 44 % short, and the registers are full.** Our best constructor plus polishing ends
+   3 % above the frontier, and most frontier programs with 200 or more instructions hold 48 live values at their busiest
+   step even in the best-ordered public version, so most moves on them cannot even be scheduled (section 5 recomputes this).
+
+**How to use:** *Copy & Edit → Run All → submit `submission.csv`*. By default it only merges and verifies (a minute or two);
+set `SEARCH_MINUTES = 90` to also run the search of section 6. To refresh the merge, attach newer public notebooks or datasets: every `id,program` CSV under
+`/kaggle/input` is picked up and replayed.
+
+#### [code]
+SEARCH_MINUTES = 0       # cluster-destroy LNS budget (section 6), e.g. 90; 0 = merge and verify only
+PINNED_SHA256 = 'd051cb67a10c3d14fe6b63cf9807f052bfa19a322ebe0a6da5c263ba3ea41bce'     # if set: the attached program file that submission.csv copies byte for byte
+EXPECTED_TOTAL = 124331    # if set: submission.csv must not be longer than this
+FRESH_PUZZLES = 120      # how many of the freshest puzzles the search cycles over
+WALK_STEPS = 30          # destroy-and-rebuild steps per job
+RANDOM_SEED = 2026
+
+import csv, json, os, random, subprocess, sys, time, zlib, shutil
+from hashlib import sha256
+from pathlib import Path
+from types import SimpleNamespace
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from IPython.display import display, Markdown
+
+csv.field_size_limit(1 << 30)
+INPUT = Path(os.environ.get("SANTA_INPUT", "/kaggle/input"))
+WORK = Path("/kaggle/working") if Path("/kaggle/working").is_dir() else Path.cwd()
+WORKERS = int(os.environ.get("SANTA_WORKERS", os.cpu_count() or 4))
+
+# chart style: one categorical order, recessive grid, text in text inks
+BLUE, ORANGE, AQUA, GREY = "#257de0", "#f47230", "#00b894", "#a3a3a3"
+INK, INK2 = "#191919", "#666666"
+plt.rcParams.update({
+    "figure.dpi": 110, "font.size": 10, "axes.titlesize": 12, "axes.titleweight": "bold", "axes.titlelocation": "left",
+    "axes.spines.top": False, "axes.spines.right": False, "axes.edgecolor": "#c8c8c8", "axes.labelcolor": INK2,
+    "xtick.color": INK2, "ytick.color": INK2, "text.color": INK, "axes.grid": True, "grid.color": "#e6e6e6",
+    "grid.linewidth": 0.8, "axes.axisbelow": True, "legend.frameon": False,
+})
+
+
+def find(name, required=True):
+    """First file called `name` anywhere under the input mount."""
+    hits = sorted(INPUT.rglob(name))
+    if not hits and required:
+        raise FileNotFoundError(f"{name} not found under {INPUT}: attach the input listed in the credits")
+    return hits[0] if hits else None
+
+
+print(f"input {INPUT} | working dir {WORK} | {WORKERS} CPU cores")
+
+#### [markdown]
+## 1 · The rules, as an exact referee
+
+* 48 registers. The starting values sit in registers `0 … k−1`, the others are empty.
+* An instruction `["op", i, j, d]` writes `R[i] op R[j]` into `R[d]`, with `op` one of `+ − × ÷`.
+* Every result is a positive integer `≤ value_limit`: subtraction must stay positive, division must be exact.
+* A target counts as soon as its value appears in **any** register at **any** step.
+* **Score = total number of instructions over the 1,000 puzzles; lower is better.**
+
+Nothing below counts unless it replays through this function.
+
+#### [code]
+def load_puzzles(path):
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        return {r["id"]: dict(starts=tuple(json.loads(r["starting_values"])), targets=tuple(sorted(json.loads(r["targets"]))),
+                              limit=int(r["value_limit"]), registers=int(r["registers"]))
+                for r in csv.DictReader(f)}
+
+
+def replay(P, prog):
+    """Run a program under the official rules; return its length or raise ValueError."""
+    if isinstance(prog, str):
+        if len(prog.encode("utf-8")) > 131072:
+            raise ValueError("program cell longer than 131,072 bytes")
+        prog = json.loads(prog)
+    if not isinstance(prog, list) or len(prog) > 4096:
+        raise ValueError("a program is a list of at most 4,096 instructions")
+    K = P["registers"]
+    R = list(P["starts"]) + [None] * (K - len(P["starts"]))
+    need = set(P["targets"]) - set(P["starts"])
+    for step, ins in enumerate(prog, 1):
+        if not isinstance(ins, (list, tuple)) or len(ins) != 4 or ins[0] not in ("+", "-", "*", "/"):
+            raise ValueError(f"step {step}: malformed instruction")
+        op, i, j, d = ins
+        if not all(type(k) is int and 0 <= k < K for k in (i, j, d)):
+            raise ValueError(f"step {step}: bad register")
+        a, b = R[i], R[j]
+        if a is None or b is None:
+            raise ValueError(f"step {step}: empty source register")
+        if op == "+": c = a + b
+        elif op == "-": c = a - b
+        elif op == "*": c = a * b
+        else:
+            if a % b: raise ValueError(f"step {step}: inexact division")
+            c = a // b
+        if not 0 < c <= P["limit"]:
+            raise ValueError(f"step {step}: value {c} out of range")
+        R[d] = c
+        need.discard(c)
+    if need:
+        raise ValueError(f"{len(need)} targets never reached")
+    return len(prog)
+
+
+PZ = load_puzzles(find("puzzles.csv"))
+print(f"{len(PZ):,} puzzles, {sum(len(p['targets']) for p in PZ.values()):,} targets")
+
+#### [markdown]
+## 2 · The frontier: replay every attached program file, keep the shortest
+
+Every CSV under `/kaggle/input` with `id` and `program` columns is read, every row is replayed, and the shortest valid program
+of each puzzle wins. The table shows what each file brings: its total, and on how many puzzles it holds a shortest program
+(*co-best*) or the only one (*sole best*).
+
+#### [code]
+def read_programs(path):
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        rd = csv.DictReader(f)
+        if not rd.fieldnames or not {"id", "program"} <= set(rd.fieldnames):
+            return None
+        return {r["id"]: r["program"] for r in rd if r.get("id") in PZ}
+
+
+sources, lengths = {}, {}
+for path in sorted(INPUT.rglob("*.csv")):
+    if path.name == "sample_submission.csv":
+        continue
+    try:
+        progs = read_programs(path)
+    except (UnicodeDecodeError, csv.Error):
+        continue
+    if not progs:
+        continue
+    name = str(path.relative_to(INPUT))
+    ok = {}
+    for pid, cell in progs.items():
+        try:
+            ok[pid] = replay(PZ[pid], cell)
+        except (ValueError, json.JSONDecodeError):
+            pass
+    sources[name], lengths[name] = progs, ok
+
+best_len = {pid: min((L[pid] for L in lengths.values() if pid in L), default=None) for pid in PZ}
+assert all(v is not None for v in best_len.values()), "some puzzle has no valid program in the attached files"
+best = {}
+for name, L in lengths.items():
+    for pid, n in L.items():
+        if n == best_len[pid] and pid not in best:
+            best[pid] = json.loads(sources[name][pid])
+
+rows = []
+for name, L in lengths.items():
+    co = sum(1 for pid, n in L.items() if n == best_len[pid])
+    sole = sum(1 for pid, n in L.items() if n == best_len[pid] and sum(1 for M in lengths.values() if M.get(pid) == n) == 1)
+    rows.append(dict(source=name, valid=len(L), total=sum(L.values()) if len(L) == len(PZ) else None, co_best=co, sole_best=sole))
+src_table = pd.DataFrame(rows).sort_values(["co_best", "valid"], ascending=False).reset_index(drop=True)
+display(src_table.style.format({"total": lambda v: "" if pd.isna(v) else f"{v:,.0f}"}).hide(axis="index"))
+MERGED = sum(best_len.values())
+print(f"merged frontier: {MERGED:,} instructions over {len(best):,} puzzles (every program replayed)")
+
+#### [markdown]
+## 3 · The atlas: 20 ideas that gave zero
+
+Every row was run against the frontier of its day, and every candidate went through scheduling into 48 registers and a full
+replay. "0" means no program shorter than the frontier, not "nothing happened". Where a solver *proved* there is no shorter
+program, the row says so, because that is the stronger result: no larger budget will help.
+
+**A · Local rewrites of a frontier program**
+
+| # | Idea | What we ran | Result | Lesson |
+|---|---|---|---|---|
+| 1 | **One new intermediate value** (value-domain e-graph, depth 1: add any `z = x∘y` that gives an existing value a new recipe, extract with exact CP-SAT) | 25 puzzles, up to 4,000 candidate values each; 6 deep runs (120 to 180 s × 4 threads) | 0; current length **proved optimal** on 4 of the 6 deep runs | no rewrite of the form `a·c + b·c → (a+b)·c` is left: a win needs at least two new values at once |
+| 2 | **Two levels of new values, globally** | 6 puzzles, 40 to 90 thousand candidate derivations each | 0; CP-SAT bounds 29 to 38 against lengths 73 to 96 | exact search over the whole program stops at depth 1 |
+| 3 | **Exact LNS on regions of up to 12 values** (inputs = everything the region does not feed; candidates include two-level new values) | 25 puzzles: 5,884 backward cones and 1,568 "helper + all its consumers" regions | 0; **4,299 regions proved optimal** | the frontier is optimal in every small region |
+| 4 | **Hidden atoms** (targets ≈ q·B + e around a shared base B: seed B and the paths q·B ± e, exact CP-SAT) | all 1,000 puzzles: 14,441 atom paths on 820 puzzles | 0; **820 of 820 proved optimal** | frontier programs build one target next to B and reuse it, so B itself is never needed |
+| 5 | **Meet-in-the-middle re-synthesis** of private chains (replace a value's private cone with up to 4, then 5 new instructions) | 688 jobs on 20 puzzles; 2,832 chains × 3 operand-pool sizes; 313 cones of 6 or more operations at depth 5 | 0 hits | matches a public GPU run (2,393 chains, 0): private chains are already minimal |
+| 6 | **Joint re-synthesis of two outputs** with shared ancestors | 12 pairs | infeasible 12 of 12 | sharing between two outputs opens no shorter region |
+| 7 | **Reassociation and factoring** (`a·c + b·c ↔ (a+b)·c`, regrouped sums), equal-length moves allowed | 1,000 puzzles, up to 8 passes | 0 | |
+| 8 | **Removing a shared intermediate value** and rewiring all its consumers | 1,000 puzzles | 0 | |
+| 9 | **CP-SAT over the computation order** (the program's order fixed, or free), then branching on recipes | 20 puzzles; 44 recipe branches on 4 puzzles | fixed order proved no shorter on 20 of 20; free: 4 proved, 16 unknown at 30 s | the order is not where savings hide |
+| 10 | **Rematerialization** (compute a value twice to free a register) | 10 programs at 48 live registers | peak stays 48 (74 to 88 steps at the wall), length +1 | freeing one value does not move the wall |
+| 11 | **Exhaustive search where it is possible** (breadth-first over value sets) | the 16 puzzles with `value_limit ≤ 20` | current lengths optimal | no slack in the tiny tier |
+
+**B · Building from scratch** (gap above the frontier program of the same puzzles; the chart below)
+
+| # | Idea | What we ran | Result | Lesson |
+|---|---|---|---|---|
+| 12 | **Distance-vector constructor** (Boyar–Peralta / Hcub style: add the value with the best weighted benefit for every open target) | 25 puzzles, 8 seeds | +26 % (per-target greedy on the same machinery: +44 %) | choosing helpers jointly beats per-target greedy, but the frontier is far ahead |
+| 13 | **Two-step dictionary beam** with look-ahead, beam over targets, top-K, noise (our re-implementation) | 3 puzzles | +17 to 24 % raw | width, beam, noise and palette do not close it |
+| 14 | **Construction beam** (backward beam per target with exact checks up to 3 new operations, beam over construction states), then polish, then crossover of 4 lineages | mid-size mixed and multiplicative puzzles; the independent family | raw +10 % (independent +3 to 7 %), +5 % after a 50k-round anneal, +3 % after crossover; about 1.6 CPU-hours per puzzle | the gap is in how targets are assembled from a shared high-value layer, not in finding the right atoms |
+| 15 | **Rebuild from scratch around hidden atoms**, then polish | 8 puzzles; 3 puzzles × 10,000 rounds | +40 % → +25 % with atoms; +11 % after 10k rounds | atoms help a constructor, not enough |
+| 16 | **Polishing fresh lineages** (anneal a new from-scratch program) | 6 independent puzzles, 20k rounds | 1 of 6 moved, by 1 | a fresh lineage is already a tight local optimum |
+
+**C · Recombination and transfer**
+
+| # | Idea | What we ran | Result | Lesson |
+|---|---|---|---|---|
+| 17 | **Recombination**: shortest row over 2,244 archived program files; transplanting donor chains (4,419 graphs) with strict and equal-length moves; CP-SAT over donor-recipe banks | 1,000 puzzles | 0 | every donor idea is already in the frontier |
+| 18 | **Cross-puzzle transfer** (shared starts, targets, divisors) | 1,000 puzzles | coincidences only | the puzzles are independent |
+
+**D · Search at scale**
+
+| # | Idea | What we ran | Result | Lesson |
+|---|---|---|---|---|
+| 19 | **Public engines at scale** (graph annealing and incremental search on the freshest 143 puzzles, 4 Kaggle sessions × 11 h × 4 cores) | 1,532 runs | 0 (on a lineage published that day, 23 Nov: about 0.3 wins per worker-hour) | re-searching pays only in the hours after a public jump |
+| 20 | **Value-set walk** (our own: swap, grow and rebuild moves on the set of values, register-aware) | 2,146 runs, 61 CPU-hours | 0 | drifts to best + 2 to 8 and rarely comes back; on large programs its schedule sits at 48 registers and rejects thousands of moves |
+
+And one that did work, for four days: **cluster-destroy LNS** (section 6): 9 programs shorter than the frontier of the
+moment between 26 and 29 Nov, searching puzzles the frontier had just changed; 0 on converged programs.
+
+#### [code]
+gaps = [  # (method, low %, high %, puzzles) above the frontier program of the same puzzles, from our run logs
+    ("Per-target greedy beam", 44, 44, "25 puzzles"),
+    ("Rebuild from scratch, no atoms, 2k polish rounds", 40, 40, "8 puzzles"),
+    ("Distance-vector constructor (Boyar–Peralta / Hcub style)", 26, 26, "25 puzzles"),
+    ("Rebuild around hidden atoms, 2k polish rounds", 25, 25, "8 puzzles"),
+    ("Two-step dictionary beam with look-ahead", 17, 24, "3 puzzles"),
+    ("Rebuild around hidden atoms, 10k polish rounds", 11, 11, "3 puzzles"),
+    ("Construction beam, raw", 10, 10, "mid-size puzzles"),
+    ("Construction beam + 50k-round anneal", 5, 5, "mid-size puzzles"),
+    ("Construction beam + anneal + crossover of 4 lineages", 3, 3, "mid-size puzzles"),
+]
+fig, ax = plt.subplots(figsize=(10.5, 4.6))
+for y, (name, lo, hi, n) in enumerate(reversed(gaps)):
+    if hi > lo:
+        ax.plot([lo, hi], [y, y], color=BLUE, lw=6, solid_capstyle="round")
+        label = f"+{lo} to {hi} %"
+    else:
+        ax.plot([lo], [y], "o", color=BLUE, ms=8, mec="white", mew=1.5)
+        label = f"+{lo} %"
+    ax.text(hi + 1.2, y, f"{label}   ({n})", va="center", color=INK2, fontsize=9)
+ax.axvline(0, color=INK, lw=1)
+ax.text(0.6, -0.85, "frontier = 0", color=INK, fontsize=9, va="center")
+ax.set_ylim(-1.2, len(gaps) - 0.5)
+ax.set_yticks(range(len(gaps)), [g[0] for g in reversed(gaps)])
+ax.set_xlim(-1, 62)
+ax.grid(axis="y", visible=False)
+ax.set_xlabel("instructions above the frontier program of the same puzzle, %")
+ax.set_title("Building from scratch: every constructor we tried ends above the frontier")
+plt.tight_layout(); plt.show()
+
+#### [markdown]
+## 4 · Why: the frontier moves by new lineages, not by edits
+
+Our frontier watcher merged every new public program file every 20 minutes and kept a snapshot whenever the merged total
+dropped: 635 snapshots from 19 Nov to 11 Dec, attached as the dataset
+[Santa 2026 Frontier Lineage Log](https://www.kaggle.com/datasets/omralinovtllama/santa-2026-frontier-lineage-log).
+For every puzzle whose program changed between two snapshots, `lineage_changes.csv` records the old and new length and the
+**value overlap**: the share of the new program's computed values that the old program also computed. An overlap near 1 is an
+edit; below 0.5 the new program is a different construction of the same targets, a new lineage.
+(The snapshots also hold a few dozen programs of our own; everything else is public.)
+
+#### [code]
+LOG = pd.read_csv(find("lineage_changes.csv"), parse_dates=["utc"])
+TOT = pd.read_csv(find("frontier_totals.csv"), parse_dates=["utc"])
+LOG["saved"] = LOG.old_len - LOG.new_len
+imp = LOG[LOG.saved > 0].copy()
+imp["lineage_jump"] = imp.value_overlap < 0.5
+print(f"{len(imp):,} improvements on {imp.id.nunique()} puzzles, {imp.saved.sum():,} instructions saved, "
+      f"frontier {TOT.total_instructions.iloc[0]:,} → {TOT.total_instructions.iloc[-1]:,}")
+
+fig, ax = plt.subplots(figsize=(10.5, 3.6))
+ax.plot(TOT.utc, TOT.total_instructions, color=BLUE, lw=2, drawstyle="steps-post")
+for t, v, txt, dy in [(TOT.utc.iloc[0], TOT.total_instructions.iloc[0], f"{TOT.total_instructions.iloc[0]:,}", 6),
+                      (TOT.utc.iloc[-1], TOT.total_instructions.iloc[-1], f"{TOT.total_instructions.iloc[-1]:,}", 6)]:
+    ax.annotate(txt, (t, v), xytext=(0, dy), textcoords="offset points", ha="center", color=INK, fontsize=9)
+import matplotlib.dates as mdates
+ax.xaxis.set_major_locator(mdates.DayLocator(interval=3)); ax.xaxis.set_major_formatter(mdates.DateFormatter("%d %b"))
+ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:,.0f}"))
+ax.set_ylabel("total instructions")
+ax.set_title("The merged public frontier, 19 Nov to 11 Dec (one point per snapshot)")
+plt.tight_layout(); plt.show()
+
+#### [code]
+bins = [0, 0.25, 0.5, 0.75, 0.9, 1.0001]
+labels = ["< 0.25", "0.25–0.5", "0.5–0.75", "0.75–0.9", "≥ 0.9"]
+imp["overlap_bin"] = pd.cut(imp.value_overlap, bins, labels=labels, right=False)
+g = imp.groupby("overlap_bin", observed=False).agg(improvements=("id", "size"), saved=("saved", "sum"), per_improvement=("saved", "mean"))
+g["share_of_saved"] = g.saved / g.saved.sum()
+colors = [BLUE, BLUE, GREY, GREY, GREY]
+fig, axs = plt.subplots(1, 2, figsize=(11, 3.8))
+for ax, col, fmt, title in [(axs[0], "share_of_saved", lambda v: f"{100 * v:.0f} %", "Share of all saved instructions"),
+                            (axs[1], "per_improvement", lambda v: f"{v:.1f}", "Instructions saved per improvement")]:
+    bars = ax.bar(labels, g[col], color=colors, width=0.72, edgecolor="white", linewidth=2)
+    for b, v in zip(bars, g[col]):
+        ax.text(b.get_x() + b.get_width() / 2, b.get_height(), fmt(v), ha="center", va="bottom", color=INK, fontsize=9)
+    ax.set_title(title); ax.set_xlabel("value overlap of the new program with the old one")
+    ax.set_yticks([]); ax.grid(False); ax.spines["left"].set_visible(False)
+fig.text(0.01, -0.03, "blue: new lineages (overlap below 0.5)   grey: edits of the same program", color=INK2, fontsize=9)
+plt.tight_layout(); plt.show()
+jump_share = imp.saved[imp.lineage_jump].sum() / imp.saved.sum()
+big = imp[imp.saved >= 5]
+print(f"new lineages: {imp.lineage_jump.mean():.0%} of improvements, {jump_share:.0%} of saved instructions; "
+      f"{big.lineage_jump.mean():.0%} of the {len(big):,} improvements worth 5 or more")
+
+#### [code]
+imp["week"] = imp.utc.dt.to_period("W-TUE")
+wk = imp.assign(jump=imp.saved.where(imp.lineage_jump, 0)).groupby("week").agg(
+    saved=("saved", "sum"), jump=("jump", "sum"), first=("utc", "min"), last=("utc", "max"))
+wk["jump_share"] = wk.jump / wk.saved
+fig, ax = plt.subplots(figsize=(10.5, 2.9))
+names = [f"{a:%d %b} – {b:%d %b}" for a, b in zip(wk["first"], wk["last"])][::-1]
+js = wk.jump_share.values[::-1]; tot = wk.saved.values[::-1]
+ax.barh(names, js, color=BLUE, height=0.62, edgecolor="white", linewidth=2, label="new lineages (overlap < 0.5)")
+ax.barh(names, 1 - js, left=js, color=ORANGE, height=0.62, edgecolor="white", linewidth=2, label="edits (overlap ≥ 0.5)")
+for y, (s, t) in enumerate(zip(js, tot)):
+    ax.text(s / 2, y, f"{100 * s:.0f} %", ha="center", va="center", color="white", fontsize=9, fontweight="bold")
+    ax.text(1.01, y, f"{int(t):,} saved", va="center", color=INK2, fontsize=9)
+ax.set_xlim(0, 1.13); ax.set_xticks([]); ax.grid(False); ax.spines["bottom"].set_visible(False)
+ax.legend(loc="upper center", bbox_to_anchor=(0.45, -0.02), ncol=2)
+ax.set_title("Share of each week's savings that came from new lineages")
+plt.tight_layout(); plt.show()
+dec = imp[imp.utc >= "2026-12-01"]
+print(f"since 1 Dec: {dec.saved.sum():,} instructions saved, {dec.saved[dec.lineage_jump].sum() / dec.saved.sum():.0%} from new lineages, "
+      f"median value overlap {dec.value_overlap.median():.2f} (before: {imp[imp.utc < '2026-12-01'].value_overlap.median():.2f})")
+
+#### [markdown]
+**What this says**
+
+* The local rewrites of section 3 (rows 1 to 11) are exactly the moves that produce high-overlap changes, and the frontier is
+  certified optimal against them. The big savings came from programs built differently: they put the first target later and
+  share more of a middle layer of values between targets.
+* From 1 to 11 December (where the log ends) the jumps nearly stopped and the frontier gained a few dozen instructions a day,
+  mostly from long value-set anneals: their changes keep most of a program (median overlap printed above) yet replace far more values at
+  once than any exact local method can handle, and they are still not new lineages.
+* The most promising open direction is therefore the one with the weakest tools: **a constructor that designs the shared
+  high-value layer**, good enough that polishing it lands below the frontier (ours stops at +3 %, section 3).
+
+#### [markdown]
+## 5 · The register wall
+
+Many moves die before they are scored: the shorter value graph exists but cannot be scheduled into 48 registers. The peak
+below is the largest number of values that must be held at once, computed by backward liveness on the registers as written
+(a value is live from the step that writes it to its last read). The peak depends on the order of the instructions, so when
+several attached files hold a shortest program of the same puzzle, the table takes the **lowest** peak among them.
+
+#### [code]
+def peak_live(P, prog):
+    live, peak = set(), 0
+    for op, i, j, d in reversed(prog):
+        live_out = set(live)
+        live.discard(d); live.update((i, j))
+        peak = max(peak, len(live_out), len(live))
+    return peak
+
+
+def min_peak(pid):
+    """Lowest peak over every shortest version of the puzzle among the attached files."""
+    return min(peak_live(PZ[pid], json.loads(sources[n][pid])) for n, L in lengths.items() if L.get(pid) == best_len[pid])
+
+
+reg = pd.DataFrame([dict(id=pid, instructions=best_len[pid], peak=min_peak(pid)) for pid in PZ])
+reg["size"] = pd.cut(reg.instructions, [0, 99, 149, 199, 10 ** 6], labels=["< 100", "100–149", "150–199", "≥ 200"])
+reg["at_wall"] = reg.peak >= 48
+fig, ax = plt.subplots(figsize=(10.5, 4))
+for flag, color, lab in [(False, BLUE, "below 48"), (True, ORANGE, "at the wall: 48 live values")]:
+    s = reg[reg.at_wall == flag]
+    ax.scatter(s.instructions, s.peak, s=18, color=color, alpha=0.65, lw=0, label=f"{lab} ({len(s)})")
+ax.axhline(48, color=INK2, lw=1, ls="--")
+ax.text(2, 49, "48 registers", color=INK2, fontsize=9)
+ax.set_xlabel("program length (instructions)"); ax.set_ylabel("peak live values")
+ax.set_title("Frontier programs: length against register pressure")
+ax.legend(loc="lower right")
+plt.tight_layout(); plt.show()
+t = reg.groupby("size", observed=False).agg(puzzles=("id", "size"), instructions=("instructions", "sum"),
+                                            median_peak=("peak", "median"), at_wall=("at_wall", "mean"))
+t["at_wall"] = (100 * t.at_wall).round(0).astype(int).astype(str) + " %"
+display(t)
+print(f"{reg.at_wall.mean():.0%} of the frontier programs, holding {reg.instructions[reg.at_wall].sum() / reg.instructions.sum():.0%} "
+      f"of all instructions, reach 48 live values at some step even in the best-ordered attached version")
+
+#### [markdown]
+A program at the wall has no free register at its busiest step, so any move that adds even one value alive across that step
+is unschedulable, however short it is. Below about 150 instructions the wall is far away; above 200 it is the rule. That is
+why our value-set walk (row 20) rejects thousands of moves per run on large programs, and why rematerialization (row 10)
+cannot help: on the programs we tried, the wall is held for 74 to 88 steps, not one.
+
+#### [markdown]
+## 6 · What did work, for a while: cluster-destroy LNS
+
+One step of the walk:
+
+1. pick a random target and the `k − 1` targets whose cones overlap it most (`k` = 3 to 6);
+2. destroy their **exclusive cones**, the values no other target needs;
+3. rebuild those `k` targets **jointly** with the construction beam (row 14), every surviving value a free start;
+4. accept a shorter rebuild, and an equal-length one with probability 0.3 (a plateau move);
+5. schedule into 48 registers (dependency-respecting greedy orders, then annealing of the order) and replay.
+
+Each job walks 30 steps. Between 26 and 29 November it found 9 programs shorter than the frontier of the moment, searching
+puzzles the frontier had changed in the previous day or so; on converged programs it found 0 in 425 attempts. With
+`SEARCH_MINUTES > 0` it runs on the freshest puzzles: those the frontier changed after our log ended, then those changed
+last in the log. It is off by default; our last 90-minute run of it here (11 Dec) made 116 walks and saved 0.
+
+The constructor is ours (C++17, no dependencies). It compiles in a few seconds.
+
+#### [code]
+%%writefile cons.cpp
+// From-scratch constructor for the Elf Calculator (Santa 2026).
+//
+// Core: backward beam search for one target over a fixed pool V (all values computed so far), with
+// exact checks for <= 3 new instructions (E1 = one op over V, meet-in-the-middle), then a beam over
+// residuals r (the value still needed) with moves
+//   A  r = r' + p        C  r = p - r'        D  r = r' * p
+//   H  r = r' * p + m    J  r = r' * p - m    (m in V: 2 ops; m in E1: 3 ops)
+//   G  r = r' + X        g  r = X - r'        (X in E1, nearest to r: 2 ops)
+//   X  r = r' * X + m    (X in E1: 3 ops with m in V)
+// Terminal: r' in V (0 more), in E1 (1 more), in E1 (o) V (2 more, checked on kept states).
+// Constructor: repeatedly search every remaining target, commit the cheapest chain (random tie-break,
+// optional softmax noise), add its values to the pool, until all targets are covered.
+//
+// stdin, one job per block:
+//   Q L npool njobs W R            then npool values, then njobs targets     -> per target: "cost"
+//   C L ns nt nseeds seed W R noise selT then starts, targets, seeds              -> "n" then n lines "op a b r"
+#include <cstdio>
+#include <cstdint>
+#include <cstring>
+#include <cmath>
+#include <vector>
+#include <algorithm>
+#include <random>
+#include <unordered_map>
+#ifdef _MSC_VER
+#include <intrin.h>
+#endif
+#include <cstdlib>
+typedef unsigned long long u64;
+
+static u64 L;
+static inline bool mulok(u64 a, u64 b) { return b == 0 || a <= L / b; }
+
+struct Der { char op; u64 a, b; };
+
+// ---- 64-bit factoring (Miller-Rabin + Pollard-Brent) ----
+#ifdef _MSC_VER
+static inline u64 mulmod(u64 a, u64 b, u64 m) { u64 hi, lo = _umul128(a, b, &hi); u64 rem; _udiv128(hi, lo, m, &rem); return rem; }
+#else
+static inline u64 mulmod(u64 a, u64 b, u64 m) { return (u64)((unsigned __int128)a * b % m); }
+#endif
+static u64 powmod(u64 a, u64 e, u64 m) { u64 r = 1; a %= m; while (e) { if (e & 1) r = mulmod(r, a, m); a = mulmod(a, a, m); e >>= 1; } return r; }
+static bool isPrime(u64 n) {
+    if (n < 2) return false;
+    for (u64 p : {2ULL, 3ULL, 5ULL, 7ULL, 11ULL, 13ULL, 17ULL, 19ULL, 23ULL, 29ULL, 31ULL, 37ULL}) { if (n % p == 0) return n == p; }
+    u64 d = n - 1; int s = 0; while ((d & 1) == 0) { d >>= 1; s++; }
+    for (u64 a : {2ULL, 3ULL, 5ULL, 7ULL, 11ULL, 13ULL, 17ULL, 19ULL, 23ULL, 29ULL, 31ULL, 37ULL}) {
+        u64 x = powmod(a, d, n); if (x == 1 || x == n - 1) continue;
+        bool comp = true;
+        for (int i = 1; i < s; i++) { x = mulmod(x, x, n); if (x == n - 1) { comp = false; break; } }
+        if (comp) return false;
+    }
+    return true;
+}
+static u64 gcdu(u64 a, u64 b) { while (b) { u64 t = a % b; a = b; b = t; } return a; }
+static u64 rho(u64 n) {
+    if (n % 2 == 0) return 2;
+    static u64 c0 = 1;
+    for (;;) {
+        u64 c = (c0++ % (n - 1)) + 1, y = 2, x, q = 1, g = 1, ys = 2; u64 m = 128, r = 1;
+        do {
+            x = y; for (u64 i = 0; i < r; i++) y = (mulmod(y, y, n) + c) % n;
+            u64 k = 0;
+            do { ys = y; for (u64 i = 0; i < m && i < r - k; i++) { y = (mulmod(y, y, n) + c) % n; q = mulmod(q, x > y ? x - y : y - x, n); } g = gcdu(q, n); k += m; } while (k < r && g == 1);
+            r <<= 1;
+        } while (g == 1 && r < (1ULL << 22));
+        if (g == n) { do { ys = (mulmod(ys, ys, n) + c) % n; g = gcdu(x > ys ? x - ys : ys - x, n); } while (g == 1); }
+        if (g != n && g != 1) return g;
+    }
+}
+static void factor(u64 n, std::vector<u64>& f) {
+    if (n == 1) return;
+    for (u64 p = 2; p < 200; p++) { if (p * p > n) break; while (n % p == 0) { f.push_back(p); n /= p; } }
+    if (n == 1) return;
+    if (isPrime(n)) { f.push_back(n); return; }
+    u64 d = rho(n); factor(d, f); factor(n / d, f);
+}
+static void divisors(u64 n, std::vector<u64>& out, size_t cap) {
+    std::vector<u64> f; factor(n, f); std::sort(f.begin(), f.end());
+    out.assign(1, 1);
+    for (size_t i = 0; i < f.size();) {
+        size_t j = i; while (j < f.size() && f[j] == f[i]) j++;
+        size_t cur = out.size(); u64 pk = 1;
+        for (size_t e = i; e < j; e++) { pk *= f[i]; for (size_t k = 0; k < cur; k++) { out.push_back(out[k] * pk); if (out.size() > cap) return; } }
+        i = j;
+    }
+}
+
+struct HMap {
+    std::vector<u64> key; std::vector<Der> val; u64 mask = 0; size_t cnt = 0;
+    void init(size_t cap) { size_t c = 1; while (c < cap) c <<= 1; key.assign(c, 0); val.assign(c, Der{0, 0, 0}); mask = c - 1; cnt = 0; }
+    static inline u64 h(u64 x) { x ^= x >> 33; x *= 0xff51afd7ed558ccdULL; x ^= x >> 33; x *= 0xc4ceb9fe1a85ec53ULL; x ^= x >> 33; return x; }
+    inline const Der* find(u64 k) const {
+        u64 i = h(k) & mask;
+        while (key[i]) { if (key[i] == k) return &val[i]; i = (i + 1) & mask; }
+        return nullptr;
+    }
+    void grow() {
+        std::vector<u64> ok = std::move(key); std::vector<Der> ov = std::move(val);
+        init(ok.size() * 2);
+        for (size_t i = 0; i < ok.size(); i++) if (ok[i]) insert(ok[i], ov[i]);
+    }
+    inline bool insert(u64 k, const Der& d) {
+        if (2 * (cnt + 1) > key.size()) grow();
+        u64 i = h(k) & mask;
+        while (key[i]) { if (key[i] == k) return false; i = (i + 1) & mask; }
+        key[i] = k; val[i] = d; cnt++; return true;
+    }
+};
+
+struct Pool {
+    std::vector<u64> V; HMap inV, E1; std::vector<u64> e1all;
+    std::vector<u64> sV, sE1;
+    void init() { V.clear(); inV.init(1024); E1.init(1 << 16); e1all.clear(); }
+    inline void addE1(u64 x, char op, u64 a, u64 b) {
+        if (x >= 1 && x <= L && !inV.find(x) && E1.insert(x, Der{op, a, b})) e1all.push_back(x);
+    }
+    void add(u64 v, Der d) {
+        if (inV.find(v)) return;
+        inV.insert(v, d); V.push_back(v);
+        for (u64 u : V) {
+            u64 a = std::max(u, v), b = std::min(u, v);
+            if (a + b <= L) addE1(a + b, '+', a, b);
+            if (a > b) addE1(a - b, '-', a, b);
+            if (mulok(a, b)) addE1(a * b, '*', a, b);
+            if (b > 1 && a % b == 0) addE1(a / b, '/', a, b);
+        }
+    }
+    inline bool hasV(u64 x) const { return inV.find(x) != nullptr; }
+    inline const Der* e1(u64 x) const { if (inV.find(x)) return nullptr; return E1.find(x); }
+    void prepare() {
+        sV = V; std::sort(sV.begin(), sV.end());
+        sE1.clear(); sE1.reserve(e1all.size());
+        for (u64 x : e1all) if (!inV.find(x)) sE1.push_back(x);
+        std::sort(sE1.begin(), sE1.end());
+    }
+};
+
+struct Step { char op; u64 a, b, r; };
+
+struct Inv { u64 u; char op; char ord; };
+// x = u op y (ord 0) or x = y op u (ord 1)
+static inline int inv(u64 x, u64 y, Inv* out) {
+    int n = 0;
+    if (x > y) out[n++] = {x - y, '+', 0};
+    if (y <= L - x) out[n++] = {x + y, '-', 0};
+    if (y > x) out[n++] = {y - x, '-', 1};
+    if (y > 1 && x % y == 0) out[n++] = {x / y, '*', 0};
+    if (y > 1 && mulok(x, y)) out[n++] = {x * y, '/', 0};
+    if (x > 1 && y % x == 0 && y / x > 1) out[n++] = {y / x, '/', 1};
+    return n;
+}
+static inline Step stepInv(const Inv& c, u64 y, u64 x) { return c.ord == 0 ? Step{c.op, c.u, y, x} : Step{c.op, y, c.u, x}; }
+static inline Step stepE1(const Pool& P, u64 v) { const Der* d = P.e1(v); return Step{d->op, d->a, d->b, v}; }
+
+struct Node { u64 r; int g; int par; char kind; u64 p, m; };
+static inline int c1cost(const Pool& P, u64 v) { return P.hasV(v) ? 0 : (P.e1(v) ? 1 : 9); }
+
+struct Searcher {
+    int W = 48; double R = 9.0; int maxG = 40; int K = 6; bool exact3 = true; double noise = 0.0; int F = 6; bool opening = true;
+    std::mt19937_64 rng{1};
+    std::vector<Node> nodes;
+
+    double h(u64 r) const { return std::log2((double)r) / R; }
+
+    // exact solution for cost <= 3, returns cost or -1
+    int exact(const Pool& P, u64 t, std::vector<Step>& st) {
+        Inv c1[6], c2[6];
+        if (P.hasV(t)) return 0;
+        if (P.e1(t)) { st.push_back(stepE1(P, t)); return 1; }
+        for (u64 p : P.V) {
+            int m = inv(t, p, c1);
+            for (int q = 0; q < m; q++) if (P.e1(c1[q].u)) { st.push_back(stepE1(P, c1[q].u)); st.push_back(stepInv(c1[q], p, t)); return 2; }
+        }
+        if (!exact3) return -1;
+        for (u64 X : P.sE1) {
+            int m = inv(t, X, c1);
+            for (int q = 0; q < m; q++) if (P.e1(c1[q].u)) {
+                st.push_back(stepE1(P, X)); if (c1[q].u != X) st.push_back(stepE1(P, c1[q].u));
+                st.push_back(stepInv(c1[q], X, t)); return 3;
+            }
+        }
+        for (u64 p : P.V) {
+            int m = inv(t, p, c1);
+            for (int q = 0; q < m; q++) {
+                u64 u = c1[q].u;
+                for (u64 w : P.V) {
+                    int m2 = inv(u, w, c2);
+                    for (int r = 0; r < m2; r++) if (P.e1(c2[r].u)) {
+                        st.push_back(stepE1(P, c2[r].u)); st.push_back(stepInv(c2[r], w, u)); st.push_back(stepInv(c1[q], p, t)); return 3;
+                    }
+                }
+            }
+        }
+        return -1;
+    }
+
+    // forward steps producing node ni's residual from its child residual (already available)
+    void emitMove(const Pool& P, const Node& child, std::vector<Step>& st) {
+        const Node& par = nodes[child.par];
+        u64 rc = child.r, rp = par.r;
+        switch (child.kind) {
+        case 'A': st.push_back({'+', rc, child.p, rp}); break;
+        case 'C': st.push_back({'-', child.p, rc, rp}); break;
+        case 'D': st.push_back({'*', rc, child.p, rp}); break;
+        case 'H': case 'h': {
+            if (child.kind == 'h') st.push_back(stepE1(P, child.m));
+            u64 t1 = rc * child.p; st.push_back({'*', rc, child.p, t1}); st.push_back({'+', t1, child.m, rp}); break; }
+        case 'J': case 'j': {
+            if (child.kind == 'j') st.push_back(stepE1(P, child.m));
+            u64 t1 = rc * child.p; st.push_back({'*', rc, child.p, t1}); st.push_back({'-', t1, child.m, rp}); break; }
+        case 'G': st.push_back(stepE1(P, child.p)); st.push_back({'+', rc, child.p, rp}); break;
+        case 'g': st.push_back(stepE1(P, child.p)); st.push_back({'-', child.p, rc, rp}); break;
+        case 'Z': st.push_back(stepE1(P, child.p)); st.push_back({'*', rc, child.p, rp}); break;
+        case 'E': st.push_back(stepE1(P, child.p)); st.push_back({'*', rc, child.p, rp}); break;
+        case 'S': st.push_back({'-', rc, child.p, rp}); break;
+        case 'P': case 'Q': {  // Z = X * p ; r = Z + r'  /  r = Z - r'
+            u64 X = child.m, p = child.p, Z = X * p;
+            if (!P.hasV(X)) st.push_back(stepE1(P, X));
+            st.push_back({'*', X, p, Z});
+            if (child.kind == 'P') st.push_back({'+', Z, rc, rp}); else st.push_back({'-', Z, rc, rp});
+            break; }
+        case 'X': {
+            st.push_back(stepE1(P, child.p));
+            u64 t1 = rc * child.p; st.push_back({'*', rc, child.p, t1}); st.push_back({'+', t1, child.m, rp}); break; }
+        case 'Y': {
+            st.push_back(stepE1(P, child.p));
+            u64 t1 = rc * child.p; st.push_back({'*', rc, child.p, t1}); st.push_back({'-', t1, child.m, rp}); break; }
+        }
+    }
+    void reconstruct(const Pool& P, int ni, std::vector<Step>& st) {
+        // node ni's residual is available (in V, or produced by steps already in st); emit up to the root
+        while (nodes[ni].par >= 0) { emitMove(P, nodes[ni], st); ni = nodes[ni].par; }
+    }
+
+    // returns cost; steps in forward order
+    int search(const Pool& P, u64 t, std::vector<Step>& out) {
+        out.clear();
+        int e = exact(P, t, out);
+        if (e >= 0) return e;
+        nodes.clear();
+        nodes.push_back({t, 0, -1, 0, 0, 0});
+        int best = 1 << 30; int bestNode = -1; int bestTail = 0; Inv bestInv{}; u64 bestP = 0, bestD = 0;
+        std::vector<std::vector<int>> level(maxG + 8);
+        level[0].push_back(0);
+        std::vector<std::pair<double, int>> tmp;
+        std::vector<u64> divs;
+        Inv c1[6];
+        auto offer = [&](u64 r2, int g2, int par, char kind, u64 p, u64 m) {
+            if (g2 >= best || g2 > maxG) return;
+            if (r2 == 0 || r2 > L) return;
+            nodes.push_back({r2, g2, par, kind, p, m});
+            int id = (int)nodes.size() - 1;
+            if (P.hasV(r2)) { best = g2; bestNode = id; bestTail = 0; return; }
+            if (P.e1(r2)) { if (g2 + 1 < best) { best = g2 + 1; bestNode = id; bestTail = 1; } return; }
+            level[g2].push_back(id);
+        };
+        // divisor tail + E1-divisor moves for state id at level g
+        auto divmoves = [&](int id, int g) {
+            u64 r = nodes[id].r;
+            divisors(r, divs, 4096);
+            for (u64 d : divs) {
+                if (d < 2 || d >= r) continue;
+                u64 q = r / d;
+                if (d <= q) {
+                    int cd = c1cost(P, d), cq = c1cost(P, q);
+                    if (cd < 9 && cq < 9) {
+                        int tot = g + 1 + cd + cq;
+                        if (tot < best) { best = tot; bestNode = id; bestTail = 3; bestD = d; }
+                    }
+                }
+                if (P.e1(d) && q >= 2) offer(q, g + 2, id, 'E', d, 0);
+            }
+        };
+        for (int g = 0; g <= maxG; g++) {
+            if (g + 1 >= best) break;
+            auto& lv = level[g];
+            if (lv.empty()) continue;
+            tmp.clear();
+            {
+                std::unordered_map<u64, int> seen; seen.reserve(lv.size() * 2);
+                for (int id : lv) {
+                    if (seen.count(nodes[id].r)) continue;
+                    seen[nodes[id].r] = id;
+                    double key = h(nodes[id].r);
+                    if (noise > 0) key += noise * std::uniform_real_distribution<double>(0, 1)(rng);
+                    tmp.push_back({key, id});
+                }
+            }
+            int width = (g == 1 && opening) ? W + 3 * (int)P.V.size() : W;
+            if ((int)tmp.size() > width) { std::nth_element(tmp.begin(), tmp.begin() + width, tmp.end()); tmp.resize(width); }
+            std::sort(tmp.begin(), tmp.end());
+            // two-op tail: r = u (o) p, u in E1
+            if (g + 2 < best) {
+                for (auto& kv : tmp) {
+                    int id = kv.second; u64 r = nodes[id].r;
+                    for (u64 p : P.V) {
+                        int mm = inv(r, p, c1); bool hit = false;
+                        for (int q = 0; q < mm; q++) if (P.e1(c1[q].u)) { best = g + 2; bestNode = id; bestTail = 2; bestInv = c1[q]; bestP = p; hit = true; break; }
+                        if (hit) break;
+                    }
+                    if (best <= g + 2) break;
+                }
+            }
+            if (g + 1 >= best) break;
+            // divisor tails on the most promising states (all opening states at level 1)
+            {
+                int nf = (g == 1 && opening) ? (int)tmp.size() : std::min<int>(F, (int)tmp.size());
+                for (int i = 0; i < nf && g + 2 < best; i++) divmoves(tmp[i].second, g);
+            }
+            if (g + 1 >= best) break;
+            for (auto& kv : tmp) {
+                int id = kv.second; u64 r = nodes[id].r;
+                if (g == 0 && opening) {
+                    for (u64 p : P.V) {
+                        if (p < r) offer(r - p, 1, id, 'A', p, 0);
+                        if (p <= L - r) offer(r + p, 1, id, 'S', p, 0);
+                        if (p > r) offer(p - r, 1, id, 'C', p, 0);
+                    }
+                }
+                auto itV = std::lower_bound(P.sV.begin(), P.sV.end(), r);
+                if (!(g == 0 && opening)) {
+                    auto it = itV; int k = 0;
+                    while (it != P.sV.begin() && k < K) { --it; if (*it < r) { offer(r - *it, g + 1, id, 'A', *it, 0); k++; } }
+                    it = itV; k = 0;
+                    while (it != P.sV.end() && k < K) { if (*it > r) { offer(*it - r, g + 1, id, 'C', *it, 0); k++; } ++it; }
+                }
+                auto itE = std::lower_bound(P.sE1.begin(), P.sE1.end(), r);
+                {
+                    auto it = itE; int k = 0;
+                    while (it != P.sE1.begin() && k < K) { --it; if (*it < r) { offer(r - *it, g + 2, id, 'G', *it, 0); k++; } }
+                    it = itE; k = 0;
+                    while (it != P.sE1.end() && k < K) { if (*it > r) { offer(*it - r, g + 2, id, 'g', *it, 0); k++; } ++it; }
+                }
+                for (u64 p : P.V) {
+                    if (p < 2 || p >= r) continue;
+                    u64 q = r / p, m = r % p;
+                    if (m == 0) { offer(q, g + 1, id, 'D', p, 0); continue; }
+                    if (P.hasV(m)) offer(q, g + 2, id, 'H', p, m);
+                    else if (P.e1(m)) offer(q, g + 3, id, 'h', p, m);
+                    u64 m2 = p - m;
+                    if (mulok(q + 1, p)) {
+                        if (P.hasV(m2)) offer(q + 1, g + 2, id, 'J', p, m2);
+                        else if (P.e1(m2)) offer(q + 1, g + 3, id, 'j', p, m2);
+                    }
+                    // product approximation: X ~ r / p with X in V or E1; residual |r - X p|
+                    for (int src = 0; src < 2; src++) {
+                        const std::vector<u64>& arr = src ? P.sE1 : P.sV;
+                        auto it = std::lower_bound(arr.begin(), arr.end(), q);
+                        for (int side = 0; side < 2; side++) {
+                            auto jt = it;
+                            if (side == 0) { if (jt == arr.begin()) continue; --jt; } else { if (jt == arr.end()) continue; }
+                            u64 X = *jt; if (X < 2 || !mulok(X, p)) continue;
+                            u64 Z = X * p; if (Z == r) continue;
+                            int cx = src ? 1 : 0;
+                            if (Z < r) offer(r - Z, g + 2 + cx, id, 'P', p, X); else offer(Z - r, g + 2 + cx, id, 'Q', p, X);
+                        }
+                    }
+                }
+                {
+                    auto it = itE; int k = 0;
+                    while (it != P.sE1.begin() && k < 2 * K) {
+                        --it; u64 X = *it; if (X < 2 || X >= r) continue; k++;
+                        u64 q = r / X, m = r % X;
+                        if (m == 0) { offer(q, g + 2, id, 'Z', X, 0); continue; }
+                        if (P.hasV(m)) offer(q, g + 3, id, 'X', X, m);
+                        u64 m2 = X - m;
+                        if (P.hasV(m2) && mulok(q + 1, X)) offer(q + 1, g + 3, id, 'Y', X, m2);
+                    }
+                }
+            }
+        }
+        if (bestNode < 0) return -1;
+        const Node& bn = nodes[bestNode];
+        if (bestTail == 1) out.push_back(stepE1(P, bn.r));
+        else if (bestTail == 2) { out.push_back(stepE1(P, bestInv.u)); out.push_back(stepInv(bestInv, bestP, bn.r)); }
+        else if (bestTail == 3) {
+            u64 d = bestD, q = bn.r / d;
+            if (!P.hasV(d)) out.push_back(stepE1(P, d));
+            if (!P.hasV(q) && q != d) out.push_back(stepE1(P, q));
+            out.push_back({'*', d, q, bn.r});
+        }
+        reconstruct(P, bestNode, out);
+        return best;
+    }
+};
+
+static void runQuery(Searcher& S) {
+    int np, nj; scanf("%d %d %d %lf", &np, &nj, &S.W, &S.R);
+    Pool P; P.init();
+    for (int i = 0; i < np; i++) { u64 v; scanf("%llu", &v); P.add(v, Der{0, 0, 0}); }
+    P.prepare();
+    std::vector<Step> st;
+    for (int j = 0; j < nj; j++) {
+        u64 t; scanf("%llu", &t);
+        int c = S.search(P, t, st);
+        printf("%d\n", c);
+    }
+    fflush(stdout);
+}
+
+static void runConstruct(Searcher& S) {
+    int ns, nt, nseed; unsigned long long seed; double noise, selT;
+    scanf("%d %d %d %llu %d %lf %lf %lf", &ns, &nt, &nseed, &seed, &S.W, &S.R, &noise, &selT);
+    S.rng.seed(seed); S.noise = noise;
+    auto envi = [](const char* k, double d) { const char* v = getenv(k); return v ? atof(v) : d; };
+    int LA = (int)envi("CONS_LA", 0);
+    double laNoise = envi("CONS_LANOISE", 0.0);
+    Searcher S2; S2.W = (int)envi("CONS_LAW", 16); S2.R = S.R; S2.exact3 = envi("CONS_LAX3", 0) > 0;
+    S2.opening = envi("CONS_LAOPEN", 1) > 0; S2.F = (int)envi("CONS_LAF", 2);
+    std::vector<u64> starts(ns), targets(nt), seeds(nseed);
+    for (auto& x : starts) scanf("%llu", &x);
+    for (auto& x : targets) scanf("%llu", &x);
+    for (auto& x : seeds) scanf("%llu", &x);
+    Pool P; P.init();
+    for (u64 s : starts) P.add(s, Der{0, 0, 0});
+    std::vector<Step> prog, st;
+    auto commit = [&](const std::vector<Step>& s) {
+        for (auto& x : s) { if (!P.hasV(x.r)) { P.add(x.r, Der{x.op, x.a, x.b}); prog.push_back(x); } }
+    };
+    for (u64 sd : seeds) {
+        if (P.hasV(sd)) continue;
+        P.prepare();
+        int c = S.search(P, sd, st);
+        if (c > 0) commit(st);
+    }
+    std::vector<u64> rem;
+    for (u64 t : targets) if (!P.hasV(t)) rem.push_back(t);
+    std::uniform_real_distribution<double> U(0, 1);
+    while (!rem.empty()) {
+        P.prepare();
+        std::vector<std::pair<double, int>> cand;
+        std::vector<std::vector<Step>> sols(rem.size());
+        for (size_t i = 0; i < rem.size(); i++) {
+            int c = S.search(P, rem[i], sols[i]);
+            if (c < 0) c = 1 << 20;
+            double key = c + (selT > 0 ? selT * U(S.rng) : 1e-6 * U(S.rng));
+            cand.push_back({key, (int)i});
+        }
+        std::sort(cand.begin(), cand.end());
+        int pick = cand[0].second;
+        // one-ply lookahead: among the M cheapest, pick the chain minimising own cost + sum of the rest
+        if (LA > 1 && rem.size() > 1) {
+            double bestTot = 1e18; int bestI = pick;
+            int M = std::min<int>(LA, (int)cand.size());
+            for (int ci = 0; ci < M; ci++) {
+                int i = cand[ci].second;
+                if (sols[i].empty()) continue;
+                Pool Q = P;
+                for (auto& x : sols[i]) if (!Q.hasV(x.r)) Q.add(x.r, Der{x.op, x.a, x.b});
+                Q.prepare();
+                double tot = std::floor(cand[ci].first);
+                for (size_t j = 0; j < rem.size(); j++) {
+                    if ((int)j == i || Q.hasV(rem[j])) continue;
+                    int c = S2.search(Q, rem[j], st);
+                    tot += (c < 0 ? 60 : c);
+                }
+                tot += laNoise * U(S.rng);
+                if (tot < bestTot) { bestTot = tot; bestI = i; }
+            }
+            pick = bestI;
+        }
+        if (sols[pick].empty()) { fprintf(stderr, "no chain for %llu\n", rem[pick]); return; }
+        if (getenv("CONS_TRACE")) fprintf(stderr, "commit t=%llu cost=%d pool=%d rem=%d\n", rem[pick], (int)cand[0].first, (int)P.V.size(), (int)rem.size());
+        commit(sols[pick]);
+        std::vector<u64> nr;
+        for (u64 t : rem) if (!P.hasV(t)) nr.push_back(t);
+        rem.swap(nr);
+    }
+    printf("%d\n", (int)prog.size());
+    for (auto& x : prog) printf("%c %llu %llu %llu\n", x.op, x.a, x.b, x.r);
+    fflush(stdout);
+}
+
+// Beam over construction states: each state commits one target chain per step; score = length + sum of
+// the remaining targets' chain costs from the state's pool. Same input as 'C'; width/branching from env.
+struct BState { std::vector<Step> prog; std::vector<u64> rem; std::vector<int> cost; std::vector<std::vector<Step>> sols; int g = 0; double score = 0; };
+
+static void buildPool(Pool& P, const std::vector<u64>& starts, const std::vector<Step>& prog) {
+    P.init();
+    for (u64 s : starts) P.add(s, Der{0, 0, 0});
+    for (auto& x : prog) P.add(x.r, Der{x.op, x.a, x.b});
+    P.prepare();
+}
+
+static void runBeam(Searcher& S) {
+    int ns, nt, nseed; unsigned long long seed; double noise, selT;
+    scanf("%d %d %d %llu %d %lf %lf %lf", &ns, &nt, &nseed, &seed, &S.W, &S.R, &noise, &selT);
+    S.rng.seed(seed); S.noise = noise;
+    auto envi = [](const char* k, double d) { const char* v = getenv(k); return v ? atof(v) : d; };
+    int BW = (int)envi("CONS_BB", 4), BM = (int)envi("CONS_BM", 3);
+    // BUILD-01 opening (off by default): within the first CONS_BUILD01_OPS committed ops the beam may
+    // branch on shared intermediates (seed chains + step prefixes shared by >=2 current target sols);
+    // every helper's build cost is charged once in the branch score g. The ordinary trajectory is
+    // always kept in the beam. After the opening budget, expansion is the stock beam.
+    bool B01 = envi("CONS_BUILD01", 0) > 0;
+    int B01OPS = (int)envi("CONS_BUILD01_OPS", 12);
+    if (B01OPS < 1) B01OPS = 1;
+    int B01TOP = (int)envi("CONS_BUILD01_TOP", 6);
+    int B01SHARED = (int)envi("CONS_BUILD01_SHARED", 2);
+    std::vector<u64> starts(ns), targets(nt), seeds(nseed);
+    for (auto& x : starts) scanf("%llu", &x);
+    for (auto& x : targets) scanf("%llu", &x);
+    for (auto& x : seeds) scanf("%llu", &x);
+    std::uniform_real_distribution<double> U(0, 1);
+    Pool P;
+    std::vector<Step> st;
+    // hub regions: with CONS_HUBRANGE=1 the seeds are pairs lo hi, offered as optional beam moves
+    bool hubRange = envi("CONS_HUBRANGE", 0) > 0;
+    int HB = (int)envi("CONS_HB", 2);
+    std::vector<std::pair<u64, u64>> regions;
+    if (hubRange) { for (size_t i = 0; i + 1 < seeds.size(); i += 2) regions.push_back({seeds[i], seeds[i + 1]}); seeds.clear(); }
+    // initial state (seeds first; under BUILD-01 seeds become beam branches instead of forced commits)
+    BState s0;
+    buildPool(P, starts, s0.prog);
+    if (!B01) for (u64 sd : seeds) {
+        if (P.hasV(sd)) continue;
+        int c = S.search(P, sd, st);
+        if (c > 0) { for (auto& x : st) if (!P.hasV(x.r)) { P.add(x.r, Der{x.op, x.a, x.b}); s0.prog.push_back(x); } P.prepare(); }
+    }
+    auto evaluate = [&](BState& b) {
+        buildPool(P, starts, b.prog);
+        std::vector<u64> nr;
+        for (u64 t : b.rem) if (!P.hasV(t)) nr.push_back(t);
+        b.rem.swap(nr);
+        b.cost.assign(b.rem.size(), 0); b.sols.assign(b.rem.size(), {});
+        double tot = 0;
+        for (size_t i = 0; i < b.rem.size(); i++) {
+            int c = S.search(P, b.rem[i], b.sols[i]);
+            if (c < 0) c = 60;
+            b.cost[i] = c; tot += c;
+        }
+        b.g = (int)b.prog.size();
+        b.score = b.g + tot + selT * U(S.rng);
+    };
+    for (u64 t : targets) s0.rem.push_back(t);
+    evaluate(s0);
+    std::vector<BState> beam{s0};
+    if (B01) {
+        auto sumCost = [](const BState& b) { double s = 0; for (int c : b.cost) s += c; return s; };
+        double baseTot = s0.g + sumCost(s0);
+        auto sigEq = [](const BState& x, const BState& y) {
+            if (x.rem != y.rem || x.prog.size() != y.prog.size()) return false;
+            std::vector<u64> a, b;
+            for (auto& s : x.prog) a.push_back(s.r);
+            for (auto& s : y.prog) b.push_back(s.r);
+            std::sort(a.begin(), a.end()); std::sort(b.begin(), b.end());
+            return a == b;
+        };
+        std::vector<BState> opens;
+        auto addBranch = [&](const std::vector<Step>& steps, const char* kind, u64 val, int support) {
+            BState c; c.prog = s0.prog; c.rem = targets;
+            buildPool(P, starts, c.prog);
+            {
+                std::unordered_map<u64, char> has;
+                for (u64 s : starts) has[s] = 1;
+                for (auto& x : c.prog) has[x.r] = 1;
+                for (auto& x : steps) {
+                    if (!has.count(x.a) || !has.count(x.b)) {
+                        fprintf(stderr, "[BUILD01] reject kind=%s value=%llu reason=dangling_operand\n", kind, (unsigned long long)val);
+                        return;
+                    }
+                    has[x.r] = 1;
+                }
+            }
+            for (auto& x : steps) if (!P.hasV(x.r)) { P.add(x.r, Der{x.op, x.a, x.b}); c.prog.push_back(x); }
+            if ((int)c.prog.size() > B01OPS) {
+                fprintf(stderr, "[BUILD01] reject kind=%s value=%llu cost=%d reason=over_ops\n", kind, (unsigned long long)val, (int)c.prog.size());
+                return;
+            }
+            evaluate(c);
+            fprintf(stderr, "[BUILD01] branch kind=%s value=%llu cost=%d support=%d forecast_saving=%.0f g=%d rem=%d\n",
+                    kind, (unsigned long long)val, (int)c.prog.size() - (int)s0.prog.size(), support,
+                    baseTot - (c.g + sumCost(c)), c.g, (int)c.rem.size());
+            opens.push_back(std::move(c));
+        };
+        // seed branches (detector atoms / multiples handed in as seeds)
+        buildPool(P, starts, s0.prog);
+        int nseedBr = 0;
+        for (u64 sd : seeds) {
+            if (nseedBr >= B01TOP) break;
+            buildPool(P, starts, s0.prog);  // each seed branch is searched from the starts-only pool
+            if (P.hasV(sd)) { fprintf(stderr, "[BUILD01] reject kind=seed value=%llu reason=in_pool\n", (unsigned long long)sd); continue; }
+            int c = S.search(P, sd, st);
+            if (c <= 0) { fprintf(stderr, "[BUILD01] reject kind=seed value=%llu reason=no_chain\n", (unsigned long long)sd); continue; }
+            int sup = 0;
+            for (auto& sol : s0.sols) { for (auto& x : sol) if (x.r == sd) { sup++; break; } }
+            addBranch(st, "seed", sd, sup);
+            nseedBr++;
+        }
+        // shared-prefix branches: step results appearing in >=2 of the ordinary first-round sols
+        {
+            struct Cand { u64 r; int support; std::vector<Step> prefix; };
+            std::unordered_map<u64, Cand> cmap;
+            for (auto& sol : s0.sols) {
+                std::unordered_map<u64, char> seen;
+                for (size_t k = 0; k < sol.size(); k++) {
+                    u64 r = sol[k].r;
+                    if (seen.count(r)) continue;
+                    seen[r] = 1;
+                    std::vector<Step> pref(sol.begin(), sol.begin() + (int)k + 1);
+                    auto it = cmap.find(r);
+                    if (it == cmap.end()) cmap[r] = Cand{r, 1, pref};
+                    else { it->second.support++; if (pref.size() < it->second.prefix.size()) it->second.prefix = pref; }
+                }
+            }
+            std::vector<Cand> cands;
+            buildPool(P, starts, s0.prog);
+            for (auto& kv : cmap) {
+                Cand& cd = kv.second;
+                if (cd.support >= 2 && (int)cd.prefix.size() <= B01OPS && !P.hasV(cd.r)) cands.push_back(cd);
+            }
+            std::sort(cands.begin(), cands.end(), [](const Cand& x, const Cand& y) {
+                if (x.support != y.support) return x.support > y.support;
+                return x.prefix.size() < y.prefix.size();
+            });
+            int nsh = 0;
+            for (auto& cd : cands) {
+                if (nsh >= B01TOP) break;
+                addBranch(cd.prefix, "shared", cd.r, cd.support);
+                nsh++;
+            }
+        }
+        std::sort(opens.begin(), opens.end(), [](const BState& x, const BState& y) { return x.score < y.score; });
+        beam.clear();
+        beam.push_back(s0);  // ordinary trajectory is always kept
+        for (auto& c : opens) {
+            if ((int)beam.size() >= BW) break;
+            bool dup = false;
+            for (auto& o : beam) if (sigEq(o, c)) { dup = true; break; }
+            if (!dup) beam.push_back(std::move(c));
+        }
+        fprintf(stderr, "[BUILD01] opening beam=%d base_total=%.0f\n", (int)beam.size(), baseTot);
+    }
+    while (true) {
+        bool alldone = true;
+        for (auto& b : beam) if (!b.rem.empty()) alldone = false;
+        if (alldone) break;
+        std::vector<BState> kids;
+        for (auto& b : beam) {
+            if (b.rem.empty()) { kids.push_back(b); continue; }
+            std::vector<std::pair<double, int>> order;
+            for (size_t i = 0; i < b.rem.size(); i++) order.push_back({b.cost[i] + (noise > 0 ? noise * U(S.rng) : 1e-6 * U(S.rng)), (int)i});
+            std::sort(order.begin(), order.end());
+            for (int k = 0; k < BM && k < (int)order.size(); k++) {
+                int i = order[k].second;
+                BState c; c.prog = b.prog;
+                buildPool(P, starts, c.prog);
+                for (auto& x : b.sols[i]) if (!P.hasV(x.r)) { P.add(x.r, Der{x.op, x.a, x.b}); c.prog.push_back(x); }
+                c.rem = b.rem;
+                evaluate(c);
+                kids.push_back(std::move(c));
+            }
+            // optional hub moves: cheapest chain to any value inside an uncovered hub region
+            if (!regions.empty()) {
+                buildPool(P, starts, b.prog);
+                std::vector<std::pair<int, std::vector<Step>>> hubc;
+                for (auto& rg : regions) {
+                    u64 lo = rg.first, hi = rg.second;
+                    auto iv = std::lower_bound(P.sV.begin(), P.sV.end(), lo);
+                    if (iv != P.sV.end() && *iv <= hi) continue;  // covered
+                    std::vector<Step> bestc; int bc = 1 << 20;
+                    auto ie = std::lower_bound(P.sE1.begin(), P.sE1.end(), lo);
+                    if (ie != P.sE1.end() && *ie <= hi) { bestc = {stepE1(P, *ie)}; bc = 1; }
+                    else {
+                        u64 w = hi - lo;
+                        u64 pts[5] = {lo + w / 2, lo, hi, lo + (u64)(U(S.rng) * w), lo + (u64)(U(S.rng) * w)};
+                        for (u64 x : pts) {
+                            int c = S.search(P, x, st);
+                            if (c >= 0 && c < bc) { bc = c; bestc = st; }
+                        }
+                    }
+                    if (bc < (1 << 20)) hubc.push_back({bc, bestc});
+                }
+                std::sort(hubc.begin(), hubc.end(), [](auto& x, auto& y) { return x.first < y.first; });
+                for (int k = 0; k < HB && k < (int)hubc.size(); k++) {
+                    BState c; c.prog = b.prog;
+                    buildPool(P, starts, c.prog);
+                    for (auto& x : hubc[k].second) if (!P.hasV(x.r)) { P.add(x.r, Der{x.op, x.a, x.b}); c.prog.push_back(x); }
+                    c.rem = b.rem;
+                    evaluate(c);
+                    kids.push_back(std::move(c));
+                }
+            }
+            // BUILD-01: still inside the opening budget -> branch on shared step prefixes of b.sols
+            if (B01 && B01SHARED > 0 && (int)b.prog.size() < B01OPS && !b.sols.empty()) {
+                struct Cand { u64 r; int support; std::vector<Step> prefix; };
+                std::unordered_map<u64, Cand> cmap;
+                for (auto& sol : b.sols) {
+                    std::unordered_map<u64, char> seen;
+                    for (size_t k = 0; k < sol.size(); k++) {
+                        u64 r = sol[k].r;
+                        if (seen.count(r)) continue;
+                        seen[r] = 1;
+                        std::vector<Step> pref(sol.begin(), sol.begin() + (int)k + 1);
+                        auto it = cmap.find(r);
+                        if (it == cmap.end()) cmap[r] = Cand{r, 1, pref};
+                        else { it->second.support++; if (pref.size() < it->second.prefix.size()) it->second.prefix = pref; }
+                    }
+                }
+                std::vector<Cand> cands;
+                buildPool(P, starts, b.prog);
+                for (auto& kv : cmap) {
+                    Cand& cd = kv.second;
+                    if (cd.support >= 2 && (int)b.prog.size() + (int)cd.prefix.size() <= B01OPS && !P.hasV(cd.r)) cands.push_back(cd);
+                }
+                std::sort(cands.begin(), cands.end(), [](const Cand& x, const Cand& y) {
+                    if (x.support != y.support) return x.support > y.support;
+                    return x.prefix.size() < y.prefix.size();
+                });
+                int added = 0;
+                for (auto& cd : cands) {
+                    if (added >= B01SHARED) break;
+                    BState c; c.prog = b.prog;
+                    buildPool(P, starts, c.prog);
+                    for (auto& x : cd.prefix) if (!P.hasV(x.r)) { P.add(x.r, Der{x.op, x.a, x.b}); c.prog.push_back(x); }
+                    c.rem = b.rem;
+                    evaluate(c);
+                    fprintf(stderr, "[BUILD01] shared value=%llu support=%d prefixcost=%d g=%d\n",
+                            (unsigned long long)cd.r, cd.support, (int)cd.prefix.size(), c.g);
+                    kids.push_back(std::move(c));
+                    added++;
+                }
+            }
+        }
+        std::sort(kids.begin(), kids.end(), [](const BState& x, const BState& y) { return x.score < y.score; });
+        // dedup by (g, rem size, score) signature
+        std::vector<BState> nb;
+        for (auto& k : kids) {
+            bool dup = false;
+            for (auto& o : nb) if (o.g == k.g && o.rem == k.rem && std::fabs(o.score - k.score) < 1e-9) { dup = true; break; }
+            if (!dup) nb.push_back(std::move(k));
+            if ((int)nb.size() >= BW) break;
+        }
+        beam.swap(nb);
+        if (getenv("CONS_TRACE")) fprintf(stderr, "beam: best g=%d rem=%d score=%.1f\n", beam[0].g, (int)beam[0].rem.size(), beam[0].score);
+    }
+    const BState* bst = &beam[0];
+    for (auto& b : beam) if (b.g < bst->g) bst = &b;
+    printf("%d\n", (int)bst->prog.size());
+    for (auto& x : bst->prog) printf("%c %llu %llu %llu\n", x.op, x.a, x.b, x.r);
+    fflush(stdout);
+}
+
+// Plateau-walk LNS polish: pick a value x (target or helper), cut its dominated cone (everything that becomes
+// unneeded without x's derivation), rebuild x with the backward chain search from every value that stays and
+// does not depend on x; accept if the program is not longer. Optionally cut two roots at once.
+// input: L lim ns nt nsteps iters seed W R noise p2  then starts, targets, nsteps lines "op a b r"
+// output: best program as SSA steps (needed values only, in a valid order): "n" then n lines
+struct LDag {
+    std::unordered_map<u64, Der> der;  // computed values
+    std::vector<u64> starts, targets;
+    std::unordered_map<u64, char> isStart;
+    void closure(std::vector<u64>& out, std::unordered_map<u64, char>& in, u64 leaf1, u64 leaf2) const {
+        out.clear(); in.clear();
+        std::vector<u64> st(targets.begin(), targets.end());
+        while (!st.empty()) {
+            u64 v = st.back(); st.pop_back();
+            if (isStart.count(v) || in.count(v)) continue;
+            in[v] = 1; out.push_back(v);
+            if (v == leaf1 || v == leaf2) continue;
+            auto it = der.find(v);
+            st.push_back(it->second.a); st.push_back(it->second.b);
+        }
+    }
+};
+
+static void runLNS(Searcher& S) {
+    int ns, nt, nsteps, iters; unsigned long long seed; double noise, p2;
+    scanf("%d %d %d %d %llu %d %lf %lf %lf", &ns, &nt, &nsteps, &iters, &seed, &S.W, &S.R, &noise, &p2);
+    S.rng.seed(seed); S.noise = noise;
+    LDag G; G.starts.resize(ns); G.targets.resize(nt);
+    for (auto& x : G.starts) { scanf("%llu", &x); G.isStart[x] = 1; }
+    for (auto& x : G.targets) scanf("%llu", &x);
+    std::vector<u64> order;  // creation order (for output)
+    for (int i = 0; i < nsteps; i++) {
+        char op[4]; u64 a, b, r; scanf("%3s %llu %llu %llu", op, &a, &b, &r);
+        if (!G.isStart.count(r) && !G.der.count(r)) { G.der[r] = Der{op[0], a, b}; order.push_back(r); }
+    }
+    std::vector<u64> need, cl; std::unordered_map<u64, char> inNeed, inCl;
+    G.closure(need, inNeed, 0, 0);
+    size_t cur = need.size(), best = cur;
+    auto bestDer = G.der;
+    std::uniform_real_distribution<double> U(0, 1);
+    Pool P; std::vector<Step> st;
+    int accepted = 0, improved = 0, tried = 0;
+    std::unordered_map<u64, char> tset; for (u64 t : G.targets) tset[t] = 1;
+    for (int it = 0; it < iters; it++) {
+        G.closure(need, inNeed, 0, 0);
+        if (need.empty()) break;
+        u64 x1 = need[(size_t)(U(S.rng) * need.size()) % need.size()];
+        u64 x2 = 0;
+        if (U(S.rng) < p2) { x2 = need[(size_t)(U(S.rng) * need.size()) % need.size()]; if (x2 == x1) x2 = 0; }
+        G.closure(cl, inCl, x1, x2);
+        size_t dropped = need.size() - cl.size();
+        if (dropped == 0 && x2 == 0) continue;  // cone of size 1: nothing to gain, skip most of them
+        // descendants of x1 / x2 within need
+        std::unordered_map<u64, std::vector<u64>> users;
+        for (u64 v : need) { const Der& d = G.der[v]; users[d.a].push_back(v); if (d.b != d.a) users[d.b].push_back(v); }
+        std::unordered_map<u64, char> desc;
+        std::vector<u64> stk;
+        for (u64 r0 : {x1, x2}) if (r0) stk.push_back(r0);
+        while (!stk.empty()) { u64 y = stk.back(); stk.pop_back(); for (u64 u : users[y]) if (!desc.count(u)) { desc[u] = 1; stk.push_back(u); } }
+        P.init();
+        for (u64 s : G.starts) P.add(s, Der{0, 0, 0});
+        for (u64 v : cl) if (v != x1 && v != x2 && !desc.count(v)) P.add(v, G.der[v]);
+        P.prepare();
+        tried++;
+        // rebuild roots (x2 first if it is not a descendant problem; each rebuilt root joins the pool)
+        std::vector<Step> all; bool ok = true;
+        for (u64 r0 : {x2, x1}) {
+            if (!r0) continue;
+            int c = S.search(P, r0, st);
+            if (c < 0) { ok = false; break; }
+            for (auto& s2 : st) { if (!P.hasV(s2.r)) { P.add(s2.r, Der{s2.op, s2.a, s2.b}); all.push_back(s2); } }
+            P.prepare();
+        }
+        if (!ok) continue;
+        // apply on a copy
+        auto saved = G.der;
+        for (auto& s2 : all) G.der[s2.r] = Der{s2.op, s2.a, s2.b};
+        std::vector<u64> nn; std::unordered_map<u64, char> inN;
+        G.closure(nn, inN, 0, 0);
+        // cycle guard: every needed value must be derivable (topological check)
+        bool acyc = true;
+        {
+            std::unordered_map<u64, char> state;
+            for (u64 r0 : G.targets) {
+                if (G.isStart.count(r0) || state[r0] == 2) continue;
+                std::vector<std::pair<u64, int>> s3{{r0, 0}};
+                while (!s3.empty() && acyc) {
+                    auto [v, k] = s3.back(); s3.pop_back();
+                    if (G.isStart.count(v)) continue;
+                    if (k == 0) {
+                        char& sv = state[v];
+                        if (sv == 2) continue;
+                        if (sv == 1) { acyc = false; break; }
+                        sv = 1; s3.push_back({v, 1});
+                        const Der& d = G.der[v];
+                        for (u64 u : {d.a, d.b}) { if (G.isStart.count(u)) continue; char su = state[u]; if (su == 1) { acyc = false; break; } if (su == 0) s3.push_back({u, 0}); }
+                    } else state[v] = 2;
+                }
+                if (!acyc) break;
+            }
+        }
+        if (!acyc || nn.size() > cur) { G.der.swap(saved); continue; }
+        accepted++;
+        if (nn.size() < cur) improved++;
+        cur = nn.size();
+        // prune derivations of unneeded values to keep the map small
+        { std::unordered_map<u64, Der> d2; for (u64 v : nn) d2[v] = G.der[v]; G.der.swap(d2); }
+        if (cur < best) { best = cur; bestDer = G.der; }
+    }
+    fprintf(stderr, "lns: tried %d accepted %d improved %d best %zu\n", tried, accepted, improved, best);
+    // output best in a valid (dependency) order
+    G.der = bestDer;
+    G.closure(need, inNeed, 0, 0);
+    std::vector<u64> outv; std::unordered_map<u64, char> done;
+    std::vector<std::pair<u64, int>> s3;
+    for (u64 r0 : G.targets) {
+        s3.push_back({r0, 0});
+        while (!s3.empty()) {
+            auto [v, k] = s3.back(); s3.pop_back();
+            if (G.isStart.count(v) || (k == 0 && done.count(v))) continue;
+            if (k == 0) { s3.push_back({v, 1}); const Der& d = G.der[v]; s3.push_back({d.b, 0}); s3.push_back({d.a, 0}); }
+            else if (!done.count(v)) { done[v] = 1; outv.push_back(v); }
+        }
+    }
+    printf("%d\n", (int)outv.size());
+    for (u64 v : outv) { const Der& d = G.der[v]; printf("%c %llu %llu %llu\n", d.op, d.a, d.b, v); }
+    fflush(stdout);
+}
+
+// Value-level greedy (Hcub-like): each round, the candidates are the "front" steps (operands already in the
+// pool) of the current best chain of the VK cheapest remaining targets; commit the single value that lowers
+// the summed chain cost of ALL remaining targets the most (shared values win over private ones).
+// Same input as 'C'. Env: CONS_VK (candidate targets, default 10), CONS_VNOISE (benefit noise).
+static void runValue(Searcher& S) {
+    int ns, nt, nseed; unsigned long long seed; double noise, selT;
+    scanf("%d %d %d %llu %d %lf %lf %lf", &ns, &nt, &nseed, &seed, &S.W, &S.R, &noise, &selT);
+    S.rng.seed(seed); S.noise = noise;
+    auto envi = [](const char* k, double d) { const char* v = getenv(k); return v ? atof(v) : d; };
+    int VK = (int)envi("CONS_VK", 10); double vnoise = envi("CONS_VNOISE", 0.0);
+    std::vector<u64> starts(ns), targets(nt), seeds(nseed);
+    for (auto& x : starts) scanf("%llu", &x);
+    for (auto& x : targets) scanf("%llu", &x);
+    for (auto& x : seeds) scanf("%llu", &x);
+    std::uniform_real_distribution<double> U(0, 1);
+    Pool P; P.init();
+    for (u64 s : starts) P.add(s, Der{0, 0, 0});
+    std::vector<Step> prog;
+    std::vector<u64> rem;
+    for (u64 t : targets) if (!P.hasV(t)) rem.push_back(t);
+    std::vector<int> cost; std::vector<std::vector<Step>> sols;
+    auto evalAll = [&](const Pool& Q, std::vector<int>& c, std::vector<std::vector<Step>>* so) {
+        c.assign(rem.size(), 0); if (so) so->assign(rem.size(), {});
+        std::vector<Step> st; int tot = 0;
+        for (size_t i = 0; i < rem.size(); i++) {
+            if (Q.hasV(rem[i])) { c[i] = 0; continue; }
+            int k = S.search(Q, rem[i], so ? (*so)[i] : st);
+            c[i] = k < 0 ? 60 : k; tot += c[i];
+        }
+        return tot;
+    };
+    auto commitStep = [&](const Step& x) {
+        if (P.hasV(x.r)) return;
+        P.add(x.r, Der{x.op, x.a, x.b}); prog.push_back(x);
+    };
+    while (!rem.empty()) {
+        P.prepare();
+        int tot = evalAll(P, cost, &sols);
+        // free moves: a target one op away is needed anyway
+        bool freeMove = false;
+        for (size_t i = 0; i < rem.size(); i++) if (cost[i] == 1 && sols[i].size() == 1) { commitStep(sols[i][0]); freeMove = true; }
+        if (freeMove) {
+            std::vector<u64> nr; for (u64 t : rem) if (!P.hasV(t)) nr.push_back(t); rem.swap(nr); continue;
+        }
+        std::vector<std::pair<double, int>> order;
+        for (size_t i = 0; i < rem.size(); i++) order.push_back({cost[i] + 1e-3 * U(S.rng), (int)i});
+        std::sort(order.begin(), order.end());
+        std::vector<Step> cand; std::vector<int> owner;
+        for (int k = 0; k < (int)order.size() && k < VK; k++) {
+            int i = order[k].second;
+            for (auto& x : sols[i]) {
+                if (P.hasV(x.r)) continue;
+                if (!P.hasV(x.a) || !P.hasV(x.b)) continue;
+                bool dup = false; for (auto& y : cand) if (y.r == x.r) { dup = true; break; }
+                if (!dup) { cand.push_back(x); owner.push_back(i); }
+            }
+        }
+        if (cand.empty()) { fprintf(stderr, "no candidate\n"); return; }
+        double bestB = -1e18; int bi = 0;
+        std::vector<int> c2;
+        for (size_t k = 0; k < cand.size(); k++) {
+            Pool Q = P; Q.add(cand[k].r, Der{cand[k].op, cand[k].a, cand[k].b}); Q.prepare();
+            int t2 = evalAll(Q, c2, nullptr);
+            double b = (tot - t2) - 1e-3 * cost[owner[k]] + vnoise * U(S.rng);
+            if (b > bestB) { bestB = b; bi = (int)k; }
+        }
+        if (getenv("CONS_TRACE")) fprintf(stderr, "commit %llu benefit=%.2f tot=%d rem=%d pool=%d\n", cand[bi].r, bestB, tot, (int)rem.size(), (int)P.V.size());
+        commitStep(cand[bi]);
+        std::vector<u64> nr; for (u64 t : rem) if (!P.hasV(t)) nr.push_back(t); rem.swap(nr);
+    }
+    printf("%d\n", (int)prog.size());
+    for (auto& x : prog) printf("%c %llu %llu %llu\n", x.op, x.a, x.b, x.r);
+    fflush(stdout);
+}
+
+int main() {
+    char mode[4];
+    Searcher S;
+    while (scanf("%3s %llu", mode, &L) == 2) {
+        if (mode[0] == 'Q') runQuery(S);
+        else if (mode[0] == 'C') runConstruct(S);
+        else if (mode[0] == 'B') runBeam(S);
+        else if (mode[0] == 'V') runValue(S);
+        else if (mode[0] == 'L') runLNS(S);
+    }
+    return 0;
+}
+
+#### [code]
+CONS = os.environ.get("CONS_BIN")
+if not CONS:
+    r = subprocess.run(["g++", "-O2", "-std=c++17", "-w", "-o", "cons", "cons.cpp"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-2000:]
+    CONS = str(WORK / "cons")
+toy = subprocess.run([CONS], input="B 1000000000000 2 3 0 7 32 9 0.0 0.0\n3 5\n100 2027 999983\n\n",
+                     capture_output=True, text=True, env=dict(os.environ, CONS_BB="4", CONS_BM="3")).stdout.split("\n")
+print("constructor ready; a toy job (starts 3, 5; targets 100, 2027, 999983):", toy[0], "instructions")
+print("\n".join("   " + s for s in toy[1:] if s))
+
+#### [code]
+# ---- scheduling: value DAG -> 48-register program ----
+def greedy_order(P, chosen, rnd, noise):
+    S = set(P["starts"]); rem = {}
+    for v, (op, a, b) in chosen.items():
+        for x in {a, b}: rem[x] = rem.get(x, 0) + 1
+    waiting, ready, cons = {}, set(), {}
+    for v, (op, a, b) in chosen.items():
+        need = {x for x in (a, b) if x not in S}; waiting[v] = len(need)
+        for x in need: cons.setdefault(x, []).append(v)
+        if not need: ready.add(v)
+    order = []
+    while ready:
+        best_v = bs = None
+        for v in ready:
+            op, a, b = chosen[v]
+            sc = sum(1 for x in {a, b} if rem[x] == 1) - (1 if rem.get(v, 0) > 0 else 0) + rnd.random() * noise
+            if bs is None or sc > bs: bs, best_v = sc, v
+        v = best_v; ready.discard(v); order.append(v)
+        op, a, b = chosen[v]
+        for x in {a, b}: rem[x] -= 1
+        for c in cons.get(v, []):
+            waiting[c] -= 1
+            if waiting[c] == 0: ready.add(c)
+    return order
+
+
+def alloc(P, chosen, order):
+    S = list(P["starts"]); K = P["registers"]; pos = {v: i for i, v in enumerate(order)}; last = {}
+    for v in order:
+        op, a, b = chosen[v]; last[a] = pos[v]; last[b] = pos[v]
+    regs = {s: i for i, s in enumerate(S)}; free = list(range(K - 1, len(S) - 1, -1))
+    for s in S:
+        if s not in last: free.append(regs.pop(s))
+    prog = []
+    for idx, v in enumerate(order):
+        op, a, b = chosen[v]; ra, rb = regs[a], regs[b]
+        for x in {a, b}:
+            if last.get(x) == idx and x in regs: free.append(regs.pop(x))
+        if not free: return None
+        d = free.pop(); prog.append([op, ra, rb, d])
+        if v in last: regs[v] = d
+        else: free.append(d)
+    return prog
+
+
+def order_by_pos(P, chosen, posmap):
+    S = set(P["starts"]); big = 10 ** 9; seen = set(S); order = []
+    def dfs(v):
+        if v in seen: return
+        seen.add(v); op, a, b = chosen[v]
+        for x in sorted((a, b), key=lambda y: posmap.get(y, big)):
+            if x in chosen: dfs(x)
+        order.append(v)
+    for v in sorted(chosen, key=lambda v: posmap.get(v, big)): dfs(v)
+    return order
+
+
+def order_peak(order, n, preds, spre, starts, regs):
+    pos = [0] * n
+    for k, v in enumerate(order): pos[v] = k
+    last = [-1] * n
+    for v in range(n):
+        for p in preds[v]:
+            if pos[v] > last[p]: last[p] = pos[v]
+    slast = {s: -1 for s in starts}
+    for v in range(n):
+        for s in spre[v]:
+            if pos[v] > slast[s]: slast[s] = pos[v]
+    L = len(order); delta = [0] * (L + 1); cur = sum(1 for s in starts if slast[s] >= 0)
+    for s, l in slast.items():
+        if l >= 0: delta[l + 1] -= 1
+    for v in range(n):
+        if last[v] >= 0: delta[pos[v] + 1] += 1; delta[last[v] + 1] -= 1
+    pk = over = 0
+    for k in range(L):
+        v = order[k]
+        dies = any(last[p] == k for p in preds[v]) or any(slast[s] == k for s in spre[v])
+        need = cur + (0 if dies else 1)
+        pk = max(pk, need)
+        if need > regs: over += need - regs
+        cur += delta[k + 1]
+    return pk, over
+
+
+def anneal_order(P, chosen, init, iters=40000, seed=0):
+    rnd = random.Random(seed); S = set(P["starts"]); vals = list(chosen); idx = {v: i for i, v in enumerate(vals)}
+    preds = [[idx[x] for x in {chosen[v][1], chosen[v][2]} if x not in S] for v in vals]
+    spre = [[x for x in {chosen[v][1], chosen[v][2]} if x in S] for v in vals]
+    succ = [[] for _ in vals]
+    for i, ps in enumerate(preds):
+        for p in ps: succ[p].append(i)
+    n = len(vals); regs = P["registers"]; starts = list(P["starts"]); order = [idx[v] for v in init]
+    pk, ov = order_peak(order, n, preds, spre, starts, regs); best_o = (ov, pk, order[:]); T = 2.0
+    for _ in range(iters):
+        if best_o[0] == 0: break
+        pos = {v: k for k, v in enumerate(order)}; v = rnd.randrange(n)
+        lo = max([pos[p] for p in preds[v]], default=-1) + 1; hi = min([pos[s] for s in succ[v]], default=n)
+        if hi - lo <= 1: continue
+        newp = rnd.randrange(lo, hi); cur = pos[v]
+        if newp == cur: continue
+        o2 = order[:cur] + order[cur + 1:]; ins = max(0, min(newp if newp < cur else newp - 1, len(o2))); o2.insert(ins, v)
+        p2 = {x: k for k, x in enumerate(o2)}
+        if any(p2[p] > p2[v] for p in preds[v]) or any(p2[s] < p2[v] for s in succ[v]): continue
+        pk2, ov2 = order_peak(o2, n, preds, spre, starts, regs); dlt = (ov2 - ov) + 0.1 * (pk2 - pk)
+        if dlt <= 0 or rnd.random() < pow(2.718, -dlt / T):
+            order, pk, ov = o2, pk2, ov2
+            if (ov, pk) < best_o[:2]: best_o = (ov, pk, order[:])
+        T = max(0.05, T * 0.9997)
+    return [vals[i] for i in best_o[2]], best_o[0]
+
+
+def to_program(P, steps):
+    """steps: (op, a, b, result) value triples -> a register program covering every target, or None."""
+    S = set(P["starts"]); der = {}; pos = {}
+    for i, (op, a, b, r) in enumerate(steps):
+        if r not in der and r not in S: der[r] = (op, a, b); pos[r] = i
+    need = set(); st = [t for t in P["targets"] if t not in S]
+    while st:
+        v = st.pop()
+        if v in need or v in S: continue
+        need.add(v); op, a, b = der[v]; st += [a, b]
+    chosen = {v: der[v] for v in need}
+    sys.setrecursionlimit(10000)
+    prog = alloc(P, chosen, order_by_pos(P, chosen, pos))
+    if prog: return prog
+    rnd = random.Random(0)
+    for it in range(60):
+        prog = alloc(P, chosen, greedy_order(P, chosen, rnd, 0.0 if it == 0 else 0.3 + 2.0 * (it % 7) / 7))
+        if prog: return prog
+    order, ov = anneal_order(P, chosen, sorted(need, key=lambda v: pos[v]))
+    return alloc(P, chosen, order) if ov == 0 else None
+
+#### [code]
+# ---- the LNS walk ----
+A = SimpleNamespace(cons=CONS, W=32, R=9.0, bb=4, bm=3, ks=(3, 4, 5, 6), pl=0.3, walk=WALK_STEPS, deadline=0.0)
+
+
+def construct(P, seed):
+    """Joint construction of P['targets'] from P['starts'] with the beam constructor (mode B)."""
+    S, T = P["starts"], P["targets"]
+    inp = (f"B {P['limit']} {len(S)} {len(T)} 0 {seed} {A.W} {A.R} 0.0 0.0\n" + " ".join(map(str, S)) + "\n"
+           + " ".join(map(str, T)) + "\n\n")
+    env = dict(os.environ, CONS_BB=str(A.bb), CONS_BM=str(A.bm))
+    try:
+        out = subprocess.run([A.cons], input=inp, capture_output=True, text=True, timeout=600, env=env).stdout.split()
+    except subprocess.TimeoutExpired:
+        return None
+    if not out: return None
+    n = int(out[0])
+    return [(out[1 + 4 * k], int(out[2 + 4 * k]), int(out[3 + 4 * k]), int(out[4 + 4 * k])) for k in range(n)]
+
+
+def ssa(P, prog):
+    S = set(P["starts"]); R = list(P["starts"]) + [None] * (P["registers"] - len(P["starts"])); der, order = {}, []
+    for op, a, b, c in prog:
+        x, y = R[a], R[b]
+        v = x + y if op == "+" else x - y if op == "-" else x * y if op == "*" else x // y
+        R[c] = v
+        if v not in der and v not in S: der[v] = (op, x, y); order.append(v)
+    return der, order
+
+
+def lns_step(P, prog, k, rng, plateau):
+    der, order = ssa(P, prog); S = set(P["starts"]); T = [t for t in set(P["targets"]) if t not in S]; cone = {}
+    for t in T:
+        seen = set(); st = [t]
+        while st:
+            v = st.pop()
+            if v in seen or v in S: continue
+            seen.add(v); op, a, b = der[v]; st += [a, b]
+        cone[t] = seen
+    t0 = rng.choice(T)
+    C = [t0] + sorted((t for t in T if t != t0), key=lambda t: (-len(cone[t] & cone[t0]), rng.random()))[:k - 1]
+    Cs = set(C); keep = set()
+    for t in T:
+        if t not in Cs: keep |= cone[t]
+    X = set().union(*(cone[t] for t in C)) - keep          # the exclusive cones of the cluster
+    rebuild = [t for t in C if t in X]
+    if not rebuild: return None
+    Rv = [v for v in order if v not in X]                  # survivors become free starts
+    steps = construct(dict(P, starts=list(P["starts"]) + Rv, targets=rebuild), rng.randrange(1 << 30))
+    if steps is None or len(steps) > len(X) or (len(steps) == len(X) and not plateau): return None
+    q = to_program(P, [(der[v][0], der[v][1], der[v][2], v) for v in Rv] + steps)
+    if q is None: return None
+    try:
+        n = replay(P, q)
+    except ValueError:
+        return None
+    return q if n <= len(prog) else None
+
+
+def walk(job):
+    pid, prog, seed = job
+    P = PZ[pid]; rng = random.Random(seed); cur = best_p = prog; acc = plat = 0; t0 = time.time()
+    for _ in range(A.walk):
+        if time.time() > A.deadline: break
+        q = lns_step(P, cur, rng.choice(A.ks), rng, rng.random() < A.pl)
+        if q is None: continue
+        if len(q) < len(cur): acc += 1
+        else: plat += 1
+        cur = q
+        if len(cur) < len(best_p): best_p = cur
+    return dict(id=pid, base=len(prog), best=len(best_p), shorter=acc, plateau=plat, sec=round(time.time() - t0)), best_p
+
+#### [code]
+end_len = pd.read_csv(find("log_end_lengths.csv")).set_index("id").instructions.to_dict()
+last_change = imp.groupby("id").utc.max().to_dict()
+after_log = sorted((p for p in PZ if best_len[p] < end_len.get(p, 0)), key=lambda p: best_len[p] - end_len[p])
+in_log = sorted((p for p in last_change if p not in set(after_log)), key=lambda p: last_change[p], reverse=True)
+fresh = [p for p in after_log + in_log if best_len[p] >= 40][:FRESH_PUZZLES]
+filler = sorted((p for p in PZ if p not in set(fresh) and best_len[p] >= 60), key=lambda p: -best_len[p])
+print(f"{len(after_log)} puzzles changed after the log ended; searching {len(fresh)} fresh puzzles "
+      f"({sum(best_len[p] for p in fresh):,} instructions), {len(filler)} older ones as filler")
+
+#### [code]
+from multiprocessing import Pool
+
+final = {pid: best[pid] for pid in PZ}
+runs, saved, rnd = [], 0, 0
+if SEARCH_MINUTES > 0:
+    A.deadline = time.time() + 60 * SEARCH_MINUTES
+    pool = Pool(WORKERS) if WORKERS > 1 else None
+    try:
+        while time.time() < A.deadline - 60:
+            ids = fresh if rnd < 3 else fresh + filler[(rnd - 3) * 40:(rnd - 2) * 40]
+            jobs = [(pid, final[pid], RANDOM_SEED * 1000003 + rnd * 7919 + zlib.crc32(pid.encode()) % 9973) for pid in ids]
+            it = pool.imap_unordered(walk, jobs) if pool else map(walk, jobs)
+            for res, prog in it:
+                runs.append(dict(res, round=rnd))
+                if len(prog) < len(final[res["id"]]):
+                    saved += len(final[res["id"]]) - len(prog); final[res["id"]] = prog
+                    print(f"  round {rnd}: {res['id']} {res['base']} -> {len(prog)}   (saved so far {saved})", flush=True)
+                if time.time() > A.deadline:
+                    break
+            rnd += 1
+            print(f"round {rnd} done: {len(runs)} walks, {max(0, A.deadline - time.time()) / 60:.0f} min left, saved {saved}", flush=True)
+    finally:
+        if pool:
+            pool.terminate()
+RUNS = pd.DataFrame(runs)
+if len(RUNS):
+    print(f"{len(RUNS):,} walks, {RUNS.shorter.sum()} shorter and {RUNS.plateau.sum()} equal-length moves accepted, "
+          f"{saved} instructions saved against the merged frontier")
+    RUNS.to_csv(WORK / "lns_runs.csv", index=False)
+
+#### [markdown]
+## 7 · `submission.csv`
+
+The merged frontier plus every shorter program the search found, written with a CSV writer (programs are JSON and need
+quoting), then read back and replayed once more from the file itself.
+
+#### [code]
+pinned = None
+if PINNED_SHA256:
+    pinned = next((p for p in sorted(INPUT.rglob("*.csv")) if sha256(p.read_bytes()).hexdigest() == PINNED_SHA256), None)
+    assert pinned is not None, "the pinned program file is not among the inputs"
+name = str(pinned.relative_to(INPUT)) if pinned else None
+if pinned and saved == 0 and len(lengths[name]) == len(PZ) and sum(lengths[name].values()) == MERGED:
+    shutil.copyfile(pinned, WORK / "submission.csv")       # already the shortest of everything attached
+else:
+    with open(WORK / "submission.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["id", "program"])
+        for pid in PZ:
+            w.writerow([pid, json.dumps(final[pid], separators=(",", ":"))])
+check = read_programs(WORK / "submission.csv")
+assert set(check) == set(PZ)
+TOTAL = sum(replay(PZ[pid], cell) for pid, cell in check.items())
+assert EXPECTED_TOTAL is None or TOTAL <= EXPECTED_TOTAL
+display(Markdown(f"**submission.csv: {len(check):,} programs, all valid, {TOTAL:,} instructions** "
+                 f"(merged frontier {MERGED:,}, saved by the search {MERGED - TOTAL:,})"))
+
+#### [markdown]
+## Method notes and credits
+
+* **Numbers in section 3** come from our own run logs between 18 Nov and 11 Dec; each run was measured against the frontier
+  of its day. Most tools are our own code; the polishing in rows 14 to 16 and the search in row 19 used public Apache-2.0
+  engines, and rows 12 and 15 reuse a public beam core for single-target paths. "Proved optimal" always means optimal
+  *within that neighbourhood*, never for the whole puzzle.
+* **The lineage log** is the merged per-puzzle best of every public program file our watcher found (public notebooks and
+  datasets, polled every 20 minutes), plus a few dozen programs of our own; a snapshot was kept whenever the total dropped.
+* **Programs merged here:** the public notebook attached as input (linked at the top). The atlas and the measurements also
+  build on [SOTA Portfolio](https://www.kaggle.com/datasets/ozertuu/santa-2026-sota-portfolio-programs) (Ertuğrul Özer),
+  Deep Rebuild Annealing ([goodpjw2008](https://www.kaggle.com/goodpjw2008)) and HYPERWALK
+  ([Sefa Çiçek](https://www.kaggle.com/sefacicek46)), and through them everyone whose programs they collect. Thank you all.
+* **Ideas tested** come from the literature (Boyar–Peralta, Voronenko–Püschel's Hcub, e-graphs, MITM synthesis) and from this
+  competition's forum and notebooks: hidden atoms and affine bases (forum), the dictionary solver of Tony Li and its wider
+  variants, wilanw's experiment log (GPU re-synthesis, rebuild around seeds), goodpjw2008's notes on fresh programs and the
+  register wall, and the value-set walks of goodpjw2008, sefacicek46 and Victor Barbarich.
+
+If this saved you a few CPU-days, an upvote helps others find it. Comments with your own dead ends are very welcome:
+the more of them are written down, the less compute the whole field burns.

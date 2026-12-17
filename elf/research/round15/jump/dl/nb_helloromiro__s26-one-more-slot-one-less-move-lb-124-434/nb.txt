@@ -1,0 +1,242 @@
+#### [markdown]
+# One more slot, one less move
+
+**Santa 2026  /  Puzzle 0235  /  CPU replay**
+
+Can a spare register buy one fewer instruction? On puzzle **0235**, the baseline peaks at 47 live slots. The new schedule uses all 48 and reaches the same 30 targets in **183 moves**.
+
+Version 7 keeps the improvement on puzzle 0269 from version 6. Only puzzle 0235 changes in this update.
+
+| Portfolio | Puzzle 0235 | Other 999 puzzles | Total |
+|:--|--:|--:|--:|
+| [Open Frontier](https://www.kaggle.com/code/ozertuu/santa-2026-open-frontier-lb-124-435) | 184 | 124,251 | 124,435 |
+| With the team graph | 183 | 124,251 | **124,434** |
+
+This notebook reconstructs a team solution from its dependency graph. It includes the graph, a register allocator, a comparison of both executions and a full export check. The original search ran separately.
+
+#### [markdown]
+## 01  /  Read the two inputs
+
+Use the competition puzzles and the attached Open Frontier portfolio. Check the baseline before touching any program. If the upstream notebook changes its score, stop so the comparison stays reproducible.
+
+#### [code]
+import csv
+import json
+from pathlib import Path
+from collections import Counter
+from IPython.display import HTML, display
+
+ROOT = Path("/kaggle/input")
+OUT = Path("/kaggle/working/submission.csv")
+KEY = "scored_0235"
+csv.field_size_limit(10_000_000)
+
+def table(file):
+    with file.open(encoding="utf-8-sig", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    data = {row["id"]: row for row in rows}
+    assert len(data) == len(rows) == 1000
+    return data
+
+tasks = table(next(ROOT.rglob("puzzles.csv")))
+source = table(next(ROOT.rglob("submission.csv")))
+assert tasks.keys() == source.keys()
+base = {k: json.loads(row["program"]) for k, row in source.items()}
+import hashlib
+assert hashlib.sha256(next(ROOT.rglob("submission.csv")).read_bytes()).hexdigest() == "a8caa2d97ff069de73f8c233e3f8c54ae9d41c000e38d8ca65ac5ee0259d5519"
+assert sum(map(len, base.values())) == 124435 and len(base[KEY]) == 184
+assert len(json.loads(tasks[KEY]["starting_values"])) == 3
+assert len(json.loads(tasks[KEY]["targets"])) == 30
+print("Baseline verified for", len(base), "puzzles")
+
+#### [markdown]
+## 02  /  A program without register addresses
+
+The first three nodes represent the starting values. Each tuple below gives an operator and two **node IDs**. The first tuple creates node 3, the next creates node 4 and so on. A node always refers to the same value, even after its register gets reused.
+
+The 183 tuples are the team contribution shared for this puzzle. They contain no register assignments. This makes it possible to test other allocation strategies on exactly the same computation.
+
+#### [code]
+graph = [
+    ('-', 2, 1), ('/', 1, 3), ('*', 1, 4), ('-', 5, 1), ('/', 5, 3),
+    ('+', 2, 7), ('+', 5, 8), ('-', 7, 0), ('+', 9, 10), ('-', 10, 3),
+    ('*', 11, 12), ('*', 8, 8), ('+', 13, 14), ('*', 15, 15), ('+', 12, 16),
+    ('-', 6, 4), ('*', 8, 18), ('-', 8, 4), ('+', 9, 20), ('-', 0, 3),
+    ('*', 21, 22), ('+', 19, 23), ('*', 15, 24), ('-', 6, 12), ('-', 25, 26),
+    ('+', 21, 25), ('-', 6, 20), ('*', 2, 29), ('+', 3, 30), ('-', 26, 22),
+    ('-', 7, 32), ('+', 2, 33), ('-', 21, 33), ('/', 5, 0), ('*', 22, 34),
+    ('*', 35, 37), ('*', 38, 38), ('*', 4, 39), ('+', 10, 40), ('*', 1, 33),
+    ('+', 25, 42), ('*', 15, 38), ('-', 33, 3), ('+', 45, 29), ('/', 46, 3),
+    ('+', 36, 47), ('-', 48, 33), ('+', 2, 47), ('+', 19, 50), ('*', 22, 51),
+    ('*', 51, 52), ('+', 47, 53), ('*', 24, 51), ('*', 49, 55), ('-', 56, 18),
+    ('*', 47, 44), ('+', 9, 58), ('-', 11, 47), ('-', 44, 60), ('*', 44, 45),
+    ('+', 5, 62), ('*', 24, 38), ('+', 60, 64), ('*', 48, 64), ('+', 66, 31),
+    ('/', 38, 3), ('-', 68, 60), ('*', 32, 69), ('+', 16, 51), ('*', 7, 42),
+    ('*', 49, 30), ('+', 36, 51), ('*', 18, 74), ('*', 70, 75), ('+', 29, 76),
+    ('*', 26, 77), ('-', 38, 24), ('*', 26, 46), ('-', 80, 8), ('*', 12, 81),
+    ('-', 80, 0), ('+', 52, 83), ('*', 20, 84), ('+', 19, 83), ('*', 37, 83),
+    ('*', 51, 45), ('*', 72, 87), ('*', 38, 88), ('+', 53, 90), ('-', 90, 36),
+    ('*', 42, 92), ('+', 24, 93), ('*', 46, 94), ('-', 95, 89), ('-', 62, 92),
+    ('-', 71, 45), ('*', 34, 98), ('+', 22, 24), ('*', 99, 100), ('-', 101, 85),
+    ('+', 33, 86), ('*', 45, 103), ('-', 86, 33), ('*', 97, 105), ('-', 51, 48),
+    ('-', 107, 14), ('*', 24, 89), ('-', 82, 73), ('*', 110, 108), ('-', 106, 111),
+    ('-', 97, 55), ('*', 72, 113), ('+', 11, 70), ('*', 107, 115), ('+', 114, 116),
+    ('-', 117, 73), ('*', 37, 74), ('+', 34, 119), ('-', 113, 120), ('*', 18, 121),
+    ('-', 39, 34), ('*', 38, 123), ('+', 122, 124), ('*', 104, 120), ('+', 11, 126),
+    ('+', 43, 73), ('+', 79, 127), ('-', 109, 129), ('+', 111, 119), ('*', 47, 131),
+    ('-', 31, 50), ('*', 11, 133), ('-', 134, 12), ('+', 132, 135), ('*', 22, 136),
+    ('-', 130, 137), ('-', 122, 115), ('+', 109, 139), ('/', 140, 1), ('-', 88, 4),
+    ('-', 142, 100), ('*', 120, 143), ('+', 45, 144), ('-', 140, 145), ('+', 85, 82),
+    ('-', 130, 147), ('-', 70, 75), ('*', 26, 149), ('+', 120, 150), ('+', 107, 134),
+    ('*', 151, 152), ('-', 148, 153), ('*', 22, 150), ('+', 31, 155), ('+', 145, 156),
+    ('-', 157, 149), ('-', 158, 104), ('*', 71, 82), ('+', 159, 160), ('+', 150, 161),
+    ('+', 58, 80), ('+', 163, 163), ('*', 32, 157), ('+', 124, 165), ('-', 78, 162),
+    ('+', 33, 162), ('*', 45, 98), ('-', 167, 169), ('-', 158, 39), ('+', 14, 171),
+    ('*', 12, 172), ('-', 170, 173), ('*', 57, 6), ('-', 106, 87), ('+', 175, 176),
+    ('*', 0, 127), ('+', 178, 91), ('+', 177, 179), ('-', 161, 110), ('+', 141, 181),
+    ('*', 34, 80), ('*', 183, 128), ('+', 182, 184),
+]
+assert len(graph) == 183
+
+#### [markdown]
+## 03  /  Free inputs on their last read
+
+Count future reads of each node. At every step, capture both source addresses first. Once an input has no remaining reads, its slot can hold the output of this very instruction. A value used twice in one instruction consumes two reads but releases only one slot.
+
+A target can be overwritten after it has appeared. The verifier records every value as it is produced.
+
+#### [code]
+def allocate(graph, starts=3, capacity=48):
+    reads = Counter(v for _, a, b in graph for v in (a, b))
+    assigned = {v: v for v in range(starts) if reads[v]}
+    free = set(range(capacity)) - set(assigned.values())
+    result = []
+    for node, (op, a, b) in enumerate(graph, starts):
+        assert 0 <= a < node and 0 <= b < node
+        left, right = assigned[a], assigned[b]
+        for v in (a, b):
+            reads[v] -= 1
+            if reads[v] == 0:
+                free.add(assigned.pop(v))
+        assert free, f"No free register at node {node}"
+        dest = min(free)
+        result.append([op, left, right, dest])
+        if reads[node]:
+            assigned[node] = dest
+            free.remove(dest)
+    assert not assigned and len(free) == capacity
+    return result
+
+candidate = allocate(graph)
+print("First five instructions", candidate[:5])
+
+#### [markdown]
+## 04  /  Replay every instruction
+
+Check each source before the write, enforce positive bounded integers and require exact division. The target set is cumulative, so a valid program can finish with some earlier targets absent from the registers.
+
+#### [code]
+def replay(task, program):
+    count = int(task["registers"])
+    limit = int(task["value_limit"])
+    initial = json.loads(task["starting_values"])
+    regs = initial + [None] * (count - len(initial))
+    seen = set(initial)
+    trace = []
+    assert count == 48 and isinstance(program, list) and len(program) <= 4096
+    for op, i, j, d in program:
+        assert all(type(v) is int and 0 <= v < count for v in (i, j, d))
+        x, y = regs[i], regs[j]
+        assert x is not None and y is not None
+        if op == "+":
+            z = x + y
+        elif op == "-":
+            z = x - y
+        elif op == "*":
+            z = x * y
+        elif op == "/" and x % y == 0:
+            z = x // y
+        else:
+            raise ValueError("Invalid arithmetic")
+        assert 1 <= z <= limit
+        regs[d] = z
+        seen.add(z)
+        trace.append(z)
+    assert set(json.loads(task["targets"])) <= seen
+    return trace
+
+before = replay(tasks[KEY], base[KEY])
+after = replay(tasks[KEY], candidate)
+print("Intermediate values unique to each trace", len(set(before)-set(after)), len(set(after)-set(before)))
+
+#### [markdown]
+## 05  /  What changed at the register limit?
+
+Read each program backwards. A register is live if a later instruction reads it before another write. The bars include the destination slot used by the current instruction. The two traces are aligned by instruction number, so matching positions can compute different values.
+
+The shorter graph uses **one fewer multiplication**, **one fewer division** and **one more subtraction**. At the busiest write, the schedule now occupies the last available register. These are measured peaks for these specific orders.
+
+#### [code]
+def pressure(program):
+    live = set()
+    values = []
+    for op, i, j, d in reversed(program):
+        values.append(len(live | {d}))
+        live.discard(d)
+        live.update((i, j))
+    return values[::-1]
+
+def panel(label, program, color):
+    profile = pressure(program)
+    counts = Counter(op for op, *_ in program)
+    assert max(profile) <= 48
+    bars = "".join(
+        f'<span title="Step {i+1} · {v} slots" style="flex:1;background:{color};height:{v*100/48:.2f}%"></span>'
+        for i, v in enumerate(profile))
+    stats = " &nbsp; · &nbsp; ".join(f"{op} &nbsp;{counts[op]}" for op in "+-*/")
+    return f"""
+    <div style="padding:18px 22px;background:#102338;color:#f7fafc;margin:5px 0;border-radius:10px">
+      <div style="font:600 16px system-ui;color:{color}">{label} &nbsp; / &nbsp; {len(program)} instructions</div>
+      <div style="font:14px monospace;margin:10px 0">{stats}</div>
+      <div style="height:104px;display:flex;align-items:flex-end;border-top:1px dashed #90a5bb">{bars}</div>
+      <div style="display:flex;justify-content:space-between;font:13px system-ui;margin-top:8px">
+        <span>Step 1</span><span>Peak {max(profile)} of 48 slots</span><span>Step {len(program)}</span>
+      </div>
+    </div>"""
+
+assert (max(pressure(base[KEY])), max(pressure(candidate))) == (47, 48)
+display(HTML(panel("Open Frontier", base[KEY], "#ffbb73") + panel("Team graph", candidate, "#56ddc5")))
+for title, program in [("Baseline", base[KEY]), ("Team", candidate)]:
+    print(title, len(program), dict(Counter(r[0] for r in program)), "peak", max(pressure(program)))
+
+#### [markdown]
+## 06  /  Export exactly one change
+
+Replay all 1,000 programs after serializing and parsing the CSV. Write the final file only when the changed ID, the number of instructions saved and the full score all match.
+
+#### [code]
+import io
+
+programs = dict(base)
+programs[KEY] = candidate
+buffer = io.StringIO(newline="")
+writer = csv.writer(buffer)
+writer.writerow(["id", "program"])
+for k in source:
+    writer.writerow([k, json.dumps(programs[k], separators=(",", ":"))])
+rows = list(csv.DictReader(io.StringIO(buffer.getvalue())))
+saved = {r["id"]: json.loads(r["program"]) for r in rows}
+assert len(rows) == len(saved) == 1000 and saved.keys() == tasks.keys()
+assert [k for k in saved if base[k] != saved[k]] == [KEY]
+assert len(base[KEY]) - len(saved[KEY]) == 1
+total = sum(len(replay(tasks[k], saved[k])) for k in saved)
+assert total == 124434
+OUT.write_bytes(buffer.getvalue().encode("utf-8"))
+print(f"Verified {len(saved):,} programs · {total:,} instructions · {OUT.name}")
+
+#### [markdown]
+### Sources and reuse
+
+The portfolio comes from [Open Frontier by ozertuu](https://www.kaggle.com/code/ozertuu/santa-2026-open-frontier-lb-124-435). The attached baseline matches our version 6 export byte for byte. The graphs for puzzles 0269 and 0235 are team contributions released with permission. The reconstruction, verifier and visualization were prepared with OpenAI Codex.
+
+Original notebook code is released under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0). Competition data remains subject to the [Santa 2026 rules](https://www.kaggle.com/competitions/santa-2026/rules).

@@ -4148,3 +4148,25 @@ notebooks: 104 listed (100 most recently run + top 40 by score), 50 checked, 29 
 scanned 36 program files (34190 programs) in 52 s; store after 124325 (public gain 88)
 saved
 ledger: 56 public-best updates; our lead over the public: 6 instructions
+2026-12-17T20:17:50Z refresh (hourly pass)
+store before 124325; datasets: 179 found by 4 searches, 92 openly licensed Santa 2026 candidates (skipped: 21 license, 8 skip-list, 58 unrelated)
+  sefacicek46/santa-2026-hyperwalk-programs-127988 [Apache 2.0] best_programs.csv: improves 1 puzzles by 1
+  sefacicek46/santa-2026-hyperwalk-programs-127988 v336 [Apache 2.0]: 4 program files, 4000 programs; improves 1 puzzles by 1
+  ozertuu/santa-2026-sota-portfolio-programs v127 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  goodpjw2008/santa-2026-dag-lns-programs v1005 [Apache 2.0]: 5 program files, 4002 programs; improves 0 puzzles by 0
+  ishankarnick/santa-2026-frontier-programs v1960 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v278 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  raunakdey07/santa-2026-solver v39 [Apache 2.0]: 2 program files, 2000 programs; improves 0 puzzles by 0
+  b05204047elias/santa-2026-bounds-triage-programs v11 [Apache 2.0]: 1 program files, 997 programs; improves 0 puzzles by 0
+datasets: 7 downloaded, 85 unchanged since last scan, 0 left for the next run
+  notebook sefacicek46/santa-2026-hyperwalk-pollard-rho-lb-124-330: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ozertuu/santa-2026-open-frontier-lb-124-330: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook omralinovtllama/santa-2026-20-dead-ends-measured-lb-124-330: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook goodpjw2008/santa-2026-deep-rebuild-annealing-lb-124-330: 2 new output files, 2 with programs, 2000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-124-331: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook raunakdey07/santa-2026-elf-calculator-124-331: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook fleongg/santa-2026-slow-cooling-eda-lb-124-331: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 104 listed (100 most recently run + top 40 by score), 50 checked, 8 new output files read, 31 unchanged, 0 skip-list, 0 listing failures (rate limit?), 23 left for the next run
+scanned 22 program files (20999 programs) in 49 s; store after 124324 (public gain 1)
+saved
+ledger: 1 public-best updates; our lead over the public: 6 instructions

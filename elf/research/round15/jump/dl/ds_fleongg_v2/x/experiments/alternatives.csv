@@ -1,0 +1,9 @@
+target_bits,new_values,expected_constructions,note
+57-60,4,0.00004,estimate
+57-60,5,0.009,estimate
+57-60,6,2,extrapolated
+57-60,7,300,extrapolated
+49-52,4,0.02,estimate
+49-52,5,3,estimate
+49-52,6,400,extrapolated
+49-52,7,50000,extrapolated
