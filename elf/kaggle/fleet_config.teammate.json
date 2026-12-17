@@ -1183,18 +1183,7 @@
  },
  "budget_min_s": 39600,
  "budget_max_s": 39600,
- "accel_slots": [
-  {
-   "prefix": "elf-t",
-   "max": 1,
-   "accelerator": "tpu",
-   "profile": "tasks_tpu",
-   "weekly_hours": 20,
-   "reserve_hours": 0.5,
-   "budget_s": 28200,
-   "min_budget_s": 7200
-  }
- ],
+ "accel_slots": [],
  "local_slots": [],
  "account_cpu_sessions": 5,
  "lin_rel": 0.0,
