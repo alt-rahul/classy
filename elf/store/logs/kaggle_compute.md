@@ -3091,3 +3091,5 @@ Site tpu:
 - 2026-12-17 19:43:11 UTC fresh: 2 puzzles changed since last look (scored_0450,scored_0672); fresh queue now 314
 - 2026-12-17 19:43:51 UTC dataset versioned Preeth980/elf-compute with store total 124413 (55 files)
 - 2026-12-17 19:44:34 UTC launched elf-g11 v5 [tasks_gpu/gpu]: 20 tasks on 20 puzzles + 0 lineages, budget 3.19 h, 0 fresh; arms {"tw_anneal@big_rand": 10, "tw_anneal@mid_rand": 10} (74 KB)
+- 2026-12-17 20:46:35 UTC fresh: 56 puzzles changed since last look (scored_0003,scored_0012,scored_0039,scored_0045,scored_0054,scored_0055,scored_0059,scored_0076,scored_0080,scored_0098,scored_0105,scored_0116...); fresh queue now 349
+- 2026-12-17 20:47:15 UTC dataset versioned Preeth980/elf-compute with store total 124325 (55 files)
