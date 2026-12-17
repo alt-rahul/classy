@@ -6,3 +6,7 @@ CFG nm 102 scored_0586 start 90 end 78 best 77 | cyc 1 ends 80 | add 177249042 r
   REP unfit 0 min 0 tried 0 -> 0 in 0.0 s
   SHR n 265309 end 80 shrink 78
   RB heavy 3809958 deep 351530 near 20679 | kind hit/acc/gain 1:2606625/2606625/661150 2:0/0/0 3:118928/118928/6689 4:85741/85741/7875 5:9351/9351/300 6:0/0/0 7:68180/68180/3469
+CFG nm 103 scored_0276 start 77 end 67 best 66 | cyc 1 ends 68 | add 250735121 rem 250146152 try 250146152 rb 62189506 uns 0 cand 308 deep 0 acc 0 chk 0 miss 0
+  REP unfit 0 min 0 tried 0 -> 0 in 0.0 s
+  SHR n 323099 end 68 shrink 67
+  RB heavy 5014826 deep 1272683 near 74864 | kind hit/acc/gain 1:3204020/3204020/513359 2:0/0/0 3:286036/286036/19910 4:433882/433879/39265 5:20012/20012/3795 6:0/0/0 7:100797/100788/12639
