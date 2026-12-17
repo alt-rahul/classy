@@ -1,6 +1,6 @@
 """Slowcool (fleongg's slow-cooling annealer) on the Kaggle CPU fleet: queue, exclusion, status, dry run, local test.
 
-  python3 kaggle/slowcool/sc.py build                 rebuild queue.json from the store and its git history (main session)
+  python3 kaggle/slowcool/sc.py build                 rebuild queue.json from the store and its git history (main session only; refuses with < 50 store versions unless --force)
   python3 kaggle/slowcool/sc.py exclude [--zip PATH]  refresh exclude.json from ishankarnick's sources.csv (1 Kaggle API
                                                       call; or from a local copy of the dataset zip / sources.csv)
   python3 kaggle/slowcool/sc.py status                queue, exclusion, done / running puzzles, harvests and the kill test
@@ -118,6 +118,10 @@ def cmd_build():
     skip = excl_ids(ex)
     tier1 = [x['id'] for x in json.load(open(os.path.join(JUMP, 'data', 'untried_zone_3.9-5.json')))]
     seen, nrev = history()
+    if nrev < 50 and '--force' not in sys.argv:   # a clone without store history would rebuild a tiny queue
+        raise SystemExit('sc.py build: only %d git versions of store/best.json here (need >= 50); this rebuilds '
+                         'queue.json from history and belongs to the main session. Use the committed queue.json '
+                         '(or pass --force).' % nrev)
     items, rules, nostart = [], collections.Counter(), []
     for k, p in P.items():
         nt, rec = len(p.targets), st[k]['len']

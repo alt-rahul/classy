@@ -23,8 +23,13 @@ git diff HEAD origin/claude/focused-maxwell-je3f5i --stat -- elf/kaggle/runner.p
 git diff HEAD origin/claude/focused-maxwell-je3f5i -- elf/kaggle/runner.py elf/kaggle/queues.py | grep '^-[^-]'
 git checkout origin/claude/focused-maxwell-je3f5i -- \
   elf/kaggle/engines/slowcool elf/kaggle/engines/NOTICE_engines.md elf/kaggle/ENGINES.md \
-  elf/kaggle/runner.py elf/kaggle/queues.py elf/kaggle/slowcool elf/kaggle/requests/slowcool_trial.md
+  elf/kaggle/runner.py elf/kaggle/queues.py elf/kaggle/slowcool elf/kaggle/requests/slowcool_trial.md \
+  elf/research/round15/jump/data elf/research/round15/jump/NOTES.md
 ```
+
+- `sc.py exclude` and `sc.py build` read `research/round15/jump/data/` (fleongg_tried.json, untried_zone_3.9-5.json).
+- Do NOT run `sc.py build` on the teammate branch: it rebuilds queue.json from the git history of store/best.json,
+  which a shallow clone lacks (it now refuses with fewer than 50 store versions). Use the committed queue.json.
 
 - The `grep` line must print exactly one line, the old `-import csv, glob, json, ...` line of runner.py (the
   slowcool code is additive). `fleet.py` must show no difference. If anything else differs, the teammate branch has its own changes
