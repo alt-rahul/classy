@@ -17,13 +17,14 @@ Reasons, in order of weight:
    (exhaustive search over every derivation of up to 5 new instructions): adding one more random 39-bit target to a
    complete 152-value frontier program costs 5 new instructions in 7 of 8 cases, 6+ in 1 of 8, and never 4 or less
    (0 of 60 on two such puzzles). The frontier's all-in cost on that puzzle, including building the whole pool from
-   6 start values, is 5.21 per target. So the frontier pays about 2% for its pool. No encoder that gives each target
-   its own derivation from a shared pool can do better than that marginal cost, however the pool is chosen.
+   6 start values, is 5.21 per target. So the frontier pays about 2% for its pool. An encoder that derives each target
+   generically from a shared pool cannot get under that marginal cost; only a pool co-adapted to the targets can
+   (the small frontier programs sit at 0.87-0.92 of it), and co-adaptation is what the walk does.
 3. **Every named scheme loses on paper and in the prototype.** Each instruction whose two operands are both forced
    (the multiply and the add of `x*y + r`, every Horner step, every lattice combination `a*h1 + b*h2`) carries no
    information. Shared-base Horner carries at most 3.6 bits per instruction against the frontier's 7.2. A constructive
    prototype with an exact depth-5 oracle and globally chosen hubs lands 8-17% above the frontier on six 19-bit
-   puzzles (251 vs 222 instructions) and 34% above on a 28-bit one (51 vs 38). It does not match the frontier on any
+   puzzles (251 vs 222 instructions) and 29% above on a 28-bit one (49 vs 38). It does not match the frontier on any
    puzzle, and does not even reach the store of 20 Nov on these puzzles (234).
 4. **The headroom that theory leaves open is real but only search reaches it.** Counting bounds allow 9-40% below the
    frontier depending on how strict the argument is (section 2). The leaders sit 2-6% below. A fitted free-pool
@@ -36,7 +37,7 @@ What a build-out would have needed to show, and did not: a from-scratch program 
 least one puzzle. Best result: +7.7% on the smallest puzzle (scored_0701, 28 vs 26).
 
 Nothing outside `research/round15/density/` was changed. Nothing was submitted, launched, posted or downloaded.
-CPU used: about 0.9 CPU-h.
+CPU used: about 1.3 CPU-h.
 
 ## 1. Anatomy of the 459 random-like frontier programs
 
@@ -208,13 +209,15 @@ for acyclicity), 1 worker.
 | scored_0584 | 14 x 19 | 53 | 47 | 47 | 41 | 42 | +14.6% |
 | scored_0121 | 15 x 20 | 54 | 49 | 49 | 42 | 46 | +16.7% |
 | scored_0005 | 16 x 19 | 56 | 53 | 51 | 46 | 47 | +10.9% |
-| sum | | 277 | 254 | 251 | 222 | 234 | +13.1% |
-| scored_0773 | 8 x 28.5 | 51 | 51 (6 orders) | HUBS_0773 | 38 | 42 | +34% |
+| sum of the six | | 277 | 254 | 251 | 222 | 234 | +13.1% |
+| scored_0773 | 8 x 28.5 | 51 | 51 (6 orders) | 49 (1 step, 16 candidates, 15 CPU-min) | 38 | 42 | +28.9% |
 
-- CPU: 8-82 s per 19-bit puzzle, about 10 s per rollout on the 28-bit one.
-- The gap grows with target size (+13% at 19 bits, +34% at 28.5 bits), as section 2.2 predicts: with a small early
+- CPU: 8-82 s per 19-bit puzzle; 10-60 s per rollout on the 28-bit one.
+- The gap grows with target size (+13% at 19 bits, +29% at 28.5 bits), as section 2.2 predicts: with a small early
   pool the marginal cost is far above the frontier's all-in cost.
-- Global hub choice is worth 0-2 instructions over random orders (251 against 254).
+- Global hub choice is worth 0-2 instructions over random orders (251 against 254 on the six 19-bit puzzles, 49
+  against 51 on scored_0773, where one hub step cost 15 CPU-minutes and the run was stopped after it; the 49 was
+  re-built and checked with `src/hub_one.py`).
 
 ### 4.3 Positive controls
 - Oracle: on every leave-one-out query in section 2.2 (drop a real target's private cone, ask for the target back)
@@ -222,17 +225,17 @@ for acyclicity), 1 worker.
   the derivations that exist.
 - Hub criterion: on scored_0701 the first hub the rollout criterion picks out of 77 candidates is 660 = 238 + 422,
   which is the first instruction of the frontier program.
-- What failed as a control, stated plainly: (a) HUBSCAN does not reach the old store on any of the seven puzzles
-  (251 against 234), so its distance to the frontier measures the prototype and is not a proof about constructive
+- What failed as a control, stated plainly: (a) HUBSCAN does not reach the 20 Nov store on any of the seven puzzles
+  (251 against 234 on the six 19-bit ones, 49 against 42 on scored_0773), so its distance to the frontier measures the prototype and is not a proof about constructive
   methods. (b) A leave-one-out exact rebuild (`src/loo.py`, strictly shorter cone, up to 4 new values) finds 0 wins
-  in 187 cones of the old-store programs of 27 small independent puzzles, although those programs hold 137
+  in 187 cones of the 20 Nov programs of 27 small independent puzzles, although those programs hold 137
   instructions of known slack, and 0 in 150 cones of the current ones. It cannot see slack that is known to be
   there, so "no shorter private cone" is not evidence of optimality (the round 5 SX lesson again).
 - The conclusions therefore rest on the measurements of section 2.2 and 2.3, which need no search to succeed, and
   on the paper costs of section 3. The prototypes only confirm the direction.
 
 ### 4.4 Extrapolation to the 459 random-like puzzles
-- Constructive encoding from scratch: +13% at 19 bits, +34% at 28 bits here; +3 to +16% for the earlier, far heavier
+- Constructive encoding from scratch: +13% at 19 bits, +29% at 28 bits here; +3 to +16% for the earlier, far heavier
   constructor plus 35 minutes of polish (round 7). 362 of the 459 puzzles have mean target sizes of 38 bits or more, where a
   single rollout needs depth-5 to depth-7 exact searches from pools of 100-250 values (about 10^11 probes each at
   depth 5 and k = 150, measured here: about 2 minutes per query). Expected gain: 0. Expected result if built: several
@@ -276,5 +279,5 @@ Nothing from the excluded sources. OR-tools (Apache 2.0) for CP-SAT.
   surrogate sizes; ignore it.
 - `src/loo.py` - leave-one-out control of 4.3.
 - `src/gsel.py` - GSEL (`out_0701_scr.log`, `out_0701_ctl.log`).
-- `src/hubscan.py` - HUBSCAN (`hubscan_19.log`, `hubscan_28.log`); valid programs, all longer than the frontier, in
+- `src/hubscan.py`, `src/hub_one.py` - HUBSCAN (`hubscan_19.log`, `hubscan_28.log`); valid programs, all longer than the frontier, in
   `found/` (for inspection only, do not merge).
