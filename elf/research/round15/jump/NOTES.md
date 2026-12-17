@@ -6,7 +6,8 @@ launched, posted or committed. Local compute used: see section 4.
 ## 0. Verdict
 
 **Yes, there is a new method behind the jump. It is public, CPU-only, Apache 2.0, and it runs in our container
-(positive control passed). It is a silver defence with a short-lived upside. It is not a step towards gold.**
+(positive control passed: 4 of 4 small puzzles at or below the pre-jump record in 15 minutes each). It is a silver
+defence with a short-lived upside. It is not a step towards gold.**
 
 - **Who.** All 88 instructions (56 puzzles) come from one author, **fleongg**: notebook "Santa 2026 | Slow Cooling
   Engine + EDA | LB 124,331" plus dataset `fleongg/santa-2026-slow-cooling-engine-and-programs`, published 17 Dec
@@ -42,6 +43,9 @@ launched, posted or committed. Local compute used: see section 4.
   - rank: a temporary 50-90 below the silver line, decaying to a few. Without it we stay on the line through the
     hourly merge, as today.
   - Gold is 1,613 away and the gold line fell about 150 per day over 13-17 Dec. Nothing here changes that.
+- **How solid.** Attribution, method and the forensics are facts. The yield, reservoir and gross figures rest on
+  the author's own tables for one day (127 runs), not on our measurement: our 2 CPU-hour bench confirmed that the
+  engine works but found nothing below the current store (section 4). The lasting-lead figure is a judgement.
 - **Recommendation.** Worth running only as silver insurance, because it is nearly free to adopt (one C++ file set,
   checkpointing built in, no GPU, no approval needed). Kill test in section 5. If the bar is "meaningful relative
   to gold", it does not clear it.
@@ -222,7 +226,49 @@ needs spare slots; they save no instructions themselves.
 
 ## 4. Local bench (1 container core, 2 CPU-hours)
 
-BENCH_PLACEHOLDER
+Engine: `bench/bin/anneal`, built unchanged from the dataset source (`g++ -O3 -march=x86-64-v3`). Command as in
+their README: `--threads 1 --secs 900 --cyc 900 --rb 0.5 --cfg engine/anneal.cfg`, one seed per puzzle, 900 s
+each, `nice -n 10`. Every result re-validated with `common.check` (`scripts/verify.py`): 8 of 8 valid, `miss 0`
+in every engine line. Total 2.0 CPU-hours on one core (plus 17 s compile). No GPU involved: the method is
+CPU-only, so this is the real engine, not a proxy.
+
+**Arm A - positive control** (`bench/ctl/`): fleongg's own rough starts (`starts.csv`) on four small puzzles where
+their file beat the public record.
+
+| puzzle | start | our end (1 seed, 900 s) | public record before the jump | fleongg |
+|---|---:|---:|---:|---:|
+| scored_0574 | 106 | **92** | 93 | 92 |
+| scored_0586 | 90 | 78 | 78 | 77 |
+| scored_0276 | 77 | **67** | 68 | 66 |
+| scored_0116 | 91 | 80 | 80 | 79 |
+| sum | 364 | 317 | 319 | 314 |
+
+Control passed: from starts 16% above the record, one seed of 15 minutes on a container core ends at or below
+the pre-jump public record on 4 of 4 (2 below, 2 ties), and reproduces fleongg's length on one. The engine does
+here what the notebook says. (These four were picked because they are known hits; this is a control, not a yield.)
+
+**Arm B - starts from our own history** (`bench/hist/`): starts taken from the git store of late November
+(`research/round14/frontier/data/store_531da57.json`, the 133,862 store), i.e. rough programs of the *same lineage*
+as the public records. Two known hits and two puzzles fleongg has not tried (3.9-5 zone, mixed family).
+
+| puzzle | kind | start | our end (1 seed, 900 s) | record before the jump | record now |
+|---|---|---:|---:|---:|---:|
+| scored_0574 | known hit | 102 | 93 | 93 | 92 |
+| scored_0769 | known hit | 96 | **94** | 95 | 94 |
+| scored_0290 | untried | 148 | 142 | 131 | 131 |
+| scored_0782 | untried | 149 | 144 | 139 | 139 |
+
+- An old program of ours works as a start: scored_0769 goes below the pre-jump record from it, scored_0574 ties
+  it. So we do not need their private constructor for the small puzzles.
+- On the two untried puzzles of 130-150 instructions a single 900 s seed ends 3.6% and 8.4% above the record. That
+  is what their `seeds_at_40pct.csv` predicts for one seed (scored_0294: eight seeds at 137, 142, 146, 149, 151,
+  154, 154, 155 against a record of 137; the 135 came from the best seed). Larger puzzles need the full recipe:
+  8 seeds, 25 desktop-minutes, best 2 finished. One puzzle-pass at that recipe is about 2 hours of this container
+  core, so a yield measurement on untried puzzles (expected 1.15 per pass at their rate) does not fit in the
+  bench budget. **Lasting gain measured here: 0 (nothing below the current store).** The bench shows that the
+  engine is real and runnable, not that it pays for us.
+- Speed: 137-250 million add events in 900 s, larger puzzles slower. No reference rate is published, so the 0.4
+  desktop-thread per Kaggle vCPU used in section 5 is an assumption.
 
 ## 5. Feasibility for us
 

@@ -12,6 +12,7 @@ From round 4 on, `store/best.json` holds public programs merged per puzzle (shor
 | pub:asteriospanoras/<file> | asteriospanoras datasets (newer versions, via `src/refresh_public.py`) | various | Apache 2.0 | - |
 | pub:alexchilton/<file> | alexchilton/santa-2026-rudolph-programs (newer versions) | various | CC0 | - |
 | pub:evgendvorkin/<file> | evgendvorkin/santa-2026-arithmetic-program-atlas | various | Apache 2.0 | - |
+| pub:fleongg/<file> | fleongg/santa-2026-slow-cooling-engine-and-programs (programs; its engine source is vendored under `kaggle/engines/slowcool/`, see `kaggle/engines/NOTICE_engines.md`) | various | Apache 2.0 | - |
 | pub:gamerdsinghvi/<file> | gamerdsinghvi/santa-2026-125020-programs | various | Apache 2.0 | - |
 | pub:goodpjw2008/<file> | goodpjw2008/santa-2026-dag-lns-programs (newer versions) | various | Apache 2.0 | - |
 | pub:hanifnoerrofiq/<file> | hanifnoerrofiq/santa-2026-elf-calculator-peephole-programs | various | Apache 2.0 | - |
