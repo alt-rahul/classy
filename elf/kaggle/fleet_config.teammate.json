@@ -297,7 +297,7 @@
    "prior_gain": 1.0,
    "prior_hours": 2.0,
    "drop_hours": 60,
-   "drop_rate": 0.02,
+   "drop_rate": 0.0,
    "overfill": 1.2,
    "max_tasks": 150,
    "engines": [
@@ -421,7 +421,7 @@
    "mid_rand": {
     "min_len": 100,
     "max_len": 180,
-    "share": 0,
+    "share": 0.1,
     "engine": "tw_anneal",
     "secs": 900
    }
@@ -1172,6 +1172,60 @@
     "all_parity": true,
     "rounds": 3
    }
+  },
+  "tasks_gpud2": {
+   "mode": "tasks",
+   "accelerator": "gpu",
+   "budget_s": 32400,
+   "workers": 1,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "parity": null,
+   "skip_classes": [],
+   "max_tasks": 400,
+   "overfill": 1.2,
+   "engines": [
+    {
+     "name": "gpud2",
+     "kind": "elf",
+     "main": "gpud2.cu",
+     "includes": [
+      "gpud2_engine.hpp",
+      "gpud2_build.sh"
+     ],
+     "bin": "gpud2",
+     "compile": [
+      "bash",
+      "{src}/gpud2_build.sh",
+      "gpu",
+      "{exe}",
+      "{src}"
+     ],
+     "secs": 150,
+     "args": [
+      "--chains",
+      "4",
+      "--horner",
+      "1"
+     ],
+     "log_tag": "[GPUD2]",
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "min_len": 150,
+    "max_len": 180,
+    "share": 1.0,
+    "engine": "gpud2",
+    "secs": 150
+   }
   }
  },
  "slot_profiles": {
@@ -1183,7 +1237,44 @@
  },
  "budget_min_s": 39600,
  "budget_max_s": 39600,
- "accel_slots": [],
+ "accel_slots": [
+  {
+   "prefix": "elf-t",
+   "max": 1,
+   "accelerator": "tpu",
+   "profile": "tasks_tpu",
+   "weekly_hours": 20,
+   "reserve_hours": 0.5,
+   "budget_s": 28200,
+   "min_budget_s": 7200
+  },
+  {
+   "prefix": "elf-g",
+   "slots": [
+    "elf-g11"
+   ],
+   "max": 1,
+   "accelerator": "gpu",
+   "profile": "tasks_gpu",
+   "weekly_hours": 29,
+   "reserve_hours": 0.5,
+   "budget_s": 28200,
+   "min_budget_s": 7200
+  },
+  {
+   "prefix": "elf-g",
+   "slots": [
+    "elf-g12"
+   ],
+   "max": 1,
+   "accelerator": "gpu",
+   "profile": "tasks_gpud2",
+   "weekly_hours": 29,
+   "reserve_hours": 0.5,
+   "budget_s": 32400,
+   "min_budget_s": 7200
+  }
+ ],
  "local_slots": [],
  "account_cpu_sessions": 5,
  "lin_rel": 0.0,
