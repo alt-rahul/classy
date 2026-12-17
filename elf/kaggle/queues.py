@@ -198,6 +198,8 @@ def sample_rate(s, arm, a0, h0, rng, qprior=None):
 def build_tasks(cfg, s, st, P, busy_k, busy_lid, budget_s, rng=None):
     """Task list for one kernel: fresh first, then Thompson-sampled arms over lin / conv_mul / conv.
     Returns (tasks, programs, lineages, fresh_used)."""
+    if cfg.get('slowcool'):   # profile tasks_slowcool: a fixed puzzle queue instead of the arms below
+        return build_slowcool(cfg, s, st, P)
     rng = rng or random.Random()
     E = {e['name']: e for e in cfg['engines']}
     drop = dropped_arms(cfg, s)
@@ -307,6 +309,80 @@ def build_tasks(cfg, s, st, P, busy_k, busy_lid, budget_s, rng=None):
             used += secs_of(e); chunk += secs_of(e)
     progs = {t['k']: st[t['k']]['prog'] for t in tasks}
     return tasks, progs, lineages, fresh_used
+
+
+# ------------------------------------------------------------------ slowcool (fleongg's slow-cooling annealer)
+# Profile tasks_slowcool (operator steps: kaggle/requests/slowcool_trial.md): one pass per puzzle down a fixed
+# queue built by `python3 kaggle/slowcool/sc.py build` (best expected yield first, each puzzle with a rough start).
+def slowcool_paths(sc):
+    return (os.path.join(ROOT, sc.get('queue_file', 'kaggle/slowcool/queue.json')),
+            os.path.join(ROOT, sc.get('exclude_file', 'kaggle/slowcool/exclude.json')))
+
+
+def slowcool_exclude(sc):
+    """Puzzles never queued: fleongg's own (in their experiment tables, or credited to fleongg in ishankarnick's
+    sources.csv) and any listed by hand; kaggle/slowcool/exclude.json, refreshed by `sc.py exclude` before a launch."""
+    try:
+        d = json.load(open(slowcool_paths(sc)[1]))
+    except (OSError, ValueError):
+        return set()
+    return {k for key in ('fleongg_tried', 'fleongg_credited', 'manual') for k in d.get(key, [])}
+
+
+def slowcool_done():
+    """{puzzle: kernel output dir} for every slowcool pass made in a harvested kernel (stats.json 'slowcool' 'done' and
+    'partial' under store/kaggle_out*/), so later sessions continue with the next puzzles of the queue. Cooling time is
+    wall-clock, so 'partial' (cut by the deadline, or no seed survived) is rare; it counts as passed rather than looping.
+    Puzzles in 'not_started' go back to the queue."""
+    import glob
+    out = {}
+    for fn in sorted(glob.glob(os.path.join(ROOT, 'store', 'kaggle_out*', '*', 'stats.json'))):
+        try:
+            with open(fn) as f:
+                txt = f.read()
+            if '"slowcool"' not in txt: continue
+            d = json.loads(txt).get('slowcool') or {}
+        except (OSError, ValueError, AttributeError):
+            continue
+        for k in d.get('done', []) + d.get('partial', []):
+            out.setdefault(k, os.path.basename(os.path.dirname(fn)))
+    return out
+
+
+def slowcool_running(s, profile):
+    """Puzzles held by slowcool kernels that are pushed, queued or running (no overlap between c01-c05)."""
+    out = set()
+    for sl in (s.get('slots') or {}).values():
+        if sl.get('state') in ('pushed', 'queued', 'running') and (
+                sl.get('profile') == profile or 'slowcool' in (sl.get('engines') or [])):
+            out.update(sl.get('ids', []))
+    return out
+
+
+def build_slowcool(cfg, s, st, P):
+    """The next `per_kernel` puzzles of the slowcool queue that are not excluded, not done in a harvested kernel and not
+    held by a running slowcool kernel; one task per puzzle, carrying its rough start program (the kernel's runner
+    fits the cooling time to its budget). Busy puzzles of other profiles are not skipped: the runs are independent.
+    Returns (tasks, programs, lineages, fresh_used) like build_tasks."""
+    sc = cfg['slowcool']
+    try:
+        items = json.load(open(slowcool_paths(sc)[0]))['items']
+    except (OSError, ValueError, KeyError):
+        return [], {}, {}, []
+    skip = slowcool_exclude(sc) | set(slowcool_done()) | slowcool_running(s, cfg.get('_profile'))
+    ename = sc.get('engine', 'slowcool')
+    e = {x['name']: x for x in cfg['engines']}.get(ename, {})
+    cut = float(e.get('cut', 0.4))
+    secs = (int(e.get('seeds', 8)) * cut + int(e.get('keep', 2)) * (1 - cut)) * float(e.get('cool_s_max', 3750))
+    tasks = []
+    for it in items:
+        k = it['k']
+        if k in skip or k not in st or k not in P or not it.get('start') or len(it['start']) <= st[k]['len']:
+            continue
+        tasks.append({'k': k, 'q': 'slowcool', 'e': ename, 'secs': secs, 'start': it['start'], 'start_src': it.get('src', '')})
+        if len(tasks) >= int(sc.get('per_kernel', 9)):
+            break
+    return tasks, {t['k']: st[t['k']]['prog'] for t in tasks}, {}, []
 
 
 def arms_table(s):

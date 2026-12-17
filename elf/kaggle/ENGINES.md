@@ -13,6 +13,10 @@ and keeps strictly shorter ones.
 - `"kind": "wj"` (Wang Jakie format). stdin: `1`, then `limit regs rounds 0 seed`, `k s1..sk`, `m t1..tm` (unique,
   sorted), `ntapes`, then per tape `n` and n lines `op a b d` (tape 0 = current best; seeded engines also get
   near-length variants); stdout one line `n op a b d op a b d ...`.
+- `"kind": "slowcool"` (fleongg's `gcg.cpp`, profile `tasks_slowcool` only). The runner hands the whole kernel to
+  `run_slowcool` (runner.py): jobs file `J <id> <secs> <seed> <n>` plus the start program, `--ckdir` checkpoints,
+  8 seeds per puzzle cut at 40%, the best 2 resumed to the end, `--finish 1` for each result. Puzzle queue and
+  operator steps: kaggle/slowcool/ and kaggle/requests/slowcool_trial.md.
 
 ## Plugging in a new engine (research agent)
 1. Put the sources (single directory, unique file names) in `kaggle/engines/extra/`.

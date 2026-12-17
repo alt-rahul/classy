@@ -13,7 +13,7 @@ Engine protocols:
   wj   (Wang Jakie strategies): stdin count, then per puzzle "limit regs rounds 0 seed", starts, targets,
        ntapes, tapes; stdout one line "n op a b d ..." per puzzle.
 """
-import csv, glob, json, os, random, shutil, subprocess, sys, threading, time
+import csv, glob, json, os, random, re, shutil, subprocess, sys, threading, time
 
 csv.field_size_limit(10 ** 9)
 T_START = time.time()
@@ -933,6 +933,9 @@ def run_tasks(cfg, dirs, outdir, P, start, bindir):
         if e.get('kind') == 'build':
             e['_cons_exe'] = exes.get(e.get('cons'))
     E = {n: e for n, e in E.items() if e.get('kind') != 'build' or e.get('_cons_exe')}
+    scn = [n for n, e in E.items() if e.get('kind') == 'slowcool']
+    if scn:   # profile tasks_slowcool: fleongg's slow-cooling annealer with its own scheduler (run_slowcool below)
+        return run_slowcool(cfg, dirs, outdir, P, start, bindir, E[scn[0]], exes[scn[0]])
     cfg['tasks'] = [t for t in cfg['tasks'] if t['e'] in E and (not t.get('hot_e') or t['hot_e'] in E)]
     S = TaskRun(P, start, cfg, outdir)
     log('tasks %d (%s), lineages %d, engines %s' % (len(S.tasks), json.dumps(
@@ -973,6 +976,422 @@ def run_tasks(cfg, dirs, outdir, P, start, bindir):
     st = S.write(final=True)
     log('done: gain %d; arms %s' % (st['gain'], json.dumps(st['arms'])))
     shutil.rmtree(bindir, ignore_errors=True)
+
+
+# ------------------------------------------------------------------ slowcool mode (profile tasks_slowcool)
+# fleongg's grand-canonical "slow cooling" annealer (kaggle/engines/slowcool: Kaggle dataset
+# fleongg/santa-2026-slow-cooling-engine-and-programs v2, Apache 2.0, source unchanged), run with the author's
+# production recipe scaled to Kaggle vCPUs. Per puzzle: `seeds` (8) coolings of T seconds from the task's rough start
+# program; each is stopped at `cut` (40%) of its cooling through the engine's own checkpoint (--ckdir, saved every 60 s)
+# and finished there (--finish 1) to rank it; the best `keep` (2) resume from their checkpoints and cool to the end; a
+# finished result reheat_lo..reheat_hi (1-3) above the record gets one reheat (reheat.cfg) in otherwise idle slots.
+# One engine process per slot (`workers`). T is fitted so that all of the kernel's puzzles complete in the budget (at most
+# cool_s_max = 25 desktop-minutes x 2.5). At the deadline every running cooling is stopped and finished from its
+# checkpoint, so partial work still yields a program. Every program is replayed by the referee; strictly shorter ones go
+# to improved.csv (tasks-mode format, merged by fleet.harvest_tasks); stats.json 'slowcool' lists the puzzles whose pass
+# completed ('done'), which kaggle/queues.py build_slowcool skips in later sessions.
+SC_ADD = re.compile(r'\badd (\d+) .*\bmiss (\d+)')
+
+
+def sc_ck_el(path):
+    """Elapsed cooling seconds stored in an engine checkpoint file ('el n v1 .. vn END'), or None."""
+    try:
+        with open(path) as f:
+            t = f.read().split()
+        return float(t[0]) if len(t) >= 3 and t[-1] == 'END' else None
+    except (OSError, ValueError):
+        return None
+
+
+def sc_fix_ck(ck):
+    """The engine saves a checkpoint as write tmp, remove old, rename: a kill in between leaves only the tmp file."""
+    for ext in ('', '.best'):
+        p = ck + ext
+        if not os.path.exists(p) and os.path.exists(p + '.tmp') and (ext or sc_ck_el(p + '.tmp') is not None):
+            try: os.replace(p + '.tmp', p)
+            except OSError: pass
+
+
+def sc_job_file(path, k, secs, seed, prog):
+    with open(path, 'w') as f:
+        f.write('J %s %d %d %d\n' % (k, max(1, int(secs)), seed, len(prog)))
+        for op, a, b, d in prog:
+            f.write('%s %d %d %d\n' % (op, a, b, d))
+    return path
+
+
+def sc_parse(path, pid):
+    """Programs of the engine's 'R <id> <start len> <n>' blocks in an --out file ('V' lines are value sets: skipped)."""
+    out = []
+    try:
+        L = open(path).read().split('\n')
+    except OSError:
+        return out
+    i = 0
+    while i < len(L):
+        t = L[i].split()
+        if len(t) == 4 and t[0] == 'R' and t[1] == pid:
+            try:
+                n = int(t[3])
+                out.append([[o, int(a), int(b), int(d)] for o, a, b, d in (L[i + 1 + j].split() for j in range(n))])
+                i += n + 1
+                continue
+            except (ValueError, IndexError):
+                pass
+        i += 1
+    return out
+
+
+def sc_plan(n, T, w, seeds, keep, cut, fin, rep):
+    """Makespan in seconds of n puzzle passes on w slots under SlowCool.next_job's rules (kept seeds first; the next
+    puzzle opens once every seed of the current one has started). Reheats are left out: they fill the idle tail."""
+    ca = -(-cut * T // 60) * 60 + 2   # the engine checkpoints every 60 s of cooling: the cut lands on the next save
+    a, b = ca + fin, max(T - ca, 0.0) + rep
+    t, run, bq, cur, started, done = 0.0, [], [], 0, [0] * n, [0] * n
+    while True:
+        while len(run) < w:
+            if bq:
+                run.append((t + b, 1, bq.pop(0)))
+            elif cur < n:
+                started[cur] += 1; run.append((t + a, 0, cur))
+                if started[cur] == seeds: cur += 1
+            else:
+                break
+        if not run:
+            return t
+        run.sort(); t, kind, k = run.pop(0)
+        if kind == 0:
+            done[k] += 1
+            if done[k] == seeds: bq += [k] * keep
+
+
+def sc_fit(n, avail, w, e):
+    """Longest cooling T in [cool_s_min, cool_s_max] whose planned makespan for n puzzles fits in avail seconds."""
+    lo, hi = float(e.get('cool_s_min', 2400)), float(e.get('cool_s_max', 3750))
+    a = (w, int(e.get('seeds', 8)), int(e.get('keep', 2)), float(e.get('cut', 0.4)), float(e.get('fin_est_s', 40)),
+         float(e.get('rep_est_s', 60)))
+    if sc_plan(n, hi, *a) <= avail: return hi
+    if sc_plan(n, lo, *a) > avail: return lo
+    for _ in range(30):
+        mid = (lo + hi) / 2
+        if sc_plan(n, mid, *a) <= avail: lo = mid
+        else: hi = mid
+    return lo
+
+
+def sc_avx512():
+    try:
+        fl = set([l for l in open('/proc/cpuinfo') if l.startswith('flags')][0].split(':', 1)[1].split())
+    except (OSError, IndexError):
+        return False
+    return {'avx512f', 'avx512dq', 'avx512bw', 'avx512vl'} <= fl
+
+
+class SlowCool:
+    def __init__(self, cfg, dirs, outdir, P, start, bindir, e, exe):
+        self.cfg, self.P, self.outdir, self.e, self.exe = cfg, P, outdir, e, exe
+        self.src, self.work = os.path.join(bindir, 'src'), os.path.join(bindir, 'sc')
+        os.makedirs(self.work, exist_ok=True)
+        self.puz = find_file(dirs, 'puzzles.csv')
+        g = lambda key, d: float(e.get(key, d))
+        self.seeds, self.keep, self.cut = int(e.get('seeds', 8)), int(e.get('keep', 2)), g('cut', 0.4)
+        self.rb, self.fin_rep, self.end_rep = str(e.get('rb', 0.5)), g('fin_repair_s', 30), g('end_repair_s', 300)
+        self.reheat_s, self.rh_lo, self.rh_hi = g('reheat_s', 600), int(e.get('reheat_lo', 1)), int(e.get('reheat_hi', 3))
+        self.workers = int(cfg.get('workers') or os.cpu_count() or 4)
+        self.hard = T_START + float(cfg['budget_s']) - g('end_margin_s', 300)
+        self.ename = e['name']; self.arm = '%s@slowcool' % self.ename
+        rng = random.Random(cfg.get('seed', 1))
+        self.items, seen = [], set()
+        for t in cfg.get('tasks', []):
+            k = t['k']
+            if k in seen or k not in P or k not in start or not t.get('start'): continue
+            err = P[k].check(t['start'])
+            if err:
+                log('[SC] %s: start program invalid (%s), skipped' % (k, err)); continue
+            seen.add(k); s0 = rng.randrange(1, 2 ** 30)
+            self.items.append({'k': k, 'start': t['start'], 'src': t.get('start_src', ''), 'base': len(start[k]),
+                               'seeds': [s0 + j for j in range(self.seeds)], 'a_started': 0, 'a': {}, 'kept': [],
+                               'b': {}, 'b_left': 0, 'r': None, 'bestp': None, 'state': 'queued', 'killed': 0})
+        self.base = {it['k']: start[it['k']] for it in self.items}
+        self.best = dict(self.base); self.credits, self.timeline, self.spent, self.runs = {}, [], {}, []
+        self.st = {'runs': 0, 'cpu_s': 0.0, 'gain': 0, 'hits': 0, 'lin_gain': 0, 'lin_hits': 0, 'invalid': 0, 'walks': 0}
+        self.bq, self.rq, self.cur, self.running, self.dirty = [], [], 0, 0, False
+        self.lock = threading.Lock(); self.T = 0.0; self.march = 'x86-64-v4' if sc_avx512() else 'x86-64-v3'
+        self.best_csv = os.path.join(self.work, 'best.csv')   # read by the engine only for its log line ('best' column)
+        with open(self.best_csv, 'w', newline='') as f:
+            w = csv.writer(f); w.writerow(['id', 'program'])
+            for k, prog in self.base.items(): w.writerow([k, json.dumps(prog)])
+
+    def pdir(self, k, sub=''):
+        d = os.path.join(self.work, k, sub)
+        os.makedirs(d, exist_ok=True)
+        return d
+
+    def cmd(self, jf, secs, cfgf, out, ckdir=None, repair=None, finish=False):
+        c = [self.exe, '--puzzles', self.puz, '--best', self.best_csv, '--jobs', jf, '--threads', '1',
+             '--secs', '%d' % max(1, round(secs)), '--cyc', '%d' % max(1, round(secs)), '--rb', self.rb,
+             '--cfg', os.path.join(self.src, cfgf), '--out', out]
+        if ckdir: c += ['--ckdir', ckdir]
+        if repair is not None: c += ['--repair', '%g' % repair]
+        if finish: c += ['--finish', '1']
+        return c
+
+    def smoke(self):
+        """8 s cooling with the engine's self-check (GC_CHECK=1) on the smallest start: exit 0, 'miss 0', valid output."""
+        it = min(self.items, key=lambda x: len(x['start']))
+        d = self.pdir('_smoke'); jf = sc_job_file(os.path.join(d, 'j.txt'), it['k'], 8, 7, it['start'])
+        out = os.path.join(d, 'out.txt')
+        try: os.remove(out)
+        except OSError: pass
+        try:
+            r = subprocess.run(self.cmd(jf, 8, 'anneal.cfg', out, None, 5), cwd=d, capture_output=True, text=True,
+                               timeout=300, env=dict(os.environ, GC_CHECK='1'))
+        except (OSError, subprocess.TimeoutExpired) as ex:
+            return False, repr(ex)[:200]
+        progs = sc_parse(out, it['k']); bad = [q for q in progs if self.P[it['k']].check(q)]
+        ok = r.returncode == 0 and re.search(r'\bmiss 0\s*$', r.stdout, re.M) is not None and not bad
+        return ok, 'exit %s, %d programs (%d invalid): %s' % (r.returncode, len(progs), len(bad),
+                                                             (r.stdout + r.stderr)[-300:].replace('\n', ' | '))
+
+    def engine(self, cmd, d, tag, ck=None, cut_at=None):
+        """One engine process; stopped when its checkpoint reaches cut_at seconds of cooling, or at the deadline.
+        Returns (wall seconds, why: 'end' | 'cut' | 'deadline', add events, miss count)."""
+        t0, why, lp = time.time(), 'end', os.path.join(d, tag + '.log')
+        with open(lp, 'w') as lf:
+            pr = subprocess.Popen(cmd, cwd=d, stdout=lf, stderr=subprocess.STDOUT)
+            while True:
+                try:
+                    pr.wait(timeout=2); break
+                except subprocess.TimeoutExpired:
+                    pass
+                if cut_at is not None and ck and (sc_ck_el(ck) or 0.0) >= cut_at: why = 'cut'
+                elif time.time() >= self.hard: why = 'deadline'
+                else: continue
+                pr.kill(); pr.wait(); break
+        txt = open(lp).read(); m = SC_ADD.search(txt)
+        if why == 'end' and pr.returncode:
+            log('[SC] %s %s: engine exit %s: %s' % (os.path.basename(d), tag, pr.returncode, txt[-400:].replace('\n', ' | ')))
+        return time.time() - t0, why, int(m.group(1)) if m else None, int(m.group(2)) if m else None
+
+    def finish_ck(self, it, seed, jf, ckd, ck, cfgf, tag):
+        """--finish 1: the saved state, its best shrink and its saved sets go straight to the end step."""
+        sc_fix_ck(ck)
+        if sc_ck_el(ck) is None: return []
+        d = os.path.dirname(jf); out = os.path.join(d, tag + '.out'); t0 = time.time()
+        try:
+            subprocess.run(self.cmd(jf, self.T, cfgf, out, ckd, self.fin_rep, finish=True), cwd=d, capture_output=True,
+                           text=True, timeout=self.fin_rep + 300)
+        except (OSError, subprocess.TimeoutExpired) as ex:
+            log('[SC] %s %s finish failed: %r' % (it['k'], tag, ex))
+        self.account(it['k'], 'F', seed, time.time() - t0, None, None, 'finish')
+        return sc_parse(out, it['k'])
+
+    def account(self, k, phase, seed, secs, adds, miss, why):
+        with self.lock:
+            self.st['runs'] += 1; self.st['cpu_s'] += secs; self.spent[k] = self.spent.get(k, 0.0) + secs
+            self.runs.append([k, phase, seed, round(secs, 1), adds, miss, why])
+
+    def offer(self, it, progs, phase):
+        """Referee every program; returns the shortest valid length (any length) or None. Strictly shorter than the
+        kernel's best counts as a gain."""
+        k, p, good = it['k'], self.P[it['k']], []
+        with self.lock:
+            for q in progs:
+                err = p.check(q)
+                if err:
+                    self.st['invalid'] += 1; log('[SC] INVALID %s %s: %s' % (k, phase, err))
+                else:
+                    good.append(q)
+            if not good: return None
+            q = min(good, key=len)
+            if it['bestp'] is None or len(q) < len(it['bestp']): it['bestp'] = q
+            if len(q) < len(self.best[k]):
+                g = len(self.best[k]) - len(q)
+                self.st['gain'] += g; self.st['hits'] += 1
+                c = self.credits.setdefault(k, {}); c[self.arm] = c.get(self.arm, 0) + g
+                self.timeline.append([round(time.time() - T_START), k, self.arm, len(self.best[k]), len(q)])
+                log('GAIN %s %s %d -> %d (base %d) [%s]' % (k, self.arm, len(self.best[k]), len(q), len(self.base[k]), phase))
+                self.best[k] = q; self.dirty = True
+            return len(q)
+
+    def run_A(self, it, seed, prog):
+        k, d = it['k'], self.pdir(it['k'])
+        ckd = self.pdir(k, 'ck'); ck = os.path.join(ckd, '%s_%d.ck' % (k, seed))
+        jf = sc_job_file(os.path.join(d, 'j%d.txt' % seed), k, self.T, seed, it['start'])
+        out = os.path.join(d, 'a%d.out' % seed)
+        secs, why, adds, miss = self.engine(self.cmd(jf, self.T, 'anneal.cfg', out, ckd, self.end_rep), d, 'a%d' % seed,
+                                            ck, self.cut * self.T)
+        self.account(k, 'A', seed, secs, adds, miss, why)
+        progs = sc_parse(out, k)
+        if why != 'end': progs += self.finish_ck(it, seed, jf, ckd, ck, 'anneal.cfg', 'f%d' % seed)
+        L = self.offer(it, progs, 'A')
+        log('[SC] %s A seed %d: %s at %.0f s (ck %.0f s) -> %s (record %d, start %d)' % (
+            k, seed, why, secs, sc_ck_el(ck) or 0, L, it['base'], len(it['start'])))
+        return L, why == 'cut'
+
+    def run_B(self, it, seed, prog):
+        k, d = it['k'], self.pdir(it['k'])
+        ckd = self.pdir(k, 'ck'); ck = os.path.join(ckd, '%s_%d.ck' % (k, seed))
+        jf, out = os.path.join(d, 'j%d.txt' % seed), os.path.join(d, 'b%d.out' % seed)
+        secs, why, adds, miss = self.engine(self.cmd(jf, self.T, 'anneal.cfg', out, ckd, self.end_rep), d, 'b%d' % seed)
+        self.account(k, 'B', seed, secs, adds, miss, why)
+        progs = sc_parse(out, k)
+        if why != 'end': progs += self.finish_ck(it, seed, jf, ckd, ck, 'anneal.cfg', 'g%d' % seed)
+        L = self.offer(it, progs, 'B')
+        log('[SC] %s B seed %d: %s after %.0f s -> %s (record %d)' % (k, seed, why, secs, L, it['base']))
+        return L, why == 'end'
+
+    def run_R(self, it, seed, prog):
+        k, d = it['k'], self.pdir(it['k'])
+        ckd = self.pdir(k, 'ckr'); ck = os.path.join(ckd, '%s_%d.ck' % (k, seed))
+        jf, out = sc_job_file(os.path.join(d, 'jr.txt'), k, self.reheat_s, seed, prog), os.path.join(d, 'r.out')
+        secs, why, adds, miss = self.engine(self.cmd(jf, self.reheat_s, 'reheat.cfg', out, ckd, self.end_rep), d, 'r')
+        self.account(k, 'R', seed, secs, adds, miss, why)
+        progs = [prog] + sc_parse(out, k)   # without a gain the engine prints its scheduled end set, often longer
+        if why != 'end': progs += self.finish_ck(it, seed, jf, ckd, ck, 'reheat.cfg', 'fr')
+        L = self.offer(it, progs, 'R')
+        log('[SC] %s reheat from %d: %s after %.0f s -> %s (record %d)' % (k, len(prog), why, secs, L, it['base']))
+        return L, why == 'end'
+
+    def next_job(self):
+        with self.lock:
+            now = time.time()
+            if now >= self.hard: return None
+            if self.bq:
+                self.running += 1; return self.bq.pop(0)
+            while self.cur < len(self.items):
+                it = self.items[self.cur]
+                if it['a_started'] == 0:
+                    if self.hard - now < self.T + float(self.e.get('fin_est_s', 40)) + 60:   # could not finish now
+                        self.cur = len(self.items); break
+                    it['state'] = 'A'; it['t0'] = round(now - T_START)
+                if it['a_started'] < self.seeds:
+                    seed = it['seeds'][it['a_started']]; it['a_started'] += 1
+                    if it['a_started'] == self.seeds: self.cur += 1
+                    self.running += 1
+                    return ('A', it, seed, None)
+                self.cur += 1
+            if self.rq and self.cur >= len(self.items) and now + self.reheat_s + 120 < self.hard:   # in the idle tail only,
+                self.running += 1; return self.rq.pop(0)                                          # so the plan holds
+            return 'wait' if self.running else None
+
+    def done(self, kind, it, seed, L, ok):
+        with self.lock:
+            self.running -= 1
+            if kind == 'A':
+                it['a'][seed] = L
+                if len(it['a']) == self.seeds:   # every seed ranked at the cut: resume the best `keep`, drop the rest
+                    order = sorted(it['a'], key=lambda s: (it['a'][s] is None, it['a'][s] or 0, it['seeds'].index(s)))
+                    it['kept'] = [s for s in order[:self.keep] if it['a'][s] is not None]
+                    for s in order:
+                        if s not in it['kept']:
+                            ck = os.path.join(self.work, it['k'], 'ck', '%s_%d.ck' % (it['k'], s))
+                            for ext in ('', '.best', '.raw', '.tmp', '.best.tmp', '.raw.tmp'):
+                                try: os.remove(ck + ext)
+                                except OSError: pass
+                    it['b_left'] = len(it['kept']); it['state'] = 'B' if it['kept'] else 'failed'
+                    self.bq += [('B', it, s, None) for s in it['kept']]
+                    log('[SC] %s at %.0f%%: seeds %s -> kept %s' % (it['k'], 100 * self.cut,
+                                                                   sorted(v for v in it['a'].values() if v), it['kept']))
+                    self.dirty = True
+            elif kind == 'B':
+                it['b'][seed] = L; it['b_left'] -= 1; it['killed'] += 0 if ok else 1
+                if it['b_left'] <= 0:
+                    it['state'] = 'done' if not it['killed'] else 'partial'; it['t1'] = round(time.time() - T_START)
+                    bp = it['bestp']
+                    if it['state'] == 'done' and bp is not None and self.rh_lo <= len(bp) - it['base'] <= self.rh_hi:
+                        self.rq.append(('R', it, it['seeds'][0] + 7919, bp)); it['r'] = 'queued'
+                    self.dirty = True
+            else:
+                it['r'] = L; self.dirty = True
+
+    def worker(self):
+        while True:
+            j = self.next_job()
+            if j is None: return
+            if j == 'wait':
+                time.sleep(5); continue
+            kind, it, seed, prog = j
+            L, ok = None, False
+            try:
+                L, ok = getattr(self, 'run_' + kind)(it, seed, prog)
+            except Exception as ex:   # keep the worker and the state machine alive
+                log('[SC] %s %s seed %s error: %r' % (kind, it['k'], seed, ex))
+            self.done(kind, it, seed, L, ok)
+
+    def write(self, final=False):
+        with self.lock:
+            self.dirty = False
+            rows = [(k, len(self.best[k]), len(self.base[k]), self.arm, json.dumps(self.credits.get(k, {})), self.best[k])
+                    for k in self.best if len(self.best[k]) < len(self.base[k])]
+            items = {}
+            for it in self.items:
+                items[it['k']] = {'state': it['state'], 'record': it['base'], 'start': len(it['start']), 'src': it['src'],
+                                  'a': {str(s): v for s, v in it['a'].items()}, 'kept': it['kept'],
+                                  'b': {str(s): v for s, v in it['b'].items()}, 'reheat': it['r'],
+                                  'best': len(it['bestp']) if it['bestp'] else None, 't0': it.get('t0'), 't1': it.get('t1')}
+            sc = {'T': round(self.T), 'seeds': self.seeds, 'keep': self.keep, 'cut': self.cut, 'reheat_s': self.reheat_s,
+                  'march': self.march, 'puzzles': items, 'runs': self.runs,
+                  'done': [it['k'] for it in self.items if it['state'] == 'done'],
+                  'partial': [it['k'] for it in self.items if it['state'] not in ('done', 'queued')],
+                  'not_started': [it['k'] for it in self.items if it['state'] == 'queued']}
+            eng = {self.ename: {f: self.st[f] for f in ('runs', 'cpu_s', 'gain', 'hits', 'invalid')}}
+            stats = {'mode': 'tasks', 'arms': {self.arm: dict(self.st)}, 'engines': eng, 'elapsed_s': time.time() - T_START,
+                     'final': final, 'workers': self.workers, 'newlin': 0, 'hw': self.cfg.get('_hw', {}),
+                     'shard': sorted(self.base), 'spent_s': dict(self.spent), 'timeline': list(self.timeline), 'cycle': 0,
+                     'pos': self.cur, 'n_tasks': len(self.items), 'lin_runs': {}, 'gain': sum(r[2] - r[1] for r in rows),
+                     'tag': self.cfg.get('tag', ''), 'env': self.cfg.get('_env', {}), 'slowcool': sc}
+        tmp = os.path.join(self.outdir, '.improved.csv.tmp')
+        with open(tmp, 'w', newline='', encoding='utf-8') as f:
+            w = csv.writer(f); w.writerow(['id', 'len', 'base_len', 'engine', 'credits', 'program'])
+            for r in rows: w.writerow(list(r[:-1]) + [json.dumps(r[-1], separators=(',', ':'))])
+        os.replace(tmp, os.path.join(self.outdir, 'improved.csv'))
+        tmp = os.path.join(self.outdir, '.stats.json.tmp')
+        with open(tmp, 'w') as f: json.dump(stats, f)
+        os.replace(tmp, os.path.join(self.outdir, 'stats.json'))
+        return stats
+
+
+def run_slowcool(cfg, dirs, outdir, P, start, bindir, e, exe):
+    S = SlowCool(cfg, dirs, outdir, P, start, bindir, e, exe)
+    if not S.items:
+        log('[SC] no puzzle with a valid start: nothing to do'); S.write(final=True); return
+    ok, why = S.smoke()
+    log('[SC] smoke test (%s build): %s, %s' % (S.march, 'ok' if ok else 'FAILED', why))
+    if not ok:   # e.g. an illegal instruction: rebuild for AVX2 and test again
+        r = subprocess.run(['bash', os.path.join(S.src, 'slowcool_build.sh'), exe, S.src, 'v3'], capture_output=True, text=True)
+        S.march = 'x86-64-v3 (fallback)'
+        ok, why = S.smoke() if r.returncode == 0 else (False, (r.stdout + r.stderr)[-300:])
+        log('[SC] smoke test after the AVX2 rebuild: %s, %s' % ('ok' if ok else 'FAILED', why))
+        if not ok:
+            S.write(final=True); raise SystemExit('slowcool engine unusable on this host')
+    avail = S.hard - time.time() - float(e.get('slack_s', 120))
+    S.T = sc_fit(len(S.items), avail, S.workers, e)
+    a = (S.workers, S.seeds, S.keep, S.cut, float(e.get('fin_est_s', 40)), float(e.get('rep_est_s', 60)))
+    fit = 0
+    while fit < len(S.items) and sc_plan(fit + 1, S.T, *a) <= avail: fit += 1
+    log('[SC] %d puzzles, %d workers, cooling T = %.0f s (%.2f x 25 desktop-min), cut at %.0f%%, keep %d of %d seeds; '
+        'planned %d puzzles in %.2f h of %.2f h left; reheat %.0f s for results %d..%d above the record' % (
+            len(S.items), S.workers, S.T, S.T / 1500, 100 * S.cut, S.keep, S.seeds, fit, sc_plan(fit, S.T, *a) / 3600,
+            avail / 3600, S.reheat_s, S.rh_lo, S.rh_hi))
+    S.write()
+    th = [threading.Thread(target=S.worker, daemon=True) for _ in range(S.workers)]
+    for t in th: t.start()
+    last = time.time()
+    while any(t.is_alive() for t in th):
+        time.sleep(5)
+        if S.dirty or time.time() - last > float(cfg.get('write_every_s', 300)):
+            S.write(); last = time.time()
+        if time.time() > T_START + float(cfg['budget_s']) + 600:
+            log('[SC] workers overran the deadline, stopping'); break
+    st = S.write(final=True)
+    sc = st['slowcool']
+    log('[SC] done: gain %d on %d puzzles; passes done %d, partial %d, not started %d; %.1f CPU-h; per puzzle %s' % (
+        st['gain'], len([1 for k in S.best if len(S.best[k]) < len(S.base[k])]), len(sc['done']), len(sc['partial']),
+        len(sc['not_started']), S.st['cpu_s'] / 3600,
+        {k: '%s/%s' % (v['best'], v['record']) for k, v in sc['puzzles'].items()}))
+    if not cfg.get('keep_bindir'):
+        shutil.rmtree(bindir, ignore_errors=True)
 
 
 # ------------------------------------------------------------------ main loop

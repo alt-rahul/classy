@@ -1,0 +1,45 @@
+{
+ "tasks_slowcool": {
+  "mode": "tasks",
+  "budget_s": 39600,
+  "workers": 4,
+  "min_len": 0,
+  "min_task_s": 60,
+  "fresh_share": 0,
+  "skip_classes": [],
+  "write_every_s": 300,
+  "slowcool": {
+   "queue_file": "kaggle/slowcool/queue.json",
+   "exclude_file": "kaggle/slowcool/exclude.json",
+   "per_kernel": 9,
+   "engine": "slowcool"
+  },
+  "engines": [
+   {
+    "name": "slowcool",
+    "kind": "slowcool",
+    "main": "gcg.cpp",
+    "includes": ["avx2.h", "clock_inc.h", "common.h", "deep_inc.h", "engine.h", "gc_inc.h", "repair.h", "sched2.h",
+                 "simd.h", "walk.h", "anneal.cfg", "reheat.cfg", "slowcool_build.sh"],
+    "bin": "slowcool",
+    "compile": ["bash", "{src}/slowcool_build.sh", "{exe}", "{src}"],
+    "seeds": 8,
+    "keep": 2,
+    "cut": 0.4,
+    "rb": 0.5,
+    "cool_s_max": 3750,
+    "cool_s_min": 2400,
+    "reheat_s": 600,
+    "reheat_lo": 1,
+    "reheat_hi": 3,
+    "fin_repair_s": 30,
+    "end_repair_s": 300,
+    "end_margin_s": 300,
+    "queues": []
+   }
+  ],
+  "big_rand": {"share": 0},
+  "hot_rand": {"share": 0},
+  "mid_rand": {"share": 0}
+ }
+}
