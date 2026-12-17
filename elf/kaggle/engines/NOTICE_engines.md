@@ -38,4 +38,10 @@
   as a fallback; an optional Horner-chain probe kernel (`--horner 1`, X = ((z op b) op a) with a, b start values, z in the oracle's set); a kernel launch
   error check and empty-grid guards; a built-in self-test; and a CPU stand-in for the oracle (`-DGPUD2_CPU_ORACLE`,
   local tests only). `gpud2_build.sh` is ours.
+- `gcg.cpp` and its headers `avx2.h`, `clock_inc.h`, `common.h`, `deep_inc.h`, `engine.h`, `gc_inc.h`, `repair.h`, `sched2.h`,
+  `simd.h`, `walk.h`, with `anneal.cfg` and `reheat.cfg` (from kaggle/engines/slowcool; run only by the profile
+  `tasks_slowcool`): fleongg's grand-canonical slow-cooling annealer, from the public Kaggle dataset
+  fleongg/santa-2026-slow-cooling-engine-and-programs, version 2 (Apache 2.0; its LICENSE file is kept beside the source
+  as `LICENSE`). Unchanged, byte for byte. `slowcool_build.sh` (compiler flags only, `-march` chosen at run time) and the
+  driver in `runner.py` (seed schedule, 40% cut, checkpoint resume, reheat, output checks) are ours.
 - `cons7.cpp` (from kaggle/engines/cons): our rolling-pool constructor (research/round6/replan); `*.static`: static x86-64-v2 builds of the engines above, used only when a kernel image has no compiler.
