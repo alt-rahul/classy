@@ -4602,3 +4602,18 @@ notebooks: 105 listed (100 most recently run + top 40 by score), 50 checked, 22 
 scanned 33 program files (32002 programs) in 52 s; store after 124309 (public gain 3)
 saved
 ledger: 2 public-best updates; our lead over the public: 8 instructions
+2026-12-18T09:17:38Z refresh (hourly pass)
+store before 124309; datasets: 179 found by 4 searches, 93 openly licensed Santa 2026 candidates (skipped: 21 license, 8 skip-list, 57 unrelated)
+  ishankarnick/santa-2026-frontier-programs v2005 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v291 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  ozertuu/santa-2026-sota-portfolio-programs v139 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+datasets: 3 downloaded, 90 unchanged since last scan, 0 left for the next run
+  notebook hazard1919/124-317-verified-public-lab-santa-2026: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-124-272: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-error-chunk-merge: 3 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-verified-merge: 6 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook farshidamira/opprime-six-public-programs-in-1-place: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ozertuu/santa-2026-open-frontier-lb-124-317: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 105 listed (100 most recently run + top 40 by score), 50 checked, 13 new output files read, 5 unchanged, 0 skip-list, 0 listing failures (rate limit?), 50 left for the next run
+scanned 8 program files (8000 programs) in 46 s; store after 124309 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 8 instructions
