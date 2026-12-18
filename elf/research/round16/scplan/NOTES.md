@@ -22,14 +22,17 @@ Terms used below:
    where fleongg found 0 in 18 puzzles.
 2. **Round 3 = three groups run side by side, each large enough to be judged** (lists with starts:
    `data/round3_plan.json`):
+   - **L3, first pass on multiplicative puzzles with 28+ targets** (113 untried, 9,700 instructions; fleongg: 4 of
+     10 production rows below the record), **with a cooling of 1,200 s instead of 3,600 s.** Local experiment B:
+     on 2 multiplicative puzzles the end lengths were the same for coolings of 20 to 100 million add events (a
+     Kaggle run of 3,600 s is about 170 million). Expected 0.17 per CPU-hour at 1,200 s (0.05-0.27), 0.06 at
+     3,600 s. The largest fresh pool left and the one fleongg is most likely to mine next, so it should not
+     wait. Three kernels: two at 1,200 s, one at 3,600 s on other puzzles as the control.
    - **L1, second pass on the 19 round-1 puzzles that ended at most 1 above the old record with a real seed
      spread** (9 that gained + 10 near misses). Expected 0.08 per CPU-hour (0.04-0.12).
-   - **L3, first pass on multiplicative puzzles with 28+ targets** (113 untried, 9,700 instructions; fleongg: 4 of
-     10 production rows below the record). Expected 0.08 (0.03-0.15). The largest fresh pool left and the one
-     fleongg is most likely to mine next, so it should not wait.
    - **L2, fleongg's own top-cell puzzles with our starts** (25 puzzles). Expected 0.055 (0.02-0.10). A probe of
-     one kernel.
-3. **Change the pass, not T.** Keep T = 3,600 s. Add two rules: (a) after the first 4 seeds reach the cut, drop the
+     9 puzzles.
+3. **Change the pass, not T, for the top cell.** Keep T = 3,600 s there. Add two rules: (a) after the first 4 seeds reach the cut, drop the
    puzzle if the best of them is 4 or more above the record; (b) resume a seed only if its cut value is at most 2
    above the record (at most 2 seeds). Simulated on round 1: 0.65-0.73 of the CPU for 0.90 of the gain; on
    fleongg's 40 seed rows, which the rule was not fitted on: 0.66 of the CPU for 0.84 of the gain. About **+25%
@@ -37,9 +40,11 @@ Terms used below:
 4. **Lift the 5-day cap.** Replace it by a yield rule on merged gains (section 7): a group is dropped below 0.03
    per CPU-hour after 80 CPU-hours; the whole profile goes back to "tasks" after two rounds in a row with 5 or
    fewer merged.
-5. Expected for round 3 (about 200 CPU-hours): **about 15 merged, range 6-25.** After round 3 the top cell is
-   used up for first and second passes; from round 4 the yield rests on multiplicative alone unless round 2 or 3
-   opens another cell. I expect the profile to hit the kill rule within 3 to 5 rounds.
+5. Expected for round 3 (about 200 CPU-hours): **about 25 merged, range 8-40.** Two thirds of that is the
+   multiplicative estimate, which has the weakest evidence (10 desktop rows of fleongg and 2 local puzzles). L1 and
+   L2 alone: about 9. After round 3 the top cell is used up for first and second passes and most of the
+   multiplicative pool has had its first pass; I expect the profile to hit the kill rule within 2 to 4 rounds
+   unless round 2 or 3 opens another cell.
 
 How solid: the round-1 tables are facts on 45 puzzles of one family and one zone. The cell boundaries, the rerun
 value and the multiplicative yield are estimates (ranges given). The pass rules are checked out of sample only on
@@ -104,14 +109,14 @@ zone and family, so E was the length times the 150 step. Replace it by an expect
 |---|---:|---|---|
 | ipt 4.35-5, any family, first pass | 0.47 | round 1: 16 in 34 (mixed only) | medium for mixed; shared and independent wait for round 2 |
 | ipt 3.9-4.35 | 0.09 | round 1: 1 in 11 | medium |
-| multiplicative below 3.9, 28+ targets | 0.36 | fleongg: 5 instructions in 10 rows (about 6 puzzle-passes), times 0.45 | low |
+| multiplicative below 3.9, 28+ targets | 0.25 (0.08-0.4) | fleongg: 3 of 6 puzzles improved in production, 1 instruction each, 5 instructions in 10 rows; halved for their picking first | low |
 | shared below 3.9 | 0.02 | fleongg: 0 in 18 puzzles, 0 below in 33 rows, 12 ties | medium |
 | mixed and independent below 3.9 | 0.05 | no data; neighbours are low | low |
 | ipt 5 and more | 0 | fleongg: 0 in 40 rows | high |
 
-The factor 0.45 is our round-1 rate in the mixed top cell (0.47 per pass) over fleongg's rate there (16
-instructions in about 16 puzzle-passes). It covers the slower vCPU and the fact that they picked first. No length
-factor. Inside a cell, order by ipt descending for the top cell (the only trend seen) and by record length
+For comparison: our round-1 rate in the mixed top cell (0.47 per pass) is 0.45 of fleongg's rate there (16
+instructions in about 16 puzzle-passes); that ratio covers the slower vCPU and the fact that they picked first. No
+length factor. Inside a cell, order by ipt descending for the top cell (the only trend seen) and by record length
 descending elsewhere.
 
 ## 2. Is a second pass worth it? (question 2b)
@@ -161,8 +166,8 @@ After round 2 **no untried top-cell puzzle is left.** That is the fact that shap
 
 | rank | option | pool | per pass | per CPU-h (4.4 h pass) | with the pass rules | confidence |
 |---:|---|---:|---:|---:|---:|---|
-| 1 | (b) L1: second pass, round-1 puzzles that ended at most 1 above the record, spread 2+ | 19 (+ the same from round 2) | 0.34 | 0.08 (0.04-0.12) | 0.10 | medium-low: symmetry argument + 4/4 splits, no direct measurement |
-| 1 | (d) L3: multiplicative, 28+ targets, first pass | 113 | 0.36 | 0.08 (0.03-0.15) | 0.10 | low: 10 desktop rows of fleongg, transfer factor from another cell |
+| 1 | (d) L3: multiplicative, 28+ targets, first pass, **T = 1,200 s** (pass = 1.47 CPU-h) | 113 | 0.25 | 0.06 (0.02-0.09) at 3,600 s; **0.17 (0.05-0.27) at 1,200 s** | 0.2 | low: 10 desktop rows of fleongg for the rate, 2 local puzzles for the short cooling |
+| 2 | (b) L1: second pass, round-1 puzzles that ended at most 1 above the record, spread 2+ | 19 (+ the same from round 2) | 0.34 | 0.08 (0.04-0.12) | 0.10 | medium-low: symmetry argument + 4/4 splits, no direct measurement |
 | 3 | (c) L2: fleongg's top-cell puzzles, our starts | 25 | 0.24 | 0.055 (0.02-0.10) | 0.07 | low |
 | 4 | L4: second pass on the other round-1 top-cell puzzles (ended 2-4 above) | 14 | 0.10 | 0.025 (0-0.05) | 0.04 | medium (the 4/4 splits) |
 | 5 | (a) current queue order, next 6 (far starts, ipt 3.9-4.1) | 6 | 0.09 | 0.02 (0-0.05) | 0.03 | medium |
@@ -205,9 +210,11 @@ Notes per option:
   the two did no better than a rough start. For the 14 multiplicative with a far start, `plan.py` takes our own solver's program where one lies
   10-35% above (it does so for 9 multiplicative puzzles with a far or rule-3 start). Not worth a constructor project.
 
-**What I would run first:** L1 and L3 together, each on two kernels, and L2 on the fifth. L1 has the better
-evidence, L3 the larger pool and the higher risk of being taken by the public first, L2 is the cheapest way to
-learn whether a different start lineage beats fleongg on puzzles they know.
+**What I would run first:** L3 on three kernels (two with the short cooling, one with the long one as a control
+on other puzzles), L1 on the other two with 9 puzzles of L2 as filler. L3 has the largest pool, the highest
+expected yield if the short cooling holds, and the highest risk of being taken by the public first. L1 has the
+better evidence. L2 is the cheapest way to learn whether a different start lineage beats fleongg on puzzles they
+know.
 
 ## 4. Parameters (question 3)
 
@@ -251,7 +258,11 @@ Do not use a spread gate outside the mixed top cell.
 Mean cost 2.9-3.2 T per puzzle, so **14 puzzles per kernel** at T = 3,600 s (43.5 CPU-h usable / 3.1). The puzzles
 a kernel does not reach stay "not_started" and return to the queue, as now.
 
-Multiplicative puzzles: see experiment B in section 6 for T.
+**Multiplicative puzzles: T = 1,200 s.** Experiment B (section 6): on 2 multiplicative puzzles the end lengths did
+not depend on the length of the cooling between 20 and 100 million add events, and the best seed tied the record
+at every length on one of them. 1,200 s on Kaggle is about 55 million add events, in the middle of the tested
+range. A pass then costs 1.47 CPU-hours (about 1.1 with the pass rules), so a kernel takes 29 puzzles without the
+rules and about 36 with them. This is tested on 2 puzzles with 4 seeds per length: run the control kernel.
 
 ## 5. Spec for the implementation agent
 
@@ -265,14 +276,19 @@ commit and length (`sc.py history()` or `scripts/hist.py`); check each with `com
 
 With the pass rules (14 puzzles per kernel, 70 slots):
 
-| kernel | content |
-|---|---|
-| 1, 2 | L1: the 19 round-1 puzzles + every round-2 puzzle that meets the same rule (final best at most 1 above the pre-round record, spread of the cut values 2 or more); fill up with L4 |
-| 3, 4 | L3: 28 multiplicative, queue order (largest first) |
-| 5 | L2: 14 of the 25, the 10 "tried without a gain" first, then credited ones with the highest ipt |
+| kernel | T | content |
+|---|---:|---|
+| 1, 2 | 3,600 s | L1: the 19 round-1 puzzles + every round-2 puzzle that meets the same rule (final best at most 1 above the pre-round record, spread of the cut values 2 or more); fill up to 28 with L2, the 10 "tried without a gain" first |
+| 3, 4 | 1,200 s | L3: 36 multiplicative each, queue order (largest first), positions 1-72 of the L3 list |
+| 5 | 3,600 s | L3 control: the next 14 of the L3 list |
 
-Without the pass rules (9 per kernel, 45 slots): L1 19 on kernels 1-2 (+ L2 to fill), L3 18 on kernels 3-4, L2 8
-on kernel 5.
+Without the pass rules (the runner as it is): kernels 1-2 take 9 each at 3,600 s (18 of L1), kernels 3-4 take 29
+each at 1,200 s, kernel 5 takes 9 of L3 at 3,600 s.
+
+Reading the L3 control after the harvest: compare `best - record` over the puzzles of kernels 3-4 with kernel 5
+(share of puzzles at or below the record, mean of the best seed). If the short cooling is worse by 1 or more on
+the mean, or kernel 5 hits at more than twice the rate per puzzle, go to 2,400 s; otherwise keep 1,200 s and give
+the rest of L3 and then a second pass of its near misses (rule of L1) the same setting.
 
 Rules for the lists:
 - L1 rule for any finished pass: `best - record_before <= 1` and `max(cut values) - min(cut values) >= 2`. A
@@ -289,7 +305,8 @@ Rules for the lists:
 ### 5.2 Runner and profile changes
 
 - Fixed T: set `cool_s_min = cool_s_max = 3600` in the profile so that `sc_fit` does not shorten T when a kernel
-  gets 14 tasks. `next_job` already refuses to open a puzzle it cannot finish.
+  gets 14 tasks. A second profile (or a per-slot override) with `cool_s_min = cool_s_max = 1200` for the two
+  short multiplicative kernels. `next_job` already refuses to open a puzzle it cannot finish.
 - Gate (new, `SlowCool.next_job` / `done`): open a puzzle with `seeds_first = 4`; when those 4 are ranked, mark
   the puzzle "gated" if `min(cut) - record >= gate_above` (4), else start the remaining 4. A gated puzzle counts
   as done for the queue (it must not come back as "partial").
@@ -335,7 +352,27 @@ of 900 s with 4 processes makes 45-50 million add events, about 0.3 of a Kaggle 
 
 ### B. How long must a multiplicative cooling be? scored_0270 and scored_0027
 
-PENDING_B
+Both untried, multiplicative, 32 targets. Start = the queue's start (public November lineage, 11% and 10% above).
+Coolings of 200, 400 and 800 s, 4 seeds each (3.1 CPU-h). The host's speed swung by a factor 2 between batches,
+so the work done is given in add events, not in seconds.
+
+| puzzle (record, start) | T | add events (millions) | end lengths | mean |
+|---|---:|---|---|---:|
+| scored_0027 (99, 109) | 200 s | 17-31 | 102 102 102 103 | 102.2 |
+| | 400 s | 63-71 | 100 100 101 102 | 100.8 |
+| | 800 s | 53-95 | 102 102 102 102 | 102.0 |
+| scored_0270 (105, 117) | 200 s | 21-26 | 105 109 110 112 | 109.0 |
+| | 400 s | 58-70 | 105 105 109 112 | 107.8 |
+| | 800 s | 53-100 | 105 106 110 110 | 107.8 |
+
+- No trend with the length of the cooling: a run with a quarter of the work ends in the same place. On
+  scored_0270 one or two seeds of four tie the record at every length; the others end 4-7 above. What decides is
+  the seed, so for these puzzles short coolings and more puzzles (or seeds) per hour are the better trade.
+- Nothing ended below a record: 4 of the 12 runs on scored_0270 tied it, and the 12 runs on scored_0027 ended 1-4
+  above.
+- In experiment A (mixed, top cell) the same amount of work left the runs 4-10 above the record, while the
+  Kaggle run with three times the work had cut values 0-7 above the old record. That is no clean comparison, but
+  it is the reason not to shorten T for the top cell on this evidence.
 
 ## 7. The cap and the kill rule (question 4)
 

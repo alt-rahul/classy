@@ -875,3 +875,24 @@ same CPU as a batch CPU session.
 - 18 Dec 17:17 UTC: hourly pass merged a public +1 (goodpjw2008/santa-2026-dag-lns-programs v1021, Apache 2.0). Submitted 124,289 (ref 60072178): rank 364 of 6,536 (7 ties, ranks 358-364), bronze. Lines: gold (rank 23) 122,521, silver (rank 326) 124,272, bronze (rank 653) 124,314, #10 121,844, #1 119,490. Bronze margin 25, silver 17 away, gold 1,768 away.
 - 18 Dec 17:55 UTC: **round 16 sccap (Fable) reported** (research/round16/sccap/NOTES.md). Facts: the TPU kernel has 224 logical CPUs (EPYC 7B13, 378 GB) and is cut at 70-80 min (3 of 3 runs; outputs written before the cut survive); GPU kernels have 4 vCPU (Xeon 2.0 GHz), same as CPU; GPU quota is 30 h/week shared by g11 and g12. Proposals: (1) TPU on slowcool (224 workers, 49 puzzles, budget 3,900 s, T ~2,400 s): one session ~ one fleet round of puzzle passes, ~+20% passes at 3 sessions/week; risks: g++ 14 on the TPU image untested, puzzles held while the TPU kernel waits 13-59 h in the queue. (2) g11 on slowcool, drop g12: +3.5% passes. (3) Keep 4 processes per kernel (1.2-1.3x the work of 2). (4) x86-64-v3 is right without AVX-512; clang may add 5-10% (later). (5) Driver waste small (idle tail 3-5%). (6) Skip the B phase when all 8 seeds agree (saves ~3.6% CPU). (7) Reheat ties and gains too (reheat_lo -99; expect 0-1 per round). (8) Probe phase later (~30% less CPU on short puzzles; low-medium confidence). (9) Second-pass queue hooks (repeat / skip_first); a second pass ~0.3-0.5x a first pass (low confidence). Expected total from (1)+(2): +5 to +15 merged per week, low confidence; the remaining first-pass queue holds only ~42 instructions at round-1 calibration.
 - 18 Dec 17:58 UTC: Opus implementation agent launched (scimpl): reheat_lo -99, GPU and TPU slowcool profiles, clang++ fallback in the build, repeat / skip_first in build_slowcool with cross-profile reservation, skip-B rule, operator doc kaggle/requests/slowcool_accel.md. Target: g11 change ready before the 19 Dec 00:00 UTC GPU quota reset. scplan (Fable) still running.
+- 18 Dec 18:40 UTC: **round 16 scplan (Fable) reported** (research/round16/scplan/NOTES.md, data/round3_plan.json).
+  - Round 1: instructions per target is the predictor. 4.35-5 gave 16 in 34 puzzles (0.105 merged/CPU-h); 3.9-4.35 gave 1 in 11. Length does not matter (drop the 150+ penalty in E); no start-lineage effect shown; 12 of 17 already there at the 40% cut; reheat 0 in 21.
+  - Ranked options (merged/CPU-h, all low or medium-low confidence):
+    - multiplicative first pass (113 puzzles, 28+ targets) at T 1,200 s: 0.17 (0.05-0.27); the same at T 3,600 s: 0.06;
+    - second pass on the 19 round-1 near misses: 0.08;
+    - fleongg's 25 top-cell puzzles with our own-solver starts: 0.055;
+    - current queue order: 0.02; shared below 3.9: 0.005.
+    - No untried top-cell puzzle is left after round 2.
+  - Round 3 plan, expected ~25 merged (8-40):
+    - kernels 1-2: reruns + fleongg puzzles at 3,600 s;
+    - kernels 3-4: multiplicative at 1,200 s;
+    - kernel 5: multiplicative at 3,600 s as the control.
+  - Pass rules simulated at about +25% yield: gate a puzzle if the best of its first 4 seeds is 4+ above the record at the cut; resume only seeds at most 2 above; reheat off; 14 puzzles per kernel.
+  - Prediction for round 2: about 7 (3-12).
+  - Cap: lift the 5-day cap. Kill rule per group: drop below 0.03 merged/CPU-h after 80 CPU-h; slots back to "tasks" after two rounds in a row with 5 or fewer merged.
+- 18 Dec 18:45 UTC: decisions:
+  - adopt scplan's runner rules and round-3 layout;
+  - reheat off (both agents found ~0 from reheats), overriding sccap C1;
+  - TPU proposed to take the rest of the multiplicative list at T 1,200 s (~114 puzzles per 65-min session);
+  - 5-day cap replaced by scplan's per-group kill rule.
+  The addendum was sent to the Opus implementation agent. The teammate was asked to hold g11/g12 at the 00:00 UTC GPU reset and not to relaunch t01 on tasks_tpu, until the slowcool profiles arrive (by the round-2 harvest, ~02:50 UTC).
