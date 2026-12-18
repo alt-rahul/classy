@@ -905,3 +905,4 @@ same CPU as a batch CPU session.
   - new tasks_slowcool_gpu: 9 puzzles, T 3,600 s, 11 h, skip_first 6 to pass over the 6 far-start shared puzzles, so g11 takes queue positions 96-104, all multiplicative;
   - operator doc kaggle/requests/slowcool_accel.md sections 1-3.
   The teammate was asked to apply it before the 00:00 UTC GPU reset (g11 on slowcool, g12 removed), working from its parked accel_slots_held list. Round-3 profiles and the TPU (sections 4-5) are still in progress with the Opus agent.
+- 18 Dec 19:53 UTC (teammate): sections 1-3 applied from da821ef (blob ids matched, fleet.py/kapi.py unchanged, exclude/queue not taken). Dryrun: g11 gets 9 tasks (scored_0270, 0429, 0575, 0695, 0027, 0938, 0259, 0052, 0078; starts +3 to +29%), invalid 0, T 3,600 s on 4 workers, kernel text 89 KB. accel_slots = [g11 tasks_slowcool_gpu, 11 h]; g12 dropped; TPU still held. tasks_slowcool reheat off. g11 launches at the 00:00 UTC quota reset.
