@@ -4664,3 +4664,22 @@ notebooks: 103 listed (100 most recently run + top 40 by score), 50 checked, 14 
 scanned 24 program files (23002 programs) in 49 s; store after 124308 (public gain 1)
 saved
 ledger: 1 public-best updates; our lead over the public: 8 instructions
+2026-12-18T13:17:33Z refresh (hourly pass)
+store before 124308; datasets: 179 found by 4 searches, 93 openly licensed Santa 2026 candidates (skipped: 21 license, 8 skip-list, 57 unrelated)
+  boruikang/santa-2026-leaderboard-and-baseline-intel v296 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  ishankarnick/santa-2026-frontier-programs v2019 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+datasets: 2 downloaded, 91 unchanged since last scan, 0 left for the next run
+  notebook avazaku/elf-calc-register-pressure-search: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v161-helloromiro-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v161-dennis-fork: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v161-hyperwalk-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v161-ozertuu-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v161-jinusun-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v161-boruikang-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook dariushafshar/santa-2026-own-scorer-best-of-public-programs: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-verified-merge: 6 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-error-chunk-merge: 3 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook prvsiyan/santa-is-not-happy: 5 new output files, 3 with programs, 3000 programs; improves 0 puzzles by 0
+notebooks: 105 listed (100 most recently run + top 40 by score), 50 checked, 23 new output files read, 13 unchanged, 0 skip-list, 0 listing failures (rate limit?), 42 left for the next run
+scanned 14 program files (14000 programs) in 49 s; store after 124308 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 8 instructions
