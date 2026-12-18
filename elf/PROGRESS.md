@@ -896,3 +896,4 @@ same CPU as a batch CPU session.
   - TPU proposed to take the rest of the multiplicative list at T 1,200 s (~114 puzzles per 65-min session);
   - 5-day cap replaced by scplan's per-group kill rule.
   The addendum was sent to the Opus implementation agent. The teammate was asked to hold g11/g12 at the 00:00 UTC GPU reset and not to relaunch t01 on tasks_tpu, until the slowcool profiles arrive (by the round-2 harvest, ~02:50 UTC).
+- 18 Dec 17:46 UTC (teammate): accel slots held (accel_slots [] with the old entries under accel_slots_held), so no g11/g12/t01 launch at the GPU reset. elf-t01 v5 (tasks_tpu) still queued. Reply: when the TPU slowcool profile arrives, cancel v5 if still queued and launch the slowcool TPU kernel instead; if v5 is already running, let it finish.
