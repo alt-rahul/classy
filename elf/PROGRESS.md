@@ -897,3 +897,11 @@ same CPU as a batch CPU session.
   - 5-day cap replaced by scplan's per-group kill rule.
   The addendum was sent to the Opus implementation agent. The teammate was asked to hold g11/g12 at the 00:00 UTC GPU reset and not to relaunch t01 on tasks_tpu, until the slowcool profiles arrive (by the round-2 harvest, ~02:50 UTC).
 - 18 Dec 17:46 UTC (teammate): accel slots held (accel_slots [] with the old entries under accel_slots_held), so no g11/g12/t01 launch at the GPU reset. elf-t01 v5 (tasks_tpu) still queued. Reply: when the TPU slowcool profile arrives, cancel v5 if still queued and launch the slowcool TPU kernel instead; if v5 is already running, let it finish.
+- 18 Dec 19:10 UTC: shipped the GPU part of the slowcool expansion (commit da821ef), reviewed by the main session:
+  - runner skips the B phase when all 8 seeds agree;
+  - build_slowcool has skip_first / repeat, and puzzles are reserved across every slowcool profile and queue file;
+  - slowcool_build.sh falls back to clang++ (the g++ path is unchanged) and the kernel logs its compiler;
+  - reheat off in tasks_slowcool;
+  - new tasks_slowcool_gpu: 9 puzzles, T 3,600 s, 11 h, skip_first 6 to pass over the 6 far-start shared puzzles, so g11 takes queue positions 96-104, all multiplicative;
+  - operator doc kaggle/requests/slowcool_accel.md sections 1-3.
+  The teammate was asked to apply it before the 00:00 UTC GPU reset (g11 on slowcool, g12 removed), working from its parked accel_slots_held list. Round-3 profiles and the TPU (sections 4-5) are still in progress with the Opus agent.
