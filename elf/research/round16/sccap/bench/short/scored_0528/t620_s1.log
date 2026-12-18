@@ -1,0 +1,5 @@
+CFG nm 4787 scored_0528 start 133 end 125 best 1 | cyc 1 ends 125 | add 69425702 rem 69374217 try 69374217 rb 10741729 uns 0 cand 783 deep 0 acc 0 chk 0 miss 0
+  REP unfit 0 min 0 tried 0 -> 0 in 0.0 s
+  SHR n 65658 end 125 shrink 125
+  RB heavy 866625 deep 227308 near 13372 | kind hit/acc/gain 1:521571/521571/44037 2:0/0/0 3:10741/10741/302 4:60969/60969/3771 5:65876/65876/2349 6:0/0/0 7:12947/12946/1033
+TOTAL n 1 start +13200.00% end +12400.00% returned 0 beat 0

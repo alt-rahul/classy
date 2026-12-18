@@ -294,12 +294,12 @@ about 1.45 Kaggle seconds):
 | scored_0007 (127) | 8 x 127 -> 127 | 127, 127 | |
 | scored_0791 (117) | 8 x 117 -> 117 | 117, 118 | |
 | scored_0193 (113) | 113 114 115 115 115 116 118 119 -> 113 | | 116, 122 |
-| scored_0528 (122) | 121 121 122 122 123 123 123 123 -> 121 | | 122, SHORT_0528_S1 |
+| scored_0528 (122) | 121 121 122 122 123 123 123 123 -> 121 | | 122, 125 |
 
 - Where the Kaggle seeds agreed, **a cooling of a tenth of the length gives the same value** (7 of 8 seeds, the
   eighth 1 above). The full pass on these (4.4 T, or 3.2 T with C2) buys nothing.
 - Where they did not agree, **a quarter of the length is clearly worse** (scored_0193: 116 and 122 against 113-119
-  at the cut). So do **not** take the config-only shortcut of a short T for all small puzzles (a higher `per_kernel`
+  at the cut; scored_0528: 122 and 125 against 121-123). So do **not** take the config-only shortcut of a short T for all small puzzles (a higher `per_kernel`
   makes `sc_fit` do exactly that): it would cost the gains on the puzzles that still have some.
 - What fits both facts is a probe: before a puzzle's A phase, run its 8 seeds as full coolings of 0.1 T (cost 0.8 T,
   18% of a pass); if at least 6 of the 8 end on the same, lowest value, the puzzle is done; otherwise the normal
