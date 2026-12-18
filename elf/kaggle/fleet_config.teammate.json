@@ -1304,7 +1304,12 @@
  },
  "budget_min_s": 39600,
  "budget_max_s": 39600,
- "accel_slots": [
+ "accel_slots": [],
+ "local_slots": [],
+ "account_cpu_sessions": 5,
+ "lin_rel": 0.0,
+ "slot_budget_s": {},
+ "accel_slots_held": [
   {
    "prefix": "elf-t",
    "max": 1,
@@ -1341,9 +1346,5 @@
    "budget_s": 32400,
    "min_budget_s": 7200
   }
- ],
- "local_slots": [],
- "account_cpu_sessions": 5,
- "lin_rel": 0.0,
- "slot_budget_s": {}
+ ]
 }
