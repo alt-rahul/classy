@@ -1,0 +1,71 @@
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/gcg.cpp:4:
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/walk.h:3:
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/engine.h:5:
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/simd.h:20:
+/home/user/classy/elf/kaggle/engines/slowcool/avx2.h:88:9: warning: '_mm512_cmplt_epi64_mask' macro redefined [-Wmacro-redefined]
+   88 | #define _mm512_cmplt_epi64_mask(x, y) v2::lt(x, y)
+      |         ^
+/usr/lib/llvm-18/lib/clang/18/include/avx512fintrin.h:4691:9: note: previous definition is here
+ 4691 | #define _mm512_cmplt_epi64_mask(A, B) \
+      |         ^
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/gcg.cpp:4:
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/walk.h:3:
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/engine.h:5:
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/simd.h:20:
+/home/user/classy/elf/kaggle/engines/slowcool/avx2.h:89:9: warning: '_mm512_mask_cmplt_epi64_mask' macro redefined [-Wmacro-redefined]
+   89 | #define _mm512_mask_cmplt_epi64_mask(k, x, y) ((M8)((k) & v2::lt(x, y)))
+      |         ^
+/usr/lib/llvm-18/lib/clang/18/include/avx512fintrin.h:4693:9: note: previous definition is here
+ 4693 | #define _mm512_mask_cmplt_epi64_mask(k, A, B) \
+      |         ^
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/gcg.cpp:4:
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/walk.h:3:
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/engine.h:5:
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/simd.h:20:
+/home/user/classy/elf/kaggle/engines/slowcool/avx2.h:90:9: warning: '_mm512_mask_cmpgt_epi64_mask' macro redefined [-Wmacro-redefined]
+   90 | #define _mm512_mask_cmpgt_epi64_mask(k, x, y) ((M8)((k) & v2::lt(y, x)))
+      |         ^
+/usr/lib/llvm-18/lib/clang/18/include/avx512fintrin.h:4685:9: note: previous definition is here
+ 4685 | #define _mm512_mask_cmpgt_epi64_mask(k, A, B) \
+      |         ^
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/gcg.cpp:4:
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/walk.h:3:
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/engine.h:5:
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/simd.h:20:
+/home/user/classy/elf/kaggle/engines/slowcool/avx2.h:91:9: warning: '_mm512_mask_cmple_epi64_mask' macro redefined [-Wmacro-redefined]
+   91 | #define _mm512_mask_cmple_epi64_mask(k, x, y) ((M8)((k) & ~v2::lt(y, x)))
+      |         ^
+/usr/lib/llvm-18/lib/clang/18/include/avx512fintrin.h:4689:9: note: previous definition is here
+ 4689 | #define _mm512_mask_cmple_epi64_mask(k, A, B) \
+      |         ^
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/gcg.cpp:4:
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/walk.h:3:
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/engine.h:5:
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/simd.h:20:
+/home/user/classy/elf/kaggle/engines/slowcool/avx2.h:92:9: warning: '_mm512_mask_cmpge_epi64_mask' macro redefined [-Wmacro-redefined]
+   92 | #define _mm512_mask_cmpge_epi64_mask(k, x, y) ((M8)((k) & ~v2::lt(x, y)))
+      |         ^
+/usr/lib/llvm-18/lib/clang/18/include/avx512fintrin.h:4681:9: note: previous definition is here
+ 4681 | #define _mm512_mask_cmpge_epi64_mask(k, A, B) \
+      |         ^
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/gcg.cpp:4:
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/walk.h:3:
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/engine.h:5:
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/simd.h:20:
+/home/user/classy/elf/kaggle/engines/slowcool/avx2.h:93:9: warning: '_mm512_mask_cmpeq_epi64_mask' macro redefined [-Wmacro-redefined]
+   93 | #define _mm512_mask_cmpeq_epi64_mask(k, x, y) ((M8)((k) & v2::eq(x, y)))
+      |         ^
+/usr/lib/llvm-18/lib/clang/18/include/avx512fintrin.h:4677:9: note: previous definition is here
+ 4677 | #define _mm512_mask_cmpeq_epi64_mask(k, A, B) \
+      |         ^
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/gcg.cpp:4:
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/walk.h:3:
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/engine.h:5:
+In file included from /home/user/classy/elf/kaggle/engines/slowcool/simd.h:20:
+/home/user/classy/elf/kaggle/engines/slowcool/avx2.h:94:9: warning: '_mm512_mask_cmpneq_epi64_mask' macro redefined [-Wmacro-redefined]
+   94 | #define _mm512_mask_cmpneq_epi64_mask(k, x, y) ((M8)((k) & ~v2::eq(x, y)))
+      |         ^
+/usr/lib/llvm-18/lib/clang/18/include/avx512fintrin.h:4697:9: note: previous definition is here
+ 4697 | #define _mm512_mask_cmpneq_epi64_mask(k, A, B) \
+      |         ^
+7 warnings generated.

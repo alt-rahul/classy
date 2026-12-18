@@ -1,0 +1,6 @@
+DET scored_0182 32.764 s, 45782 adds/s
+CFG bph 7 scored_0182 start 143 end 140 best 1 | cyc 1 ends 140 | add 1500012 rem 1498193 try 1498193 rb 270003 uns 0 cand 949 deep 0 acc 0 chk 0 miss 0
+  REP unfit 0 min 0 tried 0 -> 0 in 0.0 s
+  SHR n 0 end 140 shrink 1073741824
+  RB heavy 39063 deep 13175 near 775 | kind hit/acc/gain 1:13900/13900/1538 2:0/0/0 3:859/859/42 4:4854/4854/192 5:33/33/6 6:0/0/0 7:511/511/44
+TOTAL n 1 start +14200.00% end +13900.00% returned 0 beat 0
