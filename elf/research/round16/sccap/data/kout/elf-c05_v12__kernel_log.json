@@ -1,0 +1,144 @@
+[{"stream_name":"stdout","time":1.755338014,"data":"[    0.0 min] shard 22 puzzles, 3185 instructions, budget 39600 s, cpus 4\n"}
+,{"stream_name":"stdout","time":1.7559574310000001,"data":"[    0.0 min] env {'python': '3.13.18', 'cpus': 4, 'cpu': 'Intel(R) Xeon(R) CPU @ 2.20GHz', 'ortools': 'missing: ModuleNotFoundError(\"No module named \\'ortools\\'\")', 'self': '/kaggle/src/script.py'}\n"}
+,{"stream_name":"stdout","time":1.8007850539999999,"data":"[    0.0 min] hardware {\"nproc\": 4, \"mem_gb\": 31.3, \"affinity\": 4, \"lscpu\": {\"CPU(s)\": \"4\", \"Model name\": \"Intel(R) Xeon(R) CPU @ 2.20GHz\", \"Thread(s) per core\": \"2\", \"Core(s) per socket\": \"2\", \"Socket(s)\": \"1\", \"NUMA node(s)\": \"1\"}, \"gxx\": \"g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\"}\n"}
+,{"stream_name":"stdout","time":15.604680196,"data":"[    0.2 min] built engines ['triwalk', 'tw_rex', 'twspare']\n"}
+,{"stream_name":"stdout","time":15.604724725,"data":"[    0.2 min] tasks 22 ({\"mid_rand\": 22}), lineages 0, engines ['tw_anneal', 'tw_anneal_s', 'tw_rex', 'tw_spare']\n"}
+,{"stream_name":"stdout","time":315.623376618,"data":"[    5.2 min] progress gain 0, cycle 0 pos 4/22, arms {}\n"}
+,{"stream_name":"stdout","time":615.635966867,"data":"[   10.2 min] progress gain 0, cycle 0 pos 4/22, arms {}\n"}
+,{"stream_name":"stdout","time":915.649030608,"data":"[   15.2 min] progress gain 0, cycle 0 pos 8/22, arms {'tw_anneal@mid_rand': (4, 0, 0)}\n"}
+,{"stream_name":"stdout","time":1215.662195238,"data":"[   20.2 min] progress gain 0, cycle 0 pos 8/22, arms {'tw_anneal@mid_rand': (4, 0, 0)}\n"}
+,{"stream_name":"stdout","time":1515.676215508,"data":"[   25.2 min] progress gain 0, cycle 0 pos 8/22, arms {'tw_anneal@mid_rand': (4, 0, 0)}\n"}
+,{"stream_name":"stdout","time":1815.6891971,"data":"[   30.2 min] progress gain 0, cycle 0 pos 12/22, arms {'tw_anneal@mid_rand': (8, 0, 0)}\n"}
+,{"stream_name":"stdout","time":2115.703989077,"data":"[   35.2 min] progress gain 0, cycle 0 pos 12/22, arms {'tw_anneal@mid_rand': (8, 0, 0)}\n"}
+,{"stream_name":"stdout","time":2415.719545243,"data":"[   40.2 min] progress gain 0, cycle 0 pos 12/22, arms {'tw_anneal@mid_rand': (8, 0, 0)}\n"}
+,{"stream_name":"stdout","time":2715.735486779,"data":"[   45.2 min] progress gain 0, cycle 0 pos 16/22, arms {'tw_anneal@mid_rand': (12, 0, 0)}\n"}
+,{"stream_name":"stdout","time":3015.748283894,"data":"[   50.2 min] progress gain 0, cycle 0 pos 16/22, arms {'tw_anneal@mid_rand': (12, 0, 0)}\n"}
+,{"stream_name":"stdout","time":3315.761055315,"data":"[   55.2 min] progress gain 0, cycle 0 pos 16/22, arms {'tw_anneal@mid_rand': (12, 0, 0)}\n"}
+,{"stream_name":"stdout","time":3615.775399622,"data":"[   60.2 min] progress gain 0, cycle 0 pos 20/22, arms {'tw_anneal@mid_rand': (16, 0, 0)}\n"}
+,{"stream_name":"stdout","time":3915.787655587,"data":"[   65.2 min] progress gain 0, cycle 0 pos 20/22, arms {'tw_anneal@mid_rand': (16, 0, 0)}\n"}
+,{"stream_name":"stdout","time":4215.803428539,"data":"[   70.2 min] progress gain 0, cycle 0 pos 20/22, arms {'tw_anneal@mid_rand': (16, 0, 0)}\n"}
+,{"stream_name":"stdout","time":4515.815339887,"data":"[   75.2 min] progress gain 0, cycle 1 pos 2/22, arms {'tw_anneal@mid_rand': (20, 0, 0)}\n"}
+,{"stream_name":"stdout","time":4815.83154623,"data":"[   80.2 min] progress gain 0, cycle 1 pos 2/22, arms {'tw_anneal@mid_rand': (20, 0, 0)}\n"}
+,{"stream_name":"stdout","time":5115.845448942,"data":"[   85.2 min] progress gain 0, cycle 1 pos 2/22, arms {'tw_anneal@mid_rand': (20, 0, 0)}\n"}
+,{"stream_name":"stdout","time":5415.856924731,"data":"[   90.2 min] progress gain 0, cycle 1 pos 6/22, arms {'tw_anneal@mid_rand': (24, 0, 0)}\n"}
+,{"stream_name":"stdout","time":5715.869170088,"data":"[   95.2 min] progress gain 0, cycle 1 pos 6/22, arms {'tw_anneal@mid_rand': (24, 0, 0)}\n"}
+,{"stream_name":"stdout","time":6015.881468163,"data":"[  100.2 min] progress gain 0, cycle 1 pos 6/22, arms {'tw_anneal@mid_rand': (24, 0, 0)}\n"}
+,{"stream_name":"stdout","time":6315.894347892,"data":"[  105.2 min] progress gain 0, cycle 1 pos 10/22, arms {'tw_anneal@mid_rand': (28, 0, 0)}\n"}
+,{"stream_name":"stdout","time":6615.911516131,"data":"[  110.2 min] progress gain 0, cycle 1 pos 10/22, arms {'tw_anneal@mid_rand': (28, 0, 0)}\n"}
+,{"stream_name":"stdout","time":6915.923265894,"data":"[  115.2 min] progress gain 0, cycle 1 pos 10/22, arms {'tw_anneal@mid_rand': (28, 0, 0)}\n"}
+,{"stream_name":"stdout","time":7215.939196674,"data":"[  120.2 min] progress gain 0, cycle 1 pos 14/22, arms {'tw_anneal@mid_rand': (32, 0, 0)}\n"}
+,{"stream_name":"stdout","time":7515.954451892,"data":"[  125.2 min] progress gain 0, cycle 1 pos 14/22, arms {'tw_anneal@mid_rand': (32, 0, 0)}\n"}
+,{"stream_name":"stdout","time":7815.969524574,"data":"[  130.2 min] progress gain 0, cycle 1 pos 14/22, arms {'tw_anneal@mid_rand': (32, 0, 0)}\n"}
+,{"stream_name":"stdout","time":8115.983955781,"data":"[  135.2 min] progress gain 0, cycle 1 pos 18/22, arms {'tw_anneal@mid_rand': (36, 0, 0)}\n"}
+,{"stream_name":"stdout","time":8415.997073503,"data":"[  140.2 min] progress gain 0, cycle 1 pos 18/22, arms {'tw_anneal@mid_rand': (36, 0, 0)}\n"}
+,{"stream_name":"stdout","time":8716.011421871,"data":"[  145.2 min] progress gain 0, cycle 1 pos 18/22, arms {'tw_anneal@mid_rand': (36, 0, 0)}\n"}
+,{"stream_name":"stdout","time":9016.026498372,"data":"[  150.2 min] progress gain 0, cycle 1 pos 22/22, arms {'tw_anneal@mid_rand': (40, 0, 0)}\n"}
+,{"stream_name":"stdout","time":9316.039593275,"data":"[  155.2 min] progress gain 0, cycle 1 pos 22/22, arms {'tw_anneal@mid_rand': (40, 0, 0)}\n"}
+,{"stream_name":"stdout","time":9616.051974476,"data":"[  160.2 min] progress gain 0, cycle 1 pos 22/22, arms {'tw_anneal@mid_rand': (40, 0, 0)}\n"}
+,{"stream_name":"stdout","time":9916.064936318,"data":"[  165.2 min] progress gain 0, cycle 2 pos 4/22, arms {'tw_anneal@mid_rand': (44, 0, 0)}\n"}
+,{"stream_name":"stdout","time":10216.077283749,"data":"[  170.2 min] progress gain 0, cycle 2 pos 4/22, arms {'tw_anneal@mid_rand': (44, 0, 0)}\n"}
+,{"stream_name":"stdout","time":10516.092383858,"data":"[  175.2 min] progress gain 0, cycle 2 pos 4/22, arms {'tw_anneal@mid_rand': (44, 0, 0)}\n"}
+,{"stream_name":"stdout","time":10816.110420961,"data":"[  180.2 min] progress gain 0, cycle 2 pos 8/22, arms {'tw_anneal@mid_rand': (48, 0, 0)}\n"}
+,{"stream_name":"stdout","time":11116.124510645,"data":"[  185.2 min] progress gain 0, cycle 2 pos 8/22, arms {'tw_anneal@mid_rand': (48, 0, 0)}\n"}
+,{"stream_name":"stdout","time":11416.136028739,"data":"[  190.2 min] progress gain 0, cycle 2 pos 8/22, arms {'tw_anneal@mid_rand': (48, 0, 0)}\n"}
+,{"stream_name":"stdout","time":11716.151557748,"data":"[  195.2 min] progress gain 0, cycle 2 pos 12/22, arms {'tw_anneal@mid_rand': (52, 0, 0)}\n"}
+,{"stream_name":"stdout","time":12016.161906312,"data":"[  200.2 min] progress gain 0, cycle 2 pos 12/22, arms {'tw_anneal@mid_rand': (52, 0, 0)}\n"}
+,{"stream_name":"stdout","time":12316.176406711,"data":"[  205.2 min] progress gain 0, cycle 2 pos 12/22, arms {'tw_anneal@mid_rand': (52, 0, 0)}\n"}
+,{"stream_name":"stdout","time":12616.188681103,"data":"[  210.2 min] progress gain 0, cycle 2 pos 16/22, arms {'tw_anneal@mid_rand': (56, 0, 0)}\n"}
+,{"stream_name":"stdout","time":12916.20184297,"data":"[  215.2 min] progress gain 0, cycle 2 pos 16/22, arms {'tw_anneal@mid_rand': (56, 0, 0)}\n"}
+,{"stream_name":"stdout","time":13216.214278188,"data":"[  220.2 min] progress gain 0, cycle 2 pos 16/22, arms {'tw_anneal@mid_rand': (56, 0, 0)}\n"}
+,{"stream_name":"stdout","time":13516.227776601,"data":"[  225.2 min] progress gain 0, cycle 2 pos 20/22, arms {'tw_anneal@mid_rand': (60, 0, 0)}\n"}
+,{"stream_name":"stdout","time":13816.247298525,"data":"[  230.2 min] progress gain 0, cycle 2 pos 20/22, arms {'tw_anneal@mid_rand': (60, 0, 0)}\n"}
+,{"stream_name":"stdout","time":14116.258423654,"data":"[  235.2 min] progress gain 0, cycle 2 pos 20/22, arms {'tw_anneal@mid_rand': (60, 0, 0)}\n"}
+,{"stream_name":"stdout","time":14416.270255066,"data":"[  240.2 min] progress gain 0, cycle 3 pos 2/22, arms {'tw_anneal@mid_rand': (64, 0, 0)}\n"}
+,{"stream_name":"stdout","time":14716.284854062,"data":"[  245.2 min] progress gain 0, cycle 3 pos 2/22, arms {'tw_anneal@mid_rand': (64, 0, 0)}\n"}
+,{"stream_name":"stdout","time":15016.297075049,"data":"[  250.3 min] progress gain 0, cycle 3 pos 2/22, arms {'tw_anneal@mid_rand': (64, 0, 0)}\n"}
+,{"stream_name":"stdout","time":15316.311428447,"data":"[  255.3 min] progress gain 0, cycle 3 pos 6/22, arms {'tw_anneal@mid_rand': (68, 0, 0)}\n"}
+,{"stream_name":"stdout","time":15616.323396873,"data":"[  260.3 min] progress gain 0, cycle 3 pos 6/22, arms {'tw_anneal@mid_rand': (68, 0, 0)}\n"}
+,{"stream_name":"stdout","time":15916.335996215,"data":"[  265.3 min] progress gain 0, cycle 3 pos 6/22, arms {'tw_anneal@mid_rand': (68, 0, 0)}\n"}
+,{"stream_name":"stdout","time":16216.351416668,"data":"[  270.3 min] progress gain 0, cycle 3 pos 10/22, arms {'tw_anneal@mid_rand': (72, 0, 0)}\n"}
+,{"stream_name":"stdout","time":16516.362292868,"data":"[  275.3 min] progress gain 0, cycle 3 pos 10/22, arms {'tw_anneal@mid_rand': (72, 0, 0)}\n"}
+,{"stream_name":"stdout","time":16816.374591245,"data":"[  280.3 min] progress gain 0, cycle 3 pos 10/22, arms {'tw_anneal@mid_rand': (72, 0, 0)}\n"}
+,{"stream_name":"stdout","time":17116.389373826,"data":"[  285.3 min] progress gain 0, cycle 3 pos 14/22, arms {'tw_anneal@mid_rand': (76, 0, 0)}\n"}
+,{"stream_name":"stdout","time":17416.403798182,"data":"[  290.3 min] progress gain 0, cycle 3 pos 14/22, arms {'tw_anneal@mid_rand': (76, 0, 0)}\n"}
+,{"stream_name":"stdout","time":17716.417329593,"data":"[  295.3 min] progress gain 0, cycle 3 pos 14/22, arms {'tw_anneal@mid_rand': (76, 0, 0)}\n"}
+,{"stream_name":"stdout","time":18016.430907863,"data":"[  300.3 min] progress gain 0, cycle 3 pos 18/22, arms {'tw_anneal@mid_rand': (80, 0, 0)}\n"}
+,{"stream_name":"stdout","time":18316.445262522,"data":"[  305.3 min] progress gain 0, cycle 3 pos 18/22, arms {'tw_anneal@mid_rand': (80, 0, 0)}\n"}
+,{"stream_name":"stdout","time":18616.460483292,"data":"[  310.3 min] progress gain 0, cycle 3 pos 18/22, arms {'tw_anneal@mid_rand': (80, 0, 0)}\n"}
+,{"stream_name":"stdout","time":18916.471202262,"data":"[  315.3 min] progress gain 0, cycle 3 pos 22/22, arms {'tw_anneal@mid_rand': (84, 0, 0)}\n"}
+,{"stream_name":"stdout","time":19216.487438219,"data":"[  320.3 min] progress gain 0, cycle 3 pos 22/22, arms {'tw_anneal@mid_rand': (84, 0, 0)}\n"}
+,{"stream_name":"stdout","time":19516.498601652,"data":"[  325.3 min] progress gain 0, cycle 3 pos 22/22, arms {'tw_anneal@mid_rand': (84, 0, 0)}\n"}
+,{"stream_name":"stdout","time":19816.512704191,"data":"[  330.3 min] progress gain 0, cycle 4 pos 4/22, arms {'tw_anneal@mid_rand': (88, 0, 0)}\n"}
+,{"stream_name":"stdout","time":20116.526107756,"data":"[  335.3 min] progress gain 0, cycle 4 pos 4/22, arms {'tw_anneal@mid_rand': (88, 0, 0)}\n"}
+,{"stream_name":"stdout","time":20416.539351461,"data":"[  340.3 min] progress gain 0, cycle 4 pos 4/22, arms {'tw_anneal@mid_rand': (88, 0, 0)}\n"}
+,{"stream_name":"stdout","time":20716.556291163,"data":"[  345.3 min] progress gain 0, cycle 4 pos 8/22, arms {'tw_anneal@mid_rand': (92, 0, 0)}\n"}
+,{"stream_name":"stdout","time":21016.568383115,"data":"[  350.3 min] progress gain 0, cycle 4 pos 8/22, arms {'tw_anneal@mid_rand': (92, 0, 0)}\n"}
+,{"stream_name":"stdout","time":21316.582520937,"data":"[  355.3 min] progress gain 0, cycle 4 pos 8/22, arms {'tw_anneal@mid_rand': (92, 0, 0)}\n"}
+,{"stream_name":"stdout","time":21616.594816828,"data":"[  360.3 min] progress gain 0, cycle 4 pos 12/22, arms {'tw_anneal@mid_rand': (96, 0, 0)}\n"}
+,{"stream_name":"stdout","time":21916.611072485,"data":"[  365.3 min] progress gain 0, cycle 4 pos 12/22, arms {'tw_anneal@mid_rand': (96, 0, 0)}\n"}
+,{"stream_name":"stdout","time":22216.625201089,"data":"[  370.3 min] progress gain 0, cycle 4 pos 12/22, arms {'tw_anneal@mid_rand': (96, 0, 0)}\n"}
+,{"stream_name":"stdout","time":22516.636817054,"data":"[  375.3 min] progress gain 0, cycle 4 pos 16/22, arms {'tw_anneal@mid_rand': (100, 0, 0)}\n"}
+,{"stream_name":"stdout","time":22816.651018475,"data":"[  380.3 min] progress gain 0, cycle 4 pos 16/22, arms {'tw_anneal@mid_rand': (100, 0, 0)}\n"}
+,{"stream_name":"stdout","time":23116.663924514,"data":"[  385.3 min] progress gain 0, cycle 4 pos 16/22, arms {'tw_anneal@mid_rand': (100, 0, 0)}\n"}
+,{"stream_name":"stdout","time":23416.677140164,"data":"[  390.3 min] progress gain 0, cycle 4 pos 20/22, arms {'tw_anneal@mid_rand': (104, 0, 0)}\n"}
+,{"stream_name":"stdout","time":23716.68993932,"data":"[  395.3 min] progress gain 0, cycle 4 pos 20/22, arms {'tw_anneal@mid_rand': (104, 0, 0)}\n"}
+,{"stream_name":"stdout","time":24016.705393622,"data":"[  400.3 min] progress gain 0, cycle 4 pos 20/22, arms {'tw_anneal@mid_rand': (104, 0, 0)}\n"}
+,{"stream_name":"stdout","time":24316.718495219,"data":"[  405.3 min] progress gain 0, cycle 5 pos 2/22, arms {'tw_anneal@mid_rand': (108, 0, 0)}\n"}
+,{"stream_name":"stdout","time":24616.732376298,"data":"[  410.3 min] progress gain 0, cycle 5 pos 2/22, arms {'tw_anneal@mid_rand': (108, 0, 0)}\n"}
+,{"stream_name":"stdout","time":24916.746826606,"data":"[  415.3 min] progress gain 0, cycle 5 pos 2/22, arms {'tw_anneal@mid_rand': (108, 0, 0)}\n"}
+,{"stream_name":"stdout","time":25216.761637668,"data":"[  420.3 min] progress gain 0, cycle 5 pos 6/22, arms {'tw_anneal@mid_rand': (112, 0, 0)}\n"}
+,{"stream_name":"stdout","time":25516.774762493,"data":"[  425.3 min] progress gain 0, cycle 5 pos 6/22, arms {'tw_anneal@mid_rand': (112, 0, 0)}\n"}
+,{"stream_name":"stdout","time":25816.787414145,"data":"[  430.3 min] progress gain 0, cycle 5 pos 6/22, arms {'tw_anneal@mid_rand': (112, 0, 0)}\n"}
+,{"stream_name":"stdout","time":26116.803323096,"data":"[  435.3 min] progress gain 0, cycle 5 pos 10/22, arms {'tw_anneal@mid_rand': (116, 0, 0)}\n"}
+,{"stream_name":"stdout","time":26416.816913654,"data":"[  440.3 min] progress gain 0, cycle 5 pos 10/22, arms {'tw_anneal@mid_rand': (116, 0, 0)}\n"}
+,{"stream_name":"stdout","time":26716.832437305,"data":"[  445.3 min] progress gain 0, cycle 5 pos 10/22, arms {'tw_anneal@mid_rand': (116, 0, 0)}\n"}
+,{"stream_name":"stdout","time":27016.844791028,"data":"[  450.3 min] progress gain 0, cycle 5 pos 14/22, arms {'tw_anneal@mid_rand': (120, 0, 0)}\n"}
+,{"stream_name":"stdout","time":27316.857901068,"data":"[  455.3 min] progress gain 0, cycle 5 pos 14/22, arms {'tw_anneal@mid_rand': (120, 0, 0)}\n"}
+,{"stream_name":"stdout","time":27616.875500907,"data":"[  460.3 min] progress gain 0, cycle 5 pos 14/22, arms {'tw_anneal@mid_rand': (120, 0, 0)}\n"}
+,{"stream_name":"stdout","time":27916.89484239,"data":"[  465.3 min] progress gain 0, cycle 5 pos 18/22, arms {'tw_anneal@mid_rand': (124, 0, 0)}\n"}
+,{"stream_name":"stdout","time":28216.906352253,"data":"[  470.3 min] progress gain 0, cycle 5 pos 18/22, arms {'tw_anneal@mid_rand': (124, 0, 0)}\n"}
+,{"stream_name":"stdout","time":28516.921700645,"data":"[  475.3 min] progress gain 0, cycle 5 pos 18/22, arms {'tw_anneal@mid_rand': (124, 0, 0)}\n"}
+,{"stream_name":"stdout","time":28816.934416809,"data":"[  480.3 min] progress gain 0, cycle 5 pos 22/22, arms {'tw_anneal@mid_rand': (128, 0, 0)}\n"}
+,{"stream_name":"stdout","time":29116.950424858,"data":"[  485.3 min] progress gain 0, cycle 5 pos 22/22, arms {'tw_anneal@mid_rand': (128, 0, 0)}\n"}
+,{"stream_name":"stdout","time":29416.962075139,"data":"[  490.3 min] progress gain 0, cycle 5 pos 22/22, arms {'tw_anneal@mid_rand': (128, 0, 0)}\n"}
+,{"stream_name":"stdout","time":29716.974440421,"data":"[  495.3 min] progress gain 0, cycle 6 pos 4/22, arms {'tw_anneal@mid_rand': (132, 0, 0)}\n"}
+,{"stream_name":"stdout","time":30016.989425353,"data":"[  500.3 min] progress gain 0, cycle 6 pos 4/22, arms {'tw_anneal@mid_rand': (132, 0, 0)}\n"}
+,{"stream_name":"stdout","time":30317.003382616,"data":"[  505.3 min] progress gain 0, cycle 6 pos 4/22, arms {'tw_anneal@mid_rand': (132, 0, 0)}\n"}
+,{"stream_name":"stdout","time":30617.018437048,"data":"[  510.3 min] progress gain 0, cycle 6 pos 8/22, arms {'tw_anneal@mid_rand': (136, 0, 0)}\n"}
+,{"stream_name":"stdout","time":30917.036472407,"data":"[  515.3 min] progress gain 0, cycle 6 pos 8/22, arms {'tw_anneal@mid_rand': (136, 0, 0)}\n"}
+,{"stream_name":"stdout","time":31217.049181858,"data":"[  520.3 min] progress gain 0, cycle 6 pos 8/22, arms {'tw_anneal@mid_rand': (136, 0, 0)}\n"}
+,{"stream_name":"stdout","time":31517.067516584,"data":"[  525.3 min] progress gain 0, cycle 6 pos 12/22, arms {'tw_anneal@mid_rand': (140, 0, 0)}\n"}
+,{"stream_name":"stdout","time":31817.08938125,"data":"[  530.3 min] progress gain 0, cycle 6 pos 12/22, arms {'tw_anneal@mid_rand': (140, 0, 0)}\n"}
+,{"stream_name":"stdout","time":32117.109718656,"data":"[  535.3 min] progress gain 0, cycle 6 pos 12/22, arms {'tw_anneal@mid_rand': (140, 0, 0)}\n"}
+,{"stream_name":"stdout","time":32417.131677866,"data":"[  540.3 min] progress gain 0, cycle 6 pos 16/22, arms {'tw_anneal@mid_rand': (144, 0, 0)}\n"}
+,{"stream_name":"stdout","time":32717.150179612,"data":"[  545.3 min] progress gain 0, cycle 6 pos 16/22, arms {'tw_anneal@mid_rand': (144, 0, 0)}\n"}
+,{"stream_name":"stdout","time":33017.169453201,"data":"[  550.3 min] progress gain 0, cycle 6 pos 16/22, arms {'tw_anneal@mid_rand': (144, 0, 0)}\n"}
+,{"stream_name":"stdout","time":33317.191485029,"data":"[  555.3 min] progress gain 0, cycle 6 pos 20/22, arms {'tw_anneal@mid_rand': (148, 0, 0)}\n"}
+,{"stream_name":"stdout","time":33617.205472233,"data":"[  560.3 min] progress gain 0, cycle 6 pos 20/22, arms {'tw_anneal@mid_rand': (148, 0, 0)}\n"}
+,{"stream_name":"stdout","time":33917.218984817,"data":"[  565.3 min] progress gain 0, cycle 6 pos 20/22, arms {'tw_anneal@mid_rand': (148, 0, 0)}\n"}
+,{"stream_name":"stdout","time":34217.233127529,"data":"[  570.3 min] progress gain 0, cycle 7 pos 2/22, arms {'tw_anneal@mid_rand': (152, 0, 0)}\n"}
+,{"stream_name":"stdout","time":34517.24918463,"data":"[  575.3 min] progress gain 0, cycle 7 pos 2/22, arms {'tw_anneal@mid_rand': (152, 0, 0)}\n"}
+,{"stream_name":"stdout","time":34817.260252768,"data":"[  580.3 min] progress gain 0, cycle 7 pos 2/22, arms {'tw_anneal@mid_rand': (152, 0, 0)}\n"}
+,{"stream_name":"stdout","time":35117.274066947,"data":"[  585.3 min] progress gain 0, cycle 7 pos 6/22, arms {'tw_anneal@mid_rand': (156, 0, 0)}\n"}
+,{"stream_name":"stdout","time":35417.288368945,"data":"[  590.3 min] progress gain 0, cycle 7 pos 6/22, arms {'tw_anneal@mid_rand': (156, 0, 0)}\n"}
+,{"stream_name":"stdout","time":35717.303393768,"data":"[  595.3 min] progress gain 0, cycle 7 pos 6/22, arms {'tw_anneal@mid_rand': (156, 0, 0)}\n"}
+,{"stream_name":"stdout","time":36017.318589897,"data":"[  600.3 min] progress gain 0, cycle 7 pos 10/22, arms {'tw_anneal@mid_rand': (160, 0, 0)}\n"}
+,{"stream_name":"stdout","time":36317.333387607,"data":"[  605.3 min] progress gain 0, cycle 7 pos 10/22, arms {'tw_anneal@mid_rand': (160, 0, 0)}\n"}
+,{"stream_name":"stdout","time":36617.347368641,"data":"[  610.3 min] progress gain 0, cycle 7 pos 10/22, arms {'tw_anneal@mid_rand': (160, 0, 0)}\n"}
+,{"stream_name":"stdout","time":36917.361504143,"data":"[  615.3 min] progress gain 0, cycle 7 pos 14/22, arms {'tw_anneal@mid_rand': (164, 0, 0)}\n"}
+,{"stream_name":"stdout","time":37217.375288743,"data":"[  620.3 min] progress gain 0, cycle 7 pos 14/22, arms {'tw_anneal@mid_rand': (164, 0, 0)}\n"}
+,{"stream_name":"stdout","time":37517.390464904,"data":"[  625.3 min] progress gain 0, cycle 7 pos 14/22, arms {'tw_anneal@mid_rand': (164, 0, 0)}\n"}
+,{"stream_name":"stdout","time":37817.40441966,"data":"[  630.3 min] progress gain 0, cycle 7 pos 18/22, arms {'tw_anneal@mid_rand': (168, 0, 0)}\n"}
+,{"stream_name":"stdout","time":38117.418435406,"data":"[  635.3 min] progress gain 0, cycle 7 pos 18/22, arms {'tw_anneal@mid_rand': (168, 0, 0)}\n"}
+,{"stream_name":"stdout","time":38417.431558517,"data":"[  640.3 min] progress gain 0, cycle 7 pos 18/22, arms {'tw_anneal@mid_rand': (168, 0, 0)}\n"}
+,{"stream_name":"stdout","time":38717.446383527,"data":"[  645.3 min] progress gain 0, cycle 7 pos 22/22, arms {'tw_anneal@mid_rand': (172, 0, 0)}\n"}
+,{"stream_name":"stdout","time":39017.460529114,"data":"[  650.3 min] progress gain 0, cycle 7 pos 22/22, arms {'tw_anneal@mid_rand': (172, 0, 0)}\n"}
+,{"stream_name":"stdout","time":39317.473162169,"data":"[  655.3 min] progress gain 0, cycle 7 pos 22/22, arms {'tw_anneal@mid_rand': (172, 0, 0)}\n"}
+,{"stream_name":"stdout","time":39572.483860707,"data":"[  659.5 min] done: gain 0; arms {\"tw_anneal@mid_rand\": {\"runs\": 176, \"cpu_s\": 158222.63080596924, \"gain\": 0, \"hits\": 0, \"lin_gain\": 0, \"lin_hits\": 0, \"invalid\": 0, \"walks\": 0}}\n"}
+,{"stream_name":"stderr","time":39575.319251359,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":39575.319288148,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":39575.676027826,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":39575.676057607,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":39577.733839298,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":39579.252810656,"data":"[NbConvertApp] Writing 674777 bytes to __results__.html\n"}
+]

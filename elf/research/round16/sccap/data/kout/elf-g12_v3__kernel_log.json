@@ -1,0 +1,17 @@
+[{"stream_name":"stdout","time":1.6909217970000001,"data":"[    0.0 min] shard 12 puzzles, 1951 instructions, budget 1500 s, cpus 4\n"}
+,{"stream_name":"stdout","time":1.691436848,"data":"[    0.0 min] env {'python': '3.13.16', 'cpus': 4, 'cpu': 'Intel(R) Xeon(R) CPU @ 2.00GHz', 'ortools': 'missing: ModuleNotFoundError(\"No module named \\'ortools\\'\")', 'self': '/kaggle/src/script.py'}\n"}
+,{"stream_name":"stdout","time":1.736251786,"data":"[    0.0 min] hardware {\"nproc\": 4, \"mem_gb\": 31.3, \"affinity\": 4, \"lscpu\": {\"CPU(s)\": \"4\", \"Model name\": \"Intel(R) Xeon(R) CPU @ 2.00GHz\", \"Thread(s) per core\": \"2\", \"Core(s) per socket\": \"2\", \"Socket(s)\": \"1\", \"NUMA node(s)\": \"1\"}, \"gxx\": \"g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\"}\n"}
+,{"stream_name":"stdout","time":2.125189061,"data":"[    0.0 min] compile gpud2 failed, engine dropped: nvcc: /usr/local/cuda/bin/nvcc (Build cuda_13.0.r13.0/compiler.36424714_0)\n"}
+,{"stream_name":"stdout","time":2.125216764,"data":"nvidia-smi: Tesla T4, 7.5, 15360 MiB\n"}
+,{"stream_name":"stdout","time":2.125221513,"data":"gencode: -gencode arch=compute_60,code=sm_60 -gencode arch=compute_75,code=sm_75 -gencode arch=compute_60,code=compute_60\n"}
+,{"stream_name":"stdout","time":2.125225664,"data":"nvcc fatal   : Unsupported gpu architecture 'compute_60'\n"}
+,{"stream_name":"stdout","time":2.125229848,"data":"GPUD2 BUILD FAILED: nvcc compile\n"}
+,{"stream_name":"stdout","time":2.125233606,"data":"\n"}
+,{"stream_name":"stderr","time":2.131168561,"data":"no engine could be built\n"}
+,{"stream_name":"stderr","time":4.610723918,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":4.610768005,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":4.929730453,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":4.92977805,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":6.924643163,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":8.335339534,"data":"[NbConvertApp] Writing 667570 bytes to __results__.html\n"}
+]
