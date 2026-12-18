@@ -907,3 +907,24 @@ same CPU as a batch CPU session.
   The teammate was asked to apply it before the 00:00 UTC GPU reset (g11 on slowcool, g12 removed), working from its parked accel_slots_held list. Round-3 profiles and the TPU (sections 4-5) are still in progress with the Opus agent.
 - 18 Dec 17:53 UTC (teammate): sections 1-3 applied from da821ef (blob ids matched, fleet.py/kapi.py unchanged, exclude/queue not taken). Dryrun: g11 gets 9 tasks (scored_0270, 0429, 0575, 0695, 0027, 0938, 0259, 0052, 0078; starts +3 to +29%), invalid 0, T 3,600 s on 4 workers, kernel text 89 KB. accel_slots = [g11 tasks_slowcool_gpu, 11 h]; g12 dropped; TPU still held. tasks_slowcool reheat off. g11 launches at the 00:00 UTC quota reset.
 - 18 Dec 18:17 UTC: hourly pass merged a public +2 (ishankarnick/santa-2026-frontier-programs v2036, Apache 2.0). Submitted 124,287 (ref 60074338): rank 363 of 6,545 (4 ties, ranks 360-363), bronze. Lines: gold (rank 23) 122,521, silver (rank 327) 124,271, bronze (rank 654) 124,312, #10 121,844, #1 119,490. Bronze margin 25, silver 16 away, gold 1,766 away. (Also corrected this afternoon's PROGRESS timestamps 15:52-17:53 to the commit times; some had been written ahead of the clock.)
+- 18 Dec 18:40 UTC: **Opus implementation agent (scimpl) finished round 3**. Reviewed and shipped as 32dcee5.
+  - runner.py pass rules, all off by default:
+    - seeds_first 4 / gate_above 4: a puzzle is "gated" (counts as done) if the best of its first 4 seeds is 4+ above the record at the cut;
+    - resume_above 2;
+    - per-seed starts [a, b] with the start index logged.
+  - queues.py: per-item max_passes and fleongg_ok; one pass counted per (tag, puzzle).
+  - sc.py: `round3` builder (from research/round16/scplan/data/round3_plan.json + git history starts, all checked) and dryrun/localtest --queue.
+  - New profiles:
+    - tasks_slowcool_l12: c01-c02, 14 per kernel, T 3,600 s;
+    - tasks_slowcool_l3: c03-c04, 36, T 1,200 s;
+    - tasks_slowcool_l3ctl: c05, 14, T 3,600 s;
+    - tasks_slowcool_tpu: 224 workers, 65 min, T 1,200 s.
+  - Operator doc sections 1b, 1c, 4 and 5.
+  - Tests: test_skipb, test_queues (a fleet cycle gives 164 distinct puzzles across t01, c01-c05 and g11) and test_round3 all pass; localtests on the real engine OK.
+  - Decision: built the four queue files now from the teammate store (FETCH_HEAD ~18:40), so the TPU can queue ~8 h sooner and nothing waits on the main session at 02:50:
+    - L12 28 (19 round-1 near misses with two starts and max_passes 2, plus 9 fleongg top-cell);
+    - L3 72; L3ctl 14;
+    - TPU 85 (L3 rest 27, L3b 23, plus the 35 L5 mixed <3.9 probes at 1,200 s: idle TPU capacity otherwise).
+    - Round-2 near misses will go into a round-4 rebuild of L12.
+  - Unverified: g++ 14 / clang on the TPU image; TPU text size at 85 puzzles.
+  - Teammate asked to apply 1b, 1c, 4 and 5 before the round-2 harvest and to cancel t01 v5 if it is still queued.
