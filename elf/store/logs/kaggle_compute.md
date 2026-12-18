@@ -3469,3 +3469,5 @@ Site tpu:
 | all | all | | 715.8 | 4.0 | 0.01 | | |
 
 - 2026-12-18 11:46:44 UTC launched elf-t01 v5 [tasks_tpu/tpu]: 2143 tasks on 680 puzzles + 638 lineages, budget 7.83 h, 18 fresh; arms {"build_tw@build": 177, "tw_live@big_rand": 738, "tw_live@conv_pure": 35, "tw_live@fresh": 54, "tw_live@lin": 383, "tw_live@mid_rand": 442, "tw_rex@conv_pure": 11, "tw_rex@fresh": 18, "tw_rex@lin": 128, "tw_spareL@conv_pure": 12, "tw_spareL@fresh": 18, "tw_spareL@lin": 127} (110 KB)
+- 2026-12-18 13:46:29 UTC fresh: 1 puzzles changed since last look (scored_0765); fresh queue now 337
+- 2026-12-18 13:47:19 UTC dataset versioned Preeth980/elf-compute with store total 124308 (70 files)
