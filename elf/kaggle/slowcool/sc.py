@@ -4,11 +4,15 @@
   python3 kaggle/slowcool/sc.py exclude [--zip PATH]  refresh exclude.json from ishankarnick's sources.csv (1 Kaggle API
                                                       call; or from a local copy of the dataset zip / sources.csv)
   python3 kaggle/slowcool/sc.py status                queue, exclusion, done / running puzzles, harvests and the kill test
-  python3 kaggle/slowcool/sc.py dryrun [--slots 5]    package the dataset and plan + write the next kernels' texts (no push)
+  python3 kaggle/slowcool/sc.py dryrun [--slots 5] [--profile tasks_slowcool_tpu] [--workers 224]
+                                                      package the dataset and plan + write the next kernels' texts (no push)
   python3 kaggle/slowcool/sc.py localtest [--ids a,b] [--cool 300] [--budget S] [--workers 3] [--reheat-any]
-                                                      run kaggle/runner.py locally in slowcool mode (nice 10)
+                                          [--set key=value,...]
+                                                      run kaggle/runner.py locally in slowcool mode (nice 10); --set
+                                                      overrides engine keys (e.g. reheat_lo=1,skip_b_agree=false)
 Files: queue.json (ordered puzzles with their rough start programs), exclude.json (puzzles never queued),
-profile_tasks_slowcool.json (the fleet profile). Operator steps: kaggle/requests/slowcool_trial.md.
+profile_tasks_slowcool.json (the fleet profile), profile_tasks_slowcool_gpu.json / _tpu.json (accelerator slots).
+Operator steps: kaggle/requests/slowcool_trial.md, kaggle/requests/slowcool_accel.md.
 FLEET_CONFIG / FLEET_STATE / KAGGLE_OWNER are honoured as in kaggle/fleet.py.
 
 Queue (build): every puzzle with >= 10 targets and fewer than 5 instructions per target at the current record, minus
@@ -222,16 +226,16 @@ def fleet_files():
     return cfgp, statep
 
 
-def profile_cfg():
-    """The fleet config with tasks_slowcool from it, else from profile_tasks_slowcool.json; and the merged profile."""
+def profile_cfg(name=PNAME):
+    """The fleet config with profile `name` from it, else from profile_<name>.json here; and the merged profile."""
     import fleet
     cfg = fleet.load_cfg()
-    if PNAME not in (cfg.get('profiles') or {}):
-        cfg.setdefault('profiles', {}).update(json.load(open(PROFILE)))
-        src = 'profile_tasks_slowcool.json (not in %s yet)' % os.path.basename(fleet_files()[0])
+    if name not in (cfg.get('profiles') or {}):
+        cfg.setdefault('profiles', {}).update(json.load(open(os.path.join(HERE, 'profile_%s.json' % name))))
+        src = 'profile_%s.json (not in %s yet)' % (name, os.path.basename(fleet_files()[0]))
     else:
         src = os.path.basename(fleet_files()[0])
-    return cfg, fleet.profile_cfg(cfg, PNAME), src
+    return cfg, fleet.profile_cfg(cfg, name), src
 
 
 def cmd_status():
@@ -291,7 +295,10 @@ def cmd_status():
 def cmd_dryrun(args):
     import fleet, queues, common
     n = int(args[args.index('--slots') + 1]) if '--slots' in args else 5
-    cfg, pc, src = profile_cfg()
+    pname = args[args.index('--profile') + 1] if '--profile' in args else PNAME
+    cfg, pc, src = profile_cfg(pname)
+    nw = pc.get('workers', 4)   # 'auto' (TPU): the kernel takes os.cpu_count(); plan with auto_workers or --workers
+    nw = int(args[args.index('--workers') + 1]) if '--workers' in args else int(pc.get('auto_workers', 4) if nw == 'auto' else nw)
     st = common.load_store(); P = {p.id: p for p in common.load_puzzles()}
     s = copy.deepcopy(fleet.load_state())
     out = os.path.join(KDIR, 'build', 'slowcool_dryrun'); os.makedirs(out, exist_ok=True)
@@ -304,8 +311,9 @@ def cmd_dryrun(args):
     spec = importlib.util.spec_from_file_location('runner_mod', os.path.join(KDIR, 'runner.py'))
     rm = importlib.util.module_from_spec(spec); spec.loader.exec_module(rm)
     e = pc['engines'][0]
+    prefix = {'tpu': 'elf-t', 'gpu': 'elf-g'}.get(pc.get('accelerator'), cfg.get('slot_prefix', 'elf-c'))   # names only
     for i in range(1, n + 1):
-        slot = '%s%02d' % (cfg.get('slot_prefix', 'elf-c'), i)
+        slot = '%s%02d' % (prefix, i)
         tasks, progs, lins, fr = queues.build_tasks(pc, s, st, P, set(), set(), float(pc['budget_s']))
         if not tasks:
             print('%s: no tasks (queue exhausted)' % slot); continue
@@ -314,14 +322,14 @@ def cmd_dryrun(args):
         text = fleet.kernel_text(pc, ids, st, '%s_dryrun' % slot, 1, extra)
         with open(os.path.join(out, slot + '.py'), 'w') as f:
             f.write(text)
-        s['slots'][slot] = {'state': 'pushed', 'ids': ids, 'profile': PNAME, 'engines': ['slowcool'], 'pushed_at': time.time()}
+        s['slots'][slot] = {'state': 'pushed', 'ids': ids, 'profile': pname, 'engines': ['slowcool'], 'pushed_at': time.time()}
         avail = float(pc['budget_s']) - e.get('end_margin_s', 300) - 120 - 120
-        T = rm.sc_fit(len(tasks), avail, int(pc.get('workers', 4)), e)
+        T = rm.sc_fit(len(tasks), avail, nw, e)
         bad = [t['k'] for t in tasks if common.check(P[t['k']], t['start']) is not None]
-        print('%s: %d tasks %s; starts +%s%%; invalid starts %d; T %.0f s (x%.2f); kernel text %d KB' % (
+        print('%s: %d tasks %s; starts +%s%%; invalid starts %d; T %.0f s (x%.2f) on %d workers; kernel text %d KB' % (
             slot, len(tasks), ','.join(t['k'] for t in tasks),
             '/'.join('%.0f' % (100 * (len(t['start']) / st[t['k']]['len'] - 1)) for t in tasks), len(bad), T, T / 1500,
-            len(text) // 1024))
+            nw, len(text) // 1024))
     print('kernel texts written to %s (nothing pushed, fleet state not saved)' % os.path.relpath(out, ROOT))
 
 
@@ -350,6 +358,10 @@ def cmd_localtest(args):
              fin_est_s=15, rep_est_s=10)
     if '--reheat-any' in args:
         e.update(reheat_lo=-10 ** 6, reheat_hi=10 ** 6)
+    for kv in filter(None, opt('--set', '').split(',')):   # engine overrides, values as JSON (else strings)
+        key, val = kv.split('=', 1)
+        try: e[key] = json.loads(val)
+        except ValueError: e[key] = val
     per = (e['seeds'] * e['cut'] * cool + e['keep'] * (1 - e['cut']) * cool + e['seeds'] * 30) / workers
     budget = float(opt('--budget', round(len(ids) * per * 1.25 + 300)))
     tasks = [{'k': k, 'q': 'slowcool', 'e': 'slowcool', 'secs': cool, 'start': q[k]['start'], 'start_src': q[k]['src']} for k in ids]

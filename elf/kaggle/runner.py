@@ -983,8 +983,10 @@ def run_tasks(cfg, dirs, outdir, P, start, bindir):
 # fleongg/santa-2026-slow-cooling-engine-and-programs v2, Apache 2.0, source unchanged), run with the author's
 # production recipe scaled to Kaggle vCPUs. Per puzzle: `seeds` (8) coolings of T seconds from the task's rough start
 # program; each is stopped at `cut` (40%) of its cooling through the engine's own checkpoint (--ckdir, saved every 60 s)
-# and finished there (--finish 1) to rank it; the best `keep` (2) resume from their checkpoints and cool to the end; a
-# finished result reheat_lo..reheat_hi (1-3) above the record gets one reheat (reheat.cfg) in otherwise idle slots.
+# and finished there (--finish 1) to rank it; the best `keep` (2) resume from their checkpoints and cool to the end
+# (skipped when all seeds are at the same length at the cut: skip_b_agree, on by default); a finished result
+# reheat_lo..reheat_hi above the record (default 1..3; reheat_lo -99 = any result) gets one reheat (reheat.cfg) in
+# otherwise idle slots.
 # One engine process per slot (`workers`). T is fitted so that all of the kernel's puzzles complete in the budget (at most
 # cool_s_max = 25 desktop-minutes x 2.5). At the deadline every running cooling is stopped and finished from its
 # checkpoint, so partial work still yields a program. Every program is replayed by the referee; strictly shorter ones go
@@ -1097,6 +1099,7 @@ class SlowCool:
         self.seeds, self.keep, self.cut = int(e.get('seeds', 8)), int(e.get('keep', 2)), g('cut', 0.4)
         self.rb, self.fin_rep, self.end_rep = str(e.get('rb', 0.5)), g('fin_repair_s', 30), g('end_repair_s', 300)
         self.reheat_s, self.rh_lo, self.rh_hi = g('reheat_s', 600), int(e.get('reheat_lo', 1)), int(e.get('reheat_hi', 3))
+        self.skip_b = bool(e.get('skip_b_agree', True))   # no B phase when every seed has the same length at the cut
         self.workers = int(cfg.get('workers') or os.cpu_count() or 4)
         self.hard = T_START + float(cfg['budget_s']) - g('end_margin_s', 300)
         self.ename = e['name']; self.arm = '%s@slowcool' % self.ename
@@ -1282,7 +1285,9 @@ class SlowCool:
                 it['a'][seed] = L
                 if len(it['a']) == self.seeds:   # every seed ranked at the cut: resume the best `keep`, drop the rest
                     order = sorted(it['a'], key=lambda s: (it['a'][s] is None, it['a'][s] or 0, it['seeds'].index(s)))
-                    it['kept'] = [s for s in order[:self.keep] if it['a'][s] is not None]
+                    va = list(it['a'].values())   # all seeds at one length: the B phase changed nothing in round 1
+                    agree = self.skip_b and self.seeds > self.keep and None not in va and len(set(va)) == 1
+                    it['kept'] = [] if agree else [s for s in order[:self.keep] if it['a'][s] is not None]
                     for s in order:
                         if s not in it['kept']:
                             ck = os.path.join(self.work, it['k'], 'ck', '%s_%d.ck' % (it['k'], s))
@@ -1291,8 +1296,13 @@ class SlowCool:
                                 except OSError: pass
                     it['b_left'] = len(it['kept']); it['state'] = 'B' if it['kept'] else 'failed'
                     self.bq += [('B', it, s, None) for s in it['kept']]
-                    log('[SC] %s at %.0f%%: seeds %s -> kept %s' % (it['k'], 100 * self.cut,
-                                                                   sorted(v for v in it['a'].values() if v), it['kept']))
+                    if agree:   # pass complete at the cut; the reheat rule of a finished pass applies as after B
+                        it['state'] = 'done'; it['t1'] = round(time.time() - T_START); bp = it['bestp']
+                        if bp is not None and self.rh_lo <= len(bp) - it['base'] <= self.rh_hi:
+                            self.rq.append(('R', it, it['seeds'][0] + 7919, bp)); it['r'] = 'queued'
+                    log('[SC] %s at %.0f%%: seeds %s -> kept %s%s' % (it['k'], 100 * self.cut,
+                                                                     sorted(v for v in it['a'].values() if v), it['kept'],
+                                                                     ' (all seeds agree: no B phase)' if agree else ''))
                     self.dirty = True
             elif kind == 'B':
                 it['b'][seed] = L; it['b_left'] -= 1; it['killed'] += 0 if ok else 1
@@ -1356,6 +1366,8 @@ def run_slowcool(cfg, dirs, outdir, P, start, bindir, e, exe):
     S = SlowCool(cfg, dirs, outdir, P, start, bindir, e, exe)
     if not S.items:
         log('[SC] no puzzle with a valid start: nothing to do'); S.write(final=True); return
+    try: log('[SC] engine built by %s' % open(exe + '.cxx').read().strip())   # written by slowcool_build.sh
+    except OSError: pass
     ok, why = S.smoke()
     log('[SC] smoke test (%s build): %s, %s' % (S.march, 'ok' if ok else 'FAILED', why))
     if not ok:   # e.g. an illegal instruction: rebuild for AVX2 and test again

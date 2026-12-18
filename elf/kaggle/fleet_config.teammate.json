@@ -1277,7 +1277,76 @@
      "cool_s_min": 2400,
      "reheat_s": 600,
      "reheat_lo": 1,
-     "reheat_hi": 3,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_gpu": {
+   "mode": "tasks",
+   "accelerator": "gpu",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 9,
+    "engine": "slowcool",
+    "skip_first": 6
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3750,
+     "cool_s_min": 2400,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
      "fin_repair_s": 30,
      "end_repair_s": 300,
      "end_margin_s": 300,
@@ -1304,7 +1373,21 @@
  },
  "budget_min_s": 39600,
  "budget_max_s": 39600,
- "accel_slots": [],
+ "accel_slots": [
+  {
+   "prefix": "elf-g",
+   "slots": [
+    "elf-g11"
+   ],
+   "max": 1,
+   "accelerator": "gpu",
+   "profile": "tasks_slowcool_gpu",
+   "weekly_hours": 29,
+   "reserve_hours": 0.5,
+   "budget_s": 39600,
+   "min_budget_s": 7200
+  }
+ ],
  "local_slots": [],
  "account_cpu_sessions": 5,
  "lin_rel": 0.0,
@@ -1318,32 +1401,6 @@
    "weekly_hours": 20,
    "reserve_hours": 0.5,
    "budget_s": 28200,
-   "min_budget_s": 7200
-  },
-  {
-   "prefix": "elf-g",
-   "slots": [
-    "elf-g11"
-   ],
-   "max": 1,
-   "accelerator": "gpu",
-   "profile": "tasks_gpu",
-   "weekly_hours": 29,
-   "reserve_hours": 0.5,
-   "budget_s": 28200,
-   "min_budget_s": 7200
-  },
-  {
-   "prefix": "elf-g",
-   "slots": [
-    "elf-g12"
-   ],
-   "max": 1,
-   "accelerator": "gpu",
-   "profile": "tasks_gpud2",
-   "weekly_hours": 29,
-   "reserve_hours": 0.5,
-   "budget_s": 32400,
    "min_budget_s": 7200
   }
  ]

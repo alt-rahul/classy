@@ -329,32 +329,39 @@ def slowcool_exclude(sc):
     return {k for key in ('fleongg_tried', 'fleongg_credited', 'manual') for k in d.get(key, [])}
 
 
-def slowcool_done():
+def slowcool_done(count=False):
     """{puzzle: kernel output dir} for every slowcool pass made in a harvested kernel (stats.json 'slowcool' 'done' and
     'partial' under store/kaggle_out*/), so later sessions continue with the next puzzles of the queue. Cooling time is
     wall-clock, so 'partial' (cut by the deadline, or no seed survived) is rare; it counts as passed rather than looping.
-    Puzzles in 'not_started' go back to the queue."""
+    Puzzles in 'not_started' go back to the queue. count=True: {puzzle: number of passes} instead, each kernel counted
+    once by its tag (for the `repeat` option of build_slowcool)."""
     import glob
-    out = {}
+    out, tags = {}, set()
     for fn in sorted(glob.glob(os.path.join(ROOT, 'store', 'kaggle_out*', '*', 'stats.json'))):
         try:
             with open(fn) as f:
                 txt = f.read()
             if '"slowcool"' not in txt: continue
-            d = json.loads(txt).get('slowcool') or {}
+            js = json.loads(txt); d = js.get('slowcool') or {}; tag = js.get('tag') or fn
         except (OSError, ValueError, AttributeError):
             continue
+        if count:
+            if tag in tags: continue   # the same kernel output under two store/kaggle_out* directories
+            tags.add(tag)
         for k in d.get('done', []) + d.get('partial', []):
-            out.setdefault(k, os.path.basename(os.path.dirname(fn)))
+            if count: out[k] = out.get(k, 0) + 1
+            else: out.setdefault(k, os.path.basename(os.path.dirname(fn)))
     return out
 
 
 def slowcool_running(s, profile):
-    """Puzzles held by slowcool kernels that are pushed, queued or running (no overlap between c01-c05)."""
+    """Puzzles held by slowcool kernels that are pushed, queued or running, whatever their profile (CPU, GPU and TPU
+    slowcool profiles alike), so no puzzle is in two slowcool kernels at once."""
     out = set()
     for sl in (s.get('slots') or {}).values():
         if sl.get('state') in ('pushed', 'queued', 'running') and (
-                sl.get('profile') == profile or 'slowcool' in (sl.get('engines') or [])):
+                sl.get('profile') == profile or 'slowcool' in (sl.get('engines') or [])
+                or any(str(a).endswith('@slowcool') for a in (sl.get('arms_planned') or {}))):
             out.update(sl.get('ids', []))
     return out
 
@@ -363,25 +370,32 @@ def build_slowcool(cfg, s, st, P):
     """The next `per_kernel` puzzles of the slowcool queue that are not excluded, not done in a harvested kernel and not
     held by a running slowcool kernel; one task per puzzle, carrying its rough start program (the kernel's runner
     fits the cooling time to its budget). Busy puzzles of other profiles are not skipped: the runs are independent.
+    Two options in the profile's 'slowcool' object, both off by default:
+      repeat N      a puzzle stays eligible until N passes of it were harvested (default 1 = one pass; true = 2), for
+                    second passes down the queue file (queue.json or a second-pass list)
+      skip_first N  pass over the first N eligible puzzles before taking any (eligible: not excluded, not passed,
+                    not held by a kernel, start longer than the record), e.g. queue.json positions that no kernel
+                    should take, or the head of the queue for a slot whose kernel waits long in Kaggle's queue
     Returns (tasks, programs, lineages, fresh_used) like build_tasks."""
     sc = cfg['slowcool']
     try:
         items = json.load(open(slowcool_paths(sc)[0]))['items']
     except (OSError, ValueError, KeyError):
         return [], {}, {}, []
-    skip = slowcool_exclude(sc) | set(slowcool_done()) | slowcool_running(s, cfg.get('_profile'))
+    rep = 2 if sc.get('repeat') is True else int(sc.get('repeat') or 1)
+    done = set(slowcool_done()) if rep <= 1 else {k for k, n in slowcool_done(count=True).items() if n >= rep}
+    skip = slowcool_exclude(sc) | done | slowcool_running(s, cfg.get('_profile'))
     ename = sc.get('engine', 'slowcool')
     e = {x['name']: x for x in cfg['engines']}.get(ename, {})
     cut = float(e.get('cut', 0.4))
     secs = (int(e.get('seeds', 8)) * cut + int(e.get('keep', 2)) * (1 - cut)) * float(e.get('cool_s_max', 3750))
-    tasks = []
-    for it in items:
-        k = it['k']
-        if k in skip or k not in st or k not in P or not it.get('start') or len(it['start']) <= st[k]['len']:
-            continue
-        tasks.append({'k': k, 'q': 'slowcool', 'e': ename, 'secs': secs, 'start': it['start'], 'start_src': it.get('src', '')})
-        if len(tasks) >= int(sc.get('per_kernel', 9)):
-            break
+    per, tasks = int(sc.get('per_kernel', 9)), []
+    elig = [it for it in items if it['k'] not in skip and it['k'] in st and it['k'] in P and it.get('start')
+            and len(it['start']) > st[it['k']]['len']]
+    n0 = int(sc.get('skip_first') or 0)
+    for it in elig[n0:n0 + per]:
+        tasks.append({'k': it['k'], 'q': 'slowcool', 'e': ename, 'secs': secs, 'start': it['start'],
+                      'start_src': it.get('src', '')})
     return tasks, {t['k']: st[t['k']]['prog'] for t in tasks}, {}, []
 
 
