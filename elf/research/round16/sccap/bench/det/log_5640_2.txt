@@ -1,0 +1,6 @@
+DET scored_0027 24.848 s, 120734 adds/s
+CFG nm 7 scored_0027 start 109 end 103 best 1 | cyc 1 ends 103 | add 3000007 rem 2994049 try 2994049 rb 540002 uns 0 cand 548 deep 0 acc 0 chk 0 miss 0
+  REP unfit 0 min 0 tried 0 -> 0 in 0.0 s
+  SHR n 0 end 103 shrink 1073741824
+  RB heavy 34711 deep 9939 near 585 | kind hit/acc/gain 1:19152/19152/5170 2:0/0/0 3:2563/2563/179 4:2314/2314/335 5:121/121/31 6:0/0/0 7:857/857/249
+TOTAL n 1 start +10800.00% end +10200.00% returned 0 beat 0

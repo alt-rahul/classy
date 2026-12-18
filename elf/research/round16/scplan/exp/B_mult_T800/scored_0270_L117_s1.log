@@ -1,0 +1,5 @@
+CFG nm 1134 scored_0270 start 117 end 110 best 105 | cyc 1 ends 112 | add 52858713 rem 52824998 try 52824998 rb 8467116 uns 0 cand 678 deep 0 acc 0 chk 0 miss 0
+  REP unfit 0 min 0 tried 0 -> 0 in 0.0 s
+  SHR n 78013 end 112 shrink 110
+  RB heavy 765945 deep 137389 near 8082 | kind hit/acc/gain 1:374058/374058/30239 2:0/0/0 3:16602/16602/465 4:38374/38374/1817 5:4495/4495/472 6:0/0/0 7:9664/9661/724
+TOTAL n 1 start +11.43% end +4.76% returned 0 beat 0

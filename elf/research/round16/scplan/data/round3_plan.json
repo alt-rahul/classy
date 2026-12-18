@@ -1,0 +1,3666 @@
+[
+{
+"group": "L1 rerun",
+"k": "scored_0605",
+"fam": "mixed",
+"rec": 146,
+"targets": 31,
+"ipt": 4.71,
+"start": {
+"lineage": "own",
+"len": 181,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.24
+},
+"why": "round 1: best -2, cut seeds +0 +3 +5 +6 +6 +6 +7 +11"
+},
+{
+"group": "L1 rerun",
+"k": "scored_0140",
+"fam": "mixed",
+"rec": 147,
+"targets": 32,
+"ipt": 4.59,
+"start": {
+"lineage": "own",
+"len": 185,
+"commit": "4905e6b",
+"tag": "r2",
+"excess": 0.259
+},
+"why": "round 1: best +0, cut seeds +1 +1 +3 +3 +6 +6 +6 +8"
+},
+{
+"group": "L1 rerun",
+"k": "scored_0861",
+"fam": "mixed",
+"rec": 146,
+"targets": 30,
+"ipt": 4.87,
+"start": {
+"lineage": "own",
+"len": 192,
+"commit": "fd23de5",
+"tag": "s7",
+"excess": 0.315
+},
+"why": "round 1: best -1, cut seeds +3 +4 +5 +6 +7 +9 +10 +10"
+},
+{
+"group": "L1 rerun",
+"k": "scored_0194",
+"fam": "mixed",
+"rec": 144,
+"targets": 30,
+"ipt": 4.8,
+"start": {
+"lineage": "pub",
+"len": 155,
+"commit": "bd31540",
+"tag": "pub:gp_frontier",
+"excess": 0.076
+},
+"why": "round 1: best -2, cut seeds -1 +2 +2 +3 +6 +6 +7 +9"
+},
+{
+"group": "L1 rerun",
+"k": "scored_0157",
+"fam": "mixed",
+"rec": 141,
+"targets": 29,
+"ipt": 4.86,
+"start": {
+"lineage": "own",
+"len": 172,
+"commit": "b4f0c69",
+"tag": "g1",
+"excess": 0.22
+},
+"why": "round 1: best -3, cut seeds -3 +0 +0 +0 +1 +2 +2 +4"
+},
+{
+"group": "L1 rerun",
+"k": "scored_0408",
+"fam": "mixed",
+"rec": 143,
+"targets": 32,
+"ipt": 4.47,
+"start": {
+"lineage": "own",
+"len": 182,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.273
+},
+"why": "round 1: best +1, cut seeds +1 +2 +5 +7 +9 +11 +11 +14"
+},
+{
+"group": "L1 rerun",
+"k": "scored_0468",
+"fam": "mixed",
+"rec": 143,
+"targets": 29,
+"ipt": 4.93,
+"start": {
+"lineage": "own",
+"len": 173,
+"commit": "b4f0c69",
+"tag": "g1",
+"excess": 0.21
+},
+"why": "round 1: best +1, cut seeds +4 +4 +4 +4 +4 +5 +7 +8"
+},
+{
+"group": "L1 rerun",
+"k": "scored_0903",
+"fam": "mixed",
+"rec": 142,
+"targets": 30,
+"ipt": 4.73,
+"start": {
+"lineage": "own",
+"len": 177,
+"commit": "fd23de5",
+"tag": "s7",
+"excess": 0.246
+},
+"why": "round 1: best +1, cut seeds +2 +4 +6 +7 +8 +8 +9 +9"
+},
+{
+"group": "L1 rerun",
+"k": "scored_0363",
+"fam": "mixed",
+"rec": 141,
+"targets": 30,
+"ipt": 4.7,
+"start": {
+"lineage": "own",
+"len": 174,
+"commit": "b4f0c69",
+"tag": "g1",
+"excess": 0.234
+},
+"why": "round 1: best +1, cut seeds +5 +5 +6 +6 +7 +8 +9 +9"
+},
+{
+"group": "L1 rerun",
+"k": "scored_0782",
+"fam": "mixed",
+"rec": 139,
+"targets": 29,
+"ipt": 4.79,
+"start": {
+"lineage": "own",
+"len": 164,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.18
+},
+"why": "round 1: best +1, cut seeds +4 +4 +6 +6 +7 +7 +8 +9"
+},
+{
+"group": "L1 rerun",
+"k": "scored_0587",
+"fam": "mixed",
+"rec": 137,
+"targets": 30,
+"ipt": 4.57,
+"start": {
+"lineage": "pub",
+"len": 151,
+"commit": "bd31540",
+"tag": "pub:gp_frontier",
+"excess": 0.102
+},
+"why": "round 1: best +1, cut seeds +1 +2 +4 +5 +5 +6 +7 +7"
+},
+{
+"group": "L1 rerun",
+"k": "scored_0934",
+"fam": "mixed",
+"rec": 130,
+"targets": 28,
+"ipt": 4.64,
+"start": {
+"lineage": "pub",
+"len": 142,
+"commit": "bd31540",
+"tag": "pub:gp_frontier",
+"excess": 0.092
+},
+"why": "round 1: best -4, cut seeds -4 +0 +2 +2 +3 +4 +6 +7"
+},
+{
+"group": "L1 rerun",
+"k": "scored_0843",
+"fam": "mixed",
+"rec": 131,
+"targets": 28,
+"ipt": 4.68,
+"start": {
+"lineage": "own",
+"len": 157,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.198
+},
+"why": "round 1: best -2, cut seeds -1 +0 +2 +4 +4 +5 +5 +6"
+},
+{
+"group": "L1 rerun",
+"k": "scored_0290",
+"fam": "mixed",
+"rec": 131,
+"targets": 29,
+"ipt": 4.52,
+"start": {
+"lineage": "own",
+"len": 160,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.221
+},
+"why": "round 1: best +1, cut seeds +2 +3 +4 +7 +7 +8 +8 +13"
+},
+{
+"group": "L1 rerun",
+"k": "scored_0644",
+"fam": "mixed",
+"rec": 130,
+"targets": 29,
+"ipt": 4.48,
+"start": {
+"lineage": "own",
+"len": 159,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.223
+},
+"why": "round 1: best -1, cut seeds -1 +0 +0 +1 +3 +4 +4 +6"
+},
+{
+"group": "L1 rerun",
+"k": "scored_0838",
+"fam": "mixed",
+"rec": 129,
+"targets": 28,
+"ipt": 4.61,
+"start": {
+"lineage": "pub",
+"len": 139,
+"commit": "bd31540",
+"tag": "pub:gp_frontier",
+"excess": 0.078
+},
+"why": "round 1: best -1, cut seeds -1 +0 +1 +3 +4 +4 +6 +7"
+},
+{
+"group": "L1 rerun",
+"k": "scored_0238",
+"fam": "mixed",
+"rec": 129,
+"targets": 28,
+"ipt": 4.61,
+"start": {
+"lineage": "own",
+"len": 158,
+"commit": "b4f0c69",
+"tag": "g1",
+"excess": 0.225
+},
+"why": "round 1: best +0, cut seeds +0 +1 +1 +3 +3 +6 +6 +8"
+},
+{
+"group": "L1 rerun",
+"k": "scored_0528",
+"fam": "mixed",
+"rec": 121,
+"targets": 30,
+"ipt": 4.03,
+"start": {
+"lineage": "own",
+"len": 156,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.289
+},
+"why": "round 1: best -1, cut seeds -1 -1 +0 +0 +1 +1 +1 +1"
+},
+{
+"group": "L1 rerun",
+"k": "scored_0193",
+"fam": "mixed",
+"rec": 113,
+"targets": 28,
+"ipt": 4.04,
+"start": {
+"lineage": "pub",
+"len": 125,
+"commit": "bd31540",
+"tag": "pub:gp_frontier",
+"excess": 0.106
+},
+"why": "round 1: best +0, cut seeds +0 +1 +2 +2 +2 +3 +5 +6"
+},
+{
+"group": "L2 fleongg 4.35-5",
+"k": "scored_0038",
+"fam": "mixed",
+"rec": 136,
+"targets": 28,
+"ipt": 4.86,
+"start": {
+"lineage": "own",
+"len": 157,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.154
+},
+"why": "tried by fleongg without a gain"
+},
+{
+"group": "L2 fleongg 4.35-5",
+"k": "scored_0045",
+"fam": "shared",
+"rec": 145,
+"targets": 32,
+"ipt": 4.53,
+"start": {
+"lineage": "own",
+"len": 180,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.241
+},
+"why": "credited to fleongg"
+},
+{
+"group": "L2 fleongg 4.35-5",
+"k": "scored_0049",
+"fam": "mixed",
+"rec": 144,
+"targets": 30,
+"ipt": 4.8,
+"start": {
+"lineage": "own",
+"len": 180,
+"commit": "b4f0c69",
+"tag": "g1",
+"excess": 0.25
+},
+"why": "tried by fleongg without a gain"
+},
+{
+"group": "L2 fleongg 4.35-5",
+"k": "scored_0055",
+"fam": "independent",
+"rec": 71,
+"targets": 16,
+"ipt": 4.44,
+"start": {
+"lineage": "own",
+"len": 83,
+"commit": "b4f0c69",
+"tag": "gw5",
+"excess": 0.169
+},
+"why": "credited to fleongg"
+},
+{
+"group": "L2 fleongg 4.35-5",
+"k": "scored_0080",
+"fam": "shared",
+"rec": 135,
+"targets": 30,
+"ipt": 4.5,
+"start": {
+"lineage": "own",
+"len": 164,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.215
+},
+"why": "credited to fleongg"
+},
+{
+"group": "L2 fleongg 4.35-5",
+"k": "scored_0105",
+"fam": "mixed",
+"rec": 139,
+"targets": 30,
+"ipt": 4.63,
+"start": {
+"lineage": "own",
+"len": 167,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.201
+},
+"why": "credited to fleongg"
+},
+{
+"group": "L2 fleongg 4.35-5",
+"k": "scored_0154",
+"fam": "mixed",
+"rec": 143,
+"targets": 30,
+"ipt": 4.77,
+"start": {
+"lineage": "own",
+"len": 185,
+"commit": "b4f0c69",
+"tag": "g1",
+"excess": 0.294
+},
+"why": "credited to fleongg"
+},
+{
+"group": "L2 fleongg 4.35-5",
+"k": "scored_0161",
+"fam": "mixed",
+"rec": 139,
+"targets": 30,
+"ipt": 4.63,
+"start": {
+"lineage": "own",
+"len": 176,
+"commit": "b4f0c69",
+"tag": "g1",
+"excess": 0.266
+},
+"why": "credited to fleongg"
+},
+{
+"group": "L2 fleongg 4.35-5",
+"k": "scored_0201",
+"fam": "mixed",
+"rec": 132,
+"targets": 30,
+"ipt": 4.4,
+"start": {
+"lineage": "own",
+"len": 168,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.273
+},
+"why": "credited to fleongg"
+},
+{
+"group": "L2 fleongg 4.35-5",
+"k": "scored_0206",
+"fam": "mixed",
+"rec": 143,
+"targets": 31,
+"ipt": 4.61,
+"start": {
+"lineage": "own",
+"len": 170,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.189
+},
+"why": "tried by fleongg without a gain"
+},
+{
+"group": "L2 fleongg 4.35-5",
+"k": "scored_0229",
+"fam": "mixed",
+"rec": 133,
+"targets": 29,
+"ipt": 4.59,
+"start": {
+"lineage": "own",
+"len": 158,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.188
+},
+"why": "credited to fleongg"
+},
+{
+"group": "L2 fleongg 4.35-5",
+"k": "scored_0275",
+"fam": "mixed",
+"rec": 135,
+"targets": 29,
+"ipt": 4.66,
+"start": {
+"lineage": "own",
+"len": 159,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.178
+},
+"why": "tried by fleongg without a gain"
+},
+{
+"group": "L2 fleongg 4.35-5",
+"k": "scored_0276",
+"fam": "independent",
+"rec": 66,
+"targets": 14,
+"ipt": 4.71,
+"start": {
+"lineage": "own",
+"len": 78,
+"commit": "b4f0c69",
+"tag": "gi",
+"excess": 0.182
+},
+"why": "credited to fleongg"
+},
+{
+"group": "L2 fleongg 4.35-5",
+"k": "scored_0294",
+"fam": "mixed",
+"rec": 135,
+"targets": 30,
+"ipt": 4.5,
+"start": {
+"lineage": "own",
+"len": 174,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.289
+},
+"why": "credited to fleongg"
+},
+{
+"group": "L2 fleongg 4.35-5",
+"k": "scored_0332",
+"fam": "shared",
+"rec": 129,
+"targets": 28,
+"ipt": 4.61,
+"start": {
+"lineage": "own",
+"len": 162,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.256
+},
+"why": "tried by fleongg without a gain"
+},
+{
+"group": "L2 fleongg 4.35-5",
+"k": "scored_0382",
+"fam": "mixed",
+"rec": 129,
+"targets": 29,
+"ipt": 4.45,
+"start": {
+"lineage": "own",
+"len": 158,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.225
+},
+"why": "credited to fleongg"
+},
+{
+"group": "L2 fleongg 4.35-5",
+"k": "scored_0516",
+"fam": "shared",
+"rec": 137,
+"targets": 31,
+"ipt": 4.42,
+"start": {
+"lineage": "own",
+"len": 176,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.285
+},
+"why": "credited to fleongg"
+},
+{
+"group": "L2 fleongg 4.35-5",
+"k": "scored_0606",
+"fam": "mixed",
+"rec": 144,
+"targets": 32,
+"ipt": 4.5,
+"start": {
+"lineage": "own",
+"len": 186,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.292
+},
+"why": "tried by fleongg without a gain"
+},
+{
+"group": "L2 fleongg 4.35-5",
+"k": "scored_0608",
+"fam": "mixed",
+"rec": 138,
+"targets": 28,
+"ipt": 4.93,
+"start": {
+"lineage": "own",
+"len": 169,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.225
+},
+"why": "credited to fleongg"
+},
+{
+"group": "L2 fleongg 4.35-5",
+"k": "scored_0629",
+"fam": "mixed",
+"rec": 140,
+"targets": 31,
+"ipt": 4.52,
+"start": {
+"lineage": "own",
+"len": 180,
+"commit": "b4f0c69",
+"tag": "g1",
+"excess": 0.286
+},
+"why": "credited to fleongg"
+},
+{
+"group": "L2 fleongg 4.35-5",
+"k": "scored_0708",
+"fam": "shared",
+"rec": 136,
+"targets": 31,
+"ipt": 4.39,
+"start": {
+"lineage": "own",
+"len": 171,
+"commit": "b4f0c69",
+"tag": "g1",
+"excess": 0.257
+},
+"why": "credited to fleongg"
+},
+{
+"group": "L2 fleongg 4.35-5",
+"k": "scored_0756",
+"fam": "mixed",
+"rec": 138,
+"targets": 29,
+"ipt": 4.76,
+"start": {
+"lineage": "own",
+"len": 170,
+"commit": "fd23de5",
+"tag": "s7",
+"excess": 0.232
+},
+"why": "tried by fleongg without a gain"
+},
+{
+"group": "L2 fleongg 4.35-5",
+"k": "scored_0854",
+"fam": "mixed",
+"rec": 149,
+"targets": 31,
+"ipt": 4.81,
+"start": {
+"lineage": "own",
+"len": 181,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.215
+},
+"why": "tried by fleongg without a gain"
+},
+{
+"group": "L2 fleongg 4.35-5",
+"k": "scored_0860",
+"fam": "mixed",
+"rec": 130,
+"targets": 28,
+"ipt": 4.64,
+"start": {
+"lineage": "own",
+"len": 155,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.192
+},
+"why": "tried by fleongg without a gain"
+},
+{
+"group": "L2 fleongg 4.35-5",
+"k": "scored_0969",
+"fam": "shared",
+"rec": 136,
+"targets": 29,
+"ipt": 4.69,
+"start": {
+"lineage": "own",
+"len": 166,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.221
+},
+"why": "tried by fleongg without a gain"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0270",
+"fam": "multiplicative",
+"rec": 105,
+"targets": 32,
+"ipt": 3.28,
+"start": {
+"lineage": "queue rule 1",
+"len": 117,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.114
+},
+"why": "queue position 96"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0429",
+"fam": "multiplicative",
+"rec": 101,
+"targets": 32,
+"ipt": 3.16,
+"start": {
+"lineage": "queue rule 1",
+"len": 112,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.109
+},
+"why": "queue position 97"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0575",
+"fam": "multiplicative",
+"rec": 100,
+"targets": 30,
+"ipt": 3.33,
+"start": {
+"lineage": "queue rule 3",
+"len": 104,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.04
+},
+"why": "queue position 98"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0695",
+"fam": "multiplicative",
+"rec": 100,
+"targets": 31,
+"ipt": 3.23,
+"start": {
+"lineage": "queue rule 4",
+"len": 129,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.29
+},
+"why": "queue position 99"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0027",
+"fam": "multiplicative",
+"rec": 99,
+"targets": 32,
+"ipt": 3.09,
+"start": {
+"lineage": "queue rule 1",
+"len": 109,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.101
+},
+"why": "queue position 100"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0938",
+"fam": "multiplicative",
+"rec": 99,
+"targets": 32,
+"ipt": 3.09,
+"start": {
+"lineage": "queue rule 3",
+"len": 102,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.03
+},
+"why": "queue position 101"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0259",
+"fam": "multiplicative",
+"rec": 98,
+"targets": 32,
+"ipt": 3.06,
+"start": {
+"lineage": "queue rule 1",
+"len": 109,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.112
+},
+"why": "queue position 102"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0052",
+"fam": "multiplicative",
+"rec": 97,
+"targets": 31,
+"ipt": 3.13,
+"start": {
+"lineage": "queue rule 1",
+"len": 108,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.113
+},
+"why": "queue position 103"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0078",
+"fam": "multiplicative",
+"rec": 97,
+"targets": 31,
+"ipt": 3.13,
+"start": {
+"lineage": "queue rule 1",
+"len": 109,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.124
+},
+"why": "queue position 104"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0225",
+"fam": "multiplicative",
+"rec": 97,
+"targets": 30,
+"ipt": 3.23,
+"start": {
+"lineage": "queue rule 1",
+"len": 110,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.134
+},
+"why": "queue position 105"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0872",
+"fam": "multiplicative",
+"rec": 97,
+"targets": 31,
+"ipt": 3.13,
+"start": {
+"lineage": "queue rule 1",
+"len": 105,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.082
+},
+"why": "queue position 106"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0311",
+"fam": "multiplicative",
+"rec": 96,
+"targets": 32,
+"ipt": 3.0,
+"start": {
+"lineage": "queue rule 1",
+"len": 104,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.083
+},
+"why": "queue position 107"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0542",
+"fam": "multiplicative",
+"rec": 96,
+"targets": 32,
+"ipt": 3.0,
+"start": {
+"lineage": "queue rule 1",
+"len": 107,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.115
+},
+"why": "queue position 108"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0879",
+"fam": "multiplicative",
+"rec": 96,
+"targets": 29,
+"ipt": 3.31,
+"start": {
+"lineage": "queue rule 1",
+"len": 105,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.094
+},
+"why": "queue position 109"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0086",
+"fam": "multiplicative",
+"rec": 95,
+"targets": 31,
+"ipt": 3.06,
+"start": {
+"lineage": "own",
+"len": 126,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.326
+},
+"why": "queue position 110"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0563",
+"fam": "multiplicative",
+"rec": 95,
+"targets": 29,
+"ipt": 3.28,
+"start": {
+"lineage": "queue rule 1",
+"len": 110,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.158
+},
+"why": "queue position 111"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0999",
+"fam": "multiplicative",
+"rec": 95,
+"targets": 29,
+"ipt": 3.28,
+"start": {
+"lineage": "queue rule 1",
+"len": 105,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.105
+},
+"why": "queue position 112"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0213",
+"fam": "multiplicative",
+"rec": 94,
+"targets": 30,
+"ipt": 3.13,
+"start": {
+"lineage": "queue rule 3",
+"len": 97,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.032
+},
+"why": "queue position 113"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0404",
+"fam": "multiplicative",
+"rec": 94,
+"targets": 32,
+"ipt": 2.94,
+"start": {
+"lineage": "queue rule 1",
+"len": 102,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.085
+},
+"why": "queue position 114"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0816",
+"fam": "multiplicative",
+"rec": 94,
+"targets": 30,
+"ipt": 3.13,
+"start": {
+"lineage": "queue rule 1",
+"len": 104,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.106
+},
+"why": "queue position 115"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0743",
+"fam": "multiplicative",
+"rec": 93,
+"targets": 32,
+"ipt": 2.91,
+"start": {
+"lineage": "queue rule 1",
+"len": 103,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.108
+},
+"why": "queue position 116"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0169",
+"fam": "multiplicative",
+"rec": 92,
+"targets": 31,
+"ipt": 2.97,
+"start": {
+"lineage": "queue rule 1",
+"len": 101,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.098
+},
+"why": "queue position 117"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0153",
+"fam": "multiplicative",
+"rec": 91,
+"targets": 28,
+"ipt": 3.25,
+"start": {
+"lineage": "queue rule 3",
+"len": 95,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.044
+},
+"why": "queue position 118"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0830",
+"fam": "multiplicative",
+"rec": 91,
+"targets": 28,
+"ipt": 3.25,
+"start": {
+"lineage": "queue rule 1",
+"len": 102,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.121
+},
+"why": "queue position 119"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0713",
+"fam": "multiplicative",
+"rec": 90,
+"targets": 30,
+"ipt": 3.0,
+"start": {
+"lineage": "queue rule 1",
+"len": 99,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.1
+},
+"why": "queue position 120"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0801",
+"fam": "multiplicative",
+"rec": 90,
+"targets": 29,
+"ipt": 3.1,
+"start": {
+"lineage": "queue rule 1",
+"len": 100,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.111
+},
+"why": "queue position 121"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0175",
+"fam": "multiplicative",
+"rec": 89,
+"targets": 29,
+"ipt": 3.07,
+"start": {
+"lineage": "own",
+"len": 118,
+"commit": "b4f0c69",
+"tag": "g1",
+"excess": 0.326
+},
+"why": "queue position 122"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0390",
+"fam": "multiplicative",
+"rec": 89,
+"targets": 29,
+"ipt": 3.07,
+"start": {
+"lineage": "own",
+"len": 119,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.337
+},
+"why": "queue position 123"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0543",
+"fam": "multiplicative",
+"rec": 89,
+"targets": 30,
+"ipt": 2.97,
+"start": {
+"lineage": "queue rule 1",
+"len": 99,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.112
+},
+"why": "queue position 124"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0648",
+"fam": "multiplicative",
+"rec": 89,
+"targets": 30,
+"ipt": 2.97,
+"start": {
+"lineage": "queue rule 2",
+"len": 111,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.247
+},
+"why": "queue position 125"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0561",
+"fam": "multiplicative",
+"rec": 88,
+"targets": 32,
+"ipt": 2.75,
+"start": {
+"lineage": "queue rule 1",
+"len": 98,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.114
+},
+"why": "queue position 126"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0821",
+"fam": "multiplicative",
+"rec": 88,
+"targets": 31,
+"ipt": 2.84,
+"start": {
+"lineage": "queue rule 1",
+"len": 97,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.102
+},
+"why": "queue position 127"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0131",
+"fam": "multiplicative",
+"rec": 87,
+"targets": 30,
+"ipt": 2.9,
+"start": {
+"lineage": "queue rule 1",
+"len": 95,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.092
+},
+"why": "queue position 128"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0147",
+"fam": "multiplicative",
+"rec": 87,
+"targets": 32,
+"ipt": 2.72,
+"start": {
+"lineage": "queue rule 2",
+"len": 107,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.23
+},
+"why": "queue position 129"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0188",
+"fam": "multiplicative",
+"rec": 87,
+"targets": 30,
+"ipt": 2.9,
+"start": {
+"lineage": "queue rule 1",
+"len": 96,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.103
+},
+"why": "queue position 130"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0652",
+"fam": "multiplicative",
+"rec": 87,
+"targets": 31,
+"ipt": 2.81,
+"start": {
+"lineage": "queue rule 2",
+"len": 105,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.207
+},
+"why": "queue position 131"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0657",
+"fam": "multiplicative",
+"rec": 87,
+"targets": 31,
+"ipt": 2.81,
+"start": {
+"lineage": "queue rule 1",
+"len": 95,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.092
+},
+"why": "queue position 132"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0752",
+"fam": "multiplicative",
+"rec": 87,
+"targets": 29,
+"ipt": 3.0,
+"start": {
+"lineage": "queue rule 1",
+"len": 95,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.092
+},
+"why": "queue position 133"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0761",
+"fam": "multiplicative",
+"rec": 87,
+"targets": 31,
+"ipt": 2.81,
+"start": {
+"lineage": "queue rule 2",
+"len": 104,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.195
+},
+"why": "queue position 134"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0846",
+"fam": "multiplicative",
+"rec": 87,
+"targets": 29,
+"ipt": 3.0,
+"start": {
+"lineage": "queue rule 1",
+"len": 96,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.103
+},
+"why": "queue position 135"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0097",
+"fam": "multiplicative",
+"rec": 86,
+"targets": 30,
+"ipt": 2.87,
+"start": {
+"lineage": "queue rule 1",
+"len": 95,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.105
+},
+"why": "queue position 136"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0138",
+"fam": "multiplicative",
+"rec": 86,
+"targets": 29,
+"ipt": 2.97,
+"start": {
+"lineage": "queue rule 1",
+"len": 96,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.116
+},
+"why": "queue position 137"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0625",
+"fam": "multiplicative",
+"rec": 86,
+"targets": 28,
+"ipt": 3.07,
+"start": {
+"lineage": "queue rule 1",
+"len": 97,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.128
+},
+"why": "queue position 138"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0723",
+"fam": "multiplicative",
+"rec": 86,
+"targets": 31,
+"ipt": 2.77,
+"start": {
+"lineage": "queue rule 1",
+"len": 96,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.116
+},
+"why": "queue position 139"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0085",
+"fam": "multiplicative",
+"rec": 84,
+"targets": 31,
+"ipt": 2.71,
+"start": {
+"lineage": "queue rule 2",
+"len": 99,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.179
+},
+"why": "queue position 140"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0187",
+"fam": "multiplicative",
+"rec": 85,
+"targets": 31,
+"ipt": 2.74,
+"start": {
+"lineage": "queue rule 1",
+"len": 93,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.094
+},
+"why": "queue position 141"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0467",
+"fam": "multiplicative",
+"rec": 85,
+"targets": 31,
+"ipt": 2.74,
+"start": {
+"lineage": "queue rule 1",
+"len": 94,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.106
+},
+"why": "queue position 142"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0686",
+"fam": "multiplicative",
+"rec": 85,
+"targets": 29,
+"ipt": 2.93,
+"start": {
+"lineage": "queue rule 1",
+"len": 92,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.082
+},
+"why": "queue position 143"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0135",
+"fam": "multiplicative",
+"rec": 84,
+"targets": 30,
+"ipt": 2.8,
+"start": {
+"lineage": "queue rule 1",
+"len": 92,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.095
+},
+"why": "queue position 144"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0449",
+"fam": "multiplicative",
+"rec": 84,
+"targets": 29,
+"ipt": 2.9,
+"start": {
+"lineage": "queue rule 1",
+"len": 94,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.119
+},
+"why": "queue position 145"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0665",
+"fam": "multiplicative",
+"rec": 84,
+"targets": 29,
+"ipt": 2.9,
+"start": {
+"lineage": "queue rule 1",
+"len": 92,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.095
+},
+"why": "queue position 146"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0753",
+"fam": "multiplicative",
+"rec": 83,
+"targets": 29,
+"ipt": 2.86,
+"start": {
+"lineage": "queue rule 1",
+"len": 92,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.108
+},
+"why": "queue position 147"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0831",
+"fam": "multiplicative",
+"rec": 83,
+"targets": 30,
+"ipt": 2.77,
+"start": {
+"lineage": "queue rule 1",
+"len": 91,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.096
+},
+"why": "queue position 148"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0947",
+"fam": "multiplicative",
+"rec": 83,
+"targets": 30,
+"ipt": 2.77,
+"start": {
+"lineage": "queue rule 1",
+"len": 89,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.072
+},
+"why": "queue position 149"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0210",
+"fam": "multiplicative",
+"rec": 82,
+"targets": 32,
+"ipt": 2.56,
+"start": {
+"lineage": "queue rule 1",
+"len": 88,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.073
+},
+"why": "queue position 150"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0339",
+"fam": "multiplicative",
+"rec": 82,
+"targets": 32,
+"ipt": 2.56,
+"start": {
+"lineage": "queue rule 1",
+"len": 92,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.122
+},
+"why": "queue position 151"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0402",
+"fam": "multiplicative",
+"rec": 82,
+"targets": 31,
+"ipt": 2.65,
+"start": {
+"lineage": "queue rule 1",
+"len": 92,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.122
+},
+"why": "queue position 152"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0423",
+"fam": "multiplicative",
+"rec": 82,
+"targets": 28,
+"ipt": 2.93,
+"start": {
+"lineage": "queue rule 1",
+"len": 93,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.134
+},
+"why": "queue position 153"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0562",
+"fam": "multiplicative",
+"rec": 82,
+"targets": 30,
+"ipt": 2.73,
+"start": {
+"lineage": "queue rule 2",
+"len": 99,
+"commit": "4905e6b",
+"tag": "",
+"excess": 0.207
+},
+"why": "queue position 154"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0260",
+"fam": "multiplicative",
+"rec": 81,
+"targets": 32,
+"ipt": 2.53,
+"start": {
+"lineage": "queue rule 2",
+"len": 98,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.21
+},
+"why": "queue position 155"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0430",
+"fam": "multiplicative",
+"rec": 80,
+"targets": 29,
+"ipt": 2.76,
+"start": {
+"lineage": "queue rule 1",
+"len": 88,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.1
+},
+"why": "queue position 156"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0510",
+"fam": "multiplicative",
+"rec": 81,
+"targets": 28,
+"ipt": 2.89,
+"start": {
+"lineage": "queue rule 1",
+"len": 88,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.086
+},
+"why": "queue position 157"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0519",
+"fam": "multiplicative",
+"rec": 81,
+"targets": 32,
+"ipt": 2.53,
+"start": {
+"lineage": "queue rule 1",
+"len": 87,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.074
+},
+"why": "queue position 158"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0806",
+"fam": "multiplicative",
+"rec": 81,
+"targets": 28,
+"ipt": 2.89,
+"start": {
+"lineage": "queue rule 1",
+"len": 92,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.136
+},
+"why": "queue position 159"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0943",
+"fam": "multiplicative",
+"rec": 81,
+"targets": 28,
+"ipt": 2.89,
+"start": {
+"lineage": "queue rule 1",
+"len": 88,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.086
+},
+"why": "queue position 160"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0951",
+"fam": "multiplicative",
+"rec": 81,
+"targets": 29,
+"ipt": 2.79,
+"start": {
+"lineage": "queue rule 1",
+"len": 91,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.123
+},
+"why": "queue position 161"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0377",
+"fam": "multiplicative",
+"rec": 80,
+"targets": 30,
+"ipt": 2.67,
+"start": {
+"lineage": "queue rule 1",
+"len": 87,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.087
+},
+"why": "queue position 162"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0522",
+"fam": "multiplicative",
+"rec": 80,
+"targets": 28,
+"ipt": 2.86,
+"start": {
+"lineage": "queue rule 1",
+"len": 86,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.075
+},
+"why": "queue position 163"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0890",
+"fam": "multiplicative",
+"rec": 80,
+"targets": 28,
+"ipt": 2.86,
+"start": {
+"lineage": "queue rule 1",
+"len": 90,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.125
+},
+"why": "queue position 164"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0395",
+"fam": "multiplicative",
+"rec": 79,
+"targets": 32,
+"ipt": 2.47,
+"start": {
+"lineage": "queue rule 2",
+"len": 98,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.241
+},
+"why": "queue position 165"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0474",
+"fam": "multiplicative",
+"rec": 79,
+"targets": 28,
+"ipt": 2.82,
+"start": {
+"lineage": "queue rule 1",
+"len": 85,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.076
+},
+"why": "queue position 166"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0707",
+"fam": "multiplicative",
+"rec": 79,
+"targets": 32,
+"ipt": 2.47,
+"start": {
+"lineage": "own",
+"len": 102,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.291
+},
+"why": "queue position 167"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0459",
+"fam": "multiplicative",
+"rec": 78,
+"targets": 29,
+"ipt": 2.69,
+"start": {
+"lineage": "queue rule 2",
+"len": 92,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.179
+},
+"why": "queue position 168"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0469",
+"fam": "multiplicative",
+"rec": 78,
+"targets": 28,
+"ipt": 2.79,
+"start": {
+"lineage": "queue rule 1",
+"len": 85,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.09
+},
+"why": "queue position 169"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0659",
+"fam": "multiplicative",
+"rec": 78,
+"targets": 32,
+"ipt": 2.44,
+"start": {
+"lineage": "queue rule 1",
+"len": 84,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.077
+},
+"why": "queue position 170"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0811",
+"fam": "multiplicative",
+"rec": 78,
+"targets": 28,
+"ipt": 2.79,
+"start": {
+"lineage": "queue rule 1",
+"len": 86,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.103
+},
+"why": "queue position 171"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0881",
+"fam": "multiplicative",
+"rec": 78,
+"targets": 30,
+"ipt": 2.6,
+"start": {
+"lineage": "queue rule 1",
+"len": 84,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.077
+},
+"why": "queue position 172"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0949",
+"fam": "multiplicative",
+"rec": 78,
+"targets": 32,
+"ipt": 2.44,
+"start": {
+"lineage": "queue rule 1",
+"len": 86,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.103
+},
+"why": "queue position 173"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0966",
+"fam": "multiplicative",
+"rec": 78,
+"targets": 30,
+"ipt": 2.6,
+"start": {
+"lineage": "queue rule 1",
+"len": 84,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.077
+},
+"why": "queue position 174"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0180",
+"fam": "multiplicative",
+"rec": 77,
+"targets": 32,
+"ipt": 2.41,
+"start": {
+"lineage": "queue rule 1",
+"len": 84,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.091
+},
+"why": "queue position 175"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0256",
+"fam": "multiplicative",
+"rec": 77,
+"targets": 28,
+"ipt": 2.75,
+"start": {
+"lineage": "queue rule 1",
+"len": 84,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.091
+},
+"why": "queue position 176"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0570",
+"fam": "multiplicative",
+"rec": 77,
+"targets": 30,
+"ipt": 2.57,
+"start": {
+"lineage": "queue rule 2",
+"len": 96,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.247
+},
+"why": "queue position 177"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0589",
+"fam": "multiplicative",
+"rec": 77,
+"targets": 28,
+"ipt": 2.75,
+"start": {
+"lineage": "queue rule 1",
+"len": 85,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.104
+},
+"why": "queue position 178"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0955",
+"fam": "multiplicative",
+"rec": 77,
+"targets": 32,
+"ipt": 2.41,
+"start": {
+"lineage": "queue rule 1",
+"len": 88,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.143
+},
+"why": "queue position 179"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0356",
+"fam": "multiplicative",
+"rec": 76,
+"targets": 32,
+"ipt": 2.38,
+"start": {
+"lineage": "queue rule 2",
+"len": 91,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.197
+},
+"why": "queue position 180"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0503",
+"fam": "multiplicative",
+"rec": 76,
+"targets": 28,
+"ipt": 2.71,
+"start": {
+"lineage": "queue rule 2",
+"len": 95,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.25
+},
+"why": "queue position 181"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0930",
+"fam": "multiplicative",
+"rec": 76,
+"targets": 31,
+"ipt": 2.45,
+"start": {
+"lineage": "own",
+"len": 97,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.276
+},
+"why": "queue position 182"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0431",
+"fam": "multiplicative",
+"rec": 75,
+"targets": 28,
+"ipt": 2.68,
+"start": {
+"lineage": "queue rule 1",
+"len": 83,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.107
+},
+"why": "queue position 183"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0500",
+"fam": "multiplicative",
+"rec": 75,
+"targets": 28,
+"ipt": 2.68,
+"start": {
+"lineage": "queue rule 1",
+"len": 81,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.08
+},
+"why": "queue position 184"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0278",
+"fam": "multiplicative",
+"rec": 74,
+"targets": 28,
+"ipt": 2.64,
+"start": {
+"lineage": "queue rule 1",
+"len": 82,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.108
+},
+"why": "queue position 185"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0598",
+"fam": "multiplicative",
+"rec": 74,
+"targets": 28,
+"ipt": 2.64,
+"start": {
+"lineage": "queue rule 1",
+"len": 82,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.108
+},
+"why": "queue position 186"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0532",
+"fam": "multiplicative",
+"rec": 72,
+"targets": 31,
+"ipt": 2.32,
+"start": {
+"lineage": "queue rule 2",
+"len": 86,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.194
+},
+"why": "queue position 187"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0727",
+"fam": "multiplicative",
+"rec": 72,
+"targets": 28,
+"ipt": 2.57,
+"start": {
+"lineage": "queue rule 2",
+"len": 87,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.208
+},
+"why": "queue position 188"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0044",
+"fam": "multiplicative",
+"rec": 71,
+"targets": 30,
+"ipt": 2.37,
+"start": {
+"lineage": "own",
+"len": 90,
+"commit": "4905e6b",
+"tag": "r2",
+"excess": 0.268
+},
+"why": "queue position 189"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0464",
+"fam": "multiplicative",
+"rec": 71,
+"targets": 29,
+"ipt": 2.45,
+"start": {
+"lineage": "queue rule 1",
+"len": 77,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.085
+},
+"why": "queue position 190"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0623",
+"fam": "multiplicative",
+"rec": 71,
+"targets": 29,
+"ipt": 2.45,
+"start": {
+"lineage": "queue rule 2",
+"len": 84,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.183
+},
+"why": "queue position 191"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0696",
+"fam": "multiplicative",
+"rec": 71,
+"targets": 29,
+"ipt": 2.45,
+"start": {
+"lineage": "queue rule 1",
+"len": 77,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.085
+},
+"why": "queue position 192"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0800",
+"fam": "multiplicative",
+"rec": 70,
+"targets": 29,
+"ipt": 2.41,
+"start": {
+"lineage": "queue rule 2",
+"len": 85,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.214
+},
+"why": "queue position 193"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0954",
+"fam": "multiplicative",
+"rec": 70,
+"targets": 30,
+"ipt": 2.33,
+"start": {
+"lineage": "queue rule 1",
+"len": 76,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.086
+},
+"why": "queue position 194"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0855",
+"fam": "multiplicative",
+"rec": 61,
+"targets": 28,
+"ipt": 2.18,
+"start": {
+"lineage": "queue rule 2",
+"len": 73,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.197
+},
+"why": "queue position 196"
+},
+{
+"group": "L3b multiplicative small",
+"k": "scored_0583",
+"fam": "multiplicative",
+"rec": 30,
+"targets": 11,
+"ipt": 2.73,
+"start": {
+"lineage": "queue rule 2",
+"len": 35,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.167
+},
+"why": "queue position 218"
+},
+{
+"group": "L3b multiplicative small",
+"k": "scored_0654",
+"fam": "multiplicative",
+"rec": 30,
+"targets": 12,
+"ipt": 2.5,
+"start": {
+"lineage": "queue rule 2",
+"len": 35,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.167
+},
+"why": "queue position 219"
+},
+{
+"group": "L3b multiplicative small",
+"k": "scored_0656",
+"fam": "multiplicative",
+"rec": 30,
+"targets": 12,
+"ipt": 2.5,
+"start": {
+"lineage": "queue rule 2",
+"len": 35,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.167
+},
+"why": "queue position 220"
+},
+{
+"group": "L3b multiplicative small",
+"k": "scored_0863",
+"fam": "multiplicative",
+"rec": 30,
+"targets": 11,
+"ipt": 2.73,
+"start": {
+"lineage": "queue rule 4",
+"len": 38,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.267
+},
+"why": "queue position 221"
+},
+{
+"group": "L3b multiplicative small",
+"k": "scored_0237",
+"fam": "multiplicative",
+"rec": 29,
+"targets": 13,
+"ipt": 2.23,
+"start": {
+"lineage": "queue rule 1",
+"len": 33,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.138
+},
+"why": "queue position 222"
+},
+{
+"group": "L3b multiplicative small",
+"k": "scored_0720",
+"fam": "multiplicative",
+"rec": 29,
+"targets": 11,
+"ipt": 2.64,
+"start": {
+"lineage": "queue rule 2",
+"len": 35,
+"commit": "fd23de5",
+"tag": "",
+"excess": 0.207
+},
+"why": "queue position 223"
+},
+{
+"group": "L3b multiplicative small",
+"k": "scored_0810",
+"fam": "multiplicative",
+"rec": 29,
+"targets": 13,
+"ipt": 2.23,
+"start": {
+"lineage": "queue rule 2",
+"len": 35,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.207
+},
+"why": "queue position 224"
+},
+{
+"group": "L3b multiplicative small",
+"k": "scored_0024",
+"fam": "multiplicative",
+"rec": 28,
+"targets": 13,
+"ipt": 2.15,
+"start": {
+"lineage": "queue rule 2",
+"len": 34,
+"commit": "4905e6b",
+"tag": "",
+"excess": 0.214
+},
+"why": "queue position 225"
+},
+{
+"group": "L3b multiplicative small",
+"k": "scored_0368",
+"fam": "multiplicative",
+"rec": 28,
+"targets": 12,
+"ipt": 2.33,
+"start": {
+"lineage": "queue rule 2",
+"len": 33,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.179
+},
+"why": "queue position 226"
+},
+{
+"group": "L3b multiplicative small",
+"k": "scored_0461",
+"fam": "multiplicative",
+"rec": 28,
+"targets": 11,
+"ipt": 2.55,
+"start": {
+"lineage": "queue rule 2",
+"len": 33,
+"commit": "4905e6b",
+"tag": "",
+"excess": 0.179
+},
+"why": "queue position 227"
+},
+{
+"group": "L3b multiplicative small",
+"k": "scored_0868",
+"fam": "multiplicative",
+"rec": 28,
+"targets": 13,
+"ipt": 2.15,
+"start": {
+"lineage": "queue rule 2",
+"len": 34,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.214
+},
+"why": "queue position 228"
+},
+{
+"group": "L3b multiplicative small",
+"k": "scored_0945",
+"fam": "multiplicative",
+"rec": 28,
+"targets": 13,
+"ipt": 2.15,
+"start": {
+"lineage": "queue rule 1",
+"len": 32,
+"commit": "fd23de5",
+"tag": "",
+"excess": 0.143
+},
+"why": "queue position 229"
+},
+{
+"group": "L3b multiplicative small",
+"k": "scored_0874",
+"fam": "multiplicative",
+"rec": 27,
+"targets": 13,
+"ipt": 2.08,
+"start": {
+"lineage": "queue rule 4",
+"len": 35,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.296
+},
+"why": "queue position 230"
+},
+{
+"group": "L3b multiplicative small",
+"k": "scored_0050",
+"fam": "multiplicative",
+"rec": 26,
+"targets": 12,
+"ipt": 2.17,
+"start": {
+"lineage": "queue rule 2",
+"len": 32,
+"commit": "2791d0e",
+"tag": "",
+"excess": 0.231
+},
+"why": "queue position 231"
+},
+{
+"group": "L3b multiplicative small",
+"k": "scored_0113",
+"fam": "multiplicative",
+"rec": 26,
+"targets": 11,
+"ipt": 2.36,
+"start": {
+"lineage": "queue rule 1",
+"len": 30,
+"commit": "2791d0e",
+"tag": "",
+"excess": 0.154
+},
+"why": "queue position 232"
+},
+{
+"group": "L3b multiplicative small",
+"k": "scored_0151",
+"fam": "multiplicative",
+"rec": 26,
+"targets": 10,
+"ipt": 2.6,
+"start": {
+"lineage": "queue rule 2",
+"len": 32,
+"commit": "2791d0e",
+"tag": "",
+"excess": 0.231
+},
+"why": "queue position 233"
+},
+{
+"group": "L3b multiplicative small",
+"k": "scored_0851",
+"fam": "multiplicative",
+"rec": 26,
+"targets": 10,
+"ipt": 2.6,
+"start": {
+"lineage": "queue rule 4",
+"len": 33,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.269
+},
+"why": "queue position 234"
+},
+{
+"group": "L3b multiplicative small",
+"k": "scored_0842",
+"fam": "multiplicative",
+"rec": 25,
+"targets": 11,
+"ipt": 2.27,
+"start": {
+"lineage": "queue rule 1",
+"len": 28,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.12
+},
+"why": "queue position 235"
+},
+{
+"group": "L3b multiplicative small",
+"k": "scored_0913",
+"fam": "multiplicative",
+"rec": 25,
+"targets": 11,
+"ipt": 2.27,
+"start": {
+"lineage": "queue rule 1",
+"len": 28,
+"commit": "fd23de5",
+"tag": "",
+"excess": 0.12
+},
+"why": "queue position 236"
+},
+{
+"group": "L3b multiplicative small",
+"k": "scored_0882",
+"fam": "multiplicative",
+"rec": 23,
+"targets": 12,
+"ipt": 1.92,
+"start": {
+"lineage": "queue rule 2",
+"len": 27,
+"commit": "fd23de5",
+"tag": "",
+"excess": 0.174
+},
+"why": "queue position 237"
+},
+{
+"group": "L3b multiplicative small",
+"k": "scored_0399",
+"fam": "multiplicative",
+"rec": 21,
+"targets": 11,
+"ipt": 1.91,
+"start": {
+"lineage": "queue rule 1",
+"len": 24,
+"commit": "2791d0e",
+"tag": "",
+"excess": 0.143
+},
+"why": "queue position 238"
+},
+{
+"group": "L3b multiplicative small",
+"k": "scored_0472",
+"fam": "multiplicative",
+"rec": 21,
+"targets": 10,
+"ipt": 2.1,
+"start": {
+"lineage": "queue rule 1",
+"len": 24,
+"commit": "fd23de5",
+"tag": "",
+"excess": 0.143
+},
+"why": "queue position 239"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0006",
+"fam": "multiplicative",
+"rec": 107,
+"targets": 32,
+"ipt": 3.34,
+"start": {
+"lineage": "queue rule 4",
+"len": 162,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.514
+},
+"why": "queue position 414"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0904",
+"fam": "multiplicative",
+"rec": 106,
+"targets": 32,
+"ipt": 3.31,
+"start": {
+"lineage": "queue rule 4",
+"len": 165,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.557
+},
+"why": "queue position 415"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0436",
+"fam": "multiplicative",
+"rec": 105,
+"targets": 32,
+"ipt": 3.28,
+"start": {
+"lineage": "queue rule 4",
+"len": 159,
+"commit": "4905e6b",
+"tag": "",
+"excess": 0.514
+},
+"why": "queue position 416"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0674",
+"fam": "multiplicative",
+"rec": 101,
+"targets": 29,
+"ipt": 3.48,
+"start": {
+"lineage": "queue rule 4",
+"len": 143,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.416
+},
+"why": "queue position 417"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0325",
+"fam": "multiplicative",
+"rec": 100,
+"targets": 29,
+"ipt": 3.45,
+"start": {
+"lineage": "queue rule 4",
+"len": 148,
+"commit": "4905e6b",
+"tag": "",
+"excess": 0.48
+},
+"why": "queue position 418"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0127",
+"fam": "multiplicative",
+"rec": 95,
+"targets": 32,
+"ipt": 2.97,
+"start": {
+"lineage": "queue rule 4",
+"len": 142,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.495
+},
+"why": "queue position 419"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0567",
+"fam": "multiplicative",
+"rec": 95,
+"targets": 30,
+"ipt": 3.17,
+"start": {
+"lineage": "queue rule 4",
+"len": 136,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.432
+},
+"why": "queue position 420"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0495",
+"fam": "multiplicative",
+"rec": 94,
+"targets": 31,
+"ipt": 3.03,
+"start": {
+"lineage": "own",
+"len": 125,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.33
+},
+"why": "queue position 421"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0684",
+"fam": "multiplicative",
+"rec": 93,
+"targets": 30,
+"ipt": 3.1,
+"start": {
+"lineage": "queue rule 4",
+"len": 126,
+"commit": "fd23de5",
+"tag": "",
+"excess": 0.355
+},
+"why": "queue position 422"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0768",
+"fam": "multiplicative",
+"rec": 92,
+"targets": 29,
+"ipt": 3.17,
+"start": {
+"lineage": "queue rule 4",
+"len": 137,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.489
+},
+"why": "queue position 423"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0602",
+"fam": "multiplicative",
+"rec": 91,
+"targets": 29,
+"ipt": 3.14,
+"start": {
+"lineage": "own",
+"len": 121,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.33
+},
+"why": "queue position 424"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0755",
+"fam": "multiplicative",
+"rec": 91,
+"targets": 32,
+"ipt": 2.84,
+"start": {
+"lineage": "own",
+"len": 122,
+"commit": "b4f0c69",
+"tag": "g1",
+"excess": 0.341
+},
+"why": "queue position 425"
+},
+{
+"group": "L3 multiplicative",
+"k": "scored_0550",
+"fam": "multiplicative",
+"rec": 87,
+"targets": 29,
+"ipt": 3.0,
+"start": {
+"lineage": "queue rule 4",
+"len": 127,
+"commit": "4905e6b",
+"tag": "",
+"excess": 0.46
+},
+"why": "queue position 426"
+},
+{
+"group": "L3b multiplicative small",
+"k": "scored_0560",
+"fam": "multiplicative",
+"rec": 31,
+"targets": 13,
+"ipt": 2.38,
+"start": {
+"lineage": "own",
+"len": 41,
+"commit": "b4f0c69",
+"tag": "sm2",
+"excess": 0.323
+},
+"why": "queue position 433"
+},
+{
+"group": "L4 rerun other lineage",
+"k": "scored_0900",
+"fam": "mixed",
+"rec": 147,
+"targets": 31,
+"ipt": 4.74,
+"start": {
+"lineage": "own",
+"len": 180,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.224
+},
+"why": "round 1: best +2"
+},
+{
+"group": "L4 rerun other lineage",
+"k": "scored_0530",
+"fam": "mixed",
+"rec": 146,
+"targets": 31,
+"ipt": 4.71,
+"start": {
+"lineage": "own",
+"len": 185,
+"commit": "4905e6b",
+"tag": "r2",
+"excess": 0.267
+},
+"why": "round 1: best +3"
+},
+{
+"group": "L4 rerun other lineage",
+"k": "scored_0415",
+"fam": "mixed",
+"rec": 141,
+"targets": 30,
+"ipt": 4.7,
+"start": {
+"lineage": "own",
+"len": 173,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.227
+},
+"why": "round 1: best +4"
+},
+{
+"group": "L4 rerun other lineage",
+"k": "scored_0380",
+"fam": "mixed",
+"rec": 140,
+"targets": 32,
+"ipt": 4.38,
+"start": {
+"lineage": "own",
+"len": 177,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.264
+},
+"why": "round 1: best +4"
+},
+{
+"group": "L4 rerun other lineage",
+"k": "scored_0878",
+"fam": "mixed",
+"rec": 139,
+"targets": 31,
+"ipt": 4.48,
+"start": {
+"lineage": "own",
+"len": 177,
+"commit": "fd23de5",
+"tag": "s7+rep",
+"excess": 0.273
+},
+"why": "round 1: best +3"
+},
+{
+"group": "L4 rerun other lineage",
+"k": "scored_0609",
+"fam": "mixed",
+"rec": 137,
+"targets": 30,
+"ipt": 4.57,
+"start": {
+"lineage": "own",
+"len": 169,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.234
+},
+"why": "round 1: best +2"
+},
+{
+"group": "L4 rerun other lineage",
+"k": "scored_0158",
+"fam": "mixed",
+"rec": 136,
+"targets": 29,
+"ipt": 4.69,
+"start": {
+"lineage": "own",
+"len": 163,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.199
+},
+"why": "round 1: best +3"
+},
+{
+"group": "L4 rerun other lineage",
+"k": "scored_0353",
+"fam": "mixed",
+"rec": 135,
+"targets": 28,
+"ipt": 4.82,
+"start": {
+"lineage": "own",
+"len": 163,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.207
+},
+"why": "round 1: best +2"
+},
+{
+"group": "L4 rerun other lineage",
+"k": "scored_0936",
+"fam": "mixed",
+"rec": 135,
+"targets": 30,
+"ipt": 4.5,
+"start": {
+"lineage": "own",
+"len": 169,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.252
+},
+"why": "round 1: best +2"
+},
+{
+"group": "L4 rerun other lineage",
+"k": "scored_0384",
+"fam": "mixed",
+"rec": 134,
+"targets": 28,
+"ipt": 4.79,
+"start": {
+"lineage": "own",
+"len": 161,
+"commit": "b4f0c69",
+"tag": "g1",
+"excess": 0.201
+},
+"why": "round 1: best +2"
+},
+{
+"group": "L4 rerun other lineage",
+"k": "scored_0426",
+"fam": "mixed",
+"rec": 131,
+"targets": 28,
+"ipt": 4.68,
+"start": {
+"lineage": "own",
+"len": 168,
+"commit": "4905e6b",
+"tag": "r2",
+"excess": 0.282
+},
+"why": "round 1: best +2"
+},
+{
+"group": "L4 rerun other lineage",
+"k": "scored_0489",
+"fam": "mixed",
+"rec": 130,
+"targets": 29,
+"ipt": 4.48,
+"start": {
+"lineage": "own",
+"len": 160,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.231
+},
+"why": "round 1: best +3"
+},
+{
+"group": "L4 rerun other lineage",
+"k": "scored_0734",
+"fam": "mixed",
+"rec": 129,
+"targets": 28,
+"ipt": 4.61,
+"start": {
+"lineage": "own",
+"len": 159,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.233
+},
+"why": "round 1: best +3"
+},
+{
+"group": "L4 rerun other lineage",
+"k": "scored_0920",
+"fam": "mixed",
+"rec": 129,
+"targets": 29,
+"ipt": 4.45,
+"start": {
+"lineage": "own",
+"len": 158,
+"commit": "b4f0c69",
+"tag": "g2",
+"excess": 0.225
+},
+"why": "round 1: best +2"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0383",
+"fam": "mixed",
+"rec": 121,
+"targets": 32,
+"ipt": 3.78,
+"start": {
+"lineage": "queue rule 1",
+"len": 130,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.074
+},
+"why": "queue position 195"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0691",
+"fam": "mixed",
+"rec": 119,
+"targets": 31,
+"ipt": 3.84,
+"start": {
+"lineage": "queue rule 1",
+"len": 135,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.134
+},
+"why": "queue position 197"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0100",
+"fam": "mixed",
+"rec": 116,
+"targets": 31,
+"ipt": 3.74,
+"start": {
+"lineage": "queue rule 3",
+"len": 120,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.034
+},
+"why": "queue position 198"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0433",
+"fam": "mixed",
+"rec": 116,
+"targets": 32,
+"ipt": 3.62,
+"start": {
+"lineage": "queue rule 1",
+"len": 131,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.129
+},
+"why": "queue position 199"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0980",
+"fam": "mixed",
+"rec": 115,
+"targets": 32,
+"ipt": 3.59,
+"start": {
+"lineage": "queue rule 1",
+"len": 130,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.13
+},
+"why": "queue position 200"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0484",
+"fam": "mixed",
+"rec": 114,
+"targets": 31,
+"ipt": 3.68,
+"start": {
+"lineage": "queue rule 1",
+"len": 132,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.158
+},
+"why": "queue position 201"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0824",
+"fam": "mixed",
+"rec": 114,
+"targets": 32,
+"ipt": 3.56,
+"start": {
+"lineage": "queue rule 2",
+"len": 138,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.211
+},
+"why": "queue position 202"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0141",
+"fam": "mixed",
+"rec": 113,
+"targets": 31,
+"ipt": 3.65,
+"start": {
+"lineage": "queue rule 1",
+"len": 129,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.142
+},
+"why": "queue position 203"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0948",
+"fam": "mixed",
+"rec": 113,
+"targets": 32,
+"ipt": 3.53,
+"start": {
+"lineage": "queue rule 2",
+"len": 132,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.168
+},
+"why": "queue position 204"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0803",
+"fam": "mixed",
+"rec": 111,
+"targets": 29,
+"ipt": 3.83,
+"start": {
+"lineage": "queue rule 2",
+"len": 130,
+"commit": "531da57",
+"tag": "",
+"excess": 0.171
+},
+"why": "queue position 205"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0893",
+"fam": "mixed",
+"rec": 110,
+"targets": 31,
+"ipt": 3.55,
+"start": {
+"lineage": "queue rule 1",
+"len": 127,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.155
+},
+"why": "queue position 206"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0972",
+"fam": "mixed",
+"rec": 107,
+"targets": 30,
+"ipt": 3.57,
+"start": {
+"lineage": "queue rule 1",
+"len": 120,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.121
+},
+"why": "queue position 207"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0190",
+"fam": "mixed",
+"rec": 106,
+"targets": 30,
+"ipt": 3.53,
+"start": {
+"lineage": "queue rule 2",
+"len": 126,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.189
+},
+"why": "queue position 208"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0535",
+"fam": "mixed",
+"rec": 106,
+"targets": 28,
+"ipt": 3.79,
+"start": {
+"lineage": "queue rule 3",
+"len": 111,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.047
+},
+"why": "queue position 209"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0017",
+"fam": "mixed",
+"rec": 105,
+"targets": 29,
+"ipt": 3.62,
+"start": {
+"lineage": "queue rule 3",
+"len": 109,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.038
+},
+"why": "queue position 210"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0195",
+"fam": "mixed",
+"rec": 105,
+"targets": 28,
+"ipt": 3.75,
+"start": {
+"lineage": "queue rule 2",
+"len": 125,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.19
+},
+"why": "queue position 211"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0833",
+"fam": "mixed",
+"rec": 105,
+"targets": 29,
+"ipt": 3.62,
+"start": {
+"lineage": "queue rule 1",
+"len": 121,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.152
+},
+"why": "queue position 212"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0089",
+"fam": "mixed",
+"rec": 104,
+"targets": 30,
+"ipt": 3.47,
+"start": {
+"lineage": "queue rule 1",
+"len": 120,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.154
+},
+"why": "queue position 213"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0996",
+"fam": "mixed",
+"rec": 104,
+"targets": 30,
+"ipt": 3.47,
+"start": {
+"lineage": "queue rule 2",
+"len": 122,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.173
+},
+"why": "queue position 214"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0679",
+"fam": "mixed",
+"rec": 102,
+"targets": 29,
+"ipt": 3.52,
+"start": {
+"lineage": "queue rule 1",
+"len": 115,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.127
+},
+"why": "queue position 215"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0557",
+"fam": "mixed",
+"rec": 101,
+"targets": 28,
+"ipt": 3.61,
+"start": {
+"lineage": "queue rule 3",
+"len": 108,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.069
+},
+"why": "queue position 216"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0128",
+"fam": "mixed",
+"rec": 98,
+"targets": 29,
+"ipt": 3.38,
+"start": {
+"lineage": "queue rule 3",
+"len": 102,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.041
+},
+"why": "queue position 217"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0084",
+"fam": "mixed",
+"rec": 37,
+"targets": 11,
+"ipt": 3.36,
+"start": {
+"lineage": "queue rule 2",
+"len": 45,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.216
+},
+"why": "queue position 240"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0296",
+"fam": "mixed",
+"rec": 37,
+"targets": 11,
+"ipt": 3.36,
+"start": {
+"lineage": "queue rule 2",
+"len": 43,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.162
+},
+"why": "queue position 241"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0300",
+"fam": "mixed",
+"rec": 37,
+"targets": 10,
+"ipt": 3.7,
+"start": {
+"lineage": "queue rule 1",
+"len": 40,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.081
+},
+"why": "queue position 242"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0029",
+"fam": "mixed",
+"rec": 34,
+"targets": 10,
+"ipt": 3.4,
+"start": {
+"lineage": "queue rule 1",
+"len": 38,
+"commit": "bd31540",
+"tag": "",
+"excess": 0.118
+},
+"why": "queue position 243"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0221",
+"fam": "mixed",
+"rec": 34,
+"targets": 11,
+"ipt": 3.09,
+"start": {
+"lineage": "queue rule 2",
+"len": 40,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.176
+},
+"why": "queue position 244"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0092",
+"fam": "mixed",
+"rec": 33,
+"targets": 10,
+"ipt": 3.3,
+"start": {
+"lineage": "queue rule 1",
+"len": 38,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.152
+},
+"why": "queue position 245"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0222",
+"fam": "mixed",
+"rec": 32,
+"targets": 10,
+"ipt": 3.2,
+"start": {
+"lineage": "queue rule 1",
+"len": 37,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.156
+},
+"why": "queue position 246"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0667",
+"fam": "mixed",
+"rec": 116,
+"targets": 31,
+"ipt": 3.74,
+"start": {
+"lineage": "queue rule 4",
+"len": 199,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.716
+},
+"why": "queue position 427"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0983",
+"fam": "mixed",
+"rec": 114,
+"targets": 32,
+"ipt": 3.56,
+"start": {
+"lineage": "queue rule 4",
+"len": 158,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.386
+},
+"why": "queue position 428"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0041",
+"fam": "mixed",
+"rec": 113,
+"targets": 30,
+"ipt": 3.77,
+"start": {
+"lineage": "queue rule 4",
+"len": 156,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.381
+},
+"why": "queue position 429"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0465",
+"fam": "mixed",
+"rec": 107,
+"targets": 28,
+"ipt": 3.82,
+"start": {
+"lineage": "queue rule 4",
+"len": 176,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.645
+},
+"why": "queue position 430"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0705",
+"fam": "mixed",
+"rec": 106,
+"targets": 28,
+"ipt": 3.79,
+"start": {
+"lineage": "queue rule 4",
+"len": 184,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.736
+},
+"why": "queue position 431"
+},
+{
+"group": "L5 mixed <3.9 probe",
+"k": "scored_0985",
+"fam": "mixed",
+"rec": 106,
+"targets": 28,
+"ipt": 3.79,
+"start": {
+"lineage": "queue rule 4",
+"len": 145,
+"commit": "b4f0c69",
+"tag": "",
+"excess": 0.368
+},
+"why": "queue position 432"
+}
+]

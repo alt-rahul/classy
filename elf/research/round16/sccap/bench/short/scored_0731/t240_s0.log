@@ -1,0 +1,5 @@
+CFG nm 4973 scored_0731 start 123 end 119 best 1 | cyc 1 ends 124 | add 20950041 rem 20922128 try 20922128 rb 4033330 uns 0 cand 804 deep 0 acc 0 chk 0 miss 0
+  REP unfit 0 min 0 tried 0 -> 0 in 0.0 s
+  SHR n 34156 end 123 shrink 119
+  RB heavy 384624 deep 75817 near 4460 | kind hit/acc/gain 1:191726/191726/24592 2:0/0/0 3:2722/2722/128 4:41573/41573/2054 5:3604/3604/385 6:0/0/0 7:13892/13892/753
+TOTAL n 1 start +12200.00% end +11800.00% returned 0 beat 0

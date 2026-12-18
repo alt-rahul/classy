@@ -1,0 +1,5 @@
+CFG reheat 9780 scored_0861 start 146 end 146 best 1 | cyc 1 ends 148 | add 43936974 rem 43921251 try 43921251 rb 5244216 uns 0 cand 854 deep 0 acc 0 chk 0 miss 0
+  REP unfit 0 min 0 tried 0 -> 0 in 0.0 s
+  SHR n 30440 end 146 shrink 146
+  RB heavy 589960 deep 159176 near 9364 | kind hit/acc/gain 1:267540/267540/13274 2:0/0/0 3:31441/31441/416 4:30776/30776/1419 5:5469/5469/294 6:0/0/0 7:9693/9693/316
+TOTAL n 1 start +14500.00% end +14500.00% returned 0 beat 0
