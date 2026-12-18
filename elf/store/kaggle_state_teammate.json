@@ -1,14 +1,14 @@
 {
  "dataset": {
   "slug": "elf-compute",
-  "total": 124312,
+  "total": 124309,
   "engines": "5bfb108a200a",
-  "at": 1797583647.6185858,
+  "at": 1797590849.1695783,
   "ref": "Preeth980/elf-compute"
  },
  "slots": {
   "elf-t01": {
-   "state": "queued",
+   "state": "running",
    "ids": [
     "scored_0144",
     "scored_0287",
@@ -54,7 +54,8 @@
    ],
    "accelerator": "tpu",
    "text_kb": 56,
-   "overdue_logged": true
+   "overdue_logged": true,
+   "running_at": 1797590798.5492415
   },
   "elf-c01": {
    "state": "running",
