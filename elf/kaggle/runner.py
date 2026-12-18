@@ -986,7 +986,11 @@ def run_tasks(cfg, dirs, outdir, P, start, bindir):
 # and finished there (--finish 1) to rank it; the best `keep` (2) resume from their checkpoints and cool to the end
 # (skipped when all seeds are at the same length at the cut: skip_b_agree, on by default); a finished result
 # reheat_lo..reheat_hi above the record (default 1..3; reheat_lo -99 = any result) gets one reheat (reheat.cfg) in
-# otherwise idle slots.
+# otherwise idle slots. Pass rules of the round-3 plan (research/round16/scplan/NOTES.md section 4; all off by default):
+# seeds_first N opens a puzzle with N seeds; with gate_above G the puzzle is done ('gated') when the best of them at the
+# cut is G or more above the record, else the other seeds start; resume_above R resumes only seeds at most R above the
+# record at the cut (none: done). A task may carry starts [a, b, ..]: seed j of the puzzle starts from
+# starts[j * len(starts) // seeds].
 # One engine process per slot (`workers`). T is fitted so that all of the kernel's puzzles complete in the budget (at most
 # cool_s_max = 25 desktop-minutes x 2.5). At the deadline every running cooling is stopped and finished from its
 # checkpoint, so partial work still yields a program. Every program is replayed by the referee; strictly shorter ones go
@@ -1100,6 +1104,9 @@ class SlowCool:
         self.rb, self.fin_rep, self.end_rep = str(e.get('rb', 0.5)), g('fin_repair_s', 30), g('end_repair_s', 300)
         self.reheat_s, self.rh_lo, self.rh_hi = g('reheat_s', 600), int(e.get('reheat_lo', 1)), int(e.get('reheat_hi', 3))
         self.skip_b = bool(e.get('skip_b_agree', True))   # no B phase when every seed has the same length at the cut
+        opt = lambda key: None if e.get(key) is None else int(e[key])
+        self.seeds_first, self.gate_above, self.resume_above = opt('seeds_first'), opt('gate_above'), opt('resume_above')
+        if not self.seeds_first or self.seeds_first >= self.seeds or self.gate_above is None: self.seeds_first = None
         self.workers = int(cfg.get('workers') or os.cpu_count() or 4)
         self.hard = T_START + float(cfg['budget_s']) - g('end_margin_s', 300)
         self.ename = e['name']; self.arm = '%s@slowcool' % self.ename
@@ -1112,13 +1119,18 @@ class SlowCool:
             if err:
                 log('[SC] %s: start program invalid (%s), skipped' % (k, err)); continue
             seen.add(k); s0 = rng.randrange(1, 2 ** 30)
+            starts = [q for q in (t.get('starts') or []) if q and not P[k].check(q)]
+            if len(starts) < len(t.get('starts') or []):
+                log('[SC] %s: %d of %d starts invalid, dropped' % (k, len(t['starts']) - len(starts), len(t['starts'])))
             self.items.append({'k': k, 'start': t['start'], 'src': t.get('start_src', ''), 'base': len(start[k]),
                                'seeds': [s0 + j for j in range(self.seeds)], 'a_started': 0, 'a': {}, 'kept': [],
-                               'b': {}, 'b_left': 0, 'r': None, 'bestp': None, 'state': 'queued', 'killed': 0})
+                               'b': {}, 'b_left': 0, 'r': None, 'bestp': None, 'state': 'queued', 'killed': 0,
+                               'starts': starts if len(starts) > 1 else None, 'gate': None})
         self.base = {it['k']: start[it['k']] for it in self.items}
         self.best = dict(self.base); self.credits, self.timeline, self.spent, self.runs = {}, [], {}, []
         self.st = {'runs': 0, 'cpu_s': 0.0, 'gain': 0, 'hits': 0, 'lin_gain': 0, 'lin_hits': 0, 'invalid': 0, 'walks': 0}
         self.bq, self.rq, self.cur, self.running, self.dirty = [], [], 0, 0, False
+        self.aq = []   # seeds after the first `seeds_first` of a puzzle that passed the gate
         self.lock = threading.Lock(); self.T = 0.0; self.march = 'x86-64-v4' if sc_avx512() else 'x86-64-v3'
         self.best_csv = os.path.join(self.work, 'best.csv')   # read by the engine only for its log line ('best' column)
         with open(self.best_csv, 'w', newline='') as f:
@@ -1217,10 +1229,17 @@ class SlowCool:
                 self.best[k] = q; self.dirty = True
             return len(q)
 
+    def seed_start(self, it, seed):
+        """(index, program): seed j of a puzzle with starts [a, b, ..] starts from starts[j * len(starts) // seeds]."""
+        if not it.get('starts'): return None, it['start']
+        i = it['seeds'].index(seed) * len(it['starts']) // self.seeds
+        return i, it['starts'][i]
+
     def run_A(self, it, seed, prog):
         k, d = it['k'], self.pdir(it['k'])
         ckd = self.pdir(k, 'ck'); ck = os.path.join(ckd, '%s_%d.ck' % (k, seed))
-        jf = sc_job_file(os.path.join(d, 'j%d.txt' % seed), k, self.T, seed, it['start'])
+        si, sp = self.seed_start(it, seed)
+        jf = sc_job_file(os.path.join(d, 'j%d.txt' % seed), k, self.T, seed, sp)
         out = os.path.join(d, 'a%d.out' % seed)
         secs, why, adds, miss = self.engine(self.cmd(jf, self.T, 'anneal.cfg', out, ckd, self.end_rep), d, 'a%d' % seed,
                                             ck, self.cut * self.T)
@@ -1228,8 +1247,8 @@ class SlowCool:
         progs = sc_parse(out, k)
         if why != 'end': progs += self.finish_ck(it, seed, jf, ckd, ck, 'anneal.cfg', 'f%d' % seed)
         L = self.offer(it, progs, 'A')
-        log('[SC] %s A seed %d: %s at %.0f s (ck %.0f s) -> %s (record %d, start %d)' % (
-            k, seed, why, secs, sc_ck_el(ck) or 0, L, it['base'], len(it['start'])))
+        log('[SC] %s A seed %d: %s at %.0f s (ck %.0f s) -> %s (record %d, start %d%s)' % (
+            k, seed, why, secs, sc_ck_el(ck) or 0, L, it['base'], len(sp), '' if si is None else ' [start %d]' % si))
         return L, why == 'cut'
 
     def run_B(self, it, seed, prog):
@@ -1262,15 +1281,20 @@ class SlowCool:
             if now >= self.hard: return None
             if self.bq:
                 self.running += 1; return self.bq.pop(0)
+            if self.aq:   # second batch of a puzzle that passed the gate, before any new puzzle
+                j = self.aq.pop(0); j[1]['a_started'] += 1
+                self.running += 1; return j
+            first, fin = self.seeds_first or self.seeds, float(self.e.get('fin_est_s', 40))
             while self.cur < len(self.items):
                 it = self.items[self.cur]
                 if it['a_started'] == 0:
-                    if self.hard - now < self.T + float(self.e.get('fin_est_s', 40)) + 60:   # could not finish now
+                    need = self.T + fin + 60 if first == self.seeds else (1 + self.cut) * self.T + 2 * fin + 60
+                    if self.hard - now < need:   # could not finish now (with a gate: two batches to the cut, then B)
                         self.cur = len(self.items); break
                     it['state'] = 'A'; it['t0'] = round(now - T_START)
-                if it['a_started'] < self.seeds:
+                if it['a_started'] < first:
                     seed = it['seeds'][it['a_started']]; it['a_started'] += 1
-                    if it['a_started'] == self.seeds: self.cur += 1
+                    if it['a_started'] == first: self.cur += 1
                     self.running += 1
                     return ('A', it, seed, None)
                 self.cur += 1
@@ -1283,26 +1307,41 @@ class SlowCool:
             self.running -= 1
             if kind == 'A':
                 it['a'][seed] = L
-                if len(it['a']) == self.seeds:   # every seed ranked at the cut: resume the best `keep`, drop the rest
+                if it.get('starts'): it.setdefault('a_start', {})[seed] = self.seed_start(it, seed)[0]
+                n, gn = len(it['a']), self.seeds_first or self.seeds
+                if n == gn and self.gate_above is not None:   # gate: best of the first seeds far above the record
+                    va = [v for v in it['a'].values() if v is not None]
+                    m = min(va) if va else None
+                    gated = m is not None and m - it['base'] >= self.gate_above
+                    it['gate'] = {'seeds': n, 'best': m, 'above': None if m is None else m - it['base'], 'gated': gated}
+                    if gated:
+                        self.drop_ck(it, list(it['a']))
+                        it['state'] = 'gated'; it['t1'] = round(time.time() - T_START)
+                    elif n < self.seeds:
+                        self.aq += [('A', it, s, None) for s in it['seeds'][n:]]
+                    log('[SC] %s gate after %d seeds: best %s (record %d) -> %s' % (
+                        it['k'], n, m, it['base'], 'gated (%d or more above)' % self.gate_above if gated else
+                        'continue with %d more seeds' % (self.seeds - n) if n < self.seeds else 'pass'))
+                    self.dirty = True
+                if n == self.seeds and it['state'] != 'gated':   # every seed ranked at the cut: resume the best `keep`
                     order = sorted(it['a'], key=lambda s: (it['a'][s] is None, it['a'][s] or 0, it['seeds'].index(s)))
                     va = list(it['a'].values())   # all seeds at one length: the B phase changed nothing in round 1
                     agree = self.skip_b and self.seeds > self.keep and None not in va and len(set(va)) == 1
-                    it['kept'] = [] if agree else [s for s in order[:self.keep] if it['a'][s] is not None]
-                    for s in order:
-                        if s not in it['kept']:
-                            ck = os.path.join(self.work, it['k'], 'ck', '%s_%d.ck' % (it['k'], s))
-                            for ext in ('', '.best', '.raw', '.tmp', '.best.tmp', '.raw.tmp'):
-                                try: os.remove(ck + ext)
-                                except OSError: pass
+                    ra = self.resume_above   # resume only seeds at most this far above the record at the cut
+                    it['kept'] = [] if agree else [s for s in order[:self.keep] if it['a'][s] is not None and
+                                                   (ra is None or it['a'][s] - it['base'] <= ra)]
+                    self.drop_ck(it, [s for s in order if s not in it['kept']])
                     it['b_left'] = len(it['kept']); it['state'] = 'B' if it['kept'] else 'failed'
                     self.bq += [('B', it, s, None) for s in it['kept']]
-                    if agree:   # pass complete at the cut; the reheat rule of a finished pass applies as after B
-                        it['state'] = 'done'; it['t1'] = round(time.time() - T_START); bp = it['bestp']
-                        if bp is not None and self.rh_lo <= len(bp) - it['base'] <= self.rh_hi:
+                    if not it['kept'] and any(v is not None for v in va):   # agree, or none close enough to resume:
+                        it['state'] = 'done'; it['t1'] = round(time.time() - T_START); bp = it['bestp']   # pass complete
+                        if bp is not None and self.rh_lo <= len(bp) - it['base'] <= self.rh_hi:   # reheat rule as after B
                             self.rq.append(('R', it, it['seeds'][0] + 7919, bp)); it['r'] = 'queued'
-                    log('[SC] %s at %.0f%%: seeds %s -> kept %s%s' % (it['k'], 100 * self.cut,
-                                                                     sorted(v for v in it['a'].values() if v), it['kept'],
-                                                                     ' (all seeds agree: no B phase)' if agree else ''))
+                    log('[SC] %s at %.0f%%: seeds %s -> kept %s%s' % (
+                        it['k'], 100 * self.cut, sorted(v for v in it['a'].values() if v), it['kept'],
+                        ' (all seeds agree: no B phase)' if agree else
+                        ' (none within %d of the record: no B phase)' % ra if not it['kept'] and it['state'] == 'done'
+                        else ''))
                     self.dirty = True
             elif kind == 'B':
                 it['b'][seed] = L; it['b_left'] -= 1; it['killed'] += 0 if ok else 1
@@ -1314,6 +1353,13 @@ class SlowCool:
                     self.dirty = True
             else:
                 it['r'] = L; self.dirty = True
+
+    def drop_ck(self, it, seeds):
+        for s in seeds:
+            ck = os.path.join(self.work, it['k'], 'ck', '%s_%d.ck' % (it['k'], s))
+            for ext in ('', '.best', '.raw', '.tmp', '.best.tmp', '.raw.tmp'):
+                try: os.remove(ck + ext)
+                except OSError: pass
 
     def worker(self):
         while True:
@@ -1340,11 +1386,18 @@ class SlowCool:
                                   'a': {str(s): v for s, v in it['a'].items()}, 'kept': it['kept'],
                                   'b': {str(s): v for s, v in it['b'].items()}, 'reheat': it['r'],
                                   'best': len(it['bestp']) if it['bestp'] else None, 't0': it.get('t0'), 't1': it.get('t1')}
+                if it.get('gate'): items[it['k']]['gate'] = it['gate']
+                if it.get('starts'):
+                    items[it['k']]['starts'] = [len(q) for q in it['starts']]
+                    items[it['k']]['a_start'] = {str(s): v for s, v in it.get('a_start', {}).items()}
             sc = {'T': round(self.T), 'seeds': self.seeds, 'keep': self.keep, 'cut': self.cut, 'reheat_s': self.reheat_s,
                   'march': self.march, 'puzzles': items, 'runs': self.runs,
-                  'done': [it['k'] for it in self.items if it['state'] == 'done'],
-                  'partial': [it['k'] for it in self.items if it['state'] not in ('done', 'queued')],
+                  'done': [it['k'] for it in self.items if it['state'] in ('done', 'gated')],   # gated: a complete pass
+                  'partial': [it['k'] for it in self.items if it['state'] not in ('done', 'gated', 'queued')],
                   'not_started': [it['k'] for it in self.items if it['state'] == 'queued']}
+            if self.gate_above is not None or self.resume_above is not None:
+                sc.update(seeds_first=self.seeds_first, gate_above=self.gate_above, resume_above=self.resume_above,
+                          gated=[it['k'] for it in self.items if it['state'] == 'gated'])
             eng = {self.ename: {f: self.st[f] for f in ('runs', 'cpu_s', 'gain', 'hits', 'invalid')}}
             stats = {'mode': 'tasks', 'arms': {self.arm: dict(self.st)}, 'engines': eng, 'elapsed_s': time.time() - T_START,
                      'final': final, 'workers': self.workers, 'newlin': 0, 'hw': self.cfg.get('_hw', {}),
@@ -1386,6 +1439,9 @@ def run_slowcool(cfg, dirs, outdir, P, start, bindir, e, exe):
         'planned %d puzzles in %.2f h of %.2f h left; reheat %.0f s for results %d..%d above the record' % (
             len(S.items), S.workers, S.T, S.T / 1500, 100 * S.cut, S.keep, S.seeds, fit, sc_plan(fit, S.T, *a) / 3600,
             avail / 3600, S.reheat_s, S.rh_lo, S.rh_hi))
+    if S.gate_above is not None or S.resume_above is not None:
+        log('[SC] pass rules: gate after %s seeds at %s or more above the record; resume seeds at most %s above' % (
+            S.seeds_first or S.seeds, S.gate_above, S.resume_above))
     S.write()
     th = [threading.Thread(target=S.worker, daemon=True) for _ in range(S.workers)]
     for t in th: t.start()
@@ -1398,8 +1454,9 @@ def run_slowcool(cfg, dirs, outdir, P, start, bindir, e, exe):
             log('[SC] workers overran the deadline, stopping'); break
     st = S.write(final=True)
     sc = st['slowcool']
-    log('[SC] done: gain %d on %d puzzles; passes done %d, partial %d, not started %d; %.1f CPU-h; per puzzle %s' % (
-        st['gain'], len([1 for k in S.best if len(S.best[k]) < len(S.base[k])]), len(sc['done']), len(sc['partial']),
+    log('[SC] done: gain %d on %d puzzles; passes done %d%s, partial %d, not started %d; %.1f CPU-h; per puzzle %s' % (
+        st['gain'], len([1 for k in S.best if len(S.best[k]) < len(S.base[k])]), len(sc['done']),
+        ' (%d gated)' % len(sc['gated']) if 'gated' in sc else '', len(sc['partial']),
         len(sc['not_started']), S.st['cpu_s'] / 3600,
         {k: '%s/%s' % (v['best'], v['record']) for k, v in sc['puzzles'].items()}))
     if not cfg.get('keep_bindir'):
