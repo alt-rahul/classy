@@ -928,3 +928,11 @@ same CPU as a batch CPU session.
     - Round-2 near misses will go into a round-4 rebuild of L12.
   - Unverified: g++ 14 / clang on the TPU image; TPU text size at 85 puzzles.
   - Teammate asked to apply 1b, 1c, 4 and 5 before the round-2 harvest and to cancel t01 v5 if it is still queued.
+- 18 Dec 18:42 UTC (teammate): 32dcee5 applied (blob checks matched; 4.2 and 5 snippets ran clean).
+  - Dry runs, invalid starts 0 everywhere:
+    - l12: 14 + 14 tasks (14 and 5 with two starts), T 3,600 s, 113 / 106 KB;
+    - l3: 36 + 36 tasks, T 1,200 s, 116 / 112 KB (the first 9 are g11's, reserved once g11 launches);
+    - l3ctl: 14, 95 KB;
+    - TPU: 85 tasks, T 1,200 s on 224 workers, 145 KB.
+  - Config: slot_profiles c01-c02 l12, c03-c04 l3, c05 l3ctl; accel_slots = g11 tasks_slowcool_gpu + elf-t tasks_slowcool_tpu (3,900 s).
+  - t01 v5 could not be cancelled (no documented cancel call). Decision (b): move the slowcool TPU entry to a new slug elf-t02 so it queues now; v5 may still run and cost about 1.3 h of the 20 h/week TPU quota. If Kaggle refuses a second TPU kernel, revert to waiting for v5.
