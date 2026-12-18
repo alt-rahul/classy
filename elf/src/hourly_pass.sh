@@ -20,4 +20,6 @@ tail -1 store/logs/peer_sync.log
   GAP=55 bash src/kaggle_submit.sh "auto resubmit (store merge)" 2>&1 | tail -3
 } >> store/logs/resubmit_loop.log 2>&1
 tail -4 store/logs/resubmit_loop.log
-bash /tmp/claude-0/-home-user-classy/1d160dbb-3e03-591e-a40c-f5c8c1649727/scratchpad/commit_safe.sh "Hourly pass: harvest, public refresh, peer sync, resubmit check" PROGRESS.md THIRD_PARTY.md store research src submissions 2>&1 | tail -1
+CS=$(ls -t /tmp/claude-0/*/scratchpad/commit_safe.sh /tmp/claude-0/s/*/scratchpad/commit_safe.sh 2>/dev/null | head -1)
+[ -n "$CS" ] || { echo "commit_safe.sh missing: recreate it in the scratchpad (see PROGRESS.md, 18 Dec 02:20)"; exit 1; }
+bash "$CS" "Hourly pass: harvest, public refresh, peer sync, resubmit check" PROGRESS.md THIRD_PARTY.md store research src submissions 2>&1 | tail -1
