@@ -936,3 +936,4 @@ same CPU as a batch CPU session.
     - TPU: 85 tasks, T 1,200 s on 224 workers, 145 KB.
   - Config: slot_profiles c01-c02 l12, c03-c04 l3, c05 l3ctl; accel_slots = g11 tasks_slowcool_gpu + elf-t tasks_slowcool_tpu (3,900 s).
   - t01 v5 could not be cancelled (no documented cancel call). Decision (b): move the slowcool TPU entry to a new slug elf-t02 so it queues now; v5 may still run and cost about 1.3 h of the 20 h/week TPU quota. If Kaggle refuses a second TPU kernel, revert to waiting for v5.
+- 18 Dec 18:44 UTC (teammate): TPU option (b) refused by Kaggle at push: "Maximum batch TPU session count of 1 reached" (the queued t01 v5 counts). Reverted to (a): the slowcool TPU kernel launches on slot elf-t01 after v5 is harvested. Lesson: only one batch TPU session (queued or running) per account; a queued TPU kernel cannot be replaced without a cancel call.
