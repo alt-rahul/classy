@@ -8,6 +8,8 @@
 # the same way (avx512dq). The runner smoke-tests the binary on a real puzzle and rebuilds with v3 if that fails.
 # Flags as in the upstream README: g++ -O3 -march=... -std=c++20 -pthread. If g++ rejects -march=x86-64-v4 (or is
 # older than 11 and knows no x86-64-v levels), it falls back to x86-64-v3, then to haswell (the same AVX2 ISA).
+# If g++ is missing or fails all three (the TPU image has a g++ 14 that never built this engine), the same three are
+# tried with clang++ when the image has it. The compiler line that built the binary goes to EXE.cxx (runner log).
 set -u
 exec 2>&1   # one stream: the runner logs only the tail of stdout + stderr
 exe=${1:-}; src=${2:-}; want=${3:-auto}
@@ -24,14 +26,27 @@ elif [ "$want" = auto ]; then
     done
     [ $ok = 1 ] && march=x86-64-v4
 fi
-command -v g++ >/dev/null 2>&1 || fail "g++ not found"
-echo "slowcool: $(g++ --version | head -1); -march=$march"
-build() { g++ -O3 -march=$1 -std=c++20 -pthread -I"$src" -o "$exe" "$src/gcg.cpp"; }
+march0=$march; cxx=g++
+build() { $cxx -O3 -march=$1 -std=c++20 -pthread -I"$src" -o "$exe" "$src/gcg.cpp"; }
 # an older g++ (before 11) does not know x86-64-v3/v4: fall back to the AVX2 path, then to haswell (same ISA as v3)
-if ! build $march; then
-    ok=0
-    if [ $march = x86-64-v4 ]; then echo "slowcool: -march=x86-64-v4 failed, trying x86-64-v3"; march=x86-64-v3; build $march && ok=1; fi
-    if [ $ok = 0 ]; then echo "slowcool: -march=$march failed, trying haswell"; march=haswell; build $march && ok=1; fi
-    [ $ok = 1 ] || fail "g++ with -march x86-64-v4 / x86-64-v3 / haswell"
+chain() {   # one compiler: -march as chosen above, then x86-64-v3, then haswell
+    local got=0; march=$march0
+    build $march && return 0
+    if [ $march = x86-64-v4 ]; then echo "slowcool: -march=x86-64-v4 failed, trying x86-64-v3"; march=x86-64-v3; build $march && got=1; fi
+    if [ $got = 0 ]; then echo "slowcool: -march=$march failed, trying haswell"; march=haswell; build $march && got=1; fi
+    [ $got = 1 ]
+}
+ok=0
+if command -v g++ >/dev/null 2>&1; then
+    echo "slowcool: $(g++ --version | head -1); -march=$march"
+    chain && ok=1
+else
+    echo "slowcool: g++ not found"
 fi
-echo "slowcool build ok (-march=$march)"
+if [ $ok = 0 ] && command -v clang++ >/dev/null 2>&1; then   # fallback compiler, same flags
+    cxx=clang++; echo "slowcool: g++ failed; $(clang++ --version | head -1); -march=$march0"
+    chain && ok=1
+fi
+[ $ok = 1 ] || fail "g++ (and clang++ if present) with -march x86-64-v4 / x86-64-v3 / haswell"
+echo "$($cxx --version | head -1), -march=$march" > "$exe.cxx"
+if [ $cxx = g++ ]; then echo "slowcool build ok (-march=$march)"; else echo "slowcool build ok ($cxx, -march=$march)"; fi

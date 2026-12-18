@@ -85,6 +85,8 @@ def run(tmp):
     queue = [it['k'] for it in json.load(open(os.path.join(tmp, 'kaggle', 'slowcool', 'queue.json')))['items']]
     rng = random.Random(7)
     same = 0
+    plain = [('tasks_slowcool', pc['tasks_slowcool']),
+             ('per_kernel 49', dict(pc['tasks_slowcool'], slowcool=dict(pc['tasks_slowcool']['slowcool'], per_kernel=49)))]
     for trial in range(40):
         shutil.rmtree(os.path.join(tmp, 'store'), ignore_errors=True)
         for j in range(rng.randrange(0, 6)):
@@ -97,13 +99,13 @@ def run(tmp):
         for j in range(rng.randrange(0, 5)):
             s['slots']['elf-c0%d' % (j + 1)] = slot(rng.choice(['running', 'queued', 'pushed', 'done']),
                                                    rng.sample(queue[:150], 9))
-        for n in pc:
-            a, b = ks(queues.build_slowcool(pc[n], s, st, P)[0]), ks(old.build_slowcool(pc[n], s, st, P)[0])
+        for n, p in plain:
+            a, b = ks(queues.build_slowcool(p, s, st, P)[0]), ks(old.build_slowcool(p, s, st, P)[0])
             same += a == b
             if a != b:
                 print('  differs:', trial, n, a, b)
-    check(same == 40 * len(pc), 'default options: identical tasks to the committed build_slowcool in %d of %d '
-                                'random states x profiles' % (same, 40 * len(pc)))
+    check(same == 40 * len(plain), 'without the new options: identical tasks to the committed build_slowcool in %d of %d '
+                                   'random states x profiles' % (same, 40 * len(plain)))
     json.dump(excl, open(exf, 'w'))
     shutil.rmtree(os.path.join(tmp, 'store'), ignore_errors=True)
 
@@ -111,12 +113,9 @@ def run(tmp):
     E = ks(queues.build_slowcool(big('tasks_slowcool_tpu'), s0, st, P)[0])
     print('eligible queue items now (no harvested outputs here): %d' % len(E))
     for n in (0, 1, 5, 180, len(E) - 49, len(E) - 10, len(E) + 5):
-        p = dict(pc['tasks_slowcool_tpu'], slowcool=dict(pc['tasks_slowcool_tpu']['slowcool'], skip_first=n))
+        p = dict(pc['tasks_slowcool_tpu'], slowcool=dict(pc['tasks_slowcool_tpu']['slowcool'], skip_first=n, per_kernel=49))
         got = ks(queues.build_slowcool(p, s0, st, P)[0])
-        n0 = min(n, max(0, len(E) - 49))
-        check(got == E[n0:n0 + 49], 'skip_first %d: items %d..%d of the eligible list' % (n, n0, n0 + len(got) - 1))
-    p = dict(pc['tasks_slowcool'], slowcool=dict(pc['tasks_slowcool']['slowcool'], skip_first=3, per_kernel=len(E) + 20))
-    check(ks(queues.build_slowcool(p, s0, st, P)[0]) == E, 'skip_first with fewer eligible items than per_kernel: all of them')
+        check(got == E[n:n + 49], 'skip_first %d: %d items from item %d of the eligible list (strict skip)' % (n, len(got), n))
 
     # ---- 3. repeat (pass counts from harvested outputs, each kernel counted once by its tag)
     A, B, C, D, F = E[:5]
@@ -147,7 +146,8 @@ def run(tmp):
         return {'versionNumber': 1, 'url': 'stub://' + slug}
     kapi.kernel_push = push
     fleet.mlog = lambda m: print('  fleet:', m[:150])
-    cfg = copy.deepcopy(cfg); cfg['profiles']['tasks_slowcool_tpu']['slowcool']['skip_first'] = 180
+    cfg = copy.deepcopy(cfg); cfg['profiles']['tasks_slowcool_tpu']['slowcool'].update(skip_first=180, per_kernel=49)
+    cfg['profiles']['tasks_slowcool_gpu']['slowcool']['skip_first'] = 0
     s = {'slots': {}, 'launches': {}, 'fresh': {}}
     plan = [('elf-t01', 'tasks_slowcool_tpu', 3900), ('elf-g11', 'tasks_slowcool_gpu', 39600)] + \
            [('elf-c0%d' % i, 'tasks_slowcool', 39600) for i in range(1, 6)]
@@ -184,6 +184,35 @@ def run(tmp):
     t2 = s['slots']['elf-t01']['ids']
     check(len(t2) == 49 and not set(t2) & busy and not set(t2) & set(ids['elf-t01']),
           'second TPU kernel: 49 new puzzles, none running elsewhere, none of its first pass')
+
+    # ---- 4b. GPU profile at the quota reset (19 Dec 00:00): round 1 harvested, round 2 running
+    shutil.rmtree(os.path.join(tmp, 'store'), ignore_errors=True)
+    kout = os.path.join(ELF, 'research', 'round16', 'sccap', 'data', 'kout')
+    for fn in sorted(os.listdir(kout)):
+        if fn.endswith('__stats.json') and '"slowcool"' in open(os.path.join(kout, fn)).read():
+            d = os.path.join(tmp, 'store', 'kaggle_out_T', fn.split('__')[0]); os.makedirs(d)
+            shutil.copy(os.path.join(kout, fn), os.path.join(d, 'stats.json'))
+    r = subprocess.run(['git', '-C', ELF, 'show', 'origin/claude/teammate-fleet:./store/kaggle_state_teammate.json'],
+                       capture_output=True, text=True)
+    if r.returncode == 0:
+        ts = json.loads(r.stdout)
+        r2 = {x: sl for x, sl in ts['slots'].items() if x.startswith('elf-c') and 'slowcool' in (sl.get('engines') or [])}
+        s3 = {'slots': {x: dict(sl, state='running') for x, sl in r2.items()}}
+        ex_t = subprocess.run(['git', '-C', ELF, 'show', 'origin/claude/teammate-fleet:./kaggle/slowcool/exclude.json'],
+                              capture_output=True, text=True).stdout
+        json.dump(json.loads(ex_t), open(exf, 'w'))
+        qpos = {k: i for i, k in enumerate(queue)}
+        g = ks(queues.build_slowcool(pc['tasks_slowcool_gpu'], s3, st, P)[0])
+        g0 = ks(queues.build_slowcool(dict(pc['tasks_slowcool_gpu'], slowcool=dict(pc['tasks_slowcool_gpu']['slowcool'],
+                                                                                    skip_first=0)), s3, st, P)[0])
+        print('  GPU at the reset: without skip_first queue positions %s; with skip_first 6: %s' % (
+            [qpos[k] for k in g0], [qpos[k] for k in g]))
+        check(len(r2) == 5 and [qpos[k] for k in g0][:6] == list(range(90, 96)) and [qpos[k] for k in g] == list(range(96, 105)),
+              'GPU (skip_first 6) passes over queue positions 90-95 and takes 96-104 (round 1 done, round 2 running)')
+        json.dump(excl, open(exf, 'w'))
+    else:
+        print('  (origin/claude/teammate-fleet not fetched: GPU reset test skipped)')
+    shutil.rmtree(os.path.join(tmp, 'store'), ignore_errors=True)
 
     # ---- 5. what counts as a slowcool kernel
     s2 = {'slots': {'x1': slot('running', E[0:3], profile='tasks_other', engines=('slowcool2',)),

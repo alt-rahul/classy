@@ -79,6 +79,16 @@ def unit():
     check(S.running == 0, 'running count balanced')
 
 
+def profiles_reheat_off():
+    for fn in sorted(glob.glob(os.path.join(KDIR, 'slowcool', 'profile_*.json'))):
+        for name, p in json.load(open(fn)).items():
+            e = p['engines'][0]
+            S = bare(lo=int(e['reheat_lo']), hi=int(e['reheat_hi'])); it = item(120); feed(S, it, [110] * 8)
+            S2 = bare(lo=int(e['reheat_lo']), hi=int(e['reheat_hi'])); it2 = item(120); feed(S2, it2, [121] * 8)
+            check(S.rq == [] and S2.rq == [], '%s: reheat off (reheat_lo %s, reheat_hi %s): no reheat below or above '
+                                             'the record' % (name, e['reheat_lo'], e['reheat_hi']))
+
+
 def round1():
     """Round 1 (5 kernels, 45 puzzles): which puzzles the rule would have finished at the cut."""
     fs = sorted(glob.glob(os.path.join(ELF, 'research', 'round16', 'sccap', 'data', 'kout', '*__stats.json')))
@@ -112,6 +122,7 @@ def machine():
     ids = ['scored_0399', 'scored_0193', 'scored_0472', 'scored_0016']
     start = {k: q[k]['start'] for k in ids}   # kernel record = the start, as in sc.py localtest
     e = dict(json.load(open(os.path.join(KDIR, 'slowcool', 'profile_tasks_slowcool.json')))['tasks_slowcool']['engines'][0])
+    e.update(reheat_lo=-99, reheat_hi=3)   # the profiles have reheat off; switched on here to test the reheat path
     tmp = tempfile.mkdtemp(prefix='scimpl_sm_')
     cfg = {'tasks': [{'k': k, 'start': q[k]['start'], 'start_src': q[k]['src']} for k in ids], 'budget_s': 3600,
            'workers': 3, 'seed': 1}
@@ -152,7 +163,7 @@ def machine():
 
 if __name__ == '__main__':
     try:
-        unit(); round1(); machine()
+        unit(); profiles_reheat_off(); round1(); machine()
     finally:
         shutil.rmtree(TMP, ignore_errors=True)
     print('\n%d failed' % len(FAILS) if FAILS else '\nall passed')
