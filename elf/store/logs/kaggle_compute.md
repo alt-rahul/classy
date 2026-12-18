@@ -3600,3 +3600,6 @@ Site tpu:
 - 2026-12-18 15:48:20 UTC launched elf-c03 v14 [tasks_slowcool]: 9 tasks on 9 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 9} (91 KB)
 - 2026-12-18 15:48:22 UTC launched elf-c04 v14 [tasks_slowcool]: 9 tasks on 9 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 9} (87 KB)
 - 2026-12-18 15:48:24 UTC launched elf-c05 v14 [tasks_slowcool]: 9 tasks on 9 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 9} (92 KB)
+- 2026-12-18 18:42:40 UTC fresh: 1 puzzles changed since last look (scored_0105); fresh queue now 342
+- 2026-12-18 18:43:30 UTC dataset versioned Preeth980/elf-compute with store total 124289 (70 files)
+- 2026-12-18 18:44:12 UTC push elf-t02 FAILED: Maximum batch TPU session count of 1 reached.
