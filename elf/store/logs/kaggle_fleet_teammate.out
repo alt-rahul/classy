@@ -364,3 +364,7 @@
 - 2026-12-19 07:46:22 UTC fresh: 2 puzzles changed since last look (scored_0049,scored_0206); fresh queue now 363
 - 2026-12-19 07:47:12 UTC dataset versioned Preeth980/elf-compute with store total 124195 (70 files)
 - 2026-12-19 08:46:52 UTC fresh: 2 puzzles changed since last look (scored_0059,scored_0238); fresh queue now 363
+- 2026-12-19 09:46:32 UTC harvested elf-g11 v6 [tasks_slowcool_gpu] (complete): kernel gain 1, merged gain 1 on 1 puzzles (0 rejected), lineages 0 updated (+0), 36.0 CPU-h, store now 124191; arms slowcool@slowcool 1/36.0h; scored_0259 98->97 slowcool@slowcool
+- 2026-12-19 09:46:33 UTC fresh: 2 puzzles changed since last look (scored_0259,scored_0733); fresh queue now 364
+- 2026-12-19 09:47:21 UTC dataset versioned Preeth980/elf-compute with store total 124191 (70 files)
+- 2026-12-19 09:48:03 UTC launched elf-g11 v7 [tasks_slowcool_gpu/gpu]: 14 tasks on 14 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 14} (108 KB)
