@@ -1,0 +1,566 @@
+queue_r4_L12.json: 71 items; carried L1 19, carried L2 9, N second pass 14, L2 12, L4 second pass, other lineage 17; two starts 33; max_passes {2: 50, 1: 21}; fleongg_ok 21; held now 28; passed 0
+queue_r4_L3.json: 244 items; carried L3 72, carried L3 control 14, L3 rest 17, L2m fleongg multiplicative 6, L6b independent <3.9 7, L3b 23, L5 29, L3 rest far start 10, L5 far start 6, L7 shared <3.9 60; two starts 0; max_passes {1: 244}; fleongg_ok 6; held now 86; passed 0
+queue_r4_L3ctl.json: 66 items; L6 independent 5-5.3 6, N second pass 14, L2 12, L4 second pass, other lineage 17, L3 rest 17; two starts 14; max_passes {1: 35, 2: 31}; fleongg_ok 12; held now 0; passed 0
+queue_r4_tpu.json: 253 items; L7 shared <3.9 155, L2m fleongg multiplicative 6, L6b independent <3.9 7, L3b 23, L5 29, L3 rest 17, L3 rest far start 10, L5 far start 6; two starts 0; max_passes {1: 253}; fleongg_ok 6; held now 0; passed 0
+kernel outputs read: 10; puzzles with a harvested pass: 90; held: 114
+near misses (second pass):
+   scored_0062 share 4.86 rec 136 | c02 T 3600: best +1, cut seeds +1 +5 +5 +6 +6 +6 +6 +7
+   scored_0253 indep 4.18 rec 71 | c02 T 3600: best +0, cut seeds +0 +2 +2 +2 +3 +3 +4 +4
+   scored_0274 share 4.00 rec 128 | c03 T 3600: best -1, cut seeds -1 -1 -1 +0 +0 +0 +0 +1
+   scored_0291 mixed 4.87 rec 151 | c01 T 3600: best -2, cut seeds -2 +0 +1 +3 +4 +6 +8 +10
+   scored_0336 share 4.34 rec 139 | c02 T 3600: best -1, cut seeds -1 -1 +0 +2 +2 +3 +3 +4
+   scored_0350 indep 4.45 rec 49 | c04 T 3600: best -1, cut seeds -1 -1 +1 +1 +2 +2 +2 +3
+   scored_0378 indep 4.22 rec 76 | c01 T 3600: best -2, cut seeds -1 +0 +0 +1 +1 +2 +2 +3
+   scored_0546 share 4.47 rec 134 | c03 T 3600: best -2, cut seeds -2 -1 +1 +1 +2 +2 +2 +3
+   scored_0588 share 4.46 rec 125 | c03 T 3600: best +1, cut seeds +1 +2 +3 +3 +4 +4 +4 +4
+   scored_0666 share 4.53 rec 136 | c03 T 3600: best +0, cut seeds +2 +3 +3 +3 +5 +6 +6 +7
+   scored_0726 share 4.66 rec 135 | c02 T 3600: best -2, cut seeds -2 -2 +1 +2 +3 +3 +4 +5
+   scored_0739 share 4.53 rec 136 | c03 T 3600: best +1, cut seeds +1 +2 +3 +4 +4 +4 +5 +7
+   scored_0898 indep 4.24 rec 72 | c01 T 3600: best -2, cut seeds -2 +0 +1 +1 +1 +1 +2 +2
+   scored_0935 mixed 4.94 rec 153 | c01 T 3600: best +1, cut seeds +1 +3 +4 +4 +4 +5 +5 +6
+L4 (ended 2-4 above, top cell or independent):
+   scored_0158 mixed 4.69 rec 136 | c03 T 3600: best +3, cut seeds +6 +6 +7 +8 +9 +10 +12 +13
+   scored_0353 mixed 4.82 rec 135 | c03 T 3600: best +2, cut seeds +3 +5 +5 +5 +6 +7 +7 +8
+   scored_0380 mixed 4.38 rec 140 | c02 T 3600: best +4, cut seeds +4 +6 +8 +8 +9 +10 +11 +11
+   scored_0384 mixed 4.79 rec 134 | c03 T 3600: best +2, cut seeds +2 +3 +4 +5 +6 +6 +7 +9
+   scored_0415 mixed 4.70 rec 141 | c02 T 3600: best +4, cut seeds +5 +7 +8 +8 +9 +9 +10 +10
+   scored_0426 mixed 4.68 rec 131 | c04 T 3600: best +2, cut seeds +2 +3 +4 +5 +5 +5 +6 +10
+   scored_0458 share 4.53 rec 136 | c02 T 3600: best +4, cut seeds +4 +4 +5 +5 +5 +6 +6 +6
+   scored_0489 mixed 4.48 rec 130 | c04 T 3600: best +3, cut seeds +3 +6 +7 +8 +8 +8 +9 +10
+   scored_0530 mixed 4.71 rec 146 | c01 T 3600: best +3, cut seeds +3 +5 +5 +5 +6 +6 +8 +10
+   scored_0609 mixed 4.57 rec 137 | c03 T 3600: best +2, cut seeds +3 +4 +4 +5 +7 +7 +8 +9
+   scored_0673 mixed 4.75 rec 152 | c01 T 3600: best +3, cut seeds +4 +4 +5 +6 +6 +7 +7 +11
+   scored_0694 share 4.55 rec 141 | c02 T 3600: best +4, cut seeds +4 +5 +5 +5 +6 +6 +7 +8
+   scored_0734 mixed 4.61 rec 129 | c04 T 3600: best +3, cut seeds +3 +6 +7 +7 +8 +8 +8 +11
+   scored_0878 mixed 4.48 rec 139 | c02 T 3600: best +3, cut seeds +3 +4 +5 +6 +7 +7 +7 +8
+   scored_0900 mixed 4.74 rec 147 | c01 T 3600: best +2, cut seeds +3 +7 +8 +11 +12 +12 +13 +14
+   scored_0920 mixed 4.45 rec 129 | c04 T 3600: best +2, cut seeds +4 +5 +5 +5 +6 +6 +7 +8
+   scored_0936 mixed 4.50 rec 135 | c03 T 3600: best +2, cut seeds +3 +3 +6 +6 +7 +8 +9 +11
+L12
+   N second pass                scored_0291 mixed 4.87 nt 31 rec 151 start 181 [181, 151] mp2 | git:b4f0c69 2026-11-20 +19.9% | 2nd: result 151 | c01 T 3600: best -2, cut seeds -2 +0 +1 +3 +4 +6 +8 +10
+   N second pass                scored_0726 share 4.66 nt 29 rec 135 start 147 [147, 135] mp2 | git:bd31540 2026-11-20 +8.9% | 2nd: result 135 | c02 T 3600: best -2, cut seeds -2 -2 +1 +2 +3 +3 +4 +5
+   N second pass                scored_0546 share 4.47 nt 30 rec 134 start 148 [148, 134] mp2 | git:bd31540 2026-11-20 +10.4% | 2nd: result 134 | c03 T 3600: best -2, cut seeds -2 -1 +1 +1 +2 +2 +2 +3
+   N second pass                scored_0378 indep 4.22 nt 18 rec 76 start 85 [85, 76] mp2 | git:bd31540 2026-11-20 +11.8% | 2nd: result 76 | c01 T 3600: best -2, cut seeds -1 +0 +0 +1 +1 +2 +2 +3
+   N second pass                scored_0898 indep 4.24 nt 17 rec 72 start 82 [82, 72] mp2 | git:b4f0c69 2026-11-20 +13.9% | 2nd: result 72 | c01 T 3600: best -2, cut seeds -2 +0 +1 +1 +1 +1 +2 +2
+   N second pass                scored_0350 indep 4.45 nt 11 rec 49 start 54 [54, 49] mp2 | git:bd31540 2026-11-20 +10.2% | 2nd: result 49 | c04 T 3600: best -1, cut seeds -1 -1 +1 +1 +2 +2 +2 +3
+   N second pass                scored_0666 share 4.53 nt 30 rec 136 start 147 [147, 169] mp2 | git:bd31540 2026-11-20 +8.1% | 2nd: git:b4f0c69 g1 +24.3% | c03 T 3600: best +0, cut seeds +2 +3 +3 +3 +5 +6 +6 +7
+   N second pass                scored_0253 indep 4.18 nt 17 rec 71 start 78 [78, 84] mp2 | git:bd31540 2026-11-20 +9.9% | 2nd: git:b4f0c69 gi +18.3% | c02 T 3600: best +0, cut seeds +0 +2 +2 +2 +3 +3 +4 +4
+   N second pass                scored_0336 share 4.34 nt 32 rec 139 start 154 [154, 139] mp2 | git:bd31540 2026-11-20 +10.8% | 2nd: result 139 | c02 T 3600: best -1, cut seeds -1 -1 +0 +2 +2 +3 +3 +4
+   N second pass                scored_0274 share 4.00 nt 32 rec 128 start 137 [137, 128] mp2 | git:bd31540 2026-11-20 +7.0% | 2nd: result 128 | c03 T 3600: best -1, cut seeds -1 -1 -1 +0 +0 +0 +0 +1
+   N second pass                scored_0935 mixed 4.94 nt 31 rec 153 start 164 [164, 189] mp2 | git:bd31540 2026-11-20 +7.2% | 2nd: git:b4f0c69 g1 +23.5% | c01 T 3600: best +1, cut seeds +1 +3 +4 +4 +4 +5 +5 +6
+   N second pass                scored_0062 share 4.86 nt 28 rec 136 start 147 [147, 159] mp2 | git:bd31540 2026-11-20 +8.1% | 2nd: git:b4f0c69 g2 +16.9% | c02 T 3600: best +1, cut seeds +1 +5 +5 +6 +6 +6 +6 +7
+   N second pass                scored_0739 share 4.53 nt 30 rec 136 start 149 [149, 167] mp2 | git:bd31540 2026-11-20 +9.6% | 2nd: git:b4f0c69 g1 +22.8% | c03 T 3600: best +1, cut seeds +1 +2 +3 +4 +4 +4 +5 +7
+   N second pass                scored_0588 share 4.46 nt 28 rec 125 start 143 [143, 134] mp2 | git:b4f0c69 2026-11-20 +14.4% | 2nd: git:bd31540 pub:gp_fron | c03 T 3600: best +1, cut seeds +1 +2 +3 +3 +4 +4 +4 +4
+   L2                           scored_0969 share 4.69 nt 29 rec 136 start 166 | git:b4f0c69 g2 own +22.1% | tried by fleongg without a gain
+   L2                           scored_0080 share 4.50 nt 30 rec 135 start 164 | git:b4f0c69 g2 own +21.5% | credited to fleongg
+   L2                           scored_0154 mixed 4.77 nt 30 rec 143 start 185 | git:b4f0c69 g1 own +29.4% | credited to fleongg
+   L2                           scored_0161 mixed 4.63 nt 30 rec 139 start 176 | git:b4f0c69 g1 own +26.6% | credited to fleongg
+   L2                           scored_0201 mixed 4.40 nt 30 rec 132 start 168 | git:b4f0c69 g2 own +27.3% | credited to fleongg
+   L2                           scored_0229 mixed 4.59 nt 29 rec 133 start 158 | git:b4f0c69 g2 own +18.8% | credited to fleongg
+   L2                           scored_0276 indep 4.71 nt 14 rec 66 start 78 | git:b4f0c69 gi own +18.2% | credited to fleongg
+   L2                           scored_0294 mixed 4.50 nt 30 rec 135 start 174 | git:b4f0c69 g2 own +28.9% | credited to fleongg
+   L2                           scored_0382 mixed 4.45 nt 29 rec 129 start 158 | git:b4f0c69 g2 own +22.5% | credited to fleongg
+   L2                           scored_0516 share 4.42 nt 31 rec 137 start 176 | git:b4f0c69 g2 own +28.5% | credited to fleongg
+   L2                           scored_0608 mixed 4.93 nt 28 rec 138 start 169 | git:b4f0c69 g2 own +22.5% | credited to fleongg
+   L2                           scored_0629 mixed 4.52 nt 31 rec 140 start 180 | git:b4f0c69 g1 own +28.6% | credited to fleongg
+   L4 second pass, other lineage scored_0353 mixed 4.82 nt 28 rec 135 start 163 mp2 | git:b4f0c69 g2 +20.7% | c03 T 3600: best +2, cut seeds +3 +5 +5 +5 +6 +7 +7 +8
+   L4 second pass, other lineage scored_0384 mixed 4.79 nt 28 rec 134 start 161 mp2 | git:b4f0c69 g1 +20.1% | c03 T 3600: best +2, cut seeds +2 +3 +4 +5 +6 +6 +7 +9
+   L4 second pass, other lineage scored_0900 mixed 4.74 nt 31 rec 147 start 180 mp2 | git:b4f0c69 g2 +22.4% | c01 T 3600: best +2, cut seeds +3 +7 +8 +11 +12 +12 +13 +14
+   L4 second pass, other lineage scored_0426 mixed 4.68 nt 28 rec 131 start 168 mp2 | git:4905e6b r2 +28.2% | c04 T 3600: best +2, cut seeds +2 +3 +4 +5 +5 +5 +6 +10
+   L4 second pass, other lineage scored_0609 mixed 4.57 nt 30 rec 137 start 169 mp2 | git:b4f0c69 g2 +23.4% | c03 T 3600: best +2, cut seeds +3 +4 +4 +5 +7 +7 +8 +9
+   L4 second pass, other lineage scored_0936 mixed 4.50 nt 30 rec 135 start 169 mp2 | git:b4f0c69 g2 +25.2% | c03 T 3600: best +2, cut seeds +3 +3 +6 +6 +7 +8 +9 +11
+   L4 second pass, other lineage scored_0920 mixed 4.45 nt 29 rec 129 start 158 mp2 | git:b4f0c69 g2 +22.5% | c04 T 3600: best +2, cut seeds +4 +5 +5 +5 +6 +6 +7 +8
+   L4 second pass, other lineage scored_0673 mixed 4.75 nt 32 rec 152 start 182 mp2 | git:b4f0c69 g1 +19.7% | c01 T 3600: best +3, cut seeds +4 +4 +5 +6 +6 +7 +7 +11
+   L4 second pass, other lineage scored_0530 mixed 4.71 nt 31 rec 146 start 185 mp2 | git:4905e6b r2 +26.7% | c01 T 3600: best +3, cut seeds +3 +5 +5 +5 +6 +6 +8 +10
+   L4 second pass, other lineage scored_0158 mixed 4.69 nt 29 rec 136 start 163 mp2 | git:b4f0c69 g2 +19.9% | c03 T 3600: best +3, cut seeds +6 +6 +7 +8 +9 +10 +12 +13
+   L4 second pass, other lineage scored_0734 mixed 4.61 nt 28 rec 129 start 159 mp2 | git:b4f0c69 g2 +23.3% | c04 T 3600: best +3, cut seeds +3 +6 +7 +7 +8 +8 +8 +11
+   L4 second pass, other lineage scored_0878 mixed 4.48 nt 31 rec 139 start 177 mp2 | git:fd23de5 s7+rep +27.3% | c02 T 3600: best +3, cut seeds +3 +4 +5 +6 +7 +7 +7 +8
+   L4 second pass, other lineage scored_0489 mixed 4.48 nt 29 rec 130 start 160 mp2 | git:b4f0c69 g2 +23.1% | c04 T 3600: best +3, cut seeds +3 +6 +7 +8 +8 +8 +9 +10
+   L4 second pass, other lineage scored_0415 mixed 4.70 nt 30 rec 141 start 173 mp2 | git:b4f0c69 g2 +22.7% | c02 T 3600: best +4, cut seeds +5 +7 +8 +8 +9 +9 +10 +10
+   L4 second pass, other lineage scored_0694 share 4.55 nt 31 rec 141 start 173 mp2 | git:b4f0c69 g2 +22.7% | c02 T 3600: best +4, cut seeds +4 +5 +5 +5 +6 +6 +7 +8
+   L4 second pass, other lineage scored_0458 share 4.53 nt 30 rec 136 start 163 mp2 | git:b4f0c69 g2 +19.9% | c02 T 3600: best +4, cut seeds +4 +4 +5 +5 +5 +6 +6 +6
+   L4 second pass, other lineage scored_0380 mixed 4.38 nt 32 rec 140 start 177 mp2 | git:b4f0c69 g2 +26.4% | c02 T 3600: best +4, cut seeds +4 +6 +8 +8 +9 +10 +11 +11
+L3
+   L3 rest                      scored_0930 multi 2.45 nt 31 rec 76 start 97 | git:b4f0c69 own g2 +27.6% | queue position 182
+   L3 rest                      scored_0431 multi 2.68 nt 28 rec 75 start 83 | git:bd31540 2026-11-20 +10.7% | queue position 183
+   L3 rest                      scored_0500 multi 2.68 nt 28 rec 75 start 81 | git:bd31540 2026-11-20 +8.0% | queue position 184
+   L3 rest                      scored_0278 multi 2.64 nt 28 rec 74 start 82 | git:bd31540 2026-11-20 +10.8% | queue position 185
+   L3 rest                      scored_0598 multi 2.64 nt 28 rec 74 start 82 | git:bd31540 2026-11-20 +10.8% | queue position 186
+   L3 rest                      scored_0532 multi 2.32 nt 31 rec 72 start 86 | git:b4f0c69 2026-11-20 +19.4% | queue position 187
+   L3 rest                      scored_0727 multi 2.57 nt 28 rec 72 start 87 | git:b4f0c69 2026-11-20 +20.8% | queue position 188
+   L3 rest                      scored_0044 multi 2.37 nt 30 rec 71 start 90 | git:4905e6b own r2 +26.8% | queue position 189
+   L3 rest                      scored_0464 multi 2.45 nt 29 rec 71 start 77 | git:bd31540 2026-11-20 +8.5% | queue position 190
+   L3 rest                      scored_0623 multi 2.45 nt 29 rec 71 start 84 | git:b4f0c69 2026-11-20 +18.3% | queue position 191
+   L2m fleongg multiplicative   scored_0891 multi 3.09 nt 32 rec 99 start 122 | git:b4f0c69 g2 +23.2% | credited to fleongg
+   L2m fleongg multiplicative   scored_0178 multi 3.00 nt 32 rec 96 start 114 | git:b4f0c69 g1 +18.8% | credited to fleongg
+   L2m fleongg multiplicative   scored_0574 multi 3.07 nt 30 rec 92 start 112 | git:b4f0c69 g2 +21.7% | credited to fleongg
+   L2m fleongg multiplicative   scored_0199 multi 3.14 nt 28 rec 88 start 106 | git:b4f0c69 g2 +20.5% | tried by fleongg without a gain
+   L2m fleongg multiplicative   scored_0116 multi 2.82 nt 28 rec 79 start 93 | git:4905e6b r2 +17.7% | credited to fleongg
+   L2m fleongg multiplicative   scored_0586 multi 2.57 nt 30 rec 77 start 94 | git:b4f0c69 g1 +22.1% | credited to fleongg
+   L6b independent <3.9         scored_0877 indep 2.88 nt 17 rec 49 start 53 | git:bd31540 2026-11-20 +8.2% | queue position 259
+   L6b independent <3.9         scored_0137 indep 3.00 nt 16 rec 48 start 54 | git:bd31540 2026-11-20 +12.5% | queue position 266
+   L6b independent <3.9         scored_0005 indep 2.88 nt 16 rec 46 start 56 | git:fd23de5 2026-11-18 +21.7% | queue position 302
+   L6b independent <3.9         scored_0121 indep 2.80 nt 15 rec 42 start 46 | git:bd31540 2026-11-20 +9.5% | queue position 365
+   L6b independent <3.9         scored_0584 indep 2.93 nt 14 rec 41 start 44 | git:bd31540 2026-11-20 +7.3% | queue position 378
+   L6b independent <3.9         scored_0914 indep 3.18 nt 11 rec 35 start 38 | git:bd31540 2026-11-20 +8.6% | queue position 394
+   L6b independent <3.9         scored_0635 indep 3.20 nt 10 rec 32 start 36 | git:fd23de5 2026-11-18 +12.5% | queue position 395
+   L3b                          scored_0583 multi 2.73 nt 11 rec 30 start 35 | git:b4f0c69 2026-11-20 +16.7% | queue position 218
+   L3b                          scored_0654 multi 2.50 nt 12 rec 30 start 35 | git:b4f0c69 2026-11-20 +16.7% | queue position 219
+   L3b                          scored_0656 multi 2.50 nt 12 rec 30 start 35 | git:b4f0c69 2026-11-20 +16.7% | queue position 220
+   L3b                          scored_0863 multi 2.73 nt 11 rec 30 start 38 | git:b4f0c69 2026-11-20 +26.7% | queue position 221
+   L3b                          scored_0237 multi 2.23 nt 13 rec 29 start 33 | git:b4f0c69 2026-11-20 +13.8% | queue position 222
+   L3b                          scored_0720 multi 2.64 nt 11 rec 29 start 35 | git:fd23de5 2026-11-18 +20.7% | queue position 223
+   L3b                          scored_0810 multi 2.23 nt 13 rec 29 start 35 | git:b4f0c69 2026-11-20 +20.7% | queue position 224
+   L3b                          scored_0024 multi 2.15 nt 13 rec 28 start 34 | git:4905e6b 2026-11-18 +21.4% | queue position 225
+   L3b                          scored_0368 multi 2.33 nt 12 rec 28 start 33 | git:b4f0c69 2026-11-20 +17.9% | queue position 226
+   L3b                          scored_0461 multi 2.55 nt 11 rec 28 start 33 | git:4905e6b 2026-11-18 +17.9% | queue position 227
+   L3b                          scored_0868 multi 2.15 nt 13 rec 28 start 34 | git:b4f0c69 2026-11-20 +21.4% | queue position 228
+   L3b                          scored_0945 multi 2.15 nt 13 rec 28 start 32 | git:fd23de5 2026-11-18 +14.3% | queue position 229
+   L3b                          scored_0874 multi 2.08 nt 13 rec 27 start 35 | git:b4f0c69 2026-11-20 +29.6% | queue position 230
+   L3b                          scored_0050 multi 2.17 nt 12 rec 26 start 32 | git:2791d0e 2026-11-18 +23.1% | queue position 231
+   L3b                          scored_0113 multi 2.36 nt 11 rec 26 start 30 | git:2791d0e 2026-11-18 +15.4% | queue position 232
+   L3b                          scored_0151 multi 2.60 nt 10 rec 26 start 32 | git:2791d0e 2026-11-18 +23.1% | queue position 233
+   L3b                          scored_0851 multi 2.60 nt 10 rec 26 start 33 | git:b4f0c69 2026-11-20 +26.9% | queue position 234
+   L3b                          scored_0842 multi 2.27 nt 11 rec 25 start 28 | git:b4f0c69 2026-11-20 +12.0% | queue position 235
+   L3b                          scored_0913 multi 2.27 nt 11 rec 25 start 28 | git:fd23de5 2026-11-18 +12.0% | queue position 236
+   L3b                          scored_0882 multi 1.92 nt 12 rec 23 start 27 | git:fd23de5 2026-11-18 +17.4% | queue position 237
+   L3b                          scored_0399 multi 1.91 nt 11 rec 21 start 24 | git:2791d0e 2026-11-18 +14.3% | queue position 238
+   L3b                          scored_0472 multi 2.10 nt 10 rec 21 start 24 | git:fd23de5 2026-11-18 +14.3% | queue position 239
+   L3b                          scored_0560 multi 2.38 nt 13 rec 31 start 41 | git:b4f0c69 own sm2 +32.3% | queue position 433
+   L5                           scored_0383 mixed 3.78 nt 32 rec 121 start 130 | git:bd31540 2026-11-20 +7.4% | queue position 195
+   L5                           scored_0691 mixed 3.84 nt 31 rec 119 start 135 | git:bd31540 2026-11-20 +13.4% | queue position 197
+   L5                           scored_0100 mixed 3.74 nt 31 rec 116 start 120 | git:bd31540 2026-11-20 +3.4% | queue position 198
+   L5                           scored_0433 mixed 3.62 nt 32 rec 116 start 131 | git:bd31540 2026-11-20 +12.9% | queue position 199
+   L5                           scored_0980 mixed 3.59 nt 32 rec 115 start 130 | git:bd31540 2026-11-20 +13.0% | queue position 200
+   L5                           scored_0484 mixed 3.68 nt 31 rec 114 start 132 | git:bd31540 2026-11-20 +15.8% | queue position 201
+   L5                           scored_0824 mixed 3.56 nt 32 rec 114 start 138 | git:bd31540 2026-11-20 +21.1% | queue position 202
+   L5                           scored_0141 mixed 3.65 nt 31 rec 113 start 129 | git:bd31540 2026-11-20 +14.2% | queue position 203
+   L5                           scored_0948 mixed 3.53 nt 32 rec 113 start 132 | git:bd31540 2026-11-20 +16.8% | queue position 204
+   L5                           scored_0803 mixed 3.83 nt 29 rec 111 start 130 | git:531da57 2026-11-20 +17.1% | queue position 205
+   L5                           scored_0893 mixed 3.55 nt 31 rec 110 start 127 | git:bd31540 2026-11-20 +15.5% | queue position 206
+   L5                           scored_0972 mixed 3.57 nt 30 rec 107 start 120 | git:bd31540 2026-11-20 +12.1% | queue position 207
+   L5                           scored_0190 mixed 3.53 nt 30 rec 106 start 126 | git:bd31540 2026-11-20 +18.9% | queue position 208
+   L5                           scored_0535 mixed 3.79 nt 28 rec 106 start 111 | git:bd31540 2026-11-20 +4.7% | queue position 209
+   L5                           scored_0017 mixed 3.62 nt 29 rec 105 start 109 | git:bd31540 2026-11-20 +3.8% | queue position 210
+   L5                           scored_0195 mixed 3.75 nt 28 rec 105 start 125 | git:bd31540 2026-11-20 +19.0% | queue position 211
+   L5                           scored_0833 mixed 3.62 nt 29 rec 105 start 121 | git:bd31540 2026-11-20 +15.2% | queue position 212
+   L5                           scored_0089 mixed 3.47 nt 30 rec 104 start 120 | git:bd31540 2026-11-20 +15.4% | queue position 213
+   L5                           scored_0996 mixed 3.47 nt 30 rec 104 start 122 | git:bd31540 2026-11-20 +17.3% | queue position 214
+   L5                           scored_0679 mixed 3.52 nt 29 rec 102 start 115 | git:bd31540 2026-11-20 +12.7% | queue position 215
+   L5                           scored_0557 mixed 3.61 nt 28 rec 101 start 108 | git:bd31540 2026-11-20 +6.9% | queue position 216
+   L5                           scored_0128 mixed 3.38 nt 29 rec 98 start 102 | git:bd31540 2026-11-20 +4.1% | queue position 217
+   L5                           scored_0084 mixed 3.36 nt 11 rec 37 start 45 | git:b4f0c69 2026-11-20 +21.6% | queue position 240
+   L5                           scored_0296 mixed 3.36 nt 11 rec 37 start 43 | git:b4f0c69 2026-11-20 +16.2% | queue position 241
+   L5                           scored_0300 mixed 3.70 nt 10 rec 37 start 40 | git:bd31540 2026-11-20 +8.1% | queue position 242
+   L5                           scored_0029 mixed 3.40 nt 10 rec 34 start 38 | git:bd31540 2026-11-20 +11.8% | queue position 243
+   L5                           scored_0221 mixed 3.09 nt 11 rec 34 start 40 | git:b4f0c69 2026-11-20 +17.6% | queue position 244
+   L5                           scored_0092 mixed 3.30 nt 10 rec 33 start 38 | git:b4f0c69 2026-11-20 +15.2% | queue position 245
+   L5                           scored_0222 mixed 3.20 nt 10 rec 32 start 37 | git:b4f0c69 2026-11-20 +15.6% | queue position 246
+   L3 rest                      scored_0696 multi 2.45 nt 29 rec 71 start 77 | git:bd31540 2026-11-20 +8.5% | queue position 192
+   L3 rest                      scored_0800 multi 2.41 nt 29 rec 70 start 85 | git:b4f0c69 2026-11-20 +21.4% | queue position 193
+   L3 rest                      scored_0954 multi 2.33 nt 30 rec 70 start 76 | git:bd31540 2026-11-20 +8.6% | queue position 194
+   L3 rest                      scored_0855 multi 2.18 nt 28 rec 61 start 73 | git:b4f0c69 2026-11-20 +19.7% | queue position 196
+   L3 rest                      scored_0495 multi 3.03 nt 31 rec 94 start 125 | git:b4f0c69 own g2 +33.0% | queue position 421
+   L3 rest                      scored_0602 multi 3.14 nt 29 rec 91 start 121 | git:b4f0c69 own g2 +33.0% | queue position 424
+   L3 rest                      scored_0755 multi 2.84 nt 32 rec 91 start 122 | git:b4f0c69 own g1 +34.1% | queue position 425
+   L3 rest far start            scored_0006 multi 3.34 nt 32 rec 107 start 162 | git:b4f0c69 2026-11-20 +51.4% | queue position 414
+   L3 rest far start            scored_0904 multi 3.31 nt 32 rec 106 start 165 | git:b4f0c69 2026-11-20 +55.7% | queue position 415
+   L3 rest far start            scored_0436 multi 3.28 nt 32 rec 105 start 159 | git:4905e6b 2026-11-18 +51.4% | queue position 416
+   L3 rest far start            scored_0674 multi 3.48 nt 29 rec 101 start 143 | git:b4f0c69 2026-11-20 +41.6% | queue position 417
+   L3 rest far start            scored_0325 multi 3.45 nt 29 rec 100 start 148 | git:4905e6b 2026-11-18 +48.0% | queue position 418
+   L3 rest far start            scored_0127 multi 2.97 nt 32 rec 95 start 142 | git:b4f0c69 2026-11-20 +49.5% | queue position 419
+   L3 rest far start            scored_0567 multi 3.17 nt 30 rec 95 start 136 | git:b4f0c69 2026-11-20 +43.2% | queue position 420
+   L3 rest far start            scored_0684 multi 3.10 nt 30 rec 93 start 126 | git:fd23de5 2026-11-18 +35.5% | queue position 422
+   L3 rest far start            scored_0768 multi 3.17 nt 29 rec 92 start 137 | git:b4f0c69 2026-11-20 +48.9% | queue position 423
+   L3 rest far start            scored_0550 multi 3.00 nt 29 rec 87 start 127 | git:4905e6b 2026-11-18 +46.0% | queue position 426
+   L5 far start                 scored_0667 mixed 3.74 nt 31 rec 116 start 199 | git:b4f0c69 2026-11-20 +71.6% | queue position 427
+   L5 far start                 scored_0983 mixed 3.56 nt 32 rec 114 start 158 | git:b4f0c69 2026-11-20 +38.6% | queue position 428
+   L5 far start                 scored_0041 mixed 3.77 nt 30 rec 113 start 156 | git:b4f0c69 2026-11-20 +38.1% | queue position 429
+   L5 far start                 scored_0465 mixed 3.82 nt 28 rec 107 start 176 | git:b4f0c69 2026-11-20 +64.5% | queue position 430
+   L5 far start                 scored_0705 mixed 3.79 nt 28 rec 106 start 184 | git:b4f0c69 2026-11-20 +73.6% | queue position 431
+   L5 far start                 scored_0985 mixed 3.79 nt 28 rec 106 start 145 | git:b4f0c69 2026-11-20 +36.8% | queue position 432
+   L7 shared <3.9               scored_0241 share 2.50 nt 10 rec 25 start 31 | git:2791d0e 2026-11-18 +24.0% | 2.50 per target, queue rule 2
+   L7 shared <3.9               scored_0320 share 2.70 nt 10 rec 27 start 33 | git:b4f0c69 2026-11-20 +22.2% | 2.70 per target, queue rule 2
+   L7 shared <3.9               scored_0962 share 2.73 nt 11 rec 30 start 40 | git:b4f0c69 sm2 +33.3% | 2.73 per target, queue rule 3 replaced
+   L7 shared <3.9               scored_0620 share 2.82 nt 11 rec 31 start 36 | git:b4f0c69 2026-11-20 +16.1% | 2.82 per target, queue rule 2
+   L7 shared <3.9               scored_0065 share 2.83 nt 12 rec 34 start 40 | git:b4f0c69 2026-11-20 +17.6% | 2.83 per target, queue rule 2
+   L7 shared <3.9               scored_0271 share 2.85 nt 13 rec 37 start 45 | git:b4f0c69 2026-11-20 +21.6% | 2.85 per target, queue rule 2
+   L7 shared <3.9               scored_0749 share 2.89 nt 28 rec 81 start 89 | git:bd31540 2026-11-20 +9.9% | 2.89 per target, queue rule 1
+   L7 shared <3.9               scored_0308 share 2.90 nt 10 rec 29 start 36 | git:b4f0c69 2026-11-20 +24.1% | 2.90 per target, queue rule 2
+   L7 shared <3.9               scored_0539 share 2.96 nt 28 rec 83 start 91 | git:bd31540 2026-11-20 +9.6% | 2.96 per target, queue rule 1
+   L7 shared <3.9               scored_0897 share 3.00 nt 11 rec 33 start 38 | git:b4f0c69 2026-11-20 +15.2% | 3.00 per target, queue rule 1
+   L7 shared <3.9               scored_0066 share 3.00 nt 12 rec 36 start 40 | git:b4f0c69 2026-11-20 +11.1% | 3.00 per target, queue rule 1
+   L7 shared <3.9               scored_0884 share 3.00 nt 32 rec 96 start 106 | git:bd31540 2026-11-20 +10.4% | 3.00 per target, queue rule 1
+   L7 shared <3.9               scored_0298 share 3.03 nt 29 rec 88 start 97 | git:bd31540 2026-11-20 +10.2% | 3.03 per target, queue rule 1
+   L7 shared <3.9               scored_0613 share 3.07 nt 29 rec 89 start 101 | git:bd31540 2026-11-20 +13.5% | 3.07 per target, queue rule 1
+   L7 shared <3.9               scored_0211 share 3.08 nt 12 rec 37 start 44 | git:b4f0c69 2026-11-20 +18.9% | 3.08 per target, queue rule 2
+   L7 shared <3.9               scored_0777 share 3.09 nt 11 rec 34 start 39 | git:b4f0c69 2026-11-20 +14.7% | 3.09 per target, queue rule 1
+   L7 shared <3.9               scored_0093 share 3.10 nt 31 rec 96 start 106 | git:bd31540 2026-11-20 +10.4% | 3.10 per target, queue rule 1
+   L7 shared <3.9               scored_0978 share 3.10 nt 30 rec 93 start 105 | git:bd31540 2026-11-20 +12.9% | 3.10 per target, queue rule 1
+   L7 shared <3.9               scored_0804 share 3.12 nt 32 rec 100 start 114 | git:bd31540 2026-11-20 +14.0% | 3.12 per target, queue rule 1
+   L7 shared <3.9               scored_0735 share 3.13 nt 31 rec 97 start 115 | git:bd31540 2026-11-20 +18.6% | 3.13 per target, queue rule 2
+   L7 shared <3.9               scored_0282 share 3.15 nt 13 rec 41 start 47 | git:b4f0c69 2026-11-20 +14.6% | 3.15 per target, queue rule 1
+   L7 shared <3.9               scored_0924 share 3.16 nt 32 rec 101 start 130 | git:b4f0c69 g2 +28.7% | 3.16 per target, queue rule 3 replaced
+   L7 shared <3.9               scored_0245 share 3.16 nt 32 rec 101 start 111 | git:bd31540 2026-11-20 +9.9% | 3.16 per target, queue rule 1
+   L7 shared <3.9               scored_0103 share 3.17 nt 12 rec 38 start 47 | git:b4f0c69 2026-11-20 +23.7% | 3.17 per target, queue rule 2
+   L7 shared <3.9               scored_0077 share 3.17 nt 30 rec 95 start 106 | git:bd31540 2026-11-20 +11.6% | 3.17 per target, queue rule 1
+   L7 shared <3.9               scored_0082 share 3.17 nt 29 rec 92 start 95 | git:bd31540 2026-11-20 +3.3% | 3.17 per target, queue rule 3
+   L7 shared <3.9               scored_0787 share 3.18 nt 28 rec 89 start 101 | git:bd31540 2026-11-20 +13.5% | 3.18 per target, queue rule 1
+   L7 shared <3.9               scored_0471 share 3.18 nt 28 rec 89 start 98 | git:bd31540 2026-11-20 +10.1% | 3.18 per target, queue rule 1
+   L7 shared <3.9               scored_0220 share 3.19 nt 31 rec 99 start 113 | git:bd31540 2026-11-20 +14.1% | 3.19 per target, queue rule 1
+   L7 shared <3.9               scored_0578 share 3.20 nt 30 rec 96 start 99 | git:bd31540 2026-11-20 +3.1% | 3.20 per target, queue rule 3
+   L7 shared <3.9               scored_0907 share 3.22 nt 32 rec 103 start 116 | git:bd31540 2026-11-20 +12.6% | 3.22 per target, queue rule 1
+   L7 shared <3.9               scored_0379 share 3.22 nt 32 rec 103 start 118 | git:bd31540 2026-11-20 +14.6% | 3.22 per target, queue rule 1
+   L7 shared <3.9               scored_0310 share 3.22 nt 32 rec 103 start 135 | git:b4f0c69 g2 +31.1% | 3.22 per target, queue rule 3 replaced
+   L7 shared <3.9               scored_0267 share 3.22 nt 32 rec 103 start 114 | git:bd31540 2026-11-20 +10.7% | 3.22 per target, queue rule 1
+   L7 shared <3.9               scored_0152 share 3.22 nt 32 rec 103 start 114 | git:bd31540 2026-11-20 +10.7% | 3.22 per target, queue rule 1
+   L7 shared <3.9               scored_0144 share 3.22 nt 32 rec 103 start 116 | git:bd31540 2026-11-20 +12.6% | 3.22 per target, queue rule 1
+   L7 shared <3.9               scored_0889 share 3.23 nt 30 rec 97 start 107 | git:bd31540 2026-11-20 +10.3% | 3.23 per target, queue rule 1
+   L7 shared <3.9               scored_0785 share 3.24 nt 29 rec 94 start 106 | git:bd31540 2026-11-20 +12.8% | 3.24 per target, queue rule 1
+   L7 shared <3.9               scored_0132 share 3.25 nt 28 rec 91 start 101 | git:bd31540 2026-11-20 +11.0% | 3.25 per target, queue rule 1
+   L7 shared <3.9               scored_0479 share 3.25 nt 32 rec 104 start 114 | git:bd31540 2026-11-20 +9.6% | 3.25 per target, queue rule 1
+   L7 shared <3.9               scored_0071 share 3.26 nt 31 rec 101 start 113 | git:bd31540 2026-11-20 +11.9% | 3.26 per target, queue rule 1
+   L7 shared <3.9               scored_0639 share 3.27 nt 30 rec 98 start 103 | git:bd31540 2026-11-20 +5.1% | 3.27 per target, queue rule 3
+   L7 shared <3.9               scored_0021 share 3.27 nt 11 rec 36 start 39 | git:bd31540 2026-11-20 +8.3% | 3.27 per target, queue rule 1
+   L7 shared <3.9               scored_0894 share 3.28 nt 32 rec 105 start 112 | git:bd31540 2026-11-20 +6.7% | 3.28 per target, queue rule 3
+   L7 shared <3.9               scored_0717 share 3.28 nt 32 rec 105 start 122 | git:bd31540 2026-11-20 +16.2% | 3.28 per target, queue rule 2
+   L7 shared <3.9               scored_0716 share 3.28 nt 32 rec 105 start 116 | git:bd31540 2026-11-20 +10.5% | 3.28 per target, queue rule 1
+   L7 shared <3.9               scored_0649 share 3.28 nt 32 rec 105 start 118 | git:bd31540 2026-11-20 +12.4% | 3.28 per target, queue rule 1
+   L7 shared <3.9               scored_0812 share 3.29 nt 28 rec 92 start 105 | git:bd31540 2026-11-20 +14.1% | 3.29 per target, queue rule 1
+   L7 shared <3.9               scored_0641 share 3.29 nt 31 rec 102 start 114 | git:bd31540 2026-11-20 +11.8% | 3.29 per target, queue rule 1
+   L7 shared <3.9               scored_0396 share 3.30 nt 10 rec 33 start 37 | git:b4f0c69 2026-11-20 +12.1% | 3.30 per target, queue rule 1
+   L7 shared <3.9               scored_0750 share 3.30 nt 30 rec 99 start 109 | git:bd31540 2026-11-20 +10.1% | 3.30 per target, queue rule 1
+   L7 shared <3.9               scored_0737 share 3.30 nt 30 rec 99 start 113 | git:bd31540 2026-11-20 +14.1% | 3.30 per target, queue rule 1
+   L7 shared <3.9               scored_0035 share 3.30 nt 30 rec 99 start 107 | git:bd31540 2026-11-20 +8.1% | 3.30 per target, queue rule 1
+   L7 shared <3.9               scored_0434 share 3.31 nt 29 rec 96 start 107 | git:bd31540 2026-11-20 +11.5% | 3.31 per target, queue rule 1
+   L7 shared <3.9               scored_0337 share 3.31 nt 32 rec 106 start 118 | git:bd31540 2026-11-20 +11.3% | 3.31 per target, queue rule 1
+   L7 shared <3.9               scored_0697 share 3.32 nt 28 rec 93 start 96 | git:bd31540 2026-11-20 +3.2% | 3.32 per target, queue rule 3
+   L7 shared <3.9               scored_0392 share 3.32 nt 28 rec 93 start 122 | git:b4f0c69 g2 +31.2% | 3.32 per target, queue rule 3 replaced
+   L7 shared <3.9               scored_0506 share 3.32 nt 31 rec 103 start 114 | git:bd31540 2026-11-20 +10.7% | 3.32 per target, queue rule 1
+   L7 shared <3.9               scored_0783 share 3.33 nt 30 rec 100 start 113 | git:bd31540 2026-11-20 +13.0% | 3.33 per target, queue rule 1
+   L7 shared <3.9               scored_0240 share 3.33 nt 30 rec 100 start 111 | git:bd31540 2026-11-20 +11.0% | 3.33 per target, queue rule 1
+L3ctl
+   L6 independent 5-5.3         scored_0672 indep 5.00 nt 10 rec 50 start 58 | git:fd23de5 rule 1 s6 +16.0% | probe: independent, 10 targets, 5.00 per target
+   L6 independent 5-5.3         scored_0139 indep 5.09 nt 32 rec 163 start 179 | git:bd31540 rule 1 pub:gp_frontier +9.8% | probe: independent, 32 targets, 5.09 per target
+   L6 independent 5-5.3         scored_0745 indep 5.09 nt 32 rec 163 start 183 | git:bd31540 rule 1 pub:gp_frontier +12.3% | probe: independent, 32 targets, 5.09 per target
+   L6 independent 5-5.3         scored_0026 indep 5.12 nt 32 rec 164 start 181 | git:bd31540 rule 1 pub:gp_frontier +10.4% | probe: independent, 32 targets, 5.12 per target
+   L6 independent 5-5.3         scored_0281 indep 5.12 nt 32 rec 164 start 177 | git:bd31540 rule 1 pub:gp_frontier +7.9% | probe: independent, 32 targets, 5.12 per target
+   L6 independent 5-5.3         scored_0318 indep 5.12 nt 32 rec 164 start 177 | git:bd31540 rule 1 pub:gp_frontier +7.9% | probe: independent, 32 targets, 5.12 per target
+   N second pass                scored_0291 mixed 4.87 nt 31 rec 151 start 181 [181, 151] mp2 | git:b4f0c69 2026-11-20 +19.9% | 2nd: result 151 | c01 T 3600: best -2, cut seeds -2 +0 +1 +3 +4 +6 +8 +10
+   N second pass                scored_0726 share 4.66 nt 29 rec 135 start 147 [147, 135] mp2 | git:bd31540 2026-11-20 +8.9% | 2nd: result 135 | c02 T 3600: best -2, cut seeds -2 -2 +1 +2 +3 +3 +4 +5
+   N second pass                scored_0546 share 4.47 nt 30 rec 134 start 148 [148, 134] mp2 | git:bd31540 2026-11-20 +10.4% | 2nd: result 134 | c03 T 3600: best -2, cut seeds -2 -1 +1 +1 +2 +2 +2 +3
+   N second pass                scored_0378 indep 4.22 nt 18 rec 76 start 85 [85, 76] mp2 | git:bd31540 2026-11-20 +11.8% | 2nd: result 76 | c01 T 3600: best -2, cut seeds -1 +0 +0 +1 +1 +2 +2 +3
+   N second pass                scored_0898 indep 4.24 nt 17 rec 72 start 82 [82, 72] mp2 | git:b4f0c69 2026-11-20 +13.9% | 2nd: result 72 | c01 T 3600: best -2, cut seeds -2 +0 +1 +1 +1 +1 +2 +2
+   N second pass                scored_0350 indep 4.45 nt 11 rec 49 start 54 [54, 49] mp2 | git:bd31540 2026-11-20 +10.2% | 2nd: result 49 | c04 T 3600: best -1, cut seeds -1 -1 +1 +1 +2 +2 +2 +3
+   N second pass                scored_0666 share 4.53 nt 30 rec 136 start 147 [147, 169] mp2 | git:bd31540 2026-11-20 +8.1% | 2nd: git:b4f0c69 g1 +24.3% | c03 T 3600: best +0, cut seeds +2 +3 +3 +3 +5 +6 +6 +7
+   N second pass                scored_0253 indep 4.18 nt 17 rec 71 start 78 [78, 84] mp2 | git:bd31540 2026-11-20 +9.9% | 2nd: git:b4f0c69 gi +18.3% | c02 T 3600: best +0, cut seeds +0 +2 +2 +2 +3 +3 +4 +4
+   N second pass                scored_0336 share 4.34 nt 32 rec 139 start 154 [154, 139] mp2 | git:bd31540 2026-11-20 +10.8% | 2nd: result 139 | c02 T 3600: best -1, cut seeds -1 -1 +0 +2 +2 +3 +3 +4
+   N second pass                scored_0274 share 4.00 nt 32 rec 128 start 137 [137, 128] mp2 | git:bd31540 2026-11-20 +7.0% | 2nd: result 128 | c03 T 3600: best -1, cut seeds -1 -1 -1 +0 +0 +0 +0 +1
+   N second pass                scored_0935 mixed 4.94 nt 31 rec 153 start 164 [164, 189] mp2 | git:bd31540 2026-11-20 +7.2% | 2nd: git:b4f0c69 g1 +23.5% | c01 T 3600: best +1, cut seeds +1 +3 +4 +4 +4 +5 +5 +6
+   N second pass                scored_0062 share 4.86 nt 28 rec 136 start 147 [147, 159] mp2 | git:bd31540 2026-11-20 +8.1% | 2nd: git:b4f0c69 g2 +16.9% | c02 T 3600: best +1, cut seeds +1 +5 +5 +6 +6 +6 +6 +7
+   N second pass                scored_0739 share 4.53 nt 30 rec 136 start 149 [149, 167] mp2 | git:bd31540 2026-11-20 +9.6% | 2nd: git:b4f0c69 g1 +22.8% | c03 T 3600: best +1, cut seeds +1 +2 +3 +4 +4 +4 +5 +7
+   N second pass                scored_0588 share 4.46 nt 28 rec 125 start 143 [143, 134] mp2 | git:b4f0c69 2026-11-20 +14.4% | 2nd: git:bd31540 pub:gp_fron | c03 T 3600: best +1, cut seeds +1 +2 +3 +3 +4 +4 +4 +4
+   L2                           scored_0969 share 4.69 nt 29 rec 136 start 166 | git:b4f0c69 g2 own +22.1% | tried by fleongg without a gain
+   L2                           scored_0080 share 4.50 nt 30 rec 135 start 164 | git:b4f0c69 g2 own +21.5% | credited to fleongg
+   L2                           scored_0154 mixed 4.77 nt 30 rec 143 start 185 | git:b4f0c69 g1 own +29.4% | credited to fleongg
+   L2                           scored_0161 mixed 4.63 nt 30 rec 139 start 176 | git:b4f0c69 g1 own +26.6% | credited to fleongg
+   L2                           scored_0201 mixed 4.40 nt 30 rec 132 start 168 | git:b4f0c69 g2 own +27.3% | credited to fleongg
+   L2                           scored_0229 mixed 4.59 nt 29 rec 133 start 158 | git:b4f0c69 g2 own +18.8% | credited to fleongg
+   L2                           scored_0276 indep 4.71 nt 14 rec 66 start 78 | git:b4f0c69 gi own +18.2% | credited to fleongg
+   L2                           scored_0294 mixed 4.50 nt 30 rec 135 start 174 | git:b4f0c69 g2 own +28.9% | credited to fleongg
+   L2                           scored_0382 mixed 4.45 nt 29 rec 129 start 158 | git:b4f0c69 g2 own +22.5% | credited to fleongg
+   L2                           scored_0516 share 4.42 nt 31 rec 137 start 176 | git:b4f0c69 g2 own +28.5% | credited to fleongg
+   L2                           scored_0608 mixed 4.93 nt 28 rec 138 start 169 | git:b4f0c69 g2 own +22.5% | credited to fleongg
+   L2                           scored_0629 mixed 4.52 nt 31 rec 140 start 180 | git:b4f0c69 g1 own +28.6% | credited to fleongg
+   L4 second pass, other lineage scored_0353 mixed 4.82 nt 28 rec 135 start 163 mp2 | git:b4f0c69 g2 +20.7% | c03 T 3600: best +2, cut seeds +3 +5 +5 +5 +6 +7 +7 +8
+   L4 second pass, other lineage scored_0384 mixed 4.79 nt 28 rec 134 start 161 mp2 | git:b4f0c69 g1 +20.1% | c03 T 3600: best +2, cut seeds +2 +3 +4 +5 +6 +6 +7 +9
+   L4 second pass, other lineage scored_0900 mixed 4.74 nt 31 rec 147 start 180 mp2 | git:b4f0c69 g2 +22.4% | c01 T 3600: best +2, cut seeds +3 +7 +8 +11 +12 +12 +13 +14
+   L4 second pass, other lineage scored_0426 mixed 4.68 nt 28 rec 131 start 168 mp2 | git:4905e6b r2 +28.2% | c04 T 3600: best +2, cut seeds +2 +3 +4 +5 +5 +5 +6 +10
+   L4 second pass, other lineage scored_0609 mixed 4.57 nt 30 rec 137 start 169 mp2 | git:b4f0c69 g2 +23.4% | c03 T 3600: best +2, cut seeds +3 +4 +4 +5 +7 +7 +8 +9
+   L4 second pass, other lineage scored_0936 mixed 4.50 nt 30 rec 135 start 169 mp2 | git:b4f0c69 g2 +25.2% | c03 T 3600: best +2, cut seeds +3 +3 +6 +6 +7 +8 +9 +11
+   L4 second pass, other lineage scored_0920 mixed 4.45 nt 29 rec 129 start 158 mp2 | git:b4f0c69 g2 +22.5% | c04 T 3600: best +2, cut seeds +4 +5 +5 +5 +6 +6 +7 +8
+   L4 second pass, other lineage scored_0673 mixed 4.75 nt 32 rec 152 start 182 mp2 | git:b4f0c69 g1 +19.7% | c01 T 3600: best +3, cut seeds +4 +4 +5 +6 +6 +7 +7 +11
+   L4 second pass, other lineage scored_0530 mixed 4.71 nt 31 rec 146 start 185 mp2 | git:4905e6b r2 +26.7% | c01 T 3600: best +3, cut seeds +3 +5 +5 +5 +6 +6 +8 +10
+   L4 second pass, other lineage scored_0158 mixed 4.69 nt 29 rec 136 start 163 mp2 | git:b4f0c69 g2 +19.9% | c03 T 3600: best +3, cut seeds +6 +6 +7 +8 +9 +10 +12 +13
+   L4 second pass, other lineage scored_0734 mixed 4.61 nt 28 rec 129 start 159 mp2 | git:b4f0c69 g2 +23.3% | c04 T 3600: best +3, cut seeds +3 +6 +7 +7 +8 +8 +8 +11
+   L4 second pass, other lineage scored_0878 mixed 4.48 nt 31 rec 139 start 177 mp2 | git:fd23de5 s7+rep +27.3% | c02 T 3600: best +3, cut seeds +3 +4 +5 +6 +7 +7 +7 +8
+   L4 second pass, other lineage scored_0489 mixed 4.48 nt 29 rec 130 start 160 mp2 | git:b4f0c69 g2 +23.1% | c04 T 3600: best +3, cut seeds +3 +6 +7 +8 +8 +8 +9 +10
+   L4 second pass, other lineage scored_0415 mixed 4.70 nt 30 rec 141 start 173 mp2 | git:b4f0c69 g2 +22.7% | c02 T 3600: best +4, cut seeds +5 +7 +8 +8 +9 +9 +10 +10
+   L4 second pass, other lineage scored_0694 share 4.55 nt 31 rec 141 start 173 mp2 | git:b4f0c69 g2 +22.7% | c02 T 3600: best +4, cut seeds +4 +5 +5 +5 +6 +6 +7 +8
+   L4 second pass, other lineage scored_0458 share 4.53 nt 30 rec 136 start 163 mp2 | git:b4f0c69 g2 +19.9% | c02 T 3600: best +4, cut seeds +4 +4 +5 +5 +5 +6 +6 +6
+   L4 second pass, other lineage scored_0380 mixed 4.38 nt 32 rec 140 start 177 mp2 | git:b4f0c69 g2 +26.4% | c02 T 3600: best +4, cut seeds +4 +6 +8 +8 +9 +10 +11 +11
+   L3 rest                      scored_0755 multi 2.84 nt 32 rec 91 start 122 | git:b4f0c69 own g1 +34.1% | queue position 425
+   L3 rest                      scored_0602 multi 3.14 nt 29 rec 91 start 121 | git:b4f0c69 own g2 +33.0% | queue position 424
+   L3 rest                      scored_0495 multi 3.03 nt 31 rec 94 start 125 | git:b4f0c69 own g2 +33.0% | queue position 421
+   L3 rest                      scored_0855 multi 2.18 nt 28 rec 61 start 73 | git:b4f0c69 2026-11-20 +19.7% | queue position 196
+   L3 rest                      scored_0954 multi 2.33 nt 30 rec 70 start 76 | git:bd31540 2026-11-20 +8.6% | queue position 194
+   L3 rest                      scored_0800 multi 2.41 nt 29 rec 70 start 85 | git:b4f0c69 2026-11-20 +21.4% | queue position 193
+   L3 rest                      scored_0696 multi 2.45 nt 29 rec 71 start 77 | git:bd31540 2026-11-20 +8.5% | queue position 192
+   L3 rest                      scored_0623 multi 2.45 nt 29 rec 71 start 84 | git:b4f0c69 2026-11-20 +18.3% | queue position 191
+   L3 rest                      scored_0464 multi 2.45 nt 29 rec 71 start 77 | git:bd31540 2026-11-20 +8.5% | queue position 190
+   L3 rest                      scored_0044 multi 2.37 nt 30 rec 71 start 90 | git:4905e6b own r2 +26.8% | queue position 189
+   L3 rest                      scored_0727 multi 2.57 nt 28 rec 72 start 87 | git:b4f0c69 2026-11-20 +20.8% | queue position 188
+   L3 rest                      scored_0532 multi 2.32 nt 31 rec 72 start 86 | git:b4f0c69 2026-11-20 +19.4% | queue position 187
+   L3 rest                      scored_0598 multi 2.64 nt 28 rec 74 start 82 | git:bd31540 2026-11-20 +10.8% | queue position 186
+   L3 rest                      scored_0278 multi 2.64 nt 28 rec 74 start 82 | git:bd31540 2026-11-20 +10.8% | queue position 185
+   L3 rest                      scored_0500 multi 2.68 nt 28 rec 75 start 81 | git:bd31540 2026-11-20 +8.0% | queue position 184
+   L3 rest                      scored_0431 multi 2.68 nt 28 rec 75 start 83 | git:bd31540 2026-11-20 +10.7% | queue position 183
+   L3 rest                      scored_0930 multi 2.45 nt 31 rec 76 start 97 | git:b4f0c69 own g2 +27.6% | queue position 182
+tpu
+   L7 shared <3.9               scored_0070 share 3.90 nt 29 rec 113 start 119 | git:bd31540 2026-11-20 +5.3% | 3.90 per target, queue rule 3
+   L7 shared <3.9               scored_0925 share 3.90 nt 29 rec 113 start 117 | git:bd31540 2026-11-20 +3.5% | 3.90 per target, queue rule 3
+   L7 shared <3.9               scored_0385 share 3.89 nt 28 rec 109 start 115 | git:bd31540 2026-11-20 +5.5% | 3.89 per target, queue rule 3
+   L7 shared <3.9               scored_0699 share 3.86 nt 29 rec 112 start 118 | git:bd31540 2026-11-20 +5.4% | 3.86 per target, queue rule 3
+   L7 shared <3.9               scored_0246 share 3.86 nt 28 rec 108 start 114 | git:bd31540 2026-11-20 +5.6% | 3.86 per target, queue rule 3
+   L7 shared <3.9               scored_0805 share 3.86 nt 28 rec 108 start 113 | git:bd31540 2026-11-20 +4.6% | 3.86 per target, queue rule 3
+   L7 shared <3.9               scored_0651 share 3.84 nt 31 rec 119 start 123 | git:bd31540 2026-11-20 +3.4% | 3.84 per target, queue rule 3
+   L7 shared <3.9               scored_0226 share 3.82 nt 28 rec 107 start 120 | git:bd31540 2026-11-20 +12.1% | 3.82 per target, queue rule 1
+   L7 shared <3.9               scored_0081 share 3.79 nt 29 rec 110 start 126 | git:bd31540 2026-11-20 +14.5% | 3.79 per target, queue rule 1
+   L7 shared <3.9               scored_0432 share 3.79 nt 28 rec 106 start 110 | git:bd31540 2026-11-20 +3.8% | 3.79 per target, queue rule 3
+   L7 shared <3.9               scored_0488 share 3.78 nt 32 rec 121 start 142 | git:bd31540 2026-11-20 +17.4% | 3.78 per target, queue rule 2
+   L7 shared <3.9               scored_0823 share 3.78 nt 32 rec 121 start 126 | git:bd31540 2026-11-20 +4.1% | 3.78 per target, queue rule 3
+   L7 shared <3.9               scored_0205 share 3.77 nt 31 rec 117 start 130 | git:bd31540 2026-11-20 +11.1% | 3.77 per target, queue rule 1
+   L7 shared <3.9               scored_0984 share 3.77 nt 30 rec 113 start 123 | git:bd31540 2026-11-20 +8.8% | 3.77 per target, queue rule 1
+   L7 shared <3.9               scored_0643 share 3.75 nt 32 rec 120 start 125 | git:bd31540 2026-11-20 +4.2% | 3.75 per target, queue rule 3
+   L7 shared <3.9               scored_0142 share 3.75 nt 28 rec 105 start 120 | git:bd31540 2026-11-20 +14.3% | 3.75 per target, queue rule 1
+   L7 shared <3.9               scored_0675 share 3.73 nt 30 rec 112 start 117 | git:bd31540 2026-11-20 +4.5% | 3.73 per target, queue rule 3
+   L7 shared <3.9               scored_0109 share 3.72 nt 29 rec 108 start 112 | git:bd31540 2026-11-20 +3.7% | 3.72 per target, queue rule 3
+   L7 shared <3.9               scored_0156 share 3.72 nt 29 rec 108 start 116 | git:bd31540 2026-11-20 +7.4% | 3.72 per target, queue rule 1
+   L7 shared <3.9               scored_0963 share 3.72 nt 29 rec 108 start 121 | git:bd31540 2026-11-20 +12.0% | 3.72 per target, queue rule 1
+   L7 shared <3.9               scored_0534 share 3.71 nt 28 rec 104 start 108 | git:bd31540 2026-11-20 +3.8% | 3.71 per target, queue rule 3
+   L7 shared <3.9               scored_0987 share 3.71 nt 28 rec 104 start 110 | git:bd31540 2026-11-20 +5.8% | 3.71 per target, queue rule 3
+   L7 shared <3.9               scored_0927 share 3.71 nt 31 rec 115 start 147 | git:b4f0c69 g2 +27.8% | 3.71 per target, queue rule 3 replaced
+   L7 shared <3.9               scored_0189 share 3.70 nt 30 rec 111 start 115 | git:bd31540 2026-11-20 +3.6% | 3.70 per target, queue rule 3
+   L7 shared <3.9               scored_0509 share 3.68 nt 31 rec 114 start 153 | git:166b4f7 r3C +34.2% | 3.68 per target, queue rule 3 replaced
+   L7 shared <3.9               scored_0512 share 3.66 nt 32 rec 117 start 124 | git:bd31540 2026-11-20 +6.0% | 3.66 per target, queue rule 3
+   L7 shared <3.9               scored_0601 share 3.66 nt 29 rec 106 start 120 | git:bd31540 2026-11-20 +13.2% | 3.66 per target, queue rule 1
+   L7 shared <3.9               scored_0895 share 3.66 nt 29 rec 106 start 122 | git:bd31540 2026-11-20 +15.1% | 3.66 per target, queue rule 1
+   L7 shared <3.9               scored_0008 share 3.64 nt 28 rec 102 start 109 | git:bd31540 2026-11-20 +6.9% | 3.64 per target, queue rule 3
+   L7 shared <3.9               scored_0607 share 3.64 nt 28 rec 102 start 108 | git:bd31540 2026-11-20 +5.9% | 3.64 per target, queue rule 3
+   L7 shared <3.9               scored_0631 share 3.64 nt 28 rec 102 start 106 | git:bd31540 2026-11-20 +3.9% | 3.64 per target, queue rule 3
+   L7 shared <3.9               scored_0216 share 3.63 nt 30 rec 109 start 113 | git:bd31540 2026-11-20 +3.7% | 3.63 per target, queue rule 3
+   L7 shared <3.9               scored_0778 share 3.63 nt 30 rec 109 start 128 | git:bd31540 2026-11-20 +17.4% | 3.63 per target, queue rule 2
+   L7 shared <3.9               scored_0961 share 3.61 nt 28 rec 101 start 105 | git:bd31540 2026-11-20 +4.0% | 3.61 per target, queue rule 3
+   L7 shared <3.9               scored_0018 share 3.60 nt 30 rec 108 start 119 | git:bd31540 2026-11-20 +10.2% | 3.60 per target, queue rule 1
+   L7 shared <3.9               scored_0736 share 3.60 nt 30 rec 108 start 112 | git:bd31540 2026-11-20 +3.7% | 3.60 per target, queue rule 3
+   L7 shared <3.9               scored_0599 share 3.59 nt 32 rec 115 start 119 | git:bd31540 2026-11-20 +3.5% | 3.59 per target, queue rule 3
+   L7 shared <3.9               scored_0603 share 3.59 nt 32 rec 115 start 120 | git:bd31540 2026-11-20 +4.3% | 3.59 per target, queue rule 3
+   L7 shared <3.9               scored_0462 share 3.59 nt 29 rec 104 start 117 | git:bd31540 2026-11-20 +12.5% | 3.59 per target, queue rule 1
+   L7 shared <3.9               scored_0406 share 3.58 nt 31 rec 111 start 115 | git:bd31540 2026-11-20 +3.6% | 3.58 per target, queue rule 3
+   L7 shared <3.9               scored_0591 share 3.58 nt 31 rec 111 start 127 | git:bd31540 2026-11-20 +14.4% | 3.58 per target, queue rule 1
+   L7 shared <3.9               scored_0236 share 3.57 nt 28 rec 100 start 108 | git:bd31540 2026-11-20 +8.0% | 3.57 per target, queue rule 1
+   L7 shared <3.9               scored_0171 share 3.57 nt 30 rec 107 start 127 | git:bd31540 2026-11-20 +18.7% | 3.57 per target, queue rule 2
+   L7 shared <3.9               scored_0360 share 3.56 nt 32 rec 114 start 127 | git:bd31540 2026-11-20 +11.4% | 3.56 per target, queue rule 1
+   L7 shared <3.9               scored_0266 share 3.54 nt 28 rec 99 start 122 | git:fd23de5 2026-11-18 +23.2% | 3.54 per target, queue rule 2
+   L7 shared <3.9               scored_0316 share 3.54 nt 28 rec 99 start 111 | git:bd31540 2026-11-20 +12.1% | 3.54 per target, queue rule 1
+   L7 shared <3.9               scored_0343 share 3.54 nt 28 rec 99 start 111 | git:bd31540 2026-11-20 +12.1% | 3.54 per target, queue rule 1
+   L7 shared <3.9               scored_0767 share 3.54 nt 28 rec 99 start 102 | git:bd31540 2026-11-20 +3.0% | 3.54 per target, queue rule 3
+   L7 shared <3.9               scored_0871 share 3.54 nt 28 rec 99 start 110 | git:bd31540 2026-11-20 +11.1% | 3.54 per target, queue rule 1
+   L7 shared <3.9               scored_0164 share 3.53 nt 30 rec 106 start 119 | git:bd31540 2026-11-20 +12.3% | 3.53 per target, queue rule 1
+   L7 shared <3.9               scored_0439 share 3.53 nt 32 rec 113 start 118 | git:bd31540 2026-11-20 +4.4% | 3.53 per target, queue rule 3
+   L7 shared <3.9               scored_0227 share 3.52 nt 31 rec 109 start 113 | git:bd31540 2026-11-20 +3.7% | 3.52 per target, queue rule 3
+   L7 shared <3.9               scored_0297 share 3.52 nt 31 rec 109 start 124 | git:bd31540 2026-11-20 +13.8% | 3.52 per target, queue rule 1
+   L7 shared <3.9               scored_0367 share 3.50 nt 30 rec 105 start 118 | git:bd31540 2026-11-20 +12.4% | 3.50 per target, queue rule 1
+   L7 shared <3.9               scored_0525 share 3.50 nt 28 rec 98 start 107 | git:bd31540 2026-11-20 +9.2% | 3.50 per target, queue rule 1
+   L7 shared <3.9               scored_0835 share 3.50 nt 28 rec 98 start 112 | git:bd31540 2026-11-20 +14.3% | 3.50 per target, queue rule 1
+   L7 shared <3.9               scored_0073 share 3.48 nt 31 rec 108 start 123 | git:bd31540 2026-11-20 +13.9% | 3.48 per target, queue rule 1
+   L7 shared <3.9               scored_0286 share 3.48 nt 31 rec 108 start 115 | git:bd31540 2026-11-20 +6.5% | 3.48 per target, queue rule 3
+   L7 shared <3.9               scored_0642 share 3.48 nt 31 rec 108 start 120 | git:bd31540 2026-11-20 +11.1% | 3.48 per target, queue rule 1
+   L7 shared <3.9               scored_0718 share 3.48 nt 31 rec 108 start 114 | git:bd31540 2026-11-20 +5.6% | 3.48 per target, queue rule 3
+   L7 shared <3.9               scored_0825 share 3.48 nt 31 rec 108 start 122 | git:bd31540 2026-11-20 +13.0% | 3.48 per target, queue rule 1
+   L7 shared <3.9               scored_0775 share 3.47 nt 32 rec 111 start 115 | git:bd31540 2026-11-20 +3.6% | 3.47 per target, queue rule 3
+   L7 shared <3.9               scored_0366 share 3.47 nt 30 rec 104 start 115 | git:bd31540 2026-11-20 +10.6% | 3.47 per target, queue rule 1
+   L7 shared <3.9               scored_0558 share 3.47 nt 30 rec 104 start 120 | git:bd31540 2026-11-20 +15.4% | 3.47 per target, queue rule 1
+   L7 shared <3.9               scored_0618 share 3.46 nt 28 rec 97 start 104 | git:bd31540 2026-11-20 +7.2% | 3.46 per target, queue rule 1
+   L7 shared <3.9               scored_0277 share 3.45 nt 31 rec 107 start 111 | git:bd31540 2026-11-20 +3.7% | 3.45 per target, queue rule 3
+   L7 shared <3.9               scored_0418 share 3.45 nt 31 rec 107 start 121 | git:bd31540 2026-11-20 +13.1% | 3.45 per target, queue rule 1
+   L7 shared <3.9               scored_0627 share 3.45 nt 31 rec 107 start 112 | git:bd31540 2026-11-20 +4.7% | 3.45 per target, queue rule 3
+   L7 shared <3.9               scored_0704 share 3.45 nt 31 rec 107 start 123 | git:bd31540 2026-11-20 +15.0% | 3.45 per target, queue rule 1
+   L7 shared <3.9               scored_0809 share 3.45 nt 31 rec 107 start 116 | git:bd31540 2026-11-20 +8.4% | 3.45 per target, queue rule 1
+   L7 shared <3.9               scored_0960 share 3.45 nt 31 rec 107 start 124 | git:bd31540 2026-11-20 +15.9% | 3.45 per target, queue rule 1
+   L7 shared <3.9               scored_0191 share 3.45 nt 29 rec 100 start 104 | git:bd31540 2026-11-20 +4.0% | 3.45 per target, queue rule 3
+   L7 shared <3.9               scored_0372 share 3.45 nt 29 rec 100 start 117 | git:bd31540 2026-11-20 +17.0% | 3.45 per target, queue rule 2
+   L7 shared <3.9               scored_0710 share 3.45 nt 29 rec 100 start 117 | git:bd31540 2026-11-20 +17.0% | 3.45 per target, queue rule 2
+   L7 shared <3.9               scored_0184 share 3.44 nt 32 rec 110 start 114 | git:bd31540 2026-11-20 +3.6% | 3.44 per target, queue rule 3
+   L7 shared <3.9               scored_0988 share 3.44 nt 32 rec 110 start 116 | git:bd31540 2026-11-20 +5.5% | 3.44 per target, queue rule 3
+   L7 shared <3.9               scored_0555 share 3.43 nt 30 rec 103 start 107 | git:bd31540 2026-11-20 +3.9% | 3.43 per target, queue rule 3
+   L7 shared <3.9               scored_0524 share 3.42 nt 31 rec 106 start 113 | git:bd31540 2026-11-20 +6.6% | 3.42 per target, queue rule 3
+   L7 shared <3.9               scored_0732 share 3.42 nt 31 rec 106 start 135 | git:b4f0c69 g1 +27.4% | 3.42 per target, queue rule 3 replaced
+   L7 shared <3.9               scored_0456 share 3.40 nt 30 rec 102 start 112 | git:bd31540 2026-11-20 +9.8% | 3.40 per target, queue rule 1
+   L7 shared <3.9               scored_0533 share 3.40 nt 30 rec 102 start 116 | git:bd31540 2026-11-20 +13.7% | 3.40 per target, queue rule 1
+   L7 shared <3.9               scored_0997 share 3.40 nt 30 rec 102 start 106 | git:bd31540 2026-11-20 +3.9% | 3.40 per target, queue rule 3
+   L7 shared <3.9               scored_0873 share 3.40 nt 10 rec 34 start 38 | git:b4f0c69 2026-11-20 +11.8% | 3.40 per target, queue rule 1
+   L7 shared <3.9               scored_0118 share 3.39 nt 28 rec 95 start 107 | git:bd31540 2026-11-20 +12.6% | 3.39 per target, queue rule 1
+   L7 shared <3.9               scored_0362 share 3.39 nt 28 rec 95 start 111 | git:bd31540 2026-11-20 +16.8% | 3.39 per target, queue rule 2
+   L7 shared <3.9               scored_0758 share 3.39 nt 28 rec 95 start 107 | git:bd31540 2026-11-20 +12.6% | 3.39 per target, queue rule 1
+   L7 shared <3.9               scored_0967 share 3.39 nt 28 rec 95 start 107 | git:bd31540 2026-11-20 +12.6% | 3.39 per target, queue rule 1
+   L7 shared <3.9               scored_0295 share 3.39 nt 31 rec 105 start 123 | git:bd31540 2026-11-20 +17.1% | 3.39 per target, queue rule 2
+   L7 shared <3.9               scored_0101 share 3.38 nt 32 rec 108 start 123 | git:bd31540 2026-11-20 +13.9% | 3.38 per target, queue rule 1
+   L7 shared <3.9               scored_0202 share 3.38 nt 32 rec 108 start 118 | git:bd31540 2026-11-20 +9.3% | 3.38 per target, queue rule 1
+   L7 shared <3.9               scored_0523 share 3.37 nt 30 rec 101 start 134 | git:4905e6b r2 +32.7% | 3.37 per target, queue rule 3 replaced
+   L7 shared <3.9               scored_0347 share 3.36 nt 28 rec 94 start 98 | git:bd31540 2026-11-20 +4.3% | 3.36 per target, queue rule 3
+   L7 shared <3.9               scored_0197 share 3.35 nt 31 rec 104 start 113 | git:bd31540 2026-11-20 +8.7% | 3.35 per target, queue rule 1
+   L7 shared <3.9               scored_0032 share 3.34 nt 29 rec 97 start 123 | git:b4f0c69 g1 +26.8% | 3.34 per target, queue rule 3 replaced
+   L7 shared <3.9               scored_0064 share 3.34 nt 32 rec 107 start 111 | git:bd31540 2026-11-20 +3.7% | 3.34 per target, queue rule 3
+   L7 shared <3.9               scored_0240 share 3.33 nt 30 rec 100 start 111 | git:bd31540 2026-11-20 +11.0% | 3.33 per target, queue rule 1
+   L7 shared <3.9               scored_0783 share 3.33 nt 30 rec 100 start 113 | git:bd31540 2026-11-20 +13.0% | 3.33 per target, queue rule 1
+   L7 shared <3.9               scored_0506 share 3.32 nt 31 rec 103 start 114 | git:bd31540 2026-11-20 +10.7% | 3.32 per target, queue rule 1
+   L7 shared <3.9               scored_0392 share 3.32 nt 28 rec 93 start 122 | git:b4f0c69 g2 +31.2% | 3.32 per target, queue rule 3 replaced
+   L7 shared <3.9               scored_0697 share 3.32 nt 28 rec 93 start 96 | git:bd31540 2026-11-20 +3.2% | 3.32 per target, queue rule 3
+   L7 shared <3.9               scored_0337 share 3.31 nt 32 rec 106 start 118 | git:bd31540 2026-11-20 +11.3% | 3.31 per target, queue rule 1
+   L7 shared <3.9               scored_0434 share 3.31 nt 29 rec 96 start 107 | git:bd31540 2026-11-20 +11.5% | 3.31 per target, queue rule 1
+   L7 shared <3.9               scored_0035 share 3.30 nt 30 rec 99 start 107 | git:bd31540 2026-11-20 +8.1% | 3.30 per target, queue rule 1
+   L7 shared <3.9               scored_0737 share 3.30 nt 30 rec 99 start 113 | git:bd31540 2026-11-20 +14.1% | 3.30 per target, queue rule 1
+   L7 shared <3.9               scored_0750 share 3.30 nt 30 rec 99 start 109 | git:bd31540 2026-11-20 +10.1% | 3.30 per target, queue rule 1
+   L7 shared <3.9               scored_0396 share 3.30 nt 10 rec 33 start 37 | git:b4f0c69 2026-11-20 +12.1% | 3.30 per target, queue rule 1
+   L7 shared <3.9               scored_0641 share 3.29 nt 31 rec 102 start 114 | git:bd31540 2026-11-20 +11.8% | 3.29 per target, queue rule 1
+   L7 shared <3.9               scored_0812 share 3.29 nt 28 rec 92 start 105 | git:bd31540 2026-11-20 +14.1% | 3.29 per target, queue rule 1
+   L7 shared <3.9               scored_0649 share 3.28 nt 32 rec 105 start 118 | git:bd31540 2026-11-20 +12.4% | 3.28 per target, queue rule 1
+   L7 shared <3.9               scored_0716 share 3.28 nt 32 rec 105 start 116 | git:bd31540 2026-11-20 +10.5% | 3.28 per target, queue rule 1
+   L7 shared <3.9               scored_0717 share 3.28 nt 32 rec 105 start 122 | git:bd31540 2026-11-20 +16.2% | 3.28 per target, queue rule 2
+   L7 shared <3.9               scored_0894 share 3.28 nt 32 rec 105 start 112 | git:bd31540 2026-11-20 +6.7% | 3.28 per target, queue rule 3
+   L7 shared <3.9               scored_0021 share 3.27 nt 11 rec 36 start 39 | git:bd31540 2026-11-20 +8.3% | 3.27 per target, queue rule 1
+   L7 shared <3.9               scored_0639 share 3.27 nt 30 rec 98 start 103 | git:bd31540 2026-11-20 +5.1% | 3.27 per target, queue rule 3
+   L7 shared <3.9               scored_0071 share 3.26 nt 31 rec 101 start 113 | git:bd31540 2026-11-20 +11.9% | 3.26 per target, queue rule 1
+   L7 shared <3.9               scored_0479 share 3.25 nt 32 rec 104 start 114 | git:bd31540 2026-11-20 +9.6% | 3.25 per target, queue rule 1
+   L7 shared <3.9               scored_0132 share 3.25 nt 28 rec 91 start 101 | git:bd31540 2026-11-20 +11.0% | 3.25 per target, queue rule 1
+   L7 shared <3.9               scored_0785 share 3.24 nt 29 rec 94 start 106 | git:bd31540 2026-11-20 +12.8% | 3.24 per target, queue rule 1
+   L7 shared <3.9               scored_0889 share 3.23 nt 30 rec 97 start 107 | git:bd31540 2026-11-20 +10.3% | 3.23 per target, queue rule 1
+   L7 shared <3.9               scored_0144 share 3.22 nt 32 rec 103 start 116 | git:bd31540 2026-11-20 +12.6% | 3.22 per target, queue rule 1
+   L7 shared <3.9               scored_0152 share 3.22 nt 32 rec 103 start 114 | git:bd31540 2026-11-20 +10.7% | 3.22 per target, queue rule 1
+   L7 shared <3.9               scored_0267 share 3.22 nt 32 rec 103 start 114 | git:bd31540 2026-11-20 +10.7% | 3.22 per target, queue rule 1
+   L7 shared <3.9               scored_0310 share 3.22 nt 32 rec 103 start 135 | git:b4f0c69 g2 +31.1% | 3.22 per target, queue rule 3 replaced
+   L7 shared <3.9               scored_0379 share 3.22 nt 32 rec 103 start 118 | git:bd31540 2026-11-20 +14.6% | 3.22 per target, queue rule 1
+   L7 shared <3.9               scored_0907 share 3.22 nt 32 rec 103 start 116 | git:bd31540 2026-11-20 +12.6% | 3.22 per target, queue rule 1
+   L7 shared <3.9               scored_0578 share 3.20 nt 30 rec 96 start 99 | git:bd31540 2026-11-20 +3.1% | 3.20 per target, queue rule 3
+   L7 shared <3.9               scored_0220 share 3.19 nt 31 rec 99 start 113 | git:bd31540 2026-11-20 +14.1% | 3.19 per target, queue rule 1
+   L7 shared <3.9               scored_0471 share 3.18 nt 28 rec 89 start 98 | git:bd31540 2026-11-20 +10.1% | 3.18 per target, queue rule 1
+   L7 shared <3.9               scored_0787 share 3.18 nt 28 rec 89 start 101 | git:bd31540 2026-11-20 +13.5% | 3.18 per target, queue rule 1
+   L7 shared <3.9               scored_0082 share 3.17 nt 29 rec 92 start 95 | git:bd31540 2026-11-20 +3.3% | 3.17 per target, queue rule 3
+   L7 shared <3.9               scored_0077 share 3.17 nt 30 rec 95 start 106 | git:bd31540 2026-11-20 +11.6% | 3.17 per target, queue rule 1
+   L7 shared <3.9               scored_0103 share 3.17 nt 12 rec 38 start 47 | git:b4f0c69 2026-11-20 +23.7% | 3.17 per target, queue rule 2
+   L7 shared <3.9               scored_0245 share 3.16 nt 32 rec 101 start 111 | git:bd31540 2026-11-20 +9.9% | 3.16 per target, queue rule 1
+   L7 shared <3.9               scored_0924 share 3.16 nt 32 rec 101 start 130 | git:b4f0c69 g2 +28.7% | 3.16 per target, queue rule 3 replaced
+   L7 shared <3.9               scored_0282 share 3.15 nt 13 rec 41 start 47 | git:b4f0c69 2026-11-20 +14.6% | 3.15 per target, queue rule 1
+   L7 shared <3.9               scored_0735 share 3.13 nt 31 rec 97 start 115 | git:bd31540 2026-11-20 +18.6% | 3.13 per target, queue rule 2
+   L7 shared <3.9               scored_0804 share 3.12 nt 32 rec 100 start 114 | git:bd31540 2026-11-20 +14.0% | 3.12 per target, queue rule 1
+   L7 shared <3.9               scored_0978 share 3.10 nt 30 rec 93 start 105 | git:bd31540 2026-11-20 +12.9% | 3.10 per target, queue rule 1
+   L7 shared <3.9               scored_0093 share 3.10 nt 31 rec 96 start 106 | git:bd31540 2026-11-20 +10.4% | 3.10 per target, queue rule 1
+   L7 shared <3.9               scored_0777 share 3.09 nt 11 rec 34 start 39 | git:b4f0c69 2026-11-20 +14.7% | 3.09 per target, queue rule 1
+   L7 shared <3.9               scored_0211 share 3.08 nt 12 rec 37 start 44 | git:b4f0c69 2026-11-20 +18.9% | 3.08 per target, queue rule 2
+   L7 shared <3.9               scored_0613 share 3.07 nt 29 rec 89 start 101 | git:bd31540 2026-11-20 +13.5% | 3.07 per target, queue rule 1
+   L7 shared <3.9               scored_0298 share 3.03 nt 29 rec 88 start 97 | git:bd31540 2026-11-20 +10.2% | 3.03 per target, queue rule 1
+   L7 shared <3.9               scored_0884 share 3.00 nt 32 rec 96 start 106 | git:bd31540 2026-11-20 +10.4% | 3.00 per target, queue rule 1
+   L7 shared <3.9               scored_0066 share 3.00 nt 12 rec 36 start 40 | git:b4f0c69 2026-11-20 +11.1% | 3.00 per target, queue rule 1
+   L7 shared <3.9               scored_0897 share 3.00 nt 11 rec 33 start 38 | git:b4f0c69 2026-11-20 +15.2% | 3.00 per target, queue rule 1
+   L7 shared <3.9               scored_0539 share 2.96 nt 28 rec 83 start 91 | git:bd31540 2026-11-20 +9.6% | 2.96 per target, queue rule 1
+   L7 shared <3.9               scored_0308 share 2.90 nt 10 rec 29 start 36 | git:b4f0c69 2026-11-20 +24.1% | 2.90 per target, queue rule 2
+   L7 shared <3.9               scored_0749 share 2.89 nt 28 rec 81 start 89 | git:bd31540 2026-11-20 +9.9% | 2.89 per target, queue rule 1
+   L7 shared <3.9               scored_0271 share 2.85 nt 13 rec 37 start 45 | git:b4f0c69 2026-11-20 +21.6% | 2.85 per target, queue rule 2
+   L7 shared <3.9               scored_0065 share 2.83 nt 12 rec 34 start 40 | git:b4f0c69 2026-11-20 +17.6% | 2.83 per target, queue rule 2
+   L7 shared <3.9               scored_0620 share 2.82 nt 11 rec 31 start 36 | git:b4f0c69 2026-11-20 +16.1% | 2.82 per target, queue rule 2
+   L7 shared <3.9               scored_0962 share 2.73 nt 11 rec 30 start 40 | git:b4f0c69 sm2 +33.3% | 2.73 per target, queue rule 3 replaced
+   L7 shared <3.9               scored_0320 share 2.70 nt 10 rec 27 start 33 | git:b4f0c69 2026-11-20 +22.2% | 2.70 per target, queue rule 2
+   L7 shared <3.9               scored_0241 share 2.50 nt 10 rec 25 start 31 | git:2791d0e 2026-11-18 +24.0% | 2.50 per target, queue rule 2
+   L2m fleongg multiplicative   scored_0891 multi 3.09 nt 32 rec 99 start 122 | git:b4f0c69 g2 +23.2% | credited to fleongg
+   L2m fleongg multiplicative   scored_0178 multi 3.00 nt 32 rec 96 start 114 | git:b4f0c69 g1 +18.8% | credited to fleongg
+   L2m fleongg multiplicative   scored_0574 multi 3.07 nt 30 rec 92 start 112 | git:b4f0c69 g2 +21.7% | credited to fleongg
+   L2m fleongg multiplicative   scored_0199 multi 3.14 nt 28 rec 88 start 106 | git:b4f0c69 g2 +20.5% | tried by fleongg without a gain
+   L2m fleongg multiplicative   scored_0116 multi 2.82 nt 28 rec 79 start 93 | git:4905e6b r2 +17.7% | credited to fleongg
+   L2m fleongg multiplicative   scored_0586 multi 2.57 nt 30 rec 77 start 94 | git:b4f0c69 g1 +22.1% | credited to fleongg
+   L6b independent <3.9         scored_0877 indep 2.88 nt 17 rec 49 start 53 | git:bd31540 2026-11-20 +8.2% | queue position 259
+   L6b independent <3.9         scored_0137 indep 3.00 nt 16 rec 48 start 54 | git:bd31540 2026-11-20 +12.5% | queue position 266
+   L6b independent <3.9         scored_0005 indep 2.88 nt 16 rec 46 start 56 | git:fd23de5 2026-11-18 +21.7% | queue position 302
+   L6b independent <3.9         scored_0121 indep 2.80 nt 15 rec 42 start 46 | git:bd31540 2026-11-20 +9.5% | queue position 365
+   L6b independent <3.9         scored_0584 indep 2.93 nt 14 rec 41 start 44 | git:bd31540 2026-11-20 +7.3% | queue position 378
+   L6b independent <3.9         scored_0914 indep 3.18 nt 11 rec 35 start 38 | git:bd31540 2026-11-20 +8.6% | queue position 394
+   L6b independent <3.9         scored_0635 indep 3.20 nt 10 rec 32 start 36 | git:fd23de5 2026-11-18 +12.5% | queue position 395
+   L3b                          scored_0583 multi 2.73 nt 11 rec 30 start 35 | git:b4f0c69 2026-11-20 +16.7% | queue position 218
+   L3b                          scored_0654 multi 2.50 nt 12 rec 30 start 35 | git:b4f0c69 2026-11-20 +16.7% | queue position 219
+   L3b                          scored_0656 multi 2.50 nt 12 rec 30 start 35 | git:b4f0c69 2026-11-20 +16.7% | queue position 220
+   L3b                          scored_0863 multi 2.73 nt 11 rec 30 start 38 | git:b4f0c69 2026-11-20 +26.7% | queue position 221
+   L3b                          scored_0237 multi 2.23 nt 13 rec 29 start 33 | git:b4f0c69 2026-11-20 +13.8% | queue position 222
+   L3b                          scored_0720 multi 2.64 nt 11 rec 29 start 35 | git:fd23de5 2026-11-18 +20.7% | queue position 223
+   L3b                          scored_0810 multi 2.23 nt 13 rec 29 start 35 | git:b4f0c69 2026-11-20 +20.7% | queue position 224
+   L3b                          scored_0024 multi 2.15 nt 13 rec 28 start 34 | git:4905e6b 2026-11-18 +21.4% | queue position 225
+   L3b                          scored_0368 multi 2.33 nt 12 rec 28 start 33 | git:b4f0c69 2026-11-20 +17.9% | queue position 226
+   L3b                          scored_0461 multi 2.55 nt 11 rec 28 start 33 | git:4905e6b 2026-11-18 +17.9% | queue position 227
+   L3b                          scored_0868 multi 2.15 nt 13 rec 28 start 34 | git:b4f0c69 2026-11-20 +21.4% | queue position 228
+   L3b                          scored_0945 multi 2.15 nt 13 rec 28 start 32 | git:fd23de5 2026-11-18 +14.3% | queue position 229
+   L3b                          scored_0874 multi 2.08 nt 13 rec 27 start 35 | git:b4f0c69 2026-11-20 +29.6% | queue position 230
+   L3b                          scored_0050 multi 2.17 nt 12 rec 26 start 32 | git:2791d0e 2026-11-18 +23.1% | queue position 231
+   L3b                          scored_0113 multi 2.36 nt 11 rec 26 start 30 | git:2791d0e 2026-11-18 +15.4% | queue position 232
+   L3b                          scored_0151 multi 2.60 nt 10 rec 26 start 32 | git:2791d0e 2026-11-18 +23.1% | queue position 233
+   L3b                          scored_0851 multi 2.60 nt 10 rec 26 start 33 | git:b4f0c69 2026-11-20 +26.9% | queue position 234
+   L3b                          scored_0842 multi 2.27 nt 11 rec 25 start 28 | git:b4f0c69 2026-11-20 +12.0% | queue position 235
+   L3b                          scored_0913 multi 2.27 nt 11 rec 25 start 28 | git:fd23de5 2026-11-18 +12.0% | queue position 236
+   L3b                          scored_0882 multi 1.92 nt 12 rec 23 start 27 | git:fd23de5 2026-11-18 +17.4% | queue position 237
+   L3b                          scored_0399 multi 1.91 nt 11 rec 21 start 24 | git:2791d0e 2026-11-18 +14.3% | queue position 238
+   L3b                          scored_0472 multi 2.10 nt 10 rec 21 start 24 | git:fd23de5 2026-11-18 +14.3% | queue position 239
+   L3b                          scored_0560 multi 2.38 nt 13 rec 31 start 41 | git:b4f0c69 own sm2 +32.3% | queue position 433
+   L5                           scored_0383 mixed 3.78 nt 32 rec 121 start 130 | git:bd31540 2026-11-20 +7.4% | queue position 195
+   L5                           scored_0691 mixed 3.84 nt 31 rec 119 start 135 | git:bd31540 2026-11-20 +13.4% | queue position 197
+   L5                           scored_0100 mixed 3.74 nt 31 rec 116 start 120 | git:bd31540 2026-11-20 +3.4% | queue position 198
+   L5                           scored_0433 mixed 3.62 nt 32 rec 116 start 131 | git:bd31540 2026-11-20 +12.9% | queue position 199
+   L5                           scored_0980 mixed 3.59 nt 32 rec 115 start 130 | git:bd31540 2026-11-20 +13.0% | queue position 200
+   L5                           scored_0484 mixed 3.68 nt 31 rec 114 start 132 | git:bd31540 2026-11-20 +15.8% | queue position 201
+   L5                           scored_0824 mixed 3.56 nt 32 rec 114 start 138 | git:bd31540 2026-11-20 +21.1% | queue position 202
+   L5                           scored_0141 mixed 3.65 nt 31 rec 113 start 129 | git:bd31540 2026-11-20 +14.2% | queue position 203
+   L5                           scored_0948 mixed 3.53 nt 32 rec 113 start 132 | git:bd31540 2026-11-20 +16.8% | queue position 204
+   L5                           scored_0803 mixed 3.83 nt 29 rec 111 start 130 | git:531da57 2026-11-20 +17.1% | queue position 205
+   L5                           scored_0893 mixed 3.55 nt 31 rec 110 start 127 | git:bd31540 2026-11-20 +15.5% | queue position 206
+   L5                           scored_0972 mixed 3.57 nt 30 rec 107 start 120 | git:bd31540 2026-11-20 +12.1% | queue position 207
+   L5                           scored_0190 mixed 3.53 nt 30 rec 106 start 126 | git:bd31540 2026-11-20 +18.9% | queue position 208
+   L5                           scored_0535 mixed 3.79 nt 28 rec 106 start 111 | git:bd31540 2026-11-20 +4.7% | queue position 209
+   L5                           scored_0017 mixed 3.62 nt 29 rec 105 start 109 | git:bd31540 2026-11-20 +3.8% | queue position 210
+   L5                           scored_0195 mixed 3.75 nt 28 rec 105 start 125 | git:bd31540 2026-11-20 +19.0% | queue position 211
+   L5                           scored_0833 mixed 3.62 nt 29 rec 105 start 121 | git:bd31540 2026-11-20 +15.2% | queue position 212
+   L5                           scored_0089 mixed 3.47 nt 30 rec 104 start 120 | git:bd31540 2026-11-20 +15.4% | queue position 213
+   L5                           scored_0996 mixed 3.47 nt 30 rec 104 start 122 | git:bd31540 2026-11-20 +17.3% | queue position 214
+   L5                           scored_0679 mixed 3.52 nt 29 rec 102 start 115 | git:bd31540 2026-11-20 +12.7% | queue position 215
+   L5                           scored_0557 mixed 3.61 nt 28 rec 101 start 108 | git:bd31540 2026-11-20 +6.9% | queue position 216
+   L5                           scored_0128 mixed 3.38 nt 29 rec 98 start 102 | git:bd31540 2026-11-20 +4.1% | queue position 217
+   L5                           scored_0084 mixed 3.36 nt 11 rec 37 start 45 | git:b4f0c69 2026-11-20 +21.6% | queue position 240
+   L5                           scored_0296 mixed 3.36 nt 11 rec 37 start 43 | git:b4f0c69 2026-11-20 +16.2% | queue position 241
+   L5                           scored_0300 mixed 3.70 nt 10 rec 37 start 40 | git:bd31540 2026-11-20 +8.1% | queue position 242
+   L5                           scored_0029 mixed 3.40 nt 10 rec 34 start 38 | git:bd31540 2026-11-20 +11.8% | queue position 243
+   L5                           scored_0221 mixed 3.09 nt 11 rec 34 start 40 | git:b4f0c69 2026-11-20 +17.6% | queue position 244
+   L5                           scored_0092 mixed 3.30 nt 10 rec 33 start 38 | git:b4f0c69 2026-11-20 +15.2% | queue position 245
+   L5                           scored_0222 mixed 3.20 nt 10 rec 32 start 37 | git:b4f0c69 2026-11-20 +15.6% | queue position 246
+   L3 rest                      scored_0930 multi 2.45 nt 31 rec 76 start 97 | git:b4f0c69 own g2 +27.6% | queue position 182
+   L3 rest                      scored_0431 multi 2.68 nt 28 rec 75 start 83 | git:bd31540 2026-11-20 +10.7% | queue position 183
+   L3 rest                      scored_0500 multi 2.68 nt 28 rec 75 start 81 | git:bd31540 2026-11-20 +8.0% | queue position 184
+   L3 rest                      scored_0278 multi 2.64 nt 28 rec 74 start 82 | git:bd31540 2026-11-20 +10.8% | queue position 185
+   L3 rest                      scored_0598 multi 2.64 nt 28 rec 74 start 82 | git:bd31540 2026-11-20 +10.8% | queue position 186
+   L3 rest                      scored_0532 multi 2.32 nt 31 rec 72 start 86 | git:b4f0c69 2026-11-20 +19.4% | queue position 187
+   L3 rest                      scored_0727 multi 2.57 nt 28 rec 72 start 87 | git:b4f0c69 2026-11-20 +20.8% | queue position 188
+   L3 rest                      scored_0044 multi 2.37 nt 30 rec 71 start 90 | git:4905e6b own r2 +26.8% | queue position 189
+   L3 rest                      scored_0464 multi 2.45 nt 29 rec 71 start 77 | git:bd31540 2026-11-20 +8.5% | queue position 190
+   L3 rest                      scored_0623 multi 2.45 nt 29 rec 71 start 84 | git:b4f0c69 2026-11-20 +18.3% | queue position 191
+   L3 rest                      scored_0696 multi 2.45 nt 29 rec 71 start 77 | git:bd31540 2026-11-20 +8.5% | queue position 192
+   L3 rest                      scored_0800 multi 2.41 nt 29 rec 70 start 85 | git:b4f0c69 2026-11-20 +21.4% | queue position 193
+   L3 rest                      scored_0954 multi 2.33 nt 30 rec 70 start 76 | git:bd31540 2026-11-20 +8.6% | queue position 194
+   L3 rest                      scored_0855 multi 2.18 nt 28 rec 61 start 73 | git:b4f0c69 2026-11-20 +19.7% | queue position 196
+   L3 rest                      scored_0495 multi 3.03 nt 31 rec 94 start 125 | git:b4f0c69 own g2 +33.0% | queue position 421
+   L3 rest                      scored_0602 multi 3.14 nt 29 rec 91 start 121 | git:b4f0c69 own g2 +33.0% | queue position 424
+   L3 rest                      scored_0755 multi 2.84 nt 32 rec 91 start 122 | git:b4f0c69 own g1 +34.1% | queue position 425
+   L3 rest far start            scored_0006 multi 3.34 nt 32 rec 107 start 162 | git:b4f0c69 2026-11-20 +51.4% | queue position 414
+   L3 rest far start            scored_0904 multi 3.31 nt 32 rec 106 start 165 | git:b4f0c69 2026-11-20 +55.7% | queue position 415
+   L3 rest far start            scored_0436 multi 3.28 nt 32 rec 105 start 159 | git:4905e6b 2026-11-18 +51.4% | queue position 416
+   L3 rest far start            scored_0674 multi 3.48 nt 29 rec 101 start 143 | git:b4f0c69 2026-11-20 +41.6% | queue position 417
+   L3 rest far start            scored_0325 multi 3.45 nt 29 rec 100 start 148 | git:4905e6b 2026-11-18 +48.0% | queue position 418
+   L3 rest far start            scored_0127 multi 2.97 nt 32 rec 95 start 142 | git:b4f0c69 2026-11-20 +49.5% | queue position 419
+   L3 rest far start            scored_0567 multi 3.17 nt 30 rec 95 start 136 | git:b4f0c69 2026-11-20 +43.2% | queue position 420
+   L3 rest far start            scored_0684 multi 3.10 nt 30 rec 93 start 126 | git:fd23de5 2026-11-18 +35.5% | queue position 422
+   L3 rest far start            scored_0768 multi 3.17 nt 29 rec 92 start 137 | git:b4f0c69 2026-11-20 +48.9% | queue position 423
+   L3 rest far start            scored_0550 multi 3.00 nt 29 rec 87 start 127 | git:4905e6b 2026-11-18 +46.0% | queue position 426
+   L5 far start                 scored_0667 mixed 3.74 nt 31 rec 116 start 199 | git:b4f0c69 2026-11-20 +71.6% | queue position 427
+   L5 far start                 scored_0983 mixed 3.56 nt 32 rec 114 start 158 | git:b4f0c69 2026-11-20 +38.6% | queue position 428
+   L5 far start                 scored_0041 mixed 3.77 nt 30 rec 113 start 156 | git:b4f0c69 2026-11-20 +38.1% | queue position 429
+   L5 far start                 scored_0465 mixed 3.82 nt 28 rec 107 start 176 | git:b4f0c69 2026-11-20 +64.5% | queue position 430
+   L5 far start                 scored_0705 mixed 3.79 nt 28 rec 106 start 184 | git:b4f0c69 2026-11-20 +73.6% | queue position 431
+   L5 far start                 scored_0985 mixed 3.79 nt 28 rec 106 start 145 | git:b4f0c69 2026-11-20 +36.8% | queue position 432
+  skipped scored_0045 (L2): record 144 from 5.8 h ago
+  skipped scored_0055 (L2): record 69 from 6.8 h ago
+  skipped scored_0105 (L2): record 138 from 9.8 h ago
+  skipped scored_0708 (L2): record 136 from 18.8 h ago
