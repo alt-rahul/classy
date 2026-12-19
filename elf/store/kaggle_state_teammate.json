@@ -2006,7 +2006,7 @@
    "running_at": 1797612401.5663958
   },
   "elf-g11": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0027",
     "scored_0052",
@@ -2047,7 +2047,8 @@
    },
    "fresh": [],
    "accelerator": "gpu",
-   "text_kb": 93
+   "text_kb": 93,
+   "running_at": 1797641193.636495
   },
   "elf-g12": {
    "state": "done",
