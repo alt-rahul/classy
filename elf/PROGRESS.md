@@ -942,3 +942,17 @@ same CPU as a batch CPU session.
 - 19 Dec 00:01 UTC (teammate): GPU slowcool launched after the quota reset: elf-g11 v6 [tasks_slowcool_gpu/gpu], 9 puzzles, 11 h budget, 93 KB; due ~11:05 UTC. elf-t01 v5 (tasks_tpu) still queued (12.2 h). Round 2 c01-c05 due ~02:50 UTC.
 - 19 Dec 00:17 UTC: hourly pass merged a public +1 (ishankarnick/santa-2026-frontier-programs v2056, Apache 2.0). Submitted 124,283 (ref 60084930): rank 382 of 6,568 (2 ties, ranks 381-382), bronze. Lines: gold (rank 23) 122,484, silver (rank 328) 124,264, bronze (rank 656) 124,308, #10 121,770, #1 119,490. Bronze margin 25, silver 19 away, gold 1,799 away.
 - 19 Dec 02:17 UTC: hourly pass merged a public +1 (viktorbarbarich/santa-2026-best-programs-explained v240, CC0). Submitted 124,282 (ref 60088990): rank 391 of 6,576 (3 ties, ranks 389-391), bronze. Lines: gold (rank 23) 122,484, silver (rank 328) 124,260, bronze (rank 657) 124,307, #10 121,687, #1 119,490. Bronze margin 25, silver 22 away, gold 1,798 away.
+- 19 Dec 02:47 UTC (teammate report): **slowcool round 2 harvested: merged 15 over 199.9 CPU-h** (scplan predicted ~7, range 3-12), 0 rejected, 9/9 passes on every kernel.
+  - Per kernel:
+    - c01 v15 +7 (scored_0940 112->111, 0291 153->151, 0378 78->76, 0898 74->72);
+    - c02 v14 +3 (0336 140->139, 0726 137->135);
+    - c03 v14 +4 (0546 136->134, 0274 129->128, 0079 128->127);
+    - c04 v14 +1 (0350 50->49);
+    - c05 v14 0.
+  - Slowcool total: 32 merged over 401.6 CPU-h (0.080 per CPU-h). Kill rule: continue (15 > 5).
+  - Round 3 launched 02:47 UTC (exclude refreshed, 0 new), due ~13:50 UTC:
+    - c01 v16 and c02 v15 on l12 (14 tasks each);
+    - c03 v15 on l3 (36) and c04 v15 on l3 (27, since g11 holds 9 of L3);
+    - c05 v15 on l3ctl (14).
+  - g11 v6 running since ~00:05; t01 v5 still queued (15 h). queue.json: done 90, running 114, left 333.
+- 19 Dec 02:48 UTC: early submit for the round-2 gains (GAP 20 instead of 55, since this was a 15-instruction jump, not a tie): peer sync 10 puzzles, store 124,282 -> 124,267. Submitted 124,267 (ref 60089992): rank 350 of 6,578 (4 ties, ranks 347-350), bronze. Lines: gold (rank 23) 122,484, silver (rank 328) 124,260, bronze (rank 657) 124,306, #10 121,662, #1 119,490. **Silver 7 away**, bronze margin 39, gold 1,783 away.
