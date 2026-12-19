@@ -3871,3 +3871,4 @@ Site tpu:
 
 - 2026-12-19 09:47:21 UTC dataset versioned Preeth980/elf-compute with store total 124191 (70 files)
 - 2026-12-19 09:48:03 UTC launched elf-g11 v7 [tasks_slowcool_gpu/gpu]: 14 tasks on 14 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 14} (108 KB)
+- 2026-12-19 10:46:55 UTC fresh: 1 puzzles changed since last look (scored_0332); fresh queue now 364
