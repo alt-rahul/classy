@@ -5582,3 +5582,21 @@ datasets: 7 downloaded, 89 unchanged since last scan, 0 left for the next run
 notebooks: 104 listed (100 most recently run + top 40 by score), 50 checked, 18 new output files read, 29 unchanged, 0 skip-list, 0 listing failures (rate limit?), 25 left for the next run
 scanned 15 program files (15000 programs) in 46 s; store after 124166 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 28 instructions
+2026-12-19T23:17:37Z refresh (hourly pass)
+store before 124163; datasets: 179 found by 4 searches, 96 openly licensed Santa 2026 candidates (skipped: 20 license, 8 skip-list, 55 unrelated)
+  leoprovorov/santa-2026-ice-and-fire-programs v198 [CC0: Public Domain]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  ishankarnick/santa-2026-frontier-programs v2133 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v330 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  mahdiseddigh/santa-2026-leaderboard-history v192 [CC0: Public Domain]: 0 program files, 0 programs; improves 0 puzzles by 0
+  cosmorin/santa-2026-replay-tests-tiny-optima v3 [Attribution 4.0 International (CC BY 4.0)]: 0 program files, 0 programs; improves 0 puzzles by 0
+  jtheyogi/santa-2026-apex-lineage-bank v14 [CC0: Public Domain]: 6 program files, 7481 programs; improves 0 puzzles by 0
+  royalacecat/santa-2026-verified-frontier-inputs-126963 v1 [Apache 2.0]: 2 program files, 1002 programs; improves 0 puzzles by 0
+  santiagozazo/santa-2026-137792-verified-bank v1 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+datasets: 8 downloaded, 88 unchanged since last scan, 0 left for the next run
+  notebook mahdiseddigh/santa-2026-public-submission-merger: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook fhjzwh/santa-2026-world-1-public-exact-124-221: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-verified-merge: 6 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-error-chunk-merge: 23 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 103 listed (100 most recently run + top 40 by score), 50 checked, 32 new output files read, 33 unchanged, 0 skip-list, 0 listing failures (rate limit?), 20 left for the next run
+scanned 18 program files (18483 programs) in 48 s; store after 124163 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 31 instructions
