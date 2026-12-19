@@ -74,3 +74,4 @@ One dated line per event (UTC).
 - 2026-12-19 14:00 UTC: round-5 queue files from main 1041ffb; l12/gpu -> queue_r5_L12, l3 -> queue_r5_L3 (per_kernel 20, T 2400), l3ctl -> queue_r5_L3ctl, tpu -> queue_r5_tpu; live profiles equal the 1041ffb reference copies. Dry runs: l12 14+14, l3 20+20 T 2400, l3ctl 14, gpu 14, tpu 70; invalid starts 0.
 - 2026-12-19 21:04 UTC: harvested elf-g11 v7 (gpu, l12 recipe): merged +1 (scored_0336 139->138), kernel 2, 42.1 CPU-h. Relaunched g11 v8 on queue_r5_L12: 14 tasks, budget 7.91 h (rest of weekly GPU quota), 104 KB. Store 124,168.
 - 2026-12-19 22:46 UTC: round-4 l12 harvested early: c01 v17 +3 (0080 135->133, 0629 140->139), 33.4 CPU-h; c02 v16 0, 33.4 CPU-h. Relaunched c01 v18 / c02 v17 on queue_r5_L12 (14 each). Store 124,163. Fleet merged 60 over 4,297.5 CPU-h.
+- 2026-12-19 23:46 UTC: c04 v16 (l3, T 1200) harvested: 0 over 42.5 CPU-h (35 done, 1 not started). Relaunched c04 v17 on queue_r5_L3: 20 tasks at T 2400 (100 KB).
