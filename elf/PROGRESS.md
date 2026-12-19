@@ -976,3 +976,4 @@ same CPU as a batch CPU session.
     - TPU: shared below 3.9, 70 per kernel.
   - Files: queue_r4_{L12 71, L3 244, L3ctl 66, tpu 253}, supersets of r3 (unreached round-3 puzzles first). Dry runs: invalid 0, CPU kernels 100-112 KB, TPU 154 KB at 70.
   - Shipped as 4a86b59 (queue files + reference profiles repointed). The teammate was asked to run the section-5 snippet now: profiles repointed to queue_r4_*, TPU per_kernel 70, g11 on the l12 queue and pass rules. At the round-3 harvest, run scripts/r3eval.py and then scripts/r4build.py --prev kaggle/slowcool/queue_r4 --prefix queue_r5 (NOTES section 6).
+- 19 Dec 03:09 UTC (teammate): round 4 applied (teammate commit 3108e40): the four queue_r4 files only, section-5 snippet clean. Dry runs: gpu 14 tasks (scored_0291, 0726, ...), invalid 0, 107 KB; tpu 70 tasks, invalid 0, 154 KB on 224 workers. g11 v6 due ~11:05, round 3 due ~13:50, t01 v5 still queued.
