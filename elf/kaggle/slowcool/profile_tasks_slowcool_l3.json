@@ -9,9 +9,9 @@
   "skip_classes": [],
   "write_every_s": 300,
   "slowcool": {
-   "queue_file": "kaggle/slowcool/queue_r4_L3.json",
+   "queue_file": "kaggle/slowcool/queue_r5_L3.json",
    "exclude_file": "kaggle/slowcool/exclude.json",
-   "per_kernel": 36,
+   "per_kernel": 20,
    "engine": "slowcool"
   },
   "engines": [
@@ -48,8 +48,8 @@
     "resume_above": 2,
     "cut": 0.4,
     "rb": 0.5,
-    "cool_s_max": 1200,
-    "cool_s_min": 1200,
+    "cool_s_max": 2400,
+    "cool_s_min": 2400,
     "reheat_s": 600,
     "reheat_lo": 1,
     "reheat_hi": 0,

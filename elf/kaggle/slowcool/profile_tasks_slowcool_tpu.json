@@ -11,7 +11,7 @@
   "skip_classes": [],
   "write_every_s": 60,
   "slowcool": {
-   "queue_file": "kaggle/slowcool/queue_r4_tpu.json",
+   "queue_file": "kaggle/slowcool/queue_r5_tpu.json",
    "exclude_file": "kaggle/slowcool/exclude.json",
    "per_kernel": 70,
    "engine": "slowcool"
