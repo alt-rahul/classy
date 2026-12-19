@@ -581,6 +581,9 @@ def main(argv):
             if k['ref'] not in seen_k:
                 seen_k.add(k['ref'])
                 ks.append(k)
+        # Least recently checked first (19 Dec): notebooks that are still being re-run are never cached, so in list
+        # order they used every call of the budget and the rest of the list (top-scoring notebooks included) starved.
+        ks.sort(key=lambda k: use.get(f'kchk:{k["ref"]}', 0))
         n_k = n_kcached = n_klate = n_kskip = n_kfiles = n_kfail = fails_in_row = 0
         for k in ks:
             ref, lrt = k['ref'], str(k.get('lastRunTime') or '')
@@ -604,6 +607,7 @@ def main(argv):
                 continue
             n_k += 1
             fails_in_row = 0
+            done[f'kchk:{ref}'] = time.time()
             outs = [f for f in (o.get('files') or []) if isinstance(f, dict) and isinstance(f.get('fileName'), str)
                     and isinstance(f.get('url'), str) and f['url'].startswith('https://')
                     and (kind_of(f['fileName'])[0] or f['fileName'].lower().endswith('.zip'))][:MAX_KFILES]

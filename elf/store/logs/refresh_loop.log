@@ -5154,3 +5154,24 @@ notebooks: 108 listed (100 most recently run + top 40 by score), 50 checked, 28 
 scanned 38 program files (37002 programs) in 53 s; store after 124192 (public gain 1)
 saved
 ledger: 1 public-best updates; our lead over the public: 21 instructions
+2026-12-19T08:19:08Z refresh (extra, silver line)
+store before 124192; datasets: 179 found by 4 searches, 95 openly licensed Santa 2026 candidates (skipped: 20 license, 8 skip-list, 56 unrelated)
+datasets: 0 downloaded, 95 unchanged since last scan, 0 left for the next run
+notebooks: 108 listed (100 most recently run + top 40 by score), 50 checked, 0 new output files read, 1 unchanged, 0 skip-list, 0 listing failures (rate limit?), 57 left for the next run
+scanned 0 program files (0 programs) in 39 s; store after 124192 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 21 instructions
+2026-12-19T08:20:12Z refresh (extra 1, rotation fix)
+store before 124192; datasets: 179 found by 4 searches, 95 openly licensed Santa 2026 candidates (skipped: 20 license, 8 skip-list, 56 unrelated)
+datasets: 0 downloaded, 95 unchanged since last scan, 0 left for the next run
+  notebook prvsiyan/santa-is-not-happy: 5 new output files, 3 with programs, 3000 programs; improves 0 puzzles by 0
+notebooks: 108 listed (100 most recently run + top 40 by score), 10 checked, 5 new output files read, 1 unchanged, 0 skip-list, 3 listing failures (rate limit?), 94 left for the next run
+scanned 3 program files (3000 programs) in 15 s; store after 124192 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 21 instructions
+2026-12-19T08:20:28Z refresh (extra 2, rotation fix)
+store before 124192; datasets: 0 found by 4 searches (4 listing calls failed: rate limit?), 0 openly licensed Santa 2026 candidates (skipped: )
+datasets: 0 downloaded, 0 unchanged since last scan, 0 left for the next run
+notebook listing (dateRun) failed
+notebook listing (scoreAscending) failed
+notebooks: 0 listed (100 most recently run + top 40 by score), 0 checked, 0 new output files read, 0 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
+scanned 0 program files (0 programs) in 1 s; store after 124192 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 21 instructions
