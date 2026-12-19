@@ -5496,3 +5496,38 @@ datasets: 11 downloaded, 84 unchanged since last scan, 0 left for the next run
 notebooks: 108 listed (100 most recently run + top 40 by score), 50 checked, 42 new output files read, 36 unchanged, 0 skip-list, 0 listing failures (rate limit?), 22 left for the next run
 scanned 33 program files (31114 programs) in 52 s; store after 124170 (public gain 0)
 ledger: 1 public-best updates; our lead over the public: 28 instructions
+2026-12-19T20:17:37Z refresh (hourly pass)
+store before 124170; datasets: 179 found by 4 searches, 96 openly licensed Santa 2026 candidates (skipped: 20 license, 8 skip-list, 55 unrelated)
+  goodpjw2008/santa-2026-dag-lns-programs [Apache 2.0] our_programs.csv: improves 1 puzzles by 1
+  goodpjw2008/santa-2026-dag-lns-programs v1052 [Apache 2.0]: 5 program files, 4002 programs; improves 1 puzzles by 1
+  ishankarnick/santa-2026-frontier-programs v2123 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v327 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  sefacicek46/santa-2026-hyperwalk-programs-127988 v382 [Apache 2.0]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  ozertuu/santa-2026-sota-portfolio-programs v169 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  leoprovorov/santa-2026-ice-and-fire-programs v197 [CC0: Public Domain]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  sbdn1234/santa-2026-elf-calculator-anatomy-solver-records v1 [Attribution 4.0 International (CC BY 4.0)]: 0 program files, 0 programs; improves 0 puzzles by 0
+  hanifnoerrofiq/santa-2026-elf-calculator-peephole-programs v37 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  omralinovtllama/santa-2026-frontier-lineage-log v1 [Attribution 4.0 International (CC BY 4.0)]: 0 program files, 0 programs; improves 0 puzzles by 0
+  santiagozazo/santa-2026-elf-calculator-ssa-dag-toolkit v2 [CC0: Public Domain]: 0 program files, 0 programs; improves 0 puzzles by 0
+  yunshangwu/santa-2026-elf-calculator-program-lengths v1 [CC0: Public Domain]: 0 program files, 0 programs; improves 0 puzzles by 0
+datasets: 11 downloaded, 85 unchanged since last scan, 0 left for the next run
+  notebook cosmorin/santa-2026-world-1-public-exact-124-196: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v192-leocutregrow-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v192-dennismerge-fork: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v192-boruikang-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v192-hyperwalk-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v192-jinusun-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v192-ozertuu-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-124-198: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sefacicek46/santa-2026-hyperwalk-pollard-rho-lb-124-196: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ozertuu/santa-2026-open-frontier-lb-124-196: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook jinusun/santa-2026-lb-124-197-register-wall-atlas: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook fhjzwh/santa-2026-world-1-public-exact-124-198: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook omralinovtllama/santa-2026-20-dead-ends-measured-lb-124-198: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-verified-merge: 6 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-error-chunk-merge: 23 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook farshidamira/opprime-six-public-programs-in-1-place: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 107 listed (100 most recently run + top 40 by score), 50 checked, 45 new output files read, 28 unchanged, 0 skip-list, 0 listing failures (rate limit?), 29 left for the next run
+scanned 32 program files (31002 programs) in 54 s; store after 124169 (public gain 1)
+saved
+ledger: 2 public-best updates; our lead over the public: 27 instructions
