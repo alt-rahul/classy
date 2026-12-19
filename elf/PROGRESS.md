@@ -957,3 +957,22 @@ same CPU as a batch CPU session.
   - g11 v6 running since ~00:05; t01 v5 still queued (15 h). queue.json: done 90, running 114, left 333.
 - 19 Dec 02:48 UTC: early submit for the round-2 gains (GAP 20 instead of 55, since this was a 15-instruction jump, not a tie): peer sync 10 puzzles, store 124,282 -> 124,267. Submitted 124,267 (ref 60089992): rank 350 of 6,578 (4 ties, ranks 347-350), bronze. Lines: gold (rank 23) 122,484, silver (rank 328) 124,260, bronze (rank 657) 124,306, #10 121,662, #1 119,490. **Silver 7 away**, bronze margin 39, gold 1,783 away.
 - 19 Dec 02:55 UTC: round 3 uses up every r3 queue file (L12 28, L3 72 incl. g11's 9, L3ctl 14), so at the round-3 harvest (~13:50 UTC) the CPU slots would relaunch on empty lists. Launched a Fable agent (research/round16/r4plan/) to analyse round 2 by cell, apply the per-group kill rule, and build round-4 queue files (L12/L3/L3ctl/tpu, plus g11's next session) from the teammate store, due by 12:00 UTC.
+- 19 Dec 03:10 UTC: **r4plan (Fable) reported** (research/round16/r4plan/NOTES.md), 19 minutes after launch.
+  - Round 2 by cell (merged per CPU-h):
+    - mixed 4.6-5: 2 in 4 puzzles (0.111);
+    - shared 4.35-5: 5 in 12 (0.094);
+    - independent: 5 in 7 (0.161);
+    - mixed 3.9-4.35: 1 in 10 (0.022);
+    - shared 3.9-4.35: 2 in 12 (0.038).
+  - Kill rule, cumulative: drop mixed 3.9-4.35 (2 in 93 CPU-h); no other group qualifies. Far starts 0 in 9, so queue positions 90-95 stay unqueued.
+  - 14 round-2 puzzles meet the L1 rule.
+  - Round 4, expected c01-c05 about 13 (4-25), plus g11 4.2 and TPU ~2 per session:
+    - g11: the 14 round-2 near misses;
+    - c01: fleongg top-cell 12 + 2;
+    - c02: L4 (rounds 1-2 ended 2-4 above);
+    - c03: L3 rest, fleongg multiplicative, small independent, L3b;
+    - c04: L3b + L5;
+    - c05: independent 5-5.3 probe + L3 rest;
+    - TPU: shared below 3.9, 70 per kernel.
+  - Files: queue_r4_{L12 71, L3 244, L3ctl 66, tpu 253}, supersets of r3 (unreached round-3 puzzles first). Dry runs: invalid 0, CPU kernels 100-112 KB, TPU 154 KB at 70.
+  - Shipped as 4a86b59 (queue files + reference profiles repointed). The teammate was asked to run the section-5 snippet now: profiles repointed to queue_r4_*, TPU per_kernel 70, g11 on the l12 queue and pass rules. At the round-3 harvest, run scripts/r3eval.py and then scripts/r4build.py --prev kaggle/slowcool/queue_r4 --prefix queue_r5 (NOTES section 6).
