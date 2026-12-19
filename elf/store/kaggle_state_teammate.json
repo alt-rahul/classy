@@ -1,9 +1,9 @@
 {
  "dataset": {
   "slug": "elf-compute",
-  "total": 124283,
+  "total": 124267,
   "engines": "c7f0e3d757a9",
-  "at": 1797644849.8176339,
+  "at": 1797652035.9560554,
   "ref": "Preeth980/elf-compute"
  },
  "slots": {
@@ -1781,7 +1781,7 @@
    "overdue_logged": true
   },
   "elf-c01": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0140",
     "scored_0157",
@@ -1832,10 +1832,11 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 113
+   "text_kb": 113,
+   "running_at": 1797651986.6655254
   },
   "elf-c02": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0038",
     "scored_0049",
@@ -1886,10 +1887,11 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 106
+   "text_kb": 106,
+   "running_at": 1797651986.782344
   },
   "elf-c03": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0085",
     "scored_0086",
@@ -1984,10 +1986,11 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 115
+   "text_kb": 115,
+   "running_at": 1797651986.8959131
   },
   "elf-c04": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0135",
     "scored_0187",
@@ -2064,10 +2067,11 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 105
+   "text_kb": 105,
+   "running_at": 1797651987.0088005
   },
   "elf-c05": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0180",
     "scored_0256",
@@ -2118,7 +2122,8 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 95
+   "text_kb": 95,
+   "running_at": 1797651987.1221611
   },
   "elf-g11": {
    "state": "running",
@@ -5574,7 +5579,7 @@
   "scored_0741": "9a38bc03477e",
   "scored_0742": "7618ba630955",
   "scored_0743": "91a144971a3d",
-  "scored_0744": "c5947adb0fbd",
+  "scored_0744": "eea9369cf1b9",
   "scored_0745": "66556d8fcfa4",
   "scored_0746": "810f58549756",
   "scored_0747": "08d0fad137e0",
@@ -6072,7 +6077,7 @@
   "scored_0725": 1797186152.2216642,
   "scored_0729": 1797186152.2216642,
   "scored_0742": 1797186152.2216642,
-  "scored_0744": 1797479189.6016023,
+  "scored_0744": 1797651987.4158366,
   "scored_0747": 1797205592.8214757,
   "scored_0751": 1797186152.2216642,
   "scored_0754": 1797186152.2216642,
