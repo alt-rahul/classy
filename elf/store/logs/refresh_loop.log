@@ -5692,3 +5692,34 @@ notebooks: 100 listed (100 most recently run + top 40 by score), 50 checked, 29 
 scanned 34 program files (32999 programs) in 50 s; store after 124155 (public gain 2)
 saved
 ledger: 2 public-best updates; our lead over the public: 34 instructions
+2026-12-20T03:17:37Z refresh (hourly pass)
+store before 124155; datasets: 179 found by 4 searches, 96 openly licensed Santa 2026 candidates (skipped: 19 license, 8 skip-list, 56 unrelated)
+  goodpjw2008/santa-2026-dag-lns-programs [Apache 2.0] our_programs.csv: improves 4 puzzles by 4
+  goodpjw2008/santa-2026-dag-lns-programs v1062 [Apache 2.0]: 5 program files, 4002 programs; improves 4 puzzles by 4
+  ishankarnick/santa-2026-frontier-programs v2147 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  ozertuu/santa-2026-sota-portfolio-programs v180 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  sefacicek46/santa-2026-hyperwalk-programs-127988 v393 [Apache 2.0]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v334 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  leoprovorov/santa-2026-ice-and-fire-programs v201 [CC0: Public Domain]: 4 program files, 4000 programs; improves 0 puzzles by 0
+datasets: 6 downloaded, 90 unchanged since last scan, 0 left for the next run
+  notebook goodpjw2008/santa-2026-gap-guided-gpu-rebuild-lb-124-185: 2 new output files, 2 with programs, 2000 programs; improves 0 puzzles by 0
+  notebook ozertuu/santa-2026-open-frontier-lb-124-185: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sefacicek46/santa-2026-hyperwalk-pollard-rho-lb-124-185: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook gamerdsinghvi/santa-2026-triwalk-live-annealing-lb-124-185: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v200-leocutregrow-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v200-hazard1919-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-124-186: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v200-avazaku-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v200-dennismerge-fork: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v200-boruikang-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v200-hyperwalk-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v200-jinusun-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v200-ozertuu-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook fhjzwh/santa-2026-world-1-public-exact-124-186: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook jinusun/santa-2026-lb-124-186-register-wall-atlas: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook cosmorin/santa-2026-world-1-public-exact-124-186: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook omralinovtllama/santa-2026-20-dead-ends-measured-lb-124-188: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 106 listed (100 most recently run + top 40 by score), 50 checked, 19 new output files read, 8 unchanged, 0 skip-list, 0 listing failures (rate limit?), 48 left for the next run
+scanned 33 program files (32002 programs) in 47 s; store after 124151 (public gain 4)
+saved
+ledger: 4 public-best updates; our lead over the public: 34 instructions
