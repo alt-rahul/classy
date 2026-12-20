@@ -1018,3 +1018,21 @@ same CPU as a batch CPU session.
 - 19 Dec 22:46 UTC: round-4 l12 harvested early by the teammate: c01 v17 merged 3 (0080 135 -> 133, 0629 140 -> 139), 33.4 CPU-h, 9 of 14 gated; c02 v16 merged 0, 33.4 CPU-h, 9 of 14 gated (starts far from records that public merges had lowered, e.g. 0900 157/147, 0609 141/137). 0 rejected. Both relaunched at 22:48 on queue_r5_L12 (c01 v18 14 tasks, c02 v17 14 tasks). Peer sync +3 (124,166 -> 124,163), submitted at once (90 min since the last submission; ref 60134705). Result: rank 347 of 6,715 (tied 344-347, latest). Silver line (rank 335) 124,159, 4 below us; bronze (rank 671) 124,194; gold (rank 23) 122,181; #10 121,383.
 - 19 Dec 23:46 UTC: c04 v16 (round 4, l3 at T 1,200 s) harvested by the teammate: merged 0 in 42.5 CPU-h, 35 passes done (0 gated), mostly ending equal to the record (0930 76/76, 0431 75/75). That puts L3 at T 1,200 s at 1 merged in about 123 CPU-h, confirming the drop. Relaunched as c04 v17 on queue_r5_L3 at T 2,400 s (20 tasks, 100 KB). c03 and c05 due about 00:50.
 - 20 Dec 00:17 UTC: hourly pass merged 1 from ishankarnick frontier (scored_0549 100 -> 99, credited to ozertuu, attributed); peer sync 0 (23:17 pass: no change). Submitted 124,162 (ref 60138376): rank 355 of 6,721 (tied 350-355, latest). The silver line (rank 336) fell to 124,154, now 8 below us (5 in the last 90 minutes); bronze (rank 672) 124,193; gold (rank 23) 122,170; #10 121,383.
+- 20 Dec 00:46 UTC: **round 4 finished (teammate): merged 7 over about 194 CPU-h (0.036 per CPU-h)**: c01 v17 +3, c02 v16 0, c03 v16 +2 (0625 86 -> 85, 0503 76 -> 75), c04 v16 0, c05 v16 +2 (0672 50 -> 48, an L6 probe). 0 rejected. All 5 CPU slots now run round 5 (c01 v18 and c02 v17 since 22:48, c04 v17 since 23:46, c03 v17 and c05 v17 since 00:48); g11 v8 is on the L1 third passes; t01 v5 still queued (37 h). Teammate store 124,158.
+- 20 Dec 00:55 UTC: r3eval.py over rounds 3 and 4 together (merged at the kernel per CPU-h):
+
+  | Group (T) | Puzzles | Hits | Gain | CPU-h | Per CPU-h |
+  |---|---|---|---|---|---|
+  | L1 second passes (3,600) | 19 | 7 | 10 | 61.6 | 0.162 |
+  | L6 independent 5-5.3 probes (3,600) | 6 | 1 | 2 | 12.4 | 0.161 |
+  | L2 fleongg top cell (3,600) | 21 | 2 | 3 | 45.2 | 0.066 |
+  | N second passes, round-2 near misses (3,600) | 10 | 2 | 2 | 38.8 | 0.052 |
+  | L3 multiplicative (1,200) | 75 | 3 | 3 | 104.6 | 0.029 |
+  | L3 multiplicative (3,600) | 26 | 2 | 2 | 100.0 | 0.020 |
+  | L4 second pass, other lineage (3,600) | 17 | 0 | 0 | 41.4 | 0 |
+  | L3b (1,200) | 22 | 0 | 0 | 23.5 | 0 |
+  | L5 (1,200) | 17 | 0 | 0 | 20.0 | 0 |
+
+  - Multiplicative is now below 0.03 at both T after 80+ CPU-h, so the rule drops it, and round 5 (already running) is mostly multiplicative near misses. The rule's fallback "tasks" measured 0.003 per CPU-h, so the slots stay on slowcool with the groups that pay.
+  - The L6 probe hit (0672 -2) opens the independent 5-5.3 cell (NOTES section 6 rule 10). A second batch of 6 L6 probes is running on c05 v17 now.
+  - Round 6 launches from about 09:50 UTC (c01 v18 / c02 v17 harvest). A Fable agent (research/round16/r6plan/) builds the round-6 queue files from these numbers.
