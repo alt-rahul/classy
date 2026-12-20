@@ -1036,3 +1036,17 @@ same CPU as a batch CPU session.
   - Multiplicative is now below 0.03 at both T after 80+ CPU-h, so the rule drops it, and round 5 (already running) is mostly multiplicative near misses. The rule's fallback "tasks" measured 0.003 per CPU-h, so the slots stay on slowcool with the groups that pay.
   - The L6 probe hit (0672 -2) opens the independent 5-5.3 cell (NOTES section 6 rule 10). A second batch of 6 L6 probes is running on c05 v17 now.
   - Round 6 launches from about 09:50 UTC (c01 v18 / c02 v17 harvest). A Fable agent (research/round16/r6plan/) builds the round-6 queue files from these numbers.
+- 20 Dec 01:10 UTC: **r6plan (Fable) reported** (research/round16/r6plan/NOTES.md, 14 min). Findings beyond the table:
+  - The L6 hit (0672) was the only 10-target probe; the other 5 probes have 32 targets and were all gated at +7 to +11, and every puzzle left in that cell has 28+ targets. What pays is small independent puzzles (10-18 targets: 5 hits in 13 passes, 0.139 per CPU-h), and that cell has no first passes left. So the agent did not open the large L6 cell; the 22 sit at the tail as a fallback (`r6build.py --open-l6` would put them first). I agree: the hit says nothing about 32-target puzzles.
+  - Repeat passes at T 3,600 s: after a pass that gained, 6 hits in 17 passes (0.151 per CPU-h); after one that did not, 3 in 29 (0.036). Repeat after a gain is now the main rule.
+  - The neighbouring cells I suggested are empty or closed (independent 4.8-5 and mixed 4.35-4.6 fully passed; independent 5.3-5.6 is all 28+ targets). The one untested neighbour is shared 3.5-3.9 (101 free puzzles).
+  - Round 6 by slot (dry6.py, staggered launch order):
+    - c01 (about 09:50): repeats after gains (0350, 0336, 0672, 0629, 0080, 0238, 0193) and the last 4 L2 (0045, 0055, 0105, 0911).
+    - c02 (about 09:50): 2 near-miss second passes, 4 small independent probes (0773, 0478, 0867, 0797), 4 of fleongg's small independents (fleongg_ok), then third passes of near misses.
+    - c04 and c03 (about 10:45 and 11:50, T 2,400 s): 10 multiplicative near misses without a second pass, 5 L5 near misses, then shared 3.5-3.9 (L7h) from the 3.9 end.
+    - c05 (about 11:50): fleongg 3.9-4.35 (7) and third passes of puzzles that ended 2 above.
+    - TPU: 70 shared below 3.9.
+  - Profiles: l12 per_kernel 14 -> 11 (repeats from the record are rarely gated, so with 14 the last 3 sit held and unrun); l3 stays at T 2,400 s with 20; l3ctl 14 at T 3,600 s; tpu unchanged; gpu reads queue_r6_L12 with 11 (out of quota until 26 Dec).
+  - Checks: verify.py 0 problems in all four files (I reran it); dry4 --unreached 0: l12 14 + 14, l3 20 + 20, l3ctl 14, tpu 70, 0 invalid starts; largest kernel text 112 KB. Every item in exclude.json carries fleongg_ok.
+  - Expected: about 7 merged (range 2-13) over about 210 CPU-h, about 0.03 per CPU-h; c01 and c02 carry most of it. The agent's round-7 warning: if the probes, L7h, the multiplicative second passes and the fleongg 3.9-4.35 group all close, only the repeat rule pays (about 1 kernel per round), and the other four slots need a different idea.
+- 20 Dec 01:12 UTC: installed queue_r6_{L12 287, L3 219, L3ctl 287, tpu 204} in kaggle/slowcool/ and updated the reference profiles; sent the changes to the teammate. A rebuild on a fresh extract after the g11 v8 harvest (about 05:00) can pick up its third-pass results (`r6build.py --tree <X> --out <dir> --launch-in-h 5`, then verify.py and dry6.py).

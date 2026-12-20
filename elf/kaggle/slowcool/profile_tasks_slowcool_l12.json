@@ -9,9 +9,9 @@
   "skip_classes": [],
   "write_every_s": 300,
   "slowcool": {
-   "queue_file": "kaggle/slowcool/queue_r5_L12.json",
+   "queue_file": "kaggle/slowcool/queue_r6_L12.json",
    "exclude_file": "kaggle/slowcool/exclude.json",
-   "per_kernel": 14,
+   "per_kernel": 11,
    "engine": "slowcool"
   },
   "engines": [

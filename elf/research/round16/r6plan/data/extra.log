@@ -1,0 +1,47 @@
+L6 probes (independent, 5-5.3 per target at the probe):
+  scored_0672 targets 10 record 50: elf-c05_v16 start 58, cut seeds -2 -1 -1 +0 +1 +1 +1 +1, best -2
+  scored_0540 targets 30 record 154: running on elf-c05
+  scored_0040 targets 31 record 160: running on elf-c05
+  scored_0248 targets 31 record 160: running on elf-c05
+  scored_0026 targets 32 record 164: elf-c05_v16 start 181, cut seeds +11 +12 +13 +14, best +11 GATED
+  scored_0139 targets 32 record 163: elf-c05_v16 start 179, cut seeds +9 +12 +12 +12, best +9 GATED
+  scored_0273 targets 32 record 166: running on elf-c05
+  scored_0281 targets 32 record 164: elf-c05_v16 start 177, cut seeds +7 +11 +11 +12, best +7 GATED
+  scored_0318 targets 32 record 164: elf-c05_v16 start 177, cut seeds +7 +7 +8 +8, best +7 GATED
+  scored_0742 targets 32 record 166: running on elf-c05
+  scored_0745 targets 32 record 163: elf-c05_v16 start 183, cut seeds +10 +11 +13 +14, best +10 GATED
+  scored_0953 targets 32 record 165: running on elf-c05
+independent family, passes at T 3,600 s by size and ipt at the pass:
+  10-18 targets, 3.9-5: 12 passes, 0 gated, 4 hits, gain 6, 53.1 CPU-h, 0.113 per CPU-h
+  10-18 targets, 5-5.3: 1 passes, 0 gated, 1 hits, gain 2, 4.4 CPU-h, 0.455 per CPU-h
+  28+ targets, 5-5.3: 5 passes, 5 gated, 0 hits, gain 0, 8.0 CPU-h, 0.000 per CPU-h
+pool by cell (puzzles with 10+ targets): n / with a pass / held now / in exclude.json / free | passes, hits, gain, CPU-h, per CPU-h
+  independent    10-18 0.00-3.50   7 /   7 /  0 /  0 /   0 |   7  0  0    8.3 0.000
+  independent    10-18 3.90-4.35   5 /   3 /  0 /  2 /   0 |   6  2  4   26.4 0.152
+  independent    10-18 4.35-5.00   6 /   6 /  0 /  1 /   0 |   7  3  4   31.1 0.128
+  independent    10-18 5.60-99.00   7 /   0 /  0 /  4 /   3 |   0  0  0    0.0 -
+  independent    28+   5.00-5.30  35 /   5 /  6 /  2 /  22 |   5  0  0    8.0 0.000
+  independent    28+   5.30-5.60  46 /   0 /  0 /  6 /  40 |   0  0  0    0.0 -
+  independent    28+   5.60-99.00 134 /   0 /  0 /  4 / 130 |   0  0  0    0.0 -
+  mixed          10-18 0.00-3.50   6 /   0 /  6 /  0 /   0 |   0  0  0    0.0 -
+  mixed          10-18 3.50-3.90   1 /   0 /  1 /  0 /   0 |   0  0  0    0.0 -
+  mixed          28+   0.00-3.50   3 /   1 /  2 /  0 /   0 |   0  0  0    0.0 -
+  mixed          28+   3.50-3.90  27 /  17 /  8 /  2 /   0 |  17  0  0   20.0 0.000
+  mixed          28+   3.90-4.35  27 /  21 /  1 /  6 /   0 |  23  4  4  101.9 0.039
+  mixed          28+   4.35-5.00  55 /  54 /  3 / 17 /   0 |  87 15 27  292.9 0.092
+  mixed          28+   5.00-5.30   2 /   0 /  0 /  1 /   1 |   0  0  0    0.0 -
+  mixed          28+   5.30-5.60  19 /   0 /  0 /  4 /  15 |   0  0  0    0.0 -
+  mixed          28+   5.60-99.00  68 /   0 /  0 / 14 /  54 |   0  0  0    0.0 -
+  multiplicative 10-18 0.00-3.50  23 /  22 /  1 /  0 /   0 |  22  0  0   23.5 0.000
+  multiplicative 28+   0.00-3.50 119 / 109 / 31 /  6 /   0 | 107  5  5  213.7 0.023
+  shared         10-18 0.00-3.50  21 /   0 / 13 /  0 /   8 |   0  0  0    0.0 -
+  shared         28+   0.00-3.50 129 /   0 / 20 / 16 /  93 |   0  0  0    0.0 -
+  shared         28+   3.50-3.90 109 /   0 /  0 /  8 / 101 |   0  0  0    0.0 -
+  shared         28+   3.90-4.35  20 /  13 /  0 /  1 /   6 |  15  4  4   66.3 0.060
+  shared         28+   4.35-5.00  17 /  15 /  4 /  6 /   0 |  20  3  6   74.3 0.081
+  shared         28+   5.00-5.30   7 /   0 /  0 /  4 /   3 |   0  0  0    0.0 -
+  shared         28+   5.30-5.60   6 /   0 /  0 /  3 /   3 |   0  0  0    0.0 -
+  shared         28+   5.60-99.00  27 /   0 /  0 /  0 /  27 |   0  0  0    0.0 -
+repeat passes at T 3,600 s by the previous pass of the puzzle (gained / did not gain):
+  after a pass that did not gain: 29 passes, 13 gated, 3 hits, gain 3, 82.2 CPU-h, 0.036 per CPU-h
+  after a pass that gained: 17 passes, 5 gated, 6 hits, gain 9, 59.6 CPU-h, 0.151 per CPU-h
