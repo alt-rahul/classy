@@ -436,3 +436,7 @@
 - 2026-12-20 11:46:59 UTC launched elf-c05 v18 [tasks_slowcool_l3ctl]: 14 tasks on 14 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 14} (103 KB)
 - 2026-12-20 12:46:46 UTC fresh: 2 puzzles changed since last look (scored_0154,scored_0826); fresh queue now 377
 - 2026-12-20 12:47:37 UTC dataset versioned Preeth980/elf-compute with store total 124133 (70 files)
+- 2026-12-20 18:46:35 UTC elf-t01 v5 ended with status cancelAcknowledged: 
+- 2026-12-20 18:46:36 UTC   elf-t01: 35 new lineages from fresh builds added to the pool (now 3711)
+- 2026-12-20 18:46:36 UTC harvested elf-t01 v5 [tasks_tpu] (cancelAcknowledged): kernel gain 2, merged gain 0 on 0 puzzles (0 rejected), lineages 228 updated (+20), 239.9 CPU-h, store now 124133; arms build_tw@build 0/32.5h, tw_live@big_rand 0/68.5h, tw_live@fresh 0/9.0h, tw_live@lin 1/36.0h, tw_live@mid_rand 0/41.2h, tw_rex@fresh 0/9.0h, tw_rex@lin 1/23.5h, tw_spareL@fresh 0/4.5h, tw_spareL@lin 0/15.8h
+- 2026-12-20 18:46:39 UTC launched elf-t01 v6 [tasks_slowcool_tpu/tpu]: 70 tasks on 70 puzzles + 0 lineages, budget 1.08 h, 0 fresh; arms {"slowcool@slowcool": 70} (149 KB)
