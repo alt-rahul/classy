@@ -5875,3 +5875,18 @@ notebooks: 103 listed (100 most recently run + top 40 by score), 50 checked, 12 
 scanned 27 program files (26002 programs) in 47 s; store after 124140 (public gain 2)
 saved
 ledger: 1 public-best updates; our lead over the public: 38 instructions
+2026-12-20T10:17:34Z refresh (hourly pass)
+store before 124140; datasets: 180 found by 4 searches, 96 openly licensed Santa 2026 candidates (skipped: 19 license, 8 skip-list, 57 unrelated)
+  ishankarnick/santa-2026-frontier-programs v2171 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  leoprovorov/santa-2026-ice-and-fire-programs v209 [CC0: Public Domain]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v341 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  partridgezackariah/santa-2026-portfolio-submission-125042 v1 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  mateusmarquesdosreis/santa-2026-frontier-merge-125127 v1 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+datasets: 5 downloaded, 91 unchanged since last scan, 0 left for the next run
+  notebook caseyjpn20261126/santa-2026-lb-124-178-verified-reproduction: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook superduperspacezebra/santa-2026-polaris-gpu-surgeon-lb-124-178: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook akibshaikh07/santa-2026-124-178-every-instruction-counts: 5 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-verified-merge: 6 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 102 listed (100 most recently run + top 40 by score), 19 checked, 13 new output files read, 12 unchanged, 0 skip-list, 3 listing failures (rate limit?), 68 left for the next run
+scanned 11 program files (11000 programs) in 24 s; store after 124140 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 38 instructions
