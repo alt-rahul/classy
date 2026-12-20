@@ -1088,3 +1088,19 @@ same CPU as a batch CPU session.
 - 20 Dec ~21:55 UTC Round-7 planning agent launched (Fable, research/round16/r7plan/): applies r6plan NOTES section 8 to the round-6 results (including c03 v18 at ~22:50), builds queue_r7_* with an r7build.py that also counts gains on partial passes, runs verify.py and a dry run, and, if cells close, counts the slot-rounds left without rule-backed work and ranks options for them from measured rates only. Deadline 23:35 UTC, before g11's 00:00 relaunch. I install and commit.
 - 20 Dec 22:17 UTC: hourly pass merged 3 (0293 175 -> 174 via ishankarnick, origin ozertuu; 0764 180 -> 179 via ishankarnick, origin goodpjw2008 DAG-LNS; both already attributed; 0872 97 -> 96 from the peer sync, our own c04 v18). Refresh 50 checked, 23 new output files, 42 left. Submitted 124,125 (ref 60185956): rank 358 of 6,845 (tie 355-358). Silver line 124,116 (rank 342), 9 away; bronze 124,171; gold 122,019; #1 119,366.
 - 20 Dec 22:46 UTC Round-6 c03 v18 [l3, T 2,400 s] harvested (checked against the fleet log): merged 0, 42.1 CPU-h, 16 passes done, 4 not started (ties at the record). Round 6 CPU total: 4 over ~201 CPU-h (0.020 per CPU-h): c01 +2, c02 +1, c03 0, c04 +1, c05 0. c03 v19 relaunched at once from queue_r6_L3 (20 tasks). Store 124,125.
+- 20 Dec ~22:50 UTC Round-7 plan (Fable, research/round16/r7plan/NOTES.md; extract 3a571b1 with c03 v18, store 124,125). Rounds 3-6 by group, applying r6plan NOTES section 8 literally:
+
+  | Group | Passes | Gain | CPU-h | Per CPU-h | Decision |
+  |---|---|---|---|---|---|
+  | Repeats after a gain (A, D; pooled rounds 3-6) | 34 | 15 | 128.2 | 0.117 (third and later 0.110; round 6 alone 0.064) | keep, no cap |
+  | E (one pass, within 1 of the record) | 15 | 6 | 51.2 | 0.117 | keep |
+  | B (round 6) | 5 | 0 | 18.6 | 0 | - |
+  | F near-miss third passes | 6 | 0 | 20.2 | 0 | close |
+  | S / S2 small independent probes | 8 | 0 | 24.4 | 0 | close |
+  | G fleongg 3.9-4.35 | 4 | 0 | 6.4 | 0 (all gated) | close |
+  | L6 large independent | 11 | 0 | - | 0 (all gated) | close |
+  | Multiplicative second passes | 28 | 2 | 100.2 | 0.020 | finished (except repeats after a gain) |
+  | L7h / shared below 3.9 (pooled) | - | - | 113 | 0.009 | close for round 7 |
+
+  Rule 10 applies: only the repeat rule pays. queue_r7_{L12, L3, L3ctl} hold the same 18 items (0872 R; 0079, 0940, 0259, 0949 R2 = repeats the old builder left out because their seeds converged; the five repeats held by c05 v19, carried; seven K = near misses right after a gain, 0 in 2 so far; 0708 E); tpu 113, all held. r7build.py counts gains on partial passes and writes no closed groups or filler. verify.py 0 problems (also against our store), dry7 0 invalid starts. Dry run: g11 at 00:00 takes 11 (0872, 0079, 0940, 0259, 0949, 0861, 0350, 0838, 0644, 0672, 0238); c01 at 07:30 takes 2; c02, c03, c04, c05 and the next TPU round get nothing: about 205 CPU-h per round without rule-backed work. Its ranked proposal for those slots: (1) a parallel second run of every live repeat on another kernel (needs a held-set bypass for marked items and a seed offset in the runner), 0.06-0.10 per CPU-h, about 10 puzzles = 1 kernel; (2) second passes for 0773 and 0989 (E class; rule 3 says no), ~0.09, 9 CPU-h; (3) nothing else reaches 0.03 (multiplicative 0.012, shared below 3.9 0.009, "tasks" engines 0.003). Expected from the round-7 list itself: g11 about 2 (range 0-5), c01 about 0.4. A repeat that gains on a running kernel only re-enters through a rebuild, so the queues must be rebuilt at each harvest (`research/round16/r7plan/scripts/run.sh X/elf`).
+- 20 Dec ~22:55 UTC Installed queue_r7_{L12, L3, L3ctl, tpu} in kaggle/slowcool/ and pointed only the gpu profile at queue_r7_L12 (g11 at 00:00). The CPU and TPU profiles stay on queue_r6 for now (its remaining items are low-rate filler, better than idle because Kaggle CPU time is free); the CPU filler decision is due before c01/c02 relaunch at ~07:30.

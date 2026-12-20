@@ -17,7 +17,7 @@ simulated harvest of elf-c03: 20 passes, 0 not started
 elf-c01: no tasks (queue exhausted)
 simulated harvest of elf-t01: 70 passes, 0 not started
 --- whenever t01 v6 is harvested: tasks_slowcool_tpu <- queue_r7_tpu.json
-elf-t01: 13 tasks scored_0479,scored_0132,scored_0785,scored_0889,scored_0144,scored_0152,scored_0267,scored_0220,scored_0471,scored_0787,scored_0082,scored_0539,scored_0308; starts +10/11/13/10/13/11/11/14/10/13/3/10/24%; invalid starts 0; T 1200 s (x0.80) on 224 workers; kernel text 96 KB
+elf-t01: no tasks (queue exhausted)
 
 ### the same with --unreached 3
 --- 00:00 UTC, g11 (GPU quota reset), all CPU kernels still running: tasks_slowcool_gpu <- queue_r7_L12.json
@@ -38,4 +38,4 @@ simulated harvest of elf-c03: 17 passes, 3 not started
 elf-c01: no tasks (queue exhausted)
 simulated harvest of elf-t01: 70 passes, 0 not started
 --- whenever t01 v6 is harvested: tasks_slowcool_tpu <- queue_r7_tpu.json
-elf-t01: 21 tasks scored_0479,scored_0132,scored_0785,scored_0889,scored_0144,scored_0152,scored_0267,scored_0220,scored_0471,scored_0787,scored_0082,scored_0539,scored_0308,scored_0109,scored_0156,scored_0963,scored_0008,scored_0607,scored_0631,scored_0591,scored_0266; starts +10/11/13/10/13/11/11/14/10/13/3/10/24/4/7/12/7/6/4/15/23%; invalid starts 0; T 1200 s (x0.80) on 224 workers; kernel text 104 KB
+elf-t01: 8 tasks scored_0479,scored_0132,scored_0785,scored_0008,scored_0607,scored_0631,scored_0591,scored_0266; starts +10/11/13/7/6/4/15/23%; invalid starts 0; T 1200 s (x0.80) on 224 workers; kernel text 92 KB
