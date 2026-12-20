@@ -1305,9 +1305,9 @@
    "skip_classes": [],
    "write_every_s": 300,
    "slowcool": {
-    "queue_file": "kaggle/slowcool/queue_r5_L12.json",
+    "queue_file": "kaggle/slowcool/queue_r6_L12.json",
     "exclude_file": "kaggle/slowcool/exclude.json",
-    "per_kernel": 14,
+    "per_kernel": 11,
     "engine": "slowcool"
    },
    "engines": [
@@ -1375,9 +1375,9 @@
    "skip_classes": [],
    "write_every_s": 300,
    "slowcool": {
-    "queue_file": "kaggle/slowcool/queue_r5_L12.json",
+    "queue_file": "kaggle/slowcool/queue_r6_L12.json",
     "exclude_file": "kaggle/slowcool/exclude.json",
-    "per_kernel": 14,
+    "per_kernel": 11,
     "engine": "slowcool"
    },
    "engines": [
@@ -1445,7 +1445,7 @@
    "skip_classes": [],
    "write_every_s": 300,
    "slowcool": {
-    "queue_file": "kaggle/slowcool/queue_r5_L3.json",
+    "queue_file": "kaggle/slowcool/queue_r6_L3.json",
     "exclude_file": "kaggle/slowcool/exclude.json",
     "per_kernel": 20,
     "engine": "slowcool"
@@ -1515,7 +1515,7 @@
    "skip_classes": [],
    "write_every_s": 300,
    "slowcool": {
-    "queue_file": "kaggle/slowcool/queue_r5_L3ctl.json",
+    "queue_file": "kaggle/slowcool/queue_r6_L3ctl.json",
     "exclude_file": "kaggle/slowcool/exclude.json",
     "per_kernel": 14,
     "engine": "slowcool"
@@ -1587,7 +1587,7 @@
    "skip_classes": [],
    "write_every_s": 60,
    "slowcool": {
-    "queue_file": "kaggle/slowcool/queue_r5_tpu.json",
+    "queue_file": "kaggle/slowcool/queue_r6_tpu.json",
     "exclude_file": "kaggle/slowcool/exclude.json",
     "per_kernel": 70,
     "engine": "slowcool"
