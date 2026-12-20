@@ -75,3 +75,4 @@ One dated line per event (UTC).
 - 2026-12-19 21:04 UTC: harvested elf-g11 v7 (gpu, l12 recipe): merged +1 (scored_0336 139->138), kernel 2, 42.1 CPU-h. Relaunched g11 v8 on queue_r5_L12: 14 tasks, budget 7.91 h (rest of weekly GPU quota), 104 KB. Store 124,168.
 - 2026-12-19 22:46 UTC: round-4 l12 harvested early: c01 v17 +3 (0080 135->133, 0629 140->139), 33.4 CPU-h; c02 v16 0, 33.4 CPU-h. Relaunched c01 v18 / c02 v17 on queue_r5_L12 (14 each). Store 124,163. Fleet merged 60 over 4,297.5 CPU-h.
 - 2026-12-19 23:46 UTC: c04 v16 (l3, T 1200) harvested: 0 over 42.5 CPU-h (35 done, 1 not started). Relaunched c04 v17 on queue_r5_L3: 20 tasks at T 2400 (100 KB).
+- 2026-12-20 00:46 UTC: round 4 finished: c03 v16 (l3) +2 (0625 86->85, 0503 76->75), 43.4 CPU-h; c05 v16 (l3ctl) +2 (0672 50->48), 41.6 CPU-h. Round 4 total (c01..c05) merged 7 over ~194 CPU-h. Relaunched c03 v17 (r5 L3, 20 tasks) and c05 v17 (r5 L3ctl, 14). Store 124,158. Fleet merged 64 over 4,425.1 CPU-h.
