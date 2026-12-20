@@ -86,3 +86,4 @@ One dated line per event (UTC).
 - 2026-12-20 20:46 UTC: round-6 l12 harvested: c01 v19 +2 (0336 138->136; 11 done, 3 gated), 39.4 CPU-h; c02 v18 +1 (0193 112->111; 11 done, 2 gated), 40.4 CPU-h. Relaunched c01 v20 / c02 v19 (queue_r6_L12, 11 each). Store 124,128. Fleet merged 75 over 4,985.6 CPU-h.
 - 2026-12-20 20:55 UTC: queue_r6_L3ctl / queue_r6_L12 updated from main 712d308 (5 repeats after gain at the head: 0336, 0193, 0588, 0078, 0093).
 - 2026-12-20 21:46 UTC: c04 v18 (l3) +1 (0872 97->96), 43.2 CPU-h; c05 v18 (l3ctl) 0, 35.8 CPU-h (finished early). Relaunched c04 v19 (r6 L3, 20) and c05 v19 (r6 L3ctl 712d308, 14: repeats after gain first). Store 124,127.
+- 2026-12-20 22:46 UTC: c03 v18 (l3) harvested; relaunched on r6 L3 (see fleet log).
