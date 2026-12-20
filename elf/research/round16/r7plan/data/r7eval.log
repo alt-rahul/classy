@@ -1,0 +1,104 @@
+round 5 by its own groups (completed passes):
+  L1 third pass (3600)                                   4 passes   0 gated  2 hits gain  2   17.6 CPU-h 0.114 per CPU-h
+  L2 (3600)                                              1 passes   0 gated  0 hits gain  0    4.4 CPU-h 0.000 per CPU-h
+  L3 rest far start (2400)                               4 passes   1 gated  0 hits gain  0    8.3 CPU-h 0.000 per CPU-h
+  L3 rest far start (3600)                               5 passes   1 gated  0 hits gain  0   15.6 CPU-h 0.000 per CPU-h
+  L3b (2400)                                             1 passes   0 gated  0 hits gain  0    2.1 CPU-h 0.000 per CPU-h
+  L5 far start (2400)                                    6 passes   0 gated  0 hits gain  0   16.8 CPU-h 0.000 per CPU-h
+  L5 (3600)                                              8 passes   0 gated  0 hits gain  0   26.8 CPU-h 0.000 per CPU-h
+  L6 independent 5-5.3 (3600)                            6 passes   6 gated  0 hits gain  0    9.6 CPU-h 0.000 per CPU-h
+  L7 shared <3.9 (2400)                                 22 passes   0 gated  1 hits gain  1   54.9 CPU-h 0.018 per CPU-h
+  L7 shared <3.9 (3600)                                  4 passes   0 gated  0 hits gain  0   16.4 CPU-h 0.000 per CPU-h
+  N second pass (3600)                                  14 passes   1 gated  2 hits gain  4   55.2 CPU-h 0.072 per CPU-h
+  ROUND 5 TOTAL                                         75 passes   9 gated  5 hits gain  7  227.6 CPU-h 0.031 per CPU-h
+  partial pass with a gain: scored_0078 elf-g11_v8 gain 1 (N second pass)
+round 6 by its own groups (completed passes):
+  A repeat, gained twice (3600)                          5 passes   1 gated  1 hits gain  2   19.2 CPU-h 0.104 per CPU-h
+  B second pass after a gain (3600)                      5 passes   1 gated  0 hits gain  0   18.6 CPU-h 0.000 per CPU-h
+  C L2 rest (3600)                                       4 passes   2 gated  0 hits gain  0   12.0 CPU-h 0.000 per CPU-h
+  D repeat after a gain (3600)                           2 passes   0 gated  1 hits gain  1    8.8 CPU-h 0.114 per CPU-h
+  E near miss, second pass (3600)                        2 passes   1 gated  0 hits gain  0    6.0 CPU-h 0.000 per CPU-h
+  F near miss, third pass (3600)                         6 passes   2 gated  0 hits gain  0   20.2 CPU-h 0.000 per CPU-h
+  G fleongg 3.9-4.35 (3600)                              4 passes   4 gated  0 hits gain  0    6.4 CPU-h 0.000 per CPU-h
+  M multiplicative near miss, second pass (2400)         7 passes   0 gated  0 hits gain  0   20.5 CPU-h 0.000 per CPU-h
+  N second pass (2400)                                   7 passes   0 gated  1 hits gain  1   20.5 CPU-h 0.049 per CPU-h
+  S small independent probe (3600)                       4 passes   0 gated  0 hits gain  0   15.2 CPU-h 0.000 per CPU-h
+  S2 small independent probe, in exclude.json (3600)     4 passes   3 gated  0 hits gain  0    9.2 CPU-h 0.000 per CPU-h
+  ROUND 6 TOTAL                                         50 passes  14 gated  3 hits gain  4  156.6 CPU-h 0.026 per CPU-h
+round 7 by its own groups (completed passes):
+  ROUND 7 TOTAL                                          0 passes   0 gated  0 hits gain  0    0.0 CPU-h   -   per CPU-h
+rule 1 - repeats after a pass that gained, T 3,600 s, completed passes:
+  all families                                          34 passes   7 gated 11 hits gain 15  128.2 CPU-h 0.117 per CPU-h
+  not multiplicative                                    30 passes   7 gated 10 hits gain 14  110.6 CPU-h 0.127 per CPU-h
+  second pass (pass 2)                                  23 passes   6 gated  7 hits gain 10   82.6 CPU-h 0.121 per CPU-h
+  third and later passes                                11 passes   1 gated  4 hits gain  5   45.6 CPU-h 0.110 per CPU-h
+  round 6 only                                          12 passes   2 gated  2 hits gain  3   46.6 CPU-h 0.064 per CPU-h
+    scored_0193 pass 3 elf-c02_v18: best -1 cut +0 +2 +3 +3 +3 +4 +5 +7
+    scored_0238 pass 3 elf-c02_v18: best +1 cut +1 +2 +2 +3 +3 +5 +7 +8
+    scored_0336 pass 3 elf-c01_v19: best -2 cut -2 +2 +4 +4 +5 +7 +7 +9
+    scored_0350 pass 3 elf-c01_v19: best +1 cut +1 +1 +2 +3 +3 +3 +4 +6
+    scored_0528 pass 3 elf-g11_v8: best -1 cut -1 -1 +2 +3 +3 +4 +4 +5
+    scored_0528 pass 4 elf-c01_v19: best +4 GATED cut +4 +4 +4 +6
+    scored_0644 pass 3 elf-g11_v8: best +1 cut +1 +1 +1 +4 +5 +5 +7 +8
+    scored_0838 pass 3 elf-g11_v8: best +1 cut +1 +2 +3 +3 +4 +4 +5 +6
+    scored_0861 pass 3 elf-g11_v8: best -1 cut -1 -1 +1 +1 +2 +4 +4 +5
+    scored_0861 pass 4 elf-c01_v19: best +1 cut +1 +2 +3 +4 +5 +7 +8 +9
+    scored_0879 pass 3 elf-c01_v19: best +1 cut +1 +1 +2 +3 +4 +4 +4 +4
+rule 1b - repeats after a pass that did not gain, T 3,600 s:
+  all families                                          50 passes  17 gated  4 hits gain  6  159.2 CPU-h 0.038 per CPU-h
+  not multiplicative                                    40 passes  17 gated  4 hits gain  6  117.6 CPU-h 0.051 per CPU-h
+  third and later                                        6 passes   2 gated  0 hits gain  0   20.2 CPU-h 0.000 per CPU-h
+rules 2, 3, 8 - round-6 passes of F, H, S, S2, G, E, C (per puzzle):
+    C L2 rest                    scored_0045 nt 32 ipt 4.50 elf-c01_v19: best +6 GATED cut +6 +10 +14 +15
+    C L2 rest                    scored_0055 nt 16 ipt 4.31 elf-c02_v18: best +2 cut +2 +2 +4 +4 +5 +5 +5 +6
+    C L2 rest                    scored_0105 nt 30 ipt 4.53 elf-c02_v18: best +9 GATED cut +9 +9 +12 +17
+    C L2 rest                    scored_0911 nt 18 ipt 4.11 elf-c02_v18: best +2 cut +2 +2 +2 +2 +3 +3 +3 +3
+    E near miss, second pass     scored_0276 nt 14 ipt 4.64 elf-c02_v18: best +1 cut +1 +2 +2 +2 +2 +3 +3 +3
+    E near miss, second pass     scored_0854 nt 31 ipt 4.81 elf-c02_v18: best +7 GATED cut +7 +8 +8 +12
+    F near miss, third pass      scored_0253 nt 17 ipt 4.12 elf-c05_v18: best +0 cut +0 +1 +2 +2 +2 +3 +3 +3
+    F near miss, third pass      scored_0274 nt 32 ipt 4.00 elf-c05_v18: best +0 cut +0 +1 +1 +1 +1 +1 +1 +1
+    F near miss, third pass      scored_0426 nt 28 ipt 4.68 elf-c05_v18: best +1 cut +1 +3 +3 +4 +4 +5 +5 +6
+    F near miss, third pass      scored_0458 nt 30 ipt 4.53 elf-c05_v18: best +4 GATED cut +4 +7 +7 +8
+    F near miss, third pass      scored_0468 nt 29 ipt 4.93 elf-c05_v18: best +4 GATED cut +4 +7 +7 +10
+    F near miss, third pass      scored_0898 nt 17 ipt 4.24 elf-c05_v18: best +1 cut +1 +2 +2 +3 +3 +4 +4 +4
+    G fleongg 3.9-4.35           scored_0048 nt 30 ipt 4.23 elf-c05_v18: best +8 GATED cut +8 +9 +11 +12
+    G fleongg 3.9-4.35           scored_0059 nt 29 ipt 4.21 elf-c05_v18: best +6 GATED cut +6 +11 +13 +14
+    G fleongg 3.9-4.35           scored_0076 nt 30 ipt 4.27 elf-c05_v18: best +6 GATED cut +6 +8 +9 +10
+    G fleongg 3.9-4.35           scored_0480 nt 30 ipt 4.30 elf-c05_v18: best +8 GATED cut +8 +9 +9 +10
+    S small independent probe    scored_0478 nt 12 ipt 6.17 elf-c02_v18: best +3 cut +3 +3 +4 +5 +6 +6 +7 +11
+    S small independent probe    scored_0773 nt 8 ipt 4.75 elf-c02_v18: best +1 cut +1 +1 +1 +1 +1 +2 +2 +3
+    S small independent probe    scored_0797 nt 10 ipt 6.90 elf-c02_v18: best +2 cut +2 +2 +2 +3 +4 +5 +5 +5
+    S small independent probe    scored_0867 nt 13 ipt 6.31 elf-c02_v18: best +3 cut +3 +4 +4 +4 +5 +6 +6 +7
+    S2 small independent probe,  scored_0299 nt 14 ipt 6.29 elf-c05_v18: best +4 GATED cut +4 +4 +4 +8
+    S2 small independent probe,  scored_0733 nt 14 ipt 6.07 elf-c05_v18: best +8 GATED cut +8 +10 +12 +14
+    S2 small independent probe,  scored_0763 nt 14 ipt 5.93 elf-c05_v18: best +5 GATED cut +5 +8 +8 +9
+    S2 small independent probe,  scored_0989 nt 12 ipt 6.25 elf-c05_v18: best +1 cut +1 +1 +3 +4 +5 +6 +6 +7
+rule 5 - shared below 3.9 per target:
+  3.5-3.9 at T 2400                                      0 passes   0 gated  0 hits gain  0    0.0 CPU-h   -   per CPU-h
+  below 3.5 at T 2400                                   22 passes   0 gated  1 hits gain  1   54.9 CPU-h 0.018 per CPU-h
+  3.5-3.9 at T 3600                                      0 passes   0 gated  0 hits gain  0    0.0 CPU-h   -   per CPU-h
+  below 3.5 at T 3600                                    4 passes   0 gated  0 hits gain  0   16.4 CPU-h 0.000 per CPU-h
+  L7h (round 6)                                          0 passes   0 gated  0 hits gain  0    0.0 CPU-h   -   per CPU-h
+rule 6 - multiplicative second and later passes:
+  T 2400                                                14 passes   0 gated  1 hits gain  1   41.0 CPU-h 0.024 per CPU-h
+  T 3600                                                14 passes   0 gated  1 hits gain  1   59.2 CPU-h 0.017 per CPU-h
+  pooled                                                28 passes   0 gated  2 hits gain  2  100.2 CPU-h 0.020 per CPU-h
+  pooled, previous pass did not gain                    24 passes   0 gated  1 hits gain  1   82.6 CPU-h 0.012 per CPU-h
+  pooled, previous pass gained                           4 passes   0 gated  1 hits gain  1   17.6 CPU-h 0.057 per CPU-h
+  multiplicative first passes                          139 passes   2 gated  5 hits gain  5  263.2 CPU-h 0.019 per CPU-h
+rule 7 - L5 / N5 (mixed below 3.9) by T: mean best minus the record, share at or below
+  T 1200: 17 passes, mean best +2.00, at or below 0.35, hits 0, 20.0 CPU-h
+  T 2400: 6 passes, mean best +0.17, at or below 0.83, hits 0, 16.8 CPU-h
+  T 3600: 8 passes, mean best +0.00, at or below 1.00, hits 0, 26.8 CPU-h
+all slowcool passes of rounds 3-6 by pass number (completed):
+  pass 1                                               253 passes  42 gated  9 hits gain 11  520.8 CPU-h 0.021 per CPU-h
+  pass 2                                                81 passes  21 gated 12 hits gain 17  262.6 CPU-h 0.065 per CPU-h
+  pass 3                                                15 passes   2 gated  4 hits gain  5   59.8 CPU-h 0.084 per CPU-h
+  pass 4                                                 2 passes   1 gated  0 hits gain  0    6.0 CPU-h 0.000 per CPU-h
+  pass 5                                                 0 passes   0 gated  0 hits gain  0    0.0 CPU-h   -   per CPU-h
+passes at T 3,600 s, not multiplicative, by the history before the pass (completed passes with a result):
+  1 pass without a gain since a gain       last result within 1 of the record     2 passes  0 gated  0 hits gain  0    8.8 CPU-h 0.000 per CPU-h
+  1 pass, never gained                     last result 2+ above                  19 passes 11 gated  0 hits gain  0   46.2 CPU-h 0.000 per CPU-h
+  1 pass, never gained                     last result within 1 of the record    15 passes  4 gated  4 hits gain  6   51.2 CPU-h 0.117 per CPU-h
+  2 passes, never gained                   last result within 1 of the record     4 passes  2 gated  0 hits gain  0   11.4 CPU-h 0.000 per CPU-h
+  last pass gained                         last result within 1 of the record    30 passes  7 gated 10 hits gain 14  110.6 CPU-h 0.127 per CPU-h

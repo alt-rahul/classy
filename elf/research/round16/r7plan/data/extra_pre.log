@@ -1,0 +1,49 @@
+L6 probes (independent, 5-5.3 per target at the probe):
+  scored_0672 targets 10 record 50: elf-c05_v16 start 58, cut seeds -2 -1 -1 +0 +1 +1 +1 +1, best -2
+  scored_0672 targets 10 record 48: elf-c01_v19 start 58, cut seeds +1 +2 +2 +2 +3 +3 +3 +5, best +1
+  scored_0540 targets 30 record 154: elf-c05_v17 start 169, cut seeds +7 +10 +11 +12, best +7 GATED
+  scored_0040 targets 31 record 160: elf-c05_v17 start 193, cut seeds +11 +13 +13 +14, best +11 GATED
+  scored_0248 targets 31 record 160: elf-c05_v17 start 173, cut seeds +5 +6 +6 +8, best +5 GATED
+  scored_0026 targets 32 record 164: elf-c05_v16 start 181, cut seeds +11 +12 +13 +14, best +11 GATED
+  scored_0139 targets 32 record 163: elf-c05_v16 start 179, cut seeds +9 +12 +12 +12, best +9 GATED
+  scored_0273 targets 32 record 166: elf-c05_v17 start 180, cut seeds +7 +8 +9 +10, best +7 GATED
+  scored_0281 targets 32 record 164: elf-c05_v16 start 177, cut seeds +7 +11 +11 +12, best +7 GATED
+  scored_0318 targets 32 record 164: elf-c05_v16 start 177, cut seeds +7 +7 +8 +8, best +7 GATED
+  scored_0742 targets 32 record 166: elf-c05_v17 start 181, cut seeds +8 +11 +13 +18, best +8 GATED
+  scored_0745 targets 32 record 163: elf-c05_v16 start 183, cut seeds +10 +11 +13 +14, best +10 GATED
+  scored_0953 targets 32 record 165: elf-c05_v17 start 179, cut seeds +8 +8 +10 +11, best +8 GATED
+independent family, passes at T 3,600 s by size and ipt at the pass:
+  10-18 targets, 3.9-5: 20 passes, 0 gated, 4 hits, gain 6, 88.3 CPU-h, 0.068 per CPU-h
+  10-18 targets, 5-5.3: 1 passes, 0 gated, 1 hits, gain 2, 4.4 CPU-h, 0.455 per CPU-h
+  10-18 targets, other: 7 passes, 3 gated, 0 hits, gain 0, 20.0 CPU-h, 0.000 per CPU-h
+  28+ targets, 5-5.3: 11 passes, 11 gated, 0 hits, gain 0, 17.6 CPU-h, 0.000 per CPU-h
+pool by cell (puzzles with 10+ targets): n / with a pass / held now / in exclude.json / free | passes, hits, gain, CPU-h, per CPU-h
+  independent    10-18 0.00-3.50   7 /   7 /  0 /  0 /   0 |   7  0  0    8.3 0.000
+  independent    10-18 3.90-4.35   5 /   5 /  1 /  2 /   0 |  10  2  4   44.0 0.091
+  independent    10-18 4.35-5.00   6 /   6 /  0 /  1 /   0 |  10  3  4   44.3 0.090
+  independent    10-18 5.60-99.00   7 /   7 /  0 /  4 /   0 |   7  0  0   20.0 0.000
+  independent    28+   5.00-5.30  36 /  11 /  9 /  2 /  14 |  11  0  0   17.6 0.000
+  independent    28+   5.30-5.60  45 /   0 /  0 /  6 /  39 |   0  0  0    0.0 -
+  independent    28+   5.60-99.00 134 /   0 /  0 /  4 / 130 |   0  0  0    0.0 -
+  mixed          10-18 0.00-3.50   6 /   6 /  0 /  0 /   0 |   6  0  0   20.4 0.000
+  mixed          10-18 3.50-3.90   1 /   1 /  0 /  0 /   0 |   1  0  0    3.2 0.000
+  mixed          28+   0.00-3.50   3 /   2 /  1 /  0 /   0 |   1  0  0    3.2 0.000
+  mixed          28+   3.50-3.90  27 /  23 /  5 /  2 /   2 |  23  0  0   36.8 0.000
+  mixed          28+   3.90-4.35  27 /  24 /  4 /  6 /   0 |  29  6  6  117.1 0.051
+  mixed          28+   4.35-5.00  55 /  55 /  6 / 17 /   0 |  97 16 28  327.3 0.086
+  mixed          28+   5.00-5.30   2 /   0 /  0 /  1 /   1 |   0  0  0    0.0 -
+  mixed          28+   5.30-5.60  19 /   0 /  0 /  4 /  15 |   0  0  0    0.0 -
+  mixed          28+   5.60-99.00  68 /   0 /  0 / 14 /  54 |   0  0  0    0.0 -
+  multiplicative 10-18 0.00-3.50  23 /  23 /  0 /  0 /   0 |  23  0  0   25.7 0.000
+  multiplicative 28+   0.00-3.50 119 / 118 /  1 /  6 /   1 | 144  7  7  337.8 0.021
+  shared         10-18 0.00-3.50  21 /  12 /  3 /  0 /   6 |  12  0  0   26.4 0.000
+  shared         28+   0.00-3.50 130 /  15 / 57 / 17 /  42 |  14  1  1   44.9 0.022
+  shared         28+   3.50-3.90 108 /   0 / 56 /  7 /  45 |   0  0  0    0.0 -
+  shared         28+   3.90-4.35  20 /  14 /  1 /  1 /   6 |  18  5  6   76.7 0.078
+  shared         28+   4.35-5.00  17 /  17 /  2 /  6 /   0 |  27  4  9   92.7 0.097
+  shared         28+   5.00-5.30   7 /   0 /  0 /  4 /   3 |   0  0  0    0.0 -
+  shared         28+   5.30-5.60   6 /   0 /  0 /  3 /   3 |   0  0  0    0.0 -
+  shared         28+   5.60-99.00  27 /   0 /  0 /  0 /  27 |   0  0  0    0.0 -
+repeat passes at T 3,600 s by the previous pass of the puzzle (gained / did not gain):
+  after a pass that did not gain: 40 passes, 17 gated, 4 hits, gain 6, 117.6 CPU-h, 0.051 per CPU-h
+  after a pass that gained: 30 passes, 7 gated, 10 hits, gain 14, 110.6 CPU-h, 0.127 per CPU-h

@@ -1,0 +1,183 @@
+queue_r7_L12.json: 18 items; R repeat after a gain (1 gains, pass 3) 1, R2 repeat after a gain, converged seeds 4, carried A repeat, gained twice 2, carried D repeat after a gain 1, carried R repeat after a gain (manual) 2, K near miss right after a gain 7, E near miss, second pass 1; two starts 18; max_passes {3: 5, 2: 6, 4: 6, 5: 1}; fleongg_ok 2; held now 5
+queue_r7_L3.json: 18 items; R repeat after a gain (1 gains, pass 3) 1, R2 repeat after a gain, converged seeds 4, carried A repeat, gained twice 2, carried D repeat after a gain 1, carried R repeat after a gain (manual) 2, K near miss right after a gain 7, E near miss, second pass 1; two starts 18; max_passes {3: 5, 2: 6, 4: 6, 5: 1}; fleongg_ok 2; held now 5
+queue_r7_L3ctl.json: 18 items; R repeat after a gain (1 gains, pass 3) 1, R2 repeat after a gain, converged seeds 4, carried A repeat, gained twice 2, carried D repeat after a gain 1, carried R repeat after a gain (manual) 2, K near miss right after a gain 7, E near miss, second pass 1; two starts 18; max_passes {3: 5, 2: 6, 4: 6, 5: 1}; fleongg_ok 2; held now 5
+queue_r7_tpu.json: 129 items; L7 shared <3.9 13, carried L7 shared <3.9 116; two starts 0; max_passes {1: 129}; fleongg_ok 0; held now 116
+L12
+    0 R repeat after a gain (1 gains, pa scored_0872 multi 3.10 nt 31 rec 96 start 105 [105, 96] mp3 | git:bd31540 2026-11-20 +9.4% | 2nd: the record 96 | c04 T 2400: best +0, cut seeds +0 +0 +1 +1 +1 +2 +2 +3 (against the record 96 of today)
+    1 R2 repeat after a gain, converged  scored_0079 share 3.97 nt 32 rec 127 start 132 [132, 127] mp2 | git:bd31540 2026-11-20 +3.9% | 2nd: the record 127 | c03 T 3600: best +0, cut seeds +0 +1 +1 +1 +1 +1 +1 +1 (against the record 127 of today)
+    2 R2 repeat after a gain, converged  scored_0940 mixed 3.96 nt 28 rec 111 start 127 [127, 111] mp2 | git:bd31540 2026-11-20 +14.4% | 2nd: the record 111 | c01 T 3600: best +0, cut seeds +0 +1 +1 +1 +1 +1 +1 +1 (against the record 111 of today)
+    3 R2 repeat after a gain, converged  scored_0259 multi 3.03 nt 32 rec 97 start 109 [109, 97] mp2 | git:bd31540 2026-11-20 +12.4% | 2nd: the record 97 | g11 T 3600: best +0, cut seeds +1 +1 +1 +1 +1 +2 +2 +2 (against the record 97 of today)
+    4 R2 repeat after a gain, converged  scored_0949 multi 2.41 nt 32 rec 77 start 86 [86, 77] mp2 | git:bd31540 2026-11-20 +11.7% | 2nd: the record 77 | c05 T 3600: best +0, cut seeds +0 +1 +1 +1 +1 +1 +1 +1 (against the record 77 of today)
+    5 carried A repeat, gained twice     scored_0336 share 4.25 nt 32 rec 136 start 154 [154, 136] mp4 held:c05 | git:bd31540 2026-11-20 +13.2% | 2nd: the record 136 | c01 T 3600: best +0, cut seeds +0 +4 +6 +6 +7 +9 +9 +11 (against the record 136 of today)
+    6 carried A repeat, gained twice     scored_0193 mixed 3.96 nt 28 rec 111 start 131 [131, 111] mp4 held:c05 | git:b4f0c69 2026-11-20 +18.0% | 2nd: the record 111 | c02 T 3600: best +0, cut seeds +1 +3 +4 +4 +4 +5 +6 +8 (against the record 111 of today)
+    7 carried D repeat after a gain      scored_0588 share 4.36 nt 28 rec 122 start 143 [143, 122] mp3 held:c05 | git:b4f0c69 2026-11-20 +17.2% | 2nd: the record 122 | c05 T 3600: best +0, cut seeds +3 +4 +5 +5 +6 +7 +8 +11 (against the record 122 of today)
+    8 carried R repeat after a gain (man scored_0078 multi 3.10 nt 31 rec 96 start 109 [109, 96] mp3 held:c05 | git:bd31540 2026-11-20 +12.4% | 2nd: git:b4f0c69 g1 +19.6% | manual R: gained 97 -> 96 on the partial g11 v8 pass (T 3,600 s); third pass
+    9 carried R repeat after a gain (man scored_0093 share 3.06 nt 31 rec 95 start 106 [106, 95] mp2 held:c05 | git:bd31540 2026-11-20 +10.4% | manual R: gained 96 -> 95 on its first pass (c03 v17, T 2,400 s); second pass at T 3,600 s
+   10 K near miss right after a gain     scored_0861 mixed 4.77 nt 30 rec 143 start 146 [146, 156] mp5 | git:b4f0c69 2026-11-20 +2.1% | 2nd: git:bd31540 pub:gp_fro | c01 T 3600: best +1, cut seeds +1 +2 +3 +4 +5 +7 +8 +9 (against the record 143 of today)
+   11 K near miss right after a gain     scored_0350 indep 4.36 nt 11 rec 48 start 54 [54, 59] mp4 | git:bd31540 2026-11-20 +12.5% | 2nd: git:fd23de5 r1 +22.9% | c01 T 3600: best +1, cut seeds +1 +1 +2 +3 +3 +3 +4 +6 (against the record 48 of today)
+   12 K near miss right after a gain     scored_0838 mixed 4.57 nt 28 rec 128 start 129 [129, 139] mp4 | git:b4f0c69 2026-11-20 +0.8% | 2nd: git:bd31540 pub:gp_fro | g11 T 3600: best +1, cut seeds +1 +2 +3 +3 +4 +4 +5 +6 (against the record 128 of today)
+   13 K near miss right after a gain     scored_0644 mixed 4.38 nt 29 rec 127 start 130 [130, 159] mp4 | git:bd31540 2026-11-20 +2.4% | 2nd: git:b4f0c69 g2 +25.2% | g11 T 3600: best +1, cut seeds +1 +1 +1 +4 +5 +5 +7 +8 (against the record 127 of today)
+   14 K near miss right after a gain     scored_0672 indep 4.80 nt 10 rec 48 start 58 [58, 57] mp3 | git:fd23de5 rule 1 s6 +20.8% | 2nd: git:b4f0c69 gi +18.8% | c01 T 3600: best +1, cut seeds +1 +2 +2 +2 +3 +3 +3 +5 (against the record 48 of today)
+   15 K near miss right after a gain     scored_0238 mixed 4.57 nt 28 rec 128 start 144 [144, 158] mp4 | git:bd31540 2026-11-20 +12.5% | 2nd: git:b4f0c69 g1 +23.4% | c02 T 3600: best +1, cut seeds +1 +2 +2 +3 +3 +5 +7 +8 (against the record 128 of today)
+   16 K near miss right after a gain     scored_0629 mixed 4.48 nt 31 rec 139 start 180 [180, 154] mp3 | git:b4f0c69 g1 own +29.5% | 2nd: git:bd31540 pub:gp_fronti | c01 T 3600: best +1, cut seeds +2 +3 +6 +7 +7 +8 +8 +12 (against the record 139 of today)
+   17 E near miss, second pass           scored_0708 share 4.39 nt 31 rec 136 start 171 [171, 175] mp2 | git:b4f0c69 g1 own +25.7% | 2nd: git:fd23de5 s7 +28.7% | c05 T 3600: best +0, cut seeds +0 +1 +2 +2 +3 +4 +4 +7 (against the record 136 of today)
+L3
+    0 R repeat after a gain (1 gains, pa scored_0872 multi 3.10 nt 31 rec 96 start 105 [105, 96] mp3 | git:bd31540 2026-11-20 +9.4% | 2nd: the record 96 | c04 T 2400: best +0, cut seeds +0 +0 +1 +1 +1 +2 +2 +3 (against the record 96 of today)
+    1 R2 repeat after a gain, converged  scored_0079 share 3.97 nt 32 rec 127 start 132 [132, 127] mp2 | git:bd31540 2026-11-20 +3.9% | 2nd: the record 127 | c03 T 3600: best +0, cut seeds +0 +1 +1 +1 +1 +1 +1 +1 (against the record 127 of today)
+    2 R2 repeat after a gain, converged  scored_0940 mixed 3.96 nt 28 rec 111 start 127 [127, 111] mp2 | git:bd31540 2026-11-20 +14.4% | 2nd: the record 111 | c01 T 3600: best +0, cut seeds +0 +1 +1 +1 +1 +1 +1 +1 (against the record 111 of today)
+    3 R2 repeat after a gain, converged  scored_0259 multi 3.03 nt 32 rec 97 start 109 [109, 97] mp2 | git:bd31540 2026-11-20 +12.4% | 2nd: the record 97 | g11 T 3600: best +0, cut seeds +1 +1 +1 +1 +1 +2 +2 +2 (against the record 97 of today)
+    4 R2 repeat after a gain, converged  scored_0949 multi 2.41 nt 32 rec 77 start 86 [86, 77] mp2 | git:bd31540 2026-11-20 +11.7% | 2nd: the record 77 | c05 T 3600: best +0, cut seeds +0 +1 +1 +1 +1 +1 +1 +1 (against the record 77 of today)
+    5 carried A repeat, gained twice     scored_0336 share 4.25 nt 32 rec 136 start 154 [154, 136] mp4 held:c05 | git:bd31540 2026-11-20 +13.2% | 2nd: the record 136 | c01 T 3600: best +0, cut seeds +0 +4 +6 +6 +7 +9 +9 +11 (against the record 136 of today)
+    6 carried A repeat, gained twice     scored_0193 mixed 3.96 nt 28 rec 111 start 131 [131, 111] mp4 held:c05 | git:b4f0c69 2026-11-20 +18.0% | 2nd: the record 111 | c02 T 3600: best +0, cut seeds +1 +3 +4 +4 +4 +5 +6 +8 (against the record 111 of today)
+    7 carried D repeat after a gain      scored_0588 share 4.36 nt 28 rec 122 start 143 [143, 122] mp3 held:c05 | git:b4f0c69 2026-11-20 +17.2% | 2nd: the record 122 | c05 T 3600: best +0, cut seeds +3 +4 +5 +5 +6 +7 +8 +11 (against the record 122 of today)
+    8 carried R repeat after a gain (man scored_0078 multi 3.10 nt 31 rec 96 start 109 [109, 96] mp3 held:c05 | git:bd31540 2026-11-20 +12.4% | 2nd: git:b4f0c69 g1 +19.6% | manual R: gained 97 -> 96 on the partial g11 v8 pass (T 3,600 s); third pass
+    9 carried R repeat after a gain (man scored_0093 share 3.06 nt 31 rec 95 start 106 [106, 95] mp2 held:c05 | git:bd31540 2026-11-20 +10.4% | manual R: gained 96 -> 95 on its first pass (c03 v17, T 2,400 s); second pass at T 3,600 s
+   10 K near miss right after a gain     scored_0861 mixed 4.77 nt 30 rec 143 start 146 [146, 156] mp5 | git:b4f0c69 2026-11-20 +2.1% | 2nd: git:bd31540 pub:gp_fro | c01 T 3600: best +1, cut seeds +1 +2 +3 +4 +5 +7 +8 +9 (against the record 143 of today)
+   11 K near miss right after a gain     scored_0350 indep 4.36 nt 11 rec 48 start 54 [54, 59] mp4 | git:bd31540 2026-11-20 +12.5% | 2nd: git:fd23de5 r1 +22.9% | c01 T 3600: best +1, cut seeds +1 +1 +2 +3 +3 +3 +4 +6 (against the record 48 of today)
+   12 K near miss right after a gain     scored_0838 mixed 4.57 nt 28 rec 128 start 129 [129, 139] mp4 | git:b4f0c69 2026-11-20 +0.8% | 2nd: git:bd31540 pub:gp_fro | g11 T 3600: best +1, cut seeds +1 +2 +3 +3 +4 +4 +5 +6 (against the record 128 of today)
+   13 K near miss right after a gain     scored_0644 mixed 4.38 nt 29 rec 127 start 130 [130, 159] mp4 | git:bd31540 2026-11-20 +2.4% | 2nd: git:b4f0c69 g2 +25.2% | g11 T 3600: best +1, cut seeds +1 +1 +1 +4 +5 +5 +7 +8 (against the record 127 of today)
+   14 K near miss right after a gain     scored_0672 indep 4.80 nt 10 rec 48 start 58 [58, 57] mp3 | git:fd23de5 rule 1 s6 +20.8% | 2nd: git:b4f0c69 gi +18.8% | c01 T 3600: best +1, cut seeds +1 +2 +2 +2 +3 +3 +3 +5 (against the record 48 of today)
+   15 K near miss right after a gain     scored_0238 mixed 4.57 nt 28 rec 128 start 144 [144, 158] mp4 | git:bd31540 2026-11-20 +12.5% | 2nd: git:b4f0c69 g1 +23.4% | c02 T 3600: best +1, cut seeds +1 +2 +2 +3 +3 +5 +7 +8 (against the record 128 of today)
+   16 K near miss right after a gain     scored_0629 mixed 4.48 nt 31 rec 139 start 180 [180, 154] mp3 | git:b4f0c69 g1 own +29.5% | 2nd: git:bd31540 pub:gp_fronti | c01 T 3600: best +1, cut seeds +2 +3 +6 +7 +7 +8 +8 +12 (against the record 139 of today)
+   17 E near miss, second pass           scored_0708 share 4.39 nt 31 rec 136 start 171 [171, 175] mp2 | git:b4f0c69 g1 own +25.7% | 2nd: git:fd23de5 s7 +28.7% | c05 T 3600: best +0, cut seeds +0 +1 +2 +2 +3 +4 +4 +7 (against the record 136 of today)
+tpu
+   13 carried L7 shared <3.9             scored_0316 share 3.54 nt 28 rec 99 start 111 held:t01 | git:bd31540 2026-11-20 +12.1% | 3.54 per target, queue rule 1
+   14 carried L7 shared <3.9             scored_0767 share 3.54 nt 28 rec 99 start 102 held:t01 | git:bd31540 2026-11-20 +3.0% | 3.54 per target, queue rule 3
+   15 carried L7 shared <3.9             scored_0871 share 3.54 nt 28 rec 99 start 110 held:t01 | git:bd31540 2026-11-20 +11.1% | 3.54 per target, queue rule 1
+   16 carried L7 shared <3.9             scored_0164 share 3.53 nt 30 rec 106 start 119 held:t01 | git:bd31540 2026-11-20 +12.3% | 3.53 per target, queue rule 1
+   17 carried L7 shared <3.9             scored_0439 share 3.53 nt 32 rec 113 start 118 held:t01 | git:bd31540 2026-11-20 +4.4% | 3.53 per target, queue rule 3
+   18 carried L7 shared <3.9             scored_0227 share 3.52 nt 31 rec 109 start 113 held:t01 | git:bd31540 2026-11-20 +3.7% | 3.52 per target, queue rule 3
+   19 carried L7 shared <3.9             scored_0297 share 3.52 nt 31 rec 109 start 124 held:t01 | git:bd31540 2026-11-20 +13.8% | 3.52 per target, queue rule 1
+   20 carried L7 shared <3.9             scored_0367 share 3.50 nt 30 rec 105 start 118 held:t01 | git:bd31540 2026-11-20 +12.4% | 3.50 per target, queue rule 1
+   21 carried L7 shared <3.9             scored_0343 share 3.50 nt 28 rec 98 start 111 held:t01 | git:bd31540 2026-11-20 +12.1% | 3.50 per target, queue rule 1
+   22 carried L7 shared <3.9             scored_0525 share 3.50 nt 28 rec 98 start 107 held:t01 | git:bd31540 2026-11-20 +9.2% | 3.50 per target, queue rule 1
+   23 carried L7 shared <3.9             scored_0835 share 3.50 nt 28 rec 98 start 112 held:t01 | git:bd31540 2026-11-20 +14.3% | 3.50 per target, queue rule 1
+   24 carried L7 shared <3.9             scored_0073 share 3.48 nt 31 rec 108 start 123 held:t01 | git:bd31540 2026-11-20 +13.9% | 3.48 per target, queue rule 1
+   25 carried L7 shared <3.9             scored_0286 share 3.48 nt 31 rec 108 start 115 held:t01 | git:bd31540 2026-11-20 +6.5% | 3.48 per target, queue rule 3
+   26 carried L7 shared <3.9             scored_0642 share 3.48 nt 31 rec 108 start 120 held:t01 | git:bd31540 2026-11-20 +11.1% | 3.48 per target, queue rule 1
+   27 carried L7 shared <3.9             scored_0718 share 3.48 nt 31 rec 108 start 114 held:t01 | git:bd31540 2026-11-20 +5.6% | 3.48 per target, queue rule 3
+   28 carried L7 shared <3.9             scored_0825 share 3.48 nt 31 rec 108 start 122 held:t01 | git:bd31540 2026-11-20 +13.0% | 3.48 per target, queue rule 1
+   29 carried L7 shared <3.9             scored_0775 share 3.47 nt 32 rec 111 start 115 held:t01 | git:bd31540 2026-11-20 +3.6% | 3.47 per target, queue rule 3
+   30 carried L7 shared <3.9             scored_0366 share 3.47 nt 30 rec 104 start 115 held:t01 | git:bd31540 2026-11-20 +10.6% | 3.47 per target, queue rule 1
+   31 carried L7 shared <3.9             scored_0558 share 3.47 nt 30 rec 104 start 120 held:t01 | git:bd31540 2026-11-20 +15.4% | 3.47 per target, queue rule 1
+   32 carried L7 shared <3.9             scored_0618 share 3.46 nt 28 rec 97 start 104 held:t01 | git:bd31540 2026-11-20 +7.2% | 3.46 per target, queue rule 1
+   33 carried L7 shared <3.9             scored_0277 share 3.45 nt 31 rec 107 start 111 held:t01 | git:bd31540 2026-11-20 +3.7% | 3.45 per target, queue rule 3
+   34 carried L7 shared <3.9             scored_0418 share 3.45 nt 31 rec 107 start 121 held:t01 | git:bd31540 2026-11-20 +13.1% | 3.45 per target, queue rule 1
+   35 carried L7 shared <3.9             scored_0627 share 3.45 nt 31 rec 107 start 112 held:t01 | git:bd31540 2026-11-20 +4.7% | 3.45 per target, queue rule 3
+   36 carried L7 shared <3.9             scored_0704 share 3.45 nt 31 rec 107 start 123 held:t01 | git:bd31540 2026-11-20 +15.0% | 3.45 per target, queue rule 1
+   37 carried L7 shared <3.9             scored_0809 share 3.45 nt 31 rec 107 start 116 held:t01 | git:bd31540 2026-11-20 +8.4% | 3.45 per target, queue rule 1
+   38 carried L7 shared <3.9             scored_0960 share 3.45 nt 31 rec 107 start 124 held:t01 | git:bd31540 2026-11-20 +15.9% | 3.45 per target, queue rule 1
+   39 carried L7 shared <3.9             scored_0191 share 3.45 nt 29 rec 100 start 104 held:t01 | git:bd31540 2026-11-20 +4.0% | 3.45 per target, queue rule 3
+   40 carried L7 shared <3.9             scored_0372 share 3.45 nt 29 rec 100 start 117 held:t01 | git:bd31540 2026-11-20 +17.0% | 3.45 per target, queue rule 2
+   41 carried L7 shared <3.9             scored_0710 share 3.45 nt 29 rec 100 start 117 held:t01 | git:bd31540 2026-11-20 +17.0% | 3.45 per target, queue rule 2
+   42 carried L7 shared <3.9             scored_0184 share 3.44 nt 32 rec 110 start 114 held:t01 | git:bd31540 2026-11-20 +3.6% | 3.44 per target, queue rule 3
+   43 carried L7 shared <3.9             scored_0988 share 3.44 nt 32 rec 110 start 116 held:t01 | git:bd31540 2026-11-20 +5.5% | 3.44 per target, queue rule 3
+   44 carried L7 shared <3.9             scored_0555 share 3.43 nt 30 rec 103 start 107 held:t01 | git:bd31540 2026-11-20 +3.9% | 3.43 per target, queue rule 3
+   45 carried L7 shared <3.9             scored_0524 share 3.42 nt 31 rec 106 start 113 held:t01 | git:bd31540 2026-11-20 +6.6% | 3.42 per target, queue rule 3
+   46 carried L7 shared <3.9             scored_0732 share 3.42 nt 31 rec 106 start 135 held:t01 | git:b4f0c69 g1 +27.4% | 3.42 per target, queue rule 3 replaced
+   47 carried L7 shared <3.9             scored_0456 share 3.40 nt 30 rec 102 start 112 held:t01 | git:bd31540 2026-11-20 +9.8% | 3.40 per target, queue rule 1
+   48 carried L7 shared <3.9             scored_0533 share 3.40 nt 30 rec 102 start 116 held:t01 | git:bd31540 2026-11-20 +13.7% | 3.40 per target, queue rule 1
+   49 carried L7 shared <3.9             scored_0997 share 3.40 nt 30 rec 102 start 106 held:t01 | git:bd31540 2026-11-20 +3.9% | 3.40 per target, queue rule 3
+   50 carried L7 shared <3.9             scored_0873 share 3.40 nt 10 rec 34 start 38 held:t01 | git:b4f0c69 2026-11-20 +11.8% | 3.40 per target, queue rule 1
+   51 carried L7 shared <3.9             scored_0118 share 3.39 nt 28 rec 95 start 107 held:t01 | git:bd31540 2026-11-20 +12.6% | 3.39 per target, queue rule 1
+   52 carried L7 shared <3.9             scored_0362 share 3.39 nt 28 rec 95 start 111 held:t01 | git:bd31540 2026-11-20 +16.8% | 3.39 per target, queue rule 2
+   53 carried L7 shared <3.9             scored_0758 share 3.39 nt 28 rec 95 start 107 held:t01 | git:bd31540 2026-11-20 +12.6% | 3.39 per target, queue rule 1
+   54 carried L7 shared <3.9             scored_0967 share 3.39 nt 28 rec 95 start 107 held:t01 | git:bd31540 2026-11-20 +12.6% | 3.39 per target, queue rule 1
+   55 carried L7 shared <3.9             scored_0295 share 3.39 nt 31 rec 105 start 123 held:t01 | git:bd31540 2026-11-20 +17.1% | 3.39 per target, queue rule 2
+   56 carried L7 shared <3.9             scored_0101 share 3.38 nt 32 rec 108 start 123 held:t01 | git:bd31540 2026-11-20 +13.9% | 3.38 per target, queue rule 1
+   57 carried L7 shared <3.9             scored_0523 share 3.37 nt 30 rec 101 start 134 held:t01 | git:4905e6b r2 +32.7% | 3.37 per target, queue rule 3 replaced
+   58 carried L7 shared <3.9             scored_0347 share 3.36 nt 28 rec 94 start 98 held:t01 | git:bd31540 2026-11-20 +4.3% | 3.36 per target, queue rule 3
+   59 carried L7 shared <3.9             scored_0197 share 3.35 nt 31 rec 104 start 113 held:t01 | git:bd31540 2026-11-20 +8.7% | 3.35 per target, queue rule 1
+   60 carried L7 shared <3.9             scored_0032 share 3.34 nt 29 rec 97 start 123 held:t01 | git:b4f0c69 g1 +26.8% | 3.34 per target, queue rule 3 replaced
+   61 carried L7 shared <3.9             scored_0202 share 3.34 nt 32 rec 107 start 118 held:t01 | git:bd31540 2026-11-20 +9.3% | 3.38 per target, queue rule 1
+   62 carried L7 shared <3.9             scored_0064 share 3.34 nt 32 rec 107 start 111 held:t01 | git:bd31540 2026-11-20 +3.7% | 3.34 per target, queue rule 3
+   63 carried L7 shared <3.9             scored_0240 share 3.33 nt 30 rec 100 start 111 held:t01 | git:bd31540 2026-11-20 +11.0% | 3.33 per target, queue rule 1
+   64 carried L7 shared <3.9             scored_0783 share 3.33 nt 30 rec 100 start 113 held:t01 | git:bd31540 2026-11-20 +13.0% | 3.33 per target, queue rule 1
+   65 carried L7 shared <3.9             scored_0506 share 3.32 nt 31 rec 103 start 114 held:t01 | git:bd31540 2026-11-20 +10.7% | 3.32 per target, queue rule 1
+   66 carried L7 shared <3.9             scored_0392 share 3.32 nt 28 rec 93 start 122 held:t01 | git:b4f0c69 g2 +31.2% | 3.32 per target, queue rule 3 replaced
+   67 carried L7 shared <3.9             scored_0697 share 3.32 nt 28 rec 93 start 96 held:t01 | git:bd31540 2026-11-20 +3.2% | 3.32 per target, queue rule 3
+   68 carried L7 shared <3.9             scored_0337 share 3.31 nt 32 rec 106 start 118 held:t01 | git:bd31540 2026-11-20 +11.3% | 3.31 per target, queue rule 1
+   69 carried L7 shared <3.9             scored_0434 share 3.31 nt 29 rec 96 start 107 held:t01 | git:bd31540 2026-11-20 +11.5% | 3.31 per target, queue rule 1
+   70 carried L7 shared <3.9             scored_0035 share 3.30 nt 30 rec 99 start 107 held:t01 | git:bd31540 2026-11-20 +8.1% | 3.30 per target, queue rule 1
+   71 carried L7 shared <3.9             scored_0737 share 3.30 nt 30 rec 99 start 113 held:t01 | git:bd31540 2026-11-20 +14.1% | 3.30 per target, queue rule 1
+   72 carried L7 shared <3.9             scored_0750 share 3.30 nt 30 rec 99 start 109 held:t01 | git:bd31540 2026-11-20 +10.1% | 3.30 per target, queue rule 1
+   73 carried L7 shared <3.9             scored_0396 share 3.30 nt 10 rec 33 start 37 held:t01 | git:b4f0c69 2026-11-20 +12.1% | 3.30 per target, queue rule 1
+   74 carried L7 shared <3.9             scored_0641 share 3.29 nt 31 rec 102 start 114 held:t01 | git:bd31540 2026-11-20 +11.8% | 3.29 per target, queue rule 1
+   75 carried L7 shared <3.9             scored_0812 share 3.29 nt 28 rec 92 start 105 held:t01 | git:bd31540 2026-11-20 +14.1% | 3.29 per target, queue rule 1
+   76 carried L7 shared <3.9             scored_0649 share 3.28 nt 32 rec 105 start 118 held:t01 | git:bd31540 2026-11-20 +12.4% | 3.28 per target, queue rule 1
+   77 carried L7 shared <3.9             scored_0716 share 3.28 nt 32 rec 105 start 116 held:t01 | git:bd31540 2026-11-20 +10.5% | 3.28 per target, queue rule 1
+   78 carried L7 shared <3.9             scored_0717 share 3.28 nt 32 rec 105 start 122 held:t01 | git:bd31540 2026-11-20 +16.2% | 3.28 per target, queue rule 2
+   79 carried L7 shared <3.9             scored_0894 share 3.28 nt 32 rec 105 start 112 held:t01 | git:bd31540 2026-11-20 +6.7% | 3.28 per target, queue rule 3
+   80 carried L7 shared <3.9             scored_0021 share 3.27 nt 11 rec 36 start 39 held:t01 | git:bd31540 2026-11-20 +8.3% | 3.27 per target, queue rule 1
+   81 carried L7 shared <3.9             scored_0639 share 3.27 nt 30 rec 98 start 103 held:t01 | git:bd31540 2026-11-20 +5.1% | 3.27 per target, queue rule 3
+   82 carried L7 shared <3.9             scored_0071 share 3.26 nt 31 rec 101 start 113 held:t01 | git:bd31540 2026-11-20 +11.9% | 3.26 per target, queue rule 1
+   83 carried L7 shared <3.9             scored_0093 share 3.06 nt 31 rec 95 start 106 held:c05 | git:bd31540 2026-11-20 +10.4% | 3.10 per target, queue rule 1
+   84 carried L7 shared <3.9             scored_0070 share 3.90 nt 29 rec 113 start 119 held:c03 | git:bd31540 2026-11-20 +5.3% | 3.90 per target, queue rule 3
+   85 carried L7 shared <3.9             scored_0925 share 3.90 nt 29 rec 113 start 117 held:c03 | git:bd31540 2026-11-20 +3.5% | 3.90 per target, queue rule 3
+   86 carried L7 shared <3.9             scored_0385 share 3.89 nt 28 rec 109 start 115 held:c03 | git:bd31540 2026-11-20 +5.5% | 3.89 per target, queue rule 3
+   87 carried L7 shared <3.9             scored_0699 share 3.86 nt 29 rec 112 start 118 held:c03 | git:bd31540 2026-11-20 +5.4% | 3.86 per target, queue rule 3
+   88 carried L7 shared <3.9             scored_0246 share 3.86 nt 28 rec 108 start 114 held:c03 | git:bd31540 2026-11-20 +5.6% | 3.86 per target, queue rule 3
+   89 carried L7 shared <3.9             scored_0805 share 3.86 nt 28 rec 108 start 113 held:c03 | git:bd31540 2026-11-20 +4.6% | 3.86 per target, queue rule 3
+   90 carried L7 shared <3.9             scored_0651 share 3.84 nt 31 rec 119 start 123 held:c03 | git:bd31540 2026-11-20 +3.4% | 3.84 per target, queue rule 3
+   91 carried L7 shared <3.9             scored_0226 share 3.82 nt 28 rec 107 start 120 held:c03 | git:bd31540 2026-11-20 +12.1% | 3.82 per target, queue rule 1
+   92 carried L7 shared <3.9             scored_0081 share 3.79 nt 29 rec 110 start 126 held:c03 | git:bd31540 2026-11-20 +14.5% | 3.79 per target, queue rule 1
+   93 carried L7 shared <3.9             scored_0432 share 3.79 nt 28 rec 106 start 110 held:c03 | git:bd31540 2026-11-20 +3.8% | 3.79 per target, queue rule 3
+   94 carried L7 shared <3.9             scored_0488 share 3.78 nt 32 rec 121 start 142 held:c03 | git:bd31540 2026-11-20 +17.4% | 3.78 per target, queue rule 2
+   95 carried L7 shared <3.9             scored_0823 share 3.78 nt 32 rec 121 start 126 held:c03 | git:bd31540 2026-11-20 +4.1% | 3.78 per target, queue rule 3
+   96 carried L7 shared <3.9             scored_0205 share 3.77 nt 31 rec 117 start 130 held:c03 | git:bd31540 2026-11-20 +11.1% | 3.77 per target, queue rule 1
+   97 carried L7 shared <3.9             scored_0984 share 3.77 nt 30 rec 113 start 123 held:c03 | git:bd31540 2026-11-20 +8.8% | 3.77 per target, queue rule 1
+   98 carried L7 shared <3.9             scored_0643 share 3.75 nt 32 rec 120 start 125 held:c03 | git:bd31540 2026-11-20 +4.2% | 3.75 per target, queue rule 3
+   99 carried L7 shared <3.9             scored_0142 share 3.75 nt 28 rec 105 start 120 held:c03 | git:bd31540 2026-11-20 +14.3% | 3.75 per target, queue rule 1
+  100 carried L7 shared <3.9             scored_0675 share 3.73 nt 30 rec 112 start 117 held:c03 | git:bd31540 2026-11-20 +4.5% | 3.73 per target, queue rule 3
+  101 carried L7 shared <3.9             scored_0109 share 3.72 nt 29 rec 108 start 112 held:c03 | git:bd31540 2026-11-20 +3.7% | 3.72 per target, queue rule 3
+  102 carried L7 shared <3.9             scored_0156 share 3.72 nt 29 rec 108 start 116 held:c03 | git:bd31540 2026-11-20 +7.4% | 3.72 per target, queue rule 1
+  103 carried L7 shared <3.9             scored_0963 share 3.72 nt 29 rec 108 start 121 held:c03 | git:bd31540 2026-11-20 +12.0% | 3.72 per target, queue rule 1
+  104 carried L7 shared <3.9             scored_0534 share 3.71 nt 28 rec 104 start 108 held:c02 | git:bd31540 2026-11-20 +3.8% | 3.71 per target, queue rule 3
+  105 carried L7 shared <3.9             scored_0987 share 3.71 nt 28 rec 104 start 110 held:c02 | git:bd31540 2026-11-20 +5.8% | 3.71 per target, queue rule 3
+  106 carried L7 shared <3.9             scored_0927 share 3.71 nt 31 rec 115 start 147 held:c02 | git:b4f0c69 g2 +27.8% | 3.71 per target, queue rule 3 replaced
+  107 carried L7 shared <3.9             scored_0189 share 3.70 nt 30 rec 111 start 115 held:c02 | git:bd31540 2026-11-20 +3.6% | 3.70 per target, queue rule 3
+  108 carried L7 shared <3.9             scored_0509 share 3.68 nt 31 rec 114 start 153 held:c02 | git:166b4f7 r3C +34.2% | 3.68 per target, queue rule 3 replaced
+  109 carried L7 shared <3.9             scored_0512 share 3.66 nt 32 rec 117 start 124 held:c02 | git:bd31540 2026-11-20 +6.0% | 3.66 per target, queue rule 3
+  110 carried L7 shared <3.9             scored_0601 share 3.66 nt 29 rec 106 start 120 held:c02 | git:bd31540 2026-11-20 +13.2% | 3.66 per target, queue rule 1
+  111 carried L7 shared <3.9             scored_0895 share 3.66 nt 29 rec 106 start 122 held:c02 | git:bd31540 2026-11-20 +15.1% | 3.66 per target, queue rule 1
+  112 carried L7 shared <3.9             scored_0008 share 3.64 nt 28 rec 102 start 109 held:c02 | git:bd31540 2026-11-20 +6.9% | 3.64 per target, queue rule 3
+  113 carried L7 shared <3.9             scored_0607 share 3.64 nt 28 rec 102 start 108 held:c02 | git:bd31540 2026-11-20 +5.9% | 3.64 per target, queue rule 3
+  114 carried L7 shared <3.9             scored_0631 share 3.64 nt 28 rec 102 start 106 held:c02 | git:bd31540 2026-11-20 +3.9% | 3.64 per target, queue rule 3
+  115 carried L7 shared <3.9             scored_0216 share 3.63 nt 30 rec 109 start 113 held:c04 | git:bd31540 2026-11-20 +3.7% | 3.63 per target, queue rule 3
+  116 carried L7 shared <3.9             scored_0778 share 3.63 nt 30 rec 109 start 128 held:c04 | git:bd31540 2026-11-20 +17.4% | 3.63 per target, queue rule 2
+  117 carried L7 shared <3.9             scored_0961 share 3.61 nt 28 rec 101 start 105 held:c04 | git:bd31540 2026-11-20 +4.0% | 3.61 per target, queue rule 3
+  118 carried L7 shared <3.9             scored_0018 share 3.60 nt 30 rec 108 start 119 held:c04 | git:bd31540 2026-11-20 +10.2% | 3.60 per target, queue rule 1
+  119 carried L7 shared <3.9             scored_0736 share 3.60 nt 30 rec 108 start 112 held:c04 | git:bd31540 2026-11-20 +3.7% | 3.60 per target, queue rule 3
+  120 carried L7 shared <3.9             scored_0599 share 3.59 nt 32 rec 115 start 119 held:c04 | git:bd31540 2026-11-20 +3.5% | 3.59 per target, queue rule 3
+  121 carried L7 shared <3.9             scored_0603 share 3.59 nt 32 rec 115 start 120 held:c04 | git:bd31540 2026-11-20 +4.3% | 3.59 per target, queue rule 3
+  122 carried L7 shared <3.9             scored_0462 share 3.59 nt 29 rec 104 start 117 held:c04 | git:bd31540 2026-11-20 +12.5% | 3.59 per target, queue rule 1
+  123 carried L7 shared <3.9             scored_0406 share 3.58 nt 31 rec 111 start 115 held:c04 | git:bd31540 2026-11-20 +3.6% | 3.58 per target, queue rule 3
+  124 carried L7 shared <3.9             scored_0236 share 3.57 nt 28 rec 100 start 108 held:c04 | git:bd31540 2026-11-20 +8.0% | 3.57 per target, queue rule 1
+  125 carried L7 shared <3.9             scored_0171 share 3.57 nt 30 rec 107 start 127 held:c04 | git:bd31540 2026-11-20 +18.7% | 3.57 per target, queue rule 2
+  126 carried L7 shared <3.9             scored_0360 share 3.56 nt 32 rec 114 start 127 held:c04 | git:bd31540 2026-11-20 +11.4% | 3.56 per target, queue rule 1
+  127 carried L7 shared <3.9             scored_0591 share 3.55 nt 31 rec 110 start 127 held:c04 | git:bd31540 2026-11-20 +14.4% | 3.55 per target, queue rule 1
+  128 carried L7 shared <3.9             scored_0266 share 3.54 nt 28 rec 99 start 122 held:c04 | git:fd23de5 2026-11-18 +23.2% | 3.54 per target, queue rule 2
+  skipped scored_0027 (closed): live near miss, not queued: multiplicative (rule 6)
+  skipped scored_0085 (closed): live near miss, not queued: multiplicative (rule 6)
+  skipped scored_0138 (closed): live near miss, not queued: multiplicative (rule 6)
+  skipped scored_0178 (closed): live near miss, not queued: multiplicative (rule 6)
+  skipped scored_0188 (closed): live near miss, not queued: multiplicative (rule 6)
+  skipped scored_0199 (closed): live near miss, not queued: multiplicative (rule 6)
+  skipped scored_0253 (closed): live near miss, not queued: 3 passes in a row without a gain (rule 2)
+  skipped scored_0276 (closed): live near miss, not queued: 2 passes in a row without a gain (rule 2)
+  skipped scored_0379 (closed): live near miss, not queued: below the top cells, no gain (rule 5 / N5)
+  skipped scored_0426 (closed): live near miss, not queued: 3 passes in a row without a gain (rule 2)
+  skipped scored_0449 (closed): live near miss, not queued: multiplicative (rule 6)
+  skipped scored_0503 (closed): live near miss, not queued: multiplicative (rule 6)
+  skipped scored_0574 (closed): live near miss, not queued: multiplicative (rule 6)
+  skipped scored_0625 (closed): live near miss, not queued: multiplicative (rule 6)
+  skipped scored_0773 (closed): live near miss, not queued: probe of a closed cell (rules 3, 4, 8)
+  skipped scored_0804 (closed): live near miss, not queued: below the top cells, no gain (rule 5 / N5)
+  skipped scored_0806 (closed): live near miss, not queued: multiplicative (rule 6)
+  skipped scored_0830 (closed): live near miss, not queued: multiplicative (rule 6)
+  skipped scored_0879 (closed): live near miss, not queued: multiplicative (rule 6)
+  skipped scored_0891 (closed): live near miss, not queued: multiplicative (rule 6)
+  skipped scored_0898 (closed): live near miss, not queued: 2 passes in a row without a gain (rule 2)
+  skipped scored_0907 (closed): live near miss, not queued: below the top cells, no gain (rule 5 / N5)
+  skipped scored_0935 (closed): live near miss, not queued: below the top cells, no gain (rule 5 / N5)
+  skipped scored_0989 (closed): live near miss, not queued: probe of a closed cell (rules 3, 4, 8)
