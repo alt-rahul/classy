@@ -57,6 +57,8 @@ rec = lambda k: st[k]['len']
 ipt = lambda k: rec(k) / nt[k]
 small = lambda k: nt[k] <= 20
 top = lambda k: fam[k] != 'multiplicative' and (ipt(k) >= 3.9 or fam[k] == 'independent')   # the T 3,600 s cells
+REPM = '--repeat-multi' in sys.argv   # 20 Dec 05:10: repeats after a gain also for multiplicative puzzles (g11 v8 gained on 0879 and 0078 at T 3,600 s)
+topr = lambda k: top(k) or (REPM and fam[k] == 'multiplicative')
 
 
 def find(k, L):
@@ -174,11 +176,11 @@ if '--open-l6' in A:
         first(['L3ctl'], 'L6 independent 5-5.3', k, 'independent, %d targets, %.2f per target' % (nt[k], ipt(k)))
 key = lambda k: (-ngain(k), not small(k), -ipt(k))
 # A: gained on two passes or more, last pass gained and its result is still within 1 of the record
-for k in sorted((k for k, c in cand.items() if top(k) and c[1] and c[2] and ngain(k) >= 2), key=key): repeat(T36, 'A repeat, gained twice', k)
+for k in sorted((k for k, c in cand.items() if topr(k) and c[1] and c[2] and ngain(k) >= 2), key=key): repeat(T36, 'A repeat, gained twice', k)
 # the round-5 third passes (g11): only if g11 did not reach them
 carry(T36, prev['L12'], lambda it: it['group'] == 'L1 third pass')
 # B: first pass gained (L2, L6), second pass
-for k in sorted((k for k, c in cand.items() if top(k) and c[1] and c[2] and ngain(k) == 1 and npass[k] == 1), key=key): repeat(T36, 'B second pass after a gain', k)
+for k in sorted((k for k, c in cand.items() if topr(k) and c[1] and c[2] and ngain(k) == 1 and npass[k] == 1), key=key): repeat(T36, 'B second pass after a gain', k)
 # C: L2, the rest of fleongg's top cell (record older than 24 h), and fleongg's small independent puzzles at 3.9+
 for x in [x for x in plan if x['group'].startswith('L2')] + [{'k': k, 'why': 'small independent, in exclude.json'} for k in sorted(st) if k in nt and fam.get(k) == 'independent'
                                                                 and small(k) and nt[k] >= 10 and 3.9 <= ipt(k) < 5 and k in fleo]:
@@ -189,7 +191,7 @@ for x in [x for x in plan if x['group'].startswith('L2')] + [{'k': k, 'why': 'sm
         skipped.append((k, 'C L2', 'record %d %s' % (rec(k), 'not in the git history' if not rt else '%.1f h old at the launch' % ((LAUNCH - min(rt)) / 3600)))); continue
     first(T36, 'C L2 rest', k, x['why'], own=True)
 # D: gained on the second pass only: third pass
-for k in sorted((k for k, c in cand.items() if top(k) and c[1] and c[2] and ngain(k) == 1 and npass[k] >= 2), key=key): repeat(T36, 'D repeat after a gain', k)
+for k in sorted((k for k, c in cand.items() if topr(k) and c[1] and c[2] and ngain(k) == 1 and npass[k] >= 2), key=key): repeat(T36, 'D repeat after a gain', k)
 # E: near misses with one pass (paying groups: L2, L6, top cell)
 for k in sorted((k for k, c in cand.items() if top(k) and not c[1] and c[2] and npass[k] == 1), key=lambda k: (cand[k][0], not small(k), -ipt(k))): repeat(T36, 'E near miss, second pass', k)
 # what c05 holds of the paying groups (N second passes, L2, L6 probes): only if c05 did not reach them

@@ -1054,3 +1054,15 @@ same CPU as a batch CPU session.
 - 20 Dec 01:17 UTC: hourly pass merged 1 from goodpjw2008 our_programs.csv (Apache 2.0; scored_0206 139 -> 138) and 4 from peer sync (round 4: 0503 76 -> 75, 0625 86 -> 85, 0672 50 -> 48). Submitted 124,157 (ref 60140392): rank 344 of 6,724 (tied 343-344, latest). Silver line (rank 336) 124,152, 5 below us; bronze (rank 672) 124,193; gold (rank 23) 122,170; #10 121,383.
 - 20 Dec 02:17 UTC: hourly pass merged 2 from sefacicek46 best_programs.csv (Apache 2.0; scored_0229 132 -> 131 and scored_0739 135 -> 134, credited by ishankarnick to goodpjw2008 DAG-LNS); peer sync 0. Submitted 124,155 (ref 60142706): rank 347 of 6,726 (tied 346-347, latest). Silver line (rank 336) 124,149, 6 below us; bronze (rank 672) 124,190; gold (rank 23) 122,170; #10 121,383.
 - 20 Dec 03:17 UTC: hourly pass merged 4 from goodpjw2008 our_programs.csv (Apache 2.0; scored_0287 173 -> 172, 0290 131 -> 130, 0341 112 -> 111, 0673 152 -> 151); peer sync 0. Submitted 124,151 (ref 60145263): rank 344 of 6,732. Silver line (rank 336) 124,146, 5 below us; bronze (rank 673) 124,186; gold (rank 23) 122,170; #10 121,383.
+- 20 Dec 04:57 UTC: **g11 v8 (GPU, head of queue_r5_L12, T 3,600 s, budget 7.91 h) harvested by the teammate: merged +4 in 30.0 CPU-h (0.133 per CPU-h)**: third passes 0861 144 -> 143 and 0528 120 -> 119 (both gained for the third time), near misses 0879 95 -> 94 and 0078 97 -> 96 (the latter in a partial pass). 0644 and 0838 third passes ended 1 above (128/127, 129/128). 6 done, 1 partial, 7 not started. The GPU quota is used up until the weekly reset (Monday 00:00 UTC per the teammate). Peer sync +4 (124,151 -> 124,147), submitted (ref 60148563).
+- 20 Dec 05:15 UTC: **round-6 files rebuilt (v2) on a fresh extract**, so the repeats include g11 v8's gains. Changes:
+  - New option `--repeat-multi` in research/round16/r6plan/scripts/r6build.py: the repeat-after-a-gain groups (A, B, D) also take multiplicative puzzles. 0879 gained at T 1,200 and again at T 3,600 s; 0625 and 0503 gained in round 4. The repeat rule is our best measured one (0.151 per CPU-h), whatever the family.
+  - dry6.py simulates the g11 harvest; with g11 v8 already in the extract, that counted its passes twice, so it ran with `--unreached-g11 14`.
+  - Not covered: 0078 gained in a partial pass, and the builder counts only completed passes, so it gets no repeat.
+- New round-6 lists (verify.py 0 problems; dry6 0 invalid starts):
+  - c01 (about 09:50): 0861, 0528, 0350, 0336, 0879 (repeats, gained twice), 0672, 0629, 0080, 0625, 0503 (second passes after a gain), 0045.
+  - c02: 0055, 0105, 0911 (L2 rest), 0238, 0193 (repeats), 0276, 0854 (near misses), 0773, 0478, 0867, 0797 (small independent probes).
+  - c04 (about 10:45): multiplicative near misses incl. the 7 g11 did not reach.
+  - c03 (about 11:50): shared 3.5-3.9.
+  - c05 (about 11:50): third passes of near misses, then fleongg 3.9-4.35.
+  - Files: research/round16/r6plan/v2/ (queues, build.log, dry6.log, verify.log), installed over the v1 queue_r6 files in kaggle/slowcool/; the profiles are unchanged.
