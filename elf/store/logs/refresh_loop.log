@@ -5981,3 +5981,24 @@ datasets: 2 downloaded, 94 unchanged since last scan, 0 left for the next run
 notebooks: 103 listed (100 most recently run + top 40 by score), 50 checked, 24 new output files read, 10 unchanged, 0 skip-list, 0 listing failures (rate limit?), 43 left for the next run
 scanned 3 program files (3000 programs) in 44 s; store after 124133 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 42 instructions
+2026-12-20T16:17:36Z refresh (hourly pass)
+store before 124133; datasets: 181 found by 4 searches, 96 openly licensed Santa 2026 candidates (skipped: 20 license, 8 skip-list, 57 unrelated)
+  boruikang/santa-2026-leaderboard-and-baseline-intel v347 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  ishankarnick/santa-2026-frontier-programs v2191 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  sid0sid/santa-2026-elf-frontier-solver v11 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  gamerdsinghvi/santa-2026-125020-programs v11 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  alexahern/santa-2026-bench-v5 v5 [Attribution 4.0 International (CC BY 4.0)]: 0 program files, 0 programs; improves 0 puzzles by 0
+  monya1/santa-2026-frontier-125058 v2 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  suyongan/santa-2026-elf-calculator-125303-programs v1 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+datasets: 7 downloaded, 89 unchanged since last scan, 0 left for the next run
+  notebook sharad9369/santa-2026-v213-boruikang-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v213-gamerdsinghvi-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v213-jinusun-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v213-hyperwalk-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v213-ozertuu-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook banany338/santa-2026-124-424-explained-triwalk-anneal: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-verified-merge: 6 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-124-175: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 105 listed (100 most recently run + top 40 by score), 50 checked, 13 new output files read, 11 unchanged, 0 skip-list, 0 listing failures (rate limit?), 44 left for the next run
+scanned 13 program files (13000 programs) in 46 s; store after 124133 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 42 instructions
