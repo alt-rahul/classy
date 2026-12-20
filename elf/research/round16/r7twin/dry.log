@@ -1,0 +1,68 @@
+### sc.py dryrun as the teammate runs it (FLEET_CONFIG / FLEET_STATE = extract of origin/claude/teammate-fleet a5aec65; store/best.json ours, 124,125), 20 Dec 23:00 UTC
+profile from profile_tasks_slowcool_rep16.json (not in fleet_config.teammate.json yet)
+elf-c01: 5 tasks scored_0872,scored_0079,scored_0940,scored_0259,scored_0949; starts +9/4/14/12/12% (5 with two starts); invalid starts 0; T 3600 s (x2.40) on 4 workers; kernel text 90 KB
+elf-c02: 1 tasks scored_0708; starts +26% (1 with two starts); invalid starts 0; T 3600 s (x2.40) on 4 workers; kernel text 87 KB
+
+### scripts/drytwin.py --tree X/elf (launch order of 21 Dec, rep16 on c02,c03,c04,c05)
+### step 0, now (before the 00:00 g11 launch): what one rep16 slot would get if it launched now
+elf-now#01: 5 tasks scored_0872,scored_0079,scored_0940,scored_0259,scored_0949; starts +9/4/14/12/12% (5 with two starts); invalid starts 0; T 3600 s (x2.40) on 4 workers; kernel text 90 KB
+### 00:00 UTC: g11 (gpu, queue_r7_L12, 11 per kernel)
+elf-g01: 11 tasks scored_0872,scored_0079,scored_0940,scored_0259,scored_0949,scored_0861,scored_0350,scored_0838,scored_0644,scored_0672,scored_0238; starts +9/4/14/12/12/2/12/1/2/21/12% (11 with two starts); invalid starts 0; T 3600 s (x2.40) on 4 workers; kernel text 99 KB
+### about 07:30: c01 + c02 harvested; c01 relaunches on l12 (queue_r7_L12, 11); c02 on rep16
+    simulated harvest of elf-c01: 11 passes counted
+    simulated harvest of elf-c02: 11 passes counted
+elf-c01#01: 2 tasks scored_0629,scored_0708; starts +29/26% (2 with two starts); invalid starts 0; T 3600 s (x2.40) on 4 workers; kernel text 89 KB
+--- about 07:30: free rep16 slots c02
+elf-c02#01: no tasks (queue exhausted)
+### about 08:50: c04 + c05 (v19, carried repeats first) harvested
+    simulated harvest of elf-c04: 20 passes counted
+    simulated harvest of elf-c05: 14 passes counted
+--- about 08:50: free rep16 slots c02,c04,c05
+elf-c02#01: 5 tasks scored_0336,scored_0193,scored_0588,scored_0078,scored_0093; starts +13/18/17/14/12% (5 with two starts); invalid starts 0; T 3600 s (x2.40) on 4 workers; kernel text 91 KB
+elf-c04#01: no tasks (queue exhausted)
+elf-c05#01: no tasks (queue exhausted)
+### about 09:50: c03 harvested
+    simulated harvest of elf-c03: 20 passes counted
+--- about 09:50: free rep16 slots c03,c04,c05
+elf-c03#01: no tasks (queue exhausted)
+elf-c04#01: no tasks (queue exhausted)
+elf-c05#01: no tasks (queue exhausted)
+### about 11:00: g11 harvested
+    simulated harvest of elf-g11: 11 passes counted
+--- about 11:00: free rep16 slots c03,c04,c05
+elf-c03#01: 5 tasks scored_0872,scored_0079,scored_0940,scored_0259,scored_0949; starts +9/4/14/12/12% (5 with two starts); invalid starts 0; T 3600 s (x2.40) on 4 workers; kernel text 90 KB
+elf-c04#01: no tasks (queue exhausted)
+elf-c05#01: no tasks (queue exhausted)
+### about 18:30: c01 (07:30 relaunch) harvested; c01 relaunches on l12
+    simulated harvest of elf-c01: 2 passes counted
+elf-c01#01: no tasks (queue exhausted)
+--- about 18:30: free rep16 slots c04,c05
+elf-c04#01: no tasks (queue exhausted)
+elf-c05#01: no tasks (queue exhausted)
+### rep16 kernels planned: c02 scored_0078,scored_0093,scored_0193,scored_0336,scored_0588, c03 scored_0079,scored_0259,scored_0872,scored_0940,scored_0949
+### rep16 slots never used: c04,c05
+
+### the same with the round-7 repeat items copied unchanged (max_passes as in queue_r7_L12.json): --queue plain.json
+--- about 07:30: free rep16 slots c02
+elf-c02#01: no tasks (queue exhausted)
+--- about 08:50: free rep16 slots c02,c04,c05
+elf-c02#01: no tasks (queue exhausted)
+elf-c04#01: no tasks (queue exhausted)
+elf-c05#01: no tasks (queue exhausted)
+--- about 09:50: free rep16 slots c02,c03,c04,c05
+elf-c02#01: no tasks (queue exhausted)
+elf-c03#01: no tasks (queue exhausted)
+elf-c04#01: no tasks (queue exhausted)
+elf-c05#01: no tasks (queue exhausted)
+--- about 11:00: free rep16 slots c02,c03,c04,c05
+elf-c02#01: no tasks (queue exhausted)
+elf-c03#01: no tasks (queue exhausted)
+elf-c04#01: no tasks (queue exhausted)
+elf-c05#01: no tasks (queue exhausted)
+--- about 18:30: free rep16 slots c02,c03,c04,c05
+elf-c02#01: no tasks (queue exhausted)
+elf-c03#01: no tasks (queue exhausted)
+elf-c04#01: no tasks (queue exhausted)
+elf-c05#01: no tasks (queue exhausted)
+### rep16 kernels planned: 
+### rep16 slots never used: c02,c03,c04,c05

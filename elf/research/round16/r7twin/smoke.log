@@ -1,0 +1,66 @@
+### sc.py localtest 1220_230111
+localtest 1220_230111: scored_0949(start 86/77, record 77), T 150 s, 4 workers, budget 1100 s, base=start, profile tasks_slowcool_rep16; dir kaggle/build/slowcool_local/1220_230111
+runner exit 0 after 370 s; log kaggle/build/slowcool_local/1220_230111/runner.log
+  improved.csv scored_0949 len 78 (kernel base 86, store 77) engine slowcool@slowcool: valid
+harvest check: mode tasks, 1 rows, 0 invalid, 0 strictly below the current store; arms {'slowcool@slowcool': (34, 1141, 8, 0)}; slowcool T 150, done ['scored_0949'], partial [], not started []
+  scored_0949: done record 86 start 86 | at cut [78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 79, 81, 81] | kept [144272510, 144272511] | end {'144272511': 78, '144272510': 78} | reheat None | best 78
+  add events per second (engine telemetry): scored_0949 B 296k/s, scored_0949 B 300k/s
+exit 0
+--- runner.log ([SC] and GAIN lines)
+[    0.3 min] [SC] engine built by g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, -march=x86-64-v4
+[    0.4 min] [SC] smoke test (x86-64-v4 build): ok, exit 0, 1 programs (0 invalid):  cand 512 deep 0 acc 0 chk 1262 miss 0 |   REP unfit 0 min 0 tried 0 -> 0 in 0.0 s |   SHR n 904 end 82 shrink 81 |   RB heavy 41939 deep 1356 near 80 | kind hit/acc/gain 1:37
+[    0.4 min] [SC] 1 puzzles, 4 workers, cooling T = 150 s (0.10 x 25 desktop-min), cut at 40%, keep 2 of 16 seeds; planned 1 puzzles in 0.11 h of 0.28 h left; reheat 120 s for results 1..0 above the record
+[    0.4 min] [SC] pass rules: gate after 4 seeds at 4 or more above the record; resume seeds at most 2 above
+[    1.4 min] GAIN scored_0949 slowcool@slowcool 86 -> 78 (base 86) [A]
+[    1.4 min] [SC] scored_0949 A seed 144272510: cut at 60 s (ck 60 s) -> 78 (record 86, start 86 [start 0])
+[    1.4 min] [SC] scored_0949 A seed 144272511: cut at 60 s (ck 60 s) -> 78 (record 86, start 86 [start 0])
+[    1.4 min] [SC] scored_0949 A seed 144272512: cut at 60 s (ck 60 s) -> 78 (record 86, start 86 [start 0])
+[    1.4 min] [SC] scored_0949 A seed 144272513: cut at 60 s (ck 60 s) -> 78 (record 86, start 86 [start 0])
+[    1.4 min] [SC] scored_0949 gate after 4 seeds: best 78 (record 86) -> continue with 12 more seeds
+[    2.4 min] [SC] scored_0949 A seed 144272514: cut at 60 s (ck 60 s) -> 78 (record 86, start 86 [start 0])
+[    2.5 min] [SC] scored_0949 A seed 144272515: cut at 60 s (ck 60 s) -> 78 (record 86, start 86 [start 0])
+[    2.5 min] [SC] scored_0949 A seed 144272516: cut at 60 s (ck 60 s) -> 78 (record 86, start 86 [start 0])
+[    2.5 min] [SC] scored_0949 A seed 144272517: cut at 60 s (ck 60 s) -> 78 (record 86, start 86 [start 0])
+[    3.4 min] [SC] scored_0949 A seed 144272518: cut at 60 s (ck 60 s) -> 78 (record 86, start 77 [start 1])
+[    3.5 min] [SC] scored_0949 A seed 144272520: cut at 60 s (ck 60 s) -> 78 (record 86, start 77 [start 1])
+[    3.5 min] [SC] scored_0949 A seed 144272519: cut at 60 s (ck 60 s) -> 78 (record 86, start 77 [start 1])
+[    3.5 min] [SC] scored_0949 A seed 144272521: cut at 60 s (ck 60 s) -> 78 (record 86, start 77 [start 1])
+[    4.4 min] [SC] scored_0949 A seed 144272522: cut at 60 s (ck 60 s) -> 81 (record 86, start 77 [start 1])
+[    4.5 min] [SC] scored_0949 A seed 144272523: cut at 60 s (ck 60 s) -> 81 (record 86, start 77 [start 1])
+[    4.5 min] [SC] scored_0949 A seed 144272524: cut at 60 s (ck 60 s) -> 79 (record 86, start 77 [start 1])
+[    4.5 min] [SC] scored_0949 A seed 144272525: cut at 60 s (ck 60 s) -> 78 (record 86, start 77 [start 1])
+[    4.5 min] [SC] scored_0949 at 40%: seeds [78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 79, 81, 81] -> kept [144272510, 144272511]
+[    6.0 min] [SC] scored_0949 B seed 144272511: end after 90 s -> 78 (record 86)
+[    6.0 min] [SC] scored_0949 B seed 144272510: end after 90 s -> 78 (record 86)
+[    6.2 min] [SC] done: gain 8 on 1 puzzles; passes done 1 (0 gated), partial 0, not started 0; 0.3 CPU-h; per puzzle {'scored_0949': '78/86'}
+--- scripts/smokecheck.py
+== 1220_230111: T 150 s, seeds 16, keep 2, gate after 4 at +4, resume +2; final True; done ['scored_0949'] gated [] partial []
+  scored_0949 record 86 start 86 starts [86, 77]: A runs 16, distinct seeds 16 (144272510..144272525), why ['cut']
+    per start index {0: 8, 1: 8}; gate {'seeds': 4, 'best': 78, 'above': -8, 'gated': False}; at cut [78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 79, 81, 81]; kept [144272510, 144272511]; B {'144272511': 78, '144272510': 78}; best 78; state done
+    seed -> start: 0:0 1:0 2:0 3:0 4:0 5:0 6:0 7:0 8:1 9:1 10:1 11:1 12:1 13:1 14:1 15:1
+  engine programs replayed: 18, invalid 0; improved.csv rows 1, invalid 0; runner invalid count 0
+
+### sc.py localtest 1220_230811
+localtest 1220_230811: scored_0708(start 171/175, record 136), T 150 s, 4 workers, budget 1100 s, base=store, profile tasks_slowcool_rep16; dir kaggle/build/slowcool_local/1220_230811
+runner exit 0 after 96 s; log kaggle/build/slowcool_local/1220_230811/runner.log
+harvest check: mode tasks, 0 rows, 0 invalid, 0 strictly below the current store; arms {'slowcool@slowcool': (8, 240, 0, 0)}; slowcool T 150, done ['scored_0708'], partial [], not started []
+  scored_0708: gated record 136 start 171 | at cut [144, 145, 151, 152] | kept [] | end {} | reheat None | best 144
+exit 0
+--- runner.log ([SC] and GAIN lines)
+[    0.3 min] [SC] engine built by g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, -march=x86-64-v4
+[    0.4 min] [SC] smoke test (x86-64-v4 build): ok, exit 0, 1 programs (0 invalid): 64 deep 0 acc 0 chk 452 miss 0 |   REP unfit 0 min 0 tried 0 -> 0 in 0.0 s |   SHR n 388 end 161 shrink 157 |   RB heavy 12552 deep 5308 near 313 | kind hit/acc/gain 1:5196/51
+[    0.4 min] [SC] 1 puzzles, 4 workers, cooling T = 150 s (0.10 x 25 desktop-min), cut at 40%, keep 2 of 16 seeds; planned 1 puzzles in 0.11 h of 0.28 h left; reheat 120 s for results 1..0 above the record
+[    0.4 min] [SC] pass rules: gate after 4 seeds at 4 or more above the record; resume seeds at most 2 above
+[    1.4 min] [SC] scored_0708 A seed 144272513: cut at 60 s (ck 60 s) -> 144 (record 136, start 171 [start 0])
+[    1.4 min] [SC] scored_0708 A seed 144272511: cut at 60 s (ck 60 s) -> 152 (record 136, start 171 [start 0])
+[    1.4 min] [SC] scored_0708 A seed 144272510: cut at 60 s (ck 60 s) -> 145 (record 136, start 171 [start 0])
+[    1.4 min] [SC] scored_0708 A seed 144272512: cut at 60 s (ck 60 s) -> 151 (record 136, start 171 [start 0])
+[    1.4 min] [SC] scored_0708 gate after 4 seeds: best 144 (record 136) -> gated (4 or more above)
+[    1.6 min] [SC] done: gain 0 on 0 puzzles; passes done 1 (1 gated), partial 0, not started 0; 0.1 CPU-h; per puzzle {'scored_0708': '144/136'}
+--- scripts/smokecheck.py
+== 1220_230811: T 150 s, seeds 16, keep 2, gate after 4 at +4, resume +2; final True; done ['scored_0708'] gated ['scored_0708'] partial []
+  scored_0708 record 136 start 171 starts [171, 175]: A runs 4, distinct seeds 4 (144272510..144272513), why ['cut']
+    per start index {0: 4}; gate {'seeds': 4, 'best': 144, 'above': 8, 'gated': True}; at cut [144, 145, 151, 152]; kept []; B {}; best 144; state gated
+    seed -> start: 0:0 1:0 2:0 3:0
+  engine programs replayed: 4, invalid 0; improved.csv rows 0, invalid 0; runner invalid count 0
+
