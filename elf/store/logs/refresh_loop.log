@@ -6002,3 +6002,17 @@ datasets: 7 downloaded, 89 unchanged since last scan, 0 left for the next run
 notebooks: 105 listed (100 most recently run + top 40 by score), 50 checked, 13 new output files read, 11 unchanged, 0 skip-list, 0 listing failures (rate limit?), 44 left for the next run
 scanned 13 program files (13000 programs) in 46 s; store after 124133 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 42 instructions
+2026-12-20T17:17:42Z refresh (hourly pass)
+store before 124133; datasets: 181 found by 4 searches, 96 openly licensed Santa 2026 candidates (skipped: 20 license, 8 skip-list, 57 unrelated)
+  ishankarnick/santa-2026-frontier-programs v2195 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v348 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  tuncaymamedov/santa-2026-lengths-tuncaymamedov v5 [CC0: Public Domain]: 0 program files, 0 programs; improves 0 puzzles by 0
+  joeqrq/santa-2026-regwall-audit v1 [Apache 2.0]: 3 program files, 3198 programs; improves 0 puzzles by 0
+datasets: 4 downloaded, 92 unchanged since last scan, 0 left for the next run
+  notebook akashkushwaha1092/notebookeafa2323c8: 6 new output files, 6 with programs, 6000 programs; improves 0 puzzles by 0
+  notebook jakiduy/santa-2026-sota-portfolio-merge-lb-124-795: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-error-chunk-merge: 23 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 106 listed (100 most recently run + top 40 by score), 50 checked, 31 new output files read, 19 unchanged, 0 skip-list, 0 listing failures (rate limit?), 37 left for the next run
+scanned 13 program files (13198 programs) in 52 s; store after 124133 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 42 instructions
