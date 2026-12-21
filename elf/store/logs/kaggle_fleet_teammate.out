@@ -502,3 +502,5 @@
 - 2026-12-21 17:47:32 UTC dataset versioned Preeth980/elf-compute with store total 124104 (70 files)
 - 2026-12-21 19:46:40 UTC harvested elf-c03 v21 [tasks_slowcool_rep16] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 15.2 CPU-h, store now 124104; arms slowcool@slowcool 0/15.2h
 - 2026-12-21 19:46:44 UTC launched elf-c03 v22 [tasks_slowcool_rep64]: 1 tasks on 1 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 1} (86 KB)
+- 2026-12-21 22:46:44 UTC fresh: 3 puzzles changed since last look (scored_0257,scored_0860,scored_0875); fresh queue now 387
+- 2026-12-21 22:46:44 UTC dataset update failed: GET /datasets/status/Preeth980/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
