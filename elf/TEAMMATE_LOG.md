@@ -96,3 +96,4 @@ One dated line per event (UTC).
 - 2026-12-21 08:46 UTC: c04 v19 (l3) +3 (0141 113->112, 0236 100->98), 42.6 CPU-h. Relaunched c04 v20 on queue_r7_L3f (16 tasks). Store 124,115. Fleet merged 80.
 - 2026-12-21 08:52 UTC: queue_r7_L3f from main 4ad5ae5 (0141, 0236 repeats at head).
 - 2026-12-21 09:46 UTC: c03 v19 (l3) 0, 43.6 CPU-h. Relaunched c03 v20 [l3] 5 tasks (0141/0236 repeats + freed filler). Store 124,114.
+- 2026-12-21 14:46 UTC: c03 v20 (l3, 5) 0, 14.7 CPU-h (early). c03 idle: no eligible l3 tasks (intended). Store 124,110.
