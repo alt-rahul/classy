@@ -1,0 +1,27 @@
+### sc.py localtest --profile tasks_slowcool_rep64 --queue kaggle/slowcool/queue_r7_rep64.json --ids scored_0360 --cool 150 --workers 4 (21 Dec 15:49 UTC)
+localtest 1221_154906: scored_0360(start 127/113, record 114), T 150 s, 4 workers, budget 2212 s, base=start, profile tasks_slowcool_rep64; dir kaggle/build/slowcool_local/1221_154906
+runner exit 0 after 1095 s; log kaggle/build/slowcool_local/1221_154906/runner.log
+  improved.csv scored_0360 len 113 (kernel base 127, store 114) engine slowcool@slowcool: valid
+harvest check: mode tasks, 1 rows, 0 invalid, 1 strictly below the current store; arms {'slowcool@slowcool': (132, 4205, 14, 0)}; slowcool T 150, done ['scored_0360'], partial [], not started []
+  scored_0360: done record 127 start 127 | at cut [113, 113, 113, 113, 113, 113, 114, 114, 114, 114, 114, 114, 114, 114, 115, 115, 115, 115, 115, 115, 115, 115, 115, 116, 116, 116, 116, 116, 116, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 119, 119, 119, 119, 119, 119, 119, 120, 120, 120, 121, 122] | kept [144272544, 144272552, 144272562, 144272568] | end {'144272544': 113, '144272552': 113, '144272562': 114, '144272568': 113} | reheat None | best 113
+  add events per second (engine telemetry): scored_0360 B 194k/s, scored_0360 B 174k/s, scored_0360 B 209k/s, scored_0360 B 192k/s
+
+[exited with code 0]
+--- check: 64 distinct A seeds, 32 per start (start 0 = 127, start 1 = 113), keep 4, state done
+--- runner.log ([SC] lines without per-seed A lines)
+[    0.3 min] [SC] engine built by g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, -march=x86-64-v4
+[    0.4 min] [SC] smoke test (x86-64-v4 build): ok, exit 0, 1 programs (0 invalid): 704 deep 0 acc 0 chk 759 miss 0 |   REP unfit 0 min 0 tried 0 -> 0 in 0.0 s |   SHR n 474 end 120 shrink 120 |   RB heavy 19294 deep 5386 near 317 | kind hit/acc/gain 1:10968/10968/782 2:0/0/0 3:668/668/13 4:586/586/33 5:266/266/12 6:0/0/0 7:190/190/22 | TOTAL n 1 start +0.00% end +-5.51% returned 1 beat 1 | 
+[    0.4 min] [SC] 1 puzzles, 4 workers, cooling T = 150 s (0.10 x 25 desktop-min), cut at 40%, keep 4 of 64 seeds; planned 1 puzzles in 0.37 h of 0.59 h left; reheat 120 s for results 1..0 above the record
+[    0.4 min] [SC] pass rules: gate after 4 seeds at 4 or more above the record; resume seeds at most 2 above
+[    1.4 min] GAIN scored_0360 slowcool@slowcool 127 -> 119 (base 127) [A]
+[    1.4 min] GAIN scored_0360 slowcool@slowcool 119 -> 117 (base 127) [A]
+[    1.4 min] [SC] scored_0360 gate after 4 seeds: best 117 (record 127) -> continue with 60 more seeds
+[    2.5 min] GAIN scored_0360 slowcool@slowcool 117 -> 116 (base 127) [A]
+[    8.5 min] GAIN scored_0360 slowcool@slowcool 116 -> 114 (base 127) [A]
+[    9.5 min] GAIN scored_0360 slowcool@slowcool 114 -> 113 (base 127) [A]
+[   16.5 min] [SC] scored_0360 at 40%: seeds [113, 113, 113, 113, 113, 113, 114, 114, 114, 114, 114, 114, 114, 114, 115, 115, 115, 115, 115, 115, 115, 115, 115, 116, 116, 116, 116, 116, 116, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 117, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 118, 119, 119, 119, 119, 119, 119, 119, 120, 120, 120, 121, 122] -> kept [144272544, 144272552, 144272562, 144272568]
+[   18.0 min] [SC] scored_0360 B seed 144272544: end after 90 s -> 113 (record 127)
+[   18.1 min] [SC] scored_0360 B seed 144272552: end after 90 s -> 113 (record 127)
+[   18.1 min] [SC] scored_0360 B seed 144272562: end after 90 s -> 114 (record 127)
+[   18.1 min] [SC] scored_0360 B seed 144272568: end after 90 s -> 113 (record 127)
+[   18.2 min] [SC] done: gain 14 on 1 puzzles; passes done 1 (0 gated), partial 0, not started 0; 1.2 CPU-h; per puzzle {'scored_0360': '113/127'}
