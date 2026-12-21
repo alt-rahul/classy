@@ -6731,3 +6731,38 @@ notebooks: 100 listed (100 most recently run + top 40 by score), 50 checked, 17 
 scanned 10 program files (10000 programs) in 48 s; store after 124099 (public gain 2)
 saved
 ledger: 1 public-best updates; our lead over the public: 51 instructions
+2026-12-21T23:17:36Z refresh (hourly pass)
+store before 124099; datasets: 184 found by 4 searches, 97 openly licensed Santa 2026 candidates (skipped: 18 license, 8 skip-list, 61 unrelated)
+  viktorbarbarich/santa-2026-best-programs-explained v269: download failed or not a zip
+  viktorbarbarich/santa-2026-value-graph-lns-programs v303: download failed or not a zip
+  ishankarnick/santa-2026-frontier-programs v2298: download failed or not a zip
+  goodpjw2008/santa-2026-dag-lns-programs v1096: download failed or not a zip
+  boruikang/santa-2026-leaderboard-and-baseline-intel v378: download failed or not a zip
+  alexchilton/santa-2026-rudolph-programs v916: download failed or not a zip
+  ozertuu/santa-2026-sota-portfolio-programs v213: download failed or not a zip
+  sefacicek46/santa-2026-hyperwalk-programs-127988 v427: download failed or not a zip
+  leoprovorov/santa-2026-ice-and-fire-programs v231: download failed or not a zip
+  zacplischka/santa-2026-puzzle-improvement-history v2: download failed or not a zip
+  aristophanivan/santa-2026-slowcool-124153 v1: download failed or not a zip
+  sid0sid/santa-2026-elf-frontier-solver v11: download failed or not a zip
+  gamerdsinghvi/santa-2026-125020-programs v11: download failed or not a zip
+  alexahern/santa-2026-bench-v5 v5: download failed or not a zip
+  monya1/santa-2026-frontier-125058 v2: download failed or not a zip
+  suyongan/santa-2026-elf-calculator-125303-programs v1: download failed or not a zip
+  farshidamira/opprime-dataset v11: download failed or not a zip
+  farshidamira/santa-2026-share v3: download failed or not a zip
+datasets: 18 downloaded, 79 unchanged since last scan, 0 left for the next run
+  notebook viktorbarbarich/search-animated-in-3blue1brown-style-124-147 submission.csv: improves 3 puzzles by 3
+  notebook viktorbarbarich/search-animated-in-3blue1brown-style-124-147: 1 new output files, 1 with programs, 1000 programs; improves 3 puzzles by 3
+  notebook boruikang/santa-2026-live-intel-frontier-lb-124-149: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook omralinovtllama/santa-2026-20-dead-ends-measured-lb-124-147: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook goodpjw2008/santa-2026-gap-guided-gpu-rebuild-lb-124-147: 2 new output files, 2 with programs, 2000 programs; improves 0 puzzles by 0
+  notebook ozertuu/santa-2026-open-frontier-lb-124-147: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sefacicek46/santa-2026-hyperwalk-pollard-rho-lb-124-147: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook gamerdsinghvi/santa-2026-triwalk-live-annealing-lb-124-147: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ezequiassousa/santa-2026-frontier-structural-analysis: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-error-chunk-merge: 23 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 17 checked, 33 new output files read, 49 unchanged, 0 skip-list, 3 listing failures (rate limit?), 31 left for the next run
+scanned 10 program files (10000 programs) in 28 s; store after 124096 (public gain 3)
+saved
+ledger: 3 public-best updates; our lead over the public: 51 instructions
