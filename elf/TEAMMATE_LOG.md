@@ -92,3 +92,4 @@ One dated line per event (UTC).
 - 2026-12-21 00:25 UTC: revised plan d41331d applied (replaces ba5ff31, which was never applied): rep16 profile (16 seeds, 5 per kernel, queue_r7_rep16b), l12 -> queue_r7_L12g, l3 -> queue_r7_L3f; slot_profiles c01/c05 -> tasks_slowcool_rep16, c02 l12, c03/c04 l3. Live l12/l3 matched references except queue_file. Dry runs: rep16 5 (0872,0079,0940,0259,0949), l12 11 (0861,...), l3 15+11 at T 2400; invalid 0.
 - 2026-12-21 05:46 UTC: c01 v20 (l12) 0, 33.0 CPU-h (early). Relaunched c01 v21 [tasks_slowcool_rep16]: 5 tasks (90 KB). Store 124,119.
 - 2026-12-21 06:46 UTC: c05 v19 (l3ctl, repeats first) +1 (0193 111->110), 30.8 CPU-h. Relaunched c05 v20 [rep16]: 5 tasks (91 KB). Store 124,118. Fleet merged 77.
+- 2026-12-21 07:46 UTC: c02 v19 (l12 r6) 0, 38.4 CPU-h. Relaunched c02 v20 on queue_r7_L12g (11 tasks, 104 KB).
