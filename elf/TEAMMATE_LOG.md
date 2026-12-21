@@ -104,3 +104,4 @@ One dated line per event (UTC).
 - 2026-12-21 16:46 UTC: c02 v21 (rep64, 0588) gated after 4 seeds in 25 min (all from start 0 = 143; best 127 vs record 121), 1.6 CPU-h. Reported to main; no change made. c02 v22 relaunched on 0079.
 - 2026-12-21 16:55 UTC: rep64 gate off (seeds_first/gate_above null) and queue_r7_rep64 (0588 mp 6) from main c80d374.
 - 2026-12-21 19:46 UTC: c03 v21 (rep16: 0141, 0236) 0, 15.2 CPU-h. Relaunched c03 v22 [rep64] 1 task.
+- 2026-12-21 22:46 UTC: Kaggle HTTP 429 (Retry-After 5290 s) on exclude and dataset status; extra check-in scheduled 00:20 UTC. Store 124,099.
