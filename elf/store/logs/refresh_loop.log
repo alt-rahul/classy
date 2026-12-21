@@ -6223,3 +6223,14 @@ datasets: 4 downloaded, 92 unchanged since last scan, 0 left for the next run
 notebooks: 104 listed (100 most recently run + top 40 by score), 50 checked, 39 new output files read, 15 unchanged, 0 skip-list, 0 listing failures (rate limit?), 39 left for the next run
 scanned 14 program files (14000 programs) in 47 s; store after 124123 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 46 instructions
+2026-12-21T02:17:37Z refresh (hourly pass)
+store before 124123; datasets: 40 found by 4 searches (4 listing calls failed: rate limit?), 27 openly licensed Santa 2026 candidates (skipped: 6 license, 7 unrelated)
+  ishankarnick/santa-2026-frontier-programs v2226 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v357 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  leoprovorov/santa-2026-ice-and-fire-programs v218 [CC0: Public Domain]: 4 program files, 4000 programs; improves 0 puzzles by 0
+datasets: 3 downloaded, 24 unchanged since last scan, 0 left for the next run
+notebook listing (dateRun) failed
+notebook listing (scoreAscending) failed
+notebooks: 0 listed (100 most recently run + top 40 by score), 0 checked, 0 new output files read, 0 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
+scanned 5 program files (5000 programs) in 2 s; store after 124123 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 46 instructions
