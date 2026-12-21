@@ -151,7 +151,7 @@ def last(k):
     v = lp(k)
     if v is None or v.get('best') is None or v.get('state') == 'gated': return None
     a = conv(v); d = v['best'] - rec(k)
-    live = len(a) >= 5 and d <= 1 and a[-1] - a[0] >= 2 and max(collections.Counter(a).values()) < 6
+    live = len(a) >= 5 and d <= 1 and a[-1] - a[0] >= 2 and max(collections.Counter(a).values()) < 6 * max(1, len(v.get('a') or {}) // 8)   # 21 Dec: scaled for 16-seed passes (r7twin NOTES section 8)
     desc = '%s T %s%s: best %+d, cut seeds %s (against the record %d of today)' % (v['tag'].split('_')[0][4:], v['T'], '' if v.get('done') else ' (partial pass)', d, ' '.join('%+d' % (x - rec(k)) for x in sorted(
         x for x in v['a'].values() if x is not None)), rec(k))
     return d, v['best'] < v['record'], live, desc
