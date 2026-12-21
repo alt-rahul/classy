@@ -1,0 +1,31 @@
+### about 07:30: c01 + c02 harvested; c01 on rep16 (rep16b), c02 on l12 (queue_r7_L12g, 11)
+    simulated harvest of elf-c01: 11 passes counted
+    simulated harvest of elf-c02: 11 passes counted
+--- about 07:30: free rep16 slots c01
+profile from profile_tasks_slowcool_rep16.json (not in fleet_config.teammate.json yet); dataset dir kaggle/build/slowcool_dryrun/dataset: 69 files, slowcool files 15 (LICENSE,anneal.cfg,avx2.h,clock_inc.h,common.h,deep_inc.h,engine.h,gc_inc.h,gcg.cpp,reheat.cfg,repair.h,sched2.h,simd.h,slowcool_build.sh,walk.h); engine fingerprint c7f0e3d757a9
+elf-c01#01: 5 tasks scored_0872,scored_0079,scored_0940,scored_0259,scored_0949; starts +9/4/14/12/12% (5 with two starts); invalid starts 0; T 3600 s (x2.40) on 4 workers; kernel text 90 KB
+kernel texts written to kaggle/build/slowcool_dryrun (nothing pushed, fleet state not saved)
+profile from fleet_config.teammate.json; dataset dir kaggle/build/slowcool_dryrun/dataset: 69 files, slowcool files 15 (LICENSE,anneal.cfg,avx2.h,clock_inc.h,common.h,deep_inc.h,engine.h,gc_inc.h,gcg.cpp,reheat.cfg,repair.h,sched2.h,simd.h,slowcool_build.sh,walk.h); engine fingerprint c7f0e3d757a9
+elf-c02#01: 11 tasks scored_0861,scored_0350,scored_0838,scored_0644,scored_0672,scored_0238,scored_0629,scored_0708,scored_0689,scored_0231,scored_0850; starts +2/12/1/2/21/12/29/26/8/10/7% (8 with two starts); invalid starts 0; T 3600 s (x2.40) on 4 workers; kernel text 104 KB
+kernel texts written to kaggle/build/slowcool_dryrun (nothing pushed, fleet state not saved)
+### about 08:50: c04 + c05 (v19) harvested; c04 on l3 (queue_r7_L3f, 20), c05 on rep16
+    simulated harvest of elf-c04: 20 passes counted
+    simulated harvest of elf-c05: 14 passes counted
+profile from fleet_config.teammate.json; dataset dir kaggle/build/slowcool_dryrun/dataset: 69 files, slowcool files 15 (LICENSE,anneal.cfg,avx2.h,clock_inc.h,common.h,deep_inc.h,engine.h,gc_inc.h,gcg.cpp,reheat.cfg,repair.h,sched2.h,simd.h,slowcool_build.sh,walk.h); engine fingerprint c7f0e3d757a9
+elf-c04#01: 12 tasks scored_0773,scored_0989,scored_0853,scored_0114,scored_0261,scored_0346,scored_0921,scored_0344,scored_0968,scored_0338,scored_0411,scored_0685; starts +11/15/7/15/23/20/7/8/8/7/24/24%; invalid starts 0; T 2400 s (x1.60) on 4 workers; kernel text 102 KB
+kernel texts written to kaggle/build/slowcool_dryrun (nothing pushed, fleet state not saved)
+--- about 08:50: free rep16 slots c05
+profile from profile_tasks_slowcool_rep16.json (not in fleet_config.teammate.json yet); dataset dir kaggle/build/slowcool_dryrun/dataset: 69 files, slowcool files 15 (LICENSE,anneal.cfg,avx2.h,clock_inc.h,common.h,deep_inc.h,engine.h,gc_inc.h,gcg.cpp,reheat.cfg,repair.h,sched2.h,simd.h,slowcool_build.sh,walk.h); engine fingerprint c7f0e3d757a9
+elf-c05#01: 5 tasks scored_0336,scored_0193,scored_0588,scored_0078,scored_0093; starts +13/18/17/14/12% (5 with two starts); invalid starts 0; T 3600 s (x2.40) on 4 workers; kernel text 91 KB
+kernel texts written to kaggle/build/slowcool_dryrun (nothing pushed, fleet state not saved)
+### about 09:50: c03 harvested; c03 on l3 (queue_r7_L3f)
+    simulated harvest of elf-c03: 20 passes counted
+profile from fleet_config.teammate.json; dataset dir kaggle/build/slowcool_dryrun/dataset: 69 files, slowcool files 15 (LICENSE,anneal.cfg,avx2.h,clock_inc.h,common.h,deep_inc.h,engine.h,gc_inc.h,gcg.cpp,reheat.cfg,repair.h,sched2.h,simd.h,slowcool_build.sh,walk.h); engine fingerprint c7f0e3d757a9
+elf-c03#01: no tasks (queue exhausted)
+kernel texts written to kaggle/build/slowcool_dryrun (nothing pushed, fleet state not saved)
+### about 18:30: c01 (07:30 rep16 relaunch) harvested
+    simulated harvest of elf-c01: 5 passes counted
+--- about 18:30: free rep16 slots c01
+profile from profile_tasks_slowcool_rep16.json (not in fleet_config.teammate.json yet); dataset dir kaggle/build/slowcool_dryrun/dataset: 69 files, slowcool files 15 (LICENSE,anneal.cfg,avx2.h,clock_inc.h,common.h,deep_inc.h,engine.h,gc_inc.h,gcg.cpp,reheat.cfg,repair.h,sched2.h,simd.h,slowcool_build.sh,walk.h); engine fingerprint c7f0e3d757a9
+elf-c01#01: no tasks (queue exhausted)
+kernel texts written to kaggle/build/slowcool_dryrun (nothing pushed, fleet state not saved)
