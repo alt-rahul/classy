@@ -93,3 +93,4 @@ One dated line per event (UTC).
 - 2026-12-21 05:46 UTC: c01 v20 (l12) 0, 33.0 CPU-h (early). Relaunched c01 v21 [tasks_slowcool_rep16]: 5 tasks (90 KB). Store 124,119.
 - 2026-12-21 06:46 UTC: c05 v19 (l3ctl, repeats first) +1 (0193 111->110), 30.8 CPU-h. Relaunched c05 v20 [rep16]: 5 tasks (91 KB). Store 124,118. Fleet merged 77.
 - 2026-12-21 07:46 UTC: c02 v19 (l12 r6) 0, 38.4 CPU-h. Relaunched c02 v20 on queue_r7_L12g (11 tasks, 104 KB).
+- 2026-12-21 08:46 UTC: c04 v19 (l3) +3 (0141 113->112, 0236 100->98), 42.6 CPU-h. Relaunched c04 v20 on queue_r7_L3f (16 tasks). Store 124,115. Fleet merged 80.
