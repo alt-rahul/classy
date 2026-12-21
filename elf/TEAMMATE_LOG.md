@@ -105,3 +105,4 @@ One dated line per event (UTC).
 - 2026-12-21 16:55 UTC: rep64 gate off (seeds_first/gate_above null) and queue_r7_rep64 (0588 mp 6) from main c80d374.
 - 2026-12-21 19:46 UTC: c03 v21 (rep16: 0141, 0236) 0, 15.2 CPU-h. Relaunched c03 v22 [rep64] 1 task.
 - 2026-12-21 22:46 UTC: Kaggle HTTP 429 (Retry-After 5290 s) on exclude and dataset status; extra check-in scheduled 00:20 UTC. Store 124,099.
+- 2026-12-21 23:46 UTC: c01/c04/c05 complete, but output download, dataset status and sc.py exclude all still HTTP 429 (Retry-After 2075 s, to ~00:21). Harvest and relaunch deferred to the 00:25 extra check-in. c02, c03 running; t01 queued.
