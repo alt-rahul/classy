@@ -233,7 +233,7 @@
    "running_at": 1797875201.4049048
   },
   "elf-c03": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0588"
    ],
@@ -258,7 +258,8 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 86
+   "text_kb": 86,
+   "running_at": 1797885999.9399757
   },
   "elf-c04": {
    "state": "running",
