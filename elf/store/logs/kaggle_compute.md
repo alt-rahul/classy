@@ -5498,3 +5498,5 @@ Site tpu:
 - 2026-12-21 00:01:21 UTC fresh: 1 puzzles changed since last look (scored_0451); fresh queue now 380
 - 2026-12-21 01:46:28 UTC fresh: 1 puzzles changed since last look (scored_0353); fresh queue now 380
 - 2026-12-21 01:47:17 UTC dataset versioned Preeth980/elf-compute with store total 124123 (70 files)
+- 2026-12-21 04:46:39 UTC fresh: 2 puzzles changed since last look (scored_0040,scored_0384); fresh queue now 380
+- 2026-12-21 04:47:28 UTC dataset versioned Preeth980/elf-compute with store total 124121 (70 files)
