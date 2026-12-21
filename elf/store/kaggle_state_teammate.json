@@ -233,35 +233,32 @@
    "running_at": 1797875201.4049048
   },
   "elf-c03": {
-   "state": "running",
+   "state": "pushed",
    "ids": [
-    "scored_0141",
-    "scored_0236"
+    "scored_0588"
    ],
    "lids": [],
-   "tag": "elf-c03_1797864620",
-   "version": 21,
+   "tag": "elf-c03_1797882402",
+   "version": 22,
    "busy_h": {
-    "scored_0141": "a89ae474d5ec",
-    "scored_0236": "11ec6327c1c1"
+    "scored_0588": "39663d9b20b0"
    },
-   "pushed_at": 1797864622.3069541,
+   "pushed_at": 1797882404.3067381,
    "budget_s": 39600.0,
-   "base_total": 210,
+   "base_total": 121,
    "engines": [
     "slowcool"
    ],
    "url": "https://www.kaggle.com/code/preeth980/elf-c03",
-   "profile": "tasks_slowcool_rep16",
+   "profile": "tasks_slowcool_rep64",
    "workers": 4,
    "mode": "tasks",
    "arms_planned": {
-    "slowcool@slowcool": 2
+    "slowcool@slowcool": 1
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 88,
-   "running_at": 1797867991.7140148
+   "text_kb": 86
   },
   "elf-c04": {
    "state": "running",
@@ -1203,7 +1200,7 @@
   "scored_0489": 12,
   "scored_0498": 10,
   "scored_0513": 12,
-  "scored_0588": 18,
+  "scored_0588": 19,
   "scored_0644": 13,
   "scored_0675": 12,
   "scored_0722": 10,
@@ -3734,6 +3731,24 @@
    "mode": "tasks",
    "merged_arm": {},
    "lin_gain": 0
+  },
+  {
+   "slot": "elf-c03",
+   "version": 21,
+   "status": "complete",
+   "gain_store": 0,
+   "gain_kernel": 0,
+   "cpu_s": 54737.17440915108,
+   "n": 2,
+   "finished_at": 1797882400.6422672,
+   "store_total": 124104,
+   "files": [
+    "improved.csv",
+    "stats.json"
+   ],
+   "mode": "tasks",
+   "merged_arm": {},
+   "lin_gain": 0
   }
  ],
  "engine_totals": {
@@ -3786,14 +3801,14 @@
    "hits": 1
   },
   "slowcool": {
-   "runs": 9316,
-   "cpu_s": 5937578.092725515,
+   "runs": 9384,
+   "cpu_s": 5992315.267134666,
    "gain_kernel": 72,
    "hits": 57
   }
  },
  "total_gain": 82,
- "total_cpu_s": 19577795.7662704,
+ "total_cpu_s": 19632532.94067955,
  "seen": {
   "scored_0001": "9d82073ae8a9",
   "scored_0002": "d1c61f834dc7",
@@ -5192,7 +5207,7 @@
   "gpu": {
    "allowed_h": 30.0,
    "used_h": 28.17111111111111,
-   "at": 1797871605.6495092
+   "at": 1797882401.243997
   }
  },
  "kmeta": {
@@ -5244,7 +5259,8 @@
   "elf-c02@ours-21": "cpu",
   "elf-c04@ours-21": "cpu",
   "elf-c05@ours-21": "cpu",
-  "elf-c01@ours-22": "cpu"
+  "elf-c01@ours-22": "cpu",
+  "elf-c02@ours-22": "cpu"
  },
  "arms_site": {
   "kaggle": {
@@ -5393,12 +5409,12 @@
     "kernels": 4
    },
    "slowcool@slowcool": {
-    "runs": 8848,
-    "cpu_s": 5548162.269578457,
+    "runs": 8916,
+    "cpu_s": 5602899.443987608,
     "kgain": 65,
     "merged": 62.0,
     "lin_gain": 0,
-    "kernels": 41
+    "kernels": 42
    }
   },
   "gpu": {
@@ -5909,7 +5925,7 @@
   "scored_0549": 24002.350017547607,
   "scored_0757": 4380.171881437302,
   "scored_0895": 39618.51657938957,
-  "scored_0236": 29646.175545692444,
+  "scored_0236": 57014.51260352135,
   "scored_0226": 32104.382654190063,
   "scored_0205": 27664.34858417511,
   "scored_0081": 39904.57184934616,
@@ -6094,7 +6110,7 @@
   "scored_0008": 20945.025334119797,
   "scored_0309": 8353.36416387558,
   "scored_0295": 7680.161695480347,
-  "scored_0141": 30248.823236227036,
+  "scored_0141": 57617.66058754921,
   "scored_0972": 10442.770361185074,
   "scored_0569": 5220.20857167244,
   "scored_0247": 5640.26677441597,
@@ -6666,8 +6682,8 @@
    "gain_kernel": 7
   },
   "tasks_slowcool_rep16": {
-   "kernels": 2,
-   "cpu_s": 252079.83850479126,
+   "kernels": 3,
+   "cpu_s": 306817.01291394234,
    "gain_merged": 1,
    "gain_kernel": 1
   },
@@ -6990,12 +7006,12 @@
    "kernels": 1
   },
   "slowcool@slowcool": {
-   "runs": 9316,
-   "cpu_s": 5937578.092725515,
+   "runs": 9384,
+   "cpu_s": 5992315.267134666,
    "kgain": 72,
    "merged": 68.0,
    "lin_gain": 0,
-   "kernels": 44
+   "kernels": 45
   }
  },
  "accel_hours": {
@@ -7008,6 +7024,6 @@
    "tpu": 3.0031277975771165
   }
  },
- "table_at": 1797871605.4909296,
- "table_sig": 19577796
+ "table_at": 1797882401.0599456,
+ "table_sig": 19632533
 }
