@@ -4,7 +4,7 @@
  "source_built_at": "2026-12-21 15:47 UTC",
  "store_total": 124105,
  "file": "rep64",
- "note": "21 Dec 15:46: c02, c04, c05 idle and only three rule-backed items (R 0588 after c05 v20 gained 122 -> 121; R 0360 after c04 v20 gained 114 -> 113; K 0193 after c05 v20 ended 1 above). One puzzle per kernel at 64 seeds instead of three at 16 on one kernel and two idle slots. | 21 Dec 16:15: K 0940 (mp 3, starts [127, 148]) and K 0079 (mp 3, one start 132) added after c01 v21 (r7build on ade0438); c01 and c03 to rep64.",
+ "note": "21 Dec 15:46: c02, c04, c05 idle and only three rule-backed items (R 0588 after c05 v20 gained 122 -> 121; R 0360 after c04 v20 gained 114 -> 113; K 0193 after c05 v20 ended 1 above). One puzzle per kernel at 64 seeds instead of three at 16 on one kernel and two idle slots. | 21 Dec 16:15: K 0940 (mp 3, starts [127, 148]) and K 0079 (mp 3, one start 132) added after c01 v21 (r7build on ade0438); c01 and c03 to rep64. | 21 Dec 16:55: gate off in rep64 (seeds_first and gate_above null): the gate read only the first 4 seeds, all from start 0. 0588 mp 5 -> 6 after its gated c02 v21 pass.",
  "items": [
   {
    "k": "scored_0588",
@@ -16,7 +16,7 @@
    "excess": 0.1818,
    "src": "git:b4f0c69 2026-11-20 +18.2% | 2nd: the record 121",
    "why": "c05 T 3600: best +0, cut seeds +0 +2 +3 +3 +4 +4 +4 +5 +5 +5 +6 +9 +9 +10 +12 +14 (against the record 121 of today)",
-   "max_passes": 5,
+   "max_passes": 6,
    "starts": [
     [
      [
@@ -2471,7 +2471,7 @@
      10
     ]
    ],
-   "rep64": "one 64-seed pass (keep 4), one puzzle per kernel: the three rule-backed items on 21 Dec 15:46 for the three idle slots"
+   "rep64": "one 64-seed pass (keep 4), one puzzle per kernel: the three rule-backed items on 21 Dec 15:46 for the three idle slots | 21 Dec 16:55: c02 v21 was gated after 4 seeds (all from start 0 = 143; best 127 against 121), so the pass ran 1.6 CPU-h and the record start never ran; mp 5 -> 6 for one ungated pass"
   },
   {
    "k": "scored_0360",

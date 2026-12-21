@@ -25,3 +25,16 @@ harvest check: mode tasks, 1 rows, 0 invalid, 1 strictly below the current store
 [   18.1 min] [SC] scored_0360 B seed 144272562: end after 90 s -> 114 (record 127)
 [   18.1 min] [SC] scored_0360 B seed 144272568: end after 90 s -> 113 (record 127)
 [   18.2 min] [SC] done: gain 14 on 1 puzzles; passes done 1 (0 gated), partial 0, not started 0; 1.2 CPU-h; per puzzle {'scored_0360': '113/127'}
+
+### 21 Dec 16:47 UTC gate-off check: sc.py localtest --profile tasks_slowcool_rep64 (gate_above and seeds_first null) --ids scored_0588 --cool 150 --workers 4 --base store --set seeds=8
+[    0.2 min] [SC] engine built by g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, -march=x86-64-v4
+[    0.4 min] [SC] smoke test (x86-64-v4 build): ok, exit 0, 1 programs (0 invalid): 3 deep 0 acc 0 chk 699 miss 0 |   REP unfit 0 min 0 tried 0 -> 0 in 0.0 s |   SHR n 505 end 138 shrink 137 |   RB heavy 16689 deep 6756 near 398 | kind hit/acc/gain 1:7541/7541/418 2:0/0/0 3:1074/1074/33 4:1187/1187/51 5:181/181/9 6:0/0/0 7:602/602/45 | TOTAL n 1 start +18.18% end +13.22% returned 0 beat 0 | 
+[    0.4 min] [SC] 1 puzzles, 4 workers, cooling T = 150 s (0.10 x 25 desktop-min), cut at 40%, keep 4 of 8 seeds; planned 1 puzzles in 0.07 h of 0.15 h left; reheat 120 s for results 1..0 above the record
+[    0.4 min] [SC] pass rules: gate after 8 seeds at None or more above the record; resume seeds at most 2 above
+[    2.4 min] [SC] scored_0588 at 40%: seeds [123, 123, 124, 124, 132, 135, 136, 137] -> kept [144272514, 144272516]
+[    3.9 min] [SC] scored_0588 B seed 144272514: end after 90 s -> 124 (record 121)
+[    4.0 min] [SC] scored_0588 B seed 144272516: end after 90 s -> 122 (record 121)
+[    4.1 min] [SC] done: gain 0 on 0 puzzles; passes done 1 (0 gated), partial 0, not started 0; 0.2 CPU-h; per puzzle {'scored_0588': '122/121'}
+--- A seeds per start:
+      4 [start 0]
+      4 [start 1]
