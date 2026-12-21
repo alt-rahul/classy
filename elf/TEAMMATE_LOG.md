@@ -99,3 +99,4 @@ One dated line per event (UTC).
 - 2026-12-21 14:46 UTC: c03 v20 (l3, 5) 0, 14.7 CPU-h (early). c03 idle: no eligible l3 tasks (intended). Store 124,110.
 - 2026-12-21 14:55 UTC: queue_r7_rep16b from main c89f0c2 (0141, 0236 added at head); c03 slot profile -> tasks_slowcool_rep16.
 - 2026-12-21 15:46 UTC: harvested c02 v20 (l12) 0 / 30.4 CPU-h; c04 v20 (l3) +1 (0360 114->113) / 26.4; c05 v20 (rep16) +1 (0588 122->121) / 32.0. c02, c04, c05 idle (no eligible tasks). Store 124,105. Fleet merged 82.
+- 2026-12-21 16:10 UTC: rep64 profile + queue_r7_rep64 from main e9dc6c5; c02/c04/c05 -> tasks_slowcool_rep64 (1 puzzle each: 0588, 0360, 0193).
