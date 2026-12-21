@@ -6654,3 +6654,18 @@ datasets: 4 downloaded, 93 unchanged since last scan, 0 left for the next run
 notebooks: 100 listed (100 most recently run + top 40 by score), 50 checked, 16 new output files read, 49 unchanged, 0 skip-list, 0 listing failures (rate limit?), 1 left for the next run
 scanned 9 program files (9000 programs) in 45 s; store after 124104 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 51 instructions
+2026-12-21T20:17:38Z refresh (hourly pass)
+store before 124104; datasets: 182 found by 4 searches, 97 openly licensed Santa 2026 candidates (skipped: 18 license, 8 skip-list, 59 unrelated)
+  ishankarnick/santa-2026-frontier-programs v2287 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v375 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  zhurunda/santa-2026-verified-frontier-programs v97 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  jtheyogi/santa-2026-apex-lineage-bank v14 [CC0: Public Domain]: 6 program files, 7481 programs; improves 0 puzzles by 0
+  vibekaggler/santa-2026-v216-frontier-126756 v1 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  royalacecat/santa-2026-verified-frontier-inputs-126963 v1 [Apache 2.0]: 2 program files, 1002 programs; improves 0 puzzles by 0
+datasets: 6 downloaded, 91 unchanged since last scan, 0 left for the next run
+  notebook ghazarosbarseghyan91/santa-2026-error-chunk-merge: 23 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-124-155: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 49 checked, 25 new output files read, 51 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
+scanned 14 program files (14483 programs) in 47 s; store after 124104 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 51 instructions
