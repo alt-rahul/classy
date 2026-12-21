@@ -6361,3 +6361,5 @@ Site tpu:
 | all | all | | 955.7 | 4.0 | 0.00 | | |
 
 - 2026-12-21 16:46:48 UTC launched elf-c02 v22 [tasks_slowcool_rep64]: 1 tasks on 1 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 1} (85 KB)
+- 2026-12-21 17:46:41 UTC fresh: 1 puzzles changed since last look (scored_0839); fresh queue now 385
+- 2026-12-21 17:47:32 UTC dataset versioned Preeth980/elf-compute with store total 124104 (70 files)
