@@ -1,0 +1,86 @@
+all harvested passes (completed and partial)
+all                                                        passes 580 gated 101 hits 50 (9%) gain 72 CPU-h 1664.5 per CPU-h 0.043
+1 start                                                    passes 454 gated 77 hits 30 (7%) gain 46 CPU-h 1194.3 per CPU-h 0.039
+  1 start, completed                                       passes 447 gated 77 hits 30 (7%) gain 46 CPU-h 1178.0 per CPU-h 0.039
+2nd=other                                                  passes  77 gated 14 hits  7 (9%) gain  9 CPU-h  261.6 per CPU-h 0.034
+  2nd=other, completed                                     passes  72 gated 14 hits  6 (8%) gain  8 CPU-h  246.2 per CPU-h 0.032
+2nd=record                                                 passes  49 gated 10 hits 13 (27%) gain 17 CPU-h  208.5 per CPU-h 0.082
+  2nd=record, completed                                    passes  49 gated 10 hits 13 (27%) gain 17 CPU-h  208.5 per CPU-h 0.082
+
+by the pass before (the selection that feeds the record-start class)
+1 start | first pass                                       passes 434 gated 66 hits 30 (7%) gain 46 CPU-h 1144.5 per CPU-h 0.040
+1 start | pass before gained                               0 passes
+1 start | pass before did not gain                         passes  20 gated 11 hits  0 (0%) gain  0 CPU-h   49.8 per CPU-h 0.000
+2nd=other | first pass                                     0 passes
+2nd=other | pass before gained                             passes   4 gated  2 hits  0 (0%) gain  0 CPU-h   15.2 per CPU-h 0.000
+2nd=other | pass before did not gain                       passes  73 gated 12 hits  7 (10%) gain  9 CPU-h  246.4 per CPU-h 0.037
+2nd=record | first pass                                    0 passes
+2nd=record | pass before gained                            passes  45 gated  9 hits 12 (27%) gain 16 CPU-h  184.1 per CPU-h 0.087
+2nd=record | pass before did not gain                      passes   4 gated  1 hits  1 (25%) gain  1 CPU-h   24.4 per CPU-h 0.041
+
+repeat after a gain, by start kind, T 3600 only
+1 start | pass before gained | T 3600                      0 passes
+2nd=other | pass before gained | T 3600                    passes   4 gated  2 hits  0 (0%) gain  0 CPU-h   15.2 per CPU-h 0.000
+2nd=record | pass before gained | T 3600                   passes  43 gated  9 hits 12 (28%) gain 16 CPU-h  178.2 per CPU-h 0.090
+
+any earlier gain (not only the pass before)
+1 start | gained before                                    passes   1 gated  0 hits  0 (0%) gain  0 CPU-h    4.4 per CPU-h 0.000
+1 start | never gained before                              passes 453 gated 77 hits 30 (7%) gain 46 CPU-h 1189.9 per CPU-h 0.039
+2nd=other | gained before                                  passes  16 gated  6 hits  0 (0%) gain  0 CPU-h   62.0 per CPU-h 0.000
+2nd=other | never gained before                            passes  61 gated  8 hits  7 (11%) gain  9 CPU-h  199.6 per CPU-h 0.045
+2nd=record | gained before                                 passes  49 gated 10 hits 13 (27%) gain 17 CPU-h  208.5 per CPU-h 0.082
+2nd=record | never gained before                           0 passes
+
+2nd=record passes: seeds at the cut by start (minus the record), and the start of the best seed
+  scored_0605 c01_1797648434       T 3600 seeds  8 pass 2 gated   rec 146 start [163, 146] best +6 | rough: +6 +6 +9 +12 | record:  | best seed from start [0]
+  scored_0861 c01_1797648434       T 3600 seeds  8 pass 2 done    rec 146 start [177, 146] best -2 GAIN | rough: +3 +7 +10 +11 | record: -1 -1 +4 +5 | best seed from start [1]
+  scored_0194 c01_1797648434       T 3600 seeds  8 pass 2 done    rec 144 start [171, 144] best +0 | rough: +3 +4 +5 +6 | record: +1 +2 +2 +2 | best seed from start [1]
+  scored_0157 c01_1797648434       T 3600 seeds  8 pass 2 gated   rec 141 start [157, 141] best +4 | rough: +4 +5 +6 +8 | record:  | best seed from start [0]
+  scored_0934 c01_1797648434       T 3600 seeds  8 pass 2 gated   rec 130 start [159, 130] best +5 | rough: +5 +5 +10 +11 | record:  | best seed from start [0]
+  scored_0843 c01_1797648434       T 3600 seeds  8 pass 2 gated   rec 131 start [145, 131] best +4 | rough: +4 +5 +5 +6 | record:  | best seed from start [0]
+  scored_0644 c02_1797648436       T 3600 seeds  8 pass 2 done    rec 130 start [141, 130] best -3 GAIN | rough: +1 +3 +3 +6 | record: -3 -1 +3 +4 | best seed from start [1]
+  scored_0838 c02_1797648436       T 3600 seeds  8 pass 2 done    rec 129 start [148, 129] best -1 GAIN | rough: +2 +4 +4 +8 | record: -1 -1 +2 +5 | best seed from start [1]
+  scored_0528 c02_1797648436       T 3600 seeds  8 pass 2 done    rec 121 start [133, 121] best -1 GAIN | rough: -1 +2 +2 +2 | record: +1 +3 +4 +5 | best seed from start [0]
+  scored_0546 g11_1797673682       T 3600 seeds  8 pass 2 done    rec 134 start [148, 134] best +3 | rough: +3 +4 +5 +6 | record: +3 +3 +3 +12 | best seed from start [0, 1]
+  scored_0378 g11_1797673682       T 3600 seeds  8 pass 2 done    rec  76 start [85, 76] best +2 | rough: +2 +2 +3 +4 | record: +3 +5 +5 +5 | best seed from start [0]
+  scored_0898 g11_1797673682       T 3600 seeds  8 pass 2 done    rec  72 start [82, 72] best +1 | rough: +1 +2 +2 +8 | record: +1 +1 +2 +3 | best seed from start [0, 1]
+  scored_0350 g11_1797673682       T 3600 seeds  8 pass 2 done    rec  49 start [54, 49] best -1 GAIN | rough: -1 +2 +2 +3 | record: -1 +1 +1 +3 | best seed from start [0, 1]
+  scored_0336 g11_1797673682       T 3600 seeds  8 pass 2 done    rec 139 start [154, 139] best -1 GAIN | rough: +3 +3 +4 +5 | record: -1 -1 +2 +3 | best seed from start [1]
+  scored_0274 g11_1797673682       T 3600 seeds  8 pass 2 done    rec 128 start [137, 128] best +1 | rough: +1 +1 +1 +1 | record: +2 +2 +2 +7 | best seed from start [0]
+  scored_0861 g11_1797714382       T 3600 seeds  8 pass 3 done    rec 144 start [146, 144] best -1 GAIN | rough: -1 +1 +1 +5 | record: -1 +2 +4 +4 | best seed from start [0, 1]
+  scored_0644 g11_1797714382       T 3600 seeds  8 pass 3 done    rec 127 start [130, 127] best +1 | rough: +1 +1 +1 +8 | record: +4 +5 +5 +7 | best seed from start [0]
+  scored_0838 g11_1797714382       T 3600 seeds  8 pass 3 done    rec 128 start [129, 128] best +1 | rough: +1 +3 +3 +4 | record: +2 +4 +5 +6 | best seed from start [0, 1]
+  scored_0528 g11_1797714382       T 3600 seeds  8 pass 3 done    rec 120 start [121, 120] best -1 GAIN | rough: +2 +3 +4 +5 | record: -1 -1 +3 +4 | best seed from start [1]
+  scored_0879 g11_1797714382       T 3600 seeds  8 pass 2 done    rec  95 start [105, 95] best -1 GAIN | rough: +0 +1 +2 +3 | record: +2 +2 +3 +3 | best seed from start [0]
+  scored_0861 c01_1797760007       T 3600 seeds  8 pass 4 done    rec 143 start [146, 143] best +1 | rough: +1 +7 +8 +9 | record: +2 +3 +4 +5 | best seed from start [0]
+  scored_0528 c01_1797760007       T 3600 seeds  8 pass 4 gated   rec 119 start [121, 119] best +4 | rough: +4 +4 +4 +6 | record:  | best seed from start [0]
+  scored_0350 c01_1797760007       T 3600 seeds  8 pass 3 done    rec  48 start [54, 48] best +1 | rough: +1 +3 +3 +4 | record: +1 +2 +3 +6 | best seed from start [0]
+  scored_0336 c01_1797760007       T 3600 seeds  8 pass 3 done    rec 138 start [154, 138] best -2 GAIN | rough: +2 +5 +7 +9 | record: -2 +4 +4 +7 | best seed from start [1]
+  scored_0879 c01_1797760007       T 3600 seeds  8 pass 3 done    rec  94 start [105, 94] best +1 | rough: +1 +1 +2 +4 | record: +3 +4 +4 +4 | best seed from start [0]
+  scored_0672 c01_1797760007       T 3600 seeds  8 pass 2 done    rec  48 start [58, 48] best +1 | rough: +2 +2 +3 +3 | record: +1 +2 +3 +5 | best seed from start [1]
+  scored_0629 c01_1797760007       T 3600 seeds  8 pass 2 done    rec 139 start [180, 139] best +1 | rough: +2 +3 +8 +12 | record: +6 +7 +7 +8 | best seed from start [0]
+  scored_0080 c01_1797760007       T 3600 seeds  8 pass 2 gated   rec 133 start [164, 133] best +6 | rough: +6 +6 +6 +7 | record:  | best seed from start [0]
+  scored_0625 c01_1797760007       T 3600 seeds  8 pass 2 done    rec  85 start [97, 85] best +0 | rough: +0 +1 +1 +1 | record: +1 +2 +2 +3 | best seed from start [0]
+  scored_0503 c01_1797760007       T 3600 seeds  8 pass 2 done    rec  75 start [95, 75] best +1 | rough: +1 +1 +1 +1 | record: +2 +4 +5 +5 | best seed from start [0]
+  scored_0238 c02_1797760009       T 3600 seeds  8 pass 3 done    rec 128 start [144, 128] best +1 | rough: +2 +5 +7 +8 | record: +1 +2 +3 +3 | best seed from start []
+  scored_0193 c02_1797760009       T 3600 seeds  8 pass 3 done    rec 112 start [131, 112] best -1 GAIN | rough: +0 +3 +3 +3 | record: +2 +4 +5 +7 | best seed from start [0]
+  scored_0336 c05_1797803291       T 3600 seeds  8 pass 4 gated   rec 136 start [154, 136] best +4 | rough: +4 +5 +5 +7 | record:  | best seed from start [0]
+  scored_0193 c05_1797803291       T 3600 seeds  8 pass 4 done    rec 111 start [131, 111] best -1 GAIN | rough: +1 +3 +6 +6 | record: -1 +2 +4 +7 | best seed from start [1]
+  scored_0588 c05_1797803291       T 3600 seeds  8 pass 3 gated   rec 122 start [143, 122] best +5 | rough: +5 +8 +9 +9 | record:  | best seed from start [0]
+  scored_0078 c05_1797803291       T 3600 seeds  8 pass 3 done    rec  96 start [109, 96] best +1 | rough: +1 +2 +2 +3 | record: +2 +3 +3 +5 | best seed from start [0]
+  scored_0093 c05_1797803291       T 3600 seeds  8 pass 2 done    rec  95 start [106, 95] best +0 | rough: +0 +0 +1 +1 | record: +3 +4 +4 +8 | best seed from start [0]
+  scored_0872 c01_1797832004       T 3600 seeds 16 pass 3 done    rec  96 start [105, 96] best +0 | rough: +0 +1 +1 +1 +1 +2 +2 +3 | record: +2 +2 +2 +2 +3 +3 +4 +5 | best seed from start [0]
+  scored_0079 c01_1797832004       T 3600 seeds 16 pass 2 done    rec 127 start [132, 127] best +1 | rough: +1 +1 +1 +1 +1 +1 +2 +2 | record: +2 +2 +3 +3 +3 +3 +3 +4 | best seed from start [0]
+  scored_0940 c01_1797832004       T 3600 seeds 16 pass 2 done    rec 111 start [127, 111] best +0 | rough: +0 +0 +0 +1 +1 +1 +1 +1 | record: +2 +2 +3 +3 +4 +4 +5 +5 | best seed from start [0]
+  scored_0259 c01_1797832004       T 3600 seeds 16 pass 2 done    rec  97 start [109, 97] best +1 | rough: +1 +1 +1 +1 +1 +2 +2 +2 | record: +1 +1 +1 +1 +2 +2 +3 +4 | best seed from start [0, 1]
+  scored_0949 c01_1797832004       T 3600 seeds 16 pass 2 done    rec  77 start [86, 77] best +1 | rough: +1 +1 +1 +1 +1 +1 +1 +1 | record: +1 +1 +2 +3 +3 +4 +4 +6 | best seed from start [0, 1]
+  scored_0336 c05_1797835695       T 3600 seeds 16 pass 5 gated   rec 136 start [154, 136] best +4 | rough: +4 +5 +6 +9 | record:  | best seed from start [0]
+  scored_0588 c05_1797835695       T 3600 seeds 16 pass 4 done    rec 122 start [143, 122] best -1 GAIN | rough: +2 +3 +5 +8 +8 +9 +11 +13 | record: -1 +1 +2 +3 +3 +4 +4 +4 | best seed from start [1]
+  scored_0078 c05_1797835695       T 3600 seeds 16 pass 4 done    rec  96 start [109, 96] best +0 | rough: +1 +1 +1 +2 +2 +2 +2 +3 | record: +0 +0 +2 +2 +3 +4 +4 +5 | best seed from start [1]
+  scored_0093 c05_1797835695       T 3600 seeds 16 pass 3 done    rec  95 start [106, 95] best +0 | rough: +0 +0 +1 +1 +1 +1 +1 +1 | record: +1 +2 +2 +2 +3 +3 +4 +4 | best seed from start [0]
+  scored_0141 c03_1797846395       T 2400 seeds  8 pass 3 done    rec 112 start [129, 112] best +0 | rough: +3 +3 +3 +3 | record: +0 +0 +1 +2 | best seed from start [1]
+  scored_0236 c03_1797846395       T 2400 seeds  8 pass 2 done    rec  98 start [108, 98] best +0 | rough: +2 +3 +3 +3 | record: +0 +1 +2 +4 | best seed from start []
+  scored_0588 c02_1797869372       T 3600 seeds 64 pass 5 gated   rec 121 start [143, 121] best +6 | rough: +6 +9 +10 +12 | record:  | best seed from start [0]
+gaining record-start passes, start index of the best seed(s): {(1,): 8, (0,): 3, (0, 1): 2}
+best seed at the cut: {'record start': 14, 'rough start': 18, 'tie': 7}
+mean at the cut minus record: rough-start seeds +3.40 (n 228), record-start seeds +2.85 (n 188); below the record at the cut: rough 3, record 15

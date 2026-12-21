@@ -1,0 +1,80 @@
+control pool: 18 puzzles (public record at least 168 h old, test cell, 28+ targets, 4.32-4.91 per target as the P items, passed without a gain, not fleongg)
+queue_r8_p16.json: 24 items (P 16, control 4, spare 4); fleongg_ok 8; two starts 24; P candidates in the cell 35, outside the cell 39
+   0 b1 P record lowered by a public source under 24 h ago, fleongg li scored_0708 share nt 31 ipt 4.32 rec 134 starts [136, 134] mp3 age   1.5 h pub:sefacicek46/best_progr | last pass c02 T 3600 done from [171, 175]: best +3, cut seeds +3 +4 +5 +7 +8 +9 +10 +10 (against the record 13
+   1 b1 P record lowered by a public source under 24 h ago             scored_0408 mixed nt 32 ipt 4.41 rec 141 starts [142, 141] mp4 age   7.5 h pub:ishankarnick/submissio | last pass c01 T 3600 done from [164, 182]: best +5, cut seeds +5 +6 +7 +10 +15 +16 +16 +18 (against the record
+   2 b1 C control: converged public record (7 days old), the same two  scored_0426 mixed nt 28 ipt 4.68 rec 131 starts [133, 131] mp4 age 190.5 h pub:viktorbarbarich/best_p | last pass c05 T 3600 done from [168, 154]: best +1, cut seeds +1 +3 +3 +4 +4 +5 +5 +6 (against the record 131 
+   3 b1 P record lowered by a public source 24-72 h ago, fleongg list  scored_0154 mixed nt 30 ipt 4.70 rec 141 starts [143, 141] mp2 age  29.5 h pub:ishankarnick/submissio | last pass c01 T 3600 gated from 185: best +14, cut seeds +14 +17 +17 +21 (against the record 141 of today)
+   4 b1 P record lowered by a public source 24-72 h ago, fleongg list  scored_0229 mixed nt 29 ipt 4.52 rec 131 starts [132, 131] mp2 age  38.5 h pub:sefacicek46/best_progr | last pass c01 T 3600 gated from 158: best +5, cut seeds +5 +6 +8 +10 (against the record 131 of today)
+   5 b2 P record lowered by a public source under 24 h ago             scored_0468 mixed nt 29 ipt 4.90 rec 142 starts [143, 142] mp4 age   2.5 h pub:ishankarnick/submissio | last pass c05 T 3600 gated from [154, 173]: best +5, cut seeds +5 +8 +8 +11 (against the record 142 of today)
+   6 b2 P record lowered by a public source under 24 h ago             scored_0384 mixed nt 28 ipt 4.68 rec 131 starts [132, 131] mp3 age  13.5 h pub:leoprovorov/public_mer | last pass c01 T 3600 gated from 161: best +5, cut seeds +5 +6 +7 +8 (against the record 131 of today)
+   7 b2 C control: converged public record (7 days old), the same two  scored_0587 mixed nt 30 ipt 4.57 rec 137 starts [138, 137] mp3 age 190.5 h pub:viktorbarbarich/best_p | last pass c01 T 3600 gated from [158, 151]: best +4, cut seeds +4 +7 +7 +9 (against the record 137 of today)
+   8 b2 P record lowered by a public source 24-72 h ago, fleongg list  scored_0038 mixed nt 28 ipt 4.79 rec 134 starts [136, 134] mp2 age  31.5 h pub:ishankarnick/submissio | last pass c02 T 3600 gated from 157: best +6, cut seeds +6 +6 +7 +11 (against the record 134 of today)
+   9 b2 P record lowered by a public source 24-72 h ago                scored_0739 share nt 30 ipt 4.47 rec 134 starts [135, 134] mp3 age  38.5 h pub:sefacicek46/best_progr | last pass c05 T 3600 done from [149, 167]: best +4, cut seeds +4 +5 +6 +7 +8 +8 +9 +10 (against the record 134
+  10 b3 P record lowered by a public source under 24 h ago, fleongg li scored_0608 mixed nt 28 ipt 4.82 rec 135 starts [136, 135] mp2 age   2.5 h pub:ishankarnick/submissio | last pass c01 T 3600 gated from 169: best +5, cut seeds +5 +7 +7 +7 (against the record 135 of today)
+  11 b3 P record lowered by a public source under 24 h ago             scored_0353 mixed nt 28 ipt 4.79 rec 134 starts [135, 134] mp3 age  16.5 h pub:ishankarnick/submissio | last pass c01 T 3600 done from 163: best +4, cut seeds +4 +5 +6 +6 +7 +8 +8 +10 (against the record 134 of tod
+  12 b3 C control: converged public record (14 days old), the same two scored_0609 mixed nt 30 ipt 4.57 rec 137 starts [139, 137] mp3 age 350.6 h pub:prvsiyan/own_finds.csv | last pass c02 T 3600 gated from 169: best +4, cut seeds +4 +6 +7 +11 (against the record 137 of today)
+  13 b3 P record lowered by a public source 24-72 h ago                scored_0290 mixed nt 29 ipt 4.48 rec 130 starts [131, 130] mp3 age  37.5 h pub:goodpjw2008/our_progra | last pass c01 T 3600 gated from [148, 160]: best +5, cut seeds +5 +6 +7 +12 (against the record 130 of today)
+  14 b3 P record lowered by a public source 24-72 h ago, fleongg list  scored_0206 mixed nt 31 ipt 4.45 rec 138 starts [139, 138] mp2 age  39.5 h pub:goodpjw2008/our_progra | last pass c02 T 3600 gated from 170: best +10, cut seeds +10 +12 +12 +15 (against the record 138 of today)
+  15 b4 P record lowered by a public source under 24 h ago             scored_0415 mixed nt 30 ipt 4.67 rec 140 starts [141, 140] mp3 age   6.5 h pub:viktorbarbarich/best_p | last pass c02 T 3600 gated from 173: best +6, cut seeds +6 +7 +12 +13 (against the record 140 of today)
+  16 b4 P record lowered by a public source under 24 h ago             scored_0291 mixed nt 31 ipt 4.77 rec 148 starts [149, 148] mp3 age  21.5 h pub:ishankarnick/submissio | last pass g11 T 3600 gated from [181, 151]: best +8, cut seeds +8 +9 +9 +11 (against the record 148 of today)
+  17 b4 C control: converged public record (7 days old), the same two  scored_0489 mixed nt 29 ipt 4.48 rec 130 starts [132, 130] mp3 age 190.5 h pub:viktorbarbarich/best_p | last pass c02 T 3600 gated from 160: best +7, cut seeds +7 +8 +10 +11 (against the record 130 of today)
+  18 b4 P record lowered by a public source 24-72 h ago                scored_0673 mixed nt 32 ipt 4.72 rec 151 starts [152, 151] mp3 age  37.5 h pub:goodpjw2008/our_progra | last pass c02 T 3600 done from 182: best +4, cut seeds +4 +5 +5 +5 +7 +9 +12 +14 (against the record 151 of to
+  19 b4 P record lowered by a public source 24-72 h ago                scored_0694 share nt 31 ipt 4.45 rec 138 starts [139, 138] mp3 age  43.5 h pub:ishankarnick/submissio | last pass c02 T 3600 gated from 173: best +9, cut seeds +9 +11 +11 +14 (against the record 138 of today)
+  20 b0 spare P record lowered by a public source 24-72 h ago          scored_0350 indep nt 11 ipt 4.36 rec  48 starts [49, 48] mp5 age  50.5 h pub:ishankarnick/submissio | last pass c02 T 3600 done from [54, 59]: best +2, cut seeds +2 +3 +3 +3 +4 +4 +5 +5 (against the record 48 of 
+  21 b0 spare P record lowered by a public source 24-72 h ago          scored_0157 mixed nt 29 ipt 4.79 rec 139 starts [140, 139] mp3 age  54.5 h pub:sefacicek46/best_progr | last pass c01 T 3600 gated from [157, 141]: best +6, cut seeds +6 +7 +8 +10 (against the record 139 of today)
+  22 b0 spare P record lowered by a public source 24-72 h ago, fleongg scored_0332 share nt 28 ipt 4.50 rec 126 starts [128, 126] mp2 age  55.5 h pub:sefacicek46/best_progr | last pass c02 T 3600 gated from 162: best +10, cut seeds +10 +11 +13 +15 (against the record 126 of today)
+  23 b0 spare P record lowered by a public source 24-72 h ago, fleongg scored_0059 mixed nt 29 ipt 4.21 rec 122 starts [123, 122] mp2 age  57.5 h pub:sefacicek46/best_progr | last pass c05 T 3600 gated from 139: best +6, cut seeds +6 +11 +13 +14 (against the record 122 of today)
+  skipped scored_0012 (P): outside the test cell: mixed 29 targets, 5.72 per target
+  skipped scored_0034 (P): outside the test cell: independent 29 targets, 5.38 per target
+  skipped scored_0040 (P): outside the test cell: independent 31 targets, 5.10 per target
+  skipped scored_0045 (P): candidate beyond the 16 + 4 taken (age 67.5 h)
+  skipped scored_0049 (P): candidate beyond the 16 + 4 taken (age 58.5 h)
+  skipped scored_0055 (P): candidate beyond the 16 + 4 taken (age 68.5 h)
+  skipped scored_0062 (P): candidate beyond the 16 + 4 taken (age 61.5 h)
+  skipped scored_0105 (P): candidate beyond the 16 + 4 taken (age 61.5 h)
+  skipped scored_0111 (P): outside the test cell: mixed 29 targets, 6.45 per target
+  skipped scored_0133 (P): outside the test cell: mixed 32 targets, 6.16 per target
+  skipped scored_0140 (P): candidate beyond the 16 + 4 taken (age 61.5 h)
+  skipped scored_0150 (P): outside the test cell: independent 29 targets, 5.28 per target
+  skipped scored_0194 (P): candidate beyond the 16 + 4 taken (age 61.5 h)
+  skipped scored_0202 (P): outside the test cell: shared 32 targets, 3.34 per target
+  skipped scored_0217 (P): outside the test cell: mixed 32 targets, 6.44 per target
+  skipped scored_0238 (P): candidate beyond the 16 + 4 taken (age 57.5 h)
+  skipped scored_0253 (P): candidate beyond the 16 + 4 taken (age 61.5 h)
+  skipped scored_0276 (P): candidate beyond the 16 + 4 taken (age 59.5 h)
+  skipped scored_0287 (P): outside the test cell: shared 32 targets, 5.38 per target
+  skipped scored_0293 (P): outside the test cell: mixed 32 targets, 5.44 per target
+  skipped scored_0321 (P): outside the test cell: independent 32 targets, 8.06 per target
+  skipped scored_0324 (P): outside the test cell: mixed 28 targets, 5.46 per target
+  skipped scored_0341 (P): outside the test cell: shared 32 targets, 3.47 per target
+  skipped scored_0343 (P): outside the test cell: shared 28 targets, 3.50 per target
+  skipped scored_0345 (P): outside the test cell: mixed 32 targets, 5.75 per target
+  skipped scored_0346 (P): outside the test cell: independent 30 targets, 5.27 per target
+  skipped scored_0349 (P): outside the test cell: mixed 30 targets, 5.30 per target
+  skipped scored_0400 (P): outside the test cell: independent 31 targets, 6.71 per target
+  skipped scored_0407 (P): candidate beyond the 16 + 4 taken (age 61.5 h)
+  skipped scored_0411 (P): outside the test cell: independent 31 targets, 5.29 per target
+  skipped scored_0451 (P): outside the test cell: shared 31 targets, 3.32 per target
+  skipped scored_0483 (P): outside the test cell: independent 29 targets, 5.38 per target
+  skipped scored_0491 (P): outside the test cell: mixed 32 targets, 5.16 per target
+  skipped scored_0514 (P): outside the test cell: independent 29 targets, 6.86 per target
+  skipped scored_0544 (P): outside the test cell: independent 30 targets, 5.33 per target
+  skipped scored_0549 (P): outside the test cell: shared 29 targets, 3.41 per target
+  skipped scored_0576 (P): outside the test cell: independent 28 targets, 5.39 per target
+  skipped scored_0591 (P): outside the test cell: shared 31 targets, 3.55 per target
+  skipped scored_0605 (P): candidate beyond the 16 + 4 taken (age 61.5 h)
+  skipped scored_0658 (P): outside the test cell: independent 30 targets, 5.23 per target
+  skipped scored_0677 (P): outside the test cell: independent 31 targets, 6.77 per target
+  skipped scored_0726 (P): candidate beyond the 16 + 4 taken (age 61.5 h)
+  skipped scored_0733 (P): outside the test cell: independent 14 targets, 6.07 per target
+  skipped scored_0744 (P): outside the test cell: independent 32 targets, 8.06 per target
+  skipped scored_0760 (P): outside the test cell: shared 29 targets, 3.31 per target
+  skipped scored_0764 (P): outside the test cell: mixed 30 targets, 5.97 per target
+  skipped scored_0782 (P): candidate beyond the 16 + 4 taken (age 61.5 h)
+  skipped scored_0826 (P): outside the test cell: mixed 28 targets, 6.61 per target
+  skipped scored_0829 (P): outside the test cell: independent 30 targets, 5.23 per target
+  skipped scored_0839 (P): outside the test cell: independent 30 targets, 5.27 per target
+  skipped scored_0875 (P): outside the test cell: independent 28 targets, 5.43 per target
+  skipped scored_0903 (P): candidate beyond the 16 + 4 taken (age 61.5 h)
+  skipped scored_0973 (P): outside the test cell: shared 29 targets, 3.28 per target
+  skipped scored_0993 (P): outside the test cell: shared 30 targets, 6.43 per target

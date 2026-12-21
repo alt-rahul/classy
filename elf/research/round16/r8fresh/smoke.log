@@ -1,0 +1,14 @@
+localtest 1221_195603: scored_0708(start 136/134, record 134), T 150 s, 4 workers, budget 581 s, base=store, profile tasks_slowcool_rep16; dir kaggle/build/slowcool_local/1221_195603
+runner exit 0 after 244 s; log kaggle/build/slowcool_local/1221_195603/runner.log
+harvest check: mode tasks, 0 rows, 0 invalid, 0 strictly below the current store; arms {'slowcool@slowcool': (17, 571, 0, 0)}; slowcool T 150, done ['scored_0708'], partial [], not started []
+  scored_0708: done record 134 start 136 | at cut [136, 137, 137, 138, 139, 140, 140, 140] | kept [144272516] | end {'144272516': 135} | reheat None | best 135
+  add events per second (engine telemetry): scored_0708 B 180k/s
+exit 0
+[SC] scored_0708 A seed 144272511: cut at 60 s (ck 60 s) -> 138 (record 134, start 136 [start 0])
+[SC] scored_0708 A seed 144272513: cut at 60 s (ck 60 s) -> 140 (record 134, start 136 [start 0])
+[SC] scored_0708 A seed 144272510: cut at 60 s (ck 60 s) -> 139 (record 134, start 136 [start 0])
+[SC] scored_0708 A seed 144272512: cut at 60 s (ck 60 s) -> 140 (record 134, start 136 [start 0])
+[SC] scored_0708 A seed 144272516: cut at 60 s (ck 60 s) -> 136 (record 134, start 134 [start 1])
+[SC] scored_0708 A seed 144272514: cut at 60 s (ck 60 s) -> 137 (record 134, start 134 [start 1])
+[SC] scored_0708 A seed 144272515: cut at 60 s (ck 60 s) -> 137 (record 134, start 134 [start 1])
+[SC] scored_0708 A seed 144272517: cut at 60 s (ck 60 s) -> 140 (record 134, start 134 [start 1])

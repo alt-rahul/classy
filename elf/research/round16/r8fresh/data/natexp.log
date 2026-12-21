@@ -1,0 +1,113 @@
+FIRST passes (no selection by our own earlier result), by the source and age of the record at the push
+public, record age 0-24 h                                          passes   4 gated   3 hits  0 ( 0%) gain  0 CPU-h    9.2 per CPU-h 0.000
+public, record age 24-72 h                                         passes  36 gated  17 hits  3 ( 8%) gain  5 CPU-h   86.1 per CPU-h 0.058
+public, record age 72-168 h                                        passes  51 gated  14 hits  8 (16%) gain 18 CPU-h  175.8 per CPU-h 0.102
+public, record age 168-1e+09 h                                     passes 333 gated  32 hits 18 ( 5%) gain 21 CPU-h  840.9 per CPU-h 0.025
+own slowcool, record age 0-24 h                                    passes   1 gated   0 hits  0 ( 0%) gain  0 CPU-h    4.6 per CPU-h 0.000
+own slowcool, record age 24-72 h                                   0 passes
+own slowcool, record age 72-168 h                                  0 passes
+own slowcool, record age 168-1e+09 h                               0 passes
+own other, record age 0-24 h                                       0 passes
+own other, record age 24-72 h                                      passes   1 gated   0 hits  0 ( 0%) gain  0 CPU-h    1.5 per CPU-h 0.000
+own other, record age 72-168 h                                     passes   2 gated   0 hits  0 ( 0%) gain  0 CPU-h    5.9 per CPU-h 0.000
+own other, record age 168-1e+09 h                                  passes   6 gated   0 hits  1 (17%) gain  2 CPU-h   20.5 per CPU-h 0.097
+
+FIRST passes, public record, top cells only (T 3,600 s cells)
+top cell, public record age 0-24 h                                 passes   4 gated   3 hits  0 ( 0%) gain  0 CPU-h    9.2 per CPU-h 0.000
+top cell, public record age 24-72 h                                passes  28 gated  17 hits  3 (11%) gain  5 CPU-h   72.9 per CPU-h 0.069
+top cell, public record age 72-168 h                               passes  47 gated  13 hits  8 (17%) gain 18 CPU-h  169.7 per CPU-h 0.106
+top cell, public record age 168-1e+09 h                            passes  89 gated  26 hits 10 (11%) gain 12 CPU-h  295.0 per CPU-h 0.041
+FIRST passes, public record, the other cells
+other cells, public record age 0-24 h                              0 passes
+other cells, public record age 24-72 h                             passes   8 gated   0 hits  0 ( 0%) gain  0 CPU-h   13.2 per CPU-h 0.000
+other cells, public record age 72-168 h                            passes   4 gated   1 hits  0 ( 0%) gain  0 CPU-h    6.1 per CPU-h 0.000
+other cells, public record age 168-1e+09 h                         passes 244 gated   6 hits  8 ( 3%) gain  9 CPU-h  545.9 per CPU-h 0.016
+
+FIRST passes, public record: fleongg-credited puzzles apart
+fleongg credited, public record age 0-72 h                         passes  23 gated  12 hits  2 ( 9%) gain  3 CPU-h   51.2 per CPU-h 0.059
+fleongg credited, public record age 72-1e+09 h                     passes   1 gated   1 hits  0 ( 0%) gain  0 CPU-h    1.6 per CPU-h 0.000
+not fleongg, public record age 0-72 h                              passes  17 gated   8 hits  1 ( 6%) gain  2 CPU-h   44.2 per CPU-h 0.045
+not fleongg, public record age 72-1e+09 h                          passes 383 gated  45 hits 26 ( 7%) gain 39 CPU-h 1015.2 per CPU-h 0.038
+
+ALL passes by record source and age
+public, record age 0-24 h                                          passes  12 gated   7 hits  0 ( 0%) gain  0 CPU-h   32.0 per CPU-h 0.000
+public, record age 24-72 h                                         passes  51 gated  21 hits  4 ( 8%) gain  6 CPU-h  133.5 per CPU-h 0.045
+public, record age 72-168 h                                        passes  71 gated  20 hits 10 (14%) gain 22 CPU-h  236.0 per CPU-h 0.093
+public, record age 168-1e+09 h                                     passes 374 gated  41 hits 22 ( 6%) gain 25 CPU-h  967.4 per CPU-h 0.026
+own slowcool, record age 0-24 h                                    passes  44 gated  10 hits 12 (27%) gain 16 CPU-h  177.1 per CPU-h 0.090
+own slowcool, record age 24-72 h                                   passes  13 gated   2 hits  0 ( 0%) gain  0 CPU-h   67.0 per CPU-h 0.000
+own slowcool, record age 72-168 h                                  0 passes
+own slowcool, record age 168-1e+09 h                               0 passes
+own other, record age 0-24 h                                       0 passes
+own other, record age 24-72 h                                      passes   2 gated   0 hits  0 ( 0%) gain  0 CPU-h    3.5 per CPU-h 0.000
+own other, record age 72-168 h                                     passes   4 gated   0 hits  1 (25%) gain  1 CPU-h   12.4 per CPU-h 0.080
+own other, record age 168-1e+09 h                                  passes   8 gated   0 hits  1 (12%) gain  2 CPU-h   27.9 per CPU-h 0.072
+
+LATER passes (2nd and on) against a public record (the record was lowered by the public after our pass, or never ours)
+later pass, public record age 0-72 h                               passes  23 gated   8 hits  1 ( 4%) gain  1 CPU-h   70.2 per CPU-h 0.014
+later pass, public record age 72-1e+09 h                           passes  61 gated  15 hits  6 (10%) gain  8 CPU-h  186.6 per CPU-h 0.043
+
+passes against a public record younger than 72 h:
+  scored_0291 g11_1797673682   pass 2 T 3600 gated mixed ipt 4.84 rec 150 age   6.5 h pub:ishankarnick/submission. start [181, 151] best +6 
+  scored_0726 g11_1797673682   pass 2 T 3600 done  share ipt 4.62 rec 134 age   6.5 h pub:ishankarnick/submission. start [147, 135] best +2 
+  scored_0253 g11_1797673682   pass 2 T 3600 done  indep ipt 4.12 rec  70 age   6.5 h pub:ishankarnick/submission. start [78, 84] best +1 
+  scored_0276 c01_1797688094   pass 1 T 3600 done  indep ipt 4.64 rec  65 age   8.5 h pub:viktorbarbarich/best_pro start 78 best +0  fleongg
+  scored_0229 c01_1797688094   pass 1 T 3600 gated mixed ipt 4.55 rec 132 age  10.5 h pub:ishankarnick/submission. start 158 best +4  fleongg
+  scored_0608 c01_1797688094   pass 1 T 3600 gated mixed ipt 4.86 rec 136 age  10.5 h pub:ishankarnick/submission. start 169 best +4  fleongg
+  scored_0384 c01_1797688094   pass 2 T 3600 gated mixed ipt 4.71 rec 132 age  10.5 h pub:ishankarnick/submission. start 161 best +4 
+  scored_0694 c02_1797688095   pass 2 T 3600 gated share ipt 4.52 rec 140 age  10.5 h pub:ishankarnick/submission. start 173 best +7 
+  scored_0040 c05_1797727709   pass 1 T 3600 gated indep ipt 5.16 rec 160 age  12.5 h pub:ishankarnick/submission. start 193 best +11 
+  scored_0350 c01_1797760007   pass 3 T 3600 done  indep ipt 4.36 rec  48 age  19.5 h pub:ishankarnick/submission. start [54, 48] best +1 
+  scored_0062 c05_1797727709   pass 2 T 3600 gated share ipt 4.79 rec 134 age  21.5 h pub:ishankarnick/submission. start [147, 159] best +5 
+  scored_0739 c05_1797727709   pass 2 T 3600 done  share ipt 4.50 rec 135 age  21.5 h pub:ishankarnick/submission. start [149, 167] best +3 
+  scored_0238 c02_1797760009   pass 3 T 3600 done  mixed ipt 4.57 rec 128 age  26.5 h pubnb:gamerdsinghvi/santa-20 start [144, 128] best +1 
+  scored_0430 c04_1797648439   pass 1 T 1200 done  multi ipt 2.76 rec  80 age  26.5 h pub:ishankarnick/submission. start 88 best +0 
+  scored_0733 c05_1797767217   pass 1 T 3600 gated indep ipt 6.07 rec  85 age  27.5 h pub:ishankarnick/submission. start 104 best +8 
+  scored_0658 c05_1797803291   pass 1 T 3600 gated indep ipt 5.23 rec 157 age  27.5 h pub:ishankarnick/submission. start 192 best +10 
+  scored_0276 c02_1797760009   pass 2 T 3600 done  indep ipt 4.64 rec  65 age  28.5 h pub:viktorbarbarich/best_pro start [78, 72] best +1  fleongg
+  scored_0059 c05_1797767217   pass 1 T 3600 gated mixed ipt 4.21 rec 122 age  28.5 h pub:sefacicek46/best_program start 139 best +6  fleongg
+  scored_0105 c02_1797760009   pass 1 T 3600 gated mixed ipt 4.53 rec 136 age  30.5 h pub:ishankarnick/submission. start 167 best +9  fleongg
+  scored_0193 c02_1797760009   pass 3 T 3600 done  mixed ipt 4.00 rec 112 age  30.5 h pub:ishankarnick/submission. start [131, 112] best -1 GAIN
+  scored_0253 c05_1797767217   pass 3 T 3600 done  indep ipt 4.12 rec  70 age  32.5 h pub:ishankarnick/submission. start [78, 84] best +0 
+  scored_0936 c03_1797569305   pass 1 T 3600 done  mixed ipt 4.50 rec 135 age  34.5 h pub:leoprovorov/public_merge start 154 best +2 
+  scored_0045 c01_1797760007   pass 1 T 3600 gated share ipt 4.50 rec 144 age  36.5 h pub:leoprovorov/public_merge start 180 best +6  fleongg
+  scored_0055 c02_1797760009   pass 1 T 3600 done  indep ipt 4.31 rec  69 age  37.5 h pub:viktorbarbarich/best_pro start 83 best +2  fleongg
+  scored_0206 c02_1797648436   pass 1 T 3600 gated mixed ipt 4.61 rec 143 age  38.5 h pub:ishankarnick/submission. start 170 best +5 
+  scored_0161 c01_1797688094   pass 1 T 3600 gated mixed ipt 4.63 rec 139 age  39.5 h pub:ishankarnick/submission. start 176 best +10  fleongg
+  scored_0708 c05_1797727709   pass 1 T 3600 done  share ipt 4.39 rec 136 age  40.5 h pub:goodpjw2008/our_programs start 171 best +0  fleongg
+  scored_0350 c02_1797839192   pass 4 T 3600 done  indep ipt 4.36 rec  48 age  41.5 h pub:ishankarnick/submission. start [54, 59] best +2 
+  scored_0891 c04_1797684407   pass 1 T 1200 done  multi ipt 3.09 rec  99 age  41.5 h pub:ishankarnick/submission. start 122 best +0  fleongg
+  scored_0178 c04_1797684407   pass 1 T 1200 done  multi ipt 3.00 rec  96 age  41.5 h pub:ishankarnick/submission. start 114 best +1  fleongg
+  scored_0574 c04_1797684407   pass 1 T 1200 done  multi ipt 3.07 rec  92 age  41.5 h pub:ishankarnick/submission. start 112 best +0  fleongg
+  scored_0116 c04_1797684407   pass 1 T 1200 done  multi ipt 2.82 rec  79 age  41.5 h pub:ishankarnick/submission. start 93 best +0  fleongg
+  scored_0586 c04_1797684407   pass 1 T 1200 done  multi ipt 2.57 rec  77 age  41.5 h pub:ishankarnick/submission. start 94 best +1  fleongg
+  scored_0782 c01_1797799609   pass 3 T 3600 done  mixed ipt 4.72 rec 137 age  41.5 h pub:ishankarnick/submission. start [149, 164] best +3 
+  scored_0903 c01_1797799609   pass 3 T 3600 gated mixed ipt 4.63 rec 139 age  41.5 h pub:ishankarnick/submission. start [168, 151] best +4 
+  scored_0726 c01_1797799609   pass 3 T 3600 gated share ipt 4.62 rec 134 age  41.5 h pub:ishankarnick/submission. start [147, 160] best +5 
+  scored_0080 c01_1797688094   pass 1 T 3600 done  share ipt 4.50 rec 135 age  42.5 h pub:ishankarnick/submission. start 164 best -2 GAIN fleongg
+  scored_0154 c01_1797688094   pass 1 T 3600 gated mixed ipt 4.77 rec 143 age  42.5 h pub:ishankarnick/submission. start 185 best +12  fleongg
+  scored_0201 c01_1797688094   pass 1 T 3600 gated mixed ipt 4.40 rec 132 age  42.5 h pub:ishankarnick/submission. start 168 best +7  fleongg
+  scored_0294 c01_1797688094   pass 1 T 3600 gated mixed ipt 4.50 rec 135 age  42.5 h pub:ishankarnick/submission. start 174 best +10  fleongg
+  scored_0382 c01_1797688094   pass 1 T 3600 done  mixed ipt 4.45 rec 129 age  42.5 h pub:ishankarnick/submission. start 158 best +3  fleongg
+  scored_0516 c01_1797688094   pass 1 T 3600 gated share ipt 4.42 rec 137 age  42.5 h pub:ishankarnick/submission. start 176 best +5  fleongg
+  scored_0629 c01_1797688094   pass 1 T 3600 done  mixed ipt 4.52 rec 140 age  42.5 h pub:ishankarnick/submission. start 180 best -1 GAIN fleongg
+  scored_0672 c05_1797688099   pass 1 T 3600 done  indep ipt 5.00 rec  50 age  43.5 h pub:viktorbarbarich/best_pro start 58 best -2 GAIN
+  scored_0606 c02_1797648436   pass 1 T 3600 gated mixed ipt 4.50 rec 144 age  44.5 h pub:ozertuu/best_programs.cs start 186 best +22 
+  scored_0430 c01_1797720491   pass 2 T 3600 done  multi ipt 2.76 rec  80 age  46.5 h pub:ishankarnick/submission. start [88, 102] best +1 
+  scored_0413 c02_1797569304   pass 1 T 3600 done  mixed ipt 4.79 rec 139 age  46.5 h pub:ishankarnick/submission. start 156 best +6 
+  scored_0238 c02_1797839192   pass 4 T 3600 gated mixed ipt 4.57 rec 128 age  48.5 h pubnb:gamerdsinghvi/santa-20 start [144, 158] best +4 
+  scored_0591 c04_1797842899   pass 1 T 2400 done  share ipt 3.55 rec 110 age  53.5 h pub:ishankarnick/submission. start 127 best +1 
+  scored_0346 c04_1797842899   pass 1 T 2400 gated indep ipt 5.27 rec 158 age  53.5 h pub:ishankarnick/submission. start 190 best +9 
+  scored_0411 c04_1797842899   pass 1 T 2400 gated indep ipt 5.29 rec 164 age  53.5 h pub:ishankarnick/submission. start 203 best +12 
+  scored_0911 c02_1797760009   pass 1 T 3600 done  indep ipt 4.11 rec  74 age  55.4 h pubnb:goodpjw2008/santa-2026 start 87 best +2 
+  scored_0238 c04_1797569307   pass 1 T 3600 done  mixed ipt 4.61 rec 129 age  62.5 h pub:ishankarnick/submission. start 144 best +0 
+  scored_0891 c04_1797763717   pass 2 T 2400 done  multi ipt 3.09 rec  99 age  63.5 h pub:ishankarnick/submission. start [122, 110] best +1  fleongg
+  scored_0574 c04_1797763717   pass 2 T 2400 done  multi ipt 3.07 rec  92 age  63.5 h pub:ishankarnick/submission. start [112, 102] best +0  fleongg
+  scored_0178 c04_1797763717   pass 2 T 2400 done  multi ipt 3.00 rec  96 age  63.5 h pub:ishankarnick/submission. start [114, 111] best +0  fleongg
+  scored_0763 c05_1797767217   pass 1 T 3600 gated indep ipt 5.93 rec  83 age  64.5 h pub:ishankarnick/submission. start 97 best +5  fleongg
+  scored_0076 c05_1797767217   pass 1 T 3600 gated mixed ipt 4.27 rec 128 age  64.5 h pub:ishankarnick/submission. start 144 best +6  fleongg
+  scored_0773 c02_1797760009   pass 1 T 3600 done  indep ipt 4.75 rec  38 age  66.5 h pub:viktorbarbarich/best_pro start 42 best +1 
+  scored_0936 c02_1797688095   pass 2 T 3600 gated mixed ipt 4.50 rec 135 age  67.5 h pub:leoprovorov/public_merge start 169 best +14 
+  scored_0803 c03_1797688097   pass 1 T 1200 done  mixed ipt 3.83 rec 111 age  67.5 h pub:leoprovorov/public_merge start 130 best +1 
+  scored_0745 c05_1797688099   pass 1 T 3600 gated indep ipt 5.09 rec 163 age  67.5 h pub:leoprovorov/public_merge start 183 best +10 
+  scored_0708 c02_1797839192   pass 2 T 3600 done  share ipt 4.39 rec 136 age  71.5 h pub:goodpjw2008/our_programs start [171, 175] best +1  fleongg
