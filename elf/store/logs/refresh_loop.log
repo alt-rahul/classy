@@ -6702,3 +6702,32 @@ notebooks: 100 listed (100 most recently run + top 40 by score), 50 checked, 23 
 scanned 17 program files (17000 programs) in 48 s; store after 124101 (public gain 3)
 saved
 ledger: 3 public-best updates; our lead over the public: 51 instructions
+2026-12-21T22:17:44Z refresh (hourly pass)
+store before 124101; datasets: 184 found by 4 searches, 97 openly licensed Santa 2026 candidates (skipped: 18 license, 8 skip-list, 61 unrelated)
+  viktorbarbarich/santa-2026-value-graph-lns-programs v301: download failed or not a zip
+  goodpjw2008/santa-2026-dag-lns-programs v1093: download failed or not a zip
+  sefacicek46/santa-2026-hyperwalk-programs-127988 v423: download failed or not a zip
+  ishankarnick/santa-2026-frontier-programs v2294: download failed or not a zip
+  boruikang/santa-2026-leaderboard-and-baseline-intel v377: download failed or not a zip
+  zacplischka/santa-2026-puzzle-improvement-history v2: download failed or not a zip
+  viktorbarbarich/santa-2026-best-programs-explained v266: download failed or not a zip
+  leoprovorov/santa-2026-ice-and-fire-programs v230: download failed or not a zip
+  alexchilton/santa-2026-rudolph-programs v914: download failed or not a zip
+  ozertuu/santa-2026-sota-portfolio-programs v209: download failed or not a zip
+  aristophanivan/santa-2026-slowcool-124153 v1: download failed or not a zip
+  farshidamira/opprime-dataset v11: download failed or not a zip
+datasets: 12 downloaded, 85 unchanged since last scan, 0 left for the next run
+  notebook goodpjw2008/santa-2026-gap-guided-gpu-rebuild-lb-124-150 submission.csv: improves 1 puzzles by 2
+  notebook goodpjw2008/santa-2026-gap-guided-gpu-rebuild-lb-124-150: 2 new output files, 2 with programs, 2000 programs; improves 1 puzzles by 2
+  notebook sefacicek46/santa-2026-hyperwalk-pollard-rho-lb-124-151: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-124-152: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook farshidamira/opprime-six-public-programs-in-1-place: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook leoprovorov/engine-race-triwalk-vs-value-set-lns: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook banany338/santa-2026-124-424-explained-triwalk-anneal: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook proamari/the-elf-calculator-drawn-santa-2026: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-verified-merge: 6 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 50 checked, 17 new output files read, 49 unchanged, 0 skip-list, 0 listing failures (rate limit?), 1 left for the next run
+scanned 10 program files (10000 programs) in 48 s; store after 124099 (public gain 2)
+saved
+ledger: 1 public-best updates; our lead over the public: 51 instructions
