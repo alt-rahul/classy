@@ -1,9 +1,9 @@
 {
  "dataset": {
   "slug": "elf-compute",
-  "total": 124127,
+  "total": 124125,
   "engines": "c7f0e3d757a9",
-  "at": 1797803247.9580297,
+  "at": 1797810441.2763288,
   "ref": "Preeth980/elf-compute"
  },
  "slots": {
@@ -171,7 +171,8 @@
    },
    "fresh": [],
    "accelerator": "tpu",
-   "text_kb": 149
+   "text_kb": 149,
+   "overdue_logged": true
   },
   "elf-c01": {
    "state": "running",
@@ -272,7 +273,7 @@
    "running_at": 1797803197.3023565
   },
   "elf-c03": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0082",
     "scored_0109",
@@ -335,7 +336,8 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 103
+   "text_kb": 103,
+   "running_at": 1797810391.559952
   },
   "elf-c04": {
    "state": "running",
@@ -4016,7 +4018,7 @@
   "scored_0290": "cde6bebaeb9e",
   "scored_0291": "1a28090acc02",
   "scored_0292": "0de7e4a2641e",
-  "scored_0293": "f55e19a3e1e4",
+  "scored_0293": "b18c670a39a8",
   "scored_0294": "70f882b9162c",
   "scored_0295": "7946c0317987",
   "scored_0296": "87dec1b6699d",
@@ -4174,7 +4176,7 @@
   "scored_0448": "ff1c386568bf",
   "scored_0449": "8b7a52b1ebff",
   "scored_0450": "1021caf528f0",
-  "scored_0451": "2d2fd3b91ce3",
+  "scored_0451": "7ad7ee2a393a",
   "scored_0452": "c2ac821b2417",
   "scored_0453": "4aabebafa925",
   "scored_0454": "de44e9a7c806",
@@ -4487,7 +4489,7 @@
   "scored_0761": "ed191bcf7c2d",
   "scored_0762": "92225662afa8",
   "scored_0763": "d0830d5a695b",
-  "scored_0764": "0e5fdf6a8829",
+  "scored_0764": "d4d199f0deee",
   "scored_0765": "4f08e4842ee3",
   "scored_0766": "d4dcfa829a4b",
   "scored_0767": "b8b741fb4907",
@@ -4972,7 +4974,7 @@
   "scored_0759": 1797186152.2216642,
   "scored_0762": 1797186152.2216642,
   "scored_0763": 1797540395.1730106,
-  "scored_0764": 1797655593.5435708,
+  "scored_0764": 1797810391.9237285,
   "scored_0766": 1797186152.2216642,
   "scored_0771": 1797186152.2216642,
   "scored_0776": 1797186152.2216642,
@@ -5103,7 +5105,9 @@
   "scored_0673": 1797742677.2943335,
   "scored_0038": 1797763624.2444215,
   "scored_0093": 1797767214.1039732,
-  "scored_0872": 1797803200.2254255
+  "scored_0872": 1797803200.2254255,
+  "scored_0293": 1797810391.9237285,
+  "scored_0451": 1797811281.2539454
  },
  "accel_quota": {
   "tpu": {

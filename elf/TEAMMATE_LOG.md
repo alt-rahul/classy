@@ -88,3 +88,4 @@ One dated line per event (UTC).
 - 2026-12-20 21:46 UTC: c04 v18 (l3) +1 (0872 97->96), 43.2 CPU-h; c05 v18 (l3ctl) 0, 35.8 CPU-h (finished early). Relaunched c04 v19 (r6 L3, 20) and c05 v19 (r6 L3ctl 712d308, 14: repeats after gain first). Store 124,127.
 - 2026-12-20 22:46 UTC: c03 v18 (l3) harvested; relaunched on r6 L3 (see fleet log).
 - 2026-12-20 22:55 UTC: round-7 queue files from main a606474; tasks_slowcool_gpu -> queue_r7_L12 (matches reference); other profiles stay on r6. g11 dryrun: 11 tasks 0872,0079,0940,0259,0949,0861,0350,0838,0644,0672,0238, invalid 0, 99 KB.
+- 2026-12-21 00:05 UTC: g11 did not relaunch: Kaggle GPU quota resets Saturday 00:00 UTC (not Monday); 28.2/30 h used, below min budget, so no GPU until Sat 26 Dec. ba5ff31 CPU plan held pending the main session's answer. Store 124,124.
