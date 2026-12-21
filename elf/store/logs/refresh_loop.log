@@ -6588,3 +6588,23 @@ notebooks: 102 listed (100 most recently run + top 40 by score), 50 checked, 30 
 scanned 38 program files (37002 programs) in 53 s; store after 124106 (public gain 1)
 saved
 ledger: 1 public-best updates; our lead over the public: 49 instructions
+2026-12-21T17:17:41Z refresh (hourly pass)
+store before 124104; datasets: 182 found by 4 searches, 97 openly licensed Santa 2026 candidates (skipped: 18 license, 8 skip-list, 59 unrelated)
+  ishankarnick/santa-2026-frontier-programs v2277 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v372: download failed or not a zip
+  leoprovorov/santa-2026-ice-and-fire-programs v228: download failed or not a zip
+  mahdiseddigh/santa-2026-leaderboard-history v192: download failed or not a zip
+  wyhgoodjob/santa-2026-verified-delta-programs v3: download failed or not a zip
+  firefir/santa-2026-verified-frontier-125235 v1: download failed or not a zip
+  sidhaarthshree/santa-2026-own-solver-programs v4: download failed or not a zip
+  jackgong/santa-2026-synthetic-elf-puzzles v1: download failed or not a zip
+datasets: 8 downloaded, 89 unchanged since last scan, 0 left for the next run
+  notebook sharad9369/santa-2026-v238-viktor3blue-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v238-hyperwalk-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v238-gamerdsinghvi-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook lucifer19/santa-2026-the-elf-calculator-x-ray: 37 new output files, 36 with programs, 31286 programs; improves 0 puzzles by 0
+  notebook jakiduy/santa-2026-sota-portfolio-merge-lb-124-795: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-124-155: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 50 checked, 42 new output files read, 39 unchanged, 0 skip-list, 0 listing failures (rate limit?), 11 left for the next run
+scanned 42 program files (37286 programs) in 54 s; store after 124104 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 51 instructions
