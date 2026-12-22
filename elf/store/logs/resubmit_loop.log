@@ -1265,3 +1265,8 @@ wrote submissions/submission.csv score 124096
 list HTTP 429 (try 1), retrying in 45 s
 local 124096, best kaggle 124096, minutes since last submission 118, pending 0
 not better than 124096, not submitting
+== 2026-12-22T02:17:41Z (hourly pass)
+wrote submissions/submission.csv score 124096
+list HTTP 429 (try 3), retrying in 45 s
+list HTTP 429, not submitting
+{"code":429,"message":"TooManyRequests"}
