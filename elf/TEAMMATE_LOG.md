@@ -137,3 +137,4 @@ One dated line per event (UTC).
 - 2026-12-22 18:01/18:04 UTC: c04 v23 (0360) complete; output download and dataset status HTTP 429; harvest and p8 relaunch pending. Extra retry 18:35.
 - 2026-12-22 18:35/18:39 UTC: peer sync 124057 -> 123957 (100 puzzles). c04 output download and dataset status still HTTP 429; p8 relaunch pending. p8 dry run unchanged (8 tasks, invalid 0).
 - 2026-12-22 18:50 UTC: harvested c04 v23 rep9 (0360 113/113, gain 0, 7.6 CPU-h); dataset versioned 123957; 18:55 launched c04 v24 p8 [0049,0140,0157,0194,0332,0407,0605,0885] (98 KB) after a 429 on kernels/list.
+- 2026-12-22 20:02 UTC: rep9 c01 v24, c02 v24, c03 v24, c05 v23 complete; output downloads and dataset status HTTP 429 (19:55, 20:02). Peer sync 123957 -> 123856 (71 puzzles). Extra retry 20:35. c04 v24 p8 running, t01 v7 queued.
