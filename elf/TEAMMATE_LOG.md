@@ -110,3 +110,4 @@ One dated line per event (UTC).
 - 2026-12-22 00:38 UTC: applied main 9203ae8: profile tasks_slowcool_p16 (rep64 with seeds 16, keep 2, per_kernel 5, queue_r8_p16.json, 24 items); c01, c02, c04, c05 -> p16; c03 stays rep64. Dry run (4 slots): [0860,0468,0885,0384,0038], [0878,0608,0609,0353,0290], [0900,0415,0530,0291,0673], [0708,0408,0920,0154,0229]; invalid starts 0; ~92-94 KB. Launch at 00:37 blocked by 429 on kernels/list.
 - 2026-12-22 00:47/00:52 UTC: polls still HTTP 429 on kernels/list and dataset; p16 not launched; c03 v22 running, t01 queued. Extra check-in 01:30.
 - 2026-12-22 01:30/01:35 UTC: kernels/list and dataset status still HTTP 429 (Retry-After header says 10 s, but every retry is refused); p16 still not launched. Kernel status works.
+- 2026-12-22 01:46/01:51 UTC: still HTTP 429 on kernels/list and dataset status (3 h); p16 not launched. c03 v22 running, t01 queued. Store 124096.
