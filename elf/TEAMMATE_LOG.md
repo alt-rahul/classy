@@ -115,3 +115,4 @@ One dated line per event (UTC).
 - 2026-12-22 02:56 UTC: per main, c03 -> tasks_slowcool_p16; launched elf-c03 v23: 4 tasks [0206,0350,0694,0739], 11.00 h budget (after two more 429s at 02:51, 02:53). All five CPU slots now on p16.
 - 2026-12-22 03:46 UTC: all five p16 kernels running, t01 queued; peer sync 124096 -> 124091 (5 puzzles).
 - 2026-12-22 04:46 UTC: five p16 kernels running, t01 queued; dataset status HTTP 429 (no launch needed). Store 124091. Note: 0154 (c05) and 0885 (c01) improved by peer while those kernels run.
+- 2026-12-22 05:46 UTC: elf-t01 v6 (tasks_slowcool_tpu, 70) is complete; output download HTTP 429 at 05:46, 05:49, 05:52, 05:54 (dataset status too). Harvest at the next check-in. Five p16 kernels running. Store 124091.
