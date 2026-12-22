@@ -111,3 +111,4 @@ One dated line per event (UTC).
 - 2026-12-22 00:47/00:52 UTC: polls still HTTP 429 on kernels/list and dataset; p16 not launched; c03 v22 running, t01 queued. Extra check-in 01:30.
 - 2026-12-22 01:30/01:35 UTC: kernels/list and dataset status still HTTP 429 (Retry-After header says 10 s, but every retry is refused); p16 still not launched. Kernel status works.
 - 2026-12-22 01:46/01:51 UTC: still HTTP 429 on kernels/list and dataset status (3 h); p16 not launched. c03 v22 running, t01 queued. Store 124096.
+- 2026-12-22 02:48 UTC: 429s cleared. Harvested c03 v22 rep64 (0588 121/121, gain 0, 28.0 CPU-h); dataset versioned (124096); launched p16 c01 v23 [0038,0384,0468,0860,0885], c02 v23 [0290,0353,0608,0609,0878], c04 v22 [0291,0415,0530,0673,0900], c05 v22 [0154,0229,0408,0708,0920], 11.00 h budget each. c03 idle on rep64 (no tasks), as planned.
