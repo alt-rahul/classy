@@ -121,3 +121,4 @@ One dated line per event (UTC).
 - 2026-12-22 08:46 UTC: t01 v6 output and dataset status still HTTP 429 (4th hour); five p16 kernels running; peer sync 124084 -> 124083.
 - 2026-12-22 09:46 UTC: t01 output and dataset status still HTTP 429; five p16 kernels running; peer sync 124083 -> 124082.
 - 2026-12-22 10:46 UTC: c03 v23 (p16, 4 puzzles) complete (~7.8 h, near its 4-puzzle plan); output download HTTP 429, as for t01; dataset status 429. c01, c02, c04, c05 running. Store 124081.
+- 2026-12-22 11:46 UTC: 429s cleared for outputs. Harvested c03 v23 p16 (gain 0, 27.4 CPU-h; 0739 137/134, 0206 140/138, 0694 142/138, 0350 48/48) and t01 v6 tasks_slowcool_tpu (merged +4: 0871 99->98, 0618 97->95, 0812 92->91; 93.0 CPU-h, 36.7 min run, 70 passes, 2 gated). t01 not relaunched: queue_r6_tpu exhausted (dryrun 'no tasks'). Dataset versioned 124077; peer sync -> 124076.
