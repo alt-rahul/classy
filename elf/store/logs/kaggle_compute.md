@@ -1647,3 +1647,4 @@ Site tpu:
 - 2026-12-22 17:17:38 UTC fresh: 9 puzzles changed since last look (scored_0036,scored_0038,scored_0049,scored_0215,scored_0373,scored_0468,scored_0609,scored_0757,scored_0965); fresh queue now 435
 - 2026-12-22 19:17:41 UTC fresh: 100 puzzles changed since last look (scored_0001,scored_0002,scored_0003,scored_0031,scored_0058,scored_0060,scored_0067,scored_0069,scored_0074,scored_0087,scored_0094,scored_0104...); fresh queue now 461
 - 2026-12-22 20:17:36 UTC fresh: 71 puzzles changed since last look (scored_0033,scored_0037,scored_0047,scored_0051,scored_0074,scored_0090,scored_0111,scored_0119,scored_0146,scored_0148,scored_0163,scored_0204...); fresh queue now 468
+- 2026-12-22 21:17:43 UTC fresh: 1 puzzles changed since last look (scored_0594); fresh queue now 468
