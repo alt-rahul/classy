@@ -1350,3 +1350,8 @@ wrote submissions/submission.csv score 123856
 upload url HTTP 429 (try 3), retrying in 45 s
 upload 200
 {"message":"Successfully submitted to Santa 2026 - The Elf Calculator","ref":60291956}
+== 2026-12-22T20:17:42Z (hourly pass)
+wrote submissions/submission.csv score 123855
+KeyError: 'createUrl'
+no upload url
+{"code":429,"message":"TooManyRequests"}
