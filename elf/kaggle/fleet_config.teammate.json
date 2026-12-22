@@ -1587,9 +1587,9 @@
    "skip_classes": [],
    "write_every_s": 60,
    "slowcool": {
-    "queue_file": "kaggle/slowcool/queue_r6_tpu.json",
+    "queue_file": "kaggle/slowcool/queue_r9_tpu.json",
     "exclude_file": "kaggle/slowcool/exclude.json",
-    "per_kernel": 70,
+    "per_kernel": 100,
     "engine": "slowcool"
    },
    "engines": [
@@ -1621,8 +1621,8 @@
      ],
      "seeds": 8,
      "keep": 2,
-     "seeds_first": 4,
-     "gate_above": 4,
+     "seeds_first": null,
+     "gate_above": null,
      "resume_above": 2,
      "cut": 0.4,
      "rb": 0.5,

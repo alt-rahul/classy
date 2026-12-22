@@ -571,3 +571,5 @@
 - 2026-12-22 11:46:30 UTC harvested elf-t01 v6 [tasks_slowcool_tpu] (complete): kernel gain 4, merged gain 4 on 3 puzzles (0 rejected), lineages 0 updated (+0), 93.0 CPU-h, store now 124077; arms slowcool@slowcool 4/93.0h; scored_0871 99->98 slowcool@slowcool, scored_0618 97->95 slowcool@slowcool, scored_0812 92->91 slowcool@slowcool
 - 2026-12-22 11:46:30 UTC fresh: 4 puzzles changed since last look (scored_0081,scored_0618,scored_0812,scored_0871); fresh queue now 394
 - 2026-12-22 11:47:21 UTC dataset versioned Preeth980/elf-compute with store total 124077 (70 files)
+- 2026-12-22 11:58:15 UTC fresh: 1 puzzles changed since last look (scored_0299); fresh queue now 394
+- 2026-12-22 11:58:17 UTC launched elf-t01 v7 [tasks_slowcool_tpu/tpu]: 100 tasks on 100 puzzles + 0 lineages, budget 1.08 h, 0 fresh; arms {"slowcool@slowcool": 100} (203 KB)
