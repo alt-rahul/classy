@@ -18,7 +18,7 @@ for TRY in 1 2 3 4; do
   [ "$CODE" = "429" ] && [ $TRY -lt 4 ] || break
   echo "list HTTP 429 (try $TRY), retrying in 45 s"; sleep 45
 done
-[ "$CODE" = "200" ] || { echo "list HTTP $CODE, not submitting"; head -c 200 $TMP/subs.json; echo; exit 1; }
+if [ "$CODE" = "200" ]; then
 read BEST AGE PENDING < <(python3 -I -c "
 import json,datetime
 d=json.load(open('$TMP/subs.json'))
@@ -27,6 +27,25 @@ now=datetime.datetime.now(datetime.timezone.utc)
 ages=[(now-datetime.datetime.fromisoformat(s['date'].replace('Z','+00:00'))).total_seconds()/60 for s in d]
 pend=sum(1 for s in d if s.get('status')=='pending')
 print(min(sc) if sc else 10**9, int(min(ages)) if ages else 10**6, pend)")
+elif [ "$CODE" = "429" ]; then
+  # 22 Dec: the list stayed rate-limited for hours while uploads still worked. Read the state from our own log instead
+  # (every submission goes through this script): best = lowest local score Kaggle accepted, age = minutes since the
+  # last line, pending = 0 (scoring takes about a minute; the GAP check below still applies). A logged submission that
+  # later failed scoring only makes best too low, which skips a submission (fails safe).
+  echo "list HTTP 429 after 4 tries: reading the submission state from $LOG"
+  read BEST AGE PENDING < <(python3 -I -c "
+import re,datetime
+best=last=None
+for line in open('$LOG'):
+    m=re.match(r'(\S+Z) local=(\d+) .*result=(.*)$', line.strip())
+    if not m: continue
+    t=datetime.datetime.fromisoformat(m.group(1).replace('Z','+00:00')); last=t if last is None or t>last else last
+    if 'Successfully' in m.group(3): best=int(m.group(2)) if best is None else min(best,int(m.group(2)))
+now=datetime.datetime.now(datetime.timezone.utc)
+print(best if best is not None else 'x', int((now-last).total_seconds()/60) if last else 'x', 0)")
+else
+  echo "list HTTP $CODE, not submitting"; head -c 200 $TMP/subs.json; echo; exit 1
+fi
 echo "local $LOCAL, best kaggle $BEST, minutes since last submission $AGE, pending $PENDING"
 # Fail closed (13 Dec fix): a rate-limited (429) list once left these empty, every check below errored as false and
 # the script went on to upload. Never submit unless all four values are plain integers.

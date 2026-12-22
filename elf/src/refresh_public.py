@@ -12,6 +12,8 @@ downloaded is executed, eval'd or unpickled. Every program is re-validated by co
 Dataset versions and notebook outputs already scanned are remembered in CACHE for CACHE_TTL, so unchanged sources are
 not downloaded again every hour (--nocache ignores it). --dry writes neither the store nor the cache.
 Kaggle rate-limits notebook output listings (HTTP 429): at most --kcalls per run, throttled; failures are retried next run.
+When every dataset search fails (HTTP 429 on listings while downloads still work, as on 21-22 Dec), the datasets in
+FALLBACK are downloaded directly, at most once per hour each; their licenses were checked earlier and are in THIRD_PARTY.md.
 Usage: python3 src/refresh_public.py [--dry] [--nocache] [--max N] [--pages N] [--kernels N] [--recent N] [--kcalls N]
                                      [--budget S]
 """
@@ -34,6 +36,19 @@ SKIP_REF_PARTS = ('ag-santa2026-exp8d',)
 SKIP_OWNERS = {'nagiss'}
 SKIP_TEXT = ('ebrahimzadeh',)
 REF = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*')
+# Fallback list (22 Dec): used only when every dataset search fails. The largest public sources of the store, each with
+# the license Kaggle listed for it (THIRD_PARTY.md lines 7-25); the normal checks (skip-list, ALLOWED) still apply.
+FALLBACK = {
+    'ishankarnick/santa-2026-frontier-programs': 'Apache 2.0',
+    'viktorbarbarich/santa-2026-best-programs-explained': 'CC0: Public Domain',
+    'viktorbarbarich/santa-2026-value-graph-lns-programs': 'CC0: Public Domain',
+    'prvsiyan/santa-is-not-happy-programs': 'Apache 2.0',
+    'goodpjw2008/santa-2026-dag-lns-programs': 'Apache 2.0',
+    'sefacicek46/santa-2026-hyperwalk-programs-127988': 'Apache 2.0',
+    'ozertuu/santa-2026-sota-portfolio-programs': 'Apache 2.0',
+    'alexchilton/santa-2026-rudolph-programs': 'CC0: Public Domain',
+    'leoprovorov/santa-2026-ice-and-fire-programs': 'CC0: Public Domain',
+}
 
 MAX_DATASET_BYTES = 60e6     # listed dataset size
 MAX_DOWNLOAD = 64 << 20      # bytes per downloaded file (curl --max-filesize and a check after)
@@ -529,6 +544,11 @@ def main(argv):
         return wins, gain
 
     ds, list_fails = list_datasets(pages)
+    fallback = not ds and list_fails > 0
+    if fallback:   # listings rate-limited: the known sources directly, once per hour (the hour is the cache key)
+        hour = time.strftime('%Y-%m-%dT%H', time.gmtime())
+        ds = [{'ref': r, 'title': 'Santa 2026 (fallback list)', 'licenseName': lic, 'currentVersionNumber': 'fallback',
+               'lastUpdated': hour, 'totalBytes': 0} for r, lic in FALLBACK.items()]
     skip, cands = Counter(), []
     for x in ds:
         ref = x['ref']
@@ -542,7 +562,7 @@ def main(argv):
             skip['too large'] += 1
         else:
             cands.append(x)
-    print(f'store before {before}; datasets: {len(ds)} found by {len(SEARCHES)} searches'
+    print(f'store before {before}; datasets: {len(ds)} ' + ('from the FALLBACK list (every search failed)' if fallback else f'found by {len(SEARCHES)} searches')
           + (f' ({list_fails} listing calls failed: rate limit?)' if list_fails else '') + f', {len(cands)} openly licensed '
           f'Santa 2026 candidates (skipped: {", ".join(f"{v} {k}" for k, v in sorted(skip.items()))})')
     tmp = tempfile.mkdtemp(prefix='elfpub_')
