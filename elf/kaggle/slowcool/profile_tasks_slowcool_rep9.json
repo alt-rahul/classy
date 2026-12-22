@@ -11,7 +11,7 @@
   "slowcool": {
    "queue_file": "kaggle/slowcool/queue_r9_rep.json",
    "exclude_file": "kaggle/slowcool/exclude.json",
-   "per_kernel": 5,
+   "per_kernel": 2,
    "engine": "slowcool"
   },
   "engines": [
