@@ -119,3 +119,4 @@ One dated line per event (UTC).
 - 2026-12-22 06:46/06:50 UTC: t01 v6 output download and dataset status still HTTP 429; five p16 kernels running. Store 124091.
 - 2026-12-22 07:46 UTC: t01 v6 output and dataset status still HTTP 429; five p16 kernels running; peer sync 124091 -> 124084 (6 puzzles).
 - 2026-12-22 08:46 UTC: t01 v6 output and dataset status still HTTP 429 (4th hour); five p16 kernels running; peer sync 124084 -> 124083.
+- 2026-12-22 09:46 UTC: t01 output and dataset status still HTTP 429; five p16 kernels running; peer sync 124083 -> 124082.
