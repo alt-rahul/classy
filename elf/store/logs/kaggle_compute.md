@@ -6758,3 +6758,5 @@ Site tpu:
 - 2026-12-22 02:51:21 UTC account session count failed (GET /kernels/list?user=Preeth980&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle
 - 2026-12-22 02:53:56 UTC account session count failed (GET /kernels/list?user=Preeth980&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle
 - 2026-12-22 02:56:32 UTC launched elf-c03 v23 [tasks_slowcool_p16]: 4 tasks on 4 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 4} (89 KB)
+- 2026-12-22 04:46:34 UTC fresh: 5 puzzles changed since last look (scored_0098,scored_0154,scored_0299,scored_0829,scored_0885); fresh queue now 389
+- 2026-12-22 04:46:34 UTC dataset update failed: GET /datasets/status/Preeth980/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
