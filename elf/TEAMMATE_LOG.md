@@ -139,3 +139,4 @@ One dated line per event (UTC).
 - 2026-12-22 18:50 UTC: harvested c04 v23 rep9 (0360 113/113, gain 0, 7.6 CPU-h); dataset versioned 123957; 18:55 launched c04 v24 p8 [0049,0140,0157,0194,0332,0407,0605,0885] (98 KB) after a 429 on kernels/list.
 - 2026-12-22 20:02 UTC: rep9 c01 v24, c02 v24, c03 v24, c05 v23 complete; output downloads and dataset status HTTP 429 (19:55, 20:02). Peer sync 123957 -> 123856 (71 puzzles). Extra retry 20:35. c04 v24 p8 running, t01 v7 queued.
 - 2026-12-22 20:08 UTC: applied main d8d67fb: queue_r9_p8b.json (24) and tasks_slowcool_p8b (= p8 with queue r9_p8b); c01, c02, c03 -> p8b, c05 rep9, c04 p8. Dry run: c01 0609,0047,0090,0148,0257,0265,0324,0335; c02 0349,0375,0508,0576,0671,0706,0742,0876; c03 0991,0172,0179,0287,0314,0374,0440,0571; invalid 0, 102-103 KB. Poll 20:08 still 429.
+- 2026-12-22 20:35/20:39 UTC: four rep9 output downloads and dataset status still HTTP 429; peer sync -> 123855. Next try 20:46 hourly.
