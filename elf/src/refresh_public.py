@@ -48,6 +48,7 @@ FALLBACK = {
     'ozertuu/santa-2026-sota-portfolio-programs': 'Apache 2.0',
     'alexchilton/santa-2026-rudolph-programs': 'CC0: Public Domain',
     'leoprovorov/santa-2026-ice-and-fire-programs': 'CC0: Public Domain',
+    'takuyakataiwa22fb055/santa-2026-124011-steps-public-baseline': 'Apache 2.0',   # azusa, 22 Dec (THIRD_PARTY.md)
 }
 
 MAX_DATASET_BYTES = 60e6     # listed dataset size
