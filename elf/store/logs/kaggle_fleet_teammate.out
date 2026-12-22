@@ -538,3 +538,6 @@
 - 2026-12-22 02:50:09 UTC launched elf-c02 v23 [tasks_slowcool_p16]: 5 tasks on 5 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 5} (92 KB)
 - 2026-12-22 02:50:11 UTC launched elf-c04 v22 [tasks_slowcool_p16]: 5 tasks on 5 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 5} (94 KB)
 - 2026-12-22 02:50:13 UTC launched elf-c05 v22 [tasks_slowcool_p16]: 5 tasks on 5 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 5} (92 KB)
+- 2026-12-22 02:51:21 UTC account session count failed (GET /kernels/list?user=Preeth980&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle
+- 2026-12-22 02:53:56 UTC account session count failed (GET /kernels/list?user=Preeth980&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle
+- 2026-12-22 02:56:32 UTC launched elf-c03 v23 [tasks_slowcool_p16]: 4 tasks on 4 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 4} (89 KB)
