@@ -6490,3 +6490,130 @@ Site tpu:
 - 2026-12-21 23:46:43 UTC output download elf-c05 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c05 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-21 23:46:44 UTC fresh: 1 puzzles changed since last look (scored_0660); fresh queue now 388
 - 2026-12-21 23:46:44 UTC dataset update failed: GET /datasets/status/Preeth980/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-22 00:32:04 UTC harvested elf-c01 v22 [tasks_slowcool_rep64] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 28.0 CPU-h, store now 124096; arms slowcool@slowcool 0/28.0h
+- 2026-12-22 00:32:05 UTC harvested elf-c02 v22 [tasks_slowcool_rep64] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 28.0 CPU-h, store now 124096; arms slowcool@slowcool 0/28.0h
+- 2026-12-22 00:32:06 UTC harvested elf-c04 v21 [tasks_slowcool_rep64] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 28.0 CPU-h, store now 124096; arms slowcool@slowcool 0/28.0h
+- 2026-12-22 00:32:07 UTC harvested elf-c05 v21 [tasks_slowcool_rep64] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 28.0 CPU-h, store now 124096; arms slowcool@slowcool 0/28.0h
+- 2026-12-22 00:32:08 UTC fresh: 3 puzzles changed since last look (scored_0860,scored_0878,scored_0900); fresh queue now 388
+
+#### Arms at 2026-12-22 00:32:08 UTC (store 124096), all sites
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| build_tw | build | 3 | 89.2 | 0.0 | 0.00 | 1 | 0 |
+| gpud2 | mid_rand | 2 | 9.4 | 1.0 | 0.11 | 1 | 0 |
+| slowcool | slowcool | 49 | 1776.6 | 68.0 | 0.04 | 72 | 0 |
+| tw_anneal | big_rand | 31 | 606.1 | 2.0 | 0.00 | 2 | 0 |
+| tw_anneal | conv_mul | 17 | 40.3 | 1.0 | 0.02 | 1 | 0 |
+| tw_anneal | conv_pure | 35 | 70.8 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | fresh | 2 | 6.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | hot_rand | 12 | 384.5 | 0.0 | 0.00 | 3 | 0 |
+| tw_anneal | lin | 28 | 66.1 | 0.0 | 0.00 | 1 | 19 |
+| tw_anneal | mid_rand | 58 | 970.0 | 2.0 | 0.00 | 2 | 0 |
+| tw_anneal_s | conv_mul | 17 | 46.1 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | conv_pure | 35 | 76.6 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | fresh | 6 | 0.8 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | lin | 31 | 71.1 | 0.0 | 0.00 | 0 | 41 |
+| tw_live | big_rand | 3 | 190.9 | 0.0 | 0.00 | 1 | 0 |
+| tw_live | build | 1 | 0.4 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | conv_pure | 1 | 3.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | fresh | 4 | 65.2 | 1.0 | 0.02 | 1 | 0 |
+| tw_live | lin | 4 | 122.8 | 1.0 | 0.01 | 2 | 46 |
+| tw_live | mid_rand | 4 | 184.3 | 0.0 | 0.00 | 1 | 0 |
+| tw_live | mul | 1 | 7.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | replay_180 | 1 | 10.0 | 0.0 | 0.00 | 0 | 83 |
+| tw_live | replay_3600 | 1 | 10.0 | 0.0 | 0.00 | 0 | 41 |
+| tw_live | replay_600 | 1 | 10.0 | 0.0 | 0.00 | 0 | 69 |
+| tw_rex | conv_mul | 15 | 68.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | conv_pure | 28 | 68.9 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | fresh | 11 | 60.0 | 2.0 | 0.03 | 2 | 0 |
+| tw_rex | lin | 29 | 234.2 | 3.0 | 0.01 | 4 | 75 |
+| tw_rex | mul | 1 | 5.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | replay_3600 | 1 | 10.0 | 0.0 | 0.00 | 0 | 31 |
+| tw_spare | conv_mul | 17 | 60.1 | 1.0 | 0.02 | 1 | 0 |
+| tw_spare | conv_pure | 33 | 72.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 4 | 4.4 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | lin | 30 | 84.5 | 0.0 | 0.00 | 0 | 6 |
+| tw_spareL | conv_pure | 1 | 1.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_spareL | fresh | 4 | 30.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_spareL | lin | 3 | 46.0 | 0.0 | 0.00 | 0 | 2 |
+| tw_spareL | mul | 1 | 2.3 | 0.0 | 0.00 | 0 | 0 |
+| all | all | | 5565.5 | 82.0 | 0.01 | | |
+
+Site gpu:
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| gpud2 | mid_rand | 2 | 9.4 | 1.0 | 0.11 | 1 | 0 |
+| slowcool | slowcool | 3 | 108.2 | 6.0 | 0.06 | 7 | 0 |
+| tw_anneal | big_rand | 6 | 80.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | conv_mul | 1 | 4.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | conv_pure | 3 | 2.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | fresh | 2 | 6.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | lin | 1 | 2.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | mid_rand | 5 | 42.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | conv_mul | 2 | 2.9 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | conv_pure | 3 | 3.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | fresh | 3 | 0.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | lin | 2 | 1.7 | 0.0 | 0.00 | 0 | 1 |
+| tw_rex | conv_mul | 1 | 2.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | conv_pure | 1 | 4.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | fresh | 3 | 5.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | lin | 3 | 4.2 | 1.0 | 0.24 | 1 | 2 |
+| tw_spare | conv_mul | 2 | 11.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | conv_pure | 2 | 6.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 1 | 3.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | lin | 2 | 2.0 | 0.0 | 0.00 | 0 | 1 |
+| all | all | | 304.5 | 8.0 | 0.03 | | |
+
+Site kaggle:
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| slowcool | slowcool | 46 | 1668.4 | 62.0 | 0.04 | 65 | 0 |
+| tw_anneal | big_rand | 25 | 525.4 | 2.0 | 0.00 | 2 | 0 |
+| tw_anneal | conv_mul | 16 | 35.8 | 1.0 | 0.03 | 1 | 0 |
+| tw_anneal | conv_pure | 32 | 68.1 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal | hot_rand | 12 | 384.5 | 0.0 | 0.00 | 3 | 0 |
+| tw_anneal | lin | 27 | 63.3 | 0.0 | 0.00 | 1 | 19 |
+| tw_anneal | mid_rand | 53 | 928.0 | 2.0 | 0.00 | 2 | 0 |
+| tw_anneal_s | conv_mul | 15 | 43.2 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | conv_pure | 32 | 72.9 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | fresh | 3 | 0.3 | 0.0 | 0.00 | 0 | 0 |
+| tw_anneal_s | lin | 29 | 69.4 | 0.0 | 0.00 | 0 | 40 |
+| tw_rex | conv_mul | 14 | 66.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | conv_pure | 26 | 62.4 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | fresh | 4 | 3.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | lin | 22 | 115.9 | 2.0 | 0.02 | 2 | 37 |
+| tw_spare | conv_mul | 15 | 49.1 | 1.0 | 0.02 | 1 | 0 |
+| tw_spare | conv_pure | 31 | 65.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | fresh | 3 | 0.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_spare | lin | 28 | 82.5 | 0.0 | 0.00 | 0 | 5 |
+| all | all | | 4305.3 | 70.0 | 0.02 | | |
+
+Site tpu:
+| engine | queue | kernels | CPU-h | merged gain | per CPU-h | kernel gain | lineage gain |
+|---|---|---|---|---|---|---|---|
+| build_tw | build | 3 | 89.2 | 0.0 | 0.00 | 1 | 0 |
+| tw_live | big_rand | 3 | 190.9 | 0.0 | 0.00 | 1 | 0 |
+| tw_live | build | 1 | 0.4 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | conv_pure | 1 | 3.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | fresh | 4 | 65.2 | 1.0 | 0.02 | 1 | 0 |
+| tw_live | lin | 4 | 122.8 | 1.0 | 0.01 | 2 | 46 |
+| tw_live | mid_rand | 4 | 184.3 | 0.0 | 0.00 | 1 | 0 |
+| tw_live | mul | 1 | 7.7 | 0.0 | 0.00 | 0 | 0 |
+| tw_live | replay_180 | 1 | 10.0 | 0.0 | 0.00 | 0 | 83 |
+| tw_live | replay_3600 | 1 | 10.0 | 0.0 | 0.00 | 0 | 41 |
+| tw_live | replay_600 | 1 | 10.0 | 0.0 | 0.00 | 0 | 69 |
+| tw_rex | conv_pure | 1 | 2.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | fresh | 4 | 51.5 | 2.0 | 0.04 | 2 | 0 |
+| tw_rex | lin | 4 | 114.0 | 0.0 | 0.00 | 1 | 36 |
+| tw_rex | mul | 1 | 5.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_rex | replay_3600 | 1 | 10.0 | 0.0 | 0.00 | 0 | 31 |
+| tw_spareL | conv_pure | 1 | 1.5 | 0.0 | 0.00 | 0 | 0 |
+| tw_spareL | fresh | 4 | 30.0 | 0.0 | 0.00 | 0 | 0 |
+| tw_spareL | lin | 3 | 46.0 | 0.0 | 0.00 | 0 | 2 |
+| tw_spareL | mul | 1 | 2.3 | 0.0 | 0.00 | 0 | 0 |
+| all | all | | 955.7 | 4.0 | 0.00 | | |
+
+- 2026-12-22 00:32:47 UTC dataset update failed: POST /datasets/create/version/Preeth980/elf-compute -> HTTP 429: {"code":429,"message":"Too many requests"}
+- 2026-12-22 00:32:47 UTC account session count failed (GET /kernels/list?user=Preeth980&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle
+- 2026-12-22 00:35:02 UTC dataset update failed: GET /datasets/status/Preeth980/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-22 00:35:02 UTC account session count failed (GET /kernels/list?user=Preeth980&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle

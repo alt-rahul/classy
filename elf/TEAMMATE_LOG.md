@@ -106,3 +106,4 @@ One dated line per event (UTC).
 - 2026-12-21 19:46 UTC: c03 v21 (rep16: 0141, 0236) 0, 15.2 CPU-h. Relaunched c03 v22 [rep64] 1 task.
 - 2026-12-21 22:46 UTC: Kaggle HTTP 429 (Retry-After 5290 s) on exclude and dataset status; extra check-in scheduled 00:20 UTC. Store 124,099.
 - 2026-12-21 23:46 UTC: c01/c04/c05 complete, but output download, dataset status and sc.py exclude all still HTTP 429 (Retry-After 2075 s, to ~00:21). Harvest and relaunch deferred to the 00:25 extra check-in. c02, c03 running; t01 queued.
+- 2026-12-22 00:32 UTC: harvested rep64 c01 v22 (0940 111/111), c02 v22 (0079 127/127), c04 v21 (0360 113/113), c05 v21 (0193 110/110): all gain 0, 28.0 CPU-h each, 1 pass, 0 gated. Relaunch blocked: kernels/list and dataset still HTTP 429 (00:32, 00:35). c03 v22 (0588) running, t01 v6 queued. Store 124096.
