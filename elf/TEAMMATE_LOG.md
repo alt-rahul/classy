@@ -134,3 +134,4 @@ One dated line per event (UTC).
 - 2026-12-22 15:57 UTC: applied main 68e2f27: queue_r9_p8.json (8) and profile tasks_slowcool_p8 (p16 with seeds 8, per_kernel 8, queue r9_p8); c04 -> p8 (takes effect after c04 v23 harvest ~18:00). Dry run: 8 tasks 0885,0157,0332,0049,0140,0194,0407,0605, +1/1/2/1/1/3/2/1%, invalid 0, 99 KB.
 - 2026-12-22 16:20 UTC: queue_r9_p8.json from main d34609a (0049 first, starts [140,138]); peer sync 124065 -> 124057 (7 puzzles). Dry run p8: 0049,0885,0157,0332,0140,0194,0407,0605, invalid 0, 98 KB.
 - 2026-12-22 16:46 UTC: five rep9 kernels running, t01 v7 queued; store 124057.
+- 2026-12-22 18:01/18:04 UTC: c04 v23 (0360) complete; output download and dataset status HTTP 429; harvest and p8 relaunch pending. Extra retry 18:35.

@@ -231,7 +231,8 @@
    },
    "fresh": [],
    "accelerator": "tpu",
-   "text_kb": 203
+   "text_kb": 203,
+   "overdue_logged": true
   },
   "elf-c01": {
    "state": "running",
