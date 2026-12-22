@@ -127,3 +127,4 @@ One dated line per event (UTC).
 - 2026-12-22 13:46/13:51 UTC: c01 v23, c02 v23 complete; output download, dataset status and kernels/list HTTP 429 again. Harvest pending; extra retry 14:30.
 - 2026-12-22 14:30/14:35 UTC: c01/c02 output, dataset status, kernels/list still HTTP 429. Next try 14:46 hourly.
 - 2026-12-22 14:37 UTC: applied main 94b8488: queue_r9_rep.json (7) and profile tasks_slowcool_rep9 (p16 settings, queue r9_rep, per_kernel 2); all five CPU slots -> rep9. Dry run: c01 0900,0154; c02 0408,0871; c03 0618,0812; c04 0360; c05 no tasks; invalid 0; 86-87 KB. Launch blocked by 429 at 14:37.
+- 2026-12-22 14:46/14:50 UTC: still HTTP 429 on output, dataset, kernels/list; c01/c02 unharvested, rep9 not launched. Extra retry 15:20.
