@@ -113,3 +113,4 @@ One dated line per event (UTC).
 - 2026-12-22 01:46/01:51 UTC: still HTTP 429 on kernels/list and dataset status (3 h); p16 not launched. c03 v22 running, t01 queued. Store 124096.
 - 2026-12-22 02:48 UTC: 429s cleared. Harvested c03 v22 rep64 (0588 121/121, gain 0, 28.0 CPU-h); dataset versioned (124096); launched p16 c01 v23 [0038,0384,0468,0860,0885], c02 v23 [0290,0353,0608,0609,0878], c04 v22 [0291,0415,0530,0673,0900], c05 v22 [0154,0229,0408,0708,0920], 11.00 h budget each. c03 idle on rep64 (no tasks), as planned.
 - 2026-12-22 02:56 UTC: per main, c03 -> tasks_slowcool_p16; launched elf-c03 v23: 4 tasks [0206,0350,0694,0739], 11.00 h budget (after two more 429s at 02:51, 02:53). All five CPU slots now on p16.
+- 2026-12-22 03:46 UTC: all five p16 kernels running, t01 queued; peer sync 124096 -> 124091 (5 puzzles).
