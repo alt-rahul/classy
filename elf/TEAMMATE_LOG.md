@@ -144,3 +144,4 @@ One dated line per event (UTC).
 - 2026-12-22 21:20/21:24 UTC: still HTTP 429 on four rep9 outputs and dataset status. Next try 21:46 hourly.
 - 2026-12-22 21:46 UTC: 429 cleared for outputs. Harvested rep9 c01 v24 (0900 147/145, 0154 141/140; 0, 15.2 CPU-h), c02 v24 (+1: 0871 98->97; 14.6 CPU-h), c03 v24 (0618 95/95, 0812 92/91; 0, 15.2), c05 v23 (0468 140/138, 0038 135/131; 0, 13.4). Dataset versioned 123854. After 429s on kernels/list at 21:48, 21:52, 21:55: launched 21:58 c01 v25 p8b [0047,0090,0148,0257,0265,0324,0335,0609], c02 v25 p8b [0349,0375,0508,0576,0671,0706,0742,0876], c03 v25 p8b [0172,0179,0287,0314,0374,0440,0571,0991], c05 v24 rep9 [0860].
 - 2026-12-22 22:46 UTC: all five CPU kernels running, t01 v7 queued; peer sync -> 123852.
+- 2026-12-22 23:46 UTC: all five CPU kernels running, t01 v7 queued; peer sync -> 123848; dataset versioned. Extra check 00:30 for c05.
