@@ -235,7 +235,7 @@
    "overdue_logged": true
   },
   "elf-c01": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0047",
     "scored_0090",
@@ -274,10 +274,11 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 102
+   "text_kb": 102,
+   "running_at": 1797979588.6271322
   },
   "elf-c02": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0349",
     "scored_0375",
@@ -316,10 +317,11 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 103
+   "text_kb": 103,
+   "running_at": 1797979588.7658768
   },
   "elf-c03": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0172",
     "scored_0179",
@@ -358,7 +360,8 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 103
+   "text_kb": 103,
+   "running_at": 1797979588.8906538
   },
   "elf-c04": {
    "state": "running",
@@ -404,7 +407,7 @@
    "running_at": 1797969353.1291387
   },
   "elf-c05": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0860"
    ],
@@ -429,7 +432,8 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 86
+   "text_kb": 86,
+   "running_at": 1797979589.115719
   },
   "elf-g11": {
    "state": "done",
@@ -4302,7 +4306,7 @@
   "scored_0046": "df9bf4ba853a",
   "scored_0047": "868680c064a4",
   "scored_0048": "95cdc656c75f",
-  "scored_0049": "9e7661a4bdc4",
+  "scored_0049": "5624cfe99103",
   "scored_0050": "332aff82e013",
   "scored_0051": "f5436cb6b691",
   "scored_0052": "05daeb7b0c53",
@@ -4633,7 +4637,7 @@
   "scored_0377": "f43dc6eff25a",
   "scored_0378": "af546aa38234",
   "scored_0379": "7193a366543d",
-  "scored_0380": "888889c3e3ed",
+  "scored_0380": "8ebf7fe4af2e",
   "scored_0381": "ab4b81bda071",
   "scored_0382": "9652ae3845f6",
   "scored_0383": "9f8873a2c235",
@@ -5262,7 +5266,7 @@
   "scored_0885": 1797914794.2810493,
   "scored_0059": 1797670012.6739836,
   "scored_0878": 1797899528.0335982,
-  "scored_0380": 1796762750.7630737,
+  "scored_0380": 1797979589.296986,
   "scored_0632": 1796618300.5641575,
   "scored_0332": 1797677215.689512,
   "scored_0688": 1796729743.4974916,
@@ -5604,7 +5608,7 @@
   "scored_0350": 1797695196.9368448,
   "scored_0378": 1797648433.4221961,
   "scored_0940": 1797648433.4221961,
-  "scored_0049": 1797957995.077445,
+  "scored_0049": 1797979589.296986,
   "scored_0111": 1797969353.6815493,
   "scored_0133": 1797655593.5435708,
   "scored_0193": 1797835604.0400243,
