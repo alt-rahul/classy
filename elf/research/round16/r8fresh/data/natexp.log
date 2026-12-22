@@ -34,8 +34,8 @@ public, record age 0-24 h                                          passes  12 ga
 public, record age 24-72 h                                         passes  51 gated  21 hits  4 ( 8%) gain  6 CPU-h  133.5 per CPU-h 0.045
 public, record age 72-168 h                                        passes  71 gated  20 hits 10 (14%) gain 22 CPU-h  236.0 per CPU-h 0.093
 public, record age 168-1e+09 h                                     passes 374 gated  41 hits 22 ( 6%) gain 25 CPU-h  967.4 per CPU-h 0.026
-own slowcool, record age 0-24 h                                    passes  44 gated  10 hits 12 (27%) gain 16 CPU-h  177.1 per CPU-h 0.090
-own slowcool, record age 24-72 h                                   passes  13 gated   2 hits  0 ( 0%) gain  0 CPU-h   67.0 per CPU-h 0.000
+own slowcool, record age 0-24 h                                    passes  46 gated  10 hits 12 (26%) gain 16 CPU-h  233.1 per CPU-h 0.069
+own slowcool, record age 24-72 h                                   passes  15 gated   2 hits  0 ( 0%) gain  0 CPU-h  123.0 per CPU-h 0.000
 own slowcool, record age 72-168 h                                  0 passes
 own slowcool, record age 168-1e+09 h                               0 passes
 own other, record age 0-24 h                                       0 passes

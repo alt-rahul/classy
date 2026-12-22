@@ -1,6 +1,6 @@
 profile: seeds 16 keep 2 cut 0.4 T 3600 s gate None/None per_kernel 5 workers 4 budget 39600 s (hard stop at 10.92 h)
-kernel 1: 5 tasks 0708,0408,0426,0154,0229 | groups PPCPP | planned 10.29 h (10.56 h with slow end steps) of 10.92 h | about 39.1 CPU-h
-kernel 2: 5 tasks 0468,0384,0587,0038,0739 | groups PPCPP | planned 10.29 h (10.56 h with slow end steps) of 10.92 h | about 39.1 CPU-h
-kernel 3: 5 tasks 0608,0353,0609,0290,0206 | groups PPCPP | planned 10.29 h (10.56 h with slow end steps) of 10.92 h | about 39.1 CPU-h
-kernel 4: 5 tasks 0415,0291,0489,0673,0694 | groups PPCPP | planned 10.29 h (10.56 h with slow end steps) of 10.92 h | about 39.1 CPU-h
-total about 156 CPU-h; items left in the file after 4 kernels: 0350,0157,0332,0059
+kernel 1: 5 tasks 0860,0468,0885,0384,0038 | groups PPCPP | planned 10.29 h (10.56 h with slow end steps) of 10.92 h | about 39.1 CPU-h
+kernel 2: 5 tasks 0878,0608,0609,0353,0290 | groups PPCPP | planned 10.29 h (10.56 h with slow end steps) of 10.92 h | about 39.1 CPU-h
+kernel 3: 5 tasks 0900,0415,0530,0291,0673 | groups PPCPP | planned 10.29 h (10.56 h with slow end steps) of 10.92 h | about 39.1 CPU-h
+kernel 4: 5 tasks 0708,0408,0920,0154,0229 | groups PPCPP | planned 10.29 h (10.56 h with slow end steps) of 10.92 h | about 39.1 CPU-h
+total about 156 CPU-h; items left in the file after 4 kernels: 0739,0206,0694,0350

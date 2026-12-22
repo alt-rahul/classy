@@ -1,34 +1,34 @@
 all harvested passes (completed and partial)
-all                                                        passes 580 gated 101 hits 50 (9%) gain 72 CPU-h 1664.5 per CPU-h 0.043
-1 start                                                    passes 454 gated 77 hits 30 (7%) gain 46 CPU-h 1194.3 per CPU-h 0.039
-  1 start, completed                                       passes 447 gated 77 hits 30 (7%) gain 46 CPU-h 1178.0 per CPU-h 0.039
-2nd=other                                                  passes  77 gated 14 hits  7 (9%) gain  9 CPU-h  261.6 per CPU-h 0.034
-  2nd=other, completed                                     passes  72 gated 14 hits  6 (8%) gain  8 CPU-h  246.2 per CPU-h 0.032
-2nd=record                                                 passes  49 gated 10 hits 13 (27%) gain 17 CPU-h  208.5 per CPU-h 0.082
-  2nd=record, completed                                    passes  49 gated 10 hits 13 (27%) gain 17 CPU-h  208.5 per CPU-h 0.082
+all                                                        passes 584 gated 101 hits 50 (9%) gain 72 CPU-h 1776.5 per CPU-h 0.041
+1 start                                                    passes 455 gated 77 hits 30 (7%) gain 46 CPU-h 1222.4 per CPU-h 0.038
+  1 start, completed                                       passes 448 gated 77 hits 30 (7%) gain 46 CPU-h 1206.0 per CPU-h 0.038
+2nd=other                                                  passes  79 gated 14 hits  7 (9%) gain  9 CPU-h  317.7 per CPU-h 0.028
+  2nd=other, completed                                     passes  74 gated 14 hits  6 (8%) gain  8 CPU-h  302.2 per CPU-h 0.026
+2nd=record                                                 passes  50 gated 10 hits 13 (26%) gain 17 CPU-h  236.5 per CPU-h 0.072
+  2nd=record, completed                                    passes  50 gated 10 hits 13 (26%) gain 17 CPU-h  236.5 per CPU-h 0.072
 
 by the pass before (the selection that feeds the record-start class)
 1 start | first pass                                       passes 434 gated 66 hits 30 (7%) gain 46 CPU-h 1144.5 per CPU-h 0.040
 1 start | pass before gained                               0 passes
-1 start | pass before did not gain                         passes  20 gated 11 hits  0 (0%) gain  0 CPU-h   49.8 per CPU-h 0.000
+1 start | pass before did not gain                         passes  21 gated 11 hits  0 (0%) gain  0 CPU-h   77.8 per CPU-h 0.000
 2nd=other | first pass                                     0 passes
 2nd=other | pass before gained                             passes   4 gated  2 hits  0 (0%) gain  0 CPU-h   15.2 per CPU-h 0.000
-2nd=other | pass before did not gain                       passes  73 gated 12 hits  7 (10%) gain  9 CPU-h  246.4 per CPU-h 0.037
+2nd=other | pass before did not gain                       passes  75 gated 12 hits  7 (9%) gain  9 CPU-h  302.5 per CPU-h 0.030
 2nd=record | first pass                                    0 passes
-2nd=record | pass before gained                            passes  45 gated  9 hits 12 (27%) gain 16 CPU-h  184.1 per CPU-h 0.087
+2nd=record | pass before gained                            passes  46 gated  9 hits 12 (26%) gain 16 CPU-h  212.1 per CPU-h 0.075
 2nd=record | pass before did not gain                      passes   4 gated  1 hits  1 (25%) gain  1 CPU-h   24.4 per CPU-h 0.041
 
 repeat after a gain, by start kind, T 3600 only
 1 start | pass before gained | T 3600                      0 passes
 2nd=other | pass before gained | T 3600                    passes   4 gated  2 hits  0 (0%) gain  0 CPU-h   15.2 per CPU-h 0.000
-2nd=record | pass before gained | T 3600                   passes  43 gated  9 hits 12 (28%) gain 16 CPU-h  178.2 per CPU-h 0.090
+2nd=record | pass before gained | T 3600                   passes  44 gated  9 hits 12 (27%) gain 16 CPU-h  206.3 per CPU-h 0.078
 
 any earlier gain (not only the pass before)
-1 start | gained before                                    passes   1 gated  0 hits  0 (0%) gain  0 CPU-h    4.4 per CPU-h 0.000
+1 start | gained before                                    passes   2 gated  0 hits  0 (0%) gain  0 CPU-h   32.4 per CPU-h 0.000
 1 start | never gained before                              passes 453 gated 77 hits 30 (7%) gain 46 CPU-h 1189.9 per CPU-h 0.039
-2nd=other | gained before                                  passes  16 gated  6 hits  0 (0%) gain  0 CPU-h   62.0 per CPU-h 0.000
+2nd=other | gained before                                  passes  18 gated  6 hits  0 (0%) gain  0 CPU-h  118.0 per CPU-h 0.000
 2nd=other | never gained before                            passes  61 gated  8 hits  7 (11%) gain  9 CPU-h  199.6 per CPU-h 0.045
-2nd=record | gained before                                 passes  49 gated 10 hits 13 (27%) gain 17 CPU-h  208.5 per CPU-h 0.082
+2nd=record | gained before                                 passes  50 gated 10 hits 13 (26%) gain 17 CPU-h  236.5 per CPU-h 0.072
 2nd=record | never gained before                           0 passes
 
 2nd=record passes: seeds at the cut by start (minus the record), and the start of the best seed
@@ -81,6 +81,7 @@ any earlier gain (not only the pass before)
   scored_0141 c03_1797846395       T 2400 seeds  8 pass 3 done    rec 112 start [129, 112] best +0 | rough: +3 +3 +3 +3 | record: +0 +0 +1 +2 | best seed from start [1]
   scored_0236 c03_1797846395       T 2400 seeds  8 pass 2 done    rec  98 start [108, 98] best +0 | rough: +2 +3 +3 +3 | record: +0 +1 +2 +4 | best seed from start []
   scored_0588 c02_1797869372       T 3600 seeds 64 pass 5 gated   rec 121 start [143, 121] best +6 | rough: +6 +9 +10 +12 | record:  | best seed from start [0]
+  scored_0360 c04_1797869374       T 3600 seeds 64 pass 2 done    rec 113 start [127, 113] best +0 | rough: +0 +1 +1 +1 +2 +2 +2 +2 +2 +2 +2 +2 +2 +2 +2 +2 +3 +3 +3 +3 +3 +3 +3 +3 +3 +3 +4 +4 +4 +4 +5 +5 | record: +0 +0 +1 +1 +1 +1 +1 +1 +2 +2 +2 +2 +2 +2 +2 +2 +2 +2 +2 +2 +3 +3 +3 +3 +3 +3 +4 +4 +4 +4 +5 +5 | best seed from start [0]
 gaining record-start passes, start index of the best seed(s): {(1,): 8, (0,): 3, (0, 1): 2}
-best seed at the cut: {'record start': 14, 'rough start': 18, 'tie': 7}
-mean at the cut minus record: rough-start seeds +3.40 (n 228), record-start seeds +2.85 (n 188); below the record at the cut: rough 3, record 15
+best seed at the cut: {'record start': 14, 'rough start': 18, 'tie': 8}
+mean at the cut minus record: rough-start seeds +3.30 (n 260), record-start seeds +2.77 (n 220); below the record at the cut: rough 3, record 15
