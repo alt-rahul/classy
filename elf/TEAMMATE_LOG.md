@@ -126,3 +126,4 @@ One dated line per event (UTC).
 - 2026-12-22 12:46 UTC: harvested p16 c04 v22 (kernel +1: 0900 145 vs launch record 146, merged 0 - peer had already improved 0900; 36.2 CPU-h) and c05 v22 (kernel +2, merged +1: 0408 141->140; 0154 140 vs 141 not merged, peer already lower; 36.8 CPU-h). No tasks for c04/c05. c01, c02 running; t01 v7 queued. Peer sync -> 124072.
 - 2026-12-22 13:46/13:51 UTC: c01 v23, c02 v23 complete; output download, dataset status and kernels/list HTTP 429 again. Harvest pending; extra retry 14:30.
 - 2026-12-22 14:30/14:35 UTC: c01/c02 output, dataset status, kernels/list still HTTP 429. Next try 14:46 hourly.
+- 2026-12-22 14:37 UTC: applied main 94b8488: queue_r9_rep.json (7) and profile tasks_slowcool_rep9 (p16 settings, queue r9_rep, per_kernel 2); all five CPU slots -> rep9. Dry run: c01 0900,0154; c02 0408,0871; c03 0618,0812; c04 0360; c05 no tasks; invalid 0; 86-87 KB. Launch blocked by 429 at 14:37.
