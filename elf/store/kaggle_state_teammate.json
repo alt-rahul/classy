@@ -234,7 +234,7 @@
    "text_kb": 203
   },
   "elf-c01": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0154",
     "scored_0900"
@@ -261,10 +261,11 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 87
+   "text_kb": 87,
+   "running_at": 1797954673.4027135
   },
   "elf-c02": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0408",
     "scored_0871"
@@ -291,10 +292,11 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 87
+   "text_kb": 87,
+   "running_at": 1797954673.540483
   },
   "elf-c03": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0618",
     "scored_0812"
@@ -321,10 +323,11 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 86
+   "text_kb": 86,
+   "running_at": 1797954673.6732094
   },
   "elf-c04": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0360"
    ],
@@ -349,46 +352,38 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 86
+   "text_kb": 86,
+   "running_at": 1797954673.7927077
   },
   "elf-c05": {
-   "state": "done",
+   "state": "pushed",
    "ids": [
-    "scored_0154",
-    "scored_0229",
-    "scored_0408",
-    "scored_0708",
-    "scored_0920"
+    "scored_0038",
+    "scored_0468"
    ],
    "lids": [],
-   "tag": "elf-c05_1797907811",
-   "version": 22,
+   "tag": "elf-c05_1797954677",
+   "version": 23,
    "busy_h": {
-    "scored_0708": "3baf655ceb1f",
-    "scored_0408": "96192d6a8aad",
-    "scored_0920": "d435c94f769f",
-    "scored_0154": "8c5478c6c83f",
-    "scored_0229": "814db3ac207f"
+    "scored_0468": "1d3569d2e477",
+    "scored_0038": "0d114bc43ae6"
    },
-   "pushed_at": 1797907813.113435,
+   "pushed_at": 1797954678.805092,
    "budget_s": 39600.0,
-   "base_total": 676,
+   "base_total": 269,
    "engines": [
     "slowcool"
    ],
    "url": "https://www.kaggle.com/code/preeth980/elf-c05",
-   "profile": "tasks_slowcool_p16",
+   "profile": "tasks_slowcool_rep9",
    "workers": 4,
    "mode": "tasks",
    "arms_planned": {
-    "slowcool@slowcool": 5
+    "slowcool@slowcool": 2
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 92,
-   "running_at": 1797907880.7553194,
-   "status": "complete",
-   "done_at": 1797943594.4615753
+   "text_kb": 87
   },
   "elf-g11": {
    "state": "done",
@@ -1235,7 +1230,7 @@
   "scored_0413": 10,
   "scored_0415": 13,
   "scored_0458": 16,
-  "scored_0468": 13,
+  "scored_0468": 14,
   "scored_0546": 15,
   "scored_0587": 14,
   "scored_0608": 12,
@@ -1253,7 +1248,7 @@
   "scored_0903": 12,
   "scored_0969": 11,
   "scored_0028": 12,
-  "scored_0038": 12,
+  "scored_0038": 13,
   "scored_0048": 11,
   "scored_0059": 11,
   "scored_0076": 12,
@@ -5525,7 +5520,7 @@
   "gpu": {
    "allowed_h": 30.0,
    "used_h": 28.17111111111111,
-   "at": 1797954490.1484594
+   "at": 1797954674.1431203
   }
  },
  "kmeta": {
@@ -5583,7 +5578,11 @@
   "elf-c02@ours-23": "cpu",
   "elf-c04@ours-22": "cpu",
   "elf-c05@ours-22": "cpu",
-  "elf-t01@ours-7": "tpu"
+  "elf-t01@ours-7": "tpu",
+  "elf-c01@ours-24": "cpu",
+  "elf-c02@ours-24": "cpu",
+  "elf-c03@ours-24": "cpu",
+  "elf-c04@ours-23": "cpu"
  },
  "arms_site": {
   "kaggle": {

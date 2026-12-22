@@ -130,3 +130,4 @@ One dated line per event (UTC).
 - 2026-12-22 14:46/14:50 UTC: still HTTP 429 on output, dataset, kernels/list; c01/c02 unharvested, rep9 not launched. Extra retry 15:20.
 - 2026-12-22 15:20/15:24 UTC: still HTTP 429; c01/c02 unharvested, rep9 not launched.
 - 2026-12-22 15:46 UTC: 429 cleared. Harvested p16 c01 v23 (kernel +8, merged +7: 0468 142->138, 0038 134->131; 0860 127/128 not merged, store already lower; 38.0 CPU-h) and c02 v23 (0, 37.4 CPU-h). Dataset versioned 124065. Launched rep9: c01 v24 [0154,0900], c02 v24 [0408,0871], c03 v24 [0618,0812], c04 v23 [0360]; c05 no tasks.
+- 2026-12-22 15:51 UTC: queue_r9_rep.json from main 319ddd7 (10 items, +0468,0038,0860). Launched elf-c05 v23 rep9 [0038,0468] (87 KB). 0860 waits for the next free slot.
