@@ -7031,3 +7031,12 @@ Site tpu:
 | tw_spareL | mul | 1 | 2.3 | 0.0 | 0.00 | 0 | 0 |
 | all | all | | 1048.8 | 8.0 | 0.01 | | |
 
+- 2026-12-22 13:46:33 UTC output download elf-c01 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-22 13:46:33 UTC output download elf-c02 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c02 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-22 13:46:34 UTC fresh: 3 puzzles changed since last look (scored_0176,scored_0224,scored_0839); fresh queue now 395
+- 2026-12-22 13:46:34 UTC dataset update failed: GET /datasets/status/Preeth980/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-22 13:46:34 UTC account session count failed (GET /kernels/list?user=Preeth980&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle
+- 2026-12-22 13:51:09 UTC output download elf-c01 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-22 13:51:09 UTC output download elf-c02 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c02 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-22 13:51:10 UTC dataset update failed: GET /datasets/status/Preeth980/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-22 13:51:10 UTC account session count failed (GET /kernels/list?user=Preeth980&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle

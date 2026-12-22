@@ -576,3 +576,12 @@
 - 2026-12-22 12:46:32 UTC harvested elf-c04 v22 [tasks_slowcool_p16] (complete): kernel gain 1, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 36.2 CPU-h, store now 124076; arms slowcool@slowcool 1/36.2h
 - 2026-12-22 12:46:34 UTC harvested elf-c05 v22 [tasks_slowcool_p16] (complete): kernel gain 2, merged gain 1 on 1 puzzles (0 rejected), lineages 0 updated (+0), 36.8 CPU-h, store now 124075; arms slowcool@slowcool 2/36.8h; scored_0408 141->140 slowcool@slowcool
 - 2026-12-22 12:46:34 UTC fresh: 1 puzzles changed since last look (scored_0408); fresh queue now 394
+- 2026-12-22 13:46:33 UTC output download elf-c01 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-22 13:46:33 UTC output download elf-c02 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c02 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-22 13:46:34 UTC fresh: 3 puzzles changed since last look (scored_0176,scored_0224,scored_0839); fresh queue now 395
+- 2026-12-22 13:46:34 UTC dataset update failed: GET /datasets/status/Preeth980/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-22 13:46:34 UTC account session count failed (GET /kernels/list?user=Preeth980&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle
+- 2026-12-22 13:51:09 UTC output download elf-c01 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-22 13:51:09 UTC output download elf-c02 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c02 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-22 13:51:10 UTC dataset update failed: GET /datasets/status/Preeth980/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-22 13:51:10 UTC account session count failed (GET /kernels/list?user=Preeth980&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle
