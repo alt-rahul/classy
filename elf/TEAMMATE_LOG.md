@@ -117,3 +117,4 @@ One dated line per event (UTC).
 - 2026-12-22 04:46 UTC: five p16 kernels running, t01 queued; dataset status HTTP 429 (no launch needed). Store 124091. Note: 0154 (c05) and 0885 (c01) improved by peer while those kernels run.
 - 2026-12-22 05:46 UTC: elf-t01 v6 (tasks_slowcool_tpu, 70) is complete; output download HTTP 429 at 05:46, 05:49, 05:52, 05:54 (dataset status too). Harvest at the next check-in. Five p16 kernels running. Store 124091.
 - 2026-12-22 06:46/06:50 UTC: t01 v6 output download and dataset status still HTTP 429; five p16 kernels running. Store 124091.
+- 2026-12-22 07:46 UTC: t01 v6 output and dataset status still HTTP 429; five p16 kernels running; peer sync 124091 -> 124084 (6 puzzles).
