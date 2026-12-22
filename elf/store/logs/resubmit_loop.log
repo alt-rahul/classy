@@ -1299,4 +1299,8 @@ list HTTP 429, not submitting
 wrote submissions/submission.csv score 124083
 KeyError: 'createUrl'
 no upload url
+{"code":429,"message":"TooManyRequests"}== 2026-12-22T09:17:38Z (hourly pass)
+wrote submissions/submission.csv score 124082
+KeyError: 'createUrl'
+no upload url
 {"code":429,"message":"TooManyRequests"}
