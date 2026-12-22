@@ -7202,3 +7202,8 @@ Site tpu:
 - 2026-12-22 18:01:31 UTC dataset update failed: GET /datasets/status/Preeth980/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-22 18:04:52 UTC output download elf-c04 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c04 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-22 18:04:53 UTC dataset update failed: GET /datasets/status/Preeth980/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-22 18:35:41 UTC output download elf-c04 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c04 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-22 18:35:41 UTC fresh: 100 puzzles changed since last look (scored_0001,scored_0002,scored_0003,scored_0031,scored_0058,scored_0060,scored_0067,scored_0069,scored_0074,scored_0087,scored_0094,scored_0104...); fresh queue now 425
+- 2026-12-22 18:35:41 UTC dataset update failed: GET /datasets/status/Preeth980/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-22 18:39:33 UTC output download elf-c04 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c04 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-22 18:39:33 UTC dataset update failed: GET /datasets/status/Preeth980/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
