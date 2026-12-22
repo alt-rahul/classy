@@ -141,3 +141,4 @@ One dated line per event (UTC).
 - 2026-12-22 20:08 UTC: applied main d8d67fb: queue_r9_p8b.json (24) and tasks_slowcool_p8b (= p8 with queue r9_p8b); c01, c02, c03 -> p8b, c05 rep9, c04 p8. Dry run: c01 0609,0047,0090,0148,0257,0265,0324,0335; c02 0349,0375,0508,0576,0671,0706,0742,0876; c03 0991,0172,0179,0287,0314,0374,0440,0571; invalid 0, 102-103 KB. Poll 20:08 still 429.
 - 2026-12-22 20:35/20:39 UTC: four rep9 output downloads and dataset status still HTTP 429; peer sync -> 123855. Next try 20:46 hourly.
 - 2026-12-22 20:46/20:50 UTC: still HTTP 429 on four rep9 output downloads and dataset status. Extra retry 21:20.
+- 2026-12-22 21:20/21:24 UTC: still HTTP 429 on four rep9 outputs and dataset status. Next try 21:46 hourly.
