@@ -820,3 +820,7 @@
 - 2026-12-23 14:25:13 UTC dataset update failed: POST /datasets/create/version/Preeth980/elf-compute -> HTTP 429: {"code":429,"message":"Too many requests"}
 - 2026-12-23 14:25:15 UTC launched elf-t01 v8 [tasks_slowcool_tpu/tpu]: 23 tasks on 23 puzzles + 0 lineages, budget 1.08 h, 0 fresh; arms {"slowcool@slowcool": 23} (89 KB)
 - 2026-12-23 14:25:15 UTC account session count failed (GET /kernels/list?user=Preeth980&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle
+- 2026-12-23 14:29:17 UTC dataset versioned Preeth980/elf-compute with store total 123824 (70 files)
+- 2026-12-23 14:30:02 UTC launched elf-c04 v26 [tasks_slowcool_fill]: 8 tasks on 8 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 8} (101 KB)
+- 2026-12-23 14:32:12 UTC account batch CPU sessions 5/5 in use (elf-c01,elf-c02,elf-c03,elf-c04,elf-t01); our slots 4/5; waiting
+- 2026-12-23 14:32:40 UTC push elf-c05 FAILED: An error occurred while saving the entity changes. See the inner exception for details.
