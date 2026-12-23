@@ -178,3 +178,4 @@ One dated line per event (UTC).
 - 2026-12-23 15:56 UTC: applied main 32910ae: queue_r9_fill2.json (12) and tasks_slowcool_fill2 (= p8b with queue r9_fill2, per_kernel 4); c01-c03 -> fill2. Dry run matched (invalid 0). Launched c01 v27 [0054,0204,0251,0268], c02 v27 [0319,0328,0373,0400], c03 v27 [0403,0424,0438,0448].
 - 2026-12-23 16:46 UTC: all five CPU kernels running, t01 v8 queued.
 - 2026-12-23 17:46 UTC: all five CPU kernels running, t01 v8 queued.
+- 2026-12-23 18:46 UTC: all five CPU kernels running, t01 v8 queued.

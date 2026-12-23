@@ -8364,3 +8364,10 @@ Site tpu:
 
 - 2026-12-23 17:46:41 UTC fresh: 1 puzzles changed since last look (scored_0089); fresh queue now 442
 - 2026-12-23 17:47:35 UTC dataset versioned Preeth980/elf-compute with store total 123814 (70 files)
+- 2026-12-23 18:46:38 UTC status elf-c01 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-23 18:46:38 UTC status elf-c02 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-c02 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-23 18:46:38 UTC status elf-c03 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-c03 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-23 18:46:39 UTC status elf-c04 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-c04 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-23 18:46:39 UTC status elf-c05 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-c05 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-23 18:46:39 UTC status elf-t01 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-t01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-23 18:46:39 UTC fresh: 1 puzzles changed since last look (scored_0117); fresh queue now 442
