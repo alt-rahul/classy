@@ -185,3 +185,4 @@ One dated line per event (UTC).
 - 2026-12-23 20:46/20:50 UTC: c01 v27 (fill2) complete; output download HTTP 429 (dataset too). Peer sync -> 123807. Extra retry 21:20.
 - 2026-12-23 21:22 UTC: harvested c01 v27 fill2 (0, 15.2 CPU-h); dataset versioned 123807; launched c01 v28 gap [0016,0110,0117,0508] (92 KB).
 - 2026-12-23 21:46 UTC: harvested c04 v26 fill (kernel +3, merged +1: 0363 138->137; 28.0 CPU-h); launched c04 v27 gap [0441,0442,0482,0497]. c05 v26 running.
+- 2026-12-23 22:46 UTC: all five CPU kernels running (c05 v26 still at 7.6 h); t01 v8 queued; peer sync -> 123802; dataset versioned. Extra check 23:15 for c05.
