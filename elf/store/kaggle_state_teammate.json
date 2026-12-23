@@ -407,35 +407,46 @@
    "running_at": 1797969353.1291387
   },
   "elf-c05": {
-   "state": "done",
+   "state": "pushed",
    "ids": [
-    "scored_0860"
+    "scored_0062",
+    "scored_0242",
+    "scored_0380",
+    "scored_0582",
+    "scored_0622",
+    "scored_0662",
+    "scored_0712",
+    "scored_0759"
    ],
    "lids": [],
-   "tag": "elf-c05_1797976696",
-   "version": 24,
+   "tag": "elf-c05_1797986892",
+   "version": 25,
    "busy_h": {
-    "scored_0860": "bceeac13ff43"
+    "scored_0062": "9241d5643a16",
+    "scored_0380": "a132fd2bc6ed",
+    "scored_0242": "15d835216e17",
+    "scored_0582": "367f7cdae08e",
+    "scored_0622": "eef36f8ce914",
+    "scored_0662": "871f144a0a19",
+    "scored_0712": "ce957950a735",
+    "scored_0759": "8abd158eb162"
    },
-   "pushed_at": 1797976698.389218,
+   "pushed_at": 1797986894.3005502,
    "budget_s": 39600.0,
-   "base_total": 127,
+   "base_total": 1202,
    "engines": [
     "slowcool"
    ],
    "url": "https://www.kaggle.com/code/preeth980/elf-c05",
-   "profile": "tasks_slowcool_rep9",
+   "profile": "tasks_slowcool_p8c",
    "workers": 4,
    "mode": "tasks",
    "arms_planned": {
-    "slowcool@slowcool": 1
+    "slowcool@slowcool": 8
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 86,
-   "running_at": 1797979589.115719,
-   "status": "complete",
-   "done_at": 1797986789.0410306
+   "text_kb": 101
   },
   "elf-g11": {
    "state": "done",
@@ -1146,9 +1157,9 @@
   "scored_0632": 12,
   "scored_0671": 13,
   "scored_0689": 12,
-  "scored_0712": 14,
+  "scored_0712": 15,
   "scored_0742": 16,
-  "scored_0759": 14,
+  "scored_0759": 15,
   "scored_0765": 13,
   "scored_0795": 14,
   "scored_0827": 14,
@@ -1189,7 +1200,7 @@
   "scored_0979": 13,
   "scored_0042": 13,
   "scored_0047": 13,
-  "scored_0062": 12,
+  "scored_0062": 13,
   "scored_0114": 13,
   "scored_0148": 13,
   "scored_0150": 12,
@@ -1216,7 +1227,7 @@
   "scored_0538": 14,
   "scored_0540": 12,
   "scored_0579": 11,
-  "scored_0582": 13,
+  "scored_0582": 14,
   "scored_0621": 12,
   "scored_0633": 14,
   "scored_0634": 11,
@@ -1245,7 +1256,7 @@
   "scored_0172": 12,
   "scored_0194": 13,
   "scored_0232": 9,
-  "scored_0242": 11,
+  "scored_0242": 12,
   "scored_0407": 11,
   "scored_0408": 15,
   "scored_0460": 10,
@@ -1254,9 +1265,9 @@
   "scored_0576": 15,
   "scored_0605": 15,
   "scored_0606": 13,
-  "scored_0622": 13,
+  "scored_0622": 14,
   "scored_0626": 9,
-  "scored_0662": 13,
+  "scored_0662": 14,
   "scored_0673": 17,
   "scored_0678": 10,
   "scored_0724": 13,
@@ -1278,7 +1289,7 @@
   "scored_0351": 12,
   "scored_0353": 13,
   "scored_0363": 12,
-  "scored_0380": 10,
+  "scored_0380": 11,
   "scored_0413": 10,
   "scored_0415": 13,
   "scored_0458": 16,
@@ -5723,7 +5734,7 @@
   "gpu": {
    "allowed_h": 30.0,
    "used_h": 28.17111111111111,
-   "at": 1797986789.5202472
+   "at": 1797986891.686153
   }
  },
  "kmeta": {

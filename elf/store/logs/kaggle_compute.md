@@ -7635,3 +7635,4 @@ Site tpu:
 | tw_spareL | mul | 1 | 2.3 | 0.0 | 0.00 | 0 | 0 |
 | all | all | | 1048.8 | 8.0 | 0.01 | | |
 
+- 2026-12-23 00:48:14 UTC launched elf-c05 v25 [tasks_slowcool_p8c]: 8 tasks on 8 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 8} (101 KB)
