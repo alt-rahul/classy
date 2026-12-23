@@ -8619,3 +8619,6 @@ Site tpu:
 | all | all | | 1195.3 | 9.0 | 0.01 | | |
 
 - 2026-12-23 20:50:31 UTC dataset update failed: GET /datasets/status/Preeth980/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-23 21:20:49 UTC harvested elf-c01 v27 [tasks_slowcool_fill2] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 15.2 CPU-h, store now 123807; arms slowcool@slowcool 0/15.2h
+- 2026-12-23 21:21:41 UTC dataset versioned Preeth980/elf-compute with store total 123807 (70 files)
+- 2026-12-23 21:22:25 UTC launched elf-c01 v28 [tasks_slowcool_gap]: 4 tasks on 4 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 4} (92 KB)
