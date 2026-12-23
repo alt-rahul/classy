@@ -163,3 +163,4 @@ One dated line per event (UTC).
 - 2026-12-23 09:20/09:24 UTC: c05 v25 output download still HTTP 429; next try 09:46 hourly.
 - 2026-12-23 09:46/09:50 UTC: c05 v25 output download still HTTP 429; peer sync -> 123832; c01-c04 running.
 - 2026-12-23 10:20/10:24 UTC: c05 v25 output download still HTTP 429; next try 10:46 hourly (c04 due ~11:10).
+- 2026-12-23 10:46/10:50 UTC: t01 v7 (TPU, 100) has run and is complete; its output download and c05 v25's still HTTP 429 (dataset status too). c04 due ~11:10. Extra retry 11:20.
