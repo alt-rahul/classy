@@ -148,3 +148,4 @@ One dated line per event (UTC).
 - 2026-12-23 00:30/00:34 UTC: c05 v24 (0860) complete; output download HTTP 429. Harvest at next check-in; c05 stays idle by plan.
 - 2026-12-23 00:46 UTC: harvested c05 v24 rep9 (0860 128/127, gain 0, 7.6 CPU-h); c05 idle (no tasks) awaiting main's queue.
 - 2026-12-23 00:48 UTC: applied main 59ec102: queue_r9_p8c.json (8) and tasks_slowcool_p8c (= p8b with queue r9_p8c); c05 -> p8c. Dry run 0062,0380,0242,0582,0622,0662,0712,0759, invalid 0, 101 KB. Launched c05 v25 p8c [0062,0242,0380,0582,0622,0662,0712,0759].
+- 2026-12-23 01:46 UTC: all five CPU kernels running, t01 v7 queued; store 123848.
