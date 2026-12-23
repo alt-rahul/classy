@@ -150,3 +150,4 @@ One dated line per event (UTC).
 - 2026-12-23 00:48 UTC: applied main 59ec102: queue_r9_p8c.json (8) and tasks_slowcool_p8c (= p8b with queue r9_p8c); c05 -> p8c. Dry run 0062,0380,0242,0582,0622,0662,0712,0759, invalid 0, 101 KB. Launched c05 v25 p8c [0062,0242,0380,0582,0622,0662,0712,0759].
 - 2026-12-23 01:46 UTC: all five CPU kernels running, t01 v7 queued; store 123848.
 - 2026-12-23 02:46 UTC: all five CPU kernels running, t01 v7 queued; store 123848.
+- 2026-12-23 03:46 UTC: harvested c04 v24 p8 (kernel +3, merged +2: 0885 143->141; 31.0 CPU-h); dataset versioned 123846; c04 idle (no tasks) awaiting main's queue.
