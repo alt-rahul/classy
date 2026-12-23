@@ -1246,3 +1246,4 @@ same CPU as a batch CPU session.
   - forensics gap puzzles in-cell (a published length file shows a shorter program): 0105, 0606, 0936, 0275, 0016;
   - gap puzzles at 5-6 per target, mostly first passes: 0117, 0508, 0110, 0441, 0442, 0482, 0497, 0915, 0979, 0964.
   Gap vs non-gap hits will be tallied separately (forensics: judge the lift after ~40 gap passes). Not in it: 0174 (3.6 per target, outside the cell), 0629 (our own record), 0363 (on c04 now).
+- 23 Dec 20:04 UTC teammate (verified, incl. engines[0].resume_above 0 in its config): c02 v28 [tasks_slowcool_gap] 0049, 0609, 0673, 0756 (fresh in-cell) and c03 v28 0105, 0275, 0606, 0936 (in-cell gap) launched; all five slot_profiles -> tasks_slowcool_gap (c01 ~20:30 takes 0016, 0117, 0508, 0110; c04 / c05 the last two blocks).
