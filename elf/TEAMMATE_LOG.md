@@ -179,3 +179,4 @@ One dated line per event (UTC).
 - 2026-12-23 16:46 UTC: all five CPU kernels running, t01 v8 queued.
 - 2026-12-23 17:46 UTC: all five CPU kernels running, t01 v8 queued.
 - 2026-12-23 18:46 UTC: all five CPU kernels running, t01 v8 queued.
+- 2026-12-23 20:01 UTC: harvested fill2 c03 v27 (0, 14.1 CPU-h) and c02 v27 (0, 14.8); held. c01 v27 still running. Dataset versioned 123810.
