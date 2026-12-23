@@ -1200,3 +1200,4 @@ same CPU as a batch CPU session.
 - 23 Dec 07:17 UTC hourly pass: +3 from goodpjw2008 dag-lns our_programs.csv (fallback list) and +1 from the peer sync (0349 158 -> 157, our p8b gain): store **123,834**; upload URL 429, not submitted (Kaggle best 123,838).
 - 23 Dec 08:17 UTC hourly pass: +1 from goodpjw2008 dag-lns (fallback list): store **123,833**; upload URL 429 again (second hour), not submitted (Kaggle best 123,838).
 - 23 Dec 09:17 UTC hourly pass: +1 from goodpjw2008 dag-lns (fallback): store **123,832**; upload URL 429 for the third hour running, not submitted (Kaggle best 123,838; 6 waiting).
+- 23 Dec 10:17 UTC hourly pass: no change (123,832); upload URL 429 for the fourth hour, not submitted (Kaggle best 123,838). c05 v25 p8c output still not harvested (teammate downloads 429 since 07:46).
