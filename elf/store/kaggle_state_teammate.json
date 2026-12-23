@@ -8,7 +8,7 @@
  },
  "slots": {
   "elf-t01": {
-   "state": "queued",
+   "state": "running",
    "ids": [
     "scored_0011",
     "scored_0014",
@@ -232,7 +232,8 @@
    "fresh": [],
    "accelerator": "tpu",
    "text_kb": 203,
-   "overdue_logged": true
+   "overdue_logged": true,
+   "running_at": 1798019433.2309186
   },
   "elf-c01": {
    "state": "running",
@@ -4743,7 +4744,7 @@
   "scored_0360": "bf7faef30537",
   "scored_0361": "08f92c900ada",
   "scored_0362": "a9073acb0f5f",
-  "scored_0363": "85b98a858c68",
+  "scored_0363": "f35d6491c035",
   "scored_0364": "20da61f0e0e1",
   "scored_0365": "187aa3f7d323",
   "scored_0366": "c29893238073",
@@ -5459,7 +5460,7 @@
   "scored_0407": 1797655593.5435708,
   "scored_0832": 1797186152.2216642,
   "scored_0023": 1796780750.9311194,
-  "scored_0363": 1798011994.399005,
+  "scored_0363": 1798019201.2554986,
   "scored_0726": 1797655593.5435708,
   "scored_0836": 1797186152.2216642,
   "scored_0734": 1797186152.2216642,
