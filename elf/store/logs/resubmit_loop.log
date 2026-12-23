@@ -1431,4 +1431,8 @@ no upload url
 wrote submissions/submission.csv score 123829
 KeyError: 'createUrl'
 no upload url
-{"code":429,"message":"TooManyRequests"}
+{"code":429,"message":"TooManyRequests"}== 2026-12-23T14:18:17Z (hourly pass)
+wrote submissions/submission.csv score 123828
+local 123828, best kaggle 123838, minutes since last submission 480, pending 0
+upload 200
+{"message":"Successfully submitted to Santa 2026 - The Elf Calculator","ref":60338808}
