@@ -1,0 +1,26 @@
+[    0.0 min] shard 3 puzzles, 421 instructions, budget 11970 s, cpus 4
+[    0.0 min] env {'python': '3.13.18', 'cpus': 4, 'cpu': 'Intel(R) Xeon(R) Processor @ 2.30GHz', 'ortools': 'missing: ModuleNotFoundError("No module named \'ortools\'")', 'self': '/home/user/classy/elf/kaggle/runner.py'}
+[    0.0 min] hardware {"nproc": 4, "mem_gb": 15.7, "affinity": 4, "lscpu": {"CPU(s)": "4", "Model name": "Intel(R) Xeon(R) Processor @ 2.30GHz", "Thread(s) per core": "1", "Core(s) per socket": "4", "Socket(s)": "1", "NUMA node(s)": "1"}, "gxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"}
+[    0.3 min] built engines ['slowcool']
+[    0.3 min] [SC] engine built by g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, -march=x86-64-v4
+[    0.5 min] [SC] smoke test (x86-64-v4 build): ok, exit 0, 1 programs (0 invalid):  cand 819 deep 0 acc 0 chk 459 miss 0 |   REP unfit 0 min 0 tried 0 -> 0 in 0.0 s |   SHR n 287 end 138 shrink 138 |   RB heavy 11083 deep 4506 near 266 | kind hit/acc/gain 1:3713/3713/219 2:0/0/0 3:322/322/12 4:149/149/11 5:11/11/2 6:0/0/0 7:425/425/33 | TOTAL n 1 start +0.00% end +0.00% returned 1 beat 0 | 
+[    0.5 min] [SC] 3 puzzles, 4 workers, cooling T = 2400 s (1.60 x 25 desktop-min), cut at 40%, keep 1 of 4 seeds; planned 3 puzzles in 1.49 h of 3.30 h left; reheat 0 s for results 1..0 above the record
+[    0.5 min] [SC] pass rules: gate after 4 seeds at None or more above the record; resume seeds at most -99 above
+[   16.5 min] [SC] scored_0468 A seed 624007351: cut at 960 s (ck 960 s) -> 145 (record 142, start 142 [start 1])
+[   16.5 min] [SC] scored_0468 A seed 624007349: cut at 960 s (ck 960 s) -> 146 (record 142, start 142 [start 0])
+[   16.5 min] [SC] scored_0468 A seed 624007348: cut at 960 s (ck 960 s) -> 144 (record 142, start 142 [start 0])
+[   16.5 min] [SC] scored_0468 A seed 624007350: cut at 960 s (ck 960 s) -> 145 (record 142, start 142 [start 1])
+[   16.5 min] [SC] scored_0468 at 40%: seeds [144, 145, 145, 146] -> kept [] (none within -99 of the record: no B phase)
+[   32.5 min] [SC] scored_0154 A seed 909585625: cut at 960 s (ck 960 s) -> 142 (record 141, start 141 [start 0])
+[   32.5 min] [SC] scored_0154 A seed 909585627: cut at 960 s (ck 960 s) -> 142 (record 141, start 141 [start 1])
+[   32.5 min] GAIN scored_0154 slowcool@slowcool 141 -> 140 (base 141) [A]
+[   32.5 min] [SC] scored_0154 A seed 909585624: cut at 960 s (ck 960 s) -> 140 (record 141, start 141 [start 0])
+[   32.5 min] [SC] scored_0154 A seed 909585626: cut at 960 s (ck 960 s) -> 144 (record 141, start 141 [start 1])
+[   32.5 min] [SC] scored_0154 at 40%: seeds [140, 142, 142, 144] -> kept [] (none within -99 of the record: no B phase)
+[   48.5 min] [SC] scored_0049 A seed 209116045: cut at 960 s (ck 960 s) -> 139 (record 138, start 138 [start 0])
+[   48.5 min] GAIN scored_0049 slowcool@slowcool 138 -> 137 (base 138) [A]
+[   48.5 min] [SC] scored_0049 A seed 209116047: cut at 960 s (ck 960 s) -> 137 (record 138, start 138 [start 1])
+[   48.5 min] [SC] scored_0049 A seed 209116046: cut at 960 s (ck 960 s) -> 138 (record 138, start 138 [start 0])
+[   48.5 min] [SC] scored_0049 A seed 209116048: cut at 960 s (ck 960 s) -> 140 (record 138, start 138 [start 1])
+[   48.5 min] [SC] scored_0049 at 40%: seeds [137, 138, 139, 140] -> kept [] (none within -99 of the record: no B phase)
+[   48.6 min] [SC] done: gain 2 on 2 puzzles; passes done 3 (0 gated), partial 0, not started 0; 3.2 CPU-h; per puzzle {'scored_0468': '144/142', 'scored_0154': '140/141', 'scored_0049': '137/138'}

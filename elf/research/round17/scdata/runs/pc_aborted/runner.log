@@ -1,0 +1,17 @@
+[    0.0 min] shard 3 puzzles, 421 instructions, budget 4300 s, cpus 4
+[    0.0 min] env {'python': '3.13.18', 'cpus': 4, 'cpu': 'Intel(R) Xeon(R) Processor @ 2.30GHz', 'ortools': 'missing: ModuleNotFoundError("No module named \'ortools\'")', 'self': '/home/user/classy/elf/kaggle/runner.py'}
+[    0.0 min] hardware {"nproc": 4, "mem_gb": 15.7, "affinity": 4, "lscpu": {"CPU(s)": "4", "Model name": "Intel(R) Xeon(R) Processor @ 2.30GHz", "Thread(s) per core": "1", "Core(s) per socket": "4", "Socket(s)": "1", "NUMA node(s)": "1"}, "gxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"}
+[    0.3 min] built engines ['slowcool']
+[    0.3 min] [SC] engine built by g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, -march=x86-64-v4
+[    0.5 min] [SC] smoke test (x86-64-v4 build): ok, exit 0, 1 programs (0 invalid):  cand 836 deep 0 acc 0 chk 493 miss 0 |   REP unfit 0 min 0 tried 0 -> 0 in 0.0 s |   SHR n 302 end 138 shrink 138 |   RB heavy 11614 deep 4523 near 267 | kind hit/acc/gain 1:4565/4565/227 2:0/0/0 3:283/283/13 4:139/139/17 5:14/14/2 6:0/0/0 7:293/293/34 | TOTAL n 1 start +0.00% end +0.00% returned 1 beat 0 | 
+[    0.5 min] [SC] 3 puzzles, 4 workers, cooling T = 2400 s (1.60 x 25 desktop-min), cut at 40%, keep 1 of 4 seeds; planned 1 puzzles in 0.67 h of 1.17 h left; reheat 0 s for results 1..0 above the record
+[    0.5 min] [SC] pass rules: gate after 4 seeds at None or more above the record; resume seeds at most -99 above
+[    3.7 min] [SC]  a624007348: engine exit -15: 
+[    3.7 min] [SC] scored_0468 A seed 624007348: end at 195 s (ck 180 s) -> None (record 142, start 142 [start 0])
+[    3.7 min] [SC]  a624007349: engine exit -15: 
+[    3.7 min] [SC] scored_0468 A seed 624007349: end at 195 s (ck 180 s) -> None (record 142, start 142 [start 0])
+[    3.7 min] [SC]  a624007350: engine exit -15: 
+[    3.7 min] [SC] scored_0468 A seed 624007350: end at 195 s (ck 180 s) -> None (record 142, start 142 [start 1])
+[    3.7 min] [SC]  a624007351: engine exit -15: 
+[    3.7 min] [SC] scored_0468 A seed 624007351: end at 195 s (ck 180 s) -> None (record 142, start 142 [start 1])
+[    3.7 min] [SC] scored_0468 at 40%: seeds [] -> kept []

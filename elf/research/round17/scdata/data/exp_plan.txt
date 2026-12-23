@@ -1,0 +1,14 @@
+Experiment plan, written before the runs (23 Dec ~14:55 UTC).
+Question: does a record-start seed still go below a soft record when the cooling is 4x or 8x shorter?
+Puzzles (chosen because the Kaggle P pass at T 3,600 s put several record-start seeds below the record at the cut):
+  scored_0468 at record 142 (git 11f731c): Kaggle record seeds +1 +3 -1 -4 -1 +3 -2 +2 (4 of 8 below)
+  scored_0154 at record 141 (git a55c669): +7 +5 +4 +1 -1 -1 -1 -1 (4 of 8)
+  scored_0049 at record 138 (git 9b89186): -1 +1 -1 -1 (3 of 4)
+All seeds start from that record; value = length at the 40% cut after the finish step; no resume, no reheat.
+Arms: PC  T 2,400 s local (cut 960 s; about a Kaggle T of 3,600 s by sccap's 1.45 factor), 4 seeds x 3 puzzles
+      S4  T   600 s local (cut 240 s), 8 seeds x 3 puzzles
+      S8  T   300 s local (cut 120 s), 8 seeds x 2 puzzles (0468, 0154)
+Planned CPU: 11,520 + 5,760 + 1,920 s = 5.3 CPU-h plus finish steps.
+Positive control passes if PC has a seed below the record on at least 2 of the 3 puzzles. If not: inconclusive.
+Short cooling is "alive" if S4 seeds go below at half the PC per-seed rate or more (pooled);
+"dead" if S4 has 0 of 24 below while PC has 3 or more of 12.

@@ -1,0 +1,14 @@
+[    0.0 min] shard 1 puzzles, 138 instructions, budget 530 s, cpus 4
+[    0.0 min] env {'python': '3.13.18', 'cpus': 4, 'cpu': 'Intel(R) Xeon(R) Processor @ 2.30GHz', 'ortools': 'missing: ModuleNotFoundError("No module named \'ortools\'")', 'self': '/home/user/classy/elf/kaggle/runner.py'}
+[    0.0 min] hardware {"nproc": 4, "mem_gb": 15.7, "affinity": 4, "lscpu": {"CPU(s)": "4", "Model name": "Intel(R) Xeon(R) Processor @ 2.30GHz", "Thread(s) per core": "1", "Core(s) per socket": "4", "Socket(s)": "1", "NUMA node(s)": "1"}, "gxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"}
+[    0.3 min] built engines ['slowcool']
+[    0.3 min] [SC] engine built by g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, -march=x86-64-v4
+[    0.5 min] [SC] smoke test (x86-64-v4 build): ok, exit 0, 1 programs (0 invalid):  cand 815 deep 0 acc 0 chk 514 miss 0 |   REP unfit 0 min 0 tried 0 -> 0 in 0.0 s |   SHR n 315 end 138 shrink 138 |   RB heavy 12299 deep 4891 near 288 | kind hit/acc/gain 1:4152/4152/268 2:0/0/0 3:380/380/13 4:200/200/17 5:47/47/6 6:0/0/0 7:393/393/43 | TOTAL n 1 start +0.00% end +0.00% returned 1 beat 0 | 
+[    0.5 min] [SC] 1 puzzles, 4 workers, cooling T = 150 s (0.10 x 25 desktop-min), cut at 40%, keep 1 of 4 seeds; planned 1 puzzles in 0.05 h of 0.12 h left; reheat 0 s for results 1..0 above the record
+[    0.5 min] [SC] pass rules: gate after 4 seeds at None or more above the record; resume seeds at most -99 above
+[    1.5 min] [SC] scored_0049 A seed 347712784: cut at 60 s (ck 60 s) -> 143 (record 138, start 138 [start 0])
+[    1.5 min] [SC] scored_0049 A seed 347712785: cut at 60 s (ck 60 s) -> 142 (record 138, start 138 [start 1])
+[    1.5 min][    1.5 min] [SC] scored_0049 A seed 347712783: cut at 60 s (ck 60 s) -> 138 (record 138, start 138 [start 0])
+ [SC] scored_0049 A seed 347712786: cut at 60 s (ck 60 s) -> 141 (record 138, start 138 [start 1])
+[    1.5 min] [SC] scored_0049 at 40%: seeds [138, 141, 142, 143] -> kept [] (none within -99 of the record: no B phase)
+[    1.6 min] [SC] done: gain 0 on 0 puzzles; passes done 1 (0 gated), partial 0, not started 0; 0.1 CPU-h; per puzzle {'scored_0049': '138/138'}

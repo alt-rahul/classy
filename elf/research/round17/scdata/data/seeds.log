@@ -1,0 +1,106 @@
+
+### Q3. Two-start passes with the record as second start: seeds by start (same passes, both halves run)
+
+| group                                                | seeds | passes | below record at the cut | on the record | mean cut - record | A CPU-h | seeds below per CPU-h | sum of (record - cut) over seeds below, per CPU-h |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| all | start 0 (older program)                        | 1106 | 222 |   7 (0.6%) |  369 | +3.32 |  336.2 | 0.021 | 0.030 |
+| all | start 1 (the record)                           | 1104 | 222 |  39 (3.5%) |   47 | +3.47 |  335.2 | 0.116 | 0.137 |
+| public record (P), ipt 3.9-5, T 3600 | start 0 (older program) |  272 |  41 |   4 (1.5%) |   24 | +5.46 |  108.8 | 0.037 | 0.064 |
+| public record (P), ipt 3.9-5, T 3600 | start 1 (the record) |  272 |  41 |  13 (4.8%) |    3 | +4.39 |  108.8 | 0.119 | 0.156 |
+| public record (P), ipt 5+, T 3600 | start 0 (older program) |  146 |  37 |   0 (0.0%) |    6 | +6.88 |   59.7 | 0.000 | 0.000 |
+| public record (P), ipt 5+, T 3600 | start 1 (the record) |  144 |  37 |   3 (2.1%) |    4 | +6.46 |   58.8 | 0.051 | 0.051 |
+| public record, ipt < 3.9 (TPU T 1200, never slowcooled) | start 0 (older program) |  364 |  91 |   0 (0.0%) |  292 | +0.35 |   48.7 | 0.000 | 0.000 |
+| public record, ipt < 3.9 (TPU T 1200, never slowcooled) | start 1 (the record) |  364 |  91 |   0 (0.0%) |   25 | +2.26 |   48.7 | 0.000 | 0.000 |
+| own slowcool record (repeat), ipt 3.9-5 | start 0 (older program) |  160 |  27 |   3 (1.9%) |    3 | +5.14 |   64.0 | 0.047 | 0.047 |
+| own slowcool record (repeat), ipt 3.9-5 | start 1 (the record) |  160 |  27 |  15 (9.4%) |    0 | +3.18 |   64.0 | 0.234 | 0.281 |
+| own slowcool record (repeat), ipt < 3.9 | start 0 (older program) |  128 |  17 |   0 (0.0%) |    8 | +1.80 |   50.1 | 0.000 | 0.000 |
+| own slowcool record (repeat), ipt < 3.9 | start 1 (the record) |  128 |  17 |   8 (6.2%) |    8 | +2.40 |   50.1 | 0.160 | 0.160 |
+| public record, age < 24 h, ipt 3.9-5 | start 0 (older program) |  120 |  18 |   2 (1.7%) |   12 | +4.93 |   48.0 | 0.042 | 0.062 |
+| public record, age < 24 h, ipt 3.9-5 | start 1 (the record) |  120 |  18 |   9 (7.5%) |    2 | +4.03 |   48.0 | 0.187 | 0.271 |
+| public record, age 24 h+, ipt 3.9-5 | start 0 (older program) |  188 |  32 |   2 (1.1%) |   48 | +4.74 |   65.6 | 0.030 | 0.061 |
+| public record, age 24 h+, ipt 3.9-5 | start 1 (the record) |  188 |  32 |   4 (2.1%) |    8 | +4.11 |   65.6 | 0.061 | 0.061 |
+
+Which start gave the pass its best end value, gaining two-start-record passes:
+  public record (P): passes by start of the best seed {(0,): 6, (1,): 6, (0, 1): 1}, kernel gain {(0,): 10, (1,): 9, (0, 1): 1}
+  own record (repeat): passes by start of the best seed {(1,): 9, (0,): 2, (0, 1): 2}, kernel gain {(1,): 13, (0,): 2, (0, 1): 2}
+
+### 2nd start = another lineage (not the record): seeds by start
+
+| group                                                | seeds | passes | below record at the cut | on the record | mean cut - record | A CPU-h | seeds below per CPU-h | sum of (record - cut) over seeds below, per CPU-h |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| start 0                                              |  336 |  66 |   5 (1.5%) |   43 | +2.65 |  123.6 | 0.040 | 0.040 |
+| start 1                                              |  334 |  66 |   1 (0.3%) |   54 | +3.04 |  122.9 | 0.008 | 0.008 |
+
+### Q2/T. Seeds at the cut by cooling time T, first passes, one start (same cell, different T)
+
+| group                                                | seeds | passes | below record at the cut | on the record | mean cut - record | A CPU-h | seeds below per CPU-h | sum of (record - cut) over seeds below, per CPU-h |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| multiplicative <3.9 first pass c T 1200              |  832 | 104 |   4 (0.5%) |  388 | +0.77 |  111.0 | 0.036 | 0.036 |
+| multiplicative <3.9 first pass c T 2400              |   44 |   6 |   0 (0.0%) |   39 | +2.00 |   11.7 | 0.000 | 0.000 |
+| multiplicative <3.9 first pass c T 3600              |  180 |  23 |   1 (0.6%) |  127 | +0.78 |   72.0 | 0.014 | 0.014 |
+| multiplicative <3.9 first pass g T 3600              |   72 |   9 |   0 (0.0%) |   37 | +0.69 |   28.8 | 0.000 | 0.000 |
+| shared <3.9 first pass t T 1200                      |  552 |  70 |   7 (1.3%) |  192 | +1.37 |   73.6 | 0.095 | 0.109 |
+| shared <3.9 first pass c T 2400                      |  558 |  70 |   5 (0.9%) |  287 | +0.91 |  148.8 | 0.034 | 0.034 |
+| shared <3.9 first pass c T 3600                      |  116 |  15 |   0 (0.0%) |   58 | +1.07 |   46.4 | 0.000 | 0.000 |
+| shared 3.9-4.35 first pass c T 3600                  |  100 |  13 |   4 (4.0%) |   57 | +1.03 |   40.0 | 0.100 | 0.100 |
+| shared 4.35-5 first pass c T 3600                    |  128 |  18 |   6 (4.7%) |    2 | +5.30 |   51.2 | 0.117 | 0.176 |
+| mixed <3.9 first pass c T 1200                       |  128 |  18 |   0 (0.0%) |   13 | +3.64 |   17.0 | 0.000 | 0.000 |
+| mixed <3.9 first pass c T 2400                       |   72 |   9 |   0 (0.0%) |   45 | +2.22 |   19.2 | 0.000 | 0.000 |
+| mixed <3.9 first pass c T 3600                       |   64 |   8 |   0 (0.0%) |   58 | +0.09 |   25.6 | 0.000 | 0.000 |
+| mixed 3.9-4.35 first pass c T 3600                   |  200 |  27 |   3 (1.5%) |   99 | +3.81 |   80.0 | 0.037 | 0.037 |
+| mixed 4.35-5 first pass c T 3600                     |  384 |  55 |   7 (1.8%) |   12 | +6.94 |  153.6 | 0.046 | 0.085 |
+
+### all seeds by cell (every pass)
+
+| group                                                | seeds | passes | below record at the cut | on the record | mean cut - record | A CPU-h | seeds below per CPU-h | sum of (record - cut) over seeds below, per CPU-h |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| mixed <3.9                                           |  400 |  51 |   0 (0.0%) |  167 | +2.06 |   90.6 | 0.000 | 0.000 |
+| mixed 3.9-4.35                                       |  436 |  41 |   8 (1.8%) |  135 | +3.35 |  168.0 | 0.048 | 0.048 |
+| mixed 4.35-5                                         | 1192 | 142 |  34 (2.9%) |   35 | +5.91 |  476.9 | 0.071 | 0.103 |
+| mixed 5+                                             |  146 |  19 |   3 (2.1%) |    4 | +6.23 |   60.8 | 0.049 | 0.049 |
+| shared <3.9                                          | 2050 | 245 |  20 (1.0%) |  816 | +1.30 |  424.8 | 0.047 | 0.049 |
+| shared 3.9-4.35                                      |  352 |  30 |   7 (2.0%) |   85 | +2.47 |  128.0 | 0.055 | 0.062 |
+| shared 4.35-5                                        |  280 |  37 |   7 (2.5%) |    5 | +5.56 |  112.0 | 0.062 | 0.089 |
+| shared 5+                                            |   88 |  11 |   0 (0.0%) |    4 | +7.06 |   35.2 | 0.000 | 0.000 |
+| multiplicative <3.9                                  | 1454 | 179 |   8 (0.6%) |  667 | +0.93 |  337.7 | 0.024 | 0.024 |
+| independent <3.9                                     |   64 |   8 |   0 (0.0%) |   56 | +0.19 |    8.5 | 0.000 | 0.000 |
+| independent 3.9-4.35                                 |   80 |  10 |   1 (1.2%) |    4 | +2.70 |   32.0 | 0.031 | 0.031 |
+| independent 4.35-5                                   |  128 |  15 |   5 (3.9%) |   13 | +1.77 |   50.1 | 0.100 | 0.120 |
+| independent 5+                                       |  244 |  49 |   3 (1.2%) |    3 | +8.37 |   91.8 | 0.033 | 0.044 |
+
+### seeds by launch day, ipt 3.9-5, T 3600
+
+| group                                                | seeds | passes | below record at the cut | on the record | mean cut - record | A CPU-h | seeds below per CPU-h | sum of (record - cut) over seeds below, per CPU-h |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 18 Dec                                               |  720 |  90 |  24 (3.3%) |  177 | +4.25 |  288.1 | 0.083 | 0.118 |
+| 19 Dec                                               |  440 |  72 |  18 (4.1%) |    5 | +5.84 |  176.0 | 0.102 | 0.114 |
+| 20 Dec                                               |  280 |  44 |   2 (0.7%) |    7 | +5.10 |  112.0 | 0.018 | 0.027 |
+| 21 Dec                                               |  380 |  18 |   1 (0.3%) |   19 | +3.53 |  152.0 | 0.007 | 0.007 |
+| 22 Dec                                               |  552 |  39 |  17 (3.1%) |   24 | +5.04 |  220.8 | 0.077 | 0.109 |
+| 23 Dec                                               |   16 |   2 |   0 (0.0%) |    2 | +7.31 |    6.4 | 0.000 | 0.000 |
+
+### seeds by number of earlier passes on the puzzle, ipt 3.9-5, T 3600
+
+| group                                                | seeds | passes | below record at the cut | on the record | mean cut - record | A CPU-h | seeds below per CPU-h | sum of (record - cut) over seeds below, per CPU-h |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 earlier                                            |  900 | 124 |  24 (2.7%) |  182 | +4.84 |  360.1 | 0.067 | 0.094 |
+| 1 earlier                                            |  532 |  68 |  25 (4.7%) |   15 | +4.80 |  212.8 | 0.117 | 0.136 |
+| 2 earlier                                            |  616 |  50 |   7 (1.1%) |   28 | +4.38 |  246.5 | 0.028 | 0.037 |
+| 3 earlier                                            |  136 |  14 |   6 (4.4%) |    4 | +4.73 |   54.4 | 0.110 | 0.184 |
+| 4 earlier                                            |  204 |   9 |   0 (0.0%) |    5 | +5.13 |   81.6 | 0.000 | 0.000 |
+
+### pass-level by T, first passes, ipt < 3.9
+
+| group | passes | hits | kernel gain | CPU-h | per CPU-h | ended on the record | ended 1 above |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| multiplicative c T 1200 | 104 | 3 | 3 | 138.2 | 0.022 | 78 | 22 |
+| multiplicative c T 2400 | 6 | 0 | 0 | 12.5 | 0.000 | 5 | 0 |
+| multiplicative c T 3600 | 23 | 1 | 1 | 83.8 | 0.012 | 20 | 1 |
+| multiplicative g T 3600 | 9 | 1 | 1 | 36.0 | 0.028 | 7 | 1 |
+| shared t T 1200 | 151 | 4 | 5 | 212.0 | 0.024 | 120 | 22 |
+| shared c T 2400 | 70 | 3 | 4 | 181.9 | 0.022 | 53 | 11 |
+| shared c T 3600 | 15 | 0 | 0 | 54.8 | 0.000 | 12 | 2 |
+| mixed c T 1200 | 18 | 0 | 0 | 21.0 | 0.000 | 7 | 5 |
+| mixed t T 1200 | 9 | 0 | 0 | 13.2 | 0.000 | 9 | 0 |
+| mixed c T 2400 | 9 | 0 | 0 | 24.8 | 0.000 | 8 | 1 |
+| mixed c T 3600 | 8 | 0 | 0 | 26.8 | 0.000 | 8 | 0 |

@@ -1,0 +1,23 @@
+| passes | recipe (all recorded seeds to the cut) | yield vs as run | 90% interval |
+|---|---|---:|---|
+| all passes (837) | no resume | x0.93 | x0.82-1.03 |
+| all passes (837) | keep 1, resume only if cut <= record | x1.00 | x0.91-1.07 |
+| all passes (837) | keep 2, resume only if cut <= record | x0.99 | x0.93-1.05 |
+| all passes (837) | keep 2, resume only if cut <= record + 1 | x0.97 | x0.93-1.01 |
+| T 3,600 s, ipt 3.9-5 (265) | no resume | x0.94 | x0.81-1.06 |
+| T 3,600 s, ipt 3.9-5 (265) | keep 1, resume only if cut <= record | x1.02 | x0.91-1.12 |
+| T 3,600 s, ipt 3.9-5 (265) | keep 2, resume only if cut <= record | x1.04 | x0.94-1.12 |
+| T 3,600 s, ipt 3.9-5 (265) | keep 2, resume only if cut <= record + 1 | x1.03 | x0.97-1.08 |
+| second start = record, T 3,600 s, ipt 3.9+ (115) | no resume | x0.96 | x0.82-1.07 |
+| second start = record, T 3,600 s, ipt 3.9+ (115) | keep 1, resume only if cut <= record | x0.98 | x0.88-1.07 |
+| second start = record, T 3,600 s, ipt 3.9+ (115) | keep 2, resume only if cut <= record | x1.08 | x1.07-1.10 |
+| second start = record, T 3,600 s, ipt 3.9+ (115) | keep 2, resume only if cut <= record + 1 | x1.04 | x1.03-1.05 |
+| P in-cell (public record, ipt 3.9-5) (41) | no resume | x0.88 | x0.59-1.07 |
+| P in-cell (public record, ipt 3.9-5) (41) | keep 1, resume only if cut <= record | x0.97 | x0.80-1.11 |
+| P in-cell (public record, ipt 3.9-5) (41) | keep 2, resume only if cut <= record | x1.08 | x1.06-1.11 |
+| P in-cell (public record, ipt 3.9-5) (41) | keep 2, resume only if cut <= record + 1 | x1.04 | x1.03-1.06 |
+
+cut gain per pass, record seeds only vs half and half, same number of seeds (90% interval of the ratio over passes)
+  16-seed two-start-record passes, ipt 3.9+: 8 record vs 4 + 4: 33 passes, 0.242 vs 0.201 per pass, ratio x1.21 (x0.58-1.81)
+  all two-start-record passes, ipt 3.9+: 4 record vs 2 + 2: 102 passes, 0.199 vs 0.156 per pass, ratio x1.28 (x1.02-1.51)
+  P in-cell: 4 record vs 2 + 2: 41 passes, 0.139 vs 0.145 per pass, ratio x0.96 (x0.37-1.51)
