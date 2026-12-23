@@ -170,3 +170,4 @@ One dated line per event (UTC).
 - 2026-12-23 12:46/12:50 UTC: c04, c05, t01 output downloads still HTTP 429. Extra retry 13:20.
 - 2026-12-23 13:20/13:24 UTC: c04, c05, t01 downloads still HTTP 429. Next try 13:46 hourly (c01-c03 due ~14:00).
 - 2026-12-23 13:46/13:50 UTC: c04, c05, t01 downloads still HTTP 429 (c05 6 h); c01-c03 still running; peer sync -> 123829. Extra retry 14:20.
+- 2026-12-23 14:24 UTC: harvested c04 v25 p8d (+2: 0965 176->174; 31.0 CPU-h), c05 v25 p8c (+1: 0062 133->132; 26.8), t01 v7 TPU (+1: 0604 104->103; 146.5 CPU-h, 52.8 min, 100 passes, 0 gated). Launched t01 v8 [tasks_slowcool_tpu] 23 tasks [0019,0091,0130,0149,0196,0212,0250,0289,0387,0388,0393,0409,0425,0473,0564,0566,0818,0892,0901,0926,0937,0958,0971]. c04/c05 idle. Store 123824. Dataset version and kernels/list 429.
