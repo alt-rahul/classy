@@ -187,3 +187,4 @@ One dated line per event (UTC).
 - 2026-12-23 21:46 UTC: harvested c04 v26 fill (kernel +3, merged +1: 0363 138->137; 28.0 CPU-h); launched c04 v27 gap [0441,0442,0482,0497]. c05 v26 running.
 - 2026-12-23 22:46 UTC: all five CPU kernels running (c05 v26 still at 7.6 h); t01 v8 queued; peer sync -> 123802; dataset versioned. Extra check 23:15 for c05.
 - 2026-12-23 23:17 UTC: harvested c05 v26 fill (0, 30.0 CPU-h); launched c05 v27 gap [0915,0964,0979] (90 KB). All gap blocks launched.
+- 2026-12-23 23:46 UTC: all five gap kernels running, t01 v8 queued. Extra check 00:35 for c02/c03.
