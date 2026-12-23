@@ -24,6 +24,7 @@ From round 4 on, `store/best.json` holds public programs merged per puzzle (shor
 | pub:sefacicek46/<file> | sefacicek46/santa-2026-hyperwalk-programs-127988 | various | Apache 2.0 | - |
 | pub:takuyakataiwa22fb055/<file> | takuyakataiwa22fb055/santa-2026-124011-steps-public-baseline (Kaggle display name azusa; 200 instructions saved on 146 puzzles on top of ishankarnick v2360 and ozertuu, per its CREDITS.md; also reached us through ishankarnick frontier v2364+ and goodpjw2008 our_programs.csv, 22 Dec) | various | Apache 2.0 (alexchilton originals CC0) | - |
 | pub:viktorbarbarich/<file> | viktorbarbarich/santa-2026-best-programs-explained, viktorbarbarich/santa-2026-value-graph-lns-programs | various | CC0 | - |
+| pub:xaxipirulazo/<file> | xaxipirulazo/santa-2026-frontier-lineage-bank (first merged 23 Dec 15:17, 0054) | various | Apache 2.0 | - |
 | pub:zhurunda/<file> | zhurunda/santa-2026-verified-frontier-programs | various | CC0 | - |
 | pubnb:<owner>/<notebook>/<file> | output files of public competition notebooks (via `src/refresh_public.py`) | various | Apache 2.0 (Kaggle's license for public notebooks) | - |
 
