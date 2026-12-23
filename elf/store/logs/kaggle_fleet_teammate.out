@@ -703,3 +703,4 @@
 - 2026-12-22 23:47:30 UTC dataset versioned Preeth980/elf-compute with store total 123848 (70 files)
 - 2026-12-23 00:30:35 UTC output download elf-c05 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c05 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-23 00:34:27 UTC output download elf-c05 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c05 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-23 00:46:29 UTC harvested elf-c05 v24 [tasks_slowcool_rep9] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 7.6 CPU-h, store now 123848; arms slowcool@slowcool 0/7.6h

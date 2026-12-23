@@ -146,3 +146,4 @@ One dated line per event (UTC).
 - 2026-12-22 22:46 UTC: all five CPU kernels running, t01 v7 queued; peer sync -> 123852.
 - 2026-12-22 23:46 UTC: all five CPU kernels running, t01 v7 queued; peer sync -> 123848; dataset versioned. Extra check 00:30 for c05.
 - 2026-12-23 00:30/00:34 UTC: c05 v24 (0860) complete; output download HTTP 429. Harvest at next check-in; c05 stays idle by plan.
+- 2026-12-23 00:46 UTC: harvested c05 v24 rep9 (0860 128/127, gain 0, 7.6 CPU-h); c05 idle (no tasks) awaiting main's queue.
