@@ -2430,8 +2430,7 @@
     "queue_file": "kaggle/slowcool/queue_r9_gap.json",
     "exclude_file": "kaggle/slowcool/exclude.json",
     "per_kernel": 4,
-    "engine": "slowcool",
-    "resume_above": 0
+    "engine": "slowcool"
    },
    "engines": [
     {
@@ -2464,7 +2463,7 @@
      "keep": 2,
      "seeds_first": null,
      "gate_above": null,
-     "resume_above": 2,
+     "resume_above": 0,
      "cut": 0.4,
      "rb": 0.5,
      "cool_s_max": 3600,
@@ -2490,11 +2489,11 @@
   }
  },
  "slot_profiles": {
-  "elf-c01": "tasks_slowcool_fill2",
-  "elf-c02": "tasks_slowcool_fill2",
-  "elf-c03": "tasks_slowcool_fill2",
-  "elf-c04": "tasks_slowcool_fill",
-  "elf-c05": "tasks_slowcool_fill"
+  "elf-c01": "tasks_slowcool_gap",
+  "elf-c02": "tasks_slowcool_gap",
+  "elf-c03": "tasks_slowcool_gap",
+  "elf-c04": "tasks_slowcool_gap",
+  "elf-c05": "tasks_slowcool_gap"
  },
  "budget_min_s": 39600,
  "budget_max_s": 39600,
