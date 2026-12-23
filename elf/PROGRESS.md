@@ -1217,3 +1217,4 @@ same CPU as a batch CPU session.
   - **scdata** (research/round17/scdata/): mine every harvested slowcool pass for a recipe or selection change worth at least 2x merged per CPU-h (or the same gain per pass at a fraction of the CPU), with replay of cheaper recipes on recorded seed values and one small local experiment.
   Implementation of whatever passes goes to an Opus agent.
 - 23 Dec 14:30 UTC teammate (verified): c04 v26 [tasks_slowcool_fill] launched (0083, 0098, 0363, 0458, 0502, 0504, 0829, 0875). c05's push failed with a Kaggle server error after a stale 'cpu?' entry for t01 v8 (a 429-cached metadata pull) made the fleet think 5/5 CPU sessions were in use; the teammate fixed the entry, retry at 15:05.
+- 23 Dec 15:12 UTC teammate (verified): c05 v26 [tasks_slowcool_fill] launched (0033, 0037, 0040, 0074, 0111, 0119, 0594, 0725). All five CPU slots busy (c01-c03 r9cpu due ~17:40; c04 / c05 fill ~01:30 / ~02:10 24 Dec); t01 v8 queued.
