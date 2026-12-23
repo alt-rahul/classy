@@ -159,3 +159,4 @@ One dated line per event (UTC).
 - 2026-12-23 06:46 UTC: all five CPU kernels running, t01 v7 queued.
 - 2026-12-23 07:46/07:50 UTC: c05 v25 (p8c) complete; output download and dataset status HTTP 429. Peer sync -> 123834. Extra retry 08:20.
 - 2026-12-23 08:20/08:24 UTC: c05 v25 output download still HTTP 429; next try 08:46 hourly.
+- 2026-12-23 08:46/08:50 UTC: c05 v25 output download still HTTP 429; peer sync -> 123833; c01-c04 running.
