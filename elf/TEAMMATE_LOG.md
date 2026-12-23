@@ -155,3 +155,4 @@ One dated line per event (UTC).
 - 2026-12-23 04:46 UTC: all five CPU kernels running, t01 v7 queued; peer sync -> 123840.
 - 2026-12-23 05:46 UTC: c01-c03 v25 (p8b) complete (~7.8 h); output downloads and dataset status HTTP 429. Extra retry moved to 06:20.
 - 2026-12-23 06:20 UTC: harvested p8b c01 v25 (0, 28.6 CPU-h), c02 v25 (+1: 0349 158->157; 28.0), c03 v25 (0, 28.1). No tasks for c01-c03 (held for main's queues). Dataset status and kernels/list HTTP 429.
+- 2026-12-23 06:40 UTC: applied main 202a3df: queue_r9_cpu.json (24) and tasks_slowcool_r9cpu (= p8b with queue r9_cpu); c01-c03 -> r9cpu. Dry run matched (invalid 0). After 429s at 06:32, 06:36: launched c01 v26 [0426,0541,0756,0841,0878,0929,0950,0994], c02 v26 [0009,0233,0617,0822,0858,0928,0975,0976], c03 v26 [0134,0487,0515,0630,0637,0650,0957,0981]. Dataset versioned 123837.
