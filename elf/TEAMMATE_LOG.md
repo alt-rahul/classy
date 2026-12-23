@@ -169,3 +169,4 @@ One dated line per event (UTC).
 - 2026-12-23 12:20/12:24 UTC: c04 v25 now complete too; c04, c05, t01 output downloads all HTTP 429. Next try 12:46 hourly.
 - 2026-12-23 12:46/12:50 UTC: c04, c05, t01 output downloads still HTTP 429. Extra retry 13:20.
 - 2026-12-23 13:20/13:24 UTC: c04, c05, t01 downloads still HTTP 429. Next try 13:46 hourly (c01-c03 due ~14:00).
+- 2026-12-23 13:46/13:50 UTC: c04, c05, t01 downloads still HTTP 429 (c05 6 h); c01-c03 still running; peer sync -> 123829. Extra retry 14:20.
