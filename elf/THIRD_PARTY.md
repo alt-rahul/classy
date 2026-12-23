@@ -21,6 +21,7 @@ From round 4 on, `store/best.json` holds public programs merged per puzzle (shor
 | pub:leoprovorov/<file> | leoprovorov/santa-2026-ice-and-fire-programs | various | CC0 | - |
 | pub:ozertuu/<file> | ozertuu/santa-2026-sota-portfolio-programs | various | Apache 2.0 | - |
 | pub:prvsiyan/<file> | prvsiyan/santa-is-not-happy-programs | various | Apache 2.0 | - |
+| pub:royalacecat/<file> | royalacecat/santa-2026-fusion-frontier-data (by royalacecat on Kaggle; first merged 23 Dec 20:17, 0117, 0268, 0363; no changes made to the programs beyond validation) | submission.csv | CC BY 4.0 | - |
 | pub:sefacicek46/<file> | sefacicek46/santa-2026-hyperwalk-programs-127988 | various | Apache 2.0 | - |
 | pub:takuyakataiwa22fb055/<file> | takuyakataiwa22fb055/santa-2026-124011-steps-public-baseline (Kaggle display name azusa; 200 instructions saved on 146 puzzles on top of ishankarnick v2360 and ozertuu, per its CREDITS.md; also reached us through ishankarnick frontier v2364+ and goodpjw2008 our_programs.csv, 22 Dec) | various | Apache 2.0 (alexchilton originals CC0) | - |
 | pub:viktorbarbarich/<file> | viktorbarbarich/santa-2026-best-programs-explained, viktorbarbarich/santa-2026-value-graph-lns-programs | various | CC0 | - |
