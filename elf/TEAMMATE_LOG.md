@@ -180,3 +180,4 @@ One dated line per event (UTC).
 - 2026-12-23 17:46 UTC: all five CPU kernels running, t01 v8 queued.
 - 2026-12-23 18:46 UTC: all five CPU kernels running, t01 v8 queued.
 - 2026-12-23 20:01 UTC: harvested fill2 c03 v27 (0, 14.1 CPU-h) and c02 v27 (0, 14.8); held. c01 v27 still running. Dataset versioned 123810.
+- 2026-12-23 20:06 UTC: copied main c635aa2 (queue_r9_gap.json 19, tasks_slowcool_gap). Dry run matches the expected blocks (invalid 0). NOT launched: the profile puts resume_above 0 under 'slowcool', but runner.py SlowCool reads opt('resume_above') from the engine dict (engines[0]), which still has resume_above 2, so the new setting would have no effect. Slot profiles left on fill2/fill (empty queues, nothing launches) until main confirms.
