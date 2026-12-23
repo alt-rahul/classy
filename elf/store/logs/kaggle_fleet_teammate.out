@@ -729,3 +729,8 @@
 - 2026-12-23 06:39:42 UTC launched elf-c01 v26 [tasks_slowcool_r9cpu]: 8 tasks on 8 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 8} (95 KB)
 - 2026-12-23 06:39:44 UTC launched elf-c02 v26 [tasks_slowcool_r9cpu]: 8 tasks on 8 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 8} (89 KB)
 - 2026-12-23 06:39:46 UTC launched elf-c03 v26 [tasks_slowcool_r9cpu]: 8 tasks on 8 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 8} (86 KB)
+- 2026-12-23 07:46:34 UTC output download elf-c05 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c05 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-23 07:46:34 UTC fresh: 3 puzzles changed since last look (scored_0363,scored_0679,scored_0756); fresh queue now 437
+- 2026-12-23 07:46:34 UTC dataset update failed: GET /datasets/status/Preeth980/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-23 07:50:26 UTC output download elf-c05 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c05 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-23 07:50:27 UTC dataset update failed: GET /datasets/status/Preeth980/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
