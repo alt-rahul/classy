@@ -1240,3 +1240,9 @@ same CPU as a batch CPU session.
 - 23 Dec 17:17 UTC hourly pass: public +1 (goodpjw2008 dag-lns: 0089 104 -> 103). Store **123,814**, submitted (ref 60346423, complete): **rank 326 of 7,248, silver, 14 inside** (silver 123,828 at rank 363, bronze 123,860, gold 121,627).
 - 23 Dec 18:17 UTC hourly pass: public +4 (goodpjw2008 dag-lns: 0117 181 -> 177; one of the forensics gap puzzles, gap 5 in data/gaps.json). Store **123,810**, submitted (ref 60348562, complete): **rank 326 of 7,254, silver, 15 inside** (silver 123,825 at rank 363, bronze 123,859, gold 121,627).
 - 23 Dec 19:17 UTC hourly pass: store 123,810, no submission (not better). Our account is rate-limited again since ~18:17: dataset searches and notebook listings return 429, so the refresh read only the 10 FALLBACK datasets and no notebooks; the submissions list also 429 (state read from the log). The next passes retry as usual.
+- 23 Dec 20:02 UTC teammate (fill2 harvests): c03 v27 0 in 14.1 CPU-h, c02 v27 0 in 14.8 CPU-h (all 8 puzzles at 6-7 per target ended 0-6 above). Fill at 6-7 per target: 0 in 28.9 CPU-h so far.
+- 23 Dec ~20:15 UTC: **round 17 queue** queue_r9_gap.json (profile tasks_slowcool_gap = p8b with per_kernel 4 and resume_above 0; verify.py 0 problems against both stores; dry run 4/4/4/4/3, 0 invalid, 90-92 KB). 19 items in blocks of 4, all two starts [record before the last change, record], max_passes = passes so far + 1:
+  - fresh in-cell records (changed after their last pass): 0673, 0756, 0049, 0609 (0609 also a gap puzzle);
+  - forensics gap puzzles in-cell (a published length file shows a shorter program): 0105, 0606, 0936, 0275, 0016;
+  - gap puzzles at 5-6 per target, mostly first passes: 0117, 0508, 0110, 0441, 0442, 0482, 0497, 0915, 0979, 0964.
+  Gap vs non-gap hits will be tallied separately (forensics: judge the lift after ~40 gap passes). Not in it: 0174 (3.6 per target, outside the cell), 0629 (our own record), 0363 (on c04 now).

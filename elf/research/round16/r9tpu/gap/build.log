@@ -1,0 +1,936 @@
+control pool: 74 puzzles (public record at least 168 h old, test cell, 28+ targets, 2.79-5.97 per target as the P items, passed without a gain, not fleongg)
+queue_r8_p16.json: 251 items (P 251, control 0, spare 0); fleongg_ok 54; two starts 251; P candidates in the cell 261, outside the cell 673
+   0 b1 P record lowered by a public source under 24 h ago             scored_0117 mixed nt 31 ipt 5.71 rec 177 starts [181, 177] mp1 age   0.5 h pub:goodpjw2008/our_progra | no slowcool pass yet
+   1 b1 P record lowered by a public source under 24 h ago             scored_0508 mixed nt 32 ipt 5.44 rec 174 starts [176, 174] mp2 age   2.5 h pub:alexchilton/rudolph_pr | last pass c02 T 3600 done from [178, 176]: best +8, cut seeds +8 +9 +9 +10 +10 +11 +11 +12 (against the record
+   2 b1 P record lowered by a public source under 24 h ago             scored_0609 mixed nt 30 ipt 4.50 rec 135 starts [136, 135] mp5 age   2.5 h pub:alexchilton/rudolph_pr | last pass c01 T 3600 done from [137, 136]: best +3, cut seeds +3 +4 +5 +5 +6 +7 +8 +10 (against the record 135
+   3 b1 P record lowered by a public source under 24 h ago             scored_0673 mixed nt 32 ipt 4.69 rec 150 starts [151, 150] mp4 age   2.5 h pub:alexchilton/rudolph_pr | last pass c04 T 3600 done from [152, 151]: best +3, cut seeds +3 +6 +6 +6 +7 +7 +8 +8 +8 +9 +10 +10 +11 +12 +1
+   4 b1 P record lowered by a public source under 24 h ago, fleongg li scored_0756 mixed nt 29 ipt 4.66 rec 135 starts [136, 135] mp3 age  10.4 h pub:goodpjw2008/our_progra | last pass c01 T 3600 done from [138, 137]: best +5, cut seeds +5 +5 +6 +8 +9 +10 +15 +15 (against the record 1
+   5 b1 P record lowered by a public source under 24 h ago             scored_0426 mixed nt 28 ipt 4.57 rec 128 starts [129, 128] mp5 age  12.5 h pub:goodpjw2008/our_progra | last pass c01 T 3600 done from [129, 128]: best +2, cut seeds +2 +2 +3 +4 +7 +8 +9 +10 (against the record 128
+   6 b1 P record lowered by a public source under 24 h ago             scored_0541 indep nt 10 ipt 4.80 rec  48 starts [49, 48] mp3 age  14.5 h pubnb:moranzavdi/santa-202 | last pass c01 T 3600 done from [49, 48]: best +2, cut seeds +2 +3 +3 +3 +4 +5 +6 +7 (against the record 48 of 
+   7 b1 P record lowered by a public source under 24 h ago             scored_0878 mixed nt 31 ipt 4.42 rec 137 starts [138, 137] mp5 age  14.5 h pubnb:goodpjw2008/santa-20 | last pass c01 T 3600 done from [138, 137]: best +3, cut seeds +3 +3 +4 +5 +5 +5 +5 +6 (against the record 137 
+   8 b1 P record lowered by a public source under 24 h ago             scored_0242 indep nt 28 ipt 5.29 rec 148 starts [149, 148] mp2 age  19.5 h pub:ozertuu/best_programs. | last pass c05 T 3600 done from [149, 148]: best +6, cut seeds +6 +6 +7 +9 +10 +11 +13 +15 (against the record 
+   9 b1 P record lowered by a public source under 24 h ago             scored_0380 mixed nt 32 ipt 4.31 rec 138 starts [139, 138] mp4 age  19.5 h pub:ozertuu/best_programs. | last pass c05 T 3600 done from [139, 138]: best +8, cut seeds +8 +8 +9 +9 +9 +10 +13 +14 (against the record 1
+  10 b1 P record lowered by a public source under 24 h ago, fleongg li scored_0049 mixed nt 30 ipt 4.57 rec 137 starts [138, 137] mp3 age  20.5 h pub:alexchilton/rudolph_pr | last pass c04 T 3600 done from [140, 138]: best +0, cut seeds +0 +0 +0 +0 +1 +1 +2 +5 (against the record 137 
+  11 b1 P record lowered by a public source under 24 h ago             scored_0047 mixed nt 29 ipt 5.41 rec 157 starts [158, 157] mp2 age  23.4 h pub:ishankarnick/submissio | last pass c01 T 3600 done from [158, 157]: best +4, cut seeds +4 +5 +6 +6 +7 +8 +12 +12 (against the record 15
+  12 b1 P record lowered by a public source under 24 h ago, fleongg li scored_0090 mixed nt 29 ipt 5.55 rec 161 starts [163, 161] mp2 age  23.4 h pub:ishankarnick/submissio | last pass c01 T 3600 done from [163, 161]: best +3, cut seeds +3 +5 +6 +6 +7 +8 +8 +9 (against the record 161 
+  13 b1 P record lowered by a public source under 24 h ago, fleongg li scored_0148 share nt 29 ipt 5.31 rec 154 starts [156, 154] mp2 age  23.4 h pub:ishankarnick/submissio | last pass c01 T 3600 done from [156, 154]: best +0, cut seeds +0 +5 +6 +7 +7 +11 +11 +11 (against the record 1
+  14 b1 P record lowered by a public source under 24 h ago             scored_0257 mixed nt 29 ipt 5.76 rec 167 starts [168, 167] mp2 age  23.4 h pub:ishankarnick/submissio | last pass c01 T 3600 done from [168, 167]: best +0, cut seeds +0 +3 +4 +4 +4 +5 +5 +9 (against the record 167 
+  15 b1 P record lowered by a public source under 24 h ago             scored_0265 share nt 29 ipt 5.97 rec 173 starts [175, 173] mp2 age  23.4 h pub:ishankarnick/submissio | last pass c01 T 3600 done from [175, 173]: best +0, cut seeds +0 +0 +0 +2 +4 +6 +6 +8 (against the record 173 
+  16 b1 P record lowered by a public source under 24 h ago             scored_0324 mixed nt 28 ipt 5.43 rec 152 starts [153, 152] mp2 age  23.4 h pub:ishankarnick/submissio | last pass c01 T 3600 done from [153, 152]: best +3, cut seeds +3 +4 +4 +4 +6 +7 +9 +9 (against the record 152 
+  17 b1 P record lowered by a public source under 24 h ago, fleongg li scored_0335 share nt 32 ipt 5.34 rec 171 starts [172, 171] mp2 age  23.4 h pub:ishankarnick/submissio | last pass c01 T 3600 done from [172, 171]: best +3, cut seeds +3 +4 +5 +6 +7 +8 +10 +10 (against the record 17
+  18 b1 P record lowered by a public source under 24 h ago             scored_0375 mixed nt 32 ipt 5.88 rec 188 starts [189, 188] mp2 age  23.4 h pub:ishankarnick/submissio | last pass c02 T 3600 done from [189, 188]: best +0, cut seeds +0 +3 +6 +6 +7 +7 +9 (against the record 188 of 
+  19 b1 P record lowered by a public source under 24 h ago, fleongg li scored_0576 indep nt 28 ipt 5.36 rec 150 starts [151, 150] mp2 age  23.4 h pub:ishankarnick/submissio | last pass c02 T 3600 done from [151, 150]: best +0, cut seeds +0 +3 +4 +5 +5 +5 +8 +11 (against the record 150
+  20 b1 P record lowered by a public source under 24 h ago, fleongg li scored_0671 mixed nt 29 ipt 5.76 rec 167 starts [168, 167] mp2 age  23.4 h pub:ishankarnick/submissio | last pass c02 T 3600 done from [168, 167]: best +3, cut seeds +3 +3 +4 +4 +4 +4 +5 +6 (against the record 167 
+  21 b1 P record lowered by a public source under 24 h ago, fleongg li scored_0706 mixed nt 29 ipt 5.59 rec 162 starts [163, 162] mp2 age  23.4 h pub:ishankarnick/submissio | last pass c02 T 3600 done from [163, 162]: best +4, cut seeds +4 +4 +5 +5 +6 +8 +8 +12 (against the record 162
+  22 b1 P record lowered by a public source under 24 h ago             scored_0742 indep nt 32 ipt 5.16 rec 165 starts [166, 165] mp3 age  23.4 h pub:ishankarnick/submissio | last pass c02 T 3600 done from [166, 165]: best +4, cut seeds +4 +5 +7 +7 +10 +12 +13 +14 (against the record 
+  23 b1 P record lowered by a public source under 24 h ago             scored_0876 mixed nt 31 ipt 5.90 rec 183 starts [184, 183] mp2 age  23.4 h pub:ishankarnick/submissio | last pass c02 T 3600 done from [184, 183]: best +7, cut seeds +7 +7 +8 +8 +9 +11 +15 (against the record 183 o
+  24 b1 P record lowered by a public source under 24 h ago             scored_0991 share nt 29 ipt 5.34 rec 155 starts [156, 155] mp2 age  23.4 h pub:ishankarnick/submissio | last pass c03 T 3600 done from [156, 155]: best +6, cut seeds +6 +6 +9 +9 +10 +10 +13 +13 (against the record 
+  25 b1 P record lowered by a public source 24-4000 h ago              scored_0172 share nt 28 ipt 5.18 rec 145 starts [146, 145] mp2 age  24.4 h pub:goodpjw2008/our_progra | last pass c03 T 3600 done from [146, 145]: best +6, cut seeds +6 +7 +8 +8 +9 +11 +13 +14 (against the record 1
+  26 b1 P record lowered by a public source 24-4000 h ago              scored_0179 mixed nt 32 ipt 5.88 rec 188 starts [189, 188] mp2 age  24.4 h pub:goodpjw2008/our_progra | last pass c03 T 3600 done from [189, 188]: best +6, cut seeds +6 +7 +8 +10 (against the record 188 of today)
+  27 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0287 share nt 32 ipt 5.34 rec 171 starts [172, 171] mp2 age  24.4 h pub:goodpjw2008/our_progra | last pass c03 T 3600 done from [172, 171]: best +4, cut seeds +4 +5 +6 +7 +7 +8 +10 +13 (against the record 17
+  28 b1 P record lowered by a public source 24-4000 h ago              scored_0314 mixed nt 31 ipt 5.32 rec 165 starts [166, 165] mp2 age  24.4 h pub:goodpjw2008/our_progra | last pass c03 T 3600 done from [166, 165]: best +2, cut seeds +2 +2 +2 +3 +3 +4 +5 +6 (against the record 165 
+  29 b1 P record lowered by a public source 24-4000 h ago              scored_0374 share nt 32 ipt 5.97 rec 191 starts [192, 191] mp2 age  24.4 h pub:goodpjw2008/our_progra | last pass c03 T 3600 done from [192, 191]: best +1, cut seeds +2 +3 +3 +4 +4 +5 +5 +6 (against the record 191 
+  30 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0440 share nt 32 ipt 5.16 rec 165 starts [166, 165] mp2 age  24.4 h pub:goodpjw2008/our_progra | last pass c03 T 3600 done from [166, 165]: best +2, cut seeds +2 +7 +8 +9 +10 +11 +12 +17 (against the record 
+  31 b1 P record lowered by a public source 24-4000 h ago              scored_0571 mixed nt 30 ipt 5.63 rec 169 starts [170, 169] mp2 age  24.4 h pub:goodpjw2008/our_progra | last pass c03 T 3600 done from [170, 169]: best +3, cut seeds +3 +7 +8 +8 +9 +9 +10 +13 (against the record 16
+  32 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0582 mixed nt 28 ipt 5.43 rec 152 starts [153, 152] mp2 age  24.4 h pub:goodpjw2008/our_progra | last pass c05 T 3600 done from [153, 152]: best +3, cut seeds +3 +4 +5 +6 +7 +7 +8 +10 (against the record 152
+  33 b1 P record lowered by a public source 24-4000 h ago              scored_0622 share nt 30 ipt 5.03 rec 151 starts [152, 151] mp2 age  24.4 h pub:goodpjw2008/our_progra | last pass c05 T 3600 done from [152, 151]: best +3, cut seeds +3 +4 +6 +6 +7 +7 +12 +14 (against the record 15
+  34 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0662 share nt 29 ipt 5.21 rec 151 starts [152, 151] mp2 age  24.4 h pub:goodpjw2008/our_progra | last pass c05 T 3600 done from [152, 151]: best +3, cut seeds +3 +7 +7 +8 +9 +10 +10 +11 (against the record 1
+  35 b1 P record lowered by a public source 24-4000 h ago              scored_0712 mixed nt 29 ipt 5.66 rec 164 starts [165, 164] mp2 age  24.4 h pub:goodpjw2008/our_progra | last pass c05 T 3600 done from [165, 164]: best +4, cut seeds +4 +5 +6 +7 +7 +9 +9 +12 (against the record 164
+  36 b1 P record lowered by a public source 24-4000 h ago              scored_0759 mixed nt 31 ipt 5.32 rec 165 starts [166, 165] mp2 age  24.4 h pub:goodpjw2008/our_progra | last pass c05 T 3600 done from [166, 165]: best +4, cut seeds +4 +4 +6 +7 +8 +8 +11 +13 (against the record 16
+  37 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0802 mixed nt 28 ipt 5.57 rec 156 starts [157, 156] mp2 age  24.4 h pub:goodpjw2008/our_progra | last pass c04 T 3600 done from [157, 156]: best +4, cut seeds +4 +4 +5 +7 +7 +10 +11 +12 (against the record 1
+  38 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0827 share nt 32 ipt 5.16 rec 165 starts [166, 165] mp2 age  24.4 h pub:goodpjw2008/our_progra | last pass c04 T 3600 done from [166, 165]: best +2, cut seeds +2 +2 +4 +5 +5 +6 +7 +9 (against the record 165 
+  39 b1 P record lowered by a public source 24-4000 h ago              scored_0998 mixed nt 32 ipt 5.44 rec 174 starts [175, 174] mp2 age  24.4 h pub:goodpjw2008/our_progra | last pass c04 T 3600 done from [175, 174]: best +5, cut seeds +5 +5 +6 +8 +8 +8 +12 +13 (against the record 17
+  40 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0215 indep nt 28 ipt 5.32 rec 149 starts [150, 149] mp2 age  26.5 h pub:ozertuu/best_programs. | last pass c04 T 3600 done from [150, 149]: best +0, cut seeds +1 +2 +3 +3 +4 +5 +7 +8 (against the record 149 
+  41 b1 P record lowered by a public source 24-4000 h ago              scored_0224 indep nt 31 ipt 5.35 rec 166 starts [167, 166] mp2 age  30.5 h pub:ozertuu/best_programs. | last pass c04 T 3600 done from [167, 166]: best +7, cut seeds +7 +7 +7 +9 +9 +9 +9 +13 (against the record 166
+  42 b1 P record lowered by a public source 24-4000 h ago              scored_0839 indep nt 30 ipt 5.23 rec 157 starts [158, 157] mp2 age  30.5 h pub:ozertuu/best_programs. | last pass c04 T 3600 done from [158, 157]: best +0, cut seeds +0 +1 +4 +4 +4 +6 +7 +11 (against the record 157
+  43 b1 P record lowered by a public source 24-4000 h ago              scored_0660 indep nt 30 ipt 5.27 rec 158 starts [159, 158] mp2 age  33.4 h pub:ishankarnick/submissio | last pass c04 T 3600 done from [159, 158]: best +0, cut seeds +2 +8 +9 +9 +10 +11 +11 +14 (against the record 
+  44 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0860 mixed nt 28 ipt 4.54 rec 127 starts [128, 127] mp4 age  35.4 h pub:ishankarnick/submissio | last pass c05 T 3600 done from [129, 127]: best +1, cut seeds +1 +1 +4 +4 +4 +4 +4 +4 +5 +6 +6 +7 +7 +8 +8 +11
+  45 b1 P record lowered by a public source 24-4000 h ago              scored_0900 mixed nt 31 ipt 4.68 rec 145 starts [146, 145] mp5 age  35.4 h pub:ishankarnick/submissio | last pass c01 T 3600 done from [147, 145]: best +2, cut seeds +2 +2 +3 +3 +4 +4 +4 +4 +5 +5 +5 +6 +7 +7 +7 +10
+  46 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0154 mixed nt 30 ipt 4.67 rec 140 starts [141, 140] mp4 age  39.5 h pub:goodpjw2008/our_progra | last pass c01 T 3600 done from [143, 140]: best +1, cut seeds +2 +2 +2 +3 +4 +4 +4 +5 +6 +6 +7 +7 +8 +8 +11 +1
+  47 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0708 share nt 31 ipt 4.32 rec 134 starts [136, 134] mp4 age  51.5 h pub:sefacicek46/best_progr | last pass c05 T 3600 done from [136, 134]: best +3, cut seeds +3 +4 +4 +4 +5 +5 +5 +6 +6 +6 +7 +7 +7 +7 +7 +9 
+  48 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0608 mixed nt 28 ipt 4.82 rec 135 starts [136, 135] mp3 age  52.5 h pub:ishankarnick/submissio | last pass c02 T 3600 done from [136, 135]: best +1, cut seeds +1 +1 +1 +1 +1 +1 +1 +1 +2 +2 +2 +3 +4 +4 +6 +6 
+  49 b1 P record lowered by a public source 24-4000 h ago              scored_0415 mixed nt 30 ipt 4.67 rec 140 starts [141, 140] mp4 age  56.5 h pub:viktorbarbarich/best_p | last pass c04 T 3600 done from [141, 140]: best +0, cut seeds +0 +1 +2 +2 +2 +2 +2 +3 +5 +5 +6 +6 +7 +8 +9 +9 
+  50 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0483 indep nt 29 ipt 5.38 rec 156 starts [157, 156] mp1 age  56.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  51 b1 P record lowered by a public source 24-4000 h ago              scored_0384 mixed nt 28 ipt 4.68 rec 131 starts [132, 131] mp4 age  63.5 h pub:leoprovorov/public_mer | last pass c01 T 3600 done from [132, 131]: best +0, cut seeds +0 +1 +2 +3 +3 +4 +4 +4 +4 +4 +4 +5 +6 +6 +7 +11
+  52 b1 P record lowered by a public source 24-4000 h ago              scored_0353 mixed nt 28 ipt 4.79 rec 134 starts [135, 134] mp4 age  66.5 h pub:ishankarnick/submissio | last pass c02 T 3600 done from [135, 134]: best +1, cut seeds +1 +2 +2 +2 +2 +2 +3 +3 +4 +4 +5 +6 +6 +7 +10 +1
+  53 b1 P record lowered by a public source 24-4000 h ago              scored_0293 mixed nt 32 ipt 5.44 rec 174 starts [175, 174] mp1 age  68.5 h pub:ishankarnick/submissio | no slowcool pass yet
+  54 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0764 mixed nt 30 ipt 5.97 rec 179 starts [180, 179] mp1 age  68.5 h pub:ishankarnick/submissio | no slowcool pass yet
+  55 b1 P record lowered by a public source 24-4000 h ago              scored_0291 mixed nt 31 ipt 4.77 rec 148 starts [149, 148] mp4 age  71.5 h pub:ishankarnick/submissio | last pass c04 T 3600 done from [149, 148]: best +0, cut seeds +1 +1 +1 +2 +2 +2 +3 +3 +4 +5 +6 +6 +8 +9 +10 +1
+  56 b1 P record lowered by a public source 24-4000 h ago              scored_0150 indep nt 29 ipt 5.28 rec 153 starts [154, 153] mp1 age  72.5 h pub:sefacicek46/best_progr | no slowcool pass yet
+  57 b1 P record lowered by a public source 24-4000 h ago              scored_0544 indep nt 30 ipt 5.33 rec 160 starts [161, 160] mp1 age  82.5 h pub:ishankarnick/submissio | no slowcool pass yet
+  58 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0012 mixed nt 29 ipt 5.72 rec 166 starts [168, 166] mp1 age  83.5 h pub:goodpjw2008/our_progra | no slowcool pass yet
+  59 b1 P record lowered by a public source 24-4000 h ago              scored_0290 mixed nt 29 ipt 4.48 rec 130 starts [131, 130] mp4 age  87.5 h pub:goodpjw2008/our_progra | last pass c02 T 3600 done from [131, 130]: best +2, cut seeds +2 +3 +4 +4 +5 +5 +5 +6 +7 +7 +7 +7 +7 +8 +9 +9 
+  60 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0229 mixed nt 29 ipt 4.52 rec 131 starts [132, 131] mp3 age  88.5 h pub:sefacicek46/best_progr | last pass c05 T 3600 done from [132, 131]: best +0, cut seeds +0 +0 +2 +3 +3 +3 +4 +4 +4 +4 +4 +5 +6 +7 +7 +8 
+  61 b1 P record lowered by a public source 24-4000 h ago              scored_0739 share nt 30 ipt 4.47 rec 134 starts [135, 134] mp4 age  88.5 h pub:sefacicek46/best_progr | last pass c03 T 3600 done from [135, 134]: best +3, cut seeds +3 +3 +3 +3 +4 +4 +5 +5 +5 +5 +6 +7 +7 +7 +8 +14
+  62 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0206 mixed nt 31 ipt 4.45 rec 138 starts [139, 138] mp3 age  89.5 h pub:goodpjw2008/our_progra | last pass c03 T 3600 done from [139, 138]: best +2, cut seeds +2 +5 +5 +5 +5 +6 +6 +6 +6 +6 +8 +8 +9 +9 +10 +1
+  63 b1 P record lowered by a public source 24-4000 h ago              scored_0034 indep nt 29 ipt 5.38 rec 156 starts [157, 156] mp1 age  93.5 h pub:ishankarnick/submissio | no slowcool pass yet
+  64 b1 P record lowered by a public source 24-4000 h ago              scored_0694 share nt 31 ipt 4.45 rec 138 starts [139, 138] mp4 age  93.5 h pub:ishankarnick/submissio | last pass c03 T 3600 done from [139, 138]: best +4, cut seeds +4 +4 +6 +6 +6 +7 +7 +7 +7 +7 +7 +8 +9 +10 +11 +
+  65 b1 P record lowered by a public source 24-4000 h ago              scored_0658 indep nt 30 ipt 5.23 rec 157 starts [158, 157] mp2 age  96.5 h pub:ishankarnick/submissio | last pass c05 T 3600 gated from 192: best +10, cut seeds +10 +12 +14 +18 (against the record 157 of today)
+  66 b1 P record lowered by a public source 24-4000 h ago              scored_0350 indep nt 11 ipt 4.36 rec  48 starts [49, 48] mp6 age 100.5 h pub:ishankarnick/submissio | last pass c03 T 3600 done from [49, 48]: best +0, cut seeds +0 +0 +0 +0 +1 +1 +2 +2 +2 +2 +2 +2 +2 +3 +3 +6 (a
+  67 b1 P record lowered by a public source 24-4000 h ago              scored_0157 mixed nt 29 ipt 4.79 rec 139 starts [140, 139] mp4 age 104.5 h pub:sefacicek46/best_progr | last pass c04 T 3600 done from [140, 139]: best +4, cut seeds +4 +5 +5 +6 +6 +7 +8 +8 (against the record 139 
+  68 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0332 share nt 28 ipt 4.50 rec 126 starts [128, 126] mp3 age 105.5 h pub:sefacicek46/best_progr | last pass c04 T 3600 done from [128, 126]: best +4, cut seeds +4 +4 +6 +7 +7 +7 +8 +11 (against the record 126
+  69 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0059 mixed nt 29 ipt 4.21 rec 122 starts [123, 122] mp2 age 107.5 h pub:sefacicek46/best_progr | last pass c05 T 3600 gated from 139: best +6, cut seeds +6 +11 +13 +14 (against the record 122 of today)
+  70 b1 P record lowered by a public source 24-4000 h ago              scored_0238 mixed nt 28 ipt 4.57 rec 128 starts [129, 128] mp5 age 107.5 h pubnb:gamerdsinghvi/santa- | last pass c02 T 3600 gated from [144, 158]: best +4, cut seeds +4 +8 +9 +9 (against the record 128 of today)
+  71 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0276 indep nt 14 ipt 4.64 rec  65 starts [66, 65] mp3 age 109.5 h pub:viktorbarbarich/best_p | last pass c02 T 3600 done from [78, 72]: best +1, cut seeds +1 +2 +2 +2 +2 +3 +3 +3 (against the record 65 of 
+  72 b1 P record lowered by a public source 24-4000 h ago              scored_0345 mixed nt 32 ipt 5.75 rec 184 starts [185, 184] mp1 age 109.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  73 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0105 mixed nt 30 ipt 4.53 rec 136 starts [138, 136] mp2 age 111.5 h pub:ishankarnick/submissio | last pass c02 T 3600 gated from 167: best +9, cut seeds +9 +9 +12 +17 (against the record 136 of today)
+  74 b1 P record lowered by a public source 24-4000 h ago              scored_0140 mixed nt 32 ipt 4.56 rec 146 starts [147, 146] mp4 age 111.5 h pub:ishankarnick/submissio | last pass c04 T 3600 done from [147, 146]: best +0, cut seeds +0 +3 +4 +6 +9 +10 +10 +12 (against the record 1
+  75 b1 P record lowered by a public source 24-4000 h ago              scored_0194 mixed nt 30 ipt 4.67 rec 140 starts [144, 140] mp4 age 111.5 h pub:ishankarnick/submissio | last pass c04 T 3600 done from [144, 140]: best +0, cut seeds +0 +3 +5 +6 +6 +7 +8 +10 (against the record 140
+  76 b1 P record lowered by a public source 24-4000 h ago              scored_0253 indep nt 17 ipt 4.12 rec  70 starts [71, 70] mp4 age 111.5 h pub:ishankarnick/submissio | last pass c05 T 3600 done from [78, 84]: best +0, cut seeds +0 +1 +2 +2 +2 +3 +3 +3 (against the record 70 of 
+  77 b1 P record lowered by a public source 24-4000 h ago              scored_0346 indep nt 30 ipt 5.27 rec 158 starts [160, 158] mp2 age 111.5 h pub:ishankarnick/submissio | last pass c04 T 2400 gated from 190: best +9, cut seeds +9 +9 +11 +11 (against the record 158 of today)
+  78 b1 P record lowered by a public source 24-4000 h ago              scored_0407 share nt 32 ipt 4.50 rec 144 starts [147, 144] mp3 age 111.5 h pub:ishankarnick/submissio | last pass c04 T 3600 done from [147, 144]: best +2, cut seeds +2 +2 +3 +4 +5 +8 +13 +14 (against the record 14
+  79 b1 P record lowered by a public source 24-4000 h ago              scored_0411 indep nt 31 ipt 5.29 rec 164 starts [165, 164] mp2 age 111.5 h pub:ishankarnick/submissio | last pass c04 T 2400 gated from 203: best +12, cut seeds +12 +13 +14 +17 (against the record 164 of today)
+  80 b1 P record lowered by a public source 24-4000 h ago              scored_0605 mixed nt 31 ipt 4.65 rec 144 starts [146, 144] mp4 age 111.5 h pub:ishankarnick/submissio | last pass c04 T 3600 done from [146, 144]: best +0, cut seeds +0 +2 +4 +4 +4 +5 +6 +8 (against the record 144 
+  81 b1 P record lowered by a public source 24-4000 h ago              scored_0726 share nt 29 ipt 4.62 rec 134 starts [135, 134] mp4 age 111.5 h pub:ishankarnick/submissio | last pass c01 T 3600 gated from [147, 160]: best +5, cut seeds +5 +5 +7 +9 (against the record 134 of today)
+  82 b1 P record lowered by a public source 24-4000 h ago              scored_0782 mixed nt 29 ipt 4.72 rec 137 starts [139, 137] mp4 age 111.5 h pub:ishankarnick/submissio | last pass c01 T 3600 done from [149, 164]: best +3, cut seeds +3 +3 +3 +4 +5 +5 +6 +6 (against the record 137 
+  83 b1 P record lowered by a public source 24-4000 h ago              scored_0903 mixed nt 30 ipt 4.63 rec 139 starts [142, 139] mp4 age 111.5 h pub:ishankarnick/submissio | last pass c01 T 3600 gated from [168, 151]: best +4, cut seeds +4 +8 +9 +10 (against the record 139 of today)
+  84 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0491 mixed nt 32 ipt 5.16 rec 165 starts [166, 165] mp1 age 114.5 h pub:ishankarnick/submissio | no slowcool pass yet
+  85 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0045 share nt 32 ipt 4.50 rec 144 starts [145, 144] mp2 age 117.5 h pub:leoprovorov/public_mer | last pass c01 T 3600 gated from 180: best +6, cut seeds +6 +10 +14 +15 (against the record 144 of today)
+  86 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0055 indep nt 16 ipt 4.31 rec  69 starts [71, 69] mp2 age 118.5 h pub:viktorbarbarich/best_p | last pass c02 T 3600 done from 83: best +2, cut seeds +2 +2 +4 +4 +5 +5 +5 +6 (against the record 69 of today)
+  87 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0765 indep nt 32 ipt 5.28 rec 169 starts [170, 169] mp1 age 126.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  88 b1 P record lowered by a public source 24-4000 h ago              scored_0476 share nt 32 ipt 5.84 rec 187 starts [188, 187] mp1 age 132.5 h pub:goodpjw2008/our_progra | no slowcool pass yet
+  89 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0911 indep nt 18 ipt 4.11 rec  74 starts [75, 74] mp2 age 136.4 h pubnb:goodpjw2008/santa-20 | last pass c02 T 3600 done from 87: best +2, cut seeds +2 +2 +2 +2 +3 +3 +3 +3 (against the record 74 of today)
+  90 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0161 mixed nt 30 ipt 4.63 rec 139 starts [140, 139] mp2 age 140.4 h pub:ishankarnick/submissio | last pass c01 T 3600 gated from 176: best +10, cut seeds +10 +14 +17 +18 (against the record 139 of today)
+  91 b1 P record lowered by a public source 24-4000 h ago              scored_0551 indep nt 31 ipt 5.19 rec 161 starts [162, 161] mp2 age 142.5 h pub:sefacicek46/best_progr | last pass c05 T 3600 gated from 171: best +7, cut seeds +7 +8 +9 +9 (against the record 161 of today)
+  92 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0076 mixed nt 30 ipt 4.27 rec 128 starts [134, 128] mp2 age 143.5 h pub:ishankarnick/submissio | last pass c05 T 3600 gated from 144: best +6, cut seeds +6 +8 +9 +10 (against the record 128 of today)
+  93 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0201 mixed nt 30 ipt 4.40 rec 132 starts [137, 132] mp2 age 143.5 h pub:ishankarnick/submissio | last pass c01 T 3600 gated from 168: best +7, cut seeds +7 +9 +10 +13 (against the record 132 of today)
+  94 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0288 mixed nt 29 ipt 4.00 rec 116 starts [117, 116] mp2 age 143.5 h pub:ishankarnick/submissio | last pass c01 T 3600 gated from 155: best +4, cut seeds +4 +10 +11 +12 (against the record 116 of today)
+  95 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0294 mixed nt 30 ipt 4.50 rec 135 starts [138, 135] mp2 age 143.5 h pub:ishankarnick/submissio | last pass c01 T 3600 gated from 174: best +10, cut seeds +10 +15 +16 +21 (against the record 135 of today)
+  96 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0382 mixed nt 29 ipt 4.45 rec 129 starts [130, 129] mp2 age 143.5 h pub:ishankarnick/submissio | last pass c01 T 3600 done from 158: best +3, cut seeds +3 +4 +6 +6 +8 +9 +10 +11 (against the record 129 of to
+  97 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0475 mixed nt 31 ipt 5.58 rec 173 starts [174, 173] mp1 age 143.5 h pub:ishankarnick/submissio | no slowcool pass yet
+  98 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0516 share nt 31 ipt 4.42 rec 137 starts [138, 137] mp2 age 143.5 h pub:ishankarnick/submissio | last pass c01 T 3600 gated from 176: best +5, cut seeds +5 +9 +11 +11 (against the record 137 of today)
+  99 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0763 indep nt 14 ipt 5.93 rec  83 starts [86, 83] mp2 age 143.5 h pub:ishankarnick/submissio | last pass c05 T 3600 gated from 97: best +5, cut seeds +5 +8 +8 +9 (against the record 83 of today)
+  100 b1 P record lowered by a public source 24-4000 h ago              scored_0773 indep nt  8 ipt 4.75 rec  38 starts [39, 38] mp3 age 147.5 h pub:viktorbarbarich/best_p | last pass c04 T 2400 done from 42: best +1, cut seeds +1 +1 +1 +1 +1 +1 +2 +3 (against the record 38 of today)
+  101 b1 P record lowered by a public source 24-4000 h ago              scored_0234 indep nt 32 ipt 5.25 rec 168 starts [169, 168] mp2 age 156.5 h pub:ozertuu/best_programs. | last pass c05 T 3600 gated from 204: best +15, cut seeds +15 +17 +18 +18 (against the record 168 of today)
+  102 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0606 mixed nt 32 ipt 4.50 rec 144 starts [145, 144] mp2 age 156.5 h pub:ozertuu/best_programs. | last pass c02 T 3600 gated from 186: best +22, cut seeds +22 +23 +24 +24 (against the record 144 of today)
+  103 b1 P record lowered by a public source 24-4000 h ago              scored_0745 indep nt 32 ipt 5.09 rec 163 starts [164, 163] mp2 age 168.5 h pub:leoprovorov/public_mer | last pass c05 T 3600 gated from 183: best +10, cut seeds +10 +11 +13 +14 (against the record 163 of today)
+  104 b1 P record lowered by a public source 24-4000 h ago              scored_0936 mixed nt 30 ipt 4.50 rec 135 starts [136, 135] mp3 age 168.5 h pub:leoprovorov/public_mer | last pass c02 T 3600 gated from 169: best +14, cut seeds +14 +16 +19 +20 (against the record 135 of today)
+  105 b1 P record lowered by a public source 24-4000 h ago              scored_0670 mixed nt 28 ipt 5.71 rec 160 starts [161, 160] mp1 age 173.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  106 b1 P record lowered by a public source 24-4000 h ago              scored_0413 mixed nt 29 ipt 4.79 rec 139 starts [140, 139] mp2 age 180.5 h pub:ishankarnick/submissio | last pass c02 T 3600 done from 156: best +6, cut seeds +6 +9 +9 +10 +11 +12 +12 +13 (against the record 139 of
+  107 b1 P record lowered by a public source 24-4000 h ago              scored_0248 indep nt 31 ipt 5.16 rec 160 starts [161, 160] mp2 age 183.5 h pub:ishankarnick/submissio | last pass c05 T 3600 gated from 173: best +5, cut seeds +5 +6 +6 +8 (against the record 160 of today)
+  108 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0460 indep nt 28 ipt 5.39 rec 151 starts [152, 151] mp1 age 204.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  109 b1 P record lowered by a public source 24-4000 h ago              scored_0977 indep nt 28 ipt 5.43 rec 152 starts [153, 152] mp1 age 207.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  110 b1 P record lowered by a public source 24-4000 h ago              scored_0344 indep nt 28 ipt 5.29 rec 148 starts [149, 148] mp2 age 212.5 h pub:ishankarnick/submissio | last pass c04 T 2400 gated from 160: best +7, cut seeds +7 +8 +9 +10 (against the record 148 of today)
+  111 b1 P record lowered by a public source 24-4000 h ago              scored_0096 indep nt 30 ipt 5.33 rec 160 starts [161, 160] mp1 age 218.5 h pub:ishankarnick/submissio | no slowcool pass yet
+  112 b1 P record lowered by a public source 24-4000 h ago              scored_0864 share nt 28 ipt 5.93 rec 166 starts [167, 166] mp1 age 227.5 h pub:ozertuu/best_programs. | no slowcool pass yet
+  113 b1 P record lowered by a public source 24-4000 h ago              scored_0139 indep nt 32 ipt 5.09 rec 163 starts [164, 163] mp2 age 230.5 h pub:viktorbarbarich/best_p | last pass c05 T 3600 gated from 179: best +9, cut seeds +9 +12 +12 +12 (against the record 163 of today)
+  114 b1 P record lowered by a public source 24-4000 h ago              scored_0689 indep nt 32 ipt 5.25 rec 168 starts [169, 168] mp2 age 235.5 h pub:ishankarnick/submissio | last pass c02 T 3600 gated from 181: best +5, cut seeds +5 +8 +9 +10 (against the record 168 of today)
+  115 b1 P record lowered by a public source 24-4000 h ago              scored_0633 indep nt 29 ipt 5.24 rec 152 starts [153, 152] mp2 age 236.4 h pub:leoprovorov/public_mer | last pass c05 T 3600 gated from 165: best +8, cut seeds +8 +9 +11 +11 (against the record 152 of today)
+  116 b1 P record lowered by a public source 24-4000 h ago              scored_0747 share nt 31 ipt 4.39 rec 136 starts [137, 136] mp2 age 236.4 h pub:goodpjw2008/our_progra | last pass c03 T 3600 done from 156: best +7, cut seeds +7 +7 +7 +9 +10 +11 +11 +11 (against the record 136 of 
+  117 b1 P record lowered by a public source 24-4000 h ago              scored_0030 mixed nt 32 ipt 5.41 rec 173 starts [176, 173] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  118 b1 P record lowered by a public source 24-4000 h ago              scored_0108 indep nt 32 ipt 5.34 rec 171 starts [173, 171] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  119 b1 P record lowered by a public source 24-4000 h ago              scored_0110 share nt 28 ipt 5.39 rec 151 starts [152, 151] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  120 b1 P record lowered by a public source 24-4000 h ago              scored_0158 mixed nt 29 ipt 4.69 rec 136 starts [138, 136] mp3 age 240.5 h pub:viktorbarbarich/best_p | last pass c02 T 3600 gated from 163: best +7, cut seeds +7 +11 +13 +13 (against the record 136 of today)
+  121 b1 P record lowered by a public source 24-4000 h ago              scored_0160 share nt 28 ipt 5.93 rec 166 starts [172, 166] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  122 b1 P record lowered by a public source 24-4000 h ago              scored_0223 share nt 31 ipt 5.90 rec 183 starts [185, 183] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  123 b1 P record lowered by a public source 24-4000 h ago              scored_0231 indep nt 31 ipt 5.26 rec 163 starts [165, 163] mp2 age 240.5 h pub:viktorbarbarich/best_p | last pass c02 T 3600 gated from 179: best +9, cut seeds +9 +11 +12 +13 (against the record 163 of today)
+  124 b1 P record lowered by a public source 24-4000 h ago              scored_0232 indep nt 28 ipt 5.32 rec 149 starts [150, 149] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  125 b1 P record lowered by a public source 24-4000 h ago              scored_0244 mixed nt 31 ipt 5.42 rec 168 starts [170, 168] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  126 b1 P record lowered by a public source 24-4000 h ago              scored_0261 indep nt 30 ipt 5.27 rec 158 starts [159, 158] mp2 age 240.5 h pub:viktorbarbarich/best_p | last pass c04 T 2400 gated from 194: best +9, cut seeds +9 +11 +12 +15 (against the record 158 of today)
+  127 b1 P record lowered by a public source 24-4000 h ago              scored_0318 indep nt 32 ipt 5.12 rec 164 starts [165, 164] mp2 age 240.5 h pub:viktorbarbarich/best_p | last pass c05 T 3600 gated from 177: best +7, cut seeds +7 +7 +8 +8 (against the record 164 of today)
+  128 b1 P record lowered by a public source 24-4000 h ago              scored_0322 indep nt 30 ipt 5.37 rec 161 starts [163, 161] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  129 b1 P record lowered by a public source 24-4000 h ago              scored_0351 share nt 32 ipt 4.38 rec 140 starts [144, 140] mp2 age 240.5 h pub:viktorbarbarich/best_p | last pass c02 T 3600 done from 157: best +8, cut seeds +8 +9 +11 +11 +11 +12 +12 +14 (against the record 140 o
+  130 b1 P record lowered by a public source 24-4000 h ago              scored_0386 mixed nt 30 ipt 5.63 rec 169 starts [171, 169] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  131 b1 P record lowered by a public source 24-4000 h ago              scored_0389 indep nt 30 ipt 5.40 rec 162 starts [164, 162] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  132 b1 P record lowered by a public source 24-4000 h ago              scored_0397 mixed nt 30 ipt 5.60 rec 168 starts [172, 168] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  133 b1 P record lowered by a public source 24-4000 h ago              scored_0410 indep nt 31 ipt 5.42 rec 168 starts [170, 168] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  134 b1 P record lowered by a public source 24-4000 h ago              scored_0441 mixed nt 28 ipt 5.61 rec 157 starts [158, 157] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  135 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0442 mixed nt 28 ipt 5.64 rec 158 starts [161, 158] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  136 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0466 mixed nt 29 ipt 5.79 rec 168 starts [169, 168] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  137 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0480 mixed nt 30 ipt 4.30 rec 129 starts [134, 129] mp2 age 240.5 h pub:viktorbarbarich/best_p | last pass c05 T 3600 gated from 141: best +8, cut seeds +8 +9 +9 +10 (against the record 129 of today)
+  138 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0482 mixed nt 31 ipt 5.39 rec 167 starts [170, 167] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  139 b1 P record lowered by a public source 24-4000 h ago              scored_0489 mixed nt 29 ipt 4.48 rec 130 starts [132, 130] mp3 age 240.5 h pub:viktorbarbarich/best_p | last pass c02 T 3600 gated from 160: best +7, cut seeds +7 +8 +10 +11 (against the record 130 of today)
+  140 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0497 share nt 30 ipt 5.27 rec 158 starts [162, 158] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  141 b1 P record lowered by a public source 24-4000 h ago              scored_0513 mixed nt 28 ipt 4.64 rec 130 starts [134, 130] mp2 age 240.5 h pub:viktorbarbarich/best_p | last pass c04 T 3600 done from 149: best +9, cut seeds +12 +15 +16 +16 +17 +17 +18 +18 (against the record 130
+  142 b1 P record lowered by a public source 24-4000 h ago              scored_0518 mixed nt 29 ipt 5.97 rec 173 starts [176, 173] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  143 b1 P record lowered by a public source 24-4000 h ago              scored_0530 mixed nt 31 ipt 4.71 rec 146 starts [147, 146] mp5 age 240.5 h pub:viktorbarbarich/best_p | last pass c04 T 3600 done from [147, 146]: best +3, cut seeds +3 +4 +4 +6 +6 +7 +7 +7 +7 +8 +9 +9 +9 +10 +11 +
+  144 b1 P record lowered by a public source 24-4000 h ago              scored_0538 indep nt 30 ipt 5.30 rec 159 starts [161, 159] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  145 b1 P record lowered by a public source 24-4000 h ago              scored_0540 indep nt 30 ipt 5.13 rec 154 starts [156, 154] mp2 age 240.5 h pub:viktorbarbarich/best_p | last pass c05 T 3600 gated from 169: best +7, cut seeds +7 +10 +11 +12 (against the record 154 of today)
+  146 b1 P record lowered by a public source 24-4000 h ago              scored_0587 mixed nt 30 ipt 4.57 rec 137 starts [138, 137] mp3 age 240.5 h pub:viktorbarbarich/best_p | last pass c01 T 3600 gated from [158, 151]: best +4, cut seeds +4 +7 +7 +9 (against the record 137 of today)
+  147 b1 P record lowered by a public source 24-4000 h ago              scored_0621 mixed nt 32 ipt 4.94 rec 158 starts [159, 158] mp2 age 240.5 h pub:viktorbarbarich/best_p | last pass c01 T 3600 done from 171: best +6, cut seeds +7 +7 +8 +8 +9 +9 +9 +12 (against the record 158 of tod
+  148 b1 P record lowered by a public source 24-4000 h ago              scored_0663 mixed nt 29 ipt 5.59 rec 162 starts [166, 162] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  149 b1 P record lowered by a public source 24-4000 h ago              scored_0666 share nt 30 ipt 4.53 rec 136 starts [137, 136] mp3 age 240.5 h pub:viktorbarbarich/best_p | last pass g11 T 3600 done from [147, 169]: best +3, cut seeds +3 +3 +4 +5 +5 +6 +7 +8 (against the record 136 
+  150 b1 P record lowered by a public source 24-4000 h ago              scored_0700 indep nt 29 ipt 5.34 rec 155 starts [156, 155] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  151 b1 P record lowered by a public source 24-4000 h ago              scored_0724 indep nt 28 ipt 5.39 rec 151 starts [154, 151] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  152 b1 P record lowered by a public source 24-4000 h ago              scored_0734 mixed nt 28 ipt 4.61 rec 129 starts [130, 129] mp4 age 240.5 h pub:viktorbarbarich/best_p | last pass c01 T 3600 gated from [159, 144]: best +6, cut seeds +6 +9 +10 +15 (against the record 129 of today)
+  153 b1 P record lowered by a public source 24-4000 h ago              scored_0754 indep nt 29 ipt 5.38 rec 156 starts [158, 156] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  154 b1 P record lowered by a public source 24-4000 h ago              scored_0795 mixed nt 28 ipt 5.96 rec 167 starts [171, 167] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  155 b1 P record lowered by a public source 24-4000 h ago              scored_0817 share nt 28 ipt 5.29 rec 148 starts [151, 148] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  156 b1 P record lowered by a public source 24-4000 h ago              scored_0832 indep nt 32 ipt 5.22 rec 167 starts [168, 167] mp2 age 240.5 h pub:viktorbarbarich/best_p | last pass c05 T 3600 gated from 178: best +8, cut seeds +8 +9 +10 +10 (against the record 167 of today)
+  157 b1 P record lowered by a public source 24-4000 h ago              scored_0836 indep nt 32 ipt 5.34 rec 171 starts [172, 171] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  158 b1 P record lowered by a public source 24-4000 h ago              scored_0915 mixed nt 29 ipt 5.83 rec 169 starts [174, 169] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  159 b1 P record lowered by a public source 24-4000 h ago              scored_0953 indep nt 32 ipt 5.16 rec 165 starts [168, 165] mp2 age 240.5 h pub:viktorbarbarich/best_p | last pass c05 T 3600 gated from 179: best +8, cut seeds +8 +8 +10 +11 (against the record 165 of today)
+  160 b1 P record lowered by a public source 24-4000 h ago              scored_0968 indep nt 28 ipt 5.29 rec 148 starts [149, 148] mp2 age 240.5 h pub:viktorbarbarich/best_p | last pass c04 T 2400 gated from 160: best +4, cut seeds +4 +5 +8 +10 (against the record 148 of today)
+  161 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0969 share nt 29 ipt 4.69 rec 136 starts [137, 136] mp2 age 240.5 h pub:viktorbarbarich/best_p | last pass c01 T 3600 gated from 166: best +8, cut seeds +8 +9 +10 +11 (against the record 136 of today)
+  162 b1 P record lowered by a public source 24-4000 h ago              scored_0979 mixed nt 28 ipt 5.54 rec 155 starts [162, 155] mp1 age 240.5 h pub:viktorbarbarich/best_p | no slowcool pass yet
+  163 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0048 share nt 30 ipt 4.23 rec 127 starts [128, 127] mp2 age 350.5 h pub:johntaylorai/best.csv  | last pass c05 T 3600 gated from 143: best +8, cut seeds +8 +9 +11 +12 (against the record 127 of today)
+  164 b1 P record lowered by a public source 24-4000 h ago              scored_0023 indep nt 28 ipt 5.21 rec 146 starts [147, 146] mp2 age 354.5 h pub:johntaylorai/best.csv  | last pass c05 T 3600 gated from 157: best +10, cut seeds +10 +10 +13 +22 (against the record 146 of today)
+  165 b1 P record lowered by a public source 24-4000 h ago              scored_0412 indep nt 30 ipt 5.40 rec 162 starts [163, 162] mp1 age 354.5 h pub:johntaylorai/best.csv  | no slowcool pass yet
+  166 b1 P record lowered by a public source 24-4000 h ago              scored_0935 mixed nt 31 ipt 4.94 rec 153 starts [154, 153] mp3 age 358.5 h pub:leoprovorov/public_mer | last pass g11 T 3600 partial from [164, 189]: best +0, cut seeds +0 +3 +3 +3 +11 +14 +16 +18 (against the reco
+  167 b1 P record lowered by a public source 24-4000 h ago              scored_0281 indep nt 32 ipt 5.12 rec 164 starts [165, 164] mp2 age 359.5 h pub:sefacicek46/best_progr | last pass c05 T 3600 gated from 177: best +7, cut seeds +7 +11 +11 +12 (against the record 164 of today)
+  168 b1 P record lowered by a public source 24-4000 h ago              scored_0013 indep nt 30 ipt 5.40 rec 162 starts [163, 162] mp1 age 360.5 h pub:sefacicek46/best_progr | no slowcool pass yet
+  169 b1 P record lowered by a public source 24-4000 h ago              scored_0313 indep nt 29 ipt 5.48 rec 159 starts [160, 159] mp1 age 361.5 h pub:sefacicek46/best_progr | no slowcool pass yet
+  170 b1 P record lowered by a public source 24-4000 h ago              scored_0317 indep nt 31 ipt 5.32 rec 165 starts [166, 165] mp1 age 361.5 h pub:sefacicek46/best_progr | no slowcool pass yet
+  171 b1 P record lowered by a public source 24-4000 h ago              scored_0507 indep nt 28 ipt 5.43 rec 152 starts [154, 152] mp1 age 361.5 h pub:sefacicek46/best_progr | no slowcool pass yet
+  172 b1 P record lowered by a public source 24-4000 h ago              scored_0634 indep nt 29 ipt 5.34 rec 155 starts [157, 155] mp1 age 361.5 h pub:sefacicek46/best_progr | no slowcool pass yet
+  173 b1 P record lowered by a public source 24-4000 h ago              scored_0678 indep nt 28 ipt 5.36 rec 150 starts [151, 150] mp1 age 361.5 h pub:sefacicek46/best_progr | no slowcool pass yet
+  174 b1 P record lowered by a public source 24-4000 h ago              scored_0847 indep nt 30 ipt 5.37 rec 161 starts [162, 161] mp1 age 362.5 h pub:johntaylorai/best.csv  | no slowcool pass yet
+  175 b1 P record lowered by a public source 24-4000 h ago              scored_0626 mixed nt 28 ipt 5.25 rec 147 starts [148, 147] mp1 age 364.5 h pub:ishankarnick/submissio | no slowcool pass yet
+  176 b1 P record lowered by a public source 24-4000 h ago              scored_0122 indep nt 28 ipt 5.25 rec 147 starts [149, 147] mp2 age 365.5 h pub:gamerdsinghvi/submissi | last pass c05 T 3600 gated from 169: best +6, cut seeds +6 +8 +10 +13 (against the record 147 of today)
+  177 b1 P record lowered by a public source 24-4000 h ago              scored_0422 indep nt 28 ipt 5.50 rec 154 starts [155, 154] mp1 age 365.5 h pub:gamerdsinghvi/submissi | no slowcool pass yet
+  178 b1 P record lowered by a public source 24-4000 h ago              scored_0877 indep nt 17 ipt 2.88 rec  49 starts [50, 49] mp2 age 367.5 h pub:ishankarnick/submissio | last pass c04 T 1200 done from 53: best +0, cut seeds +0 +0 +0 +0 +1 +1 +1 +1 (against the record 49 of today)
+  179 b1 P record lowered by a public source 24-4000 h ago              scored_0688 indep nt 28 ipt 5.25 rec 147 starts [148, 147] mp2 age 368.5 h pub:viktorbarbarich/best_p | last pass c05 T 3600 gated from 161: best +9, cut seeds +9 +9 +10 +13 (against the record 147 of today)
+  180 b1 P record lowered by a public source 24-4000 h ago              scored_0849 mixed nt 31 ipt 5.61 rec 174 starts [175, 174] mp1 age 374.5 h pub:ishankarnick/submissio | no slowcool pass yet
+  181 b1 P record lowered by a public source 24-4000 h ago              scored_0026 indep nt 32 ipt 5.12 rec 164 starts [165, 164] mp2 age 377.2 h pub:viktorbarbarich/best_p | last pass c05 T 3600 gated from 181: best +11, cut seeds +11 +12 +13 +14 (against the record 164 of today)
+  182 b1 P record lowered by a public source 24-4000 h ago              scored_0920 mixed nt 29 ipt 4.45 rec 129 starts [130, 129] mp4 age 391.7 h pub:viktorbarbarich/best_p | last pass c05 T 3600 done from [130, 129]: best +0, cut seeds +0 +1 +3 +3 +5 +5 +5 +6 +6 +6 +6 +6 +6 +7 +8 +9 
+  183 b1 P record lowered by a public source 24-4000 h ago              scored_0990 indep nt 31 ipt 5.19 rec 161 starts [162, 161] mp2 age 394.6 h pub:viktorbarbarich/best_p | last pass c05 T 3600 gated from 180: best +13, cut seeds +13 +13 +13 +17 (against the record 161 of today)
+  184 b1 P record lowered by a public source 24-4000 h ago              scored_0531 mixed nt 32 ipt 5.38 rec 172 starts [173, 172] mp1 age 394.6 h pub:goodpjw2008/our_progra | no slowcool pass yet
+  185 b1 P record lowered by a public source 24-4000 h ago              scored_0632 share nt 31 ipt 5.45 rec 169 starts [170, 169] mp1 age 397.9 h pub:sefacicek46/best_progr | no slowcool pass yet
+  186 b1 P record lowered by a public source 24-4000 h ago              scored_0042 indep nt 28 ipt 5.50 rec 154 starts [160, 154] mp1 age 400.6 h pub:prvsiyan/own_finds.csv | no slowcool pass yet
+  187 b1 P record lowered by a public source 24-4000 h ago              scored_0114 indep nt 30 ipt 5.27 rec 158 starts [159, 158] mp2 age 400.6 h pub:prvsiyan/own_finds.csv | last pass c04 T 2400 gated from 182: best +8, cut seeds +8 +10 +11 +12 (against the record 158 of today)
+  188 b1 P record lowered by a public source 24-4000 h ago              scored_0121 indep nt 15 ipt 2.80 rec  42 starts [43, 42] mp2 age 400.6 h pub:prvsiyan/own_finds.csv | last pass c04 T 1200 done from 46: best +0, cut seeds +0 +0 +0 +0 +0 +0 +0 +0 (against the record 42 of today)
+  189 b1 P record lowered by a public source 24-4000 h ago              scored_0173 mixed nt 29 ipt 5.72 rec 166 starts [167, 166] mp1 age 400.6 h pub:prvsiyan/own_finds.csv | no slowcool pass yet
+  190 b1 P record lowered by a public source 24-4000 h ago              scored_0239 indep nt 29 ipt 5.52 rec 160 starts [167, 160] mp1 age 400.6 h pub:prvsiyan/own_finds.csv | no slowcool pass yet
+  191 b1 P record lowered by a public source 24-4000 h ago              scored_0252 indep nt 14 ipt 4.36 rec  61 starts [63, 61] mp2 age 400.6 h pub:prvsiyan/own_finds.csv | last pass c02 T 3600 done from 66: best +1, cut seeds +1 +1 +1 +2 +2 +2 +2 +2 (against the record 61 of today)
+  192 b1 P record lowered by a public source 24-4000 h ago              scored_0273 indep nt 32 ipt 5.19 rec 166 starts [174, 166] mp2 age 400.6 h pub:prvsiyan/own_finds.csv | last pass c05 T 3600 gated from 180: best +7, cut seeds +7 +8 +9 +10 (against the record 166 of today)
+  193 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0275 mixed nt 29 ipt 4.66 rec 135 starts [139, 135] mp2 age 400.6 h pub:prvsiyan/own_finds.csv | last pass c02 T 3600 gated from 159: best +6, cut seeds +6 +7 +7 +11 (against the record 135 of today)
+  194 b1 P record lowered by a public source 24-4000 h ago              scored_0338 indep nt 31 ipt 5.29 rec 164 starts [173, 164] mp2 age 400.6 h pub:prvsiyan/own_finds.csv | last pass c04 T 2400 gated from 176: best +10, cut seeds +10 +10 +10 +11 (against the record 164 of today)
+  195 b1 P record lowered by a public source 24-4000 h ago              scored_0417 indep nt 29 ipt 5.52 rec 160 starts [164, 160] mp1 age 400.6 h pub:prvsiyan/own_finds.csv | no slowcool pass yet
+  196 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0437 mixed nt 30 ipt 4.03 rec 121 starts [122, 121] mp2 age 400.6 h pub:prvsiyan/own_finds.csv | last pass c01 T 3600 done from 125: best +0, cut seeds +0 +1 +1 +1 +1 +1 +1 +1 (against the record 121 of toda
+  197 b1 P record lowered by a public source 24-4000 h ago              scored_0477 mixed nt 29 ipt 4.31 rec 125 starts [126, 125] mp2 age 400.6 h pub:prvsiyan/own_finds.csv | last pass c05 T 3600 done from 129: best +1, cut seeds +1 +1 +1 +1 +1 +1 +1 +1 (against the record 125 of toda
+  198 b1 P record lowered by a public source 24-4000 h ago              scored_0520 indep nt 30 ipt 5.40 rec 162 starts [164, 162] mp1 age 400.6 h pub:prvsiyan/own_finds.csv | no slowcool pass yet
+  199 b1 P record lowered by a public source 24-4000 h ago              scored_0579 indep nt 29 ipt 5.38 rec 156 starts [163, 156] mp1 age 400.6 h pub:prvsiyan/own_finds.csv | no slowcool pass yet
+  200 b1 P record lowered by a public source 24-4000 h ago              scored_0585 indep nt 31 ipt 5.35 rec 166 starts [171, 166] mp1 age 400.6 h pub:prvsiyan/own_finds.csv | no slowcool pass yet
+  201 b1 P record lowered by a public source 24-4000 h ago              scored_0645 mixed nt 31 ipt 5.32 rec 165 starts [177, 165] mp1 age 400.6 h pub:prvsiyan/own_finds.csv | no slowcool pass yet
+  202 b1 P record lowered by a public source 24-4000 h ago              scored_0685 indep nt 31 ipt 5.29 rec 164 starts [167, 164] mp2 age 400.6 h pub:prvsiyan/own_finds.csv | last pass c04 T 2400 gated from 204: best +12, cut seeds +12 +13 +16 +19 (against the record 164 of today)
+  203 b1 P record lowered by a public source 24-4000 h ago              scored_0692 mixed nt 31 ipt 5.97 rec 185 starts [186, 185] mp1 age 400.6 h pub:prvsiyan/own_finds.csv | no slowcool pass yet
+  204 b1 P record lowered by a public source 24-4000 h ago              scored_0703 indep nt 29 ipt 5.41 rec 157 starts [161, 157] mp1 age 400.6 h pub:prvsiyan/own_finds.csv | no slowcool pass yet
+  205 b1 P record lowered by a public source 24-4000 h ago              scored_0794 mixed nt 29 ipt 3.93 rec 114 starts [115, 114] mp2 age 400.6 h pub:prvsiyan/own_finds.csv | last pass c05 T 3600 done from 212: best +1, cut seeds +1 +1 +1 +1 +1 +16 +17 +19 (against the record 114 of t
+  206 b1 P record lowered by a public source 24-4000 h ago              scored_0814 mixed nt 29 ipt 4.00 rec 116 starts [117, 116] mp2 age 400.6 h pub:prvsiyan/own_finds.csv | last pass c05 T 3600 done from 192: best +1, cut seeds +1 +1 +1 +2 +29 +29 +30 +30 (against the record 116 of 
+  207 b1 P record lowered by a public source 24-4000 h ago              scored_0850 indep nt 31 ipt 5.26 rec 163 starts [170, 163] mp2 age 400.6 h pub:prvsiyan/own_finds.csv | last pass c02 T 3600 gated from 175: best +6, cut seeds +6 +7 +7 +7 (against the record 163 of today)
+  208 b1 P record lowered by a public source 24-4000 h ago              scored_0852 share nt 29 ipt 3.97 rec 115 starts [116, 115] mp2 age 400.6 h pub:prvsiyan/own_finds.csv | last pass c04 T 3600 done from 120: best +1, cut seeds +1 +1 +1 +1 +1 +1 +1 +1 (against the record 115 of toda
+  209 b1 P record lowered by a public source 24-4000 h ago              scored_0853 indep nt 31 ipt 5.26 rec 163 starts [170, 163] mp2 age 400.6 h pub:prvsiyan/own_finds.csv | last pass c04 T 2400 gated from 174: best +6, cut seeds +6 +6 +6 +7 (against the record 163 of today)
+  210 b1 P record lowered by a public source 24-4000 h ago, fleongg lis scored_0854 mixed nt 31 ipt 4.81 rec 149 starts [151, 149] mp3 age 400.6 h pub:prvsiyan/own_finds.csv | last pass c02 T 3600 gated from [181, 160]: best +7, cut seeds +7 +8 +8 +12 (against the record 149 of today)
+  211 b1 P record lowered by a public source 24-4000 h ago              scored_0896 share nt 31 ipt 4.10 rec 127 starts [129, 127] mp2 age 400.6 h pub:prvsiyan/own_finds.csv | last pass c03 T 3600 done from 132: best +1, cut seeds +1 +1 +1 +1 +1 +1 +1 +1 (against the record 127 of toda
+  212 b1 P record lowered by a public source 24-4000 h ago              scored_0921 indep nt 29 ipt 5.28 rec 153 starts [156, 153] mp2 age 400.6 h pub:prvsiyan/own_finds.csv | last pass c04 T 2400 gated from 164: best +7, cut seeds +7 +8 +9 +9 (against the record 153 of today)
+  213 b1 P record lowered by a public source 24-4000 h ago              scored_0933 share nt 28 ipt 3.93 rec 110 starts [111, 110] mp2 age 400.6 h pub:prvsiyan/own_finds.csv | last pass c04 T 3600 done from 114: best +0, cut seeds +1 +1 +1 +1 +1 +1 +1 +1 (against the record 110 of toda
+  214 b1 P record lowered by a public source 24-4000 h ago              scored_0964 mixed nt 32 ipt 5.75 rec 184 starts [190, 184] mp1 age 400.6 h pub:prvsiyan/own_finds.csv | no slowcool pass yet
+  215 b1 P record lowered by a public source 24-4000 h ago              scored_0986 indep nt 30 ipt 5.30 rec 159 starts [164, 159] mp1 age 400.6 h pub:prvsiyan/own_finds.csv | no slowcool pass yet
+  216 b1 P record lowered by a public source 24-4000 h ago              scored_0914 indep nt 11 ipt 3.18 rec  35 starts [36, 35] mp2 age 617.9 h pub:goodpjw2008/our_progra | last pass c04 T 1200 done from 38: best +0, cut seeds +0 +0 +0 +0 +0 +0 +0 +1 (against the record 35 of today)
+  217 b1 P record lowered by a public source 24-4000 h ago              scored_0715 mixed nt 29 ipt 4.00 rec 116 starts [117, 116] mp2 age 619.7 h pub:hanifnoerrofiq/submiss | last pass c05 T 3600 done from 183: best +1, cut seeds +1 +1 +1 +1 +1 +1 +1 +1 (against the record 116 of toda
+  218 b1 P record lowered by a public source 24-4000 h ago              scored_0005 indep nt 16 ipt 2.88 rec  46 starts [47, 46] mp2 age 624.0 h pub:ishankarnick/submissio | last pass c04 T 1200 done from 56: best +0, cut seeds +0 +0 +0 +0 +0 +0 +0 +0 (against the record 46 of today)
+  219 b1 P record lowered by a public source 24-4000 h ago              scored_0007 mixed nt 31 ipt 4.10 rec 127 starts [132, 127] mp2 age 624.0 h pub:ishankarnick/submissio | last pass c05 T 3600 done from 132: best +0, cut seeds +0 +0 +0 +0 +0 +0 +0 +0 (against the record 127 of toda
+  220 b1 P record lowered by a public source 24-4000 h ago              scored_0016 mixed nt 29 ipt 4.14 rec 120 starts [124, 120] mp2 age 624.0 h pub:ishankarnick/submissio | last pass c05 T 3600 done from 124: best +0, cut seeds +0 +0 +0 +0 +0 +0 +0 +0 (against the record 120 of toda
+  221 b1 P record lowered by a public source 24-4000 h ago              scored_0102 share nt 28 ipt 4.00 rec 112 starts [115, 112] mp2 age 624.0 h pub:ishankarnick/submissio | last pass t01 T 1200 done from [115, 112]: best +0, cut seeds +0 +0 +0 +0 +0 +1 +1 +2 (against the record 112 
+  222 b1 P record lowered by a public source 24-4000 h ago              scored_0137 indep nt 16 ipt 3.00 rec  48 starts [54, 48] mp2 age 624.0 h pub:ishankarnick/submissio | last pass c04 T 1200 done from 54: best +0, cut seeds +0 +0 +0 +0 +0 +0 +0 +0 (against the record 48 of today)
+  223 b1 P record lowered by a public source 24-4000 h ago              scored_0162 share nt 32 ipt 4.09 rec 131 starts [135, 131] mp2 age 624.0 h pub:ishankarnick/submissio | last pass c03 T 3600 done from 136: best +0, cut seeds +0 +0 +0 +0 +0 +0 +0 +0 (against the record 131 of toda
+  224 b1 P record lowered by a public source 24-4000 h ago              scored_0182 mixed nt 29 ipt 4.07 rec 118 starts [143, 118] mp2 age 624.0 h pub:ishankarnick/submissio | last pass c05 T 3600 done from 143: best +0, cut seeds +0 +0 +0 +0 +0 +0 +15 +15 (against the record 118 of to
+  225 b1 P record lowered by a public source 24-4000 h ago              scored_0214 share nt 31 ipt 3.97 rec 123 starts [125, 123] mp2 age 624.0 h pub:ishankarnick/submissio | last pass t01 T 1200 done from [125, 123]: best +0, cut seeds +0 +0 +0 +0 +2 +2 +3 +3 (against the record 123 
+  226 b1 P record lowered by a public source 24-4000 h ago              scored_0302 share nt 28 ipt 4.11 rec 115 starts [116, 115] mp2 age 624.0 h pub:ishankarnick/submissio | last pass t01 T 1200 done from [116, 115]: best +0, cut seeds +0 +0 +0 +0 +1 +1 +2 +2 (against the record 115 
+  227 b1 P record lowered by a public source 24-4000 h ago              scored_0330 share nt 30 ipt 3.90 rec 117 starts [121, 117] mp2 age 624.0 h pub:ishankarnick/submissio | last pass c04 T 3600 done from 121: best +0, cut seeds +0 +0 +0 +0 +1 +1 +1 +1 (against the record 117 of toda
+  228 b1 P record lowered by a public source 24-4000 h ago              scored_0358 share nt 29 ipt 3.93 rec 114 starts [119, 114] mp2 age 624.0 h pub:ishankarnick/submissio | last pass c04 T 3600 done from 119: best +0, cut seeds +0 +0 +0 +0 +0 +0 +2 +2 (against the record 114 of toda
+  229 b1 P record lowered by a public source 24-4000 h ago              scored_0361 share nt 32 ipt 3.91 rec 125 starts [127, 125] mp2 age 624.0 h pub:ishankarnick/submissio | last pass c05 T 3600 done from 204: best +0, cut seeds +0 +0 +0 +0 +0 +0 +0 +31 (against the record 125 of tod
+  230 b1 P record lowered by a public source 24-4000 h ago              scored_0416 mixed nt 31 ipt 3.94 rec 122 starts [124, 122] mp2 age 624.0 h pub:ishankarnick/submissio | last pass c05 T 3600 done from 127: best +0, cut seeds +0 +0 +0 +1 +1 +1 +1 +1 (against the record 122 of toda
+  231 b1 P record lowered by a public source 24-4000 h ago              scored_0435 share nt 29 ipt 3.97 rec 115 starts [118, 115] mp2 age 624.0 h pub:ishankarnick/submissio | last pass t01 T 1200 done from [118, 115]: best +0, cut seeds +0 +0 +0 +0 +2 +3 +4 +4 (against the record 115 
+  232 b1 P record lowered by a public source 24-4000 h ago              scored_0481 indep nt 32 ipt 5.38 rec 172 starts [181, 172] mp1 age 624.0 h pub:ishankarnick/submissio | no slowcool pass yet
+  233 b1 P record lowered by a public source 24-4000 h ago              scored_0517 mixed nt 32 ipt 4.00 rec 128 starts [133, 128] mp2 age 624.0 h pub:ishankarnick/submissio | last pass c04 T 3600 done from 133: best +0, cut seeds +0 +0 +0 +0 +0 +0 +0 +0 (against the record 128 of toda
+  234 b1 P record lowered by a public source 24-4000 h ago              scored_0521 mixed nt 28 ipt 3.93 rec 110 starts [112, 110] mp2 age 624.0 h pub:ishankarnick/submissio | last pass c05 T 3600 done from 188: best +0, cut seeds +0 +0 +0 +0 +0 +0 +0 +0 (against the record 110 of toda
+  235 b1 P record lowered by a public source 24-4000 h ago              scored_0553 share nt 31 ipt 3.97 rec 123 starts [128, 123] mp2 age 624.0 h pub:ishankarnick/submissio | last pass c04 T 3600 done from 128: best +0, cut seeds +0 +0 +0 +0 +0 +1 +1 +1 (against the record 123 of toda
+  236 b1 P record lowered by a public source 24-4000 h ago              scored_0584 indep nt 14 ipt 2.93 rec  41 starts [42, 41] mp2 age 624.0 h pub:ishankarnick/submissio | last pass c04 T 1200 done from 44: best +0, cut seeds +0 +0 +0 +0 +0 +0 +0 +0 (against the record 41 of today)
+  237 b1 P record lowered by a public source 24-4000 h ago              scored_0616 share nt 28 ipt 3.96 rec 111 starts [114, 111] mp2 age 624.0 h pub:ishankarnick/submissio | last pass t01 T 1200 done from [114, 111]: best +0, cut seeds +0 +0 +0 +0 +1 +2 +2 +2 (against the record 111 
+  238 b1 P record lowered by a public source 24-4000 h ago              scored_0619 mixed nt 28 ipt 4.04 rec 113 starts [118, 113] mp2 age 624.0 h pub:ishankarnick/submissio | last pass c01 T 3600 done from 118: best +0, cut seeds +1 +1 +1 +1 +1 +1 +1 +1 (against the record 113 of toda
+  239 b1 P record lowered by a public source 24-4000 h ago              scored_0635 indep nt 10 ipt 3.20 rec  32 starts [34, 32] mp2 age 624.0 h pub:ishankarnick/submissio | last pass c04 T 1200 done from 36: best +0, cut seeds +0 +0 +0 +0 +0 +0 +0 +0 (against the record 32 of today)
+  240 b1 P record lowered by a public source 24-4000 h ago              scored_0653 share nt 32 ipt 4.00 rec 128 starts [131, 128] mp2 age 624.0 h pub:ishankarnick/submissio | last pass c05 T 3600 done from 197: best +0, cut seeds +0 +0 +0 +0 +0 +0 +0 +0 (against the record 128 of toda
+  241 b1 P record lowered by a public source 24-4000 h ago              scored_0701 indep nt  8 ipt 3.25 rec  26 starts [27, 26] mp2 age 624.0 h pub:ishankarnick/submissio | last pass t01 T 1200 done from [27, 26]: best +0, cut seeds +0 +0 +0 +0 +0 +1 +2 +4 (against the record 26 of 
+  242 b1 P record lowered by a public source 24-4000 h ago              scored_0714 mixed nt 32 ipt 4.22 rec 135 starts [141, 135] mp2 age 624.0 h pub:ishankarnick/submissio | last pass c03 T 3600 done from 141: best +0, cut seeds +0 +0 +0 +0 +0 +0 +0 +1 (against the record 135 of toda
+  243 b1 P record lowered by a public source 24-4000 h ago              scored_0731 mixed nt 29 ipt 4.10 rec 119 starts [123, 119] mp2 age 624.0 h pub:ishankarnick/submissio | last pass c05 T 3600 done from 123: best +0, cut seeds +0 +0 +0 +0 +0 +0 +0 +0 (against the record 119 of toda
+  244 b1 P record lowered by a public source 24-4000 h ago              scored_0779 share nt 28 ipt 3.96 rec 111 starts [113, 111] mp2 age 624.0 h pub:ishankarnick/submissio | last pass t01 T 1200 done from [113, 111]: best +0, cut seeds +0 +0 +0 +0 +2 +2 +3 +4 (against the record 111 
+  245 b1 P record lowered by a public source 24-4000 h ago              scored_0789 mixed nt 28 ipt 4.18 rec 117 starts [118, 117] mp2 age 624.0 h pub:ishankarnick/submissio | last pass c05 T 3600 done from 198: best +0, cut seeds +0 +0 +0 +0 +0 +0 +37 +39 (against the record 117 of to
+  246 b1 P record lowered by a public source 24-4000 h ago              scored_0791 mixed nt 30 ipt 3.90 rec 117 starts [135, 117] mp2 age 624.0 h pub:ishankarnick/submissio | last pass c05 T 3600 done from 135: best +0, cut seeds +0 +0 +0 +0 +0 +0 +0 +0 (against the record 117 of toda
+  247 b1 P record lowered by a public source 24-4000 h ago              scored_0807 mixed nt 28 ipt 4.00 rec 112 starts [116, 112] mp2 age 624.0 h pub:ishankarnick/submissio | last pass c01 T 3600 done from 117: best +0, cut seeds +0 +0 +0 +0 +0 +0 +0 +0 (against the record 112 of toda
+  248 b1 P record lowered by a public source 24-4000 h ago              scored_0909 share nt 28 ipt 3.96 rec 111 starts [117, 111] mp2 age 624.0 h pub:ishankarnick/submissio | last pass c04 T 3600 done from 117: best +0, cut seeds +0 +0 +0 +0 +0 +0 +0 +0 (against the record 111 of toda
+  249 b1 P record lowered by a public source 24-4000 h ago              scored_0923 mixed nt 32 ipt 4.22 rec 135 starts [136, 135] mp2 age 624.0 h pub:ishankarnick/submissio | last pass c05 T 3600 done from 239: best +0, cut seeds +0 +0 +1 +38 +38 +41 +42 +42 (against the record 135 of
+  250 b1 P record lowered by a public source 24-4000 h ago              scored_0693 mixed nt 28 ipt 4.18 rec 117 starts [203, 117] mp2 age 792.2 h pub:gp_frontier            | last pass c05 T 3600 done from 203: best +0, cut seeds +0 +0 +0 +0 +0 +0 +0 +14 (against the record 117 of tod
+  skipped scored_0001 (P): outside the test cell: independent 32 targets, 6.66 per target
+  skipped scored_0002 (P): outside the test cell: independent 28 targets, 8.11 per target
+  skipped scored_0003 (P): outside the test cell: mixed 28 targets, 6.43 per target
+  skipped scored_0004 (P): outside the test cell: independent 29 targets, 6.86 per target
+  skipped scored_0006 (P): outside the test cell: multiplicative 32 targets, 3.34 per target
+  skipped scored_0008 (P): outside the test cell: shared 28 targets, 3.64 per target
+  skipped scored_0009 (P): outside the test cell: shared 9 targets, 3.11 per target
+  skipped scored_0011 (P): outside the test cell: shared 28 targets, 3.71 per target
+  skipped scored_0014 (P): outside the test cell: mixed 6 targets, 4.00 per target
+  skipped scored_0015 (P): outside the test cell: independent 30 targets, 6.83 per target
+  skipped scored_0017 (P): outside the test cell: mixed 29 targets, 3.62 per target
+  skipped scored_0018 (P): outside the test cell: shared 30 targets, 3.60 per target
+  skipped scored_0019 (P): outside the test cell: mixed 6 targets, 3.67 per target
+  skipped scored_0020 (P): outside the test cell: independent 28 targets, 8.14 per target
+  skipped scored_0021 (P): outside the test cell: shared 11 targets, 3.27 per target
+  skipped scored_0022 (P): outside the test cell: shared 31 targets, 3.23 per target
+  skipped scored_0024 (P): outside the test cell: multiplicative 13 targets, 2.15 per target
+  skipped scored_0025 (P): outside the test cell: shared 31 targets, 3.68 per target
+  skipped scored_0027 (P): outside the test cell: multiplicative 32 targets, 3.09 per target
+  skipped scored_0028 (P): outside the test cell: shared 32 targets, 3.62 per target
+  skipped scored_0029 (P): outside the test cell: mixed 10 targets, 3.40 per target
+  skipped scored_0031 (P): outside the test cell: independent 28 targets, 8.29 per target
+  skipped scored_0032 (P): outside the test cell: shared 29 targets, 3.34 per target
+  skipped scored_0033 (P): outside the test cell: independent 29 targets, 6.79 per target
+  skipped scored_0035 (P): outside the test cell: shared 30 targets, 3.27 per target
+  skipped scored_0036 (P): outside the test cell: independent 32 targets, 6.69 per target
+  skipped scored_0037 (P): outside the test cell: mixed 30 targets, 6.07 per target
+  skipped scored_0039 (P): outside the test cell: shared 30 targets, 3.37 per target
+  skipped scored_0040 (P): held by elf-c05
+  skipped scored_0041 (P): outside the test cell: mixed 30 targets, 3.77 per target
+  skipped scored_0043 (P): outside the test cell: independent 29 targets, 6.90 per target
+  skipped scored_0044 (P): outside the test cell: multiplicative 30 targets, 2.37 per target
+  skipped scored_0046 (P): outside the test cell: shared 7 targets, 3.86 per target
+  skipped scored_0050 (P): outside the test cell: multiplicative 12 targets, 2.17 per target
+  skipped scored_0051 (P): outside the test cell: independent 32 targets, 8.09 per target
+  skipped scored_0052 (P): outside the test cell: multiplicative 31 targets, 3.13 per target
+  skipped scored_0053 (P): outside the test cell: shared 30 targets, 3.57 per target
+  skipped scored_0054 (P): held by elf-c01
+  skipped scored_0056 (P): outside the test cell: mixed 7 targets, 3.43 per target
+  skipped scored_0057 (P): outside the test cell: independent 30 targets, 6.67 per target
+  skipped scored_0058 (P): outside the test cell: independent 31 targets, 7.94 per target
+  skipped scored_0060 (P): outside the test cell: independent 29 targets, 8.21 per target
+  skipped scored_0063 (P): outside the test cell: shared 31 targets, 3.23 per target
+  skipped scored_0064 (P): outside the test cell: shared 32 targets, 3.34 per target
+  skipped scored_0065 (P): outside the test cell: shared 12 targets, 2.83 per target
+  skipped scored_0066 (P): outside the test cell: shared 12 targets, 3.00 per target
+  skipped scored_0067 (P): outside the test cell: independent 30 targets, 8.20 per target
+  skipped scored_0068 (P): outside the test cell: shared 30 targets, 3.80 per target
+  skipped scored_0069 (P): outside the test cell: independent 32 targets, 8.09 per target
+  skipped scored_0070 (P): outside the test cell: shared 29 targets, 3.90 per target
+  skipped scored_0071 (P): outside the test cell: shared 31 targets, 3.26 per target
+  skipped scored_0072 (P): outside the test cell: shared 28 targets, 3.54 per target
+  skipped scored_0073 (P): outside the test cell: shared 31 targets, 3.45 per target
+  skipped scored_0074 (P): outside the test cell: independent 29 targets, 6.69 per target
+  skipped scored_0075 (P): outside the test cell: independent 29 targets, 8.28 per target
+  skipped scored_0077 (P): outside the test cell: shared 30 targets, 3.17 per target
+  skipped scored_0081 (P): outside the test cell: shared 29 targets, 3.76 per target
+  skipped scored_0082 (P): outside the test cell: shared 29 targets, 3.17 per target
+  skipped scored_0083 (P): held by elf-c04
+  skipped scored_0084 (P): outside the test cell: mixed 11 targets, 3.36 per target
+  skipped scored_0086 (P): outside the test cell: multiplicative 31 targets, 3.06 per target
+  skipped scored_0087 (P): outside the test cell: independent 28 targets, 8.18 per target
+  skipped scored_0088 (P): outside the test cell: mixed 30 targets, 6.30 per target
+  skipped scored_0089 (P): outside the test cell: mixed 30 targets, 3.43 per target
+  skipped scored_0091 (P): outside the test cell: shared 8 targets, 2.88 per target
+  skipped scored_0092 (P): outside the test cell: mixed 10 targets, 3.30 per target
+  skipped scored_0094 (P): outside the test cell: independent 29 targets, 8.03 per target
+  skipped scored_0095 (P): outside the test cell: mixed 8 targets, 3.88 per target
+  skipped scored_0097 (P): outside the test cell: multiplicative 30 targets, 2.87 per target
+  skipped scored_0098 (P): held by elf-c04
+  skipped scored_0099 (P): outside the test cell: shared 31 targets, 3.81 per target
+  skipped scored_0100 (P): outside the test cell: mixed 31 targets, 3.74 per target
+  skipped scored_0101 (P): outside the test cell: shared 32 targets, 3.38 per target
+  skipped scored_0103 (P): outside the test cell: shared 12 targets, 3.17 per target
+  skipped scored_0104 (P): outside the test cell: independent 32 targets, 6.72 per target
+  skipped scored_0106 (P): outside the test cell: mixed 32 targets, 6.31 per target
+  skipped scored_0107 (P): outside the test cell: independent 28 targets, 8.18 per target
+  skipped scored_0109 (P): outside the test cell: shared 29 targets, 3.72 per target
+  skipped scored_0111 (P): outside the test cell: mixed 29 targets, 6.38 per target
+  skipped scored_0112 (P): outside the test cell: independent 29 targets, 6.90 per target
+  skipped scored_0113 (P): outside the test cell: multiplicative 11 targets, 2.36 per target
+  skipped scored_0115 (P): outside the test cell: independent 28 targets, 6.96 per target
+  skipped scored_0116 (P): outside the test cell: multiplicative 28 targets, 2.82 per target
+  skipped scored_0118 (P): outside the test cell: shared 28 targets, 3.39 per target
+  skipped scored_0119 (P): outside the test cell: mixed 29 targets, 6.62 per target
+  skipped scored_0120 (P): outside the test cell: mixed 28 targets, 6.18 per target
+  skipped scored_0123 (P): outside the test cell: independent 30 targets, 6.73 per target
+  skipped scored_0124 (P): outside the test cell: mixed 6 targets, 4.00 per target
+  skipped scored_0125 (P): outside the test cell: shared 29 targets, 3.28 per target
+  skipped scored_0127 (P): outside the test cell: multiplicative 32 targets, 2.97 per target
+  skipped scored_0128 (P): outside the test cell: mixed 29 targets, 3.38 per target
+  skipped scored_0129 (P): outside the test cell: independent 32 targets, 7.88 per target
+  skipped scored_0130 (P): outside the test cell: shared 6 targets, 3.67 per target
+  skipped scored_0132 (P): outside the test cell: shared 28 targets, 3.25 per target
+  skipped scored_0133 (P): outside the test cell: mixed 32 targets, 6.16 per target
+  skipped scored_0134 (P): outside the test cell: mixed 8 targets, 3.25 per target
+  skipped scored_0135 (P): outside the test cell: multiplicative 30 targets, 2.80 per target
+  skipped scored_0136 (P): outside the test cell: shared 28 targets, 3.39 per target
+  skipped scored_0138 (P): outside the test cell: multiplicative 29 targets, 2.97 per target
+  skipped scored_0142 (P): outside the test cell: shared 28 targets, 3.75 per target
+  skipped scored_0143 (P): outside the test cell: shared 31 targets, 3.61 per target
+  skipped scored_0144 (P): outside the test cell: shared 32 targets, 3.22 per target
+  skipped scored_0145 (P): outside the test cell: independent 30 targets, 6.90 per target
+  skipped scored_0146 (P): outside the test cell: independent 30 targets, 8.13 per target
+  skipped scored_0147 (P): outside the test cell: multiplicative 32 targets, 2.72 per target
+  skipped scored_0149 (P): outside the test cell: shared 6 targets, 2.67 per target
+  skipped scored_0151 (P): outside the test cell: multiplicative 10 targets, 2.60 per target
+  skipped scored_0152 (P): outside the test cell: shared 32 targets, 3.22 per target
+  skipped scored_0153 (P): outside the test cell: multiplicative 28 targets, 3.25 per target
+  skipped scored_0155 (P): outside the test cell: independent 31 targets, 6.74 per target
+  skipped scored_0156 (P): outside the test cell: shared 29 targets, 3.72 per target
+  skipped scored_0159 (P): outside the test cell: mixed 32 targets, 6.25 per target
+  skipped scored_0163 (P): outside the test cell: independent 29 targets, 8.03 per target
+  skipped scored_0164 (P): outside the test cell: shared 30 targets, 3.53 per target
+  skipped scored_0165 (P): outside the test cell: independent 28 targets, 8.07 per target
+  skipped scored_0166 (P): outside the test cell: independent 28 targets, 6.93 per target
+  skipped scored_0167 (P): outside the test cell: independent 29 targets, 7.90 per target
+  skipped scored_0168 (P): outside the test cell: independent 31 targets, 8.16 per target
+  skipped scored_0169 (P): outside the test cell: multiplicative 31 targets, 2.97 per target
+  skipped scored_0170 (P): outside the test cell: shared 32 targets, 6.22 per target
+  skipped scored_0171 (P): outside the test cell: shared 30 targets, 3.57 per target
+  skipped scored_0174 (P): outside the test cell: mixed 32 targets, 3.59 per target
+  skipped scored_0175 (P): outside the test cell: multiplicative 29 targets, 3.07 per target
+  skipped scored_0176 (P): outside the test cell: shared 28 targets, 3.43 per target
+  skipped scored_0177 (P): outside the test cell: shared 30 targets, 3.43 per target
+  skipped scored_0178 (P): outside the test cell: multiplicative 32 targets, 3.00 per target
+  skipped scored_0180 (P): outside the test cell: multiplicative 32 targets, 2.41 per target
+  skipped scored_0181 (P): outside the test cell: shared 9 targets, 3.22 per target
+  skipped scored_0183 (P): outside the test cell: independent 32 targets, 8.25 per target
+  skipped scored_0184 (P): outside the test cell: shared 32 targets, 3.44 per target
+  skipped scored_0185 (P): outside the test cell: mixed 32 targets, 3.88 per target
+  skipped scored_0186 (P): outside the test cell: shared 30 targets, 3.57 per target
+  skipped scored_0187 (P): outside the test cell: multiplicative 31 targets, 2.74 per target
+  skipped scored_0188 (P): outside the test cell: multiplicative 30 targets, 2.90 per target
+  skipped scored_0189 (P): outside the test cell: shared 30 targets, 3.70 per target
+  skipped scored_0190 (P): outside the test cell: mixed 30 targets, 3.53 per target
+  skipped scored_0191 (P): outside the test cell: shared 29 targets, 3.45 per target
+  skipped scored_0192 (P): outside the test cell: shared 31 targets, 3.58 per target
+  skipped scored_0195 (P): outside the test cell: mixed 28 targets, 3.75 per target
+  skipped scored_0196 (P): outside the test cell: shared 7 targets, 3.43 per target
+  skipped scored_0197 (P): outside the test cell: shared 31 targets, 3.35 per target
+  skipped scored_0198 (P): outside the test cell: shared 30 targets, 6.33 per target
+  skipped scored_0199 (P): outside the test cell: multiplicative 28 targets, 3.14 per target
+  skipped scored_0200 (P): outside the test cell: shared 28 targets, 3.50 per target
+  skipped scored_0202 (P): outside the test cell: shared 32 targets, 3.34 per target
+  skipped scored_0203 (P): outside the test cell: shared 29 targets, 6.45 per target
+  skipped scored_0204 (P): outside the test cell: mixed 30 targets, 6.27 per target
+  skipped scored_0205 (P): outside the test cell: shared 31 targets, 3.77 per target
+  skipped scored_0207 (P): outside the test cell: independent 31 targets, 6.74 per target
+  skipped scored_0208 (P): outside the test cell: mixed 31 targets, 6.48 per target
+  skipped scored_0209 (P): outside the test cell: independent 31 targets, 6.74 per target
+  skipped scored_0210 (P): outside the test cell: multiplicative 32 targets, 2.56 per target
+  skipped scored_0211 (P): outside the test cell: shared 12 targets, 3.08 per target
+  skipped scored_0212 (P): outside the test cell: multiplicative 7 targets, 2.71 per target
+  skipped scored_0213 (P): outside the test cell: multiplicative 30 targets, 3.13 per target
+  skipped scored_0216 (P): outside the test cell: shared 30 targets, 3.63 per target
+  skipped scored_0217 (P): outside the test cell: mixed 32 targets, 6.44 per target
+  skipped scored_0218 (P): outside the test cell: independent 32 targets, 8.12 per target
+  skipped scored_0219 (P): outside the test cell: shared 31 targets, 3.42 per target
+  skipped scored_0220 (P): outside the test cell: shared 31 targets, 3.19 per target
+  skipped scored_0221 (P): outside the test cell: mixed 11 targets, 3.09 per target
+  skipped scored_0222 (P): outside the test cell: mixed 10 targets, 3.20 per target
+  skipped scored_0225 (P): outside the test cell: multiplicative 30 targets, 3.23 per target
+  skipped scored_0226 (P): outside the test cell: shared 28 targets, 3.82 per target
+  skipped scored_0227 (P): outside the test cell: shared 31 targets, 3.52 per target
+  skipped scored_0228 (P): outside the test cell: shared 29 targets, 3.45 per target
+  skipped scored_0230 (P): outside the test cell: independent 29 targets, 6.79 per target
+  skipped scored_0233 (P): outside the test cell: shared 12 targets, 2.67 per target
+  skipped scored_0235 (P): outside the test cell: shared 30 targets, 6.10 per target
+  skipped scored_0237 (P): outside the test cell: multiplicative 13 targets, 2.23 per target
+  skipped scored_0240 (P): outside the test cell: shared 30 targets, 3.33 per target
+  skipped scored_0241 (P): outside the test cell: shared 10 targets, 2.50 per target
+  skipped scored_0243 (P): outside the test cell: shared 30 targets, 3.40 per target
+  skipped scored_0245 (P): outside the test cell: shared 32 targets, 3.16 per target
+  skipped scored_0246 (P): outside the test cell: shared 28 targets, 3.86 per target
+  skipped scored_0247 (P): outside the test cell: shared 28 targets, 3.71 per target
+  skipped scored_0249 (P): outside the test cell: independent 30 targets, 7.93 per target
+  skipped scored_0250 (P): outside the test cell: shared 6 targets, 3.33 per target
+  skipped scored_0251 (P): outside the test cell: shared 31 targets, 6.06 per target
+  skipped scored_0254 (P): outside the test cell: shared 32 targets, 6.06 per target
+  skipped scored_0255 (P): outside the test cell: independent 32 targets, 7.97 per target
+  skipped scored_0256 (P): outside the test cell: multiplicative 28 targets, 2.75 per target
+  skipped scored_0258 (P): outside the test cell: independent 31 targets, 8.23 per target
+  skipped scored_0260 (P): outside the test cell: multiplicative 32 targets, 2.53 per target
+  skipped scored_0262 (P): outside the test cell: mixed 30 targets, 6.33 per target
+  skipped scored_0263 (P): outside the test cell: mixed 32 targets, 6.34 per target
+  skipped scored_0264 (P): outside the test cell: mixed 30 targets, 6.33 per target
+  skipped scored_0266 (P): outside the test cell: shared 28 targets, 3.54 per target
+  skipped scored_0267 (P): outside the test cell: shared 32 targets, 3.22 per target
+  skipped scored_0268 (P): outside the test cell: shared 29 targets, 6.17 per target
+  skipped scored_0269 (P): outside the test cell: independent 32 targets, 8.00 per target
+  skipped scored_0270 (P): outside the test cell: multiplicative 32 targets, 3.28 per target
+  skipped scored_0271 (P): outside the test cell: shared 13 targets, 2.85 per target
+  skipped scored_0272 (P): outside the test cell: shared 7 targets, 3.00 per target
+  skipped scored_0277 (P): outside the test cell: shared 31 targets, 3.45 per target
+  skipped scored_0278 (P): outside the test cell: multiplicative 28 targets, 2.64 per target
+  skipped scored_0279 (P): outside the test cell: independent 30 targets, 8.03 per target
+  skipped scored_0280 (P): outside the test cell: shared 31 targets, 3.52 per target
+  skipped scored_0282 (P): outside the test cell: shared 13 targets, 3.15 per target
+  skipped scored_0283 (P): outside the test cell: independent 29 targets, 6.90 per target
+  skipped scored_0284 (P): outside the test cell: shared 32 targets, 3.59 per target
+  skipped scored_0285 (P): outside the test cell: independent 29 targets, 6.76 per target
+  skipped scored_0286 (P): outside the test cell: shared 31 targets, 3.48 per target
+  skipped scored_0289 (P): outside the test cell: multiplicative 7 targets, 2.57 per target
+  skipped scored_0295 (P): outside the test cell: shared 31 targets, 3.39 per target
+  skipped scored_0296 (P): outside the test cell: mixed 11 targets, 3.36 per target
+  skipped scored_0297 (P): outside the test cell: shared 31 targets, 3.52 per target
+  skipped scored_0298 (P): outside the test cell: shared 29 targets, 3.03 per target
+  skipped scored_0299 (P): outside the test cell: independent 14 targets, 6.14 per target
+  skipped scored_0300 (P): outside the test cell: mixed 10 targets, 3.70 per target
+  skipped scored_0303 (P): outside the test cell: independent 28 targets, 6.75 per target
+  skipped scored_0304 (P): outside the test cell: shared 32 targets, 3.72 per target
+  skipped scored_0305 (P): outside the test cell: shared 31 targets, 3.77 per target
+  skipped scored_0306 (P): outside the test cell: independent 30 targets, 8.10 per target
+  skipped scored_0307 (P): outside the test cell: shared 28 targets, 3.36 per target
+  skipped scored_0308 (P): outside the test cell: shared 10 targets, 2.90 per target
+  skipped scored_0309 (P): outside the test cell: shared 31 targets, 3.48 per target
+  skipped scored_0310 (P): outside the test cell: shared 32 targets, 3.22 per target
+  skipped scored_0311 (P): outside the test cell: multiplicative 32 targets, 3.00 per target
+  skipped scored_0312 (P): outside the test cell: independent 28 targets, 8.29 per target
+  skipped scored_0315 (P): outside the test cell: independent 32 targets, 6.50 per target
+  skipped scored_0316 (P): outside the test cell: shared 28 targets, 3.54 per target
+  skipped scored_0319 (P): outside the test cell: shared 31 targets, 6.29 per target
+  skipped scored_0320 (P): outside the test cell: shared 10 targets, 2.70 per target
+  skipped scored_0321 (P): outside the test cell: independent 32 targets, 8.00 per target
+  skipped scored_0323 (P): outside the test cell: shared 32 targets, 3.59 per target
+  skipped scored_0325 (P): outside the test cell: multiplicative 29 targets, 3.45 per target
+  skipped scored_0326 (P): outside the test cell: shared 31 targets, 3.87 per target
+  skipped scored_0327 (P): outside the test cell: shared 31 targets, 3.52 per target
+  skipped scored_0328 (P): outside the test cell: shared 32 targets, 6.09 per target
+  skipped scored_0329 (P): outside the test cell: shared 30 targets, 3.63 per target
+  skipped scored_0331 (P): outside the test cell: independent 28 targets, 8.21 per target
+  skipped scored_0333 (P): outside the test cell: independent 29 targets, 6.90 per target
+  skipped scored_0334 (P): outside the test cell: mixed 31 targets, 6.42 per target
+  skipped scored_0337 (P): outside the test cell: shared 32 targets, 3.31 per target
+  skipped scored_0339 (P): outside the test cell: multiplicative 32 targets, 2.56 per target
+  skipped scored_0340 (P): outside the test cell: shared 30 targets, 3.17 per target
+  skipped scored_0341 (P): outside the test cell: shared 32 targets, 3.47 per target
+  skipped scored_0342 (P): outside the test cell: mixed 29 targets, 6.55 per target
+  skipped scored_0343 (P): outside the test cell: shared 28 targets, 3.50 per target
+  skipped scored_0347 (P): outside the test cell: shared 28 targets, 3.36 per target
+  skipped scored_0352 (P): outside the test cell: independent 31 targets, 6.71 per target
+  skipped scored_0354 (P): outside the test cell: shared 31 targets, 3.68 per target
+  skipped scored_0355 (P): outside the test cell: shared 29 targets, 3.55 per target
+  skipped scored_0356 (P): outside the test cell: multiplicative 32 targets, 2.38 per target
+  skipped scored_0357 (P): outside the test cell: independent 32 targets, 6.59 per target
+  skipped scored_0359 (P): outside the test cell: shared 32 targets, 3.16 per target
+  skipped scored_0362 (P): outside the test cell: shared 28 targets, 3.39 per target
+  skipped scored_0363 (P): held by elf-c04
+  skipped scored_0364 (P): outside the test cell: shared 32 targets, 3.59 per target
+  skipped scored_0366 (P): outside the test cell: shared 30 targets, 3.47 per target
+  skipped scored_0367 (P): outside the test cell: shared 30 targets, 3.50 per target
+  skipped scored_0368 (P): outside the test cell: multiplicative 12 targets, 2.33 per target
+  skipped scored_0369 (P): outside the test cell: mixed 31 targets, 6.32 per target
+  skipped scored_0370 (P): outside the test cell: independent 31 targets, 8.00 per target
+  skipped scored_0371 (P): outside the test cell: shared 31 targets, 3.48 per target
+  skipped scored_0372 (P): outside the test cell: shared 29 targets, 3.45 per target
+  skipped scored_0373 (P): outside the test cell: shared 30 targets, 6.33 per target
+  skipped scored_0376 (P): outside the test cell: shared 6 targets, 3.83 per target
+  skipped scored_0377 (P): outside the test cell: multiplicative 30 targets, 2.67 per target
+  skipped scored_0379 (P): outside the test cell: shared 32 targets, 3.22 per target
+  skipped scored_0381 (P): outside the test cell: independent 28 targets, 6.71 per target
+  skipped scored_0383 (P): outside the test cell: mixed 32 targets, 3.78 per target
+  skipped scored_0385 (P): outside the test cell: shared 28 targets, 3.89 per target
+  skipped scored_0387 (P): outside the test cell: shared 8 targets, 2.88 per target
+  skipped scored_0388 (P): outside the test cell: shared 7 targets, 2.57 per target
+  skipped scored_0390 (P): outside the test cell: multiplicative 29 targets, 3.07 per target
+  skipped scored_0391 (P): outside the test cell: shared 29 targets, 6.17 per target
+  skipped scored_0392 (P): outside the test cell: shared 28 targets, 3.32 per target
+  skipped scored_0393 (P): outside the test cell: shared 7 targets, 3.29 per target
+  skipped scored_0394 (P): outside the test cell: shared 32 targets, 3.53 per target
+  skipped scored_0395 (P): outside the test cell: multiplicative 32 targets, 2.47 per target
+  skipped scored_0396 (P): outside the test cell: shared 10 targets, 3.30 per target
+  skipped scored_0398 (P): outside the test cell: independent 28 targets, 6.93 per target
+  skipped scored_0399 (P): outside the test cell: multiplicative 11 targets, 1.91 per target
+  skipped scored_0400 (P): outside the test cell: independent 31 targets, 6.68 per target
+  skipped scored_0401 (P): outside the test cell: mixed 6 targets, 4.00 per target
+  skipped scored_0402 (P): outside the test cell: multiplicative 31 targets, 2.65 per target
+  skipped scored_0403 (P): outside the test cell: mixed 32 targets, 6.34 per target
+  skipped scored_0404 (P): outside the test cell: multiplicative 32 targets, 2.94 per target
+  skipped scored_0405 (P): outside the test cell: independent 31 targets, 8.26 per target
+  skipped scored_0406 (P): outside the test cell: shared 31 targets, 3.58 per target
+  skipped scored_0409 (P): outside the test cell: multiplicative 9 targets, 2.33 per target
+  skipped scored_0414 (P): outside the test cell: shared 32 targets, 3.22 per target
+  skipped scored_0418 (P): outside the test cell: shared 31 targets, 3.45 per target
+  skipped scored_0419 (P): outside the test cell: mixed 6 targets, 3.67 per target
+  skipped scored_0420 (P): outside the test cell: shared 31 targets, 3.81 per target
+  skipped scored_0421 (P): outside the test cell: shared 29 targets, 3.76 per target
+  skipped scored_0423 (P): outside the test cell: multiplicative 28 targets, 2.93 per target
+  skipped scored_0424 (P): outside the test cell: shared 31 targets, 6.19 per target
+  skipped scored_0425 (P): outside the test cell: mixed 6 targets, 3.67 per target
+  skipped scored_0427 (P): outside the test cell: shared 32 targets, 3.53 per target
+  skipped scored_0428 (P): outside the test cell: shared 31 targets, 6.00 per target
+  skipped scored_0430 (P): outside the test cell: multiplicative 29 targets, 2.76 per target
+  skipped scored_0431 (P): outside the test cell: multiplicative 28 targets, 2.68 per target
+  skipped scored_0432 (P): outside the test cell: shared 28 targets, 3.79 per target
+  skipped scored_0433 (P): outside the test cell: mixed 32 targets, 3.59 per target
+  skipped scored_0434 (P): outside the test cell: shared 29 targets, 3.31 per target
+  skipped scored_0436 (P): outside the test cell: multiplicative 32 targets, 3.28 per target
+  skipped scored_0438 (P): outside the test cell: mixed 28 targets, 6.07 per target
+  skipped scored_0439 (P): outside the test cell: shared 32 targets, 3.53 per target
+  skipped scored_0443 (P): outside the test cell: shared 8 targets, 3.38 per target
+  skipped scored_0444 (P): outside the test cell: independent 28 targets, 8.07 per target
+  skipped scored_0445 (P): outside the test cell: independent 32 targets, 6.69 per target
+  skipped scored_0446 (P): outside the test cell: independent 28 targets, 8.18 per target
+  skipped scored_0447 (P): outside the test cell: independent 31 targets, 6.65 per target
+  skipped scored_0448 (P): outside the test cell: independent 28 targets, 6.82 per target
+  skipped scored_0449 (P): outside the test cell: multiplicative 29 targets, 2.90 per target
+  skipped scored_0450 (P): outside the test cell: independent 32 targets, 8.00 per target
+  skipped scored_0451 (P): outside the test cell: shared 31 targets, 3.32 per target
+  skipped scored_0452 (P): outside the test cell: independent 28 targets, 6.79 per target
+  skipped scored_0453 (P): outside the test cell: shared 32 targets, 3.31 per target
+  skipped scored_0454 (P): outside the test cell: independent 28 targets, 6.93 per target
+  skipped scored_0455 (P): outside the test cell: mixed 7 targets, 3.57 per target
+  skipped scored_0456 (P): outside the test cell: shared 30 targets, 3.40 per target
+  skipped scored_0457 (P): outside the test cell: shared 30 targets, 3.63 per target
+  skipped scored_0458 (P): held by elf-c04
+  skipped scored_0459 (P): outside the test cell: multiplicative 29 targets, 2.69 per target
+  skipped scored_0461 (P): outside the test cell: multiplicative 11 targets, 2.55 per target
+  skipped scored_0462 (P): outside the test cell: shared 29 targets, 3.59 per target
+  skipped scored_0463 (P): outside the test cell: shared 31 targets, 3.03 per target
+  skipped scored_0464 (P): outside the test cell: multiplicative 29 targets, 2.45 per target
+  skipped scored_0465 (P): outside the test cell: mixed 28 targets, 3.82 per target
+  skipped scored_0467 (P): outside the test cell: multiplicative 31 targets, 2.74 per target
+  skipped scored_0469 (P): outside the test cell: multiplicative 28 targets, 2.79 per target
+  skipped scored_0470 (P): outside the test cell: independent 30 targets, 7.90 per target
+  skipped scored_0471 (P): outside the test cell: shared 28 targets, 3.18 per target
+  skipped scored_0472 (P): outside the test cell: multiplicative 10 targets, 2.10 per target
+  skipped scored_0473 (P): outside the test cell: multiplicative 9 targets, 2.67 per target
+  skipped scored_0474 (P): outside the test cell: multiplicative 28 targets, 2.82 per target
+  skipped scored_0478 (P): outside the test cell: independent 12 targets, 6.17 per target
+  skipped scored_0479 (P): outside the test cell: shared 32 targets, 3.25 per target
+  skipped scored_0484 (P): outside the test cell: mixed 31 targets, 3.68 per target
+  skipped scored_0486 (P): outside the test cell: shared 28 targets, 3.39 per target
+  skipped scored_0487 (P): outside the test cell: shared 7 targets, 3.57 per target
+  skipped scored_0488 (P): outside the test cell: shared 32 targets, 3.78 per target
+  skipped scored_0492 (P): outside the test cell: shared 9 targets, 3.44 per target
+  skipped scored_0493 (P): outside the test cell: mixed 32 targets, 6.50 per target
+  skipped scored_0494 (P): outside the test cell: shared 32 targets, 6.09 per target
+  skipped scored_0495 (P): outside the test cell: multiplicative 31 targets, 3.03 per target
+  skipped scored_0496 (P): outside the test cell: shared 29 targets, 3.59 per target
+  skipped scored_0498 (P): outside the test cell: shared 32 targets, 3.53 per target
+  skipped scored_0499 (P): outside the test cell: shared 30 targets, 3.63 per target
+  skipped scored_0500 (P): outside the test cell: multiplicative 28 targets, 2.68 per target
+  skipped scored_0501 (P): outside the test cell: shared 29 targets, 3.69 per target
+  skipped scored_0502 (P): held by elf-c04
+  skipped scored_0504 (P): held by elf-c04
+  skipped scored_0505 (P): outside the test cell: shared 28 targets, 3.64 per target
+  skipped scored_0506 (P): outside the test cell: shared 31 targets, 3.32 per target
+  skipped scored_0509 (P): outside the test cell: shared 31 targets, 3.68 per target
+  skipped scored_0510 (P): outside the test cell: multiplicative 28 targets, 2.89 per target
+  skipped scored_0511 (P): outside the test cell: independent 28 targets, 8.11 per target
+  skipped scored_0512 (P): outside the test cell: shared 32 targets, 3.66 per target
+  skipped scored_0514 (P): outside the test cell: independent 29 targets, 6.86 per target
+  skipped scored_0515 (P): outside the test cell: shared 10 targets, 2.60 per target
+  skipped scored_0519 (P): outside the test cell: multiplicative 32 targets, 2.53 per target
+  skipped scored_0522 (P): outside the test cell: multiplicative 28 targets, 2.86 per target
+  skipped scored_0523 (P): outside the test cell: shared 30 targets, 3.37 per target
+  skipped scored_0524 (P): outside the test cell: shared 31 targets, 3.42 per target
+  skipped scored_0525 (P): outside the test cell: shared 28 targets, 3.50 per target
+  skipped scored_0526 (P): outside the test cell: independent 29 targets, 6.76 per target
+  skipped scored_0527 (P): outside the test cell: mixed 31 targets, 6.19 per target
+  skipped scored_0529 (P): outside the test cell: shared 30 targets, 3.77 per target
+  skipped scored_0532 (P): outside the test cell: multiplicative 31 targets, 2.32 per target
+  skipped scored_0533 (P): outside the test cell: shared 30 targets, 3.40 per target
+  skipped scored_0534 (P): outside the test cell: shared 28 targets, 3.71 per target
+  skipped scored_0535 (P): outside the test cell: mixed 28 targets, 3.79 per target
+  skipped scored_0536 (P): outside the test cell: independent 28 targets, 8.14 per target
+  skipped scored_0539 (P): outside the test cell: shared 28 targets, 2.96 per target
+  skipped scored_0542 (P): outside the test cell: multiplicative 32 targets, 3.00 per target
+  skipped scored_0543 (P): outside the test cell: multiplicative 30 targets, 2.97 per target
+  skipped scored_0545 (P): outside the test cell: shared 30 targets, 3.30 per target
+  skipped scored_0548 (P): outside the test cell: mixed 9 targets, 3.67 per target
+  skipped scored_0549 (P): outside the test cell: shared 29 targets, 3.41 per target
+  skipped scored_0550 (P): outside the test cell: multiplicative 29 targets, 3.00 per target
+  skipped scored_0552 (P): outside the test cell: independent 31 targets, 6.61 per target
+  skipped scored_0554 (P): outside the test cell: shared 29 targets, 3.28 per target
+  skipped scored_0555 (P): outside the test cell: shared 30 targets, 3.43 per target
+  skipped scored_0556 (P): outside the test cell: shared 8 targets, 3.12 per target
+  skipped scored_0557 (P): outside the test cell: mixed 28 targets, 3.61 per target
+  skipped scored_0558 (P): outside the test cell: shared 30 targets, 3.47 per target
+  skipped scored_0559 (P): outside the test cell: mixed 8 targets, 3.88 per target
+  skipped scored_0560 (P): outside the test cell: multiplicative 13 targets, 2.38 per target
+  skipped scored_0561 (P): outside the test cell: multiplicative 32 targets, 2.75 per target
+  skipped scored_0562 (P): outside the test cell: multiplicative 30 targets, 2.73 per target
+  skipped scored_0563 (P): outside the test cell: multiplicative 29 targets, 3.28 per target
+  skipped scored_0564 (P): outside the test cell: shared 7 targets, 3.43 per target
+  skipped scored_0565 (P): outside the test cell: independent 30 targets, 6.63 per target
+  skipped scored_0566 (P): outside the test cell: shared 7 targets, 3.00 per target
+  skipped scored_0567 (P): outside the test cell: multiplicative 30 targets, 3.17 per target
+  skipped scored_0568 (P): outside the test cell: shared 29 targets, 3.48 per target
+  skipped scored_0569 (P): outside the test cell: shared 29 targets, 3.79 per target
+  skipped scored_0570 (P): outside the test cell: multiplicative 30 targets, 2.57 per target
+  skipped scored_0572 (P): outside the test cell: independent 32 targets, 6.53 per target
+  skipped scored_0573 (P): outside the test cell: mixed 28 targets, 6.00 per target
+  skipped scored_0574 (P): outside the test cell: multiplicative 30 targets, 3.07 per target
+  skipped scored_0575 (P): outside the test cell: multiplicative 30 targets, 3.33 per target
+  skipped scored_0577 (P): outside the test cell: shared 31 targets, 3.71 per target
+  skipped scored_0578 (P): outside the test cell: shared 30 targets, 3.20 per target
+  skipped scored_0580 (P): outside the test cell: shared 31 targets, 6.55 per target
+  skipped scored_0581 (P): outside the test cell: independent 29 targets, 8.14 per target
+  skipped scored_0583 (P): outside the test cell: multiplicative 11 targets, 2.73 per target
+  skipped scored_0586 (P): outside the test cell: multiplicative 30 targets, 2.57 per target
+  skipped scored_0589 (P): outside the test cell: multiplicative 28 targets, 2.75 per target
+  skipped scored_0590 (P): outside the test cell: shared 29 targets, 3.66 per target
+  skipped scored_0591 (P): outside the test cell: shared 31 targets, 3.55 per target
+  skipped scored_0592 (P): outside the test cell: shared 28 targets, 6.50 per target
+  skipped scored_0593 (P): outside the test cell: independent 32 targets, 6.75 per target
+  skipped scored_0594 (P): outside the test cell: mixed 30 targets, 6.53 per target
+  skipped scored_0595 (P): outside the test cell: shared 28 targets, 3.32 per target
+  skipped scored_0596 (P): outside the test cell: shared 28 targets, 3.29 per target
+  skipped scored_0598 (P): outside the test cell: multiplicative 28 targets, 2.64 per target
+  skipped scored_0599 (P): outside the test cell: shared 32 targets, 3.59 per target
+  skipped scored_0601 (P): outside the test cell: shared 29 targets, 3.66 per target
+  skipped scored_0602 (P): outside the test cell: multiplicative 29 targets, 3.14 per target
+  skipped scored_0603 (P): outside the test cell: shared 32 targets, 3.59 per target
+  skipped scored_0607 (P): outside the test cell: shared 28 targets, 3.64 per target
+  skipped scored_0610 (P): outside the test cell: independent 31 targets, 8.03 per target
+  skipped scored_0611 (P): outside the test cell: shared 8 targets, 3.25 per target
+  skipped scored_0612 (P): outside the test cell: independent 30 targets, 8.07 per target
+  skipped scored_0613 (P): outside the test cell: shared 29 targets, 3.07 per target
+  skipped scored_0614 (P): outside the test cell: shared 6 targets, 3.17 per target
+  skipped scored_0615 (P): outside the test cell: shared 30 targets, 3.33 per target
+  skipped scored_0617 (P): outside the test cell: shared 29 targets, 3.10 per target
+  skipped scored_0620 (P): outside the test cell: shared 11 targets, 2.82 per target
+  skipped scored_0623 (P): outside the test cell: multiplicative 29 targets, 2.45 per target
+  skipped scored_0624 (P): outside the test cell: shared 29 targets, 3.38 per target
+  skipped scored_0627 (P): outside the test cell: shared 31 targets, 3.45 per target
+  skipped scored_0628 (P): outside the test cell: independent 28 targets, 7.00 per target
+  skipped scored_0630 (P): outside the test cell: shared 9 targets, 2.78 per target
+  skipped scored_0631 (P): outside the test cell: shared 28 targets, 3.64 per target
+  skipped scored_0636 (P): outside the test cell: independent 29 targets, 8.07 per target
+  skipped scored_0637 (P): outside the test cell: shared 10 targets, 2.80 per target
+  skipped scored_0638 (P): outside the test cell: independent 31 targets, 7.97 per target
+  skipped scored_0639 (P): outside the test cell: shared 30 targets, 3.27 per target
+  skipped scored_0640 (P): outside the test cell: shared 28 targets, 6.57 per target
+  skipped scored_0641 (P): outside the test cell: shared 31 targets, 3.29 per target
+  skipped scored_0642 (P): outside the test cell: shared 31 targets, 3.45 per target
+  skipped scored_0643 (P): outside the test cell: shared 32 targets, 3.75 per target
+  skipped scored_0646 (P): outside the test cell: shared 32 targets, 3.78 per target
+  skipped scored_0647 (P): outside the test cell: independent 28 targets, 6.93 per target
+  skipped scored_0648 (P): outside the test cell: multiplicative 30 targets, 2.97 per target
+  skipped scored_0649 (P): outside the test cell: shared 32 targets, 3.28 per target
+  skipped scored_0650 (P): outside the test cell: mixed 7 targets, 3.71 per target
+  skipped scored_0651 (P): outside the test cell: shared 31 targets, 3.84 per target
+  skipped scored_0652 (P): outside the test cell: multiplicative 31 targets, 2.81 per target
+  skipped scored_0654 (P): outside the test cell: multiplicative 12 targets, 2.50 per target
+  skipped scored_0655 (P): outside the test cell: independent 30 targets, 7.97 per target
+  skipped scored_0656 (P): outside the test cell: multiplicative 12 targets, 2.50 per target
+  skipped scored_0657 (P): outside the test cell: multiplicative 31 targets, 2.81 per target
+  skipped scored_0659 (P): outside the test cell: multiplicative 32 targets, 2.44 per target
+  skipped scored_0661 (P): outside the test cell: independent 32 targets, 6.53 per target
+  skipped scored_0664 (P): outside the test cell: independent 29 targets, 6.79 per target
+  skipped scored_0665 (P): outside the test cell: multiplicative 29 targets, 2.90 per target
+  skipped scored_0667 (P): outside the test cell: mixed 31 targets, 3.74 per target
+  skipped scored_0668 (P): outside the test cell: shared 28 targets, 3.50 per target
+  skipped scored_0669 (P): outside the test cell: shared 32 targets, 3.34 per target
+  skipped scored_0674 (P): outside the test cell: multiplicative 29 targets, 3.48 per target
+  skipped scored_0675 (P): outside the test cell: shared 30 targets, 3.73 per target
+  skipped scored_0677 (P): outside the test cell: independent 31 targets, 6.74 per target
+  skipped scored_0679 (P): outside the test cell: mixed 29 targets, 3.48 per target
+  skipped scored_0680 (P): outside the test cell: mixed 28 targets, 6.25 per target
+  skipped scored_0681 (P): outside the test cell: mixed 28 targets, 6.32 per target
+  skipped scored_0682 (P): outside the test cell: independent 31 targets, 7.90 per target
+  skipped scored_0683 (P): outside the test cell: shared 30 targets, 3.87 per target
+  skipped scored_0684 (P): outside the test cell: multiplicative 30 targets, 3.10 per target
+  skipped scored_0687 (P): outside the test cell: independent 32 targets, 6.59 per target
+  skipped scored_0690 (P): outside the test cell: independent 30 targets, 8.17 per target
+  skipped scored_0691 (P): outside the test cell: mixed 31 targets, 3.84 per target
+  skipped scored_0695 (P): outside the test cell: multiplicative 31 targets, 3.23 per target
+  skipped scored_0696 (P): outside the test cell: multiplicative 29 targets, 2.45 per target
+  skipped scored_0697 (P): outside the test cell: shared 28 targets, 3.32 per target
+  skipped scored_0698 (P): outside the test cell: mixed 31 targets, 6.45 per target
+  skipped scored_0699 (P): outside the test cell: shared 29 targets, 3.86 per target
+  skipped scored_0702 (P): outside the test cell: independent 28 targets, 7.04 per target
+  skipped scored_0704 (P): outside the test cell: shared 31 targets, 3.45 per target
+  skipped scored_0705 (P): outside the test cell: mixed 28 targets, 3.79 per target
+  skipped scored_0707 (P): outside the test cell: multiplicative 32 targets, 2.47 per target
+  skipped scored_0709 (P): outside the test cell: shared 30 targets, 3.30 per target
+  skipped scored_0710 (P): outside the test cell: shared 29 targets, 3.45 per target
+  skipped scored_0711 (P): outside the test cell: shared 6 targets, 3.33 per target
+  skipped scored_0713 (P): outside the test cell: multiplicative 30 targets, 3.00 per target
+  skipped scored_0716 (P): outside the test cell: shared 32 targets, 3.28 per target
+  skipped scored_0717 (P): outside the test cell: shared 32 targets, 3.28 per target
+  skipped scored_0718 (P): outside the test cell: shared 31 targets, 3.48 per target
+  skipped scored_0719 (P): outside the test cell: independent 29 targets, 8.10 per target
+  skipped scored_0720 (P): outside the test cell: multiplicative 11 targets, 2.64 per target
+  skipped scored_0722 (P): outside the test cell: shared 32 targets, 3.56 per target
+  skipped scored_0723 (P): outside the test cell: multiplicative 31 targets, 2.77 per target
+  skipped scored_0725 (P): outside the test cell: mixed 30 targets, 6.33 per target
+  skipped scored_0727 (P): outside the test cell: multiplicative 28 targets, 2.57 per target
+  skipped scored_0728 (P): outside the test cell: independent 29 targets, 8.17 per target
+  skipped scored_0729 (P): outside the test cell: independent 32 targets, 8.00 per target
+  skipped scored_0730 (P): outside the test cell: shared 31 targets, 3.35 per target
+  skipped scored_0732 (P): outside the test cell: shared 31 targets, 3.42 per target
+  skipped scored_0733 (P): outside the test cell: independent 14 targets, 6.07 per target
+  skipped scored_0735 (P): outside the test cell: shared 31 targets, 3.13 per target
+  skipped scored_0736 (P): outside the test cell: shared 30 targets, 3.60 per target
+  skipped scored_0737 (P): outside the test cell: shared 30 targets, 3.30 per target
+  skipped scored_0738 (P): outside the test cell: shared 28 targets, 3.43 per target
+  skipped scored_0741 (P): outside the test cell: shared 32 targets, 3.53 per target
+  skipped scored_0743 (P): outside the test cell: multiplicative 32 targets, 2.91 per target
+  skipped scored_0744 (P): outside the test cell: independent 32 targets, 8.03 per target
+  skipped scored_0746 (P): outside the test cell: shared 31 targets, 3.61 per target
+  skipped scored_0748 (P): outside the test cell: independent 32 targets, 6.62 per target
+  skipped scored_0749 (P): outside the test cell: shared 28 targets, 2.89 per target
+  skipped scored_0750 (P): outside the test cell: shared 30 targets, 3.30 per target
+  skipped scored_0751 (P): outside the test cell: mixed 29 targets, 6.41 per target
+  skipped scored_0752 (P): outside the test cell: multiplicative 29 targets, 3.00 per target
+  skipped scored_0753 (P): outside the test cell: multiplicative 29 targets, 2.86 per target
+  skipped scored_0755 (P): outside the test cell: multiplicative 32 targets, 2.84 per target
+  skipped scored_0757 (P): outside the test cell: shared 31 targets, 3.74 per target
+  skipped scored_0760 (P): outside the test cell: shared 29 targets, 3.31 per target
+  skipped scored_0761 (P): outside the test cell: multiplicative 31 targets, 2.81 per target
+  skipped scored_0762 (P): outside the test cell: independent 31 targets, 8.00 per target
+  skipped scored_0766 (P): outside the test cell: independent 29 targets, 6.72 per target
+  skipped scored_0767 (P): outside the test cell: shared 28 targets, 3.54 per target
+  skipped scored_0768 (P): outside the test cell: multiplicative 29 targets, 3.17 per target
+  skipped scored_0769 (P): outside the test cell: shared 30 targets, 3.13 per target
+  skipped scored_0770 (P): outside the test cell: shared 29 targets, 3.76 per target
+  skipped scored_0771 (P): outside the test cell: independent 30 targets, 8.03 per target
+  skipped scored_0772 (P): outside the test cell: shared 31 targets, 3.35 per target
+  skipped scored_0774 (P): outside the test cell: independent 32 targets, 8.00 per target
+  skipped scored_0775 (P): outside the test cell: shared 32 targets, 3.47 per target
+  skipped scored_0776 (P): outside the test cell: independent 31 targets, 6.61 per target
+  skipped scored_0777 (P): outside the test cell: shared 11 targets, 3.09 per target
+  skipped scored_0778 (P): outside the test cell: shared 30 targets, 3.63 per target
+  skipped scored_0780 (P): outside the test cell: independent 30 targets, 8.10 per target
+  skipped scored_0781 (P): outside the test cell: independent 28 targets, 8.00 per target
+  skipped scored_0783 (P): outside the test cell: shared 30 targets, 3.33 per target
+  skipped scored_0784 (P): outside the test cell: independent 30 targets, 6.93 per target
+  skipped scored_0785 (P): outside the test cell: shared 29 targets, 3.24 per target
+  skipped scored_0786 (P): outside the test cell: independent 28 targets, 8.04 per target
+  skipped scored_0787 (P): outside the test cell: shared 28 targets, 3.18 per target
+  skipped scored_0788 (P): outside the test cell: mixed 31 targets, 6.45 per target
+  skipped scored_0790 (P): outside the test cell: mixed 30 targets, 6.40 per target
+  skipped scored_0792 (P): outside the test cell: shared 31 targets, 3.45 per target
+  skipped scored_0793 (P): outside the test cell: mixed 28 targets, 6.61 per target
+  skipped scored_0796 (P): outside the test cell: independent 30 targets, 6.80 per target
+  skipped scored_0797 (P): outside the test cell: independent 10 targets, 6.90 per target
+  skipped scored_0799 (P): outside the test cell: independent 32 targets, 6.72 per target
+  skipped scored_0800 (P): outside the test cell: multiplicative 29 targets, 2.41 per target
+  skipped scored_0801 (P): outside the test cell: multiplicative 29 targets, 3.10 per target
+  skipped scored_0803 (P): outside the test cell: mixed 29 targets, 3.83 per target
+  skipped scored_0804 (P): outside the test cell: shared 32 targets, 3.12 per target
+  skipped scored_0805 (P): outside the test cell: shared 28 targets, 3.86 per target
+  skipped scored_0806 (P): outside the test cell: multiplicative 28 targets, 2.89 per target
+  skipped scored_0808 (P): outside the test cell: independent 28 targets, 8.21 per target
+  skipped scored_0809 (P): outside the test cell: shared 31 targets, 3.45 per target
+  skipped scored_0810 (P): outside the test cell: multiplicative 13 targets, 2.23 per target
+  skipped scored_0811 (P): outside the test cell: multiplicative 28 targets, 2.79 per target
+  skipped scored_0813 (P): outside the test cell: independent 30 targets, 6.77 per target
+  skipped scored_0815 (P): outside the test cell: shared 29 targets, 6.31 per target
+  skipped scored_0816 (P): outside the test cell: multiplicative 30 targets, 3.13 per target
+  skipped scored_0818 (P): outside the test cell: shared 6 targets, 3.50 per target
+  skipped scored_0819 (P): outside the test cell: mixed 29 targets, 6.72 per target
+  skipped scored_0820 (P): outside the test cell: mixed 30 targets, 6.43 per target
+  skipped scored_0822 (P): outside the test cell: shared 11 targets, 2.73 per target
+  skipped scored_0823 (P): outside the test cell: shared 32 targets, 3.78 per target
+  skipped scored_0824 (P): outside the test cell: mixed 32 targets, 3.56 per target
+  skipped scored_0825 (P): outside the test cell: shared 31 targets, 3.45 per target
+  skipped scored_0826 (P): outside the test cell: mixed 28 targets, 6.57 per target
+  skipped scored_0828 (P): outside the test cell: shared 9 targets, 3.44 per target
+  skipped scored_0829 (P): held by elf-c04
+  skipped scored_0830 (P): outside the test cell: multiplicative 28 targets, 3.25 per target
+  skipped scored_0831 (P): outside the test cell: multiplicative 30 targets, 2.77 per target
+  skipped scored_0833 (P): outside the test cell: mixed 29 targets, 3.62 per target
+  skipped scored_0834 (P): outside the test cell: independent 29 targets, 6.90 per target
+  skipped scored_0835 (P): outside the test cell: shared 28 targets, 3.50 per target
+  skipped scored_0837 (P): outside the test cell: independent 32 targets, 6.53 per target
+  skipped scored_0840 (P): outside the test cell: independent 32 targets, 6.66 per target
+  skipped scored_0841 (P): outside the test cell: shared 30 targets, 3.80 per target
+  skipped scored_0842 (P): outside the test cell: multiplicative 11 targets, 2.27 per target
+  skipped scored_0844 (P): outside the test cell: independent 29 targets, 8.28 per target
+  skipped scored_0845 (P): outside the test cell: independent 30 targets, 6.70 per target
+  skipped scored_0846 (P): outside the test cell: multiplicative 29 targets, 3.00 per target
+  skipped scored_0848 (P): outside the test cell: independent 28 targets, 8.29 per target
+  skipped scored_0851 (P): outside the test cell: multiplicative 10 targets, 2.60 per target
+  skipped scored_0855 (P): outside the test cell: multiplicative 28 targets, 2.18 per target
+  skipped scored_0856 (P): outside the test cell: independent 29 targets, 6.97 per target
+  skipped scored_0857 (P): outside the test cell: mixed 31 targets, 6.13 per target
+  skipped scored_0858 (P): outside the test cell: shared 10 targets, 3.20 per target
+  skipped scored_0859 (P): outside the test cell: independent 30 targets, 6.83 per target
+  skipped scored_0862 (P): outside the test cell: shared 32 targets, 3.25 per target
+  skipped scored_0863 (P): outside the test cell: multiplicative 11 targets, 2.73 per target
+  skipped scored_0865 (P): outside the test cell: independent 32 targets, 6.78 per target
+  skipped scored_0866 (P): outside the test cell: shared 7 targets, 3.57 per target
+  skipped scored_0867 (P): outside the test cell: independent 13 targets, 6.31 per target
+  skipped scored_0868 (P): outside the test cell: multiplicative 13 targets, 2.15 per target
+  skipped scored_0869 (P): outside the test cell: shared 28 targets, 3.57 per target
+  skipped scored_0870 (P): outside the test cell: mixed 30 targets, 6.13 per target
+  skipped scored_0873 (P): outside the test cell: shared 10 targets, 3.40 per target
+  skipped scored_0874 (P): outside the test cell: multiplicative 13 targets, 2.08 per target
+  skipped scored_0875 (P): held by elf-c04
+  skipped scored_0880 (P): outside the test cell: mixed 9 targets, 3.56 per target
+  skipped scored_0881 (P): outside the test cell: multiplicative 30 targets, 2.60 per target
+  skipped scored_0882 (P): outside the test cell: multiplicative 12 targets, 1.92 per target
+  skipped scored_0884 (P): outside the test cell: shared 32 targets, 3.00 per target
+  skipped scored_0886 (P): outside the test cell: shared 32 targets, 3.62 per target
+  skipped scored_0888 (P): outside the test cell: shared 31 targets, 3.58 per target
+  skipped scored_0889 (P): outside the test cell: shared 30 targets, 3.23 per target
+  skipped scored_0890 (P): outside the test cell: multiplicative 28 targets, 2.86 per target
+  skipped scored_0891 (P): outside the test cell: multiplicative 32 targets, 3.09 per target
+  skipped scored_0892 (P): outside the test cell: multiplicative 8 targets, 2.00 per target
+  skipped scored_0893 (P): outside the test cell: mixed 31 targets, 3.55 per target
+  skipped scored_0894 (P): outside the test cell: shared 32 targets, 3.28 per target
+  skipped scored_0895 (P): outside the test cell: shared 29 targets, 3.66 per target
+  skipped scored_0897 (P): outside the test cell: shared 11 targets, 3.00 per target
+  skipped scored_0899 (P): outside the test cell: shared 32 targets, 6.03 per target
+  skipped scored_0901 (P): outside the test cell: shared 6 targets, 2.83 per target
+  skipped scored_0902 (P): outside the test cell: independent 29 targets, 6.86 per target
+  skipped scored_0904 (P): outside the test cell: multiplicative 32 targets, 3.31 per target
+  skipped scored_0905 (P): outside the test cell: independent 32 targets, 6.72 per target
+  skipped scored_0906 (P): outside the test cell: independent 28 targets, 6.89 per target
+  skipped scored_0907 (P): outside the test cell: shared 32 targets, 3.22 per target
+  skipped scored_0908 (P): outside the test cell: shared 9 targets, 3.11 per target
+  skipped scored_0910 (P): outside the test cell: mixed 8 targets, 3.75 per target
+  skipped scored_0912 (P): outside the test cell: independent 29 targets, 6.76 per target
+  skipped scored_0913 (P): outside the test cell: multiplicative 11 targets, 2.27 per target
+  skipped scored_0916 (P): outside the test cell: independent 31 targets, 6.71 per target
+  skipped scored_0917 (P): outside the test cell: mixed 28 targets, 6.86 per target
+  skipped scored_0918 (P): outside the test cell: independent 29 targets, 6.83 per target
+  skipped scored_0919 (P): outside the test cell: shared 32 targets, 3.66 per target
+  skipped scored_0922 (P): outside the test cell: mixed 6 targets, 3.50 per target
+  skipped scored_0924 (P): outside the test cell: shared 32 targets, 3.16 per target
+  skipped scored_0925 (P): outside the test cell: shared 29 targets, 3.90 per target
+  skipped scored_0926 (P): outside the test cell: shared 7 targets, 2.86 per target
+  skipped scored_0927 (P): outside the test cell: shared 31 targets, 3.71 per target
+  skipped scored_0928 (P): outside the test cell: shared 8 targets, 3.50 per target
+  skipped scored_0929 (P): outside the test cell: shared 32 targets, 3.34 per target
+  skipped scored_0930 (P): outside the test cell: multiplicative 31 targets, 2.45 per target
+  skipped scored_0932 (P): outside the test cell: mixed 31 targets, 6.42 per target
+  skipped scored_0937 (P): outside the test cell: shared 7 targets, 3.43 per target
+  skipped scored_0938 (P): outside the test cell: multiplicative 32 targets, 3.09 per target
+  skipped scored_0939 (P): outside the test cell: shared 32 targets, 6.41 per target
+  skipped scored_0941 (P): outside the test cell: independent 32 targets, 6.69 per target
+  skipped scored_0942 (P): outside the test cell: shared 31 targets, 3.48 per target
+  skipped scored_0943 (P): outside the test cell: multiplicative 28 targets, 2.89 per target
+  skipped scored_0944 (P): outside the test cell: mixed 29 targets, 6.52 per target
+  skipped scored_0945 (P): outside the test cell: multiplicative 13 targets, 2.15 per target
+  skipped scored_0946 (P): outside the test cell: independent 30 targets, 6.67 per target
+  skipped scored_0947 (P): outside the test cell: multiplicative 30 targets, 2.77 per target
+  skipped scored_0948 (P): outside the test cell: mixed 32 targets, 3.53 per target
+  skipped scored_0950 (P): outside the test cell: shared 31 targets, 3.45 per target
+  skipped scored_0951 (P): outside the test cell: multiplicative 29 targets, 2.79 per target
+  skipped scored_0952 (P): outside the test cell: independent 29 targets, 6.90 per target
+  skipped scored_0954 (P): outside the test cell: multiplicative 30 targets, 2.33 per target
+  skipped scored_0955 (P): outside the test cell: multiplicative 32 targets, 2.41 per target
+  skipped scored_0956 (P): outside the test cell: independent 31 targets, 6.74 per target
+  skipped scored_0957 (P): outside the test cell: mixed 7 targets, 3.71 per target
+  skipped scored_0958 (P): outside the test cell: mixed 6 targets, 4.00 per target
+  skipped scored_0959 (P): outside the test cell: independent 32 targets, 6.72 per target
+  skipped scored_0960 (P): outside the test cell: shared 31 targets, 3.45 per target
+  skipped scored_0961 (P): outside the test cell: shared 28 targets, 3.61 per target
+  skipped scored_0962 (P): outside the test cell: shared 11 targets, 2.73 per target
+  skipped scored_0963 (P): outside the test cell: shared 29 targets, 3.72 per target
+  skipped scored_0966 (P): outside the test cell: multiplicative 30 targets, 2.60 per target
+  skipped scored_0967 (P): outside the test cell: shared 28 targets, 3.39 per target
+  skipped scored_0970 (P): outside the test cell: independent 32 targets, 6.72 per target
+  skipped scored_0971 (P): outside the test cell: shared 6 targets, 2.83 per target
+  skipped scored_0972 (P): outside the test cell: mixed 30 targets, 3.57 per target
+  skipped scored_0973 (P): outside the test cell: shared 29 targets, 3.28 per target
+  skipped scored_0974 (P): outside the test cell: independent 32 targets, 6.66 per target
+  skipped scored_0975 (P): outside the test cell: shared 32 targets, 3.19 per target
+  skipped scored_0976 (P): outside the test cell: shared 28 targets, 3.39 per target
+  skipped scored_0978 (P): outside the test cell: shared 30 targets, 3.10 per target
+  skipped scored_0980 (P): outside the test cell: mixed 32 targets, 3.59 per target
+  skipped scored_0981 (P): outside the test cell: shared 7 targets, 3.57 per target
+  skipped scored_0982 (P): outside the test cell: independent 31 targets, 8.13 per target
+  skipped scored_0983 (P): outside the test cell: mixed 32 targets, 3.56 per target
+  skipped scored_0984 (P): outside the test cell: shared 30 targets, 3.77 per target
+  skipped scored_0985 (P): outside the test cell: mixed 28 targets, 3.79 per target
+  skipped scored_0987 (P): outside the test cell: shared 28 targets, 3.71 per target
+  skipped scored_0988 (P): outside the test cell: shared 32 targets, 3.44 per target
+  skipped scored_0989 (P): outside the test cell: independent 12 targets, 6.17 per target
+  skipped scored_0992 (P): outside the test cell: independent 30 targets, 7.97 per target
+  skipped scored_0993 (P): outside the test cell: shared 30 targets, 6.37 per target
+  skipped scored_0994 (P): outside the test cell: shared 32 targets, 3.66 per target
+  skipped scored_0995 (P): outside the test cell: shared 32 targets, 3.59 per target
+  skipped scored_0996 (P): outside the test cell: mixed 30 targets, 3.47 per target
+  skipped scored_0997 (P): outside the test cell: shared 30 targets, 3.40 per target
+  skipped scored_0999 (P): outside the test cell: multiplicative 29 targets, 3.28 per target
+  skipped scored_1000 (P): outside the test cell: independent 32 targets, 6.81 per target
