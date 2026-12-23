@@ -188,3 +188,4 @@ One dated line per event (UTC).
 - 2026-12-23 22:46 UTC: all five CPU kernels running (c05 v26 still at 7.6 h); t01 v8 queued; peer sync -> 123802; dataset versioned. Extra check 23:15 for c05.
 - 2026-12-23 23:17 UTC: harvested c05 v26 fill (0, 30.0 CPU-h); launched c05 v27 gap [0915,0964,0979] (90 KB). All gap blocks launched.
 - 2026-12-23 23:46 UTC: all five gap kernels running, t01 v8 queued. Extra check 00:35 for c02/c03.
+- 2026-12-23 23:47 UTC: harvested gap c02 v28 (+1: 0756 135->134; 14.0 CPU-h) and c03 v28 (0; 12.8 CPU-h), early (~3.7 h) because resume_above 0 skips B when no seed is at the record at the cut (log 'pass rules: ... resume seeds at most 0 above'; stats resume_above 0). c02/c03 held. Peer sync -> 123798.
