@@ -175,3 +175,4 @@ One dated line per event (UTC).
 - 2026-12-23 14:46 UTC: c01-c03 v26, c04 v26 running; c05 in push_failed backoff (retry 15:05); t01 v8 queued. Store 123824.
 - 2026-12-23 15:12 UTC: after 429s on kernels/list at 15:05, 15:08: launched c05 v26 fill [0033,0037,0040,0074,0111,0119,0594,0725] (105 KB). All five CPU slots busy; t01 v8 queued.
 - 2026-12-23 15:54 UTC: harvested r9cpu c01 v26 (0, 32.2 CPU-h), c02 v26 (0, 35.2), c03 v26 (0, 35.2); all held (no tasks). Peer sync -> 123822, dataset versioned.
+- 2026-12-23 15:56 UTC: applied main 32910ae: queue_r9_fill2.json (12) and tasks_slowcool_fill2 (= p8b with queue r9_fill2, per_kernel 4); c01-c03 -> fill2. Dry run matched (invalid 0). Launched c01 v27 [0054,0204,0251,0268], c02 v27 [0319,0328,0373,0400], c03 v27 [0403,0424,0438,0448].
