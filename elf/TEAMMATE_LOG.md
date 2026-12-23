@@ -184,3 +184,4 @@ One dated line per event (UTC).
 - 2026-12-23 20:05 UTC: applied main 09cceee (gap profile fixed: engines[0].resume_above 0). Diff vs p8b: queue_file, per_kernel 8->4, engines[0].resume_above 2->0. All five slots -> tasks_slowcool_gap. Dry run unchanged. Launched c02 v28 [0049,0609,0673,0756], c03 v28 [0105,0275,0606,0936]; c01, c04, c05 take the next blocks as they free.
 - 2026-12-23 20:46/20:50 UTC: c01 v27 (fill2) complete; output download HTTP 429 (dataset too). Peer sync -> 123807. Extra retry 21:20.
 - 2026-12-23 21:22 UTC: harvested c01 v27 fill2 (0, 15.2 CPU-h); dataset versioned 123807; launched c01 v28 gap [0016,0110,0117,0508] (92 KB).
+- 2026-12-23 21:46 UTC: harvested c04 v26 fill (kernel +3, merged +1: 0363 138->137; 28.0 CPU-h); launched c04 v27 gap [0441,0442,0482,0497]. c05 v26 running.
