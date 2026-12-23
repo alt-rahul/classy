@@ -252,9 +252,46 @@
    "running_at": 1798036330.1637657
   },
   "elf-c05": {
-   "state": "push_failed",
-   "error": "An error occurred while saving the entity changes. See the inner exception for details.",
-   "at": 1798036360.2813315
+   "state": "pushed",
+   "ids": [
+    "scored_0033",
+    "scored_0037",
+    "scored_0040",
+    "scored_0074",
+    "scored_0111",
+    "scored_0119",
+    "scored_0594",
+    "scored_0725"
+   ],
+   "lids": [],
+   "tag": "elf-c05_1798038727",
+   "version": 26,
+   "busy_h": {
+    "scored_0040": "2c1c7702b08d",
+    "scored_0725": "0b5b4018def4",
+    "scored_0594": "a5af07dd5593",
+    "scored_0033": "9cf6982cf6c4",
+    "scored_0037": "0fb7452db60c",
+    "scored_0074": "52c64d0aa4bb",
+    "scored_0111": "d313fb18288b",
+    "scored_0119": "ae2f007c4277"
+   },
+   "pushed_at": 1798038728.7991512,
+   "budget_s": 39600.0,
+   "base_total": 1494,
+   "engines": [
+    "slowcool"
+   ],
+   "url": "https://www.kaggle.com/code/preeth980/elf-c05",
+   "profile": "tasks_slowcool_fill",
+   "workers": 4,
+   "mode": "tasks",
+   "arms_planned": {
+    "slowcool@slowcool": 8
+   },
+   "fresh": [],
+   "accelerator": null,
+   "text_kb": 105
   },
   "elf-g11": {
    "state": "done",
@@ -386,7 +423,7 @@
   "scored_0027": 16,
   "scored_0031": 11,
   "scored_0032": 17,
-  "scored_0033": 5,
+  "scored_0033": 6,
   "scored_0035": 14,
   "scored_0036": 10,
   "scored_0039": 12,
@@ -688,7 +725,7 @@
   "scored_0590": 12,
   "scored_0591": 15,
   "scored_0593": 15,
-  "scored_0594": 10,
+  "scored_0594": 11,
   "scored_0595": 15,
   "scored_0596": 20,
   "scored_0598": 16,
@@ -977,7 +1014,7 @@
   "scored_0013": 11,
   "scored_0026": 11,
   "scored_0034": 11,
-  "scored_0040": 12,
+  "scored_0040": 13,
   "scored_0090": 12,
   "scored_0096": 11,
   "scored_0231": 11,
@@ -1160,7 +1197,7 @@
   "scored_0476": 4,
   "scored_0592": 4,
   "scored_0640": 4,
-  "scored_0725": 4,
+  "scored_0725": 5,
   "scored_0751": 4,
   "scored_0764": 4,
   "scored_0766": 4,
@@ -1312,7 +1349,11 @@
   "scored_0926": 1,
   "scored_0937": 1,
   "scored_0958": 1,
-  "scored_0971": 1
+  "scored_0971": 1,
+  "scored_0037": 1,
+  "scored_0074": 1,
+  "scored_0111": 1,
+  "scored_0119": 1
  },
  "gains": {
   "scored_0891": 1,
@@ -5725,7 +5766,7 @@
   "gpu": {
    "allowed_h": 30.0,
    "used_h": 28.17111111111111,
-   "at": 1798036352.2696455
+   "at": 1798038725.9962149
   }
  },
  "kmeta": {
