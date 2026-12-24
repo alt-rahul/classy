@@ -9453,3 +9453,9 @@ Site tpu:
 | all | all | | 1195.3 | 9.0 | 0.01 | | |
 
 - 2026-12-24 14:47:26 UTC dataset versioned Preeth980/elf-compute with store total 123772 (70 files)
+- 2026-12-24 14:51:44 UTC account session count failed (GET /kernels/list?user=Preeth980&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle
+- 2026-12-24 14:55:47 UTC launched elf-c01 v30 [tasks_slowcool_p12]: 4 tasks on 4 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 4} (90 KB)
+- 2026-12-24 14:55:49 UTC launched elf-c02 v31 [tasks_slowcool_p12]: 4 tasks on 4 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 4} (92 KB)
+- 2026-12-24 14:55:51 UTC launched elf-c03 v30 [tasks_slowcool_p12]: 3 tasks on 3 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 3} (90 KB)
+- 2026-12-24 14:55:52 UTC launched elf-c04 v29 [tasks_slowcool_nm]: 8 tasks on 8 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 8} (95 KB)
+- 2026-12-24 14:55:54 UTC launched elf-c05 v29 [tasks_slowcool_nm]: 8 tasks on 8 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 8} (96 KB)
