@@ -172,7 +172,7 @@
    "running_at": 1798141601.6169825
   },
   "elf-c03": {
-   "state": "running",
+   "state": "done",
    "ids": [
     "scored_0207",
     "scored_0581",
@@ -204,7 +204,9 @@
    "fresh": [],
    "accelerator": null,
    "text_kb": 96,
-   "running_at": 1798141601.7304053
+   "running_at": 1798141601.7304053,
+   "status": "complete",
+   "done_at": 1798152396.8027
   },
   "elf-c04": {
    "state": "running",
@@ -4694,6 +4696,24 @@
    "mode": "tasks",
    "merged_arm": {},
    "lin_gain": 0
+  },
+  {
+   "slot": "elf-c03",
+   "version": 31,
+   "status": "complete",
+   "gain_store": 0,
+   "gain_kernel": 0,
+   "cpu_s": 47674.265635728836,
+   "n": 4,
+   "finished_at": 1798152396.7682197,
+   "store_total": 123761,
+   "files": [
+    "improved.csv",
+    "stats.json"
+   ],
+   "mode": "tasks",
+   "merged_arm": {},
+   "lin_gain": 0
   }
  ],
  "engine_totals": {
@@ -4746,14 +4766,14 @@
    "hits": 1
   },
   "slowcool": {
-   "runs": 17974,
-   "cpu_s": 10424818.253436089,
+   "runs": 18038,
+   "cpu_s": 10472492.519071817,
    "gain_kernel": 107,
    "hits": 88
   }
  },
  "total_gain": 108,
- "total_cpu_s": 24065035.926980972,
+ "total_cpu_s": 24112710.1926167,
  "seen": {
   "scored_0001": "ad9d083a8135",
   "scored_0002": "07e9d35f7329",
@@ -6218,7 +6238,7 @@
   "gpu": {
    "allowed_h": 30.0,
    "used_h": 28.17111111111111,
-   "at": 1798145378.0576973
+   "at": 1798152397.6484032
   }
  },
  "kmeta": {
@@ -6309,7 +6329,9 @@
   "elf-c04@ours-29": "cpu",
   "elf-c05@ours-29": "cpu",
   "elf-c02@ours-32": "cpu",
-  "elf-c03@ours-31": "cpu"
+  "elf-c03@ours-31": "cpu",
+  "elf-c01@ours-31": "cpu",
+  "elf-t01@ours-9": "tpu"
  },
  "arms_site": {
   "kaggle": {
@@ -6458,12 +6480,12 @@
     "kernels": 4
    },
    "slowcool@slowcool": {
-    "runs": 14096,
-    "cpu_s": 9052941.03324294,
+    "runs": 14160,
+    "cpu_s": 9100615.29887867,
     "kgain": 95,
     "merged": 83.0,
     "lin_gain": 0,
-    "kernels": 86
+    "kernels": 87
    }
   },
   "gpu": {
@@ -7108,7 +7130,7 @@
   "scored_0844": 25801.800268650055,
   "scored_0470": 25825.471191883087,
   "scored_0655": 20400.570986032486,
-  "scored_0581": 25800.722801685333,
+  "scored_0581": 37761.94750332832,
   "scored_0719": 26400.811802387238,
   "scored_0728": 20400.620126008987,
   "scored_0848": 23117.516756534576,
@@ -7229,18 +7251,18 @@
   "scored_0974": 27853.87364912033,
   "scored_0036": 21600.588975906372,
   "scored_0959": 25200.763242006302,
-  "scored_0840": 21600.664073228836,
+  "scored_0840": 33558.99759888649,
   "scored_0687": 27853.686034202576,
   "scored_0941": 25200.546798944473,
   "scored_0357": 25200.712856531143,
   "scored_0572": 22751.14396762848,
   "scored_0677": 19030.97120332718,
-  "scored_0748": 27910.704092741013,
+  "scored_0748": 39871.89777088165,
   "scored_0661": 21911.268524169922,
   "scored_0155": 25200.650458574295,
   "scored_0352": 27000.679951906204,
   "scored_0493": 21600.613381147385,
-  "scored_0207": 18000.560195207596,
+  "scored_0207": 29794.073925495148,
   "scored_0209": 25200.69655060768,
   "scored_0400": 29842.963891029358,
   "scored_0837": 18000.47880244255,
@@ -7932,6 +7954,12 @@
    "cpu_s": 139766.70494413376,
    "gain_merged": 1,
    "gain_kernel": 3
+  },
+  "tasks_slowcool_p13": {
+   "kernels": 1,
+   "cpu_s": 47674.265635728836,
+   "gain_merged": 0,
+   "gain_kernel": 0
   }
  },
  "profile_fail": {
@@ -7963,7 +7991,8 @@
   "tasks_slowcool_p11": 0,
   "tasks_slowcool_short": 0,
   "tasks_slowcool_short2": 0,
-  "tasks_slowcool_p12": 0
+  "tasks_slowcool_p12": 0,
+  "tasks_slowcool_p13": 0
  },
  "arms": {
   "tw_spare@fresh": {
@@ -8263,12 +8292,12 @@
    "kernels": 1
   },
   "slowcool@slowcool": {
-   "runs": 17974,
-   "cpu_s": 10424818.253436089,
+   "runs": 18038,
+   "cpu_s": 10472492.519071817,
    "kgain": 107,
    "merged": 94.0,
    "lin_gain": 0,
-   "kernels": 92
+   "kernels": 93
   }
  },
  "accel_hours": {
@@ -8284,7 +8313,7 @@
    "tpu": 5.566468650036388
   }
  },
- "table_at": 1798145349.2589982,
- "table_sig": 24065036,
+ "table_at": 1798152397.4273987,
+ "table_sig": 24112710,
  "last_full_log": 1798036332.2932365
 }
