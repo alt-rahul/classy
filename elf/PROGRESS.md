@@ -1290,3 +1290,4 @@ same CPU as a batch CPU session.
   - c01-c03 -> **tasks_slowcool_p12** (queue_r9_p12.json): records changed after their last pass (in-cell 0546, 0629, 0275; 5-6 per target 0083, 0098, 0242, 0257), then a full T 3600 s pass on the 4 short-pass near misses (0160, 0847, 0531, 0458). 4 / 4 / 3.
   - c04, c05 -> **tasks_slowcool_nm** (queue_r9_nm.json, per_kernel 8): idle-slot filler, 16 in-cell puzzles (3.9-4.0 per target) whose only pass ended exactly at the unchanged record. Expected ~0.005 per CPU-h (scdata, repeats); dropped after this round if it merges 0.
   verify.py 0 problems for both queues against both stores; dry runs 4/4/3 and 8/8, 0 invalid.
+- 24 Dec 14:55 UTC teammate launched (log verified): c01 v30, c02 v31, c03 v30 on tasks_slowcool_p12; c04 v29, c05 v29 on tasks_slowcool_nm (8 each). Dry runs matched. Due ~01:00-02:00 25 Dec for p12 (3.9-4.9 h planned at T 3600 s, so likely earlier) and later for nm.
