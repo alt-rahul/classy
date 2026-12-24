@@ -9142,3 +9142,10 @@ Site tpu:
 - 2026-12-24 03:47:28 UTC dataset versioned Preeth980/elf-compute with store total 123789 (70 files)
 - 2026-12-24 03:49:50 UTC launched elf-c02 v30 [tasks_slowcool_p11]: 3 tasks on 3 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 3} (89 KB)
 - 2026-12-24 04:46:36 UTC fresh: 2 puzzles changed since last look (scored_0275,scored_0609); fresh queue now 447
+- 2026-12-24 05:46:39 UTC output download elf-c01 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-24 05:46:39 UTC output download elf-c03 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c03 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-24 05:46:40 UTC fresh: 2 puzzles changed since last look (scored_0217,scored_0257); fresh queue now 447
+- 2026-12-24 05:46:40 UTC dataset update failed: GET /datasets/status/Preeth980/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-24 05:50:31 UTC output download elf-c01 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-24 05:50:31 UTC output download elf-c03 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c03 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-24 05:50:32 UTC dataset update failed: GET /datasets/status/Preeth980/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
