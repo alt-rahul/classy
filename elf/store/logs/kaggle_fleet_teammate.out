@@ -1109,3 +1109,5 @@
 - 2026-12-24 18:47:35 UTC dataset versioned Preeth980/elf-compute with store total 123765 (70 files)
 - 2026-12-24 18:52:19 UTC launched elf-c02 v32 [tasks_slowcool_p13]: 4 tasks on 4 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 4} (93 KB)
 - 2026-12-24 18:52:21 UTC launched elf-c03 v31 [tasks_slowcool_p13]: 4 tasks on 4 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 4} (96 KB)
+- 2026-12-24 19:46:41 UTC harvested elf-c01 v30 [tasks_slowcool_p12] (complete): kernel gain 3, merged gain 1 on 1 puzzles (0 rejected), lineages 0 updated (+0), 14.6 CPU-h, store now 123764; arms slowcool@slowcool 3/14.6h; scored_0275 133->132 slowcool@slowcool
+- 2026-12-24 19:46:42 UTC fresh: 1 puzzles changed since last look (scored_0275); fresh queue now 451
