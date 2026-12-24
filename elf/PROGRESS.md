@@ -1291,3 +1291,4 @@ same CPU as a batch CPU session.
   - c04, c05 -> **tasks_slowcool_nm** (queue_r9_nm.json, per_kernel 8): idle-slot filler, 16 in-cell puzzles (3.9-4.0 per target) whose only pass ended exactly at the unchanged record. Expected ~0.005 per CPU-h (scdata, repeats); dropped after this round if it merges 0.
   verify.py 0 problems for both queues against both stores; dry runs 4/4/3 and 8/8, 0 invalid.
 - 24 Dec 14:55 UTC teammate launched (log verified): c01 v30, c02 v31, c03 v30 on tasks_slowcool_p12; c04 v29, c05 v29 on tasks_slowcool_nm (8 each). Dry runs matched. Due ~19:00-20:00 UTC for p12 (3.9-4.9 h planned at T 3600 s) and ~01:00 25 Dec for nm (8 puzzles, ~10 h).
+- 24 Dec 15:17 UTC hourly pass: public +2 (viktorbarbarich value-graph-lns: 0083 161 -> 160, 0629 137 -> 136, both in c01's running p12 queue, so c01 now targets one below its starts) + peer +1 (0481, our c05). Store **123,770** (= the 14:17 silver line), NOT submitted (upload 429 again).
