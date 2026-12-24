@@ -7934,3 +7934,23 @@ notebooks: 105 listed (100 most recently run + top 40 by score), 40 checked, 50 
 scanned 16 program files (16000 programs) in 47 s; store after 123799 (public gain 3)
 saved
 ledger: 4 public-best updates; our lead over the public: 41 instructions
+2026-12-24T00:17:34Z refresh (hourly pass)
+store before 123799; datasets: 10 from the FALLBACK list (every search failed) (4 listing calls failed: rate limit?), 10 openly licensed Santa 2026 candidates (skipped: )
+  ishankarnick/santa-2026-frontier-programs vfallback [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  viktorbarbarich/santa-2026-best-programs-explained vfallback [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  viktorbarbarich/santa-2026-value-graph-lns-programs vfallback [CC0: Public Domain]: 2 program files, 2000 programs; improves 0 puzzles by 0
+  prvsiyan/santa-is-not-happy-programs vfallback [Apache 2.0]: 2 program files, 2000 programs; improves 0 puzzles by 0
+  goodpjw2008/santa-2026-dag-lns-programs [Apache 2.0] our_programs.csv: improves 2 puzzles by 2
+  goodpjw2008/santa-2026-dag-lns-programs vfallback [Apache 2.0]: 5 program files, 4002 programs; improves 2 puzzles by 2
+  sefacicek46/santa-2026-hyperwalk-programs-127988 vfallback [Apache 2.0]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  ozertuu/santa-2026-sota-portfolio-programs vfallback [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  alexchilton/santa-2026-rudolph-programs vfallback [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  leoprovorov/santa-2026-ice-and-fire-programs vfallback [CC0: Public Domain]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  takuyakataiwa22fb055/santa-2026-124011-steps-public-baseline vfallback [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+datasets: 10 downloaded, 0 unchanged since last scan, 0 left for the next run
+notebook listing (dateRun) failed
+notebook listing (scoreAscending) failed
+notebooks: 0 listed (100 most recently run + top 40 by score), 0 checked, 0 new output files read, 0 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
+scanned 22 program files (21002 programs) in 5 s; store after 123797 (public gain 2)
+saved
+ledger: 2 public-best updates; our lead over the public: 41 instructions

@@ -1481,3 +1481,8 @@ wrote submissions/submission.csv score 123799
 local 123799, best kaggle 123802, minutes since last submission 60, pending 0
 upload 200
 {"message":"Successfully submitted to Santa 2026 - The Elf Calculator","ref":60357661}
+== 2026-12-24T00:17:40Z (hourly pass)
+wrote submissions/submission.csv score 123796
+KeyError: 'createUrl'
+no upload url
+{"code":429,"message":"TooManyRequests"}
