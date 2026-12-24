@@ -227,3 +227,4 @@ One dated line per event (UTC).
 - 2026-12-24 20:50 UTC: applied main d9dec56 (tpu2; diff and dry run match). TPU accel_slots profile also set to tasks_slowcool_tpu2 (accel slots ignore slot_profiles). Launched t01 v9 [tpu2, 34 gap puzzles, 1.08 h]. Reported.
 - 2026-12-24 21:46 UTC: check-in. Peer +2 (0411, 0671; store 123761, dataset versioned). CPU kernels running; t01 v9 queued.
 - 2026-12-24 22:46 UTC: harvested c03 v31 [p13]: 0 gain, 13.2 h, ended at 3.3 h; 27 of 32 A seeds returned None at the cut (0748, 0840, 0581 all None; 0207 partly). Reported as an anomaly. c03 idle. Others running; t01 v9 queued.
+- 2026-12-24 22:49 UTC: applied main 46ba103 (nm2; diff and dry run match). Launched c03 v32 [nm2, 8 puzzles]. Main rule: no slowcool queues at records 200+ (A seeds return None). Report None counts for c02 v32, c01 v31, t01 v9 at harvest.
