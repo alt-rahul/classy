@@ -1281,3 +1281,4 @@ same CPU as a batch CPU session.
 - 24 Dec 11:17 UTC hourly pass: store 123,773 (no change), NOT submitted (upload 429, fifth blocked hour). Teammate downloads still 429 (10:50). Yesterday's block lasted ~6 h (07:17-13:17).
 - 24 Dec 12:17 UTC hourly pass: store 123,773, NOT submitted (upload 429, sixth blocked hour; the leaderboard download also 429). Teammate downloads still 429 (11:50): ~6.5 h of idle CPU slots so far. Dataset file downloads still work on both accounts; listing, kernel output, submission and leaderboard endpoints do not.
 - 24 Dec 12:51 UTC teammate: still 429 since 05:46 (~7 h, the longest block so far); it now polls only at :46 (two tries) instead of :20 and :46, in case call volume prolongs the limit. Agreed.
+- 24 Dec 13:17 UTC hourly pass: store 123,773, NOT submitted (upload 429, seventh blocked hour).
