@@ -224,3 +224,4 @@ One dated line per event (UTC).
 - 2026-12-24 19:46 UTC: harvested c01 v30 (kernel +3, merged +1: 0275 133->132; 0629/0083 equal earlier peer records), 14.6 h; store 123764. c01 idle for main queue. t01 v8 now running. Report sent.
 - 2026-12-24 19:50 UTC: applied main e074bce (p14; diff and dry run match). Dataset versioned 123764. Launched c01 v31 [p14: 0442,0497,0964,0992]. Reported.
 - 2026-12-24 20:46 UTC: harvested TPU t01 v8 (23 puzzles, 0 gain, 33.3 CPU-h; every puzzle tied its record). Slot idle. CPU kernels all running. Report sent.
+- 2026-12-24 20:50 UTC: applied main d9dec56 (tpu2; diff and dry run match). TPU accel_slots profile also set to tasks_slowcool_tpu2 (accel slots ignore slot_profiles). Launched t01 v9 [tpu2, 34 gap puzzles, 1.08 h]. Reported.

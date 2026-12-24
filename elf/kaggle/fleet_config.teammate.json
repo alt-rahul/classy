@@ -3116,6 +3116,78 @@
    "mid_rand": {
     "share": 0
    }
+  },
+  "tasks_slowcool_tpu2": {
+   "mode": "tasks",
+   "accelerator": "tpu",
+   "budget_s": 3900,
+   "workers": "auto",
+   "auto_workers": 224,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 60,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r10_tpu.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 34,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 0,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 2400,
+     "cool_s_min": 1800,
+     "reheat_s": 300,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 150,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
   }
  },
  "slot_profiles": {
@@ -3123,7 +3195,8 @@
   "elf-c02": "tasks_slowcool_p13",
   "elf-c03": "tasks_slowcool_p13",
   "elf-c04": "tasks_slowcool_nm",
-  "elf-c05": "tasks_slowcool_nm"
+  "elf-c05": "tasks_slowcool_nm",
+  "elf-t01": "tasks_slowcool_tpu2"
  },
  "budget_min_s": 39600,
  "budget_max_s": 39600,
@@ -3145,7 +3218,7 @@
    "prefix": "elf-t",
    "max": 1,
    "accelerator": "tpu",
-   "profile": "tasks_slowcool_tpu",
+   "profile": "tasks_slowcool_tpu2",
    "weekly_hours": 20,
    "reserve_hours": 0.5,
    "budget_s": 3900,
