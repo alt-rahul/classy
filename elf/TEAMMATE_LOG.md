@@ -202,3 +202,4 @@ One dated line per event (UTC).
 - 2026-12-24 06:20/06:24 UTC: c01 v29, c03 v29 and now c04 v28 (short2) complete; output downloads HTTP 429. Next try 06:46 hourly.
 - 2026-12-24 06:46/06:50 UTC: all five CPU kernels complete (c01 v29, c02 v30, c03 v29, c04 v28, c05 v28); every output download and dataset status HTTP 429. Extra retry 07:20.
 - 2026-12-24 07:20/07:24 UTC: all five CPU output downloads still HTTP 429. Next try 07:46 hourly.
+- 2026-12-24 07:46/07:50 UTC: five CPU output downloads still HTTP 429 (2 h). Extra retry 08:20.
