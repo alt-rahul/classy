@@ -199,3 +199,4 @@ One dated line per event (UTC).
 - 2026-12-24 03:50 UTC: applied main 6fcdd9f: queue_r9_p11 (3) and tasks_slowcool_p11 (= gap with queue r9_p11); c02 -> p11. Dry run matched. Launched c02 v30 [0257,0273,0609] (89 KB).
 - 2026-12-24 04:46 UTC: all five CPU kernels running, t01 v8 queued; peer sync -> 123786.
 - 2026-12-24 05:46/05:50 UTC: c01 v29 p10 and c03 v29 short complete; output downloads and dataset status HTTP 429. Peer sync -> 123784. Extra retry 06:20.
+- 2026-12-24 06:20/06:24 UTC: c01 v29, c03 v29 and now c04 v28 (short2) complete; output downloads HTTP 429. Next try 06:46 hourly.
