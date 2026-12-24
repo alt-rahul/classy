@@ -212,3 +212,4 @@ One dated line per event (UTC).
 - 2026-12-24 11:20/11:24 UTC: five CPU output downloads still HTTP 429 (5.5 h). Next try 11:46 hourly.
 - 2026-12-24 11:46/11:50 UTC: five CPU output downloads still HTTP 429 (6 h). Extra retry 12:20.
 - 2026-12-24 12:20/12:24 UTC: five CPU output downloads still HTTP 429 (6.5 h). Next try 12:46 hourly.
+- 2026-12-24 12:46/12:50 UTC: five CPU output downloads still HTTP 429 (7 h). Dropping the extra :20 retries (fewer API calls may help the limit clear); hourly continues.
