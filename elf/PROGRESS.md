@@ -1304,3 +1304,4 @@ same CPU as a batch CPU session.
   - **TPU t01 v8 is RUNNING** (started between 18:52 and 19:46 after ~29 h queued; 23 r9_tpu puzzles).
 - 24 Dec ~19:55 UTC queue for c01: **tasks_slowcool_p14** (queue_r9_p14.json, gap profile copy): no fresh in-cell record is left, so the gap puzzles with the largest remaining private gaps not already queued: 0442 158 vs published 155, 0497 158 vs 156, 0964 184 vs 182 (5.3-5.8 per target, second pass) and 0992 239 vs 236 (8.0, first pass). verify.py 0 problems on both stores; dry run 0 invalid.
 - 24 Dec 19:50 UTC teammate launched (log verified) c01 v31 on tasks_slowcool_p14 (0442, 0497, 0964, 0992). All five CPU slots and t01 busy.
+- 24 Dec 20:17 UTC hourly pass: peer +1 (0275 132, our c01). Store **123,764** submitted (ref 60409192, complete): **rank 380 of 7,394, 3 outside silver** (silver 123,761 at rank 370, bronze 123,801, gold 121,504).
