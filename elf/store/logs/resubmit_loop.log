@@ -1527,4 +1527,8 @@ no upload url
 wrote submissions/submission.csv score 123775
 KeyError: 'createUrl'
 no upload url
+{"code":429,"message":"TooManyRequests"}== 2026-12-24T10:17:50Z (hourly pass)
+wrote submissions/submission.csv score 123773
+KeyError: 'createUrl'
+no upload url
 {"code":429,"message":"TooManyRequests"}
