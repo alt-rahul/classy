@@ -9831,3 +9831,5 @@ Site tpu:
 | all | all | | 1228.6 | 9.0 | 0.01 | | |
 
 - 2026-12-24 20:49:39 UTC launched elf-t01 v9 [tasks_slowcool_tpu2/tpu]: 34 tasks on 34 puzzles + 0 lineages, budget 1.08 h, 0 fresh; arms {"slowcool@slowcool": 34} (176 KB)
+- 2026-12-24 21:46:26 UTC fresh: 2 puzzles changed since last look (scored_0411,scored_0671); fresh queue now 451
+- 2026-12-24 21:47:15 UTC dataset versioned Preeth980/elf-compute with store total 123761 (70 files)
