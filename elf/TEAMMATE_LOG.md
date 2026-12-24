@@ -211,3 +211,4 @@ One dated line per event (UTC).
 - 2026-12-24 10:46/10:50 UTC: five CPU output downloads still HTTP 429 (5 h); peer sync -> 123773. Extra retry 11:20.
 - 2026-12-24 11:20/11:24 UTC: five CPU output downloads still HTTP 429 (5.5 h). Next try 11:46 hourly.
 - 2026-12-24 11:46/11:50 UTC: five CPU output downloads still HTTP 429 (6 h). Extra retry 12:20.
+- 2026-12-24 12:20/12:24 UTC: five CPU output downloads still HTTP 429 (6.5 h). Next try 12:46 hourly.
