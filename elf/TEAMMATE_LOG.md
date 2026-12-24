@@ -222,3 +222,4 @@ One dated line per event (UTC).
 - 2026-12-24 18:46 UTC: peer +3 (store 123765). Harvested c02 v31 (0, 14.0 h) and c03 v30 (0, 10.2 h); both idle for main queues. c01, c04, c05 running. Report sent.
 - 2026-12-24 18:52 UTC: applied main f762085 (p13; diff and dry run match). Launched c02 v32 and c03 v31 [p13, 4 puzzles each]. Reported.
 - 2026-12-24 19:46 UTC: harvested c01 v30 (kernel +3, merged +1: 0275 133->132; 0629/0083 equal earlier peer records), 14.6 h; store 123764. c01 idle for main queue. t01 v8 now running. Report sent.
+- 2026-12-24 19:50 UTC: applied main e074bce (p14; diff and dry run match). Dataset versioned 123764. Launched c01 v31 [p14: 0442,0497,0964,0992]. Reported.

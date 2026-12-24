@@ -1,9 +1,9 @@
 {
  "dataset": {
   "slug": "elf-compute",
-  "total": 123765,
+  "total": 123764,
   "engines": "c7f0e3d757a9",
-  "at": 1798138055.1589544,
+  "at": 1798141795.9526854,
   "ref": "Preeth980/elf-compute"
  },
  "slots": {
@@ -82,30 +82,30 @@
    "running_at": 1798141602.0970466
   },
   "elf-c01": {
-   "state": "done",
+   "state": "pushed",
    "ids": [
-    "scored_0083",
-    "scored_0275",
-    "scored_0546",
-    "scored_0629"
+    "scored_0442",
+    "scored_0497",
+    "scored_0964",
+    "scored_0992"
    ],
    "lids": [],
-   "tag": "elf-c01_1798124146",
-   "version": 30,
+   "tag": "elf-c01_1798141837",
+   "version": 31,
    "busy_h": {
-    "scored_0546": "e6c7f8093107",
-    "scored_0629": "ec941933f69f",
-    "scored_0275": "522863a44b61",
-    "scored_0083": "b109672527d8"
+    "scored_0442": "87c136f4960f",
+    "scored_0497": "1736531c9783",
+    "scored_0964": "426e755fabea",
+    "scored_0992": "2c5836b3daaf"
    },
-   "pushed_at": 1798124147.8516645,
+   "pushed_at": 1798141838.9654872,
    "budget_s": 39600.0,
-   "base_total": 564,
+   "base_total": 739,
    "engines": [
     "slowcool"
    ],
    "url": "https://www.kaggle.com/code/preeth980/elf-c01",
-   "profile": "tasks_slowcool_p12",
+   "profile": "tasks_slowcool_p14",
    "workers": 4,
    "mode": "tasks",
    "arms_planned": {
@@ -113,10 +113,7 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 90,
-   "running_at": 1798127196.3919265,
-   "status": "complete",
-   "done_at": 1798141601.4983222
+   "text_kb": 93
   },
   "elf-c02": {
    "state": "running",
@@ -925,7 +922,7 @@
   "scored_0985": 16,
   "scored_0987": 11,
   "scored_0988": 18,
-  "scored_0992": 15,
+  "scored_0992": 16,
   "scored_0994": 13,
   "scored_0995": 15,
   "scored_0996": 23,
@@ -1008,7 +1005,7 @@
   "scored_0389": 12,
   "scored_0411": 11,
   "scored_0412": 11,
-  "scored_0497": 15,
+  "scored_0497": 16,
   "scored_0504": 14,
   "scored_0520": 12,
   "scored_0544": 14,
@@ -1046,7 +1043,7 @@
   "scored_0417": 12,
   "scored_0422": 10,
   "scored_0441": 15,
-  "scored_0442": 15,
+  "scored_0442": 16,
   "scored_0483": 15,
   "scored_0507": 11,
   "scored_0516": 9,
@@ -1340,7 +1337,7 @@
   "scored_0373": 1,
   "scored_0424": 1,
   "scored_0117": 1,
-  "scored_0964": 1,
+  "scored_0964": 2,
   "scored_0223": 1,
   "scored_0345": 1,
   "scored_0692": 1
@@ -6179,7 +6176,7 @@
   "gpu": {
    "allowed_h": 30.0,
    "used_h": 28.17111111111111,
-   "at": 1798141602.3263862
+   "at": 1798141836.4715111
   }
  },
  "kmeta": {
@@ -8222,7 +8219,7 @@
    "tpu": 4.565386212931739
   }
  },
- "table_at": 1798138004.5316532,
- "table_sig": 23892412,
+ "table_at": 1798141744.91396,
+ "table_sig": 23944993,
  "last_full_log": 1798036332.2932365
 }
