@@ -1315,3 +1315,4 @@ same CPU as a batch CPU session.
   - Affected work already launched: c02 v32 (0580 203), c01 v31 (0992 239), and 11 of t01 v9's 34 TPU items are 200+ (0400, 0106, 0905, 0859, 0333, 0952, 0167, 0255, 0269, 0165, 0848). t01 v9 is queued at Kaggle and cannot be changed without a cancel (not allowed), so it runs as is; if it is 0, that verdict counts only its 23 items under 200.
 - 24 Dec ~23:05 UTC queue for c03: **tasks_slowcool_nm2** (queue_r9_nm2.json, nm profile copy, 8 per kernel): the next 8 in-cell near misses, all under 140 instructions (0923, 0714, 0789, 0302, 0731, 0007, 0162, 0619; 0693 dropped because its second start was a 203-instruction program). verify 0 problems on both stores; dry run 0 invalid.
 - 24 Dec 22:49 UTC teammate launched (log verified) c03 v32 on tasks_slowcool_nm2. All five CPU slots busy; t01 v9 queued.
+- 24 Dec 23:17 UTC hourly pass: store 123,761 (no change; 37 new notebook outputs, public gain 0), nothing to submit.
