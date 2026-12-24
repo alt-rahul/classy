@@ -9585,3 +9585,5 @@ Site tpu:
 | all | all | | 1195.3 | 9.0 | 0.01 | | |
 
 - 2026-12-24 18:47:35 UTC dataset versioned Preeth980/elf-compute with store total 123765 (70 files)
+- 2026-12-24 18:52:19 UTC launched elf-c02 v32 [tasks_slowcool_p13]: 4 tasks on 4 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 4} (93 KB)
+- 2026-12-24 18:52:21 UTC launched elf-c03 v31 [tasks_slowcool_p13]: 4 tasks on 4 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 4} (96 KB)

@@ -116,30 +116,30 @@
    "running_at": 1798127196.3919265
   },
   "elf-c02": {
-   "state": "done",
+   "state": "pushed",
    "ids": [
-    "scored_0098",
-    "scored_0160",
     "scored_0242",
-    "scored_0257"
+    "scored_0580",
+    "scored_0608",
+    "scored_0993"
    ],
    "lids": [],
-   "tag": "elf-c02_1798124147",
-   "version": 31,
+   "tag": "elf-c02_1798138337",
+   "version": 32,
    "busy_h": {
-    "scored_0098": "1c82ced08f0d",
-    "scored_0242": "1a1f7e2c1390",
-    "scored_0257": "37e9e2e97f0c",
-    "scored_0160": "73212bd0881c"
+    "scored_0242": "6690681285b3",
+    "scored_0608": "1b8121100fce",
+    "scored_0993": "e55b9ac09f91",
+    "scored_0580": "ef3dc6693120"
    },
-   "pushed_at": 1798124149.5495613,
+   "pushed_at": 1798138339.483298,
    "budget_s": 39600.0,
-   "base_total": 650,
+   "base_total": 672,
    "engines": [
     "slowcool"
    ],
    "url": "https://www.kaggle.com/code/preeth980/elf-c02",
-   "profile": "tasks_slowcool_p12",
+   "profile": "tasks_slowcool_p13",
    "workers": 4,
    "mode": "tasks",
    "arms_planned": {
@@ -147,45 +147,41 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 92,
-   "running_at": 1798127196.5167592,
-   "status": "complete",
-   "done_at": 1798138002.1100597
+   "text_kb": 93
   },
   "elf-c03": {
-   "state": "done",
+   "state": "pushed",
    "ids": [
-    "scored_0458",
-    "scored_0531",
-    "scored_0847"
+    "scored_0207",
+    "scored_0581",
+    "scored_0748",
+    "scored_0840"
    ],
    "lids": [],
-   "tag": "elf-c03_1798124149",
-   "version": 30,
+   "tag": "elf-c03_1798138339",
+   "version": 31,
    "busy_h": {
-    "scored_0847": "118a4c1645e2",
-    "scored_0531": "c7baa7d3a67a",
-    "scored_0458": "027accbb6401"
+    "scored_0748": "eb3c4a962afd",
+    "scored_0840": "3e3ef26ff98a",
+    "scored_0207": "61adcd7229e6",
+    "scored_0581": "895ab795a917"
    },
-   "pushed_at": 1798124151.2028058,
+   "pushed_at": 1798138341.2273173,
    "budget_s": 39600.0,
-   "base_total": 466,
+   "base_total": 870,
    "engines": [
     "slowcool"
    ],
    "url": "https://www.kaggle.com/code/preeth980/elf-c03",
-   "profile": "tasks_slowcool_p12",
+   "profile": "tasks_slowcool_p13",
    "workers": 4,
    "mode": "tasks",
    "arms_planned": {
-    "slowcool@slowcool": 3
+    "slowcool@slowcool": 4
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 90,
-   "running_at": 1798127196.6353178,
-   "status": "complete",
-   "done_at": 1798138004.0563495
+   "text_kb": 96
   },
   "elf-c04": {
    "state": "running",
@@ -504,7 +500,7 @@
   "scored_0200": 18,
   "scored_0202": 15,
   "scored_0205": 13,
-  "scored_0207": 10,
+  "scored_0207": 11,
   "scored_0208": 10,
   "scored_0209": 11,
   "scored_0210": 17,
@@ -698,8 +694,8 @@
   "scored_0575": 15,
   "scored_0577": 14,
   "scored_0578": 17,
-  "scored_0580": 12,
-  "scored_0581": 15,
+  "scored_0580": 13,
+  "scored_0581": 16,
   "scored_0586": 16,
   "scored_0589": 19,
   "scored_0590": 12,
@@ -790,7 +786,7 @@
   "scored_0743": 18,
   "scored_0744": 15,
   "scored_0746": 12,
-  "scored_0748": 12,
+  "scored_0748": 13,
   "scored_0749": 18,
   "scored_0750": 11,
   "scored_0752": 18,
@@ -845,7 +841,7 @@
   "scored_0834": 10,
   "scored_0835": 13,
   "scored_0837": 10,
-  "scored_0840": 10,
+  "scored_0840": 11,
   "scored_0841": 13,
   "scored_0844": 15,
   "scored_0845": 12,
@@ -1081,7 +1077,7 @@
   "scored_0172": 12,
   "scored_0194": 13,
   "scored_0232": 10,
-  "scored_0242": 13,
+  "scored_0242": 14,
   "scored_0407": 12,
   "scored_0408": 15,
   "scored_0460": 11,
@@ -1121,7 +1117,7 @@
   "scored_0468": 14,
   "scored_0546": 16,
   "scored_0587": 14,
-  "scored_0608": 12,
+  "scored_0608": 13,
   "scored_0609": 17,
   "scored_0629": 14,
   "scored_0666": 15,
@@ -1190,7 +1186,7 @@
   "scored_0912": 4,
   "scored_0917": 4,
   "scored_0944": 4,
-  "scored_0993": 4,
+  "scored_0993": 5,
   "scored_0378": 3,
   "scored_0898": 3,
   "scored_0252": 1,
@@ -6157,7 +6153,7 @@
   "gpu": {
    "allowed_h": 30.0,
    "used_h": 28.17111111111111,
-   "at": 1798138095.7087433
+   "at": 1798138337.0794916
   }
  },
  "kmeta": {
