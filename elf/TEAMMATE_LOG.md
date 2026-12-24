@@ -219,3 +219,4 @@ One dated line per event (UTC).
 - 2026-12-24 15:46 UTC: check-in. Peer sync +2 (0083, 0629; store 123770). All five CPU kernels running (0.8 h). t01 v8 still queued. No harvest.
 - 2026-12-24 16:46 UTC: check-in. Peer 0 (store 123770, dataset versioned). All five CPU kernels running (1.9 h); t01 v8 queued.
 - 2026-12-24 17:46 UTC: check-in. Exclude 0 new. Peer +1 (0242; store 123769). All five CPU kernels running (2.8 h); t01 v8 queued.
+- 2026-12-24 18:46 UTC: peer +3 (store 123765). Harvested c02 v31 (0, 14.0 h) and c03 v30 (0, 10.2 h); both idle for main queues. c01, c04, c05 running. Report sent.
