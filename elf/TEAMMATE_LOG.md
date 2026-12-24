@@ -214,3 +214,4 @@ One dated line per event (UTC).
 - 2026-12-24 12:20/12:24 UTC: five CPU output downloads still HTTP 429 (6.5 h). Next try 12:46 hourly.
 - 2026-12-24 12:46/12:50 UTC: five CPU output downloads still HTTP 429 (7 h). Dropping the extra :20 retries (fewer API calls may help the limit clear); hourly continues.
 - 2026-12-24 13:46 UTC: check-in. Peer sync 0 (store 123773). Poll twice (13:46, 13:50): all five output downloads and dataset status still HTTP 429 (block since 05:46). Slots held, nothing launched.
+- 2026-12-24 14:46 UTC: 429 block cleared. Harvested c01 v29 (0, 12.8 h), c02 v30 (kernel +1 on 0609, merged 0: store already 133 from a public merge, 10.2 h), c03 v29 (0, 19.7 h), c04 v28 (0, 16.0 h), c05 v28 (+1 merged: 0481 172->171, 15.7 h). Store 123772, dataset versioned. Short-class headers confirmed T 900 s with the planned counts. All CPU slots idle until main sends queues. [SC] report sent to main.
