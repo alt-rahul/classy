@@ -10075,3 +10075,5 @@ Site tpu:
 | tw_spareL | mul | 1 | 2.3 | 0.0 | 0.00 | 0 | 0 |
 | all | all | | 1228.6 | 9.0 | 0.01 | | |
 
+- 2026-12-24 23:48:32 UTC launched elf-c01 v32 [tasks_slowcool_nm3]: 5 tasks on 5 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 5} (90 KB)
+- 2026-12-24 23:48:34 UTC launched elf-c02 v33 [tasks_slowcool_nm3]: 4 tasks on 4 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 4} (89 KB)
