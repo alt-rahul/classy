@@ -116,41 +116,36 @@
    "running_at": 1798080405.5931737
   },
   "elf-c02": {
-   "state": "done",
+   "state": "pushed",
    "ids": [
-    "scored_0407",
-    "scored_0426",
-    "scored_0520",
-    "scored_0875"
+    "scored_0257",
+    "scored_0273",
+    "scored_0609"
    ],
    "lids": [],
-   "tag": "elf-c02_1798069851",
-   "version": 29,
+   "tag": "elf-c02_1798084188",
+   "version": 30,
    "busy_h": {
-    "scored_0407": "8da68407a069",
-    "scored_0426": "031d9a8d2245",
-    "scored_0520": "febbf0fa60a2",
-    "scored_0875": "89a5fa08837e"
+    "scored_0609": "5c7c791e586d",
+    "scored_0273": "70d973b22581",
+    "scored_0257": "a558307733e4"
    },
-   "pushed_at": 1798069853.375284,
+   "pushed_at": 1798084190.202232,
    "budget_s": 39600.0,
-   "base_total": 580,
+   "base_total": 465,
    "engines": [
     "slowcool"
    ],
    "url": "https://www.kaggle.com/code/preeth980/elf-c02",
-   "profile": "tasks_slowcool_p9",
+   "profile": "tasks_slowcool_p11",
    "workers": 4,
    "mode": "tasks",
    "arms_planned": {
-    "slowcool@slowcool": 4
+    "slowcool@slowcool": 3
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 91,
-   "running_at": 1798073191.9306421,
-   "status": "complete",
-   "done_at": 1798083997.8623147
+   "text_kb": 89
   },
   "elf-c03": {
    "state": "running",
@@ -1053,8 +1048,8 @@
   "scored_0224": 13,
   "scored_0244": 14,
   "scored_0248": 12,
-  "scored_0257": 15,
-  "scored_0273": 12,
+  "scored_0257": 16,
+  "scored_0273": 13,
   "scored_0314": 12,
   "scored_0386": 14,
   "scored_0410": 14,
@@ -1208,7 +1203,7 @@
   "scored_0546": 15,
   "scored_0587": 14,
   "scored_0608": 12,
-  "scored_0609": 16,
+  "scored_0609": 17,
   "scored_0629": 13,
   "scored_0666": 15,
   "scored_0694": 15,
@@ -6109,7 +6104,7 @@
   "gpu": {
    "allowed_h": 30.0,
    "used_h": 28.17111111111111,
-   "at": 1798084089.4465218
+   "at": 1798084187.6675284
   }
  },
  "kmeta": {

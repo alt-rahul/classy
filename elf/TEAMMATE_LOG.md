@@ -196,3 +196,4 @@ One dated line per event (UTC).
 - 2026-12-24 02:22 UTC: harvested gap c01 v28 (+2: 0117 176->174; 15.2 CPU-h), c04 v27 (0; 12.8), c05 v27 (0; 9.6). Dataset versioned 123790. Launched c01 v29 p10 [0332,0363,0606,0991], c04 v28 short2 (20), c05 v28 short2 (19).
 - 2026-12-24 02:46 UTC: all five CPU kernels running, t01 v8 queued.
 - 2026-12-24 03:46 UTC: harvested c02 v29 p9 (0, 12.8 CPU-h); c02 held. Peer sync -> 123789, dataset versioned.
+- 2026-12-24 03:50 UTC: applied main 6fcdd9f: queue_r9_p11 (3) and tasks_slowcool_p11 (= gap with queue r9_p11); c02 -> p11. Dry run matched. Launched c02 v30 [0257,0273,0609] (89 KB).
