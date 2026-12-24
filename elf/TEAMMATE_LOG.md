@@ -218,3 +218,4 @@ One dated line per event (UTC).
 - 2026-12-24 14:55 UTC: applied main 94d8426 (profiles p12, nm; diffs and dry runs match). Launched c01 v30, c02 v31, c03 v30 [p12: 4/4/3 puzzles] and c04 v29, c05 v29 [nm: 8/8]. Reported to main.
 - 2026-12-24 15:46 UTC: check-in. Peer sync +2 (0083, 0629; store 123770). All five CPU kernels running (0.8 h). t01 v8 still queued. No harvest.
 - 2026-12-24 16:46 UTC: check-in. Peer 0 (store 123770, dataset versioned). All five CPU kernels running (1.9 h); t01 v8 queued.
+- 2026-12-24 17:46 UTC: check-in. Exclude 0 new. Peer +1 (0242; store 123769). All five CPU kernels running (2.8 h); t01 v8 queued.
