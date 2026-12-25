@@ -10445,3 +10445,5 @@ Site tpu:
 | tw_spareL | mul | 1 | 2.3 | 0.0 | 0.00 | 0 | 0 |
 | all | all | | 1228.6 | 9.0 | 0.01 | | |
 
+- 2026-12-25 06:46:39 UTC launched elf-g11 v9 [tasks_gpud2b/gpu]: 95 tasks on 95 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"gpud2@mid_rand": 95} (141 KB)
+- 2026-12-25 06:46:39 UTC account session count failed (GET /kernels/list?user=Preeth980&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle

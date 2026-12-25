@@ -238,3 +238,4 @@ One dated line per event (UTC).
 - 2026-12-25 03:46 UTC: harvested c02 v33 [nm3] (0, 14.6 h, 0 None; three ties). c02 idle. c01, c03 running; t01 v9 queued 7 h. Report sent.
 - 2026-12-25 04:46 UTC: harvested c01 v32 [nm3] (0, 17.8 h, 0 None). c01 idle; only c03 running; t01 v9 queued 8 h. Report sent.
 - 2026-12-25 05:46 UTC: check-in. Peer 0 (store 123759). c03 running (7 h); t01 v9 queued 9 h; other slots idle by design.
+- 2026-12-25 06:46 UTC: g11 v9 [tasks_gpud2b] launched early (95 tasks, 11 h): the quota API call failed (429 on kernels/list same cycle) and the fallback ISO-week count missed this quota week's 28.2 h, so only ~1.8 GPU-h is really left; Kaggle should cut it short. No cancel. Reported to main; plan: park the elf-g profile after it ends, restore after Sat 00:00.
