@@ -1,0 +1,7 @@
+  ENDFIX scored_0581 fit 238 in 0.5 s
+CFG pjb 1 scored_0581 start 236 end 236 best 236 | cyc 1 ends 238 | add 46681352 rem 46679401 try 46679401 rb 955371 uns 0 cand 1232 deep 0 acc 0 chk 0 miss 0
+  REP unfit 0 min 0 tried 0 -> 0 in 0.0 s
+  SHR n 30450 end 236 shrink 236
+  PJ n 262 fit 15 roll 119 imp 0 minfit 236 time 75.6 s
+  RB heavy 248932 deep 160065 near 9416 | kind hit/acc/gain 1:46836/46836/1653 2:0/0/0 3:4188/4188/31 4:3636/3636/56 5:9380/9380/102 6:0/0/0 7:1459/1459/76
+TOTAL n 1 start +0.00% end +0.00% returned 1 beat 0

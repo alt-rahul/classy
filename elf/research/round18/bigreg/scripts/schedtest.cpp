@@ -42,8 +42,9 @@ int main(int argc, char** argv) {
             }
             double t0 = nowSec(); vector<Ins> out; bool okOld = w->schedule(out, 6, 250000); double tOld = nowSec() - t0;
             t0 = nowSec(); Sched2 z(*w); vector<Ins> o2; bool ok2 = z.run(o2, secs); double t2 = nowSec() - t0; int pk = -1; double bc = z.bCur;
-            if (!ok2) { z.restoreBest(); pk = peakOf(z); } else pk = peakOf(z);
-            printf("blk %d rep %d %s n %d cost %d warmPeak %d | old %d %.2fs | s2 %d %.2fs tries %d bestPhi %.2f peak %d\n", blk, r, tag.c_str(), n, cost, warmPk, (int)okOld, tOld, (int)ok2, t2, z.nTry, bc, pk);
+            int rm = -1, rlen = -1; double tr = 0;
+            if (!ok2) { z.restoreBest(); pk = peakOf(z); double q = nowSec(); vector<Ins> o3; if (z.remat(o3, 20)) { rm = z.rematM; rlen = (int)o3.size(); if (validateProg(p, o3) != rlen) rlen = -9; } tr = nowSec() - q; } else pk = peakOf(z);
+            printf("blk %d rep %d %s n %d cost %d warmPeak %d | old %d %.2fs | s2 %d %.2fs tries %d bestPhi %.2f peak %d | remat m %d len %d %.3fs\n", blk, r, tag.c_str(), n, cost, warmPk, (int)okOld, tOld, (int)ok2, t2, z.nTry, bc, pk, rm, rlen, tr);
             fflush(stdout); delete w;
         }
         blk++;

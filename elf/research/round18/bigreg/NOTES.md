@@ -81,3 +81,66 @@ Two separate failures, both register-blind:
    of 44 (best = record). So at this T the walk is
    not blocked by registers on the way to a shorter set: it never reaches one. (bigtheory's E-relax asks the same
    question with the limit lifted.)
+
+## Step 5 - fixes tried (cheapest first)
+
+All new behaviour is behind keys of the engine's --cfg file (defaults = the original engine), so existing profiles
+are unchanged. Engine copy: engine/ (diff in patch/slowcool.diff).
+
+| key | what (file) | default |
+|---|---|---|
+| `s2h=4` | S1: `Sched2::run` makes its first 4 tries from the position-hint ready order (`posv`), with the engine's support triple as derivation when ready, and a cold anneal (T 2 -> 0.2); then the original tries (sched2.h `readyInit`) | 0 |
+| `endfix=30` | F0: in `main`, when the end state has no program: old scheduler 6 x 250,000 only (the 30 x 1,000,000 stage is skipped), then `place` (Sched2, 30% of the time), then the last fitting state of the projection if any, then `Repair` for the rest (gcg.cpp) | 0 |
+| `remat=12` | F1: recompute post-pass in `place` when Sched2 finds no 48-register order: recompute a value just before a later use, from any derivation whose operands exist there, greedy on total overflow, up to 12 recomputed values; emits and validates the program (sched2.h `remat`, port of bigtheory/scripts/remat.py). Every caller of `place` takes the longer program only if it beats what it had; the set is still saved for the end repair | 0 |
+| `pj=2 pjs=1 pjk=1 pjsec=0.3` | S3a "projected walk": every 2 s of cooling prune a copy and schedule it; fits -> remember the walker state; after pjk misses roll the walker back to the last fitting state; the checkpoint holds the last fitting state (gc_inc.h `projStep`) | off |
+| trace | `GC_TRS2=secs` env: the `--trace` file gets fit / peak / time of a Sched2 check of the pruned state | off |
+
+### E1 - F0 + S1 only (`s2h=4 endfix=30`), A phase, T 600 s, cut 0.4, 2 seeds each
+
+| puzzle | record | A value seed 1 | seed 2 | how |
+|---|---:|---:|---:|---|
+| 0748 | 212 | 220 | 219 | Sched2, 0.1-0.4 s |
+| 0840 | 213 | 220 | 218 | Sched2, 0.2-0.3 s |
+| 0581 | 236 | None | None | Repair 30 s failed |
+| 0992 | 239 | 239 | None | Repair fitted one in 17 s |
+
+5 of 8 seeds valid (62%), below the 75% bar of K1: F0 + S1 cure the 0748 / 0840 kind, not the wide 0581 / 0992
+states. (The first binary of this batch also printed placed shrinks at the record length, which would have made
+all seeds tie at the record and switched off the B phase through `skip_b_agree`; removed.)
+
+### E2 - projected walk (S3a), full T 600 s, seed 1
+
+| puzzle | record | plain walk (full600) | pj, shi 1, roll after 1 miss | pj, shi 0.3, roll after 2 |
+|---|---:|---:|---:|---:|
+| 0748 | 212 | None (end set 217) | 221 (fit 261 of 280 checks) | 219 (173 of 269) |
+| 0840 | 213 | None (222) | 220 (162 of 275) | 221 (181 of 269) |
+| 0581 | 236 | None (237) | 236 = record (fit 12 of 261, rolled back 249 times) | see below |
+| 0992 | 239 | None (239) | None | see below |
+
+The projection keeps 0748 / 0840 on fitting sets but they sit 6-9 above the record, as without it; on 0581 the walk
+cannot take a step without leaving 48 registers, so it is rolled back to the record over and over. No improvement
+(`imp 0` in all runs), no set below the record seen. **Verdict on S3a: no lever; left in the patch but off.**
+
+### E3 - full fix (`big.cfg` = anneal.cfg + `s2h=4 endfix=30 remat=12`), A phase, T 600 s, cut 0.4
+
+| puzzle | record | original engine (same T) | full fix seed 1 | seed 2 | how |
+|---|---:|---|---:|---:|---|
+| 0748 | 212 | None | 221 | 221 | Sched2 fits |
+| 0840 | 213 | None (full run) | 224 | 222 | remat (1 run), Sched2 (1) |
+| 0581 | 236 | None | 244 | 239 | remat |
+| 0992 | 239 | None | 243 | 242 | remat |
+
+**8 of 8 A seeds valid at the cut (100%, K1 bar 75%: passed).** Every program passes the repo's checker
+(`scripts/verify.py` -> `src/common.check`; spot checks on 0581 244 / 239 and 0840 224). The finish step takes
+0.2-11 s. But every value is 3 to 11 above the record (median +7.5): the fix gives the pass something to rank, not
+something to win.
+
+K3 (no harm, 150-199), same seeds and T, A value at the cut:
+
+| puzzle | record | tightness | original s1 / s2 | full fix s1 / s2 |
+|---|---:|---:|---|---|
+| 0993 | 191 | 8% | 192 / 191 | 191 / 191 |
+| 0098 | 172 | 41% (tight) | 174 / LAST | 175 / 174 |
+
+The fix does not touch the walk itself (only the schedulers it calls and the end step), so equal values are what
+to expect; the differences are seed noise (the cooling clock gives each run a different trajectory). **K3 passed.**

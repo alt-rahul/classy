@@ -1,0 +1,6 @@
+CFG pja 1 scored_0993 start 191 end 191 best 191 | cyc 1 ends 192 | add 65189732 rem 65180639 try 65180639 rb 2377346 uns 0 cand 1318 deep 0 acc 0 chk 0 miss 0
+  REP unfit 0 min 0 tried 0 -> 0 in 0.0 s
+  SHR n 30988 end 191 shrink 191
+  PJ n 300 fit 300 roll 0 imp 0 minfit 191 time 1.3 s
+  RB heavy 405757 deep 237465 near 13969 | kind hit/acc/gain 1:100749/100749/7493 2:0/0/0 3:11841/11841/204 4:21624/21624/646 5:10105/10105/265 6:0/0/0 7:6038/6038/482
+TOTAL n 1 start +0.00% end +0.00% returned 1 beat 0

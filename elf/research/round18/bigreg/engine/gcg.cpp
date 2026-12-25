@@ -46,7 +46,7 @@ struct GC : Walker {
         if (tryRemove(u)) { commitRemove(u); zeroed.clear(); rRemoved(u); nRem++; }
     }
     string ckpt; double lastCk = 0; bool resumed = false;   // production: state saved every minute, so pauses and reboots lose little
-    void saveCk(double el) { FILE* f = fopen((ckpt + ".tmp").c_str(), "w"); if (!f) return; auto S = curSetOrdered(); fprintf(f, "%.1f %zu", el, S.size()); for (u64 v : S) fprintf(f, " %llu", v); fprintf(f, " END\n"); fclose(f); remove(ckpt.c_str()); rename((ckpt + ".tmp").c_str(), ckpt.c_str()); }
+    void saveCk(double el) { FILE* f = fopen((ckpt + ".tmp").c_str(), "w"); if (!f) return; auto S = (pjDt > 0 && pjMiss > 0 && !pjSet.empty()) ? pjSet : curSetOrdered(); /* bigreg: with the projection the checkpoint is the last state that fitted */ fprintf(f, "%.1f %zu", el, S.size()); for (u64 v : S) fprintf(f, " %llu", v); fprintf(f, " END\n"); fclose(f); remove(ckpt.c_str()); rename((ckpt + ".tmp").c_str(), ckpt.c_str()); }
     double loadCk() { ifstream f(ckpt); double el; size_t n; if (!(f >> el >> n) || n > 2000) return 0; vector<u64> S(n); for (auto& v : S) if (!(f >> v)) return 0; string e; if (!(f >> e) || e != "END") return 0; vector<u64> old = curSetOrdered(); if (!loadSet(S)) { loadSet(old); return 0; } resumed = true; return el; }
     // one cooling from s = hi to lo within T seconds (started at clock value c0)
     void coolLoop(double c0, double T, double hi, double lo) {

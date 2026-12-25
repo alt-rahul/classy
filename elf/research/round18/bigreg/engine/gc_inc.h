@@ -1,7 +1,9 @@
 // included inside struct GC (near-miss search): time plans, traces, shrinks, options
     // ---- sets the quick scheduler could not place are kept by size (raw) and repaired at the end (finish)
     double repSecs = 120; map<int, vector<vector<u64>>> raw; int rawMin = 1 << 30, repLen = 0, repTry = 0; double repT = 0, lastRaw = 0; ll nUnfit = 0;
-    bool place(vector<Ins>& out, double secs, int tries) { Sched2 z(*this); return z.run(out, secs, tries); }
+    ll nRemat = 0, nRematFail = 0;
+    bool place(vector<Ins>& out, double secs, int tries) { Sched2 z(*this); if (z.run(out, secs, tries)) return true; if (gRemat <= 0) return false;
+        z.restoreBest(); if (z.remat(out, gRemat)) { nRemat++; return true; } nRematFail++; return false; }   // bigreg: a program of c + m when no 48-register schedule was found
     void noteRaw(int c, const vector<u64>& S, int lim) {   // up to 4 sets per size, only sizes below the best valid length
         nUnfit++; rawMin = min(rawMin, c); if (c >= lim) return; auto& v = raw[c]; { auto q = S; sort(q.begin(), q.end()); for (auto o : v) { sort(o.begin(), o.end()); if (o == q) return; } } if (v.size() < 4) v.push_back(S); else v[rng(4)] = S; while (!raw.empty() && raw.rbegin()->first >= lim) raw.erase(prev(raw.end()));
         if (!ckpt.empty() && (c < lastRawC || clk() - lastRaw > 60)) { lastRaw = clk(); lastRawC = c; saveRaw(); } }
@@ -23,7 +25,7 @@
         double t0 = clk(); for (int i = 0; i < 400 && clk() - t0 < 10; i++) shrinkCopy(); ckpt = keep; endCycle(); return true; }
     void endCycle() {   // prune the spares, keep the best schedulable set
         gcMode = false; pruneAll(-1); ends.push_back(cost()); cyc++;
-        int c = cost(); if (c < best) { vector<Ins> out; if (place(out, 1.0, 1 << 30)) { best = (int)out.size(); bestProg = out; bestSet = curSetOrdered(); } else { stUnsched++; noteRaw(c, curSetOrdered(), min(best, shrBest)); } }
+        int c = cost(); if (c < best) { vector<Ins> out; if (place(out, 1.0, 1 << 30) && (int)out.size() < best) { if ((int)out.size() > c) noteRaw(c, curSetOrdered(), min(best, shrBest)); best = (int)out.size(); bestProg = out; bestSet = curSetOrdered(); } else { stUnsched++; noteRaw(c, curSetOrdered(), min(best, shrBest)); } }
         else if (c == best) bestSet = curSetOrdered();
     }
     // ---- time plans over one start (option plan): 1 = successive halving over seeds with reheating, 2 = cool + chain of reheats with selection
@@ -38,7 +40,7 @@
     }
     void shrinkCopy() {
         double t = clk(); if (!qz) { qz = new GC(P, jobSeed * 31 + 5); } nShr++;
-        if (qz->loadSet(curSetOrdered())) { qz->pruneAll(-1); int c = qz->cost(); if (c < shrBest) { vector<Ins> out; if (qz->place(out, 0.1, 3)) { shrBest = (int)out.size(); shrProg = out; shrSet = qz->curSetOrdered(); saveShr(); } else noteRaw(c, qz->curSetOrdered(), min(best, shrBest)); } }
+        if (qz->loadSet(curSetOrdered())) { qz->pruneAll(-1); int c = qz->cost(); if (c < shrBest) { vector<Ins> out; if (qz->place(out, 0.1, 3) && (int)out.size() < shrBest) { if ((int)out.size() > c) noteRaw(c, qz->curSetOrdered(), min(best, shrBest)); shrBest = (int)out.size(); shrProg = out; shrSet = qz->curSetOrdered(); saveShr(); } else noteRaw(c, qz->curSetOrdered(), min(best, shrBest)); } }
         shrT += clk() - t;
     }
     // bigreg: feasibility projection. Every pjDt seconds once s <= pjS: prune a copy, schedule it (hint first, pjSecs).
@@ -48,9 +50,9 @@
     void projStep() {
         double t = clk(); if (!qz) qz = new GC(P, jobSeed * 31 + 5); pjN++; if (pjSet.empty()) pjSet = bestSet;
         auto S = curSetOrdered(); if (!qz->loadSet(S)) { pjT += clk() - t; return; } qz->pruneAll(-1); int c = qz->cost(); vector<Ins> out;
-        bool ok = qz->place(out, pjSecs, 1 << 30) && validateProg(P, out) == (int)out.size();
-        if (ok) { pjOk++; pjMiss = 0; pjSet = S; pjMinC = min(pjMinC, (int)out.size());
-            if ((int)out.size() < min(best, shrBest)) { pjImp++; shrBest = (int)out.size(); shrProg = out; shrSet = qz->curSetOrdered(); saveShr(); } }
+        bool got = qz->place(out, pjSecs, 1 << 30) && validateProg(P, out) == (int)out.size(), ok = got && (int)out.size() == c;   // ok: fits 48 without recomputing
+        if (got && (int)out.size() < min(best, shrBest)) { pjImp++; shrBest = (int)out.size(); shrProg = out; shrSet = qz->curSetOrdered(); saveShr(); }
+        if (ok) { pjOk++; pjMiss = 0; pjSet = S; pjMinC = min(pjMinC, (int)out.size()); }
         else { pjMiss++; if (c < min(best, shrBest)) noteRaw(c, qz->curSetOrdered(), min(best, shrBest));
             if (pjK > 0 && pjMiss >= pjK) { loadSet(pjSet); pjRoll++; pjMiss = 0; } }
         pjT += clk() - t;
@@ -113,12 +115,13 @@
     void setCfg(const Cfg& c) {
         shi = c.get("shi", shi); slo = c.get("slo", slo); rbShare = c.get("rb", rbShare); schP = c.get("pw", 1); wSel = (int)c.get("wsel", 0);
         gHot = c.get("g", 1); gPriv = (int)c.get("gpriv", 1); shrShare = c.get("shr", 0); shrS = c.get("shrs", 1);
-        endFix = c.get("endfix", 0); gS2Hint = (int)c.get("s2h", gS2Hint); pjDt = c.get("pj", 0); pjS = c.get("pjs", 0.3); pjSecs = c.get("pjsec", 0.3); pjK = (int)c.get("pjk", 2);   // bigreg
+        endFix = c.get("endfix", 0); gS2Hint = (int)c.get("s2h", gS2Hint); gRemat = (int)c.get("remat", gRemat); pjDt = c.get("pj", 0); pjS = c.get("pjs", 0.3); pjSecs = c.get("pjsec", 0.3); pjK = (int)c.get("pjk", 2);   // bigreg
         plan = (int)c.get("plan", 0); shN = (int)c.get("n", 4); rhS = c.get("rhs", 2); chFirst = c.get("cf", 0.5); chLen = c.get("cl", 0.125); ptN = (int)c.get("n", 8); ptSl = c.get("sl", 0.05);
         oDeep = (int)c.get("deep", 0); oDeepMin = (int)c.get("dmin", 3); oRmCap = (int)c.get("rmcap", oDeep ? 9 : 6); oM = (int)c.get("M", 48); oT3 = (int)c.get("t3", 0); oNA = (int)c.get("na", 16); oPref = (int)c.get("pref", 0); oH = (int)c.get("h", 0); oR1 = (int)c.get("r1", 1); oNeu = c.get("dneu", 1); oDup = c.get("dup", 1); sDeep = c.get("sd", 1e9); oDp = c.get("dp", 1);
     }
     void extra() {
         printf("  REP unfit %lld min %d tried %d -> %d in %.1f s\n", nUnfit, rawMin < (1 << 30) ? rawMin : 0, repTry, repLen, repT);
+        if (gRemat > 0) printf("  REMAT programs %lld failed %lld\n", nRemat, nRematFail);
         if (shrShare > 0) printf("  SHR n %lld end %d shrink %d\n", nShr, endBest, shrBest);
         if (pjDt > 0) printf("  PJ n %lld fit %lld roll %lld imp %lld minfit %d time %.1f s\n", pjN, pjOk, pjRoll, pjImp, pjMinC < (1 << 30) ? pjMinC : 0, pjT);
         if (gHot < 1) printf("  GATE %lld\n", nGate);

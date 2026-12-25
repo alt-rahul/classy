@@ -4,6 +4,7 @@
 #pragma once
 #include "engine.h"
 static int gS2Hint = getenv("GC_S2H") ? atoi(getenv("GC_S2H")) : 0;   // bigreg: >0 = first tries start from the position-hint ready order (cfg key s2h)
+static int gRemat = getenv("GC_REMAT") ? atoi(getenv("GC_REMAT")) : 0;   // bigreg: >0 = recompute post-pass with at most this many recomputed values (cfg key remat)
 struct Sched2 {
     Engine& E; Rng& rng; int R = 48; int N = 0, k = 0, n = 0;
     vector<int> ch, pos, last, seq, c, stampv, isT; vector<vector<int>> users; int st = 0; ll iters = 0; double cur = 0; int ov = 0;
@@ -109,6 +110,53 @@ struct Sched2 {
             ch[x] = pick; done[x] = 1; seq.push_back(x); }
         pos.assign(N, -1); for (int i = 0; i < n; i++) pos[seq[i]] = i;
         return true;
+    }
+    // bigreg: recompute (rematerialisation) post-pass on the current order, a port of research/round18/bigtheory/scripts/remat.py.
+    // While a step needs more than R registers: for a value instance x with consecutive uses t < u and a step over R in [t, u),
+    // and a derivation (p, q) of x whose operands have instances defined before u, insert x' = p op q just before u and move the
+    // uses from u on to x'. Take the candidate that lowers the total overflow most; stop when it is 0 (emit) or after maxM.
+    struct RIn { int x, a, b; char op; };
+    int rOver(const vector<RIn>& pr, int nI, vector<int>& lastU, vector<int>* need = nullptr) {
+        lastU.assign(nI, -1); int m = (int)pr.size(); for (int i = 0; i < m; i++) { lastU[pr[i].a] = i; lastU[pr[i].b] = i; }
+        vector<int> die(m + 1, 0); int cur = 0, ov = 0; for (int i = 0; i < k; i++) if (lastU[i] >= 0) { cur++; die[lastU[i]]++; }
+        if (need) need->assign(m, 0);
+        for (int i = 0; i < m; i++) { int nd = cur - die[i] + 1; if (need) (*need)[i] = nd; ov += max(0, nd - R); cur -= die[i]; if (lastU[pr[i].x] > i) { cur++; die[lastU[pr[i].x]]++; } }
+        return ov;
+    }
+    int rematM = 0;
+    bool remat(vector<Ins>& out, int maxM) {
+        auto& S = E.sc; vector<int> valof(N); for (int i = 0; i < N; i++) valof[i] = i;
+        vector<RIn> pr; for (int i = 0; i < n; i++) { int x = seq[i]; auto& d = der(x); pr.push_back({x, d.p, d.q, d.op}); }
+        int nI = N; vector<int> lastU, need; int ov = rOver(pr, nI, lastU, &need); rematM = 0;
+        vector<vector<int>> instOf(N); for (int i = 0; i < N; i++) instOf[i].push_back(i);
+        while (ov > 0 && rematM < maxM) {
+            int m = (int)pr.size(); vector<int> pos(nI, -1); for (int i = 0; i < m; i++) pos[pr[i].x] = i;
+            vector<int> hc(m + 1, 0); for (int i = 0; i < m; i++) hc[i + 1] = hc[i] + (need[i] > R);
+            vector<vector<int>> uses(nI); for (int i = 0; i < m; i++) { uses[pr[i].a].push_back(i); if (pr[i].b != pr[i].a) uses[pr[i].b].push_back(i); }
+            int bo = ov; vector<RIn> bp; int bx = -1; vector<int> lu2;
+            for (int x = k; x < nI; x++) { auto& us = uses[x]; if (us.size() < 2) continue;
+                for (size_t j = 0; j + 1 < us.size(); j++) { int t = us[j], u = us[j + 1]; if (hc[u] - hc[t] == 0) continue;
+                    for (auto& d : S.opts[valof[x]]) { int ch2[2]; bool ok = true;
+                        for (int w = 0; w < 2 && ok; w++) { int val2 = w ? d.q : d.p, bi = -1, bl = -2;
+                            for (int c2 : instOf[val2]) if (c2 != x && (c2 < k || (pos[c2] >= 0 && pos[c2] < u)) && lastU[c2] > bl) { bl = lastU[c2]; bi = c2; }
+                            if (bi < 0) ok = false; else ch2[w] = bi; }
+                        if (!ok) continue;
+                        vector<RIn> np; np.reserve(m + 1); const int nx = nI;
+                        for (int i = 0; i < m; i++) { if (i == u) np.push_back({nx, ch2[0], ch2[1], d.op}); RIn r = pr[i]; if (i >= u) { if (r.a == x) r.a = nx; if (r.b == x) r.b = nx; } np.push_back(r); }
+                        int o = rOver(np, nI + 1, lu2); if (o < bo) { bo = o; bp.swap(np); bx = x; } } } }
+            if (bx < 0) break;
+            pr.swap(bp); valof.push_back(valof[bx]); instOf[valof[bx]].push_back(nI); nI++; rematM++; ov = rOver(pr, nI, lastU, &need);
+        }
+        if (ov > 0) return false;
+        // emit: first free register, starts in their own registers
+        int m = (int)pr.size(); vector<int> reg(nI, -1), occ(48, -1); out.clear();
+        for (size_t r = 0; r < E.P.start.size(); r++) { int sl = E.look(E.P.start[r]); if (sl < 0) continue;
+            for (int i = 0; i < k; i++) if (S.slotOf[i] == sl && reg[i] < 0 && lastU[i] >= 0) { reg[i] = (int)r; occ[r] = i; } }
+        for (int i = 0; i < m; i++) { auto& I = pr[i]; int r1 = reg[I.a], r2 = reg[I.b]; if (r1 < 0 || r2 < 0) return false;
+            if (lastU[I.a] == i) occ[r1] = -1; if (lastU[I.b] == i) occ[r2] = -1;
+            int dd = -1; for (int r = 0; r < R && r < 48; r++) if (occ[r] < 0) { dd = r; break; } if (dd < 0) return false;
+            out.push_back({I.op, r1, r2, dd}); reg[I.x] = dd; if (lastU[I.x] > i) occ[dd] = I.x; }
+        return validateProg(E.P, out) == (int)out.size();
     }
     int nTry = 0; vector<int> bSeq, bCh; double bCur = 1e18;   // best schedule seen (end of each anneal), for the repair walk
     void restoreBest() { if (bSeq.empty()) return; seq = bSeq; ch = bCh; buildUsers(); pos.assign(N, -1); for (int i = 0; i < n; i++) pos[seq[i]] = i; full(); }
