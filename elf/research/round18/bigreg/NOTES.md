@@ -4,6 +4,20 @@ Agent: bigreg. Work dir: research/round18/bigreg/. Engine copy: engine/ (patched
 kaggle/engines/slowcool, Apache 2.0, fleongg). Driver: scripts/drive.py (mimics kaggle/runner.py SlowCool.run_A /
 run_B: job file, --ckdir, kill at cut * T on the checkpoint clock, then --finish 1 with --repair 30).
 
+## Summary (details in "Verdict" below)
+
+- None reproduced locally (4 of 4 hard 200+ puzzles at T 600 s; controls clean). Causes: the end fallback used the
+  weak old scheduler (0748 / 0840 kind), and the register-blind walk drifts to sets needing 49-54 registers (0581 /
+  0992 kind).
+- Fix (engine cfg keys, off by default): hint-first Sched2 + Sched2 in the end fallback + a recompute post-pass
+  (+1 instruction per register over 48). Valid A seeds at the cut on 200+: 0 of 8 -> 8 of 8 (K1 passed); every
+  later run valid too; no harm on 150-199 (K3 passed). Patch: patch/bigreg.diff.
+- K2 failed: 0 programs below the record in 58 runs from today's records (200+ and tight 150-199), T 300 to
+  3,600 s; the walk never even reaches an unschedulable set below the record. Short-run control (newpub): 0217
+  from its old 206 gave 205 in 1 of 12 T 300 s runs (0 of 1 at T 3,600 s). No find. 10.6 CPU-h.
+- Recommendation: if slots are idle, one trial kernel in short mode (T 300 s x 12 seeds, no B phase) on the
+  freshest records, stop after 0-1 finds; do not spend long passes on 200+.
+
 ## Kill tests (written before any experiment)
 
 - K0 (reproduction): the local driver must reproduce None on at least 2 of {0748, 0840, 0581, 0992} at kernel
@@ -114,8 +128,8 @@ all seeds tie at the record and switched off the B phase through `skip_b_agree`;
 |---|---:|---:|---:|---:|
 | 0748 | 212 | None (end set 217) | 221 (fit 261 of 280 checks) | 219 (173 of 269) |
 | 0840 | 213 | None (222) | 220 (162 of 275) | 221 (181 of 269) |
-| 0581 | 236 | None (237) | 236 = record (fit 12 of 261, rolled back 249 times) | see below |
-| 0992 | 239 | None (239) | None | see below |
+| 0581 | 236 | None (237) | 236 = record (fit 12 of 261, rolled back 249 times) | 238 (15 of 262) |
+| 0992 | 239 | None (239) | None (fit 0 of 260) | 239 = record via the end repair (0 of 260) |
 
 The projection keeps 0748 / 0840 on fitting sets but they sit 6-9 above the record, as without it; on 0581 the walk
 cannot take a step without leaving 48 registers, so it is rolled back to the record over and over. No improvement
@@ -130,7 +144,9 @@ cannot take a step without leaving 48 registers, so it is rolled back to the rec
 | 0581 | 236 | None | 244 | 239 | remat |
 | 0992 | 239 | None | 243 | 242 | remat |
 
-**8 of 8 A seeds valid at the cut (100%, K1 bar 75%: passed).** Every program passes the repo's checker
+**8 of 8 A seeds valid at the cut (100%, K1 bar 75%: passed).** (K1 asked for 4 seeds on each of 3 puzzles; I ran 2
+seeds on each of 4 puzzles at the cut, plus 3 more on 0748 in the runner test, and every one of the 36 later runs
+on 200+ / tight puzzles with the fix also returned a program, so the 75% bar holds with room.) Every program passes the repo's checker
 (`scripts/verify.py` -> `src/common.check`; spot checks on 0581 244 / 239 and 0840 224). The finish step takes
 0.2-11 s. But every value is 3 to 11 above the record (median +7.5): the fix gives the pass something to rank, not
 something to win.
@@ -192,3 +208,95 @@ slack. Our 21 runs on today's records found none (at 2% the chance of 0 in 21 is
 rate; it only says the rate is not much higher than 2% here). Expected yield at 2%: 0.24 finds per CPU-h of short
 runs, the best number in this round if it holds; at the upper bound of what 0 in 21 allows (13%) it would be much
 more, at the lower end nothing.
+
+### E4 - long coolings at the kernel's T (3,600 s, full, `big.cfg`, seed 1, = one A+B seed of a pass)
+
+| puzzle | start | record | pruned state at 40% (cut) | min pruned after 10% | end program | fits 48 at trace points |
+|---|---:|---:|---:|---:|---:|---:|
+| 0207 | 209 | 209 | 215 | 214 | 214 (+5) | 13 of 44 |
+| 0400 | 207 | 207 | 212 | 209 | 212 (+5; end set 209 + 3 recomputed) | 1 of 44 |
+| 0217 (control) | 206 | 203 | 209 | 207 | 208 (+2 over the start) | 26 of 44 |
+
+3.0 CPU-h. `REP unfit 0` in all three: no set below the start was ever seen, so recomputation had nothing to
+convert (bigtheory's signal "M below the record" never fired, here or in any of my 79 runs except the C1 hit).
+The control is telling: from the 206 start the 3,600 s cooling ends at 208 while one of twelve 300 s coolings
+reached 205. On these puzzles the long cooling heats the set 5-8 above the start in the first 6% and does not come
+back; a short cooling stays closer to the start and is the better use of the CPU (as round 17 scdata found on soft
+records and mansiaggarwal88's log says for 200+).
+
+### Runner end-to-end test (patched runner + patched engine, local, 1 worker)
+
+`scripts/runnertest.py`: pass mode (0748, T 120 s, 3 seeds, keep 1, cut 0.4, `cfg_a` big.cfg): smoke test ok, A
+values 215 / 217 / 219 at the cut, B on the best seed 214, state done (before the patch all three would have been
+None and the puzzle 'failed'). Short mode (0992, T 60 s, 2 seeds, keep 0, cut 1.0): 243 / 245, state done, no B.
+0.13 CPU-h.
+
+## Verdict
+
+- **None is fixed.** It had two causes: (1) `main`'s end fallback used the weak `Engine::schedule` (0748, 0840,
+  0217: Sched2 places these states in 0.1-1 s); (2) the register-blind walk drifts to sets that need 49-54
+  registers (0581, 0992, 0400), which no scheduler fixes. F0 (Sched2 at the end) + S1 (hint-first Sched2) + F1
+  (recompute post-pass, +1 instruction per register over 48) give **8 of 8 valid A seeds at the cut on 200+ (E3,
+  K1 passed; before: 0 of 8 at T 600 s), 21 of 21 valid short runs, 3 of 3 long runs, 12 of 12 control runs**,
+  every checked program valid under the repo's checker. No harm on 150-199 (K3).
+- **But the walk does not find shorter programs there.** K2 failed: 0 programs below the record in 58 runs from
+  today's records of 200+ / tight 150-199 (all experiments above; the ends that are not shrinks of the start sit +1
+  to +11 above, about +5 typical at T 600-3,600 s, +1 to +5 at T 300 s), and no run ever saved an unschedulable
+  set below the record (`REP unfit ... min` is at or above the record in every log): the walk never reaches a
+  shorter set, so registers are not what stops it (bigtheory's layer (c)). Neither the projected walk (S3a) nor a
+  cooler start changed that (E2). The one find was on the control with 3 instructions of known slack (0217 from 206:
+  205 in 1 of 12 short runs; 0 of 1 at T 3,600 s).
+- **No find; finds/ is empty.**
+- What it buys: the fix turns the 200+ class from "None, no B phase" into ordinary passes, so it is the
+  precondition for any slowcool work there. Whether that work pays depends on the short-run rate on fresh records
+  (mansiaggarwal88: 2% of runs at 200+ just after azusa's release; ours: 1 in 12 on a 3-slack control, 0 in 21 on
+  today's records), not on registers.
+
+## Deliverables
+
+- `patch/bigreg.diff` = `patch/slowcool.diff` (engine: gcg.cpp, gc_inc.h, sched2.h, new big.cfg) +
+  `patch/runner.diff` (kaggle/runner.py). Applies with `patch -p1` at the repo root (dry run checked against HEAD);
+  the patched engine builds with slowcool_build.sh and passes the runner's smoke test (GC_CHECK=1, miss 0).
+  Everything is off unless a cfg key or engine key turns it on: existing profiles behave exactly as before.
+  - engine cfg keys: `s2h` (hint-first Sched2 tries), `endfix` (seconds for the end fallback), `remat` (max
+    recomputed values), `pj*` (projected walk; measured useless, keep off). `big.cfg` = anneal.cfg + `s2h=4
+    endfix=30 remat=12`.
+  - runner engine keys: `cfg_a` (config file for the A / B phases, default anneal.cfg), `cfg_r` (R phase), `rank_v`
+    (rank a seed that still has no program by its end value-set size + 0.5 instead of dropping it). The kernel's
+    engine `includes` list must add `big.cfg`.
+- `patch/profile_tasks_slowcool_big.json` (pass mode: the current recipe with `cfg_a: big.cfg`, `rank_v`) and
+  `patch/profile_tasks_slowcool_bigshort.json` (short mode: T 300 s, 12 seeds, keep 0, cut 1.0, end repair 120 s,
+  36 puzzles per kernel; planner check: 36 puzzles in 10.3 h on 4 workers). Queue files are placeholders
+  (`queue_big.json`, `queue_bigshort.json`).
+
+## Recommended kernel settings for 200+ (and tight 150-199)
+
+1. **If a slot is idle anyway: short mode, not the long pass.** T 300 s, 12 seeds per puzzle, keep 0, cut 1.0
+   (no B phase), `big.cfg`, end repair 120 s: about 1.1 CPU-h per puzzle (12 x 330 s), 36 puzzles per 11 h kernel
+   (44 CPU-h). Order: records the public lowered in the last 24-48 h first (fresh = the only class with measured
+   slack), then 200-224 by ascending instructions per target, tight 150-199 after; skip 225+ unless fresh. Expected:
+   at mansiaggarwal88's 2% per run, about 8 finds per kernel; at our measured 0 in 21 on old records, maybe 0.
+   **Stop rule: 0 or 1 find in the first kernel (432 runs) -> stop** (at 2% that outcome has probability 0.2%).
+2. **The long pass** (current recipe + fix): T 3,600 s, 8 seeds, cut 0.4, keep 2, `cfg_a: big.cfg`, `rank_v: true`;
+   4.4 CPU-h per pass as now. It now runs on 200+ (A seeds valid, B phase happens), but 0 of 3 local long coolings
+   ended within 4 of the start; I do not recommend spending passes on it.
+3. Do not use the projected walk (`pj`) or a cooler start for this class; neither moved the end lengths.
+
+## Compute and sources
+
+- CPU (nice 10, at most 3 processes): engine runs 10.25 CPU-h (`scripts/cpu.py`: r600 0.23, full600 1.03, E1
+  0.57, E2 1.52, E3 1.09, C1 1.01, S1 1.78, E4 3.00, smoke 0.02), runner test 0.13, scheduler probes and builds
+  about 0.25: **about 10.6 CPU-h** of the 12. Kaggle API calls: 0. Nothing committed, pushed or submitted.
+- fleongg slowcool engine, Apache 2.0 (`kaggle/engines/slowcool/LICENSE`); the patch keeps the licence. The
+  recompute post-pass is my C++ port of bigtheory's `scripts/remat.py` (ours). Store history read with `git show`
+  (start programs of 0217 at 206: commit ec676dd09b; 0258 at 255: 7a3a6b1691). moranzavdi's sched.cpp (newpub) was
+  not needed: Sched2 with hint-first tries plus the recompute post-pass already returned a program for every state.
+- Files: `scripts/drive.py` (local A / full run like the runner), `scripts/schedtest.cpp` (scheduler probe:
+  old scheduler, Sched2, peak, recompute), `scripts/recstats.py`, `scripts/mkin.py`, `scripts/verify.py` (repo
+  checker), `scripts/runnertest.py`, `scripts/batch.sh`, `scripts/cpu.py`; runs in `runs/` (results.jsonl per
+  directory, engine logs, traces `tr.*` with columns ... fit peak secs at the end).
+- Binaries were deleted to keep the directory small. Rebuild: `bash engine/slowcool_build.sh $PWD/engine/sc_e3
+  $PWD/engine` (patched; same code as patch/slowcool.diff) and `bash orig/slowcool_build.sh $PWD/engine/sc_orig
+  $PWD/orig`; probe: `g++ -O3 -march=x86-64-v4 -std=c++20 -pthread -Iengine -o scripts/schedtest_dev
+  scripts/schedtest.cpp`. Runs in E1 / E2 used intermediate builds (E1 without `remat`, with one extra line that
+  printed placed shrinks, since removed; E2 without `remat`).

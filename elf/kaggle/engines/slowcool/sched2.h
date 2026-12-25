@@ -3,6 +3,8 @@
 //  2) local annealing with window-local (incremental) evaluation; moves: relocate one value, move a value with its private operands, switch derivation
 #pragma once
 #include "engine.h"
+static int gS2Hint = getenv("GC_S2H") ? atoi(getenv("GC_S2H")) : 0;   // bigreg: >0 = first tries start from the position-hint ready order (cfg key s2h)
+static int gRemat = getenv("GC_REMAT") ? atoi(getenv("GC_REMAT")) : 0;   // bigreg: >0 = recompute post-pass with at most this many recomputed values (cfg key remat)
 struct Sched2 {
     Engine& E; Rng& rng; int R = 48; int N = 0, k = 0, n = 0;
     vector<int> ch, pos, last, seq, c, stampv, isT; vector<vector<int>> users; int st = 0; ll iters = 0; double cur = 0; int ov = 0;
@@ -88,16 +90,90 @@ struct Sched2 {
     void hintOrder(double noise) {   // order by the engine's position hints (ready list)
         auto& S = E.sc; vector<pair<double, int>> pr; vector<double> p(N, -1); for (int i = k; i < N; i++) p[i] = E.posv[S.slotOf[i]] + noise * rng.u(); vector<char> done(N, 0); for (int i = 0; i < k; i++) done[i] = 1; vector<int> o; for (int i = k; i < N; i++) o.push_back(i); sort(o.begin(), o.end(), [&](int a, int b) { return p[a] < p[b]; }); seq.clear();
         vector<int> rem(N, 0); for (int x : o) emit(x, done, rem); }
+    // bigreg: ready-list order by position hint (as Engine::schedInit); derivation = the engine's support triple when it is ready, else random ready
+    bool readyInit(double noise, bool preferSup) {
+        E.schedBuild(); auto& S = E.sc; N = S.N; k = S.k; n = N - k; ch.assign(N, -1); isT.assign(N, 0); for (int i = 0; i < N; i++) isT[i] = E.isT[S.slotOf[i]];
+        vector<int> loc(MV, -1); for (int i = 0; i < N; i++) loc[S.slotOf[i]] = i;
+        vector<int> pref(N, -1);
+        if (preferSup) for (int i = k; i < N; i++) { int x = S.slotOf[i], t = E.sup[x]; if (t < 0) continue; int a = E.ta[t], b = E.tb[t], c = E.tc[t], p, q;
+            if (c == x) { p = loc[a]; q = loc[b]; } else { int o = a == x ? b : a; p = loc[c]; q = loc[o]; }
+            for (int j = 0; j < (int)S.opts[i].size(); j++) { auto& d = S.opts[i][j]; if ((d.p == p && d.q == q) || (d.p == q && d.q == p)) { pref[i] = j; break; } } }
+        vector<pair<double, int>> o; for (int i = k; i < N; i++) o.push_back({E.posv[S.slotOf[i]] + noise * rng.u(), i}); sort(o.begin(), o.end());
+        vector<int> todo; for (auto& pr : o) todo.push_back(pr.second);
+        vector<char> done(N, 0); for (int i = 0; i < k; i++) done[i] = 1; seq.clear();
+        while (!todo.empty()) { int bi = -1;
+            for (int q = 0; q < (int)todo.size() && bi < 0; q++) { for (auto& d : S.opts[todo[q]]) if (done[d.p] && done[d.q]) { bi = q; break; } }
+            if (bi < 0) return false;
+            int x = todo[bi]; todo.erase(todo.begin() + bi); int pick = -1;
+            if (pref[x] >= 0) { auto& d = S.opts[x][pref[x]]; if (done[d.p] && done[d.q]) pick = pref[x]; }
+            if (pick < 0) { int nd = 0; for (int j = 0; j < (int)S.opts[x].size(); j++) { auto& d = S.opts[x][j]; if (done[d.p] && done[d.q] && rng(++nd) == 0) pick = j; } }
+            ch[x] = pick; done[x] = 1; seq.push_back(x); }
+        pos.assign(N, -1); for (int i = 0; i < n; i++) pos[seq[i]] = i;
+        return true;
+    }
+    // bigreg: recompute (rematerialisation) post-pass on the current order, a port of research/round18/bigtheory/scripts/remat.py.
+    // While a step needs more than R registers: for a value instance x with consecutive uses t < u and a step over R in [t, u),
+    // and a derivation (p, q) of x whose operands have instances defined before u, insert x' = p op q just before u and move the
+    // uses from u on to x'. Take the candidate that lowers the total overflow most; stop when it is 0 (emit) or after maxM.
+    struct RIn { int x, a, b; char op; };
+    int rOver(const vector<RIn>& pr, int nI, vector<int>& lastU, vector<int>* need = nullptr) {
+        lastU.assign(nI, -1); int m = (int)pr.size(); for (int i = 0; i < m; i++) { lastU[pr[i].a] = i; lastU[pr[i].b] = i; }
+        vector<int> die(m + 1, 0); int cur = 0, ov = 0; for (int i = 0; i < k; i++) if (lastU[i] >= 0) { cur++; die[lastU[i]]++; }
+        if (need) need->assign(m, 0);
+        for (int i = 0; i < m; i++) { int nd = cur - die[i] + 1; if (need) (*need)[i] = nd; ov += max(0, nd - R); cur -= die[i]; if (lastU[pr[i].x] > i) { cur++; die[lastU[pr[i].x]]++; } }
+        return ov;
+    }
+    int rematM = 0;
+    bool remat(vector<Ins>& out, int maxM) {
+        auto& S = E.sc; vector<int> valof(N); for (int i = 0; i < N; i++) valof[i] = i;
+        vector<RIn> pr; for (int i = 0; i < n; i++) { int x = seq[i]; auto& d = der(x); pr.push_back({x, d.p, d.q, d.op}); }
+        int nI = N; vector<int> lastU, need; int ov = rOver(pr, nI, lastU, &need); rematM = 0;
+        vector<vector<int>> instOf(N); for (int i = 0; i < N; i++) instOf[i].push_back(i);
+        while (ov > 0 && rematM < maxM) {
+            int m = (int)pr.size(); vector<int> pos(nI, -1); for (int i = 0; i < m; i++) pos[pr[i].x] = i;
+            vector<int> hc(m + 1, 0); for (int i = 0; i < m; i++) hc[i + 1] = hc[i] + (need[i] > R);
+            vector<vector<int>> uses(nI); for (int i = 0; i < m; i++) { uses[pr[i].a].push_back(i); if (pr[i].b != pr[i].a) uses[pr[i].b].push_back(i); }
+            int bo = ov; vector<RIn> bp; int bx = -1; vector<int> lu2;
+            for (int x = k; x < nI; x++) { auto& us = uses[x]; if (us.size() < 2) continue;
+                for (size_t j = 0; j + 1 < us.size(); j++) { int t = us[j], u = us[j + 1]; if (hc[u] - hc[t] == 0) continue;
+                    for (auto& d : S.opts[valof[x]]) { int ch2[2]; bool ok = true;
+                        for (int w = 0; w < 2 && ok; w++) { int val2 = w ? d.q : d.p, bi = -1, bl = -2;
+                            for (int c2 : instOf[val2]) if (c2 != x && (c2 < k || (pos[c2] >= 0 && pos[c2] < u)) && lastU[c2] > bl) { bl = lastU[c2]; bi = c2; }
+                            if (bi < 0) ok = false; else ch2[w] = bi; }
+                        if (!ok) continue;
+                        vector<RIn> np; np.reserve(m + 1); const int nx = nI;
+                        for (int i = 0; i < m; i++) { if (i == u) np.push_back({nx, ch2[0], ch2[1], d.op}); RIn r = pr[i]; if (i >= u) { if (r.a == x) r.a = nx; if (r.b == x) r.b = nx; } np.push_back(r); }
+                        int o = rOver(np, nI + 1, lu2); if (o < bo) { bo = o; bp.swap(np); bx = x; } } } }
+            if (bx < 0) break;
+            pr.swap(bp); valof.push_back(valof[bx]); instOf[valof[bx]].push_back(nI); nI++; rematM++; ov = rOver(pr, nI, lastU, &need);
+        }
+        if (ov > 0) return false;
+        // emit: first free register, starts in their own registers
+        int m = (int)pr.size(); vector<int> reg(nI, -1), occ(48, -1); out.clear();
+        for (size_t r = 0; r < E.P.start.size(); r++) { int sl = E.look(E.P.start[r]); if (sl < 0) continue;
+            for (int i = 0; i < k; i++) if (S.slotOf[i] == sl && reg[i] < 0 && lastU[i] >= 0) { reg[i] = (int)r; occ[r] = i; } }
+        for (int i = 0; i < m; i++) { auto& I = pr[i]; int r1 = reg[I.a], r2 = reg[I.b]; if (r1 < 0 || r2 < 0) return false;
+            if (lastU[I.a] == i) occ[r1] = -1; if (lastU[I.b] == i) occ[r2] = -1;
+            int dd = -1; for (int r = 0; r < R && r < 48; r++) if (occ[r] < 0) { dd = r; break; } if (dd < 0) return false;
+            out.push_back({I.op, r1, r2, dd}); reg[I.x] = dd; if (lastU[I.x] > i) occ[dd] = I.x; }
+        return validateProg(E.P, out) == (int)out.size();
+    }
     int nTry = 0; vector<int> bSeq, bCh; double bCur = 1e18;   // best schedule seen (end of each anneal), for the repair walk
     void restoreBest() { if (bSeq.empty()) return; seq = bSeq; ch = bCh; buildUsers(); pos.assign(N, -1); for (int i = 0; i < n; i++) pos[seq[i]] = i; full(); }
     bool run(vector<Ins>& out, double secs, int maxTry = 1 << 30) {
         double t0 = clk(), tEnd = t0 + secs; nTry = 0; bCur = 1e18; bSeq.clear(); ll its = pIts;
-        for (int t = 0; t < maxTry && (t == 0 || clk() < tEnd); t++) {
-            nTry++; if (!initDer(true)) return false; pos.assign(N, -1);
+        const int H = gS2Hint > 0 ? gS2Hint : 0;   // bigreg: tries 0..H-1 start from the hint ready order (noise 0, then 3)
+        for (int t = 0; t < maxTry + H && (t == 0 || clk() < tEnd); t++) {
+            nTry++;
+            if (t < H) { if (!readyInit(t == 0 ? 0.0 : 1.0 + 2.0 * rng.u(), t % 2 == 0)) { if (!initDer(true)) return false; pos.assign(N, -1); hintOrder(3.0); }
+                bool ok = anneal(t == 0 ? 20000 : 200000, 2.0, 0.2, tEnd); /* warm start: cold anneal only */ if (cur < bCur) { bCur = cur; bSeq = seq; bCh = ch; } if (ok) { exportOrder(); E.R = R; if (R > 48) return true; if (E.schedEmit(out)) return true; } continue; }
+            const int t0h = t; t -= H;   // the original schedule of tries
+            if (!initDer(true)) { t = t0h; return false; } pos.assign(N, -1);
             if (t % 4 == 1) hintOrder(t > 1 ? 3.0 : 0); else { double bc = 1e18; vector<int> bs, bch; int G = 12;
                 for (int g = 0; g < G; g++) { if (g) { if (g % 3 == 0) initDer(true); } coneGreedy(g == 0 ? 0 : 0.5 + 2.0 * rng.u()); full(); if (cur < bc) { bc = cur; bs = seq; bch = ch; } if (ov == 0) break; } seq = bs; ch = bch; }
             bool ok = t == 0 ? anneal(20000, 2.0, 0.2, tEnd) : anneal(its, pT0, pT1, tEnd); if (cur < bCur) { bCur = cur; bSeq = seq; bCh = ch; } if (ok) { exportOrder(); E.R = R; if (R > 48) return true; if (E.schedEmit(out)) return true; }
             if (t && t % 3 == 0) its = min<ll>(its * 2, 3000000);
+            t = t0h;
         }
         return false;
     }
