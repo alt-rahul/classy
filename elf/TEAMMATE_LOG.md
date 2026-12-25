@@ -244,3 +244,4 @@ One dated line per event (UTC).
 - 2026-12-25 08:20 UTC: extra retry: c03 download, dataset and kernels/list still 429. Next try 08:46.
 - 2026-12-25 08:28 UTC: applied main 45a53e8 (p15: 0224 at 164; diff and dry run match); c01 -> tasks_slowcool_p15. Launch blocked: kernels/list 429 (08:23, 08:27). c03 harvest also blocked. Reported.
 - 2026-12-25 08:46 UTC: still 429 on output/dataset/kernels-list (08:46, 08:50); c01 p15 launch and c03 harvest pending. Extra retry 09:20. g11 v9 running 2.1 h (longer than the ~1.8 h quota left; Kaggle has not stopped it yet); t01 v9 queued 12 h.
+- 2026-12-25 09:20 UTC: extra retry, still 429 on all three calls. c01 launch and c03 harvest pending; 09:46 tries again.
