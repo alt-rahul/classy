@@ -1797,9 +1797,9 @@
    "skip_classes": [],
    "write_every_s": 300,
    "slowcool": {
-    "queue_file": "kaggle/slowcool/queue_r8_p16.json",
+    "queue_file": "kaggle/slowcool/queue_r9_p16.json",
     "exclude_file": "kaggle/slowcool/exclude.json",
-    "per_kernel": 5,
+    "per_kernel": 4,
     "engine": "slowcool"
    },
    "engines": [
@@ -1829,11 +1829,11 @@
       "{exe}",
       "{src}"
      ],
-     "seeds": 16,
+     "seeds": 8,
      "keep": 2,
      "seeds_first": null,
      "gate_above": null,
-     "resume_above": 2,
+     "resume_above": 0,
      "cut": 0.4,
      "rb": 0.5,
      "cool_s_max": 3600,
@@ -3455,7 +3455,7 @@
   }
  },
  "slot_profiles": {
-  "elf-c01": "tasks_slowcool_p15",
+  "elf-c01": "tasks_slowcool_p16",
   "elf-c02": "tasks_slowcool_nm3",
   "elf-c03": "tasks_slowcool_nm2",
   "elf-c04": "tasks_slowcool_nm",
