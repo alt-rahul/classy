@@ -3,14 +3,19 @@
 Everything here was written under `research/round18/newpub/`. Nothing outside it was changed, nothing was submitted,
 launched, posted or committed. Kaggle API: **33 calls of the 40 allowed**, all answered 200, all between 15:31 and
 15:40 UTC (none between :05 and :30; log in `data/api_calls.log`), plus one plain HEAD request to www.kaggle.com to check
-the clock. Local compute: **BENCH_CPU CPU-h** of the 2 allowed, 1 process, nice 10 (section 3).
+the clock. Local compute: **1.45 CPU-h** of the 2 allowed, 1 process, nice 10 (section 3).
 
 ## 0. Verdict
 
-1. **No new public engine beats slowcool on our current targets, and nothing new uses a GPU.** Since round 17 no new
-   engine with code appeared. The one that produces is still moranzavdi's `vsa` (Apache 2.0, CPU): its own list grew
-   from 14 to 44 instructions in about 49 h (about 15 a day, compute not stated), 11 of them on programs of 150-199,
-   none at 200+. VSA_VERDICT
+1. **No new engine appeared since round 17 and nothing new uses a GPU, but moranzavdi's `vsa` (Apache 2.0, CPU) is
+   the first open engine we have seen shorten a 200+ record from the record.** Its own list grew from 14 to 44
+   instructions in about 49 h (about 15 a day, compute not stated), 12 of them at 5 to 7 instructions per target
+   where slowcool finds nothing, none at 200+ (its queue stops at 130, or 220 for gap puzzles). In my controls (one
+   standard run each, section 3) it **found a valid 205 for scored_0217 from the 206 record in 0.71 CPU-h** (the
+   public later reached 203; 67 values out, 66 in, so a real restructuring) and found nothing on scored_0117 from
+   181 (its own later find: 177). With round 17 that makes 0 of 16 runs on in-cell and 150-199 puzzles and 1 of 1 at
+   200+. It does not beat slowcool in slowcool's cell. At 200+, where slowcool returns no program at all, one hit on a
+   puzzle known to be improvable is a working positive control, not a rate.
 2. **The lead for 200+ is not a new engine, it is a run length.** mansiaggarwal88 (notebook of 24 Dec, 8,757 logged
    runs, 970 core-hours) runs **fleongg's engine, the one we have, in 5-minute single-core runs** and reports on
    programs of 200+: **9 runs below their best in 449 runs / 39.6 core-h on 4-core Kaggle CPU sessions = 0.23 per
@@ -191,9 +196,35 @@ sets that slowcool's own scheduler rejects, not a solution: the sets a walk prod
 record sets tested here. This is input for bigreg, not a result on its own.
 
 
-K23_RESULT
+**K2: failed.** scored_0117 from 181: 1,963 CPU-s, 230 million events, no value set below 181 (`min 181`).
 
-CPU used: CPU_DETAIL
+**K3: passed.** scored_0217 from 206: 2,542 CPU-s, 195 million events, **25 distinct value sets of 205**. `sched.cpp`
+(20 s each) failed on the first six (peaks of 50, 50, 51, 50, 51, 50 registers) and fitted the seventh in 0.29 s:
+a 205-instruction program, valid under `common.check` (`bench/vsa_runs.jsonl`, field `prog`). Against the 206 start
+it drops 67 values and adds 66; its value Jaccard with today's 203 record is 0.43, so it is another lineage, not the
+public's route. It is not below today's record and nothing goes to the store.
+
+| control | puzzle | start | targets | per target | CPU-s | sets below start | scheduled | valid program |
+|---|---|---:|---:|---:|---:|---:|---|---|
+| K2 | scored_0117 | 181 | 31 | 5.8 | 1,963 | 0 | - | none |
+| K3 | scored_0217 | 206 | 32 | 6.4 | 2,542 | 25 (all 205) | 1 of 7 tried | **205** |
+
+Reading:
+- vsa can walk a 200+ program for 42 minutes and come back with shorter value sets, and one of them fits 48
+  registers. Slowcool at T 3,600 s returned None on 8 of 8 seeds on comparable puzzles (0748 212, 0840 213).
+- The scheduler is the bottleneck there too: 6 of 7 shorter sets did not fit in 20 s. A better scheduler (bigreg's
+  work, or more `sched` time) converts more of what the walk finds. vsa prints every shorter set (`V` lines), so
+  sets that `sched.cpp` rejects can be handed to any other scheduler.
+- scored_0217 was chosen because the public later found 3 instructions there (it was a 2-day-old program from
+  azusa's release), so this says "the engine works at 200+", not "the engine finds 1 per 0.7 CPU-h at 200+". One
+  run cannot give a rate; a miss would have meant little, as K2's miss means little on its own.
+- With round 17's control (0 of 15 runs on 5 in-cell puzzles) and K2, vsa has not re-found any of its own finds in
+  16 standard runs / 4.4 CPU-h below 200. The author's 15 a day therefore costs a lot of CPU or uses starts we do
+  not have; below 200 it is not a replacement for slowcool.
+
+CPU used: K1 378 s, K2 1,963 s, K3 2,542 s + 121 s of scheduling, builds and analysis scripts under 200 s: about
+5,200 CPU-s = **1.45 CPU-h**, one process at a time, nice 10 (wall 86 minutes, 15:37 to 17:03 UTC; the machine was
+shared with bigreg's three processes).
 
 ## 4. Leaderboard dynamics
 
@@ -282,6 +313,7 @@ and about +6 a day (median; upper quartile +16 a day) on a day without one.
 
 - Today: 16 behind the line, which itself gains 11 to 15 a day on the public; our lead loses 2 to 5 a day net (7
   eroded, 2 found). The gap widens about 12 to 20 a day (it went from -3 to -16 in the last 25 h).
+- The 16:17 UTC pass (after my download): silver 123,736, we 123,753, 17 outside.
 - **Regain in 3 days and hold, no batch release:** net private gain (11 to 15) + 16 / 3 = about 18 a day for 3 days,
   then about 13 a day; gross (before erosion at today's 7 a day) about 25, then about 20. Over the 34 days to 28 Jan
   that is 440 to 510 private instructions net. This is the pessimistic case: a field that never gets another batch
@@ -321,7 +353,17 @@ and about +6 a day (median; upper quartile +16 a day) on a day without one.
    programs supports it). Costs CPU we are not using.
 3. **Keep the long slowcool pass for fresh in-cell records** (0.06 per CPU-h, about 2 a day). Nothing public beats
    it there.
-4. **vsa:** VSA_REC
+4. **vsa on 200+ records** (and, second, on 150-199 records at 5 to 7 per target, where the author's own 12 finds
+   are). It passed K3. Before a kernel: a local control of about 4 CPU-h on records not known to be improvable
+   plus scored_0258 from its 255 program (public later 254): 5 standard runs; continue only if at least 1 run
+   prints a set below the start. Then one trial kernel (44 CPU-h, one standard run of 600 x (n/100)^2 s on each of
+   about 50 records of 200-224, shorter sets to `sched.cpp` for 60 s and, when that fails, to bigreg's scheduler).
+   Kill test: 0 merged in that kernel -> stop. Expected: unknown; between 0 and 4 for the kernel is my honest range
+   (0 to 2 a day per slot). Packaging: a py-driver engine in `kaggle/runner.py` (`run_pydriver`); sources
+   `x/moran_src/vsa.cpp.txt`, `x/moran_src/sched.cpp.txt` (Apache 2.0, credit
+   `moranzavdi/santa-2026-o-engine-log`); driver `bench/bench.py` (stdin `id limit nstart starts.. ntarget
+   targets.. nvals vals..`; argv `secs seed hi lo rb best age`; `-DWW=4` up to 256 values, 5 up to 320). Do not use
+   it under 200 in slowcool's cell: 0 of 16 control runs there.
 5. **GPU (30 h a week):** nothing new. goodpjw's engine stays private; `pulir` = our gpud2 at 0.05 to 0.2 per
    session-hour. Keep the running gpud2b test and its kill rule.
 6. **Do not** build anything on the published length files (the gap map is empty), on royalacecat, sefacicek46,
@@ -329,8 +371,10 @@ and about +6 a day (median; upper quartile +16 a day) on a day without one.
    over 15 versions; xaxipirulazo and jinusun: exact CP-SAT, nothing).
 
 Honest size of it: item 1 is the only candidate for "tens of instructions", and only for a few days until the
-tries run out on 120 puzzles; with item 2 it could bring us to 8 to 15 a day for a while, against the 18 to 25 the
-line asks for. It narrows the gap and may regain silver after the next batch release; it does not hold silver on
+tries run out on 120 puzzles; with items 2 and 4 it could bring us to 8 to 15 a day for a while, against the 18 to
+25 the line asks for. PROGRESS.md records bigtheory's estimate of about 0.01 per CPU-h for long passes at 200+;
+mansiaggarwal88's 0.23 is for 5-minute runs on programs that were 1 to 2 days old, so the two do not contradict
+each other, and only our own control decides which one applies to today's records. It narrows the gap and may regain silver after the next batch release; it does not hold silver on
 its own to 28 Jan in a field without batch releases. Nothing public found in this round reaches gold.
 
 ## 6. Sources and licences
@@ -358,6 +402,8 @@ nothing downloaded was executed except the two C++ files of moranzavdi's noteboo
 
 - Whether mansiaggarwal88's 200+ rate holds on today's records and with our runner (item 1's control is not run
   here: bigreg is running slowcool at short T on 200+ puzzles in this round, and my budget went to vsa).
+- vsa's rate at 200+ (one hit in one run on a puzzle chosen for known slack), and how many of the 25 sets of 205
+  a stronger scheduler would fit (the sets were not saved, only the program).
 - The origin of about 10 of the 83 public instructions, and of the four at 200+ (0217, 0258): they reached us
   through royalacecat and goodpjw's merge; jinusun's changelog credits goodpjw's notebook output for 0258.
 - vsa's rate per CPU-h: the author still does not state compute.
