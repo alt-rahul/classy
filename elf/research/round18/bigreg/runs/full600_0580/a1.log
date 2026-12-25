@@ -1,0 +1,5 @@
+CFG nm 1 scored_0580 start 203 end 203 best 203 | cyc 1 ends 203 | add 38699884 rem 38696601 try 38696601 rb 1525294 uns 0 cand 1187 deep 0 acc 0 chk 0 miss 0
+  REP unfit 0 min 0 tried 0 -> 0 in 0.0 s
+  SHR n 29235 end 203 shrink 203
+  RB heavy 288877 deep 139249 near 8192 | kind hit/acc/gain 1:41509/41509/3007 2:0/0/0 3:1875/1875/25 4:359/359/36 5:201/201/131 6:0/0/0 7:2132/2131/83
+TOTAL n 1 start +0.00% end +0.00% returned 1 beat 0

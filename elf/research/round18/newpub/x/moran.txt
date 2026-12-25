@@ -1,0 +1,146 @@
+{'ref': 'moranzavdi/santa-2026-o-engine-log', 'enableGpu': False, 'enableInternet': False, 'datasetDataSources': ['alexchilton/santa-2026-rudolph-programs', 'ozertuu/santa-2026-sota-portfolio-programs'], 'kernelDataSources': [], 'currentVersionNumber': 44, 'kernelType': 'notebook'}
+
+## cell 0 md 627
+# Santa 2026: our engine log
+
+**Verified score: 123,789** (2026-12-25). The saved portfolio is the refereed public merge of 123,790, plus our engine program for scored_0508 at length 173.
+
+This notebook holds our own search engine and is updated with every change. Each version:
+
+1. loads the saved portfolio and replays it through an exact referee;
+2. compiles our engine from the source below and checks it against a slow, exact recalculation;
+3. searches for 2 minutes and keeps any shorter program that passes the referee;
+4. writes `submission.csv`.
+
+The rest of the score comes from public programs, credited at the end.
+
+
+## cell 1 md 4786
+## Changelog
+
+| Version | Date | Change |
+|---|---|---|
+| v44 | 2026-12-25 | Public merge to 123790, then our engine shortened scored_0508 from 174 to 173. Verified portfolio 123,789. |
+| v27 | 2026-12-23 | The doubled weight for long private chains now applies only to programs of 118 instructions or more: on 8 puzzles of 97-115 it made runs 0.54 points worse, on 119-144 0.30 better, on 150-200 about 0.7 better (three sets). |
+| v26 | 2026-12-23 | When the engine picks a target to rebuild, targets whose private chain has 5 or more steps are now picked twice as often. On two sets of 8 long puzzles (150-200 instructions) runs ended 0.74 and 0.68 points closer to the record (2.3 and 3 standard errors); on 8 medium puzzles 0.56 closer (not significant). Picking them less often made runs worse. |
+| v15 | 2026-12-23 | New remainder search for rebuilding a value. A test removed known private chains and asked the engine for a plan at least as short: 3-step chains 51% before, 83% now; 4-step chains 14% before, 68% now. Short runs that start from another good program, heat it up and cool it down again now end 1.35 points closer to the best known length (32 paired runs on 16 puzzles, standard error 0.35: 2.8% above it instead of 4.1%). A two-bit filter also makes the engine 10-15% faster. Nested (Horner-type) rebuilds were also described publicly by xinzex and goodpjw2008; the remainder method and code here are our own. |
+| v14 | 2026-12-23 | Runs start from unrelated public programs close to the best one (the lineage bank published by xaxipirulazo, Apache-2.0, and older public files), and the last fifth of each run returns to the shortest set found and can no longer grow. |
+| v13 | 2026-12-22 | Programs may now grow by one instruction during a rebuild, often while hot and never at the end. Before, the length could only fall and runs got stuck. From unrelated starts, 3 minutes each: scored_0288 now ends 1-2 above the best known length (before: 18-25 above), scored_0035 at 0-2 above. The published walk by fleongg allows such moves too; this schedule is our own. |
+| v12 | 2026-12-22 | Rebuilds about twice as fast. Divisibility is tested with a stored reciprocal and an exact check instead of a 64-bit division (3.1 million random pairs, no mismatch). Sums are looked up by adding hashes. The candidate list is bucket-sorted. The searches return the same plans as before. |
+| v11 | 2026-12-22 | Wider rebuild search. Products A x B now accept any remainder that is itself a pair result, a middle value can be built from a near miss, and all two-value plans are tried. The shortest plan is always taken, the old chain is never put back, and different plans of equal length are accepted. On 10 hard puzzles from rough starts, 40 seconds each: 12.5% above best against 13.7% before (difference 1.26 +- 0.49 points). |
+| v10 | 2026-12-22 | Fixed the rebuild move: it also dropped spare values, which hurt runs from good programs. Now only the private chain goes, and rebuilds that save nothing are skipped. On 3 small puzzles runs end 0.3 above the best length on average (before the fix 2.6 to 4.3); on 10 hard puzzles with rough starts, 13.1% above best against 13.9% for the old engine. Public merge to 123,910. |
+| v9 | 2026-12-22 | New rebuild move with near-miss products. The old one almost never dropped long chains, and most of its attempts were circular. On a rough start for scored_0275, 130 CPU seconds now reach 143 instructions instead of about 149. Cooling now goes down to 0.1, with runs of 2.5 to 70 minutes. |
+| v8 | 2026-12-22 | New register scheduler: anneals the order and formulas until 48 registers are enough. It fits 30 of 31 long value sets known to fit; the old one fitted 12. Crossover moves added. Public merge to 124,111. |
+| v7 | 2026-12-22 | Public merge: scored_0861 146 to 145. Verified portfolio 124,125. The search now covers puzzles of 150 to 260 instructions, where most of the proven gaps are. |
+| v6 | 2026-12-22 | Public merge: scored_0224 167 to 166. Verified portfolio 124,126. |
+| v5 | 2026-12-22 | New cooling schedule. A trace showed length is decided between temperature 3 and 0.3, so 90% of the time is now spent there. Short warm runs around the best program added. |
+| v4 | 2026-12-22 | Pair-table updates are deferred, so short-lived values never touch the table. About 2x faster in a short test on scored_0821. |
+| v3 | 2026-12-22 | Trial shrinks: while the search is hot, drop everything droppable, record the length, then restore the state. |
+| v2 | 2026-12-22 | Updates are incremental instead of recomputed after every move. Fixed a bug where the rebuild move could add a value twice. |
+| v1 | 2026-12-22 | First C++ version: annealing over sets of values, with an exact test of which values can be dropped. |
+
+
+## cell 2 md 1362
+## How the engine works
+
+A program is treated as the **set of values** it computes. Order and registers are ignored during the search and restored at the end.
+
+* **Add** a value that takes part in at least two sums or products with values already in the set.
+* **Drop** a value that nothing else needs. The engine tracks exactly which values can be dropped.
+* **Rebuild** a value that has its own long private chain. The chain is dropped, everything that depends on the value steps aside, and the value is rebuilt with up to six new values. Most come from near misses `A x B + R` or `A x B - R`, where A and B are themselves sums or products of existing values and R is small.
+* **Remainder search:** to rebuild `x` as `y*d + e`, the remainder `x mod d` says directly which correction `e` makes the division exact, so no correction has to be tried blindly. `y` then only has to be one step away from a pair result, or the same step is repeated on `y`. This finds nested chains such as `((a*b+c)*d-e)*f`.
+* **Cool down:** the temperature `s` is roughly the number of spare values the set carries. Starting hot lets the search leave the public program behind.
+* **Trial shrink:** while still hot, drop everything droppable, note the length, and restore the state.
+
+A shorter set only counts once it has been scheduled into 48 registers and replayed by the referee.
+
+## cell 3 md 14
+## 1. Settings
+
+-- cell 4 code 142 chars:  MINUTES = 2   # search time in this notebook | GAP_WEIGHT, OTHER_WEIGHT = 1.0, 0.12   # prefer puzzles where a shorter program is known to exist
+
+## cell 5 md 116
+## 2. Engine source
+
+The referee is Python. The search (`vsa.cpp`) and the register scheduler (`sched.cpp`) are C++.
+
+-- cell 6 code 92 chars:  import os | os.makedirs('elfsearch', exist_ok=True) | open('elfsearch/__init__.py', 'w').close()
+
+-- cell 7 code 2903 chars:  %%writefile elfsearch/core.py | """Puzzle model and the exact referee. |  | Everything that decides whether a program is legal lives here, so every search | component c
+
+-- cell 8 code 8883 chars:  %%writefile elfsearch/valueset.py | """Value-set state with an incremental triple index. |  | A program is represented by the set V of values it computes. Inside V, e
+
+-- cell 9 code 7026 chars:  %%writefile elfsearch/schedule.py | """Turn a realisable value set into a register program that fits the machine. |  | 1. `ordered_closure` derives values in a priori
+
+-- cell 10 code 46365 chars:  %%writefile vsa.cpp | // vsa: value-set annealer (own engine, C++ successor of elfsearch/search.py). | // State = set V of computed values. Triples a+b=c, a*b=c ins
+
+-- cell 11 code 6225 chars:  %%writefile sched.cpp | // Fit a value set into 48 registers: anneal the evaluation order and the recipe of every value. | // argv: secs_per_set seed [registers]; s
+
+-- cell 12 code 432 chars:  import subprocess | # one binary per state size: WW is the number of 64-bit words per bitset | builds = [subprocess.Popen(['g++', '-O3', '-march=native', '-std=c++2
+
+## cell 13 md 122
+## 3. Load the best programs
+
+Every program is replayed before it is used. For each puzzle the shortest valid one is kept.
+
+-- cell 14 code 50081 chars:  import json | OUR_PROGRAMS = json.loads(r'''{"scored_0038":{"old":134,"new":131,"program":[["+",1,1,4],["+",0,1,5],["+",2,3,6],["*",5,5,7],["*",1,1,8],["+",3,8,9]
+
+-- cell 15 code 1168 chars:  import csv, glob, sys, time | sys.path.insert(0, '.') | from elfsearch.core import load_puzzles, replay, is_valid | from elfsearch.valueset import ValueSet | from elfse
+
+## cell 16 md 324
+### Saved portfolio
+
+Our refereed merge of the public programs and our own gains, stored inside the notebook so the result does not depend on when the datasets update. Each row is replayed and used as it is: newer programs in the public datasets are not taken in, so every gain from 23 December on comes from our own engine.
+
+-- cell 17 code 561767 chars:  PORTFOLIO = 'H4sIAAAAAAAC/6S92YrsQLild+/HOJdZKipGhfQsTWOM2xhfmDbt9weXIiTF+pZUuw+YvW8yS5mpIYZ/WMP/9d+W/+d//Pf/83/8b//3//L//u///X/8H//tfw0hxOU//st/+Y//+PmP/1jC77/
+
+-- cell 18 code 441 chars:  import base64, gzip, io | used = 0 | for row in csv.DictReader(io.StringIO(gzip.decompress(base64.b64decode(PORTFOLIO)).decode())): |     pid, prog = row['id'], json.
+
+## cell 19 md 129
+## 4. Check the engine
+
+In test mode the engine compares its fast updates with a full recalculation. Every `bad` count must be 0.
+
+-- cell 20 code 1034 chars:  def width(pid): |     n = len(best[pid]) + len(P[pid].starts) + 45 |     return 3 if n <= 192 else 4 if n <= 256 else 5 if n <= 320 else 6 |  | def run_engine(pid, secs
+
+## cell 21 md 120
+## 5. Search
+
+Each job restarts from the best known program at a random temperature. Run time grows with program length.
+
+-- cell 22 code 612 chars:  GAPS = set('''scored_0016 scored_0090 scored_0105 scored_0106 scored_0110 scored_0165 scored_0167 scored_0170 scored_0174 scored_0204 scored_0207 scored_0230 sc
+
+-- cell 23 code 2771 chars:  import random | from concurrent.futures import ThreadPoolExecutor |  | END = time.time() + 60 * MINUTES | base = lambda n: 600 * (n / 100) ** 2                    # CPU
+
+## cell 24 md 37
+## 6. Score history
+
+Lower is better.
+
+-- cell 25 code 2095 chars:  HISTORY = [('2026-12-14', 124472), ('2026-12-16', 124437), ('2026-12-17', 124423), ('2026-12-19', 124203), ('2026-12-22', 124130), ('2026-12-22', 124129), ('202
+
+## cell 26 md 30
+## 7. Programs from our engine
+
+-- cell 27 code 212 chars:  import pandas as pd | ours = [(k, public[k], len(best[k]), public[k] - len(best[k])) for k in sorted(best) if source[k] == 'ours'] | pd.DataFrame(ours, columns=['pu
+
+## cell 28 md 36
+## 8. Write and check the submission
+
+-- cell 29 code 471 chars:  with open('submission.csv', 'w', newline='') as f: |     w = csv.writer(f); w.writerow(['id', 'program']) |     for pid in P: w.writerow([pid, json.dumps(best[pid],
+
+## cell 30 md 1783
+## Credits
+
+Public starting programs, with thanks to everyone whose work is merged into them:
+
+* [Santa 2026 SOTA Portfolio Programs](https://www.kaggle.com/datasets/ozertuu/santa-2026-sota-portfolio-programs) by Ertuğrul Özer
+* [Santa 2026 Rudolph programs](https://www.kaggle.com/datasets/alexchilton/santa-2026-rudolph-programs) by alex chilton
+* [Santa 2026 123,910 steps](https://www.kaggle.com/datasets/takuyakataiwa22fb055/santa-2026-124011-steps-public-baseline) by azusa
+* [Santa 2026 DAG LNS programs](https://www.kaggle.com/datasets/goodpjw2008/santa-2026-dag-lns-programs) by goodpjw2008
+* [Santa 2026 triwalk live annealing](https://www.kaggle.com/code/gamerdsinghvi/santa-2026-triwalk-live-annealing-lb-123-887) by gamerdsinghvi
+* [Long GPU walks from other lineages](https://www.kaggle.com/code/xaxipirulazo/santa-2026-long-gpu-walks-from-other-lineages) by xaxipirulazo
+* [Public frontier](https://www.kaggle.com/code/ozertuu/santa-2026-public-frontier-lb-123-898) by ozertuu
+* [Santa 2026 Frontier Programs](https://www.kaggle.com/datasets/ishankarnick/santa-2026-frontier-programs) by ishankarnick, with the original authors listed there
+
+Per-puzzle lengths published by pawekonrad, yashashmathur01, liuzewen123, englishpatient and mfurkanyumsak show where shorter programs exist. **Ideas.** The engine code here was written from scratch, but it builds on published ideas: searching over value sets with a table of pair results ([goodpjw2008's triwalk](https://www.kaggle.com/datasets/goodpjw2008/santa-2026-dag-lns-programs)), and annealing with a controlled number of spare values, exact droppable sets, near-miss rebuilds and shrinking copies ([fleongg's slow cooling engine](https://www.kaggle.com/datasets/fleongg/santa-2026-slow-cooling-engine-and-programs)).

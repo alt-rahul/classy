@@ -1,0 +1,12 @@
+h0 blk 0 rep 0 P n 236 cost 236 warmPeak 48 | old 1 0.01s | s2 1 0.01s tries 2 bestPhi 4.20 peak 48
+h0 blk 0 rep 1 P n 236 cost 236 warmPeak -1 | old 1 0.00s | s2 1 2.19s tries 11 bestPhi 3.30 peak 48
+h0 blk 1 rep 0 S n 238 cost 238 warmPeak -1 | old 0 1.36s | s2 0 3.00s tries 12 bestPhi 82.00 peak 53
+h0 blk 1 rep 1 S n 238 cost 238 warmPeak -1 | old 0 1.43s | s2 0 3.00s tries 12 bestPhi 88.20 peak 53
+h0 blk 2 rep 0 S n 237 cost 237 warmPeak -1 | old 0 1.49s | s2 0 3.00s tries 13 bestPhi 160.35 peak 53
+h0 blk 2 rep 1 S n 237 cost 237 warmPeak -1 | old 0 1.12s | s2 0 3.00s tries 14 bestPhi 136.95 peak 53
+h2 blk 0 rep 0 P n 236 cost 236 warmPeak 48 | old 1 0.01s | s2 1 0.00s tries 1 bestPhi 4.50 peak 48
+h2 blk 0 rep 1 P n 236 cost 236 warmPeak -1 | old 1 0.00s | s2 1 0.00s tries 1 bestPhi 3.45 peak 48
+h2 blk 1 rep 0 S n 238 cost 238 warmPeak -1 | old 0 1.08s | s2 0 3.00s tries 16 bestPhi 82.60 peak 53
+h2 blk 1 rep 1 S n 238 cost 238 warmPeak -1 | old 0 1.09s | s2 0 3.00s tries 16 bestPhi 77.95 peak 52
+h2 blk 2 rep 0 S n 237 cost 237 warmPeak -1 | old 0 1.11s | s2 0 3.00s tries 16 bestPhi 136.40 peak 53
+h2 blk 2 rep 1 S n 237 cost 237 warmPeak -1 | old 0 1.56s | s2 0 3.00s tries 16 bestPhi 138.65 peak 53

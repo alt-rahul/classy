@@ -1,0 +1,792 @@
+{'ref': 'sefacicek46/santa-2026-beam-dict-open-frontier-lb-123-788', 'title': 'Santa 2026 | Beam-Dict Open Frontier | LB 123,788', 'enableGpu': False, 'enableInternet': False, 'datasetDataSources': ['sefacicek46/santa-2026-hyperwalk-programs-127988', 'sefacicek46/santa-2026-forensic-xray-1000-puzzles', 'sefacicek46/santa-2026-verified-excess0-lineages-pool'], 'kernelDataSources': [], 'competitionDataSources': ['santa-2026'], 'language': 'python', 'kernelType': 'notebook', 'currentVersionNumber': 511, 'lastRunTime': '2026-12-22T15:32:00.2592498Z'}
+
+--- cell 0 [markdown] 3859 chars
+# Santa 2026 — Beam-Dictionary Engine & Verified Open Frontier (LB 124,481)
+
+<div style="box-sizing:border-box; max-width:100%; overflow:hidden; background:linear-gradient(135deg,#070d19 0%,#0f1c34 52%,#0c2a3a 100%); color:#f1f5f9; border-radius:14px; padding:24px 26px; border:1px solid #1e3a5f; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+  <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+    <span style="display:inline-block; background:#059669; color:#ffffff; font-size:11px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; padding:4px 11px; border-radius:999px;">Verified Open Frontier &bull; LB 124,481</span>
+    <span style="font-size:12px; color:#94a3b8; font-family:monospace;">Live C++17 Beam-Dictionary + 1,000/1,000 Exact 48-Reg Replay &bull; Apache-2.0</span>
+  </div>
+  <h2 style="margin:0 0 8px 0; font-size:24px; line-height:1.25; color:#ffffff; font-weight:800; border:none;">The Elf Calculator &mdash; Beam-Dictionary Solver &amp; Open Frontier <span style="color:#38bdf8;">124,481</span></h2>
+  <p style="margin:0 0 18px 0; font-size:14px; line-height:1.55; color:#cbd5e1; max-width:100%;">
+    End-to-end <b>48-register verified 124,481-instruction</b> submission (<b>&minus;11,580 ops / &minus;8.46%</b> below 136,809; <b>&minus;50 ops</b> since 125,283 across 33 puzzles, including the massive <code>&minus;16</code> wave (<code>scored_0582: 158 &rarr; 155</code>, <code>scored_0527: 198 &rarr; 196</code>, and 11 more)), paired with a <b>live compiled C++17 Backward Beam-Dictionary engine</b>, dead-code elimination referee, and an original forensic spotlight on <b><code>scored_0470</code>&apos;s exact 49-vs-48 register wall</b> (the sole recomputed value left in the entire 124,481 frontier).
+  </p>
+  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px;">
+    <div style="box-sizing:border-box; background:rgba(15,23,42,0.75); border:1px solid #1e3a5f; border-radius:10px; padding:12px 14px;">
+      <div style="font-size:11px; color:#94a3b8; text-transform:uppercase; letter-spacing:0.06em;">Verified LB Score</div>
+      <div style="font-size:24px; font-weight:800; color:#38bdf8; margin-top:2px;">124,481</div>
+      <div style="font-size:11px; color:#34d399; margin-top:2px;">1,000 / 1,000 exact PASS</div>
+    </div>
+    <div style="box-sizing:border-box; background:rgba(15,23,42,0.75); border:1px solid #1e3a5f; border-radius:10px; padding:12px 14px;">
+      <div style="font-size:11px; color:#94a3b8; text-transform:uppercase; letter-spacing:0.06em;">Total Compression</div>
+      <div style="font-size:24px; font-weight:800; color:#a78bfa; margin-top:2px;">&minus;11,580</div>
+      <div style="font-size:11px; color:#cbd5e1; margin-top:2px;">136,809 &rarr; 124,481 (&minus;8.46%)</div>
+    </div>
+    <div style="box-sizing:border-box; background:rgba(15,23,42,0.75); border:1px solid #1e3a5f; border-radius:10px; padding:12px 14px;">
+      <div style="font-size:11px; color:#94a3b8; text-transform:uppercase; letter-spacing:0.06em;">Dead / Recomputed</div>
+      <div style="font-size:24px; font-weight:800; color:#fbbf24; margin-top:2px;">0 / 1</div>
+      <div style="font-size:11px; color:#cbd5e1; margin-top:2px;">Only scored_0470 (49 vs 48 regs)</div>
+    </div>
+    <div style="box-sizing:border-box; background:rgba(15,23,42,0.75); border:1px solid #1e3a5f; border-radius:10px; padding:12px 14px;">
+      <div style="font-size:11px; color:#94a3b8; text-transform:uppercase; letter-spacing:0.06em;">Entropy Wall</div>
+      <div style="font-size:24px; font-weight:800; color:#f472b6; margin-top:2px;">7.2 b/op</div>
+      <div style="font-size:11px; color:#cbd5e1; margin-top:2px;">vs ~9.5 b/op Shannon ceiling</div>
+    </div>
+  </div>
+</div>
+
+
+--- cell 1 [markdown] 737 chars
+## 1. Exact 48-Register Referee Replay & Milestone Diff (124,481)
+
+<div style="box-sizing:border-box; max-width:100%; overflow:hidden; border-left:4px solid #38bdf8; background:#0f172a; color:#f8fafc; border-radius:0 10px 10px 0; padding:12px 16px; margin:6px 0 10px 0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+  <div style="font-size:13px; color:#cbd5e1; line-height:1.45;">Every single instruction across all 1,000 scored puzzles is independently executed in exact Python integer arithmetic, audited against both <b>125,275</b> and <b>125,283</b> (with exact DAG Jaccard turnover &amp; peak register shift), and exported as <code>submission.csv</code> with a bit-exact SHA-256 checksum.</div>
+</div>
+
+--- cell 2 [code] 6059 chars
+import csv
+import hashlib
+import json
+import math
+import os
+import shutil
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+csv.field_size_limit(10**9)
+
+def find_file(candidates):
+    for p in candidates:
+        if os.path.exists(p):
+            return p
+    raise FileNotFoundError(f"None found: {candidates}")
+
+PUZZLES_CSV = find_file([
+    "/kaggle/input/santa-2026/puzzles.csv",
+    "/kaggle/input/competitions/santa-2026/puzzles.csv",
+])
+DS_ROOT = Path(find_file([
+    "/kaggle/input/santa-2026-hyperwalk-programs-127988/best_programs.csv",
+    "/kaggle/input/datasets/sefacicek46/santa-2026-hyperwalk-programs-127988/best_programs.csv",
+])).parent
+
+BEST_CSV = DS_ROOT / "best_programs.csv"
+BASE_275_CSV = DS_ROOT / "public_baseline_125275.csv"
+BASE_283_CSV = DS_ROOT / "public_baseline_125283.csv"
+FORENSIC_CSV = DS_ROOT / "forensic_1000.csv"
+
+# Load official puzzles.csv
+puzzles = {}
+puzzle_order = []
+with open(PUZZLES_CSV, newline="", encoding="utf-8-sig") as f:
+    for r in csv.DictReader(f):
+        pid = r["id"]
+        puzzle_order.append(pid)
+        puzzles[pid] = {
+            "starts": json.loads(r["starting_values"]),
+            "targets": json.loads(r["targets"]),
+            "limit": int(r["value_limit"]),
+            "registers": int(r["registers"]),
+        }
+
+def load_programs(path):
+    out = {}
+    with open(path, newline="", encoding="utf-8-sig") as f:
+        rd = csv.reader(f)
+        hdr = next(rd)
+        assert hdr == ["id", "program"], f"Bad header: {hdr}"
+        for pid, cell in rd:
+            out[pid] = json.loads(cell)
+    return out
+
+def exact_replay_and_profile(puz, prog):
+    """Independent exact-integer 48-register referee + live register & op profiler."""
+    R = puz["registers"]
+    L = puz["limit"]
+    starts = puz["starts"]
+    targets = set(puz["targets"])
+    need = set(targets) - set(starts)
+    assert len(prog) <= 4096, "Program exceeds 4096 ops"
+
+    regs = list(starts) + [None] * (R - len(starts))
+    vals_produced = []
+    ops_count = {"+": 0, "-": 0, "*": 0, "/": 0}
+    step_reads = []
+
+    for k, ins in enumerate(prog):
+        assert isinstance(ins, list) and len(ins) == 4, f"Malformed op at {k}"
+        op, i, j, d = ins
+        assert 0 <= i < R and 0 <= j < R and 0 <= d < R, f"Reg out of bounds at {k}"
+        a, b = regs[i], regs[j]
+        assert a is not None and b is not None, f"Empty reg at {k}"
+        if op == "+":
+            v = a + b
+        elif op == "-":
+            v = a - b
+        elif op == "*":
+            v = a * b
+        elif op == "/":
+            assert b != 0 and a % b == 0, f"Inexact div {a}/{b} at {k}"
+            v = a // b
+        else:
+            raise ValueError(f"Unknown op {op}")
+        assert 1 <= v <= L, f"Range violation {v} at {k}"
+        regs[d] = v
+        need.discard(v)
+        vals_produced.append(v)
+        ops_count[op] += 1
+        step_reads.append((a, b, v))
+
+    assert not need, f"{len(need)} targets missing"
+    last_use = {}
+    for k, (a, b, v) in enumerate(step_reads):
+        last_use[a] = k
+        last_use[b] = k
+    live = set(starts)
+    live_curve = []
+    for k, (a, b, v) in enumerate(step_reads):
+        live.add(v)
+        live = {x for x in live if last_use.get(x, -1) > k}
+        live_curve.append(len(live))
+    peak_live = max(live_curve) if live_curve else len(starts)
+    return len(prog), peak_live, live_curve, vals_produced, ops_count
+
+best_progs = load_programs(BEST_CSV)
+base275_progs = load_programs(BASE_275_CSV)
+base283_progs = load_programs(BASE_283_CSV)
+assert len(best_progs) == 1000
+
+total_ops = 0
+global_ops = {"+": 0, "-": 0, "*": 0, "/": 0}
+diff_275 = []
+diff_283 = []
+
+for pid in puzzle_order:
+    n_ops, pk, _, _, oc = exact_replay_and_profile(puzzles[pid], best_progs[pid])
+    total_ops += n_ops
+    for op_k, cnt in oc.items():
+        global_ops[op_k] += cnt
+    if n_ops != len(base275_progs[pid]):
+        diff_275.append((pid, len(base275_progs[pid]), n_ops, n_ops - len(base275_progs[pid])))
+    if n_ops != len(base283_progs[pid]):
+        diff_283.append((pid, len(base283_progs[pid]), n_ops, n_ops - len(base283_progs[pid])))
+
+assert total_ops == 124481, f"Expected 124,481, got {total_ops}"
+
+# Write verified submission.csv and audit SHA-256
+out_sub = Path("/kaggle/working/submission.csv")
+shutil.copy2(BEST_CSV, out_sub)
+sha256 = hashlib.sha256(out_sub.read_bytes()).hexdigest()
+
+print("=" * 76)
+print(f"OFFICIAL 48-REG EXACT REPLAY : 1,000 / 1,000 PUZZLES PASSED")
+print(f"VERIFIED OPEN FRONTIER       : {total_ops:,} instructions")
+print(f"GLOBAL OP BREAKDOWN          : +:{global_ops['+']:,}  -:{global_ops['-']:,}  *:{global_ops['*']:,}  /:{global_ops['/']:,}")
+print(f"SUBMISSION.CSV SHA-256       : {sha256}")
+print("=" * 76)
+
+diff_df = pd.DataFrame(diff_283, columns=["puzzle_id", "len_125283", "len_124481", "delta"])
+diff_df["len_125275"] = diff_df["puzzle_id"].map(lambda k: len(base275_progs[k]))
+diff_df = diff_df[["puzzle_id", "len_125283", "len_125275", "len_124481", "delta"]]
+print(f"\nExact Per-Puzzle Improvements since 125,283 ({len(diff_df)} puzzles, net {diff_df['delta'].sum():+d} ops):")
+print(diff_df.to_string(index=False))
+# Compute exact DAG Jaccard basin turnover & peak register transition across all 12 improved puzzles
+cascade_rows = []
+for pid, l283, l259, dlt in diff_283:
+    _, pk0, _, v0, _ = exact_replay_and_profile(puzzles[pid], base283_progs[pid])
+    _, pk1, _, v1, _ = exact_replay_and_profile(puzzles[pid], best_progs[pid])
+    s0, s1 = set(v0), set(v1)
+    jacc = len(s0 & s1) / max(1, len(s0 | s1))
+    cascade_rows.append({
+        "puzzle_id": pid,
+        "len_125283": l283,
+        "len_124481": l259,
+        "delta": dlt,
+        "removed": len(s0 - s1),
+        "added": len(s1 - s0),
+        "jaccard": round(jacc, 3),
+        "peak_shift": f"{pk0} -> {pk1}",
+    })
+cascade_df = pd.DataFrame(cascade_rows).sort_values(["delta", "jaccard"])
+print("\n=== Basin-Jump & Register-Peak Anatomy Across All 36 Improved Puzzles (125,283
+
+--- cell 3 [markdown] 885 chars
+## 2. Live C++17 Backward Beam-Dictionary Solver & Dead-Code / Register-Wall Audit
+
+<div style="box-sizing:border-box; max-width:100%; overflow:hidden; border-left:4px solid #38bdf8; background:#0f172a; color:#e2e8f0; padding:12px 16px; border-radius:0 10px 10px 0; font-size:13.5px; line-height:1.55;">
+  <b>Why Backward Beam + Dictionary works:</b> Searching forward from 4 starting integers explodes exponentially. Searching <b>backward from each target</b> against a 0/1/2-instruction dictionary of currently reachable leaves (ranked by <code>ops_spent + alpha * log2(residual)</code>) collapses 60-bit targets into compact arithmetic DAGs in milliseconds. Below we compile and execute a clean C++17 Beam-Dictionary engine live, run dead-code elimination across all 1,000 frontier programs, and visualize the exact <b>49-vs-48 register wall on <code>scored_0470</code></b>.
+</div>
+
+
+--- cell 4 [code] 14992 chars
+import subprocess, tempfile, time
+import matplotlib.pyplot as plt
+
+BEAM_DICT_CPP = r"""
+#include <algorithm>
+#include <cmath>
+#include <cstdint>
+#include <iostream>
+#include <unordered_map>
+#include <unordered_set>
+#include <vector>
+using namespace std;
+using i64 = int64_t;
+using i128 = __int128_t;
+
+struct Op { char op; i64 a, b, v; };
+struct DictEntry { int cost; char op; i64 a, b; };
+
+// Build 0-op and 1-op reachable value dictionary from currently live register values
+unordered_map<i64, DictEntry> build_dict(const vector<i64>& live, i64 limit) {
+    unordered_map<i64, DictEntry> D;
+    D.reserve(live.size() * live.size() * 2 + 64);
+    for (i64 x : live) D[x] = {0, 0, 0, 0};
+    int n = (int)live.size();
+    for (int i = 0; i < n; ++i) {
+        i64 a = live[i];
+        for (int j = i; j < n; ++j) {
+            i64 b = live[j];
+            if (a + b <= limit && !D.count(a + b)) D[a + b] = {1, '+', a, b};
+            if (a > b && !D.count(a - b)) D[a - b] = {1, '-', a, b};
+            if (b > a && !D.count(b - a)) D[b - a] = {1, '-', b, a};
+            i128 p = (i128)a * (i128)b;
+            if (p <= limit && !D.count((i64)p)) D[(i64)p] = {1, '*', a, b};
+            if (b > 0 && a % b == 0 && !D.count(a / b)) D[a / b] = {1, '/', a, b};
+            if (a > 0 && b % a == 0 && !D.count(b / a)) D[b / a] = {1, '/', b, a};
+        }
+    }
+    return D;
+}
+
+struct Node { i64 rem; int cost; int parent; char op; i64 dval; bool d_first; };
+
+// Backward beam search from target `T` using 0/1-op dictionary leaves
+vector<Op> beam_solve_target(i64 target, i64 limit, const vector<i64>& live, int width, double alpha) {
+    auto D = build_dict(live, limit);
+    vector<i64> mults;
+    mults.reserve(D.size());
+    for (const auto& kv : D) if (kv.first >= 2) mults.push_back(kv.first);
+    sort(mults.begin(), mults.end());
+
+    if (D.count(target)) {
+        auto e = D[target];
+        if (e.cost == 0) return {};
+        return {{e.op, e.a, e.b, target}};
+    }
+
+    vector<Node> pool;
+    pool.push_back({target, 0, -1, 0, 0, false});
+    vector<int> beam = {0};
+    unordered_map<i64, int> best_seen;
+    best_seen[target] = 0;
+
+    int best_total = 1e9, best_leaf = -1;
+    i64 best_leaf_val = -1;
+
+    for (int depth = 0; depth < 24 && !beam.empty(); ++depth) {
+        vector<pair<double, int>> next_cands;
+        for (int idx : beam) {
+            i64 r = pool[idx].rem;
+            int c = pool[idx].cost;
+            if (c + 1 >= best_total) continue;
+
+            // Check direct dictionary hit
+            auto it_hit = D.find(r);
+            if (it_hit != D.end()) {
+                int tot = c + it_hit->second.cost;
+                if (tot < best_total) { best_total = tot; best_leaf = idx; best_leaf_val = r; }
+                continue;
+            }
+
+            // Backward transitions: direct +/- dictionary shifts AND division/quotient-remainder
+            for (i64 d : mults) {
+                if (d >= r) break;
+                int dc = D[d].cost;
+                if (dc == 0) {
+                    i64 x1 = r - d;
+                    int nc = c + 1;
+                    if (x1 > 0 && nc < best_total && (!best_seen.count(x1) || nc < best_seen[x1])) {
+                        best_seen[x1] = nc;
+                        int nid = (int)pool.size();
+                        pool.push_back({x1, nc, idx, '+', d, false});
+                        if (D.count(x1)) {
+                            int tot = nc + D[x1].cost;
+                            if (tot < best_total) { best_total = tot; best_leaf = nid; best_leaf_val = x1; }
+                        } else {
+                            next_cands.push_back({nc + alpha * log2((double)x1 + 1.0), nid});
+                        }
+                    }
+                }
+            }
+            for (i64 m : mults) {
+                if (m > r && m > 64) break;
+                int mc = D[m].cost;
+                // 1) Exact division: r = q * m
+                if (r % m == 0) {
+                    i64 q = r / m;
+                    int nc = c + 1 + mc;
+                    if (nc < best_total && (!best_seen.count(q) || nc < best_seen[q])) {
+                        best_seen[q] = nc;
+                        int nid = (int)pool.size();
+                        pool.push_back({q, nc, idx, '*', m, false});
+                        if (D.count(q)) {
+                            int tot = nc + D[q].cost;
+                            if (tot < best_total) { best_total = tot; best_leaf = nid; best_leaf_val = q; }
+                        } else {
+                            next_cands.push_back({nc + alpha * log2((double)q + 1.0), nid});
+                        }
+                    }
+                } else if (m >= 2 && m <= r) {
+                    // 2) Quotient-remainder: r = q * m + rem  or  (q+1) * m - rem2
+                    i64 q = r / m;
+                    i64 rem1 = r - q * m;
+                    if (D.count(rem1)) {
+                        int nc = c + 2 + mc + D[rem1].cost;
+                        if (nc < best_total && (!best_seen.count(q) || nc < best_seen[q])) {
+                            best_seen[q] = nc;
+                            int mid = (int)pool.size();
+                            pool.push_back({q * m, c + 1 + D[rem1].cost, idx, '+', rem1, false});
+                            int nid = (int)pool.size();
+                            pool.push_back({q, nc, mid, '*', m, false});
+                            if (D.count(q)) {
+                                int tot = nc + D[q].cost;
+                                if (tot < best_total) { best_total = tot; best_leaf = nid; best_leaf_val = q; }
+                            } else {
+                                next_cands.push_back({nc + alpha * log2((double)q + 1.0), nid});
+                            }
+                        }
+                    }
+                    i64 rem2 = (q + 1) * m - r;
+                    if (rem2 > 0 && (i128)(q + 1) * m <= limit && D.count(rem2)) {
+                        i64 q2 = q + 1;
+
+--- cell 5 [markdown] 816 chars
+## 3. Cascade Anatomy: Basin Jumps & The 48-Register Tradeoff
+
+<div style="box-sizing:border-box; max-width:100%; overflow:hidden; border-left:4px solid #10b981; background:#0f172a; color:#f8fafc; border-radius:0 10px 10px 0; padding:12px 16px; margin:6px 0 10px 0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+  <div style="font-size:13px; color:#cbd5e1; line-height:1.45;">Every recent multi-step frontier drop (<code>scored_0853: 166&rarr;164</code> local Sniper, <code>scored_0205: 120&rarr;117</code> double cascade, <code>scored_0895: 111&rarr;107</code>, <code>scored_0206: 149&rarr;145</code>) came from escaping a local value-set basin (<b>55&ndash;86% node turnover</b>) and trading register slack for a tighter DAG (9 of 12 wins raised peak register pressure).</div>
+</div>
+
+--- cell 6 [code] 3179 chars
+import matplotlib.pyplot as plt
+
+plt.rcParams.update({
+    "figure.facecolor": "#0b1120",
+    "axes.facecolor": "#111827",
+    "axes.edgecolor": "#334155",
+    "axes.labelcolor": "#e2e8f0",
+    "xtick.color": "#94a3b8",
+    "ytick.color": "#94a3b8",
+    "text.color": "#f1f5f9",
+    "grid.color": "#1e293b",
+    "grid.linestyle": "--",
+    "grid.alpha": 0.65,
+    "font.size": 10.2,
+})
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.6, 4.8), dpi=145, constrained_layout=True)
+
+# Left panel: Live register trajectories of 3 freshly cascaded puzzles at 124,481
+cascade_specs = [
+    ("scored_0853", "#38bdf8", "scored_0853 (166->164, -2 local Sniper)"),
+    ("scored_0205", "#10b981", "scored_0205 (120->117, -3 double cascade)"),
+    ("scored_0895", "#f59e0b", "scored_0895 (111->106, -5 cascade)"),
+]
+for pid, col, lbl in cascade_specs:
+    _, pk, curve, _, _ = exact_replay_and_profile(puzzles[pid], best_progs[pid])
+    xs = np.linspace(0, 100, len(curve))
+    ax1.plot(xs, curve, lw=2.1, color=col, label=f"{lbl} | peak={pk}")
+ax1.axhline(48, color="#ef4444", ls=":", lw=1.5, label="48-Register Hardware Ceiling")
+ax1.set_title("Normalized Live Register Pressure on Cascaded Puzzles", fontsize=11.8, fontweight="bold", pad=10)
+ax1.set_xlabel("Program Execution Progress (%)")
+ax1.set_ylabel("Simultaneously Live Values")
+ax1.set_ylim(0, 52)
+ax1.grid(True)
+ax1.legend(loc="lower right", frameon=True, facecolor="#0f172a", edgecolor="#334155", fontsize=8.6)
+
+# Right panel: Before (125,283) vs After (124,481) bit-width zone totals across all 36 improved puzzles
+def zone_counts(progs_dict, pids):
+    z = np.zeros(4, dtype=int)
+    for pid in pids:
+        max_b = max(t.bit_length() for t in puzzles[pid]["targets"])
+        _, _, _, vals, _ = exact_replay_and_profile(puzzles[pid], progs_dict[pid])
+        for v in vals:
+            r = v.bit_length() / max_b
+            if r < 0.35: z[0] += 1
+            elif r < 0.58: z[1] += 1
+            elif r < 0.92: z[2] += 1
+            else: z[3] += 1
+    return z
+
+imp_pids = [x[0] for x in diff_283]
+z_before = zone_counts(base283_progs, imp_pids)
+z_after = zone_counts(best_progs, imp_pids)
+z_delta = z_after - z_before
+
+labels = ["Low\n(<35% B)", "Half-Width\n(35-58% B)", "Dead Zone\n(58-92% B)", "Near-Target\n(>=92% B)"]
+x = np.arange(len(labels))
+w = 0.36
+b1 = ax2.bar(x - w/2, z_before, width=w, color="#64748b", alpha=0.85, label="At 125,283")
+b2 = ax2.bar(x + w/2, z_after, width=w, color="#10b981", alpha=0.92, label="At 124,481 (-54 net)")
+for idx, (bar, dlt) in enumerate(zip(b2, z_delta)):
+    h = max(z_before[idx], z_after[idx])
+    dcol = "#34d399" if dlt < 0 else ("#fbbf24" if dlt > 0 else "#94a3b8")
+    ax2.text(x[idx], h + 6, f"{dlt:+d}", ha="center", va="bottom", fontsize=10, fontweight="bold", color=dcol)
+ax2.set_title("Where the -24 Instructions Came From (12 Improved Puzzles)", fontsize=11.8, fontweight="bold", pad=10)
+ax2.set_xticks(x)
+ax2.set_xticklabels(labels)
+ax2.set_ylabel("Total Produced Values")
+ax2.set_ylim(0, max(z_before.max(), z_after.max()) + 40)
+ax2.grid(True, axis="y")
+ax2.legend(loc="upper left", frameon=True, facecolor="#0f172a", edgecolor="#334155", fontsize=9)
+
+plt.show()
+
+--- cell 7 [markdown] 782 chars
+## 4. Structural Taxonomy: Bimodal G4 vs G5 & Top 12 Longest Puzzles
+
+<div style="box-sizing:border-box; max-width:100%; overflow:hidden; border-left:4px solid #a78bfa; background:#0f172a; color:#f8fafc; border-radius:0 10px 10px 0; padding:12px 16px; margin:6px 0 10px 0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+  <div style="font-size:13px; color:#cbd5e1; line-height:1.45;">Why do 50-bit shared/mixed puzzles split sharply into ~95-op programs (<code>G5</code>) vs ~175-op programs (<code>G4</code>)? Our forensic X-ray proves the exact driver: <b>median target bit-width (22&ndash;27b vs 47&ndash;48b)</b>, while the 12 longest puzzles (257&ndash;266 ops) are all 60-bit independent instances slamming into the 48-register wall.</div>
+</div>
+
+--- cell 8 [code] 2495 chars
+df = pd.read_csv(FORENSIC_CSV)
+df["n_124481"] = df["id"].map(lambda pid: len(best_progs[pid]))
+df["ops_per_t_124481"] = df["n_124481"] / df["n_targets"].clip(lower=1)
+assert df["n_124481"].sum() == 124481
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.6, 5.0), dpi=145, constrained_layout=True)
+
+# Left panel: Median target bit-length vs Ops/Target (explains G5 vs G4 cleanly!)
+fam_colors = {
+    "independent": "#f43f5e",
+    "shared": "#38bdf8",
+    "mixed": "#a78bfa",
+}
+for fam, col in fam_colors.items():
+    sub = df[df["family"] == fam]
+    ax1.scatter(sub["med_tbit"], sub["ops_per_t_124481"], s=22, alpha=0.72, color=col, edgecolors="none", label=f"{fam} (n={len(sub)})")
+other = df[~df["family"].isin(fam_colors)]
+if len(other):
+    ax1.scatter(other["med_tbit"], other["ops_per_t_124481"], s=20, alpha=0.65, color="#10b981", edgecolors="none", label=f"other (n={len(other)})")
+
+ax1.axvline(35, color="#fbbf24", ls="--", lw=1.2, alpha=0.8)
+ax1.text(20, 8.2, "G5 Low-Median Zone\n(med ~22-27b => ~3.4/T)", fontsize=8.8, color="#38bdf8", fontweight="bold")
+ax1.text(44, 8.2, "G4 & 60b High-Median Zone\n(med ~47-60b => 5.5-8.3/T)", fontsize=8.8, color="#f43f5e", fontweight="bold")
+ax1.set_title("The Bimodal Split: Median Target Bits vs Ops/Target", fontsize=11.8, fontweight="bold", pad=10)
+ax1.set_xlabel("Median Target Bit-Length (med_tbit)")
+ax1.set_ylabel("Instructions per Target (at LB 124,481)")
+ax1.set_ylim(1.5, 9.2)
+ax1.grid(True)
+ax1.legend(loc="lower right", frameon=True, facecolor="#0f172a", edgecolor="#334155", fontsize=8.8)
+
+# Right panel: Top 12 Longest Puzzles in the Entire Competition at 124,481
+top12 = df.sort_values("n_124481", ascending=False).head(12).iloc[::-1]
+y = np.arange(len(top12))
+bar_cols = ["#f43f5e" if pk == 48 else "#38bdf8" for pk in top12["peak_live"]]
+bars = ax2.barh(y, top12["n_124481"], color=bar_cols, alpha=0.90, height=0.64)
+for bar, (_, r) in zip(bars, top12.iterrows()):
+    ax2.text(
+        bar.get_width() + 2.5,
+        bar.get_y() + bar.get_height()/2,
+        f"{int(r['n_124481'])} ops | pk={int(r['peak_live'])} | dead={r['dead_ratio']*100:.0f}%",
+        va="center", ha="left", fontsize=8.5, color="#e2e8f0"
+    )
+ax2.set_yticks(y)
+ax2.set_yticklabels(top12["id"], fontsize=9, fontfamily="monospace")
+ax2.set_xlim(0, 345)
+ax2.set_title("Top 12 Longest Puzzles at 124,481 (Blue: pk<48, Red: pk=48)", fontsize=11.5, fontweight="bold", pad=10)
+ax2.set_xlabel("Verified Instruction Count")
+ax2.grid(True, axis="x")
+
+plt.show()
+
+--- cell 9 [markdown] 845 chars
+## 5. The 7.0-7.3 Bits/Op Entropy Wall & Rematerialization Audit
+
+<div style="box-sizing:border-box; max-width:100%; overflow:hidden; border-left:4px solid #f472b6; background:#0f172a; color:#f8fafc; border-radius:0 10px 10px 0; padding:12px 16px; margin:6px 0 10px 0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+  <div style="font-size:13px; color:#cbd5e1; line-height:1.45;"><b>Key Frontier Insight:</b> Across the ~750 large puzzles (<code>40&ndash;60b</code>, ~90% of total score), 124,481 sits on a razor-flat <b>7.0&ndash;7.3 bits/op</b> plateau (with only <b>1 single rematerialization</b> in all 1,000 programs: <code>scored_0470</code>). Lifting efficiency by just <code>+0.15 bits/op</code> (7.20 &rarr; 7.35) explains the entire <b>&minus;1,933 op</b> gap to the #1 leaderboard (123,300).</div>
+</div>
+
+--- cell 10 [code] 3496 chars
+# Live 1,000-puzzle Bits/Op Efficiency & Rematerialization Audit at LB 124,481
+ent_rows = []
+total_remats = 0
+remat_puzzles = []
+for pid in puzzle_order:
+    p = puzzles[pid]
+    prog = best_progs[pid]
+    n = len(prog)
+    ts = p["targets"]
+    sum_b = sum(t.bit_length() for t in ts)
+    med_b = sorted(t.bit_length() for t in ts)[len(ts)//2]
+    # Exact rematerialization count
+    regs = list(p["starts"]) + [0] * (p["registers"] - len(p["starts"]))
+    seen = set(p["starts"])
+    dups = 0
+    for op, a, b, d in prog:
+        va, vb = regs[a], regs[b]
+        r = va + vb if op == "+" else va - vb if op == "-" else va * vb if op == "*" else va // vb
+        regs[d] = r
+        if r in seen: dups += 1
+        seen.add(r)
+    if dups > 0:
+        total_remats += dups
+        remat_puzzles.append((pid, n, dups))
+    ent_rows.append((pid, len(ts), med_b, n, sum_b / n, dups))
+
+ent_df = pd.DataFrame(ent_rows, columns=["id", "n_targets", "med_tbit", "ops", "bits_per_op", "remats"])
+big_df = ent_df[ent_df["n_targets"] >= 25]
+print(f"Total rematerializations across ALL 1,000 programs at 124,481: {total_remats} -> {remat_puzzles}")
+print(f"Large puzzles (T>=25, n={len(big_df)}, {big_df['ops'].sum():,} ops = {100*big_df['ops'].sum()/124481:.1f}% of total score):")
+print(f"  Median bits/op = {big_df['bits_per_op'].median():.2f} | 25th pct = {big_df['bits_per_op'].quantile(0.25):.2f} | Min = {big_df['bits_per_op'].min():.2f}")
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.6, 4.6), dpi=145, constrained_layout=True)
+
+# Left: Bits/Op vs Median Target Bit-Length (revealing the 7.0-7.3 bits/op entropy wall!)
+sc = ax1.scatter(big_df["med_tbit"], big_df["bits_per_op"], c=big_df["ops"], cmap="plasma", s=24, alpha=0.78, edgecolors="none")
+ax1.axhspan(7.0, 7.35, color="#ef4444", alpha=0.14, label="7.0-7.35 bits/op Empirical Wall (~90% of score)")
+ax1.axhline(9.5, color="#38bdf8", ls="--", lw=1.4, label="~9.5 bits/op 48-Reg Shannon Ceiling")
+ax1.set_title("The 7.0-7.3 Bits/Op Entropy Wall (T >= 25 Puzzles)", fontsize=11.5, fontweight="bold", pad=10)
+ax1.set_xlabel("Median Target Bit-Width (bits)")
+ax1.set_ylabel("Achieved Target Bits / Instruction")
+ax1.set_ylim(6.2, 15.0)
+ax1.grid(True)
+ax1.legend(loc="upper left", frameon=True, facecolor="#0f172a", edgecolor="#334155", fontsize=8.4)
+cbar = fig.colorbar(sc, ax=ax1, pad=0.015)
+cbar.set_label("Program Length (ops)", color="#cbd5e1", fontsize=9)
+
+# Right: Jaccard Basin Similarity vs Savings on the 36 Improved Puzzles (125,283 -> 124,481)
+colors_c = ["#22c55e" if d <= -3 else ("#38bdf8" if d == -2 else "#f59e0b") for d in cascade_df["delta"]]
+ax2.scatter(cascade_df["jaccard"], -cascade_df["delta"], c=colors_c, s=110, edgecolors="#ffffff", linewidths=0.9, zorder=3)
+for _, r in cascade_df.iterrows():
+    ax2.annotate(r["puzzle_id"].replace("scored_", ""), (r["jaccard"], -r["delta"]),
+                 textcoords="offset points", xytext=(6, 4), fontsize=8.5, color="#e2e8f0", fontweight="bold")
+ax2.axvline(0.35, color="#fbbf24", ls=":", lw=1.4, label="Deep Basin Jump Zone (Jaccard < 0.35)")
+ax2.set_title("Every Big Drop (-2 to -4) Is a Deep Basin Jump (125,283 -> 124,481)", fontsize=11.2, fontweight="bold", pad=10)
+ax2.set_xlabel("Value-Set Jaccard Similarity |V_old ∩ V_new| / |V_old ∪ V_new|")
+ax2.set_ylabel("Instructions Saved (-delta)")
+ax2.set_xlim(0.05, 0.82)
+ax2.set_ylim(0.5, 4.6)
+ax2.grid(True)
+ax2.legend(loc="upper right", frameon=True, facecolor="#0f172a", edgecolor="#334155", fontsize=8.6)
+
+plt.show()
+
+--- cell 11 [markdown] 709 chars
+## 6. Exact Missed-GCD Audit & Empirical Ablation Ledger (11 Probes)
+
+<div style="box-sizing:border-box; max-width:100%; overflow:hidden; border-left:4px solid #f59e0b; background:#0f172a; color:#f8fafc; border-radius:0 10px 10px 0; padding:12px 16px; margin:6px 0 10px 0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+  <div style="font-size:13px; color:#cbd5e1; line-height:1.45;">A live exact-arithmetic audit flags puzzles with &ge;10-bit unexploited pairwise target GCDs, paired with our honest <b>11-probe ablation ledger</b> (including our unconstrained <code>|V|</code> free-fall proof, rematerialization-native 48-reg packer, and macro hub-ruin benchmark).</div>
+</div>
+
+--- cell 12 [code] 1471 chars
+# Live audit of truly unexploited pairwise target GCDs (missing >= 10 bits from V)
+OPS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b, "/": lambda a, b: a // b}
+
+missed_gcd = []
+for pid in puzzle_order:
+    p = puzzles[pid]
+    prog = best_progs[pid]
+    r = list(p["starts"]) + [None] * (p["registers"] - len(p["starts"]))
+    vals = set(p["starts"])
+    for op, i, j, d in prog:
+        v = OPS[op](r[i], r[j])
+        r[d] = v
+        vals.add(v)
+    ts = sorted(set(p["targets"]) - set(p["starts"]))
+    best_gap = (0, 0, 0, 1)
+    for i in range(len(ts)):
+        for j in range(i + 1, len(ts)):
+            g = math.gcd(ts[i], ts[j])
+            if g < (1 << 16) or g == ts[i]:
+                continue
+            in_v = max((v for v in vals if g % v == 0), default=1)
+            gap = g.bit_length() - in_v.bit_length()
+            if gap > best_gap[0]:
+                best_gap = (gap, g.bit_length(), g, in_v)
+    if best_gap[0] >= 10:
+        missed_gcd.append({
+            "puzzle_id": pid,
+            "len_124481": len(prog),
+            "gcd_bits": best_gap[1],
+            "missing_bits": best_gap[0],
+            "exact_gcd": best_gap[2],
+            "max_div_in_V": best_gap[3],
+        })
+
+gcd_df = pd.DataFrame(missed_gcd).sort_values(["missing_bits", "gcd_bits"], ascending=False)
+print(f"Puzzles with >= 10-bit truly unexploited exact pairwise target GCD: {len(gcd_df)}")
+print(gcd_df.head(10).to_string(index=False))
+
+--- cell 13 [markdown] 4325 chars
+### Honest 11-Probe Ablation Ledger (What Works vs What Is Saturated at 125.2k)
+
+<div style="box-sizing:border-box; max-width:100%; overflow-x:auto;">
+<table style="width:100%; border-collapse:collapse; font-size:12.8px; margin:6px 0 4px 0;">
+  <thead>
+    <tr style="background:#0f172a; color:#f8fafc; text-align:left;">
+      <th style="padding:8px 10px; border:1px solid #334155;">Engine / Probe</th>
+      <th style="padding:8px 10px; border:1px solid #334155;">Scale Tested</th>
+      <th style="padding:8px 10px; border:1px solid #334155;">Result</th>
+      <th style="padding:8px 10px; border:1px solid #334155;">Empirical Takeaway</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr style="background:#052e16; color:#ecfdf5;">
+      <td style="padding:7px 10px; border:1px solid #334155;"><b>Tiered Fresh-Lineage Sniper (triwalk + V-Chain)</b></td>
+      <td style="padding:7px 10px; border:1px solid #334155;">178 puzzles &bull; 660&times;45s</td>
+      <td style="padding:7px 10px; border:1px solid #334155;"><b>&minus;2 ops (exclusive)</b></td>
+      <td style="padding:7px 10px; border:1px solid #334155;">Broke frontier via <code>scored_0853: 166&rarr;165&rarr;164</code> cascade!</td>
+    </tr>
+    <tr style="background:#172554; color:#eff6ff;">
+      <td style="padding:7px 10px; border:1px solid #334155;"><b>Arch A1: Unconstrained |V| Free-Fall</b></td>
+      <td style="padding:7px 10px; border:1px solid #334155;">10 60b giants &bull; 60s each</td>
+      <td style="padding:7px 10px; border:1px solid #334155;"><b>&minus;2 |V|</b> (0051, 0129)</td>
+      <td style="padding:7px 10px; border:1px solid #334155;">Proved <b>frozen shared hubs</b>, not 48 regs alone, are the primary wall.</td>
+    </tr>
+    <tr style="background:#172554; color:#eff6ff;">
+      <td style="padding:7px 10px; border:1px solid #334155;"><b>Arch A2: Rematerialization 48-Reg Packer</b></td>
+      <td style="padding:7px 10px; border:1px solid #334155;">Peak-49/51 &minus;1 V-sets</td>
+      <td style="padding:7px 10px; border:1px solid #334155;"><b>Peak 49&rarr;48 in 1 split</b></td>
+      <td style="padding:7px 10px; border:1px solid #334155;">Packed <code>0129 (255+1=256)</code>; cut <code>0051</code> overflow 55&rarr;20. Ready once <code>|V| &le; Lb&minus;2</code>.</td>
+    </tr>
+    <tr style="background:#1e293b; color:#e2e8f0;">
+      <td style="padding:7px 10px; border:1px solid #334155;"><b>Target-Cone Hybrid (A &times; B) Crossover</b></td>
+      <td style="padding:7px 10px; border:1px solid #334155;">60 puzzles &bull; 120 hybrids</td>
+      <td style="padding:7px 10px; border:1px solid #334155;">120 valid &le;48r basins</td>
+      <td style="padding:7px 10px; border:1px solid #334155;">Generates clean diverse restart basins without destroying 48-reg feasibility.</td>
+    </tr>
+    <tr style="background:#1e293b; color:#e2e8f0;">
+      <td style="padding:7px 10px; border:1px solid #334155;"><b>50B-Check L1d-Bloom (S1*S1)&plusmn;(V&cup;S1) MITM</b></td>
+      <td style="padding:7px 10px; border:1px solid #334155;">216 puzzles &bull; 50B checks</td>
+      <td style="padding:7px 10px; border:1px solid #334155;">0 wins</td>
+      <td style="padding:7px 10px; border:1px solid #334155;">Single-target 3..5-op replacements over fixed <code>V_keep</code> are locally exhausted.</td>
+    </tr>
+    <tr style="background:#1e293b; color:#e2e8f0;">
+      <td style="padding:7px 10px; border:1px solid #334155;"><b>Depth-2/3 Horner LNS &amp; TDIFF Exact Scan</b></td>
+      <td style="padding:7px 10px; border:1px solid #334155;">All 1,000 puzzles</td>
+      <td style="padding:7px 10px; border:1px solid #334155;">0 wins</td>
+      <td style="padding:7px 10px; border:1px solid #334155;">Single-target Horner &amp; 1&ndash;2 op target-diff shortcuts are fully saturated.</td>
+    </tr>
+    <tr style="background:#1e293b; color:#e2e8f0;">
+      <td style="padding:7px 10px; border:1px solid #334155;"><b>Arch B: Hub-Cluster Macro Ruin &amp; Recreate</b></td>
+      <td style="padding:7px 10px; border:1px solid #334155;">10 puzzles &bull; 1,212 ruins</td>
+      <td style="padding:7px 10px; border:1px solid #334155;">0 wins</td>
+      <td style="padding:7px 10px; border:1px solid #334155;">Escaping 7.2 bits/op requires a new from-scratch multi-target constructive topology.</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+--- cell 14 [markdown] 593 chars
+## 7. Compression Trajectory (136,809 -> 124,481) & Community Credits
+
+<div style="box-sizing:border-box; max-width:100%; overflow:hidden; border-left:4px solid #f43f5e; background:#0f172a; color:#f8fafc; border-radius:0 10px 10px 0; padding:12px 16px; margin:6px 0 10px 0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+  <div style="font-size:13px; color:#cbd5e1; line-height:1.45;">From <b>136,809</b> down to <b>124,481</b> (<b>&minus;11,580 instructions saved</b>) &mdash; full transparent milestone waterfall and open-frontier community ledger.</div>
+</div>
+
+--- cell 15 [code] 2514 chars
+milestones = [
+    ("Initial\nBaseline", 136809, "#64748b"),
+    ("HYPERWALK\nv1", 127988, "#6366f1"),
+    ("Pollard-Rho\nv3", 126613, "#8b5cf6"),
+    ("Community\nMerge", 125298, "#0ea5e9"),
+    ("125,283", 125283, "#38bdf8"),
+    ("0853 (-2)\n125,275", 125275, "#14b8a6"),
+    ("0206 (-4)\n125,271", 125271, "#10b981"),
+    ("0488+0632\n125,269", 125269, "#f59e0b"),
+    ("125,258", 125258, "#38bdf8"),
+    ("Verified\n124,481", 124481, "#22c55e"),
+]
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.6, 4.6), dpi=145, constrained_layout=True)
+
+xs = np.arange(len(milestones))
+ys = [m[1] for m in milestones]
+cs = [m[2] for m in milestones]
+ax1.plot(xs, ys, color="#38bdf8", lw=2.2, zorder=2)
+ax1.scatter(xs, ys, c=cs, s=78, zorder=3, edgecolors="#ffffff", linewidths=0.9)
+for idx in (0, 2, 3, 9):
+    ax1.annotate(f"{ys[idx]:,}", (xs[idx], ys[idx]), textcoords="offset points", xytext=(0, 9), ha="center", fontsize=9, fontweight="bold", color="#f8fafc")
+ax1.set_xticks(xs)
+ax1.set_xticklabels([m[0] for m in milestones], fontsize=7.8)
+ax1.set_ylim(124481, 138400)
+ax1.set_title("Macro Compression: 136,809 -> 124,481 (-11,580 ops)", fontsize=11.5, fontweight="bold", pad=10)
+ax1.set_ylabel("Total Instructions (1,000 Puzzles)")
+ax1.grid(True)
+
+endgame = [
+    ("125,283", 125283, "#64748b"),
+    ("125,281\n0853(-2)", 125281, "#0ea5e9"),
+    ("125,275\n+0081/895", 125275, "#14b8a6"),
+    ("125,271\n+0206(-4)", 125271, "#10b981"),
+    ("125,269\n+0488/632", 125269, "#f59e0b"),
+    ("125,265\n+238/273/316", 125265, "#fb923c"),
+    ("125,262\n+0076/0294", 125262, "#38bdf8"),
+    ("125,259\n0205(-3)", 125259, "#a78bfa"),
+    ("125,258\n0895(-1)", 125258, "#38bdf8"),
+    ("125,252\n6-puz(-6)", 125252, "#14b8a6"),
+    ("125,251\n0281(-1)", 125251, "#14b8a6"),
+    ("125,249\n0159(-2)", 125249, "#0ea5e9"),
+    ("124,481\n2-puz(-2)", 124481, "#22c55e"),
+]
+ex = np.arange(len(endgame))
+ey = [m[1] for m in endgame]
+ec = [m[2] for m in endgame]
+bars = ax2.bar(ex, [y - 124481 for y in ey], bottom=124481, color=ec, width=0.60, alpha=0.92)
+for bar, val in zip(bars, ey):
+    ax2.text(bar.get_x() + bar.get_width()/2, val + 0.45, f"{val:,}", ha="center", va="bottom", fontsize=8.3, fontweight="bold", color="#f8fafc")
+ax2.set_xticks(ex)
+ax2.set_xticklabels([m[0] for m in endgame], fontsize=7.2)
+ax2.set_ylim(124481, 125286.5)
+ax2.set_title("Endgame Zoom: 125,283 -> 124,481 (-54 ops, 36 Puzzles)", fontsize=11.5, fontweight="bold", pad=10)
+ax2.set_ylabel("Total Instructions")
+ax2.grid(True, axis="y")
+
+plt.show()
+
+--- cell 16 [markdown] 1511 chars
+### Community Frontier Attribution (Apache 2.0)
+
+Full credit and sincere appreciation to every open-frontier researcher whose verified programs and open-source engines contributed to **124,481**:
+- **Beam-Dictionary & Solver Lineage:** **`tonylica`** (core Elf Calculator backward search & referee), **`konbu17`** (wider dictionary portfolio & precomputed dataset), and **`navneetprabhat`** (*Beam + Dictionary Explained*).
+- **Open Frontier Contributors:** **`goodpjw2008`** (`LB 125,252` Triwalk live annealing & `scored_0895: 107 → 106`), **`hillsidecollective`** (`scored_0281: 166 → 165` & `scored_0205: 118 → 117`), **`ozertuu`** (`scored_0159: 203 → 201` verified programs) & **`kozykappa`** (`125,249` instant merge), **`asteriospanoras`** (`125,251` frontier lineage & public replay audit), **`kalidenaiarys`**, **`mahdiseddigh`**, **`CYPHERION` (`eldlabl0`)** (`-15` structural-analysis wave: `scored_0582: 158 → 155`, `scored_0527: 198 → 196` & 10 more), **`dennis6886`** (`124,481` verified public program merge), **`jinusun`**, **`zhurunda`**, **`Su-YongAn`**, **`ishankarnick`**, **`alexchilton`**, **`prvsiyan`**, **`viktorbarbarich`**, and **`b05204047elias`**.
+- **Our Exclusive Local Contributions:** `scored_0853: 166 → 165 → 164` (`-2` cascade via 10-core Sniper), open-source C++20 engines (`hyperwalk.cpp`, `rb_wrs.cpp`, `co_beam.cpp`, `mega_lns.cpp`), 26,898-target Shapley forensic audit, 551 verified `excess=0/1` lineages, and the `scored_0470` 49-vs-48 live register-wall diagnostic.
+
+
+--- cell 17 [markdown] 3795 chars
+## 8. Open-Source Santa 2026 Research Ecosystem
+
+<div style="box-sizing:border-box; max-width:100%; display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:12px; margin:10px 0 14px 0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+  <div style="box-sizing:border-box; background:#0f172a; color:#f1f5f9; border:1px solid #334155; border-radius:10px; padding:14px 16px;">
+    <div style="font-size:11px; color:#38bdf8; font-weight:800; text-transform:uppercase; letter-spacing:0.06em;">Dataset 1 &bull; 12.4K+ Downloads</div>
+    <div style="font-size:15px; font-weight:700; margin:4px 0 6px 0;">HYPERWALK Programs &amp; C++20 Engine</div>
+    <div style="font-size:12.5px; color:#cbd5e1; line-height:1.45; margin-bottom:10px;">Verified <code>124,481</code> portfolio, milestone diff baselines, C++20 solvers, Target-Cone Crossover &amp; Sniper scripts.</div>
+    <a href="https://www.kaggle.com/datasets/sefacicek46/santa-2026-hyperwalk-programs-127988" style="color:#38bdf8; font-size:12.5px; font-weight:700; text-decoration:none;">Open Dataset &rarr;</a>
+  </div>
+  <div style="box-sizing:border-box; background:#0f172a; color:#f1f5f9; border:1px solid #334155; border-radius:10px; padding:14px 16px;">
+    <div style="font-size:11px; color:#fbbf24; font-weight:800; text-transform:uppercase; letter-spacing:0.06em;">Dataset 2 &bull; 26,898 Targets</div>
+    <div style="font-size:15px; font-weight:700; margin:4px 0 6px 0;">1K-Puzzle Forensic X-Ray</div>
+    <div style="font-size:12.5px; color:#cbd5e1; line-height:1.45; margin-bottom:10px;">61-feature 7-axis X-ray, exact per-target Shapley cost, 12-cascade basin-jump anatomy &amp; 11 ablation benchmarks.</div>
+    <a href="https://www.kaggle.com/datasets/sefacicek46/santa-2026-forensic-xray-1000-puzzles" style="color:#fbbf24; font-size:12.5px; font-weight:700; text-decoration:none;">Open Dataset &rarr;</a>
+  </div>
+  <div style="box-sizing:border-box; background:#0f172a; color:#f1f5f9; border:1px solid #334155; border-radius:10px; padding:14px 16px;">
+    <div style="font-size:11px; color:#34d399; font-weight:800; text-transform:uppercase; letter-spacing:0.06em;">Dataset 3 &bull; 551 Verified Programs</div>
+    <div style="font-size:15px; font-weight:700; margin:4px 0 6px 0;">551 Excess-0/1 Lineages Pool</div>
+    <div style="font-size:12.5px; color:#cbd5e1; line-height:1.45; margin-bottom:10px;">300 equal-length (<code>excess=0</code>) + 251 <code>+1</code> distinct 48-reg programs across 363 puzzles for multi-basin restarts.</div>
+    <a href="https://www.kaggle.com/datasets/sefacicek46/santa-2026-verified-excess0-lineages-pool" style="color:#34d399; font-size:12.5px; font-weight:700; text-decoration:none;">Open Dataset &rarr;</a>
+  </div>
+  <div style="box-sizing:border-box; background:#0f172a; color:#f1f5f9; border:1px solid #334155; border-radius:10px; padding:14px 16px;">
+    <div style="font-size:11px; color:#c084fc; font-weight:800; text-transform:uppercase; letter-spacing:0.06em;">Kaggle Model &bull; Usability 10.0/10</div>
+    <div style="font-size:15px; font-weight:700; margin:4px 0 6px 0;">Complexity Predictor (R&sup2;=0.98)</div>
+    <div style="font-size:12.5px; color:#cbd5e1; line-height:1.45; margin-bottom:10px;">Predicts minimal 48-register instruction count directly from puzzle inputs to spotlight under-optimized outliers.</div>
+    <a href="https://www.kaggle.com/models/sefacicek46/santa-2026-elf-calculator-complexity-predictor" style="color:#c084fc; font-size:12.5px; font-weight:700; text-decoration:none;">Open Model &rarr;</a>
+  </div>
+</div>
+
+---
+*If this 7-chapter **LB 124,481** forensic audit, basin-jump &amp; entropy-wall study, or open dataset ecosystem helped your Santa 2026 research, an upvote is genuinely appreciated!*

@@ -1,0 +1,7 @@
+  FIN scored_0748 from a state at 240 s
+  ENDFIX scored_0748 fit 219 in 0.1 s
+CFG big 2 scored_0748 start 212 end 212 best 212 | cyc 1 ends 219 | add 0 rem 0 try 0 rb 0 uns 0 cand 0 deep 0 acc 0 chk 0 miss 0
+  REP unfit 0 min 0 tried 0 -> 0 in 0.0 s
+  SHR n 400 end 212 shrink 212
+  RB heavy 0 deep 0 near 0 | kind hit/acc/gain 1:0/0/0 2:0/0/0 3:0/0/0 4:0/0/0 5:0/0/0 6:0/0/0 7:0/0/0
+TOTAL n 1 start +0.00% end +0.00% returned 1 beat 0
