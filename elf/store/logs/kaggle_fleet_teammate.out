@@ -1171,3 +1171,7 @@
 - 2026-12-25 10:46:30 UTC fresh: 1 puzzles changed since last look (scored_0265); fresh queue now 453
 - 2026-12-25 10:47:21 UTC dataset versioned Preeth980/elf-compute with store total 123755 (70 files)
 - 2026-12-25 10:48:06 UTC launched elf-c01 v33 [tasks_slowcool_p15]: 1 tasks on 1 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 1} (86 KB)
+- 2026-12-25 12:46:29 UTC output download elf-c01 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-25 12:46:30 UTC account session count failed (GET /kernels/list?user=Preeth980&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle
+- 2026-12-25 12:50:31 UTC output download elf-c01 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-25 12:50:31 UTC account session count failed (GET /kernels/list?user=Preeth980&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle
