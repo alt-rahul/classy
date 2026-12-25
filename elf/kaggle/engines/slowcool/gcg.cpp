@@ -46,7 +46,7 @@ struct GC : Walker {
         if (tryRemove(u)) { commitRemove(u); zeroed.clear(); rRemoved(u); nRem++; }
     }
     string ckpt; double lastCk = 0; bool resumed = false;   // production: state saved every minute, so pauses and reboots lose little
-    void saveCk(double el) { FILE* f = fopen((ckpt + ".tmp").c_str(), "w"); if (!f) return; auto S = curSetOrdered(); fprintf(f, "%.1f %zu", el, S.size()); for (u64 v : S) fprintf(f, " %llu", v); fprintf(f, " END\n"); fclose(f); remove(ckpt.c_str()); rename((ckpt + ".tmp").c_str(), ckpt.c_str()); }
+    void saveCk(double el) { FILE* f = fopen((ckpt + ".tmp").c_str(), "w"); if (!f) return; auto S = (pjDt > 0 && pjMiss > 0 && !pjSet.empty()) ? pjSet : curSetOrdered(); /* bigreg: with the projection the checkpoint is the last state that fitted */ fprintf(f, "%.1f %zu", el, S.size()); for (u64 v : S) fprintf(f, " %llu", v); fprintf(f, " END\n"); fclose(f); remove(ckpt.c_str()); rename((ckpt + ".tmp").c_str(), ckpt.c_str()); }
     double loadCk() { ifstream f(ckpt); double el; size_t n; if (!(f >> el >> n) || n > 2000) return 0; vector<u64> S(n); for (auto& v : S) if (!(f >> v)) return 0; string e; if (!(f >> e) || e != "END") return 0; vector<u64> old = curSetOrdered(); if (!loadSet(S)) { loadSet(old); return 0; } resumed = true; return el; }
     // one cooling from s = hi to lo within T seconds (started at clock value c0)
     void coolLoop(double c0, double T, double hi, double lo) {
@@ -61,6 +61,7 @@ struct GC : Walker {
                 did = false; s = hi * pow(lo / hi, schP == 1 ? fr : pow(fr, schP)); sNow = s; gcUp = min(0.5, s / max((size_t)50, pt.cand.size())); trace(fr, s);
                 gNow = gHot >= 1 || s <= 0.5 ? 1 : s >= 1 ? gHot : gHot + (1 - gHot) * (1 - s) * 2;
                 if (shrShare > 0) { if (s >= shrS) shrT0 = tn; else if (shrT - shrU0 < shrShare * (tn - shrT0)) { shrinkCopy(); tl = __rdtsc(); } }
+                if (pjDt > 0 && s <= pjS && tn - lastPj > pjDt) { projStep(); lastPj = clk(); tl = __rdtsc(); }   // bigreg: feasibility projection
                 if (!ckpt.empty() && tn - lastCk > 60) { lastCk = tn; saveCk(tn - c0); }
                 if (gpu && tn - lastDeep > deepEvery) { int r = deepMove(rng.u() < multiP); lastDeep = r < 0 ? tn - deepEvery + 0.003 : clk(); if (r >= 0) { nDeep++; did = true; tl = __rdtsc(); } }
                 if (!det && rbShare > 0 && rbShare < 1 && nRb - nRb0 > 20 && tEv > 0) { double ce = tEv / max<ll>(1, evs), cr = tRb / (nRb - nRb0); pRb = min(1.0, rbShare / (1 - rbShare) * ce / cr * (tRb < rbShare / (1 - rbShare) * tEv ? 1.25 : 0.8)); } }
@@ -126,7 +127,12 @@ int main(int argc, char** argv) {
         if (!w->loadSet(S)) { printf("bad %s\n", J.id.c_str()); delete w; continue; }
         if (!ckd.empty()) w->ckpt = ckd + "/" + J.id + "_" + to_string(J.seed) + ".ck"; w->best = w->cost(); w->cap = 3; w->rbUpP = 0.1; w->repSecs = repS; if (fin) { double el = 0; if (!w->finishFromCk(el)) { printf("no checkpoint %s %llu\n", J.id.c_str(), J.seed); delete w; continue; } printf("  FIN %s from a state at %.0f s\n", J.id.c_str(), el); } else if (w->plan == 3) w->runPT(secs * C.get("tmul", 1), C, J.seed); else w->runGC(secs * C.get("tmul", 1));
         w->endBest = w->best; w->finish(repS); if (w->best < w->startLen && validateProg(p, w->bestProg) != w->best) { printf("INCONSISTENT %s %d\n", J.id.c_str(), w->best); w->best = w->startLen; w->bestProg.clear(); } if (w->shrBest < w->best) { w->best = w->shrBest; w->bestProg = w->shrProg; }
-        vector<Ins> endProg = w->bestProg; if (endProg.empty() && !w->schedule(endProg, 6, 250000) && !w->schedule(endProg, 30, 1000000)) endProg.clear();
+        vector<Ins> endProg = w->bestProg; if (endProg.empty() && !w->schedule(endProg, 6, 250000) && (w->endFix > 0 || !w->schedule(endProg, 30, 1000000))) endProg.clear();
+        if (endProg.empty() && w->endFix > 0) {   // bigreg: the end state did not fit 48 registers: stronger scheduler, then the register repair walk (may give back a few instructions)
+            double tE = clk(); if (!w->place(endProg, w->endFix * 0.3, 1 << 30) || validateProg(p, endProg) != (int)endProg.size()) { endProg.clear();
+                const int b0 = w->best; const auto s0 = w->bestSet; const int cp = w->cap; const double ru = w->rbUpP; Repair r(*w); vector<Ins> o; bool fit = r.run(o, max(0.5, w->endFix - (clk() - tE)));
+                w->best = b0; w->bestSet = s0; w->cap = cp; w->rbUpP = ru; if (fit && validateProg(p, o) == (int)o.size()) endProg = o; }
+            printf("  ENDFIX %s %s %d in %.1f s\n", J.id.c_str(), endProg.empty() ? "none" : "fit", (int)endProg.size(), clk() - tE); }
         lock_guard<mutex> g(m); int b = refLen ? refLen : bl[J.id]; if (b <= 0) b = 1; cnt++; ex0 += 100.0 * ((int)J.prog.size() - b) / b; ex1 += 100.0 * (w->best - b) / b; ret += w->best <= b; beat += w->best < b;
         if (!cfP.empty()) printf("CFG %s %llu ", C.name.c_str(), J.seed); printf("%s start %zu end %d best %d | cyc %d ends", J.id.c_str(), J.prog.size(), w->best, b, w->cyc); for (size_t i = 0; i < w->ends.size() && i < 14; i++) printf(" %d", w->ends[i]);
         printf(" | add %lld rem %lld try %lld rb %lld uns %lld cand %zu deep %lld acc %lld chk %lld miss %lld\n", w->nAdd, w->nRem, w->nTry, w->nRb, w->stUnsched, w->pt.cand.size(), w->nDeep, w->stDeepAcc, w->nChk, w->nMiss + w->nBad);
