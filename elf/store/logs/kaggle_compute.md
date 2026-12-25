@@ -10202,3 +10202,6 @@ Site tpu:
 | tw_spareL | mul | 1 | 2.3 | 0.0 | 0.00 | 0 | 0 |
 | all | all | | 1228.6 | 9.0 | 0.01 | | |
 
+- 2026-12-25 02:46:41 UTC elf-t01 is 6.0 h past push and still queued
+- 2026-12-25 02:46:41 UTC fresh: 2 puzzles changed since last look (scored_0224,scored_0379); fresh queue now 452
+- 2026-12-25 02:47:30 UTC dataset versioned Preeth980/elf-compute with store total 123759 (70 files)

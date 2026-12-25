@@ -1129,3 +1129,6 @@
 - 2026-12-25 00:50:45 UTC output download elf-c05 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c05 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-25 01:20:40 UTC harvested elf-c04 v29 [tasks_slowcool_nm] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 34.6 CPU-h, store now 123761; arms slowcool@slowcool 0/34.6h
 - 2026-12-25 01:20:41 UTC harvested elf-c05 v29 [tasks_slowcool_nm] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 35.2 CPU-h, store now 123761; arms slowcool@slowcool 0/35.2h
+- 2026-12-25 02:46:41 UTC elf-t01 is 6.0 h past push and still queued
+- 2026-12-25 02:46:41 UTC fresh: 2 puzzles changed since last look (scored_0224,scored_0379); fresh queue now 452
+- 2026-12-25 02:47:30 UTC dataset versioned Preeth980/elf-compute with store total 123759 (70 files)

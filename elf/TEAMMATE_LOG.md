@@ -234,3 +234,4 @@ One dated line per event (UTC).
 - 2026-12-25 01:20 UTC: harvested c04 v29 (0, 34.6 h) and c05 v29 (0, 35.2 h); 0 None; all 16 puzzles tied the record. Both idle for main queues. Report sent.
 - 2026-12-25 01:25 UTC: main killed the near-miss class; c04/c05 held idle. GPU: applied main 143a359 (tasks_gpud2b; diff matches), elf-g accel profile -> tasks_gpud2b for the Sat 26 Dec 00:00 UTC quota reset (dry build 92 tasks, 112-149, 9.2 h). Kill rule: first session 0 merged -> stop GPU.
 - 2026-12-25 01:46 UTC: check-in. Peer 0 (store 123761). c01/c02/c03 running; c04/c05 idle by design; t01 v9 queued; g11 waits for Sat reset.
+- 2026-12-25 02:46 UTC: check-in. Peer +2 (0224, 0379; store 123759, dataset versioned). c01-c03 running; t01 v9 still queued (6 h); c04/c05 idle by design.
