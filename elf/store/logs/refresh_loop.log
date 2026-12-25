@@ -9126,3 +9126,22 @@ notebook listing (scoreAscending) failed
 notebooks: 0 listed (100 most recently run + top 40 by score), 0 checked, 0 new output files read, 0 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
 scanned 4 program files (4000 programs) in 2 s; store after 123750 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 36 instructions
+2026-12-25T21:19:01Z refresh (hourly pass)
+store before 123750; datasets: 194 found by 4 searches, 99 openly licensed Santa 2026 candidates (skipped: 23 license, 8 skip-list, 64 unrelated)
+  leoprovorov/santa-2026-ice-and-fire-programs v286 [CC0: Public Domain]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v461 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  zacplischka/santa-2026-puzzle-improvement-history v2 [Apache 2.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  zhurunda/santa-2026-verified-frontier-programs v97 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+datasets: 4 downloaded, 95 unchanged since last scan, 0 left for the next run
+  notebook akibshaikh07/santa-2026-lb-123786-merge-value-fusion: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook leoprovorov/engine-race-triwalk-vs-value-set-lns: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-123-907: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-error-chunk-merge: 27 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook leoprovorov/cut-regrow-value-set-search-santa-2026: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook lucifer19/santa-2026-the-elf-calculator-x-ray: 3 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook banany338/santa-2026-124-424-explained-triwalk-anneal: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook proamari/the-elf-calculator-drawn-santa-2026: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 106 listed (100 most recently run + top 40 by score), 49 checked, 39 new output files read, 53 unchanged, 0 skip-list, 1 listing failures (rate limit?), 3 left for the next run
+scanned 14 program files (14000 programs) in 67 s; store after 123750 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 36 instructions
