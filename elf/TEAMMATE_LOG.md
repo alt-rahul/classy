@@ -247,3 +247,4 @@ One dated line per event (UTC).
 - 2026-12-25 09:20 UTC: extra retry, still 429 on all three calls. c01 launch and c03 harvest pending; 09:46 tries again.
 - 2026-12-25 09:46 UTC: 429 block continues (2 h). c01 launch and c03 harvest pending; hourly-only retries from now. g11 v9 running 3.1 h; t01 v9 queued 13 h.
 - 2026-12-25 10:46 UTC: 429 block cleared (07:46-10:46). Peer +1 (0265; store 123755, dataset versioned). Harvested c03 v32 [nm2] (0, 34.0 h, 0 None; floor ties). Launched c01 v33 [p15: 0224]. g11 v9 running 4.0 h; t01 v9 queued 14 h. Report sent.
+- 2026-12-25 11:46 UTC: check-in. Peer 0 (store 123755). c01 v33 running (1 h); g11 v9 running 5.0 h; t01 v9 queued 15 h.

@@ -103,7 +103,7 @@
    "overdue_logged": true
   },
   "elf-c01": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0224"
    ],
@@ -128,7 +128,8 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 86
+   "text_kb": 86,
+   "running_at": 1798199192.313219
   },
   "elf-c02": {
    "state": "done",
@@ -6631,7 +6632,8 @@
   "elf-c03@ours-32": "cpu",
   "elf-c01@ours-32": "cpu",
   "elf-c02@ours-33": "cpu",
-  "elf-g11@ours-9": "gpu"
+  "elf-g11@ours-9": "gpu",
+  "elf-c01@ours-33": "cpu"
  },
  "arms_site": {
   "kaggle": {
