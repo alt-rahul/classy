@@ -231,3 +231,4 @@ One dated line per event (UTC).
 - 2026-12-24 23:46 UTC: harvested c01 v31 (0, 13.0 h; 0992 8/8 None) and c02 v32 (0, 15.2 h; 0 None, 0580 tied 203). Both idle for main queues. Report sent.
 - 2026-12-24 23:48 UTC: applied main d3875e9 (nm3; diff and dry run match). Launched c01 v32 [nm3, 5] and c02 v33 [nm3, 4]. Reported.
 - 2026-12-25 00:46 UTC: check-in. c04 v29 and c05 v29 complete but output downloads 429 (00:46, 00:50); extra retry set for 01:20. Others running; t01 v9 queued. Peer 0 (store 123761).
+- 2026-12-25 01:20 UTC: harvested c04 v29 (0, 34.6 h) and c05 v29 (0, 35.2 h); 0 None; all 16 puzzles tied the record. Both idle for main queues. Report sent.
