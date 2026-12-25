@@ -1653,3 +1653,8 @@ wrote submissions/submission.csv score 123755
 invalid 0 score 123755
 local 123755, best kaggle 123755, minutes since last submission 119, pending 0
 not better than 123755, not submitting
+== 2026-12-25T13:17:47Z (hourly pass)
+wrote submissions/submission.csv score 123755
+list HTTP 429 after 4 tries: reading the submission state from store/logs/kaggle_submissions.log
+local 123755, best kaggle 123755, minutes since last submission 181, pending 0
+not better than 123755, not submitting
