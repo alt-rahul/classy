@@ -1336,3 +1336,4 @@ same CPU as a batch CPU session.
 - 25 Dec 07:17 UTC hourly pass: public +3 (goodpjw2008 dag-lns FALLBACK: 0224 165 -> 164, 0258 255 -> 254, 0787 89 -> 88). Store **123,756**, NOT submitted (upload 429). Fresh: still only 0224 (now 164).
 - 25 Dec 08:17 UTC hourly pass: store 123,756, NOT submitted (upload 429 again). 6 h rule: queue **tasks_slowcool_p15** (queue_r9_p15.json, gap profile copy) with the one fresh in-cell record 0224 (164, starts 165 / 164) for one idle slot. verify 0 problems; dry run 0 invalid.
 - 25 Dec 08:28 UTC teammate: p15 applied (dry run matched), but not launched: Kaggle 429 on every call since 07:46 on the teammate account too; the c03 v32 (nm2) harvest is also waiting. It retries at 08:46. g11 v9 running 1.7 h; t01 v9 queued 11.5 h.
+- 25 Dec 09:17 UTC hourly pass: store 123,756, NOT submitted (upload 429, third hour). Teammate still 429 on everything at 09:20 (no c03 harvest, no p15 launch).
