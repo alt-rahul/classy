@@ -241,3 +241,4 @@ One dated line per event (UTC).
 - 2026-12-25 06:46 UTC: g11 v9 [tasks_gpud2b] launched early (95 tasks, 11 h): the quota API call failed (429 on kernels/list same cycle) and the fallback ISO-week count missed this quota week's 28.2 h, so only ~1.8 GPU-h is really left; Kaggle should cut it short. No cancel. Reported to main; plan: park the elf-g profile after it ends, restore after Sat 00:00.
 - 2026-12-25 06:52 UTC: parked elf-g accel profile at tasks_slowcool_gpu (no tasks) so g11 cannot relaunch before the reset; restore tasks_gpud2b just after Sat 26 Dec 00:00 UTC.
 - 2026-12-25 07:46 UTC: peer +3 (0224, 0258, 0787; store 123756). c03 v32 complete but download 429 (07:46, 07:50); dataset and kernels/list also 429. Extra retry set for 08:20. g11 v9 running (1 h); t01 v9 queued 11 h.
+- 2026-12-25 08:20 UTC: extra retry: c03 download, dataset and kernels/list still 429. Next try 08:46.
