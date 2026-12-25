@@ -140,7 +140,55 @@ K3 (no harm, 150-199), same seeds and T, A value at the cut:
 | puzzle | record | tightness | original s1 / s2 | full fix s1 / s2 |
 |---|---:|---:|---|---|
 | 0993 | 191 | 8% | 192 / 191 | 191 / 191 |
-| 0098 | 172 | 41% (tight) | 174 / LAST | 175 / 174 |
+| 0098 | 172 | 41% (tight) | 174 / 175 | 175 / 174 |
 
 The fix does not touch the walk itself (only the schedulers it calls and the end step), so equal values are what
 to expect; the differences are seed noise (the cooling clock gives each run a different trajectory). **K3 passed.**
+
+### C1 - short-run positive control (newpub's proposal): scored_0217 from its old 206 program, T 300 s, 12 seeds
+
+Start: the 206 program from store history (commit ec676dd09b, tag pub:ishankarnick/submission.csv); today's
+record is 203 (public), so this is a control, not a find. Full single cooling (`--secs 300 --cyc 300`, upstream
+README style), `big.cfg`, end repair 120 s.
+
+| result | runs |
+|---|---:|
+| valid program | 12 of 12 |
+| below the start (205) | **1** (seed 7) |
+| tie (206) | 0 |
+| 207-210 | 9 |
+| 213, 217 | 2 |
+
+1.01 CPU-h. The 205 is valid under the repo checker (`src/common.check`, 2,896 bytes). How it came: a shrink copy
+during the cooling reached a 205 set that the quick scheduler (0.1 s) could not place; the set was kept in the raw
+list and the end repair (`Repair`, 0.8 s) placed it. The end state itself was 208. That path exists in the original
+engine too, so the original would most likely have found it as well. What the fix changed: 10 of the 12 end states
+did not fit the old scheduler, so 10 of 12 seeds would have been None on the original engine (8 placed by Sched2
+in 0.2-1.1 s, 4 needed the recompute post-pass, +1 to +2 instructions).
+
+**Control passed** (>= 1 valid program below the start, >= 20% valid): newpub's short-run lead reproduces locally at
+1 find in 12 runs (1.0 CPU-h) on a program that is known to have 3 instructions of slack.
+
+### S1 - short runs from today's records (T 300 s, `big.cfg`, end repair 120 s), 3 seeds per puzzle
+
+| puzzle | record | record age | tightness | ends (3 seeds) | best - record |
+|---|---:|---:|---:|---|---:|
+| 0258 | 254 | 10 h | - | 263, 257, 263 | +3 |
+| 0217 | 203 | 32 h | - | 205, 210, 208 | +2 |
+| 0400 | 207 | 70 h | 38% | 208, 212, 209 | +1 |
+| 0207 | 209 | 70 h | 24% | 212, 211, 216 | +2 |
+| 0859 | 205 | 70 h | 16% | 212, 213, 208 | +3 |
+| 0170 (150-199, tight) | 199 | 70 h+ | 33% | 200, 200, 201 | +1 |
+| 0398 (150-199, tight) | 194 | 70 h+ | 34% | 199, 200, 199 | +5 |
+
+0258 and 0217 are the two freshest 200+ records (lowered by the public 10 h and 32 h before); for the other 5 a
+team's published length file (round 17 gaps.json) is 1-2 below our record, so shorter programs exist. 21 of 21 runs valid (16 of 21 needed the end fix, i.e. would have been
+None on the original engine; 8 used the recompute post-pass). **0 at or below the record, 0 ties, and `REP unfit 0`
+in all 21: no value set below the record was seen at all, scheduled or not.** 1.78 CPU-h. With C1 that is 33 short
+runs (2.8 CPU-h): 1 find on the 3-instruction-slack control, 0 on today's records.
+
+Reading: mansiaggarwal88's 9 in 449 (2%) at 200+ came in the days after azusa's 22 Dec release, from records with
+slack. Our 21 runs on today's records found none (at 2% the chance of 0 in 21 is 65%, so this does not refute the
+rate; it only says the rate is not much higher than 2% here). Expected yield at 2%: 0.24 finds per CPU-h of short
+runs, the best number in this round if it holds; at the upper bound of what 0 in 21 allows (13%) it would be much
+more, at the lower end nothing.

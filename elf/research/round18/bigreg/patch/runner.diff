@@ -1,0 +1,105 @@
+--- a/kaggle/runner.py	2026-12-25 18:14:03.604601959 +0000
++++ b/kaggle/runner.py	2026-12-25 18:14:03.605809118 +0000
+@@ -1018,6 +1018,20 @@
+             except OSError: pass
+ 
+ 
++def sc_vcost(paths, pid):
++    """Smallest value-set size among the engine's 'V <id> <n> ...' lines (an end state with no 48-register program), or None."""
++    best = None
++    for path in paths:
++        try:
++            for line in open(path):
++                t = line.split(None, 3)
++                if len(t) >= 3 and t[0] == 'V' and t[1] == pid and t[2].isdigit():
++                    best = int(t[2]) if best is None else min(best, int(t[2]))
++        except OSError:
++            pass
++    return best
++
++
+ def sc_job_file(path, k, secs, seed, prog):
+     with open(path, 'w') as f:
+         f.write('J %s %d %d %d\n' % (k, max(1, int(secs)), seed, len(prog)))
+@@ -1104,6 +1118,9 @@
+         self.rb, self.fin_rep, self.end_rep = str(e.get('rb', 0.5)), g('fin_repair_s', 30), g('end_repair_s', 300)
+         self.reheat_s, self.rh_lo, self.rh_hi = g('reheat_s', 600), int(e.get('reheat_lo', 1)), int(e.get('reheat_hi', 3))
+         self.skip_b = bool(e.get('skip_b_agree', True))   # no B phase when every seed has the same length at the cut
++        # bigreg (round 18): engine config files per phase (big.cfg for records of 200+), and ranking of seeds without a
++        # program at the cut by the size of their end value set (+0.5) instead of dropping them
++        self.cfg_a, self.cfg_r, self.rank_v = e.get('cfg_a', 'anneal.cfg'), e.get('cfg_r', 'reheat.cfg'), bool(e.get('rank_v', False))
+         opt = lambda key: None if e.get(key) is None else int(e[key])
+         self.seeds_first, self.gate_above, self.resume_above = opt('seeds_first'), opt('gate_above'), opt('resume_above')
+         if not self.seeds_first or self.seeds_first >= self.seeds or self.gate_above is None: self.seeds_first = None
+@@ -1241,12 +1258,16 @@
+         si, sp = self.seed_start(it, seed)
+         jf = sc_job_file(os.path.join(d, 'j%d.txt' % seed), k, self.T, seed, sp)
+         out = os.path.join(d, 'a%d.out' % seed)
+-        secs, why, adds, miss = self.engine(self.cmd(jf, self.T, 'anneal.cfg', out, ckd, self.end_rep), d, 'a%d' % seed,
++        secs, why, adds, miss = self.engine(self.cmd(jf, self.T, self.cfg_a, out, ckd, self.end_rep), d, 'a%d' % seed,
+                                             ck, self.cut * self.T)
+         self.account(k, 'A', seed, secs, adds, miss, why)
+         progs = sc_parse(out, k)
+-        if why != 'end': progs += self.finish_ck(it, seed, jf, ckd, ck, 'anneal.cfg', 'f%d' % seed)
++        if why != 'end': progs += self.finish_ck(it, seed, jf, ckd, ck, self.cfg_a, 'f%d' % seed)
+         L = self.offer(it, progs, 'A')
++        if L is None and self.rank_v:
++            vc = sc_vcost([out, os.path.join(d, 'f%d.out' % seed)], k)
++            if vc is not None:
++                with self.lock: it.setdefault('av', {})[seed] = vc
+         log('[SC] %s A seed %d: %s at %.0f s (ck %.0f s) -> %s (record %d, start %d%s)' % (
+             k, seed, why, secs, sc_ck_el(ck) or 0, L, it['base'], len(sp), '' if si is None else ' [start %d]' % si))
+         return L, why == 'cut'
+@@ -1255,10 +1276,10 @@
+         k, d = it['k'], self.pdir(it['k'])
+         ckd = self.pdir(k, 'ck'); ck = os.path.join(ckd, '%s_%d.ck' % (k, seed))
+         jf, out = os.path.join(d, 'j%d.txt' % seed), os.path.join(d, 'b%d.out' % seed)
+-        secs, why, adds, miss = self.engine(self.cmd(jf, self.T, 'anneal.cfg', out, ckd, self.end_rep), d, 'b%d' % seed)
++        secs, why, adds, miss = self.engine(self.cmd(jf, self.T, self.cfg_a, out, ckd, self.end_rep), d, 'b%d' % seed)
+         self.account(k, 'B', seed, secs, adds, miss, why)
+         progs = sc_parse(out, k)
+-        if why != 'end': progs += self.finish_ck(it, seed, jf, ckd, ck, 'anneal.cfg', 'g%d' % seed)
++        if why != 'end': progs += self.finish_ck(it, seed, jf, ckd, ck, self.cfg_a, 'g%d' % seed)
+         L = self.offer(it, progs, 'B')
+         log('[SC] %s B seed %d: %s after %.0f s -> %s (record %d)' % (k, seed, why, secs, L, it['base']))
+         return L, why == 'end'
+@@ -1267,10 +1288,10 @@
+         k, d = it['k'], self.pdir(it['k'])
+         ckd = self.pdir(k, 'ckr'); ck = os.path.join(ckd, '%s_%d.ck' % (k, seed))
+         jf, out = sc_job_file(os.path.join(d, 'jr.txt'), k, self.reheat_s, seed, prog), os.path.join(d, 'r.out')
+-        secs, why, adds, miss = self.engine(self.cmd(jf, self.reheat_s, 'reheat.cfg', out, ckd, self.end_rep), d, 'r')
++        secs, why, adds, miss = self.engine(self.cmd(jf, self.reheat_s, self.cfg_r, out, ckd, self.end_rep), d, 'r')
+         self.account(k, 'R', seed, secs, adds, miss, why)
+         progs = [prog] + sc_parse(out, k)   # without a gain the engine prints its scheduled end set, often longer
+-        if why != 'end': progs += self.finish_ck(it, seed, jf, ckd, ck, 'reheat.cfg', 'fr')
++        if why != 'end': progs += self.finish_ck(it, seed, jf, ckd, ck, self.cfg_r, 'fr')
+         L = self.offer(it, progs, 'R')
+         log('[SC] %s reheat from %d: %s after %.0f s -> %s (record %d)' % (k, len(prog), why, secs, L, it['base']))
+         return L, why == 'end'
+@@ -1324,12 +1345,15 @@
+                         'continue with %d more seeds' % (self.seeds - n) if n < self.seeds else 'pass'))
+                     self.dirty = True
+                 if n == self.seeds and it['state'] != 'gated':   # every seed ranked at the cut: resume the best `keep`
+-                    order = sorted(it['a'], key=lambda s: (it['a'][s] is None, it['a'][s] or 0, it['seeds'].index(s)))
++                    av = it.get('av', {})   # rank_v: a seed without a program ranks by its end value-set size + 0.5
++                    rk = {s: it['a'][s] if it['a'][s] is not None else (av[s] + 0.5 if self.rank_v and s in av else None)
++                          for s in it['a']}
++                    order = sorted(it['a'], key=lambda s: (rk[s] is None, rk[s] or 0, it['seeds'].index(s)))
+                     va = list(it['a'].values())   # all seeds at one length: the B phase changed nothing in round 1
+                     agree = self.skip_b and self.seeds > self.keep and None not in va and len(set(va)) == 1
+                     ra = self.resume_above   # resume only seeds at most this far above the record at the cut
+-                    it['kept'] = [] if agree else [s for s in order[:self.keep] if it['a'][s] is not None and
+-                                                   (ra is None or it['a'][s] - it['base'] <= ra)]
++                    it['kept'] = [] if agree else [s for s in order[:self.keep] if rk[s] is not None and
++                                                   (ra is None or rk[s] - it['base'] <= ra)]
+                     self.drop_ck(it, [s for s in order if s not in it['kept']])
+                     it['b_left'] = len(it['kept']); it['state'] = 'B' if it['kept'] else 'failed'
+                     self.bq += [('B', it, s, None) for s in it['kept']]
+@@ -1384,6 +1408,7 @@
+             for it in self.items:
+                 items[it['k']] = {'state': it['state'], 'record': it['base'], 'start': len(it['start']), 'src': it['src'],
+                                   'a': {str(s): v for s, v in it['a'].items()}, 'kept': it['kept'],
++                                  'av': {str(s): v for s, v in it.get('av', {}).items()},
+                                   'b': {str(s): v for s, v in it['b'].items()}, 'reheat': it['r'],
+                                   'best': len(it['bestp']) if it['bestp'] else None, 't0': it.get('t0'), 't1': it.get('t1')}
+                 if it.get('gate'): items[it['k']]['gate'] = it['gate']

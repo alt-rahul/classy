@@ -1,11 +1,11 @@
 diff -ruN a/kaggle/engines/slowcool/big.cfg b/kaggle/engines/slowcool/big.cfg
 --- a/kaggle/engines/slowcool/big.cfg	1970-01-01 00:00:00.000000000 +0000
-+++ b/kaggle/engines/slowcool/big.cfg	2026-12-25 16:50:53.779875701 +0000
++++ b/kaggle/engines/slowcool/big.cfg	2026-12-25 18:14:03.603487924 +0000
 @@ -0,0 +1 @@
 +big deep=1 h=1 M=200 shi=1 slo=0.01 shr=0.03 s2h=4 endfix=30 remat=12
 diff -ruN a/kaggle/engines/slowcool/gc_inc.h b/kaggle/engines/slowcool/gc_inc.h
---- a/kaggle/engines/slowcool/gc_inc.h	2026-12-25 16:50:53.759879270 +0000
-+++ b/kaggle/engines/slowcool/gc_inc.h	2026-12-25 16:50:53.772235374 +0000
+--- a/kaggle/engines/slowcool/gc_inc.h	2026-12-25 18:14:03.595846590 +0000
++++ b/kaggle/engines/slowcool/gc_inc.h	2026-12-25 18:14:03.601051360 +0000
 @@ -1,7 +1,9 @@
  // included inside struct GC (near-miss search): time plans, traces, shrinks, options
      // ---- sets the quick scheduler could not place are kept by size (raw) and repaired at the end (finish)
@@ -79,8 +79,8 @@ diff -ruN a/kaggle/engines/slowcool/gc_inc.h b/kaggle/engines/slowcool/gc_inc.h
  #ifdef PROF
  #endif
 diff -ruN a/kaggle/engines/slowcool/gcg.cpp b/kaggle/engines/slowcool/gcg.cpp
---- a/kaggle/engines/slowcool/gcg.cpp	2026-12-25 16:50:53.759889746 +0000
-+++ b/kaggle/engines/slowcool/gcg.cpp	2026-12-25 16:50:53.767898512 +0000
+--- a/kaggle/engines/slowcool/gcg.cpp	2026-12-25 18:14:03.595857514 +0000
++++ b/kaggle/engines/slowcool/gcg.cpp	2026-12-25 18:14:03.599760958 +0000
 @@ -46,7 +46,7 @@
          if (tryRemove(u)) { commitRemove(u); zeroed.clear(); rRemoved(u); nRem++; }
      }
@@ -113,8 +113,8 @@ diff -ruN a/kaggle/engines/slowcool/gcg.cpp b/kaggle/engines/slowcool/gcg.cpp
          if (!cfP.empty()) printf("CFG %s %llu ", C.name.c_str(), J.seed); printf("%s start %zu end %d best %d | cyc %d ends", J.id.c_str(), J.prog.size(), w->best, b, w->cyc); for (size_t i = 0; i < w->ends.size() && i < 14; i++) printf(" %d", w->ends[i]);
          printf(" | add %lld rem %lld try %lld rb %lld uns %lld cand %zu deep %lld acc %lld chk %lld miss %lld\n", w->nAdd, w->nRem, w->nTry, w->nRb, w->stUnsched, w->pt.cand.size(), w->nDeep, w->stDeepAcc, w->nChk, w->nMiss + w->nBad);
 diff -ruN a/kaggle/engines/slowcool/sched2.h b/kaggle/engines/slowcool/sched2.h
---- a/kaggle/engines/slowcool/sched2.h	2026-12-25 16:50:53.759916985 +0000
-+++ b/kaggle/engines/slowcool/sched2.h	2026-12-25 16:50:53.775773748 +0000
+--- a/kaggle/engines/slowcool/sched2.h	2026-12-25 18:14:03.595891283 +0000
++++ b/kaggle/engines/slowcool/sched2.h	2026-12-25 18:14:03.602264594 +0000
 @@ -3,6 +3,8 @@
  //  2) local annealing with window-local (incremental) evaluation; moves: relocate one value, move a value with its private operands, switch derivation
  #pragma once

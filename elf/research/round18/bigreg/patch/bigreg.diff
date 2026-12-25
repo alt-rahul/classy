@@ -1,0 +1,324 @@
+diff -ruN a/kaggle/engines/slowcool/big.cfg b/kaggle/engines/slowcool/big.cfg
+--- a/kaggle/engines/slowcool/big.cfg	1970-01-01 00:00:00.000000000 +0000
++++ b/kaggle/engines/slowcool/big.cfg	2026-12-25 18:14:03.603487924 +0000
+@@ -0,0 +1 @@
++big deep=1 h=1 M=200 shi=1 slo=0.01 shr=0.03 s2h=4 endfix=30 remat=12
+diff -ruN a/kaggle/engines/slowcool/gc_inc.h b/kaggle/engines/slowcool/gc_inc.h
+--- a/kaggle/engines/slowcool/gc_inc.h	2026-12-25 18:14:03.595846590 +0000
++++ b/kaggle/engines/slowcool/gc_inc.h	2026-12-25 18:14:03.601051360 +0000
+@@ -1,7 +1,9 @@
+ // included inside struct GC (near-miss search): time plans, traces, shrinks, options
+     // ---- sets the quick scheduler could not place are kept by size (raw) and repaired at the end (finish)
+     double repSecs = 120; map<int, vector<vector<u64>>> raw; int rawMin = 1 << 30, repLen = 0, repTry = 0; double repT = 0, lastRaw = 0; ll nUnfit = 0;
+-    bool place(vector<Ins>& out, double secs, int tries) { Sched2 z(*this); return z.run(out, secs, tries); }
++    ll nRemat = 0, nRematFail = 0;
++    bool place(vector<Ins>& out, double secs, int tries) { Sched2 z(*this); if (z.run(out, secs, tries)) return true; if (gRemat <= 0) return false;
++        z.restoreBest(); if (z.remat(out, gRemat)) { nRemat++; return true; } nRematFail++; return false; }   // bigreg: a program of c + m when no 48-register schedule was found
+     void noteRaw(int c, const vector<u64>& S, int lim) {   // up to 4 sets per size, only sizes below the best valid length
+         nUnfit++; rawMin = min(rawMin, c); if (c >= lim) return; auto& v = raw[c]; { auto q = S; sort(q.begin(), q.end()); for (auto o : v) { sort(o.begin(), o.end()); if (o == q) return; } } if (v.size() < 4) v.push_back(S); else v[rng(4)] = S; while (!raw.empty() && raw.rbegin()->first >= lim) raw.erase(prev(raw.end()));
+         if (!ckpt.empty() && (c < lastRawC || clk() - lastRaw > 60)) { lastRaw = clk(); lastRawC = c; saveRaw(); } }
+@@ -23,7 +25,7 @@
+         double t0 = clk(); for (int i = 0; i < 400 && clk() - t0 < 10; i++) shrinkCopy(); ckpt = keep; endCycle(); return true; }
+     void endCycle() {   // prune the spares, keep the best schedulable set
+         gcMode = false; pruneAll(-1); ends.push_back(cost()); cyc++;
+-        int c = cost(); if (c < best) { vector<Ins> out; if (place(out, 1.0, 1 << 30)) { best = (int)out.size(); bestProg = out; bestSet = curSetOrdered(); } else { stUnsched++; noteRaw(c, curSetOrdered(), min(best, shrBest)); } }
++        int c = cost(); if (c < best) { vector<Ins> out; if (place(out, 1.0, 1 << 30) && (int)out.size() < best) { if ((int)out.size() > c) noteRaw(c, curSetOrdered(), min(best, shrBest)); best = (int)out.size(); bestProg = out; bestSet = curSetOrdered(); } else { stUnsched++; noteRaw(c, curSetOrdered(), min(best, shrBest)); } }
+         else if (c == best) bestSet = curSetOrdered();
+     }
+     // ---- time plans over one start (option plan): 1 = successive halving over seeds with reheating, 2 = cool + chain of reheats with selection
+@@ -38,9 +40,23 @@
+     }
+     void shrinkCopy() {
+         double t = clk(); if (!qz) { qz = new GC(P, jobSeed * 31 + 5); } nShr++;
+-        if (qz->loadSet(curSetOrdered())) { qz->pruneAll(-1); int c = qz->cost(); if (c < shrBest) { vector<Ins> out; if (qz->place(out, 0.1, 3)) { shrBest = (int)out.size(); shrProg = out; shrSet = qz->curSetOrdered(); saveShr(); } else noteRaw(c, qz->curSetOrdered(), min(best, shrBest)); } }
++        if (qz->loadSet(curSetOrdered())) { qz->pruneAll(-1); int c = qz->cost(); if (c < shrBest) { vector<Ins> out; if (qz->place(out, 0.1, 3) && (int)out.size() < shrBest) { if ((int)out.size() > c) noteRaw(c, qz->curSetOrdered(), min(best, shrBest)); shrBest = (int)out.size(); shrProg = out; shrSet = qz->curSetOrdered(); saveShr(); } else noteRaw(c, qz->curSetOrdered(), min(best, shrBest)); } }
+         shrT += clk() - t;
+     }
++    // bigreg: feasibility projection. Every pjDt seconds once s <= pjS: prune a copy, schedule it (hint first, pjSecs).
++    // Fits: the walker state becomes the last feasible state; a program shorter than the best so far is kept (as a shrink).
++    // Does not fit: after pjK misses in a row the walker goes back to the last feasible state (pjK = 0: never).
++    double pjDt = 0, pjS = 0.3, pjSecs = 0.3, lastPj = -1e18; int pjK = 2, pjMiss = 0; ll pjN = 0, pjOk = 0, pjRoll = 0, pjImp = 0; vector<u64> pjSet; int pjMinC = 1 << 30; double pjT = 0;
++    void projStep() {
++        double t = clk(); if (!qz) qz = new GC(P, jobSeed * 31 + 5); pjN++; if (pjSet.empty()) pjSet = bestSet;
++        auto S = curSetOrdered(); if (!qz->loadSet(S)) { pjT += clk() - t; return; } qz->pruneAll(-1); int c = qz->cost(); vector<Ins> out;
++        bool got = qz->place(out, pjSecs, 1 << 30) && validateProg(P, out) == (int)out.size(), ok = got && (int)out.size() == c;   // ok: fits 48 without recomputing
++        if (got && (int)out.size() < min(best, shrBest)) { pjImp++; shrBest = (int)out.size(); shrProg = out; shrSet = qz->curSetOrdered(); saveShr(); }
++        if (ok) { pjOk++; pjMiss = 0; pjSet = S; pjMinC = min(pjMinC, (int)out.size()); }
++        else { pjMiss++; if (c < min(best, shrBest)) noteRaw(c, qz->curSetOrdered(), min(best, shrBest));
++            if (pjK > 0 && pjMiss >= pjK) { loadSet(pjSet); pjRoll++; pjMiss = 0; } }
++        pjT += clk() - t;
++    }
+     double pRbL = 0;   // rebuild probability carried over between cooling loops (short slices of replica exchange)
+     double schP = 1; int wSel = 0; int endBest = 0; int plan = 0, shN = 4; double rhS = 2, chFirst = 0.5, chLen = 0.125;
+     void runPlan(double secs) {
+@@ -90,20 +106,24 @@
+     void trace(double fr, double s) {
+         if (trPath.empty() || fr - lastTr < 0.02) return; lastTr = fr; if (!qz) qz = new GC(P, 12345);
+         qz->loadSet(curSetOrdered()); qz->pruneAll(-1);
+-        static mutex tm_; lock_guard<mutex> g(tm_); FILE* f = fopen(trPath.c_str(), "a"); fprintf(f, "%s %d %.4f %.4f %d %d %zu %zu %lld %lld %lld %lld %lld %lld\n", P.id.c_str(), startLen, fr, s, cost(), qz->cost(), pt.cand.size(), (size_t)nM, nAdd - tAdd, nUse - tUse, nRem - tRm, nSelf - tSelf, nRb, (ll)jobSeed); fclose(f);
++        int trOk = -1, trPk = -1; double trT = 0; if (trS2 > 0) { double q0 = clk(); Sched2 z(*qz); vector<Ins> o; trOk = z.run(o, trS2); if (!trOk) z.restoreBest(); z.full(); trPk = 0; for (int i = 0; i < z.n; i++) trPk = max(trPk, z.c[i] + 1); trT = clk() - q0; }   // bigreg: schedulability of the quenched state
++        static mutex tm_; lock_guard<mutex> g(tm_); FILE* f = fopen(trPath.c_str(), "a"); fprintf(f, "%s %d %.4f %.4f %d %d %zu %zu %lld %lld %lld %lld %lld %lld %d %d %.2f\n", P.id.c_str(), startLen, fr, s, cost(), qz->cost(), pt.cand.size(), (size_t)nM, nAdd - tAdd, nUse - tUse, nRem - tRm, nSelf - tSelf, nRb, (ll)jobSeed, trOk, trPk, trT); fclose(f);
+         tAdd = nAdd; tUse = nUse; tRm = nRem; tSelf = nSelf;
+     }
+-    ll nUse = 0, nSelf = 0; u64 jobSeed = 0;
++    ll nUse = 0, nSelf = 0; u64 jobSeed = 0; double trS2 = getenv("GC_TRS2") ? atof(getenv("GC_TRS2")) : 0; double endFix = 0;
+     // ---- options of one configuration (--cfg file: "name key=value ...")
+     void setCfg(const Cfg& c) {
+         shi = c.get("shi", shi); slo = c.get("slo", slo); rbShare = c.get("rb", rbShare); schP = c.get("pw", 1); wSel = (int)c.get("wsel", 0);
+         gHot = c.get("g", 1); gPriv = (int)c.get("gpriv", 1); shrShare = c.get("shr", 0); shrS = c.get("shrs", 1);
++        endFix = c.get("endfix", 0); gS2Hint = (int)c.get("s2h", gS2Hint); gRemat = (int)c.get("remat", gRemat); pjDt = c.get("pj", 0); pjS = c.get("pjs", 0.3); pjSecs = c.get("pjsec", 0.3); pjK = (int)c.get("pjk", 2);   // bigreg
+         plan = (int)c.get("plan", 0); shN = (int)c.get("n", 4); rhS = c.get("rhs", 2); chFirst = c.get("cf", 0.5); chLen = c.get("cl", 0.125); ptN = (int)c.get("n", 8); ptSl = c.get("sl", 0.05);
+         oDeep = (int)c.get("deep", 0); oDeepMin = (int)c.get("dmin", 3); oRmCap = (int)c.get("rmcap", oDeep ? 9 : 6); oM = (int)c.get("M", 48); oT3 = (int)c.get("t3", 0); oNA = (int)c.get("na", 16); oPref = (int)c.get("pref", 0); oH = (int)c.get("h", 0); oR1 = (int)c.get("r1", 1); oNeu = c.get("dneu", 1); oDup = c.get("dup", 1); sDeep = c.get("sd", 1e9); oDp = c.get("dp", 1);
+     }
+     void extra() {
+         printf("  REP unfit %lld min %d tried %d -> %d in %.1f s\n", nUnfit, rawMin < (1 << 30) ? rawMin : 0, repTry, repLen, repT);
++        if (gRemat > 0) printf("  REMAT programs %lld failed %lld\n", nRemat, nRematFail);
+         if (shrShare > 0) printf("  SHR n %lld end %d shrink %d\n", nShr, endBest, shrBest);
++        if (pjDt > 0) printf("  PJ n %lld fit %lld roll %lld imp %lld minfit %d time %.1f s\n", pjN, pjOk, pjRoll, pjImp, pjMinC < (1 << 30) ? pjMinC : 0, pjT);
+         if (gHot < 1) printf("  GATE %lld\n", nGate);
+ #ifdef PROF
+ #endif
+diff -ruN a/kaggle/engines/slowcool/gcg.cpp b/kaggle/engines/slowcool/gcg.cpp
+--- a/kaggle/engines/slowcool/gcg.cpp	2026-12-25 18:14:03.595857514 +0000
++++ b/kaggle/engines/slowcool/gcg.cpp	2026-12-25 18:14:03.599760958 +0000
+@@ -46,7 +46,7 @@
+         if (tryRemove(u)) { commitRemove(u); zeroed.clear(); rRemoved(u); nRem++; }
+     }
+     string ckpt; double lastCk = 0; bool resumed = false;   // production: state saved every minute, so pauses and reboots lose little
+-    void saveCk(double el) { FILE* f = fopen((ckpt + ".tmp").c_str(), "w"); if (!f) return; auto S = curSetOrdered(); fprintf(f, "%.1f %zu", el, S.size()); for (u64 v : S) fprintf(f, " %llu", v); fprintf(f, " END\n"); fclose(f); remove(ckpt.c_str()); rename((ckpt + ".tmp").c_str(), ckpt.c_str()); }
++    void saveCk(double el) { FILE* f = fopen((ckpt + ".tmp").c_str(), "w"); if (!f) return; auto S = (pjDt > 0 && pjMiss > 0 && !pjSet.empty()) ? pjSet : curSetOrdered(); /* bigreg: with the projection the checkpoint is the last state that fitted */ fprintf(f, "%.1f %zu", el, S.size()); for (u64 v : S) fprintf(f, " %llu", v); fprintf(f, " END\n"); fclose(f); remove(ckpt.c_str()); rename((ckpt + ".tmp").c_str(), ckpt.c_str()); }
+     double loadCk() { ifstream f(ckpt); double el; size_t n; if (!(f >> el >> n) || n > 2000) return 0; vector<u64> S(n); for (auto& v : S) if (!(f >> v)) return 0; string e; if (!(f >> e) || e != "END") return 0; vector<u64> old = curSetOrdered(); if (!loadSet(S)) { loadSet(old); return 0; } resumed = true; return el; }
+     // one cooling from s = hi to lo within T seconds (started at clock value c0)
+     void coolLoop(double c0, double T, double hi, double lo) {
+@@ -61,6 +61,7 @@
+                 did = false; s = hi * pow(lo / hi, schP == 1 ? fr : pow(fr, schP)); sNow = s; gcUp = min(0.5, s / max((size_t)50, pt.cand.size())); trace(fr, s);
+                 gNow = gHot >= 1 || s <= 0.5 ? 1 : s >= 1 ? gHot : gHot + (1 - gHot) * (1 - s) * 2;
+                 if (shrShare > 0) { if (s >= shrS) shrT0 = tn; else if (shrT - shrU0 < shrShare * (tn - shrT0)) { shrinkCopy(); tl = __rdtsc(); } }
++                if (pjDt > 0 && s <= pjS && tn - lastPj > pjDt) { projStep(); lastPj = clk(); tl = __rdtsc(); }   // bigreg: feasibility projection
+                 if (!ckpt.empty() && tn - lastCk > 60) { lastCk = tn; saveCk(tn - c0); }
+                 if (gpu && tn - lastDeep > deepEvery) { int r = deepMove(rng.u() < multiP); lastDeep = r < 0 ? tn - deepEvery + 0.003 : clk(); if (r >= 0) { nDeep++; did = true; tl = __rdtsc(); } }
+                 if (!det && rbShare > 0 && rbShare < 1 && nRb - nRb0 > 20 && tEv > 0) { double ce = tEv / max<ll>(1, evs), cr = tRb / (nRb - nRb0); pRb = min(1.0, rbShare / (1 - rbShare) * ce / cr * (tRb < rbShare / (1 - rbShare) * tEv ? 1.25 : 0.8)); } }
+@@ -126,7 +127,12 @@
+         if (!w->loadSet(S)) { printf("bad %s\n", J.id.c_str()); delete w; continue; }
+         if (!ckd.empty()) w->ckpt = ckd + "/" + J.id + "_" + to_string(J.seed) + ".ck"; w->best = w->cost(); w->cap = 3; w->rbUpP = 0.1; w->repSecs = repS; if (fin) { double el = 0; if (!w->finishFromCk(el)) { printf("no checkpoint %s %llu\n", J.id.c_str(), J.seed); delete w; continue; } printf("  FIN %s from a state at %.0f s\n", J.id.c_str(), el); } else if (w->plan == 3) w->runPT(secs * C.get("tmul", 1), C, J.seed); else w->runGC(secs * C.get("tmul", 1));
+         w->endBest = w->best; w->finish(repS); if (w->best < w->startLen && validateProg(p, w->bestProg) != w->best) { printf("INCONSISTENT %s %d\n", J.id.c_str(), w->best); w->best = w->startLen; w->bestProg.clear(); } if (w->shrBest < w->best) { w->best = w->shrBest; w->bestProg = w->shrProg; }
+-        vector<Ins> endProg = w->bestProg; if (endProg.empty() && !w->schedule(endProg, 6, 250000) && !w->schedule(endProg, 30, 1000000)) endProg.clear();
++        vector<Ins> endProg = w->bestProg; if (endProg.empty() && !w->schedule(endProg, 6, 250000) && (w->endFix > 0 || !w->schedule(endProg, 30, 1000000))) endProg.clear();
++        if (endProg.empty() && w->endFix > 0) {   // bigreg: the end state did not fit 48 registers: stronger scheduler, then the register repair walk (may give back a few instructions)
++            double tE = clk(); if (!w->place(endProg, w->endFix * 0.3, 1 << 30) || validateProg(p, endProg) != (int)endProg.size()) { endProg.clear();
++                const int b0 = w->best; const auto s0 = w->bestSet; const int cp = w->cap; const double ru = w->rbUpP; Repair r(*w); vector<Ins> o; bool fit = r.run(o, max(0.5, w->endFix - (clk() - tE)));
++                w->best = b0; w->bestSet = s0; w->cap = cp; w->rbUpP = ru; if (fit && validateProg(p, o) == (int)o.size()) endProg = o; }
++            printf("  ENDFIX %s %s %d in %.1f s\n", J.id.c_str(), endProg.empty() ? "none" : "fit", (int)endProg.size(), clk() - tE); }
+         lock_guard<mutex> g(m); int b = refLen ? refLen : bl[J.id]; if (b <= 0) b = 1; cnt++; ex0 += 100.0 * ((int)J.prog.size() - b) / b; ex1 += 100.0 * (w->best - b) / b; ret += w->best <= b; beat += w->best < b;
+         if (!cfP.empty()) printf("CFG %s %llu ", C.name.c_str(), J.seed); printf("%s start %zu end %d best %d | cyc %d ends", J.id.c_str(), J.prog.size(), w->best, b, w->cyc); for (size_t i = 0; i < w->ends.size() && i < 14; i++) printf(" %d", w->ends[i]);
+         printf(" | add %lld rem %lld try %lld rb %lld uns %lld cand %zu deep %lld acc %lld chk %lld miss %lld\n", w->nAdd, w->nRem, w->nTry, w->nRb, w->stUnsched, w->pt.cand.size(), w->nDeep, w->stDeepAcc, w->nChk, w->nMiss + w->nBad);
+diff -ruN a/kaggle/engines/slowcool/sched2.h b/kaggle/engines/slowcool/sched2.h
+--- a/kaggle/engines/slowcool/sched2.h	2026-12-25 18:14:03.595891283 +0000
++++ b/kaggle/engines/slowcool/sched2.h	2026-12-25 18:14:03.602264594 +0000
+@@ -3,6 +3,8 @@
+ //  2) local annealing with window-local (incremental) evaluation; moves: relocate one value, move a value with its private operands, switch derivation
+ #pragma once
+ #include "engine.h"
++static int gS2Hint = getenv("GC_S2H") ? atoi(getenv("GC_S2H")) : 0;   // bigreg: >0 = first tries start from the position-hint ready order (cfg key s2h)
++static int gRemat = getenv("GC_REMAT") ? atoi(getenv("GC_REMAT")) : 0;   // bigreg: >0 = recompute post-pass with at most this many recomputed values (cfg key remat)
+ struct Sched2 {
+     Engine& E; Rng& rng; int R = 48; int N = 0, k = 0, n = 0;
+     vector<int> ch, pos, last, seq, c, stampv, isT; vector<vector<int>> users; int st = 0; ll iters = 0; double cur = 0; int ov = 0;
+@@ -88,16 +90,90 @@
+     void hintOrder(double noise) {   // order by the engine's position hints (ready list)
+         auto& S = E.sc; vector<pair<double, int>> pr; vector<double> p(N, -1); for (int i = k; i < N; i++) p[i] = E.posv[S.slotOf[i]] + noise * rng.u(); vector<char> done(N, 0); for (int i = 0; i < k; i++) done[i] = 1; vector<int> o; for (int i = k; i < N; i++) o.push_back(i); sort(o.begin(), o.end(), [&](int a, int b) { return p[a] < p[b]; }); seq.clear();
+         vector<int> rem(N, 0); for (int x : o) emit(x, done, rem); }
++    // bigreg: ready-list order by position hint (as Engine::schedInit); derivation = the engine's support triple when it is ready, else random ready
++    bool readyInit(double noise, bool preferSup) {
++        E.schedBuild(); auto& S = E.sc; N = S.N; k = S.k; n = N - k; ch.assign(N, -1); isT.assign(N, 0); for (int i = 0; i < N; i++) isT[i] = E.isT[S.slotOf[i]];
++        vector<int> loc(MV, -1); for (int i = 0; i < N; i++) loc[S.slotOf[i]] = i;
++        vector<int> pref(N, -1);
++        if (preferSup) for (int i = k; i < N; i++) { int x = S.slotOf[i], t = E.sup[x]; if (t < 0) continue; int a = E.ta[t], b = E.tb[t], c = E.tc[t], p, q;
++            if (c == x) { p = loc[a]; q = loc[b]; } else { int o = a == x ? b : a; p = loc[c]; q = loc[o]; }
++            for (int j = 0; j < (int)S.opts[i].size(); j++) { auto& d = S.opts[i][j]; if ((d.p == p && d.q == q) || (d.p == q && d.q == p)) { pref[i] = j; break; } } }
++        vector<pair<double, int>> o; for (int i = k; i < N; i++) o.push_back({E.posv[S.slotOf[i]] + noise * rng.u(), i}); sort(o.begin(), o.end());
++        vector<int> todo; for (auto& pr : o) todo.push_back(pr.second);
++        vector<char> done(N, 0); for (int i = 0; i < k; i++) done[i] = 1; seq.clear();
++        while (!todo.empty()) { int bi = -1;
++            for (int q = 0; q < (int)todo.size() && bi < 0; q++) { for (auto& d : S.opts[todo[q]]) if (done[d.p] && done[d.q]) { bi = q; break; } }
++            if (bi < 0) return false;
++            int x = todo[bi]; todo.erase(todo.begin() + bi); int pick = -1;
++            if (pref[x] >= 0) { auto& d = S.opts[x][pref[x]]; if (done[d.p] && done[d.q]) pick = pref[x]; }
++            if (pick < 0) { int nd = 0; for (int j = 0; j < (int)S.opts[x].size(); j++) { auto& d = S.opts[x][j]; if (done[d.p] && done[d.q] && rng(++nd) == 0) pick = j; } }
++            ch[x] = pick; done[x] = 1; seq.push_back(x); }
++        pos.assign(N, -1); for (int i = 0; i < n; i++) pos[seq[i]] = i;
++        return true;
++    }
++    // bigreg: recompute (rematerialisation) post-pass on the current order, a port of research/round18/bigtheory/scripts/remat.py.
++    // While a step needs more than R registers: for a value instance x with consecutive uses t < u and a step over R in [t, u),
++    // and a derivation (p, q) of x whose operands have instances defined before u, insert x' = p op q just before u and move the
++    // uses from u on to x'. Take the candidate that lowers the total overflow most; stop when it is 0 (emit) or after maxM.
++    struct RIn { int x, a, b; char op; };
++    int rOver(const vector<RIn>& pr, int nI, vector<int>& lastU, vector<int>* need = nullptr) {
++        lastU.assign(nI, -1); int m = (int)pr.size(); for (int i = 0; i < m; i++) { lastU[pr[i].a] = i; lastU[pr[i].b] = i; }
++        vector<int> die(m + 1, 0); int cur = 0, ov = 0; for (int i = 0; i < k; i++) if (lastU[i] >= 0) { cur++; die[lastU[i]]++; }
++        if (need) need->assign(m, 0);
++        for (int i = 0; i < m; i++) { int nd = cur - die[i] + 1; if (need) (*need)[i] = nd; ov += max(0, nd - R); cur -= die[i]; if (lastU[pr[i].x] > i) { cur++; die[lastU[pr[i].x]]++; } }
++        return ov;
++    }
++    int rematM = 0;
++    bool remat(vector<Ins>& out, int maxM) {
++        auto& S = E.sc; vector<int> valof(N); for (int i = 0; i < N; i++) valof[i] = i;
++        vector<RIn> pr; for (int i = 0; i < n; i++) { int x = seq[i]; auto& d = der(x); pr.push_back({x, d.p, d.q, d.op}); }
++        int nI = N; vector<int> lastU, need; int ov = rOver(pr, nI, lastU, &need); rematM = 0;
++        vector<vector<int>> instOf(N); for (int i = 0; i < N; i++) instOf[i].push_back(i);
++        while (ov > 0 && rematM < maxM) {
++            int m = (int)pr.size(); vector<int> pos(nI, -1); for (int i = 0; i < m; i++) pos[pr[i].x] = i;
++            vector<int> hc(m + 1, 0); for (int i = 0; i < m; i++) hc[i + 1] = hc[i] + (need[i] > R);
++            vector<vector<int>> uses(nI); for (int i = 0; i < m; i++) { uses[pr[i].a].push_back(i); if (pr[i].b != pr[i].a) uses[pr[i].b].push_back(i); }
++            int bo = ov; vector<RIn> bp; int bx = -1; vector<int> lu2;
++            for (int x = k; x < nI; x++) { auto& us = uses[x]; if (us.size() < 2) continue;
++                for (size_t j = 0; j + 1 < us.size(); j++) { int t = us[j], u = us[j + 1]; if (hc[u] - hc[t] == 0) continue;
++                    for (auto& d : S.opts[valof[x]]) { int ch2[2]; bool ok = true;
++                        for (int w = 0; w < 2 && ok; w++) { int val2 = w ? d.q : d.p, bi = -1, bl = -2;
++                            for (int c2 : instOf[val2]) if (c2 != x && (c2 < k || (pos[c2] >= 0 && pos[c2] < u)) && lastU[c2] > bl) { bl = lastU[c2]; bi = c2; }
++                            if (bi < 0) ok = false; else ch2[w] = bi; }
++                        if (!ok) continue;
++                        vector<RIn> np; np.reserve(m + 1); const int nx = nI;
++                        for (int i = 0; i < m; i++) { if (i == u) np.push_back({nx, ch2[0], ch2[1], d.op}); RIn r = pr[i]; if (i >= u) { if (r.a == x) r.a = nx; if (r.b == x) r.b = nx; } np.push_back(r); }
++                        int o = rOver(np, nI + 1, lu2); if (o < bo) { bo = o; bp.swap(np); bx = x; } } } }
++            if (bx < 0) break;
++            pr.swap(bp); valof.push_back(valof[bx]); instOf[valof[bx]].push_back(nI); nI++; rematM++; ov = rOver(pr, nI, lastU, &need);
++        }
++        if (ov > 0) return false;
++        // emit: first free register, starts in their own registers
++        int m = (int)pr.size(); vector<int> reg(nI, -1), occ(48, -1); out.clear();
++        for (size_t r = 0; r < E.P.start.size(); r++) { int sl = E.look(E.P.start[r]); if (sl < 0) continue;
++            for (int i = 0; i < k; i++) if (S.slotOf[i] == sl && reg[i] < 0 && lastU[i] >= 0) { reg[i] = (int)r; occ[r] = i; } }
++        for (int i = 0; i < m; i++) { auto& I = pr[i]; int r1 = reg[I.a], r2 = reg[I.b]; if (r1 < 0 || r2 < 0) return false;
++            if (lastU[I.a] == i) occ[r1] = -1; if (lastU[I.b] == i) occ[r2] = -1;
++            int dd = -1; for (int r = 0; r < R && r < 48; r++) if (occ[r] < 0) { dd = r; break; } if (dd < 0) return false;
++            out.push_back({I.op, r1, r2, dd}); reg[I.x] = dd; if (lastU[I.x] > i) occ[dd] = I.x; }
++        return validateProg(E.P, out) == (int)out.size();
++    }
+     int nTry = 0; vector<int> bSeq, bCh; double bCur = 1e18;   // best schedule seen (end of each anneal), for the repair walk
+     void restoreBest() { if (bSeq.empty()) return; seq = bSeq; ch = bCh; buildUsers(); pos.assign(N, -1); for (int i = 0; i < n; i++) pos[seq[i]] = i; full(); }
+     bool run(vector<Ins>& out, double secs, int maxTry = 1 << 30) {
+         double t0 = clk(), tEnd = t0 + secs; nTry = 0; bCur = 1e18; bSeq.clear(); ll its = pIts;
+-        for (int t = 0; t < maxTry && (t == 0 || clk() < tEnd); t++) {
+-            nTry++; if (!initDer(true)) return false; pos.assign(N, -1);
++        const int H = gS2Hint > 0 ? gS2Hint : 0;   // bigreg: tries 0..H-1 start from the hint ready order (noise 0, then 3)
++        for (int t = 0; t < maxTry + H && (t == 0 || clk() < tEnd); t++) {
++            nTry++;
++            if (t < H) { if (!readyInit(t == 0 ? 0.0 : 1.0 + 2.0 * rng.u(), t % 2 == 0)) { if (!initDer(true)) return false; pos.assign(N, -1); hintOrder(3.0); }
++                bool ok = anneal(t == 0 ? 20000 : 200000, 2.0, 0.2, tEnd); /* warm start: cold anneal only */ if (cur < bCur) { bCur = cur; bSeq = seq; bCh = ch; } if (ok) { exportOrder(); E.R = R; if (R > 48) return true; if (E.schedEmit(out)) return true; } continue; }
++            const int t0h = t; t -= H;   // the original schedule of tries
++            if (!initDer(true)) { t = t0h; return false; } pos.assign(N, -1);
+             if (t % 4 == 1) hintOrder(t > 1 ? 3.0 : 0); else { double bc = 1e18; vector<int> bs, bch; int G = 12;
+                 for (int g = 0; g < G; g++) { if (g) { if (g % 3 == 0) initDer(true); } coneGreedy(g == 0 ? 0 : 0.5 + 2.0 * rng.u()); full(); if (cur < bc) { bc = cur; bs = seq; bch = ch; } if (ov == 0) break; } seq = bs; ch = bch; }
+             bool ok = t == 0 ? anneal(20000, 2.0, 0.2, tEnd) : anneal(its, pT0, pT1, tEnd); if (cur < bCur) { bCur = cur; bSeq = seq; bCh = ch; } if (ok) { exportOrder(); E.R = R; if (R > 48) return true; if (E.schedEmit(out)) return true; }
+             if (t && t % 3 == 0) its = min<ll>(its * 2, 3000000);
++            t = t0h;
+         }
+         return false;
+     }
+--- a/kaggle/runner.py	2026-12-25 18:14:03.604601959 +0000
++++ b/kaggle/runner.py	2026-12-25 18:14:03.605809118 +0000
+@@ -1018,6 +1018,20 @@
+             except OSError: pass
+ 
+ 
++def sc_vcost(paths, pid):
++    """Smallest value-set size among the engine's 'V <id> <n> ...' lines (an end state with no 48-register program), or None."""
++    best = None
++    for path in paths:
++        try:
++            for line in open(path):
++                t = line.split(None, 3)
++                if len(t) >= 3 and t[0] == 'V' and t[1] == pid and t[2].isdigit():
++                    best = int(t[2]) if best is None else min(best, int(t[2]))
++        except OSError:
++            pass
++    return best
++
++
+ def sc_job_file(path, k, secs, seed, prog):
+     with open(path, 'w') as f:
+         f.write('J %s %d %d %d\n' % (k, max(1, int(secs)), seed, len(prog)))
+@@ -1104,6 +1118,9 @@
+         self.rb, self.fin_rep, self.end_rep = str(e.get('rb', 0.5)), g('fin_repair_s', 30), g('end_repair_s', 300)
+         self.reheat_s, self.rh_lo, self.rh_hi = g('reheat_s', 600), int(e.get('reheat_lo', 1)), int(e.get('reheat_hi', 3))
+         self.skip_b = bool(e.get('skip_b_agree', True))   # no B phase when every seed has the same length at the cut
++        # bigreg (round 18): engine config files per phase (big.cfg for records of 200+), and ranking of seeds without a
++        # program at the cut by the size of their end value set (+0.5) instead of dropping them
++        self.cfg_a, self.cfg_r, self.rank_v = e.get('cfg_a', 'anneal.cfg'), e.get('cfg_r', 'reheat.cfg'), bool(e.get('rank_v', False))
+         opt = lambda key: None if e.get(key) is None else int(e[key])
+         self.seeds_first, self.gate_above, self.resume_above = opt('seeds_first'), opt('gate_above'), opt('resume_above')
+         if not self.seeds_first or self.seeds_first >= self.seeds or self.gate_above is None: self.seeds_first = None
+@@ -1241,12 +1258,16 @@
+         si, sp = self.seed_start(it, seed)
+         jf = sc_job_file(os.path.join(d, 'j%d.txt' % seed), k, self.T, seed, sp)
+         out = os.path.join(d, 'a%d.out' % seed)
+-        secs, why, adds, miss = self.engine(self.cmd(jf, self.T, 'anneal.cfg', out, ckd, self.end_rep), d, 'a%d' % seed,
++        secs, why, adds, miss = self.engine(self.cmd(jf, self.T, self.cfg_a, out, ckd, self.end_rep), d, 'a%d' % seed,
+                                             ck, self.cut * self.T)
+         self.account(k, 'A', seed, secs, adds, miss, why)
+         progs = sc_parse(out, k)
+-        if why != 'end': progs += self.finish_ck(it, seed, jf, ckd, ck, 'anneal.cfg', 'f%d' % seed)
++        if why != 'end': progs += self.finish_ck(it, seed, jf, ckd, ck, self.cfg_a, 'f%d' % seed)
+         L = self.offer(it, progs, 'A')
++        if L is None and self.rank_v:
++            vc = sc_vcost([out, os.path.join(d, 'f%d.out' % seed)], k)
++            if vc is not None:
++                with self.lock: it.setdefault('av', {})[seed] = vc
+         log('[SC] %s A seed %d: %s at %.0f s (ck %.0f s) -> %s (record %d, start %d%s)' % (
+             k, seed, why, secs, sc_ck_el(ck) or 0, L, it['base'], len(sp), '' if si is None else ' [start %d]' % si))
+         return L, why == 'cut'
+@@ -1255,10 +1276,10 @@
+         k, d = it['k'], self.pdir(it['k'])
+         ckd = self.pdir(k, 'ck'); ck = os.path.join(ckd, '%s_%d.ck' % (k, seed))
+         jf, out = os.path.join(d, 'j%d.txt' % seed), os.path.join(d, 'b%d.out' % seed)
+-        secs, why, adds, miss = self.engine(self.cmd(jf, self.T, 'anneal.cfg', out, ckd, self.end_rep), d, 'b%d' % seed)
++        secs, why, adds, miss = self.engine(self.cmd(jf, self.T, self.cfg_a, out, ckd, self.end_rep), d, 'b%d' % seed)
+         self.account(k, 'B', seed, secs, adds, miss, why)
+         progs = sc_parse(out, k)
+-        if why != 'end': progs += self.finish_ck(it, seed, jf, ckd, ck, 'anneal.cfg', 'g%d' % seed)
++        if why != 'end': progs += self.finish_ck(it, seed, jf, ckd, ck, self.cfg_a, 'g%d' % seed)
+         L = self.offer(it, progs, 'B')
+         log('[SC] %s B seed %d: %s after %.0f s -> %s (record %d)' % (k, seed, why, secs, L, it['base']))
+         return L, why == 'end'
+@@ -1267,10 +1288,10 @@
+         k, d = it['k'], self.pdir(it['k'])
+         ckd = self.pdir(k, 'ckr'); ck = os.path.join(ckd, '%s_%d.ck' % (k, seed))
+         jf, out = sc_job_file(os.path.join(d, 'jr.txt'), k, self.reheat_s, seed, prog), os.path.join(d, 'r.out')
+-        secs, why, adds, miss = self.engine(self.cmd(jf, self.reheat_s, 'reheat.cfg', out, ckd, self.end_rep), d, 'r')
++        secs, why, adds, miss = self.engine(self.cmd(jf, self.reheat_s, self.cfg_r, out, ckd, self.end_rep), d, 'r')
+         self.account(k, 'R', seed, secs, adds, miss, why)
+         progs = [prog] + sc_parse(out, k)   # without a gain the engine prints its scheduled end set, often longer
+-        if why != 'end': progs += self.finish_ck(it, seed, jf, ckd, ck, 'reheat.cfg', 'fr')
++        if why != 'end': progs += self.finish_ck(it, seed, jf, ckd, ck, self.cfg_r, 'fr')
+         L = self.offer(it, progs, 'R')
+         log('[SC] %s reheat from %d: %s after %.0f s -> %s (record %d)' % (k, len(prog), why, secs, L, it['base']))
+         return L, why == 'end'
+@@ -1324,12 +1345,15 @@
+                         'continue with %d more seeds' % (self.seeds - n) if n < self.seeds else 'pass'))
+                     self.dirty = True
+                 if n == self.seeds and it['state'] != 'gated':   # every seed ranked at the cut: resume the best `keep`
+-                    order = sorted(it['a'], key=lambda s: (it['a'][s] is None, it['a'][s] or 0, it['seeds'].index(s)))
++                    av = it.get('av', {})   # rank_v: a seed without a program ranks by its end value-set size + 0.5
++                    rk = {s: it['a'][s] if it['a'][s] is not None else (av[s] + 0.5 if self.rank_v and s in av else None)
++                          for s in it['a']}
++                    order = sorted(it['a'], key=lambda s: (rk[s] is None, rk[s] or 0, it['seeds'].index(s)))
+                     va = list(it['a'].values())   # all seeds at one length: the B phase changed nothing in round 1
+                     agree = self.skip_b and self.seeds > self.keep and None not in va and len(set(va)) == 1
+                     ra = self.resume_above   # resume only seeds at most this far above the record at the cut
+-                    it['kept'] = [] if agree else [s for s in order[:self.keep] if it['a'][s] is not None and
+-                                                   (ra is None or it['a'][s] - it['base'] <= ra)]
++                    it['kept'] = [] if agree else [s for s in order[:self.keep] if rk[s] is not None and
++                                                   (ra is None or rk[s] - it['base'] <= ra)]
+                     self.drop_ck(it, [s for s in order if s not in it['kept']])
+                     it['b_left'] = len(it['kept']); it['state'] = 'B' if it['kept'] else 'failed'
+                     self.bq += [('B', it, s, None) for s in it['kept']]
+@@ -1384,6 +1408,7 @@
+             for it in self.items:
+                 items[it['k']] = {'state': it['state'], 'record': it['base'], 'start': len(it['start']), 'src': it['src'],
+                                   'a': {str(s): v for s, v in it['a'].items()}, 'kept': it['kept'],
++                                  'av': {str(s): v for s, v in it.get('av', {}).items()},
+                                   'b': {str(s): v for s, v in it['b'].items()}, 'reheat': it['r'],
+                                   'best': len(it['bestp']) if it['bestp'] else None, 't0': it.get('t0'), 't1': it.get('t1')}
+                 if it.get('gate'): items[it['k']]['gate'] = it['gate']

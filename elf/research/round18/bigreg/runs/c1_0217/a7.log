@@ -1,0 +1,6 @@
+CFG big 7 scored_0217 start 206 end 205 best 203 | cyc 1 ends 208 | add 23237204 rem 23232236 try 23232236 rb 1170759 uns 0 cand 1392 deep 0 acc 0 chk 0 miss 0
+  REP unfit 2 min 205 tried 1 -> 205 in 0.8 s
+  REMAT programs 0 failed 0
+  SHR n 13760 end 206 shrink 206
+  RB heavy 208583 deep 101781 near 5988 | kind hit/acc/gain 1:66127/66127/4154 2:0/0/0 3:5925/5925/126 4:6375/6374/265 5:1892/1892/75 6:0/0/0 7:4270/4268/342
+TOTAL n 1 start +1.48% end +0.99% returned 0 beat 0
