@@ -133,18 +133,14 @@
    "done_at": 1798222840.592916
   },
   "elf-c02": {
-   "state": "running",
+   "state": "pushed",
    "ids": [
-    "scored_0083",
-    "scored_0098",
     "scored_0139",
     "scored_0159",
     "scored_0208",
-    "scored_0217",
     "scored_0248",
     "scored_0257",
     "scored_0263",
-    "scored_0265",
     "scored_0268",
     "scored_0273",
     "scored_0281",
@@ -173,13 +169,9 @@
     "scored_0991"
    ],
    "lids": [],
-   "tag": "elf-c02_1798227034",
-   "version": 34,
+   "tag": "elf-c02_1798235188",
+   "version": 35,
    "busy_h": {
-    "scored_0265": "4a859c7603f9",
-    "scored_0083": "fb5670eca738",
-    "scored_0098": "1c82ced08f0d",
-    "scored_0217": "a8e16bdbc784",
     "scored_0815": "88f012a63a66",
     "scored_0257": "37e9e2e97f0c",
     "scored_0273": "70d973b22581",
@@ -213,9 +205,9 @@
     "scored_0953": "1d55a15318c8",
     "scored_0551": "3ffec87e458d"
    },
-   "pushed_at": 1798227036.255913,
+   "pushed_at": 1798235189.9257615,
    "budget_s": 39600.0,
-   "base_total": 6641,
+   "base_total": 5934,
    "engines": [
     "slowcool"
    ],
@@ -224,12 +216,11 @@
    "workers": 4,
    "mode": "tasks",
    "arms_planned": {
-    "slowcool@slowcool": 36
+    "slowcool@slowcool": 32
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 184,
-   "running_at": 1798227983.979253
+   "text_kb": 173
   },
   "elf-c03": {
    "state": "done",
@@ -725,7 +716,7 @@
   "scored_0153": 16,
   "scored_0155": 11,
   "scored_0156": 15,
-  "scored_0159": 10,
+  "scored_0159": 11,
   "scored_0162": 16,
   "scored_0163": 11,
   "scored_0164": 13,
@@ -760,7 +751,7 @@
   "scored_0202": 15,
   "scored_0205": 13,
   "scored_0207": 11,
-  "scored_0208": 11,
+  "scored_0208": 12,
   "scored_0209": 11,
   "scored_0210": 17,
   "scored_0214": 28,
@@ -786,7 +777,7 @@
   "scored_0258": 10,
   "scored_0259": 16,
   "scored_0260": 16,
-  "scored_0263": 10,
+  "scored_0263": 11,
   "scored_0266": 15,
   "scored_0267": 23,
   "scored_0269": 12,
@@ -811,7 +802,7 @@
   "scored_0310": 13,
   "scored_0311": 16,
   "scored_0312": 11,
-  "scored_0315": 12,
+  "scored_0315": 13,
   "scored_0316": 11,
   "scored_0319": 10,
   "scored_0321": 10,
@@ -833,7 +824,7 @@
   "scored_0354": 16,
   "scored_0355": 10,
   "scored_0356": 17,
-  "scored_0357": 11,
+  "scored_0357": 12,
   "scored_0358": 17,
   "scored_0359": 12,
   "scored_0360": 17,
@@ -855,7 +846,7 @@
   "scored_0395": 16,
   "scored_0400": 12,
   "scored_0402": 18,
-  "scored_0403": 14,
+  "scored_0403": 15,
   "scored_0404": 17,
   "scored_0405": 12,
   "scored_0406": 16,
@@ -900,7 +891,7 @@
   "scored_0484": 18,
   "scored_0486": 17,
   "scored_0488": 17,
-  "scored_0493": 14,
+  "scored_0493": 15,
   "scored_0495": 16,
   "scored_0496": 13,
   "scored_0499": 12,
@@ -934,7 +925,7 @@
   "scored_0547": 18,
   "scored_0549": 11,
   "scored_0550": 17,
-  "scored_0552": 15,
+  "scored_0552": 16,
   "scored_0553": 19,
   "scored_0554": 17,
   "scored_0555": 13,
@@ -948,12 +939,12 @@
   "scored_0568": 15,
   "scored_0569": 16,
   "scored_0570": 17,
-  "scored_0572": 14,
+  "scored_0572": 15,
   "scored_0574": 19,
   "scored_0575": 15,
   "scored_0577": 14,
   "scored_0578": 17,
-  "scored_0580": 14,
+  "scored_0580": 15,
   "scored_0581": 16,
   "scored_0586": 16,
   "scored_0589": 19,
@@ -997,7 +988,7 @@
   "scored_0655": 11,
   "scored_0657": 17,
   "scored_0659": 16,
-  "scored_0661": 14,
+  "scored_0661": 15,
   "scored_0665": 17,
   "scored_0667": 20,
   "scored_0668": 11,
@@ -1009,13 +1000,13 @@
   "scored_0683": 15,
   "scored_0684": 16,
   "scored_0686": 18,
-  "scored_0687": 14,
+  "scored_0687": 15,
   "scored_0690": 15,
   "scored_0691": 13,
   "scored_0693": 13,
   "scored_0695": 15,
   "scored_0696": 16,
-  "scored_0698": 13,
+  "scored_0698": 14,
   "scored_0699": 13,
   "scored_0704": 14,
   "scored_0705": 17,
@@ -1072,7 +1063,7 @@
   "scored_0784": 10,
   "scored_0785": 19,
   "scored_0786": 15,
-  "scored_0788": 13,
+  "scored_0788": 14,
   "scored_0789": 17,
   "scored_0791": 17,
   "scored_0792": 12,
@@ -1099,7 +1090,7 @@
   "scored_0833": 24,
   "scored_0834": 10,
   "scored_0835": 13,
-  "scored_0837": 11,
+  "scored_0837": 12,
   "scored_0840": 11,
   "scored_0841": 13,
   "scored_0844": 15,
@@ -1144,7 +1135,7 @@
   "scored_0932": 9,
   "scored_0933": 16,
   "scored_0938": 15,
-  "scored_0939": 14,
+  "scored_0939": 15,
   "scored_0940": 17,
   "scored_0941": 10,
   "scored_0942": 14,
@@ -1217,13 +1208,13 @@
   "scored_0010": 12,
   "scored_0012": 13,
   "scored_0083": 14,
-  "scored_0139": 16,
+  "scored_0139": 17,
   "scored_0173": 12,
   "scored_0224": 14,
   "scored_0244": 14,
-  "scored_0248": 13,
-  "scored_0257": 18,
-  "scored_0273": 14,
+  "scored_0248": 14,
+  "scored_0257": 19,
+  "scored_0273": 15,
   "scored_0314": 12,
   "scored_0386": 14,
   "scored_0410": 14,
@@ -1231,7 +1222,7 @@
   "scored_0466": 15,
   "scored_0481": 15,
   "scored_0482": 16,
-  "scored_0491": 18,
+  "scored_0491": 19,
   "scored_0531": 16,
   "scored_0573": 16,
   "scored_0632": 13,
@@ -1242,10 +1233,10 @@
   "scored_0759": 15,
   "scored_0765": 14,
   "scored_0795": 15,
-  "scored_0827": 16,
+  "scored_0827": 17,
   "scored_0832": 13,
   "scored_0864": 12,
-  "scored_0953": 15,
+  "scored_0953": 16,
   "scored_0013": 12,
   "scored_0026": 11,
   "scored_0034": 12,
@@ -1253,7 +1244,7 @@
   "scored_0090": 13,
   "scored_0096": 12,
   "scored_0231": 11,
-  "scored_0281": 13,
+  "scored_0281": 14,
   "scored_0317": 12,
   "scored_0318": 11,
   "scored_0322": 10,
@@ -1266,14 +1257,14 @@
   "scored_0504": 14,
   "scored_0520": 12,
   "scored_0544": 14,
-  "scored_0551": 15,
+  "scored_0551": 16,
   "scored_0585": 12,
   "scored_0645": 12,
   "scored_0663": 14,
   "scored_0670": 14,
   "scored_0685": 13,
   "scored_0706": 14,
-  "scored_0745": 13,
+  "scored_0745": 14,
   "scored_0847": 13,
   "scored_0850": 12,
   "scored_0853": 12,
@@ -1305,7 +1296,7 @@
   "scored_0507": 11,
   "scored_0516": 10,
   "scored_0538": 15,
-  "scored_0540": 13,
+  "scored_0540": 14,
   "scored_0579": 12,
   "scored_0582": 14,
   "scored_0621": 12,
@@ -1325,7 +1316,7 @@
   "scored_0935": 11,
   "scored_0986": 13,
   "scored_0990": 12,
-  "scored_0991": 16,
+  "scored_0991": 17,
   "scored_0023": 13,
   "scored_0045": 13,
   "scored_0110": 14,
@@ -1345,7 +1336,7 @@
   "scored_0576": 16,
   "scored_0605": 16,
   "scored_0606": 16,
-  "scored_0622": 15,
+  "scored_0622": 16,
   "scored_0626": 11,
   "scored_0662": 14,
   "scored_0673": 18,
@@ -1426,7 +1417,7 @@
   "scored_0115": 2,
   "scored_0526": 4,
   "scored_0508": 16,
-  "scored_0268": 6,
+  "scored_0268": 7,
   "scored_0448": 6,
   "scored_0454": 4,
   "scored_0476": 5,
@@ -1438,7 +1429,7 @@
   "scored_0766": 5,
   "scored_0790": 4,
   "scored_0793": 4,
-  "scored_0815": 5,
+  "scored_0815": 6,
   "scored_0857": 6,
   "scored_0899": 4,
   "scored_0906": 5,
@@ -1601,7 +1592,7 @@
   "scored_0230": 1,
   "scored_0398": 1,
   "scored_0826": 1,
-  "scored_0628": 1
+  "scored_0628": 2
  },
  "gains": {
   "scored_0891": 1,
@@ -5134,6 +5125,24 @@
     "gpud2@mid_rand": 1.0
    },
    "lin_gain": 0
+  },
+  {
+   "slot": "elf-c02",
+   "version": 34,
+   "status": "complete",
+   "gain_store": 0,
+   "gain_kernel": 0,
+   "cpu_s": 14448.969498157501,
+   "n": 36,
+   "finished_at": 1798235187.3745656,
+   "store_total": 123750,
+   "files": [
+    "improved.csv",
+    "stats.json"
+   ],
+   "mode": "tasks",
+   "merged_arm": {},
+   "lin_gain": 0
   }
  ],
  "engine_totals": {
@@ -5186,14 +5195,14 @@
    "hits": 2
   },
   "slowcool": {
-   "runs": 18785,
-   "cpu_s": 11096081.222296476,
+   "runs": 18833,
+   "cpu_s": 11110530.191794634,
    "gain_kernel": 107,
    "hits": 88
   }
  },
  "total_gain": 109,
- "total_cpu_s": 24775853.299937963,
+ "total_cpu_s": 24790302.26943612,
  "seen": {
   "scored_0001": "ad9d083a8135",
   "scored_0002": "07e9d35f7329",
@@ -6662,7 +6671,7 @@
   "gpu": {
    "allowed_h": 30.0,
    "used_h": 39.166111111111114,
-   "at": 1798227984.3425121
+   "at": 1798235187.7844775
   }
  },
  "kmeta": {
@@ -6911,12 +6920,12 @@
     "kernels": 4
    },
    "slowcool@slowcool": {
-    "runs": 14907,
-    "cpu_s": 9724204.002103329,
+    "runs": 14955,
+    "cpu_s": 9738652.971601486,
     "kgain": 95,
     "merged": 83.0,
     "lin_gain": 0,
-    "kernels": 96
+    "kernels": 97
    }
   },
   "gpu": {
@@ -7697,7 +7706,7 @@
   "scored_0209": 25200.69655060768,
   "scored_0400": 29842.963891029358,
   "scored_0837": 18000.47880244255,
-  "scored_0217": 25200.596992492676,
+  "scored_0217": 28836.88366794586,
   "scored_0315": 25200.561179876328,
   "scored_0447": 21600.558801651,
   "scored_0956": 18000.455119371414,
@@ -7771,7 +7780,7 @@
   "scored_0759": 34025.56661224365,
   "scored_0827": 38345.66259717941,
   "scored_0864": 21803.488983154297,
-  "scored_0083": 48014.21397089958,
+  "scored_0083": 51614.93124103546,
   "scored_0173": 20884.02239370346,
   "scored_0248": 27317.060522317886,
   "scored_0273": 35288.80883359909,
@@ -7966,9 +7975,9 @@
   "scored_0030": 22958.949923992157,
   "scored_0287": 97591.84609746933,
   "scored_0518": 22084.619094610214,
-  "scored_0098": 48876.00344181061,
+  "scored_0098": 52486.97346377373,
   "scored_0120": 21853.207881450653,
-  "scored_0265": 55345.83869886398,
+  "scored_0265": 58946.8342294693,
   "scored_0293": 26534.52559685707,
   "scored_0915": 29123.970508813858,
   "scored_0438": 30980.095269680023,
@@ -8427,6 +8436,12 @@
    "cpu_s": 39554.40409660339,
    "gain_merged": 1,
    "gain_kernel": 1
+  },
+  "tasks_slowcool_bigshort": {
+   "kernels": 1,
+   "cpu_s": 14448.969498157501,
+   "gain_merged": 0,
+   "gain_kernel": 0
   }
  },
  "profile_fail": {
@@ -8465,7 +8480,8 @@
   "tasks_slowcool_nm3": 0,
   "tasks_slowcool_nm2": 0,
   "tasks_slowcool_p15": 0,
-  "tasks_gpud2b": 0
+  "tasks_gpud2b": 0,
+  "tasks_slowcool_bigshort": 0
  },
  "arms": {
   "tw_spare@fresh": {
@@ -8765,12 +8781,12 @@
    "kernels": 1
   },
   "slowcool@slowcool": {
-   "runs": 18785,
-   "cpu_s": 11096081.222296476,
+   "runs": 18833,
+   "cpu_s": 11110530.191794634,
    "kgain": 107,
    "merged": 94.0,
    "lin_gain": 0,
-   "kernels": 102
+   "kernels": 103
   }
  },
  "accel_hours": {
@@ -8787,7 +8803,7 @@
    "gpu": 10.56985807928774
   }
  },
- "table_at": 1798222842.737173,
- "table_sig": 24775853,
+ "table_at": 1798235187.625064,
+ "table_sig": 24790302,
  "last_full_log": 1798036332.2932365
 }

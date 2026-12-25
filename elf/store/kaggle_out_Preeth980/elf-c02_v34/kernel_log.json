@@ -1,0 +1,123 @@
+[{"stream_name":"stdout","time":2.681175385,"data":"[    0.0 min] shard 36 puzzles, 6641 instructions, budget 39600 s, cpus 4\n"}
+,{"stream_name":"stdout","time":2.681888287,"data":"[    0.0 min] env {'python': '3.13.18', 'cpus': 4, 'cpu': 'Intel(R) Xeon(R) CPU @ 2.20GHz', 'ortools': 'missing: ModuleNotFoundError(\"No module named \\'ortools\\'\")', 'self': '/kaggle/src/script.py'}\n"}
+,{"stream_name":"stdout","time":2.740264088,"data":"[    0.0 min] hardware {\"nproc\": 4, \"mem_gb\": 31.3, \"affinity\": 4, \"lscpu\": {\"CPU(s)\": \"4\", \"Model name\": \"Intel(R) Xeon(R) CPU @ 2.20GHz\", \"Thread(s) per core\": \"2\", \"Core(s) per socket\": \"2\", \"Socket(s)\": \"1\", \"NUMA node(s)\": \"1\"}, \"gxx\": \"g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\"}\n"}
+,{"stream_name":"stdout","time":34.37851452,"data":"[    0.5 min] built engines ['slowcool']\n"}
+,{"stream_name":"stdout","time":34.452317801,"data":"[    0.5 min] [SC] engine built by g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, -march=x86-64-v3\n"}
+,{"stream_name":"stdout","time":42.508271998,"data":"[    0.7 min] [SC] smoke test (x86-64-v3 build): ok, exit 0, 1 programs (0 invalid):  rb 16720 uns 0 cand 966 deep 0 acc 0 chk 278 miss 0 |   REP unfit 0 min 0 tried 0 -\u003e 0 in 0.0 s |   SHR n 253 end 152 shrink 152 |   RB heavy 3230 deep 1885 near 111 | kind hit/acc/gain 1:987/987/62 2:0/0/0 3:139/139/4 4:73/73/7 5:0/0/0 6:0/0/0 7:8/8/1 | TOTAL n 1 start +0.66% end +0.66% returned 0 beat 0 | \n"}
+,{"stream_name":"stdout","time":42.513884802,"data":"[    0.7 min] [SC] 36 puzzles, 4 workers, cooling T = 300 s (0.20 x 25 desktop-min), cut at 100%, keep 0 of 12 seeds; planned 36 puzzles in 10.26 h of 10.87 h left; reheat 600 s for results 1..0 above the record\n"}
+,{"stream_name":"stdout","time":342.55897218,"data":"[    5.7 min] [SC] scored_0265 A seed 804261789: end at 300 s (ck 0 s) -\u003e 173 (record 172, start 173 [start 0])\n"}
+,{"stream_name":"stdout","time":342.585186441,"data":"[    5.7 min] [SC] scored_0265 A seed 804261792: end at 300 s (ck 0 s) -\u003e 173 (record 172, start 173 [start 0])\n"}
+,{"stream_name":"stdout","time":342.589599349,"data":"[    5.7 min] [SC] scored_0265 A seed 804261791: end at 300 s (ck 0 s) -\u003e 173 (record 172, start 173 [start 0])\n"}
+,{"stream_name":"stdout","time":342.905598861,"data":"[    5.7 min] [SC] scored_0265 A seed 804261790: end at 300 s (ck 0 s) -\u003e 173 (record 172, start 173 [start 0])\n"}
+,{"stream_name":"stdout","time":642.628946976,"data":"[   10.7 min] [SC] scored_0265 A seed 804261794: end at 300 s (ck 0 s) -\u003e 173 (record 172, start 173 [start 0])\n"}
+,{"stream_name":"stdout","time":642.636229782,"data":"[   10.7 min] [SC] scored_0265 A seed 804261793: end at 300 s (ck 0 s) -\u003e 173 (record 172, start 173 [start 0])\n"}
+,{"stream_name":"stdout","time":642.660305403,"data":"[   10.7 min] [SC] scored_0265 A seed 804261795: end at 300 s (ck 0 s) -\u003e 172 (record 172, start 172 [start 1])\n"}
+,{"stream_name":"stdout","time":642.959904395,"data":"[   10.7 min] [SC] scored_0265 A seed 804261796: end at 300 s (ck 0 s) -\u003e 172 (record 172, start 172 [start 1])\n"}
+,{"stream_name":"stdout","time":942.677435814,"data":"[   15.7 min] [SC] scored_0265 A seed 804261797: end at 300 s (ck 0 s) -\u003e 172 (record 172, start 172 [start 1])\n"}
+,{"stream_name":"stdout","time":942.702196148,"data":"[   15.7 min] [SC] scored_0265 A seed 804261798: end at 300 s (ck 0 s) -\u003e 172 (record 172, start 172 [start 1])\n"}
+,{"stream_name":"stdout","time":942.705550751,"data":"[   15.7 min] [SC] scored_0265 A seed 804261799: end at 300 s (ck 0 s) -\u003e 172 (record 172, start 172 [start 1])\n"}
+,{"stream_name":"stdout","time":943.006890283,"data":"[   15.7 min] [SC] scored_0265 A seed 804261800: end at 300 s (ck 0 s) -\u003e 172 (record 172, start 172 [start 1])\n"}
+,{"stream_name":"stderr","time":943.008367289,"data":"Exception in thread Thread-2 (worker):\n"}
+,{"stream_name":"stderr","time":943.018883967,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":943.0205159,"data":"  File \"/usr/lib/python3.13/threading.py\", line 1044, in _bootstrap_inner\n"}
+,{"stream_name":"stderr","time":943.020553715,"data":"    self.run()\n"}
+,{"stream_name":"stderr","time":943.020559305,"data":"    ~~~~~~~~^^\n"}
+,{"stream_name":"stderr","time":943.020815948,"data":"  File \"/usr/lib/python3.13/threading.py\", line 995, in run\n"}
+,{"stream_name":"stderr","time":943.020831881,"data":"    self._target(*self._args, **self._kwargs)\n"}
+,{"stream_name":"stderr","time":943.020836678,"data":"    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":943.020978942,"data":"  File \"/kaggle/src/script.py\", line 2395, in worker\n"}
+,{"stream_name":"stderr","time":943.020988184,"data":"    self.done(kind, it, seed, L, ok)\n"}
+,{"stream_name":"stderr","time":943.020992831,"data":"    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":943.021157162,"data":"  File \"/kaggle/src/script.py\", line 2362, in done\n"}
+,{"stream_name":"stderr","time":943.021166537,"data":"    ' (none within %d of the record: no B phase)' % ra if not it['kept'] and it['state'] == 'done'\n"}
+,{"stream_name":"stderr","time":943.021193134,"data":"    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~\n"}
+,{"stream_name":"stderr","time":943.021462425,"data":"TypeError: %d format: a real number is required, not NoneType\n"}
+,{"stream_name":"stdout","time":1242.738873838,"data":"[   20.7 min] [SC] scored_0083 A seed 903295434: end at 300 s (ck 0 s) -\u003e 166 (record 160, start 161 [start 0])\n"}
+,{"stream_name":"stdout","time":1242.742098875,"data":"[   20.7 min] [SC] scored_0083 A seed 903295435: end at 300 s (ck 0 s) -\u003e 172 (record 160, start 161 [start 0])\n"}
+,{"stream_name":"stdout","time":1242.743625451,"data":"[   20.7 min] [SC] scored_0083 A seed 903295436: end at 300 s (ck 0 s) -\u003e 171 (record 160, start 161 [start 0])\n"}
+,{"stream_name":"stdout","time":1542.806062891,"data":"[   25.7 min] [SC] scored_0083 A seed 903295439: end at 300 s (ck 0 s) -\u003e 169 (record 160, start 161 [start 0])\n"}
+,{"stream_name":"stdout","time":1542.809175271,"data":"[   25.7 min] [   25.7 min] [SC] scored_0083 A seed 903295438: end at 300 s (ck 0 s) -\u003e 169 (record 160, start 161 [start 0])[SC] scored_0083 A seed 903295437: end at 300 s (ck 0 s) -\u003e 168 (record 160, start 161 [start 0])\n"}
+,{"stream_name":"stdout","time":1542.809483505,"data":"\n"}
+,{"stream_name":"stdout","time":1842.878577486,"data":"[   30.7 min] [SC] scored_0083 A seed 903295442: end at 300 s (ck 0 s) -\u003e 166 (record 160, start 160 [start 1])\n"}
+,{"stream_name":"stdout","time":1842.87978705,"data":"[   30.7 min] [SC] scored_0083 A seed 903295440: end at 300 s (ck 0 s) -\u003e 164 (record 160, start 160 [start 1])\n"}
+,{"stream_name":"stdout","time":1842.88106119,"data":"[   30.7 min] [SC] scored_0083 A seed 903295441: end at 300 s (ck 0 s) -\u003e 168 (record 160, start 160 [start 1])\n"}
+,{"stream_name":"stdout","time":2142.924700797,"data":"[   35.7 min] [SC] scored_0083 A seed 903295443: end at 300 s (ck 0 s) -\u003e 167 (record 160, start 160 [start 1])\n"}
+,{"stream_name":"stdout","time":2142.954507864,"data":"[   35.7 min] [SC] scored_0083 A seed 903295445: end at 300 s (ck 0 s) -\u003e 174 (record 160, start 160 [start 1])\n"}
+,{"stream_name":"stdout","time":2142.956132379,"data":"[   35.7 min] [SC] scored_0083 A seed 903295444: end at 300 s (ck 0 s) -\u003e 168 (record 160, start 160 [start 1])\n"}
+,{"stream_name":"stderr","time":2142.957390136,"data":"Exception in thread Thread-3 (worker):\n"}
+,{"stream_name":"stderr","time":2142.958229137,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":2142.959161403,"data":"  File \"/usr/lib/python3.13/threading.py\", line 1044, in _bootstrap_inner\n"}
+,{"stream_name":"stderr","time":2142.959241012,"data":"    self.run()\n"}
+,{"stream_name":"stderr","time":2142.959248316,"data":"    ~~~~~~~~^^\n"}
+,{"stream_name":"stderr","time":2142.959252704,"data":"  File \"/usr/lib/python3.13/threading.py\", line 995, in run\n"}
+,{"stream_name":"stderr","time":2142.959256845,"data":"    self._target(*self._args, **self._kwargs)\n"}
+,{"stream_name":"stderr","time":2142.959261231,"data":"    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":2142.959345403,"data":"  File \"/kaggle/src/script.py\", line 2395, in worker\n"}
+,{"stream_name":"stderr","time":2142.95935301,"data":"    self.done(kind, it, seed, L, ok)\n"}
+,{"stream_name":"stderr","time":2142.959357329,"data":"    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":2142.959361563,"data":"  File \"/kaggle/src/script.py\", line 2362, in done\n"}
+,{"stream_name":"stderr","time":2142.959368364,"data":"    ' (none within %d of the record: no B phase)' % ra if not it['kept'] and it['state'] == 'done'\n"}
+,{"stream_name":"stderr","time":2142.959372839,"data":"    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~\n"}
+,{"stream_name":"stderr","time":2142.959383726,"data":"TypeError: %d format: a real number is required, not NoneType\n"}
+,{"stream_name":"stdout","time":2442.964206165,"data":"[   40.7 min] [SC] scored_0098 A seed 915591258: end at 300 s (ck 0 s) -\u003e 174 (record 172, start 173 [start 0])\n"}
+,{"stream_name":"stdout","time":2443.188851471,"data":"[   40.7 min] [SC] scored_0098 A seed 915591259: end at 300 s (ck 0 s) -\u003e 175 (record 172, start 173 [start 0])\n"}
+,{"stream_name":"stdout","time":2743.196098937,"data":"[   45.7 min] [SC] scored_0098 A seed 915591260: end at 300 s (ck 0 s) -\u003e 175 (record 172, start 173 [start 0])\n"}
+,{"stream_name":"stdout","time":2743.224187589,"data":"[   45.7 min] [SC] scored_0098 A seed 915591261: end at 300 s (ck 0 s) -\u003e 174 (record 172, start 173 [start 0])\n"}
+,{"stream_name":"stdout","time":3043.230072304,"data":"[   50.7 min] [SC] scored_0098 A seed 915591262: end at 300 s (ck 0 s) -\u003e 175 (record 172, start 173 [start 0])\n"}
+,{"stream_name":"stdout","time":3043.258828469,"data":"[   50.7 min] [SC] scored_0098 A seed 915591263: end at 300 s (ck 0 s) -\u003e 175 (record 172, start 173 [start 0])\n"}
+,{"stream_name":"stdout","time":3343.29236602,"data":"[   55.7 min] [SC] scored_0098 A seed 915591265: end at 300 s (ck 0 s) -\u003e 175 (record 172, start 172 [start 1])\n"}
+,{"stream_name":"stdout","time":3343.294061237,"data":"[   55.7 min] [SC] scored_0098 A seed 915591264: end at 300 s (ck 0 s) -\u003e 175 (record 172, start 172 [start 1])\n"}
+,{"stream_name":"stdout","time":3643.367935713,"data":"[   60.7 min] [SC] scored_0098 A seed 915591266: end at 300 s (ck 0 s) -\u003e 175 (record 172, start 172 [start 1])\n"}
+,{"stream_name":"stdout","time":3653.402278724,"data":"[   60.9 min] [SC] scored_0098 A seed 915591267: end at 310 s (ck 0 s) -\u003e 176 (record 172, start 172 [start 1])\n"}
+,{"stream_name":"stdout","time":3943.432876343,"data":"[   65.7 min] [SC] scored_0098 A seed 915591268: end at 300 s (ck 0 s) -\u003e 175 (record 172, start 172 [start 1])\n"}
+,{"stream_name":"stdout","time":3953.434882351,"data":"[   65.9 min] [SC] scored_0098 A seed 915591269: end at 300 s (ck 0 s) -\u003e 175 (record 172, start 172 [start 1])\n"}
+,{"stream_name":"stderr","time":3953.435708213,"data":"Exception in thread Thread-1 (worker):\n"}
+,{"stream_name":"stderr","time":3953.436281787,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":3953.437268847,"data":"  File \"/usr/lib/python3.13/threading.py\", line 1044, in _bootstrap_inner\n"}
+,{"stream_name":"stderr","time":3953.437290124,"data":"    self.run()\n"}
+,{"stream_name":"stderr","time":3953.437295295,"data":"    ~~~~~~~~^^\n"}
+,{"stream_name":"stderr","time":3953.43739015,"data":"  File \"/usr/lib/python3.13/threading.py\", line 995, in run\n"}
+,{"stream_name":"stderr","time":3953.437403581,"data":"    self._target(*self._args, **self._kwargs)\n"}
+,{"stream_name":"stderr","time":3953.437408587,"data":"    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":3953.437413314,"data":"  File \"/kaggle/src/script.py\", line 2395, in worker\n"}
+,{"stream_name":"stderr","time":3953.437418052,"data":"    self.done(kind, it, seed, L, ok)\n"}
+,{"stream_name":"stderr","time":3953.437422572,"data":"    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":3953.437426918,"data":"  File \"/kaggle/src/script.py\", line 2362, in done\n"}
+,{"stream_name":"stderr","time":3953.437431821,"data":"    ' (none within %d of the record: no B phase)' % ra if not it['kept'] and it['state'] == 'done'\n"}
+,{"stream_name":"stderr","time":3953.437436581,"data":"    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~\n"}
+,{"stream_name":"stderr","time":3953.437441054,"data":"TypeError: %d format: a real number is required, not NoneType\n"}
+,{"stream_name":"stdout","time":4243.914563762,"data":"[   70.7 min] [SC] scored_0217 A seed 103180158: end at 300 s (ck 0 s) -\u003e 207 (record 203, start 205 [start 0])\n"}
+,{"stream_name":"stdout","time":4543.979604736,"data":"[   75.7 min] [SC] scored_0217 A seed 103180159: end at 300 s (ck 0 s) -\u003e 207 (record 203, start 205 [start 0])\n"}
+,{"stream_name":"stdout","time":4854.311295775,"data":"[   80.9 min] [SC] scored_0217 A seed 103180160: end at 310 s (ck 0 s) -\u003e 212 (record 203, start 205 [start 0])\n"}
+,{"stream_name":"stdout","time":5164.542126705,"data":"[   86.0 min] [SC] scored_0217 A seed 103180161: end at 310 s (ck 0 s) -\u003e 208 (record 203, start 205 [start 0])\n"}
+,{"stream_name":"stdout","time":5474.824895543,"data":"[   91.2 min] [SC] scored_0217 A seed 103180162: end at 310 s (ck 0 s) -\u003e 208 (record 203, start 205 [start 0])\n"}
+,{"stream_name":"stdout","time":5775.114725512,"data":"[   96.2 min] [SC] scored_0217 A seed 103180163: end at 300 s (ck 0 s) -\u003e 207 (record 203, start 205 [start 0])\n"}
+,{"stream_name":"stdout","time":6075.395930096,"data":"[  101.2 min] [SC] scored_0217 A seed 103180164: end at 300 s (ck 0 s) -\u003e 203 (record 203, start 203 [start 1])\n"}
+,{"stream_name":"stdout","time":6376.331265575,"data":"[  106.2 min] [SC] scored_0217 A seed 103180165: end at 301 s (ck 0 s) -\u003e 206 (record 203, start 203 [start 1])\n"}
+,{"stream_name":"stdout","time":6676.398399064,"data":"[  111.2 min] [SC] scored_0217 A seed 103180166: end at 300 s (ck 0 s) -\u003e 205 (record 203, start 203 [start 1])\n"}
+,{"stream_name":"stdout","time":6977.884258001,"data":"[  116.3 min] [SC] scored_0217 A seed 103180167: end at 301 s (ck 0 s) -\u003e 205 (record 203, start 203 [start 1])\n"}
+,{"stream_name":"stdout","time":7277.949306948,"data":"[  121.3 min] [SC] scored_0217 A seed 103180168: end at 300 s (ck 0 s) -\u003e 204 (record 203, start 203 [start 1])\n"}
+,{"stream_name":"stdout","time":7579.737273154,"data":"[  126.3 min] [SC] scored_0217 A seed 103180169: end at 302 s (ck 0 s) -\u003e 205 (record 203, start 203 [start 1])\n"}
+,{"stream_name":"stderr","time":7579.737856878,"data":"Exception in thread Thread-4 (worker):\n"}
+,{"stream_name":"stderr","time":7579.738595062,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":7579.739386404,"data":"  File \"/usr/lib/python3.13/threading.py\", line 1044, in _bootstrap_inner\n"}
+,{"stream_name":"stderr","time":7579.739425532,"data":"    self.run()\n"}
+,{"stream_name":"stderr","time":7579.739432432,"data":"    ~~~~~~~~^^\n"}
+,{"stream_name":"stderr","time":7579.739437292,"data":"  File \"/usr/lib/python3.13/threading.py\", line 995, in run\n"}
+,{"stream_name":"stderr","time":7579.739441593,"data":"    self._target(*self._args, **self._kwargs)\n"}
+,{"stream_name":"stderr","time":7579.739445587,"data":"    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":7579.739449556,"data":"  File \"/kaggle/src/script.py\", line 2395, in worker\n"}
+,{"stream_name":"stderr","time":7579.739453773,"data":"    self.done(kind, it, seed, L, ok)\n"}
+,{"stream_name":"stderr","time":7579.739457675,"data":"    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":7579.739461675,"data":"  File \"/kaggle/src/script.py\", line 2362, in done\n"}
+,{"stream_name":"stderr","time":7579.739465715,"data":"    ' (none within %d of the record: no B phase)' % ra if not it['kept'] and it['state'] == 'done'\n"}
+,{"stream_name":"stderr","time":7579.739469923,"data":"    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~\n"}
+,{"stream_name":"stderr","time":7579.739473902,"data":"TypeError: %d format: a real number is required, not NoneType\n"}
+,{"stream_name":"stdout","time":7582.932699485,"data":"[  126.4 min] [SC] done: gain 0 on 0 puzzles; passes done 4, partial 0, not started 32; 4.0 CPU-h; per puzzle {'scored_0265': '172/172', 'scored_0083': '164/160', 'scored_0098': '174/172', 'scored_0217': '203/203', 'scored_0815': 'None/182', 'scored_0257': 'None/165', 'scored_0273': 'None/165', 'scored_0991': 'None/154', 'scored_0628': 'None/194', 'scored_0268': 'None/178', 'scored_0159': 'None/200', 'scored_0263': 'None/203', 'scored_0403': 'None/203', 'scored_0939': 'None/205', 'scored_0698': 'None/200', 'scored_0788': 'None/200', 'scored_0208': 'None/201', 'scored_0315': 'None/208', 'scored_0493': 'None/208', 'scored_0572': 'None/209', 'scored_0661': 'None/209', 'scored_0837': 'None/209', 'scored_0580': 'None/203', 'scored_0357': 'None/211', 'scored_0687': 'None/211', 'scored_0552': 'None/205', 'scored_0622': 'None/151', 'scored_0139': 'None/163', 'scored_0745': 'None/163', 'scored_0281': 'None/164', 'scored_0540': 'None/154', 'scored_0248': 'None/160', 'scored_0491': 'None/165', 'scored_0827': 'None/165', 'scored_0953': 'None/165', 'scored_0551': 'None/161'}\n"}
+,{"stream_name":"stderr","time":7586.745351858,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":7586.745396252,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":7587.32788089,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":7587.327909516,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":7591.125584514,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":7593.577825641,"data":"[NbConvertApp] Writing 974915 bytes to __results__.html\n"}
+]
