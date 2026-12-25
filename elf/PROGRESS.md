@@ -1342,3 +1342,4 @@ same CPU as a batch CPU session.
 - 25 Dec 10:46 UTC teammate (log verified; its 429 block lasted 07:46-10:46): launched c01 v33 [p15] on 0224. Harvest c03 v32 (nm2) 0 in 34.0 CPU-h: the same floor pattern (7 of 8 tied their record at the cut and in B). **Near-miss classes total: 0 in 136.2 CPU-h.** g11 v9 still running at 4.0 h; t01 v9 queued 14 h; idle c02 c03 c04 c05.
 - 25 Dec 11:17 UTC hourly pass: store 123,755 (no change), nothing to submit. Fresh: 0265 (5.9 per target, from 10:17); queued at 3+ or at 16:17.
 - 25 Dec 12:17 UTC hourly pass: store 123,755 (no change), nothing to submit. Fresh: 0265 only.
+- 25 Dec 13:17 UTC hourly pass: store 123,755 (no change; list 429), nothing to submit. Fresh: 0265 only.
