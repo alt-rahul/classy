@@ -1328,3 +1328,4 @@ same CPU as a batch CPU session.
 - 25 Dec 02:17 UTC hourly pass: public +2 (royalacecat fusion-frontier v75: 0224 166 -> 165, 0379 103 -> 102). Store **123,759** submitted (ref 60421787, complete): **rank 387 of 7,427, 6 outside silver** (silver 123,753 at rank 372, bronze 123,796, gold 121,441). The silver line moved 6 in 5 h while we gained 2. Fresh check (scratchpad fresh_check.sh, now with our store overlaid on the teammate tree): 1 fresh in-cell record (0224, 5.3 per target); I batch fresh records and send a queue at 3 or more, or when the oldest is 6 h old.
 - 25 Dec 03:17 UTC hourly pass: store 123,759 (no change), nothing to submit. Fresh: still only 0224.
 - 25 Dec 03:46 UTC teammate harvest (log verified): c02 v33 (nm3) 0 in 14.6 CPU-h (3 of 4 tied their record, 0794 ended 1 above). Idle: c02, c04, c05; waiting for fresh records (only 0224 so far).
+- 25 Dec 04:17 UTC hourly pass: store 123,759 (no change), nothing to submit. Fresh: still only 0224.
