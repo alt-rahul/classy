@@ -236,3 +236,4 @@ One dated line per event (UTC).
 - 2026-12-25 01:46 UTC: check-in. Peer 0 (store 123761). c01/c02/c03 running; c04/c05 idle by design; t01 v9 queued; g11 waits for Sat reset.
 - 2026-12-25 02:46 UTC: check-in. Peer +2 (0224, 0379; store 123759, dataset versioned). c01-c03 running; t01 v9 still queued (6 h); c04/c05 idle by design.
 - 2026-12-25 03:46 UTC: harvested c02 v33 [nm3] (0, 14.6 h, 0 None; three ties). c02 idle. c01, c03 running; t01 v9 queued 7 h. Report sent.
+- 2026-12-25 04:46 UTC: harvested c01 v32 [nm3] (0, 17.8 h, 0 None). c01 idle; only c03 running; t01 v9 queued 8 h. Report sent.
