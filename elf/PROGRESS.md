@@ -1369,3 +1369,4 @@ same CPU as a batch CPU session.
   - My action: relayed lead 1 (control: 12 short runs on 0217 from 206, then ~24 on current 200+ and tight 150-199 records; cap ~3 CPU-h) and the vsa scheduler result to bigreg. newpub's downloads (dl/, x/) are kept out of git.
 - 25 Dec 17:17 UTC hourly pass: store 123,753 (no change), nothing to submit. No fresh records.
 - 25 Dec 17:52 UTC teammate: c01 v34 (p16, 0265) and g11 v9 (gpud2b, ran ~11 h, so it is the gpud2b test) have finished; downloads blocked by 429, retry 18:20 / 18:46. elf-g stays parked (no 00:05 Sat relaunch) until I judge g11 v9.
+- 25 Dec 18:17 UTC hourly pass: public +1 (ozertuu sota-portfolio v300, Apache 2.0: 0979 155 -> 154). Store **123,752** submitted (ref 60457121, complete): **rank 434 of 7,537, 19 outside silver** (silver 123,733 at rank 377, bronze 123,786, gold 121,344). bigreg run traces (runs/*/tr.big) untracked and excluded too.
