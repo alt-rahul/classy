@@ -10880,3 +10880,4 @@ Site tpu:
 - 2026-12-25 19:29:02 UTC fresh: 1 puzzles changed since last look (scored_0131); fresh queue now 455
 - 2026-12-25 19:29:53 UTC dataset versioned Preeth980/elf-compute with store total 123750 (71 files)
 - 2026-12-25 19:30:36 UTC launched elf-c02 v34 [tasks_slowcool_bigshort]: 36 tasks on 36 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 36} (184 KB)
+- 2026-12-25 20:46:38 UTC account session count failed (GET /kernels/list?user=Preeth980&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle

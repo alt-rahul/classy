@@ -261,3 +261,4 @@ One dated line per event (UTC).
 - 2026-12-25 18:46 UTC: check-in. Peer 0; dataset versioned at 123751. CPU idle; t01 v9 queued 22 h; GPU parked until 00:05 Sat.
 - 2026-12-25 19:30 UTC: applied main 7d69ba8 round 18 bigreg trial (runner.py, slowcool engine gc_inc.h/gcg.cpp/sched2.h, big.cfg, queue_bigshort, profile bigshort; new keys default off; local compile ok; dry run matches). Peer +1 (0131; store 123750). Launched c02 v34 [bigshort: 36 puzzles, T 300 s]. Stop rule: 0-1 finds -> no second kernel.
 - 2026-12-25 19:46 UTC: check-in. Peer 0 (store 123750). c02 v34 bigshort running; t01 v9 queued 23 h.
+- 2026-12-25 20:46 UTC: check-in. Peer 0 (store 123750). c02 v34 bigshort running 1.3 h; t01 v9 queued 24 h. kernels/list 429 (nothing to launch).
