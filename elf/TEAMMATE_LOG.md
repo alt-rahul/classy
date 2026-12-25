@@ -256,3 +256,4 @@ One dated line per event (UTC).
 - 2026-12-25 16:20 UTC: applied main cf05e06 (p16: 0265 at 172; diff and dry run match). Peer +1 (0648; store 123753). Launched c01 v34 [p16]. c02-c05 held idle for main's round 18 (200+ slowcool fix). Status calls 429 this poll.
 - 2026-12-25 16:46 UTC: check-in. Peer 0 (store 123753). Kernel status calls 429 (16:46, 16:50 retry). c01 v34 pushed 16:20; g11 v9 ~10 h; t01 v9 queued ~20 h.
 - 2026-12-25 17:46 UTC: c01 v34 and g11 v9 (ran ~11 h: the gpud2b test session) finished; downloads 429 (17:46, 17:50). Extra retry 18:20. GPU stays parked. t01 v9 queued 21 h. Peer 0 (store 123753).
+- 2026-12-25 18:20 UTC: harvested g11 v9 [gpud2b test session, full 11.0 h]: 110 runs over 95 puzzles, merged +1 (0242 145->144); GPU stays parked pending main's call on a second session. Harvested c01 v34 [p16: 0265] (0, 4.4 h; tied 172). Peer +1; store 123751. Dataset version 429.

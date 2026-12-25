@@ -1203,3 +1203,8 @@
 - 2026-12-25 17:50:37 UTC output download elf-c01 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-25 17:50:38 UTC output download elf-g11 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-g11 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-25 17:50:38 UTC account session count failed (GET /kernels/list?user=Preeth980&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle
+- 2026-12-25 18:20:40 UTC harvested elf-c01 v34 [tasks_slowcool_p16] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 4.4 CPU-h, store now 123752; arms slowcool@slowcool 0/4.4h
+- 2026-12-25 18:20:42 UTC harvested elf-g11 v9 [tasks_gpud2b] (complete): kernel gain 1, merged gain 1 on 1 puzzles (0 rejected), lineages 0 updated (+0), 11.0 CPU-h, store now 123751; arms gpud2@mid_rand 1/11.0h; scored_0242 145->144 gpud2@mid_rand
+- 2026-12-25 18:20:42 UTC fresh: 2 puzzles changed since last look (scored_0242,scored_0979); fresh queue now 454
+- 2026-12-25 18:21:21 UTC dataset update failed: POST /datasets/create/version/Preeth980/elf-compute -> HTTP 429: {"code":429,"message":"Too many requests"}
+- 2026-12-25 18:21:22 UTC account session count failed (GET /kernels/list?user=Preeth980&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle
