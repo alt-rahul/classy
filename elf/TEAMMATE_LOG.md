@@ -263,3 +263,4 @@ One dated line per event (UTC).
 - 2026-12-25 19:46 UTC: check-in. Peer 0 (store 123750). c02 v34 bigshort running; t01 v9 queued 23 h.
 - 2026-12-25 20:46 UTC: check-in. Peer 0 (store 123750). c02 v34 bigshort running 1.3 h; t01 v9 queued 24 h. kernels/list 429 (nothing to launch).
 - 2026-12-25 21:46 UTC: c02 v34 [bigshort] crashed: worker threads TypeError (%d with resume_above None when no seeds kept), only 4/36 puzzles ran, 0 gain, 4.0 h. Fleet auto-relaunched c02 v35 [bigshort, remaining 32]; expected to crash the same way (no cancel). Parked c02 -> tasks_slowcool_p16 (no tasks) so it will not relaunch again. Reported to main with the traceback.
+- 2026-12-25 21:55 UTC: applied main 6a3ca53 runner fix (%d -> %s, one line). c02 stays parked until v35 ends; then set c02 -> bigshort, sync, dry run, relaunch on the remaining puzzles. Stop rule judged on all 36.

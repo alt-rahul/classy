@@ -1364,7 +1364,7 @@ class SlowCool:
                     log('[SC] %s at %.0f%%: seeds %s -> kept %s%s' % (
                         it['k'], 100 * self.cut, sorted(v for v in it['a'].values() if v), it['kept'],
                         ' (all seeds agree: no B phase)' if agree else
-                        ' (none within %d of the record: no B phase)' % ra if not it['kept'] and it['state'] == 'done'
+                        ' (none within %s of the record: no B phase)' % ra if not it['kept'] and it['state'] == 'done'
                         else ''))
                     self.dirty = True
             elif kind == 'B':
