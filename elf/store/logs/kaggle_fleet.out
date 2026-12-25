@@ -462,3 +462,5 @@
 - 2026-12-25 20:17:43 UTC dataset update failed: GET /datasets/status/ograhulrajkumar/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-25 21:18:21 UTC dataset versioned ograhulrajkumar/elf-compute with store total 123750 (71 files)
 - 2026-12-25 22:18:24 UTC dataset versioned ograhulrajkumar/elf-compute with store total 123750 (71 files)
+- 2026-12-25 23:17:34 UTC fresh: 6 puzzles changed since last look (scored_0049,scored_0105,scored_0238,scored_0291,scored_0629,scored_0634); fresh queue now 490
+- 2026-12-25 23:17:37 UTC launched elf-g11 v1 [tasks_gpud2c/gpu]: 132 tasks on 132 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"gpud2@mid_rand": 132} (192 KB)
