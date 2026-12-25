@@ -10077,3 +10077,7 @@ Site tpu:
 
 - 2026-12-24 23:48:32 UTC launched elf-c01 v32 [tasks_slowcool_nm3]: 5 tasks on 5 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 5} (90 KB)
 - 2026-12-24 23:48:34 UTC launched elf-c02 v33 [tasks_slowcool_nm3]: 4 tasks on 4 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 4} (89 KB)
+- 2026-12-25 00:46:40 UTC output download elf-c04 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c04 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-25 00:46:40 UTC output download elf-c05 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c05 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-25 00:50:45 UTC output download elf-c04 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c04 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-25 00:50:45 UTC output download elf-c05 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c05 -> HTTP 429: {"code":429,"message":"TooManyRequests"}

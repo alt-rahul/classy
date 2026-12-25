@@ -230,3 +230,4 @@ One dated line per event (UTC).
 - 2026-12-24 22:49 UTC: applied main 46ba103 (nm2; diff and dry run match). Launched c03 v32 [nm2, 8 puzzles]. Main rule: no slowcool queues at records 200+ (A seeds return None). Report None counts for c02 v32, c01 v31, t01 v9 at harvest.
 - 2026-12-24 23:46 UTC: harvested c01 v31 (0, 13.0 h; 0992 8/8 None) and c02 v32 (0, 15.2 h; 0 None, 0580 tied 203). Both idle for main queues. Report sent.
 - 2026-12-24 23:48 UTC: applied main d3875e9 (nm3; diff and dry run match). Launched c01 v32 [nm3, 5] and c02 v33 [nm3, 4]. Reported.
+- 2026-12-25 00:46 UTC: check-in. c04 v29 and c05 v29 complete but output downloads 429 (00:46, 00:50); extra retry set for 01:20. Others running; t01 v9 queued. Peer 0 (store 123761).
