@@ -3328,6 +3328,60 @@
    "mid_rand": {
     "share": 0
    }
+  },
+  "tasks_gpud2b": {
+   "mode": "tasks",
+   "accelerator": "gpu",
+   "budget_s": 39600,
+   "workers": 1,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "parity": null,
+   "skip_classes": [],
+   "max_tasks": 400,
+   "overfill": 1.2,
+   "engines": [
+    {
+     "name": "gpud2",
+     "kind": "elf",
+     "main": "gpud2.cu",
+     "includes": [
+      "gpud2_engine.hpp",
+      "gpud2_build.sh"
+     ],
+     "bin": "gpud2",
+     "compile": [
+      "bash",
+      "{src}/gpud2_build.sh",
+      "gpu",
+      "{exe}",
+      "{src}"
+     ],
+     "secs": 150,
+     "args": [
+      "--chains",
+      "4",
+      "--horner",
+      "1"
+     ],
+     "log_tag": "[GPUD2]",
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "min_len": 100,
+    "max_len": 150,
+    "share": 1.0,
+    "engine": "gpud2",
+    "secs": 360
+   }
   }
  },
  "slot_profiles": {
@@ -3336,7 +3390,8 @@
   "elf-c03": "tasks_slowcool_nm2",
   "elf-c04": "tasks_slowcool_nm",
   "elf-c05": "tasks_slowcool_nm",
-  "elf-t01": "tasks_slowcool_tpu2"
+  "elf-t01": "tasks_slowcool_tpu2",
+  "elf-g11": "tasks_gpud2b"
  },
  "budget_min_s": 39600,
  "budget_max_s": 39600,
@@ -3348,7 +3403,7 @@
    ],
    "max": 1,
    "accelerator": "gpu",
-   "profile": "tasks_slowcool_gpu",
+   "profile": "tasks_gpud2b",
    "weekly_hours": 29,
    "reserve_hours": 0.5,
    "budget_s": 39600,

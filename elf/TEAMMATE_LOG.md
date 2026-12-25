@@ -232,3 +232,4 @@ One dated line per event (UTC).
 - 2026-12-24 23:48 UTC: applied main d3875e9 (nm3; diff and dry run match). Launched c01 v32 [nm3, 5] and c02 v33 [nm3, 4]. Reported.
 - 2026-12-25 00:46 UTC: check-in. c04 v29 and c05 v29 complete but output downloads 429 (00:46, 00:50); extra retry set for 01:20. Others running; t01 v9 queued. Peer 0 (store 123761).
 - 2026-12-25 01:20 UTC: harvested c04 v29 (0, 34.6 h) and c05 v29 (0, 35.2 h); 0 None; all 16 puzzles tied the record. Both idle for main queues. Report sent.
+- 2026-12-25 01:25 UTC: main killed the near-miss class; c04/c05 held idle. GPU: applied main 143a359 (tasks_gpud2b; diff matches), elf-g accel profile -> tasks_gpud2b for the Sat 26 Dec 00:00 UTC quota reset (dry build 92 tasks, 112-149, 9.2 h). Kill rule: first session 0 merged -> stop GPU.
