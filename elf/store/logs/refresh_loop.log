@@ -9145,3 +9145,33 @@ datasets: 4 downloaded, 95 unchanged since last scan, 0 left for the next run
 notebooks: 106 listed (100 most recently run + top 40 by score), 49 checked, 39 new output files read, 53 unchanged, 0 skip-list, 1 listing failures (rate limit?), 3 left for the next run
 scanned 14 program files (14000 programs) in 67 s; store after 123750 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 36 instructions
+2026-12-25T22:19:04Z refresh (hourly pass)
+store before 123750; datasets: 194 found by 4 searches, 99 openly licensed Santa 2026 candidates (skipped: 23 license, 8 skip-list, 64 unrelated)
+  goodpjw2008/santa-2026-dag-lns-programs [Apache 2.0] our_programs.csv: improves 6 puzzles by 6
+  goodpjw2008/santa-2026-dag-lns-programs v1216 [Apache 2.0]: 5 program files, 4002 programs; improves 6 puzzles by 6
+  ozertuu/santa-2026-sota-portfolio-programs v305 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  sefacicek46/santa-2026-hyperwalk-programs-127988 v529 [Apache 2.0]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v462 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  alexchilton/santa-2026-rudolph-programs v1003 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+datasets: 5 downloaded, 94 unchanged since last scan, 0 left for the next run
+  notebook avazaku/elf-calc-pairs-or-triples-first: 12 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ik786786/santa-2026-cheap-rebuilds-is-anything-left: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ozertuu/santa-2026-public-frontier-lb-123-779: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook goodpjw2008/santa-2026-gap-guided-gpu-rebuild-lb-123-779: 2 new output files, 2 with programs, 2000 programs; improves 0 puzzles by 0
+  notebook sefacicek46/santa-2026-hyperwalk-pollard-rho-lb-123-779: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook siemmebrahtu/lb-123-779-verified-public-merge-what-changed: 4 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook gamerdsinghvi/santa-2026-triwalk-live-annealing-lb-123-779: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook hamatz/santa-2026-public-frontier-lb-123-781: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook jinusun/santa-2026-lb-123-780-register-wall-atlas: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook omralinovtllama/santa-2026-20-dead-ends-measured-lb-123-780: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook kmmmvs/analysis-santa-2026: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-123-907: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-verified-merge: 6 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook banany338/santa-2026-124-424-explained-triwalk-anneal: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook proamari/the-elf-calculator-drawn-santa-2026: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook dennis6886/santa-2026-elf-calculator-public-merge: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 107 listed (100 most recently run + top 40 by score), 49 checked, 41 new output files read, 53 unchanged, 0 skip-list, 1 listing failures (rate limit?), 4 left for the next run
+scanned 29 program files (28002 programs) in 51 s; store after 123744 (public gain 6)
+saved
+ledger: 7 public-best updates; our lead over the public: 35 instructions
