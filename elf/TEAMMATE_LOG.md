@@ -246,3 +246,4 @@ One dated line per event (UTC).
 - 2026-12-25 08:46 UTC: still 429 on output/dataset/kernels-list (08:46, 08:50); c01 p15 launch and c03 harvest pending. Extra retry 09:20. g11 v9 running 2.1 h (longer than the ~1.8 h quota left; Kaggle has not stopped it yet); t01 v9 queued 12 h.
 - 2026-12-25 09:20 UTC: extra retry, still 429 on all three calls. c01 launch and c03 harvest pending; 09:46 tries again.
 - 2026-12-25 09:46 UTC: 429 block continues (2 h). c01 launch and c03 harvest pending; hourly-only retries from now. g11 v9 running 3.1 h; t01 v9 queued 13 h.
+- 2026-12-25 10:46 UTC: 429 block cleared (07:46-10:46). Peer +1 (0265; store 123755, dataset versioned). Harvested c03 v32 [nm2] (0, 34.0 h, 0 None; floor ties). Launched c01 v33 [p15: 0224]. g11 v9 running 4.0 h; t01 v9 queued 14 h. Report sent.

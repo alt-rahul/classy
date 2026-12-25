@@ -1167,3 +1167,7 @@
 - 2026-12-25 09:50:32 UTC output download elf-c03 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c03 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-25 09:50:33 UTC dataset update failed: GET /datasets/status/Preeth980/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-25 09:50:33 UTC account session count failed (GET /kernels/list?user=Preeth980&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle
+- 2026-12-25 10:46:29 UTC harvested elf-c03 v32 [tasks_slowcool_nm2] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 34.0 CPU-h, store now 123755; arms slowcool@slowcool 0/34.0h
+- 2026-12-25 10:46:30 UTC fresh: 1 puzzles changed since last look (scored_0265); fresh queue now 453
+- 2026-12-25 10:47:21 UTC dataset versioned Preeth980/elf-compute with store total 123755 (70 files)
+- 2026-12-25 10:48:06 UTC launched elf-c01 v33 [tasks_slowcool_p15]: 1 tasks on 1 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 1} (86 KB)
