@@ -10730,3 +10730,5 @@ Site tpu:
 | all | all | | 1228.6 | 9.0 | 0.01 | | |
 
 - 2026-12-25 14:46:34 UTC account session count failed (GET /kernels/list?user=Preeth980&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle
+- 2026-12-25 15:46:28 UTC fresh: 1 puzzles changed since last look (scored_0508); fresh queue now 453
+- 2026-12-25 15:47:18 UTC dataset versioned Preeth980/elf-compute with store total 123754 (70 files)

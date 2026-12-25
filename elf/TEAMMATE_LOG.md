@@ -252,3 +252,4 @@ One dated line per event (UTC).
 - 2026-12-25 13:20 UTC: extra retry, c01 download and kernels/list still 429. 13:46 tries again.
 - 2026-12-25 13:50 UTC: harvested c01 v33 [p15: 0224] (0, 4.4 h, 0 None; 4 seeds tied 164). All CPU slots idle. g11 v9 running 7.1 h; t01 v9 queued 17 h. Report sent.
 - 2026-12-25 14:46 UTC: check-in. Peer 0 (store 123755). All CPU idle. g11 v9 running 8.1 h (now counts as the gpud2b test session under main's rule); t01 v9 queued 18 h.
+- 2026-12-25 15:46 UTC: check-in. Peer +1 (0508; store 123754, dataset versioned). CPU idle. g11 v9 running 9.0 h; t01 v9 queued 19 h.
