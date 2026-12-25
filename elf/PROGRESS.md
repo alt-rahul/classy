@@ -1320,3 +1320,4 @@ same CPU as a batch CPU session.
 - 25 Dec ~00:00 UTC queue for c01 / c02: **tasks_slowcool_nm3** (queue_r9_nm3.json, nm profile with per_kernel 5): the last 9 in-cell near misses under 200 instructions (0437, 0807 ended at the record; 0252, 0477, 0896, 0814, 0715, 0852, 0794 ended 1 above). No fresh record under 200 is left (only the c01 v30 duplicates 0083 / 0629 and 0609 with 6 passes). verify 0 problems on both stores; dry run 5 / 4, 0 invalid.
 - 24 Dec 23:48 UTC teammate launched (log verified) c01 v32 and c02 v33 on tasks_slowcool_nm3. All five CPU slots busy; t01 v9 queued.
 - 25 Dec 00:17 UTC hourly pass: store 123,761 (no change; rate-limited, FALLBACK only), nothing to submit.
+- 25 Dec 01:17 UTC hourly pass: store 123,761 (no change; 37 new notebook outputs, public gain 0), nothing to submit. c04 / c05 (nm) are complete but their downloads are 429 on the teammate account (00:46-00:50).
