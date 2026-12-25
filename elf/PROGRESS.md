@@ -1330,3 +1330,4 @@ same CPU as a batch CPU session.
 - 25 Dec 03:46 UTC teammate harvest (log verified): c02 v33 (nm3) 0 in 14.6 CPU-h (3 of 4 tied their record, 0794 ended 1 above). Idle: c02, c04, c05; waiting for fresh records (only 0224 so far).
 - 25 Dec 04:17 UTC hourly pass: store 123,759 (no change), nothing to submit. Fresh: still only 0224.
 - 25 Dec 04:46 UTC teammate harvest (log verified): c01 v32 (nm3) 0 in 17.8 CPU-h. **nm3 total 0 in 32.4 CPU-h** (9 puzzles); near-miss classes overall (nm + nm3) 0 in 102.2 CPU-h. Idle: c01, c02, c04, c05 (waiting for fresh records); c03 nm2 due ~08:30; t01 v9 queued 8 h.
+- 25 Dec 05:17 UTC hourly pass: store 123,759 (no change; public quiet since 02:17), nothing to submit. Fresh: still only 0224.
