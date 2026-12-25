@@ -1359,3 +1359,4 @@ same CPU as a batch CPU session.
   - Upside: ~0.04 merged per pass on 200+ (0-0.15), i.e. ~0.01 per CPU-h against 0.06 for fresh records; ~5 instructions per 550 CPU-h sweep.
   - Q3: a hidden blocked class: **125 records of 150-199 that sit at the 48-register limit**, 0 merged in 27 passes vs 5 in 35 on loose records of the same ipt; expected ~12 per sweep (0-25).
   - Verdict: idle slots only, never ahead of fresh records. Its recommendations went to bigreg (still running): port the fallback fix, the remat post-pass, hint order first in Sched2, rank by post-pass length; then one trial kernel (tight 150-199 lowest ipt first, then 200-224), stopping at 0 merged in 20 passes.
+- 25 Dec 16:20 UTC teammate (log verified): launched c01 v34 [p16] on 0265. c02-c05 held idle for round 18. g11 v9 at 9.0 h at 15:46; t01 v9 queued ~19.5 h.
