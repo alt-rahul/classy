@@ -8688,3 +8688,23 @@ notebooks: 108 listed (100 most recently run + top 40 by score), 46 checked, 65 
 scanned 35 program files (34002 programs) in 52 s; store after 123759 (public gain 2)
 saved
 ledger: 2 public-best updates; our lead over the public: 37 instructions
+2026-12-25T03:17:53Z refresh (hourly pass)
+store before 123759; datasets: 193 found by 4 searches, 99 openly licensed Santa 2026 candidates (skipped: 22 license, 8 skip-list, 64 unrelated)
+  boruikang/santa-2026-leaderboard-and-baseline-intel v443 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  alexchilton/santa-2026-rudolph-programs v992 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  ishankarnick/santa-2026-frontier-programs v2369 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  joeqrq/santa-2026-regwall-audit v1 [Apache 2.0]: 3 program files, 3198 programs; improves 0 puzzles by 0
+  suyongan/santa-2026-elf-calculator-125303-programs v1 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+datasets: 5 downloaded, 94 unchanged since last scan, 0 left for the next run
+  notebook jinusun/santa-2026-lb-123-796-register-wall-atlas: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook omralinovtllama/santa-2026-20-dead-ends-measured-lb-123-796: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v271-leoengine-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v278-dennismerge-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook hendrichscullen/santa-2026-5-c-20-solvers-0-gain-verifier: 3 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-123-907: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-verified-merge: 6 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook prvsiyan/santa-is-not-happy: 5 new output files, 3 with programs, 3000 programs; improves 0 puzzles by 0
+notebooks: 108 listed (100 most recently run + top 40 by score), 46 checked, 20 new output files read, 61 unchanged, 0 skip-list, 1 listing failures (rate limit?), 0 left for the next run
+scanned 17 program files (17198 programs) in 44 s; store after 123759 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 37 instructions
