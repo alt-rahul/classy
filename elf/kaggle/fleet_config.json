@@ -2,7 +2,7 @@
  "dataset": "elf-compute",
  "dataset_title": "elf compute",
  "slot_prefix": "elf-c",
- "max_kernels": 5,
+ "max_kernels": 0,
  "workers": 4,
  "budget_s": 9000,
  "puzzles_per_kernel": 30,
@@ -297,9 +297,9 @@
    "prior_gain": 1.0,
    "prior_hours": 2.0,
    "drop_hours": 60,
-   "drop_rate": 0.02,
+   "drop_rate": 0.0,
    "overfill": 1.2,
-   "max_tasks": 1200,
+   "max_tasks": 150,
    "engines": [
     {
      "name": "tw_anneal",
@@ -414,18 +414,14 @@
    "demote_resid": -0.5,
    "big_rand": {
     "min_len": 200,
-    "share": 0.3,
+    "share": 0.0,
     "engine": "tw_anneal",
     "secs": 1800
    },
-   "parity": [
-    2,
-    0
-   ],
    "mid_rand": {
     "min_len": 100,
     "max_len": 180,
-    "share": 0.15,
+    "share": 0.1,
     "engine": "tw_anneal",
     "secs": 900
    }
@@ -565,10 +561,6 @@
     "engine": "tw_anneal",
     "secs": 1800
    },
-   "parity": [
-    2,
-    0
-   ],
    "mid_rand": {
     "min_len": 100,
     "max_len": 180,
@@ -779,10 +771,6 @@
    "skip_classes": [
     "small",
     "rand"
-   ],
-   "parity": [
-    2,
-    0
    ]
   },
   "tasks_local_b": {
@@ -891,6 +879,148 @@
      "fam_rr": true
     }
    ]
+  },
+  "tasks_gpu": {
+   "mode": "tasks",
+   "budget_s": 28200,
+   "workers": 4,
+   "min_len": 20,
+   "min_task_s": 60,
+   "fresh_runs": 2,
+   "fresh_share": 0.6,
+   "lin_rel": 0.0,
+   "prior_gain": 1.0,
+   "prior_hours": 2.0,
+   "drop_hours": 60,
+   "drop_rate": 0.02,
+   "overfill": 1.2,
+   "max_tasks": 1200,
+   "engines": [
+    {
+     "name": "tw_anneal",
+     "kind": "elf",
+     "main": "triwalk.cpp",
+     "bin": "triwalk",
+     "secs": 900,
+     "args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--pu0",
+      "0.02",
+      "--pu1",
+      "0.0005"
+     ],
+     "queues": [
+      "fresh",
+      "lin",
+      "conv_mul",
+      "conv_pure",
+      "conv"
+     ]
+    },
+    {
+     "name": "tw_spare",
+     "kind": "elf",
+     "main": "twspare.cpp",
+     "bin": "twspare",
+     "secs": 600,
+     "arg_sets": [
+      "--spare 30 --shrink 0.2 --rb 0.6 --deep 0.2",
+      "--spare 40 --shrink 0.3 --rb 0.85 --deep 0.4"
+     ],
+     "queues": [
+      "fresh",
+      "lin",
+      "conv_mul",
+      "conv_pure",
+      "conv"
+     ]
+    },
+    {
+     "name": "tw_anneal_s",
+     "kind": "elf",
+     "main": "triwalk.cpp",
+     "bin": "triwalk",
+     "secs": 180,
+     "args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--pu0",
+      "0.02",
+      "--pu1",
+      "0.0005"
+     ],
+     "queues": [
+      "fresh",
+      "lin",
+      "conv_mul",
+      "conv_pure",
+      "conv"
+     ]
+    },
+    {
+     "name": "tw_rex",
+     "kind": "elf",
+     "main": "tw_rex_fast.cpp",
+     "bin": "tw_rex",
+     "secs": 1800,
+     "args": [
+      "--rb",
+      "0.85",
+      "--deep",
+      "0.4",
+      "--reps",
+      "6",
+      "--pmin",
+      "0.0003",
+      "--pmax",
+      "0.03",
+      "--xevery",
+      "4000",
+      "--chkcold",
+      "2",
+      "--adapt",
+      "1"
+     ],
+     "queues": [
+      "fresh",
+      "lin",
+      "conv_mul",
+      "conv_pure",
+      "conv"
+     ]
+    }
+   ],
+   "queue_prior": {
+    "fresh": 1.0,
+    "lin": 1.0,
+    "conv_pure": 1.0,
+    "conv_mul": 0.5,
+    "conv": 0.1
+   },
+   "skip_classes": [
+    "small",
+    "rand"
+   ],
+   "demote_resid": -0.5,
+   "big_rand": {
+    "min_len": 200,
+    "share": 0.3,
+    "engine": "tw_anneal",
+    "secs": 1800
+   },
+   "accelerator": "gpu",
+   "mid_rand": {
+    "min_len": 100,
+    "max_len": 180,
+    "share": 0.15,
+    "engine": "tw_anneal",
+    "secs": 900
+   }
   },
   "tasks_hot": {
    "mode": "tasks",
@@ -1025,10 +1155,6 @@
     "engine": "tw_anneal",
     "secs": 1800
    },
-   "parity": [
-    2,
-    0
-   ],
    "mid_rand": {
     "min_len": 100,
     "max_len": 180,
@@ -1045,45 +1171,2508 @@
     "ignore_busy": true,
     "all_parity": true,
     "rounds": 3
+   }
+  },
+  "tasks_gpud2": {
+   "mode": "tasks",
+   "accelerator": "gpu",
+   "budget_s": 32400,
+   "workers": 1,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "parity": null,
+   "skip_classes": [],
+   "max_tasks": 400,
+   "overfill": 1.2,
+   "engines": [
+    {
+     "name": "gpud2",
+     "kind": "elf",
+     "main": "gpud2.cu",
+     "includes": [
+      "gpud2_engine.hpp",
+      "gpud2_build.sh"
+     ],
+     "bin": "gpud2",
+     "compile": [
+      "bash",
+      "{src}/gpud2_build.sh",
+      "gpu",
+      "{exe}",
+      "{src}"
+     ],
+     "secs": 150,
+     "args": [
+      "--chains",
+      "4",
+      "--horner",
+      "1"
+     ],
+     "log_tag": "[GPUD2]",
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
    },
-   "_note": "round 13 yield-audit A/B (8 Dec): elf-c03/c04 on hot_rand for 24 h; c01/c02/c05 control. Kill: >=150 CPU-h of tw_anneal@hot_rand and kernel gain <=2."
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "min_len": 150,
+    "max_len": 180,
+    "share": 1.0,
+    "engine": "gpud2",
+    "secs": 150
+   }
+  },
+  "tasks_slowcool": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 9,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3750,
+     "cool_s_min": 2400,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_gpu": {
+   "mode": "tasks",
+   "accelerator": "gpu",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r7_L12.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 11,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": 4,
+     "gate_above": 4,
+     "resume_above": 2,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_l12": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r7_L12g.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 11,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": 4,
+     "gate_above": 4,
+     "resume_above": 2,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_l3": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r7_L3f.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 20,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": 4,
+     "gate_above": 4,
+     "resume_above": 2,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 2400,
+     "cool_s_min": 2400,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_l3ctl": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r6_L3ctl.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 14,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": 4,
+     "gate_above": 4,
+     "resume_above": 2,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_tpu": {
+   "mode": "tasks",
+   "accelerator": "tpu",
+   "budget_s": 3900,
+   "workers": "auto",
+   "auto_workers": 224,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 60,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r9_tpu.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 100,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 2,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 1200,
+     "cool_s_min": 1200,
+     "reheat_s": 300,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 150,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_rep16": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r7_rep16b.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 5,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 16,
+     "keep": 2,
+     "seeds_first": 4,
+     "gate_above": 4,
+     "resume_above": 2,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_rep64": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r7_rep64.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 1,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 64,
+     "keep": 4,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 2,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_p16": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r9_p16.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 4,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 0,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_rep9": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r9_rep.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 2,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 16,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 2,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_p8": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r9_p8.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 8,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 2,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_p8b": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r9_p8b.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 8,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 2,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_p8c": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r9_p8c.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 8,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 2,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_p8d": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r9_p8d.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 8,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 2,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_r9cpu": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r9_cpu.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 8,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 2,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_fill": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r9_fill.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 8,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 2,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_fill2": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r9_fill2.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 4,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 2,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_gap": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r9_gap.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 4,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 0,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_p9": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r9_p9.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 4,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 0,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_short": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r9_short.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 24,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 0,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 900,
+     "cool_s_min": 900,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 120,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_p10": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r9_p10.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 4,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 0,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_short2": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r9_short2.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 20,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 0,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 900,
+     "cool_s_min": 900,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 120,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_p11": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r9_p11.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 4,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 0,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_p12": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r9_p12.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 4,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 0,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_nm": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r9_nm.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 8,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 0,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_p13": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r9_p13.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 4,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 0,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_p14": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r9_p14.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 4,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 0,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_tpu2": {
+   "mode": "tasks",
+   "accelerator": "tpu",
+   "budget_s": 3900,
+   "workers": "auto",
+   "auto_workers": 224,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 60,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r10_tpu.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 34,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 0,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 2400,
+     "cool_s_min": 1800,
+     "reheat_s": 300,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 150,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_nm2": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r9_nm2.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 8,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 0,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_nm3": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r9_nm3.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 5,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 0,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_gpud2b": {
+   "mode": "tasks",
+   "accelerator": "gpu",
+   "budget_s": 39600,
+   "workers": 1,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "parity": null,
+   "skip_classes": [],
+   "max_tasks": 400,
+   "overfill": 1.2,
+   "engines": [
+    {
+     "name": "gpud2",
+     "kind": "elf",
+     "main": "gpud2.cu",
+     "includes": [
+      "gpud2_engine.hpp",
+      "gpud2_build.sh"
+     ],
+     "bin": "gpud2",
+     "compile": [
+      "bash",
+      "{src}/gpud2_build.sh",
+      "gpu",
+      "{exe}",
+      "{src}"
+     ],
+     "secs": 150,
+     "args": [
+      "--chains",
+      "4",
+      "--horner",
+      "1"
+     ],
+     "log_tag": "[GPUD2]",
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "min_len": 100,
+    "max_len": 150,
+    "share": 1.0,
+    "engine": "gpud2",
+    "secs": 360
+   }
+  },
+  "tasks_slowcool_p15": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r9_p15.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 4,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 0,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_bigshort": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_bigshort.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 36,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh",
+      "big.cfg"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 12,
+     "keep": 0,
+     "cut": 1.0,
+     "rb": 0.5,
+     "cool_s_max": 300,
+     "cool_s_min": 300,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 120,
+     "end_margin_s": 300,
+     "queues": [],
+     "cfg_a": "big.cfg",
+     "rank_v": true,
+     "fin_est_s": 40
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_p17": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r9_p17.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 3,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 0,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_gpud2c": {
+   "mode": "tasks",
+   "accelerator": "gpu",
+   "budget_s": 39600,
+   "workers": 1,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "parity": null,
+   "skip_classes": [],
+   "max_tasks": 400,
+   "overfill": 1.2,
+   "engines": [
+    {
+     "name": "gpud2",
+     "kind": "elf",
+     "main": "gpud2.cu",
+     "includes": [
+      "gpud2_engine.hpp",
+      "gpud2_build.sh"
+     ],
+     "bin": "gpud2",
+     "compile": [
+      "bash",
+      "{src}/gpud2_build.sh",
+      "gpu",
+      "{exe}",
+      "{src}"
+     ],
+     "secs": 150,
+     "args": [
+      "--chains",
+      "4",
+      "--horner",
+      "1"
+     ],
+     "log_tag": "[GPUD2]",
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "min_len": 150,
+    "max_len": 200,
+    "share": 1.0,
+    "engine": "gpud2",
+    "secs": 360
+   }
   }
  },
  "slot_profiles": {
-  "elf-c01": "tasks",
-  "elf-c02": "tasks",
-  "elf-c03": "tasks_hot",
-  "elf-c04": "tasks_hot",
-  "elf-c05": "tasks"
+  "elf-g11": "tasks_gpud2c"
  },
  "budget_min_s": 39600,
  "budget_max_s": 39600,
  "accel_slots": [
   {
-   "prefix": "elf-t",
+   "prefix": "elf-g",
+   "slots": [
+    "elf-g11"
+   ],
    "max": 1,
-   "accelerator": "tpu",
-   "profile": "tasks_tpu",
-   "weekly_hours": 20,
+   "accelerator": "gpu",
+   "profile": "tasks_gpud2c",
+   "weekly_hours": 29,
    "reserve_hours": 0.5,
-   "budget_s": 28200,
+   "budget_s": 39600,
    "min_budget_s": 7200
   }
  ],
- "local_slots": [
-  {
-   "prefix": "local-",
-   "max": 1,
-   "profile": "tasks_local",
-   "budget_s": 10800
-  }
- ],
+ "local_slots": [],
  "account_cpu_sessions": 5,
  "lin_rel": 0.0,
- "slot_budget_s": {
-  "elf-c03": 14400,
-  "elf-c04": 14400,
-  "elf-c05": 14400
- },
- "_note_account": "8 Dec 03:30 UTC user: all compute on the teammate account (Preeth980), none on ograhulrajkumar. kaggle/STOP_LAUNCH + STOP_LOCAL set; running kernels finish and are harvested; no dataset re-versions."
+ "slot_budget_s": {},
+ "_note_account": "8 Dec 03:30 UTC user: all compute on the teammate account (Preeth980), none on ograhulrajkumar. kaggle/STOP_LAUNCH + STOP_LOCAL set; running kernels finish and are harvested; no dataset re-versions.",
+ "_note_round19": "25 Dec 23:00 UTC: our account (ograhulrajkumar) runs only the GPU slot (max_kernels 0: no CPU kernels; no TPU slot) on tasks_gpud2c = tasks_gpud2b with mid_rand 150-200, disjoint from the teammate gpud2b set (100-150). Other projects on this account are never touched."
 }

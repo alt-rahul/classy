@@ -1,7 +1,7 @@
 #!/bin/bash
 # One foreground pass of the four hourly jobs (8 Dec 2026): the container now stops soon after each turn, so the
 # background loops (fleet, refresh, resubmit, peer sync) die between check-ins. The hourly scheduled check runs this.
-#  1. fleet poll: status + harvest of kernels still out (no launches on this account: kaggle/STOP_LAUNCH)
+#  1. fleet poll: status, harvest and (since 25 Dec 23:05 UTC) launches on our account as kaggle/fleet_config.json allows
 #  2. public refresh: merge newer openly licensed public programs into the store
 #  3. peer sync: merge the teammate branch's store (every program re-validated)
 #  4. resubmit: write the submission; submit only if valid, better than our best Kaggle score, >= 55 min since the last
