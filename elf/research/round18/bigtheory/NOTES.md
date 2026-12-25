@@ -20,8 +20,9 @@ which a scheduler finds an order. **Tightness** of a record = share of its steps
      fixed 4 of 9 in 40 s. **A recompute post-pass fixes all of them at a price of 1 instruction per register over
      48** (11 of 11 overflow cases, need 49-52 -> valid 48-register programs with 1 to 4 extra instructions, checked
      by the repo's referee; `scripts/remat.py`, 0.1 s in Python).
-   - (c) *The walk itself.* With (a) and (b) out of the way, the cooling of 0840 at T 900 s ends **7 above the
-     record** (220 against 213), in a state that needs only 48 to 50 registers. On Kaggle at T 3,600 s the seeds of
+   - (c) *The walk itself.* With (a) and (b) out of the way, the cooling of 0840 at T 900 s stays **6 to 12 above the
+     record** and ends 7 above (220 against 213), in states that need only 48 to 50 registers (an in-cell control
+     sat 1 above for most of the same schedule; one run each). On Kaggle at T 3,600 s the seeds of
      0207 that did return a program were 6 to 18 above the record at the cut, and 0580 / 0993 only tied theirs.
      Registers are not what holds these runs above the record.
 2. **Upside if the fix works: about 0.04 merged per pass at 200+ (range 0 to 0.15), that is 0.01 per Kaggle CPU-h
@@ -189,7 +190,7 @@ state probed after each slice; need = smallest R at which `Sched2` succeeds in 0
 | 0312 (232, 15%), T 120 s | +1 +3 +2 +1 +1 0 | 51 52 53 50 50 51 | fails 6 of 6 |
 | 0405 (256, 19%), T 120 s | 0 0 0 0 0 0 | 51 52 52 52 49 48 | fails 6 of 6 |
 | 0840 (213, 29%), T 900 s | +8 +12 +8 +9 +6 +7 +7 +7 +7 +7 | 48 49 48 48 48 49 49 48 50 49 | fails 10 of 10 |
-| 0605 (144, 0%, in-cell control), T 900 s | CONTROL_ROW | | |
+| 0605 (144, 0%, in-cell control), T 900 s, 5 slices | +6 +1 +1 +1 +5 | 48 throughout | ok |
 
 - 0312 / 0405: within 20 s the walk sits on sets of the record's size that need 51 to 53. `Sched2` with 10 s
   instead of 0.3 s: still 50 to 52 on 9 of 10 (`data/probe2_v.log`). The engine's `Repair` (40 s per set) fits 4 of
@@ -198,6 +199,11 @@ state probed after each slice; need = smallest R at which `Sched2` succeeds in 0
 - 0840: the states are 6 to 12 above the record and fit 48 or need 49-50. `Sched2` places the 48 ones in 0.01 to
   3.5 s; **the fallback of `main` fails on all 3 tested, both stages, 22 s each** (`scripts/probe3.cpp`). These
   None are the artefact of layer (a).
+- Control (0605, a puzzle slowcool gained on): 1 above its record from 40% to 80% of the cooling, against 6 to 9
+  above for 0840 over the same stretch. Its last slice ended 5 above, so the current state of this driver moves by
+  several instructions between slices (the driver reports the state, not the engine's best-so-far); read the
+  0840 figure as "6 to 9 above for most of the run", from one run. Layer (c) rests as much on the Kaggle results
+  (0207, 0580, 0993) and on the +4 to +6 medians of section 1.2 as on this run.
 - No run produced an unschedulable set below the record (`unfit 0`), at T 120 to 900 s.
 
 **Recompute post-pass** (`scripts/remat.py`, input = `Sched2`'s best order when it fails at 48, dumped by
