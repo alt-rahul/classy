@@ -174,7 +174,22 @@ One run each is all the budget allows (2 CPU-h, 1 process); a miss on K2 or K3 s
 
 ### Results
 
-K1_RESULT
+**K1: passed, 95 of 120 (79%).** `bench/sched200.jsonl`, 378 CPU-s in all.
+
+| record | puzzles | fitted in 10 s | of these in under 1 s | not fitted |
+|---|---:|---:|---:|---:|
+| 200-224 | 61 | 56 | 51 | 5 |
+| 225-249 | 43 | 28 | 18 | 15 |
+| 250-299 | 16 | 11 | 2 | 5 |
+| all | 120 | 95 | 71 | 25 |
+
+Every fitted program has the record length and passes `common.check`. The 25 misses ended at a peak of 49 (9 sets),
+50 (7), 51 (3), 52 (5) and 54 (1) registers after 10 s, on sets that do fit (our record programs are the proof). So
+`sched.cpp` (60 lines; it anneals the order and the recipe of every value) is quick on most 200-224 sets (51 of 61
+in under a second) and fails a third of the time above 225 within 10 s. It is a usable second scheduler for value
+sets that slowcool's own scheduler rejects, not a solution: the sets a walk produces at 200+ are harder than the
+record sets tested here. This is input for bigreg, not a result on its own.
+
 
 K23_RESULT
 
