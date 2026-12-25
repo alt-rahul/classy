@@ -1,0 +1,7 @@
+[    0.0 min] shard 1 puzzles, 239 instructions, budget 534 s, cpus 4
+[    0.0 min] env {'python': '3.13.18', 'cpus': 4, 'cpu': 'Intel(R) Xeon(R) Processor @ 2.30GHz', 'ortools': 'missing: ModuleNotFoundError("No module named \'ortools\'")', 'self': '/home/user/classy/elf/research/round18/bigreg/patch/kaggle/runner.py'}
+[    0.0 min] hardware {"nproc": 4, "mem_gb": 15.7, "affinity": 4, "lscpu": {"CPU(s)": "4", "Model name": "Intel(R) Xeon(R) Processor @ 2.30GHz", "Thread(s) per core": "1", "Core(s) per socket": "4", "Socket(s)": "1", "NUMA node(s)": "1"}, "gxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"}
+[    0.3 min] built engines ['slowcool']
+[    0.3 min] [SC] engine built by g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, -march=x86-64-v4
+[    0.7 min] [SC] smoke test (x86-64-v4 build): ok, exit 0, 0 programs (0 invalid): ns 0 cand 1443 deep 0 acc 0 chk 164 miss 0 |   REP unfit 3 min 239 tried 0 -> 0 in 0.0 s |   SHR n 3 end 239 shrink 1073741824 |   RB heavy 5410 deep 2462 near 145 | kind hit/acc/gain 1:1149/1149/44 2:0/0/0 3:57/57/0 4:218/218/13 5:0/0/0 6:0/0/0 7:3/3/0 | TOTAL n 1 start +0.00% end +0.00% returned 1 beat 0 | 
+[    0.7 min] [SC] 1 puzzles, 1 workers, cooling T = 60 s (0.04 x 25 desktop-min), cut at 100%, keep 0 of 2 seeds; planned 1 puzzles in 0.04 h of 0.12 h left; reheat 600 s for results 1..0 above the record

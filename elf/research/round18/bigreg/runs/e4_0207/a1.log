@@ -1,0 +1,7 @@
+  ENDFIX scored_0207 fit 214 in 0.2 s
+CFG big 1 scored_0207 start 209 end 209 best 209 | cyc 1 ends 214 | add 434650189 rem 434614041 try 434614041 rb 20390680 uns 0 cand 1295 deep 0 acc 0 chk 0 miss 0
+  REP unfit 0 min 0 tried 0 -> 0 in 0.0 s
+  REMAT programs 0 failed 0
+  SHR n 187315 end 209 shrink 209
+  RB heavy 3201781 deep 1308823 near 76990 | kind hit/acc/gain 1:924163/924163/29926 2:0/0/0 3:70700/70700/431 4:204870/204870/2975 5:88213/88213/2590 6:0/0/0 7:4567/4560/214
+TOTAL n 1 start +0.00% end +0.00% returned 1 beat 0
