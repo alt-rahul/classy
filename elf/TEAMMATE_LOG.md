@@ -267,3 +267,4 @@ One dated line per event (UTC).
 - 2026-12-25 22:23 UTC: applied main 8a5b714 (p17; diff and dry run match). Peer +6 (store 123744, dataset versioned). Launched c01 v35 [p17: 0049, 0238, 0291] and c03 v33 [p17: 0629, 0634]. c02 v35 bigshort still running.
 - 2026-12-25 22:46 UTC: check-in. Peer 0 (store 123744). c01 v35, c03 v33 (p17) running 0.4 h; c02 v35 bigshort 1.0 h (check at 23:20 to relaunch with fixed runner); t01 v9 queued 26 h.
 - 2026-12-25 23:20 UTC: c02 v35 bigshort still running (1.6 h); 23:46 hourly handles it. Peer 0.
+- 2026-12-25 23:46 UTC: check-in. Peer 0 (store 123744). c02 v35 bigshort still running (2.0 h, longer than v34); c01 v35, c03 v33 (p17) 1.4 h; t01 v9 queued 27 h. GPU second session at 00:05.
