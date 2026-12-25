@@ -8730,3 +8730,19 @@ datasets: 3 downloaded, 96 unchanged since last scan, 0 left for the next run
 notebooks: 108 listed (100 most recently run + top 40 by score), 49 checked, 40 new output files read, 54 unchanged, 0 skip-list, 1 listing failures (rate limit?), 4 left for the next run
 scanned 16 program files (16000 programs) in 49 s; store after 123759 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 37 instructions
+2026-12-25T05:17:50Z refresh (hourly pass)
+store before 123759; datasets: 193 found by 4 searches, 99 openly licensed Santa 2026 candidates (skipped: 22 license, 8 skip-list, 64 unrelated)
+  boruikang/santa-2026-leaderboard-and-baseline-intel v445 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  anyasri/santa2026-and-tyjhk v1 [Apache 2.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+datasets: 2 downloaded, 97 unchanged since last scan, 0 left for the next run
+  notebook sharad9369/santa-2026-v321-avazaku-fork: 12 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v321-bytetraveller-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v321-viktor100k-fork: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ztyz11/santa26-lns: 3 new output files, 2 with programs, 2000 programs; improves 0 puzzles by 0
+  notebook viktorbarbarich/100k-is-probably-out-of-reach-trying-to-prove-it: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook banany338/santa-2026-124-424-explained-triwalk-anneal: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-123-907: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook jakiduy/santa-2026-sota-portfolio-merge-lb-124-795: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 108 listed (100 most recently run + top 40 by score), 49 checked, 24 new output files read, 49 unchanged, 0 skip-list, 1 listing failures (rate limit?), 9 left for the next run
+scanned 9 program files (9000 programs) in 45 s; store after 123759 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 37 instructions
