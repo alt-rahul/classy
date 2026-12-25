@@ -254,3 +254,4 @@ One dated line per event (UTC).
 - 2026-12-25 14:46 UTC: check-in. Peer 0 (store 123755). All CPU idle. g11 v9 running 8.1 h (now counts as the gpud2b test session under main's rule); t01 v9 queued 18 h.
 - 2026-12-25 15:46 UTC: check-in. Peer +1 (0508; store 123754, dataset versioned). CPU idle. g11 v9 running 9.0 h; t01 v9 queued 19 h.
 - 2026-12-25 16:20 UTC: applied main cf05e06 (p16: 0265 at 172; diff and dry run match). Peer +1 (0648; store 123753). Launched c01 v34 [p16]. c02-c05 held idle for main's round 18 (200+ slowcool fix). Status calls 429 this poll.
+- 2026-12-25 16:46 UTC: check-in. Peer 0 (store 123753). Kernel status calls 429 (16:46, 16:50 retry). c01 v34 pushed 16:20; g11 v9 ~10 h; t01 v9 queued ~20 h.
