@@ -103,7 +103,7 @@
    "overdue_logged": true
   },
   "elf-c01": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0049",
     "scored_0238",
@@ -132,7 +132,8 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 90
+   "text_kb": 90,
+   "running_at": 1798238786.8901916
   },
   "elf-c02": {
    "state": "running",
@@ -226,7 +227,7 @@
    "running_at": 1798237308.7557466
   },
   "elf-c03": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0629",
     "scored_0634"
@@ -253,7 +254,8 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 89
+   "text_kb": 89,
+   "running_at": 1798238787.111175
   },
   "elf-c04": {
    "state": "done",
@@ -6659,7 +6661,7 @@
   "gpu": {
    "allowed_h": 30.0,
    "used_h": 39.166111111111114,
-   "at": 1798237398.3203936
+   "at": 1798238787.4213576
   }
  },
  "kmeta": {
@@ -6760,7 +6762,9 @@
   "elf-c01@ours-33": "cpu",
   "elf-c01@ours-34": "cpu",
   "elf-c02@ours-34": "cpu",
-  "elf-c02@ours-35": "cpu"
+  "elf-c02@ours-35": "cpu",
+  "elf-c01@ours-35": "cpu",
+  "elf-c03@ours-33": "cpu"
  },
  "arms_site": {
   "kaggle": {
