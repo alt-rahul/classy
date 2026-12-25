@@ -1367,3 +1367,4 @@ same CPU as a batch CPU session.
   - Lead 2: **moranzavdi vsa (Apache 2.0)**: in its control it found a valid 205 for 0217 from the old 206 record in 0.71 CPU-h (a puzzle chosen for known slack; the public later reached 203, our record now); missed on 0117 (0 of 16 runs below 200 with round 17's). Its sched.cpp fitted 95 of 120 of our 200+ record value sets in 10 s.
   - Ranked recommendations: (1) short 300 s seeds on 200+ after a local control; (2) the same short profile on fresh records in the hour they arrive; (3) long passes stay on fresh in-cell records; (4) a vsa trial on 200-224 after a 4 CPU-h control.
   - My action: relayed lead 1 (control: 12 short runs on 0217 from 206, then ~24 on current 200+ and tight 150-199 records; cap ~3 CPU-h) and the vsa scheduler result to bigreg. newpub's downloads (dl/, x/) are kept out of git.
+- 25 Dec 17:17 UTC hourly pass: store 123,753 (no change), nothing to submit. No fresh records.
