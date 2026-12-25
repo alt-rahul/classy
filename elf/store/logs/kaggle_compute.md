@@ -10746,3 +10746,9 @@ Site tpu:
 - 2026-12-25 16:50:34 UTC status elf-g11 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-g11 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-25 16:50:34 UTC status elf-t01 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-t01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-25 16:51:23 UTC dataset versioned Preeth980/elf-compute with store total 123753 (70 files)
+- 2026-12-25 17:46:36 UTC output download elf-c01 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-25 17:46:36 UTC output download elf-g11 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-g11 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-25 17:46:37 UTC account session count failed (GET /kernels/list?user=Preeth980&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle
+- 2026-12-25 17:50:37 UTC output download elf-c01 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-25 17:50:38 UTC output download elf-g11 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-g11 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-25 17:50:38 UTC account session count failed (GET /kernels/list?user=Preeth980&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle
