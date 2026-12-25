@@ -1345,3 +1345,4 @@ same CPU as a batch CPU session.
 - 25 Dec 13:17 UTC hourly pass: store 123,755 (no change; list 429), nothing to submit. Fresh: 0265 only.
 - 25 Dec 13:50 UTC teammate (log verified; 429s at 12:46-13:46): harvest c01 v33 [p15] 0 in 4.4 CPU-h (0224: 4 of 8 seeds hit the record 164 at the cut, none below; B = record). g11 v9 still running at 7.1 h, so it counts as the gpud2b test. t01 v9 queued 17 h. All five CPU slots idle.
 - 25 Dec 14:17 UTC hourly pass: store 123,755 (no change), nothing to submit. Fresh: 0265 only (queued at 16:17 under the 6 h rule).
+- 25 Dec 15:17 UTC hourly pass: public +1 (moranzavdi o-engine-log notebook output: 0508 174 -> 173; covered by the pubnb row). Store **123,754** submitted (ref 60450917, complete): **rank 427 of 7,520, 16 outside silver** (silver 123,738 at rank 376, bronze 123,788, gold 121,344). In 5 h silver moved 6 and gold 110; we moved 1.
