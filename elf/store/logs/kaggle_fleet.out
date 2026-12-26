@@ -560,3 +560,12 @@
 - 2026-12-26 13:53:11 UTC output download elf-gd1 failed: GET /kernels/output?userName=ograhulrajkumar&kernelSlug=elf-gd1 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-26 13:53:11 UTC fresh: 2 puzzles changed since last look (scored_0747,scored_0756); fresh queue now 497
 - 2026-12-26 13:53:11 UTC dataset update failed: GET /datasets/status/ograhulrajkumar/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 14:17:37 UTC harvested elf-c01 v10 [tasks_slowcool_shortall] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 36.0 CPU-h, store now 123693; arms slowcool@slowcool 0/36.0h
+- 2026-12-26 14:17:39 UTC harvested elf-c02 v7 [tasks_slowcool_shortall] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 36.0 CPU-h, store now 123693; arms slowcool@slowcool 0/36.0h
+- 2026-12-26 14:17:40 UTC harvested elf-c03 v5 [tasks_slowcool_shortall] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 36.0 CPU-h, store now 123693; arms slowcool@slowcool 0/36.0h
+- 2026-12-26 14:17:42 UTC harvested elf-c04 v5 [tasks_slowcool_shortall] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 36.0 CPU-h, store now 123693; arms slowcool@slowcool 0/36.0h
+- 2026-12-26 14:17:43 UTC harvested elf-c05 v4 [tasks_slowcool_shortall] (complete): kernel gain 1, merged gain 1 on 1 puzzles (0 rejected), lineages 0 updated (+0), 36.0 CPU-h, store now 123692; arms slowcool@slowcool 1/36.0h; scored_0261 158->157 slowcool@slowcool
+- 2026-12-26 14:17:45 UTC harvested elf-g11 v1 [tasks_gpud2c] (complete): kernel gain 1, merged gain 1 on 1 puzzles (0 rejected), lineages 0 updated (+0), 11.0 CPU-h, store now 123691; arms gpud2@mid_rand 1/11.0h; scored_0204 188->187 gpud2@mid_rand
+- 2026-12-26 14:17:46 UTC output download elf-gd1 failed: GET /kernels/output?userName=ograhulrajkumar&kernelSlug=elf-gd1 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 14:17:46 UTC fresh: 4 puzzles changed since last look (scored_0204,scored_0261,scored_0336,scored_0552); fresh queue now 497
+- 2026-12-26 14:17:46 UTC dataset update failed: GET /datasets/status/ograhulrajkumar/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
