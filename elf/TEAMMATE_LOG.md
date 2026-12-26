@@ -277,3 +277,4 @@ One dated line per event (UTC).
 - 2026-12-26 03:44 UTC: applied main 3248fc0 (mitmwalk engine, NOTICE, THIRD_PARTY, profiles mitmwalk_a/b; py compiles, cpp builds). Launched c03 v34 [mitmwalk_a, 16 puzzles; dropped 0788, 0698, 0403, 0159 held by c02 bigshort] and c01 v36 [mitmwalk_b, 19 puzzles; dropped 0493]; both slots reverted to tasks_slowcool_p17. Harvested c01 v35 [p17] 0 (9.6 h). Kill rule: 0-1 strict finds over both -> stop.
 - 2026-12-26 03:46 UTC: check-in. Status calls answer again. All running: c01 v36, c03 v34 (mitmwalk), c02 v36 (bigshort 3.6 h), c04/c05 v30 (p18 2.4 h), g11 v10 (3.7 h); t01 v9 queued 31 h. Peer 0 (store 123728).
 - 2026-12-26 04:46 UTC: peer +4 (0058, 0067, 0146, 0148; store 123724). c04/c05 v30 (p18) done but downloads 429 (04:46, 04:50); dataset 429. Extra retry 05:20. Others running; t01 v9 queued 32 h.
+- 2026-12-26 05:20 UTC: extra retry, c04/c05 downloads and dataset still 429. 05:46 tries again.
