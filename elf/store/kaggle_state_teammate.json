@@ -8,7 +8,7 @@
  },
  "slots": {
   "elf-t01": {
-   "state": "queued",
+   "state": "running",
    "ids": [
     "scored_0016",
     "scored_0090",
@@ -100,7 +100,8 @@
    "fresh": [],
    "accelerator": "tpu",
    "text_kb": 176,
-   "overdue_logged": true
+   "overdue_logged": true,
+   "running_at": 1798267592.1057084
   },
   "elf-c01": {
    "state": "running",

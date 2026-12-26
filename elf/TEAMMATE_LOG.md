@@ -279,3 +279,4 @@ One dated line per event (UTC).
 - 2026-12-26 04:46 UTC: peer +4 (0058, 0067, 0146, 0148; store 123724). c04/c05 v30 (p18) done but downloads 429 (04:46, 04:50); dataset 429. Extra retry 05:20. Others running; t01 v9 queued 32 h.
 - 2026-12-26 05:20 UTC: extra retry, c04/c05 downloads and dataset still 429. 05:46 tries again.
 - 2026-12-26 05:46 UTC: peer +8 (store 123716). c04/c05 downloads and dataset still 429 (since 04:46); hourly-only retries from now. Others running; t01 v9 queued 33 h.
+- 2026-12-26 06:46 UTC: t01 v9 TPU now running (after 34 h queued). c04/c05 downloads and dataset still 429 (2 h). Peer 0 (store 123716). Told main.
