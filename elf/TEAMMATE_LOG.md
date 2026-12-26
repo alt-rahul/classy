@@ -295,3 +295,4 @@ One dated line per event (UTC).
 - 2026-12-26 18:46 UTC: peer +1 (0827; store 123690). Status/dataset calls 429 (18:46, 18:51). Kernels not due yet (r21b ~4 h in).
 - 2026-12-26 19:46 UTC: check-in. Peer 0; dataset versioned at 123690. Status calls 429 (no news); r21b ~5 h in, g11 v11 last seen queued.
 - 2026-12-26 20:46 UTC: peer +1 (store 123689). Harvested r21b c01 v37 (0, 22.4 h) and c03 v35 (0, 22.4 h); no B phase anywhere. g11 v11 now running. Report sent.
+- 2026-12-26 21:24 UTC: r21 stopped by main. Harvested r21b c05 v31 (+2: 0666 136->134) and c02 v37 (0). Store 123685. Applied main c353d13 (r22big = bigshort recipe on 105 records 200-264, 35 per kernel); launched c01 v38, c02 v38, c03 v36 [r22big, 35 each]. c04 still on r21b; c05 idle. Kill rule: <=2 merged over all 105 -> short mode stops.
