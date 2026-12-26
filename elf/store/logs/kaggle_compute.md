@@ -1727,3 +1727,5 @@ Site tpu:
 - 2026-12-26 03:17:34 UTC status elf-g11 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-g11 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-26 03:17:34 UTC status elf-gd1 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-gd1 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-26 04:17:46 UTC dataset update failed: GET /datasets/status/ograhulrajkumar/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 05:17:41 UTC fresh: 4 puzzles changed since last look (scored_0058,scored_0067,scored_0146,scored_0148); fresh queue now 495
+- 2026-12-26 05:17:41 UTC dataset update failed: GET /datasets/status/ograhulrajkumar/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
