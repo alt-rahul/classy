@@ -297,3 +297,10 @@ One dated line per event (UTC).
 - 2026-12-26 20:46 UTC: peer +1 (store 123689). Harvested r21b c01 v37 (0, 22.4 h) and c03 v35 (0, 22.4 h); no B phase anywhere. g11 v11 now running. Report sent.
 - 2026-12-26 21:24 UTC: r21 stopped by main. Harvested r21b c05 v31 (+2: 0666 136->134) and c02 v37 (0). Store 123685. Applied main c353d13 (r22big = bigshort recipe on 105 records 200-264, 35 per kernel); launched c01 v38, c02 v38, c03 v36 [r22big, 35 each]. c04 still on r21b; c05 idle. Kill rule: <=2 merged over all 105 -> short mode stops.
 - 2026-12-26 21:46 UTC: c04 v31 (r21b) done, download 429 (21:46, 21:50); next hourly retries. r22big c01-c03 running 0.4 h; g11 v11 running. Peer 0 (store 123685).
+
+## 2026-12-26 22:22 UTC - r21c launched
+- Main asked (r21 back on, commit 16f78b5): copied queue_r21c_b.json and profile_tasks_slowcool_r21cb.json; profile differs from r21b only in queue_file. c04, c05 -> tasks_slowcool_r21cb.
+- Dry run --slots 2: 2 x 7, 0 invalid starts, T 3600 s.
+- c04 v31 (r21b) harvested: merged 0, 26.0 CPU-h, 0 Traceback, 0 None. 0137/0584/0701 matched record in B; 0114/0411/0090/0876 no seed within record at 40%.
+- Launched c04 v32 and c05 v32 on r21cb (7 tasks each, 11 h). Kill rule: <= 1 merged over the 7 r21c kernels -> stop.
+- Peer sync: store 123685 -> 123680.
