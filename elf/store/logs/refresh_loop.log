@@ -9506,3 +9506,11 @@ notebooks: 0 listed (100 most recently run + top 40 by score), 0 checked, 0 new 
 scanned 22 program files (21002 programs) in 5 s; store after 123695 (public gain 2)
 saved
 ledger: 2 public-best updates; our lead over the public: 33 instructions
+2026-12-26T13:53:11Z refresh (hourly pass)
+store before 123695; datasets: 10 from the FALLBACK list (every search failed) (4 listing calls failed: rate limit?), 10 openly licensed Santa 2026 candidates (skipped: )
+datasets: 0 downloaded, 10 unchanged since last scan, 0 left for the next run
+notebook listing (dateRun) failed
+notebook listing (scoreAscending) failed
+notebooks: 0 listed (100 most recently run + top 40 by score), 0 checked, 0 new output files read, 0 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
+scanned 0 program files (0 programs) in 1 s; store after 123695 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 33 instructions
