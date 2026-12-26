@@ -283,3 +283,4 @@ One dated line per event (UTC).
 - 2026-12-26 07:46 UTC: c02 v36 (bigshort) and t01 v9 (TPU) also finished; with c04/c05 v30, four kernels await download (429 since 04:46). Peer +1 (0417; store 123715). Told main.
 - 2026-12-26 08:46 UTC: downloads/dataset still 429 (4 h). 4 kernels await harvest. Peer 0 (store 123715).
 - 2026-12-26 09:46 UTC: peer +5 (store 123706). Downloads/dataset still 429 (5 h); 4 kernels await harvest.
+- 2026-12-26 10:46 UTC: peer +4 (store 123702). Downloads/dataset still 429 (6 h); 4 kernels await harvest; g11 v10 ends ~11:10.
