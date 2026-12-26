@@ -1938,3 +1938,4 @@ Site tpu:
 - 2026-12-26 14:50:37 UTC launched elf-c03 v6 [tasks_slowcool_r21a]: 7 tasks on 7 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 7} (99 KB)
 - 2026-12-26 14:50:39 UTC launched elf-c04 v6 [tasks_slowcool_r21a]: 7 tasks on 7 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 7} (96 KB)
 - 2026-12-26 14:50:40 UTC launched elf-c05 v5 [tasks_slowcool_r21a]: 7 tasks on 7 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 7} (102 KB)
+- 2026-12-26 14:51:04 UTC launched elf-gd1 v2 [tasks_gpudeep_a/gpu]: 80 tasks on 80 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"gpudeep@mid_rand": 80} (155 KB)
