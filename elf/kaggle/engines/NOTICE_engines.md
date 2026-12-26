@@ -42,6 +42,11 @@
   our gpud2.cu / gpud2_engine.hpp (nagendraadisesha, Apache 2.0, on goodpjw2008's triwalk, Apache 2.0) with a second,
   deeper meet-in-the-middle oracle added by us (marked "gpudeep (ours)"); `gpudeep_core.hpp`, `gpudeep_oracle.hpp` and
   `gpudeep_build.sh` are ours.
+- `mw_twdump.cpp` (from kaggle/engines/mitmwalk; run only by the pydriver profiles `mitmwalk_a` / `mitmwalk_b`):
+  research/round11/xcone/src/tw_dump.cpp unchanged and renamed, i.e. goodpjw2008's triwalk (Apache 2.0) with our
+  value-set dump option and the speed-ups credited for `triwalk.cpp`. `mw_mitm.cpp`, `mw_sched.cpp`, `mitmdrv.py`,
+  `mw_lib.py` are ours (round 19 mitm engine and its driver); `mw_common.py` / `mw_validate.py` are copies of our
+  src/common.py and src/validate.py.
 - `gcg.cpp` and its headers `avx2.h`, `clock_inc.h`, `common.h`, `deep_inc.h`, `engine.h`, `gc_inc.h`, `repair.h`, `sched2.h`,
   `simd.h`, `walk.h`, with `anneal.cfg` and `reheat.cfg` (from kaggle/engines/slowcool; run only by the profile
   `tasks_slowcool`): fleongg's grand-canonical slow-cooling annealer, from the public Kaggle dataset

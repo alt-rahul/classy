@@ -1,6 +1,6 @@
 """mitmwalk driver (round 19 mitmpack; ours): plateau walk + exact meet-in-the-middle oracle, for the fleet's pydriver mode.
 
-usage: python3 mitmdrv.py TAG WORKERS IDSFILE [--budget S] [--threads 1] [--seeds 3] [--max-seeds 8] [--dmax 17]
+usage: python3 mitmdrv.py TAG WORKERS IDSFILE [--budget S] [--threads 1] [--seeds 3] [--max-seeds 12] [--dmax 18]
                           [--gap 2000] [--walk-time 150] [--mincut 5] [--maxk 5] [--outdir DIR] ...
 
 Work unit = (puzzle, seed), run as a subprocess of this script (--unit), WORKERS at a time, seed-major order (every
@@ -24,7 +24,8 @@ Outputs. OUTDIR = --outdir, else the directory of driver.log (the runner's outdi
   mw_variants_TAG.jsonl  one row per variant: puzzle, seed, tag, lengths, queries, cut sizes, statuses
                          (f found / n none / t timeout), lookups, wall, CPU, chains found, finds
   mw_units_TAG.jsonl     one row per unit: walk stats, variants, duplicates, cut short, wall, CPU
-  mw_finds_TAG/          every strict find: program + provenance (JSON)
+  mw_finds_TAG/          every strict find: program + provenance (JSON), written by the unit at once
+  mw_finds_TAG.jsonl     the same finds as merged by the driver (+ merged, store_before)
   mw_summary_TAG.json    totals and per puzzle (rewritten every --summary-every s and at the end)
   mw_logs_TAG/           engine stderr and walk logs per worker slot
 In the driver's cwd (the runner copies both to its outdir):
@@ -444,6 +445,8 @@ class Driver:
                 f.write(json.dumps([k, prog], separators=(',', ':')) + '\n')
         info = {x: d.get(x) for x in ('seed', 'src', 'tag', 'X', 'cut', 'k', 'ulen', 'newlen', 'vlen')}
         info['merged'] = ok
+        with open(os.path.join(self.outdir, 'mw_finds_%s.jsonl' % self.tag), 'a') as f:
+            f.write(json.dumps(dict(d, merged=ok, store_before=old), separators=(',', ':')) + '\n')
         self.agg[k]['finds'].append(info)
         say('FIND %s %s -> %s (%s, seed %s, variant %s, X %s cut %s k %s): store %s -> %s, merged %s' % (
             k, d.get('ulen'), d.get('newlen'), d.get('src'), d.get('seed'), d.get('tag'), d.get('X'), d.get('cut'),
@@ -458,6 +461,7 @@ class Driver:
                 if not r['got_unit']:
                     say('unit %s s%d ended without a unit row (exit %s); see %s' % (r['pid'], r['seed'], r['proc'].returncode, r['ud']))
                     self.agg[r['pid']]['errors'] += 1
+                    self.agg[r['pid']]['unit_wall'] += time.time() - r['t0']
                 del self.running[slot]
                 self.free.append(slot)
                 self.maybe_close(r['pid'])
@@ -559,8 +563,9 @@ class Driver:
         for slot in list(self.running):
             r = self.running[slot]
             self.read_rows(r)
-            if not r['got_unit']:
+            if not r['got_unit']:   # stopped at the deadline or by SIGTERM: count its time, mark it cut
                 self.agg[r['pid']]['units_cut'] += 1
+                self.agg[r['pid']]['unit_wall'] += time.time() - r['t0']
         self.running = {}
         for k in self.ids:
             self.close(k)

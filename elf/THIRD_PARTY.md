@@ -54,6 +54,9 @@ GPU deep oracle (26 Dec, round 19, `kaggle/engines/gpudeep/`, GPU profiles `task
 `gpudeep_engine.hpp` are copies of our gpud2 files above (so of nagendraadisesha's and goodpjw2008's Apache 2.0 code)
 with a second, deeper meet-in-the-middle oracle of ours; `gpudeep_core.hpp`, `gpudeep_oracle.hpp`, `gpudeep_build.sh` are ours.
 
+MITM walk test (26 Dec, round 19, `kaggle/engines/mitmwalk/`, pydriver profiles `mitmwalk_a` / `mitmwalk_b` only): `mw_twdump.cpp` is
+`research/round11/xcone/src/tw_dump.cpp` renamed (goodpjw2008's triwalk, Apache 2.0, with our value-set dump option); the rest is ours.
+
 Lineage pool additions (7 Dec, `research/round9/lineages/add_sources.py`; only programs within 1 instruction of our best
 and sharing < 70% of values with it): sefacicek46/santa-2026-verified-excess0-lineages-pool (`verified_lineages.csv`,
 Apache 2.0), suyongan/santa-2026-elf-calculator-125303-programs (`best_programs.csv`, Apache 2.0),
