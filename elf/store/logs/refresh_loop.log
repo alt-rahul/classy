@@ -9662,3 +9662,21 @@ notebooks: 0 listed (100 most recently run + top 40 by score), 0 checked, 0 new 
 scanned 22 program files (21002 programs) in 4 s; store after 123690 (public gain 1)
 saved
 ledger: 2 public-best updates; our lead over the public: 35 instructions
+2026-12-26T19:17:46Z refresh (hourly pass)
+store before 123690; datasets: 160 found by 4 searches (2 listing calls failed: rate limit?), 85 openly licensed Santa 2026 candidates (skipped: 15 license, 60 unrelated)
+  boruikang/santa-2026-leaderboard-and-baseline-intel v483 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  aryanawasthiteykik/santa-2026-cut-map v2 [Attribution 4.0 International (CC BY 4.0)]: 0 program files, 0 programs; improves 0 puzzles by 0
+  royalacecat/santa-2026-fusion-frontier-data v96 [Attribution 4.0 International (CC BY 4.0)]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  goodpjw2008/santa-2026-dag-lns-programs v1240 [Apache 2.0]: 5 program files, 4002 programs; improves 0 puzzles by 0
+  ozertuu/santa-2026-sota-portfolio-programs v324 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  alexchilton/santa-2026-rudolph-programs v1025 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  sefacicek46/santa-2026-open-source-evolution-benchmark v2 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  firestick/santa-2026-lengths-124324 v1 [CC0: Public Domain]: 0 program files, 0 programs; improves 0 puzzles by 0
+  sid0sid/santa-2026-slp-ml-np-features-and-baselines v15 [CC0: Public Domain]: 2 program files, 2000 programs; improves 0 puzzles by 0
+  harishgnanaprakasam/santa-2026-competition-dataset v1 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+datasets: 10 downloaded, 75 unchanged since last scan, 0 left for the next run
+notebook listing (dateRun) failed
+notebook listing (scoreAscending) failed
+notebooks: 0 listed (100 most recently run + top 40 by score), 0 checked, 0 new output files read, 0 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
+scanned 12 program files (11002 programs) in 8 s; store after 123690 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 35 instructions

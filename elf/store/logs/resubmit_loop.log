@@ -1797,4 +1797,8 @@ not better than 123691, not submitting
 wrote submissions/submission.csv score 123690
 KeyError: 'createUrl'
 no upload url
-{"code":429,"message":"TooManyRequests"}
+{"code":429,"message":"TooManyRequests"}== 2026-12-26T19:17:54Z (hourly pass)
+wrote submissions/submission.csv score 123690
+upload url HTTP 429 (try 2), retrying in 45 s
+upload 200
+{"message":"Successfully submitted to Santa 2026 - The Elf Calculator","ref":60514061}
