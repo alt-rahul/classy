@@ -1388,3 +1388,5 @@
 - 2026-12-26 14:51:42 UTC launched elf-c03 v35 [tasks_slowcool_r21b]: 7 tasks on 7 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 7} (101 KB)
 - 2026-12-26 14:51:44 UTC launched elf-c04 v31 [tasks_slowcool_r21b]: 7 tasks on 7 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 7} (95 KB)
 - 2026-12-26 14:51:45 UTC launched elf-c05 v31 [tasks_slowcool_r21b]: 7 tasks on 7 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 7} (101 KB)
+- 2026-12-26 15:47:35 UTC dataset versioned Preeth980/elf-compute with store total 123691 (80 files)
+- 2026-12-26 15:48:16 UTC dataset update failed: GET /datasets/status/Preeth980/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
