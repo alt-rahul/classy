@@ -286,3 +286,4 @@ One dated line per event (UTC).
 - 2026-12-26 10:46 UTC: peer +4 (store 123702). Downloads/dataset still 429 (6 h); 4 kernels await harvest; g11 v10 ends ~11:10.
 - 2026-12-26 11:46 UTC: peer +4 (store 123698). g11 v10 also finished; 5 kernels await download (429 since 04:46, 7 h). mitmwalk c01/c03 running 8.1 h.
 - 2026-12-26 12:46 UTC: peer +1 (store 123697). Downloads still 429 (8 h), 5 kernels waiting. Parked elf-g accel profile (tasks_slowcool_gpu) and c02 (tasks_slowcool_p16) BEFORE their harvests so the harvest poll cannot auto-relaunch; restore GPU to tasks_gpud2b only if g11 v10 merged 1+.
+- 2026-12-26 13:50 UTC: 429 cleared. Harvested c02 v36 bigshort (+1: 0552 205->204; trial total 2 finds/36 -> asked main), c04 v30 (0), c05 v30 (+1: 0336 135->134), g11 v10 (kernel 2 = public values, merged 0 -> GPU stays parked), t01 v9 (kernel 1, merged 0 -> second TPU zero, TPU stops). Store 123693. Report sent.
