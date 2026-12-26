@@ -2,7 +2,7 @@
  "dataset": "elf-compute",
  "dataset_title": "elf compute",
  "slot_prefix": "elf-c",
- "max_kernels": 0,
+ "max_kernels": 5,
  "workers": 4,
  "budget_s": 9000,
  "puzzles_per_kernel": 30,
@@ -3647,10 +3647,86 @@
     "engine": "gpud2",
     "secs": 360
    }
+  },
+  "tasks_slowcool_shortall": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_shortall.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 36,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh",
+      "big.cfg"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 12,
+     "keep": 0,
+     "cut": 1.0,
+     "rb": 0.5,
+     "cool_s_max": 300,
+     "cool_s_min": 300,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 120,
+     "end_margin_s": 300,
+     "queues": [],
+     "cfg_a": "big.cfg",
+     "rank_v": true,
+     "fin_est_s": 40
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
   }
  },
  "slot_profiles": {
-  "elf-g11": "tasks_gpud2c"
+  "elf-g11": "tasks_gpud2c",
+  "elf-c01": "tasks_slowcool_shortall",
+  "elf-c02": "tasks_slowcool_shortall",
+  "elf-c03": "tasks_slowcool_shortall",
+  "elf-c04": "tasks_slowcool_shortall",
+  "elf-c05": "tasks_slowcool_shortall"
  },
  "budget_min_s": 39600,
  "budget_max_s": 39600,
@@ -3674,5 +3750,5 @@
  "lin_rel": 0.0,
  "slot_budget_s": {},
  "_note_account": "8 Dec 03:30 UTC user: all compute on the teammate account (Preeth980), none on ograhulrajkumar. kaggle/STOP_LAUNCH + STOP_LOCAL set; running kernels finish and are harvested; no dataset re-versions.",
- "_note_round19": "25 Dec 23:00 UTC: our account (ograhulrajkumar) runs only the GPU slot (max_kernels 0: no CPU kernels; no TPU slot) on tasks_gpud2c = tasks_gpud2b with mid_rand 150-200, disjoint from the teammate gpud2b set (100-150). Other projects on this account are never touched."
+ "_note_round19": "25 Dec 23:00 UTC: our account (ograhulrajkumar) runs only the GPU slot (max_kernels 0: no CPU kernels; no TPU slot) on tasks_gpud2c = tasks_gpud2b with mid_rand 150-200, disjoint from the teammate gpud2b set (100-150). Other projects on this account are never touched. 26 Dec ~00:30 UTC: CPU slots elf-c01..c05 on tasks_slowcool_shortall (max_kernels 5)."
 }
