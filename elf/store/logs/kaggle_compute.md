@@ -1712,3 +1712,10 @@ Site tpu:
 - 2026-12-26 02:32:12 UTC fresh: 9 puzzles changed since last look (scored_0012,scored_0114,scored_0179,scored_0691,scored_0734,scored_0815,scored_0847,scored_0884,scored_0951); fresh queue now 495
 - 2026-12-26 02:33:03 UTC dataset versioned ograhulrajkumar/elf-compute with store total 123728 (76 files)
 - 2026-12-26 02:33:46 UTC launched elf-gd1 v1 [tasks_gpudeep_scan/gpu]: 160 tasks on 160 puzzles + 0 lineages, budget 5.00 h, 0 fresh; arms {"gpudeep@mid_rand": 160} (242 KB)
+- 2026-12-26 02:34:41 UTC status elf-c01 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 02:34:41 UTC status elf-c02 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c02 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 02:34:41 UTC status elf-c03 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c03 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 02:34:42 UTC status elf-c04 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c04 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 02:34:42 UTC status elf-c05 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c05 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 02:34:42 UTC status elf-g11 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-g11 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 02:34:42 UTC status elf-gd1 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-gd1 -> HTTP 429: {"code":429,"message":"TooManyRequests"}

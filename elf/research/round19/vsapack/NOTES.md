@@ -61,3 +61,12 @@ lowered within 1-2 days.
 - Sample size: 11 starts and one 600 s budget each cannot resolve rate differences under about 3x; the verdict
   will say so if the counts are close.
 
+### Phase 2 kill test (added after phase 1, before running it)
+
+Phase 1 (600 CPU-s per engine and start) ended with the same 2 hits for both engines (c0594, c0725) and 0 for both on
+all four 200+ starts. The only evidence for vsa at 200+ is one run of the author's standard length (round 18 K3:
+2,546 s on c0217_206, 25 sets of 205, one scheduled). So phase 2 tests run length on a second 200+ start with a known
+single rebuild: c0661_212, one vsa run of the standard 600 x (212/100)^2 = 2,697 CPU-s against slowcool 9 seeds of
+T 300 s (2,700 CPU-s) on the same start. **K4:** vsa long runs count as a 200+ advantage only if vsa returns a
+verified 211 and slowcool does not; anything else (both, neither, slowcool only) = no advantage shown.
+
