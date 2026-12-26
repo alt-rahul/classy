@@ -291,3 +291,4 @@ One dated line per event (UTC).
 - 2026-12-26 14:51 UTC: applied main bcf7221 (r21b: gap with queue_r21_b, per_kernel 7; dry run 5x7, 0 invalid). Launched c01 v37, c02 v37, c03 v35, c04 v31, c05 v31 [r21b, 7 each]. GPU: added tasks_gpud2c (gpud2b with mid_rand 150-200), launched g11 v11 [132 tasks, 11 h]; quota 11/30 h. Then parked the elf-g accel profile again so the harvest poll cannot auto-relaunch. r21 kill rule: <=2 merged over the 10 kernels of both accounts -> stop.
 - 2026-12-26 15:46 UTC: check-in. Peer 0; dataset versioned at 123691. r21b kernels running 1 h; g11 v11 queued (GPU wait).
 - 2026-12-26 16:46 UTC: check-in. Peer 0 (store 123691). r21b kernels running 1.9 h; g11 v11 still queued.
+- 2026-12-26 17:46 UTC: check-in. Peer 0 (store 123691). r21b running 2.9 h; g11 v11 still queued.
