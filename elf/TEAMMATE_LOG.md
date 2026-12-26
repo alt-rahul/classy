@@ -293,3 +293,4 @@ One dated line per event (UTC).
 - 2026-12-26 16:46 UTC: check-in. Peer 0 (store 123691). r21b kernels running 1.9 h; g11 v11 still queued.
 - 2026-12-26 17:46 UTC: check-in. Peer 0 (store 123691). r21b running 2.9 h; g11 v11 still queued.
 - 2026-12-26 18:46 UTC: peer +1 (0827; store 123690). Status/dataset calls 429 (18:46, 18:51). Kernels not due yet (r21b ~4 h in).
+- 2026-12-26 19:46 UTC: check-in. Peer 0; dataset versioned at 123690. Status calls 429 (no news); r21b ~5 h in, g11 v11 last seen queued.
