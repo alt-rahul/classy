@@ -1,0 +1,52 @@
+[
+ {
+  "q_bits": 60,
+  "users": 2,
+  "planted_len": 194,
+  "base_len": 193,
+  "found_len": 193,
+  "hub_back": true,
+  "stats": {
+   "OPTIMAL": 6,
+   "n": 9,
+   "lateral_nb": 3,
+   "FEASIBLE": 3,
+   "gain_nb": 1,
+   "secs": 32
+  },
+  "secs": 131
+ },
+ {
+  "q_bits": 8,
+  "users": 2,
+  "planted_len": 194,
+  "base_len": 193,
+  "found_len": null,
+  "hub_back": false,
+  "stats": {
+   "FEASIBLE": 52,
+   "n": 97,
+   "OPTIMAL": 45,
+   "lateral_nb": 25,
+   "secs": 424
+  },
+  "secs": 546
+ },
+ {
+  "q_bits": 26,
+  "users": 2,
+  "planted_len": 194,
+  "base_len": 193,
+  "found_len": 193,
+  "hub_back": true,
+  "stats": {
+   "OPTIMAL": 16,
+   "n": 31,
+   "lateral_nb": 7,
+   "FEASIBLE": 15,
+   "gain_nb": 1,
+   "secs": 137
+  },
+  "secs": 264
+ }
+]

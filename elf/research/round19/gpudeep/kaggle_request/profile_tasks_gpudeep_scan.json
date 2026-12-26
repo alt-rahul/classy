@@ -1,0 +1,68 @@
+{
+ "tasks_gpudeep_scan": {
+  "mode": "tasks",
+  "accelerator": "gpu",
+  "budget_s": 14400,
+  "workers": 1,
+  "min_len": 0,
+  "min_task_s": 60,
+  "fresh_share": 0,
+  "parity": null,
+  "skip_classes": [],
+  "max_tasks": 400,
+  "overfill": 1.2,
+  "engines": [
+   {
+    "name": "gpudeep",
+    "kind": "elf",
+    "main": "gpudeep.cu",
+    "includes": [
+     "gpudeep_engine.hpp",
+     "gpudeep_core.hpp",
+     "gpudeep_oracle.hpp",
+     "gpudeep_build.sh"
+    ],
+    "bin": "gpudeep",
+    "compile": [
+     "bash",
+     "{src}/gpudeep_build.sh",
+     "gpu",
+     "{exe}",
+     "{src}"
+    ],
+    "secs": 300,
+    "args": [
+     "--chains",
+     "1",
+     "--horner",
+     "1",
+     "--scan",
+     "1",
+     "--deep",
+     "6",
+     "--deepminf",
+     "5",
+     "--deepbudget",
+     "3e10",
+     "--deeplevelcap",
+     "67108864"
+    ],
+    "log_tag": "[GPUD",
+    "queues": []
+   }
+  ],
+  "big_rand": {
+   "share": 0
+  },
+  "hot_rand": {
+   "share": 0
+  },
+  "mid_rand": {
+   "min_len": 150,
+   "max_len": 260,
+   "share": 1.0,
+   "engine": "gpudeep",
+   "secs": 300
+  }
+ }
+}

@@ -151,10 +151,12 @@ static bool chk(u64 y, int b, Ctx& C);
 
 static inline bool hole(u64 y, int b, Ctx& C) { C.look++; int lv = T.get(y); if (lv <= b) { C.hole = y; C.holeKind = lv; return true; } return false; }
 
-static int MMODE = 0;   // 0: exact M check now, 1: defer (collect y, answer later in the batched pass), 2: targeted (y in HITS)
+static int MMODE = 0;
+static atomic<long long> TOPI(0); static atomic<int> TOPC(-1); static atomic<long long> TOPN(0);   // 0: exact M check now, 1: defer (collect y, answer later in the batched pass), 2: targeted (y in HITS)
 struct Hit { u64 x, u, v; char op; };
 static unordered_map<u64, Hit> HITS;
 static inline bool mcheck(u64 y, Ctx& C) {
+    if (MMODE == 3) return false;
     if (MMODE == 1) { C.defer.push_back(y); return false; }
     if (MMODE == 2) { auto it = HITS.find(y); if (it == HITS.end()) return false; C.hole = y; C.holeKind = 3; C.mu = it->second.u; C.mv = it->second.v; C.mop = it->second.op; return true; }
     if (MB.on) { if (!MB.has(y)) return false; C.mbpos++; }
@@ -195,13 +197,15 @@ static bool sideLoop(u64 y, int c, int cb, Ctx& C, size_t tid, size_t nth) {
         }
         return false;
     }
+    const bool top = C.path.empty() && tid == 0 && !STOP.load();
+    if (top) { TOPC = c; TOPN = (long long)(c == 0 ? P.size() : c == 1 ? S1.size() : S2.size()); TOPI = 0; fprintf(stderr, "[mitm]     top stage c=%d items %lld look %lld t %.1f\n", c, (long long)TOPN, C.look, now()); }
     if (c == 0) {
-        for (size_t i = tid; i < P.size(); i += nth) { u64 w = P[i]; if (STOP.load(memory_order_relaxed)) return false;
+        for (size_t i = tid; i < P.size(); i += nth) { u64 w = P[i]; if (STOP.load(memory_order_relaxed)) return false; if (top) TOPI = (long long)i;
             if (inverses(y, w, [&](u64 x, int f) { return child(x, f, w); }, true, &Pdiv[i], yd)) return true; }
         return false;
     }
     if (c == 1) {
-        for (size_t i = tid; i < S1.size(); i += nth) { u64 w = S1[i]; if ((i & 63) == 0 && STOP.load(memory_order_relaxed)) return false;
+        for (size_t i = tid; i < S1.size(); i += nth) { u64 w = S1[i]; if ((i & 63) == 0 && STOP.load(memory_order_relaxed)) return false; if (top) TOPI = (long long)i;
             if (inverses(y, w, [&](u64 x, int f) { return child(x, f, w); }, true, &S1div[i], yd)) return true; }
         return false;
     }
@@ -223,7 +227,7 @@ static bool sideLoop(u64 y, int c, int cb, Ctx& C, size_t tid, size_t nth) {
         }
         return false;
     }
-    for (size_t i = tid; i < S2.size(); i += nth) { u64 w = S2[i]; if ((i & 255) == 0 && STOP.load(memory_order_relaxed)) return false;
+    for (size_t i = tid; i < S2.size(); i += nth) { u64 w = S2[i]; if ((i & 255) == 0 && STOP.load(memory_order_relaxed)) return false; if (top) TOPI = (long long)i;
         if (w < y) { if (child(y - w, 0, w)) return true; } else if (w > y) { if (child(w - y, 2, w)) return true; }
         if (w <= LIM - y) { if (child(y + w, 1, w)) return true; }
         if (w >= 2) { u128 t = (u128)y * w; if (t <= LIM) { if (child((u64)t, 4, w)) return true; }
@@ -327,10 +331,10 @@ int main(int argc, char** argv) {
         DEADLINE = t0 + tpq; R.status = "none";
         for (int k = 1; k <= R.K; k++) {
             double tk = now();
-            int w = search(R, k, k <= 4 ? 0 : 1);
+            int w = search(R, k, k <= 4 ? 0 : (k == 5 ? 1 : 3));
             fprintf(stderr, "[mitm]   depth %d: %s %.2f s look %lld deferred %zu\n", k, w >= 0 ? "FOUND" : (now() > DEADLINE ? "timeout" : "none"), now() - tk, R.look, R.defer.size());
             if (w >= 0) { R.status = "found"; R.k = k; break; }
-            if (now() > DEADLINE) { R.status = "timeout"; break; }
+            if (now() > DEADLINE) { R.status = "timeout"; fprintf(stderr, "[mitm]   timeout at top stage c=%d item %lld of %lld\n", (int)TOPC, (long long)TOPI, (long long)TOPN); break; }
             R.done = k;
         }
         R.secs = now() - t0;

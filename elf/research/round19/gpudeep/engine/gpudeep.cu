@@ -1,11 +1,14 @@
 // gpudeep.cu - third-party file, modified by us. Copied on 2026-12-25 from our kaggle/engines/gpud2/gpud2.cu (itself a
 // modified copy of nagendraadisesha's gpu_d2_triwalk.cu, Apache License 2.0, see below) for round 19 "gpudeep".
-// gpudeep changes (all marked "gpudeep (ours)"): a second, deeper oracle (deep.hpp, deep_oracle.hpp): an exact
-// meet-in-the-middle over all rebuild trees of up to c new instructions (c <= 6 complete, 7 partial) with a GPU
-// Bloom filter of the depth-2 values, a streamed F1 x F1 meet at depth 3 and CPU re-derivation of every hit. It runs
-// after the gpud2 oracle on the same target when that one found no strict gain (--deep C, --deepminf F,
-// --deepbudget B); --otest FILE (oracle-only test on given pools), --scan (one-shot rebuild of every target),
-// "[GPUDEEP]" summary line. The gpud2 search kernels, the walk and the protocol are unchanged.
+// gpudeep changes (all marked "gpudeep (ours)"): a second, deeper oracle (gpudeep_core.hpp, gpudeep_oracle.hpp): an
+// exact meet-in-the-middle over all rebuild trees of up to c new instructions (c <= 6 complete, 7 all but a (3,3) root)
+// with a GPU blocked Bloom filter of the depth-2 values, backward spine levels, a streamed F1 x F1 meet at depth 3 and
+// CPU re-derivation of every hit. It runs after the gpud2 oracle on the same target when that one found no strict
+// gain: --deep C (max depth, 0 = off), --deepminf F (only targets with f >= F), --deepbudget B (work per query,
+// sampled above it), --deeplat 0/1 (strict only, c = f / also lateral, c = lim + 1), --deeplevelcap, --deeplb;
+// --d2 0 skips the gpud2 oracle; --otest FILE (oracle-only test on given pools); --scan 1 (one-shot strict rebuild of
+// every target at c = f); a "[GPUDEEP]" summary line per puzzle. The gpud2 kernels, the walk and the protocol are
+// unchanged.
 //
 // gpud2.cu - third-party file, modified by us (2026-12-13).
 // Source: `gpu_d2_triwalk.cu` embedded in the public Kaggle notebook nagendraadisesha/santa-2026-gpu-d2-lateral-rebuild-lb-125-190
@@ -516,8 +519,8 @@ struct GpuOracle {
 };
 #endif
 
-#include "deep_oracle.hpp"   // gpudeep (ours)
-static DeepOracle* g_deep = nullptr; static int g_deepC = 0, g_deepMinF = 4; static bool g_d2 = true;   // gpudeep (ours)
+#include "gpudeep_oracle.hpp"   // gpudeep (ours)
+static DeepOracle* g_deep = nullptr; static int g_deepC = 0, g_deepMinF = 4, g_deepLat = 0; static bool g_d2 = true;   // gpudeep (ours)
 static int g_forceX = -1, g_lastF = 0;   // gpudeep (ours): --scan rebuilds this slot instead of a sampled target
 
 // Perform ONE GPU Full-D2 5/6-op lateral/improving rebuild move directly on a live Engine E!
@@ -661,8 +664,10 @@ static int gpuRebuildMove(Engine& E, GpuOracle& gpu, int slack, int* kindOut = n
     }
 
     // gpudeep (ours): the deep oracle when the gpud2 shapes gave no strict gain; its chains go through the same offer()
-    if (g_deep && g_deepC > 0 && bestF >= g_deepMinF && (bestCost > lim || bestCost >= bestF)) {
-        int cd = min(g_deepC, lim + 1);
+    // --deeplat 0 (default): strict gains only, c = f instructions incl. X (the walk's lateral steps stay with gpud2 and
+    // the CPU anneal); --deeplat 1: also lateral and +slack chains, c = lim + 1
+    if (g_deep && g_deepC > 0 && bestF >= g_deepMinF && (g_deepLat ? (bestCost > lim || bestCost >= bestF) : bestCost >= bestF)) {
+        int cd = min(g_deepC, g_deepLat ? lim + 1 : bestF);
         auto chains = g_deep->query(K, E.L, X, cd, E.rng);
         for (auto& ch : chains) { curKind = 6; offer(ch); }
     }
@@ -814,6 +819,7 @@ int main(int argc, char** argv) {
         else if (a == "--deep") g_deepC = atoi(argv[++i]);                 // gpudeep (ours)
         else if (a == "--deepminf") g_deepMinF = atoi(argv[++i]);
         else if (a == "--deepbudget") deepBudget = (u64)atof(argv[++i]);
+        else if (a == "--deeplat") g_deepLat = atoi(argv[++i]);
         else if (a == "--deeplevelcap") deepLevelCap = (uint32_t)atof(argv[++i]);
         else if (a == "--deeplb") deepLb2 = atoi(argv[++i]);
         else if (a == "--d2") g_d2 = atoi(argv[++i]) != 0;
@@ -875,25 +881,34 @@ int main(int argc, char** argv) {
             E->strongChk = strongChk; E->strongOs = strongOs; E->strongShare = strongShare;
             E->best = initLen; E->bestProg = p.prog; E->bestSet = S0;
             E->loadSet(S0);
-            if (!E->closureOK(-1)) { cerr << "[SCAN] " << p.id << " skipped (closure)\n"; continue; }
+            if (!E->closureOK(-1)) { cerr << "[GPUDEEP-SCAN] " << p.id << " skipped (closure)\n"; continue; }
+            E->pruneAll(-1);
             long long fh[10] = {0}, tried = 0, gains = 0; double ts = now();
             for (u64 tv : p.targets) {
-                if (now() - ts > tper) { cerr << "[SCAN] " << p.id << " time limit after " << tried << " targets\n"; break; }
+                if (now() - ts > tper) { cerr << "[GPUDEEP-SCAN] " << p.id << " time limit after " << tried << " targets\n"; break; }
                 int sl = E->look(tv); if (sl < 0 || E->fre(sl)) continue;
                 g_forceX = sl; g_lastF = 0; int kind = -1;
                 int res = gpuRebuildMove(*E, gpu, -1, &kind);
                 fh[min(g_lastF, 9)]++; tried++;
-                if (res == 2) { gains++; cerr << "[SCAN] " << p.id << " gain on target " << tv << " f=" << g_lastF << " kind=" << kind << " cost " << E->cost() << "\n"; }
+                if (res == 2) { gains++; cerr << "[GPUDEEP-SCAN] " << p.id << " gain on target " << tv << " f=" << g_lastF << " kind=" << kind << " cost " << E->cost() << "\n"; }
             }
             g_forceX = -1;
+            if (E->cost() < E->best) {   // schedule the improved set as the walk does (regcheck fallback)
+                vector<array<int, 4>> o;
+                if ((E->schedule(o, 10, 100000) || (E->strongChk > 0 && E->strongSchedule(o, E->strongChk))) && (int)o.size() < E->best) {
+                    E->best = (int)o.size(); E->bestProg = o; E->bestSet = E->orderedSet();
+                } else cerr << "[GPUDEEP-SCAN] " << p.id << " value set " << E->cost() << " did not schedule into the registers\n";
+            }
             if (E->best < bestLen && !E->bestProg.empty()) {
                 const char* w = checkProgram(p, E->bestProg);
                 if (w) { nInvalid++; why = w; } else { bestLen = E->best; bestProg = E->bestProg; }
             }
-            cerr << "[SCAN] " << p.id << " " << initLen << " -> " << bestLen << " targets=" << tried << " gains=" << gains << " f:";
+            cerr << "[GPUDEEP-SCAN] " << p.id << " " << initLen << " -> " << bestLen << " targets=" << tried << " gains=" << gains << " f:";
             for (int k = 0; k < 10; k++) cerr << " " << fh[k];
             cerr << " invalid=" << nInvalid << " dt=" << fixed << setprecision(1) << now() - ts << "s\n";
-            if (g_deep) { auto& d = g_deep->st; cerr << "[GPUDEEP] scan q=" << d.q << " chains=" << d.chains << " qms=" << (d.q ? 1000.0 * d.t / d.q : 0.0) << " cov=" << setprecision(3) << (d.q ? d.cov / d.q : 0.0) << "\n"; d = DeepStats(); }
+            if (g_deep) { auto& d = g_deep->st; cerr << "[GPUDEEP-SCAN] " << p.id << " dev=" << g_deep->dev << " q=" << d.q << " chains=" << d.chains << " qms=" << (d.q ? 1000.0 * d.t / d.q : 0.0) << " cov=" << setprecision(3) << (d.q ? d.cov / d.q : 0.0) << " lkeep=" << (d.q ? d.lkeep / d.q : 0.0) << " by_c(n/ms)=";
+                          for (int k = 1; k < 8; k++) if (d.qc[k]) cerr << " " << k << ":" << d.qc[k] << "/" << setprecision(1) << 1000.0 * d.tc[k] / d.qc[k];
+                          cerr << "\n"; d = DeepStats(); }
             if (bestLen < initLen) { wins++; totalSaved += initLen - bestLen; out << "R " << p.id << " " << initLen << " " << bestLen << "\n"; for (auto& x : bestProg) out << (char)x[0] << " " << x[1] << " " << x[2] << " " << x[3] << "\n"; out.flush(); }
             continue;
         }
@@ -969,7 +984,9 @@ int main(int argc, char** argv) {
             cerr << "[GPUDEEP] " << p.id << " c=" << g_deepC << " dev=" << g_deep->dev << " q=" << d.q << " chains=" << d.chains << " hits=" << d.hits
                  << " fp=" << d.fp << " deep_acc=" << nKind[6] << " qms=" << fixed << setprecision(1) << (d.q ? 1000.0 * d.t / d.q : 0.0)
                  << " build/lev/jobs/recon ms=" << (d.q ? 1000.0 * d.tBuild / d.q : 0.0) << "/" << (d.q ? 1000.0 * d.tLev / d.q : 0.0) << "/"
-                 << (d.q ? 1000.0 * d.tJobs / d.q : 0.0) << "/" << (d.q ? 1000.0 * d.tRecon / d.q : 0.0) << " cov=" << setprecision(3) << (d.q ? d.cov / d.q : 0.0) << " lkeep=" << (d.q ? d.lkeep / d.q : 0.0) << "\n";
+                 << (d.q ? 1000.0 * d.tJobs / d.q : 0.0) << "/" << (d.q ? 1000.0 * d.tRecon / d.q : 0.0) << " cov=" << setprecision(3) << (d.q ? d.cov / d.q : 0.0) << " lkeep=" << (d.q ? d.lkeep / d.q : 0.0) << " by_c(n/ms)=";
+            for (int k = 1; k < 8; k++) if (d.qc[k]) cerr << " " << k << ":" << d.qc[k] << "/" << setprecision(1) << 1000.0 * d.tc[k] / d.qc[k];
+            cerr << "\n";
             d = DeepStats();
         }
         if (bestLen < initLen && !bestProg.empty()) {

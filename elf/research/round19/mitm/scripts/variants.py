@@ -97,7 +97,7 @@ def main():
     for pid in ids:
         rec = st[pid]
         inf = os.path.join(a.outdir, 'in_%s.txt' % pid)
-        subprocess.run(['python3', '-I', os.path.join(HERE, '..', '..', '..', 'round11', 'xcone', 'src', 'mkin.py'), inf, 'work', pid], check=True, capture_output=True)
+        subprocess.run(['python3', os.path.join(HERE, 'mkin.py'), inf, pid], check=True, capture_output=True)
         bf = os.path.join(a.outdir, 'b_%s.txt' % pid)
         if not os.path.exists(bf):
             t0 = time.time()

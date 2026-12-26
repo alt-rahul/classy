@@ -1,4 +1,4 @@
-// deep_oracle.hpp - gpudeep (ours, round 19): the deep rebuild oracle (see deep.hpp for the method).
+// gpudeep_oracle.hpp - gpudeep (ours, round 19): the deep rebuild oracle (see gpudeep_core.hpp for the method).
 // Host side: builds K, F1 (exact, sorted), the spine levels r = c-1 .. 3 (expand jobs), runs the probe jobs and
 // re-derives every hit exactly. Device side (CUDA) or CPU stand-in (-DGPUD2_CPU_ORACLE): the same job bodies.
 //
@@ -7,7 +7,7 @@
 // K (lv[3] -> cost 2), F1 (lv[4] -> cost 2), F2 (lv[5] -> cost 2), T3 (all F1 x F1 values against a filter of lv[3]).
 // Complete for every tree with c <= 6 (within the level caps and the probe budget; both sample uniformly when hit).
 #pragma once
-#include "deep.hpp"
+#include "gpudeep_core.hpp"
 #include <vector>
 #include <algorithm>
 #include <cstring>
@@ -153,8 +153,9 @@ __global__ void kd_t3(DeepParams P, uint64_t cnt) {
 }
 // Bloom builds: values of K + F1 (array), and F2 = F1 op K (all forward codes) + self ops of F1 (2s, s*s)
 __device__ __forceinline__ void kd_bset(uint32_t* bm, int lb, uint64_t v) {
-    uint64_t blk = d_bblk(v, lb); uint32_t m[8]; d_bmasks(v, m); uint32_t* B = bm + (blk << 3);
-    for (int i = 0; i < 8; i++) if (m[i]) atomicOr(&B[i], m[i]);
+    // same bit layout as the 8 x u32 probe (little-endian): pairs of words as one 64-bit atomic, at most 4 atomics per key
+    uint64_t blk = d_bblk(v, lb); uint32_t m[8]; d_bmasks(v, m); unsigned long long* B = (unsigned long long*)(bm + (blk << 3));
+    for (int i = 0; i < 4; i++) { unsigned long long mm = (unsigned long long)m[2 * i] | ((unsigned long long)m[2 * i + 1] << 32); if (mm) atomicOr(&B[i], mm); }
 }
 __global__ void kd_bins(uint32_t* bm, int lb, const uint64_t* a, uint64_t n) {
     for (uint64_t t = (uint64_t)blockIdx.x * blockDim.x + threadIdx.x; t < n; t += (uint64_t)gridDim.x * blockDim.x) kd_bset(bm, lb, a[t]);
@@ -170,7 +171,7 @@ __global__ void kd_bf2(uint32_t* bm, int lb, const uint64_t* F1, const DivI* F1D
 }
 #endif
 
-struct DeepStats { long long q = 0, hits = 0, chains = 0, fp = 0; double t = 0, tBuild = 0, tLev = 0, tJobs = 0, tRecon = 0; double cov = 0, lkeep = 0; long long work = 0; };
+struct DeepStats { long long q = 0, hits = 0, chains = 0, fp = 0; double t = 0, tBuild = 0, tLev = 0, tJobs = 0, tRecon = 0; double cov = 0, lkeep = 0; long long work = 0; long long qc[8] = {0}; double tc[8] = {0}; };
 
 struct DeepOracle {
     // configuration
@@ -511,7 +512,7 @@ struct DeepOracle {
         for (auto& f : found) { if (res.size() >= 256) break; res.push_back(std::vector<ull>(f.second.begin(), f.second.end())); }
         st.chains += res.size();
         st.tRecon += nowd() - tr;
-        st.t += nowd() - t0;
+        st.t += nowd() - t0; st.qc[c] += 1; st.tc[c] += nowd() - t0;
         return res;
     }
     int curLb3 = 14;

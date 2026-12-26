@@ -1696,3 +1696,10 @@ Site tpu:
 - 2026-12-26 00:09:08 UTC launched elf-c03 v5 [tasks_slowcool_shortall]: 36 tasks on 36 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 36} (157 KB)
 - 2026-12-26 00:09:10 UTC launched elf-c04 v5 [tasks_slowcool_shortall]: 36 tasks on 36 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 36} (160 KB)
 - 2026-12-26 00:09:12 UTC launched elf-c05 v4 [tasks_slowcool_shortall]: 36 tasks on 36 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 36} (170 KB)
+- 2026-12-26 01:17:42 UTC status elf-c01 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 01:17:42 UTC status elf-c02 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c02 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 01:17:42 UTC status elf-c03 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c03 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 01:17:42 UTC status elf-c04 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c04 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 01:17:43 UTC status elf-c05 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-c05 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 01:17:43 UTC status elf-g11 failed: GET /kernels/status?userName=ograhulrajkumar&kernelSlug=elf-g11 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 01:17:43 UTC fresh: 4 puzzles changed since last look (scored_0273,scored_0336,scored_0346,scored_0417); fresh queue now 491

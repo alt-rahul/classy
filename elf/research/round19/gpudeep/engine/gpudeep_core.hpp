@@ -1,4 +1,4 @@
-// deep.hpp - gpudeep (ours, round 19, 2026-12-25): the arithmetic of the deep rebuild oracle, shared by the CUDA
+// gpudeep_core.hpp - gpudeep (ours, round 19, 2026-12-25): the arithmetic of the deep rebuild oracle, shared by the CUDA
 // kernels and the CPU stand-in (-DGPUD2_CPU_ORACLE) so both compute exactly the same values and hits.
 //
 // Problem: given a base pool K (values the program keeps when target X and its private chain are freed), find the
