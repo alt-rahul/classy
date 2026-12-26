@@ -1463,3 +1463,4 @@ same CPU as a batch CPU session.
 - 26 Dec 06:17 UTC hourly pass: store 123,716 (no change); submission 429 again (third pass); kernel status 429, so no harvests. One attempt per pass continues.
 - 26 Dec 06:52 UTC teammate: TPU elf-t01 v9 [tasks_slowcool_tpu2, 34 gap puzzles] RUNNING after ~34 h queued (1.08 h budget, ends ~08:00; judge only items under 200). c04/c05 v30 [p18] finished but unharvested (downloads and dataset status 429 since 04:46).
 - 26 Dec 07:17 UTC hourly pass: public +1; store **123,715**; submission 429 (fourth pass); kernel status and dataset status 429 (gd1 scan due ~07:40, harvest waits).
+- 26 Dec 07:52 UTC teammate: c02 v36 [bigshort], t01 v9 [tpu2], c04/c05 v30 [p18] all finished, waiting on downloads (429 since 04:46). mitmwalk c01 v36 / c03 v34 at 4.1 h; g11 v10 at 7.7 h. Peer +1 (0417).
