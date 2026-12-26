@@ -70,3 +70,50 @@ single rebuild: c0661_212, one vsa run of the standard 600 x (212/100)^2 = 2,697
 T 300 s (2,700 CPU-s) on the same start. **K4:** vsa long runs count as a 200+ advantage only if vsa returns a
 verified 211 and slowcool does not; anything else (both, neither, slowcool only) = no advantage shown.
 
+## 1. Phase 1 results: same start, 600 CPU-s each (`data/bench.jsonl`, `scripts/bench.py`, `scripts/summ.py`)
+
+K0 passed: both engines built (vsa `-O3 -march=native -DWW=3..5`, slowcool by `slowcool_build.sh`, x86-64-v4),
+every start loaded, the vsa -> sched path returned a verified program on a smoke start, and every program counted
+below passed `common.check` (0 invalid). Runs: 23:34 to 02:52 UTC, one process, nice 10 (load average 4-5 on 4
+cores; both budgets are CPU clocks, so sharing does not change the CPU given).
+
+| start | class | start | known | vsa (600 s): result, first find | vsa sets below start / smallest shrunk set | slowcool (2 x T 300 s): seed end lengths, result |
+|---|---|---:|---:|---|---|---|
+| c0217_206 | 200+ | 206 | 205 | none | 0 / 206 | 207, 207 - none |
+| c0661_212 | 200+ | 212 | 211 | none | 0 / 212 | 221, 219 - none |
+| c0036_215 | 200+ | 215 | 214 | none | 0 / 215 | 218, 219 - none |
+| t0217_203 | 200+, today | 203 | (202) | none | 0 / 203 | 206, 206 - none |
+| c0594_197 | 150-199 | 197 | 196 | **196 at 1 CPU-s** | 1 / 196, fitted in 0.0 s | **196** (seed 1, 300 s) |
+| c0725_191 | 150-199 | 191 | 190 | **190 at 232 CPU-s** | 1 / 190, fitted in 0.0 s | **190** (seed 1, 300 s) |
+| c0257_166 | 150-199 | 166 | 165 | none | 0 / 166 | 170, 168 - none |
+| c0508_176 | 150-199 | 176 | 174 | none | 0 / 176 | 183, 180 - none |
+| c0965_176 | 150-199 | 176 | 174 | none | 0 / 176 | 176, 178 - none |
+| t0634_154 | today | 154 | (153) | none | 0 / 154 | 157, 157 - none |
+| t0508_173 | today | 173 | (172) | none | 0 / 173 | 173, 180 - none |
+
+| class | engine | starts hit | CPU-h | hits per CPU-h | time to first find |
+|---|---|---:|---:|---:|---|
+| 150-199 (7 starts) | vsa | 2 | 0.90 | 2.2 | 1 s, 232 s |
+| 150-199 (7 starts) | slowcool | 2 | 1.00 | 2.0 | 300 s, 300 s (end of the first seed) |
+| 200+ (4 starts) | vsa | 0 | 0.67 | 0 | - |
+| 200+ (4 starts) | slowcool | 0 | 0.67 | 0 | - |
+| today's records (3) | both | 0 | 0.50 each | 0 | - |
+
+Reading:
+- **The two engines hit exactly the same two starts and miss the same nine.** vsa is faster to the first find
+  on both (1 s and 232 s against slowcool's 300 s, which only reports at the end of a seed), so it gets slightly
+  more hits per CPU-h when runs stop at the first find, but that is a property of early stopping, not of reach.
+- Both hits are easy. c0594's 197 record was not value-minimal: vsa's first shrink (before any annealing) dropped
+  one value and `sched.cpp` placed the 196 set at once. c0725's 190 needed 232 s of annealing (vsa) or one seed
+  (slowcool).
+- At 200+ vsa never produced a set below the start in 600 s (its smallest shrunk set stayed at the start length on
+  all four), while slowcool's short coolings ended 1 to 9 above the start. Neither engine is near a find there at
+  this budget. On c0661 the known improvement is a single depth-5 rebuild of one target on the record as it is
+  (controls.json c000): exactly what vsa's rebuild move searches for, and it did not find it in 600 s.
+- c0508_176 is the start that moranzavdi's own vsa improved in the field (176 -> 174, 23 Dec): no set below 176 in
+  600 s here. Their finds come from many runs (and starts from other lineages, which this bench does not use).
+- K1 passes at its minimum (2 of 8 controls). **K2 fails in both classes** (equal hits). K3 fails (0 of 4 at 200+).
+  The sample can only resolve a large difference: slowcool's fleet rate on fresh records is ~0.06 merged per CPU-h,
+  so 1.6 CPU-h per engine expects about 0.1 finds on real records; only the controls with known slack produce
+  counts at all.
+

@@ -1,0 +1,165 @@
+{
+ "_note": "round 19 mitmpack: walk-oracle kill test (moves' kill test 3 at full size), 2 CPU kernels x 20 puzzles of 200-300. Merge 'profiles' into kaggle/fleet_config.json 'profiles'; set two CPU slots' slot_profiles to mitmwalk_a and mitmwalk_b. No 'then': once its 20 puzzles are finished a slot stays idle until its slot_profiles entry is set back. See research/round19/mitmpack/NOTES.md.",
+ "profiles": {
+  "mitmwalk_a": {
+   "mode": "pydriver",
+   "budget_s": 39600,
+   "puzzles_per_kernel": 20,
+   "workers": 4,
+   "tree": {
+    "mw_common.py": "src/common.py",
+    "mw_validate.py": "src/validate.py",
+    "mitmdrv.py": "mitmwalk/mitmdrv.py",
+    "mw_lib.py": "mitmwalk/mw_lib.py",
+    "mw_mitm.cpp": "mitmwalk/mw_mitm.cpp",
+    "mw_sched.cpp": "mitmwalk/mw_sched.cpp",
+    "mw_twdump.cpp": "mitmwalk/mw_twdump.cpp"
+   },
+   "builds": [
+    [
+     "g++",
+     "-O3",
+     "-march=native",
+     "-std=c++17",
+     "-pthread",
+     "-o",
+     "mitmwalk/mw_mitm",
+     "mitmwalk/mw_mitm.cpp"
+    ],
+    [
+     "g++",
+     "-O3",
+     "-march=native",
+     "-std=c++17",
+     "-o",
+     "mitmwalk/mw_sched",
+     "mitmwalk/mw_sched.cpp"
+    ],
+    [
+     "g++",
+     "-O3",
+     "-march=native",
+     "-std=c++17",
+     "-o",
+     "mitmwalk/mw_twdump",
+     "mitmwalk/mw_twdump.cpp"
+    ]
+   ],
+   "driver": {
+    "cwd": "mitmwalk",
+    "script": "mitmdrv.py",
+    "name": "mitmwalk",
+    "args": [
+     "{tag}",
+     "{workers}",
+     "{idsfile}",
+     "--budget",
+     "38700",
+     "--threads",
+     "1",
+     "--seeds",
+     "3",
+     "--max-seeds",
+     "12",
+     "--dmax",
+     "18",
+     "--gap",
+     "2000",
+     "--walk-time",
+     "150",
+     "--mincut",
+     "5",
+     "--maxk",
+     "5",
+     "--skip-dump0",
+     "1"
+    ]
+   },
+   "lever_key": "mitmwalk",
+   "id_lists": [
+    "kaggle/engines/mitmwalk/mw_ids_a.txt"
+   ],
+   "skip_runs": []
+  },
+  "mitmwalk_b": {
+   "mode": "pydriver",
+   "budget_s": 39600,
+   "puzzles_per_kernel": 20,
+   "workers": 4,
+   "tree": {
+    "mw_common.py": "src/common.py",
+    "mw_validate.py": "src/validate.py",
+    "mitmdrv.py": "mitmwalk/mitmdrv.py",
+    "mw_lib.py": "mitmwalk/mw_lib.py",
+    "mw_mitm.cpp": "mitmwalk/mw_mitm.cpp",
+    "mw_sched.cpp": "mitmwalk/mw_sched.cpp",
+    "mw_twdump.cpp": "mitmwalk/mw_twdump.cpp"
+   },
+   "builds": [
+    [
+     "g++",
+     "-O3",
+     "-march=native",
+     "-std=c++17",
+     "-pthread",
+     "-o",
+     "mitmwalk/mw_mitm",
+     "mitmwalk/mw_mitm.cpp"
+    ],
+    [
+     "g++",
+     "-O3",
+     "-march=native",
+     "-std=c++17",
+     "-o",
+     "mitmwalk/mw_sched",
+     "mitmwalk/mw_sched.cpp"
+    ],
+    [
+     "g++",
+     "-O3",
+     "-march=native",
+     "-std=c++17",
+     "-o",
+     "mitmwalk/mw_twdump",
+     "mitmwalk/mw_twdump.cpp"
+    ]
+   ],
+   "driver": {
+    "cwd": "mitmwalk",
+    "script": "mitmdrv.py",
+    "name": "mitmwalk",
+    "args": [
+     "{tag}",
+     "{workers}",
+     "{idsfile}",
+     "--budget",
+     "38700",
+     "--threads",
+     "1",
+     "--seeds",
+     "3",
+     "--max-seeds",
+     "12",
+     "--dmax",
+     "18",
+     "--gap",
+     "2000",
+     "--walk-time",
+     "150",
+     "--mincut",
+     "5",
+     "--maxk",
+     "5",
+     "--skip-dump0",
+     "1"
+    ]
+   },
+   "lever_key": "mitmwalk",
+   "id_lists": [
+    "kaggle/engines/mitmwalk/mw_ids_b.txt"
+   ],
+   "skip_runs": []
+  }
+ }
+}

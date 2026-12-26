@@ -1,0 +1,12 @@
+--- a/elf/kaggle/engines/NOTICE_engines.md	2026-12-26 02:53:54.829474091 +0000
++++ b/elf/kaggle/engines/NOTICE_engines.md	2026-12-26 02:53:54.833703493 +0000
+@@ -49,3 +49,9 @@
+   as `LICENSE`). Unchanged, byte for byte. `slowcool_build.sh` (compiler flags only, `-march` chosen at run time) and the
+   driver in `runner.py` (seed schedule, 40% cut, checkpoint resume, reheat, output checks) are ours.
+ - `cons7.cpp` (from kaggle/engines/cons): our rolling-pool constructor (research/round6/replan); `*.static`: static x86-64-v2 builds of the engines above, used only when a kernel image has no compiler.
++- `vsa.cpp`, `vsa_sched.cpp` (from kaggle/engines/vsa; run only by the profile `tasks_vsa`): moranzavdi's value-set
++  annealer `vsa.cpp` and register scheduler `sched.cpp` from the public Kaggle notebook moranzavdi/santa-2026-o-engine-log,
++  version 44 (Apache 2.0; licence text beside the source as `LICENSE_vsa`, details in `NOTICE_vsa.md`). Unchanged, byte
++  for byte; `sched.cpp` is renamed `vsa_sched.cpp` only because the dataset is flat and leverB has a `sched.cpp`.
++  `vsa_elf.py` (elf-protocol wrapper: value set in, scheduler on every shorter set, exact referee, R block out) and
++  `vsa_build.sh` are ours.
