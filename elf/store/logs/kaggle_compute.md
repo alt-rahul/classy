@@ -11534,3 +11534,18 @@ Site tpu:
 - 2026-12-26 14:51:45 UTC launched elf-c05 v31 [tasks_slowcool_r21b]: 7 tasks on 7 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 7} (101 KB)
 - 2026-12-26 15:47:35 UTC dataset versioned Preeth980/elf-compute with store total 123691 (80 files)
 - 2026-12-26 15:48:16 UTC dataset update failed: GET /datasets/status/Preeth980/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 18:46:41 UTC status elf-c01 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 18:46:41 UTC status elf-c02 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-c02 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 18:46:41 UTC status elf-c03 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-c03 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 18:46:41 UTC status elf-c04 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-c04 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 18:46:41 UTC status elf-c05 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-c05 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 18:46:41 UTC status elf-g11 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-g11 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 18:46:41 UTC fresh: 1 puzzles changed since last look (scored_0827); fresh queue now 462
+- 2026-12-26 18:47:24 UTC dataset update failed: POST /datasets/create/version/Preeth980/elf-compute -> HTTP 429: {"code":429,"message":"Too many requests"}
+- 2026-12-26 18:51:25 UTC status elf-c01 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 18:51:25 UTC status elf-c02 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-c02 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 18:51:25 UTC status elf-c03 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-c03 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 18:51:25 UTC status elf-c04 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-c04 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 18:51:25 UTC status elf-c05 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-c05 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 18:51:25 UTC status elf-g11 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-g11 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 18:51:26 UTC dataset update failed: GET /datasets/status/Preeth980/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
