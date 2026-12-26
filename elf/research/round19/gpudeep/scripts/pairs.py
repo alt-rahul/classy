@@ -89,7 +89,7 @@ def analyse(p, old, new, maxdepth=9):
 
 def main():
     P = dag.puzzles(); C = dag.classes(P)
-    src = os.path.join(HERE, '..', 'data', 'history.jsonl')
+    src = os.path.join(HERE, '..', 'runs', 'history.jsonl')
     out = open(os.path.join(HERE, '..', 'data', 'controls_own.jsonl'), 'w')
     stats = collections.Counter(); depth = collections.Counter()
     for line in open(src):

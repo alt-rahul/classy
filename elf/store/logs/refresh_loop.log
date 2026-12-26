@@ -9193,3 +9193,27 @@ datasets: 4 downloaded, 95 unchanged since last scan, 0 left for the next run
 notebooks: 107 listed (100 most recently run + top 40 by score), 49 checked, 13 new output files read, 55 unchanged, 0 skip-list, 1 listing failures (rate limit?), 2 left for the next run
 scanned 14 program files (14000 programs) in 43 s; store after 123744 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 35 instructions
+2026-12-26T00:17:33Z refresh (hourly pass)
+store before 123744; datasets: 194 found by 4 searches, 99 openly licensed Santa 2026 candidates (skipped: 23 license, 8 skip-list, 64 unrelated)
+  sefacicek46/santa-2026-hyperwalk-programs-127988 v530: download failed or not a zip
+  boruikang/santa-2026-leaderboard-and-baseline-intel v464 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  leoprovorov/santa-2026-ice-and-fire-programs v288 [CC0: Public Domain]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  yummyummy/santa-2026-merged-123898-programs-verified v1 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+datasets: 4 downloaded, 95 unchanged since last scan, 0 left for the next run
+  notebook siemmebrahtu/lb-123-776-verified-public-merge-what-changed submission.csv: improves 3 puzzles by 3
+  notebook siemmebrahtu/lb-123-776-verified-public-merge-what-changed: 4 new output files, 1 with programs, 1000 programs; improves 3 puzzles by 3
+  notebook hamatz/santa-2026-public-frontier-lb-123-776: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v341-boruikang-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v341-dennismerge-fork: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v341-jinusun-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v341-hyperwalk-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v341-ozertuu-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v341-gamerdsinghvi-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-123-907: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-error-chunk-merge: 27 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook leoprovorov/cut-regrow-value-set-search-santa-2026: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 107 listed (100 most recently run + top 40 by score), 49 checked, 42 new output files read, 50 unchanged, 0 skip-list, 1 listing failures (rate limit?), 7 left for the next run
+scanned 17 program files (17000 programs) in 54 s; store after 123741 (public gain 3)
+saved
+ledger: 3 public-best updates; our lead over the public: 35 instructions

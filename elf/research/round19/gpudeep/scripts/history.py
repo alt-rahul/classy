@@ -1,13 +1,13 @@
 """Extract every strict improvement of every puzzle from the git history of store/best.json (read-only git show).
 
-Output data/history.jsonl: one line per (puzzle, old program, new program) consecutive pair where new is shorter:
+Output runs/history.jsonl: one line per (puzzle, old program, new program) consecutive pair where new is shorter:
   {"k": id, "rev_old": .., "rev_new": .., "t_new": iso, "old": prog, "new": prog, "lo": len, "ln": len, "tag": tag}
 Run with nice; ~222 store versions.
 """
 import json, subprocess, sys, os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', '..'))
-OUT = os.path.join(os.path.dirname(__file__), '..', 'data', 'history.jsonl')
+OUT = os.path.join(os.path.dirname(__file__), '..', 'runs', 'history.jsonl')
 
 
 def main():

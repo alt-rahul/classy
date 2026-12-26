@@ -1,0 +1,64 @@
+{
+ "tasks_vsa": {
+  "mode": "tasks",
+  "budget_s": 39600,
+  "workers": 4,
+  "min_len": 150,
+  "min_task_s": 120,
+  "fresh_share": 0,
+  "skip_classes": [],
+  "max_tasks": 400,
+  "overfill": 1.2,
+  "write_every_s": 300,
+  "engines": [
+   {
+    "name": "vsa",
+    "kind": "elf",
+    "main": "vsa.cpp",
+    "includes": [
+     "vsa_sched.cpp",
+     "vsa_elf.py",
+     "vsa_build.sh",
+     "LICENSE_vsa",
+     "NOTICE_vsa.md"
+    ],
+    "bin": "vsa",
+    "compile": [
+     "bash",
+     "{src}/vsa_build.sh",
+     "{exe}",
+     "{src}"
+    ],
+    "secs": 1200,
+    "args": [
+     "--sched",
+     "10",
+     "--sched_share",
+     "0.15"
+    ],
+    "log_tag": "VSA",
+    "queues": []
+   }
+  ],
+  "hot_rand": {
+   "share": 0.5,
+   "engine": "vsa",
+   "window_h": 24,
+   "min_len": 150,
+   "ignore_busy": true,
+   "all_parity": true,
+   "rounds": 2,
+   "secs": 1200
+  },
+  "big_rand": {
+   "min_len": 200,
+   "max_len": 225,
+   "share": 0.5,
+   "engine": "vsa",
+   "secs": 1200
+  },
+  "mid_rand": {
+   "share": 0
+  }
+ }
+}
