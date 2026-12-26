@@ -269,3 +269,4 @@ One dated line per event (UTC).
 - 2026-12-25 23:20 UTC: c02 v35 bigshort still running (1.6 h); 23:46 hourly handles it. Peer 0.
 - 2026-12-25 23:46 UTC: check-in. Peer 0 (store 123744). c02 v35 bigshort still running (2.0 h, longer than v34); c01 v35, c03 v33 (p17) 1.4 h; t01 v9 queued 27 h. GPU second session at 00:05.
 - 2026-12-26 00:07 UTC: GPU quota reset (0/30 h); elf-g -> tasks_gpud2b, launched g11 v10 [92 tasks, 11 h] (second gpud2b session). Harvested c02 v35 bigshort (old runner, crashed after 4 puzzles) +1 merged: 0273 165->164; c03 v33 p17 0 (6.4 h). Store 123743. c02 -> bigshort with fixed runner: launched c02 v36 (28 remaining puzzles). Trial so far 8/36, 1 find. Report sent.
+- 2026-12-26 00:15 UTC: main launched shortall (bigshort recipe, 180 recently lowered records <200) on its own account c01-c05 at 00:09. Do not queue those 180 puzzles here while they run. c03/c04/c05 stay idle until main sends queues.
