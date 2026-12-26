@@ -2,7 +2,7 @@
  "dataset": "elf-compute",
  "dataset_title": "elf compute",
  "slot_prefix": "elf-c",
- "max_kernels": 0,
+ "max_kernels": 5,
  "workers": 4,
  "budget_s": 9000,
  "puzzles_per_kernel": 30,
@@ -4008,15 +4008,155 @@
     "kaggle/engines/mitmwalk/mw_ids_b.txt"
    ],
    "skip_runs": []
+  },
+  "tasks_slowcool_r21a": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r21_a.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 7,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 0,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
+  },
+  "tasks_slowcool_r21b": {
+   "mode": "tasks",
+   "budget_s": 39600,
+   "workers": 4,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "skip_classes": [],
+   "write_every_s": 300,
+   "slowcool": {
+    "queue_file": "kaggle/slowcool/queue_r21_b.json",
+    "exclude_file": "kaggle/slowcool/exclude.json",
+    "per_kernel": 7,
+    "engine": "slowcool"
+   },
+   "engines": [
+    {
+     "name": "slowcool",
+     "kind": "slowcool",
+     "main": "gcg.cpp",
+     "includes": [
+      "avx2.h",
+      "clock_inc.h",
+      "common.h",
+      "deep_inc.h",
+      "engine.h",
+      "gc_inc.h",
+      "repair.h",
+      "sched2.h",
+      "simd.h",
+      "walk.h",
+      "anneal.cfg",
+      "reheat.cfg",
+      "slowcool_build.sh"
+     ],
+     "bin": "slowcool",
+     "compile": [
+      "bash",
+      "{src}/slowcool_build.sh",
+      "{exe}",
+      "{src}"
+     ],
+     "seeds": 8,
+     "keep": 2,
+     "seeds_first": null,
+     "gate_above": null,
+     "resume_above": 0,
+     "cut": 0.4,
+     "rb": 0.5,
+     "cool_s_max": 3600,
+     "cool_s_min": 3600,
+     "reheat_s": 600,
+     "reheat_lo": 1,
+     "reheat_hi": 0,
+     "fin_repair_s": 30,
+     "end_repair_s": 300,
+     "end_margin_s": 300,
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "share": 0
+   }
   }
  },
  "slot_profiles": {
   "elf-g11": "tasks_gpud2c",
-  "elf-c01": "tasks_slowcool_shortall",
-  "elf-c02": "tasks_slowcool_shortall",
-  "elf-c03": "tasks_slowcool_shortall",
-  "elf-c04": "tasks_slowcool_shortall",
-  "elf-c05": "tasks_slowcool_shortall",
+  "elf-c01": "tasks_slowcool_r21a",
+  "elf-c02": "tasks_slowcool_r21a",
+  "elf-c03": "tasks_slowcool_r21a",
+  "elf-c04": "tasks_slowcool_r21a",
+  "elf-c05": "tasks_slowcool_r21a",
   "elf-gd1": "tasks_gpudeep_scan"
  },
  "budget_min_s": 39600,
@@ -4027,7 +4167,7 @@
  "lin_rel": 0.0,
  "slot_budget_s": {},
  "_note_account": "8 Dec 03:30 UTC user: all compute on the teammate account (Preeth980), none on ograhulrajkumar. kaggle/STOP_LAUNCH + STOP_LOCAL set; running kernels finish and are harvested; no dataset re-versions.",
- "_note_round19": "25 Dec 23:00 UTC: our account (ograhulrajkumar) runs only the GPU slot (max_kernels 0: no CPU kernels; no TPU slot) on tasks_gpud2c = tasks_gpud2b with mid_rand 150-200, disjoint from the teammate gpud2b set (100-150). Other projects on this account are never touched. 26 Dec ~00:30 UTC: CPU slots elf-c01..c05 on tasks_slowcool_shortall (max_kernels 5). 26 Dec ~03:00 UTC: GPU group elf-g11 (gpud2c) removed from accel_slots (its running v1 is still harvested; no auto relaunch); new GPU slot elf-gd1 on tasks_gpudeep_scan (5 h, overfill 12 so all 333 random-like records of 150-259 get a task); next: tasks_gpudeep_a (11 h walk) only after a clean scan. 26 Dec 08:17 UTC: accel_slots emptied (kept in _accel_parked) so elf-gd1 is harvested but not auto-relaunched before its stop rule is judged. 26 Dec 09:20 UTC: max_kernels 0 (saved as _max_kernels_parked) so the finished shortall kernels are harvested without an automatic relaunch until the kill rule is judged.",
+ "_note_round19": "25 Dec 23:00 UTC: our account (ograhulrajkumar) runs only the GPU slot (max_kernels 0: no CPU kernels; no TPU slot) on tasks_gpud2c = tasks_gpud2b with mid_rand 150-200, disjoint from the teammate gpud2b set (100-150). Other projects on this account are never touched. 26 Dec ~00:30 UTC: CPU slots elf-c01..c05 on tasks_slowcool_shortall (max_kernels 5). 26 Dec ~03:00 UTC: GPU group elf-g11 (gpud2c) removed from accel_slots (its running v1 is still harvested; no auto relaunch); new GPU slot elf-gd1 on tasks_gpudeep_scan (5 h, overfill 12 so all 333 random-like records of 150-259 get a task); next: tasks_gpudeep_a (11 h walk) only after a clean scan. 26 Dec 08:17 UTC: accel_slots emptied (kept in _accel_parked) so elf-gd1 is harvested but not auto-relaunched before its stop rule is judged. 26 Dec 09:20 UTC: max_kernels 0 (saved as _max_kernels_parked) so the finished shortall kernels are harvested without an automatic relaunch until the kill rule is judged. 26 Dec ~15:00 UTC: shortall stopped (1 in 180 CPU-h); CPU slots elf-c01..c05 on tasks_slowcool_r21a (round 21 long-cooling pass, half a; half b on the teammate).",
  "_accel_parked": [
   {
    "prefix": "elf-gd",
@@ -4042,6 +4182,5 @@
    "budget_s": 18000,
    "min_budget_s": 7200
   }
- ],
- "_max_kernels_parked": 5
+ ]
 }
