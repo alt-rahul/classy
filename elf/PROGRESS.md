@@ -1434,3 +1434,4 @@ same CPU as a batch CPU session.
   - Walk + oracle on 96 plateau variants of 24 records (172-260): 0 gains (rate < ~3% per variant; cannot test moves' 0.1-1%). K3 one-shot: 50 depth-5 queries on 8 records, 0.
   - All-solutions join (multi's add-on): 0 on multi's five puzzles and 18 current records; planted hubs 4 of 5; equal-cost alternatives measured at 1.6-3.7 per value: dead.
   - Kaggle request: moves' 2,000-variant walk test (scripts/hostrun.sh, ~40-52 CPU-h, expected 2-20 finds, stop at 0-1) on a TPU host. Decision below.
+  - Launched 02:33 UTC (log): dataset ograhulrajkumar/elf-compute versioned (76 files, with gpudeep); **elf-gd1 v1 [tasks_gpudeep_scan/gpu]: 160 tasks, 5 h** (due ~07:40). 160, not 333, because the 173 puzzles of 150-199 busy in our shortall kernels are excluded; scan those after shortall ends if the scan pays.
