@@ -1269,3 +1269,7 @@
 - 2026-12-26 02:50:36 UTC status elf-c05 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-c05 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-26 02:50:36 UTC status elf-g11 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-g11 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-26 02:50:37 UTC status elf-t01 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-t01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 03:42:03 UTC harvested elf-c01 v35 [tasks_slowcool_p17] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 9.6 CPU-h, store now 123728; arms slowcool@slowcool 0/9.6h
+- 2026-12-26 03:42:59 UTC dataset versioned Preeth980/elf-compute with store total 123728 (80 files)
+- 2026-12-26 03:43:42 UTC launched elf-c03 v34 [mitmwalk_a]: 16 puzzles (len 227..259, 3940 instr), budget 11.0 h, engines mitmwalk
+- 2026-12-26 03:43:54 UTC launched elf-c01 v36 [mitmwalk_b]: 19 puzzles (len 224..260, 4590 instr), budget 11.0 h, engines mitmwalk
