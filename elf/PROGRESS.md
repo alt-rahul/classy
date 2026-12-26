@@ -1469,3 +1469,4 @@ same CPU as a batch CPU session.
   - 3 fresh in-cell records (0481, 0621, 0964) are all goodpjw2008 GPU records: not queued (p15-p17 gave 0 in 5 kernels on such records; slowcool lands 2-4 above them).
 - 26 Dec 10:17 UTC hourly pass: public +4 (goodpjw2008: 0502, 0606, 0836, 0861 by 1); store **123,702**; submission 429 (seventh pass; Kaggle JSON endpoints 429 for ~9.5 h on both accounts). Fresh 0836, 0861 are goodpjw2008 GPU records: not queued (rule above). If the 429 lasts into tomorrow, ask the user to upload submissions/submission.csv by hand.
 - 26 Dec 11:17 UTC hourly pass: public +4; store **123,698**; submission 429 (eighth pass); all our kernels' output downloads 429.
+- 26 Dec 12:17 UTC hourly pass: public +1; store **123,697** (30 below our last accepted submission, 123,728 at 01:17); submission 429 (ninth pass, ~12 h of 429 on Kaggle's JSON API for both accounts).
