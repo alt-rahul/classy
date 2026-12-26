@@ -273,3 +273,4 @@ One dated line per event (UTC).
 - 2026-12-26 00:46 UTC: check-in. Peer +3 (0336, 0346, 0417; store 123740). Kernel status calls 429. c01 v35, c02 v36, g11 v10 running; t01 v9 queued 28 h.
 - 2026-12-26 01:22 UTC: applied main 3db85a8 (p18; diff and dry run match). Peer +9 (store 123728, dataset versioned). Launched c04 v30 [p18: 0114, 0734, 0847] and c05 v30 [p18: 0336, 0417]. Status calls 429.
 - 2026-12-26 01:46 UTC: check-in. Peer 0 (store 123728). All kernel status calls 429 (01:46, 01:50; block since ~00:46). c01 v35 at 3.5 h (due ~02:20).
+- 2026-12-26 02:46 UTC: kernel status/list 429 block continues (~2 h). No harvests; c01 v35 likely done. Hourly-only polling. Peer 0 (store 123728). Told main.
