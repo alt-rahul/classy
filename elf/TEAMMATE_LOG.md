@@ -304,3 +304,6 @@ One dated line per event (UTC).
 - c04 v31 (r21b) harvested: merged 0, 26.0 CPU-h, 0 Traceback, 0 None. 0137/0584/0701 matched record in B; 0114/0411/0090/0876 no seed within record at 40%.
 - Launched c04 v32 and c05 v32 on r21cb (7 tasks each, 11 h). Kill rule: <= 1 merged over the 7 r21c kernels -> stop.
 - Peer sync: store 123685 -> 123680.
+
+## 2026-12-26 22:47 UTC - check-in
+- All running: c01-c03 r22big (1.4 h), c04/c05 r21cb (0.4 h), g11 v11. Store 123680. Dataset versioned.

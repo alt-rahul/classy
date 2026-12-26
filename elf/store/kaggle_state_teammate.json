@@ -1,9 +1,9 @@
 {
  "dataset": {
   "slug": "elf-compute",
-  "total": 123685,
+  "total": 123680,
   "engines": "890359acfd9b",
-  "at": 1798320201.6203084,
+  "at": 1798325243.3852224,
   "ref": "Preeth980/elf-compute"
  },
  "slots": {
@@ -397,7 +397,7 @@
    "running_at": 1798321586.7265985
   },
   "elf-c04": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0096",
     "scored_0344",
@@ -434,10 +434,11 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 100
+   "text_kb": 100,
+   "running_at": 1798325189.6093996
   },
   "elf-c05": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0030",
     "scored_0108",
@@ -474,7 +475,8 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 102
+   "text_kb": 102,
+   "running_at": 1798325189.7004962
   },
   "elf-g11": {
    "state": "running",
@@ -7231,7 +7233,7 @@
   "tpu": {
    "allowed_h": 20.0,
    "used_h": 0.9480555555555555,
-   "at": 1798323732.861686
+   "at": 1798325283.8010936
   },
   "gpu": {
    "allowed_h": 30.0,
