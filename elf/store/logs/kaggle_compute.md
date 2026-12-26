@@ -1742,3 +1742,12 @@ Site tpu:
 - 2026-12-26 09:17:45 UTC output download elf-c05 failed: GET /kernels/output?userName=ograhulrajkumar&kernelSlug=elf-c05 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-26 09:17:46 UTC output download elf-gd1 failed: GET /kernels/output?userName=ograhulrajkumar&kernelSlug=elf-gd1 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-26 09:17:46 UTC dataset update failed: GET /datasets/status/ograhulrajkumar/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 10:17:41 UTC output download elf-c01 failed: GET /kernels/output?userName=ograhulrajkumar&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 10:17:41 UTC output download elf-c02 failed: GET /kernels/output?userName=ograhulrajkumar&kernelSlug=elf-c02 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 10:17:42 UTC output download elf-c03 failed: GET /kernels/output?userName=ograhulrajkumar&kernelSlug=elf-c03 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 10:17:42 UTC output download elf-c04 failed: GET /kernels/output?userName=ograhulrajkumar&kernelSlug=elf-c04 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 10:17:42 UTC output download elf-c05 failed: GET /kernels/output?userName=ograhulrajkumar&kernelSlug=elf-c05 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 10:17:42 UTC output download elf-g11 failed: GET /kernels/output?userName=ograhulrajkumar&kernelSlug=elf-g11 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 10:17:42 UTC output download elf-gd1 failed: GET /kernels/output?userName=ograhulrajkumar&kernelSlug=elf-gd1 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 10:17:43 UTC fresh: 5 puzzles changed since last look (scored_0375,scored_0459,scored_0481,scored_0621,scored_0964); fresh queue now 497
+- 2026-12-26 10:17:43 UTC dataset update failed: GET /datasets/status/ograhulrajkumar/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
