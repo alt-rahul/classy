@@ -11523,3 +11523,6 @@ Site tpu:
 | all | all | | 1304.9 | 9.0 | 0.01 | | |
 
 - 2026-12-26 13:51:39 UTC dataset versioned Preeth980/elf-compute with store total 123693 (80 files)
+- 2026-12-26 14:46:38 UTC harvested elf-c01 v36 [mitmwalk_b] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), 42.8 CPU-h, store now 123691
+- 2026-12-26 14:46:42 UTC harvested elf-c03 v34 [mitmwalk_a] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), 42.8 CPU-h, store now 123691
+- 2026-12-26 14:46:42 UTC fresh: 2 puzzles changed since last look (scored_0204,scored_0261); fresh queue now 462

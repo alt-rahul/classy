@@ -1,0 +1,15 @@
+scored_0405 s1 rc 0: scored_0405 256 -> 256 dumps 18 dumps1 0 acc 34025 cpu 53.42
+scored_0255 s1 rc 0: scored_0255 255 -> 255 dumps 18 dumps1 0 acc 34001 cpu 65.80
+scored_0612 s1 rc 0: scored_0612 242 -> 242 dumps 18 dumps1 0 acc 34001 cpu 52.48
+scored_0163 s1 rc 0: scored_0163 233 -> 233 dumps 18 dumps1 0 acc 34001 cpu 55.10
+scored_0405 s2 rc 0: scored_0405 256 -> 256 dumps 18 dumps1 0 acc 34001 cpu 51.26
+scored_0255 s2 rc 0: scored_0255 255 -> 255 dumps 18 dumps1 0 acc 34001 cpu 69.59
+scored_0146 s2 rc 0: scored_0146 244 -> 244 dumps 18 dumps1 0 acc 34002 cpu 40.44
+scored_0511 s2 rc 0: scored_0511 227 -> 227 dumps 18 dumps1 0 acc 34001 cpu 48.95
+scored_0774 s3 rc 0: scored_0774 256 -> 256 dumps 18 dumps1 0 acc 34001 cpu 81.46
+scored_0682 s3 rc 0: scored_0682 245 -> 245 dumps 18 dumps1 0 acc 34001 cpu 45.01
+scored_0771 s3 rc 0: scored_0771 241 -> 241 dumps 18 dumps1 0 acc 34001 cpu 55.78
+scored_0051 s4 rc 0: 772 | REGFAIL 257 t 146.965 | REGFAIL 257 t 147.192 | REGFAIL 257 t 147.38 | REGFAIL 257 t 147.564 | REGFAIL 257 t 147.76 | REGFAIL 258 t 147.98 | REGFAIL 258 t 148.644 | REGFAIL 258 t 148.865 | REGFAIL 258 t 149.066 | REGFAIL 258 t 149.269 | REGFAIL 258 t 149.539 | REGFAIL 257 t 149.758 | REGFAIL 257 t 149.979 | REGFAIL 258 t 150.254 |  scored_0051 259 -> 259 dumps 6 dumps1 0 acc 16865 cpu 150.36
+scored_0405 s4 rc 0: scored_0405 256 -> 256 dumps 18 dumps1 0 acc 34001 cpu 54.85
+scored_0255 s4 rc 0: scored_0255 255 -> 255 dumps 18 dumps1 0 acc 34001 cpu 66.12
+scored_0146 s4 rc 0: scored_0146 244 -> 244 dumps 18 dumps1 0 acc 34001 cpu 38.47
