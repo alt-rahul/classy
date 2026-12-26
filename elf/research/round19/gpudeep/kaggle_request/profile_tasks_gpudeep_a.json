@@ -41,7 +41,9 @@
      "--deepminf",
      "4",
      "--deepbudget",
-     "2e9"
+     "1e10",
+     "--deeplevelcap",
+     "67108864"
     ],
     "log_tag": "[GPUD",
     "queues": []

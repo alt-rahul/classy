@@ -50,6 +50,10 @@ nagendraadisesha/santa-2026-gpu-d2-lateral-rebuild-lb-125-190 (Apache 2.0), itse
 (Apache 2.0). The GPU oracle is unchanged; our changes (elf protocol, exact program check, strict-best fix, register
 scheduler fallback, optional Horner probe kernel, self-test, CPU stand-in) are listed in `kaggle/engines/NOTICE_engines.md`.
 
+GPU deep oracle (26 Dec, round 19, `kaggle/engines/gpudeep/`, GPU profiles `tasks_gpudeep_*` only): `gpudeep.cu` /
+`gpudeep_engine.hpp` are copies of our gpud2 files above (so of nagendraadisesha's and goodpjw2008's Apache 2.0 code)
+with a second, deeper meet-in-the-middle oracle of ours; `gpudeep_core.hpp`, `gpudeep_oracle.hpp`, `gpudeep_build.sh` are ours.
+
 Lineage pool additions (7 Dec, `research/round9/lineages/add_sources.py`; only programs within 1 instruction of our best
 and sharing < 70% of values with it): sefacicek46/santa-2026-verified-excess0-lineages-pool (`verified_lineages.csv`,
 Apache 2.0), suyongan/santa-2026-elf-calculator-125303-programs (`best_programs.csv`, Apache 2.0),

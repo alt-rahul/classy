@@ -2,7 +2,7 @@
  "tasks_gpudeep_scan": {
   "mode": "tasks",
   "accelerator": "gpu",
-  "budget_s": 14400,
+  "budget_s": 18000,
   "workers": 1,
   "min_len": 0,
   "min_task_s": 60,
@@ -30,7 +30,7 @@
      "{exe}",
      "{src}"
     ],
-    "secs": 300,
+    "secs": 600,
     "args": [
      "--chains",
      "1",
@@ -41,11 +41,11 @@
      "--deep",
      "6",
      "--deepminf",
-     "5",
+     "4",
      "--deepbudget",
-     "3e10",
+     "1.5e11",
      "--deeplevelcap",
-     "67108864"
+     "134217728"
     ],
     "log_tag": "[GPUD",
     "queues": []
@@ -62,7 +62,7 @@
    "max_len": 260,
    "share": 1.0,
    "engine": "gpudeep",
-   "secs": 300
+   "secs": 600
   }
  }
 }

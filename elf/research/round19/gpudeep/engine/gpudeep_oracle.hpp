@@ -371,12 +371,16 @@ struct DeepOracle {
 #endif
     }
     // dedupe a level by value (keeps one provenance per value), sorted ascending
+    // sort by value, keep one provenance per value; (value, provenance) pairs sorted in place: peak about 32 bytes per item
     static void dedupe(Lev& l) {
-        std::vector<size_t> ix(l.y.size()); for (size_t i = 0; i < ix.size(); i++) ix[i] = i;
-        std::sort(ix.begin(), ix.end(), [&](size_t a, size_t b) { return l.y[a] < l.y[b] || (l.y[a] == l.y[b] && a < b); });
-        Lev o; o.y.reserve(ix.size()); o.p.reserve(ix.size());
-        for (size_t i : ix) if (o.y.empty() || o.y.back() != l.y[i]) { o.y.push_back(l.y[i]); o.p.push_back(l.p[i]); }
-        l = std::move(o);
+        std::vector<std::pair<uint64_t, uint64_t>> v(l.y.size());
+        for (size_t i = 0; i < v.size(); i++) v[i] = {l.y[i], l.p[i]};
+        std::vector<uint64_t>().swap(l.y); std::vector<uint64_t>().swap(l.p);
+        std::sort(v.begin(), v.end());
+        size_t n = 0;
+        for (size_t i = 0; i < v.size(); i++) if (n == 0 || v[n - 1].first != v[i].first) v[n++] = v[i];
+        l.y.resize(n); l.p.resize(n);
+        for (size_t i = 0; i < n; i++) { l.y[i] = v[i].first; l.p[i] = v[i].second; }
     }
 
     // ---------------------------------------------------------------- the query
@@ -405,7 +409,7 @@ struct DeepOracle {
             if (r + 2 <= c) cand += 2.5 * lv[r + 2].y.size() * nF1;
             if (r + 3 <= c) cand += 2.5 * 3.0 * lv[r + 3].y.size() * nF1 * nK;
             uint64_t thr = cand > levelCap ? (uint64_t)((double)levelCap / cand * 18446744073709551615.0) : ~0ULL;
-            if (cand > levelCap) keep = std::min(keep, (double)levelCap / cand);
+            double klev = cand > levelCap ? (double)levelCap / cand : 1.0;   // kept share of this level (hash sampling)
             uint64_t salt = rng.next();
             auto expandFrom = [&](int jt, int src, uint64_t outerN) {
                 DeepParams P = base(); P.thr = thr; P.salt = salt; uint64_t cnt;
@@ -435,8 +439,9 @@ struct DeepOracle {
                 double n0 = (double)tmp.size(); tmp.resize(levelCap); std::sort(tmp.begin(), tmp.end());
                 o.y.resize(levelCap); o.p.resize(levelCap);
                 for (size_t i = 0; i < levelCap; i++) { o.y[i] = tmp[i].first; o.p[i] = tmp[i].second; }
-                keep = std::min(keep, (double)levelCap / n0);
+                klev *= (double)levelCap / n0;   // on top of the hash sampling above
             }
+            keep = std::min(keep, klev);   // lkeep = kept share of the most sampled level
             uploadLevel(r);
         }
         st.tLev += nowd() - tl;

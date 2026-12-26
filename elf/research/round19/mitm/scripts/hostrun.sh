@@ -8,7 +8,7 @@
 # Needs: runs/mitm, runs/sched, runs/tw_dump built with g++ -O3 -march=native -std=c++17 -pthread (sources:
 # src/mitm.cpp, src/sched.cpp, research/round11/xcone/src/tw_dump.cpp), and the repo's store/best.json,
 # data/puzzles.csv, src/common.py, src/validate.py.
-OUT=$1; W=$2; DMAX=$3; GAP=$4; TIME=$5; MINCUT=$6; SEEDS=$7; shift 7
+OUT=$(mkdir -p "$1" && cd "$1" && pwd); W=$2; DMAX=$3; GAP=$4; TIME=$5; MINCUT=$6; SEEDS=$7; shift 7
 HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$OUT"
 for pid in "$@"; do for s in $SEEDS; do echo "$pid $s"; done; done | xargs -P "$W" -L 1 bash -c '

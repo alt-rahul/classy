@@ -5,7 +5,26 @@ Kaggle calls, no submissions.
 
 ## Verdict first
 
-PENDING
+- **No jackpot. finds/ is empty: 0 programs shorter than the store.** 1,080 exact depth-4/5 rebuild queries on
+  current records and on 96 at-record plateau variants of 24 records (172-260 instructions) found 0 gains; the
+  all-solutions join found 0 on multi's five kill-test programs and 0 on 18 current records.
+- **The engine works and is fast at depth 5.** Exact meet-in-the-middle single-target rebuild (src/mitm.cpp,
+  C++17, multithreaded): K1 planted chains 100% inside coverage; K2 rediscovers 91 of 99 of moves' depth 1-5
+  controls (34 of 37 at depth 5, all 8 misses are outside the single-target definition: DAG sharing, no single
+  root, or a different cut) and 9 of 10 depth-6 controls, all 6 of our own git controls; every find is spliced,
+  scheduled into 48 registers and accepted by the referee. Depth 5: 1.3e8 hash lookups, ~2.6 s per X on 2 threads.
+- **Exact depth 6 is the wall (K4 fails at 200+).** 5e10 lookups per X at a pool of 163 and ~2.4e11 at 240
+  (n^4), without the (1,1) cost-3 hole: 2-4 min per X on a T4. Affordable at 150-170 or with a cost-3 Bloom filter
+  (25 GB: A100-80GB or a TPU host), not inside a T4 walk at 200+.
+- **Walk + oracle: built, measured, undecided.** Variants cost 93 CPU-s (200+) and 49 CPU-s (150-199) each; 0 of
+  96 bounds the hit rate below ~3% per variant, which does not test moves' expected 0.1-1%. Their 2,000-variant
+  kill test is ~40-52 CPU-h: one TPU-host session with scripts/hostrun.sh (Kaggle request below). Do that before
+  any GPU build-out; stop the walk-oracle line if it gives 0-1 finds.
+- **Joint "all-solutions" add-on (multi's section 5): FAIL** (0 on the five kill-test programs, 0 on 18 current
+  records; planted control 4 of 5). The deciding number is now measured: equal-cost alternatives per value average
+  1.6-3.7 for cuts of 2-4 on the pre-release programs (13-66 for cuts of 4-5 on today's records, heavy-tailed),
+  but none of the hundreds of shared-value candidates per batch saves an instruction. Not worth more compute.
+- CPU used: about 5.6 CPU-h (limit ~10), 2 engine threads, nice 10.
 
 ## Problem as built here (written before the experiments)
 
@@ -44,7 +63,7 @@ depth 5 on 616 cuts and depth 6 on 168; depth 7 on one.
 - K5 walk oracle (added for the coordinator's request; written down after the run had started, so the expectation
   is moves' rate, not a number of mine): exact depth 5 on every cut of 6+ of
   at-record plateau variants of 12 puzzles (records 172-260, 4 variants each, triwalk plateau walk as in round 11
-  xcone). Expected at moves' 0.1-1% per variant: 0-0.5 finds, so 0 finds is not a kill here; one find is the
+  xcone); then the same on 12 puzzles of 175-199, with depth 4 on cuts of 5 added. Expected at moves' 0.1-1% per variant: 0-0.5 finds, so 0 finds is not a kill here; one find is the
   jackpot and a strong pass. The test measures cost per variant, which decides where the walk oracle can run.
 
 ## Engine design (src/mitm.cpp, about 400 lines of C++17, plus scripts/)
@@ -92,7 +111,7 @@ Per query (X, K, pool P), iterative deepening k = 1..K:
   the engine asked for X with budget k): scored_0450 pool, k = 3, 4, 5: 12/12 each; scored_0146 pool (n = 244),
   k = 4: 10/10, k = 5: 10/10 and 10/10 again after the phase-B change. Every returned chain replayed exactly.
   Not planted at k = 6 (an exhaustive miss at k = 6 costs up to ~1 CPU-h each here).
-- Every splice the scripts wrote (91 control splices, 6 git control splices, 8 depth-6 control splices) passed
+- Every splice the scripts wrote (91 control splices, 6 git control splices, 9 depth-6 control splices) passed
   `common.check` with 48 registers; peak register use median 43, max 48.
 
 ### K2 rediscovery: PASS
@@ -130,19 +149,31 @@ Against moves' engine kill test 1 (>= 95% found within depth, >= 80% spliced): 9
 (100% of finds spliced); 96% if the 3 noroot entries are left out. The brief's K2 (>= half of depth 5+) passes
 clearly.
 
-### K5 walk oracle on plateau variants: 0 finds in 48 variants (not a kill at this sample size)
+### K5 walk oracle on plateau variants: 0 finds in 96 variants (not a kill at this sample size)
 
-- Variants: 12 records of 172-260 instructions (the 200+ records with the most cuts of 6+, plus the 4 records of
-  150-260 that changed in the last 48 h and have cuts of 6+), triwalk plateau walk (research/round11/xcone
-  tw_dump: stock moves, up-move probability 2e-5, cap 0, 45 CPU-s limit), set dumped at cost == record every 2,000
-  accepted moves; variants 1, 3, 5, 7 of each walk (2,000-14,000 accepted moves from the record).
-- Value set -> derivation DAG (closure order, scripts/variants.py SetDag) -> every cut of 6+ -> exact depth 5.
-- 48 variants, 388 queries (median 9 cuts of 6+ per variant), 0 gains. The walks themselves never went below the
-  record (they are at-record plateaus by construction).
-- Cost: 46.7 s wall per variant with 2 threads (median 45.8, max 101): per query 1.0 s table build + 2.6 s depth-5
-  search (1.34e8 lookups, 1.0e5 deferred M values), plus 17 s phase B per variant.
-- moves' expected rate (0.1-1% per variant) gives 0.05-0.5 finds for 48 variants, so 0 neither passes nor kills.
-  Their kill test needs 2,000 variants: ~52 CPU-h at this cost, which is a TPU-host job (see the Kaggle request).
+- Variants: plateau walks from today's records (research/round11/xcone tw_dump: stock triwalk moves, up-move
+  probability 2e-5, cap 0, 45 CPU-s limit), set dumped at cost == record every 2,000 accepted moves; variants 1, 3,
+  5, 7 of each walk (2,000-14,000 accepted moves from the record). Value set -> derivation DAG (closure order,
+  scripts/variants.py SetDag) -> exact rebuild of every cut -> splice, schedule, referee.
+- walk1, 200+ band: 12 records of 172-260 (the 200+ records with the most cuts of 6+, plus 4 records that changed
+  in the last 48 h and have cuts of 6+): 48 variants, 388 queries (cuts of 6+ at depth 5, median 9 per variant),
+  **0 gains**. 46.7 s wall per variant on 2 threads (median 45.8, max 101): per query 1.0 s table build + 2.6 s
+  depth-5 search (1.34e8 lookups, 1.0e5 deferred M values), plus 17 s phase B per variant.
+- walk2, 150-199 band: 12 records of 175-199 with the most cuts of 6+: 48 variants, 642 queries (365 cuts of 6+ at
+  depth 5, 277 cuts of 5 at depth 4), **0 gains**. 24.4 s wall per variant (median 25.4, max 35): depth 5 1.2 s and
+  8.0e7 lookups per X, depth 4 0.06 s, phase B 6.4 s per variant.
+- The walks never went below the record (at-record plateaus by construction).
+- moves' expected rate (0.1-1% per variant) gives 0.1-1 finds for 96 variants, so 0 neither passes nor kills;
+  with 0 of 96 the rate is below ~3% per variant (95% bound). Their kill test needs 2,000 variants: ~40 CPU-h at
+  these costs (93 CPU-s per variant at 200+, 49 at 150-199), which is a TPU-host job (see the Kaggle request).
+
+### K3 one-shot on today's records: 0 gains (as expected)
+
+Exact depth 5 on every cut of 6+ of 8 current records (the 5 records of 150-260 that changed in the last 48 h and
+have such cuts: scored_0815, 0258, 0265, 0217, 0117; and the three 200+ records with the most: 0146, 0788, 0698):
+50 queries (32 cuts of 6, 18 of 7), all "none" (exhaustive), 2-41 s wall per program. Depth 6 one-shot was not run
+on records (see K4 for its cost). Together with the walk variants that is 1,080 exact depth-4/5 queries on
+current-record neighbourhoods and 0 gains.
 
 ### K4 throughput: depth 5 is cheap, exact depth 6 is 5e10-2.4e11 lookups per X
 
@@ -162,6 +193,40 @@ So K4 as written: exact depth 6 needs more than 1e11 probes per X on the 200+ pr
 on a T4 at 1-2e9 probes per s: not affordable inside a walk there. At n = 150-170 it is ~5e10 (25-50 s per X on a
 T4), affordable for a few cuts per program. Depth 5 everywhere is cheap (0.1 s per X on a T4).
 
+## All-solutions join (multi's section 5 add-on, the coordinator's second request)
+
+Built as a variant of the engine (src/mitmall.cpp -> runs/mitmall, env MITM_ALL = cap): instead of stopping at the
+first chain it records every distinct new-value set of cost <= K (level-2 tables values and level-2 side values are
+expanded into all their u op p derivations; M holes are enumerated exactly at depth <= 4 and skipped at depth 5, so
+depth-5 counts are lower bounds). scripts/alljoin.py: every X with a cut of 2-5, K = |cut| (d = 0) and |cut| + 1
+(d = 1, depth <= 5); index every new value h of every solution with its cone size a; pairs of solutions for two
+different X (neither in the other's cut) that share h with a > d1 + d2 are spliced jointly (both cuts out, both
+chains in, a chain value whose recorded derivation would read a freed value or close a cycle is re-derived in one
+instruction from safe values), scheduled into 48 registers and checked.
+
+Kill test written before the runs (multi's rule): the five pre-release programs of scored_0857, 0204, 0494, 0594,
+0117 (old side of moves' last >= 3-gain event after 22 Dec; the public found 17 instructions on them), plus planted
+two-user hubs as the positive control (same construction as multi's plant.py, re-implemented in alljoin.plant: delete
+a non-target value q with 2 users, re-derive each user through its own fresh value, valid program one longer).
+Pass = any strict gain on the five; the control must recover most plants.
+
+- Control: 4 of 5 plants recovered (193 from 194, through the hub; seed 1 on scored_0857's old program). The miss
+  is a plant whose hub operands fell inside the user's cut of 6, beyond the depth-5 limit. (First version: 1 of 3,
+  because the recorded derivation of the shared hub read the other user; fixed by the re-derivation step.)
+- Kill test: **0 gains on 0 of 5 puzzles (FAIL, as multi's own engine).** 99-129 queries, 3-31 joint candidates
+  per program; 75 of 91 candidates spliced to a valid program, none shorter (sharing h only saves when
+  neither chain needs extra values around it; the cone-size estimate over-counts); 62-134 s per program on 2 threads.
+- lambda, the number multi's section 5 hinges on (distinct equal-cost new-value sets per value, pooled over the five
+  programs): cut 2: mean 1.6 (74% have only the current one), cut 3: 2.2 (69%), cut 4: 3.7 (37%), cut 5: >= 7.1
+  (32%; M holes skipped, so a lower bound), max 84. That is multi's "1-10", so its central estimate (about 0.1
+  joint gains per program per level) stands and the add-on is not worth more compute.
+- Also run on 18 current records (154-254 instructions; the records that changed in the last 48 h): 1,833
+  queries, 436 joint candidates, 200 valid splices, **0 shorter**, 964 s wall in all. lambda on these current
+  records is higher at the deeper cuts: cut 2: mean 1.7 (66% only one), cut 3: 4.1 (41%), cut 4: 13.1 (21%),
+  cut 5: >= 65.7 (14%; heavy tail, max 810 on scored_0411 and 0257). So on today's records lambda for cuts of
+  4-5 is above multi's 1-10, but the join at d <= 1 still found nothing: equal-cost alternatives are plentiful,
+  shared ones that save an instruction are not.
+
 ## Walk + oracle (the coordinator's request)
 
 - Built and run offline: a value-set walker dumps at-record sets every GAP accepted moves; scripts/variants.py turns
@@ -174,8 +239,9 @@ T4), affordable for a few cuts per program. Depth 5 everywhere is cheap (0.1 s p
   (or best + 1) every N cycles is the same three-line hook as tw_dump's `maybeDump`, and a find can go back into it
   as a state with `loadSet`. Not built here: slowcool needs its build script and config, and the measurement
   does not depend on which plateau walker made the sets.
-- Cost per variant (measured, 200+ band): 47 s wall on 2 threads = 93 CPU-s, i.e. ~39 variants per CPU-h. The
-  2,000-variant kill test is ~52 CPU-h: one TPU-host session, or ~1 T4-h after a GPU port.
+- Cost per variant (measured): 200+ band 47 s wall on 2 threads = 93 CPU-s (~39 variants per CPU-h); 150-199 band
+  49 CPU-s (~73 per CPU-h). The 2,000-variant kill test is ~40-52 CPU-h: one TPU-host session, or ~1 T4-h after a
+  GPU port.
 - Incremental mode (designed, not built): with dense dumps (GAP 10-100) most queries differ from the previous
   variant's by a few pool values. Only chains that read a new value can be new: outer loops over the new values, hole
   probes against a small cache-resident filter of the L<=2 values that need a new value (about 5e5 per new pool
@@ -210,7 +276,7 @@ TPU host as a CPU box (224 CPUs, ~330 GB, 1-1.5 h sessions):
 ## Kaggle request (not launched; the coordinator decides)
 
 Purpose: moves' engine kill test 3 at full size (2,000 at-record plateau variants of 40 puzzles of 200+, exact
-depth 5 on every cut of 6+, depth 4 on cuts of 5), which this container cannot afford (~52 CPU-h).
+depth 5 on every cut of 6+, depth 4 on cuts of 5), which this container cannot afford (~40-52 CPU-h).
 
 - Kernel: a new private kernel, for example `r19-mitm-walkoracle` (not a reserved name), TPU VM host used as a CPU
   box (the 224-CPU, ~330 GB one), internet off, one session of at most 75 min.
@@ -226,3 +292,23 @@ depth 5 on every cut of 6+, depth 4 on cuts of 5), which this container cannot a
   shorter than the record, referee-checked), engine logs.
 - Pass / kill: moves' rule, 2-20 strict finds expected; kill the walk-oracle build-out at 0-1. Any find is checked
   again locally with `common.check` before it goes near the store.
+
+## CPU-h used
+
+About 5.6 CPU-h in total (estimated from run logs, +-1), 2 engine threads at nice 10, one heavy process at a time (the container ran at load 4-5
+with three other agents' jobs): engine development and the first exhaustive runs ~1.3, moves' controls depth 1-5
+~0.4, depth-6 controls ~0.4, walk1 ~1.25, walk2 ~0.65, walks themselves ~0.07, join (controls, debugging, kill
+test, records) ~1.2, K3 and regression tests ~0.3. No Kaggle API calls, no GPU or TPU time.
+
+## Files and sources
+
+- src/mitm.cpp (engine), src/mitmall.cpp (all-solutions variant), src/sched.cpp (48-register scheduler). Build:
+  `g++ -O3 -march=native -std=c++17 -pthread -o runs/<name> src/<name>.cpp`; runs/tw_dump from
+  research/round11/xcone/src/tw_dump.cpp (ours; a modified copy of goodpjw2008's triwalk, Apache 2.0).
+- scripts/: progdag.py, rebuild.py, planted.py, controls.py, runcontrols.py, variants.py, walkdump.sh, hostrun.sh,
+  mkin.py, alljoin.py, batch2.sh, dumpq.py, showchain.py.
+- data/controls_git.json (our 22 git controls). runs/ (not for git): all logs (ctl_*.jsonl, walk1/, walk2/,
+  k3.jsonl, alljoin_*.jsonl) and old programs of the git controls.
+- Read only: research/round19/moves/data/controls.json and moves/runs/events.jsonl (our store history and public
+  sources as listed in THIRD_PARTY.md), research/round19/multi/NOTES.md and scripts/plant.py (idea only, not run),
+  kaggle/engines/slowcool (Apache 2.0; read, not run). Nothing downloaded.
