@@ -1,0 +1,1030 @@
+[{"stream_name":"stdout","time":1.7889540940000002,"data":"[    0.0 min] shard 160 puzzles, 33467 instructions, budget 18000 s, cpus 4\n"}
+,{"stream_name":"stdout","time":1.789420957,"data":"[    0.0 min] env {'python': '3.13.16', 'cpus': 4, 'cpu': 'Intel(R) Xeon(R) CPU @ 2.00GHz', 'ortools': 'missing: ModuleNotFoundError(\"No module named \\'ortools\\'\")', 'self': '/kaggle/src/script.py'}\n"}
+,{"stream_name":"stdout","time":1.8290766,"data":"[    0.0 min] hardware {\"nproc\": 4, \"mem_gb\": 31.3, \"affinity\": 4, \"lscpu\": {\"CPU(s)\": \"4\", \"Model name\": \"Intel(R) Xeon(R) CPU @ 2.00GHz\", \"Thread(s) per core\": \"2\", \"Core(s) per socket\": \"2\", \"Socket(s)\": \"1\", \"NUMA node(s)\": \"1\"}, \"gxx\": \"g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\"}\n"}
+,{"stream_name":"stdout","time":22.324789997,"data":"[    0.4 min] built engines ['gpudeep']\n"}
+,{"stream_name":"stdout","time":22.325618355,"data":"[    0.4 min] tasks 160 ({\"mid_rand\": 160}), lineages 0, engines ['gpudeep']\n"}
+,{"stream_name":"stdout","time":24.659935589,"data":"[    0.4 min] [GPUDEEP-SCAN] scored_0207 209 -\u003e 209 targets=31 gains=0 f: 4 4 15 2 5 1 0 0 0 0 invalid=0 dt=1.8s\n"}
+,{"stream_name":"stdout","time":24.659991109,"data":"[    0.4 min] [GPUDEEP-SCAN] scored_0207 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=115.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/46.6 5:1/457.6\n"}
+,{"stream_name":"stdout","time":28.662939727,"data":"[    0.5 min] [GPUDEEP-SCAN] scored_0209 209 -\u003e 209 targets=31 gains=0 f: 5 3 5 9 8 1 0 0 0 0 invalid=0 dt=3.5s\n"}
+,{"stream_name":"stdout","time":28.662970839,"data":"[    0.5 min] [GPUDEEP-SCAN] scored_0209 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=113.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/57.0 5:1/565.4\n"}
+,{"stream_name":"stdout","time":31.954381334,"data":"[    0.5 min] [GPUDEEP-SCAN] scored_0661 209 -\u003e 209 targets=32 gains=0 f: 8 3 3 10 8 0 0 0 0 0 invalid=0 dt=2.8s\n"}
+,{"stream_name":"stdout","time":31.954421063,"data":"[    0.5 min] [GPUDEEP-SCAN] scored_0661 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=52.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/52.1\n"}
+,{"stream_name":"stdout","time":33.988392644,"data":"[    0.5 min] [GPUDEEP-SCAN] scored_0837 209 -\u003e 209 targets=32 gains=0 f: 9 5 9 3 6 0 0 0 0 0 invalid=0 dt=1.6s\n"}
+,{"stream_name":"stdout","time":33.98843519,"data":"[    0.5 min] [GPUDEEP-SCAN] scored_0837 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=56.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/56.6\n"}
+,{"stream_name":"stdout","time":36.639966961,"data":"[    0.6 min] [GPUDEEP-SCAN] scored_0315 208 -\u003e 208 targets=32 gains=0 f: 5 9 5 7 6 0 0 0 0 0 invalid=0 dt=2.2s\n"}
+,{"stream_name":"stdout","time":36.6400279,"data":"[    0.6 min] [GPUDEEP-SCAN] scored_0315 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=57.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/57.1\n"}
+,{"stream_name":"stdout","time":184.643122252,"data":"[    3.1 min] [GPUDEEP-SCAN] scored_0493 208 -\u003e 208 targets=32 gains=0 f: 6 7 8 4 2 2 3 0 0 0 invalid=0 dt=147.5s\n"}
+,{"stream_name":"stdout","time":184.64317197,"data":"[    3.1 min] [GPUDEEP-SCAN] scored_0493 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=20783.1 cov=1.000 lkeep=0.912 by_c(n/ms)= 4:2/58.3 5:2/570.5 6:3/48074.6\n"}
+,{"stream_name":"stdout","time":186.82680501,"data":"[    3.1 min] [GPUDEEP-SCAN] scored_0145 207 -\u003e 207 targets=30 gains=0 f: 0 8 12 4 6 0 0 0 0 0 invalid=0 dt=1.7s\n"}
+,{"stream_name":"stdout","time":186.826838844,"data":"[    3.1 min] [GPUDEEP-SCAN] scored_0145 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=48.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/48.1\n"}
+,{"stream_name":"stdout","time":189.379429757,"data":"[    3.1 min] [GPUDEEP-SCAN] scored_0447 206 -\u003e 206 targets=31 gains=0 f: 8 6 6 6 4 1 0 0 0 0 invalid=0 dt=2.1s\n"}
+,{"stream_name":"stdout","time":189.379465205,"data":"[    3.1 min] [GPUDEEP-SCAN] scored_0447 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=132.7 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/43.8 5:1/488.2\n"}
+,{"stream_name":"stdout","time":191.453725194,"data":"[    3.2 min] [GPUDEEP-SCAN] scored_0859 205 -\u003e 205 targets=30 gains=0 f: 7 7 6 2 8 0 0 0 0 0 invalid=0 dt=1.6s\n"}
+,{"stream_name":"stdout","time":191.453753004,"data":"[    3.2 min] [GPUDEEP-SCAN] scored_0859 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=42.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/42.9\n"}
+,{"stream_name":"stdout","time":194.900743312,"data":"[    3.2 min] [GPUDEEP-SCAN] scored_0217 203 -\u003e 203 targets=32 gains=0 f: 7 7 6 5 5 2 0 0 0 0 invalid=0 dt=2.9s\n"}
+,{"stream_name":"stdout","time":194.900778495,"data":"[    3.2 min] [GPUDEEP-SCAN] scored_0217 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=187.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/46.7 5:2/539.8\n"}
+,{"stream_name":"stdout","time":197.165296719,"data":"[    3.3 min] [GPUDEEP-SCAN] scored_0813 203 -\u003e 203 targets=30 gains=0 f: 6 9 6 3 5 1 0 0 0 0 invalid=0 dt=1.8s\n"}
+,{"stream_name":"stdout","time":197.165339909,"data":"[    3.3 min] [GPUDEEP-SCAN] scored_0813 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=117.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/43.5 5:1/484.9\n"}
+,{"stream_name":"stdout","time":199.319167112,"data":"[    3.3 min] [GPUDEEP-SCAN] scored_0845 201 -\u003e 201 targets=30 gains=0 f: 6 11 4 5 3 1 0 0 0 0 invalid=0 dt=1.7s\n"}
+,{"stream_name":"stdout","time":199.319203117,"data":"[    3.3 min] [GPUDEEP-SCAN] scored_0845 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=144.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/42.1 5:1/453.3\n"}
+,{"stream_name":"stdout","time":201.753327771,"data":"[    3.3 min] [GPUDEEP-SCAN] scored_0043 200 -\u003e 200 targets=29 gains=0 f: 7 3 9 3 6 1 0 0 0 0 invalid=0 dt=2.0s\n"}
+,{"stream_name":"stdout","time":201.753361578,"data":"[    3.3 min] [GPUDEEP-SCAN] scored_0043 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=106.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/43.0 5:1/489.4\n"}
+,{"stream_name":"stdout","time":251.405112816,"data":"[    4.2 min] [GPUDEEP-SCAN] scored_0159 200 -\u003e 200 targets=32 gains=0 f: 6 9 4 2 6 4 1 0 0 0 invalid=0 dt=49.1s\n"}
+,{"stream_name":"stdout","time":251.405142261,"data":"[    4.2 min] [GPUDEEP-SCAN] scored_0159 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=4304.0 cov=1.000 lkeep=0.988 by_c(n/ms)= 4:6/44.7 5:4/488.1 6:1/45122.6\n"}
+,{"stream_name":"stdout","time":252.406510694,"data":"[    4.2 min] [GPUDEEP-SCAN] scored_0012 164 -\u003e 164 targets=29 gains=0 f: 4 11 7 6 1 0 0 0 0 0 invalid=0 dt=0.5s\n"}
+,{"stream_name":"stdout","time":252.406560991,"data":"[    4.2 min] [GPUDEEP-SCAN] scored_0012 dev=Tesla_T4_cc7.5 q=1 chains=0 qms=28.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/28.5\n"}
+,{"stream_name":"stdout","time":253.092317298,"data":"[    4.2 min] [GPUDEEP-SCAN] scored_0273 164 -\u003e 164 targets=32 gains=0 f: 13 8 8 3 0 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":253.092350598,"data":"[    4.2 min] [GPUDEEP-SCAN] scored_0273 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":253.658686677,"data":"[    4.2 min] [GPUDEEP-SCAN] scored_0346 157 -\u003e 157 targets=30 gains=0 f: 14 10 4 2 0 0 0 0 0 0 invalid=0 dt=0.1s\n"}
+,{"stream_name":"stdout","time":253.658739344,"data":"[    4.2 min] [GPUDEEP-SCAN] scored_0346 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":254.217538871,"data":"[    4.2 min] [GPUDEEP-SCAN] scored_0114 156 -\u003e 156 targets=30 gains=0 f: 4 16 9 1 0 0 0 0 0 0 invalid=0 dt=0.1s\n"}
+,{"stream_name":"stdout","time":254.217571688,"data":"[    4.2 min] [GPUDEEP-SCAN] scored_0114 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":257.121200835,"data":"[    4.3 min] [GPUDEEP-SCAN] scored_0865 217 -\u003e 217 targets=32 gains=0 f: 4 7 6 11 4 0 0 0 0 0 invalid=0 dt=2.4s\n"}
+,{"stream_name":"stdout","time":257.121277031,"data":"[    4.3 min] [GPUDEEP-SCAN] scored_0865 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=61.2 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/61.2\n"}
+,{"stream_name":"stdout","time":259.614963257,"data":"[    4.3 min] [GPUDEEP-SCAN] scored_0155 209 -\u003e 209 targets=31 gains=0 f: 3 8 11 3 5 1 0 0 0 0 invalid=0 dt=2.0s\n"}
+,{"stream_name":"stdout","time":259.61500706100003,"data":"[    4.3 min] [GPUDEEP-SCAN] scored_0155 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=130.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/46.4 5:1/548.6\n"}
+,{"stream_name":"stdout","time":261.662400459,"data":"[    4.3 min] [GPUDEEP-SCAN] scored_0677 209 -\u003e 209 targets=31 gains=0 f: 9 9 5 5 2 1 0 0 0 0 invalid=0 dt=1.5s\n"}
+,{"stream_name":"stdout","time":261.662428425,"data":"[    4.3 min] [GPUDEEP-SCAN] scored_0677 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=187.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/44.6 5:1/472.8\n"}
+,{"stream_name":"stdout","time":265.218923543,"data":"[    4.4 min] [GPUDEEP-SCAN] scored_0263 203 -\u003e 203 targets=32 gains=0 f: 11 4 4 5 6 2 0 0 0 0 invalid=0 dt=3.1s\n"}
+,{"stream_name":"stdout","time":265.218984905,"data":"[    4.4 min] [GPUDEEP-SCAN] scored_0263 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=162.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/46.1 5:2/511.9\n"}
+,{"stream_name":"stdout","time":322.337767474,"data":"[    5.4 min] progress gain 0, cycle 0 pos 23/160, arms {'gpudeep@mid_rand': (22, 0, 0)}\n"}
+,{"stream_name":"stdout","time":403.809418618,"data":"[    6.7 min] [GPUDEEP-SCAN] scored_0403 203 -\u003e 203 targets=32 gains=0 f: 6 13 1 4 2 3 3 0 0 0 invalid=0 dt=138.1s\n"}
+,{"stream_name":"stdout","time":403.809477511,"data":"[    6.7 min] [GPUDEEP-SCAN] scored_0403 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=17013.4 cov=1.000 lkeep=0.950 by_c(n/ms)= 4:2/47.3 5:3/517.1 6:3/44820.4\n"}
+,{"stream_name":"stdout","time":406.13100902,"data":"[    6.7 min] [GPUDEEP-SCAN] scored_0123 202 -\u003e 202 targets=30 gains=0 f: 5 7 6 5 7 0 0 0 0 0 invalid=0 dt=1.8s\n"}
+,{"stream_name":"stdout","time":406.131042767,"data":"[    6.7 min] [GPUDEEP-SCAN] scored_0123 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=43.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/43.9\n"}
+,{"stream_name":"stdout","time":407.801937658,"data":"[    6.8 min] [GPUDEEP-SCAN] scored_0057 200 -\u003e 200 targets=30 gains=0 f: 5 5 12 4 4 0 0 0 0 0 invalid=0 dt=1.2s\n"}
+,{"stream_name":"stdout","time":407.801970274,"data":"[    6.8 min] [GPUDEEP-SCAN] scored_0057 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=43.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/43.5\n"}
+,{"stream_name":"stdout","time":410.551567587,"data":"[    6.8 min] [GPUDEEP-SCAN] scored_0283 200 -\u003e 200 targets=29 gains=0 f: 2 6 8 4 8 1 0 0 0 0 invalid=0 dt=2.2s\n"}
+,{"stream_name":"stdout","time":410.551618249,"data":"[    6.8 min] [GPUDEEP-SCAN] scored_0283 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=84.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/39.9 5:1/440.6\n"}
+,{"stream_name":"stdout","time":413.291608515,"data":"[    6.9 min] [GPUDEEP-SCAN] scored_0333 200 -\u003e 200 targets=29 gains=0 f: 5 4 7 7 5 1 0 0 0 0 invalid=0 dt=2.3s\n"}
+,{"stream_name":"stdout","time":413.291641817,"data":"[    6.9 min] [GPUDEEP-SCAN] scored_0333 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=117.2 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/43.2 5:1/486.8\n"}
+,{"stream_name":"stdout","time":417.170105027,"data":"[    6.9 min] [GPUDEEP-SCAN] scored_0179 gain on target 26542089029750 f=5 kind=1 cost 185\n"}
+,{"stream_name":"stdout","time":417.170132258,"data":"[    6.9 min] [GPUDEEP-SCAN] scored_0179 value set 185 did not schedule into the registers\n"}
+,{"stream_name":"stdout","time":417.17013613,"data":"[    6.9 min] [GPUDEEP-SCAN] scored_0179 186 -\u003e 186 targets=32 gains=1 f: 8 9 7 4 2 2 0 0 0 0 invalid=0 dt=3.4s\n"}
+,{"stream_name":"stdout","time":417.170139834,"data":"[    6.9 min] [GPUDEEP-SCAN] scored_0179 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=164.3 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/38.9 5:1/415.1\n"}
+,{"stream_name":"stdout","time":417.907763829,"data":"[    6.9 min] [GPUDEEP-SCAN] scored_0847 160 -\u003e 160 targets=30 gains=0 f: 5 13 8 4 0 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":417.90780896,"data":"[    6.9 min] [GPUDEEP-SCAN] scored_0847 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":418.741251251,"data":"[    7.0 min] [GPUDEEP-SCAN] scored_0621 158 -\u003e 158 targets=32 gains=0 f: 15 7 5 3 2 0 0 0 0 0 invalid=0 dt=0.3s\n"}
+,{"stream_name":"stdout","time":418.741286007,"data":"[    7.0 min] [GPUDEEP-SCAN] scored_0621 dev=Tesla_T4_cc7.5 q=2 chains=0 qms=23.0 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/23.0\n"}
+,{"stream_name":"stdout","time":420.058445372,"data":"[    7.0 min] [GPUDEEP-SCAN] scored_0441 157 -\u003e 157 targets=28 gains=0 f: 12 6 1 3 5 1 0 0 0 0 invalid=0 dt=0.9s\n"}
+,{"stream_name":"stdout","time":420.058482315,"data":"[    7.0 min] [GPUDEEP-SCAN] scored_0441 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=52.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/22.4 5:1/203.2\n"}
+,{"stream_name":"stdout","time":420.704736407,"data":"[    7.0 min] [GPUDEEP-SCAN] scored_0579 156 -\u003e 156 targets=29 gains=0 f: 8 6 11 4 0 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":420.704770204,"data":"[    7.0 min] [GPUDEEP-SCAN] scored_0579 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":421.510083305,"data":"[    7.0 min] [GPUDEEP-SCAN] scored_0634 154 -\u003e 154 targets=29 gains=0 f: 5 9 10 5 0 0 0 0 0 0 invalid=0 dt=0.3s\n"}
+,{"stream_name":"stdout","time":421.510111277,"data":"[    7.0 min] [GPUDEEP-SCAN] scored_0634 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":422.220665121,"data":"[    7.0 min] [GPUDEEP-SCAN] scored_0935 153 -\u003e 153 targets=31 gains=0 f: 15 9 3 4 0 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":422.220719538,"data":"[    7.0 min] [GPUDEEP-SCAN] scored_0935 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":423.021101844,"data":"[    7.0 min] [GPUDEEP-SCAN] scored_0507 152 -\u003e 152 targets=28 gains=0 f: 3 13 6 5 1 0 0 0 0 0 invalid=0 dt=0.3s\n"}
+,{"stream_name":"stdout","time":423.021140208,"data":"[    7.0 min] [GPUDEEP-SCAN] scored_0507 dev=Tesla_T4_cc7.5 q=1 chains=0 qms=18.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/18.4\n"}
+,{"stream_name":"stdout","time":424.560727759,"data":"[    7.1 min] [GPUDEEP-SCAN] scored_0622 151 -\u003e 151 targets=30 gains=0 f: 12 8 2 2 3 3 0 0 0 0 invalid=0 dt=1.0s\n"}
+,{"stream_name":"stdout","time":424.560759089,"data":"[    7.1 min] [GPUDEEP-SCAN] scored_0622 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=99.2 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/21.4 5:3/176.9\n"}
+,{"stream_name":"stdout","time":425.236643217,"data":"[    7.1 min] [GPUDEEP-SCAN] scored_0576 150 -\u003e 150 targets=28 gains=0 f: 8 10 7 3 0 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":425.236705803,"data":"[    7.1 min] [GPUDEEP-SCAN] scored_0576 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":572.625101274,"data":"[    9.5 min] [GPUDEEP-SCAN] scored_0279 241 -\u003e 241 targets=30 gains=0 f: 5 4 4 5 5 5 2 0 0 0 invalid=0 dt=146.9s\n"}
+,{"stream_name":"stdout","time":572.625139071,"data":"[    9.5 min] [GPUDEEP-SCAN] scored_0279 dev=Tesla_T4_cc7.5 q=12 chains=0 qms=11923.6 cov=1.000 lkeep=0.923 by_c(n/ms)= 4:5/79.5 5:5/906.6 6:2/69076.7\n"}
+,{"stream_name":"stdout","time":622.350304048,"data":"[   10.4 min] progress gain 0, cycle 0 pos 39/160, arms {'gpudeep@mid_rand': (38, 0, 0)}\n"}
+,{"stream_name":"stdout","time":706.755523836,"data":"[   11.8 min] [GPUDEEP-SCAN] scored_0771 241 -\u003e 241 targets=30 gains=0 f: 4 4 8 5 2 5 2 0 0 0 invalid=0 dt=133.6s\n"}
+,{"stream_name":"stdout","time":706.755565249,"data":"[   11.8 min] [GPUDEEP-SCAN] scored_0771 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=14479.4 cov=1.000 lkeep=0.898 by_c(n/ms)= 4:2/81.7 5:5/871.8 6:2/62896.0\n"}
+,{"stream_name":"stdout","time":715.377614921,"data":"[   11.9 min] [GPUDEEP-SCAN] scored_0655 239 -\u003e 239 targets=30 gains=0 f: 2 6 7 6 4 5 0 0 0 0 invalid=0 dt=8.1s\n"}
+,{"stream_name":"stdout","time":715.377657923,"data":"[   11.9 min] [GPUDEEP-SCAN] scored_0655 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=548.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/82.1 5:5/920.9\n"}
+,{"stream_name":"stdout","time":794.607870741,"data":"[   13.2 min] [GPUDEEP-SCAN] scored_0249 238 -\u003e 238 targets=30 gains=0 f: 5 4 5 5 5 5 1 0 0 0 invalid=0 dt=78.7s\n"}
+,{"stream_name":"stdout","time":794.607909371,"data":"[   13.2 min] [GPUDEEP-SCAN] scored_0249 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=6837.0 cov=1.000 lkeep=0.958 by_c(n/ms)= 4:5/82.5 5:5/918.9 6:1/70199.7\n"}
+,{"stream_name":"stdout","time":802.979841356,"data":"[   13.4 min] [GPUDEEP-SCAN] scored_0163 233 -\u003e 233 targets=29 gains=0 f: 6 3 5 5 4 6 0 0 0 0 invalid=0 dt=7.9s\n"}
+,{"stream_name":"stdout","time":802.97988283,"data":"[   13.4 min] [GPUDEEP-SCAN] scored_0163 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=507.0 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/72.4 5:6/796.7\n"}
+,{"stream_name":"stdout","time":810.255836351,"data":"[   13.5 min] [GPUDEEP-SCAN] scored_0031 232 -\u003e 232 targets=28 gains=0 f: 7 2 2 5 8 4 0 0 0 0 invalid=0 dt=6.8s\n"}
+,{"stream_name":"stdout","time":810.255894062,"data":"[   13.5 min] [GPUDEEP-SCAN] scored_0031 dev=Tesla_T4_cc7.5 q=12 chains=0 qms=308.2 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/71.9 5:4/780.8\n"}
+,{"stream_name":"stdout","time":817.896508675,"data":"[   13.6 min] [GPUDEEP-SCAN] scored_0087 229 -\u003e 229 targets=28 gains=0 f: 4 3 8 4 3 6 0 0 0 0 invalid=0 dt=7.2s\n"}
+,{"stream_name":"stdout","time":817.896567724,"data":"[   13.6 min] [GPUDEEP-SCAN] scored_0087 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=536.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/71.5 5:6/769.5\n"}
+,{"stream_name":"stdout","time":922.362950877,"data":"[   15.4 min] progress gain 0, cycle 0 pos 45/160, arms {'gpudeep@mid_rand': (44, 0, 0)}\n"}
+,{"stream_name":"stdout","time":1065.346511768,"data":"[   17.7 min] [GPUDEEP-SCAN] scored_0107 229 -\u003e 229 targets=28 gains=0 f: 6 1 6 5 3 3 4 0 0 0 invalid=0 dt=247.0s\n"}
+,{"stream_name":"stdout","time":1065.346559131,"data":"[   17.7 min] [GPUDEEP-SCAN] scored_0107 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=24361.7 cov=1.000 lkeep=0.848 by_c(n/ms)= 4:3/80.4 5:3/749.1 6:4/60282.1\n"}
+,{"stream_name":"stdout","time":1072.547776189,"data":"[   17.9 min] [GPUDEEP-SCAN] scored_0167 229 -\u003e 229 targets=29 gains=0 f: 3 5 5 5 7 4 0 0 0 0 invalid=0 dt=6.7s\n"}
+,{"stream_name":"stdout","time":1072.547816387,"data":"[   17.9 min] [GPUDEEP-SCAN] scored_0167 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=335.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/73.9 5:4/794.4\n"}
+,{"stream_name":"stdout","time":1193.071423398,"data":"[   19.9 min] [GPUDEEP-SCAN] scored_0165 226 -\u003e 226 targets=28 gains=0 f: 6 2 1 9 6 2 2 0 0 0 invalid=0 dt=120.0s\n"}
+,{"stream_name":"stdout","time":1193.071467255,"data":"[   19.9 min] [GPUDEEP-SCAN] scored_0165 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=11631.3 cov=1.000 lkeep=0.928 by_c(n/ms)= 4:6/71.8 5:2/767.8 6:2/57173.3\n"}
+,{"stream_name":"stdout","time":1195.862997892,"data":"[   19.9 min] [GPUDEEP-SCAN] scored_1000 218 -\u003e 218 targets=32 gains=0 f: 6 4 10 4 8 0 0 0 0 0 invalid=0 dt=2.3s\n"}
+,{"stream_name":"stdout","time":1195.863038363,"data":"[   19.9 min] [GPUDEEP-SCAN] scored_1000 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=61.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/61.6\n"}
+,{"stream_name":"stdout","time":1197.882110251,"data":"[   19.9 min] [GPUDEEP-SCAN] scored_0905 215 -\u003e 215 targets=32 gains=0 f: 8 8 6 8 2 0 0 0 0 0 invalid=0 dt=1.6s\n"}
+,{"stream_name":"stdout","time":1197.882157068,"data":"[   19.9 min] [GPUDEEP-SCAN] scored_0905 dev=Tesla_T4_cc7.5 q=2 chains=0 qms=61.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/61.6\n"}
+,{"stream_name":"stdout","time":1200.711158025,"data":"[   20.0 min] [GPUDEEP-SCAN] scored_0959 215 -\u003e 215 targets=32 gains=0 f: 10 5 6 8 2 1 0 0 0 0 invalid=0 dt=2.3s\n"}
+,{"stream_name":"stdout","time":1200.711208822,"data":"[   20.0 min] [GPUDEEP-SCAN] scored_0959 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=241.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/53.4 5:1/618.6\n"}
+,{"stream_name":"stdout","time":1202.739739823,"data":"[   20.0 min] [GPUDEEP-SCAN] scored_0036 214 -\u003e 214 targets=32 gains=0 f: 5 10 8 6 3 0 0 0 0 0 invalid=0 dt=1.5s\n"}
+,{"stream_name":"stdout","time":1202.73977454,"data":"[   20.0 min] [GPUDEEP-SCAN] scored_0036 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=62.0 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/62.0\n"}
+,{"stream_name":"stdout","time":1205.776789597,"data":"[   20.1 min] [GPUDEEP-SCAN] scored_0445 214 -\u003e 214 targets=32 gains=0 f: 3 2 12 8 7 0 0 0 0 0 invalid=0 dt=2.6s\n"}
+,{"stream_name":"stdout","time":1205.776830061,"data":"[   20.1 min] [GPUDEEP-SCAN] scored_0445 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=60.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/60.1\n"}
+,{"stream_name":"stdout","time":1208.475443965,"data":"[   20.1 min] [GPUDEEP-SCAN] scored_0941 214 -\u003e 214 targets=32 gains=0 f: 5 6 9 5 7 0 0 0 0 0 invalid=0 dt=2.2s\n"}
+,{"stream_name":"stdout","time":1208.475488923,"data":"[   20.1 min] [GPUDEEP-SCAN] scored_0941 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=61.3 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/61.3\n"}
+,{"stream_name":"stdout","time":1211.428163507,"data":"[   20.2 min] [GPUDEEP-SCAN] scored_0974 213 -\u003e 213 targets=32 gains=0 f: 9 5 2 9 7 0 0 0 0 0 invalid=0 dt=2.5s\n"}
+,{"stream_name":"stdout","time":1211.428191755,"data":"[   20.2 min] [GPUDEEP-SCAN] scored_0974 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=54.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/54.5\n"}
+,{"stream_name":"stdout","time":1213.535731797,"data":"[   20.2 min] [GPUDEEP-SCAN] scored_0357 211 -\u003e 211 targets=32 gains=0 f: 5 10 7 6 4 0 0 0 0 0 invalid=0 dt=1.7s\n"}
+,{"stream_name":"stdout","time":1213.53576782,"data":"[   20.2 min] [GPUDEEP-SCAN] scored_0357 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=59.3 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/59.3\n"}
+,{"stream_name":"stdout","time":1216.084421584,"data":"[   20.2 min] [GPUDEEP-SCAN] scored_0687 211 -\u003e 211 targets=32 gains=0 f: 7 8 5 5 7 0 0 0 0 0 invalid=0 dt=2.0s\n"}
+,{"stream_name":"stdout","time":1216.084457742,"data":"[   20.2 min] [GPUDEEP-SCAN] scored_0687 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=56.7 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/56.7\n"}
+,{"stream_name":"stdout","time":1218.621479825,"data":"[   20.3 min] [GPUDEEP-SCAN] scored_0572 209 -\u003e 209 targets=32 gains=0 f: 6 13 3 3 6 1 0 0 0 0 invalid=0 dt=2.1s\n"}
+,{"stream_name":"stdout","time":1218.621529106,"data":"[   20.3 min] [GPUDEEP-SCAN] scored_0572 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=114.2 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/50.9 5:1/494.2\n"}
+,{"stream_name":"stdout","time":1221.390864187,"data":"[   20.3 min] [GPUDEEP-SCAN] scored_0352 208 -\u003e 208 targets=31 gains=0 f: 7 6 6 7 4 1 0 0 0 0 invalid=0 dt=2.3s\n"}
+,{"stream_name":"stdout","time":1221.390887857,"data":"[   20.3 min] [GPUDEEP-SCAN] scored_0352 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=142.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/46.5 5:1/526.9\n"}
+,{"stream_name":"stdout","time":1222.375287721,"data":"[   20.4 min] progress gain 0, cycle 0 pos 59/160, arms {'gpudeep@mid_rand': (58, 0, 0)}\n"}
+,{"stream_name":"stdout","time":1223.645201726,"data":"[   20.4 min] [GPUDEEP-SCAN] scored_0916 208 -\u003e 208 targets=31 gains=0 f: 6 7 6 7 5 0 0 0 0 0 invalid=0 dt=1.8s\n"}
+,{"stream_name":"stdout","time":1223.645227224,"data":"[   20.4 min] [GPUDEEP-SCAN] scored_0916 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=44.7 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/44.7\n"}
+,{"stream_name":"stdout","time":1226.233758491,"data":"[   20.4 min] [GPUDEEP-SCAN] scored_0400 207 -\u003e 207 targets=31 gains=0 f: 4 7 10 7 2 1 0 0 0 0 invalid=0 dt=2.1s\n"}
+,{"stream_name":"stdout","time":1226.233794564,"data":"[   20.4 min] [GPUDEEP-SCAN] scored_0400 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=222.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/48.7 5:1/570.3\n"}
+,{"stream_name":"stdout","time":1230.447302164,"data":"[   20.5 min] [GPUDEEP-SCAN] scored_0580 203 -\u003e 203 targets=31 gains=0 f: 10 4 5 5 3 4 0 0 0 0 invalid=0 dt=3.8s\n"}
+,{"stream_name":"stdout","time":1230.447340091,"data":"[   20.5 min] [GPUDEEP-SCAN] scored_0580 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=309.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/46.1 5:4/507.7\n"}
+,{"stream_name":"stdout","time":1232.24936371,"data":"[   20.5 min] [GPUDEEP-SCAN] scored_0856 202 -\u003e 202 targets=29 gains=0 f: 4 8 8 4 5 0 0 0 0 0 invalid=0 dt=1.3s\n"}
+,{"stream_name":"stdout","time":1232.249400675,"data":"[   20.5 min] [GPUDEEP-SCAN] scored_0856 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=41.7 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/41.7\n"}
+,{"stream_name":"stdout","time":1236.240635737,"data":"[   20.6 min] [GPUDEEP-SCAN] scored_0208 201 -\u003e 201 targets=31 gains=0 f: 7 9 4 2 5 4 0 0 0 0 invalid=0 dt=3.5s\n"}
+,{"stream_name":"stdout","time":1236.240706004,"data":"[   20.6 min] [GPUDEEP-SCAN] scored_0208 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=238.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/44.0 5:4/481.9\n"}
+,{"stream_name":"stdout","time":1399.866126075,"data":"[   23.3 min] [GPUDEEP-SCAN] scored_0698 200 -\u003e 200 targets=31 gains=0 f: 9 5 5 5 0 3 4 0 0 0 invalid=0 dt=163.2s\n"}
+,{"stream_name":"stdout","time":1399.866168414,"data":"[   23.3 min] [GPUDEEP-SCAN] scored_0698 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=23027.0 cov=1.000 lkeep=0.947 by_c(n/ms)= 5:3/466.1 6:4/39947.6\n"}
+,{"stream_name":"stdout","time":1522.387231966,"data":"[   25.4 min] progress gain 0, cycle 0 pos 65/160, arms {'gpudeep@mid_rand': (64, 0, 0)}\n"}
+,{"stream_name":"stdout","time":1566.683032479,"data":"[   26.1 min] [GPUDEEP-SCAN] scored_0788 200 -\u003e 200 targets=31 gains=0 f: 8 12 2 0 0 5 4 0 0 0 invalid=0 dt=166.3s\n"}
+,{"stream_name":"stdout","time":1566.683078625,"data":"[   26.1 min] [GPUDEEP-SCAN] scored_0788 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=18311.7 cov=1.000 lkeep=0.970 by_c(n/ms)= 5:5/481.1 6:4/40600.0\n"}
+,{"stream_name":"stdout","time":1569.408486078,"data":"[   26.1 min] [GPUDEEP-SCAN] scored_0834 200 -\u003e 200 targets=29 gains=0 f: 2 6 8 4 8 1 0 0 0 0 invalid=0 dt=2.2s\n"}
+,{"stream_name":"stdout","time":1569.408522038,"data":"[   26.1 min] [GPUDEEP-SCAN] scored_0834 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=83.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/39.9 5:1/432.2\n"}
+,{"stream_name":"stdout","time":1571.771305947,"data":"[   26.2 min] [GPUDEEP-SCAN] scored_0946 200 -\u003e 200 targets=30 gains=0 f: 5 5 7 8 5 0 0 0 0 0 invalid=0 dt=1.9s\n"}
+,{"stream_name":"stdout","time":1571.771354817,"data":"[   26.2 min] [GPUDEEP-SCAN] scored_0946 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=43.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/43.5\n"}
+,{"stream_name":"stdout","time":1574.640300064,"data":"[   26.2 min] [GPUDEEP-SCAN] scored_0952 200 -\u003e 200 targets=29 gains=0 f: 3 7 5 7 6 1 0 0 0 0 invalid=0 dt=2.4s\n"}
+,{"stream_name":"stdout","time":1574.640332984,"data":"[   26.2 min] [GPUDEEP-SCAN] scored_0952 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=103.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/41.9 5:1/476.1\n"}
+,{"stream_name":"stdout","time":1576.567466438,"data":"[   26.3 min] [GPUDEEP-SCAN] scored_0902 199 -\u003e 199 targets=29 gains=0 f: 11 4 4 3 7 0 0 0 0 0 invalid=0 dt=1.4s\n"}
+,{"stream_name":"stdout","time":1576.567514866,"data":"[   26.3 min] [GPUDEEP-SCAN] scored_0902 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=39.7 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/39.7\n"}
+,{"stream_name":"stdout","time":1620.005306927,"data":"[   27.0 min] [GPUDEEP-SCAN] scored_0899 193 -\u003e 193 targets=32 gains=0 f: 11 7 8 3 1 1 1 0 0 0 invalid=0 dt=42.9s\n"}
+,{"stream_name":"stdout","time":1620.005358514,"data":"[   27.0 min] [GPUDEEP-SCAN] scored_0899 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=14035.8 cov=1.000 lkeep=0.990 by_c(n/ms)= 4:1/43.5 5:1/449.6 6:1/41614.3\n"}
+,{"stream_name":"stdout","time":1623.115361667,"data":"[   27.0 min] [GPUDEEP-SCAN] scored_0198 190 -\u003e 190 targets=30 gains=0 f: 6 10 2 6 3 3 0 0 0 0 invalid=0 dt=2.7s\n"}
+,{"stream_name":"stdout","time":1623.11540148,"data":"[   27.0 min] [GPUDEEP-SCAN] scored_0198 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=220.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/39.7 5:3/400.5\n"}
+,{"stream_name":"stdout","time":1625.506630136,"data":"[   27.1 min] [GPUDEEP-SCAN] scored_0692 185 -\u003e 185 targets=31 gains=0 f: 8 9 6 4 2 2 0 0 0 0 invalid=0 dt=1.9s\n"}
+,{"stream_name":"stdout","time":1625.506660554,"data":"[   27.1 min] [GPUDEEP-SCAN] scored_0692 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=241.3 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/39.7 5:2/442.9\n"}
+,{"stream_name":"stdout","time":1628.032744432,"data":"[   27.1 min] [GPUDEEP-SCAN] scored_0640 184 -\u003e 184 targets=28 gains=0 f: 6 9 5 2 3 3 0 0 0 0 invalid=0 dt=2.0s\n"}
+,{"stream_name":"stdout","time":1628.032782235,"data":"[   27.1 min] [GPUDEEP-SCAN] scored_0640 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=201.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/35.5 5:3/367.6\n"}
+,{"stream_name":"stdout","time":1680.757041276,"data":"[   28.0 min] [GPUDEEP-SCAN] scored_0815 181 -\u003e 181 targets=29 gains=0 f: 7 12 3 2 3 0 2 0 0 0 invalid=0 dt=52.3s\n"}
+,{"stream_name":"stdout","time":1680.757080254,"data":"[   28.0 min] [GPUDEEP-SCAN] scored_0815 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=10292.0 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/38.2 6:2/25672.7\n"}
+,{"stream_name":"stdout","time":1708.670813791,"data":"[   28.5 min] [GPUDEEP-SCAN] scored_0268 178 -\u003e 178 targets=29 gains=0 f: 13 4 1 0 6 4 1 0 0 0 invalid=0 dt=27.4s\n"}
+,{"stream_name":"stdout","time":1708.670850925,"data":"[   28.5 min] [GPUDEEP-SCAN] scored_0268 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=2395.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/31.7 5:4/310.1 6:1/24922.8\n"}
+,{"stream_name":"stdout","time":1710.270597422,"data":"[   28.5 min] [GPUDEEP-SCAN] scored_0117 174 -\u003e 174 targets=31 gains=0 f: 7 8 8 6 1 1 0 0 0 0 invalid=0 dt=1.1s\n"}
+,{"stream_name":"stdout","time":1710.270632829,"data":"[   28.5 min] [GPUDEEP-SCAN] scored_0117 dev=Tesla_T4_cc7.5 q=2 chains=0 qms=182.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/32.2 5:1/332.5\n"}
+,{"stream_name":"stdout","time":1711.758843066,"data":"[   28.5 min] [GPUDEEP-SCAN] scored_0849 174 -\u003e 174 targets=31 gains=0 f: 7 12 2 4 6 0 0 0 0 0 invalid=0 dt=1.0s\n"}
+,{"stream_name":"stdout","time":1711.758872803,"data":"[   28.5 min] [GPUDEEP-SCAN] scored_0849 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=30.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/30.5\n"}
+,{"stream_name":"stdout","time":1737.772380263,"data":"[   28.9 min] [GPUDEEP-SCAN] scored_0265 172 -\u003e 172 targets=29 gains=0 f: 11 5 4 5 1 2 1 0 0 0 invalid=0 dt=25.5s\n"}
+,{"stream_name":"stdout","time":1737.77241487,"data":"[   28.9 min] [GPUDEEP-SCAN] scored_0265 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=6171.0 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/31.5 5:2/262.2 6:1/24128.1\n"}
+,{"stream_name":"stdout","time":1739.094399477,"data":"[   29.0 min] [GPUDEEP-SCAN] scored_0632 169 -\u003e 169 targets=31 gains=0 f: 11 8 5 3 3 1 0 0 0 0 invalid=0 dt=0.9s\n"}
+,{"stream_name":"stdout","time":1739.094444082,"data":"[   29.0 min] [GPUDEEP-SCAN] scored_0632 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=86.3 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/26.2 5:1/266.6\n"}
+,{"stream_name":"stdout","time":1740.619131111,"data":"[   29.0 min] [GPUDEEP-SCAN] scored_0827 165 -\u003e 165 targets=32 gains=0 f: 14 6 5 4 1 2 0 0 0 0 invalid=0 dt=1.0s\n"}
+,{"stream_name":"stdout","time":1740.619176738,"data":"[   29.0 min] [GPUDEEP-SCAN] scored_0827 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=173.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/27.4 5:2/246.6\n"}
+,{"stream_name":"stdout","time":1741.290360222,"data":"[   29.0 min] [GPUDEEP-SCAN] scored_0013 162 -\u003e 162 targets=30 gains=0 f: 20 4 3 3 0 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":1741.290382201,"data":"[   29.0 min] [GPUDEEP-SCAN] scored_0013 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":1741.879801597,"data":"[   29.0 min] [GPUDEEP-SCAN] scored_0412 162 -\u003e 162 targets=30 gains=0 f: 10 11 6 3 0 0 0 0 0 0 invalid=0 dt=0.1s\n"}
+,{"stream_name":"stdout","time":1741.879829684,"data":"[   29.0 min] [GPUDEEP-SCAN] scored_0412 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":1742.696463571,"data":"[   29.0 min] [GPUDEEP-SCAN] scored_0239 160 -\u003e 160 targets=29 gains=0 f: 9 6 7 6 1 0 0 0 0 0 invalid=0 dt=0.4s\n"}
+,{"stream_name":"stdout","time":1742.69649884,"data":"[   29.0 min] [GPUDEEP-SCAN] scored_0239 dev=Tesla_T4_cc7.5 q=1 chains=0 qms=21.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/21.1\n"}
+,{"stream_name":"stdout","time":1743.37841517,"data":"[   29.0 min] [GPUDEEP-SCAN] scored_0417 159 -\u003e 159 targets=29 gains=0 f: 14 11 1 2 1 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":1743.37845194,"data":"[   29.0 min] [GPUDEEP-SCAN] scored_0417 dev=Tesla_T4_cc7.5 q=1 chains=0 qms=22.0 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/22.0\n"}
+,{"stream_name":"stdout","time":1744.064362621,"data":"[   29.0 min] [GPUDEEP-SCAN] scored_0754 156 -\u003e 156 targets=29 gains=0 f: 11 10 4 4 0 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":1744.064396337,"data":"[   29.0 min] [GPUDEEP-SCAN] scored_0754 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":1744.655269474,"data":"[   29.1 min] [GPUDEEP-SCAN] scored_0700 155 -\u003e 155 targets=29 gains=0 f: 4 13 9 3 0 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":1744.655318779,"data":"[   29.1 min] [GPUDEEP-SCAN] scored_0700 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":1745.198079316,"data":"[   29.1 min] [GPUDEEP-SCAN] scored_0422 154 -\u003e 154 targets=28 gains=0 f: 11 11 5 1 0 0 0 0 0 0 invalid=0 dt=0.1s\n"}
+,{"stream_name":"stdout","time":1745.198111234,"data":"[   29.1 min] [GPUDEEP-SCAN] scored_0422 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":1746.125577993,"data":"[   29.1 min] [GPUDEEP-SCAN] scored_0979 154 -\u003e 154 targets=28 gains=0 f: 6 11 5 3 3 0 0 0 0 0 invalid=0 dt=0.4s\n"}
+,{"stream_name":"stdout","time":1746.125611378,"data":"[   29.1 min] [GPUDEEP-SCAN] scored_0979 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=23.0 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/23.0\n"}
+,{"stream_name":"stdout","time":1822.398558932,"data":"[   30.4 min] progress gain 0, cycle 0 pos 89/160, arms {'gpudeep@mid_rand': (88, 0, 0)}\n"}
+,{"stream_name":"stdout","time":1836.238193499,"data":"[   30.6 min] [GPUDEEP-SCAN] scored_0069 259 -\u003e 259 targets=32 gains=0 f: 7 7 6 2 5 4 1 0 0 0 invalid=0 dt=89.6s\n"}
+,{"stream_name":"stdout","time":1836.238234895,"data":"[   30.6 min] [GPUDEEP-SCAN] scored_0069 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=8637.1 cov=1.000 lkeep=0.944 by_c(n/ms)= 4:5/99.3 5:4/1143.2 6:1/81301.6\n"}
+,{"stream_name":"stdout","time":2122.411178833,"data":"[   35.4 min] progress gain 0, cycle 0 pos 90/160, arms {'gpudeep@mid_rand': (89, 0, 0)}\n"}
+,{"stream_name":"stdout","time":2170.829794912,"data":"[   36.2 min] [GPUDEEP-SCAN] scored_0269 256 -\u003e 256 targets=32 gains=0 f: 4 7 8 2 6 1 4 0 0 0 invalid=0 dt=334.1s\n"}
+,{"stream_name":"stdout","time":2170.829849175,"data":"[   36.2 min] [GPUDEEP-SCAN] scored_0269 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=30002.8 cov=1.000 lkeep=0.799 by_c(n/ms)= 4:6/98.1 5:1/1109.3 6:4/82083.2\n"}
+,{"stream_name":"stdout","time":2181.388300336,"data":"[   36.3 min] [GPUDEEP-SCAN] scored_0321 256 -\u003e 256 targets=32 gains=0 f: 4 5 9 5 4 5 0 0 0 0 invalid=0 dt=10.0s\n"}
+,{"stream_name":"stdout","time":2181.388328649,"data":"[   36.3 min] [GPUDEEP-SCAN] scored_0321 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=714.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/102.6 5:5/1204.1\n"}
+,{"stream_name":"stdout","time":2194.069739531,"data":"[   36.5 min] [GPUDEEP-SCAN] scored_0405 256 -\u003e 256 targets=31 gains=0 f: 0 6 5 7 7 6 0 0 0 0 invalid=0 dt=12.2s\n"}
+,{"stream_name":"stdout","time":2194.069773299,"data":"[   36.5 min] [GPUDEEP-SCAN] scored_0405 dev=Tesla_T4_cc7.5 q=13 chains=0 qms=564.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/95.7 5:6/1111.2\n"}
+,{"stream_name":"stdout","time":2359.747845316,"data":"[   39.3 min] [GPUDEEP-SCAN] scored_0729 256 -\u003e 256 targets=32 gains=0 f: 6 9 3 5 4 3 2 0 0 0 invalid=0 dt=165.2s\n"}
+,{"stream_name":"stdout","time":2359.747884983,"data":"[   39.3 min] [GPUDEEP-SCAN] scored_0729 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=17938.6 cov=1.000 lkeep=0.880 by_c(n/ms)= 4:4/95.4 5:3/1086.2 6:2/78903.5\n"}
+,{"stream_name":"stdout","time":2422.423005813,"data":"[   40.4 min] progress gain 0, cycle 0 pos 94/160, arms {'gpudeep@mid_rand': (93, 0, 0)}\n"}
+,{"stream_name":"stdout","time":2443.143740088,"data":"[   40.7 min] [GPUDEEP-SCAN] scored_0255 255 -\u003e 255 targets=32 gains=0 f: 5 3 5 8 5 5 1 0 0 0 invalid=0 dt=82.9s\n"}
+,{"stream_name":"stdout","time":2443.143781642,"data":"[   40.7 min] [GPUDEEP-SCAN] scored_0255 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=7094.7 cov=1.000 lkeep=0.951 by_c(n/ms)= 4:5/97.1 5:5/1104.1 6:1/72036.3\n"}
+,{"stream_name":"stdout","time":2540.622571098,"data":"[   42.3 min] [GPUDEEP-SCAN] scored_0129 252 -\u003e 252 targets=32 gains=0 f: 5 5 4 5 3 9 1 0 0 0 invalid=0 dt=97.0s\n"}
+,{"stream_name":"stdout","time":2540.622629377,"data":"[   42.3 min] [GPUDEEP-SCAN] scored_0129 dev=Tesla_T4_cc7.5 q=13 chains=0 qms=7102.8 cov=1.000 lkeep=0.958 by_c(n/ms)= 4:3/96.1 5:9/1122.5 6:1/81945.7\n"}
+,{"stream_name":"stdout","time":2624.816877684,"data":"[   43.7 min] [GPUDEEP-SCAN] scored_0067 246 -\u003e 246 targets=30 gains=0 f: 2 4 6 7 6 4 1 0 0 0 invalid=0 dt=83.7s\n"}
+,{"stream_name":"stdout","time":2624.81692159,"data":"[   43.7 min] [GPUDEEP-SCAN] scored_0067 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=7213.4 cov=1.000 lkeep=0.954 by_c(n/ms)= 4:6/90.7 5:4/1023.2 6:1/74710.7\n"}
+,{"stream_name":"stdout","time":2693.688517997,"data":"[   44.9 min] [GPUDEEP-SCAN] scored_0075 240 -\u003e 240 targets=29 gains=0 f: 3 3 8 9 2 3 1 0 0 0 invalid=0 dt=68.4s\n"}
+,{"stream_name":"stdout","time":2693.688557385,"data":"[   44.9 min] [GPUDEEP-SCAN] scored_0075 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=10872.8 cov=1.000 lkeep=0.928 by_c(n/ms)= 4:2/82.6 5:3/844.0 6:1/62539.5\n"}
+,{"stream_name":"stdout","time":2703.375715736,"data":"[   45.0 min] [GPUDEEP-SCAN] scored_0581 236 -\u003e 236 targets=29 gains=0 f: 5 1 3 6 9 5 0 0 0 0 invalid=0 dt=9.2s\n"}
+,{"stream_name":"stdout","time":2703.375747622,"data":"[   45.0 min] [GPUDEEP-SCAN] scored_0581 dev=Tesla_T4_cc7.5 q=14 chains=0 qms=369.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:9/79.9 5:5/889.7\n"}
+,{"stream_name":"stdout","time":2712.073592892,"data":"[   45.2 min] [GPUDEEP-SCAN] scored_0719 235 -\u003e 235 targets=29 gains=0 f: 3 7 4 7 2 6 0 0 0 0 invalid=0 dt=8.2s\n"}
+,{"stream_name":"stdout","time":2712.073647084,"data":"[   45.2 min] [GPUDEEP-SCAN] scored_0719 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=652.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/78.8 5:6/844.2\n"}
+,{"stream_name":"stdout","time":2722.435961965,"data":"[   45.4 min] progress gain 0, cycle 0 pos 100/160, arms {'gpudeep@mid_rand': (99, 0, 0)}\n"}
+,{"stream_name":"stdout","time":2775.95663261,"data":"[   46.2 min] [GPUDEEP-SCAN] scored_0331 230 -\u003e 230 targets=28 gains=0 f: 0 8 7 6 2 4 1 0 0 0 invalid=0 dt=63.4s\n"}
+,{"stream_name":"stdout","time":2775.956707322,"data":"[   46.2 min] [GPUDEEP-SCAN] scored_0331 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=8685.6 cov=1.000 lkeep=0.947 by_c(n/ms)= 4:2/81.7 5:4/802.9 6:1/57424.0\n"}
+,{"stream_name":"stdout","time":2897.339824758,"data":"[   48.3 min] [GPUDEEP-SCAN] scored_0511 227 -\u003e 227 targets=28 gains=0 f: 3 4 4 5 4 6 2 0 0 0 invalid=0 dt=120.9s\n"}
+,{"stream_name":"stdout","time":2897.339868304,"data":"[   48.3 min] [GPUDEEP-SCAN] scored_0511 dev=Tesla_T4_cc7.5 q=12 chains=0 qms=9799.0 cov=1.000 lkeep=0.941 by_c(n/ms)= 4:4/72.5 5:6/748.5 6:2/56403.7\n"}
+,{"stream_name":"stdout","time":2958.375680964,"data":"[   49.3 min] [GPUDEEP-SCAN] scored_0781 224 -\u003e 224 targets=28 gains=0 f: 6 7 3 5 2 4 1 0 0 0 invalid=0 dt=60.5s\n"}
+,{"stream_name":"stdout","time":2958.375739977,"data":"[   49.3 min] [GPUDEEP-SCAN] scored_0781 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=8341.3 cov=1.000 lkeep=0.953 by_c(n/ms)= 4:2/64.9 5:4/716.4 6:1/55393.8\n"}
+,{"stream_name":"stdout","time":2961.683791125,"data":"[   49.3 min] [GPUDEEP-SCAN] scored_0593 216 -\u003e 216 targets=32 gains=0 f: 13 2 3 8 5 1 0 0 0 0 invalid=0 dt=2.9s\n"}
+,{"stream_name":"stdout","time":2961.683825806,"data":"[   49.3 min] [GPUDEEP-SCAN] scored_0593 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=147.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/58.9 5:1/590.0\n"}
+,{"stream_name":"stdout","time":2964.153443535,"data":"[   49.4 min] [GPUDEEP-SCAN] scored_0799 215 -\u003e 215 targets=32 gains=0 f: 4 9 8 4 7 0 0 0 0 0 invalid=0 dt=2.0s\n"}
+,{"stream_name":"stdout","time":2964.153485243,"data":"[   49.4 min] [GPUDEEP-SCAN] scored_0799 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=58.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/58.5\n"}
+,{"stream_name":"stdout","time":2966.742175546,"data":"[   49.4 min] [GPUDEEP-SCAN] scored_0970 215 -\u003e 215 targets=32 gains=0 f: 6 5 8 7 6 0 0 0 0 0 invalid=0 dt=2.1s\n"}
+,{"stream_name":"stdout","time":2966.742216688,"data":"[   49.4 min] [GPUDEEP-SCAN] scored_0970 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=56.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/56.9\n"}
+,{"stream_name":"stdout","time":2969.97814866,"data":"[   49.5 min] [GPUDEEP-SCAN] scored_0001 213 -\u003e 213 targets=32 gains=0 f: 5 9 6 6 5 1 0 0 0 0 invalid=0 dt=2.7s\n"}
+,{"stream_name":"stdout","time":2969.978187346,"data":"[   49.5 min] [GPUDEEP-SCAN] scored_0001 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=153.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/62.4 5:1/609.7\n"}
+,{"stream_name":"stdout","time":2973.989981365,"data":"[   49.5 min] [GPUDEEP-SCAN] scored_0840 213 -\u003e 213 targets=32 gains=0 f: 5 10 3 4 8 2 0 0 0 0 invalid=0 dt=3.5s\n"}
+,{"stream_name":"stdout","time":2973.990015264,"data":"[   49.5 min] [GPUDEEP-SCAN] scored_0840 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=160.7 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/57.6 5:2/573.0\n"}
+,{"stream_name":"stdout","time":2976.904634397,"data":"[   49.6 min] [GPUDEEP-SCAN] scored_0748 212 -\u003e 212 targets=32 gains=0 f: 5 6 10 5 5 1 0 0 0 0 invalid=0 dt=2.4s\n"}
+,{"stream_name":"stdout","time":2976.904668811,"data":"[   49.6 min] [GPUDEEP-SCAN] scored_0748 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=145.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/57.6 5:1/587.6\n"}
+,{"stream_name":"stdout","time":2979.790461709,"data":"[   49.6 min] [GPUDEEP-SCAN] scored_0956 209 -\u003e 209 targets=31 gains=0 f: 4 7 8 7 4 1 0 0 0 0 invalid=0 dt=2.4s\n"}
+,{"stream_name":"stdout","time":2979.790511111,"data":"[   49.6 min] [GPUDEEP-SCAN] scored_0956 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=152.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/48.7 5:1/568.9\n"}
+,{"stream_name":"stdout","time":2982.207425889,"data":"[   49.7 min] [GPUDEEP-SCAN] scored_0784 208 -\u003e 208 targets=30 gains=0 f: 4 4 9 8 5 0 0 0 0 0 invalid=0 dt=2.0s\n"}
+,{"stream_name":"stdout","time":2982.207457731,"data":"[   49.7 min] [GPUDEEP-SCAN] scored_0784 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=46.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/46.8\n"}
+,{"stream_name":"stdout","time":2984.746925196,"data":"[   49.7 min] [GPUDEEP-SCAN] scored_0015 205 -\u003e 205 targets=30 gains=0 f: 3 6 10 5 5 1 0 0 0 0 invalid=0 dt=2.1s\n"}
+,{"stream_name":"stdout","time":2984.746963237,"data":"[   49.7 min] [GPUDEEP-SCAN] scored_0015 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=117.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/44.1 5:1/487.0\n"}
+,{"stream_name":"stdout","time":2988.090075945,"data":"[   49.8 min] [GPUDEEP-SCAN] scored_0552 205 -\u003e 205 targets=31 gains=0 f: 4 7 4 12 3 1 0 0 0 0 invalid=0 dt=2.8s\n"}
+,{"stream_name":"stdout","time":2988.090110757,"data":"[   49.8 min] [GPUDEEP-SCAN] scored_0552 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=170.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/47.1 5:1/540.7\n"}
+,{"stream_name":"stdout","time":2991.110058731,"data":"[   49.8 min] [GPUDEEP-SCAN] scored_0776 205 -\u003e 205 targets=31 gains=0 f: 7 3 5 8 8 0 0 0 0 0 invalid=0 dt=2.6s\n"}
+,{"stream_name":"stdout","time":2991.11008511,"data":"[   49.8 min] [GPUDEEP-SCAN] scored_0776 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=47.3 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/47.3\n"}
+,{"stream_name":"stdout","time":3022.447950267,"data":"[   50.4 min] progress gain 0, cycle 0 pos 114/160, arms {'gpudeep@mid_rand': (113, 0, 0)}\n"}
+,{"stream_name":"stdout","time":3040.133737982,"data":"[   50.7 min] [GPUDEEP-SCAN] scored_0939 205 -\u003e 205 targets=32 gains=0 f: 7 9 6 3 2 4 1 0 0 0 invalid=0 dt=48.5s\n"}
+,{"stream_name":"stdout","time":3040.133792655,"data":"[   50.7 min] [GPUDEEP-SCAN] scored_0939 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=6709.5 cov=1.000 lkeep=0.974 by_c(n/ms)= 4:2/49.2 5:4/568.9 6:1/44592.1\n"}
+,{"stream_name":"stdout","time":3042.265378807,"data":"[   50.7 min] [GPUDEEP-SCAN] scored_0796 204 -\u003e 204 targets=30 gains=0 f: 5 5 8 7 5 0 0 0 0 0 invalid=0 dt=1.6s\n"}
+,{"stream_name":"stdout","time":3042.265429431,"data":"[   50.7 min] [GPUDEEP-SCAN] scored_0796 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=41.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/41.1\n"}
+,{"stream_name":"stdout","time":3044.72854103,"data":"[   50.7 min] [GPUDEEP-SCAN] scored_0112 200 -\u003e 200 targets=29 gains=0 f: 5 3 8 5 8 0 0 0 0 0 invalid=0 dt=2.0s\n"}
+,{"stream_name":"stdout","time":3044.728579721,"data":"[   50.7 min] [GPUDEEP-SCAN] scored_0112 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=42.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/42.9\n"}
+,{"stream_name":"stdout","time":3127.991513919,"data":"[   52.1 min] [GPUDEEP-SCAN] scored_0932 199 -\u003e 199 targets=31 gains=0 f: 11 5 6 2 3 2 2 0 0 0 invalid=0 dt=82.8s\n"}
+,{"stream_name":"stdout","time":3127.991552153,"data":"[   52.1 min] [GPUDEEP-SCAN] scored_0932 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=11647.1 cov=1.000 lkeep=0.984 by_c(n/ms)= 4:3/47.6 5:2/452.3 6:2/40241.2\n"}
+,{"stream_name":"stdout","time":3131.179051463,"data":"[   52.2 min] [GPUDEEP-SCAN] scored_0428 186 -\u003e 186 targets=31 gains=0 f: 9 9 4 3 2 4 0 0 0 0 invalid=0 dt=2.7s\n"}
+,{"stream_name":"stdout","time":3131.179080244,"data":"[   52.2 min] [GPUDEEP-SCAN] scored_0428 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=288.7 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/38.7 5:4/413.7\n"}
+,{"stream_name":"stdout","time":3133.862141224,"data":"[   52.2 min] [GPUDEEP-SCAN] scored_0876 183 -\u003e 183 targets=31 gains=0 f: 8 9 6 4 1 3 0 0 0 0 invalid=0 dt=2.2s\n"}
+,{"stream_name":"stdout","time":3133.862202549,"data":"[   52.2 min] [GPUDEEP-SCAN] scored_0876 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=323.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/38.6 5:3/418.5\n"}
+,{"stream_name":"stdout","time":3134.821530649,"data":"[   52.2 min] [GPUDEEP-SCAN] scored_0090 161 -\u003e 161 targets=29 gains=0 f: 10 11 5 1 1 1 0 0 0 0 invalid=0 dt=0.5s\n"}
+,{"stream_name":"stdout","time":3134.821564425,"data":"[   52.2 min] [GPUDEEP-SCAN] scored_0090 dev=Tesla_T4_cc7.5 q=2 chains=0 qms=128.2 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/27.2 5:1/229.3\n"}
+,{"stream_name":"stdout","time":3144.170420284,"data":"[   52.4 min] [GPUDEEP-SCAN] scored_0638 247 -\u003e 247 targets=31 gains=0 f: 4 6 6 7 3 5 0 0 0 0 invalid=0 dt=8.8s\n"}
+,{"stream_name":"stdout","time":3144.170456754,"data":"[   52.4 min] [GPUDEEP-SCAN] scored_0638 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=676.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/88.3 5:5/1029.5\n"}
+,{"stream_name":"stdout","time":3222.521834471,"data":"[   53.7 min] [GPUDEEP-SCAN] scored_0690 245 -\u003e 245 targets=30 gains=0 f: 0 3 12 7 3 4 1 0 0 0 invalid=0 dt=77.8s\n"}
+,{"stream_name":"stdout","time":3222.52187941,"data":"[   53.7 min] [GPUDEEP-SCAN] scored_0690 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=9294.7 cov=1.000 lkeep=0.939 by_c(n/ms)= 4:3/92.8 5:4/949.7 6:1/70279.9\n"}
+,{"stream_name":"stdout","time":3322.45993827,"data":"[   55.4 min] progress gain 0, cycle 0 pos 123/160, arms {'gpudeep@mid_rand': (122, 0, 0)}\n"}
+,{"stream_name":"stdout","time":3364.367624792,"data":"[   56.1 min] [GPUDEEP-SCAN] scored_0060 238 -\u003e 238 targets=29 gains=0 f: 7 3 4 5 3 5 2 0 0 0 invalid=0 dt=141.3s\n"}
+,{"stream_name":"stdout","time":3364.367686098,"data":"[   56.1 min] [GPUDEEP-SCAN] scored_0060 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=13792.5 cov=1.000 lkeep=0.912 by_c(n/ms)= 4:3/78.8 5:5/859.4 6:2/66695.7\n"}
+,{"stream_name":"stdout","time":3371.542830653,"data":"[   56.2 min] [GPUDEEP-SCAN] scored_0728 237 -\u003e 237 targets=29 gains=0 f: 5 2 6 8 4 4 0 0 0 0 invalid=0 dt=6.7s\n"}
+,{"stream_name":"stdout","time":3371.542862523,"data":"[   56.2 min] [GPUDEEP-SCAN] scored_0728 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=454.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/75.3 5:4/833.6\n"}
+,{"stream_name":"stdout","time":3377.731853255,"data":"[   56.3 min] [GPUDEEP-SCAN] scored_0312 232 -\u003e 232 targets=28 gains=0 f: 4 3 6 9 2 4 0 0 0 0 invalid=0 dt=5.7s\n"}
+,{"stream_name":"stdout","time":3377.731887024,"data":"[   56.3 min] [GPUDEEP-SCAN] scored_0312 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=511.2 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/66.2 5:4/733.7\n"}
+,{"stream_name":"stdout","time":3602.103637307,"data":"[   60.0 min] [GPUDEEP-SCAN] scored_0848 232 -\u003e 232 targets=28 gains=0 f: 5 6 2 6 3 2 4 0 0 0 invalid=0 dt=223.8s\n"}
+,{"stream_name":"stdout","time":3602.103710709,"data":"[   60.0 min] [GPUDEEP-SCAN] scored_0848 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=24508.6 cov=1.000 lkeep=0.843 by_c(n/ms)= 4:3/78.4 5:2/719.0 6:4/54726.0\n"}
+,{"stream_name":"stdout","time":3609.90850719,"data":"[   60.1 min] [GPUDEEP-SCAN] scored_0446 229 -\u003e 229 targets=28 gains=0 f: 5 2 6 6 3 6 0 0 0 0 invalid=0 dt=7.3s\n"}
+,{"stream_name":"stdout","time":3609.908543781,"data":"[   60.1 min] [GPUDEEP-SCAN] scored_0446 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=523.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/68.2 5:6/750.6\n"}
+,{"stream_name":"stdout","time":3613.452449895,"data":"[   60.2 min] [GPUDEEP-SCAN] scored_0020 228 -\u003e 228 targets=28 gains=0 f: 3 8 7 4 5 1 0 0 0 0 invalid=0 dt=3.0s\n"}
+,{"stream_name":"stdout","time":3613.452482218,"data":"[   60.2 min] [GPUDEEP-SCAN] scored_0020 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=194.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/74.0 5:1/796.9\n"}
+,{"stream_name":"stdout","time":3622.47226988,"data":"[   60.4 min] progress gain 0, cycle 0 pos 129/160, arms {'gpudeep@mid_rand': (128, 0, 0)}\n"}
+,{"stream_name":"stdout","time":3790.652755013,"data":"[   63.2 min] [GPUDEEP-SCAN] scored_0536 228 -\u003e 228 targets=28 gains=0 f: 6 4 5 5 3 2 3 0 0 0 invalid=0 dt=176.7s\n"}
+,{"stream_name":"stdout","time":3790.652789765,"data":"[   63.2 min] [GPUDEEP-SCAN] scored_0536 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=21746.6 cov=1.000 lkeep=0.864 by_c(n/ms)= 4:3/73.5 5:2/752.5 6:3/57415.9\n"}
+,{"stream_name":"stdout","time":3850.724641628,"data":"[   64.2 min] [GPUDEEP-SCAN] scored_0002 227 -\u003e 227 targets=28 gains=0 f: 2 2 5 6 8 4 1 0 0 0 invalid=0 dt=59.6s\n"}
+,{"stream_name":"stdout","time":3850.724679762,"data":"[   64.2 min] [GPUDEEP-SCAN] scored_0002 dev=Tesla_T4_cc7.5 q=13 chains=0 qms=4321.3 cov=1.000 lkeep=0.974 by_c(n/ms)= 4:8/69.0 5:4/718.4 6:1/52750.7\n"}
+,{"stream_name":"stdout","time":3922.484236214,"data":"[   65.4 min] progress gain 0, cycle 0 pos 131/160, arms {'gpudeep@mid_rand': (130, 0, 0)}\n"}
+,{"stream_name":"stdout","time":3970.332756562,"data":"[   66.2 min] [GPUDEEP-SCAN] scored_0786 225 -\u003e 225 targets=28 gains=0 f: 4 4 7 2 4 5 2 0 0 0 invalid=0 dt=119.1s\n"}
+,{"stream_name":"stdout","time":3970.33290514,"data":"[   66.2 min] [GPUDEEP-SCAN] scored_0786 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=10603.4 cov=1.000 lkeep=0.938 by_c(n/ms)= 4:4/68.6 5:5/699.4 6:2/56433.1\n"}
+,{"stream_name":"stdout","time":3971.248380328,"data":"[   66.2 min] [GPUDEEP-SCAN] scored_0991 154 -\u003e 154 targets=29 gains=0 f: 12 4 6 4 3 0 0 0 0 0 invalid=0 dt=0.5s\n"}
+,{"stream_name":"stdout","time":3971.248419833,"data":"[   66.2 min] [GPUDEEP-SCAN] scored_0991 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=22.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/22.8\n"}
+,{"stream_name":"stdout","time":3972.50366788,"data":"[   66.2 min] [GPUDEEP-SCAN] scored_0110 151 -\u003e 151 targets=28 gains=0 f: 10 6 6 1 3 2 0 0 0 0 invalid=0 dt=0.8s\n"}
+,{"stream_name":"stdout","time":3972.503721997,"data":"[   66.2 min] [GPUDEEP-SCAN] scored_0110 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=82.3 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/21.1 5:2/174.1\n"}
+,{"stream_name":"stdout","time":4130.901177725,"data":"[   68.8 min] [GPUDEEP-SCAN] scored_0051 value set 258 did not schedule into the registers\n"}
+,{"stream_name":"stdout","time":4130.901214916,"data":"[   68.8 min] [GPUDEEP-SCAN] scored_0051 259 -\u003e 259 targets=32 gains=0 f: 2 4 8 8 6 2 2 0 0 0 invalid=0 dt=157.9s\n"}
+,{"stream_name":"stdout","time":4130.901221056,"data":"[   68.8 min] [GPUDEEP-SCAN] scored_0051 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=15197.6 cov=1.000 lkeep=0.891 by_c(n/ms)= 4:6/100.6 5:2/1174.8 6:2/74511.3\n"}
+,{"stream_name":"stdout","time":4140.121084236,"data":"[   69.0 min] [GPUDEEP-SCAN] scored_0744 257 -\u003e 257 targets=32 gains=0 f: 4 3 9 6 6 4 0 0 0 0 invalid=0 dt=8.8s\n"}
+,{"stream_name":"stdout","time":4140.121122835,"data":"[   69.0 min] [GPUDEEP-SCAN] scored_0744 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=494.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/94.8 5:4/1094.8\n"}
+,{"stream_name":"stdout","time":4147.054046935,"data":"[   69.1 min] [GPUDEEP-SCAN] scored_0168 253 -\u003e 253 targets=31 gains=0 f: 6 9 5 6 1 4 0 0 0 0 invalid=0 dt=6.4s\n"}
+,{"stream_name":"stdout","time":4147.054086152,"data":"[   69.1 min] [GPUDEEP-SCAN] scored_0168 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=797.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/86.8 5:4/975.2\n"}
+,{"stream_name":"stdout","time":4158.965679791,"data":"[   69.3 min] [GPUDEEP-SCAN] scored_0610 249 -\u003e 249 targets=31 gains=0 f: 3 3 6 5 8 6 0 0 0 0 invalid=0 dt=11.5s\n"}
+,{"stream_name":"stdout","time":4158.965749518,"data":"[   69.3 min] [GPUDEEP-SCAN] scored_0610 dev=Tesla_T4_cc7.5 q=14 chains=0 qms=504.0 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/90.5 5:6/1055.3\n"}
+,{"stream_name":"stdout","time":4222.49666997,"data":"[   70.4 min] progress gain 0, cycle 0 pos 138/160, arms {'gpudeep@mid_rand': (137, 0, 0)}\n"}
+,{"stream_name":"stdout","time":4306.260791313,"data":"[   71.8 min] [GPUDEEP-SCAN] scored_0762 248 -\u003e 248 targets=31 gains=0 f: 9 4 6 3 3 4 2 0 0 0 invalid=0 dt=146.8s\n"}
+,{"stream_name":"stdout","time":4306.260828805,"data":"[   71.8 min] [GPUDEEP-SCAN] scored_0762 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=15966.4 cov=1.000 lkeep=0.891 by_c(n/ms)= 4:3/89.7 5:4/1005.4 6:2/69703.7\n"}
+,{"stream_name":"stdout","time":4316.591549688,"data":"[   71.9 min] [GPUDEEP-SCAN] scored_0306 243 -\u003e 243 targets=30 gains=0 f: 2 7 6 2 7 6 0 0 0 0 invalid=0 dt=9.8s\n"}
+,{"stream_name":"stdout","time":4316.591585578,"data":"[   71.9 min] [GPUDEEP-SCAN] scored_0306 dev=Tesla_T4_cc7.5 q=13 chains=0 qms=501.7 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/87.1 5:6/985.3\n"}
+,{"stream_name":"stdout","time":4389.951812368,"data":"[   73.1 min] [GPUDEEP-SCAN] scored_0780 243 -\u003e 243 targets=30 gains=0 f: 1 5 3 8 7 5 1 0 0 0 invalid=0 dt=72.9s\n"}
+,{"stream_name":"stdout","time":4389.951859376,"data":"[   73.1 min] [GPUDEEP-SCAN] scored_0780 dev=Tesla_T4_cc7.5 q=13 chains=0 qms=5240.9 cov=1.000 lkeep=0.964 by_c(n/ms)= 4:7/85.2 5:5/973.5 6:1/62667.7\n"}
+,{"stream_name":"stdout","time":4522.508228763,"data":"[   75.4 min] progress gain 0, cycle 0 pos 141/160, arms {'gpudeep@mid_rand': (140, 0, 0)}\n"}
+,{"stream_name":"stdout","time":4554.665317954,"data":"[   75.9 min] [GPUDEEP-SCAN] scored_0612 242 -\u003e 242 targets=30 gains=0 f: 3 5 4 6 4 6 2 0 0 0 invalid=0 dt=164.2s\n"}
+,{"stream_name":"stdout","time":4554.665358636,"data":"[   75.9 min] [GPUDEEP-SCAN] scored_0612 dev=Tesla_T4_cc7.5 q=12 chains=0 qms=13319.0 cov=1.000 lkeep=0.917 by_c(n/ms)= 4:4/86.3 5:6/980.5 6:2/76799.6\n"}
+,{"stream_name":"stdout","time":4560.728278307,"data":"[   76.0 min] [GPUDEEP-SCAN] scored_0844 240 -\u003e 240 targets=29 gains=0 f: 0 7 8 6 6 2 0 0 0 0 invalid=0 dt=5.6s\n"}
+,{"stream_name":"stdout","time":4560.728307455,"data":"[   76.0 min] [GPUDEEP-SCAN] scored_0844 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=315.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/87.1 5:2/999.2\n"}
+,{"stream_name":"stdout","time":4563.951305689,"data":"[   76.0 min] [GPUDEEP-SCAN] scored_0992 239 -\u003e 239 targets=30 gains=0 f: 8 8 6 3 4 1 0 0 0 0 invalid=0 dt=2.8s\n"}
+,{"stream_name":"stdout","time":4563.951345021,"data":"[   76.0 min] [GPUDEEP-SCAN] scored_0992 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=236.3 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/78.4 5:1/868.1\n"}
+,{"stream_name":"stdout","time":4711.963095181,"data":"[   78.5 min] [GPUDEEP-SCAN] scored_0470 237 -\u003e 237 targets=30 gains=0 f: 5 7 2 6 3 5 2 0 0 0 invalid=0 dt=147.5s\n"}
+,{"stream_name":"stdout","time":4711.96313691,"data":"[   78.5 min] [GPUDEEP-SCAN] scored_0470 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=14394.3 cov=1.000 lkeep=0.910 by_c(n/ms)= 4:3/82.8 5:5/864.2 6:2/69686.7\n"}
+,{"stream_name":"stdout","time":4781.625654299,"data":"[   79.7 min] [GPUDEEP-SCAN] scored_0636 234 -\u003e 234 targets=29 gains=0 f: 3 3 3 8 8 3 1 0 0 0 invalid=0 dt=69.1s\n"}
+,{"stream_name":"stdout","time":4781.625713465,"data":"[   79.7 min] [GPUDEEP-SCAN] scored_0636 dev=Tesla_T4_cc7.5 q=12 chains=0 qms=5410.7 cov=1.000 lkeep=0.965 by_c(n/ms)= 4:8/80.8 5:3/861.0 6:1/61699.4\n"}
+,{"stream_name":"stdout","time":4786.914931555,"data":"[   79.8 min] [GPUDEEP-SCAN] scored_0094 233 -\u003e 233 targets=29 gains=0 f: 4 3 7 5 8 2 0 0 0 0 invalid=0 dt=4.8s\n"}
+,{"stream_name":"stdout","time":4786.914969954,"data":"[   79.8 min] [GPUDEEP-SCAN] scored_0094 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=207.2 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/71.7 5:2/749.3\n"}
+,{"stream_name":"stdout","time":4822.519650516,"data":"[   80.4 min] progress gain 0, cycle 0 pos 147/160, arms {'gpudeep@mid_rand': (146, 0, 0)}\n"}
+,{"stream_name":"stdout","time":5058.038037242,"data":"[   84.3 min] [GPUDEEP-SCAN] scored_0450 256 -\u003e 256 targets=32 gains=0 f: 4 7 5 8 2 3 3 0 0 0 invalid=0 dt=270.6s\n"}
+,{"stream_name":"stdout","time":5058.038098935,"data":"[   84.3 min] [GPUDEEP-SCAN] scored_0450 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=33210.3 cov=1.000 lkeep=0.788 by_c(n/ms)= 4:2/101.2 5:3/1221.0 6:3/87272.3\n"}
+,{"stream_name":"stdout","time":5122.531625147,"data":"[   85.4 min] progress gain 0, cycle 0 pos 148/160, arms {'gpudeep@mid_rand': (147, 0, 0)}\n"}
+,{"stream_name":"stdout","time":5164.02684209,"data":"[   86.0 min] [GPUDEEP-SCAN] scored_0774 256 -\u003e 256 targets=32 gains=0 f: 4 4 10 3 6 4 1 0 0 0 invalid=0 dt=105.5s\n"}
+,{"stream_name":"stdout","time":5164.026882766,"data":"[   86.0 min] [GPUDEEP-SCAN] scored_0774 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=9242.9 cov=1.000 lkeep=0.947 by_c(n/ms)= 4:6/99.2 5:4/1196.1 6:1/96292.5\n"}
+,{"stream_name":"stdout","time":5317.449712971,"data":"[   88.6 min] [GPUDEEP-SCAN] scored_0258 254 -\u003e 254 targets=31 gains=0 f: 5 5 2 7 6 4 2 0 0 0 invalid=0 dt=152.9s\n"}
+,{"stream_name":"stdout","time":5317.449750185,"data":"[   88.6 min] [GPUDEEP-SCAN] scored_0258 dev=Tesla_T4_cc7.5 q=12 chains=0 qms=12327.0 cov=1.000 lkeep=0.914 by_c(n/ms)= 4:6/96.2 5:4/1083.9 6:2/71505.7\n"}
+,{"stream_name":"stdout","time":5328.719789008,"data":"[   88.8 min] [GPUDEEP-SCAN] scored_0982 252 -\u003e 252 targets=31 gains=0 f: 1 2 10 9 3 6 0 0 0 0 invalid=0 dt=10.8s\n"}
+,{"stream_name":"stdout","time":5328.719822841,"data":"[   88.8 min] [GPUDEEP-SCAN] scored_0982 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=729.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/91.2 5:6/1049.3\n"}
+,{"stream_name":"stdout","time":5422.543633742,"data":"[   90.4 min] progress gain 0, cycle 0 pos 151/160, arms {'gpudeep@mid_rand': (150, 0, 0)}\n"}
+,{"stream_name":"stdout","time":5424.32041125,"data":"[   90.4 min] [GPUDEEP-SCAN] scored_0370 248 -\u003e 248 targets=31 gains=0 f: 9 3 3 5 7 3 1 0 0 0 invalid=0 dt=95.1s\n"}
+,{"stream_name":"stdout","time":5424.320466791,"data":"[   90.4 min] [GPUDEEP-SCAN] scored_0370 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=8279.8 cov=1.000 lkeep=0.950 by_c(n/ms)= 4:7/92.0 5:3/1066.7 6:1/87233.4\n"}
+,{"stream_name":"stdout","time":5570.157731099,"data":"[   92.8 min] [GPUDEEP-SCAN] scored_0058 246 -\u003e 246 targets=31 gains=0 f: 7 3 3 9 4 3 2 0 0 0 invalid=0 dt=145.4s\n"}
+,{"stream_name":"stdout","time":5570.157768926,"data":"[   92.8 min] [GPUDEEP-SCAN] scored_0058 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=15659.7 cov=1.000 lkeep=0.891 by_c(n/ms)= 4:4/87.6 5:3/969.2 6:2/68839.9\n"}
+,{"stream_name":"stdout","time":5581.244848982,"data":"[   93.0 min] [GPUDEEP-SCAN] scored_0682 245 -\u003e 245 targets=31 gains=0 f: 3 4 8 2 8 6 0 0 0 0 invalid=0 dt=10.6s\n"}
+,{"stream_name":"stdout","time":5581.244884027,"data":"[   93.0 min] [GPUDEEP-SCAN] scored_0682 dev=Tesla_T4_cc7.5 q=14 chains=0 qms=495.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/89.7 5:6/1036.7\n"}
+,{"stream_name":"stdout","time":5722.55606374,"data":"[   95.4 min] progress gain 0, cycle 0 pos 154/160, arms {'gpudeep@mid_rand': (153, 0, 0)}\n"}
+,{"stream_name":"stdout","time":5828.349968432,"data":"[   97.1 min] [GPUDEEP-SCAN] scored_0146 244 -\u003e 244 targets=30 gains=0 f: 7 7 1 4 3 4 4 0 0 0 invalid=0 dt=246.6s\n"}
+,{"stream_name":"stdout","time":5828.350009633,"data":"[   97.1 min] [GPUDEEP-SCAN] scored_0146 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=22092.4 cov=1.000 lkeep=0.843 by_c(n/ms)= 4:3/77.5 5:4/852.8 6:4/59843.2\n"}
+,{"stream_name":"stdout","time":5895.77125778,"data":"[   98.2 min] [GPUDEEP-SCAN] scored_0808 230 -\u003e 230 targets=28 gains=0 f: 4 5 4 9 3 2 1 0 0 0 invalid=0 dt=66.9s\n"}
+,{"stream_name":"stdout","time":5895.771298647,"data":"[   98.2 min] [GPUDEEP-SCAN] scored_0808 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=10663.1 cov=1.000 lkeep=0.936 by_c(n/ms)= 4:3/70.6 5:2/794.8 6:1/62177.5\n"}
+,{"stream_name":"stdout","time":5897.671119852,"data":"[   98.3 min] [GPUDEEP-SCAN] scored_0918 198 -\u003e 198 targets=29 gains=0 f: 6 7 5 6 5 0 0 0 0 0 invalid=0 dt=1.4s\n"}
+,{"stream_name":"stdout","time":5897.671151508,"data":"[   98.3 min] [GPUDEEP-SCAN] scored_0918 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=38.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/38.5\n"}
+,{"stream_name":"stdout","time":6018.20335714,"data":"[  100.3 min] [GPUDEEP-SCAN] scored_0444 226 -\u003e 226 targets=28 gains=0 f: 5 4 5 4 6 2 2 0 0 0 invalid=0 dt=120.1s\n"}
+,{"stream_name":"stdout","time":6018.203398731,"data":"[  100.3 min] [GPUDEEP-SCAN] scored_0444 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=11723.3 cov=1.000 lkeep=0.926 by_c(n/ms)= 4:6/74.9 5:2/755.2 6:2/57636.5\n"}
+,{"stream_name":"stdout","time":6020.633723145,"data":"[  100.3 min] [GPUDEEP-SCAN] scored_0104 215 -\u003e 215 targets=32 gains=0 f: 4 6 9 11 2 0 0 0 0 0 invalid=0 dt=2.0s\n"}
+,{"stream_name":"stdout","time":6020.633761784,"data":"[  100.3 min] [GPUDEEP-SCAN] scored_0104 dev=Tesla_T4_cc7.5 q=2 chains=0 qms=61.3 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/61.3\n"}
+,{"stream_name":"stdout","time":6022.568637001,"data":"[  100.4 min] progress gain 0, cycle 0 pos 159/160, arms {'gpudeep@mid_rand': (158, 0, 0)}\n"}
+,{"stream_name":"stdout","time":6068.446743118,"data":"[  101.1 min] [GPUDEEP-SCAN] scored_0170 199 -\u003e 199 targets=32 gains=0 f: 7 6 5 8 4 1 1 0 0 0 invalid=0 dt=47.3s\n"}
+,{"stream_name":"stdout","time":6068.446780933,"data":"[  101.1 min] [GPUDEEP-SCAN] scored_0170 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=7552.1 cov=1.000 lkeep=0.981 by_c(n/ms)= 4:4/50.4 5:1/506.9 6:1/44603.9\n"}
+,{"stream_name":"stdout","time":6117.935986543,"data":"[  101.9 min] [GPUDEEP-SCAN] scored_0106 202 -\u003e 202 targets=32 gains=0 f: 10 9 2 5 4 1 1 0 0 0 invalid=0 dt=49.0s\n"}
+,{"stream_name":"stdout","time":6117.936029597,"data":"[  101.9 min] [GPUDEEP-SCAN] scored_0106 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=7895.3 cov=1.000 lkeep=0.977 by_c(n/ms)= 4:4/50.9 5:1/537.9 6:1/46630.3\n"}
+,{"stream_name":"stdout","time":6120.203292449,"data":"[  102.0 min] [GPUDEEP-SCAN] scored_0207 209 -\u003e 209 targets=31 gains=0 f: 4 4 15 2 5 1 0 0 0 0 invalid=0 dt=1.8s\n"}
+,{"stream_name":"stdout","time":6120.203326551,"data":"[  102.0 min] [GPUDEEP-SCAN] scored_0207 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=120.0 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/45.6 5:1/492.3\n"}
+,{"stream_name":"stdout","time":6124.253657967,"data":"[  102.1 min] [GPUDEEP-SCAN] scored_0209 209 -\u003e 209 targets=31 gains=0 f: 5 3 5 9 8 1 0 0 0 0 invalid=0 dt=3.6s\n"}
+,{"stream_name":"stdout","time":6124.253718582,"data":"[  102.1 min] [GPUDEEP-SCAN] scored_0209 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=117.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/57.3 5:1/599.8\n"}
+,{"stream_name":"stdout","time":6127.544901076,"data":"[  102.1 min] [GPUDEEP-SCAN] scored_0661 209 -\u003e 209 targets=32 gains=0 f: 8 3 3 10 8 0 0 0 0 0 invalid=0 dt=2.8s\n"}
+,{"stream_name":"stdout","time":6127.544943789,"data":"[  102.1 min] [GPUDEEP-SCAN] scored_0661 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=52.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/52.1\n"}
+,{"stream_name":"stdout","time":6129.638911701,"data":"[  102.1 min] [GPUDEEP-SCAN] scored_0837 209 -\u003e 209 targets=32 gains=0 f: 9 5 9 3 6 0 0 0 0 0 invalid=0 dt=1.6s\n"}
+,{"stream_name":"stdout","time":6129.638956011,"data":"[  102.1 min] [GPUDEEP-SCAN] scored_0837 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=55.7 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/55.7\n"}
+,{"stream_name":"stdout","time":6132.276791495,"data":"[  102.2 min] [GPUDEEP-SCAN] scored_0315 208 -\u003e 208 targets=32 gains=0 f: 5 9 5 7 6 0 0 0 0 0 invalid=0 dt=2.2s\n"}
+,{"stream_name":"stdout","time":6132.276822671,"data":"[  102.2 min] [GPUDEEP-SCAN] scored_0315 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=57.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/57.6\n"}
+,{"stream_name":"stdout","time":6279.907163415,"data":"[  104.6 min] [GPUDEEP-SCAN] scored_0493 208 -\u003e 208 targets=32 gains=0 f: 6 7 8 4 2 2 3 0 0 0 invalid=0 dt=147.1s\n"}
+,{"stream_name":"stdout","time":6279.90720498,"data":"[  104.6 min] [GPUDEEP-SCAN] scored_0493 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=20730.1 cov=1.000 lkeep=0.912 by_c(n/ms)= 4:2/59.2 5:2/584.6 6:3/47941.0\n"}
+,{"stream_name":"stdout","time":6282.085943298,"data":"[  104.7 min] [GPUDEEP-SCAN] scored_0145 207 -\u003e 207 targets=30 gains=0 f: 0 8 12 4 6 0 0 0 0 0 invalid=0 dt=1.7s\n"}
+,{"stream_name":"stdout","time":6282.085983211,"data":"[  104.7 min] [GPUDEEP-SCAN] scored_0145 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=48.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/48.1\n"}
+,{"stream_name":"stdout","time":6284.575949973,"data":"[  104.7 min] [GPUDEEP-SCAN] scored_0447 206 -\u003e 206 targets=31 gains=0 f: 8 6 6 6 4 1 0 0 0 0 invalid=0 dt=2.0s\n"}
+,{"stream_name":"stdout","time":6284.575988465,"data":"[  104.7 min] [GPUDEEP-SCAN] scored_0447 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=131.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/43.7 5:1/484.0\n"}
+,{"stream_name":"stdout","time":6286.5923101,"data":"[  104.8 min] [GPUDEEP-SCAN] scored_0859 205 -\u003e 205 targets=30 gains=0 f: 7 7 6 2 8 0 0 0 0 0 invalid=0 dt=1.6s\n"}
+,{"stream_name":"stdout","time":6286.592344845,"data":"[  104.8 min] [GPUDEEP-SCAN] scored_0859 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=42.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/42.8\n"}
+,{"stream_name":"stdout","time":6289.971473434,"data":"[  104.8 min] [GPUDEEP-SCAN] scored_0217 203 -\u003e 203 targets=32 gains=0 f: 7 7 6 5 5 2 0 0 0 0 invalid=0 dt=2.9s\n"}
+,{"stream_name":"stdout","time":6289.971506498,"data":"[  104.8 min] [GPUDEEP-SCAN] scored_0217 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=185.7 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/46.6 5:2/533.3\n"}
+,{"stream_name":"stdout","time":6292.280080198,"data":"[  104.9 min] [GPUDEEP-SCAN] scored_0813 203 -\u003e 203 targets=30 gains=0 f: 6 9 6 3 5 1 0 0 0 0 invalid=0 dt=1.8s\n"}
+,{"stream_name":"stdout","time":6292.280121362,"data":"[  104.9 min] [GPUDEEP-SCAN] scored_0813 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=116.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/43.5 5:1/482.4\n"}
+,{"stream_name":"stdout","time":6294.373443801,"data":"[  104.9 min] [GPUDEEP-SCAN] scored_0845 201 -\u003e 201 targets=30 gains=0 f: 6 11 4 5 3 1 0 0 0 0 invalid=0 dt=1.6s\n"}
+,{"stream_name":"stdout","time":6294.373478567,"data":"[  104.9 min] [GPUDEEP-SCAN] scored_0845 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=143.7 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/41.9 5:1/449.1\n"}
+,{"stream_name":"stdout","time":6296.850342759,"data":"[  104.9 min] [GPUDEEP-SCAN] scored_0043 200 -\u003e 200 targets=29 gains=0 f: 7 3 9 3 6 1 0 0 0 0 invalid=0 dt=2.0s\n"}
+,{"stream_name":"stdout","time":6296.850379325,"data":"[  104.9 min] [GPUDEEP-SCAN] scored_0043 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=105.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/43.0 5:1/483.5\n"}
+,{"stream_name":"stdout","time":6322.580893568,"data":"[  105.4 min] progress gain 0, cycle 1 pos 14/160, arms {'gpudeep@mid_rand': (173, 0, 0)}\n"}
+,{"stream_name":"stdout","time":6346.666651933,"data":"[  105.8 min] [GPUDEEP-SCAN] scored_0159 200 -\u003e 200 targets=32 gains=0 f: 6 9 4 2 6 4 1 0 0 0 invalid=0 dt=49.3s\n"}
+,{"stream_name":"stdout","time":6346.666707035,"data":"[  105.8 min] [GPUDEEP-SCAN] scored_0159 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=4319.8 cov=1.000 lkeep=0.988 by_c(n/ms)= 4:6/44.5 5:4/488.9 6:1/45295.1\n"}
+,{"stream_name":"stdout","time":6347.707028838,"data":"[  105.8 min] [GPUDEEP-SCAN] scored_0012 164 -\u003e 164 targets=29 gains=0 f: 4 11 7 6 1 0 0 0 0 0 invalid=0 dt=0.5s\n"}
+,{"stream_name":"stdout","time":6347.707080374,"data":"[  105.8 min] [GPUDEEP-SCAN] scored_0012 dev=Tesla_T4_cc7.5 q=1 chains=0 qms=28.3 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/28.3\n"}
+,{"stream_name":"stdout","time":6348.381797393,"data":"[  105.8 min] [GPUDEEP-SCAN] scored_0273 164 -\u003e 164 targets=32 gains=0 f: 13 8 8 3 0 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":6348.381825663,"data":"[  105.8 min] [GPUDEEP-SCAN] scored_0273 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":6348.943251497,"data":"[  105.8 min] [GPUDEEP-SCAN] scored_0346 157 -\u003e 157 targets=30 gains=0 f: 14 10 4 2 0 0 0 0 0 0 invalid=0 dt=0.1s\n"}
+,{"stream_name":"stdout","time":6348.94328238,"data":"[  105.8 min] [GPUDEEP-SCAN] scored_0346 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":6349.438737517,"data":"[  105.8 min] [GPUDEEP-SCAN] scored_0114 156 -\u003e 156 targets=30 gains=0 f: 4 16 9 1 0 0 0 0 0 0 invalid=0 dt=0.1s\n"}
+,{"stream_name":"stdout","time":6349.438768915,"data":"[  105.8 min] [GPUDEEP-SCAN] scored_0114 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":6352.278887816,"data":"[  105.9 min] [GPUDEEP-SCAN] scored_0865 217 -\u003e 217 targets=32 gains=0 f: 4 7 6 11 4 0 0 0 0 0 invalid=0 dt=2.4s\n"}
+,{"stream_name":"stdout","time":6352.278921162,"data":"[  105.9 min] [GPUDEEP-SCAN] scored_0865 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=60.3 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/60.3\n"}
+,{"stream_name":"stdout","time":6354.711275408,"data":"[  105.9 min] [GPUDEEP-SCAN] scored_0155 209 -\u003e 209 targets=31 gains=0 f: 3 8 11 3 5 1 0 0 0 0 invalid=0 dt=2.0s\n"}
+,{"stream_name":"stdout","time":6354.711306355,"data":"[  105.9 min] [GPUDEEP-SCAN] scored_0155 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=129.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/46.3 5:1/546.3\n"}
+,{"stream_name":"stdout","time":6356.694275742,"data":"[  105.9 min] [GPUDEEP-SCAN] scored_0677 209 -\u003e 209 targets=31 gains=0 f: 9 9 5 5 2 1 0 0 0 0 invalid=0 dt=1.5s\n"}
+,{"stream_name":"stdout","time":6356.694307638,"data":"[  105.9 min] [GPUDEEP-SCAN] scored_0677 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=186.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/44.4 5:1/470.5\n"}
+,{"stream_name":"stdout","time":6360.182289614,"data":"[  106.0 min] [GPUDEEP-SCAN] scored_0263 203 -\u003e 203 targets=32 gains=0 f: 11 4 4 5 6 2 0 0 0 0 invalid=0 dt=3.0s\n"}
+,{"stream_name":"stdout","time":6360.18232238,"data":"[  106.0 min] [GPUDEEP-SCAN] scored_0263 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=161.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/45.9 5:2/507.9\n"}
+,{"stream_name":"stdout","time":6498.720729184,"data":"[  108.3 min] [GPUDEEP-SCAN] scored_0403 203 -\u003e 203 targets=32 gains=0 f: 6 13 1 4 2 3 3 0 0 0 invalid=0 dt=138.0s\n"}
+,{"stream_name":"stdout","time":6498.720771274,"data":"[  108.3 min] [GPUDEEP-SCAN] scored_0403 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=17009.7 cov=1.000 lkeep=0.950 by_c(n/ms)= 4:2/47.1 5:3/515.2 6:3/44812.7\n"}
+,{"stream_name":"stdout","time":6501.035646413,"data":"[  108.3 min] [GPUDEEP-SCAN] scored_0123 202 -\u003e 202 targets=30 gains=0 f: 5 7 6 5 7 0 0 0 0 0 invalid=0 dt=1.8s\n"}
+,{"stream_name":"stdout","time":6501.035709762,"data":"[  108.3 min] [GPUDEEP-SCAN] scored_0123 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=43.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/43.6\n"}
+,{"stream_name":"stdout","time":6502.704967166,"data":"[  108.4 min] [GPUDEEP-SCAN] scored_0057 200 -\u003e 200 targets=30 gains=0 f: 5 5 12 4 4 0 0 0 0 0 invalid=0 dt=1.2s\n"}
+,{"stream_name":"stdout","time":6502.705011348,"data":"[  108.4 min] [GPUDEEP-SCAN] scored_0057 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=43.2 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/43.2\n"}
+,{"stream_name":"stdout","time":6505.395259764,"data":"[  108.4 min] [GPUDEEP-SCAN] scored_0283 200 -\u003e 200 targets=29 gains=0 f: 2 6 8 4 8 1 0 0 0 0 invalid=0 dt=2.2s\n"}
+,{"stream_name":"stdout","time":6505.395297324,"data":"[  108.4 min] [GPUDEEP-SCAN] scored_0283 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=84.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/39.7 5:1/439.3\n"}
+,{"stream_name":"stdout","time":6508.132560146,"data":"[  108.5 min] [GPUDEEP-SCAN] scored_0333 200 -\u003e 200 targets=29 gains=0 f: 5 4 7 7 5 1 0 0 0 0 invalid=0 dt=2.3s\n"}
+,{"stream_name":"stdout","time":6508.13259091,"data":"[  108.5 min] [GPUDEEP-SCAN] scored_0333 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=117.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/43.1 5:1/490.2\n"}
+,{"stream_name":"stdout","time":6511.965269368,"data":"[  108.5 min] [GPUDEEP-SCAN] scored_0179 gain on target 26542089029750 f=5 kind=1 cost 185\n"}
+,{"stream_name":"stdout","time":6511.965302128,"data":"[  108.5 min] [GPUDEEP-SCAN] scored_0179 value set 185 did not schedule into the registers\n"}
+,{"stream_name":"stdout","time":6511.965306706,"data":"[  108.5 min] [GPUDEEP-SCAN] scored_0179 186 -\u003e 186 targets=32 gains=1 f: 8 9 7 4 2 2 0 0 0 0 invalid=0 dt=3.4s\n"}
+,{"stream_name":"stdout","time":6511.96531074,"data":"[  108.5 min] [GPUDEEP-SCAN] scored_0179 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=164.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/39.0 5:1/414.4\n"}
+,{"stream_name":"stdout","time":6512.696836528,"data":"[  108.5 min] [GPUDEEP-SCAN] scored_0847 160 -\u003e 160 targets=30 gains=0 f: 5 13 8 4 0 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":6512.696865792,"data":"[  108.5 min] [GPUDEEP-SCAN] scored_0847 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":6513.47534555,"data":"[  108.5 min] [GPUDEEP-SCAN] scored_0621 158 -\u003e 158 targets=32 gains=0 f: 15 7 5 3 2 0 0 0 0 0 invalid=0 dt=0.3s\n"}
+,{"stream_name":"stdout","time":6513.475387589,"data":"[  108.5 min] [GPUDEEP-SCAN] scored_0621 dev=Tesla_T4_cc7.5 q=2 chains=0 qms=22.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/22.6\n"}
+,{"stream_name":"stdout","time":6514.790617419,"data":"[  108.6 min] [GPUDEEP-SCAN] scored_0441 157 -\u003e 157 targets=28 gains=0 f: 12 6 1 3 5 1 0 0 0 0 invalid=0 dt=0.9s\n"}
+,{"stream_name":"stdout","time":6514.79064755,"data":"[  108.6 min] [GPUDEEP-SCAN] scored_0441 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=52.2 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/22.5 5:1/200.6\n"}
+,{"stream_name":"stdout","time":6515.437625772,"data":"[  108.6 min] [GPUDEEP-SCAN] scored_0579 156 -\u003e 156 targets=29 gains=0 f: 8 6 11 4 0 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":6515.437657724,"data":"[  108.6 min] [GPUDEEP-SCAN] scored_0579 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":6516.220746764,"data":"[  108.6 min] [GPUDEEP-SCAN] scored_0634 154 -\u003e 154 targets=29 gains=0 f: 5 9 10 5 0 0 0 0 0 0 invalid=0 dt=0.3s\n"}
+,{"stream_name":"stdout","time":6516.220797136,"data":"[  108.6 min] [GPUDEEP-SCAN] scored_0634 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":6516.929425874,"data":"[  108.6 min] [GPUDEEP-SCAN] scored_0935 153 -\u003e 153 targets=31 gains=0 f: 15 9 3 4 0 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":6516.929458664,"data":"[  108.6 min] [GPUDEEP-SCAN] scored_0935 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":6517.674511468,"data":"[  108.6 min] [GPUDEEP-SCAN] scored_0507 152 -\u003e 152 targets=28 gains=0 f: 3 13 6 5 1 0 0 0 0 0 invalid=0 dt=0.3s\n"}
+,{"stream_name":"stdout","time":6517.674566251,"data":"[  108.6 min] [GPUDEEP-SCAN] scored_0507 dev=Tesla_T4_cc7.5 q=1 chains=0 qms=18.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/18.4\n"}
+,{"stream_name":"stdout","time":6519.168422814,"data":"[  108.6 min] [GPUDEEP-SCAN] scored_0622 151 -\u003e 151 targets=30 gains=0 f: 12 8 2 2 3 3 0 0 0 0 invalid=0 dt=1.0s\n"}
+,{"stream_name":"stdout","time":6519.168467787,"data":"[  108.6 min] [GPUDEEP-SCAN] scored_0622 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=99.3 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/21.4 5:3/177.3\n"}
+,{"stream_name":"stdout","time":6519.816376158,"data":"[  108.6 min] [GPUDEEP-SCAN] scored_0576 150 -\u003e 150 targets=28 gains=0 f: 8 10 7 3 0 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":6519.81641916,"data":"[  108.6 min] [GPUDEEP-SCAN] scored_0576 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":6622.592103151,"data":"[  110.4 min] progress gain 0, cycle 1 pos 38/160, arms {'gpudeep@mid_rand': (197, 0, 0)}\n"}
+,{"stream_name":"stdout","time":6667.070180629,"data":"[  111.1 min] [GPUDEEP-SCAN] scored_0279 241 -\u003e 241 targets=30 gains=0 f: 5 4 4 5 5 5 2 0 0 0 invalid=0 dt=146.8s\n"}
+,{"stream_name":"stdout","time":6667.070223328,"data":"[  111.1 min] [GPUDEEP-SCAN] scored_0279 dev=Tesla_T4_cc7.5 q=12 chains=0 qms=11908.7 cov=1.000 lkeep=0.923 by_c(n/ms)= 4:5/79.7 5:5/905.3 6:2/68989.8\n"}
+,{"stream_name":"stdout","time":6801.012265697,"data":"[  113.3 min] [GPUDEEP-SCAN] scored_0771 241 -\u003e 241 targets=30 gains=0 f: 4 4 8 5 2 5 2 0 0 0 invalid=0 dt=133.4s\n"}
+,{"stream_name":"stdout","time":6801.01230233,"data":"[  113.3 min] [GPUDEEP-SCAN] scored_0771 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=14459.7 cov=1.000 lkeep=0.898 by_c(n/ms)= 4:2/81.7 5:5/867.3 6:2/62818.7\n"}
+,{"stream_name":"stdout","time":6809.580928808,"data":"[  113.5 min] [GPUDEEP-SCAN] scored_0655 239 -\u003e 239 targets=30 gains=0 f: 2 6 7 6 4 5 0 0 0 0 invalid=0 dt=8.1s\n"}
+,{"stream_name":"stdout","time":6809.580966885,"data":"[  113.5 min] [GPUDEEP-SCAN] scored_0655 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=548.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/82.0 5:5/921.5\n"}
+,{"stream_name":"stdout","time":6888.755050869,"data":"[  114.8 min] [GPUDEEP-SCAN] scored_0249 238 -\u003e 238 targets=30 gains=0 f: 5 4 5 5 5 5 1 0 0 0 invalid=0 dt=78.7s\n"}
+,{"stream_name":"stdout","time":6888.755091667,"data":"[  114.8 min] [GPUDEEP-SCAN] scored_0249 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=6831.6 cov=1.000 lkeep=0.958 by_c(n/ms)= 4:5/82.6 5:5/918.8 6:1/70140.4\n"}
+,{"stream_name":"stdout","time":6897.129980817,"data":"[  114.9 min] [GPUDEEP-SCAN] scored_0163 233 -\u003e 233 targets=29 gains=0 f: 6 3 5 5 4 6 0 0 0 0 invalid=0 dt=7.9s\n"}
+,{"stream_name":"stdout","time":6897.130016423,"data":"[  114.9 min] [GPUDEEP-SCAN] scored_0163 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=507.3 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/72.4 5:6/797.2\n"}
+,{"stream_name":"stdout","time":6904.39581,"data":"[  115.1 min] [GPUDEEP-SCAN] scored_0031 232 -\u003e 232 targets=28 gains=0 f: 7 2 2 5 8 4 0 0 0 0 invalid=0 dt=6.8s\n"}
+,{"stream_name":"stdout","time":6904.395849416,"data":"[  115.1 min] [GPUDEEP-SCAN] scored_0031 dev=Tesla_T4_cc7.5 q=12 chains=0 qms=308.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/71.5 5:4/781.3\n"}
+,{"stream_name":"stdout","time":6912.049582192,"data":"[  115.2 min] [GPUDEEP-SCAN] scored_0087 229 -\u003e 229 targets=28 gains=0 f: 4 3 8 4 3 6 0 0 0 0 invalid=0 dt=7.2s\n"}
+,{"stream_name":"stdout","time":6912.049628357,"data":"[  115.2 min] [GPUDEEP-SCAN] scored_0087 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=537.3 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/71.5 5:6/770.2\n"}
+,{"stream_name":"stdout","time":6922.603367783,"data":"[  115.4 min] progress gain 0, cycle 1 pos 45/160, arms {'gpudeep@mid_rand': (204, 0, 0)}\n"}
+,{"stream_name":"stdout","time":7159.877053316,"data":"[  119.3 min] [GPUDEEP-SCAN] scored_0107 229 -\u003e 229 targets=28 gains=0 f: 6 1 6 5 3 3 4 0 0 0 invalid=0 dt=247.4s\n"}
+,{"stream_name":"stdout","time":7159.877102439,"data":"[  119.3 min] [GPUDEEP-SCAN] scored_0107 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=24400.6 cov=1.000 lkeep=0.848 by_c(n/ms)= 4:3/81.1 5:3/747.0 6:4/60380.4\n"}
+,{"stream_name":"stdout","time":7167.08734652,"data":"[  119.4 min] [GPUDEEP-SCAN] scored_0167 229 -\u003e 229 targets=29 gains=0 f: 3 5 5 5 7 4 0 0 0 0 invalid=0 dt=6.7s\n"}
+,{"stream_name":"stdout","time":7167.087432767,"data":"[  119.4 min] [GPUDEEP-SCAN] scored_0167 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=337.7 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/73.8 5:4/799.5\n"}
+,{"stream_name":"stdout","time":7222.613120501,"data":"[  120.4 min] progress gain 0, cycle 1 pos 47/160, arms {'gpudeep@mid_rand': (206, 0, 0)}\n"}
+,{"stream_name":"stdout","time":7287.59396403,"data":"[  121.4 min] [GPUDEEP-SCAN] scored_0165 226 -\u003e 226 targets=28 gains=0 f: 6 2 1 9 6 2 2 0 0 0 invalid=0 dt=120.0s\n"}
+,{"stream_name":"stdout","time":7287.59400641,"data":"[  121.4 min] [GPUDEEP-SCAN] scored_0165 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=11629.6 cov=1.000 lkeep=0.928 by_c(n/ms)= 4:6/71.5 5:2/766.8 6:2/57166.8\n"}
+,{"stream_name":"stdout","time":7290.368523416,"data":"[  121.5 min] [GPUDEEP-SCAN] scored_1000 218 -\u003e 218 targets=32 gains=0 f: 6 4 10 4 8 0 0 0 0 0 invalid=0 dt=2.3s\n"}
+,{"stream_name":"stdout","time":7290.36856033,"data":"[  121.5 min] [GPUDEEP-SCAN] scored_1000 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=61.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/61.4\n"}
+,{"stream_name":"stdout","time":7292.386336296,"data":"[  121.5 min] [GPUDEEP-SCAN] scored_0905 215 -\u003e 215 targets=32 gains=0 f: 8 8 6 8 2 0 0 0 0 0 invalid=0 dt=1.6s\n"}
+,{"stream_name":"stdout","time":7292.386373227,"data":"[  121.5 min] [GPUDEEP-SCAN] scored_0905 dev=Tesla_T4_cc7.5 q=2 chains=0 qms=61.7 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/61.7\n"}
+,{"stream_name":"stdout","time":7295.167273031,"data":"[  121.6 min] [GPUDEEP-SCAN] scored_0959 215 -\u003e 215 targets=32 gains=0 f: 10 5 6 8 2 1 0 0 0 0 invalid=0 dt=2.3s\n"}
+,{"stream_name":"stdout","time":7295.167308851,"data":"[  121.6 min] [GPUDEEP-SCAN] scored_0959 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=240.7 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/53.3 5:1/615.3\n"}
+,{"stream_name":"stdout","time":7297.128414038,"data":"[  121.6 min] [GPUDEEP-SCAN] scored_0036 214 -\u003e 214 targets=32 gains=0 f: 5 10 8 6 3 0 0 0 0 0 invalid=0 dt=1.5s\n"}
+,{"stream_name":"stdout","time":7297.128452544,"data":"[  121.6 min] [GPUDEEP-SCAN] scored_0036 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=62.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/62.1\n"}
+,{"stream_name":"stdout","time":7300.162723082,"data":"[  121.7 min] [GPUDEEP-SCAN] scored_0445 214 -\u003e 214 targets=32 gains=0 f: 3 2 12 8 7 0 0 0 0 0 invalid=0 dt=2.6s\n"}
+,{"stream_name":"stdout","time":7300.162757862,"data":"[  121.7 min] [GPUDEEP-SCAN] scored_0445 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=59.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/59.9\n"}
+,{"stream_name":"stdout","time":7302.808487187,"data":"[  121.7 min] [GPUDEEP-SCAN] scored_0941 214 -\u003e 214 targets=32 gains=0 f: 5 6 9 5 7 0 0 0 0 0 invalid=0 dt=2.2s\n"}
+,{"stream_name":"stdout","time":7302.808520179,"data":"[  121.7 min] [GPUDEEP-SCAN] scored_0941 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=61.0 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/61.0\n"}
+,{"stream_name":"stdout","time":7305.753076847,"data":"[  121.7 min] [GPUDEEP-SCAN] scored_0974 213 -\u003e 213 targets=32 gains=0 f: 9 5 2 9 7 0 0 0 0 0 invalid=0 dt=2.5s\n"}
+,{"stream_name":"stdout","time":7305.753123757,"data":"[  121.7 min] [GPUDEEP-SCAN] scored_0974 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=54.7 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/54.7\n"}
+,{"stream_name":"stdout","time":7307.856617828,"data":"[  121.8 min] [GPUDEEP-SCAN] scored_0357 211 -\u003e 211 targets=32 gains=0 f: 5 10 7 6 4 0 0 0 0 0 invalid=0 dt=1.7s\n"}
+,{"stream_name":"stdout","time":7307.856653559,"data":"[  121.8 min] [GPUDEEP-SCAN] scored_0357 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=59.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/59.4\n"}
+,{"stream_name":"stdout","time":7310.396318982,"data":"[  121.8 min] [GPUDEEP-SCAN] scored_0687 211 -\u003e 211 targets=32 gains=0 f: 7 8 5 5 7 0 0 0 0 0 invalid=0 dt=2.0s\n"}
+,{"stream_name":"stdout","time":7310.396365723,"data":"[  121.8 min] [GPUDEEP-SCAN] scored_0687 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=56.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/56.5\n"}
+,{"stream_name":"stdout","time":7312.926848699,"data":"[  121.9 min] [GPUDEEP-SCAN] scored_0572 209 -\u003e 209 targets=32 gains=0 f: 6 13 3 3 6 1 0 0 0 0 invalid=0 dt=2.1s\n"}
+,{"stream_name":"stdout","time":7312.926879469,"data":"[  121.9 min] [GPUDEEP-SCAN] scored_0572 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=114.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/50.8 5:1/497.7\n"}
+,{"stream_name":"stdout","time":7315.683176023,"data":"[  121.9 min] [GPUDEEP-SCAN] scored_0352 208 -\u003e 208 targets=31 gains=0 f: 7 6 6 7 4 1 0 0 0 0 invalid=0 dt=2.3s\n"}
+,{"stream_name":"stdout","time":7315.683210582,"data":"[  121.9 min] [GPUDEEP-SCAN] scored_0352 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=142.0 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/46.4 5:1/524.4\n"}
+,{"stream_name":"stdout","time":7317.933164529,"data":"[  121.9 min] [GPUDEEP-SCAN] scored_0916 208 -\u003e 208 targets=31 gains=0 f: 6 7 6 7 5 0 0 0 0 0 invalid=0 dt=1.8s\n"}
+,{"stream_name":"stdout","time":7317.93319616,"data":"[  121.9 min] [GPUDEEP-SCAN] scored_0916 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=44.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/44.6\n"}
+,{"stream_name":"stdout","time":7320.517133791,"data":"[  122.0 min] [GPUDEEP-SCAN] scored_0400 207 -\u003e 207 targets=31 gains=0 f: 4 7 10 7 2 1 0 0 0 0 invalid=0 dt=2.1s\n"}
+,{"stream_name":"stdout","time":7320.517168408,"data":"[  122.0 min] [GPUDEEP-SCAN] scored_0400 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=222.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/48.8 5:1/571.3\n"}
+,{"stream_name":"stdout","time":7324.733969971,"data":"[  122.1 min] [GPUDEEP-SCAN] scored_0580 203 -\u003e 203 targets=31 gains=0 f: 10 4 5 5 3 4 0 0 0 0 invalid=0 dt=3.8s\n"}
+,{"stream_name":"stdout","time":7324.734022597,"data":"[  122.1 min] [GPUDEEP-SCAN] scored_0580 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=310.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/46.0 5:4/508.8\n"}
+,{"stream_name":"stdout","time":7326.481247146,"data":"[  122.1 min] [GPUDEEP-SCAN] scored_0856 202 -\u003e 202 targets=29 gains=0 f: 4 8 8 4 5 0 0 0 0 0 invalid=0 dt=1.3s\n"}
+,{"stream_name":"stdout","time":7326.481278526,"data":"[  122.1 min] [GPUDEEP-SCAN] scored_0856 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=41.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/41.6\n"}
+,{"stream_name":"stdout","time":7330.478889899,"data":"[  122.2 min] [GPUDEEP-SCAN] scored_0208 201 -\u003e 201 targets=31 gains=0 f: 7 9 4 2 5 4 0 0 0 0 invalid=0 dt=3.6s\n"}
+,{"stream_name":"stdout","time":7330.478927972,"data":"[  122.2 min] [GPUDEEP-SCAN] scored_0208 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=239.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/44.0 5:4/483.6\n"}
+,{"stream_name":"stdout","time":7493.853934245,"data":"[  124.9 min] [GPUDEEP-SCAN] scored_0698 200 -\u003e 200 targets=31 gains=0 f: 9 5 5 5 0 3 4 0 0 0 invalid=0 dt=162.9s\n"}
+,{"stream_name":"stdout","time":7493.85398479,"data":"[  124.9 min] [GPUDEEP-SCAN] scored_0698 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=22991.4 cov=1.000 lkeep=0.947 by_c(n/ms)= 5:3/463.4 6:4/39887.4\n"}
+,{"stream_name":"stdout","time":7522.624703713,"data":"[  125.4 min] progress gain 0, cycle 1 pos 65/160, arms {'gpudeep@mid_rand': (224, 0, 0)}\n"}
+,{"stream_name":"stdout","time":7659.383344168,"data":"[  127.6 min] [GPUDEEP-SCAN] scored_0788 200 -\u003e 200 targets=31 gains=0 f: 8 12 2 0 0 5 4 0 0 0 invalid=0 dt=165.1s\n"}
+,{"stream_name":"stdout","time":7659.383387962,"data":"[  127.6 min] [GPUDEEP-SCAN] scored_0788 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=18169.5 cov=1.000 lkeep=0.970 by_c(n/ms)= 5:5/478.5 6:4/40283.1\n"}
+,{"stream_name":"stdout","time":7662.061652556,"data":"[  127.7 min] [GPUDEEP-SCAN] scored_0834 200 -\u003e 200 targets=29 gains=0 f: 2 6 8 4 8 1 0 0 0 0 invalid=0 dt=2.2s\n"}
+,{"stream_name":"stdout","time":7662.061724416,"data":"[  127.7 min] [GPUDEEP-SCAN] scored_0834 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=84.0 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/40.0 5:1/435.6\n"}
+,{"stream_name":"stdout","time":7664.417012964,"data":"[  127.7 min] [GPUDEEP-SCAN] scored_0946 200 -\u003e 200 targets=30 gains=0 f: 5 5 7 8 5 0 0 0 0 0 invalid=0 dt=1.9s\n"}
+,{"stream_name":"stdout","time":7664.417064071,"data":"[  127.7 min] [GPUDEEP-SCAN] scored_0946 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=43.2 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/43.2\n"}
+,{"stream_name":"stdout","time":7667.288247595,"data":"[  127.8 min] [GPUDEEP-SCAN] scored_0952 200 -\u003e 200 targets=29 gains=0 f: 3 7 5 7 6 1 0 0 0 0 invalid=0 dt=2.4s\n"}
+,{"stream_name":"stdout","time":7667.288281314,"data":"[  127.8 min] [GPUDEEP-SCAN] scored_0952 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=104.3 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/41.9 5:1/478.3\n"}
+,{"stream_name":"stdout","time":7669.147985204,"data":"[  127.8 min] [GPUDEEP-SCAN] scored_0902 199 -\u003e 199 targets=29 gains=0 f: 11 4 4 3 7 0 0 0 0 0 invalid=0 dt=1.4s\n"}
+,{"stream_name":"stdout","time":7669.14801814,"data":"[  127.8 min] [GPUDEEP-SCAN] scored_0902 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=39.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/39.8\n"}
+,{"stream_name":"stdout","time":7712.309553126,"data":"[  128.5 min] [GPUDEEP-SCAN] scored_0899 193 -\u003e 193 targets=32 gains=0 f: 11 7 8 3 1 1 1 0 0 0 invalid=0 dt=42.7s\n"}
+,{"stream_name":"stdout","time":7712.309607701,"data":"[  128.5 min] [GPUDEEP-SCAN] scored_0899 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=13943.3 cov=1.000 lkeep=0.990 by_c(n/ms)= 4:1/43.4 5:1/447.7 6:1/41338.6\n"}
+,{"stream_name":"stdout","time":7715.411451095,"data":"[  128.6 min] [GPUDEEP-SCAN] scored_0198 190 -\u003e 190 targets=30 gains=0 f: 6 10 2 6 3 3 0 0 0 0 invalid=0 dt=2.7s\n"}
+,{"stream_name":"stdout","time":7715.411485478,"data":"[  128.6 min] [GPUDEEP-SCAN] scored_0198 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=219.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/39.5 5:3/400.0\n"}
+,{"stream_name":"stdout","time":7717.80583394,"data":"[  128.6 min] [GPUDEEP-SCAN] scored_0692 185 -\u003e 185 targets=31 gains=0 f: 8 9 6 4 2 2 0 0 0 0 invalid=0 dt=1.9s\n"}
+,{"stream_name":"stdout","time":7717.805875311,"data":"[  128.6 min] [GPUDEEP-SCAN] scored_0692 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=241.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/40.0 5:2/443.8\n"}
+,{"stream_name":"stdout","time":7720.328831281,"data":"[  128.7 min] [GPUDEEP-SCAN] scored_0640 184 -\u003e 184 targets=28 gains=0 f: 6 9 5 2 3 3 0 0 0 0 invalid=0 dt=2.0s\n"}
+,{"stream_name":"stdout","time":7720.328950459,"data":"[  128.7 min] [GPUDEEP-SCAN] scored_0640 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=201.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/35.0 5:3/367.7\n"}
+,{"stream_name":"stdout","time":7772.712913703,"data":"[  129.5 min] [GPUDEEP-SCAN] scored_0815 181 -\u003e 181 targets=29 gains=0 f: 7 12 3 2 3 0 2 0 0 0 invalid=0 dt=51.9s\n"}
+,{"stream_name":"stdout","time":7772.712956428,"data":"[  129.5 min] [GPUDEEP-SCAN] scored_0815 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=10223.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/37.7 6:2/25502.1\n"}
+,{"stream_name":"stdout","time":7800.414743193,"data":"[  130.0 min] [GPUDEEP-SCAN] scored_0268 178 -\u003e 178 targets=29 gains=0 f: 13 4 1 0 6 4 1 0 0 0 invalid=0 dt=27.2s\n"}
+,{"stream_name":"stdout","time":7800.41478393,"data":"[  130.0 min] [GPUDEEP-SCAN] scored_0268 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=2377.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/31.5 5:4/309.5 6:1/24729.6\n"}
+,{"stream_name":"stdout","time":7802.007239216,"data":"[  130.0 min] [GPUDEEP-SCAN] scored_0117 174 -\u003e 174 targets=31 gains=0 f: 7 8 8 6 1 1 0 0 0 0 invalid=0 dt=1.1s\n"}
+,{"stream_name":"stdout","time":7802.007289742,"data":"[  130.0 min] [GPUDEEP-SCAN] scored_0117 dev=Tesla_T4_cc7.5 q=2 chains=0 qms=183.3 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/33.7 5:1/333.0\n"}
+,{"stream_name":"stdout","time":7803.52823445,"data":"[  130.0 min] [GPUDEEP-SCAN] scored_0849 174 -\u003e 174 targets=31 gains=0 f: 7 12 2 4 6 0 0 0 0 0 invalid=0 dt=1.0s\n"}
+,{"stream_name":"stdout","time":7803.528280997,"data":"[  130.0 min] [GPUDEEP-SCAN] scored_0849 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=30.0 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/30.0\n"}
+,{"stream_name":"stdout","time":7822.635595774,"data":"[  130.4 min] progress gain 0, cycle 1 pos 78/160, arms {'gpudeep@mid_rand': (237, 0, 0)}\n"}
+,{"stream_name":"stdout","time":7829.280392571,"data":"[  130.5 min] [GPUDEEP-SCAN] scored_0265 172 -\u003e 172 targets=29 gains=0 f: 11 5 4 5 1 2 1 0 0 0 invalid=0 dt=25.3s\n"}
+,{"stream_name":"stdout","time":7829.280425271,"data":"[  130.5 min] [GPUDEEP-SCAN] scored_0265 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=6108.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/31.1 5:2/285.8 6:1/23830.9\n"}
+,{"stream_name":"stdout","time":7830.599643878,"data":"[  130.5 min] [GPUDEEP-SCAN] scored_0632 169 -\u003e 169 targets=31 gains=0 f: 11 8 5 3 3 1 0 0 0 0 invalid=0 dt=0.9s\n"}
+,{"stream_name":"stdout","time":7830.599709022,"data":"[  130.5 min] [GPUDEEP-SCAN] scored_0632 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=86.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/26.2 5:1/267.1\n"}
+,{"stream_name":"stdout","time":7832.117632394,"data":"[  130.5 min] [GPUDEEP-SCAN] scored_0827 165 -\u003e 165 targets=32 gains=0 f: 14 6 5 4 1 2 0 0 0 0 invalid=0 dt=1.0s\n"}
+,{"stream_name":"stdout","time":7832.117680844,"data":"[  130.5 min] [GPUDEEP-SCAN] scored_0827 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=173.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/27.8 5:2/246.8\n"}
+,{"stream_name":"stdout","time":7832.729238363,"data":"[  130.5 min] [GPUDEEP-SCAN] scored_0013 162 -\u003e 162 targets=30 gains=0 f: 20 4 3 3 0 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":7832.729280446,"data":"[  130.5 min] [GPUDEEP-SCAN] scored_0013 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":7833.362068489,"data":"[  130.5 min] [GPUDEEP-SCAN] scored_0412 162 -\u003e 162 targets=30 gains=0 f: 10 11 6 3 0 0 0 0 0 0 invalid=0 dt=0.1s\n"}
+,{"stream_name":"stdout","time":7833.362120773,"data":"[  130.5 min] [GPUDEEP-SCAN] scored_0412 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":7834.172944112,"data":"[  130.6 min] [GPUDEEP-SCAN] scored_0239 160 -\u003e 160 targets=29 gains=0 f: 9 6 7 6 1 0 0 0 0 0 invalid=0 dt=0.4s\n"}
+,{"stream_name":"stdout","time":7834.172975788,"data":"[  130.6 min] [GPUDEEP-SCAN] scored_0239 dev=Tesla_T4_cc7.5 q=1 chains=0 qms=20.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/20.9\n"}
+,{"stream_name":"stdout","time":7834.795065204,"data":"[  130.6 min] [GPUDEEP-SCAN] scored_0417 159 -\u003e 159 targets=29 gains=0 f: 14 11 1 2 1 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":7834.795126596,"data":"[  130.6 min] [GPUDEEP-SCAN] scored_0417 dev=Tesla_T4_cc7.5 q=1 chains=0 qms=21.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/21.5\n"}
+,{"stream_name":"stdout","time":7835.48095197,"data":"[  130.6 min] [GPUDEEP-SCAN] scored_0754 156 -\u003e 156 targets=29 gains=0 f: 11 10 4 4 0 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":7835.480982216,"data":"[  130.6 min] [GPUDEEP-SCAN] scored_0754 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":7836.118799443,"data":"[  130.6 min] [GPUDEEP-SCAN] scored_0700 155 -\u003e 155 targets=29 gains=0 f: 4 13 9 3 0 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":7836.118852218,"data":"[  130.6 min] [GPUDEEP-SCAN] scored_0700 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":7836.657001393,"data":"[  130.6 min] [GPUDEEP-SCAN] scored_0422 154 -\u003e 154 targets=28 gains=0 f: 11 11 5 1 0 0 0 0 0 0 invalid=0 dt=0.1s\n"}
+,{"stream_name":"stdout","time":7836.657033811,"data":"[  130.6 min] [GPUDEEP-SCAN] scored_0422 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":7837.580058269,"data":"[  130.6 min] [GPUDEEP-SCAN] scored_0979 154 -\u003e 154 targets=28 gains=0 f: 6 11 5 3 3 0 0 0 0 0 invalid=0 dt=0.4s\n"}
+,{"stream_name":"stdout","time":7837.580089185,"data":"[  130.6 min] [GPUDEEP-SCAN] scored_0979 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=22.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/22.8\n"}
+,{"stream_name":"stdout","time":7927.271635104,"data":"[  132.1 min] [GPUDEEP-SCAN] scored_0069 259 -\u003e 259 targets=32 gains=0 f: 7 7 6 2 5 4 1 0 0 0 invalid=0 dt=89.2s\n"}
+,{"stream_name":"stdout","time":7927.271703098,"data":"[  132.1 min] [GPUDEEP-SCAN] scored_0069 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=8601.0 cov=1.000 lkeep=0.944 by_c(n/ms)= 4:5/99.1 5:4/1141.8 6:1/80947.2\n"}
+,{"stream_name":"stdout","time":8122.647469186,"data":"[  135.4 min] progress gain 0, cycle 1 pos 90/160, arms {'gpudeep@mid_rand': (249, 0, 0)}\n"}
+,{"stream_name":"stdout","time":8261.033206504,"data":"[  137.7 min] [GPUDEEP-SCAN] scored_0269 256 -\u003e 256 targets=32 gains=0 f: 4 7 8 2 6 1 4 0 0 0 invalid=0 dt=333.2s\n"}
+,{"stream_name":"stdout","time":8261.03324956,"data":"[  137.7 min] [GPUDEEP-SCAN] scored_0269 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=29923.0 cov=1.000 lkeep=0.799 by_c(n/ms)= 4:6/98.1 5:1/1106.8 6:4/81864.3\n"}
+,{"stream_name":"stdout","time":8271.5474205,"data":"[  137.8 min] [GPUDEEP-SCAN] scored_0321 256 -\u003e 256 targets=32 gains=0 f: 4 5 9 5 4 5 0 0 0 0 invalid=0 dt=10.0s\n"}
+,{"stream_name":"stdout","time":8271.547469452,"data":"[  137.8 min] [GPUDEEP-SCAN] scored_0321 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=714.7 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/102.2 5:5/1204.7\n"}
+,{"stream_name":"stdout","time":8284.304609936,"data":"[  138.1 min] [GPUDEEP-SCAN] scored_0405 256 -\u003e 256 targets=31 gains=0 f: 0 6 5 7 7 6 0 0 0 0 invalid=0 dt=12.2s\n"}
+,{"stream_name":"stdout","time":8284.304645452,"data":"[  138.1 min] [GPUDEEP-SCAN] scored_0405 dev=Tesla_T4_cc7.5 q=13 chains=0 qms=564.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/95.8 5:6/1111.4\n"}
+,{"stream_name":"stdout","time":8422.658773613,"data":"[  140.4 min] progress gain 0, cycle 1 pos 93/160, arms {'gpudeep@mid_rand': (252, 0, 0)}\n"}
+,{"stream_name":"stdout","time":8449.793707174,"data":"[  140.8 min] [GPUDEEP-SCAN] scored_0729 256 -\u003e 256 targets=32 gains=0 f: 6 9 3 5 4 3 2 0 0 0 invalid=0 dt=165.0s\n"}
+,{"stream_name":"stdout","time":8449.793746236,"data":"[  140.8 min] [GPUDEEP-SCAN] scored_0729 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=17918.4 cov=1.000 lkeep=0.880 by_c(n/ms)= 4:4/95.1 5:3/1085.8 6:2/78813.9\n"}
+,{"stream_name":"stdout","time":8533.182192523,"data":"[  142.2 min] [GPUDEEP-SCAN] scored_0255 255 -\u003e 255 targets=32 gains=0 f: 5 3 5 8 5 5 1 0 0 0 invalid=0 dt=82.9s\n"}
+,{"stream_name":"stdout","time":8533.182239999,"data":"[  142.2 min] [GPUDEEP-SCAN] scored_0255 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=7094.1 cov=1.000 lkeep=0.951 by_c(n/ms)= 4:5/97.0 5:5/1104.1 6:1/72029.7\n"}
+,{"stream_name":"stdout","time":8630.672030989,"data":"[  143.8 min] [GPUDEEP-SCAN] scored_0129 252 -\u003e 252 targets=32 gains=0 f: 5 5 4 5 3 9 1 0 0 0 invalid=0 dt=97.0s\n"}
+,{"stream_name":"stdout","time":8630.672103817,"data":"[  143.8 min] [GPUDEEP-SCAN] scored_0129 dev=Tesla_T4_cc7.5 q=13 chains=0 qms=7103.8 cov=1.000 lkeep=0.958 by_c(n/ms)= 4:3/96.6 5:9/1122.9 6:1/81952.6\n"}
+,{"stream_name":"stdout","time":8715.060729382,"data":"[  145.2 min] [GPUDEEP-SCAN] scored_0067 246 -\u003e 246 targets=30 gains=0 f: 2 4 6 7 6 4 1 0 0 0 invalid=0 dt=83.9s\n"}
+,{"stream_name":"stdout","time":8715.060782358,"data":"[  145.2 min] [GPUDEEP-SCAN] scored_0067 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=7228.5 cov=1.000 lkeep=0.954 by_c(n/ms)= 4:6/90.9 5:4/1021.6 6:1/74881.3\n"}
+,{"stream_name":"stdout","time":8722.671186491,"data":"[  145.4 min] progress gain 0, cycle 1 pos 97/160, arms {'gpudeep@mid_rand': (256, 0, 0)}\n"}
+,{"stream_name":"stdout","time":8783.831259935,"data":"[  146.4 min] [GPUDEEP-SCAN] scored_0075 240 -\u003e 240 targets=29 gains=0 f: 3 3 8 9 2 3 1 0 0 0 invalid=0 dt=68.3s\n"}
+,{"stream_name":"stdout","time":8783.831304064,"data":"[  146.4 min] [GPUDEEP-SCAN] scored_0075 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=10856.4 cov=1.000 lkeep=0.928 by_c(n/ms)= 4:2/82.4 5:3/844.4 6:1/62440.2\n"}
+,{"stream_name":"stdout","time":8793.645476093,"data":"[  146.5 min] [GPUDEEP-SCAN] scored_0581 236 -\u003e 236 targets=29 gains=0 f: 5 1 3 6 9 5 0 0 0 0 invalid=0 dt=9.2s\n"}
+,{"stream_name":"stdout","time":8793.645518614,"data":"[  146.5 min] [GPUDEEP-SCAN] scored_0581 dev=Tesla_T4_cc7.5 q=14 chains=0 qms=368.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:9/80.2 5:5/888.4\n"}
+,{"stream_name":"stdout","time":8802.349541006,"data":"[  146.7 min] [GPUDEEP-SCAN] scored_0719 235 -\u003e 235 targets=29 gains=0 f: 3 7 4 7 2 6 0 0 0 0 invalid=0 dt=8.2s\n"}
+,{"stream_name":"stdout","time":8802.349576161,"data":"[  146.7 min] [GPUDEEP-SCAN] scored_0719 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=654.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/79.3 5:6/845.6\n"}
+,{"stream_name":"stdout","time":8866.257246776,"data":"[  147.8 min] [GPUDEEP-SCAN] scored_0331 230 -\u003e 230 targets=28 gains=0 f: 0 8 7 6 2 4 1 0 0 0 invalid=0 dt=63.4s\n"}
+,{"stream_name":"stdout","time":8866.25729367,"data":"[  147.8 min] [GPUDEEP-SCAN] scored_0331 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=8683.4 cov=1.000 lkeep=0.947 by_c(n/ms)= 4:2/81.9 5:4/804.0 6:1/57403.6\n"}
+,{"stream_name":"stdout","time":8987.450297235,"data":"[  149.8 min] [GPUDEEP-SCAN] scored_0511 227 -\u003e 227 targets=28 gains=0 f: 3 4 4 5 4 6 2 0 0 0 invalid=0 dt=120.7s\n"}
+,{"stream_name":"stdout","time":8987.450339297,"data":"[  149.8 min] [GPUDEEP-SCAN] scored_0511 dev=Tesla_T4_cc7.5 q=12 chains=0 qms=9782.8 cov=1.000 lkeep=0.941 by_c(n/ms)= 4:4/72.4 5:6/747.2 6:2/56310.2\n"}
+,{"stream_name":"stdout","time":9022.682988283,"data":"[  150.4 min] progress gain 0, cycle 1 pos 102/160, arms {'gpudeep@mid_rand': (261, 0, 0)}\n"}
+,{"stream_name":"stdout","time":9048.656996522,"data":"[  150.8 min] [GPUDEEP-SCAN] scored_0781 224 -\u003e 224 targets=28 gains=0 f: 6 7 3 5 2 4 1 0 0 0 invalid=0 dt=60.7s\n"}
+,{"stream_name":"stdout","time":9048.657032095,"data":"[  150.8 min] [GPUDEEP-SCAN] scored_0781 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=8365.9 cov=1.000 lkeep=0.953 by_c(n/ms)= 4:2/65.3 5:4/716.6 6:1/55564.0\n"}
+,{"stream_name":"stdout","time":9051.966265514,"data":"[  150.8 min] [GPUDEEP-SCAN] scored_0593 216 -\u003e 216 targets=32 gains=0 f: 13 2 3 8 5 1 0 0 0 0 invalid=0 dt=2.9s\n"}
+,{"stream_name":"stdout","time":9051.966304624,"data":"[  150.8 min] [GPUDEEP-SCAN] scored_0593 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=147.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/58.8 5:1/590.5\n"}
+,{"stream_name":"stdout","time":9054.386502449,"data":"[  150.9 min] [GPUDEEP-SCAN] scored_0799 215 -\u003e 215 targets=32 gains=0 f: 4 9 8 4 7 0 0 0 0 0 invalid=0 dt=2.0s\n"}
+,{"stream_name":"stdout","time":9054.386546861,"data":"[  150.9 min] [GPUDEEP-SCAN] scored_0799 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=58.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/58.6\n"}
+,{"stream_name":"stdout","time":9057.026347747,"data":"[  150.9 min] [GPUDEEP-SCAN] scored_0970 215 -\u003e 215 targets=32 gains=0 f: 6 5 8 7 6 0 0 0 0 0 invalid=0 dt=2.1s\n"}
+,{"stream_name":"stdout","time":9057.026398076,"data":"[  150.9 min] [GPUDEEP-SCAN] scored_0970 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=56.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/56.8\n"}
+,{"stream_name":"stdout","time":9060.256765852,"data":"[  151.0 min] [GPUDEEP-SCAN] scored_0001 213 -\u003e 213 targets=32 gains=0 f: 5 9 6 6 5 1 0 0 0 0 invalid=0 dt=2.7s\n"}
+,{"stream_name":"stdout","time":9060.256798608,"data":"[  151.0 min] [GPUDEEP-SCAN] scored_0001 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=153.7 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/62.5 5:1/609.6\n"}
+,{"stream_name":"stdout","time":9064.328335188,"data":"[  151.1 min] [GPUDEEP-SCAN] scored_0840 213 -\u003e 213 targets=32 gains=0 f: 5 10 3 4 8 2 0 0 0 0 invalid=0 dt=3.5s\n"}
+,{"stream_name":"stdout","time":9064.328376446,"data":"[  151.1 min] [GPUDEEP-SCAN] scored_0840 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=160.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/57.6 5:2/573.5\n"}
+,{"stream_name":"stdout","time":9067.192409229,"data":"[  151.1 min] [GPUDEEP-SCAN] scored_0748 212 -\u003e 212 targets=32 gains=0 f: 5 6 10 5 5 1 0 0 0 0 invalid=0 dt=2.4s\n"}
+,{"stream_name":"stdout","time":9067.192440751,"data":"[  151.1 min] [GPUDEEP-SCAN] scored_0748 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=145.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/57.6 5:1/586.6\n"}
+,{"stream_name":"stdout","time":9070.128763857,"data":"[  151.1 min] [GPUDEEP-SCAN] scored_0956 209 -\u003e 209 targets=31 gains=0 f: 4 7 8 7 4 1 0 0 0 0 invalid=0 dt=2.4s\n"}
+,{"stream_name":"stdout","time":9070.128812178,"data":"[  151.1 min] [GPUDEEP-SCAN] scored_0956 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=153.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/49.0 5:1/571.3\n"}
+,{"stream_name":"stdout","time":9072.548747472,"data":"[  151.2 min] [GPUDEEP-SCAN] scored_0784 208 -\u003e 208 targets=30 gains=0 f: 4 4 9 8 5 0 0 0 0 0 invalid=0 dt=2.0s\n"}
+,{"stream_name":"stdout","time":9072.54877988,"data":"[  151.2 min] [GPUDEEP-SCAN] scored_0784 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=46.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/46.4\n"}
+,{"stream_name":"stdout","time":9075.089445225,"data":"[  151.2 min] [GPUDEEP-SCAN] scored_0015 205 -\u003e 205 targets=30 gains=0 f: 3 6 10 5 5 1 0 0 0 0 invalid=0 dt=2.1s\n"}
+,{"stream_name":"stdout","time":9075.089475452,"data":"[  151.2 min] [GPUDEEP-SCAN] scored_0015 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=117.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/44.2 5:1/486.7\n"}
+,{"stream_name":"stdout","time":9078.430365541,"data":"[  151.3 min] [GPUDEEP-SCAN] scored_0552 205 -\u003e 205 targets=31 gains=0 f: 4 7 4 12 3 1 0 0 0 0 invalid=0 dt=2.8s\n"}
+,{"stream_name":"stdout","time":9078.430401258,"data":"[  151.3 min] [GPUDEEP-SCAN] scored_0552 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=170.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/47.1 5:1/539.3\n"}
+,{"stream_name":"stdout","time":9081.454069007,"data":"[  151.3 min] [GPUDEEP-SCAN] scored_0776 205 -\u003e 205 targets=31 gains=0 f: 7 3 5 8 8 0 0 0 0 0 invalid=0 dt=2.6s\n"}
+,{"stream_name":"stdout","time":9081.454097774,"data":"[  151.3 min] [GPUDEEP-SCAN] scored_0776 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=47.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/47.8\n"}
+,{"stream_name":"stdout","time":9130.493321526,"data":"[  152.2 min] [GPUDEEP-SCAN] scored_0939 205 -\u003e 205 targets=32 gains=0 f: 7 9 6 3 2 4 1 0 0 0 invalid=0 dt=48.6s\n"}
+,{"stream_name":"stdout","time":9130.493365848,"data":"[  152.2 min] [GPUDEEP-SCAN] scored_0939 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=6713.6 cov=1.000 lkeep=0.974 by_c(n/ms)= 4:2/49.1 5:4/568.6 6:1/44622.9\n"}
+,{"stream_name":"stdout","time":9132.563702941,"data":"[  152.2 min] [GPUDEEP-SCAN] scored_0796 204 -\u003e 204 targets=30 gains=0 f: 5 5 8 7 5 0 0 0 0 0 invalid=0 dt=1.6s\n"}
+,{"stream_name":"stdout","time":9132.5637367,"data":"[  152.2 min] [GPUDEEP-SCAN] scored_0796 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=41.2 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/41.2\n"}
+,{"stream_name":"stdout","time":9135.027815165,"data":"[  152.2 min] [GPUDEEP-SCAN] scored_0112 200 -\u003e 200 targets=29 gains=0 f: 5 3 8 5 8 0 0 0 0 0 invalid=0 dt=2.0s\n"}
+,{"stream_name":"stdout","time":9135.027856345,"data":"[  152.2 min] [GPUDEEP-SCAN] scored_0112 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=43.0 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/43.0\n"}
+,{"stream_name":"stdout","time":9218.177178765,"data":"[  153.6 min] [GPUDEEP-SCAN] scored_0932 199 -\u003e 199 targets=31 gains=0 f: 11 5 6 2 3 2 2 0 0 0 invalid=0 dt=82.7s\n"}
+,{"stream_name":"stdout","time":9218.177217302,"data":"[  153.6 min] [GPUDEEP-SCAN] scored_0932 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=11630.9 cov=1.000 lkeep=0.984 by_c(n/ms)= 4:3/47.5 5:2/450.9 6:2/40185.9\n"}
+,{"stream_name":"stdout","time":9221.419359883,"data":"[  153.7 min] [GPUDEEP-SCAN] scored_0428 186 -\u003e 186 targets=31 gains=0 f: 9 9 4 3 2 4 0 0 0 0 invalid=0 dt=2.7s\n"}
+,{"stream_name":"stdout","time":9221.419403771,"data":"[  153.7 min] [GPUDEEP-SCAN] scored_0428 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=288.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/39.1 5:4/413.8\n"}
+,{"stream_name":"stdout","time":9224.089924707,"data":"[  153.7 min] [GPUDEEP-SCAN] scored_0876 183 -\u003e 183 targets=31 gains=0 f: 8 9 6 4 1 3 0 0 0 0 invalid=0 dt=2.2s\n"}
+,{"stream_name":"stdout","time":9224.089973585,"data":"[  153.7 min] [GPUDEEP-SCAN] scored_0876 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=323.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/39.1 5:3/418.2\n"}
+,{"stream_name":"stdout","time":9225.043268064,"data":"[  153.7 min] [GPUDEEP-SCAN] scored_0090 161 -\u003e 161 targets=29 gains=0 f: 10 11 5 1 1 1 0 0 0 0 invalid=0 dt=0.5s\n"}
+,{"stream_name":"stdout","time":9225.043297707,"data":"[  153.7 min] [GPUDEEP-SCAN] scored_0090 dev=Tesla_T4_cc7.5 q=2 chains=0 qms=127.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/26.5 5:1/229.1\n"}
+,{"stream_name":"stdout","time":9234.341163959,"data":"[  153.9 min] [GPUDEEP-SCAN] scored_0638 247 -\u003e 247 targets=31 gains=0 f: 4 6 6 7 3 5 0 0 0 0 invalid=0 dt=8.8s\n"}
+,{"stream_name":"stdout","time":9234.341200519,"data":"[  153.9 min] [GPUDEEP-SCAN] scored_0638 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=676.7 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/88.4 5:5/1029.6\n"}
+,{"stream_name":"stdout","time":9312.651290449,"data":"[  155.2 min] [GPUDEEP-SCAN] scored_0690 245 -\u003e 245 targets=30 gains=0 f: 0 3 12 7 3 4 1 0 0 0 invalid=0 dt=77.8s\n"}
+,{"stream_name":"stdout","time":9312.651346855,"data":"[  155.2 min] [GPUDEEP-SCAN] scored_0690 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=9289.7 cov=1.000 lkeep=0.939 by_c(n/ms)= 4:3/92.6 5:4/950.6 6:1/70237.6\n"}
+,{"stream_name":"stdout","time":9322.695645672,"data":"[  155.4 min] progress gain 0, cycle 1 pos 123/160, arms {'gpudeep@mid_rand': (282, 0, 0)}\n"}
+,{"stream_name":"stdout","time":9454.508919931,"data":"[  157.6 min] [GPUDEEP-SCAN] scored_0060 238 -\u003e 238 targets=29 gains=0 f: 7 3 4 5 3 5 2 0 0 0 invalid=0 dt=141.3s\n"}
+,{"stream_name":"stdout","time":9454.508958456,"data":"[  157.6 min] [GPUDEEP-SCAN] scored_0060 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=13795.5 cov=1.000 lkeep=0.912 by_c(n/ms)= 4:3/78.7 5:5/859.3 6:2/66711.4\n"}
+,{"stream_name":"stdout","time":9461.679402756,"data":"[  157.7 min] [GPUDEEP-SCAN] scored_0728 237 -\u003e 237 targets=29 gains=0 f: 5 2 6 8 4 4 0 0 0 0 invalid=0 dt=6.7s\n"}
+,{"stream_name":"stdout","time":9461.679436921,"data":"[  157.7 min] [GPUDEEP-SCAN] scored_0728 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=453.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/75.0 5:4/832.8\n"}
+,{"stream_name":"stdout","time":9467.864347309,"data":"[  157.8 min] [GPUDEEP-SCAN] scored_0312 232 -\u003e 232 targets=28 gains=0 f: 4 3 6 9 2 4 0 0 0 0 invalid=0 dt=5.7s\n"}
+,{"stream_name":"stdout","time":9467.864379695,"data":"[  157.8 min] [GPUDEEP-SCAN] scored_0312 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=510.3 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/66.1 5:4/732.3\n"}
+,{"stream_name":"stdout","time":9622.707465461,"data":"[  160.4 min] progress gain 0, cycle 1 pos 126/160, arms {'gpudeep@mid_rand': (285, 0, 0)}\n"}
+,{"stream_name":"stdout","time":9692.204124889,"data":"[  161.5 min] [GPUDEEP-SCAN] scored_0848 232 -\u003e 232 targets=28 gains=0 f: 5 6 2 6 3 2 4 0 0 0 invalid=0 dt=223.9s\n"}
+,{"stream_name":"stdout","time":9692.204172752,"data":"[  161.5 min] [GPUDEEP-SCAN] scored_0848 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=24516.1 cov=1.000 lkeep=0.843 by_c(n/ms)= 4:3/78.4 5:2/717.8 6:4/54743.6\n"}
+,{"stream_name":"stdout","time":9700.001815931,"data":"[  161.6 min] [GPUDEEP-SCAN] scored_0446 229 -\u003e 229 targets=28 gains=0 f: 5 2 6 6 3 6 0 0 0 0 invalid=0 dt=7.3s\n"}
+,{"stream_name":"stdout","time":9700.00185284,"data":"[  161.6 min] [GPUDEEP-SCAN] scored_0446 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=522.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/68.4 5:6/750.1\n"}
+,{"stream_name":"stdout","time":9703.495378231,"data":"[  161.7 min] [GPUDEEP-SCAN] scored_0020 228 -\u003e 228 targets=28 gains=0 f: 3 8 7 4 5 1 0 0 0 0 invalid=0 dt=3.0s\n"}
+,{"stream_name":"stdout","time":9703.49541958,"data":"[  161.7 min] [GPUDEEP-SCAN] scored_0020 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=194.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/74.1 5:1/798.7\n"}
+,{"stream_name":"stdout","time":9881.060974983,"data":"[  164.7 min] [GPUDEEP-SCAN] scored_0536 228 -\u003e 228 targets=28 gains=0 f: 6 4 5 5 3 2 3 0 0 0 invalid=0 dt=177.1s\n"}
+,{"stream_name":"stdout","time":9881.061016718,"data":"[  164.7 min] [GPUDEEP-SCAN] scored_0536 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=21790.4 cov=1.000 lkeep=0.864 by_c(n/ms)= 4:3/73.2 5:2/754.4 6:3/57531.7\n"}
+,{"stream_name":"stdout","time":9922.719396585,"data":"[  165.4 min] progress gain 0, cycle 1 pos 130/160, arms {'gpudeep@mid_rand': (289, 0, 0)}\n"}
+,{"stream_name":"stdout","time":9941.243964032,"data":"[  165.7 min] [GPUDEEP-SCAN] scored_0002 227 -\u003e 227 targets=28 gains=0 f: 2 2 5 6 8 4 1 0 0 0 invalid=0 dt=59.7s\n"}
+,{"stream_name":"stdout","time":9941.244001175,"data":"[  165.7 min] [GPUDEEP-SCAN] scored_0002 dev=Tesla_T4_cc7.5 q=13 chains=0 qms=4329.4 cov=1.000 lkeep=0.974 by_c(n/ms)= 4:8/69.0 5:4/722.9 6:1/52838.3\n"}
+,{"stream_name":"stdout","time":10060.790325186,"data":"[  167.7 min] [GPUDEEP-SCAN] scored_0786 225 -\u003e 225 targets=28 gains=0 f: 4 4 7 2 4 5 2 0 0 0 invalid=0 dt=119.0s\n"}
+,{"stream_name":"stdout","time":10060.790370658,"data":"[  167.7 min] [GPUDEEP-SCAN] scored_0786 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=10598.1 cov=1.000 lkeep=0.938 by_c(n/ms)= 4:4/68.5 5:5/698.6 6:2/56406.2\n"}
+,{"stream_name":"stdout","time":10061.701273739,"data":"[  167.7 min] [GPUDEEP-SCAN] scored_0991 154 -\u003e 154 targets=29 gains=0 f: 12 4 6 4 3 0 0 0 0 0 invalid=0 dt=0.5s\n"}
+,{"stream_name":"stdout","time":10061.701304316,"data":"[  167.7 min] [GPUDEEP-SCAN] scored_0991 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=22.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/22.8\n"}
+,{"stream_name":"stdout","time":10062.950648999,"data":"[  167.7 min] [GPUDEEP-SCAN] scored_0110 151 -\u003e 151 targets=28 gains=0 f: 10 6 6 1 3 2 0 0 0 0 invalid=0 dt=0.8s\n"}
+,{"stream_name":"stdout","time":10062.950708926,"data":"[  167.7 min] [GPUDEEP-SCAN] scored_0110 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=82.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/21.2 5:2/174.7\n"}
+,{"stream_name":"stdout","time":10221.148165273,"data":"[  170.3 min] [GPUDEEP-SCAN] scored_0051 value set 258 did not schedule into the registers\n"}
+,{"stream_name":"stdout","time":10221.148207935,"data":"[  170.3 min] [GPUDEEP-SCAN] scored_0051 259 -\u003e 259 targets=32 gains=0 f: 2 4 8 8 6 2 2 0 0 0 invalid=0 dt=157.7s\n"}
+,{"stream_name":"stdout","time":10221.1482139,"data":"[  170.3 min] [GPUDEEP-SCAN] scored_0051 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=15179.5 cov=1.000 lkeep=0.891 by_c(n/ms)= 4:6/100.4 5:2/1175.4 6:2/74421.3\n"}
+,{"stream_name":"stdout","time":10222.730699873,"data":"[  170.4 min] progress gain 0, cycle 1 pos 135/160, arms {'gpudeep@mid_rand': (294, 0, 0)}\n"}
+,{"stream_name":"stdout","time":10230.364486549,"data":"[  170.5 min] [GPUDEEP-SCAN] scored_0744 257 -\u003e 257 targets=32 gains=0 f: 4 3 9 6 6 4 0 0 0 0 invalid=0 dt=8.8s\n"}
+,{"stream_name":"stdout","time":10230.364529267,"data":"[  170.5 min] [GPUDEEP-SCAN] scored_0744 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=494.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/94.8 5:4/1094.0\n"}
+,{"stream_name":"stdout","time":10237.244453651,"data":"[  170.6 min] [GPUDEEP-SCAN] scored_0168 253 -\u003e 253 targets=31 gains=0 f: 6 9 5 6 1 4 0 0 0 0 invalid=0 dt=6.4s\n"}
+,{"stream_name":"stdout","time":10237.244490834,"data":"[  170.6 min] [GPUDEEP-SCAN] scored_0168 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=796.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/86.9 5:4/973.4\n"}
+,{"stream_name":"stdout","time":10249.153615338,"data":"[  170.8 min] [GPUDEEP-SCAN] scored_0610 249 -\u003e 249 targets=31 gains=0 f: 3 3 6 5 8 6 0 0 0 0 invalid=0 dt=11.5s\n"}
+,{"stream_name":"stdout","time":10249.153654778,"data":"[  170.8 min] [GPUDEEP-SCAN] scored_0610 dev=Tesla_T4_cc7.5 q=14 chains=0 qms=503.7 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/90.7 5:6/1054.4\n"}
+,{"stream_name":"stdout","time":10396.583550303,"data":"[  173.3 min] [GPUDEEP-SCAN] scored_0762 248 -\u003e 248 targets=31 gains=0 f: 9 4 6 3 3 4 2 0 0 0 invalid=0 dt=146.9s\n"}
+,{"stream_name":"stdout","time":10396.583593497,"data":"[  173.3 min] [GPUDEEP-SCAN] scored_0762 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=15982.2 cov=1.000 lkeep=0.891 by_c(n/ms)= 4:3/90.1 5:4/999.9 6:2/69784.9\n"}
+,{"stream_name":"stdout","time":10406.857846747,"data":"[  173.4 min] [GPUDEEP-SCAN] scored_0306 243 -\u003e 243 targets=30 gains=0 f: 2 7 6 2 7 6 0 0 0 0 invalid=0 dt=9.8s\n"}
+,{"stream_name":"stdout","time":10406.857882612,"data":"[  173.4 min] [GPUDEEP-SCAN] scored_0306 dev=Tesla_T4_cc7.5 q=13 chains=0 qms=501.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/87.1 5:6/985.0\n"}
+,{"stream_name":"stdout","time":10480.300184844,"data":"[  174.7 min] [GPUDEEP-SCAN] scored_0780 243 -\u003e 243 targets=30 gains=0 f: 1 5 3 8 7 5 1 0 0 0 invalid=0 dt=73.0s\n"}
+,{"stream_name":"stdout","time":10480.30023073,"data":"[  174.7 min] [GPUDEEP-SCAN] scored_0780 dev=Tesla_T4_cc7.5 q=13 chains=0 qms=5247.2 cov=1.000 lkeep=0.964 by_c(n/ms)= 4:7/85.4 5:5/974.7 6:1/62741.6\n"}
+,{"stream_name":"stdout","time":10522.74271046,"data":"[  175.4 min] progress gain 0, cycle 1 pos 141/160, arms {'gpudeep@mid_rand': (300, 0, 0)}\n"}
+,{"stream_name":"stdout","time":10645.218707331,"data":"[  177.4 min] [GPUDEEP-SCAN] scored_0612 242 -\u003e 242 targets=30 gains=0 f: 3 5 4 6 4 6 2 0 0 0 invalid=0 dt=164.4s\n"}
+,{"stream_name":"stdout","time":10645.218749677,"data":"[  177.4 min] [GPUDEEP-SCAN] scored_0612 dev=Tesla_T4_cc7.5 q=12 chains=0 qms=13334.9 cov=1.000 lkeep=0.917 by_c(n/ms)= 4:4/86.0 5:6/981.9 6:2/76891.7\n"}
+,{"stream_name":"stdout","time":10651.326921642,"data":"[  177.5 min] [GPUDEEP-SCAN] scored_0844 240 -\u003e 240 targets=29 gains=0 f: 0 7 8 6 6 2 0 0 0 0 invalid=0 dt=5.6s\n"}
+,{"stream_name":"stdout","time":10651.326954024,"data":"[  177.5 min] [GPUDEEP-SCAN] scored_0844 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=314.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/86.8 5:2/997.0\n"}
+,{"stream_name":"stdout","time":10654.54710298,"data":"[  177.6 min] [GPUDEEP-SCAN] scored_0992 239 -\u003e 239 targets=30 gains=0 f: 8 8 6 3 4 1 0 0 0 0 invalid=0 dt=2.8s\n"}
+,{"stream_name":"stdout","time":10654.547136759,"data":"[  177.6 min] [GPUDEEP-SCAN] scored_0992 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=236.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/78.2 5:1/869.3\n"}
+,{"stream_name":"stdout","time":10802.911729906,"data":"[  180.0 min] [GPUDEEP-SCAN] scored_0470 237 -\u003e 237 targets=30 gains=0 f: 5 7 2 6 3 5 2 0 0 0 invalid=0 dt=147.9s\n"}
+,{"stream_name":"stdout","time":10802.911774381,"data":"[  180.0 min] [GPUDEEP-SCAN] scored_0470 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=14429.6 cov=1.000 lkeep=0.910 by_c(n/ms)= 4:3/82.9 5:5/864.4 6:2/69862.7\n"}
+,{"stream_name":"stdout","time":10822.755402486,"data":"[  180.4 min] progress gain 0, cycle 1 pos 145/160, arms {'gpudeep@mid_rand': (304, 0, 0)}\n"}
+,{"stream_name":"stdout","time":10872.813268378,"data":"[  181.2 min] [GPUDEEP-SCAN] scored_0636 234 -\u003e 234 targets=29 gains=0 f: 3 3 3 8 8 3 1 0 0 0 invalid=0 dt=69.4s\n"}
+,{"stream_name":"stdout","time":10872.813306703,"data":"[  181.2 min] [GPUDEEP-SCAN] scored_0636 dev=Tesla_T4_cc7.5 q=12 chains=0 qms=5431.6 cov=1.000 lkeep=0.965 by_c(n/ms)= 4:8/81.5 5:3/860.3 6:1/61946.5\n"}
+,{"stream_name":"stdout","time":10878.098039386,"data":"[  181.3 min] [GPUDEEP-SCAN] scored_0094 233 -\u003e 233 targets=29 gains=0 f: 4 3 7 5 8 2 0 0 0 0 invalid=0 dt=4.8s\n"}
+,{"stream_name":"stdout","time":10878.098102479,"data":"[  181.3 min] [GPUDEEP-SCAN] scored_0094 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=206.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/71.7 5:2/747.1\n"}
+,{"stream_name":"stdout","time":11122.767431807,"data":"[  185.4 min] progress gain 0, cycle 1 pos 147/160, arms {'gpudeep@mid_rand': (306, 0, 0)}\n"}
+,{"stream_name":"stdout","time":11149.157660414,"data":"[  185.8 min] [GPUDEEP-SCAN] scored_0450 256 -\u003e 256 targets=32 gains=0 f: 4 7 5 8 2 3 3 0 0 0 invalid=0 dt=270.5s\n"}
+,{"stream_name":"stdout","time":11149.157720754,"data":"[  185.8 min] [GPUDEEP-SCAN] scored_0450 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=33204.3 cov=1.000 lkeep=0.788 by_c(n/ms)= 4:2/102.1 5:3/1220.1 6:3/87256.6\n"}
+,{"stream_name":"stdout","time":11255.226496705,"data":"[  187.6 min] [GPUDEEP-SCAN] scored_0774 256 -\u003e 256 targets=32 gains=0 f: 4 4 10 3 6 4 1 0 0 0 invalid=0 dt=105.6s\n"}
+,{"stream_name":"stdout","time":11255.226540212,"data":"[  187.6 min] [GPUDEEP-SCAN] scored_0774 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=9249.4 cov=1.000 lkeep=0.947 by_c(n/ms)= 4:6/99.3 5:4/1197.3 6:1/96358.3\n"}
+,{"stream_name":"stdout","time":11408.560413866,"data":"[  190.1 min] [GPUDEEP-SCAN] scored_0258 254 -\u003e 254 targets=31 gains=0 f: 5 5 2 7 6 4 2 0 0 0 invalid=0 dt=152.9s\n"}
+,{"stream_name":"stdout","time":11408.560455345,"data":"[  190.1 min] [GPUDEEP-SCAN] scored_0258 dev=Tesla_T4_cc7.5 q=12 chains=0 qms=12323.7 cov=1.000 lkeep=0.914 by_c(n/ms)= 4:6/96.3 5:4/1082.2 6:2/71489.1\n"}
+,{"stream_name":"stdout","time":11419.899640303,"data":"[  190.3 min] [GPUDEEP-SCAN] scored_0982 252 -\u003e 252 targets=31 gains=0 f: 1 2 10 9 3 6 0 0 0 0 invalid=0 dt=10.8s\n"}
+,{"stream_name":"stdout","time":11419.899712552,"data":"[  190.3 min] [GPUDEEP-SCAN] scored_0982 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=730.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/91.0 5:6/1050.9\n"}
+,{"stream_name":"stdout","time":11422.778588861,"data":"[  190.4 min] progress gain 0, cycle 1 pos 151/160, arms {'gpudeep@mid_rand': (310, 0, 0)}\n"}
+,{"stream_name":"stdout","time":11515.466194055,"data":"[  191.9 min] [GPUDEEP-SCAN] scored_0370 248 -\u003e 248 targets=31 gains=0 f: 9 3 3 5 7 3 1 0 0 0 invalid=0 dt=95.1s\n"}
+,{"stream_name":"stdout","time":11515.46624383,"data":"[  191.9 min] [GPUDEEP-SCAN] scored_0370 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=8277.9 cov=1.000 lkeep=0.950 by_c(n/ms)= 4:7/92.3 5:3/1066.3 6:1/87212.4\n"}
+,{"stream_name":"stdout","time":11661.21761746,"data":"[  194.3 min] [GPUDEEP-SCAN] scored_0058 246 -\u003e 246 targets=31 gains=0 f: 7 3 3 9 4 3 2 0 0 0 invalid=0 dt=145.3s\n"}
+,{"stream_name":"stdout","time":11661.217649727,"data":"[  194.3 min] [GPUDEEP-SCAN] scored_0058 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=15651.0 cov=1.000 lkeep=0.891 by_c(n/ms)= 4:4/87.3 5:3/970.1 6:2/68799.8\n"}
+,{"stream_name":"stdout","time":11672.285614154,"data":"[  194.5 min] [GPUDEEP-SCAN] scored_0682 245 -\u003e 245 targets=31 gains=0 f: 3 4 8 2 8 6 0 0 0 0 invalid=0 dt=10.6s\n"}
+,{"stream_name":"stdout","time":11672.285668638,"data":"[  194.5 min] [GPUDEEP-SCAN] scored_0682 dev=Tesla_T4_cc7.5 q=14 chains=0 qms=494.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/89.7 5:6/1033.4\n"}
+,{"stream_name":"stdout","time":11722.791549722,"data":"[  195.4 min] progress gain 0, cycle 1 pos 154/160, arms {'gpudeep@mid_rand': (313, 0, 0)}\n"}
+,{"stream_name":"stdout","time":11919.518331162,"data":"[  198.6 min] [GPUDEEP-SCAN] scored_0146 244 -\u003e 244 targets=30 gains=0 f: 7 7 1 4 3 4 4 0 0 0 invalid=0 dt=246.7s\n"}
+,{"stream_name":"stdout","time":11919.518372716,"data":"[  198.6 min] [GPUDEEP-SCAN] scored_0146 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=22102.5 cov=1.000 lkeep=0.843 by_c(n/ms)= 4:3/77.8 5:4/855.2 6:4/59868.4\n"}
+,{"stream_name":"stdout","time":11986.740503544,"data":"[  199.8 min] [GPUDEEP-SCAN] scored_0808 230 -\u003e 230 targets=28 gains=0 f: 4 5 4 9 3 2 1 0 0 0 invalid=0 dt=66.7s\n"}
+,{"stream_name":"stdout","time":11986.740543964,"data":"[  199.8 min] [GPUDEEP-SCAN] scored_0808 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=10630.0 cov=1.000 lkeep=0.936 by_c(n/ms)= 4:3/70.5 5:2/798.3 6:1/61971.6\n"}
+,{"stream_name":"stdout","time":11988.627213358,"data":"[  199.8 min] [GPUDEEP-SCAN] scored_0918 198 -\u003e 198 targets=29 gains=0 f: 6 7 5 6 5 0 0 0 0 0 invalid=0 dt=1.4s\n"}
+,{"stream_name":"stdout","time":11988.627244406,"data":"[  199.8 min] [GPUDEEP-SCAN] scored_0918 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=38.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/38.5\n"}
+,{"stream_name":"stdout","time":12022.802004947,"data":"[  200.4 min] progress gain 0, cycle 1 pos 157/160, arms {'gpudeep@mid_rand': (316, 0, 0)}\n"}
+,{"stream_name":"stdout","time":12109.044196111,"data":"[  201.8 min] [GPUDEEP-SCAN] scored_0444 226 -\u003e 226 targets=28 gains=0 f: 5 4 5 4 6 2 2 0 0 0 invalid=0 dt=119.9s\n"}
+,{"stream_name":"stdout","time":12109.044243311,"data":"[  201.8 min] [GPUDEEP-SCAN] scored_0444 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=11712.0 cov=1.000 lkeep=0.926 by_c(n/ms)= 4:6/74.5 5:2/755.0 6:2/57581.4\n"}
+,{"stream_name":"stdout","time":12111.523620241,"data":"[  201.8 min] [GPUDEEP-SCAN] scored_0104 215 -\u003e 215 targets=32 gains=0 f: 4 6 9 11 2 0 0 0 0 0 invalid=0 dt=2.0s\n"}
+,{"stream_name":"stdout","time":12111.523672068,"data":"[  201.8 min] [GPUDEEP-SCAN] scored_0104 dev=Tesla_T4_cc7.5 q=2 chains=0 qms=61.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/61.4\n"}
+,{"stream_name":"stdout","time":12159.298526618,"data":"[  202.6 min] [GPUDEEP-SCAN] scored_0170 199 -\u003e 199 targets=32 gains=0 f: 7 6 5 8 4 1 1 0 0 0 invalid=0 dt=47.3s\n"}
+,{"stream_name":"stdout","time":12159.298564104,"data":"[  202.6 min] [GPUDEEP-SCAN] scored_0170 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=7546.1 cov=1.000 lkeep=0.981 by_c(n/ms)= 4:4/50.5 5:1/505.2 6:1/44569.4\n"}
+,{"stream_name":"stdout","time":12208.573991485,"data":"[  203.5 min] [GPUDEEP-SCAN] scored_0106 202 -\u003e 202 targets=32 gains=0 f: 10 9 2 5 4 1 1 0 0 0 invalid=0 dt=48.8s\n"}
+,{"stream_name":"stdout","time":12208.574049111,"data":"[  203.5 min] [GPUDEEP-SCAN] scored_0106 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=7860.5 cov=1.000 lkeep=0.977 by_c(n/ms)= 4:4/50.9 5:1/536.7 6:1/46422.6\n"}
+,{"stream_name":"stdout","time":12210.832937881,"data":"[  203.5 min] [GPUDEEP-SCAN] scored_0207 209 -\u003e 209 targets=31 gains=0 f: 4 4 15 2 5 1 0 0 0 0 invalid=0 dt=1.8s\n"}
+,{"stream_name":"stdout","time":12210.832974995,"data":"[  203.5 min] [GPUDEEP-SCAN] scored_0207 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=119.2 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/45.3 5:1/488.8\n"}
+,{"stream_name":"stdout","time":12214.875747235,"data":"[  203.6 min] [GPUDEEP-SCAN] scored_0209 209 -\u003e 209 targets=31 gains=0 f: 5 3 5 9 8 1 0 0 0 0 invalid=0 dt=3.6s\n"}
+,{"stream_name":"stdout","time":12214.875797546,"data":"[  203.6 min] [GPUDEEP-SCAN] scored_0209 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=117.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/57.6 5:1/597.5\n"}
+,{"stream_name":"stdout","time":12218.118934846,"data":"[  203.6 min] [GPUDEEP-SCAN] scored_0661 209 -\u003e 209 targets=32 gains=0 f: 8 3 3 10 8 0 0 0 0 0 invalid=0 dt=2.8s\n"}
+,{"stream_name":"stdout","time":12218.118962825,"data":"[  203.6 min] [GPUDEEP-SCAN] scored_0661 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=52.2 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/52.2\n"}
+,{"stream_name":"stdout","time":12220.164918946,"data":"[  203.7 min] [GPUDEEP-SCAN] scored_0837 209 -\u003e 209 targets=32 gains=0 f: 9 5 9 3 6 0 0 0 0 0 invalid=0 dt=1.6s\n"}
+,{"stream_name":"stdout","time":12220.164954248,"data":"[  203.7 min] [GPUDEEP-SCAN] scored_0837 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=55.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/55.4\n"}
+,{"stream_name":"stdout","time":12222.801709269,"data":"[  203.7 min] [GPUDEEP-SCAN] scored_0315 208 -\u003e 208 targets=32 gains=0 f: 5 9 5 7 6 0 0 0 0 0 invalid=0 dt=2.2s\n"}
+,{"stream_name":"stdout","time":12222.801740972,"data":"[  203.7 min] [GPUDEEP-SCAN] scored_0315 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=57.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/57.4\n"}
+,{"stream_name":"stdout","time":12322.813711113,"data":"[  205.4 min] progress gain 0, cycle 2 pos 6/160, arms {'gpudeep@mid_rand': (325, 0, 0)}\n"}
+,{"stream_name":"stdout","time":12370.220927202,"data":"[  206.2 min] [GPUDEEP-SCAN] scored_0493 208 -\u003e 208 targets=32 gains=0 f: 6 7 8 4 2 2 3 0 0 0 invalid=0 dt=146.9s\n"}
+,{"stream_name":"stdout","time":12370.220987736,"data":"[  206.2 min] [GPUDEEP-SCAN] scored_0493 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=20700.9 cov=1.000 lkeep=0.912 by_c(n/ms)= 4:2/58.8 5:2/585.8 6:3/47872.3\n"}
+,{"stream_name":"stdout","time":12372.40223372,"data":"[  206.2 min] [GPUDEEP-SCAN] scored_0145 207 -\u003e 207 targets=30 gains=0 f: 0 8 12 4 6 0 0 0 0 0 invalid=0 dt=1.7s\n"}
+,{"stream_name":"stdout","time":12372.402268238,"data":"[  206.2 min] [GPUDEEP-SCAN] scored_0145 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=48.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/48.4\n"}
+,{"stream_name":"stdout","time":12374.893663152,"data":"[  206.2 min] [GPUDEEP-SCAN] scored_0447 206 -\u003e 206 targets=31 gains=0 f: 8 6 6 6 4 1 0 0 0 0 invalid=0 dt=2.0s\n"}
+,{"stream_name":"stdout","time":12374.893718145,"data":"[  206.2 min] [GPUDEEP-SCAN] scored_0447 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=131.7 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/43.7 5:1/483.6\n"}
+,{"stream_name":"stdout","time":12376.909946669,"data":"[  206.3 min] [GPUDEEP-SCAN] scored_0859 205 -\u003e 205 targets=30 gains=0 f: 7 7 6 2 8 0 0 0 0 0 invalid=0 dt=1.6s\n"}
+,{"stream_name":"stdout","time":12376.909980756,"data":"[  206.3 min] [GPUDEEP-SCAN] scored_0859 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=43.0 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/43.0\n"}
+,{"stream_name":"stdout","time":12380.29097792,"data":"[  206.3 min] [GPUDEEP-SCAN] scored_0217 203 -\u003e 203 targets=32 gains=0 f: 7 7 6 5 5 2 0 0 0 0 invalid=0 dt=2.9s\n"}
+,{"stream_name":"stdout","time":12380.291013066,"data":"[  206.3 min] [GPUDEEP-SCAN] scored_0217 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=185.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/46.6 5:2/533.6\n"}
+,{"stream_name":"stdout","time":12382.626711179,"data":"[  206.4 min] [GPUDEEP-SCAN] scored_0813 203 -\u003e 203 targets=30 gains=0 f: 6 9 6 3 5 1 0 0 0 0 invalid=0 dt=1.8s\n"}
+,{"stream_name":"stdout","time":12382.626743529,"data":"[  206.4 min] [GPUDEEP-SCAN] scored_0813 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=116.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/43.5 5:1/483.6\n"}
+,{"stream_name":"stdout","time":12384.767250313,"data":"[  206.4 min] [GPUDEEP-SCAN] scored_0845 201 -\u003e 201 targets=30 gains=0 f: 6 11 4 5 3 1 0 0 0 0 invalid=0 dt=1.6s\n"}
+,{"stream_name":"stdout","time":12384.767280216,"data":"[  206.4 min] [GPUDEEP-SCAN] scored_0845 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=143.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/42.0 5:1/449.3\n"}
+,{"stream_name":"stdout","time":12387.189701877,"data":"[  206.4 min] [GPUDEEP-SCAN] scored_0043 200 -\u003e 200 targets=29 gains=0 f: 7 3 9 3 6 1 0 0 0 0 invalid=0 dt=2.0s\n"}
+,{"stream_name":"stdout","time":12387.189735488,"data":"[  206.4 min] [GPUDEEP-SCAN] scored_0043 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=106.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/43.0 5:1/484.6\n"}
+,{"stream_name":"stdout","time":12436.79006897,"data":"[  207.3 min] [GPUDEEP-SCAN] scored_0159 200 -\u003e 200 targets=32 gains=0 f: 6 9 4 2 6 4 1 0 0 0 invalid=0 dt=49.1s\n"}
+,{"stream_name":"stdout","time":12436.790103877,"data":"[  207.3 min] [GPUDEEP-SCAN] scored_0159 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=4300.1 cov=1.000 lkeep=0.988 by_c(n/ms)= 4:6/44.4 5:4/489.3 6:1/45077.4\n"}
+,{"stream_name":"stdout","time":12437.782834406,"data":"[  207.3 min] [GPUDEEP-SCAN] scored_0012 164 -\u003e 164 targets=29 gains=0 f: 4 11 7 6 1 0 0 0 0 0 invalid=0 dt=0.5s\n"}
+,{"stream_name":"stdout","time":12437.782870707,"data":"[  207.3 min] [GPUDEEP-SCAN] scored_0012 dev=Tesla_T4_cc7.5 q=1 chains=0 qms=28.2 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/28.2\n"}
+,{"stream_name":"stdout","time":12438.45926625,"data":"[  207.3 min] [GPUDEEP-SCAN] scored_0273 164 -\u003e 164 targets=32 gains=0 f: 13 8 8 3 0 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":12438.459303544,"data":"[  207.3 min] [GPUDEEP-SCAN] scored_0273 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":12439.017097466,"data":"[  207.3 min] [GPUDEEP-SCAN] scored_0346 157 -\u003e 157 targets=30 gains=0 f: 14 10 4 2 0 0 0 0 0 0 invalid=0 dt=0.1s\n"}
+,{"stream_name":"stdout","time":12439.017132971,"data":"[  207.3 min] [GPUDEEP-SCAN] scored_0346 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":12439.562081175,"data":"[  207.3 min] [GPUDEEP-SCAN] scored_0114 156 -\u003e 156 targets=30 gains=0 f: 4 16 9 1 0 0 0 0 0 0 invalid=0 dt=0.1s\n"}
+,{"stream_name":"stdout","time":12439.56211367,"data":"[  207.3 min] [GPUDEEP-SCAN] scored_0114 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":12442.446308984,"data":"[  207.4 min] [GPUDEEP-SCAN] scored_0865 217 -\u003e 217 targets=32 gains=0 f: 4 7 6 11 4 0 0 0 0 0 invalid=0 dt=2.4s\n"}
+,{"stream_name":"stdout","time":12442.446339503,"data":"[  207.4 min] [GPUDEEP-SCAN] scored_0865 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=60.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/60.4\n"}
+,{"stream_name":"stdout","time":12444.87871508,"data":"[  207.4 min] [GPUDEEP-SCAN] scored_0155 209 -\u003e 209 targets=31 gains=0 f: 3 8 11 3 5 1 0 0 0 0 invalid=0 dt=2.0s\n"}
+,{"stream_name":"stdout","time":12444.878746673,"data":"[  207.4 min] [GPUDEEP-SCAN] scored_0155 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=130.3 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/46.6 5:1/548.8\n"}
+,{"stream_name":"stdout","time":12446.865168729,"data":"[  207.4 min] [GPUDEEP-SCAN] scored_0677 209 -\u003e 209 targets=31 gains=0 f: 9 9 5 5 2 1 0 0 0 0 invalid=0 dt=1.5s\n"}
+,{"stream_name":"stdout","time":12446.865203239,"data":"[  207.4 min] [GPUDEEP-SCAN] scored_0677 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=186.7 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/44.2 5:1/471.6\n"}
+,{"stream_name":"stdout","time":12450.410000547,"data":"[  207.5 min] [GPUDEEP-SCAN] scored_0263 203 -\u003e 203 targets=32 gains=0 f: 11 4 4 5 6 2 0 0 0 0 invalid=0 dt=3.0s\n"}
+,{"stream_name":"stdout","time":12450.410035995,"data":"[  207.5 min] [GPUDEEP-SCAN] scored_0263 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=161.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/46.1 5:2/509.5\n"}
+,{"stream_name":"stdout","time":12588.667490365,"data":"[  209.8 min] [GPUDEEP-SCAN] scored_0403 203 -\u003e 203 targets=32 gains=0 f: 6 13 1 4 2 3 3 0 0 0 invalid=0 dt=137.8s\n"}
+,{"stream_name":"stdout","time":12588.667542148,"data":"[  209.8 min] [GPUDEEP-SCAN] scored_0403 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=16974.2 cov=1.000 lkeep=0.950 by_c(n/ms)= 4:2/47.0 5:3/516.7 6:3/44716.6\n"}
+,{"stream_name":"stdout","time":12590.976248475,"data":"[  209.8 min] [GPUDEEP-SCAN] scored_0123 202 -\u003e 202 targets=30 gains=0 f: 5 7 6 5 7 0 0 0 0 0 invalid=0 dt=1.8s\n"}
+,{"stream_name":"stdout","time":12590.976274639,"data":"[  209.8 min] [GPUDEEP-SCAN] scored_0123 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=43.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/43.5\n"}
+,{"stream_name":"stdout","time":12592.647000127,"data":"[  209.9 min] [GPUDEEP-SCAN] scored_0057 200 -\u003e 200 targets=30 gains=0 f: 5 5 12 4 4 0 0 0 0 0 invalid=0 dt=1.2s\n"}
+,{"stream_name":"stdout","time":12592.647031653,"data":"[  209.9 min] [GPUDEEP-SCAN] scored_0057 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=43.3 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/43.3\n"}
+,{"stream_name":"stdout","time":12595.336161104,"data":"[  209.9 min] [GPUDEEP-SCAN] scored_0283 200 -\u003e 200 targets=29 gains=0 f: 2 6 8 4 8 1 0 0 0 0 invalid=0 dt=2.2s\n"}
+,{"stream_name":"stdout","time":12595.33619607,"data":"[  209.9 min] [GPUDEEP-SCAN] scored_0283 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=84.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/39.8 5:1/439.1\n"}
+,{"stream_name":"stdout","time":12598.071353,"data":"[  209.9 min] [GPUDEEP-SCAN] scored_0333 200 -\u003e 200 targets=29 gains=0 f: 5 4 7 7 5 1 0 0 0 0 invalid=0 dt=2.3s\n"}
+,{"stream_name":"stdout","time":12598.071380545,"data":"[  209.9 min] [GPUDEEP-SCAN] scored_0333 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=117.2 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/43.2 5:1/487.1\n"}
+,{"stream_name":"stdout","time":12601.909720857,"data":"[  210.0 min] [GPUDEEP-SCAN] scored_0179 gain on target 26542089029750 f=5 kind=1 cost 185\n"}
+,{"stream_name":"stdout","time":12601.909756198,"data":"[  210.0 min] [GPUDEEP-SCAN] scored_0179 value set 185 did not schedule into the registers\n"}
+,{"stream_name":"stdout","time":12601.909759838,"data":"[  210.0 min] [GPUDEEP-SCAN] scored_0179 186 -\u003e 186 targets=32 gains=1 f: 8 9 7 4 2 2 0 0 0 0 invalid=0 dt=3.4s\n"}
+,{"stream_name":"stdout","time":12601.909763125,"data":"[  210.0 min] [GPUDEEP-SCAN] scored_0179 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=163.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/38.9 5:1/413.6\n"}
+,{"stream_name":"stdout","time":12602.590157634,"data":"[  210.0 min] [GPUDEEP-SCAN] scored_0847 160 -\u003e 160 targets=30 gains=0 f: 5 13 8 4 0 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":12602.590193333,"data":"[  210.0 min] [GPUDEEP-SCAN] scored_0847 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":12603.371644224,"data":"[  210.0 min] [GPUDEEP-SCAN] scored_0621 158 -\u003e 158 targets=32 gains=0 f: 15 7 5 3 2 0 0 0 0 0 invalid=0 dt=0.3s\n"}
+,{"stream_name":"stdout","time":12603.371693634,"data":"[  210.0 min] [GPUDEEP-SCAN] scored_0621 dev=Tesla_T4_cc7.5 q=2 chains=0 qms=22.7 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/22.7\n"}
+,{"stream_name":"stdout","time":12604.683712299,"data":"[  210.1 min] [GPUDEEP-SCAN] scored_0441 157 -\u003e 157 targets=28 gains=0 f: 12 6 1 3 5 1 0 0 0 0 invalid=0 dt=0.9s\n"}
+,{"stream_name":"stdout","time":12604.683742513,"data":"[  210.1 min] [GPUDEEP-SCAN] scored_0441 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=52.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/22.4 5:1/203.2\n"}
+,{"stream_name":"stdout","time":12605.37886925,"data":"[  210.1 min] [GPUDEEP-SCAN] scored_0579 156 -\u003e 156 targets=29 gains=0 f: 8 6 11 4 0 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":12605.378897131,"data":"[  210.1 min] [GPUDEEP-SCAN] scored_0579 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":12606.165863743,"data":"[  210.1 min] [GPUDEEP-SCAN] scored_0634 154 -\u003e 154 targets=29 gains=0 f: 5 9 10 5 0 0 0 0 0 0 invalid=0 dt=0.3s\n"}
+,{"stream_name":"stdout","time":12606.165927616,"data":"[  210.1 min] [GPUDEEP-SCAN] scored_0634 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":12606.86900178,"data":"[  210.1 min] [GPUDEEP-SCAN] scored_0935 153 -\u003e 153 targets=31 gains=0 f: 15 9 3 4 0 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":12606.869068539,"data":"[  210.1 min] [GPUDEEP-SCAN] scored_0935 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":12607.609351216,"data":"[  210.1 min] [GPUDEEP-SCAN] scored_0507 152 -\u003e 152 targets=28 gains=0 f: 3 13 6 5 1 0 0 0 0 0 invalid=0 dt=0.3s\n"}
+,{"stream_name":"stdout","time":12607.609392904,"data":"[  210.1 min] [GPUDEEP-SCAN] scored_0507 dev=Tesla_T4_cc7.5 q=1 chains=0 qms=18.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/18.6\n"}
+,{"stream_name":"stdout","time":12609.145645842,"data":"[  210.1 min] [GPUDEEP-SCAN] scored_0622 151 -\u003e 151 targets=30 gains=0 f: 12 8 2 2 3 3 0 0 0 0 invalid=0 dt=1.0s\n"}
+,{"stream_name":"stdout","time":12609.145676979,"data":"[  210.1 min] [GPUDEEP-SCAN] scored_0622 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=98.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/21.4 5:3/175.8\n"}
+,{"stream_name":"stdout","time":12609.788966515,"data":"[  210.1 min] [GPUDEEP-SCAN] scored_0576 150 -\u003e 150 targets=28 gains=0 f: 8 10 7 3 0 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":12609.788998245,"data":"[  210.1 min] [GPUDEEP-SCAN] scored_0576 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":12622.824991737,"data":"[  210.4 min] progress gain 0, cycle 2 pos 38/160, arms {'gpudeep@mid_rand': (357, 0, 0)}\n"}
+,{"stream_name":"stdout","time":12757.213445191,"data":"[  212.6 min] [GPUDEEP-SCAN] scored_0279 241 -\u003e 241 targets=30 gains=0 f: 5 4 4 5 5 5 2 0 0 0 invalid=0 dt=147.0s\n"}
+,{"stream_name":"stdout","time":12757.213488276,"data":"[  212.6 min] [GPUDEEP-SCAN] scored_0279 dev=Tesla_T4_cc7.5 q=12 chains=0 qms=11926.8 cov=1.000 lkeep=0.923 by_c(n/ms)= 4:5/79.6 5:5/906.9 6:2/69094.3\n"}
+,{"stream_name":"stdout","time":12891.020317197,"data":"[  214.8 min] [GPUDEEP-SCAN] scored_0771 241 -\u003e 241 targets=30 gains=0 f: 4 4 8 5 2 5 2 0 0 0 invalid=0 dt=133.3s\n"}
+,{"stream_name":"stdout","time":12891.020366076,"data":"[  214.8 min] [GPUDEEP-SCAN] scored_0771 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=14441.9 cov=1.000 lkeep=0.898 by_c(n/ms)= 4:2/81.7 5:5/866.5 6:2/62740.6\n"}
+,{"stream_name":"stdout","time":12899.591950692,"data":"[  215.0 min] [GPUDEEP-SCAN] scored_0655 239 -\u003e 239 targets=30 gains=0 f: 2 6 7 6 4 5 0 0 0 0 invalid=0 dt=8.1s\n"}
+,{"stream_name":"stdout","time":12899.59198562,"data":"[  215.0 min] [GPUDEEP-SCAN] scored_0655 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=547.0 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/82.0 5:5/919.1\n"}
+,{"stream_name":"stdout","time":12922.837267415,"data":"[  215.4 min] progress gain 0, cycle 2 pos 41/160, arms {'gpudeep@mid_rand': (360, 0, 0)}\n"}
+,{"stream_name":"stdout","time":12978.751848418,"data":"[  216.3 min] [GPUDEEP-SCAN] scored_0249 238 -\u003e 238 targets=30 gains=0 f: 5 4 5 5 5 5 1 0 0 0 invalid=0 dt=78.7s\n"}
+,{"stream_name":"stdout","time":12978.751888384,"data":"[  216.3 min] [GPUDEEP-SCAN] scored_0249 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=6830.3 cov=1.000 lkeep=0.958 by_c(n/ms)= 4:5/82.8 5:5/916.8 6:1/70135.8\n"}
+,{"stream_name":"stdout","time":12987.075273427,"data":"[  216.4 min] [GPUDEEP-SCAN] scored_0163 233 -\u003e 233 targets=29 gains=0 f: 6 3 5 5 4 6 0 0 0 0 invalid=0 dt=7.9s\n"}
+,{"stream_name":"stdout","time":12987.075325928,"data":"[  216.4 min] [GPUDEEP-SCAN] scored_0163 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=506.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/72.7 5:6/795.9\n"}
+,{"stream_name":"stdout","time":12994.33557822,"data":"[  216.6 min] [GPUDEEP-SCAN] scored_0031 232 -\u003e 232 targets=28 gains=0 f: 7 2 2 5 8 4 0 0 0 0 invalid=0 dt=6.8s\n"}
+,{"stream_name":"stdout","time":12994.335625281,"data":"[  216.6 min] [GPUDEEP-SCAN] scored_0031 dev=Tesla_T4_cc7.5 q=12 chains=0 qms=307.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/71.6 5:4/779.3\n"}
+,{"stream_name":"stdout","time":13001.977171105,"data":"[  216.7 min] [GPUDEEP-SCAN] scored_0087 229 -\u003e 229 targets=28 gains=0 f: 4 3 8 4 3 6 0 0 0 0 invalid=0 dt=7.2s\n"}
+,{"stream_name":"stdout","time":13001.977205243,"data":"[  216.7 min] [GPUDEEP-SCAN] scored_0087 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=537.3 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/71.5 5:6/770.1\n"}
+,{"stream_name":"stdout","time":13222.84958282,"data":"[  220.4 min] progress gain 0, cycle 2 pos 45/160, arms {'gpudeep@mid_rand': (364, 0, 0)}\n"}
+,{"stream_name":"stdout","time":13249.041770544,"data":"[  220.8 min] [GPUDEEP-SCAN] scored_0107 229 -\u003e 229 targets=28 gains=0 f: 6 1 6 5 3 3 4 0 0 0 invalid=0 dt=246.6s\n"}
+,{"stream_name":"stdout","time":13249.041807937,"data":"[  220.8 min] [GPUDEEP-SCAN] scored_0107 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=24323.5 cov=1.000 lkeep=0.848 by_c(n/ms)= 4:3/81.9 5:3/745.9 6:4/60187.9\n"}
+,{"stream_name":"stdout","time":13256.194954346,"data":"[  220.9 min] [GPUDEEP-SCAN] scored_0167 229 -\u003e 229 targets=29 gains=0 f: 3 5 5 5 7 4 0 0 0 0 invalid=0 dt=6.7s\n"}
+,{"stream_name":"stdout","time":13256.194997229,"data":"[  220.9 min] [GPUDEEP-SCAN] scored_0167 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=336.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/73.4 5:4/797.8\n"}
+,{"stream_name":"stdout","time":13376.647220044,"data":"[  222.9 min] [GPUDEEP-SCAN] scored_0165 226 -\u003e 226 targets=28 gains=0 f: 6 2 1 9 6 2 2 0 0 0 invalid=0 dt=120.0s\n"}
+,{"stream_name":"stdout","time":13376.647260408,"data":"[  222.9 min] [GPUDEEP-SCAN] scored_0165 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=11624.9 cov=1.000 lkeep=0.928 by_c(n/ms)= 4:6/71.4 5:2/769.1 6:2/57140.9\n"}
+,{"stream_name":"stdout","time":13379.421209016,"data":"[  223.0 min] [GPUDEEP-SCAN] scored_1000 218 -\u003e 218 targets=32 gains=0 f: 6 4 10 4 8 0 0 0 0 0 invalid=0 dt=2.3s\n"}
+,{"stream_name":"stdout","time":13379.42126008,"data":"[  223.0 min] [GPUDEEP-SCAN] scored_1000 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=61.2 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/61.2\n"}
+,{"stream_name":"stdout","time":13381.43899037,"data":"[  223.0 min] [GPUDEEP-SCAN] scored_0905 215 -\u003e 215 targets=32 gains=0 f: 8 8 6 8 2 0 0 0 0 0 invalid=0 dt=1.6s\n"}
+,{"stream_name":"stdout","time":13381.439018205,"data":"[  223.0 min] [GPUDEEP-SCAN] scored_0905 dev=Tesla_T4_cc7.5 q=2 chains=0 qms=61.3 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/61.3\n"}
+,{"stream_name":"stdout","time":13384.214223878,"data":"[  223.1 min] [GPUDEEP-SCAN] scored_0959 215 -\u003e 215 targets=32 gains=0 f: 10 5 6 8 2 1 0 0 0 0 invalid=0 dt=2.3s\n"}
+,{"stream_name":"stdout","time":13384.214256977,"data":"[  223.1 min] [GPUDEEP-SCAN] scored_0959 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=240.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/53.3 5:1/616.2\n"}
+,{"stream_name":"stdout","time":13386.170993806,"data":"[  223.1 min] [GPUDEEP-SCAN] scored_0036 214 -\u003e 214 targets=32 gains=0 f: 5 10 8 6 3 0 0 0 0 0 invalid=0 dt=1.5s\n"}
+,{"stream_name":"stdout","time":13386.171047862,"data":"[  223.1 min] [GPUDEEP-SCAN] scored_0036 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=61.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/61.9\n"}
+,{"stream_name":"stdout","time":13389.204310049,"data":"[  223.1 min] [GPUDEEP-SCAN] scored_0445 214 -\u003e 214 targets=32 gains=0 f: 3 2 12 8 7 0 0 0 0 0 invalid=0 dt=2.6s\n"}
+,{"stream_name":"stdout","time":13389.204350805,"data":"[  223.1 min] [GPUDEEP-SCAN] scored_0445 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=59.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/59.9\n"}
+,{"stream_name":"stdout","time":13391.859316245,"data":"[  223.2 min] [GPUDEEP-SCAN] scored_0941 214 -\u003e 214 targets=32 gains=0 f: 5 6 9 5 7 0 0 0 0 0 invalid=0 dt=2.2s\n"}
+,{"stream_name":"stdout","time":13391.859374212,"data":"[  223.2 min] [GPUDEEP-SCAN] scored_0941 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=61.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/61.5\n"}
+,{"stream_name":"stdout","time":13394.855510754,"data":"[  223.2 min] [GPUDEEP-SCAN] scored_0974 213 -\u003e 213 targets=32 gains=0 f: 9 5 2 9 7 0 0 0 0 0 invalid=0 dt=2.5s\n"}
+,{"stream_name":"stdout","time":13394.855544297,"data":"[  223.2 min] [GPUDEEP-SCAN] scored_0974 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=54.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/54.5\n"}
+,{"stream_name":"stdout","time":13396.96460583,"data":"[  223.3 min] [GPUDEEP-SCAN] scored_0357 211 -\u003e 211 targets=32 gains=0 f: 5 10 7 6 4 0 0 0 0 0 invalid=0 dt=1.7s\n"}
+,{"stream_name":"stdout","time":13396.964642148,"data":"[  223.3 min] [GPUDEEP-SCAN] scored_0357 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=59.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/59.1\n"}
+,{"stream_name":"stdout","time":13399.454354208,"data":"[  223.3 min] [GPUDEEP-SCAN] scored_0687 211 -\u003e 211 targets=32 gains=0 f: 7 8 5 5 7 0 0 0 0 0 invalid=0 dt=2.0s\n"}
+,{"stream_name":"stdout","time":13399.454382871,"data":"[  223.3 min] [GPUDEEP-SCAN] scored_0687 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=56.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/56.5\n"}
+,{"stream_name":"stdout","time":13401.982212168,"data":"[  223.3 min] [GPUDEEP-SCAN] scored_0572 209 -\u003e 209 targets=32 gains=0 f: 6 13 3 3 6 1 0 0 0 0 invalid=0 dt=2.1s\n"}
+,{"stream_name":"stdout","time":13401.982243674,"data":"[  223.3 min] [GPUDEEP-SCAN] scored_0572 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=114.0 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/50.8 5:1/493.1\n"}
+,{"stream_name":"stdout","time":13404.732238845,"data":"[  223.4 min] [GPUDEEP-SCAN] scored_0352 208 -\u003e 208 targets=31 gains=0 f: 7 6 6 7 4 1 0 0 0 0 invalid=0 dt=2.3s\n"}
+,{"stream_name":"stdout","time":13404.73227425,"data":"[  223.4 min] [GPUDEEP-SCAN] scored_0352 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=142.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/46.3 5:1/527.3\n"}
+,{"stream_name":"stdout","time":13406.937126092,"data":"[  223.4 min] [GPUDEEP-SCAN] scored_0916 208 -\u003e 208 targets=31 gains=0 f: 6 7 6 7 5 0 0 0 0 0 invalid=0 dt=1.8s\n"}
+,{"stream_name":"stdout","time":13406.937175089,"data":"[  223.4 min] [GPUDEEP-SCAN] scored_0916 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=44.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/44.5\n"}
+,{"stream_name":"stdout","time":13409.467942382,"data":"[  223.5 min] [GPUDEEP-SCAN] scored_0400 207 -\u003e 207 targets=31 gains=0 f: 4 7 10 7 2 1 0 0 0 0 invalid=0 dt=2.1s\n"}
+,{"stream_name":"stdout","time":13409.46797464,"data":"[  223.5 min] [GPUDEEP-SCAN] scored_0400 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=222.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/48.8 5:1/569.9\n"}
+,{"stream_name":"stdout","time":13413.683418466,"data":"[  223.5 min] [GPUDEEP-SCAN] scored_0580 203 -\u003e 203 targets=31 gains=0 f: 10 4 5 5 3 4 0 0 0 0 invalid=0 dt=3.8s\n"}
+,{"stream_name":"stdout","time":13413.683453964,"data":"[  223.5 min] [GPUDEEP-SCAN] scored_0580 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=309.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/46.0 5:4/507.9\n"}
+,{"stream_name":"stdout","time":13415.479975633,"data":"[  223.6 min] [GPUDEEP-SCAN] scored_0856 202 -\u003e 202 targets=29 gains=0 f: 4 8 8 4 5 0 0 0 0 0 invalid=0 dt=1.3s\n"}
+,{"stream_name":"stdout","time":13415.480024682,"data":"[  223.6 min] [GPUDEEP-SCAN] scored_0856 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=41.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/41.6\n"}
+,{"stream_name":"stdout","time":13419.520369852,"data":"[  223.6 min] [GPUDEEP-SCAN] scored_0208 201 -\u003e 201 targets=31 gains=0 f: 7 9 4 2 5 4 0 0 0 0 invalid=0 dt=3.5s\n"}
+,{"stream_name":"stdout","time":13419.520410219,"data":"[  223.6 min] [GPUDEEP-SCAN] scored_0208 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=238.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/44.2 5:4/481.1\n"}
+,{"stream_name":"stdout","time":13522.862520424,"data":"[  225.4 min] progress gain 0, cycle 2 pos 64/160, arms {'gpudeep@mid_rand': (383, 0, 0)}\n"}
+,{"stream_name":"stdout","time":13582.696237704,"data":"[  226.4 min] [GPUDEEP-SCAN] scored_0698 200 -\u003e 200 targets=31 gains=0 f: 9 5 5 5 0 3 4 0 0 0 invalid=0 dt=162.7s\n"}
+,{"stream_name":"stdout","time":13582.696291333,"data":"[  226.4 min] [GPUDEEP-SCAN] scored_0698 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=22963.7 cov=1.000 lkeep=0.947 by_c(n/ms)= 5:3/464.1 6:4/39838.4\n"}
+,{"stream_name":"stdout","time":13748.275894391,"data":"[  229.1 min] [GPUDEEP-SCAN] scored_0788 200 -\u003e 200 targets=31 gains=0 f: 8 12 2 0 0 5 4 0 0 0 invalid=0 dt=165.1s\n"}
+,{"stream_name":"stdout","time":13748.275934317,"data":"[  229.1 min] [GPUDEEP-SCAN] scored_0788 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=18174.3 cov=1.000 lkeep=0.970 by_c(n/ms)= 5:5/478.4 6:4/40294.1\n"}
+,{"stream_name":"stdout","time":13751.003830588,"data":"[  229.2 min] [GPUDEEP-SCAN] scored_0834 200 -\u003e 200 targets=29 gains=0 f: 2 6 8 4 8 1 0 0 0 0 invalid=0 dt=2.2s\n"}
+,{"stream_name":"stdout","time":13751.003862477,"data":"[  229.2 min] [GPUDEEP-SCAN] scored_0834 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=83.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/39.9 5:1/435.6\n"}
+,{"stream_name":"stdout","time":13753.371827073,"data":"[  229.2 min] [GPUDEEP-SCAN] scored_0946 200 -\u003e 200 targets=30 gains=0 f: 5 5 7 8 5 0 0 0 0 0 invalid=0 dt=1.9s\n"}
+,{"stream_name":"stdout","time":13753.371891452,"data":"[  229.2 min] [GPUDEEP-SCAN] scored_0946 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=43.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/43.6\n"}
+,{"stream_name":"stdout","time":13756.293565656,"data":"[  229.3 min] [GPUDEEP-SCAN] scored_0952 200 -\u003e 200 targets=29 gains=0 f: 3 7 5 7 6 1 0 0 0 0 invalid=0 dt=2.4s\n"}
+,{"stream_name":"stdout","time":13756.293600038,"data":"[  229.3 min] [GPUDEEP-SCAN] scored_0952 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=104.2 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/41.7 5:1/479.8\n"}
+,{"stream_name":"stdout","time":13758.210199696,"data":"[  229.3 min] [GPUDEEP-SCAN] scored_0902 199 -\u003e 199 targets=29 gains=0 f: 11 4 4 3 7 0 0 0 0 0 invalid=0 dt=1.4s\n"}
+,{"stream_name":"stdout","time":13758.210227708,"data":"[  229.3 min] [GPUDEEP-SCAN] scored_0902 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=39.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/39.8\n"}
+,{"stream_name":"stdout","time":13801.369431617,"data":"[  230.0 min] [GPUDEEP-SCAN] scored_0899 193 -\u003e 193 targets=32 gains=0 f: 11 7 8 3 1 1 1 0 0 0 invalid=0 dt=42.7s\n"}
+,{"stream_name":"stdout","time":13801.369461492,"data":"[  230.0 min] [GPUDEEP-SCAN] scored_0899 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=13942.5 cov=1.000 lkeep=0.990 by_c(n/ms)= 4:1/43.5 5:1/448.6 6:1/41335.6\n"}
+,{"stream_name":"stdout","time":13804.470077699,"data":"[  230.1 min] [GPUDEEP-SCAN] scored_0198 190 -\u003e 190 targets=30 gains=0 f: 6 10 2 6 3 3 0 0 0 0 invalid=0 dt=2.7s\n"}
+,{"stream_name":"stdout","time":13804.470107565,"data":"[  230.1 min] [GPUDEEP-SCAN] scored_0198 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=220.3 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/39.4 5:3/401.1\n"}
+,{"stream_name":"stdout","time":13806.864278275,"data":"[  230.1 min] [GPUDEEP-SCAN] scored_0692 185 -\u003e 185 targets=31 gains=0 f: 8 9 6 4 2 2 0 0 0 0 invalid=0 dt=1.9s\n"}
+,{"stream_name":"stdout","time":13806.86431656,"data":"[  230.1 min] [GPUDEEP-SCAN] scored_0692 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=242.2 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/39.6 5:2/444.8\n"}
+,{"stream_name":"stdout","time":13809.387436845,"data":"[  230.1 min] [GPUDEEP-SCAN] scored_0640 184 -\u003e 184 targets=28 gains=0 f: 6 9 5 2 3 3 0 0 0 0 invalid=0 dt=2.0s\n"}
+,{"stream_name":"stdout","time":13809.387466377,"data":"[  230.1 min] [GPUDEEP-SCAN] scored_0640 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=201.7 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/35.2 5:3/368.3\n"}
+,{"stream_name":"stdout","time":13822.874213433,"data":"[  230.4 min] progress gain 0, cycle 2 pos 74/160, arms {'gpudeep@mid_rand': (393, 0, 0)}\n"}
+,{"stream_name":"stdout","time":13861.788503398,"data":"[  231.0 min] [GPUDEEP-SCAN] scored_0815 181 -\u003e 181 targets=29 gains=0 f: 7 12 3 2 3 0 2 0 0 0 invalid=0 dt=51.9s\n"}
+,{"stream_name":"stdout","time":13861.788541182,"data":"[  231.0 min] [GPUDEEP-SCAN] scored_0815 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=10227.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/37.6 6:2/25513.2\n"}
+,{"stream_name":"stdout","time":13889.439489256,"data":"[  231.5 min] [GPUDEEP-SCAN] scored_0268 178 -\u003e 178 targets=29 gains=0 f: 13 4 1 0 6 4 1 0 0 0 invalid=0 dt=27.1s\n"}
+,{"stream_name":"stdout","time":13889.439527548,"data":"[  231.5 min] [GPUDEEP-SCAN] scored_0268 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=2373.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/31.5 5:4/308.0 6:1/24686.9\n"}
+,{"stream_name":"stdout","time":13891.034303631,"data":"[  231.5 min] [GPUDEEP-SCAN] scored_0117 174 -\u003e 174 targets=31 gains=0 f: 7 8 8 6 1 1 0 0 0 0 invalid=0 dt=1.1s\n"}
+,{"stream_name":"stdout","time":13891.034330729,"data":"[  231.5 min] [GPUDEEP-SCAN] scored_0117 dev=Tesla_T4_cc7.5 q=2 chains=0 qms=181.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/32.2 5:1/331.5\n"}
+,{"stream_name":"stdout","time":13892.518401265,"data":"[  231.5 min] [GPUDEEP-SCAN] scored_0849 174 -\u003e 174 targets=31 gains=0 f: 7 12 2 4 6 0 0 0 0 0 invalid=0 dt=1.0s\n"}
+,{"stream_name":"stdout","time":13892.518436803,"data":"[  231.5 min] [GPUDEEP-SCAN] scored_0849 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=30.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/30.1\n"}
+,{"stream_name":"stdout","time":13918.246832165,"data":"[  232.0 min] [GPUDEEP-SCAN] scored_0265 172 -\u003e 172 targets=29 gains=0 f: 11 5 4 5 1 2 1 0 0 0 invalid=0 dt=25.2s\n"}
+,{"stream_name":"stdout","time":13918.24686792,"data":"[  232.0 min] [GPUDEEP-SCAN] scored_0265 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=6101.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/31.1 5:2/285.4 6:1/23803.5\n"}
+,{"stream_name":"stdout","time":13919.574642931,"data":"[  232.0 min] [GPUDEEP-SCAN] scored_0632 169 -\u003e 169 targets=31 gains=0 f: 11 8 5 3 3 1 0 0 0 0 invalid=0 dt=0.9s\n"}
+,{"stream_name":"stdout","time":13919.574676528,"data":"[  232.0 min] [GPUDEEP-SCAN] scored_0632 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=87.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/26.1 5:1/273.0\n"}
+,{"stream_name":"stdout","time":13921.093878158,"data":"[  232.0 min] [GPUDEEP-SCAN] scored_0827 165 -\u003e 165 targets=32 gains=0 f: 14 6 5 4 1 2 0 0 0 0 invalid=0 dt=1.0s\n"}
+,{"stream_name":"stdout","time":13921.093912799,"data":"[  232.0 min] [GPUDEEP-SCAN] scored_0827 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=173.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/27.7 5:2/246.6\n"}
+,{"stream_name":"stdout","time":13921.763958764,"data":"[  232.0 min] [GPUDEEP-SCAN] scored_0013 162 -\u003e 162 targets=30 gains=0 f: 20 4 3 3 0 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":13921.763991082,"data":"[  232.0 min] [GPUDEEP-SCAN] scored_0013 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":13922.399639431,"data":"[  232.0 min] [GPUDEEP-SCAN] scored_0412 162 -\u003e 162 targets=30 gains=0 f: 10 11 6 3 0 0 0 0 0 0 invalid=0 dt=0.1s\n"}
+,{"stream_name":"stdout","time":13922.399673241,"data":"[  232.0 min] [GPUDEEP-SCAN] scored_0412 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":13923.215478463,"data":"[  232.0 min] [GPUDEEP-SCAN] scored_0239 160 -\u003e 160 targets=29 gains=0 f: 9 6 7 6 1 0 0 0 0 0 invalid=0 dt=0.4s\n"}
+,{"stream_name":"stdout","time":13923.215513467,"data":"[  232.0 min] [GPUDEEP-SCAN] scored_0239 dev=Tesla_T4_cc7.5 q=1 chains=0 qms=21.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/21.1\n"}
+,{"stream_name":"stdout","time":13923.841660534,"data":"[  232.0 min] [GPUDEEP-SCAN] scored_0417 159 -\u003e 159 targets=29 gains=0 f: 14 11 1 2 1 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":13923.84172612,"data":"[  232.0 min] [GPUDEEP-SCAN] scored_0417 dev=Tesla_T4_cc7.5 q=1 chains=0 qms=21.7 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/21.7\n"}
+,{"stream_name":"stdout","time":13924.474601662,"data":"[  232.1 min] [GPUDEEP-SCAN] scored_0754 156 -\u003e 156 targets=29 gains=0 f: 11 10 4 4 0 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":13924.474654568,"data":"[  232.1 min] [GPUDEEP-SCAN] scored_0754 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":13925.062987254,"data":"[  232.1 min] [GPUDEEP-SCAN] scored_0700 155 -\u003e 155 targets=29 gains=0 f: 4 13 9 3 0 0 0 0 0 0 invalid=0 dt=0.2s\n"}
+,{"stream_name":"stdout","time":13925.063019728,"data":"[  232.1 min] [GPUDEEP-SCAN] scored_0700 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":13925.55576623,"data":"[  232.1 min] [GPUDEEP-SCAN] scored_0422 154 -\u003e 154 targets=28 gains=0 f: 11 11 5 1 0 0 0 0 0 0 invalid=0 dt=0.1s\n"}
+,{"stream_name":"stdout","time":13925.555796108,"data":"[  232.1 min] [GPUDEEP-SCAN] scored_0422 dev=Tesla_T4_cc7.5 q=0 chains=0 qms=0.0 cov=0.000 lkeep=0.000 by_c(n/ms)=\n"}
+,{"stream_name":"stdout","time":13926.436013539,"data":"[  232.1 min] [GPUDEEP-SCAN] scored_0979 154 -\u003e 154 targets=28 gains=0 f: 6 11 5 3 3 0 0 0 0 0 invalid=0 dt=0.4s\n"}
+,{"stream_name":"stdout","time":13926.436045095,"data":"[  232.1 min] [GPUDEEP-SCAN] scored_0979 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=23.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/23.1\n"}
+,{"stream_name":"stdout","time":14016.071319104,"data":"[  233.6 min] [GPUDEEP-SCAN] scored_0069 259 -\u003e 259 targets=32 gains=0 f: 7 7 6 2 5 4 1 0 0 0 invalid=0 dt=89.2s\n"}
+,{"stream_name":"stdout","time":14016.071357909,"data":"[  233.6 min] [GPUDEEP-SCAN] scored_0069 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=8595.5 cov=1.000 lkeep=0.944 by_c(n/ms)= 4:5/99.3 5:4/1140.0 6:1/80898.8\n"}
+,{"stream_name":"stdout","time":14122.885651237,"data":"[  235.4 min] progress gain 0, cycle 2 pos 90/160, arms {'gpudeep@mid_rand': (409, 0, 0)}\n"}
+,{"stream_name":"stdout","time":14349.820620321,"data":"[  239.1 min] [GPUDEEP-SCAN] scored_0269 256 -\u003e 256 targets=32 gains=0 f: 4 7 8 2 6 1 4 0 0 0 invalid=0 dt=333.2s\n"}
+,{"stream_name":"stdout","time":14349.820728174,"data":"[  239.1 min] [GPUDEEP-SCAN] scored_0269 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=29921.9 cov=1.000 lkeep=0.799 by_c(n/ms)= 4:6/97.9 5:1/1105.6 6:4/81862.0\n"}
+,{"stream_name":"stdout","time":14360.315201885,"data":"[  239.3 min] [GPUDEEP-SCAN] scored_0321 256 -\u003e 256 targets=32 gains=0 f: 4 5 9 5 4 5 0 0 0 0 invalid=0 dt=10.0s\n"}
+,{"stream_name":"stdout","time":14360.315235654,"data":"[  239.3 min] [GPUDEEP-SCAN] scored_0321 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=714.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/102.3 5:5/1204.0\n"}
+,{"stream_name":"stdout","time":14373.043308706,"data":"[  239.5 min] [GPUDEEP-SCAN] scored_0405 256 -\u003e 256 targets=31 gains=0 f: 0 6 5 7 7 6 0 0 0 0 invalid=0 dt=12.2s\n"}
+,{"stream_name":"stdout","time":14373.043345798,"data":"[  239.5 min] [GPUDEEP-SCAN] scored_0405 dev=Tesla_T4_cc7.5 q=13 chains=0 qms=564.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/96.0 5:6/1111.2\n"}
+,{"stream_name":"stdout","time":14422.898229572,"data":"[  240.4 min] progress gain 0, cycle 2 pos 93/160, arms {'gpudeep@mid_rand': (412, 0, 0)}\n"}
+,{"stream_name":"stdout","time":14538.433198633,"data":"[  242.3 min] [GPUDEEP-SCAN] scored_0729 256 -\u003e 256 targets=32 gains=0 f: 6 9 3 5 4 3 2 0 0 0 invalid=0 dt=164.9s\n"}
+,{"stream_name":"stdout","time":14538.433258755,"data":"[  242.3 min] [GPUDEEP-SCAN] scored_0729 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=17908.0 cov=1.000 lkeep=0.880 by_c(n/ms)= 4:4/95.2 5:3/1084.9 6:2/78768.2\n"}
+,{"stream_name":"stdout","time":14621.883761843,"data":"[  243.7 min] [GPUDEEP-SCAN] scored_0255 255 -\u003e 255 targets=32 gains=0 f: 5 3 5 8 5 5 1 0 0 0 invalid=0 dt=82.9s\n"}
+,{"stream_name":"stdout","time":14621.883802696,"data":"[  243.7 min] [GPUDEEP-SCAN] scored_0255 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=7100.1 cov=1.000 lkeep=0.951 by_c(n/ms)= 4:5/96.7 5:5/1104.2 6:1/72096.4\n"}
+,{"stream_name":"stdout","time":14719.36343603,"data":"[  245.3 min] [GPUDEEP-SCAN] scored_0129 252 -\u003e 252 targets=32 gains=0 f: 5 5 4 5 3 9 1 0 0 0 invalid=0 dt=97.0s\n"}
+,{"stream_name":"stdout","time":14719.363496698,"data":"[  245.3 min] [GPUDEEP-SCAN] scored_0129 dev=Tesla_T4_cc7.5 q=13 chains=0 qms=7102.7 cov=1.000 lkeep=0.958 by_c(n/ms)= 4:3/96.9 5:9/1122.5 6:1/81941.8\n"}
+,{"stream_name":"stdout","time":14722.909965869,"data":"[  245.4 min] progress gain 0, cycle 2 pos 96/160, arms {'gpudeep@mid_rand': (415, 0, 0)}\n"}
+,{"stream_name":"stdout","time":14803.533255578,"data":"[  246.7 min] [GPUDEEP-SCAN] scored_0067 246 -\u003e 246 targets=30 gains=0 f: 2 4 6 7 6 4 1 0 0 0 invalid=0 dt=83.7s\n"}
+,{"stream_name":"stdout","time":14803.53331275,"data":"[  246.7 min] [GPUDEEP-SCAN] scored_0067 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=7210.3 cov=1.000 lkeep=0.954 by_c(n/ms)= 4:6/90.9 5:4/1021.5 6:1/74681.9\n"}
+,{"stream_name":"stdout","time":14872.140868731,"data":"[  247.9 min] [GPUDEEP-SCAN] scored_0075 240 -\u003e 240 targets=29 gains=0 f: 3 3 8 9 2 3 1 0 0 0 invalid=0 dt=68.2s\n"}
+,{"stream_name":"stdout","time":14872.140920923,"data":"[  247.9 min] [GPUDEEP-SCAN] scored_0075 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=10838.3 cov=1.000 lkeep=0.928 by_c(n/ms)= 4:2/85.2 5:3/846.2 6:1/62321.0\n"}
+,{"stream_name":"stdout","time":14881.84995065,"data":"[  248.0 min] [GPUDEEP-SCAN] scored_0581 236 -\u003e 236 targets=29 gains=0 f: 5 1 3 6 9 5 0 0 0 0 invalid=0 dt=9.3s\n"}
+,{"stream_name":"stdout","time":14881.849989225,"data":"[  248.0 min] [GPUDEEP-SCAN] scored_0581 dev=Tesla_T4_cc7.5 q=14 chains=0 qms=369.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:9/80.4 5:5/891.2\n"}
+,{"stream_name":"stdout","time":14890.561721789,"data":"[  248.2 min] [GPUDEEP-SCAN] scored_0719 235 -\u003e 235 targets=29 gains=0 f: 3 7 4 7 2 6 0 0 0 0 invalid=0 dt=8.2s\n"}
+,{"stream_name":"stdout","time":14890.561756196,"data":"[  248.2 min] [GPUDEEP-SCAN] scored_0719 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=654.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/79.4 5:6/846.6\n"}
+,{"stream_name":"stdout","time":14954.418703745,"data":"[  249.2 min] [GPUDEEP-SCAN] scored_0331 230 -\u003e 230 targets=28 gains=0 f: 0 8 7 6 2 4 1 0 0 0 invalid=0 dt=63.4s\n"}
+,{"stream_name":"stdout","time":14954.418741194,"data":"[  249.2 min] [GPUDEEP-SCAN] scored_0331 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=8683.0 cov=1.000 lkeep=0.947 by_c(n/ms)= 4:2/81.6 5:4/805.7 6:1/57395.1\n"}
+,{"stream_name":"stdout","time":15022.922264457,"data":"[  250.4 min] progress gain 0, cycle 2 pos 101/160, arms {'gpudeep@mid_rand': (420, 0, 0)}\n"}
+,{"stream_name":"stdout","time":15075.45609682,"data":"[  251.2 min] [GPUDEEP-SCAN] scored_0511 227 -\u003e 227 targets=28 gains=0 f: 3 4 4 5 4 6 2 0 0 0 invalid=0 dt=120.6s\n"}
+,{"stream_name":"stdout","time":15075.456134089,"data":"[  251.2 min] [GPUDEEP-SCAN] scored_0511 dev=Tesla_T4_cc7.5 q=12 chains=0 qms=9774.2 cov=1.000 lkeep=0.941 by_c(n/ms)= 4:4/72.3 5:6/747.7 6:2/56257.4\n"}
+,{"stream_name":"stdout","time":15136.570464262,"data":"[  252.3 min] [GPUDEEP-SCAN] scored_0781 224 -\u003e 224 targets=28 gains=0 f: 6 7 3 5 2 4 1 0 0 0 invalid=0 dt=60.6s\n"}
+,{"stream_name":"stdout","time":15136.570505092,"data":"[  252.3 min] [GPUDEEP-SCAN] scored_0781 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=8353.1 cov=1.000 lkeep=0.953 by_c(n/ms)= 4:2/64.9 5:4/715.4 6:1/55480.1\n"}
+,{"stream_name":"stdout","time":15139.877919607,"data":"[  252.3 min] [GPUDEEP-SCAN] scored_0593 216 -\u003e 216 targets=32 gains=0 f: 13 2 3 8 5 1 0 0 0 0 invalid=0 dt=2.9s\n"}
+,{"stream_name":"stdout","time":15139.877954101,"data":"[  252.3 min] [GPUDEEP-SCAN] scored_0593 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=147.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/59.0 5:1/591.9\n"}
+,{"stream_name":"stdout","time":15142.297056464,"data":"[  252.4 min] [GPUDEEP-SCAN] scored_0799 215 -\u003e 215 targets=32 gains=0 f: 4 9 8 4 7 0 0 0 0 0 invalid=0 dt=2.0s\n"}
+,{"stream_name":"stdout","time":15142.297092498,"data":"[  252.4 min] [GPUDEEP-SCAN] scored_0799 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=58.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/58.5\n"}
+,{"stream_name":"stdout","time":15144.929386826,"data":"[  252.4 min] [GPUDEEP-SCAN] scored_0970 215 -\u003e 215 targets=32 gains=0 f: 6 5 8 7 6 0 0 0 0 0 invalid=0 dt=2.1s\n"}
+,{"stream_name":"stdout","time":15144.929418397,"data":"[  252.4 min] [GPUDEEP-SCAN] scored_0970 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=56.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/56.5\n"}
+,{"stream_name":"stdout","time":15148.109789745,"data":"[  252.4 min] [GPUDEEP-SCAN] scored_0001 213 -\u003e 213 targets=32 gains=0 f: 5 9 6 6 5 1 0 0 0 0 invalid=0 dt=2.7s\n"}
+,{"stream_name":"stdout","time":15148.10983541,"data":"[  252.4 min] [GPUDEEP-SCAN] scored_0001 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=153.8 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/62.3 5:1/610.9\n"}
+,{"stream_name":"stdout","time":15152.119288723,"data":"[  252.5 min] [GPUDEEP-SCAN] scored_0840 213 -\u003e 213 targets=32 gains=0 f: 5 10 3 4 8 2 0 0 0 0 invalid=0 dt=3.5s\n"}
+,{"stream_name":"stdout","time":15152.119337465,"data":"[  252.5 min] [GPUDEEP-SCAN] scored_0840 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=160.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/57.5 5:2/573.1\n"}
+,{"stream_name":"stdout","time":15154.976321954,"data":"[  252.6 min] [GPUDEEP-SCAN] scored_0748 212 -\u003e 212 targets=32 gains=0 f: 5 6 10 5 5 1 0 0 0 0 invalid=0 dt=2.4s\n"}
+,{"stream_name":"stdout","time":15154.976351587,"data":"[  252.6 min] [GPUDEEP-SCAN] scored_0748 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=145.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/57.5 5:1/586.3\n"}
+,{"stream_name":"stdout","time":15157.907519284,"data":"[  252.6 min] [GPUDEEP-SCAN] scored_0956 209 -\u003e 209 targets=31 gains=0 f: 4 7 8 7 4 1 0 0 0 0 invalid=0 dt=2.4s\n"}
+,{"stream_name":"stdout","time":15157.907553006,"data":"[  252.6 min] [GPUDEEP-SCAN] scored_0956 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=152.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/48.7 5:1/567.5\n"}
+,{"stream_name":"stdout","time":15160.366401748,"data":"[  252.7 min] [GPUDEEP-SCAN] scored_0784 208 -\u003e 208 targets=30 gains=0 f: 4 4 9 8 5 0 0 0 0 0 invalid=0 dt=2.0s\n"}
+,{"stream_name":"stdout","time":15160.366433875,"data":"[  252.7 min] [GPUDEEP-SCAN] scored_0784 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=46.3 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/46.3\n"}
+,{"stream_name":"stdout","time":15162.911288896,"data":"[  252.7 min] [GPUDEEP-SCAN] scored_0015 205 -\u003e 205 targets=30 gains=0 f: 3 6 10 5 5 1 0 0 0 0 invalid=0 dt=2.1s\n"}
+,{"stream_name":"stdout","time":15162.911343493,"data":"[  252.7 min] [GPUDEEP-SCAN] scored_0015 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=119.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/44.2 5:1/493.9\n"}
+,{"stream_name":"stdout","time":15166.206953823,"data":"[  252.8 min] [GPUDEEP-SCAN] scored_0552 205 -\u003e 205 targets=31 gains=0 f: 4 7 4 12 3 1 0 0 0 0 invalid=0 dt=2.8s\n"}
+,{"stream_name":"stdout","time":15166.206986534,"data":"[  252.8 min] [GPUDEEP-SCAN] scored_0552 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=171.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/47.3 5:1/543.6\n"}
+,{"stream_name":"stdout","time":15169.224344001,"data":"[  252.8 min] [GPUDEEP-SCAN] scored_0776 205 -\u003e 205 targets=31 gains=0 f: 7 3 5 8 8 0 0 0 0 0 invalid=0 dt=2.6s\n"}
+,{"stream_name":"stdout","time":15169.224388627,"data":"[  252.8 min] [GPUDEEP-SCAN] scored_0776 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=47.7 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/47.7\n"}
+,{"stream_name":"stdout","time":15218.10567271,"data":"[  253.6 min] [GPUDEEP-SCAN] scored_0939 205 -\u003e 205 targets=32 gains=0 f: 7 9 6 3 2 4 1 0 0 0 invalid=0 dt=48.4s\n"}
+,{"stream_name":"stdout","time":15218.105724238,"data":"[  253.6 min] [GPUDEEP-SCAN] scored_0939 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=6690.1 cov=1.000 lkeep=0.974 by_c(n/ms)= 4:2/49.7 5:4/567.7 6:1/44461.1\n"}
+,{"stream_name":"stdout","time":15220.227965057,"data":"[  253.7 min] [GPUDEEP-SCAN] scored_0796 204 -\u003e 204 targets=30 gains=0 f: 5 5 8 7 5 0 0 0 0 0 invalid=0 dt=1.6s\n"}
+,{"stream_name":"stdout","time":15220.227995878,"data":"[  253.7 min] [GPUDEEP-SCAN] scored_0796 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=41.2 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/41.2\n"}
+,{"stream_name":"stdout","time":15222.698616794,"data":"[  253.7 min] [GPUDEEP-SCAN] scored_0112 200 -\u003e 200 targets=29 gains=0 f: 5 3 8 5 8 0 0 0 0 0 invalid=0 dt=2.0s\n"}
+,{"stream_name":"stdout","time":15222.698649228,"data":"[  253.7 min] [GPUDEEP-SCAN] scored_0112 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=43.2 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/43.2\n"}
+,{"stream_name":"stdout","time":15305.784391878,"data":"[  255.1 min] [GPUDEEP-SCAN] scored_0932 199 -\u003e 199 targets=31 gains=0 f: 11 5 6 2 3 2 2 0 0 0 invalid=0 dt=82.6s\n"}
+,{"stream_name":"stdout","time":15305.78443335,"data":"[  255.1 min] [GPUDEEP-SCAN] scored_0932 dev=Tesla_T4_cc7.5 q=7 chains=0 qms=11622.0 cov=1.000 lkeep=0.984 by_c(n/ms)= 4:3/47.8 5:2/450.8 6:2/40154.4\n"}
+,{"stream_name":"stdout","time":15309.019710902,"data":"[  255.1 min] [GPUDEEP-SCAN] scored_0428 186 -\u003e 186 targets=31 gains=0 f: 9 9 4 3 2 4 0 0 0 0 invalid=0 dt=2.7s\n"}
+,{"stream_name":"stdout","time":15309.019746,"data":"[  255.1 min] [GPUDEEP-SCAN] scored_0428 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=288.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/39.0 5:4/413.8\n"}
+,{"stream_name":"stdout","time":15311.691702174,"data":"[  255.2 min] [GPUDEEP-SCAN] scored_0876 183 -\u003e 183 targets=31 gains=0 f: 8 9 6 4 1 3 0 0 0 0 invalid=0 dt=2.2s\n"}
+,{"stream_name":"stdout","time":15311.691730017,"data":"[  255.2 min] [GPUDEEP-SCAN] scored_0876 dev=Tesla_T4_cc7.5 q=4 chains=0 qms=323.3 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/38.8 5:3/418.1\n"}
+,{"stream_name":"stdout","time":15312.593466617,"data":"[  255.2 min] [GPUDEEP-SCAN] scored_0090 161 -\u003e 161 targets=29 gains=0 f: 10 11 5 1 1 1 0 0 0 0 invalid=0 dt=0.5s\n"}
+,{"stream_name":"stdout","time":15312.593496415,"data":"[  255.2 min] [GPUDEEP-SCAN] scored_0090 dev=Tesla_T4_cc7.5 q=2 chains=0 qms=127.1 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/26.6 5:1/227.6\n"}
+,{"stream_name":"stdout","time":15321.919226329,"data":"[  255.3 min] [GPUDEEP-SCAN] scored_0638 247 -\u003e 247 targets=31 gains=0 f: 4 6 6 7 3 5 0 0 0 0 invalid=0 dt=8.8s\n"}
+,{"stream_name":"stdout","time":15321.919257413,"data":"[  255.3 min] [GPUDEEP-SCAN] scored_0638 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=674.0 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/88.4 5:5/1025.4\n"}
+,{"stream_name":"stdout","time":15322.932487254,"data":"[  255.4 min] progress gain 0, cycle 2 pos 122/160, arms {'gpudeep@mid_rand': (441, 0, 0)}\n"}
+,{"stream_name":"stdout","time":15400.310461945,"data":"[  256.7 min] [GPUDEEP-SCAN] scored_0690 245 -\u003e 245 targets=30 gains=0 f: 0 3 12 7 3 4 1 0 0 0 invalid=0 dt=77.8s\n"}
+,{"stream_name":"stdout","time":15400.310500299,"data":"[  256.7 min] [GPUDEEP-SCAN] scored_0690 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=9291.8 cov=1.000 lkeep=0.939 by_c(n/ms)= 4:3/92.9 5:4/948.0 6:1/70264.3\n"}
+,{"stream_name":"stdout","time":15542.241919982,"data":"[  259.0 min] [GPUDEEP-SCAN] scored_0060 238 -\u003e 238 targets=29 gains=0 f: 7 3 4 5 3 5 2 0 0 0 invalid=0 dt=141.4s\n"}
+,{"stream_name":"stdout","time":15542.242018836,"data":"[  259.0 min] [GPUDEEP-SCAN] scored_0060 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=13802.7 cov=1.000 lkeep=0.912 by_c(n/ms)= 4:3/79.2 5:5/862.0 6:2/66739.8\n"}
+,{"stream_name":"stdout","time":15549.4111535,"data":"[  259.1 min] [GPUDEEP-SCAN] scored_0728 237 -\u003e 237 targets=29 gains=0 f: 5 2 6 8 4 4 0 0 0 0 invalid=0 dt=6.7s\n"}
+,{"stream_name":"stdout","time":15549.411187883,"data":"[  259.1 min] [GPUDEEP-SCAN] scored_0728 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=454.3 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/75.0 5:4/833.5\n"}
+,{"stream_name":"stdout","time":15555.588764059,"data":"[  259.2 min] [GPUDEEP-SCAN] scored_0312 232 -\u003e 232 targets=28 gains=0 f: 4 3 6 9 2 4 0 0 0 0 invalid=0 dt=5.7s\n"}
+,{"stream_name":"stdout","time":15555.588797691,"data":"[  259.2 min] [GPUDEEP-SCAN] scored_0312 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=509.9 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:2/65.9 5:4/731.9\n"}
+,{"stream_name":"stdout","time":15622.944708645,"data":"[  260.4 min] progress gain 0, cycle 2 pos 126/160, arms {'gpudeep@mid_rand': (445, 0, 0)}\n"}
+,{"stream_name":"stdout","time":15779.649062534,"data":"[  263.0 min] [GPUDEEP-SCAN] scored_0848 232 -\u003e 232 targets=28 gains=0 f: 5 6 2 6 3 2 4 0 0 0 invalid=0 dt=223.5s\n"}
+,{"stream_name":"stdout","time":15779.649103275,"data":"[  263.0 min] [GPUDEEP-SCAN] scored_0848 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=24478.5 cov=1.000 lkeep=0.843 by_c(n/ms)= 4:3/78.3 5:2/722.7 6:4/54656.5\n"}
+,{"stream_name":"stdout","time":15787.443197115,"data":"[  263.1 min] [GPUDEEP-SCAN] scored_0446 229 -\u003e 229 targets=28 gains=0 f: 5 2 6 6 3 6 0 0 0 0 invalid=0 dt=7.3s\n"}
+,{"stream_name":"stdout","time":15787.443232029,"data":"[  263.1 min] [GPUDEEP-SCAN] scored_0446 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=522.2 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/68.5 5:6/749.1\n"}
+,{"stream_name":"stdout","time":15790.984950151,"data":"[  263.2 min] [GPUDEEP-SCAN] scored_0020 228 -\u003e 228 targets=28 gains=0 f: 3 8 7 4 5 1 0 0 0 0 invalid=0 dt=3.0s\n"}
+,{"stream_name":"stdout","time":15790.98498003,"data":"[  263.2 min] [GPUDEEP-SCAN] scored_0020 dev=Tesla_T4_cc7.5 q=6 chains=0 qms=194.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:5/74.0 5:1/796.9\n"}
+,{"stream_name":"stdout","time":15922.954830491,"data":"[  265.4 min] progress gain 0, cycle 2 pos 129/160, arms {'gpudeep@mid_rand': (448, 0, 0)}\n"}
+,{"stream_name":"stdout","time":15968.261765592,"data":"[  266.1 min] [GPUDEEP-SCAN] scored_0536 228 -\u003e 228 targets=28 gains=0 f: 6 4 5 5 3 2 3 0 0 0 invalid=0 dt=176.8s\n"}
+,{"stream_name":"stdout","time":15968.261802326,"data":"[  266.1 min] [GPUDEEP-SCAN] scored_0536 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=21754.3 cov=1.000 lkeep=0.864 by_c(n/ms)= 4:3/73.3 5:2/755.1 6:3/57434.7\n"}
+,{"stream_name":"stdout","time":16028.18319752,"data":"[  267.1 min] [GPUDEEP-SCAN] scored_0002 227 -\u003e 227 targets=28 gains=0 f: 2 2 5 6 8 4 1 0 0 0 invalid=0 dt=59.5s\n"}
+,{"stream_name":"stdout","time":16028.183251884,"data":"[  267.1 min] [GPUDEEP-SCAN] scored_0002 dev=Tesla_T4_cc7.5 q=13 chains=0 qms=4314.2 cov=1.000 lkeep=0.974 by_c(n/ms)= 4:8/68.7 5:4/717.1 6:1/52666.9\n"}
+,{"stream_name":"stdout","time":16147.568222501,"data":"[  269.1 min] [GPUDEEP-SCAN] scored_0786 225 -\u003e 225 targets=28 gains=0 f: 4 4 7 2 4 5 2 0 0 0 invalid=0 dt=118.9s\n"}
+,{"stream_name":"stdout","time":16147.568268654,"data":"[  269.1 min] [GPUDEEP-SCAN] scored_0786 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=10584.1 cov=1.000 lkeep=0.938 by_c(n/ms)= 4:4/68.4 5:5/698.1 6:2/56330.3\n"}
+,{"stream_name":"stdout","time":16148.481612576,"data":"[  269.1 min] [GPUDEEP-SCAN] scored_0991 154 -\u003e 154 targets=29 gains=0 f: 12 4 6 4 3 0 0 0 0 0 invalid=0 dt=0.5s\n"}
+,{"stream_name":"stdout","time":16148.481647265,"data":"[  269.1 min] [GPUDEEP-SCAN] scored_0991 dev=Tesla_T4_cc7.5 q=3 chains=0 qms=22.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/22.5\n"}
+,{"stream_name":"stdout","time":16149.738457984,"data":"[  269.1 min] [GPUDEEP-SCAN] scored_0110 151 -\u003e 151 targets=28 gains=0 f: 10 6 6 1 3 2 0 0 0 0 invalid=0 dt=0.8s\n"}
+,{"stream_name":"stdout","time":16149.738488197,"data":"[  269.1 min] [GPUDEEP-SCAN] scored_0110 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=82.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/21.1 5:2/174.9\n"}
+,{"stream_name":"stdout","time":16222.967672766,"data":"[  270.4 min] progress gain 0, cycle 2 pos 134/160, arms {'gpudeep@mid_rand': (453, 0, 0)}\n"}
+,{"stream_name":"stdout","time":16307.886080929,"data":"[  271.8 min] [GPUDEEP-SCAN] scored_0051 value set 258 did not schedule into the registers\n"}
+,{"stream_name":"stdout","time":16307.88613672,"data":"[  271.8 min] [GPUDEEP-SCAN] scored_0051 259 -\u003e 259 targets=32 gains=0 f: 2 4 8 8 6 2 2 0 0 0 invalid=0 dt=157.7s\n"}
+,{"stream_name":"stdout","time":16307.886143505,"data":"[  271.8 min] [GPUDEEP-SCAN] scored_0051 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=15175.0 cov=1.000 lkeep=0.891 by_c(n/ms)= 4:6/100.3 5:2/1174.3 6:2/74399.6\n"}
+,{"stream_name":"stdout","time":16317.095213207,"data":"[  271.9 min] [GPUDEEP-SCAN] scored_0744 257 -\u003e 257 targets=32 gains=0 f: 4 3 9 6 6 4 0 0 0 0 invalid=0 dt=8.8s\n"}
+,{"stream_name":"stdout","time":16317.095249104,"data":"[  271.9 min] [GPUDEEP-SCAN] scored_0744 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=494.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/94.8 5:4/1093.9\n"}
+,{"stream_name":"stdout","time":16324.013877972,"data":"[  272.0 min] [GPUDEEP-SCAN] scored_0168 253 -\u003e 253 targets=31 gains=0 f: 6 9 5 6 1 4 0 0 0 0 invalid=0 dt=6.4s\n"}
+,{"stream_name":"stdout","time":16324.013920786,"data":"[  272.0 min] [GPUDEEP-SCAN] scored_0168 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=796.0 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:1/86.6 5:4/973.4\n"}
+,{"stream_name":"stdout","time":16335.920646084,"data":"[  272.2 min] [GPUDEEP-SCAN] scored_0610 249 -\u003e 249 targets=31 gains=0 f: 3 3 6 5 8 6 0 0 0 0 invalid=0 dt=11.4s\n"}
+,{"stream_name":"stdout","time":16335.920706095,"data":"[  272.2 min] [GPUDEEP-SCAN] scored_0610 dev=Tesla_T4_cc7.5 q=14 chains=0 qms=503.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/90.5 5:6/1054.2\n"}
+,{"stream_name":"stdout","time":16483.244847601,"data":"[  274.7 min] [GPUDEEP-SCAN] scored_0762 248 -\u003e 248 targets=31 gains=0 f: 9 4 6 3 3 4 2 0 0 0 invalid=0 dt=146.9s\n"}
+,{"stream_name":"stdout","time":16483.244887223,"data":"[  274.7 min] [GPUDEEP-SCAN] scored_0762 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=15976.0 cov=1.000 lkeep=0.891 by_c(n/ms)= 4:3/90.1 5:4/1000.6 6:2/69755.8\n"}
+,{"stream_name":"stdout","time":16493.578406475,"data":"[  274.9 min] [GPUDEEP-SCAN] scored_0306 243 -\u003e 243 targets=30 gains=0 f: 2 7 6 2 7 6 0 0 0 0 invalid=0 dt=9.8s\n"}
+,{"stream_name":"stdout","time":16493.578440726,"data":"[  274.9 min] [GPUDEEP-SCAN] scored_0306 dev=Tesla_T4_cc7.5 q=13 chains=0 qms=501.0 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:7/86.9 5:6/984.0\n"}
+,{"stream_name":"stdout","time":16522.980187479,"data":"[  275.4 min] progress gain 0, cycle 2 pos 140/160, arms {'gpudeep@mid_rand': (459, 0, 0)}\n"}
+,{"stream_name":"stdout","time":16566.864886603,"data":"[  276.1 min] [GPUDEEP-SCAN] scored_0780 243 -\u003e 243 targets=30 gains=0 f: 1 5 3 8 7 5 1 0 0 0 invalid=0 dt=72.8s\n"}
+,{"stream_name":"stdout","time":16566.864923321,"data":"[  276.1 min] [GPUDEEP-SCAN] scored_0780 dev=Tesla_T4_cc7.5 q=13 chains=0 qms=5235.3 cov=1.000 lkeep=0.964 by_c(n/ms)= 4:7/85.1 5:5/971.7 6:1/62604.7\n"}
+,{"stream_name":"stdout","time":16731.482578875,"data":"[  278.8 min] [GPUDEEP-SCAN] scored_0612 242 -\u003e 242 targets=30 gains=0 f: 3 5 4 6 4 6 2 0 0 0 invalid=0 dt=164.1s\n"}
+,{"stream_name":"stdout","time":16731.482612227,"data":"[  278.8 min] [GPUDEEP-SCAN] scored_0612 dev=Tesla_T4_cc7.5 q=12 chains=0 qms=13311.1 cov=1.000 lkeep=0.917 by_c(n/ms)= 4:4/86.0 5:6/980.4 6:2/76753.1\n"}
+,{"stream_name":"stdout","time":16737.537837046,"data":"[  278.9 min] [GPUDEEP-SCAN] scored_0844 240 -\u003e 240 targets=29 gains=0 f: 0 7 8 6 6 2 0 0 0 0 invalid=0 dt=5.6s\n"}
+,{"stream_name":"stdout","time":16737.537863061,"data":"[  278.9 min] [GPUDEEP-SCAN] scored_0844 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=314.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:6/86.8 5:2/997.9\n"}
+,{"stream_name":"stdout","time":16740.795565043,"data":"[  279.0 min] [GPUDEEP-SCAN] scored_0992 239 -\u003e 239 targets=30 gains=0 f: 8 8 6 3 4 1 0 0 0 0 invalid=0 dt=2.8s\n"}
+,{"stream_name":"stdout","time":16740.795618345,"data":"[  279.0 min] [GPUDEEP-SCAN] scored_0992 dev=Tesla_T4_cc7.5 q=5 chains=0 qms=235.6 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:4/78.0 5:1/866.1\n"}
+,{"stream_name":"stdout","time":16822.991857675,"data":"[  280.4 min] progress gain 0, cycle 2 pos 144/160, arms {'gpudeep@mid_rand': (463, 0, 0)}\n"}
+,{"stream_name":"stdout","time":16888.959829182,"data":"[  281.5 min] [GPUDEEP-SCAN] scored_0470 237 -\u003e 237 targets=30 gains=0 f: 5 7 2 6 3 5 2 0 0 0 invalid=0 dt=147.7s\n"}
+,{"stream_name":"stdout","time":16888.959865952,"data":"[  281.5 min] [GPUDEEP-SCAN] scored_0470 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=14409.6 cov=1.000 lkeep=0.910 by_c(n/ms)= 4:3/82.8 5:5/864.5 6:2/69762.7\n"}
+,{"stream_name":"stdout","time":16958.540552105,"data":"[  282.6 min] [GPUDEEP-SCAN] scored_0636 234 -\u003e 234 targets=29 gains=0 f: 3 3 3 8 8 3 1 0 0 0 invalid=0 dt=69.1s\n"}
+,{"stream_name":"stdout","time":16958.54061318,"data":"[  282.6 min] [GPUDEEP-SCAN] scored_0636 dev=Tesla_T4_cc7.5 q=12 chains=0 qms=5405.3 cov=1.000 lkeep=0.965 by_c(n/ms)= 4:8/80.5 5:3/860.6 6:1/61637.8\n"}
+,{"stream_name":"stdout","time":16963.774825085,"data":"[  282.7 min] [GPUDEEP-SCAN] scored_0094 233 -\u003e 233 targets=29 gains=0 f: 4 3 7 5 8 2 0 0 0 0 invalid=0 dt=4.8s\n"}
+,{"stream_name":"stdout","time":16963.774861227,"data":"[  282.7 min] [GPUDEEP-SCAN] scored_0094 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=206.5 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/71.7 5:2/746.0\n"}
+,{"stream_name":"stdout","time":17123.004081722,"data":"[  285.4 min] progress gain 0, cycle 2 pos 147/160, arms {'gpudeep@mid_rand': (466, 0, 0)}\n"}
+,{"stream_name":"stdout","time":17234.503376746,"data":"[  287.2 min] [GPUDEEP-SCAN] scored_0450 256 -\u003e 256 targets=32 gains=0 f: 4 7 5 8 2 3 3 0 0 0 invalid=0 dt=270.2s\n"}
+,{"stream_name":"stdout","time":17234.503416251,"data":"[  287.2 min] [GPUDEEP-SCAN] scored_0450 dev=Tesla_T4_cc7.5 q=8 chains=0 qms=33163.8 cov=1.000 lkeep=0.788 by_c(n/ms)= 4:2/101.3 5:3/1219.2 6:3/87150.2\n"}
+,{"stream_name":"stdout","time":17340.363617834,"data":"[  289.0 min] [GPUDEEP-SCAN] scored_0774 256 -\u003e 256 targets=32 gains=0 f: 4 4 10 3 6 4 1 0 0 0 invalid=0 dt=105.4s\n"}
+,{"stream_name":"stdout","time":17340.363656856,"data":"[  289.0 min] [GPUDEEP-SCAN] scored_0774 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=9231.6 cov=1.000 lkeep=0.947 by_c(n/ms)= 4:6/99.1 5:4/1195.6 6:1/96169.6\n"}
+,{"stream_name":"stdout","time":17423.016758243,"data":"[  290.4 min] progress gain 0, cycle 2 pos 149/160, arms {'gpudeep@mid_rand': (468, 0, 0)}\n"}
+,{"stream_name":"stdout","time":17493.734903537,"data":"[  291.5 min] [GPUDEEP-SCAN] scored_0258 254 -\u003e 254 targets=31 gains=0 f: 5 5 2 7 6 4 2 0 0 0 invalid=0 dt=152.9s\n"}
+,{"stream_name":"stdout","time":17493.73494965,"data":"[  291.5 min] [GPUDEEP-SCAN] scored_0258 dev=Tesla_T4_cc7.5 q=12 chains=0 qms=12326.9 cov=1.000 lkeep=0.914 by_c(n/ms)= 4:6/96.0 5:4/1080.5 6:2/71512.5\n"}
+,{"stream_name":"stdout","time":17504.963959316,"data":"[  291.7 min] [GPUDEEP-SCAN] scored_0982 252 -\u003e 252 targets=31 gains=0 f: 1 2 10 9 3 6 0 0 0 0 invalid=0 dt=10.8s\n"}
+,{"stream_name":"stdout","time":17504.964017106,"data":"[  291.7 min] [GPUDEEP-SCAN] scored_0982 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=729.4 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:3/91.1 5:6/1048.5\n"}
+,{"stream_name":"stdout","time":17600.42979724,"data":"[  293.3 min] [GPUDEEP-SCAN] scored_0370 248 -\u003e 248 targets=31 gains=0 f: 9 3 3 5 7 3 1 0 0 0 invalid=0 dt=95.0s\n"}
+,{"stream_name":"stdout","time":17600.429840546,"data":"[  293.3 min] [GPUDEEP-SCAN] scored_0370 dev=Tesla_T4_cc7.5 q=11 chains=0 qms=8268.9 cov=1.000 lkeep=0.950 by_c(n/ms)= 4:7/92.0 5:3/1064.5 6:1/87121.1\n"}
+,{"stream_name":"stdout","time":17723.029079139,"data":"[  295.4 min] progress gain 0, cycle 2 pos 152/160, arms {'gpudeep@mid_rand': (471, 0, 0)}\n"}
+,{"stream_name":"stdout","time":17746.130359736,"data":"[  295.7 min] [GPUDEEP-SCAN] scored_0058 246 -\u003e 246 targets=31 gains=0 f: 7 3 3 9 4 3 2 0 0 0 invalid=0 dt=145.2s\n"}
+,{"stream_name":"stdout","time":17746.130413778,"data":"[  295.7 min] [GPUDEEP-SCAN] scored_0058 dev=Tesla_T4_cc7.5 q=9 chains=0 qms=15644.9 cov=1.000 lkeep=0.891 by_c(n/ms)= 4:4/87.3 5:3/970.9 6:2/68770.8\n"}
+,{"stream_name":"stdout","time":17757.18753344,"data":"[  295.9 min] [GPUDEEP-SCAN] scored_0682 245 -\u003e 245 targets=31 gains=0 f: 3 4 8 2 8 6 0 0 0 0 invalid=0 dt=10.6s\n"}
+,{"stream_name":"stdout","time":17757.187574109,"data":"[  295.9 min] [GPUDEEP-SCAN] scored_0682 dev=Tesla_T4_cc7.5 q=14 chains=0 qms=494.3 cov=1.000 lkeep=1.000 by_c(n/ms)= 4:8/89.2 5:6/1034.5\n"}
+,{"stream_name":"stdout","time":18003.024294377,"data":"[  300.0 min] [GPUDEEP-SCAN] scored_0146 time limit after 26 targets\n"}
+,{"stream_name":"stdout","time":18003.024336323,"data":"[  300.0 min] [GPUDEEP-SCAN] scored_0146 244 -\u003e 244 targets=26 gains=0 f: 5 7 0 4 3 3 4 0 0 0 invalid=0 dt=245.4s\n"}
+,{"stream_name":"stdout","time":18003.024342885,"data":"[  300.0 min] [GPUDEEP-SCAN] scored_0146 dev=Tesla_T4_cc7.5 q=10 chains=0 qms=24197.8 cov=1.000 lkeep=0.827 by_c(n/ms)= 4:3/77.7 5:3/869.8 6:4/59783.9\n"}
+,{"stream_name":"stdout","time":18003.040905296,"data":"[  300.0 min] done: gain 0; arms {\"gpudeep@mid_rand\": {\"runs\": 474, \"cpu_s\": 17980.669912576675, \"gain\": 0, \"hits\": 0, \"lin_gain\": 0, \"lin_hits\": 0, \"invalid\": 0, \"walks\": 0}}\n"}
+,{"stream_name":"stderr","time":18005.554678277,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":18005.554718183,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":18005.871325078,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":18005.871349779,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":18008.634232484,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":18010.210661817,"data":"[NbConvertApp] Writing 1047690 bytes to __results__.html\n"}
+]

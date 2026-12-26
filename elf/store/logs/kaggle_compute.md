@@ -1931,3 +1931,10 @@ Site tpu:
 | all | all | | 858.8 | 47.0 | 0.05 | | |
 
 - 2026-12-26 14:17:46 UTC dataset update failed: GET /datasets/status/ograhulrajkumar/elf-compute -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 14:48:54 UTC harvested elf-gd1 v1 [tasks_gpudeep_scan] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 5.0 CPU-h, store now 123691; arms gpudeep@mid_rand 0/5.0h
+- 2026-12-26 14:49:52 UTC dataset versioned ograhulrajkumar/elf-compute with store total 123691 (85 files)
+- 2026-12-26 14:50:34 UTC launched elf-c01 v11 [tasks_slowcool_r21a]: 7 tasks on 7 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 7} (99 KB)
+- 2026-12-26 14:50:36 UTC launched elf-c02 v8 [tasks_slowcool_r21a]: 7 tasks on 7 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 7} (100 KB)
+- 2026-12-26 14:50:37 UTC launched elf-c03 v6 [tasks_slowcool_r21a]: 7 tasks on 7 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 7} (99 KB)
+- 2026-12-26 14:50:39 UTC launched elf-c04 v6 [tasks_slowcool_r21a]: 7 tasks on 7 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 7} (96 KB)
+- 2026-12-26 14:50:40 UTC launched elf-c05 v5 [tasks_slowcool_r21a]: 7 tasks on 7 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 7} (102 KB)
