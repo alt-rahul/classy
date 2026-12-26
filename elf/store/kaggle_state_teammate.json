@@ -106,7 +106,7 @@
    "done_at": 1798293043.5693276
   },
   "elf-c01": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0002",
     "scored_0020",
@@ -199,10 +199,11 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 208
+   "text_kb": 208,
+   "running_at": 1798321586.5164306
   },
   "elf-c02": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0043",
     "scored_0094",
@@ -295,10 +296,11 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 206
+   "text_kb": 206,
+   "running_at": 1798321586.6270878
   },
   "elf-c03": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0001",
     "scored_0015",
@@ -391,7 +393,8 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 193
+   "text_kb": 193,
+   "running_at": 1798321586.7265985
   },
   "elf-c04": {
    "state": "running",
@@ -9410,8 +9413,8 @@
    "gpu": 24.288781050377423
   }
  },
- "table_at": 1798317997.618319,
- "table_sig": 25507646,
+ "table_at": 1798321828.6109407,
+ "table_sig": 25675492,
  "last_full_log": 1798036332.2932365,
  "lever_done": {
   "mitmwalk": {

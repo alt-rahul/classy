@@ -1428,3 +1428,7 @@
 - 2026-12-26 21:24:04 UTC launched elf-c01 v38 [tasks_slowcool_r22big]: 35 tasks on 35 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 35} (208 KB)
 - 2026-12-26 21:24:06 UTC launched elf-c02 v38 [tasks_slowcool_r22big]: 35 tasks on 35 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 35} (206 KB)
 - 2026-12-26 21:24:08 UTC launched elf-c03 v36 [tasks_slowcool_r22big]: 35 tasks on 35 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 35} (193 KB)
+- 2026-12-26 21:46:26 UTC output download elf-c04 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c04 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 21:46:27 UTC account session count failed (GET /kernels/list?user=Preeth980&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle
+- 2026-12-26 21:50:28 UTC output download elf-c04 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c04 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-26 21:50:28 UTC account session count failed (GET /kernels/list?user=Preeth980&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle
