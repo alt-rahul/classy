@@ -1728,3 +1728,8 @@ wrote submissions/submission.csv score 123728
 invalid 0 score 123728
 local 123728, best kaggle 123728, minutes since last submission 119, pending 0
 not better than 123728, not submitting
+== 2026-12-26T04:17:53Z (hourly pass)
+wrote submissions/submission.csv score 123724
+KeyError: 'createUrl'
+no upload url
+{"code":429,"message":"TooManyRequests"}

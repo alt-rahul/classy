@@ -1518,7 +1518,7 @@
    "running_at": 1798243740.6984365
   },
   "elf-gd1": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0001",
     "scored_0002",
@@ -1861,7 +1861,8 @@
    },
    "fresh": [],
    "accelerator": "gpu",
-   "text_kb": 242
+   "text_kb": 242,
+   "running_at": 1798258666.323971
   }
  },
  "coverage": {
