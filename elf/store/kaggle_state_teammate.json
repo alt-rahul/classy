@@ -103,7 +103,7 @@
    "overdue_logged": true
   },
   "elf-c01": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0218",
     "scored_0069",
@@ -136,7 +136,8 @@
    "url": "https://www.kaggle.com/code/preeth980/elf-c01",
    "profile": "mitmwalk_b",
    "lever_key": "mitmwalk",
-   "workers": 4
+   "workers": 4,
+   "running_at": 1798256786.7443886
   },
   "elf-c02": {
    "state": "running",
