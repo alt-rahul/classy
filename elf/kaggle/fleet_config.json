@@ -4021,7 +4021,14 @@
  },
  "budget_min_s": 39600,
  "budget_max_s": 39600,
- "accel_slots": [
+ "accel_slots": [],
+ "local_slots": [],
+ "account_cpu_sessions": 5,
+ "lin_rel": 0.0,
+ "slot_budget_s": {},
+ "_note_account": "8 Dec 03:30 UTC user: all compute on the teammate account (Preeth980), none on ograhulrajkumar. kaggle/STOP_LAUNCH + STOP_LOCAL set; running kernels finish and are harvested; no dataset re-versions.",
+ "_note_round19": "25 Dec 23:00 UTC: our account (ograhulrajkumar) runs only the GPU slot (max_kernels 0: no CPU kernels; no TPU slot) on tasks_gpud2c = tasks_gpud2b with mid_rand 150-200, disjoint from the teammate gpud2b set (100-150). Other projects on this account are never touched. 26 Dec ~00:30 UTC: CPU slots elf-c01..c05 on tasks_slowcool_shortall (max_kernels 5). 26 Dec ~03:00 UTC: GPU group elf-g11 (gpud2c) removed from accel_slots (its running v1 is still harvested; no auto relaunch); new GPU slot elf-gd1 on tasks_gpudeep_scan (5 h, overfill 12 so all 333 random-like records of 150-259 get a task); next: tasks_gpudeep_a (11 h walk) only after a clean scan. 26 Dec 08:17 UTC: accel_slots emptied (kept in _accel_parked) so elf-gd1 is harvested but not auto-relaunched before its stop rule is judged.",
+ "_accel_parked": [
   {
    "prefix": "elf-gd",
    "slots": [
@@ -4035,11 +4042,5 @@
    "budget_s": 18000,
    "min_budget_s": 7200
   }
- ],
- "local_slots": [],
- "account_cpu_sessions": 5,
- "lin_rel": 0.0,
- "slot_budget_s": {},
- "_note_account": "8 Dec 03:30 UTC user: all compute on the teammate account (Preeth980), none on ograhulrajkumar. kaggle/STOP_LAUNCH + STOP_LOCAL set; running kernels finish and are harvested; no dataset re-versions.",
- "_note_round19": "25 Dec 23:00 UTC: our account (ograhulrajkumar) runs only the GPU slot (max_kernels 0: no CPU kernels; no TPU slot) on tasks_gpud2c = tasks_gpud2b with mid_rand 150-200, disjoint from the teammate gpud2b set (100-150). Other projects on this account are never touched. 26 Dec ~00:30 UTC: CPU slots elf-c01..c05 on tasks_slowcool_shortall (max_kernels 5). 26 Dec ~03:00 UTC: GPU group elf-g11 (gpud2c) removed from accel_slots (its running v1 is still harvested; no auto relaunch); new GPU slot elf-gd1 on tasks_gpudeep_scan (5 h, overfill 12 so all 333 random-like records of 150-259 get a task); next: tasks_gpudeep_a (11 h walk) only after a clean scan."
+ ]
 }
