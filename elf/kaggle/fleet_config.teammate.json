@@ -3597,7 +3597,7 @@
  },
  "slot_profiles": {
   "elf-c01": "tasks_slowcool_p17",
-  "elf-c02": "tasks_slowcool_p16",
+  "elf-c02": "tasks_slowcool_bigshort",
   "elf-c03": "tasks_slowcool_p17",
   "elf-c04": "tasks_slowcool_nm",
   "elf-c05": "tasks_slowcool_nm",
@@ -3614,7 +3614,7 @@
    ],
    "max": 1,
    "accelerator": "gpu",
-   "profile": "tasks_slowcool_gpu",
+   "profile": "tasks_gpud2b",
    "weekly_hours": 29,
    "reserve_hours": 0.5,
    "budget_s": 39600,
