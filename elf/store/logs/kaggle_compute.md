@@ -2227,3 +2227,6 @@ Site tpu:
 - 2026-12-26 21:17:50 UTC launched elf-c01 v12 [tasks_slowcool_r21a]: 7 tasks on 7 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 7} (99 KB)
 - 2026-12-26 21:17:52 UTC launched elf-c02 v9 [tasks_slowcool_r21a]: 7 tasks on 7 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 7} (100 KB)
 - 2026-12-26 21:17:54 UTC launched elf-c03 v7 [tasks_slowcool_r21a]: 7 tasks on 7 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 7} (99 KB)
+- 2026-12-26 22:17:44 UTC harvested elf-c04 v6 [tasks_slowcool_r21a] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 27.2 CPU-h, store now 123687; arms slowcool@slowcool 0/27.2h
+- 2026-12-26 22:17:46 UTC harvested elf-c05 v5 [tasks_slowcool_r21a] (complete): kernel gain 4, merged gain 4 on 2 puzzles (0 rejected), lineages 0 updated (+0), 23.6 CPU-h, store now 123683; arms slowcool@slowcool 4/23.6h; scored_0587 137->136 slowcool@slowcool, scored_0935 153->150 slowcool@slowcool
+- 2026-12-26 22:17:46 UTC fresh: 4 puzzles changed since last look (scored_0489,scored_0587,scored_0605,scored_0935); fresh queue now 497
