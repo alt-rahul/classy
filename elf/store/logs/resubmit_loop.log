@@ -1793,3 +1793,8 @@ wrote submissions/submission.csv score 123691
 list HTTP 429 after 4 tries: reading the submission state from store/logs/kaggle_submissions.log
 local 123691, best kaggle 123691, minutes since last submission 120, pending 0
 not better than 123691, not submitting
+== 2026-12-26T18:17:48Z (hourly pass)
+wrote submissions/submission.csv score 123690
+KeyError: 'createUrl'
+no upload url
+{"code":429,"message":"TooManyRequests"}
