@@ -3,8 +3,8 @@
   "mode": "tasks",
   "budget_s": 39600,
   "workers": 4,
-  "min_len": 150,
-  "min_task_s": 120,
+  "min_len": 0,
+  "min_task_s": 600,
   "fresh_share": 0,
   "skip_classes": [],
   "max_tasks": 400,
@@ -29,33 +29,33 @@
      "{exe}",
      "{src}"
     ],
-    "secs": 1200,
+    "secs": 3000,
     "args": [
      "--sched",
-     "10",
+     "20",
      "--sched_share",
-     "0.15"
+     "0.1"
     ],
     "log_tag": "VSA",
     "queues": []
    }
   ],
   "hot_rand": {
-   "share": 0.5,
+   "share": 0.25,
    "engine": "vsa",
-   "window_h": 24,
-   "min_len": 150,
+   "window_h": 48,
+   "min_len": 200,
    "ignore_busy": true,
-   "all_parity": true,
+   "all_parity": false,
    "rounds": 2,
-   "secs": 1200
+   "secs": 3000
   },
   "big_rand": {
    "min_len": 200,
    "max_len": 225,
-   "share": 0.5,
+   "share": 1.0,
    "engine": "vsa",
-   "secs": 1200
+   "secs": 3000
   },
   "mid_rand": {
    "share": 0

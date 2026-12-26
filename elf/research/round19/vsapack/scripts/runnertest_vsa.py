@@ -3,7 +3,7 @@
 The kernel path as the fleet would run it: profile JSON -> queues.build_tasks (hot_rand + big_rand / mid_rand, the
 queues the profile uses) -> kernel config as fleet.launch_tasks / kernel_text builds it -> the repo's kaggle/runner.py
 (unchanged) on a flat dataset dir built like fleet.build_dataset_dir (programs.csv + the engine files) -> outputs.
-usage: runnertest_vsa.py TAG BUDGET_S TASK_S [stale]
+usage: runnertest_vsa.py TAG BUDGET_S TASK_S [stale] [few]
   stale: one big_rand puzzle starts from an old November store program (35 above today's record), to exercise the
          GAIN path, the hot re-queue and improved.csv."""
 import csv, json, os, shutil, subprocess, sys, time
@@ -24,12 +24,14 @@ name = list(prof)[0]
 pc = dict(gcfg); pc.update(prof[name]); pc['_profile'] = name          # fleet.profile_cfg
 pc['workers'] = 1                                                    # one local process
 now = time.time()
-s = {'fresh': {'scored_0634': now - 1800, 'scored_0508': now - 7 * 3600, 'scored_0217': now - 40 * 3600},
+s = {'fresh': {'scored_0634': now - 1800, 'scored_0217': now - 3600, 'scored_0036': now - 60 * 3600},   # 0634 < 200, 0036 too old: not taken
      'cov2': {k: 3600.0 for k in st if k != 'scored_0010'}}         # 0010 least covered: first in big_rand
 tasks, progs, lins, fresh_used = queues.build_tasks(pc, s, st, P, set(), set(), budget)
 print('tasks from build_tasks:', [(t['k'], t['q'], t['e'], t['secs']) for t in tasks])
 assert tasks, 'no tasks'
 for t in tasks: t['secs'] = task_s
+if 'few' in sys.argv[4:]:   # few: only the first 3 tasks, so the runner exhausts the list and cycles with new seeds
+    tasks = tasks[:3]; progs = {t['k']: progs[t['k']] for t in tasks}
 ids = sorted(progs)
 root = B + '/runs/rt_' + tag; shutil.rmtree(root, ignore_errors=True)
 ds, outd = root + '/ds', root + '/out'; os.makedirs(ds); os.makedirs(outd)
@@ -41,7 +43,7 @@ eng = [dict(e) for e in pc['engines']]
 for e in eng: e['secs'] = task_s
 kc = {'ids': ids, 'budget_s': budget, 'workers': pc.get('workers', 4), 'engines': eng, 'seed': 12345, 'tag': 'rt_' + tag,
       'write_every_s': 30, 'random_engine': pc.get('random_engine', True), 'programs': {k: st[k]['prog'] for k in ids}}
-kc.update({'mode': 'tasks', 'tasks': tasks, 'lineages': lins, 'min_task_s': pc.get('min_task_s', 30)})
+kc.update({'mode': 'tasks', 'tasks': tasks, 'lineages': lins, 'min_task_s': min(float(pc.get('min_task_s', 30)), task_s)})   # local: short tasks
 kc.update({'bindir': root + '/bin', 'build_jobs': 1})                # local only: keep the build next to the test
 json.dump(kc, open(root + '/cfg.json', 'w'))
 t0 = time.time()

@@ -21,7 +21,7 @@ for r in R:
     big = r['n0'] >= 200
     keys = ['200+ (c0217, c0661, c0036, t0217)' if big else '150-199 (the other seven)',
             'controls (c*)' if r['start'].startswith('c') else "today's records (t*)", 'all']
-    if r.get('phase2'): keys = ['phase 2 (c0661_212, standard length)']
+    if r.get('secs', 0) > 600 or (r['engine'] == 'slowcool' and r['seeds'][0][0] >= 3000): keys = ['phase 2 (c0661_212, standard length)']
     for key in keys:
         a = agg[(key, r['engine'])]; a[0] += 1; a[1] += r['hit']; a[2] += r['cpu']; a[3] += sum(1 for _ in r['finds'][:1])
 print('| class | engine | starts | hit | CPU-h | hits per CPU-h |')

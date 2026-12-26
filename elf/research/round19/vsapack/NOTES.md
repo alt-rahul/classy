@@ -113,7 +113,106 @@ Reading:
 - c0508_176 is the start that moranzavdi's own vsa improved in the field (176 -> 174, 23 Dec): no set below 176 in
   600 s here. Their finds come from many runs (and starts from other lineages, which this bench does not use).
 - K1 passes at its minimum (2 of 8 controls). **K2 fails in both classes** (equal hits). K3 fails (0 of 4 at 200+).
-  The sample can only resolve a large difference: slowcool's fleet rate on fresh records is ~0.06 merged per CPU-h,
-  so 1.6 CPU-h per engine expects about 0.1 finds on real records; only the controls with known slack produce
+  The sample can only resolve a large difference: slowcool's fleet rate on fresh loose records is ~0.06 merged per CPU-h
+  (round 18 bigtheory; about 0.01 estimated at 200+), so 1.6 CPU-h per engine expects about 0.1 finds on real records; only the controls with known slack produce
   counts at all.
 
+
+## 2. Phase 2 results: author-standard run length at 200+ (c0661_212, kill test K4 above)
+
+| engine | runs | CPU-s used | result | time to first find |
+|---|---|---:|---|---:|
+| vsa, one run of 2,697 s (600 x 2.12^2), author settings, sched 10 s per set | 1 | 2,244 (stopped at the find) | **211**, verified | 2,244 CPU-s (vsa printed the one 211 set at 2,244 s; `sched.cpp` fitted it in 0.1 s) |
+| slowcool, T 300 s seeds, `big.cfg`, end repair 120 s (budget 9 seeds) | 4 | 1,201 (stopped at the find) | **211**, verified (seeds 1-3 ended 213, seed 4 211) | 1,201 CPU-s |
+
+- **K4 fails: both engines found the 211.** slowcool got there in about half the CPU. With the round 18 numbers on
+  the other 200+ control (c0217 from 206: vsa one 2,546 s run -> 205; slowcool 1 of 12 T 300 s seeds = 1 hit in
+  3,600 CPU-s, 0 of 2 here), the CPU per 200+ control hit is about 1,200 to 3,600 s for **both** engines.
+- Both 211s contain the known depth-5 rebuild of the one target (all 5 witness values present, all 5 values it
+  removes absent) and also reshuffle about 40 other values (vsa: 47 dropped, 46 added against the start; slowcool:
+  44 dropped, 43 added). The two engines found the same improvement; neither found anything beyond it.
+- Neither 211 beats today's record (209), so nothing goes to `finds/`. **No program in this work is shorter than a
+  store record** (24 benchmark runs; every program re-checked with `common.check` at the end).
+- Run length matters for vsa at 200+: 0 sets below the start in 600 s on four 200+ starts, a hit at 2,244 s here and
+  at ~2,500 s in round 18. It needs the full standard length; a fleet profile would use 3,000 s tasks.
+
+## 3. Verdict
+
+**No slots for vsa.** Kill tests as written before the runs: K0 pass (harness), K1 pass at its minimum (2 of 8
+controls), **K2 fail** (vsa hits the same starts as slowcool in both classes: 2 = 2 at 150-199, 0 = 0 at 200+ in
+600 s), **K3 fail** (0 of 4 at 200+ in 600 s), **K4 fail** (at standard length both find the c0661 211; slowcool in
+1,201 CPU-s, vsa in 2,244 CPU-s). On 13 start/budget pairs the two engines hit exactly the same 3 starts and miss
+the same 10. There is no class where vsa beats slowcool, and no sign of complementarity (no start that only vsa
+solves). The sample (3 hits per engine) cannot exclude a difference smaller than about 3x either way.
+
+Positive controls worked as controls: c0594, c0725 (600 s) and c0661 (standard length) were found by both, so the
+harness and both engines can find known slack; c0217_206 (hit by both in round 18 at longer budgets) and c0508_176 /
+c0965_176 (field finds of vsa and slowcool) were missed by both at 600 s, so they show the 600 s budget is short, not
+that one engine is broken.
+
+What this means for the 9 idle slots: vsa adds nothing measurable over more slowcool (already packaged, in the
+fleet as `tasks_slowcool_shortall` / `_bigshort`, same measured reach, half the CPU per hit on c0661). If the
+coordinator still wants a second engine for diversity on slots that would otherwise stay idle, the package below is
+built and tested; it is not recommended over slowcool on this evidence.
+
+## 4. Package (built and tested; not recommended - see verdict)
+
+Everything under `package/`, mirroring repo paths. **No change to `kaggle/runner.py` or `kaggle/queues.py`**
+(the runner diff is empty): `vsa_elf.py` speaks the existing "elf" engine protocol, so the runner's tasks mode runs
+it as it is (stdin `enc_elf`, argv `--time --seed`, stdout an `R` block, stderr a `VSA` log line copied by
+`log_tag`).
+
+| file | what |
+|---|---|
+| `package/kaggle/engines/vsa/vsa.cpp` | moranzavdi's value-set annealer, notebook v44, unchanged |
+| `package/kaggle/engines/vsa/vsa_sched.cpp` | moranzavdi's `sched.cpp`, unchanged, renamed (the dataset is flat and leverB has a `sched.cpp`) |
+| `package/kaggle/engines/vsa/LICENSE_vsa` | Apache 2.0 text (renamed: slowcool has a `LICENSE`) |
+| `package/kaggle/engines/vsa/NOTICE_vsa.md` | attribution, what is unchanged, what is ours |
+| `package/kaggle/engines/vsa/vsa_build.sh` | ours: builds EXE_w3..EXE_w6 (`-DWW`) and EXE_sched (`-march=native`, falls back to x86-64-v3, then generic), runs vsa's own self-test, installs the wrapper as EXE; `VSA_BUILD_SERIAL=1` builds one at a time |
+| `package/kaggle/engines/vsa/vsa_elf.py` | ours: wrapper. vsa runs 0.9 T CPU-s with the author's settings (hot 1.0, cold 0.1, rebuild 0.4, age 10), width by set size; every new set below the best goes to the scheduler (vsa paused by SIGSTOP), 20 s per set, at most 0.1 T in all; exact referee before output; watchdog at 1.5 T + 30 s wall; engines die with the wrapper (PR_SET_PDEATHSIG) |
+| `package/kaggle/vsa/profile_tasks_vsa.json` | profile `tasks_vsa`: tasks mode, 4 workers, 39,600 s, one engine kind "elf", 3,000 s tasks; queues `hot_rand` (records changed in the last 48 h, min 200, share 0.25, 2 rounds) and `big_rand` (200-224, least covered first); `mid_rand` off, `fresh_share` 0, `min_len` 0 so it never takes the shared fresh queue |
+| `package/kaggle/NOTICE_engines.diff` | unified diff adding the vsa entry to `kaggle/engines/NOTICE_engines.md` |
+
+All 6 engine file names are unique against `kaggle/engines/**` (checked; `fleet.build_dataset_dir` stops on
+duplicates). To activate: copy `package/kaggle/engines/vsa/` to `kaggle/engines/vsa/` (new dataset version), add the
+`tasks_vsa` object from the profile JSON to `fleet_config.json` `profiles`, map slots in `slot_profiles`, apply the
+NOTICE diff. With today's store `queues.build_tasks` gives 62 tasks (60 big_rand over the 61 puzzles of 200-224, 2
+hot_rand) = 186,000 CPU-s against 158,400 per kernel, so one kernel covers about 85% of the band once.
+
+Tests (all passed):
+- Build: `vsa_build.sh` into `runs/pkgbin/` (serial): all 5 binaries native, self-test "removable ok | useless 107
+  wrong 0 | pairs 903 23".
+- Wrapper alone (`scripts/wraptest.py`, elf protocol as the runner sends it): stale start (0102 from a 198 November
+  program) -> R block 150, valid, 43 of 43 scheduled sets fitted; invalid start -> no output, "invalid start"; too
+  large (`--maxw 3` on a 203) -> no output, "too large (252 values)"; today's 0217 record for 30 s -> no output, log
+  line with `best -` (no `None` formatting crash).
+- End to end (`scripts/runnertest_vsa.py e2e 420 45 stale few`): profile -> `queues.build_tasks` -> kernel config
+  as `fleet.kernel_text` builds it -> repo `kaggle/runner.py` unchanged, on a flat dataset dir. Build in 0.4 min;
+  8 runs; no-find path (0217, `VSA ... best -`), 5 GAIN lines on the stale start 201 -> 192 -> 188 -> 187 -> 186 ->
+  185 (each re-queued hot), cycle 1 reached after the list ran out, final stats written, `invalid 0`,
+  `improved.csv` row 201 -> 185 passes `common.check`, no Traceback / engine error / INVALID.
+
+## 5. Kernel recommendation
+
+**0 slots for vsa.** Profile `tasks_vsa` is ready but should not be launched on this evidence.
+
+If it is launched anyway (only on slots that would otherwise be idle, never in place of slowcool): 1 slot, profile
+`tasks_vsa` as packaged (puzzles: records of 200-224 instructions, least covered first, plus 200+ records changed in
+the last 48 h), one 11 h run. Kill rule: stop after that run if it merged 0 records; stop at once if stats.json shows any invalid program or
+more than 10% of the `VSA` log lines end in `vsa exit` or `watchdog`. Expected yield at
+slowcool's estimated 200+ rate (0.01 per CPU-h, round 18 bigtheory): 0.4 records per 44 CPU-h, so a single run cannot
+show a rate difference; extend only if it finds at least 1.
+
+## 6. Compute, files, sources
+
+- CPU used: benchmark 4.19 CPU-h (24 runs: phase 1 3.24, phase 2 0.95), tests and builds about 0.2 CPU-h, total
+  about **4.4 CPU-h**, one process at a time, nice 10. 0 Kaggle API calls, no downloads.
+- Scripts: `scripts/mkstarts.py` (starts), `scripts/bench.py` (head-to-head harness), `scripts/summ.py` (tables),
+  `scripts/wraptest.py` (wrapper tests), `scripts/runnertest_vsa.py` (end-to-end runner test). Data:
+  `data/starts.json`, `data/bench.jsonl` (every run, with programs of finds). Logs: `runs/logs/`, `runs/plan.log`,
+  `runs/phase2.log`, `runs/rt_e2e/`.
+- `finds/`: none (no verified program below a store record).
+- Sources and licences: `vsa.cpp`, `sched.cpp` - moranzavdi, Kaggle notebook moranzavdi/santa-2026-o-engine-log
+  v44, Apache 2.0 (copies from round 18 newpub `x/moran_src/`, identical to `bench/`); slowcool (`gcg.cpp` and
+  headers) - fleongg dataset santa-2026-slow-cooling-engine-and-programs v2, Apache 2.0, repo copy in
+  `kaggle/engines/slowcool/`; control programs from our store history and `research/round19/moves/data/controls.json`.
