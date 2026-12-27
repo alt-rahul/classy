@@ -362,3 +362,4 @@ One dated line per event (UTC).
 ## 2026-12-27 10:24 UTC - r23c harvested
 - c01 v39 0 merged, c02 v39 0 merged (9.6 CPU-h each); c03 v37 merged +2 (0915 166->164), 10.8 CPU-h. 0 Traceback; 1 None (0876). Reported to main; c01-c03 parked awaiting next queue.
 - Store 123628. c04/c05 r23fb 5.6 h; g11 v12 running.
+- 10:30 main: fresh-record line stays on; c01-c03 parked until the next public release (main sends a disjoint queue, ~1-3 h).
