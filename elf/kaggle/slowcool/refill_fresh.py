@@ -30,9 +30,7 @@ kept = json.load(open(out))['items'] if os.path.exists(out) else []
 _st = json.load(open(os.path.join(ROOT, 'store', 'best.json')))
 _drop = {x['k'] for x in kept if x['k'] in keys and (os.environ.get('REPLACE') == '1'
          or (x.get('starts_len') or [None])[0] != _st[x['k']]['len'])}
-if _drop: print('replacing', sorted(_drop))
-kept = [x for x in kept if x['k'] not in _drop]
-keys = [k for k in keys if k not in {x['k'] for x in kept}]
+keys = [k for k in keys if k in _drop or k not in {x['k'] for x in kept}]
 X = os.environ.get('X') or open(os.path.join(os.environ.get('S', '.'), 'X_path')).read().strip()
 
 
@@ -86,5 +84,8 @@ for k in keys:
     items.append(it)
     print(acct, k[-4:], 'record', rec['len'], rec.get('tag', '')[:34], '| prev', len(pp), '| own passes', cnt.get(k, 0),
           '-> max_passes', it['max_passes'])
+_new = {x['k'] for x in items}   # an old item goes only once its replacement passed every check
+if _drop & _new: print('replacing', sorted(_drop & _new))
+kept = [x for x in kept if x['k'] not in _new]
 json.dump({'file': os.path.basename(out)[:-5], 'note': note, 'items': items + kept}, open(out, 'w'), indent=1)
 print('%s: %d new items in front of %d kept' % (out, len(items), len(kept)))
