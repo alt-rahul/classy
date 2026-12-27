@@ -2372,3 +2372,4 @@ Site tpu:
 - 2026-12-26 22:21:06 UTC launched elf-c05 v6 [tasks_slowcool_r21ca]: 7 tasks on 7 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 7} (101 KB)
 - 2026-12-27 00:17:35 UTC fresh: 9 puzzles changed since last look (scored_0037,scored_0122,scored_0261,scored_0389,scored_0579,scored_0605,scored_0634,scored_0670,scored_0703); fresh queue now 499
 - 2026-12-27 01:17:38 UTC fresh: 3 puzzles changed since last look (scored_0345,scored_0634,scored_0836); fresh queue now 499
+- 2026-12-27 02:17:42 UTC fresh: 3 puzzles changed since last look (scored_0345,scored_0726,scored_0920); fresh queue now 499
