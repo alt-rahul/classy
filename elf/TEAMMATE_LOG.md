@@ -358,3 +358,7 @@ One dated line per event (UTC).
 
 ## 2026-12-27 09:51 UTC - check-in (429)
 - kernels/status 429 on both tries. Last known: c01-c03 r23fc 3.0 h (due ~10-11), c04/c05 r23fb 5.1 h, g11 v12 4.0 h. Store 123631; dataset versioned. One retry scheduled ~10:21.
+
+## 2026-12-27 10:24 UTC - r23c harvested
+- c01 v39 0 merged, c02 v39 0 merged (9.6 CPU-h each); c03 v37 merged +2 (0915 166->164), 10.8 CPU-h. 0 Traceback; 1 None (0876). Reported to main; c01-c03 parked awaiting next queue.
+- Store 123628. c04/c05 r23fb 5.6 h; g11 v12 running.
