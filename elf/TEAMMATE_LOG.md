@@ -396,3 +396,7 @@ One dated line per event (UTC).
 - c01 v41 (r24 follow-ups): merged +1 (0666 134->133, B seed from a record start), 7.0 CPU-h; 0915 no B. Follow-ups 1 over 6 -> continue.
 - Main (22a0a8f): 6 filler items in front of queue_r24_tm.json (queue file only). Dry run 2/kernel, 0 invalid. Launched c01 v42 (0497,0621), c04 v35 (0345,0920), c05 v35 (0884,0951). Next in queue: 0915/0666 again (own passes under max) - flagged to main.
 - Store 123618; c02 v42, c03 v39 running.
+
+## 2026-12-27 15:27 UTC - once_after fix applied
+- Main (d3c27c5): kaggle/queues.py adds once_after (only active when an item carries it; py_compile ok) + queue_r24_tm.json with once_after 12:30 (r24) / 15:15 (filler).
+- Check: the 10 items passed after 12:30 are skipped; the 9 running items are eligible but held. Dry run --slots 5: queue exhausted on all slots (no repeats). Slots park after their current kernels.

@@ -338,7 +338,8 @@ def slowcool_done(count=False):
     'partial' under store/kaggle_out*/), so later sessions continue with the next puzzles of the queue. Cooling time is
     wall-clock, so 'partial' (cut by the deadline, or no seed survived) is rare; it counts as passed rather than looping.
     Puzzles in 'not_started' go back to the queue. count=True: {puzzle: number of passes} instead, a pass counted once
-    per kernel tag (the same kernel output under two store/kaggle_out* directories; for repeat / max_passes)."""
+    per kernel tag (the same kernel output under two store/kaggle_out* directories; for repeat / max_passes).
+    count='times': {puzzle: [launch time from the tag of each kernel with a pass]} (for once_after)."""
     import glob
     out, tags = {}, set()
     for fn in sorted(glob.glob(os.path.join(ROOT, 'store', 'kaggle_out*', '*', 'stats.json'))):
@@ -350,7 +351,14 @@ def slowcool_done(count=False):
         except (OSError, ValueError, AttributeError):
             continue
         for k in d.get('done', []) + d.get('partial', []):
-            if count:
+            if count == 'times':   # {puzzle: [launch time of each kernel that made a pass]} for once_after
+                try:
+                    t = float(str(tag).rsplit('_', 1)[1])
+                except (IndexError, ValueError):
+                    continue
+                if (tag, k) not in tags: out.setdefault(k, []).append(t)
+                tags.add((tag, k))
+            elif count:
                 if (tag, k) not in tags: out[k] = out.get(k, 0) + 1
                 tags.add((tag, k))
             else: out.setdefault(k, os.path.basename(os.path.dirname(fn)))
@@ -381,6 +389,9 @@ def build_slowcool(cfg, s, st, P):
                     should take, or the head of the queue for a slot whose kernel waits long in Kaggle's queue
     Fields of a queue item beyond k / start / src (round-3 queue files of `sc.py round3`; queue.json has none):
       max_passes N  eligible until N passes of it were harvested (instead of the profile's repeat)
+      once_after T  (unix time; overrides max_passes) eligible until one harvested pass of it from a kernel launched
+                    at or after T (the launch time is the number after the last '_' of the stats.json tag): one pass
+                    per queued item on each account, with no pass counting across trees (27 Dec)
       fleongg_ok    only the 'manual' list of exclude.json applies (fleongg's puzzles the plan queues on purpose)
       starts        [program, ..]: passed to the task; the runner gives seed j starts[j * len(starts) // seeds]
     Returns (tasks, programs, lineages, fresh_used) like build_tasks."""
@@ -391,13 +402,17 @@ def build_slowcool(cfg, s, st, P):
         return [], {}, {}, []
     rep = 2 if sc.get('repeat') is True else int(sc.get('repeat') or 1)
     npass = slowcool_done(count=True) if rep > 1 or any(it.get('max_passes') for it in items) else {}
+    tlaunch = slowcool_done(count='times') if any(it.get('once_after') for it in items) else {}
     done = set(slowcool_done()) if rep <= 1 else {k for k, n in npass.items() if n >= rep}
     ex, held, manual = slowcool_exclude(sc), slowcool_running(s, cfg.get('_profile')), slowcool_exclude(sc, ('manual',))
     skip = ex | done | held
     for it in items:   # per-item overrides (round-3 queue files)
         k = it['k']
-        if it.get('max_passes') or it.get('fleongg_ok'):
-            passed = npass.get(k, 0) >= int(it['max_passes']) if it.get('max_passes') else k in done
+        if it.get('once_after') or it.get('max_passes') or it.get('fleongg_ok'):
+            if it.get('once_after'):
+                passed = any(t >= float(it['once_after']) for t in tlaunch.get(k, []))
+            else:
+                passed = npass.get(k, 0) >= int(it['max_passes']) if it.get('max_passes') else k in done
             skip.discard(k)
             if k in held or k in (manual if it.get('fleongg_ok') else ex) or passed:
                 skip.add(k)
