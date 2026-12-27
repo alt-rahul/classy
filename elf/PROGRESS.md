@@ -1596,3 +1596,7 @@ same CPU as a batch CPU session.
   - No other candidate fits the rules: second passes need a public record 12-24 h old whose first pass reached +1..+3, and the rest are running or past 24 h.
 - 27 Dec 20:49 UTC teammate (log verified): launched c01 v44 (0386, 0236 second passes); c04 / c05 parked until the next public release.
 - 27 Dec 21:17 UTC hourly pass: c03 v12 (0335 / 0691) 0. Public +1 (ozertuu 0037 179 -> 178). Submitted **123,568** (ref 60578018, complete): **rank 420 of 7,856, 10 outside silver** (silver 123,558, bronze 123,606, gold 121,017). Fresh 0037 (178) queued for our idle c03 / c05 at 22:17.
+- 27 Dec 21:47 UTC teammate (log verified): **second pass c03 v41 merged +1: 0442 157 -> 156** (B seed from a RECORD start); 0013 0 (+3).
+  - Second passes / filler: +6 over 18 passes in total (0.33 per pass, ~0.09 per CPU-h).
+  - Round 24 finds so far, all from record-start seeds: 0666, 0345, 0442.
+- Refill: peer sync (123,568 -> 123,567). Teammate queue front: 0442 follow-up (156), and fresh 0037 (178, moved from our queue so an idle teammate slot starts it now).
