@@ -440,3 +440,6 @@ One dated line per event (UTC).
 - c02 v44: merged +2 (0530 143->141, record start), 0229 no B, 7.0 CPU-h.
 - Peer sync (0318 at 160). Main (cbe7ecd): 0318 follow-up + 0179/0265/0847 second passes in front; dry run 2 x 2, 0 invalid. Launched c02 v45 (0179,0318), c04 v37 (0265,0847). c05 parked. Store 123564.
 - 22:23: main (968d1bc) 0530 follow-up (141) + 0229 second pass in front; dry run 1 x 2, 0 invalid; launched c05 v37 (0229,0530). All 5 slots busy.
+
+## 2026-12-27 22:47 UTC - c01 v44 harvested (0)
+- c01 v44 (0386,0236): merged 0, 6.4 CPU-h, no B. c01 parked; c02-c05 running. Store 123564; exclude 0 new.
