@@ -370,3 +370,6 @@ One dated line per event (UTC).
 ## 2026-12-27 11:24 UTC - r23d launched; c05 v33 harvested
 - c05 v33 (r23fb): merged 0, 23.6 CPU-h, 0 Traceback, 0 None; 0265 and 0508 reached B but no gain. r23 on this account: c03 v37 +2 only.
 - Main (2b5e712): r23fd = r23fc with per_kernel 1. Dry run 2 x 1, 0 invalid. Launched c01 v40 (0658), c02 v40 (0876). c03-c05 parked; g11 v12 running. Store 123625. Main: r21c stopped (1 over 7).
+
+## 2026-12-27 11:46 UTC - check-in
+- c01/c02 r23fd running (0.4 h); c03-c05 parked; g11 v12 running. Store 123625.
