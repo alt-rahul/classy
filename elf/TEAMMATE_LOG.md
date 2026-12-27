@@ -337,3 +337,7 @@ One dated line per event (UTC).
 
 ## 2026-12-27 06:00 UTC - GPU relaunch held
 - Main approved relaunching gpud2c with untried positions 108-131 first. The mid_rand order is cov2//1800 buckets and the 23 untried are at buckets 13-20, so a plain relaunch would repeat the v11 order. Asked main to pick: (a) as-is, (b) its own change, (c) my default-off mid_rand.first key. elf-g still parked.
+
+## 2026-12-27 05:51 UTC - GPU g11 v12 launched (gpud2d)
+- Copied kaggle/queues.py (default-off mid_rand.first) and profile_tasks_gpud2d.json from f4b0d77; profile = gpud2c + first (23 untried). py_compile ok.
+- Launched elf-g11 v12 [tasks_gpud2d]: 76 tasks, budget 6.26 h (remaining quota); 22 of 23 first-list puzzles included (0389 busy on c04 v33). elf-g re-parked at tasks_slowcool_gpu right after. Harvest needs no question.

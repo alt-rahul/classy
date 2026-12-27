@@ -4158,6 +4158,85 @@
    "mid_rand": {
     "share": 0
    }
+  },
+  "tasks_gpud2d": {
+   "mode": "tasks",
+   "accelerator": "gpu",
+   "budget_s": 39600,
+   "workers": 1,
+   "min_len": 0,
+   "min_task_s": 60,
+   "fresh_share": 0,
+   "parity": null,
+   "skip_classes": [],
+   "max_tasks": 400,
+   "overfill": 1.2,
+   "engines": [
+    {
+     "name": "gpud2",
+     "kind": "elf",
+     "main": "gpud2.cu",
+     "includes": [
+      "gpud2_engine.hpp",
+      "gpud2_build.sh"
+     ],
+     "bin": "gpud2",
+     "compile": [
+      "bash",
+      "{src}/gpud2_build.sh",
+      "gpu",
+      "{exe}",
+      "{src}"
+     ],
+     "secs": 150,
+     "args": [
+      "--chains",
+      "4",
+      "--horner",
+      "1"
+     ],
+     "log_tag": "[GPUD2]",
+     "queues": []
+    }
+   ],
+   "big_rand": {
+    "share": 0
+   },
+   "hot_rand": {
+    "share": 0
+   },
+   "mid_rand": {
+    "min_len": 150,
+    "max_len": 200,
+    "share": 1.0,
+    "engine": "gpud2",
+    "secs": 360,
+    "first": [
+     "0013",
+     "0026",
+     "0096",
+     "0108",
+     "0293",
+     "0313",
+     "0317",
+     "0389",
+     "0397",
+     "0412",
+     "0460",
+     "0466",
+     "0491",
+     "0507",
+     "0544",
+     "0663",
+     "0670",
+     "0678",
+     "0689",
+     "0795",
+     "0836",
+     "0850",
+     "0990"
+    ]
+   }
   }
  },
  "slot_profiles": {
@@ -4167,7 +4246,7 @@
   "elf-c04": "tasks_slowcool_r23fb",
   "elf-c05": "tasks_slowcool_r23fb",
   "elf-t01": "tasks_slowcool_tpu2",
-  "elf-g11": "tasks_gpud2c"
+  "elf-g11": "tasks_gpud2d"
  },
  "budget_min_s": 39600,
  "budget_max_s": 39600,

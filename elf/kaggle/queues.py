@@ -251,7 +251,10 @@ def build_tasks(cfg, s, st, P, busy_k, busy_lid, budget_s, rng=None):
         done_k = {t['k'] for t in tasks}   # busy_k / taken_k hold the skipped 'rand' class, so test busy0 instead
         bq = [k for k in st if k in P and k not in busy0 and k not in done_k and lo <= st[k]['len'] < hi
               and pclass(P[k], fam.get(k)) == 'rand' and not parity_out(cfg, k)]
-        bq.sort(key=lambda k: (int(cov0.get(k, 0.0) // 1800), -st[k]['len'], k))
+        # 27 Dec: optional 'first' list (puzzle ids, 'scored_0013' or '0013') goes to the front in the given order,
+        # e.g. the puzzles a previous GPU session never reached; empty or absent = the old order exactly.
+        fpos = {(f if str(f).startswith('scored_') else 'scored_%s' % f): i for i, f in enumerate(br.get('first') or [])}
+        bq.sort(key=lambda k: (0 if k in fpos else 1, fpos.get(k, 0), int(cov0.get(k, 0.0) // 1800), -st[k]['len'], k))
         bcap, bsecs = used + cap * float(br['share']), float(br.get('secs', secs_of(br['engine'])))
         while bq and used < bcap and len(tasks) < max_tasks:
             k = bq.pop(0)
