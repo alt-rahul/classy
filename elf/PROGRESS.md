@@ -1617,3 +1617,7 @@ same CPU as a batch CPU session.
   - Peer sync 123,566 -> 123,564.
   - Teammate c05 gets follow-up 0530 (141) and second pass 0229 (+3, 3 h) now.
 - 27 Dec 22:23 UTC teammate (log verified): launched c05 v37 (0229, 0530 follow-up). All 5 teammate slots busy.
+- 27 Dec 22:47 UTC teammate (log verified): c01 v44 (second passes 0386 +4, 0236 +1) 0.
+  - Second passes since the 0442 find: 0 in 4. Second passes / filler in total: +6 over 20.
+  - Teammate c01 idle: moved our queued 0658 / 0876 second passes to it (starts now).
+  - Ours at 23:17: 0114 (+2) and 0098 (+3), second passes on sefacicek46 records 42 h old with one pass. Then 0012, 0670 and 0621 (third passes).
