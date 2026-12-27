@@ -435,3 +435,7 @@ One dated line per event (UTC).
 ## 2026-12-27 21:47 UTC - c03 v41 +1 (0442)
 - c03 v41: merged +1 (0442 157->156, B seed from record start), 0013 no B. 7.0 CPU-h. c03 parked. exclude skipped (429). c01 v44, c02 v44 running; c04/c05 parked. Store 123567.
 - 21:50: main (08eb3b8) 0442 follow-up (156) + fresh 0037 (178) in front; dry run 0 invalid; launched c03 v42 (0037,0442). Dataset versioned.
+
+## 2026-12-27 22:22 UTC - c02 v44 +2 (0530); cbe7ecd launched
+- c02 v44: merged +2 (0530 143->141, record start), 0229 no B, 7.0 CPU-h.
+- Peer sync (0318 at 160). Main (cbe7ecd): 0318 follow-up + 0179/0265/0847 second passes in front; dry run 2 x 2, 0 invalid. Launched c02 v45 (0179,0318), c04 v37 (0265,0847). c05 parked. Store 123564.
