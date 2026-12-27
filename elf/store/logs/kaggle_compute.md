@@ -12975,3 +12975,4 @@ Site tpu:
 - 2026-12-27 15:22:11 UTC launched elf-c01 v42 [tasks_slowcool_r24tm]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (89 KB)
 - 2026-12-27 15:22:13 UTC launched elf-c04 v35 [tasks_slowcool_r24tm]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (89 KB)
 - 2026-12-27 15:22:15 UTC launched elf-c05 v35 [tasks_slowcool_r24tm]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (88 KB)
+- 2026-12-27 15:46:34 UTC harvested elf-c03 v39 [tasks_slowcool_r24tm] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 3.2 CPU-h, store now 123618; arms slowcool@slowcool 0/3.2h

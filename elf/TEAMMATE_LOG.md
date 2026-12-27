@@ -400,3 +400,6 @@ One dated line per event (UTC).
 ## 2026-12-27 15:27 UTC - once_after fix applied
 - Main (d3c27c5): kaggle/queues.py adds once_after (only active when an item carries it; py_compile ok) + queue_r24_tm.json with once_after 12:30 (r24) / 15:15 (filler).
 - Check: the 10 items passed after 12:30 are skipped; the 9 running items are eligible but held. Dry run --slots 5: queue exhausted on all slots (no repeats). Slots park after their current kernels.
+
+## 2026-12-27 15:47 UTC - c03 v39 harvested
+- c03 v39 (0459): merged 0, 3.2 CPU-h, no B. goodpjw 0 in 5. c03 parked (once_after: no relaunch). Others running. Store 123618.
