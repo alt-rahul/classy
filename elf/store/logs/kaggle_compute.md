@@ -12969,3 +12969,9 @@ Site tpu:
 
 - 2026-12-27 14:46:48 UTC launched elf-c02 v42 [tasks_slowcool_r24tm]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (89 KB)
 - 2026-12-27 14:46:49 UTC launched elf-c03 v39 [tasks_slowcool_r24tm]: 1 tasks on 1 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 1} (86 KB)
+- 2026-12-27 15:20:28 UTC harvested elf-c01 v41 [tasks_slowcool_r24tm] (complete): kernel gain 1, merged gain 1 on 1 puzzles (0 rejected), lineages 0 updated (+0), 7.0 CPU-h, store now 123618; arms slowcool@slowcool 1/7.0h; scored_0666 134->133 slowcool@slowcool
+- 2026-12-27 15:20:29 UTC fresh: 1 puzzles changed since last look (scored_0666); fresh queue now 467
+- 2026-12-27 15:21:27 UTC dataset versioned Preeth980/elf-compute with store total 123618 (80 files)
+- 2026-12-27 15:22:11 UTC launched elf-c01 v42 [tasks_slowcool_r24tm]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (89 KB)
+- 2026-12-27 15:22:13 UTC launched elf-c04 v35 [tasks_slowcool_r24tm]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (89 KB)
+- 2026-12-27 15:22:15 UTC launched elf-c05 v35 [tasks_slowcool_r24tm]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (88 KB)

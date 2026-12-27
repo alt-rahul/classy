@@ -391,3 +391,8 @@ One dated line per event (UTC).
 ## 2026-12-27 14:47 UTC - r24 4 kernels harvested (0)
 - c02 v41 (0935,0632), c03 v38 (0204,0242), c04 v34 (0747,0756), c05 v34 (0161,0502): merged 0 each, 6.4 CPU-h, no B phase, 0 Traceback/None.
 - Relaunched c02 v42 (0606,0861), c03 v39 (0459); r24 queue now used up. c04/c05 parked; c01 v41 running (2.2 h). Store 123619; exclude 0 new.
+
+## 2026-12-27 15:23 UTC - c01 v41 +1; r24 filler launched
+- c01 v41 (r24 follow-ups): merged +1 (0666 134->133, B seed from a record start), 7.0 CPU-h; 0915 no B. Follow-ups 1 over 6 -> continue.
+- Main (22a0a8f): 6 filler items in front of queue_r24_tm.json (queue file only). Dry run 2/kernel, 0 invalid. Launched c01 v42 (0497,0621), c04 v35 (0345,0920), c05 v35 (0884,0951). Next in queue: 0915/0666 again (own passes under max) - flagged to main.
+- Store 123618; c02 v42, c03 v39 running.
