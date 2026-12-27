@@ -403,3 +403,8 @@ One dated line per event (UTC).
 
 ## 2026-12-27 15:47 UTC - c03 v39 harvested
 - c03 v39 (0459): merged 0, 3.2 CPU-h, no B. goodpjw 0 in 5. c03 parked (once_after: no relaunch). Others running. Store 123618.
+
+## 2026-12-27 16:21 UTC - fresh merge records on c03
+- Peer sync: 6 improved, store 123618 -> 123580 (main merged a public notebook; main submitted 123580, rank 385/7828, silver).
+- Main (3d2d346): 4 fresh items in front of queue_r24_tm.json (once_after 16:20). Starts match store. Dry run 2 x 2, 0 invalid.
+- Launched c03 v40 (0670,0849). 0571,0386 next for c02 (~18:00). Status 429 on other slots this poll.
