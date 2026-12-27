@@ -330,3 +330,7 @@ One dated line per event (UTC).
 ## 2026-12-27 04:48 UTC - r23 launched
 - Main asked (commit eba45d5): copied queue_r23_fresh_b.json and profile_tasks_slowcool_r23fb.json (differs from r21b only in queue_file). c04/c05 -> tasks_slowcool_r23fb. Dry run 2 x 7, 0 invalid, T 3600 s, none skipped.
 - Launched c04 v33 (0579,0122,0261,0389,0605,0703,0489) and c05 v33 (0458,0098,0105,0265,0979,0508,0671), 11 h. Kill rule: 0 merged over first 3 r23 kernels -> stop. c01-c03 park after r22big (~08:30).
+
+## 2026-12-27 05:48 UTC - GPU g11 v11 harvested
+- g11 v11 (gpud2c): merged +1 (0632 169->168), 110 runs, pos 108/132, 11.0 h, 0 Traceback. elf-g stays parked; asked main whether to relaunch.
+- Peer sync 9 improved; store 123638. c01-c03 r22big 8.4 h, c04/c05 r23 1.0 h.

@@ -12067,3 +12067,6 @@ Site tpu:
 
 - 2026-12-27 04:47:46 UTC launched elf-c04 v33 [tasks_slowcool_r23fb]: 7 tasks on 7 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 7} (100 KB)
 - 2026-12-27 04:47:47 UTC launched elf-c05 v33 [tasks_slowcool_r23fb]: 7 tasks on 7 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 7} (101 KB)
+- 2026-12-27 05:46:39 UTC harvested elf-g11 v11 [tasks_gpud2c] (complete): kernel gain 1, merged gain 1 on 1 puzzles (0 rejected), lineages 0 updated (+0), 11.0 CPU-h, store now 123638; arms gpud2@mid_rand 1/11.0h; scored_0632 169->168 gpud2@mid_rand
+- 2026-12-27 05:46:39 UTC fresh: 10 puzzles changed since last look (scored_0013,scored_0422,scored_0442,scored_0507,scored_0576,scored_0632,scored_0658,scored_0876,scored_0915,scored_0936); fresh queue now 464
+- 2026-12-27 05:47:35 UTC dataset versioned Preeth980/elf-compute with store total 123638 (80 files)
