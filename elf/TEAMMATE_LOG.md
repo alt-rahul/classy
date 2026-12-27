@@ -326,3 +326,7 @@ One dated line per event (UTC).
 ## 2026-12-27 04:47 UTC - r21c harvested
 - c04 v32 and c05 v32 (r21cb): merged 0 each, 23.0 + 23.6 CPU-h, 0 Traceback, 1 None each (0689, 0223). Only 0413 and 0223 reached record in B. Reported to main; c04/c05 idle awaiting next queue.
 - Still running: c01-c03 r22big (7.4 h), g11 v11. Store 123651.
+
+## 2026-12-27 04:48 UTC - r23 launched
+- Main asked (commit eba45d5): copied queue_r23_fresh_b.json and profile_tasks_slowcool_r23fb.json (differs from r21b only in queue_file). c04/c05 -> tasks_slowcool_r23fb. Dry run 2 x 7, 0 invalid, T 3600 s, none skipped.
+- Launched c04 v33 (0579,0122,0261,0389,0605,0703,0489) and c05 v33 (0458,0098,0105,0265,0979,0508,0671), 11 h. Kill rule: 0 merged over first 3 r23 kernels -> stop. c01-c03 park after r22big (~08:30).
