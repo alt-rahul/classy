@@ -410,4 +410,4 @@ One dated line per event (UTC).
 - Launched c03 v40 (0670,0849). 0571,0386 next for c02 (~18:00). Status 429 on other slots this poll.
 
 ## 2026-12-27 16:51 UTC - check-in (429)
-- status 429 on both tries; no harvest due. c01/c04/c05 filler 1.4 h, c02 v42 2.0 h, c03 v40 pushed 0.5 h. Store 123580; dataset versioned.
+- first poll 429; retry at 16:52 OK: c02 v42 harvested (0 merged, 6.4 CPU-h), c02 v43 launched on next queue items. c01/c04/c05 filler 1.5 h, c03 v40 pushed 0.5 h. Store 123580; dataset versioned.
