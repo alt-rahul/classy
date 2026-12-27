@@ -345,3 +345,7 @@ One dated line per event (UTC).
 ## 2026-12-27 06:47 UTC - r22big harvested (0 merged)
 - c01 v38 / c02 v38 / c03 v36 (r22big): merged 0 each, 36.3/35.9/35.3 CPU-h, 0 Traceback, None 0/2/0. At record 25/11/5 of 35. Kill rule met (<=2 over 105): short mode stops. Reported to main; c01-c03 parked awaiting refreshed queue.
 - c04/c05 r23 2.0 h; g11 v12 queued. Store 123636.
+
+## 2026-12-27 06:50 UTC - r23c launched on c01-c03
+- Main asked (b46efb5): copied queue_r23_fresh_c.json and profile_tasks_slowcool_r23fc.json (r23fb with per_kernel 3). c01-c03 -> tasks_slowcool_r23fc. Dry run 3 x 3, 0 invalid, T 3600 s.
+- Launched c01 v39 (0080,0576,0013), c02 v39 (0422,0442,0507), c03 v37 (0876,0915,0936). Note 0013 and 0507 are also in GPU g11 v12 task list.
