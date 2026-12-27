@@ -316,3 +316,6 @@ One dated line per event (UTC).
 
 ## 2026-12-27 01:46 UTC - check-in
 - All running: c01-c03 r22big (4.4 h), c04/c05 r21cb (3.4 h), g11 v11 (10.9 h, ends soon). Peer sync: store 123661 -> 123657.
+
+## 2026-12-27 02:47 UTC - check-in
+- All running: c01-c03 r22big (5.4 h), c04/c05 r21cb (4.4 h), g11 v11 (pushed 11.9 h ago, started ~20:00-20:46). Peer sync: store 123657 -> 123651. Dataset versioned.
