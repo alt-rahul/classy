@@ -1589,3 +1589,8 @@ same CPU as a batch CPU session.
 - 27 Dec 19:47 UTC teammate (log verified): c02 v43 (fresh 0571, 0386) 0; 0571's two B seeds (both record starts) ended AT the record 161; 0386 best cut +2. Refill: fresh 0229 / 0530 moved from our queue to the teammate's (its c02 is idle now; ours waits until 20:17); our c05 gets 0571 (second pass, near-miss) and 0293 at 20:17. Dry run 0 invalid starts.
 - 27 Dec 19:48 UTC teammate (log verified): launched c02 v44 (0229, 0530 fresh). All 5 teammate slots busy.
 - 27 Dec 20:17 UTC hourly pass: store 123,569, no submission (no change). c04 v11 (0815, filler) 0. Launched **c04 v12 (0571 second pass, 0293 fresh)**. c05 idle: queued second passes 0386 (+2, 4 h) and 0236 (+2, 7 h) for it at 21:17 (REPLACE=1 for 0236's finished item). Second-pass / filler tally: +5 over 11 passes.
+- 27 Dec 20:48 UTC teammate (log verified): **c01 v43 (0345 follow-up +2, 0576 +1), c04 v36 (0936 +2, 0726 +2), c05 v36 (0037 +2, 0458 +6) all 0**, no B phase.
+  - Since the 0345 find, second passes / filler stand at 0 in 6 (stop at 0 in 12).
+  - Follow-ups: 1 merged over 8 kernels.
+  - Teammate c01 / c04 / c05 idle: moved our queued second passes 0386 and 0236 to its queue (REPLACE=1 for its finished 0386 item) so one slot starts now.
+  - No other candidate fits the rules: second passes need a public record 12-24 h old whose first pass reached +1..+3, and the rest are running or past 24 h.
