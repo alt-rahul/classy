@@ -5,7 +5,7 @@
  "store_version_at": "2026-12-27 11:18 UTC",
  "history_versions": 460,
  "file": "r23_fresh",
- "note": "27 Dec ~04:30 UTC r23: the gap recipe (r21) on fresh in-cell public records under 200 that are not goodpjw2008 GPU records (alexchilton, ozertuu, royalacecat, sefacicek46, moranzavdi), freshest first, 7 per kernel. Kill rule: 0 merged over the first 3 kernels -> stop. Refreshed 27 Dec 05:30 UTC: only records not held by any running kernel of either account (8 alexchilton records of 05:17). 06:55 UTC: emptied (its 8 records went to the teammate in queue_r23_fresh_c); refilled hourly with records no kernel of either account holds.",
+ "note": "27 Dec ~04:30 UTC r23: the gap recipe (r21) on fresh in-cell public records under 200 that are not goodpjw2008 GPU records (alexchilton, ozertuu, royalacecat, sefacicek46, moranzavdi), freshest first, 7 per kernel. Kill rule: 0 merged over the first 3 kernels -> stop. Refreshed 27 Dec 05:30 UTC: only records not held by any running kernel of either account (8 alexchilton records of 05:17). 06:55 UTC: emptied (its 8 records went to the teammate in queue_r23_fresh_c); refilled hourly with records no kernel of either account holds. | 27 Dec 12:25: max_passes set from OUR account's pass count (fleet checks it against this account's harvests only).",
  "items": [
   {
    "k": "scored_0986",
@@ -21,7 +21,7 @@
    "rec_age_h": 0.0,
    "rec_tag": "pub:ozertuu/best_programs.csv",
    "npass_before": 2,
-   "max_passes": 3,
+   "max_passes": 1,
    "starts": [
     [
      [
@@ -2906,7 +2906,7 @@
    "rec_age_h": 3.0,
    "rec_tag": "pubnb:oralia/santa-2026-123685-dag-splicing-lab/submission.csv",
    "npass_before": 2,
-   "max_passes": 3,
+   "max_passes": 2,
    "starts": [
     [
      [
