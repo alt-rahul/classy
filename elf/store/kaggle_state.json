@@ -70,7 +70,7 @@
    "running_at": 1798384654.7503345
   },
   "elf-c03": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0670"
    ],
@@ -95,24 +95,25 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 88
+   "text_kb": 88,
+   "running_at": 1798384769.6168082
   },
   "elf-c04": {
-   "state": "done",
+   "state": "pushed",
    "ids": [
-    "scored_0293",
-    "scored_0587"
+    "scored_0080",
+    "scored_0422"
    ],
    "lids": [],
-   "tag": "elf-c04_1798374795",
-   "version": 9,
+   "tag": "elf-c04_1798384771",
+   "version": 10,
    "busy_h": {
-    "scored_0293": "230159c3ed70",
-    "scored_0587": "d431c552cf41"
+    "scored_0080": "7b89ad8a963d",
+    "scored_0422": "d5590a5bd10d"
    },
-   "pushed_at": 1798374797.1664252,
+   "pushed_at": 1798384772.929068,
    "budget_s": 39600.0,
-   "base_total": 309,
+   "base_total": 285,
    "engines": [
     "slowcool"
    ],
@@ -125,27 +126,24 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 89,
-   "running_at": 1798381070.3813167,
-   "status": "complete",
-   "done_at": 1798384657.1254458
+   "text_kb": 89
   },
   "elf-c05": {
-   "state": "done",
+   "state": "pushed",
    "ids": [
-    "scored_0275",
-    "scored_0336"
+    "scored_0507",
+    "scored_0857"
    ],
    "lids": [],
-   "tag": "elf-c05_1798374797",
-   "version": 8,
+   "tag": "elf-c05_1798384773",
+   "version": 9,
    "busy_h": {
-    "scored_0336": "f5112ed98278",
-    "scored_0275": "64e34994f4fa"
+    "scored_0507": "48e7ed8ee5aa",
+    "scored_0857": "b0f7b1cce156"
    },
-   "pushed_at": 1798374798.7913713,
+   "pushed_at": 1798384774.5167274,
    "budget_s": 39600.0,
-   "base_total": 266,
+   "base_total": 340,
    "engines": [
     "slowcool"
    ],
@@ -158,10 +156,7 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 89,
-   "running_at": 1798381070.4793048,
-   "status": "complete",
-   "done_at": 1798384658.3557124
+   "text_kb": 90
   },
   "local-01": {
    "state": "done",
@@ -1681,7 +1676,7 @@
   "scored_0119": 6,
   "scored_0784": 6,
   "scored_0015": 4,
-  "scored_0857": 6,
+  "scored_0857": 7,
   "scored_0859": 8,
   "scored_0198": 5,
   "scored_0209": 7,
@@ -1890,7 +1885,7 @@
   "scored_0076": 4,
   "scored_0077": 5,
   "scored_0079": 3,
-  "scored_0080": 2,
+  "scored_0080": 3,
   "scored_0081": 4,
   "scored_0082": 4,
   "scored_0084": 4,
@@ -2131,7 +2126,7 @@
   "scored_0419": 2,
   "scored_0420": 4,
   "scored_0421": 5,
-  "scored_0422": 5,
+  "scored_0422": 6,
   "scored_0423": 5,
   "scored_0425": 2,
   "scored_0426": 3,
@@ -2199,7 +2194,7 @@
   "scored_0504": 6,
   "scored_0505": 4,
   "scored_0506": 6,
-  "scored_0507": 7,
+  "scored_0507": 8,
   "scored_0508": 5,
   "scored_0509": 5,
   "scored_0510": 9,
@@ -5793,7 +5788,8 @@
   "elf-c04@ours-9": "cpu",
   "elf-c05@ours-8": "cpu",
   "elf-c01@ours-15": "cpu",
-  "elf-c02@ours-13": "cpu"
+  "elf-c02@ours-13": "cpu",
+  "elf-c03@ours-11": "cpu"
  },
  "last_full_log": 1796688918.2266657,
  "arms": {
@@ -7645,8 +7641,8 @@
   "scored_0121": 31686.25973892212,
   "scored_0635": 15842.79435634613
  },
- "table_at": 1798381070.7041054,
- "table_sig": 6608260,
+ "table_at": 1798384769.839977,
+ "table_sig": 6683893,
  "accel_hours": {
   "2026-W48": {
    "tpu": 219.18197857234213
