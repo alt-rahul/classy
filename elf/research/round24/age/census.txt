@@ -1,0 +1,80 @@
+== start programs: starts[0] vs starts[1] (the record) in gapstart passes; src text of a few
+   scored_0936 [135, 134] git:965f19b pub:leoprovorov/public_merge.csv +0.7% (the record before the last change) | 2nd: the record 134
+   scored_0965 [174, 173] git:494f098 kg:slowcool@slowcool +0.6% (the record before the last change) | 2nd: the record 173
+   scored_0634 [151, 150] git:52103d8 pub:ozertuu/best_programs.csv +0.7% (the record before the last change) | 2nd: the record 150
+<12h pub-other {'passes': 79, 'rec-start below': 8, 'other-start below': 4, 'both': 1, 'any': 11, 'seeds rec': 313, 'seeds other': 315, 'below rec': 16, 'below other': 4, 'gap>1': 19} rec-start seeds below per pass: [(0, 71), (1, 3), (2, 2), (3, 3)]
+<12h goodpjw {'passes': 37, 'rec-start below': 3, 'other-start below': 1, 'both': 0, 'any': 4, 'seeds rec': 146, 'seeds other': 146, 'below rec': 3, 'below other': 1, 'gap>1': 3} rec-start seeds below per pass: [(0, 34), (1, 3)]
+<12h own {'passes': 32, 'rec-start below': 8, 'other-start below': 3, 'both': 2, 'any': 9, 'seeds rec': 96, 'seeds other': 128, 'below rec': 13, 'below other': 3, 'gap>1': 30} rec-start seeds below per pass: [(0, 24), (1, 3), (2, 5)]
+<12h pub all, since 22 Dec {'passes': 116, 'rec-start below': 11, 'other-start below': 5, 'both': 1, 'any': 15, 'seeds rec': 459, 'seeds other': 461, 'below rec': 19, 'below other': 5, 'gap>1': 22} rec-start seeds below per pass: [(0, 105), (1, 6), (2, 2), (3, 3)]
+12-48h {'passes': 41, 'rec-start below': 1, 'other-start below': 1, 'both': 0, 'any': 2, 'seeds rec': 147, 'seeds other': 148, 'below rec': 1, 'below other': 1, 'gap>1': 16} rec-start seeds below per pass: [(0, 40), (1, 1)]
+>48h {'passes': 211, 'rec-start below': 2, 'other-start below': 2, 'both': 0, 'any': 4, 'seeds rec': 840, 'seeds other': 836, 'below rec': 2, 'below other': 2, 'gap>1': 104} rec-start seeds below per pass: [(0, 209), (1, 2)]
+
+== census of the current store at 27 Dec 12:17 UTC (last harvest in the data)
+A own records < 72 h, no long pass on them, len < 200                  13
+     scored_0965 len 172 age -0.0 h own passes-on-record 0 best-cut None  kg:slowcool@slowcool
+     scored_0836 len 168 age 1.0 h own passes-on-record 0 best-cut None  kg:slowcool@slowcool
+     scored_0915 len 164 age 1.0 h own passes-on-record 0 best-cut None  peer:claude/teammate-fleet:kg:slowcool@slowcool
+     scored_0293 len 173 age 2.0 h own passes-on-record 0 best-cut None  kg:slowcool@slowcool
+     scored_0632 len 168 age 6.0 h own passes-on-record 0 best-cut None  peer:claude/teammate-fleet:kg:gpud2@mid_rand
+     scored_0587 len 136 age 14.0 h own passes-on-record 0 best-cut None  kg:slowcool@slowcool
+     scored_0666 len 134 age 14.0 h own passes-on-record 0 best-cut None  peer:claude/teammate-fleet:kg:slowcool@slowcool
+     scored_0935 len 150 age 14.0 h own passes-on-record 0 best-cut None  kg:slowcool@slowcool
+     scored_0204 len 187 age 22.0 h own passes-on-record 0 best-cut None  kg:gpud2@mid_rand
+     scored_0336 len 134 age 22.4 h own passes-on-record 0 best-cut None  peer:claude/teammate-fleet:kg:slowcool@slowcool
+     scored_0273 len 164 age 36.0 h own passes-on-record 0 best-cut None  peer:claude/teammate-fleet:kg:slowcool@slowcool
+     scored_0242 len 144 age 41.0 h own passes-on-record 0 best-cut None  peer:claude/teammate-fleet:kg:gpud2@mid_rand
+     scored_0275 len 132 age 64.0 h own passes-on-record 0 best-cut None  peer:claude/teammate-fleet:kg:slowcool@slowcool
+A2 own records < 72 h, no long pass, len >= 200                        1
+     scored_0552 len 204 age 22.4 h own passes-on-record 0 best-cut None  peer:claude/teammate-fleet:kg:slowcool@slowcool
+B goodpjw records < 12 h, no pass, len < 150                           0
+B2 goodpjw records < 12 h, no pass, len 150-199                        1
+     scored_0986 len 157 age -0.0 h goodpjw passes-on-record 0 best-cut None  pub:goodpjw2008/our_programs.csv
+B3 goodpjw records 12-48 h, no pass, len < 150                         7
+     scored_0747 len 134 age 22.9 h goodpjw passes-on-record 0 best-cut None  pub:goodpjw2008/our_programs.csv
+     scored_0756 len 133 age 22.9 h goodpjw passes-on-record 0 best-cut None  pub:goodpjw2008/our_programs.csv
+     scored_0161 len 137 age 23.9 h goodpjw passes-on-record 0 best-cut None  pub:goodpjw2008/our_programs.csv
+     scored_0502 len 148 age 25.9 h goodpjw passes-on-record 0 best-cut None  pub:goodpjw2008/our_programs.csv
+     scored_0606 len 142 age 25.9 h goodpjw passes-on-record 0 best-cut None  pub:goodpjw2008/our_programs.csv
+     scored_0861 len 142 age 25.9 h goodpjw passes-on-record 0 best-cut None  pub:goodpjw2008/our_programs.csv
+     scored_0459 len 77 age 26.9 h goodpjw passes-on-record 0 best-cut None  pub:goodpjw2008/our_programs.csv
+B4 goodpjw records 12-48 h, no pass, len 150-199                       7
+C pub-other < 12 h, no pass in the data, len < 200                     3
+     scored_0311 len 95 age 4.0 h pub-other passes-on-record 0 best-cut None  pubnb:oralia/santa-2026-123685-dag-splicing-lab/su
+     scored_0658 len 155 age 5.0 h pub-other passes-on-record 0 best-cut None  pub:ozertuu/best_programs.csv
+     scored_0876 len 181 age 5.0 h pub-other passes-on-record 0 best-cut None  pub:ozertuu/best_programs.csv
+C2 pub-other < 12 h, no pass, len >= 200                               1
+     scored_0207 len 208 age 1.0 h pub-other passes-on-record 0 best-cut None  pub:ozertuu/best_programs.csv
+D pub < 24 h, exactly one pass, best cut <= +1 (second-pass candidates) 2
+     scored_0579 len 152 age 10.0 h pub-other passes-on-record 1 best-cut 1  pub:alexchilton/rudolph_programs.csv
+     scored_0670 len 159 age 13.0 h pub-other passes-on-record 1 best-cut 1  pub:royalacecat/submission.csv
+D2 pub < 24 h, one pass, best cut >= +2                                15
+     scored_0634 len 150 age 4.0 h pub-other passes-on-record 1 best-cut 6  pubnb:oralia/santa-2026-123685-dag-splicing-lab/su
+     scored_0080 len 132 age 6.0 h pub-other passes-on-record 1 best-cut 2  pub:ozertuu/best_programs.csv
+     scored_0576 len 147 age 6.0 h pub-other passes-on-record 1 best-cut 3  pub:ozertuu/best_programs.csv
+     scored_0013 len 161 age 7.0 h pub-other passes-on-record 1 best-cut 5  pub:alexchilton/rudolph_programs.csv
+     scored_0422 len 153 age 7.0 h pub-other passes-on-record 1 best-cut 2  pub:alexchilton/rudolph_programs.csv
+     scored_0442 len 157 age 7.0 h pub-other passes-on-record 1 best-cut 3  pub:alexchilton/rudolph_programs.csv
+     scored_0507 len 151 age 7.0 h pub-other passes-on-record 1 best-cut 2  pub:alexchilton/rudolph_programs.csv
+     scored_0936 len 134 age 7.0 h pub-other passes-on-record 1 best-cut 3  pub:alexchilton/rudolph_programs.csv
+     scored_0497 len 156 age 10.0 h pub-other passes-on-record 1 best-cut 2  pub:alexchilton/rudolph_programs.csv
+     scored_0621 len 155 age 10.0 h pub-other passes-on-record 1 best-cut 2  pub:alexchilton/rudolph_programs.csv
+     scored_0345 len 182 age 11.0 h pub-other passes-on-record 1 best-cut 2  pub:leoprovorov/public_merge.csv
+     scored_0726 len 132 age 11.0 h pub-other passes-on-record 1 best-cut 3  pub:ozertuu/best_programs.csv
+     scored_0920 len 128 age 11.0 h pub-other passes-on-record 1 best-cut 2  pub:ozertuu/best_programs.csv
+     scored_0037 len 179 age 13.0 h pub-other passes-on-record 1 best-cut 5  pub:royalacecat/submission.csv
+     scored_0458 len 132 age 16.0 h pub-other passes-on-record 1 best-cut 4  pub:royalacecat/submission.csv
+E pub-other 12-48 h, no pass, len < 200                                11
+     scored_0098 len 171 age 30.9 h pub-other passes-on-record 0 best-cut None  pub:sefacicek46/best_programs.csv
+     scored_0105 len 134 age 30.9 h pub-other passes-on-record 0 best-cut None  pub:sefacicek46/best_programs.csv
+     scored_0265 len 171 age 30.9 h pub-other passes-on-record 0 best-cut None  pub:sefacicek46/best_programs.csv
+     scored_0857 len 189 age 30.9 h pub-other passes-on-record 0 best-cut None  pub:sefacicek46/best_programs.csv
+     scored_0691 len 118 age 35.0 h pub-other passes-on-record 0 best-cut None  pub:royalacecat/submission.csv
+     scored_0815 len 181 age 35.0 h pub-other passes-on-record 0 best-cut None  pub:royalacecat/submission.csv
+     scored_0884 len 95 age 35.0 h pub-other passes-on-record 0 best-cut None  pub:royalacecat/submission.csv
+     scored_0951 len 80 age 35.0 h pub-other passes-on-record 0 best-cut None  pub:royalacecat/submission.csv
+     scored_0131 len 86 age 41.0 h pub-other passes-on-record 0 best-cut None  pub:leoprovorov/public_merge.csv
+     scored_0648 len 88 age 44.0 h pub-other passes-on-record 0 best-cut None  pub:leoprovorov/public_merge.csv
+     scored_0508 len 173 age 45.0 h pub-other passes-on-record 0 best-cut None  pubnb:moranzavdi/santa-2026-o-engine-log/submissio
+F any record 48 h+, len < 200, no long pass ever on the puzzle         107
+G any record 48 h+, len < 200, no long pass on this record             133
+H len >= 200, record < 48 h, no pass                                   7

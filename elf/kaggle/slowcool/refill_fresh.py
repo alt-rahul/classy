@@ -1,25 +1,79 @@
-"""Write a fresh-record slowcool queue for ONE account with correct pass limits.
-usage: python3 refill.py T3_DIR ours|teammate OUT_QUEUE_JSON NOTE KEY [KEY ...]   (run from /home/user/classy/elf)
-max_passes = that account's own harvested pass count + 1, because each fleet checks max_passes against its own
-store/kaggle_out* only (27 Dec 12:25 lesson: limits from the other tree's count re-served 0634 and would have re-served 0986)."""
-import json, glob, os, sys
-T3, acct, out, note, keys = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5:]
-X = os.environ.get('X') or open(os.environ.get('S', '.') + '/X_path').read().strip()
-root = '.' if acct == 'ours' else os.path.join(X, 'elf')
-cnt, tags = {}, set()
-for fn in sorted(glob.glob(os.path.join(root, 'store', 'kaggle_out*', '*', 'stats.json'))):
-    try: js = json.load(open(fn))
-    except Exception: continue
-    d = js.get('slowcool') or {}; tag = js.get('tag') or fn
-    for k in d.get('done', []) + d.get('partial', []):
-        if (tag, k) not in tags: cnt[k] = cnt.get(k, 0) + 1; tags.add((tag, k))
-q = json.load(open(glob.glob(T3 + '/queue*.json')[0])); by = {x['k']: x for x in q['items']}
+"""Write a slowcool queue for ONE account (round 24 recipe), straight from the store and its git history.
+usage (from elf/):  python3 kaggle/slowcool/refill_fresh.py ours|teammate OUT_QUEUE_JSON "NOTE" KEY [KEY ...]
+  KEY: 'scored_0013' or '0013'; the queue keeps the given order (put fresh public records first).
+Each item:
+  start      the previous record (the shortest program in store history longer than today's record)
+  starts     [record, record, record, previous]: with 8 seeds the runner gives seeds 1-6 the record program and
+             seeds 7-8 the previous record (round 24: record-start seeds went below 5.1% vs 1.3% from the older start)
+  max_passes that account's own harvested pass count + 1, because each fleet checks max_passes against its own
+             store/kaggle_out* only (27 Dec 12:25 lesson: limits from the other tree's count re-served 0634)
+If OUT exists, its items are kept exactly as they are (their max_passes untouched, so a pass already run is not
+re-served) and only new keys are inserted at the front, in the given order (fresh public records go first).
+The teammate's own passes are read from $X/elf/store/kaggle_out* (X = $X or the file $S/X_path).
+Every start is checked with common.check; the record must be equal in both stores, else the item is dropped."""
+import glob, json, os, subprocess, sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'))
+sys.path.insert(0, os.path.join(ROOT, 'src'))
+import common
+
+acct, out, note, keys = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
+assert acct in ('ours', 'teammate'), acct
+keys = [k if k.startswith('scored_') else 'scored_' + k for k in keys]
+kept = json.load(open(out))['items'] if os.path.exists(out) else []
+keys = [k for k in keys if k not in {x['k'] for x in kept}]
+X = os.environ.get('X') or open(os.path.join(os.environ.get('S', '.'), 'X_path')).read().strip()
+
+
+def own_passes(root):
+    cnt, tags = {}, set()
+    for fn in sorted(glob.glob(os.path.join(root, 'store', 'kaggle_out*', '*', 'stats.json'))):
+        try:
+            js = json.load(open(fn))
+        except (OSError, ValueError):
+            continue
+        d = js.get('slowcool') or {}; tag = js.get('tag') or fn
+        for k in d.get('done', []) + d.get('partial', []):
+            if (tag, k) not in tags: cnt[k] = cnt.get(k, 0) + 1; tags.add((tag, k))
+    return cnt
+
+
+st = json.load(open(os.path.join(ROOT, 'store', 'best.json')))
+st2 = json.load(open(os.path.join(X, 'elf', 'store', 'best.json')))
+cnt = own_passes(ROOT if acct == 'ours' else os.path.join(X, 'elf'))
+P = {p.id: p for p in common.load_puzzles()}
+ex = json.load(open(os.path.join(ROOT, 'kaggle', 'slowcool', 'exclude.json')))
+fleo = set(ex.get('fleongg_tried', [])) | set(ex.get('fleongg_credited', []))   # queued on purpose: fleongg_ok
+
+# previous record of each key: walk store history back until a longer program shows up
+prev, need = {}, set(keys)
+commits = subprocess.check_output(['git', 'log', '--format=%h', '--', 'store/best.json'], cwd=ROOT, text=True).split()
+for c in commits:
+    if not need: break
+    old = json.loads(subprocess.check_output(['git', 'show', c + ':elf/store/best.json'], cwd=ROOT))
+    for k in list(need):
+        if k in old and old[k]['len'] > st[k]['len']:
+            prev[k] = (old[k]['prog'], old[k].get('tag', ''), c); need.discard(k)
+
 items = []
 for k in keys:
-    k = k if k.startswith('scored_') else 'scored_' + k
-    x = dict(by[k]); x['group'] = 'R23 fresh | ' + x['group'].split(' | ', 1)[-1]
-    x['max_passes'] = cnt.get(k, 0) + 1; items.append(x)
-    print(acct, k[-4:], 'record', x['rec'], 'own passes', cnt.get(k, 0), '-> max_passes', x['max_passes'], x['rec_tag'][:40])
-d = {k: v for k, v in q.items() if k not in ('items', 'skipped', 'file', 'note')}
-d.update(file=os.path.basename(out)[:-5], note=note, items=items)
-json.dump(d, open(out, 'w'), indent=1)
+    rec = st[k]
+    if st2.get(k, {}).get('len') != rec['len']:
+        print('DROP', k, 'record differs between stores', rec['len'], st2.get(k, {}).get('len')); continue
+    if k not in prev:
+        print('DROP', k, 'no longer program in store history'); continue
+    pp, ptag, pc = prev[k]
+    if common.check(P[k], pp) is not None or common.check(P[k], rec["prog"]) is not None:
+        print('DROP', k, 'invalid program'); continue
+    it = {'k': k, 'group': 'R24 | %s' % rec.get('tag', '')[:60], 'rec': rec['len'], 'rec_tag': rec.get('tag', ''),
+          'start': pp, 'starts': [rec['prog']] * 3 + [pp], 'start_len': len(pp),
+          'starts_len': [rec['len']] * 3 + [len(pp)],
+          'src': 'r24: seeds 1-6 from the record %d (%s), 7-8 from the previous record %d (%s @ %s)' % (
+              rec['len'], rec.get('tag', '')[:50], len(pp), ptag[:50], pc),
+          'max_passes': cnt.get(k, 0) + 1}
+    if k in fleo: it['fleongg_ok'] = True
+    items.append(it)
+    print(acct, k[-4:], 'record', rec['len'], rec.get('tag', '')[:34], '| prev', len(pp), '| own passes', cnt.get(k, 0),
+          '-> max_passes', it['max_passes'])
+json.dump({'file': os.path.basename(out)[:-5], 'note': note, 'items': items + kept}, open(out, 'w'), indent=1)
+print('%s: %d new items in front of %d kept' % (out, len(items), len(kept)))
