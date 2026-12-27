@@ -444,3 +444,6 @@ One dated line per event (UTC).
 ## 2026-12-27 22:47 UTC - c01 v44 harvested (0)
 - c01 v44 (0386,0236): merged 0, 6.4 CPU-h, no B. c01 parked; c02-c05 running. Store 123564; exclude 0 new.
 - 22:48: main (1721fbf) 0658/0876 second passes in front; dry run 1 x 2, 0 invalid; launched c01 v45. All 5 slots busy.
+
+## 2026-12-27 23:48 UTC - c03 v42 harvested (0)
+- c03 v42 (0442 follow-up, 0037): merged 0, 6.4 CPU-h, 2 None on 0037, no B. c03 parked; others running. Store 123564; dataset versioned.

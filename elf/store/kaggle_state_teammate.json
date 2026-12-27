@@ -1,9 +1,9 @@
 {
  "dataset": {
   "slug": "elf-compute",
-  "total": 123567,
+  "total": 123564,
   "engines": "890359acfd9b",
-  "at": 1798408152.136093,
+  "at": 1798415250.049419,
   "ref": "Preeth980/elf-compute"
  },
  "slots": {
@@ -106,7 +106,7 @@
    "done_at": 1798293043.5693276
   },
   "elf-c01": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0658",
     "scored_0876"
@@ -133,7 +133,8 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 90
+   "text_kb": 90,
+   "running_at": 1798415192.7310147
   },
   "elf-c02": {
    "state": "running",
@@ -167,7 +168,7 @@
    "running_at": 1798410143.9801414
   },
   "elf-c03": {
-   "state": "running",
+   "state": "done",
    "ids": [
     "scored_0037",
     "scored_0442"
@@ -195,7 +196,9 @@
    "fresh": [],
    "accelerator": null,
    "text_kb": 90,
-   "running_at": 1798410065.349235
+   "running_at": 1798410065.349235,
+   "status": "complete",
+   "done_at": 1798415194.1225176
   },
   "elf-c04": {
    "state": "running",
@@ -5965,6 +5968,24 @@
    "mode": "tasks",
    "merged_arm": {},
    "lin_gain": 0
+  },
+  {
+   "slot": "elf-c03",
+   "version": 42,
+   "status": "complete",
+   "gain_store": 0,
+   "gain_kernel": 0,
+   "cpu_s": 23135.909472942352,
+   "n": 2,
+   "finished_at": 1798415194.1067111,
+   "store_total": 123564,
+   "files": [
+    "improved.csv",
+    "stats.json"
+   ],
+   "mode": "tasks",
+   "merged_arm": {},
+   "lin_gain": 0
   }
  ],
  "engine_totals": {
@@ -6017,8 +6038,8 @@
    "hits": 5
   },
   "slowcool": {
-   "runs": 22961,
-   "cpu_s": 13322410.322686195,
+   "runs": 22993,
+   "cpu_s": 13345546.232159138,
    "gain_kernel": 125,
    "hits": 100
   },
@@ -6030,7 +6051,7 @@
   }
  },
  "total_gain": 126,
- "total_cpu_s": 27411676.118937254,
+ "total_cpu_s": 27434812.028410196,
  "seen": {
   "scored_0001": "ad9d083a8135",
   "scored_0002": "07e9d35f7329",
@@ -7506,12 +7527,12 @@
   "tpu": {
    "allowed_h": 20.0,
    "used_h": 0.9480555555555555,
-   "at": 1798411638.2719076
+   "at": 1798415290.6686954
   },
   "gpu": {
    "allowed_h": 30.0,
    "used_h": 28.245,
-   "at": 1798411638.1642668
+   "at": 1798415290.5627244
   }
  },
  "kmeta": {
@@ -7650,7 +7671,8 @@
   "elf-c03@ours-42": "cpu",
   "elf-c02@ours-45": "cpu",
   "elf-c04@ours-37": "cpu",
-  "elf-c05@ours-37": "cpu"
+  "elf-c05@ours-37": "cpu",
+  "elf-c01@ours-45": "cpu"
  },
  "arms_site": {
   "kaggle": {
@@ -7799,12 +7821,12 @@
     "kernels": 4
    },
    "slowcool@slowcool": {
-    "runs": 18532,
-    "cpu_s": 11675983.556257248,
+    "runs": 18564,
+    "cpu_s": 11699119.46573019,
     "kgain": 112,
     "merged": 99.0,
     "lin_gain": 0,
-    "kernels": 138
+    "kernels": 139
    }
   },
   "gpu": {
@@ -8738,7 +8760,7 @@
   "scored_0215": 38779.70785355568,
   "scored_0179": 17615.532841444016,
   "scored_0346": 26596.87124466896,
-  "scored_0442": 69219.63652396202,
+  "scored_0442": 80751.03481388092,
   "scored_0538": 25544.960259199142,
   "scored_0660": 31985.84787797928,
   "scored_0990": 35949.68724775314,
@@ -9066,7 +9088,7 @@
   "scored_0373": 14053.092319965363,
   "scored_0204": 31202.46024632454,
   "scored_0251": 16214.705400705338,
-  "scored_0037": 23559.1787109375,
+  "scored_0037": 35163.68989396095,
   "scored_0074": 12062.050821304321,
   "scored_0111": 14155.251817703247,
   "scored_0119": 16351.769228935242,
@@ -9428,8 +9450,8 @@
    "gain_kernel": 0
   },
   "tasks_slowcool_r24tm": {
-   "kernels": 18,
-   "cpu_s": 420743.63663196564,
+   "kernels": 19,
+   "cpu_s": 443879.546104908,
    "gain_merged": 9,
    "gain_kernel": 9
   }
@@ -9785,12 +9807,12 @@
    "kernels": 1
   },
   "slowcool@slowcool": {
-   "runs": 22961,
-   "cpu_s": 13322410.322686195,
+   "runs": 22993,
+   "cpu_s": 13345546.232159138,
    "kgain": 125,
    "merged": 110.0,
    "lin_gain": 0,
-   "kernels": 145
+   "kernels": 146
   }
  },
  "accel_hours": {
@@ -9807,8 +9829,8 @@
    "gpu": 38.29030088411437
   }
  },
- "table_at": 1798410065.421734,
- "table_sig": 27080732,
+ "table_at": 1798415194.4102688,
+ "table_sig": 27126917,
  "last_full_log": 1798036332.2932365,
  "lever_done": {
   "mitmwalk": {
