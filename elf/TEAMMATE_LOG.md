@@ -322,3 +322,7 @@ One dated line per event (UTC).
 
 ## 2026-12-27 03:46 UTC - check-in
 - All running: c01-c03 r22big (6.4 h), c04/c05 r21cb (5.4 h), g11 v11. Store 123651 (no change).
+
+## 2026-12-27 04:47 UTC - r21c harvested
+- c04 v32 and c05 v32 (r21cb): merged 0 each, 23.0 + 23.6 CPU-h, 0 Traceback, 1 None each (0689, 0223). Only 0413 and 0223 reached record in B. Reported to main; c04/c05 idle awaiting next queue.
+- Still running: c01-c03 r22big (7.4 h), g11 v11. Store 123651.
