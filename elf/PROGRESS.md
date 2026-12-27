@@ -1587,3 +1587,4 @@ same CPU as a batch CPU session.
   - Fresh 0293, 0229, 0530 put in front of queue_r24_ours.json for c05 at 20:17 (no extra poll, to spare the list endpoint).
   - refill_fresh.py fix: the first try ran against a stale merged view (fresh_check from 18:55), so every new item was rejected, but the finished 0293 item had already been dropped. An old item is now removed only once its replacement has passed every check. Rebuilt the view, re-ran: 3 items, dry run 0 invalid starts.
 - 27 Dec 19:47 UTC teammate (log verified): c02 v43 (fresh 0571, 0386) 0; 0571's two B seeds (both record starts) ended AT the record 161; 0386 best cut +2. Refill: fresh 0229 / 0530 moved from our queue to the teammate's (its c02 is idle now; ours waits until 20:17); our c05 gets 0571 (second pass, near-miss) and 0293 at 20:17. Dry run 0 invalid starts.
+- 27 Dec 19:48 UTC teammate (log verified): launched c02 v44 (0229, 0530 fresh). All 5 teammate slots busy.
