@@ -431,3 +431,6 @@ One dated line per event (UTC).
 ## 2026-12-27 20:48 UTC - 3 kernels harvested (0)
 - c01 v43 (0345 follow-up, 0576), c04 v36 (0936,0726), c05 v36 (0037,0458): merged 0 each, 6.4 CPU-h, no B phase. Parked. c03 v41 2.0 h, c02 v44 1.0 h. Store 123569; dataset versioned.
 - 20:49: main (24791f8) 2 second passes in front (0386 at 164, 0236 at 97); dry run 1 x 2, 0 invalid; launched c01 v44. c04/c05 parked until next public release.
+
+## 2026-12-27 21:47 UTC - c03 v41 +1 (0442)
+- c03 v41: merged +1 (0442 157->156, B seed from record start), 0013 no B. 7.0 CPU-h. c03 parked. exclude skipped (429). c01 v44, c02 v44 running; c04/c05 parked. Store 123567.

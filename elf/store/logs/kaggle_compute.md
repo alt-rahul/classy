@@ -13606,3 +13606,5 @@ Site tpu:
 | all | all | | 1304.9 | 9.0 | 0.01 | | |
 
 - 2026-12-27 20:49:06 UTC launched elf-c01 v44 [tasks_slowcool_r24tm]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (89 KB)
+- 2026-12-27 21:46:40 UTC harvested elf-c03 v41 [tasks_slowcool_r24tm] (complete): kernel gain 1, merged gain 1 on 1 puzzles (0 rejected), lineages 0 updated (+0), 7.0 CPU-h, store now 123567; arms slowcool@slowcool 1/7.0h; scored_0442 157->156 slowcool@slowcool
+- 2026-12-27 21:46:40 UTC fresh: 2 puzzles changed since last look (scored_0037,scored_0442); fresh queue now 467
