@@ -8,7 +8,7 @@
  },
  "slots": {
   "elf-c01": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0236",
     "scored_0239"
@@ -35,10 +35,11 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 89
+   "text_kb": 89,
+   "running_at": 1798384654.6322951
   },
   "elf-c02": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0273",
     "scored_0579"
@@ -65,24 +66,23 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 89
+   "text_kb": 89,
+   "running_at": 1798384654.7503345
   },
   "elf-c03": {
-   "state": "running",
+   "state": "pushed",
    "ids": [
-    "scored_0836",
-    "scored_0965"
+    "scored_0670"
    ],
    "lids": [],
-   "tag": "elf-c03_1798374794",
-   "version": 10,
+   "tag": "elf-c03_1798384660",
+   "version": 11,
    "busy_h": {
-    "scored_0965": "abf9bae6dd99",
-    "scored_0836": "c4da49e9f669"
+    "scored_0670": "7b635ed88952"
    },
-   "pushed_at": 1798374795.6404636,
+   "pushed_at": 1798384661.8398995,
    "budget_s": 39600.0,
-   "base_total": 340,
+   "base_total": 159,
    "engines": [
     "slowcool"
    ],
@@ -91,15 +91,14 @@
    "workers": 4,
    "mode": "tasks",
    "arms_planned": {
-    "slowcool@slowcool": 2
+    "slowcool@slowcool": 1
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 90,
-   "running_at": 1798381070.2611496
+   "text_kb": 88
   },
   "elf-c04": {
-   "state": "running",
+   "state": "done",
    "ids": [
     "scored_0293",
     "scored_0587"
@@ -127,10 +126,12 @@
    "fresh": [],
    "accelerator": null,
    "text_kb": 89,
-   "running_at": 1798381070.3813167
+   "running_at": 1798381070.3813167,
+   "status": "complete",
+   "done_at": 1798384657.1254458
   },
   "elf-c05": {
-   "state": "running",
+   "state": "done",
    "ids": [
     "scored_0275",
     "scored_0336"
@@ -158,7 +159,9 @@
    "fresh": [],
    "accelerator": null,
    "text_kb": 89,
-   "running_at": 1798381070.4793048
+   "running_at": 1798381070.4793048,
+   "status": "complete",
+   "done_at": 1798384658.3557124
   },
   "local-01": {
    "state": "done",
@@ -1743,7 +1746,7 @@
   "scored_0281": 6,
   "scored_0318": 5,
   "scored_0441": 7,
-  "scored_0670": 6,
+  "scored_0670": 7,
   "scored_0013": 4,
   "scored_0083": 8,
   "scored_0322": 4,
@@ -3724,6 +3727,60 @@
    "mode": "tasks",
    "merged_arm": {},
    "lin_gain": 0
+  },
+  {
+   "slot": "elf-c03",
+   "version": 10,
+   "status": "complete",
+   "gain_store": 0,
+   "gain_kernel": 0,
+   "cpu_s": 25213.18871665001,
+   "n": 2,
+   "finished_at": 1798384655.9487467,
+   "store_total": 123619,
+   "files": [
+    "improved.csv",
+    "stats.json"
+   ],
+   "mode": "tasks",
+   "merged_arm": {},
+   "lin_gain": 0
+  },
+  {
+   "slot": "elf-c04",
+   "version": 9,
+   "status": "complete",
+   "gain_store": 0,
+   "gain_kernel": 0,
+   "cpu_s": 25210.48057794571,
+   "n": 2,
+   "finished_at": 1798384657.1005497,
+   "store_total": 123619,
+   "files": [
+    "improved.csv",
+    "stats.json"
+   ],
+   "mode": "tasks",
+   "merged_arm": {},
+   "lin_gain": 0
+  },
+  {
+   "slot": "elf-c05",
+   "version": 8,
+   "status": "complete",
+   "gain_store": 0,
+   "gain_kernel": 0,
+   "cpu_s": 25209.527289152145,
+   "n": 2,
+   "finished_at": 1798384658.3389502,
+   "store_total": 123619,
+   "files": [
+    "improved.csv",
+    "stats.json"
+   ],
+   "mode": "tasks",
+   "merged_arm": {},
+   "lin_gain": 0
   }
  ],
  "engine_totals": {
@@ -3860,8 +3917,8 @@
    "hits": 0
   },
   "slowcool": {
-   "runs": 3933,
-   "cpu_s": 1968036.5655760765,
+   "runs": 4032,
+   "cpu_s": 2043669.7621598244,
    "gain_kernel": 8,
    "hits": 6
   },
@@ -3879,7 +3936,7 @@
   }
  },
  "total_gain": 65,
- "total_cpu_s": 6984648.372449398,
+ "total_cpu_s": 7060281.569033146,
  "profile_totals": {
   "public": {
    "kernels": 6,
@@ -3952,6 +4009,12 @@
    "cpu_s": 218315.65171599388,
    "gain_merged": 2,
    "gain_kernel": 2
+  },
+  "tasks_slowcool_r24": {
+   "kernels": 3,
+   "cpu_s": 75633.19658374786,
+   "gain_merged": 0,
+   "gain_kernel": 0
   }
  },
  "profile_fail": {
@@ -3966,7 +4029,8 @@
   "tasks_slowcool_r21a": 0,
   "tasks_slowcool_r21ca": 0,
   "tasks_gpudeep_a": 0,
-  "tasks_slowcool_r23f": 0
+  "tasks_slowcool_r23f": 0,
+  "tasks_slowcool_r24": 0
  },
  "lever_done": {
   "grun": {
@@ -4450,7 +4514,7 @@
   "scored_0315": "ac7762f1e4c7",
   "scored_0316": "03b5029ceb7f",
   "scored_0317": "897ba128b73b",
-  "scored_0318": "244a888b0951",
+  "scored_0318": "39681662c0ab",
   "scored_0319": "f5ab29b1f665",
   "scored_0320": "99fba28ed28d",
   "scored_0321": "d9a627873d60",
@@ -5170,7 +5234,7 @@
   "scored_0344": 1797290250.4108841,
   "scored_0411": 1798150664.3683665,
   "scored_0170": 1796717850.7955747,
-  "scored_0318": 1797186128.337077,
+  "scored_0318": 1798384658.5218134,
   "scored_0422": 1798352255.8113906,
   "scored_0412": 1796779063.9149044,
   "scored_0013": 1798352255.8113906,
@@ -5727,7 +5791,9 @@
   "elf-c02@ours-12": "cpu",
   "elf-c03@ours-10": "cpu",
   "elf-c04@ours-9": "cpu",
-  "elf-c05@ours-8": "cpu"
+  "elf-c05@ours-8": "cpu",
+  "elf-c01@ours-15": "cpu",
+  "elf-c02@ours-13": "cpu"
  },
  "last_full_log": 1796688918.2266657,
  "arms": {
@@ -6076,12 +6142,12 @@
    "kernels": 1
   },
   "slowcool@slowcool": {
-   "runs": 3933,
-   "cpu_s": 1968036.5655760765,
+   "runs": 4032,
+   "cpu_s": 2043669.7621598244,
    "kgain": 8,
    "merged": 8.0,
    "lin_gain": 0,
-   "kernels": 24
+   "kernels": 27
   },
   "gpud2@mid_rand": {
    "runs": 110,
@@ -6441,12 +6507,12 @@
     "kernels": 1
    },
    "slowcool@slowcool": {
-    "runs": 3933,
-    "cpu_s": 1968036.5655760765,
+    "runs": 4032,
+    "cpu_s": 2043669.7621598244,
     "kgain": 8,
     "merged": 8.0,
     "lin_gain": 0,
-    "kernels": 24
+    "kernels": 27
    }
   },
   "tpu": {
@@ -6780,8 +6846,8 @@
   "scored_0154": 6960.4409210681915,
   "scored_0335": 17210.940930128098,
   "scored_0795": 4029.5154111385345,
-  "scored_0587": 16145.091270208359,
-  "scored_0965": 19627.40549325943,
+  "scored_0587": 29829.633366823196,
+  "scored_0965": 33314.03202915192,
   "scored_0049": 3360.1022205352783,
   "scored_0441": 3364.0039751529694,
   "scored_0003": 6481.593830108643,
@@ -7065,7 +7131,7 @@
   "scored_0505": 2700.026116132736,
   "scored_0656": 4800.07017326355,
   "scored_0758": 10800.188026189804,
-  "scored_0336": 1800.018298625946,
+  "scored_0336": 13324.584924936295,
   "scored_0076": 19024.832240104675,
   "scored_0219": 6420.1442358493805,
   "scored_0974": 3608.948973417282,
@@ -7126,7 +7192,7 @@
   "scored_0312": 7818.979630231857,
   "scored_0865": 2410.690155982971,
   "scored_0797": 3600.061812877655,
-  "scored_0275": 1500.0516126155853,
+  "scored_0275": 15185.012275457382,
   "scored_0932": 6249.724012136459,
   "scored_0690": 8035.585047245026,
   "scored_0531": 2461.9661815166473,
@@ -7159,7 +7225,7 @@
   "scored_0304": 4380.077876091003,
   "scored_0430": 5960.510741949081,
   "scored_0732": 3540.084092617035,
-  "scored_0836": 18246.749754190445,
+  "scored_0836": 29773.311934947968,
   "scored_0411": 1800.0323922634125,
   "scored_0399": 3300.061320066452,
   "scored_0723": 9740.799928665161,
@@ -7192,7 +7258,7 @@
   "scored_0420": 2760.0430583953857,
   "scored_0495": 5700.019243478775,
   "scored_0247": 8640.20283985138,
-  "scored_0293": 21310.378638267517,
+  "scored_0293": 32836.31711959839,
   "scored_0749": 2580.0204281806946,
   "scored_0952": 3608.709321975708,
   "scored_0742": 6000.467276334763,
