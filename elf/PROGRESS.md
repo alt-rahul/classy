@@ -1595,3 +1595,4 @@ same CPU as a batch CPU session.
   - Teammate c01 / c04 / c05 idle: moved our queued second passes 0386 and 0236 to its queue (REPLACE=1 for its finished 0386 item) so one slot starts now.
   - No other candidate fits the rules: second passes need a public record 12-24 h old whose first pass reached +1..+3, and the rest are running or past 24 h.
 - 27 Dec 20:49 UTC teammate (log verified): launched c01 v44 (0386, 0236 second passes); c04 / c05 parked until the next public release.
+- 27 Dec 21:17 UTC hourly pass: c03 v12 (0335 / 0691) 0. Public +1 (ozertuu 0037 179 -> 178). Submitted **123,568** (ref 60578018, complete): **rank 420 of 7,856, 10 outside silver** (silver 123,558, bronze 123,606, gold 121,017). Fresh 0037 (178) queued for our idle c03 / c05 at 22:17.
