@@ -426,3 +426,4 @@ One dated line per event (UTC).
 
 ## 2026-12-27 19:47 UTC - c02 v43 harvested
 - c02 v43 (0571,0386): merged 0, 7.6 CPU-h; 0571 B equal to record 161 (record starts). c02 parked. c01/c03/c04/c05 0.9 h in. Store 123569 (peer +4).
+- 19:48: main (3f8bdef) 2 fresh alexchilton records in front of queue_r24_tm.json; dry run 1 x 2, 0 invalid; launched c02 v44 (0229,0530). All 5 slots busy.
