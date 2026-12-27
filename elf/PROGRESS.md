@@ -1621,3 +1621,4 @@ same CPU as a batch CPU session.
   - Second passes since the 0442 find: 0 in 4. Second passes / filler in total: +6 over 20.
   - Teammate c01 idle: moved our queued 0658 / 0876 second passes to it (starts now).
   - Ours at 23:17: 0114 (+2) and 0098 (+3), second passes on sefacicek46 records 42 h old with one pass. Then 0012, 0670 and 0621 (third passes).
+- 27 Dec 22:48 UTC teammate (log verified): launched c01 v45 (0658, 0876 second passes). All 5 teammate slots busy.
