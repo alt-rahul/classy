@@ -419,3 +419,7 @@ One dated line per event (UTC).
 ## 2026-12-27 18:48 UTC - filler + c03 harvested; c04 +5
 - c04 v35 merged +5 (0345 182->177, B seed from a record start), 7.6 CPU-h. c01 v42 0 (0621 B reached 155=record, prev start), c05 v35 0, c03 v40 0 (0670,0849). 0 Traceback/None.
 - c01/c03/c04/c05 parked (once_after: nothing eligible); c02 v43 running. Store 123573; dataset versioned; exclude 0 new. Reported to main.
+
+## 2026-12-27 18:51 UTC - 8 new r24 items launched
+- Main (26a9f0f): queue_r24_tm.json with 0345 follow-up (177) + 7 second passes in front (once_after ~18:50). Dry run 4 x 2, 0 invalid.
+- Launched c01 v43 (0345,0576), c03 v41 (0013,0442), c04 v36 (0726,0936), c05 v36 (0037,0458). c02 v43 running. Store 123573.
