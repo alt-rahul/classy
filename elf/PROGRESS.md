@@ -1582,3 +1582,4 @@ same CPU as a batch CPU session.
   - Ours front: 0670 (second pass; first was +1) and 0849 (+4).
   - Dry run ours: 0 invalid starts.
   - **refill_fresh.py:** a requested key whose kept item starts from an older record is now replaced automatically, and REPLACE=1 replaces any requested key (second pass). 0345 and 0670 had been skipped silently because finished items for them were still in the files. Tested on a copy.
+- 27 Dec 18:51 UTC teammate (log verified): launched c01 v43 (0345 follow-up, 0576), c03 v41 (0013, 0442), c04 v36 (0726, 0936), c05 v36 (0037, 0458); starts checked against its store. All 5 teammate slots busy.
