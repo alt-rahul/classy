@@ -1,0 +1,82 @@
+[{"stream_name":"stdout","time":1.5100930460000002,"data":"[    0.0 min] shard 7 puzzles, 1070 instructions, budget 39600 s, cpus 4\n"}
+,{"stream_name":"stdout","time":1.510621956,"data":"[    0.0 min] env {'python': '3.13.18', 'cpus': 4, 'cpu': 'Intel(R) Xeon(R) CPU @ 2.20GHz', 'ortools': 'missing: ModuleNotFoundError(\"No module named \\'ortools\\'\")', 'self': '/kaggle/src/script.py'}\n"}
+,{"stream_name":"stdout","time":1.553201401,"data":"[    0.0 min] hardware {\"nproc\": 4, \"mem_gb\": 31.3, \"affinity\": 4, \"lscpu\": {\"CPU(s)\": \"4\", \"Model name\": \"Intel(R) Xeon(R) CPU @ 2.20GHz\", \"Thread(s) per core\": \"2\", \"Core(s) per socket\": \"2\", \"Socket(s)\": \"1\", \"NUMA node(s)\": \"1\"}, \"gxx\": \"g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\"}\n"}
+,{"stream_name":"stdout","time":30.1177047,"data":"[    0.5 min] built engines ['slowcool']\n"}
+,{"stream_name":"stdout","time":30.131614133,"data":"[    0.5 min] [SC] engine built by g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, -march=x86-64-v3\n"}
+,{"stream_name":"stdout","time":38.157673207,"data":"[    0.6 min] [SC] smoke test (x86-64-v3 build): ok, exit 0, 1 programs (0 invalid): s 0 cand 764 deep 0 acc 0 chk 406 miss 0 |   REP unfit 0 min 0 tried 0 -\u003e 0 in 0.0 s |   SHR n 267 end 129 shrink 129 |   RB heavy 9264 deep 2917 near 172 | kind hit/acc/gain 1:3573/3573/451 2:0/0/0 3:763/763/25 4:384/384/16 5:5/5/0 6:0/0/0 7:405/405/16 | TOTAL n 1 start +0.78% end +0.78% returned 0 beat 0 | \n"}
+,{"stream_name":"stdout","time":38.158006403,"data":"[    0.6 min] [SC] 7 puzzles, 4 workers, cooling T = 3600 s (2.40 x 25 desktop-min), cut at 40%, keep 2 of 8 seeds; planned 7 puzzles in 8.43 h of 10.87 h left; reheat 600 s for results 1..0 above the record\n"}
+,{"stream_name":"stdout","time":38.158026622,"data":"[    0.6 min] [SC] pass rules: gate after 8 seeds at None or more above the record; resume seeds at most 0 above\n"}
+,{"stream_name":"stdout","time":1478.724961314,"data":"[   24.6 min] [SC] scored_0497 A seed 834741683: cut at 1440 s (ck 1440 s) -\u003e 164 (record 156, start 158 [start 0])\n"}
+,{"stream_name":"stdout","time":1478.81607811,"data":"[   24.6 min] [SC] scored_0497 A seed 834741684: cut at 1440 s (ck 1440 s) -\u003e 164 (record 156, start 158 [start 0])\n"}
+,{"stream_name":"stdout","time":1478.821271093,"data":"[   24.6 min] [SC] scored_0497 A seed 834741685: cut at 1440 s (ck 1440 s) -\u003e 158 (record 156, start 158 [start 0])\n"}
+,{"stream_name":"stdout","time":1478.850329484,"data":"[   24.6 min] [SC] scored_0497 A seed 834741682: cut at 1440 s (ck 1440 s) -\u003e 164 (record 156, start 158 [start 0])\n"}
+,{"stream_name":"stdout","time":2919.432022824,"data":"[   48.6 min] [SC] scored_0497 A seed 834741686: cut at 1440 s (ck 1440 s) -\u003e 160 (record 156, start 156 [start 1])\n"}
+,{"stream_name":"stdout","time":2919.456809051,"data":"[   48.6 min] [SC] scored_0497 A seed 834741688: cut at 1440 s (ck 1440 s) -\u003e 161 (record 156, start 156 [start 1])\n"}
+,{"stream_name":"stdout","time":2919.514913197,"data":"[   48.6 min] [SC] scored_0497 A seed 834741689: cut at 1440 s (ck 1440 s) -\u003e 162 (record 156, start 156 [start 1])\n"}
+,{"stream_name":"stdout","time":2919.566316963,"data":"[   48.6 min] [SC] scored_0497 A seed 834741687: cut at 1440 s (ck 1440 s) -\u003e 167 (record 156, start 156 [start 1])\n"}
+,{"stream_name":"stdout","time":2919.567132437,"data":"[   48.6 min] [SC] scored_0497 at 40%: seeds [158, 160, 161, 162, 164, 164, 164, 167] -\u003e kept [] (none within 0 of the record: no B phase)\n"}
+,{"stream_name":"stdout","time":4359.998317157,"data":"[   72.6 min] [SC] scored_0621 A seed 577658469: cut at 1440 s (ck 1440 s) -\u003e 159 (record 155, start 157 [start 0])\n"}
+,{"stream_name":"stdout","time":4360.028233487,"data":"[   72.6 min] [SC] scored_0621 A seed 577658470: cut at 1440 s (ck 1440 s) -\u003e 164 (record 155, start 157 [start 0])\n"}
+,{"stream_name":"stdout","time":4360.136539831,"data":"[   72.7 min] [SC] scored_0621 A seed 577658472: cut at 1440 s (ck 1440 s) -\u003e 160 (record 155, start 157 [start 0])\n"}
+,{"stream_name":"stdout","time":4360.209357299,"data":"[   72.7 min] [SC] scored_0621 A seed 577658471: cut at 1440 s (ck 1440 s) -\u003e 158 (record 155, start 157 [start 0])\n"}
+,{"stream_name":"stdout","time":5800.554465592,"data":"[   96.7 min] [SC] scored_0621 A seed 577658474: cut at 1440 s (ck 1440 s) -\u003e 160 (record 155, start 155 [start 1])\n"}
+,{"stream_name":"stdout","time":5800.672923199,"data":"[   96.7 min] [SC] scored_0621 A seed 577658473: cut at 1440 s (ck 1440 s) -\u003e 159 (record 155, start 155 [start 1])\n"}
+,{"stream_name":"stdout","time":5800.764840852,"data":"[   96.7 min] [SC] scored_0621 A seed 577658475: cut at 1440 s (ck 1440 s) -\u003e 159 (record 155, start 155 [start 1])\n"}
+,{"stream_name":"stdout","time":5800.861169871,"data":"[   96.7 min] [SC] scored_0621 A seed 577658476: cut at 1440 s (ck 1440 s) -\u003e 157 (record 155, start 155 [start 1])\n"}
+,{"stream_name":"stdout","time":5800.862531554,"data":"[   96.7 min] [SC] scored_0621 at 40%: seeds [157, 158, 159, 159, 159, 160, 160, 164] -\u003e kept [] (none within 0 of the record: no B phase)\n"}
+,{"stream_name":"stdout","time":7241.20616571,"data":"[  120.7 min] [SC] scored_0726 A seed 853293163: cut at 1440 s (ck 1440 s) -\u003e 139 (record 132, start 134 [start 0])\n"}
+,{"stream_name":"stdout","time":7241.214428372,"data":"[  120.7 min] [SC] scored_0726 A seed 853293162: cut at 1440 s (ck 1440 s) -\u003e 138 (record 132, start 134 [start 0])\n"}
+,{"stream_name":"stdout","time":7241.347890185,"data":"[  120.7 min] [SC] scored_0726 A seed 853293164: cut at 1440 s (ck 1440 s) -\u003e 138 (record 132, start 134 [start 0])\n"}
+,{"stream_name":"stdout","time":7241.353214797,"data":"[  120.7 min] [SC] scored_0726 A seed 853293165: cut at 1440 s (ck 1440 s) -\u003e 137 (record 132, start 134 [start 0])\n"}
+,{"stream_name":"stdout","time":8681.738813181,"data":"[  144.7 min] [SC] scored_0726 A seed 853293166: cut at 1440 s (ck 1440 s) -\u003e 135 (record 132, start 132 [start 1])\n"}
+,{"stream_name":"stdout","time":8681.763920298,"data":"[  144.7 min] [SC] scored_0726 A seed 853293167: cut at 1440 s (ck 1440 s) -\u003e 138 (record 132, start 132 [start 1])\n"}
+,{"stream_name":"stdout","time":8681.832731499,"data":"[  144.7 min] [SC] scored_0726 A seed 853293169: cut at 1440 s (ck 1440 s) -\u003e 137 (record 132, start 132 [start 1])\n"}
+,{"stream_name":"stdout","time":8681.92486553,"data":"[  144.7 min] [SC] scored_0726 A seed 853293168: cut at 1440 s (ck 1440 s) -\u003e 135 (record 132, start 132 [start 1])\n"}
+,{"stream_name":"stdout","time":8681.926420969,"data":"[  144.7 min] [SC] scored_0726 at 40%: seeds [135, 135, 137, 137, 138, 138, 138, 139] -\u003e kept [] (none within 0 of the record: no B phase)\n"}
+,{"stream_name":"stdout","time":10122.307591655,"data":"[  168.7 min] [SC] scored_0920 A seed 868222189: cut at 1440 s (ck 1440 s) -\u003e 136 (record 128, start 129 [start 0])\n"}
+,{"stream_name":"stdout","time":10122.326024187,"data":"[  168.7 min] [SC] scored_0920 A seed 868222188: cut at 1440 s (ck 1440 s) -\u003e 134 (record 128, start 129 [start 0])\n"}
+,{"stream_name":"stdout","time":10122.365178809,"data":"[  168.7 min] [SC] scored_0920 A seed 868222191: cut at 1440 s (ck 1440 s) -\u003e 130 (record 128, start 129 [start 0])\n"}
+,{"stream_name":"stdout","time":10122.406101952,"data":"[  168.7 min] [SC] scored_0920 A seed 868222190: cut at 1440 s (ck 1440 s) -\u003e 136 (record 128, start 129 [start 0])\n"}
+,{"stream_name":"stdout","time":11562.802256709,"data":"[  192.7 min] [SC] scored_0920 A seed 868222192: cut at 1440 s (ck 1440 s) -\u003e 131 (record 128, start 128 [start 1])\n"}
+,{"stream_name":"stdout","time":11562.895487309,"data":"[  192.7 min] [SC] scored_0920 A seed 868222193: cut at 1440 s (ck 1440 s) -\u003e 133 (record 128, start 128 [start 1])\n"}
+,{"stream_name":"stdout","time":11562.930722201,"data":"[  192.7 min] [SC] scored_0920 A seed 868222194: cut at 1440 s (ck 1440 s) -\u003e 133 (record 128, start 128 [start 1])\n"}
+,{"stream_name":"stdout","time":11562.951174996,"data":"[  192.7 min] [SC] scored_0920 A seed 868222195: cut at 1440 s (ck 1440 s) -\u003e 134 (record 128, start 128 [start 1])\n"}
+,{"stream_name":"stdout","time":11562.95200682,"data":"[  192.7 min] [SC] scored_0920 at 40%: seeds [130, 131, 133, 133, 134, 134, 136, 136] -\u003e kept [] (none within 0 of the record: no B phase)\n"}
+,{"stream_name":"stdout","time":13003.396066038,"data":"[  216.7 min] [SC] scored_0634 A seed 40387152: cut at 1440 s (ck 1440 s) -\u003e 159 (record 151, start 153 [start 0])\n"}
+,{"stream_name":"stdout","time":13003.488849516,"data":"[  216.7 min] [SC] scored_0634 A seed 40387154: cut at 1440 s (ck 1440 s) -\u003e 155 (record 151, start 153 [start 0])\n"}
+,{"stream_name":"stdout","time":13003.70871595,"data":"[  216.7 min] [SC] scored_0634 A seed 40387155: cut at 1440 s (ck 1440 s) -\u003e 157 (record 151, start 153 [start 0])\n"}
+,{"stream_name":"stdout","time":13036.168640652,"data":"[  217.3 min] [SC] scored_0634 A seed 40387153: cut at 1440 s (ck 1440 s) -\u003e None (record 151, start 153 [start 0])\n"}
+,{"stream_name":"stdout","time":14443.984949703,"data":"[  240.7 min] [SC] scored_0634 A seed 40387156: cut at 1440 s (ck 1440 s) -\u003e 162 (record 151, start 151 [start 1])\n"}
+,{"stream_name":"stdout","time":14444.188095457,"data":"[  240.7 min] [SC] scored_0634 A seed 40387157: cut at 1440 s (ck 1440 s) -\u003e 155 (record 151, start 151 [start 1])\n"}
+,{"stream_name":"stdout","time":14444.283607551,"data":"[  240.7 min] [SC] scored_0634 A seed 40387158: cut at 1440 s (ck 1440 s) -\u003e 159 (record 151, start 151 [start 1])\n"}
+,{"stream_name":"stdout","time":14476.829304976,"data":"[  241.3 min] [SC] scored_0634 A seed 40387159: cut at 1440 s (ck 1440 s) -\u003e 161 (record 151, start 151 [start 1])\n"}
+,{"stream_name":"stdout","time":14476.830406042,"data":"[  241.3 min] [SC] scored_0634 at 40%: seeds [155, 155, 157, 159, 159, 161, 162] -\u003e kept [] (none within 0 of the record: no B phase)\n"}
+,{"stream_name":"stdout","time":15884.589776882,"data":"[  264.7 min] GAIN scored_0836 slowcool@slowcool 169 -\u003e 168 (base 169) [A]\n"}
+,{"stream_name":"stdout","time":15884.590325777,"data":"[  264.7 min] [SC] scored_0836 A seed 69348876: cut at 1440 s (ck 1440 s) -\u003e 168 (record 169, start 170 [start 0])\n"}
+,{"stream_name":"stdout","time":15884.780649739,"data":"[  264.7 min] [SC] scored_0836 A seed 69348877: cut at 1440 s (ck 1440 s) -\u003e 169 (record 169, start 170 [start 0])\n"}
+,{"stream_name":"stdout","time":15885.026744894,"data":"[  264.7 min] [SC] scored_0836 A seed 69348878: cut at 1440 s (ck 1440 s) -\u003e 174 (record 169, start 170 [start 0])\n"}
+,{"stream_name":"stdout","time":15917.661548438,"data":"[  265.3 min] [SC] scored_0836 A seed 69348879: cut at 1440 s (ck 1440 s) -\u003e 174 (record 169, start 170 [start 0])\n"}
+,{"stream_name":"stdout","time":17325.40721857,"data":"[  288.7 min] [SC] scored_0836 A seed 69348880: cut at 1440 s (ck 1440 s) -\u003e 177 (record 169, start 169 [start 1])\n"}
+,{"stream_name":"stdout","time":17325.640997936,"data":"[  288.7 min] [SC] scored_0836 A seed 69348882: cut at 1440 s (ck 1440 s) -\u003e 174 (record 169, start 169 [start 1])\n"}
+,{"stream_name":"stdout","time":17325.676829927,"data":"[  288.7 min] [SC] scored_0836 A seed 69348881: cut at 1440 s (ck 1440 s) -\u003e 176 (record 169, start 169 [start 1])\n"}
+,{"stream_name":"stdout","time":17358.433937781,"data":"[  289.3 min] [SC] scored_0836 A seed 69348883: cut at 1440 s (ck 1440 s) -\u003e 180 (record 169, start 169 [start 1])\n"}
+,{"stream_name":"stdout","time":17358.435613368,"data":"[  289.3 min] [SC] scored_0836 at 40%: seeds [168, 169, 174, 174, 174, 176, 177, 180] -\u003e kept [69348876, 69348877]\n"}
+,{"stream_name":"stdout","time":18766.356397596,"data":"[  312.8 min] [SC] scored_0037 A seed 147712716: cut at 1440 s (ck 1440 s) -\u003e 189 (record 179, start 182 [start 0])\n"}
+,{"stream_name":"stdout","time":18766.372726569,"data":"[  312.8 min] [SC] scored_0037 A seed 147712715: cut at 1440 s (ck 1440 s) -\u003e 184 (record 179, start 182 [start 0])\n"}
+,{"stream_name":"stdout","time":18766.519233728,"data":"[  312.8 min] [SC] scored_0037 A seed 147712714: cut at 1440 s (ck 1440 s) -\u003e 191 (record 179, start 182 [start 0])\n"}
+,{"stream_name":"stdout","time":19518.47215533,"data":"[  325.3 min] [SC] scored_0836 B seed 69348876: end after 2160 s -\u003e 168 (record 169)\n"}
+,{"stream_name":"stdout","time":20207.270308781,"data":"[  336.8 min] [SC] scored_0037 A seed 147712718: cut at 1440 s (ck 1440 s) -\u003e 184 (record 179, start 179 [start 1])\n"}
+,{"stream_name":"stdout","time":20220.819058454,"data":"[  337.0 min] [SC] scored_0037 A seed 147712717: cut at 1440 s (ck 1440 s) -\u003e 195 (record 179, start 182 [start 0])\n"}
+,{"stream_name":"stdout","time":20926.38424663,"data":"[  348.8 min] [SC] scored_0836 B seed 69348877: end after 2160 s -\u003e 169 (record 169)\n"}
+,{"stream_name":"stdout","time":20959.333652609,"data":"[  349.3 min] [SC] scored_0037 A seed 147712719: cut at 1440 s (ck 1440 s) -\u003e 184 (record 179, start 179 [start 1])\n"}
+,{"stream_name":"stdout","time":21648.364518233,"data":"[  360.8 min] [SC] scored_0037 A seed 147712720: cut at 1440 s (ck 1440 s) -\u003e 185 (record 179, start 179 [start 1])\n"}
+,{"stream_name":"stdout","time":21676.556196943,"data":"[  361.3 min] [SC] scored_0037 A seed 147712721: cut at 1440 s (ck 1440 s) -\u003e 185 (record 179, start 179 [start 1])\n"}
+,{"stream_name":"stdout","time":21676.5571231,"data":"[  361.3 min] [SC] scored_0037 at 40%: seeds [184, 184, 184, 185, 185, 189, 191, 195] -\u003e kept [] (none within 0 of the record: no B phase)\n"}
+,{"stream_name":"stdout","time":21684.248093091,"data":"[  361.4 min] [SC] done: gain 1 on 1 puzzles; passes done 7 (0 gated), partial 0, not started 0; 23.6 CPU-h; per puzzle {'scored_0497': '158/156', 'scored_0621': '157/155', 'scored_0726': '135/132', 'scored_0920': '130/128', 'scored_0634': '155/151', 'scored_0836': '168/169', 'scored_0037': '184/179'}\n"}
+,{"stream_name":"stderr","time":21687.031669995,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":21687.031705317,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":21687.367104677,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":21687.367132655,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":21689.325205592,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":21691.154129916,"data":"[NbConvertApp] Writing 867493 bytes to __results__.html\n"}
+]
