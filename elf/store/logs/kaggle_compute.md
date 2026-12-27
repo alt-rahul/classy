@@ -13101,3 +13101,11 @@ Site tpu:
 | all | all | | 1304.9 | 9.0 | 0.01 | | |
 
 - 2026-12-27 16:20:43 UTC launched elf-c03 v40 [tasks_slowcool_r24tm]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (90 KB)
+- 2026-12-27 16:46:29 UTC status elf-c01 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-27 16:46:29 UTC status elf-c02 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-c02 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-27 16:46:30 UTC status elf-c03 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-c03 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-27 16:46:30 UTC status elf-c04 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-c04 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-27 16:46:30 UTC status elf-c05 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-c05 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-27 16:47:26 UTC dataset versioned Preeth980/elf-compute with store total 123580 (80 files)
+- 2026-12-27 16:52:15 UTC harvested elf-c02 v42 [tasks_slowcool_r24tm] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 6.4 CPU-h, store now 123580; arms slowcool@slowcool 0/6.4h
+- 2026-12-27 16:52:18 UTC launched elf-c02 v43 [tasks_slowcool_r24tm]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (90 KB)

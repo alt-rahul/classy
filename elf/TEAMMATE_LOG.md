@@ -408,3 +408,6 @@ One dated line per event (UTC).
 - Peer sync: 6 improved, store 123618 -> 123580 (main merged a public notebook; main submitted 123580, rank 385/7828, silver).
 - Main (3d2d346): 4 fresh items in front of queue_r24_tm.json (once_after 16:20). Starts match store. Dry run 2 x 2, 0 invalid.
 - Launched c03 v40 (0670,0849). 0571,0386 next for c02 (~18:00). Status 429 on other slots this poll.
+
+## 2026-12-27 16:51 UTC - check-in (429)
+- status 429 on both tries; no harvest due. c01/c04/c05 filler 1.4 h, c02 v42 2.0 h, c03 v40 pushed 0.5 h. Store 123580; dataset versioned.
