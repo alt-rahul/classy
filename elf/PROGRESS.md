@@ -1616,3 +1616,4 @@ same CPU as a batch CPU session.
   - Teammate launched c02 v45 (0179, 0318 follow-up) and c04 v37 (0265, 0847).
   - Peer sync 123,566 -> 123,564.
   - Teammate c05 gets follow-up 0530 (141) and second pass 0229 (+3, 3 h) now.
+- 27 Dec 22:23 UTC teammate (log verified): launched c05 v37 (0229, 0530 follow-up). All 5 teammate slots busy.
