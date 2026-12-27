@@ -10195,3 +10195,29 @@ notebooks: 104 listed (100 most recently run + top 40 by score), 50 checked, 42 
 scanned 35 program files (35483 programs) in 52 s; store after 123623 (public gain 1)
 saved
 ledger: 2 public-best updates; our lead over the public: 34 instructions
+2026-12-27T13:17:42Z refresh (hourly pass)
+store before 123623; datasets: 196 found by 4 searches, 106 openly licensed Santa 2026 candidates (skipped: 24 license, 8 skip-list, 58 unrelated)
+  boruikang/santa-2026-leaderboard-and-baseline-intel v501: download failed or not a zip
+  alexchilton/santa-2026-rudolph-programs v1047: download failed or not a zip
+  goodpjw2008/santa-2026-dag-lns-programs v1263: download failed or not a zip
+  ozertuu/santa-2026-sota-portfolio-programs v350: download failed or not a zip
+  xaxipirulazo/santa-2026-frontier-lineage-bank v13: download failed or not a zip
+  leoprovorov/santa-2026-ice-and-fire-programs v312: download failed or not a zip
+  sbdn1234/santa-2026-elf-calculator-anatomy-solver-records v1: download failed or not a zip
+datasets: 7 downloaded, 99 unchanged since last scan, 0 left for the next run
+  notebook avazaku/elf-calc-smaller-stride-higher-peak submission.csv: improves 2 puzzles by 2
+  notebook avazaku/elf-calc-smaller-stride-higher-peak: 18 new output files, 1 with programs, 1000 programs; improves 2 puzzles by 2
+  notebook ozertuu/santa-2026-public-frontier-lb-123-654: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook goodpjw2008/santa-2026-gap-guided-gpu-rebuild-lb-123-654: 2 new output files, 2 with programs, 2000 programs; improves 0 puzzles by 0
+  notebook siemmebrahtu/lb-123-654-verified-public-merge-what-changed: 4 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook xaxipirulazo/santa-2026-a-gift-from-the-grinch-lb-123-654: 3 new output files, 2 with programs, 1977 programs; improves 0 puzzles by 0
+  notebook jinusun/santa-2026-lb-123-655-register-wall-atlas: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook gamerdsinghvi/santa-2026-triwalk-live-annealing-lb-123-655: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook lucifer19/santa-2026-the-elf-calculator-x-ray: 8 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook proamari/the-elf-calculator-drawn-santa-2026: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook dennis6886/santa-2026-elf-calculator-public-merge: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-123-907: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 103 listed (100 most recently run + top 40 by score), 50 checked, 43 new output files read, 40 unchanged, 0 skip-list, 0 listing failures (rate limit?), 13 left for the next run
+scanned 13 program files (12977 programs) in 54 s; store after 123621 (public gain 2)
+saved
+ledger: 2 public-best updates; our lead over the public: 33 instructions
