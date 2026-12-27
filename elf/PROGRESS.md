@@ -1601,3 +1601,13 @@ same CPU as a batch CPU session.
   - Round 24 finds so far, all from record-start seeds: 0666, 0345, 0442.
 - Refill: peer sync (123,568 -> 123,567). Teammate queue front: 0442 follow-up (156), and fresh 0037 (178, moved from our queue so an idle teammate slot starts it now).
 - 27 Dec 21:50 UTC teammate (log verified): launched c03 v42 (0442 follow-up, 0037 fresh); c04 / c05 parked.
+- 27 Dec 22:17 UTC hourly pass: **our c02 v14 merged +1: 0318 161 -> 160** (fresh siemmebrahtu record, first pass; two seeds hit 160 at the 40% cut, both record starts). The 0666 follow-up in the same kernel ended at 133 = record. c01 v16 (second passes on 0670 / 0849) 0 (0670 ended AT the record 154).
+  - Submitted **123,566** (ref 60579830, complete): **rank 421 of 7,858, 9 outside silver** (silver 123,557, bronze 123,605, gold 121,016).
+  - No launch: queue exhausted. Our c01 / c02 / c03 / c05 idle; teammate c04 / c05 idle.
+  - Round 24 finds: 4 (0666, 0345, 0442, 0318), all from record-start seeds.
+- Refill 22:35 (census of records under 48 h, counting passes at the current record on both accounts):
+  - Teammate (starts now): follow-up 0318 (160), plus second passes on records whose one pass ended AT the record: 0179, 0265 (sefacicek46, 41 h) and 0847 (royalacecat, 45 h).
+  - Ours (23:17):
+    - second passes 0658 (+2, 15 h), 0876 (+3, 15 h), 0012 (+1, 45 h);
+    - third passes 0670 (6 h) and 0621 (20 h), whose last pass ended AT the record. A third pass is new: tally these separately and stop at 0 in 6.
+  - Dry run 0 invalid starts. Accounts disjoint (running: ours 0571 / 0293; teammate 0386 0236 0229 0530 0442 0037).
