@@ -1,0 +1,150 @@
+[{"stream_name":"stdout","time":2.224840783,"data":"[    0.0 min] shard 76 puzzles, 13836 instructions, budget 22537 s, cpus 4\n"}
+,{"stream_name":"stdout","time":2.225280321,"data":"[    0.0 min] env {'python': '3.13.16', 'cpus': 4, 'cpu': 'Intel(R) Xeon(R) CPU @ 2.00GHz', 'ortools': 'missing: ModuleNotFoundError(\"No module named \\'ortools\\'\")', 'self': '/kaggle/src/script.py'}\n"}
+,{"stream_name":"stdout","time":2.282762896,"data":"[    0.0 min] hardware {\"nproc\": 4, \"mem_gb\": 31.3, \"affinity\": 4, \"lscpu\": {\"CPU(s)\": \"4\", \"Model name\": \"Intel(R) Xeon(R) CPU @ 2.00GHz\", \"Thread(s) per core\": \"2\", \"Core(s) per socket\": \"2\", \"Socket(s)\": \"1\", \"NUMA node(s)\": \"1\"}, \"gxx\": \"g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\"}\n"}
+,{"stream_name":"stdout","time":18.504570964,"data":"[    0.3 min] built engines ['gpud2']\n"}
+,{"stream_name":"stdout","time":18.504832868,"data":"[    0.3 min] tasks 76 ({\"mid_rand\": 76}), lineages 0, engines ['gpud2']\n"}
+,{"stream_name":"stdout","time":318.52069109,"data":"[    5.3 min] progress gain 0, cycle 0 pos 1/76, arms {}\n"}
+,{"stream_name":"stdout","time":379.314525691,"data":"[    6.3 min] [GPUD2] scored_0013 161 -\u003e 161 vset 161 dev=Tesla_T4_cc7.5 chains=4 calls=4532 acc=1929 drop=1119 kinds=74/1405/6/4/4/436 qms=64.2 strong=0/0 invalid=0 minJ=0.638 dt=360.3s\n"}
+,{"stream_name":"stdout","time":618.532238069,"data":"[   10.3 min] progress gain 0, cycle 0 pos 2/76, arms {'gpud2@mid_rand': (1, 0, 0)}\n"}
+,{"stream_name":"stdout","time":740.08197084,"data":"[   12.3 min] [GPUD2] scored_0026 164 -\u003e 164 vset 164 dev=Tesla_T4_cc7.5 chains=4 calls=5080 acc=128 drop=105 kinds=0/94/0/0/0/34 qms=53.8 strong=0/0 invalid=0 minJ=0.624 dt=360.3s\n"}
+,{"stream_name":"stdout","time":918.547759503,"data":"[   15.3 min] progress gain 0, cycle 0 pos 3/76, arms {'gpud2@mid_rand': (2, 0, 0)}\n"}
+,{"stream_name":"stdout","time":1100.828505934,"data":"[   18.3 min] [GPUD2] scored_0096 160 -\u003e 160 vset 160 dev=Tesla_T4_cc7.5 chains=4 calls=4794 acc=1265 drop=965 kinds=18/790/0/2/5/450 qms=58.1 strong=0/0 invalid=0 minJ=0.568 dt=360.3s\n"}
+,{"stream_name":"stdout","time":1218.561704289,"data":"[   20.3 min] progress gain 0, cycle 0 pos 4/76, arms {'gpud2@mid_rand': (3, 0, 0)}\n"}
+,{"stream_name":"stdout","time":1461.532938125,"data":"[   24.3 min] [GPUD2] scored_0108 171 -\u003e 171 vset 171 dev=Tesla_T4_cc7.5 chains=4 calls=4469 acc=1997 drop=1711 kinds=13/1462/0/1/4/517 qms=71.1 strong=0/0 invalid=0 minJ=0.549 dt=360.2s\n"}
+,{"stream_name":"stdout","time":1518.573760157,"data":"[   25.3 min] progress gain 0, cycle 0 pos 5/76, arms {'gpud2@mid_rand': (4, 0, 0)}\n"}
+,{"stream_name":"stdout","time":1818.590235013,"data":"[   30.3 min] progress gain 0, cycle 0 pos 5/76, arms {'gpud2@mid_rand': (4, 0, 0)}\n"}
+,{"stream_name":"stdout","time":1822.374715886,"data":"[   30.4 min] [GPUD2] scored_0293 174 -\u003e 174 vset 174 dev=Tesla_T4_cc7.5 chains=4 calls=3503 acc=1084 drop=576 kinds=64/219/3/338/119/341 qms=106.5 strong=0/0 invalid=0 minJ=0.642 dt=360.4s\n"}
+,{"stream_name":"stdout","time":2118.603372121,"data":"[   35.3 min] progress gain 0, cycle 0 pos 6/76, arms {'gpud2@mid_rand': (5, 0, 0)}\n"}
+,{"stream_name":"stdout","time":2183.045898226,"data":"[   36.4 min] [GPUD2] scored_0313 159 -\u003e 159 vset 159 dev=Tesla_T4_cc7.5 chains=4 calls=4656 acc=1822 drop=1580 kinds=10/1337/16/0/15/444 qms=55.3 strong=0/0 invalid=0 minJ=0.578 dt=360.2s\n"}
+,{"stream_name":"stdout","time":2418.617297409,"data":"[   40.3 min] progress gain 0, cycle 0 pos 7/76, arms {'gpud2@mid_rand': (6, 0, 0)}\n"}
+,{"stream_name":"stdout","time":2543.823553178,"data":"[   42.4 min] [GPUD2] scored_0317 165 -\u003e 165 vset 165 dev=Tesla_T4_cc7.5 chains=4 calls=4368 acc=2547 drop=1977 kinds=3/1904/0/3/22/615 qms=64.8 strong=0/0 invalid=0 minJ=0.606 dt=360.4s\n"}
+,{"stream_name":"stdout","time":2718.629749382,"data":"[   45.3 min] progress gain 0, cycle 0 pos 8/76, arms {'gpud2@mid_rand': (7, 0, 0)}\n"}
+,{"stream_name":"stdout","time":2904.44903921,"data":"[   48.4 min] [GPUD2] scored_0397 168 -\u003e 168 vset 168 dev=Tesla_T4_cc7.5 chains=4 calls=4055 acc=1662 drop=1273 kinds=118/862/4/191/213/274 qms=93.8 strong=0/0 invalid=0 minJ=0.683 dt=360.2s\n"}
+,{"stream_name":"stdout","time":3018.645815016,"data":"[   50.3 min] progress gain 0, cycle 0 pos 9/76, arms {'gpud2@mid_rand': (8, 0, 0)}\n"}
+,{"stream_name":"stdout","time":3265.297236538,"data":"[   54.4 min] [GPUD2] scored_0412 162 -\u003e 162 vset 162 dev=Tesla_T4_cc7.5 chains=4 calls=4574 acc=2173 drop=1721 kinds=13/1514/0/5/18/623 qms=52.1 strong=0/0 invalid=0 minJ=0.526 dt=360.4s\n"}
+,{"stream_name":"stdout","time":3318.660144183,"data":"[   55.3 min] progress gain 0, cycle 0 pos 10/76, arms {'gpud2@mid_rand': (9, 0, 0)}\n"}
+,{"stream_name":"stdout","time":3618.67059211,"data":"[   60.3 min] progress gain 0, cycle 0 pos 10/76, arms {'gpud2@mid_rand': (9, 0, 0)}\n"}
+,{"stream_name":"stdout","time":3625.978730752,"data":"[   60.4 min] [GPUD2] scored_0460 151 -\u003e 151 vset 151 dev=Tesla_T4_cc7.5 chains=4 calls=4714 acc=1801 drop=1535 kinds=220/1320/1/0/36/224 qms=50.9 strong=0/0 invalid=0 minJ=0.558 dt=360.3s\n"}
+,{"stream_name":"stdout","time":3918.68714261,"data":"[   65.3 min] progress gain 0, cycle 0 pos 11/76, arms {'gpud2@mid_rand': (10, 0, 0)}\n"}
+,{"stream_name":"stdout","time":3986.864154106,"data":"[   66.4 min] [GPUD2] scored_0466 168 -\u003e 168 vset 168 dev=Tesla_T4_cc7.5 chains=4 calls=3540 acc=2342 drop=1878 kinds=433/981/16/171/337/404 qms=101.1 strong=0/0 invalid=0 minJ=0.557 dt=360.5s\n"}
+,{"stream_name":"stdout","time":4218.70279461,"data":"[   70.3 min] progress gain 0, cycle 0 pos 12/76, arms {'gpud2@mid_rand': (11, 0, 0)}\n"}
+,{"stream_name":"stdout","time":4347.599141183,"data":"[   72.4 min] [GPUD2] scored_0491 165 -\u003e 165 vset 165 dev=Tesla_T4_cc7.5 chains=4 calls=3390 acc=1618 drop=905 kinds=338/395/4/253/438/190 qms=103.8 strong=0/0 invalid=0 minJ=0.532 dt=360.3s\n"}
+,{"stream_name":"stdout","time":4518.716620089,"data":"[   75.3 min] progress gain 0, cycle 0 pos 13/76, arms {'gpud2@mid_rand': (12, 0, 0)}\n"}
+,{"stream_name":"stdout","time":4708.200639168,"data":"[   78.4 min] [GPUD2] scored_0507 151 -\u003e 151 vset 151 dev=Tesla_T4_cc7.5 chains=4 calls=4614 acc=1949 drop=725 kinds=247/1025/16/7/2/652 qms=54.8 strong=0/0 invalid=0 minJ=0.566 dt=360.2s\n"}
+,{"stream_name":"stdout","time":4818.728284253,"data":"[   80.3 min] progress gain 0, cycle 0 pos 14/76, arms {'gpud2@mid_rand': (13, 0, 0)}\n"}
+,{"stream_name":"stdout","time":5068.875233792,"data":"[   84.5 min] [GPUD2] scored_0544 160 -\u003e 160 vset 160 dev=Tesla_T4_cc7.5 chains=4 calls=4551 acc=2103 drop=1711 kinds=104/1617/0/17/39/326 qms=60.4 strong=0/0 invalid=0 minJ=0.536 dt=360.2s\n"}
+,{"stream_name":"stdout","time":5118.741700063,"data":"[   85.3 min] progress gain 0, cycle 0 pos 15/76, arms {'gpud2@mid_rand': (14, 0, 0)}\n"}
+,{"stream_name":"stdout","time":5418.759694165,"data":"[   90.3 min] progress gain 0, cycle 0 pos 15/76, arms {'gpud2@mid_rand': (14, 0, 0)}\n"}
+,{"stream_name":"stdout","time":5429.776231009,"data":"[   90.5 min] [GPUD2] scored_0663 162 -\u003e 162 vset 162 dev=Tesla_T4_cc7.5 chains=4 calls=3772 acc=2120 drop=857 kinds=47/1489/7/61/382/134 qms=91.7 strong=0/0 invalid=0 minJ=0.567 dt=360.5s\n"}
+,{"stream_name":"stdout","time":5718.772551552,"data":"[   95.3 min] progress gain 0, cycle 0 pos 16/76, arms {'gpud2@mid_rand': (15, 0, 0)}\n"}
+,{"stream_name":"stdout","time":5790.56272118,"data":"[   96.5 min] [GPUD2] scored_0670 159 -\u003e 159 vset 159 dev=Tesla_T4_cc7.5 chains=4 calls=3480 acc=1814 drop=1221 kinds=467/517/8/324/166/332 qms=103.7 strong=0/0 invalid=0 minJ=0.560 dt=360.4s\n"}
+,{"stream_name":"stdout","time":6018.786486287,"data":"[  100.3 min] progress gain 0, cycle 0 pos 17/76, arms {'gpud2@mid_rand': (16, 0, 0)}\n"}
+,{"stream_name":"stdout","time":6151.307127975,"data":"[  102.5 min] [GPUD2] scored_0678 150 -\u003e 150 vset 150 dev=Tesla_T4_cc7.5 chains=4 calls=4404 acc=2996 drop=2196 kinds=48/2261/0/20/28/639 qms=54.4 strong=0/0 invalid=0 minJ=0.575 dt=360.3s\n"}
+,{"stream_name":"stdout","time":6318.799674889,"data":"[  105.3 min] progress gain 0, cycle 0 pos 18/76, arms {'gpud2@mid_rand': (17, 0, 0)}\n"}
+,{"stream_name":"stdout","time":6512.064698442,"data":"[  108.5 min] [GPUD2] scored_0689 168 -\u003e 168 vset 168 dev=Tesla_T4_cc7.5 chains=4 calls=4508 acc=1885 drop=1301 kinds=64/1346/0/20/21/434 qms=71.2 strong=0/0 invalid=0 minJ=0.564 dt=360.3s\n"}
+,{"stream_name":"stdout","time":6618.812784163,"data":"[  110.3 min] progress gain 0, cycle 0 pos 19/76, arms {'gpud2@mid_rand': (18, 0, 0)}\n"}
+,{"stream_name":"stdout","time":6872.854919224,"data":"[  114.5 min] [GPUD2] scored_0795 167 -\u003e 167 vset 167 dev=Tesla_T4_cc7.5 chains=4 calls=3599 acc=1957 drop=1641 kinds=130/1182/5/200/149/291 qms=91.9 strong=0/0 invalid=0 minJ=0.617 dt=360.4s\n"}
+,{"stream_name":"stdout","time":6918.826146851,"data":"[  115.3 min] progress gain 0, cycle 0 pos 20/76, arms {'gpud2@mid_rand': (19, 0, 0)}\n"}
+,{"stream_name":"stdout","time":7218.839645495,"data":"[  120.3 min] progress gain 0, cycle 0 pos 20/76, arms {'gpud2@mid_rand': (19, 0, 0)}\n"}
+,{"stream_name":"stdout","time":7233.584280716,"data":"[  120.5 min] [GPUD2] scored_0836 169 -\u003e 169 vset 169 dev=Tesla_T4_cc7.5 chains=4 calls=4712 acc=1385 drop=871 kinds=3/1137/0/1/16/228 qms=66.0 strong=0/0 invalid=0 minJ=0.603 dt=360.3s\n"}
+,{"stream_name":"stdout","time":7518.859229509,"data":"[  125.3 min] progress gain 0, cycle 0 pos 21/76, arms {'gpud2@mid_rand': (20, 0, 0)}\n"}
+,{"stream_name":"stdout","time":7594.428227802,"data":"[  126.6 min] [GPUD2] scored_0850 163 -\u003e 163 vset 163 dev=Tesla_T4_cc7.5 chains=4 calls=4381 acc=2526 drop=1932 kinds=3/1721/9/0/14/779 qms=63.8 strong=0/0 invalid=0 minJ=0.576 dt=360.4s\n"}
+,{"stream_name":"stdout","time":7818.871267654,"data":"[  130.3 min] progress gain 0, cycle 0 pos 22/76, arms {'gpud2@mid_rand': (21, 0, 0)}\n"}
+,{"stream_name":"stdout","time":7955.112067907,"data":"[  132.6 min] [GPUD2] scored_0990 161 -\u003e 161 vset 161 dev=Tesla_T4_cc7.5 chains=4 calls=4722 acc=1171 drop=793 kinds=17/723/0/0/4/427 qms=57.1 strong=0/0 invalid=0 minJ=0.495 dt=360.3s\n"}
+,{"stream_name":"stdout","time":8118.8855172,"data":"[  135.3 min] progress gain 0, cycle 0 pos 23/76, arms {'gpud2@mid_rand': (22, 0, 0)}\n"}
+,{"stream_name":"stdout","time":8316.120122445,"data":"[  138.6 min] [GPUD2] scored_0133 197 -\u003e 197 vset 197 dev=Tesla_T4_cc7.5 chains=4 calls=2046 acc=724 drop=430 kinds=269/387/2/5/0/61 qms=187.3 strong=0/0 invalid=0 minJ=0.720 dt=360.6s\n"}
+,{"stream_name":"stdout","time":8418.902074265,"data":"[  140.3 min] progress gain 0, cycle 0 pos 24/76, arms {'gpud2@mid_rand': (23, 0, 0)}\n"}
+,{"stream_name":"stdout","time":8677.131627182,"data":"[  144.6 min] [GPUD2] scored_0664 197 -\u003e 197 vset 197 dev=Tesla_T4_cc7.5 chains=4 calls=2385 acc=1376 drop=910 kinds=150/484/1/199/341/201 qms=161.7 strong=0/0 invalid=0 minJ=0.535 dt=360.6s\n"}
+,{"stream_name":"stdout","time":8718.917133668,"data":"[  145.3 min] progress gain 0, cycle 0 pos 25/76, arms {'gpud2@mid_rand': (24, 0, 0)}\n"}
+,{"stream_name":"stdout","time":9018.93465845,"data":"[  150.3 min] progress gain 0, cycle 0 pos 25/76, arms {'gpud2@mid_rand': (24, 0, 0)}\n"}
+,{"stream_name":"stdout","time":9038.110688493,"data":"[  150.6 min] [GPUD2] scored_0702 197 -\u003e 197 vset 197 dev=Tesla_T4_cc7.5 chains=4 calls=2851 acc=1587 drop=1449 kinds=38/1094/1/108/138/208 qms=130.1 strong=0/0 invalid=0 minJ=0.555 dt=360.6s\n"}
+,{"stream_name":"stdout","time":9318.959764684,"data":"[  155.3 min] progress gain 0, cycle 0 pos 26/76, arms {'gpud2@mid_rand': (25, 0, 0)}\n"}
+,{"stream_name":"stdout","time":9398.90170086,"data":"[  156.6 min] [GPUD2] scored_0285 196 -\u003e 196 vset 196 dev=Tesla_T4_cc7.5 chains=4 calls=2759 acc=1532 drop=1325 kinds=249/690/0/144/302/147 qms=147.1 strong=0/0 invalid=0 minJ=0.610 dt=360.4s\n"}
+,{"stream_name":"stdout","time":9618.977014909,"data":"[  160.3 min] progress gain 0, cycle 0 pos 27/76, arms {'gpud2@mid_rand': (26, 0, 0)}\n"}
+,{"stream_name":"stdout","time":9760.101908383,"data":"[  162.6 min] [GPUD2] scored_0369 196 -\u003e 196 vset 196 dev=Tesla_T4_cc7.5 chains=4 calls=1873 acc=267 drop=226 kinds=76/15/0/172/0/4 qms=232.7 strong=0/0 invalid=0 minJ=0.697 dt=360.8s\n"}
+,{"stream_name":"stdout","time":9918.991680043,"data":"[  165.3 min] progress gain 0, cycle 0 pos 28/76, arms {'gpud2@mid_rand': (27, 0, 0)}\n"}
+,{"stream_name":"stdout","time":10121.114590589,"data":"[  168.7 min] [GPUD2] scored_0494 195 -\u003e 195 vset 195 dev=Tesla_T4_cc7.5 chains=4 calls=1940 acc=832 drop=505 kinds=6/137/3/1/574/111 qms=207.8 strong=0/0 invalid=0 minJ=0.674 dt=360.5s\n"}
+,{"stream_name":"stdout","time":10219.004736313,"data":"[  170.3 min] progress gain 0, cycle 0 pos 29/76, arms {'gpud2@mid_rand': (28, 0, 0)}\n"}
+,{"stream_name":"stdout","time":10482.186268331,"data":"[  174.7 min] [GPUD2] scored_0819 195 -\u003e 195 vset 195 dev=Tesla_T4_cc7.5 chains=4 calls=1778 acc=420 drop=321 kinds=234/109/0/26/0/51 qms=209.2 strong=0/0 invalid=0 minJ=0.691 dt=360.6s\n"}
+,{"stream_name":"stdout","time":10519.021780451,"data":"[  175.3 min] progress gain 0, cycle 0 pos 30/76, arms {'gpud2@mid_rand': (29, 0, 0)}\n"}
+,{"stream_name":"stdout","time":10819.036935892,"data":"[  180.3 min] progress gain 0, cycle 0 pos 30/76, arms {'gpud2@mid_rand': (29, 0, 0)}\n"}
+,{"stream_name":"stdout","time":10842.981573996,"data":"[  180.7 min] [GPUD2] scored_0166 194 -\u003e 194 vset 194 dev=Tesla_T4_cc7.5 chains=4 calls=2554 acc=1847 drop=1182 kinds=199/614/31/86/580/337 qms=144.1 strong=0/0 invalid=0 minJ=0.572 dt=360.4s\n"}
+,{"stream_name":"stdout","time":11119.054423161,"data":"[  185.3 min] progress gain 0, cycle 0 pos 31/76, arms {'gpud2@mid_rand': (30, 0, 0)}\n"}
+,{"stream_name":"stdout","time":11203.82510792,"data":"[  186.7 min] [GPUD2] scored_0647 194 -\u003e 194 vset 194 dev=Tesla_T4_cc7.5 chains=4 calls=2736 acc=1690 drop=1528 kinds=42/1027/0/289/158/174 qms=139.2 strong=0/0 invalid=0 minJ=0.591 dt=360.4s\n"}
+,{"stream_name":"stdout","time":11419.066469864,"data":"[  190.3 min] progress gain 0, cycle 0 pos 32/76, arms {'gpud2@mid_rand': (31, 0, 0)}\n"}
+,{"stream_name":"stdout","time":11564.903002715,"data":"[  192.7 min] [GPUD2] scored_0820 193 -\u003e 193 vset 193 dev=Tesla_T4_cc7.5 chains=4 calls=2087 acc=373 drop=209 kinds=43/114/81/1/98/36 qms=202.4 strong=0/0 invalid=0 minJ=0.681 dt=360.7s\n"}
+,{"stream_name":"stdout","time":11719.081456568,"data":"[  195.3 min] progress gain 0, cycle 0 pos 33/76, arms {'gpud2@mid_rand': (32, 0, 0)}\n"}
+,{"stream_name":"stdout","time":11926.259189996,"data":"[  198.7 min] [GPUD2] scored_0527 192 -\u003e 192 vset 192 dev=Tesla_T4_cc7.5 chains=4 calls=1945 acc=134 drop=113 kinds=91/5/3/32/0/3 qms=198.5 strong=0/0 invalid=0 minJ=0.743 dt=360.9s\n"}
+,{"stream_name":"stdout","time":12019.096398267,"data":"[  200.3 min] progress gain 0, cycle 0 pos 34/76, arms {'gpud2@mid_rand': (33, 0, 0)}\n"}
+,{"stream_name":"stdout","time":12287.460747358,"data":"[  204.8 min] [GPUD2] scored_0198 190 -\u003e 190 vset 190 dev=Tesla_T4_cc7.5 chains=4 calls=2096 acc=502 drop=378 kinds=96/129/0/71/33/173 qms=179.6 strong=0/0 invalid=0 minJ=0.637 dt=360.8s\n"}
+,{"stream_name":"stdout","time":12319.115443333,"data":"[  205.3 min] progress gain 0, cycle 0 pos 35/76, arms {'gpud2@mid_rand': (34, 0, 0)}\n"}
+,{"stream_name":"stdout","time":12619.129247178,"data":"[  210.3 min] progress gain 0, cycle 0 pos 35/76, arms {'gpud2@mid_rand': (34, 0, 0)}\n"}
+,{"stream_name":"stdout","time":12648.409830179,"data":"[  210.8 min] [GPUD2] scored_0264 190 -\u003e 190 vset 190 dev=Tesla_T4_cc7.5 chains=4 calls=2083 acc=326 drop=254 kinds=16/236/0/4/18/52 qms=184.4 strong=0/0 invalid=0 minJ=0.711 dt=360.5s\n"}
+,{"stream_name":"stdout","time":12919.144013349,"data":"[  215.3 min] progress gain 0, cycle 0 pos 36/76, arms {'gpud2@mid_rand': (35, 0, 0)}\n"}
+,{"stream_name":"stdout","time":13009.334360421,"data":"[  216.8 min] [GPUD2] scored_0342 190 -\u003e 190 vset 190 dev=Tesla_T4_cc7.5 chains=4 calls=2259 acc=457 drop=394 kinds=18/222/5/30/104/78 qms=183.7 strong=0/0 invalid=0 minJ=0.648 dt=360.5s\n"}
+,{"stream_name":"stdout","time":13219.16102051,"data":"[  220.3 min] progress gain 0, cycle 0 pos 37/76, arms {'gpud2@mid_rand': (36, 0, 0)}\n"}
+,{"stream_name":"stdout","time":13370.215623607,"data":"[  222.8 min] [GPUD2] scored_0452 190 -\u003e 190 vset 190 dev=Tesla_T4_cc7.5 chains=4 calls=2700 acc=2188 drop=1915 kinds=292/941/0/307/317/331 qms=136.7 strong=0/0 invalid=0 minJ=0.540 dt=360.5s\n"}
+,{"stream_name":"stdout","time":13519.173619954,"data":"[  225.3 min] progress gain 0, cycle 0 pos 38/76, arms {'gpud2@mid_rand': (37, 0, 0)}\n"}
+,{"stream_name":"stdout","time":13731.504022202,"data":"[  228.8 min] [GPUD2] scored_0088 189 -\u003e 189 vset 189 dev=Tesla_T4_cc7.5 chains=4 calls=1946 acc=368 drop=309 kinds=93/122/0/62/0/91 qms=195.0 strong=0/0 invalid=0 minJ=0.690 dt=360.8s\n"}
+,{"stream_name":"stdout","time":13819.192189079,"data":"[  230.3 min] progress gain 0, cycle 0 pos 39/76, arms {'gpud2@mid_rand': (38, 0, 0)}\n"}
+,{"stream_name":"stdout","time":14092.413985538,"data":"[  234.9 min] [GPUD2] scored_0381 188 -\u003e 188 vset 188 dev=Tesla_T4_cc7.5 chains=4 calls=2915 acc=2018 drop=1218 kinds=94/855/0/167/642/260 qms=130.6 strong=0/0 invalid=0 minJ=0.520 dt=360.5s\n"}
+,{"stream_name":"stdout","time":14119.209681735,"data":"[  235.3 min] progress gain 0, cycle 0 pos 40/76, arms {'gpud2@mid_rand': (39, 0, 0)}\n"}
+,{"stream_name":"stdout","time":14419.223914777,"data":"[  240.3 min] progress gain 0, cycle 0 pos 40/76, arms {'gpud2@mid_rand': (39, 0, 0)}\n"}
+,{"stream_name":"stdout","time":14453.304185523,"data":"[  240.9 min] [GPUD2] scored_0203 187 -\u003e 187 vset 187 dev=Tesla_T4_cc7.5 chains=4 calls=2126 acc=241 drop=207 kinds=11/126/1/29/7/67 qms=185.2 strong=0/0 invalid=0 minJ=0.700 dt=360.5s\n"}
+,{"stream_name":"stdout","time":14719.238010179,"data":"[  245.3 min] progress gain 0, cycle 0 pos 41/76, arms {'gpud2@mid_rand': (40, 0, 0)}\n"}
+,{"stream_name":"stdout","time":14814.609664535,"data":"[  246.9 min] [GPUD2] scored_0428 186 -\u003e 186 vset 186 dev=Tesla_T4_cc7.5 chains=4 calls=2091 acc=472 drop=196 kinds=222/17/7/146/1/79 qms=205.7 strong=0/0 invalid=0 minJ=0.639 dt=360.9s\n"}
+,{"stream_name":"stdout","time":15019.252023244,"data":"[  250.3 min] progress gain 0, cycle 0 pos 42/76, arms {'gpud2@mid_rand': (41, 0, 0)}\n"}
+,{"stream_name":"stdout","time":15175.773682479,"data":"[  252.9 min] [GPUD2] scored_0870 184 -\u003e 184 vset 184 dev=Tesla_T4_cc7.5 chains=4 calls=2515 acc=484 drop=369 kinds=77/211/0/6/13/177 qms=159.1 strong=0/0 invalid=0 minJ=0.727 dt=360.7s\n"}
+,{"stream_name":"stdout","time":15319.266105667,"data":"[  255.3 min] progress gain 0, cycle 0 pos 43/76, arms {'gpud2@mid_rand': (42, 0, 0)}\n"}
+,{"stream_name":"stdout","time":15536.705828238,"data":"[  258.9 min] [GPUD2] scored_0235 183 -\u003e 183 vset 183 dev=Tesla_T4_cc7.5 chains=4 calls=2540 acc=159 drop=127 kinds=61/86/6/0/4/2 qms=172.0 strong=0/0 invalid=0 minJ=0.674 dt=360.5s\n"}
+,{"stream_name":"stdout","time":15619.279684443,"data":"[  260.3 min] progress gain 0, cycle 0 pos 44/76, arms {'gpud2@mid_rand': (43, 0, 0)}\n"}
+,{"stream_name":"stdout","time":15897.771461034,"data":"[  264.9 min] [GPUD2] scored_0003 180 -\u003e 180 vset 180 dev=Tesla_T4_cc7.5 chains=4 calls=2520 acc=289 drop=174 kinds=139/29/2/0/14/105 qms=158.7 strong=0/0 invalid=0 minJ=0.674 dt=360.6s\n"}
+,{"stream_name":"stdout","time":15919.295319483,"data":"[  265.3 min] progress gain 0, cycle 0 pos 45/76, arms {'gpud2@mid_rand': (44, 0, 0)}\n"}
+,{"stream_name":"stdout","time":16219.310351338,"data":"[  270.3 min] progress gain 0, cycle 0 pos 45/76, arms {'gpud2@mid_rand': (44, 0, 0)}\n"}
+,{"stream_name":"stdout","time":16258.726345532,"data":"[  271.0 min] [GPUD2] scored_0391 179 -\u003e 179 vset 179 dev=Tesla_T4_cc7.5 chains=4 calls=2367 acc=418 drop=311 kinds=60/114/0/3/129/112 qms=165.4 strong=0/0 invalid=0 minJ=0.687 dt=360.5s\n"}
+,{"stream_name":"stdout","time":16519.32632005,"data":"[  275.3 min] progress gain 0, cycle 0 pos 46/76, arms {'gpud2@mid_rand': (45, 0, 0)}\n"}
+,{"stream_name":"stdout","time":16619.766585955,"data":"[  277.0 min] [GPUD2] scored_0692 185 -\u003e 185 vset 185 dev=Tesla_T4_cc7.5 chains=4 calls=2447 acc=1301 drop=1031 kinds=210/253/0/276/185/377 qms=168.4 strong=0/0 invalid=0 minJ=0.640 dt=360.6s\n"}
+,{"stream_name":"stdout","time":16819.33979789,"data":"[  280.3 min] progress gain 0, cycle 0 pos 47/76, arms {'gpud2@mid_rand': (46, 0, 0)}\n"}
+,{"stream_name":"stdout","time":16980.892943468,"data":"[  283.0 min] [GPUD2] scored_0345 182 -\u003e 182 vset 182 dev=Tesla_T4_cc7.5 chains=4 calls=2628 acc=1508 drop=989 kinds=147/541/2/133/382/303 qms=145.3 strong=0/0 invalid=0 minJ=0.557 dt=360.7s\n"}
+,{"stream_name":"stdout","time":17119.358434731,"data":"[  285.3 min] progress gain 0, cycle 0 pos 48/76, arms {'gpud2@mid_rand': (47, 0, 0)}\n"}
+,{"stream_name":"stdout","time":17341.764363072,"data":"[  289.0 min] [GPUD2] scored_0912 196 -\u003e 196 vset 196 dev=Tesla_T4_cc7.5 chains=4 calls=2378 acc=1621 drop=1122 kinds=295/718/0/218/249/141 qms=154.2 strong=0/0 invalid=0 minJ=0.626 dt=360.4s\n"}
+,{"stream_name":"stdout","time":17419.37225561,"data":"[  290.3 min] progress gain 0, cycle 0 pos 49/76, arms {'gpud2@mid_rand': (48, 0, 0)}\n"}
+,{"stream_name":"stdout","time":17702.603842609,"data":"[  295.0 min] [GPUD2] scored_0454 194 -\u003e 194 vset 194 dev=Tesla_T4_cc7.5 chains=4 calls=2868 acc=1763 drop=1331 kinds=303/839/0/23/323/275 qms=139.8 strong=0/0 invalid=0 minJ=0.687 dt=360.4s\n"}
+,{"stream_name":"stdout","time":17719.386398543,"data":"[  295.3 min] progress gain 0, cycle 0 pos 50/76, arms {'gpud2@mid_rand': (49, 0, 0)}\n"}
+,{"stream_name":"stdout","time":18019.40236216,"data":"[  300.3 min] progress gain 0, cycle 0 pos 50/76, arms {'gpud2@mid_rand': (49, 0, 0)}\n"}
+,{"stream_name":"stdout","time":18063.568504349,"data":"[  301.0 min] [GPUD2] scored_0628 194 -\u003e 194 vset 194 dev=Tesla_T4_cc7.5 chains=4 calls=2577 acc=1361 drop=960 kinds=49/311/0/503/201/297 qms=145.4 strong=0/0 invalid=0 minJ=0.568 dt=360.5s\n"}
+,{"stream_name":"stdout","time":18319.42181025,"data":"[  305.3 min] progress gain 0, cycle 0 pos 51/76, arms {'gpud2@mid_rand': (50, 0, 0)}\n"}
+,{"stream_name":"stdout","time":18424.522552571,"data":"[  307.1 min] [GPUD2] scored_0899 193 -\u003e 193 vset 193 dev=Tesla_T4_cc7.5 chains=4 calls=2603 acc=708 drop=438 kinds=88/392/1/1/22/204 qms=173.2 strong=0/0 invalid=0 minJ=0.685 dt=360.5s\n"}
+,{"stream_name":"stdout","time":18619.438412008,"data":"[  310.3 min] progress gain 0, cycle 0 pos 52/76, arms {'gpud2@mid_rand': (51, 0, 0)}\n"}
+,{"stream_name":"stdout","time":18785.688135646,"data":"[  313.1 min] [GPUD2] scored_0790 192 -\u003e 192 vset 192 dev=Tesla_T4_cc7.5 chains=4 calls=1751 acc=238 drop=187 kinds=135/14/0/83/0/6 qms=215.2 strong=0/0 invalid=0 minJ=0.699 dt=360.7s\n"}
+,{"stream_name":"stdout","time":18919.451512935,"data":"[  315.3 min] progress gain 0, cycle 0 pos 53/76, arms {'gpud2@mid_rand': (52, 0, 0)}\n"}
+,{"stream_name":"stdout","time":19146.731732255,"data":"[  319.1 min] [GPUD2] scored_0917 192 -\u003e 192 vset 192 dev=Tesla_T4_cc7.5 chains=4 calls=1780 acc=207 drop=132 kinds=3/84/0/9/94/17 qms=209.5 strong=0/0 invalid=0 minJ=0.680 dt=360.6s\n"}
+,{"stream_name":"stdout","time":19219.463396682,"data":"[  320.3 min] progress gain 0, cycle 0 pos 54/76, arms {'gpud2@mid_rand': (53, 0, 0)}\n"}
+,{"stream_name":"stdout","time":19507.861875839,"data":"[  325.1 min] [GPUD2] scored_0944 189 -\u003e 189 vset 189 dev=Tesla_T4_cc7.5 chains=4 calls=1937 acc=253 drop=202 kinds=77/55/2/1/1/117 qms=198.1 strong=0/0 invalid=0 minJ=0.687 dt=360.7s\n"}
+,{"stream_name":"stdout","time":19519.476447955,"data":"[  325.3 min] progress gain 0, cycle 0 pos 55/76, arms {'gpud2@mid_rand': (54, 0, 0)}\n"}
+,{"stream_name":"stdout","time":19819.490032042,"data":"[  330.3 min] progress gain 0, cycle 0 pos 55/76, arms {'gpud2@mid_rand': (54, 0, 0)}\n"}
+,{"stream_name":"stdout","time":19868.686267279,"data":"[  331.1 min] [GPUD2] scored_0751 186 -\u003e 186 vset 186 dev=Tesla_T4_cc7.5 chains=4 calls=2108 acc=344 drop=316 kinds=36/111/0/23/4/170 qms=178.6 strong=0/0 invalid=0 minJ=0.717 dt=360.4s\n"}
+,{"stream_name":"stdout","time":20119.501705298,"data":"[  335.3 min] progress gain 0, cycle 0 pos 56/76, arms {'gpud2@mid_rand': (55, 0, 0)}\n"}
+,{"stream_name":"stdout","time":20229.6316403,"data":"[  337.1 min] [GPUD2] scored_0793 185 -\u003e 185 vset 185 dev=Tesla_T4_cc7.5 chains=4 calls=2540 acc=299 drop=266 kinds=134/96/5/48/1/15 qms=150.2 strong=0/0 invalid=0 minJ=0.769 dt=360.5s\n"}
+,{"stream_name":"stdout","time":20419.519830729,"data":"[  340.3 min] progress gain 0, cycle 0 pos 57/76, arms {'gpud2@mid_rand': (56, 0, 0)}\n"}
+,{"stream_name":"stdout","time":20590.536118154,"data":"[  343.2 min] [GPUD2] scored_0640 184 -\u003e 184 vset 184 dev=Tesla_T4_cc7.5 chains=4 calls=2459 acc=698 drop=572 kinds=148/342/7/8/27/166 qms=163.2 strong=0/0 invalid=0 minJ=0.719 dt=360.5s\n"}
+,{"stream_name":"stdout","time":20719.540808732,"data":"[  345.3 min] progress gain 0, cycle 0 pos 58/76, arms {'gpud2@mid_rand': (57, 0, 0)}\n"}
+,{"stream_name":"stdout","time":20951.758163153,"data":"[  349.2 min] [GPUD2] scored_0592 182 -\u003e 182 vset 182 dev=Tesla_T4_cc7.5 chains=4 calls=2161 acc=480 drop=386 kinds=21/204/3/13/160/79 qms=172.5 strong=0/0 invalid=0 minJ=0.677 dt=360.8s\n"}
+,{"stream_name":"stdout","time":21019.556773836,"data":"[  350.3 min] progress gain 0, cycle 0 pos 59/76, arms {'gpud2@mid_rand': (58, 0, 0)}\n"}
+,{"stream_name":"stdout","time":21312.637924222,"data":"[  355.2 min] [GPUD2] scored_0115 195 -\u003e 195 vset 195 dev=Tesla_T4_cc7.5 chains=4 calls=2492 acc=1700 drop=1558 kinds=360/739/1/136/302/162 qms=146.9 strong=0/0 invalid=0 minJ=0.582 dt=360.5s\n"}
+,{"stream_name":"stdout","time":21319.573193405,"data":"[  355.3 min] progress gain 0, cycle 0 pos 60/76, arms {'gpud2@mid_rand': (59, 0, 0)}\n"}
+,{"stream_name":"stdout","time":21619.58817786,"data":"[  360.3 min] progress gain 0, cycle 0 pos 60/76, arms {'gpud2@mid_rand': (59, 0, 0)}\n"}
+,{"stream_name":"stdout","time":21673.676873825,"data":"[  361.2 min] [GPUD2] scored_0262 190 -\u003e 190 vset 190 dev=Tesla_T4_cc7.5 chains=4 calls=1928 acc=26 drop=21 kinds=7/9/0/2/4/4 qms=208.6 strong=0/0 invalid=0 minJ=0.726 dt=360.6s\n"}
+,{"stream_name":"stdout","time":21919.612848589,"data":"[  365.3 min] progress gain 0, cycle 0 pos 61/76, arms {'gpud2@mid_rand': (60, 0, 0)}\n"}
+,{"stream_name":"stdout","time":22034.640716788,"data":"[  367.2 min] [GPUD2] scored_0303 189 -\u003e 189 vset 189 dev=Tesla_T4_cc7.5 chains=4 calls=2950 acc=2415 drop=2160 kinds=249/1468/0/25/100/573 qms=127.0 strong=0/0 invalid=0 minJ=0.710 dt=360.5s\n"}
+,{"stream_name":"stdout","time":22219.629587201,"data":"[  370.3 min] progress gain 0, cycle 0 pos 62/76, arms {'gpud2@mid_rand': (61, 0, 0)}\n"}
+,{"stream_name":"stdout","time":22395.514198962,"data":"[  373.2 min] [GPUD2] scored_0476 187 -\u003e 187 vset 187 dev=Tesla_T4_cc7.5 chains=4 calls=2675 acc=618 drop=517 kinds=9/457/0/13/11/128 qms=142.8 strong=0/0 invalid=0 minJ=0.742 dt=360.4s\n"}
+,{"stream_name":"stdout","time":22509.219114886,"data":"[  375.1 min] [GPUD2] scored_0764 179 -\u003e 179 vset 179 dev=Tesla_T4_cc7.5 chains=4 calls=1088 acc=394 drop=306 kinds=195/69/3/28/23/76 qms=112.3 strong=0/0 invalid=0 minJ=0.653 dt=113.3s\n"}
+,{"stream_name":"stdout","time":22509.644998774,"data":"[  375.1 min] done: gain 0; arms {\"gpud2@mid_rand\": {\"runs\": 63, \"cpu_s\": 22490.70860171318, \"gain\": 0, \"hits\": 0, \"lin_gain\": 0, \"lin_hits\": 0, \"invalid\": 0, \"walks\": 0}}\n"}
+,{"stream_name":"stderr","time":22512.439232438,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":22512.439263839,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":22512.799162339,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":22512.799198622,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":22516.471414599,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":22518.110357136,"data":"[NbConvertApp] Writing 932199 bytes to __results__.html\n"}
+]

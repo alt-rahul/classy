@@ -383,3 +383,7 @@ One dated line per event (UTC).
 
 ## 2026-12-27 12:46 UTC - check-in
 - All running: c01-c05 r24tm (0.2 h), g11 v12. Store 123623.
+
+## 2026-12-27 13:48 UTC - GPU g11 v12 harvested
+- g11 v12 (gpud2d): merged 0, 63 runs (pos 62/76), all 22 first-list puzzles covered first, 0 Traceback, ~375 min. elf-g stays parked (quota used until Saturday reset). Reported.
+- c01-c05 r24tm 1.2 h. Store 123621; dataset versioned.
