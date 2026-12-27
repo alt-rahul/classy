@@ -1600,3 +1600,4 @@ same CPU as a batch CPU session.
   - Second passes / filler: +6 over 18 passes in total (0.33 per pass, ~0.09 per CPU-h).
   - Round 24 finds so far, all from record-start seeds: 0666, 0345, 0442.
 - Refill: peer sync (123,568 -> 123,567). Teammate queue front: 0442 follow-up (156), and fresh 0037 (178, moved from our queue so an idle teammate slot starts it now).
+- 27 Dec 21:50 UTC teammate (log verified): launched c03 v42 (0442 follow-up, 0037 fresh); c04 / c05 parked.
