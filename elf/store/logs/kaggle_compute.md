@@ -2656,3 +2656,7 @@ Site tpu:
 - 2026-12-27 04:17:45 UTC launched elf-c01 v13 [tasks_slowcool_r21ca]: 7 tasks on 7 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 7} (98 KB)
 - 2026-12-27 04:17:47 UTC launched elf-c03 v8 [tasks_slowcool_r21ca]: 7 tasks on 7 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 7} (98 KB)
 - 2026-12-27 04:20:53 UTC launched elf-c05 v7 [tasks_slowcool_r23f]: 7 tasks on 7 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 7} (99 KB)
+- 2026-12-27 05:17:36 UTC harvested elf-c04 v7 [tasks_slowcool_r21ca] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 23.7 CPU-h, store now 123651; arms slowcool@slowcool 0/23.7h
+- 2026-12-27 05:17:38 UTC harvested elf-gd1 v2 [tasks_gpudeep_a] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 11.0 CPU-h, store now 123651; arms gpudeep@mid_rand 0/11.0h
+- 2026-12-27 05:17:40 UTC launched elf-gd1 v3 [tasks_gpudeep_a/gpu]: 80 tasks on 80 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"gpudeep@mid_rand": 80} (157 KB)
+- 2026-12-27 05:17:44 UTC launched elf-c04 v8 [tasks_slowcool_r23f]: 7 tasks on 7 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 7} (99 KB)
