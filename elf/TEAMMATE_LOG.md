@@ -310,3 +310,6 @@ One dated line per event (UTC).
 
 ## 2026-12-26 23:46 UTC - check-in
 - All running: c01-c03 r22big (2.4 h), c04/c05 r21cb (1.4 h), g11 v11 (8.9 h). Peer sync: 9 puzzles improved, store 123680 -> 123665.
+
+## 2026-12-27 00:47 UTC - check-in
+- All running: c01-c03 r22big (3.4 h), c04/c05 r21cb (2.4 h), g11 v11 (9.9 h). Peer sync: 3 improved, store 123665 -> 123661. Dataset versioned.
