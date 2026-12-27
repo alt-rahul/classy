@@ -12468,3 +12468,4 @@ Site tpu:
 | tw_spareL | mul | 1 | 2.3 | 0.0 | 0.00 | 0 | 0 |
 | all | all | | 1304.9 | 9.0 | 0.01 | | |
 
+- 2026-12-27 10:46:25 UTC harvested elf-c04 v33 [tasks_slowcool_r23fb] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 22.4 CPU-h, store now 123628; arms slowcool@slowcool 0/22.4h
