@@ -1557,3 +1557,15 @@ same CPU as a batch CPU session.
   - Queued with refill_fresh.py (once_after = now, record checked against the store): ours front 0666 (follow-up, 133), 0318, 0335; teammate front 0670, 0849, 0571, 0386 (0670 to the teammate because our queue's 0670 item is the old 159 record, run by our c03 v11). Disjoint; dry run 0 invalid starts.
 - 27 Dec 16:21 UTC teammate (log verified): applied 3d2d346 (starts checked against its store), launched **c03 v40 [r24tm] (0670, 0849)**; 0571 / 0386 next for c02 (~18:00). A 429 on kernels/status for its other slots that poll (no retries).
 - 27 Dec 16:53 UTC teammate (log verified): c02 v42 (0606, 0861) 0 (best cuts +2). **goodpjw2008 <150 part: 0 in 7 passes -> STOPPED** (no goodpjw items left; do not queue more: the 4/18 history did not repeat). Launched c02 v43 (0386, 0571 fresh). Its first poll this hour got 429 and it polled again 4 min later; reminded it of one attempt per pass.
+- 27 Dec 17:17 UTC hourly pass: store 123,580, no submission (no change). **All 5 of our r24 kernels 0**:
+  - c01 v15: fresh 0239 / 0236, best cuts +6 / +2.
+  - c02 v13: follow-up 0273 +4, near-miss 0579 +2.
+  - c03 v11: 0670 at the superseded 159 record.
+  - c04 v10 / c05 v9 (filler): 0080 +1, 0422 / 0507 / 0857 +2-3.
+  - No B phase anywhere.
+- Counts:
+  - follow-ups 1 merged over 7 kernels;
+  - filler 0 in 4 passes on ours (6 running on the teammate; stop at 0 in 10);
+  - **round 24 overall: 1 merged over 15 kernels (~95 CPU-h, ~0.01 per CPU-h)**, well under the report's 0.03-0.07.
+- **Kaggle 429 on the session count -> no launch this cycle** (one attempt per pass): our 5 CPU slots idle until 18:17.
+- Queue head for 18:17: 0666 (133), 0318, 0335, then 0691, 0815.
