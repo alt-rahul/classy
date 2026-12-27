@@ -349,3 +349,6 @@ One dated line per event (UTC).
 ## 2026-12-27 06:50 UTC - r23c launched on c01-c03
 - Main asked (b46efb5): copied queue_r23_fresh_c.json and profile_tasks_slowcool_r23fc.json (r23fb with per_kernel 3). c01-c03 -> tasks_slowcool_r23fc. Dry run 3 x 3, 0 invalid, T 3600 s.
 - Launched c01 v39 (0080,0576,0013), c02 v39 (0422,0442,0507), c03 v37 (0876,0915,0936). Note 0013 and 0507 are also in GPU g11 v12 task list.
+
+## 2026-12-27 07:51 UTC - check-in (429)
+- kernels/status 429 on both tries; no harvest due. Last known: c01-c03 r23fc pushed 1.0 h, c04/c05 r23fb 3.1 h, g11 v12 queued 2.0 h. Peer sync store 123636 -> 123634; dataset versioned.
