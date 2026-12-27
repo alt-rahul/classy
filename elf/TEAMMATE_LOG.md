@@ -341,3 +341,7 @@ One dated line per event (UTC).
 ## 2026-12-27 05:51 UTC - GPU g11 v12 launched (gpud2d)
 - Copied kaggle/queues.py (default-off mid_rand.first) and profile_tasks_gpud2d.json from f4b0d77; profile = gpud2c + first (23 untried). py_compile ok.
 - Launched elf-g11 v12 [tasks_gpud2d]: 76 tasks, budget 6.26 h (remaining quota); 22 of 23 first-list puzzles included (0389 busy on c04 v33). elf-g re-parked at tasks_slowcool_gpu right after. Harvest needs no question.
+
+## 2026-12-27 06:47 UTC - r22big harvested (0 merged)
+- c01 v38 / c02 v38 / c03 v36 (r22big): merged 0 each, 36.3/35.9/35.3 CPU-h, 0 Traceback, None 0/2/0. At record 25/11/5 of 35. Kill rule met (<=2 over 105): short mode stops. Reported to main; c01-c03 parked awaiting refreshed queue.
+- c04/c05 r23 2.0 h; g11 v12 queued. Store 123636.

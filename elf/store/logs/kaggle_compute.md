@@ -12190,3 +12190,7 @@ Site tpu:
 | all | all | | 1304.9 | 9.0 | 0.01 | | |
 
 - 2026-12-27 05:50:34 UTC launched elf-g11 v12 [tasks_gpud2d/gpu]: 76 tasks on 76 puzzles + 0 lineages, budget 6.26 h, 0 fresh; arms {"gpud2@mid_rand": 76} (151 KB)
+- 2026-12-27 06:46:31 UTC harvested elf-c01 v38 [tasks_slowcool_r22big] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 36.3 CPU-h, store now 123636; arms slowcool@slowcool 0/36.3h
+- 2026-12-27 06:46:32 UTC harvested elf-c02 v38 [tasks_slowcool_r22big] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 35.9 CPU-h, store now 123636; arms slowcool@slowcool 0/35.9h
+- 2026-12-27 06:46:34 UTC harvested elf-c03 v36 [tasks_slowcool_r22big] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 35.3 CPU-h, store now 123636; arms slowcool@slowcool 0/35.3h
+- 2026-12-27 06:46:34 UTC fresh: 2 puzzles changed since last look (scored_0080,scored_0576); fresh queue now 464
