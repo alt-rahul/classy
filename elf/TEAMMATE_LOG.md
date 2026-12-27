@@ -334,3 +334,6 @@ One dated line per event (UTC).
 ## 2026-12-27 05:48 UTC - GPU g11 v11 harvested
 - g11 v11 (gpud2c): merged +1 (0632 169->168), 110 runs, pos 108/132, 11.0 h, 0 Traceback. elf-g stays parked; asked main whether to relaunch.
 - Peer sync 9 improved; store 123638. c01-c03 r22big 8.4 h, c04/c05 r23 1.0 h.
+
+## 2026-12-27 06:00 UTC - GPU relaunch held
+- Main approved relaunching gpud2c with untried positions 108-131 first. The mid_rand order is cov2//1800 buckets and the 23 untried are at buckets 13-20, so a plain relaunch would repeat the v11 order. Asked main to pick: (a) as-is, (b) its own change, (c) my default-off mid_rand.first key. elf-g still parked.
