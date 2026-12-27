@@ -434,3 +434,4 @@ One dated line per event (UTC).
 
 ## 2026-12-27 21:47 UTC - c03 v41 +1 (0442)
 - c03 v41: merged +1 (0442 157->156, B seed from record start), 0013 no B. 7.0 CPU-h. c03 parked. exclude skipped (429). c01 v44, c02 v44 running; c04/c05 parked. Store 123567.
+- 21:50: main (08eb3b8) 0442 follow-up (156) + fresh 0037 (178) in front; dry run 0 invalid; launched c03 v42 (0037,0442). Dataset versioned.

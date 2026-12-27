@@ -1,9 +1,9 @@
 {
  "dataset": {
   "slug": "elf-compute",
-  "total": 123569,
+  "total": 123567,
   "engines": "890359acfd9b",
-  "at": 1798404453.105733,
+  "at": 1798408152.136093,
   "ref": "Preeth980/elf-compute"
  },
  "slots": {
@@ -168,21 +168,21 @@
    "running_at": 1798404392.3252583
   },
   "elf-c03": {
-   "state": "done",
+   "state": "pushed",
    "ids": [
-    "scored_0013",
+    "scored_0037",
     "scored_0442"
    ],
    "lids": [],
-   "tag": "elf-c03_1798397455",
-   "version": 41,
+   "tag": "elf-c03_1798408193",
+   "version": 42,
    "busy_h": {
-    "scored_0013": "0ce068a5b11f",
-    "scored_0442": "0699b6f19f63"
+    "scored_0442": "fac0359950de",
+    "scored_0037": "03c2f5ae23a4"
    },
-   "pushed_at": 1798397456.588739,
+   "pushed_at": 1798408194.9495883,
    "budget_s": 39600.0,
-   "base_total": 318,
+   "base_total": 334,
    "engines": [
     "slowcool"
    ],
@@ -195,10 +195,7 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 89,
-   "running_at": 1798400795.1692543,
-   "status": "complete",
-   "done_at": 1798408000.0910933
+   "text_kb": 90
   },
   "elf-c04": {
    "state": "done",
@@ -1198,7 +1195,7 @@
   "scored_0417": 13,
   "scored_0422": 12,
   "scored_0441": 16,
-  "scored_0442": 18,
+  "scored_0442": 19,
   "scored_0483": 16,
   "scored_0507": 14,
   "scored_0516": 11,
@@ -1483,7 +1480,7 @@
   "scored_0937": 1,
   "scored_0958": 1,
   "scored_0971": 1,
-  "scored_0037": 4,
+  "scored_0037": 5,
   "scored_0074": 3,
   "scored_0111": 2,
   "scored_0119": 2,
@@ -7474,12 +7471,12 @@
   "tpu": {
    "allowed_h": 20.0,
    "used_h": 0.9480555555555555,
-   "at": 1798408000.4432015
+   "at": 1798408192.7490458
   },
   "gpu": {
    "allowed_h": 30.0,
    "used_h": 28.245,
-   "at": 1798408000.325491
+   "at": 1798408192.6404495
   }
  },
  "kmeta": {
