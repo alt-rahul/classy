@@ -3095,3 +3095,6 @@ Site tpu:
 | tw_spareL | mul | 1 | 3.0 | 0.0 | 0.00 | 0 | 0 |
 | all | all | | 858.8 | 47.0 | 0.05 | | |
 
+- 2026-12-27 11:21:33 UTC fresh: 3 puzzles changed since last look (scored_0207,scored_0915,scored_0986); fresh queue now 501
+- 2026-12-27 11:21:36 UTC launched elf-c01 v14 [tasks_slowcool_r23f]: 1 tasks on 1 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 1} (87 KB)
+- 2026-12-27 11:21:37 UTC launched elf-c03 v9 [tasks_slowcool_r23f]: 1 tasks on 1 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 1} (87 KB)

@@ -637,3 +637,6 @@
 - 2026-12-27 11:17:49 UTC harvested elf-c04 v8 [tasks_slowcool_r23f] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 22.4 CPU-h, store now 123630; arms slowcool@slowcool 0/22.4h
 - 2026-12-27 11:17:50 UTC harvested elf-c05 v7 [tasks_slowcool_r23f] (complete): kernel gain 1, merged gain 1 on 1 puzzles (0 rejected), lineages 0 updated (+0), 23.6 CPU-h, store now 123629; arms slowcool@slowcool 1/23.6h; scored_0836 169->168 slowcool@slowcool
 - 2026-12-27 11:17:51 UTC fresh: 1 puzzles changed since last look (scored_0836); fresh queue now 500
+- 2026-12-27 11:21:33 UTC fresh: 3 puzzles changed since last look (scored_0207,scored_0915,scored_0986); fresh queue now 501
+- 2026-12-27 11:21:36 UTC launched elf-c01 v14 [tasks_slowcool_r23f]: 1 tasks on 1 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 1} (87 KB)
+- 2026-12-27 11:21:37 UTC launched elf-c03 v9 [tasks_slowcool_r23f]: 1 tasks on 1 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 1} (87 KB)
