@@ -8,7 +8,7 @@
  },
  "slots": {
   "elf-c01": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0045",
     "scored_0055",
@@ -45,7 +45,8 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 98
+   "text_kb": 98,
+   "running_at": 1798345248.9362595
   },
   "elf-c02": {
    "state": "running",
@@ -89,7 +90,7 @@
    "running_at": 1798345059.9175315
   },
   "elf-c03": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0234",
     "scored_0294",
@@ -126,7 +127,8 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 98
+   "text_kb": 98,
+   "running_at": 1798345249.171826
   },
   "elf-c04": {
    "state": "running",
@@ -170,36 +172,36 @@
    "running_at": 1798327060.8228445
   },
   "elf-c05": {
-   "state": "done",
+   "state": "pushed",
    "ids": [
-    "scored_0215",
-    "scored_0335",
-    "scored_0483",
-    "scored_0504",
-    "scored_0660",
-    "scored_0706",
-    "scored_0839"
+    "scored_0037",
+    "scored_0497",
+    "scored_0621",
+    "scored_0634",
+    "scored_0726",
+    "scored_0836",
+    "scored_0920"
    ],
    "lids": [],
-   "tag": "elf-c05_1798323664",
-   "version": 6,
+   "tag": "elf-c05_1798345251",
+   "version": 7,
    "busy_h": {
-    "scored_0335": "8eec25279b27",
-    "scored_0706": "3dbf685a8ee6",
-    "scored_0215": "ae9cdf3b6da9",
-    "scored_0839": "6b74c3b1fd25",
-    "scored_0660": "5f8c6bb14315",
-    "scored_0504": "d8fb13eb79bc",
-    "scored_0483": "141451d3c9c0"
+    "scored_0497": "6f4bc2cae66d",
+    "scored_0621": "71e03cb61a5f",
+    "scored_0726": "483f50b85168",
+    "scored_0920": "f5a79e4f425f",
+    "scored_0634": "89c1d68b24b1",
+    "scored_0836": "a0373dc56a6b",
+    "scored_0037": "346d1ec95d46"
    },
-   "pushed_at": 1798323666.5633194,
+   "pushed_at": 1798345253.2204018,
    "budget_s": 39600.0,
-   "base_total": 1115,
+   "base_total": 1070,
    "engines": [
     "slowcool"
    ],
    "url": "https://www.kaggle.com/code/ograhulrajkumar/elf-c05",
-   "profile": "tasks_slowcool_r21ca",
+   "profile": "tasks_slowcool_r23f",
    "workers": 4,
    "mode": "tasks",
    "arms_planned": {
@@ -207,10 +209,7 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 101,
-   "running_at": 1798327060.9256463,
-   "status": "complete",
-   "done_at": 1798345062.60887
+   "text_kb": 99
   },
   "local-01": {
    "state": "done",
@@ -1912,7 +1911,7 @@
   "scored_0033": 4,
   "scored_0034": 5,
   "scored_0035": 3,
-  "scored_0037": 5,
+  "scored_0037": 6,
   "scored_0038": 3,
   "scored_0039": 8,
   "scored_0040": 4,
@@ -2238,7 +2237,7 @@
   "scored_0492": 2,
   "scored_0495": 3,
   "scored_0496": 5,
-  "scored_0497": 3,
+  "scored_0497": 4,
   "scored_0498": 3,
   "scored_0499": 3,
   "scored_0500": 5,
@@ -2327,7 +2326,7 @@
   "scored_0617": 3,
   "scored_0618": 5,
   "scored_0619": 3,
-  "scored_0621": 5,
+  "scored_0621": 6,
   "scored_0622": 4,
   "scored_0623": 4,
   "scored_0626": 4,
@@ -2337,7 +2336,7 @@
   "scored_0630": 2,
   "scored_0631": 6,
   "scored_0633": 5,
-  "scored_0634": 4,
+  "scored_0634": 5,
   "scored_0635": 4,
   "scored_0637": 2,
   "scored_0639": 3,
@@ -2405,7 +2404,7 @@
   "scored_0722": 3,
   "scored_0723": 5,
   "scored_0724": 5,
-  "scored_0726": 3,
+  "scored_0726": 4,
   "scored_0727": 5,
   "scored_0730": 5,
   "scored_0731": 5,
@@ -2484,7 +2483,7 @@
   "scored_0831": 4,
   "scored_0833": 4,
   "scored_0835": 4,
-  "scored_0836": 4,
+  "scored_0836": 5,
   "scored_0838": 2,
   "scored_0839": 5,
   "scored_0842": 4,
@@ -2535,7 +2534,7 @@
   "scored_0914": 3,
   "scored_0915": 4,
   "scored_0919": 4,
-  "scored_0920": 2,
+  "scored_0920": 3,
   "scored_0921": 5,
   "scored_0923": 4,
   "scored_0924": 6,
@@ -5542,7 +5541,9 @@
   "elf-c03@ours-7": "cpu",
   "elf-c04@ours-7": "cpu",
   "elf-c05@ours-6": "cpu",
-  "elf-c02@ours-10": "cpu"
+  "elf-c02@ours-10": "cpu",
+  "elf-c01@ours-13": "cpu",
+  "elf-c03@ours-8": "cpu"
  },
  "last_full_log": 1796688918.2266657,
  "arms": {
