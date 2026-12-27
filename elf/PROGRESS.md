@@ -1622,3 +1622,7 @@ same CPU as a batch CPU session.
   - Teammate c01 idle: moved our queued 0658 / 0876 second passes to it (starts now).
   - Ours at 23:17: 0114 (+2) and 0098 (+3), second passes on sefacicek46 records 42 h old with one pass. Then 0012, 0670 and 0621 (third passes).
 - 27 Dec 22:48 UTC teammate (log verified): launched c01 v45 (0658, 0876 second passes). All 5 teammate slots busy.
+- 27 Dec 23:17 UTC hourly pass: c04 v12 0. 0571 second pass ended AT the record 161 again (3 seeds at 161); fresh 0293 +4. Submitted **123,564** (ref 60581298, complete): **rank 424 of 7,860, 9 outside silver** (silver 123,555, bronze 123,605, gold 121,016).
+  - Launched c01 v17 (0114, 0098 second passes), c02 v15 (0012 second pass, 0670 third pass), c03 v13 (0621 third pass).
+  - For c04 / c05 at 00:17: 0571 third pass and 0666 second follow-up (both ended AT the record last time).
+  - Second passes since the 0442 find: 0 in 6.
