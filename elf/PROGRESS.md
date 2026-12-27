@@ -1570,3 +1570,15 @@ same CPU as a batch CPU session.
 - **Kaggle 429 on the session count -> no launch this cycle** (one attempt per pass): our 5 CPU slots idle until 18:17.
 - Queue head for 18:17: 0666 (133), 0318, 0335, then 0691, 0815.
 - 27 Dec 18:17 UTC hourly pass: GPU gd1 v3 [gpudeep_a] harvested 0 (11 h; the line was already parked). Public +2 (goodpjw2008 0530 146 -> 144). Submitted **123,578** (ref 60572466, complete): **rank 421 of 7,842, 11 outside silver** (silver 123,567 moved 15 in 2 h; bronze 123,612; gold 121,019). **Second 429 in a row on GET /kernels/list (session count) -> no launch again**; the per-kernel status calls before it succeed, so the list endpoint's limit is the bottleneck (our account's other projects share it). One attempt per pass kept; our 5 CPU slots idle since 17:17.
+- 27 Dec 18:48 UTC teammate (log verified): **filler c04 v35 merged +5: 0345 182 -> 177** (a second pass on a 14 h old leoprovorov record whose first pass, on ours, reached +2; both B seeds came from RECORD starts and the 177 was already there at the 40% cut). The other 3 kernels merged 0:
+  - c01 v42 (0497 / 0621): 0621's B phase ended at the record, from a previous-record start.
+  - c05 v35 (0884 / 0951).
+  - c03 v40 (fresh 0670 +1, 0849 +4).
+- **Filler now +5 over 10 passes (0.18 per pass, ~0.14 per CPU-h incl. ours) -> continues.**
+- Record-start seeds so far in r24: both finds (0666, 0345) came from record starts; B phases at the record came from both kinds.
+- 27 Dec 18:57 UTC **refill (off-schedule, the teammate had 4 idle slots):**
+  - Peer sync (store 123,578 -> 123,573).
+  - Teammate queue front: 0345 follow-up (177), then census D2 second passes on public records 12-22 h old whose first pass reached +3..+5: 0576 0013 0442 0936 0726 0037 0458.
+  - Ours front: 0670 (second pass; first was +1) and 0849 (+4).
+  - Dry run ours: 0 invalid starts.
+  - **refill_fresh.py:** a requested key whose kept item starts from an older record is now replaced automatically, and REPLACE=1 replaces any requested key (second pass). 0345 and 0670 had been skipped silently because finished items for them were still in the files. Tested on a copy.
