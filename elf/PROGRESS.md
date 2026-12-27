@@ -1594,3 +1594,4 @@ same CPU as a batch CPU session.
   - Follow-ups: 1 merged over 8 kernels.
   - Teammate c01 / c04 / c05 idle: moved our queued second passes 0386 and 0236 to its queue (REPLACE=1 for its finished 0386 item) so one slot starts now.
   - No other candidate fits the rules: second passes need a public record 12-24 h old whose first pass reached +1..+3, and the rest are running or past 24 h.
+- 27 Dec 20:49 UTC teammate (log verified): launched c01 v44 (0386, 0236 second passes); c04 / c05 parked until the next public release.
