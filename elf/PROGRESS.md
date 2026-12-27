@@ -1569,3 +1569,4 @@ same CPU as a batch CPU session.
   - **round 24 overall: 1 merged over 15 kernels (~95 CPU-h, ~0.01 per CPU-h)**, well under the report's 0.03-0.07.
 - **Kaggle 429 on the session count -> no launch this cycle** (one attempt per pass): our 5 CPU slots idle until 18:17.
 - Queue head for 18:17: 0666 (133), 0318, 0335, then 0691, 0815.
+- 27 Dec 18:17 UTC hourly pass: GPU gd1 v3 [gpudeep_a] harvested 0 (11 h; the line was already parked). Public +2 (goodpjw2008 0530 146 -> 144). Submitted **123,578** (ref 60572466, complete): **rank 421 of 7,842, 11 outside silver** (silver 123,567 moved 15 in 2 h; bronze 123,612; gold 121,019). **Second 429 in a row on GET /kernels/list (session count) -> no launch again**; the per-kernel status calls before it succeed, so the list endpoint's limit is the bottleneck (our account's other projects share it). One attempt per pass kept; our 5 CPU slots idle since 17:17.
