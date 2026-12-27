@@ -1,6 +1,6 @@
 {
  "file": "queue_r24_ours",
- "note": "27 Dec 15:25 UTC filler (round 24 options 4-5; kill 0 in 10 passes): second passes on fresh records whose first pass (teammate) reached +2, then unpassed public records 34-38 h old.",
+ "note": "27 Dec 15:40 UTC: follow-up on the teammate's new record 0666 (133, c01 v41).",
  "items": [
   {
    "k": "scored_0080",
@@ -4000,7 +4000,8 @@
    ],
    "src": "r24: seeds 1-6 from the record 132 (pub:ozertuu/best_programs.csv), 7-8 from the previous record 133 (peer:claude/teammate-fleet:kg:slowcool@slowcool @ 7580730)",
    "max_passes": 1,
-   "fleongg_ok": true
+   "fleongg_ok": true,
+   "once_after": 1798384500
   },
   {
    "k": "scored_0422",
@@ -8629,7 +8630,8 @@
     154
    ],
    "src": "r24: seeds 1-6 from the record 153 (pub:alexchilton/rudolph_programs.csv), 7-8 from the previous record 154 (pub:gamerdsinghvi/submission.csv @ 1d87bbe)",
-   "max_passes": 3
+   "max_passes": 3,
+   "once_after": 1798384500
   },
   {
    "k": "scored_0507",
@@ -13198,7 +13200,8 @@
     152
    ],
    "src": "r24: seeds 1-6 from the record 151 (pub:alexchilton/rudolph_programs.csv), 7-8 from the previous record 152 (pub:sefacicek46/best_programs.csv @ 1d87bbe)",
-   "max_passes": 3
+   "max_passes": 3,
+   "once_after": 1798384500
   },
   {
    "k": "scored_0857",
@@ -18907,7 +18910,8 @@
     190
    ],
    "src": "r24: seeds 1-6 from the record 189 (pub:sefacicek46/best_programs.csv), 7-8 from the previous record 190 (pub:ishankarnick/submission.csv @ 3cf0ec7)",
-   "max_passes": 2
+   "max_passes": 2,
+   "once_after": 1798384500
   },
   {
    "k": "scored_0691",
@@ -22486,7 +22490,8 @@
     119
    ],
    "src": "r24: seeds 1-6 from the record 118 (pub:royalacecat/submission.csv), 7-8 from the previous record 119 (pub:prvsiyan/own_finds.csv @ 0955800)",
-   "max_passes": 1
+   "max_passes": 1,
+   "once_after": 1798384500
   },
   {
    "k": "scored_0815",
@@ -27955,7 +27960,8 @@
     182
    ],
    "src": "r24: seeds 1-6 from the record 181 (pub:royalacecat/submission.csv), 7-8 from the previous record 182 (pub:goodpjw2008/our_programs.csv @ 0955800)",
-   "max_passes": 1
+   "max_passes": 1,
+   "once_after": 1798384500
   },
   {
    "k": "scored_0239",
@@ -32764,7 +32770,8 @@
     160
    ],
    "src": "r24: seeds 1-6 from the record 159 (pubnb:avazaku/elf-calc-smaller-stride-higher-peak/), 7-8 from the previous record 160 (pub:prvsiyan/own_finds.csv @ ea07464)",
-   "max_passes": 3
+   "max_passes": 3,
+   "once_after": 1798377600
   },
   {
    "k": "scored_0236",
@@ -35713,7 +35720,8 @@
     98
    ],
    "src": "r24: seeds 1-6 from the record 97 (pubnb:avazaku/elf-calc-smaller-stride-higher-peak/), 7-8 from the previous record 98 (peer:claude/teammate-fleet:kg:slowcool@slowcool @ ea07464)",
-   "max_passes": 1
+   "max_passes": 1,
+   "once_after": 1798377600
   },
   {
    "k": "scored_0965",
@@ -40913,7 +40921,8 @@
    ],
    "src": "r24: seeds 1-6 from the record 172 (kg:slowcool@slowcool), 7-8 from the previous record 173 (pub:royalacecat/submission.csv @ 38fcdad)",
    "max_passes": 2,
-   "fleongg_ok": true
+   "fleongg_ok": true,
+   "once_after": 1798374600
   },
   {
    "k": "scored_0836",
@@ -45992,7 +46001,8 @@
     169
    ],
    "src": "r24: seeds 1-6 from the record 168 (kg:slowcool@slowcool), 7-8 from the previous record 169 (pub:ozertuu/best_programs.csv @ be71b62)",
-   "max_passes": 2
+   "max_passes": 2,
+   "once_after": 1798374600
   },
   {
    "k": "scored_0293",
@@ -51221,7 +51231,8 @@
     174
    ],
    "src": "r24: seeds 1-6 from the record 173 (kg:slowcool@slowcool), 7-8 from the previous record 174 (pub:ishankarnick/submission.csv @ 9e4d757)",
-   "max_passes": 3
+   "max_passes": 3,
+   "once_after": 1798374600
   },
   {
    "k": "scored_0587",
@@ -55340,7 +55351,8 @@
     137
    ],
    "src": "r24: seeds 1-6 from the record 136 (kg:slowcool@slowcool), 7-8 from the previous record 137 (pub:viktorbarbarich/best_programs.csv @ a195096)",
-   "max_passes": 2
+   "max_passes": 2,
+   "once_after": 1798374600
   },
   {
    "k": "scored_0336",
@@ -59399,7 +59411,8 @@
     135
    ],
    "src": "r24: seeds 1-6 from the record 134 (peer:claude/teammate-fleet:kg:slowcool@slowcool), 7-8 from the previous record 135 (pubnb:siemmebrahtu/lb-123-776-verified-public-merg @ 8cc6876)",
-   "max_passes": 1
+   "max_passes": 1,
+   "once_after": 1798374600
   },
   {
    "k": "scored_0275",
@@ -63399,7 +63412,8 @@
    ],
    "src": "r24: seeds 1-6 from the record 132 (peer:claude/teammate-fleet:kg:slowcool@slowcool), 7-8 from the previous record 133 (pub:royalacecat/submission.csv @ 647ffba)",
    "max_passes": 1,
-   "fleongg_ok": true
+   "fleongg_ok": true,
+   "once_after": 1798374600
   },
   {
    "k": "scored_0273",
@@ -68358,7 +68372,8 @@
     165
    ],
    "src": "r24: seeds 1-6 from the record 164 (peer:claude/teammate-fleet:kg:slowcool@slowcool), 7-8 from the previous record 165 (pub:royalacecat/submission.csv @ 78c3b4d)",
-   "max_passes": 1
+   "max_passes": 1,
+   "once_after": 1798374600
   },
   {
    "k": "scored_0579",
@@ -72969,7 +72984,8 @@
     154
    ],
    "src": "r24: seeds 1-6 from the record 152 (pub:alexchilton/rudolph_programs.csv), 7-8 from the previous record 154 (pub:royalacecat/submission.csv @ 09732f8)",
-   "max_passes": 3
+   "max_passes": 3,
+   "once_after": 1798374600
   },
   {
    "k": "scored_0670",
@@ -77778,7 +77794,8 @@
     160
    ],
    "src": "r24: seeds 1-6 from the record 159 (pub:royalacecat/submission.csv), 7-8 from the previous record 160 (pub:viktorbarbarich/best_programs.csv @ ebaad0e)",
-   "max_passes": 3
+   "max_passes": 3,
+   "once_after": 1798374600
   }
  ]
 }

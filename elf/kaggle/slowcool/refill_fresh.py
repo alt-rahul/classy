@@ -5,13 +5,15 @@ Each item:
   start      the previous record (the shortest program in store history longer than today's record)
   starts     [record, record, record, previous]: with 8 seeds the runner gives seeds 1-6 the record program and
              seeds 7-8 the previous record (round 24: record-start seeds went below 5.1% vs 1.3% from the older start)
-  max_passes that account's own harvested pass count + 1, because each fleet checks max_passes against its own
+  once_after the time of this run: queues.py then allows exactly one pass of the item per account, by any kernel
+             launched after it (this replaces max_passes, which only the older queues.py reads)
+  max_passes that account's own harvested pass count + 1 (fallback for an older queues.py), because each fleet checks max_passes against its own
              store/kaggle_out* only (27 Dec 12:25 lesson: limits from the other tree's count re-served 0634)
 If OUT exists, its items are kept exactly as they are (their max_passes untouched, so a pass already run is not
 re-served) and only new keys are inserted at the front, in the given order (fresh public records go first).
 The teammate's own passes are read from $X/elf/store/kaggle_out* (X = $X or the file $S/X_path).
 Every start is checked with common.check; the record must be equal in both stores, else the item is dropped."""
-import glob, json, os, subprocess, sys
+import glob, json, os, subprocess, sys, time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'))
 sys.path.insert(0, os.path.join(ROOT, 'src'))
@@ -70,7 +72,7 @@ for k in keys:
           'starts_len': [rec['len']] * 3 + [len(pp)],
           'src': 'r24: seeds 1-6 from the record %d (%s), 7-8 from the previous record %d (%s @ %s)' % (
               rec['len'], rec.get('tag', '')[:50], len(pp), ptag[:50], pc),
-          'max_passes': cnt.get(k, 0) + 1}
+          'max_passes': cnt.get(k, 0) + 1, 'once_after': int(time.time())}
     if k in fleo: it['fleongg_ok'] = True
     items.append(it)
     print(acct, k[-4:], 'record', rec['len'], rec.get('tag', '')[:34], '| prev', len(pp), '| own passes', cnt.get(k, 0),
