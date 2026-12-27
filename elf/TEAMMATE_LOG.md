@@ -352,3 +352,6 @@ One dated line per event (UTC).
 
 ## 2026-12-27 07:51 UTC - check-in (429)
 - kernels/status 429 on both tries; no harvest due. Last known: c01-c03 r23fc pushed 1.0 h, c04/c05 r23fb 3.1 h, g11 v12 queued 2.0 h. Peer sync store 123636 -> 123634; dataset versioned.
+
+## 2026-12-27 08:47 UTC - check-in
+- All running: c01-c03 r23fc (1.9 h), c04/c05 r23fb (4.0 h), g11 v12 now running. exclude: 0 new. Peer sync store 123634 -> 123631.
