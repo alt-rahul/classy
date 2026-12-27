@@ -4372,7 +4372,7 @@
    "slowcool": {
     "queue_file": "kaggle/slowcool/queue_r23_fresh.json",
     "exclude_file": "kaggle/slowcool/exclude.json",
-    "per_kernel": 7,
+    "per_kernel": 1,
     "engine": "slowcool"
    },
    "engines": [
