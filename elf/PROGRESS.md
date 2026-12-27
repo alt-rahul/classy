@@ -1625,4 +1625,4 @@ same CPU as a batch CPU session.
 - 27 Dec 23:17 UTC hourly pass: c04 v12 0. 0571 second pass ended AT the record 161 again (3 seeds at 161); fresh 0293 +4. Submitted **123,564** (ref 60581298, complete): **rank 424 of 7,860, 9 outside silver** (silver 123,555, bronze 123,605, gold 121,016).
   - Launched c01 v17 (0114, 0098 second passes), c02 v15 (0012 second pass, 0670 third pass), c03 v13 (0621 third pass).
   - For c04 / c05 at 00:17: 0571 third pass and 0666 second follow-up (both ended AT the record last time).
-  - Second passes since the 0442 find: 0 in 6.
+  - Second passes since the 0442 find: 0 in 5 (0670, 0849, 0386, 0236, 0571).
