@@ -373,3 +373,4 @@ One dated line per event (UTC).
 
 ## 2026-12-27 11:46 UTC - check-in
 - c01/c02 r23fd running (0.4 h); c03-c05 parked; g11 v12 running. Store 123625.
+- 12:30 main note: fresh-queue max_passes is checked per account against its own kaggle_out passes; main now writes queues with refill_fresh.py (d5654d1). r23 4 merged over 9 kernels. No action.
