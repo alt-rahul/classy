@@ -137,7 +137,7 @@
    "running_at": 1798386392.7891002
   },
   "elf-c02": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0386",
     "scored_0571"
@@ -164,7 +164,8 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 90
+   "text_kb": 90,
+   "running_at": 1798393588.2810557
   },
   "elf-c03": {
    "state": "running",
@@ -9589,8 +9590,8 @@
    "gpu": 38.29030088411437
   }
  },
- "table_at": 1798388440.6383893,
- "table_sig": 26811972,
+ "table_at": 1798393589.003566,
+ "table_sig": 26835021,
  "last_full_log": 1798036332.2932365,
  "lever_done": {
   "mitmwalk": {

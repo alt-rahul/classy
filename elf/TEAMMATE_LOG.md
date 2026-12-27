@@ -412,3 +412,6 @@ One dated line per event (UTC).
 ## 2026-12-27 16:51 UTC - check-in (429)
 - first poll 429; retry at 16:52 OK: c02 v42 harvested (0 merged, 6.4 CPU-h), c02 v43 launched on next queue items. c01/c04/c05 filler 1.5 h, c03 v40 pushed 0.5 h. Store 123580; dataset versioned.
 - 16:58 main: goodpjw2008 part stopped (0 in 7). New rule: after any Kaggle 429, no further poll until the next :46 pass (no 4-min or send_later retries). Hourly notes updated.
+
+## 2026-12-27 17:47 UTC - check-in
+- Partial 429 (3 status calls); no retry per rule. All running per last status: c01/c04/c05 filler 2.4 h, c03 v40 1.4 h, c02 v43 0.9 h. exclude 0 new. Store 123580.
