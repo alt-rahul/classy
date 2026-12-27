@@ -1626,3 +1626,4 @@ same CPU as a batch CPU session.
   - Launched c01 v17 (0114, 0098 second passes), c02 v15 (0012 second pass, 0670 third pass), c03 v13 (0621 third pass).
   - For c04 / c05 at 00:17: 0571 third pass and 0666 second follow-up (both ended AT the record last time).
   - Second passes since the 0442 find: 0 in 5 (0670, 0849, 0386, 0236, 0571).
+- 27 Dec 23:48 UTC teammate (log verified): c03 v42 (0442 follow-up +3, 0037 fresh +3; 2 seeds None on 0037) 0. Follow-ups: 1 merged over 10 kernels with a follow-up. Teammate c03 left free on purpose: fresh public records found by the 00:17 refresh go to it at once (our slots launch before the refresh, so they would wait until 01:17). Ours keeps 0571 / 0666 for 00:17.
