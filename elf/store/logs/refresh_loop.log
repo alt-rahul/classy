@@ -10274,3 +10274,35 @@ datasets: 4 downloaded, 102 unchanged since last scan, 0 left for the next run
 notebooks: 100 listed (100 most recently run + top 40 by score), 50 checked, 13 new output files read, 39 unchanged, 0 skip-list, 0 listing failures (rate limit?), 11 left for the next run
 scanned 15 program files (15000 programs) in 45 s; store after 123619 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 32 instructions
+2026-12-27T16:17:42Z refresh (hourly pass)
+store before 123619; datasets: 196 found by 4 searches, 107 openly licensed Santa 2026 candidates (skipped: 24 license, 8 skip-list, 57 unrelated)
+  ozertuu/santa-2026-sota-portfolio-programs v354: download failed or not a zip
+  goodpjw2008/santa-2026-dag-lns-programs v1266: download failed or not a zip
+  leoprovorov/santa-2026-ice-and-fire-programs v314: download failed or not a zip
+  liyouyi/santa-2026-five-shorter-programs v2: download failed or not a zip
+  boruikang/santa-2026-leaderboard-and-baseline-intel v504: download failed or not a zip
+  shengxianzheng/santa-2026-per-puzzle-lengths-124322 v12: download failed or not a zip
+  hanifnoerrofiq/santa-2026-elf-calculator-peephole-programs v40: download failed or not a zip
+  ishankarnick/santa-2026-frontier-programs v2369: download failed or not a zip
+  raunakdey07/santa-2026-solver v40: download failed or not a zip
+  zacplischka/santa-2026-puzzle-improvement-history v2: download failed or not a zip
+  pablodiegoo/santa-2026-puzzle-structure-atlas v7: download failed or not a zip
+  liuyfu/santa-2026-124547-verified-programs v1: download failed or not a zip
+  eldlabl0/santa-2026-127574-baseline v318: download failed or not a zip
+  farisjari/santa-2026-engine-sources v4: download failed or not a zip
+  b05204047elias/elf-calculator-verified-best-programs v13: download failed or not a zip
+datasets: 15 downloaded, 92 unchanged since last scan, 0 left for the next run
+  notebook siemmebrahtu/lb-123-613-verified-public-merge-what-changed submission.csv: improves 6 puzzles by 38
+  notebook siemmebrahtu/lb-123-613-verified-public-merge-what-changed: 4 new output files, 1 with programs, 1000 programs; improves 6 puzzles by 38
+  notebook ozertuu/santa-2026-public-frontier-lb-123-613: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook liyouyi/santa-2026-123-614-five-shorter-programs: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook goodpjw2008/santa-2026-gap-guided-gpu-rebuild-lb-123-613: 2 new output files, 2 with programs, 2000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-error-chunk-merge: 32 new output files, 2 with programs, 11534 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook leoprovorov/santa-26-inside-1000-programs-in-3d: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook farshidamira/opprime-six-public-programs-in-1-place: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-best-public-approach-with-deep-analysis: 6 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 50 checked, 50 new output files read, 40 unchanged, 0 skip-list, 0 listing failures (rate limit?), 10 left for the next run
+scanned 11 program files (20534 programs) in 50 s; store after 123581 (public gain 38)
+saved
+ledger: 6 public-best updates; our lead over the public: 32 instructions
