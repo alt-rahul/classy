@@ -106,7 +106,7 @@
    "done_at": 1798293043.5693276
   },
   "elf-c01": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0666",
     "scored_0915"
@@ -133,10 +133,11 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 89
+   "text_kb": 89,
+   "running_at": 1798375589.0871677
   },
   "elf-c02": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0632",
     "scored_0935"
@@ -163,10 +164,11 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 89
+   "text_kb": 89,
+   "running_at": 1798375589.1933346
   },
   "elf-c03": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0204",
     "scored_0242"
@@ -193,10 +195,11 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 90
+   "text_kb": 90,
+   "running_at": 1798375589.3069587
   },
   "elf-c04": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0747",
     "scored_0756"
@@ -223,10 +226,11 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 89
+   "text_kb": 89,
+   "running_at": 1798375589.4205422
   },
   "elf-c05": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0161",
     "scored_0502"
@@ -253,7 +257,8 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 89
+   "text_kb": 89,
+   "running_at": 1798375589.5228071
   },
   "elf-g11": {
    "state": "running",
@@ -7144,7 +7149,7 @@
   "tpu": {
    "allowed_h": 20.0,
    "used_h": 0.9480555555555555,
-   "at": 1798374953.5760016
+   "at": 1798375589.9003072
   },
   "gpu": {
    "allowed_h": 30.0,
@@ -9413,8 +9418,8 @@
    "gpu": 33.28934104541938
   }
  },
- "table_at": 1798371983.3372555,
- "table_sig": 26637401,
+ "table_at": 1798375589.7307796,
+ "table_sig": 26660547,
  "last_full_log": 1798036332.2932365,
  "lever_done": {
   "mitmwalk": {

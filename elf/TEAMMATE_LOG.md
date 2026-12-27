@@ -380,3 +380,6 @@ One dated line per event (UTC).
 - Main (3bf2688): queue_r24_tm.json + profile_tasks_slowcool_r24tm (r23fd with per_kernel 2, 4-start layout [rec,rec,rec,prev]). Dry run 5 x 2, 0 invalid; decoded CONFIG starts lens [164,164,164,166] for 0915.
 - Launched c01 v41 (0666,0915), c02 v41 (0632,0935), c03 v38 (0204,0242), c04 v34 (0747,0756), c05 v34 (0161,0502). Remaining: 0606, 0861, 0459. Kill rules: follow-ups 0 over first 6 kernels; goodpjw 0 in 8 passes.
 - Store 123623; g11 v12 running.
+
+## 2026-12-27 12:46 UTC - check-in
+- All running: c01-c05 r24tm (0.2 h), g11 v12. Store 123623.
