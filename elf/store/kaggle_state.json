@@ -8,21 +8,21 @@
  },
  "slots": {
   "elf-c01": {
-   "state": "done",
+   "state": "pushed",
    "ids": [
-    "scored_0236",
-    "scored_0239"
+    "scored_0670",
+    "scored_0849"
    ],
    "lids": [],
-   "tag": "elf-c01_1798381073",
-   "version": 15,
+   "tag": "elf-c01_1798399060",
+   "version": 16,
    "busy_h": {
-    "scored_0239": "d67786428be5",
-    "scored_0236": "3c572e105984"
+    "scored_0670": "dbafd1012f42",
+    "scored_0849": "49b57808c1be"
    },
-   "pushed_at": 1798381074.9120188,
+   "pushed_at": 1798399062.1896992,
    "budget_s": 39600.0,
-   "base_total": 256,
+   "base_total": 317,
    "engines": [
     "slowcool"
    ],
@@ -35,27 +35,24 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 89,
-   "running_at": 1798384654.6322951,
-   "status": "complete",
-   "done_at": 1798391860.3922834
+   "text_kb": 90
   },
   "elf-c02": {
-   "state": "done",
+   "state": "pushed",
    "ids": [
-    "scored_0273",
-    "scored_0579"
+    "scored_0318",
+    "scored_0666"
    ],
    "lids": [],
-   "tag": "elf-c02_1798381075",
-   "version": 13,
+   "tag": "elf-c02_1798399062",
+   "version": 14,
    "busy_h": {
-    "scored_0273": "79bb3eb7a925",
-    "scored_0579": "da3b9b59a64d"
+    "scored_0666": "bab666c8fcdb",
+    "scored_0318": "634b3578ce0e"
    },
-   "pushed_at": 1798381076.632427,
+   "pushed_at": 1798399063.9242735,
    "budget_s": 39600.0,
-   "base_total": 316,
+   "base_total": 294,
    "engines": [
     "slowcool"
    ],
@@ -68,25 +65,24 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 89,
-   "running_at": 1798384654.7503345,
-   "status": "complete",
-   "done_at": 1798391861.483413
+   "text_kb": 89
   },
   "elf-c03": {
-   "state": "done",
+   "state": "pushed",
    "ids": [
-    "scored_0670"
+    "scored_0335",
+    "scored_0691"
    ],
    "lids": [],
-   "tag": "elf-c03_1798384660",
-   "version": 11,
+   "tag": "elf-c03_1798399064",
+   "version": 12,
    "busy_h": {
-    "scored_0670": "7b635ed88952"
+    "scored_0335": "fcf5edda2214",
+    "scored_0691": "9000b460e850"
    },
-   "pushed_at": 1798384661.8398995,
+   "pushed_at": 1798399065.5644214,
    "budget_s": 39600.0,
-   "base_total": 159,
+   "base_total": 281,
    "engines": [
     "slowcool"
    ],
@@ -95,31 +91,26 @@
    "workers": 4,
    "mode": "tasks",
    "arms_planned": {
-    "slowcool@slowcool": 1
+    "slowcool@slowcool": 2
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 88,
-   "running_at": 1798384769.6168082,
-   "status": "complete",
-   "done_at": 1798391862.7210202
+   "text_kb": 89
   },
   "elf-c04": {
-   "state": "done",
+   "state": "pushed",
    "ids": [
-    "scored_0080",
-    "scored_0422"
+    "scored_0815"
    ],
    "lids": [],
-   "tag": "elf-c04_1798384771",
-   "version": 10,
+   "tag": "elf-c04_1798399065",
+   "version": 11,
    "busy_h": {
-    "scored_0080": "7b89ad8a963d",
-    "scored_0422": "d5590a5bd10d"
+    "scored_0815": "e34e7d099bad"
    },
-   "pushed_at": 1798384772.929068,
+   "pushed_at": 1798399067.1220481,
    "budget_s": 39600.0,
-   "base_total": 285,
+   "base_total": 181,
    "engines": [
     "slowcool"
    ],
@@ -128,13 +119,11 @@
    "workers": 4,
    "mode": "tasks",
    "arms_planned": {
-    "slowcool@slowcool": 2
+    "slowcool@slowcool": 1
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 89,
-   "status": "complete",
-   "done_at": 1798391863.9767976
+   "text_kb": 88
   },
   "elf-c05": {
    "state": "done",
@@ -1715,7 +1704,7 @@
   "scored_0004": 5,
   "scored_0112": 7,
   "scored_0283": 7,
-  "scored_0815": 5,
+  "scored_0815": 6,
   "scored_0856": 6,
   "scored_0133": 7,
   "scored_0333": 7,
@@ -1751,9 +1740,9 @@
   "scored_0582": 5,
   "scored_0832": 6,
   "scored_0281": 6,
-  "scored_0318": 5,
+  "scored_0318": 6,
   "scored_0441": 7,
-  "scored_0670": 7,
+  "scored_0670": 8,
   "scored_0013": 4,
   "scored_0083": 8,
   "scored_0322": 4,
@@ -1831,7 +1820,7 @@
   "scored_0625": 5,
   "scored_0632": 7,
   "scored_0665": 6,
-  "scored_0691": 4,
+  "scored_0691": 5,
   "scored_0696": 6,
   "scored_0710": 5,
   "scored_0715": 5,
@@ -2070,7 +2059,7 @@
   "scored_0329": 4,
   "scored_0330": 5,
   "scored_0332": 3,
-  "scored_0335": 6,
+  "scored_0335": 7,
   "scored_0336": 3,
   "scored_0339": 4,
   "scored_0340": 6,
@@ -2320,7 +2309,7 @@
   "scored_0662": 4,
   "scored_0663": 5,
   "scored_0664": 5,
-  "scored_0666": 2,
+  "scored_0666": 3,
   "scored_0667": 5,
   "scored_0668": 6,
   "scored_0669": 3,
@@ -2448,7 +2437,7 @@
   "scored_0842": 4,
   "scored_0843": 3,
   "scored_0847": 6,
-  "scored_0849": 4,
+  "scored_0849": 5,
   "scored_0851": 3,
   "scored_0852": 4,
   "scored_0853": 5,
@@ -4658,7 +4647,7 @@
   "scored_0342": "6f1d8cae0002",
   "scored_0343": "7cc492b7fb46",
   "scored_0344": "8d289ca2742a",
-  "scored_0345": "742da2740a77",
+  "scored_0345": "300b95617766",
   "scored_0346": "fa1e57192c6d",
   "scored_0347": "be7c49da3438",
   "scored_0348": "c7f7996f172c",
@@ -4843,7 +4832,7 @@
   "scored_0527": "dd8b6fbc568f",
   "scored_0528": "8fb90dc81cc9",
   "scored_0529": "3e26f4bfea13",
-  "scored_0530": "b5b4ddaa146a",
+  "scored_0530": "59f6c2005fea",
   "scored_0531": "c7baa7d3a67a",
   "scored_0532": "f33819be95b2",
   "scored_0533": "e8cd91e376ee",
@@ -5527,7 +5516,7 @@
   "scored_0508": 1798215465.4804885,
   "scored_0513": 1797186128.337077,
   "scored_0518": 1797186128.337077,
-  "scored_0530": 1797186128.337077,
+  "scored_0530": 1798399059.4864411,
   "scored_0538": 1797186128.337077,
   "scored_0544": 1797758263.7888374,
   "scored_0546": 1798107463.9363327,
@@ -5709,7 +5698,7 @@
   "scored_0253": 1797653856.3497767,
   "scored_0321": 1797970656.6438422,
   "scored_0343": 1797653856.3497767,
-  "scored_0345": 1798337862.3790698,
+  "scored_0345": 1798399059.4864411,
   "scored_0514": 1797653856.3497767,
   "scored_0591": 1797653856.3497767,
   "scored_0733": 1797671855.9863248,
@@ -7763,8 +7752,8 @@
   "scored_0121": 31686.25973892212,
   "scored_0635": 15842.79435634613
  },
- "table_at": 1798391865.43777,
- "table_sig": 6787623,
+ "table_at": 1798399059.5238805,
+ "table_sig": 6827172,
  "accel_hours": {
   "2026-W48": {
    "tpu": 219.18197857234213
