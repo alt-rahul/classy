@@ -387,3 +387,7 @@ One dated line per event (UTC).
 ## 2026-12-27 13:48 UTC - GPU g11 v12 harvested
 - g11 v12 (gpud2d): merged 0, 63 runs (pos 62/76), all 22 first-list puzzles covered first, 0 Traceback, ~375 min. elf-g stays parked (quota used until Saturday reset). Reported.
 - c01-c05 r24tm 1.2 h. Store 123621; dataset versioned.
+
+## 2026-12-27 14:47 UTC - r24 4 kernels harvested (0)
+- c02 v41 (0935,0632), c03 v38 (0204,0242), c04 v34 (0747,0756), c05 v34 (0161,0502): merged 0 each, 6.4 CPU-h, no B phase, 0 Traceback/None.
+- Relaunched c02 v42 (0606,0861), c03 v39 (0459); r24 queue now used up. c04/c05 parked; c01 v41 running (2.2 h). Store 123619; exclude 0 new.
