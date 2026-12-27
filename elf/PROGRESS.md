@@ -1611,3 +1611,8 @@ same CPU as a batch CPU session.
     - second passes 0658 (+2, 15 h), 0876 (+3, 15 h), 0012 (+1, 45 h);
     - third passes 0670 (6 h) and 0621 (20 h), whose last pass ended AT the record. A third pass is new: tally these separately and stop at 0 in 6.
   - Dry run 0 invalid starts. Accounts disjoint (running: ours 0571 / 0293; teammate 0386 0236 0229 0530 0442 0037).
+- 27 Dec 22:22 UTC teammate (log verified): **c02 v44 merged +2: 0530 143 -> 141** (fresh alexchilton record, first pass, record-start seed; 141 already at the 40% cut). 0229 +3.
+  - Round 24 finds: 5 (0666, 0345, 0442, 0318, 0530), all from record-start seeds.
+  - Teammate launched c02 v45 (0179, 0318 follow-up) and c04 v37 (0265, 0847).
+  - Peer sync 123,566 -> 123,564.
+  - Teammate c05 gets follow-up 0530 (141) and second pass 0229 (+3, 3 h) now.
