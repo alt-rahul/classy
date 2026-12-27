@@ -415,3 +415,7 @@ One dated line per event (UTC).
 
 ## 2026-12-27 17:47 UTC - check-in
 - Partial 429 (3 status calls); no retry per rule. All running per last status: c01/c04/c05 filler 2.4 h, c03 v40 1.4 h, c02 v43 0.9 h. exclude 0 new. Store 123580.
+
+## 2026-12-27 18:48 UTC - filler + c03 harvested; c04 +5
+- c04 v35 merged +5 (0345 182->177, B seed from a record start), 7.6 CPU-h. c01 v42 0 (0621 B reached 155=record, prev start), c05 v35 0, c03 v40 0 (0670,0849). 0 Traceback/None.
+- c01/c03/c04/c05 parked (once_after: nothing eligible); c02 v43 running. Store 123573; dataset versioned; exclude 0 new. Reported to main.
