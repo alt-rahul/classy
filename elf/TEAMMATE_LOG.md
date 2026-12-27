@@ -374,3 +374,9 @@ One dated line per event (UTC).
 ## 2026-12-27 11:46 UTC - check-in
 - c01/c02 r23fd running (0.4 h); c03-c05 parked; g11 v12 running. Store 123625.
 - 12:30 main note: fresh-queue max_passes is checked per account against its own kaggle_out passes; main now writes queues with refill_fresh.py (d5654d1). r23 4 merged over 9 kernels. No action.
+
+## 2026-12-27 12:36 UTC - r24 launched on c01-c05; r23d harvested
+- r23d: c01 v40 (0658) 0, c02 v40 (0876) 0; 3.2 CPU-h each; 0 Traceback; None 2 on 0876.
+- Main (3bf2688): queue_r24_tm.json + profile_tasks_slowcool_r24tm (r23fd with per_kernel 2, 4-start layout [rec,rec,rec,prev]). Dry run 5 x 2, 0 invalid; decoded CONFIG starts lens [164,164,164,166] for 0915.
+- Launched c01 v41 (0666,0915), c02 v41 (0632,0935), c03 v38 (0204,0242), c04 v34 (0747,0756), c05 v34 (0161,0502). Remaining: 0606, 0861, 0459. Kill rules: follow-ups 0 over first 6 kernels; goodpjw 0 in 8 passes.
+- Store 123623; g11 v12 running.
