@@ -137,7 +137,7 @@
    "running_at": 1798407998.4891617
   },
   "elf-c02": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0179",
     "scored_0318"
@@ -164,7 +164,8 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 90
+   "text_kb": 90,
+   "running_at": 1798410143.9801414
   },
   "elf-c03": {
    "state": "running",
@@ -198,7 +199,7 @@
    "running_at": 1798410065.349235
   },
   "elf-c04": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0265",
     "scored_0847"
@@ -225,24 +226,25 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 90
+   "text_kb": 90,
+   "running_at": 1798410144.213154
   },
   "elf-c05": {
-   "state": "done",
+   "state": "pushed",
    "ids": [
-    "scored_0037",
-    "scored_0458"
+    "scored_0229",
+    "scored_0530"
    ],
    "lids": [],
-   "tag": "elf-c05_1798397458",
-   "version": 36,
+   "tag": "elf-c05_1798410146",
+   "version": 37,
    "busy_h": {
-    "scored_0037": "346d1ec95d46",
-    "scored_0458": "e3ee894cf2ef"
+    "scored_0530": "bdc7e13a52b4",
+    "scored_0229": "18369d87b048"
    },
-   "pushed_at": 1798397459.9788103,
+   "pushed_at": 1798410148.1086,
    "budget_s": 39600.0,
-   "base_total": 311,
+   "base_total": 271,
    "engines": [
     "slowcool"
    ],
@@ -255,10 +257,7 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 89,
-   "running_at": 1798400795.4078622,
-   "status": "complete",
-   "done_at": 1798404395.3620903
+   "text_kb": 89
   },
   "elf-g11": {
    "state": "done",
@@ -1233,7 +1232,7 @@
   "scored_0408": 17,
   "scored_0460": 14,
   "scored_0502": 14,
-  "scored_0530": 19,
+  "scored_0530": 20,
   "scored_0576": 18,
   "scored_0605": 18,
   "scored_0606": 18,
@@ -1287,7 +1286,7 @@
   "scored_0048": 13,
   "scored_0059": 13,
   "scored_0076": 14,
-  "scored_0229": 15,
+  "scored_0229": 16,
   "scored_0238": 15,
   "scored_0275": 15,
   "scored_0290": 13,
@@ -7489,12 +7488,12 @@
   "tpu": {
    "allowed_h": 20.0,
    "used_h": 0.9480555555555555,
-   "at": 1798410065.671853
+   "at": 1798410144.574155
   },
   "gpu": {
    "allowed_h": 30.0,
    "used_h": 28.245,
-   "at": 1798410065.574027
+   "at": 1798410144.459024
   }
  },
  "kmeta": {
@@ -7630,7 +7629,9 @@
   "elf-c05@ours-36": "cpu",
   "elf-c02@ours-44": "cpu",
   "elf-c01@ours-44": "cpu",
-  "elf-c03@ours-42": "cpu"
+  "elf-c03@ours-42": "cpu",
+  "elf-c02@ours-45": "cpu",
+  "elf-c04@ours-37": "cpu"
  },
  "arms_site": {
   "kaggle": {
