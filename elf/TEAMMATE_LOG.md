@@ -493,3 +493,6 @@ One dated line per event (UTC).
 
 ## 2026-12-28 10:47 UTC - check-in
 - c01-c04 queue C running (1.0 h). c05 reserve. Store 123557.
+
+## 2026-12-28 11:47 UTC - check-in
+- Partial 429 (3); no retry. c01-c04 queue C running (2.0 h). c05 reserve. exclude 0 new. Store 123557.
