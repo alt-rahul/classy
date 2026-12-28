@@ -1691,3 +1691,9 @@ same CPU as a batch CPU session.
 - 28 Dec 04:48 UTC teammate (log verified): c01 v46 (A 0961 +1, 0219 +1) and c02 v46 (B 0587: a B seed ended AT the record 136; B 0336 +1) 0. **Queue B finished: 0 in 5** (all 5 passed; no more items qualify now). Queue A: 0 in 10 of 28 (ours 7, teammate 3). Teammate got Kaggle 429s on kernels/output and kernels/list: no launch, one attempt (c04 v39 is done but not yet downloaded).
 - 28 Dec 05:17 UTC hourly pass: store 123,561, no submission (no change; the submissions list got a 429, so the state was read from our log). c03 v15 (A 0063, 0869) is done but its output download got a 429 (one attempt; harvest at 06:17). No launch. No public gain.
 - 28 Dec 05:47 UTC teammate: a second pass in a row blocked by Kaggle 429s (kernels/output for c03 v44 / c04 v39, both finished; kernels/list, so no launch). c01 / c02 idle since 04:46. One attempt per pass kept. Told it to keep its :46 minute; skipping the status call for the parked c05 is fine (fewer calls); nothing that works around the limit.
+- 28 Dec 06:17 UTC hourly pass: Kaggle 429 on our side:
+  - the submissions list (state read from our log);
+  - the upload URL: **123,560 not submitted**, one attempt, the 07:17 pass tries again;
+  - the output downloads of c02-c05 (all finished; harvest waits).
+  - Public +1: sefacicek46 0382 128 -> 127 (best_programs.csv, Apache 2.0).
+  - Fresh 0382 (127, 100-149) queued IN FRONT of queue_r24_tm.json for the teammate's reserve c05.
