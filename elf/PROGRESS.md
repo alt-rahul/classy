@@ -1704,3 +1704,4 @@ same CPU as a batch CPU session.
   - Moved queue C items 21-39 (19) from our queue to the teammate's, so its slots have filler when these end. Ours keeps C items 1-20.
 - 28 Dec 06:59 UTC teammate: e49e9a6 applied (19 queue C items, starts equal to the store records, 0 invalid starts); its c01-c04 take them as they free (~10:00); c05 parked.
 - 28 Dec 07:17 UTC hourly pass: Kaggle 429 again on our account (third pass in a row): submissions list, upload URL (**123,560 still not submitted**) and all 5 output downloads (c01-c05 finished, waiting). One attempt per pass, no retries. Our account's other projects share this limit. No public gain.
+- 28 Dec 08:17 UTC hourly pass: Kaggle 429 on our account for the fourth pass (list, upload URL, all 5 outputs). 123,560 not submitted (only 1 better than the accepted 123,561). Our 5 slots finished and idle since ~06:30-07:30. One attempt per pass continues. No public gain.
