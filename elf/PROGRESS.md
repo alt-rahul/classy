@@ -1731,3 +1731,4 @@ same CPU as a batch CPU session.
     - Fixed: `profiles.tasks_slowcool_r24` keep 2 -> 4 in fleet_config.json. It applies from the next launch; the 5 kernels launched at 14:17 still run keep 2.
     - The teammate's keep 4 was confirmed in a decoded kernel CONFIG, so its side was right.
     - R2 tally counts the teammate only so far: 1 extra B seed, 0 below.
+- 28 Dec 14:47 UTC teammate: third blocked pass in a row (status answered: c01-c04 finished; kernels/output, datasets/status and kernels/list got 429). No harvest or launch; keeps one attempt at :46.
