@@ -1758,3 +1758,4 @@ same CPU as a batch CPU session.
     - Ours: 0716 0609 0089 0642 0073 0679 0341 (100-149), then 0083 0573 0322 (160-168).
     - Teammate: follow-ups **0062 (131) and 0885 (140) in front for its parked c05 now**, then 0144 0171 0174 0371 (100-149) and 0397 0410 0466 0518 (168-173). Its queue still holds 0355 (103) and 0741 (113) among the old items.
 - 28 Dec 17:22 UTC teammate (log verified): 7cbb2be applied; store 123,552 after peer sync. Launched **c05 v38 on follow-ups 0062 (131) and 0885 (140)**, 0 invalid starts, then re-parked c05 as the reserve. c01-c04 take 0144 0171 0174 0371 ... as they free.
+- 28 Dec ~17:30 UTC **user: "Keep fleet running"** (answer to: should both accounts' kernels keep running their current queues). The hourly passes and round 25 queues continue on both accounts. Queue C runs under its kill rule (0 in 60) and fresh records and follow-ups go first. Still no new research rounds.
