@@ -10576,3 +10576,19 @@ datasets: 9 downloaded, 98 unchanged since last scan, 0 left for the next run
 notebooks: 104 listed (100 most recently run + top 40 by score), 50 checked, 23 new output files read, 53 unchanged, 0 skip-list, 0 listing failures (rate limit?), 1 left for the next run
 scanned 28 program files (27002 programs) in 46 s; store after 123561 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 42 instructions
+2026-12-28T04:17:43Z refresh (hourly pass)
+store before 123561; datasets: 196 found by 4 searches, 107 openly licensed Santa 2026 candidates (skipped: 24 license, 8 skip-list, 57 unrelated)
+  boruikang/santa-2026-leaderboard-and-baseline-intel v516 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  leoprovorov/santa-2026-ice-and-fire-programs v323 [CC0: Public Domain]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  sid0sid/santa-2026-slp-ml-np-features-and-baselines v15 [CC0: Public Domain]: 2 program files, 2000 programs; improves 0 puzzles by 0
+datasets: 3 downloaded, 104 unchanged since last scan, 0 left for the next run
+  notebook kmmmvs/analysis-santa-2026: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-123-907: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-error-chunk-merge: 32 new output files, 2 with programs, 11508 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook leoprovorov/santa-26-inside-1000-programs-in-3d: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-best-public-approach-with-deep-analysis: 6 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook leoprovorov/cut-regrow-value-set-search-santa-2026: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 104 listed (100 most recently run + top 40 by score), 47 checked, 46 new output files read, 57 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
+scanned 14 program files (23508 programs) in 47 s; store after 123561 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 42 instructions
