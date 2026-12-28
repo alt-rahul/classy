@@ -1697,3 +1697,4 @@ same CPU as a batch CPU session.
   - the output downloads of c02-c05 (all finished; harvest waits).
   - Public +1: sefacicek46 0382 128 -> 127 (best_programs.csv, Apache 2.0).
   - Fresh 0382 (127, 100-149) queued IN FRONT of queue_r24_tm.json for the teammate's reserve c05.
+- 28 Dec 06:20 UTC teammate: 0382 staged for its 06:46 pass (after a GitHub-only peer sync its store has 0382 at 127; dry run 0382 [127 x4] first, then A 0018 0436 0683; 0 invalid starts). Launch order puts 0382 on c01 with 0018; c05 goes back to parked afterwards.
