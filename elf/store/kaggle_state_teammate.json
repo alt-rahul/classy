@@ -106,7 +106,7 @@
    "done_at": 1798293043.5693276
   },
   "elf-c01": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0018",
     "scored_0382"
@@ -133,10 +133,11 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 89
+   "text_kb": 89,
+   "running_at": 1798444011.3317716
   },
   "elf-c02": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0436",
     "scored_0683"
@@ -163,10 +164,11 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 91
+   "text_kb": 91,
+   "running_at": 1798444011.4360666
   },
   "elf-c03": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0432",
     "scored_0904"
@@ -193,10 +195,11 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 91
+   "text_kb": 91,
+   "running_at": 1798444011.5414228
   },
   "elf-c04": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0523",
     "scored_0988"
@@ -223,7 +226,8 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 89
+   "text_kb": 89,
+   "running_at": 1798444011.6392317
   },
   "elf-c05": {
    "state": "done",
