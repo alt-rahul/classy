@@ -526,3 +526,6 @@ One dated line per event (UTC).
 
 ## 2026-12-28 19:47 UTC - check-in (429)
 - All 5 finished; kernels/output 429 on c01-c05 and datasets/status 429. No harvest/launch; no retry. Store 123552.
+
+## 2026-12-28 20:47 UTC - check-in (429)
+- Same: kernels/output 429 on c01-c05, datasets/status 429 (3rd pass). No retry. Store 123552.
