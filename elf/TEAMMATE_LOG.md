@@ -474,3 +474,4 @@ One dated line per event (UTC).
 - 429 on kernels/output (c03, c04 finished) and kernels/list: no harvest, no launch; no retry per rule. c01/c02 idle since 04:46; c03/c04 finished but not downloaded; c05 reserve. exclude 0 new. Store 123561.
 - 05:50 main: keep one attempt per pass at :46; no workarounds. (Optional skip of c05 status call not implemented; no code change.)
 - 06:19: main (e617ded) fresh 0382 (127) in front; c05 slot_profile -> tasks_slowcool_r24tm; launch at 06:46 pass.
+- 06:19: peer sync 123561 -> 123560 (0382 at 127); dry run 0382 first, 0 invalid.
