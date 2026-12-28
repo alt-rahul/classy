@@ -1762,3 +1762,10 @@ same CPU as a batch CPU session.
 - 28 Dec 18:17 UTC hourly pass: store 123,552. The upload URL got a 429 again, so not submitted (one attempt). c05 v13 (1 task, 0329) finished, but its output download got a 429. c01-c04 are running. No public gain.
 - 28 Dec 19:17 UTC hourly pass: store 123,552. Upload URL 429, so not submitted (third pass; one attempt each). All 5 of our kernels (c01-c04 v21/v18/v17/v16, c05 v13) are finished, but every output download got a 429. No harvest and no launch. No public gain.
 - 28 Dec 19:47 UTC teammate: all 5 of its kernels are finished (c01-c04 queue C; c05 v38 the 0062/0885 follow-ups). Output and dataset calls got 429s (second pass in a row), so no harvest or launch. Next try 20:46. All 10 slots on both accounts are now finished and waiting on Kaggle 429s.
+- 28 Dec 20:17 UTC hourly pass: store 123,552. Upload URL 429, so not submitted (fourth pass); all 5 output downloads got 429s. No harvest, launch or public gain.
+  - **Checked whether our own public refresh causes the 429s: the evidence says no.**
+    - Notebook API calls by day were 1,489-1,814 on 17-21 Dec, with 0-2 blocked passes a day.
+    - Blocks started on 22 Dec (19 of 24 passes), at a LOWER refresh volume (555 calls).
+    - 27 Dec had the highest volume (2,050) and only 4 blocked passes.
+    - So the limit changed on Kaggle's side, or other API use on the account changed around 22 Dec. Our refresh volume does not explain it.
+  - No change made; one attempt per pass continues.
