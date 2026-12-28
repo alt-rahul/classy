@@ -1628,3 +1628,16 @@ same CPU as a batch CPU session.
   - Second passes since the 0442 find: 0 in 5 (0670, 0849, 0386, 0236, 0571).
 - 27 Dec 23:48 UTC teammate (log verified): c03 v42 (0442 follow-up +3, 0037 fresh +3; 2 seeds None on 0037) 0. Follow-ups: 1 merged over 10 kernels with a follow-up. Teammate c03 left free on purpose: fresh public records found by the 00:17 refresh go to it at once (our slots launch before the refresh, so they would wait until 01:17). Ours keeps 0571 / 0666 for 00:17.
 - 28 Dec 00:17 UTC hourly pass: store 123,564, no submission (no change). c03 v13 (0621 third pass) 0 (third passes 0 in 1). Launched c03 v14 (0571 third pass, 0666 second follow-up). No fresh public records (public gain 0). Idle: ours c04 / c05, teammate c03.
+- 28 Dec 00:48 UTC teammate (log verified): **c02 v45, c04 v37 and c05 v37 all 0.**
+  - 0318 follow-up: a B seed ended AT the record 160, from the PREVIOUS-record start.
+  - 0179 second pass: 5 of 8 seeds returned None.
+  - 0265 second pass: a B seed ended AT the record 171.
+  - 0847 second pass: +3.
+  - 0530 follow-up: +1.
+  - 0229 second pass: +1.
+- Tallies:
+  - Second passes since the 0442 find: 0 in 9 (stop at 0 in 12).
+  - Follow-ups: 1 merged over 12 follow-up passes.
+  - Third passes: 0 in 1.
+  - Fresh first passes are where round 24's finds come from: 0318 and 0530 first passes; 0442 and 0345 second passes within 12 h; 0666 a follow-up.
+- Idle now: teammate c02 / c03 / c04 / c05; ours c04 / c05.
