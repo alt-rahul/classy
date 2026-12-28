@@ -1641,3 +1641,4 @@ same CPU as a batch CPU session.
   - Third passes: 0 in 1.
   - Fresh first passes are where round 24's finds come from: 0318 and 0530 first passes; 0442 and 0345 second passes within 12 h; 0666 a follow-up.
 - Idle now: teammate c02 / c03 / c04 / c05; ours c04 / c05.
+- 28 Dec 00:55 UTC **research round 25 started:** a reasoning-model analysis agent works on the best use of idle CPU slots: tie-diversity restarts, records 48-96 h old, recipe variants on near-misses, and anything the pass data suggests. It writes research/round25/REPORT.md with options ranked by merged per CPU-h and kill rules. Data only: no Kaggle calls, no launches. Reason: 6 of 10 slots idle and round 24's second-pass arm is near its kill line.
