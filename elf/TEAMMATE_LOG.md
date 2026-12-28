@@ -532,3 +532,6 @@ One dated line per event (UTC).
 
 ## 2026-12-28 21:47 UTC - check-in (429)
 - Same: kernels/output 429 on c01-c05, datasets/status 429 (4th pass). No retry. Peer sync 123552 -> 123549.
+
+## 2026-12-28 22:47 UTC - check-in (429)
+- Same: kernels/output 429 c01-c05, datasets/status 429 (5th pass). No retry. Store 123549.
