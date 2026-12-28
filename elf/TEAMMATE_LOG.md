@@ -517,3 +517,6 @@ One dated line per event (UTC).
 ## 2026-12-28 17:22 UTC - c05 v38 on follow-ups
 - Main (7cbb2be): follow-ups 0062 (131) and 0885 (140) in front, then queue C 100-149 (0144 0171 0174 0371), 168-173 (0397 0410 0466 0518), then rest. Peer sync 123555 -> 123552; store has 0062=131, 0885=140; dry run 0 invalid.
 - Launched c05 v38 (0062,0885); c05 re-parked (tasks_slowcool_r21b) right after. c01-c04 queue C running.
+
+## 2026-12-28 17:47 UTC - check-in
+- All 5 running: c01-c04 queue C (1.0 h), c05 v38 follow-ups (0.4 h). Store 123552.
