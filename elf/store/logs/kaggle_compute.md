@@ -5176,3 +5176,9 @@ Site tpu:
 - 2026-12-28 21:17:35 UTC output download elf-c03 failed: GET /kernels/output?userName=ograhulrajkumar&kernelSlug=elf-c03 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-28 21:17:35 UTC output download elf-c04 failed: GET /kernels/output?userName=ograhulrajkumar&kernelSlug=elf-c04 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-28 21:17:35 UTC output download elf-c05 failed: GET /kernels/output?userName=ograhulrajkumar&kernelSlug=elf-c05 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-28 22:17:49 UTC output download elf-c01 failed: GET /kernels/output?userName=ograhulrajkumar&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-28 22:17:49 UTC output download elf-c02 failed: GET /kernels/output?userName=ograhulrajkumar&kernelSlug=elf-c02 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-28 22:17:49 UTC output download elf-c03 failed: GET /kernels/output?userName=ograhulrajkumar&kernelSlug=elf-c03 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-28 22:17:50 UTC output download elf-c04 failed: GET /kernels/output?userName=ograhulrajkumar&kernelSlug=elf-c04 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-28 22:17:50 UTC output download elf-c05 failed: GET /kernels/output?userName=ograhulrajkumar&kernelSlug=elf-c05 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-28 22:17:50 UTC fresh: 1 puzzles changed since last look (scored_0468); fresh queue now 502
