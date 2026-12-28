@@ -1688,3 +1688,4 @@ same CPU as a batch CPU session.
   - Queue A: 0 in 5 of 28 (ours 4, teammate 1). Third passes 0 in 3.
   - Launched c02 v16 (0876 follow-up, A 0535), c03 v15 (A 0063, 0869), c04 v14 (A 0099, 0465), c05 v11 (A 0008, 0704). All 5 of our slots busy.
 - 28 Dec 04:17 UTC hourly pass: store 123,561, no submission (no change). c01 v18 (queue A 0718: one tie-start seed reached the record 108 at the cut, B ended 109; 0731 +3) 0. Queue A: 0 in 7 of 28. Launched c01 v19 (A 0517, C 0379). All 5 of our slots busy. No public gain.
+- 28 Dec 04:48 UTC teammate (log verified): c01 v46 (A 0961 +1, 0219 +1) and c02 v46 (B 0587: a B seed ended AT the record 136; B 0336 +1) 0. **Queue B finished: 0 in 5** (all 5 passed; no more items qualify now). Queue A: 0 in 10 of 28 (ours 7, teammate 3). Teammate got Kaggle 429s on kernels/output and kernels/list: no launch, one attempt (c04 v39 is done but not yet downloaded).
