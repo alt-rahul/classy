@@ -1706,3 +1706,11 @@ same CPU as a batch CPU session.
 - 28 Dec 07:17 UTC hourly pass: Kaggle 429 again on our account (third pass in a row): submissions list, upload URL (**123,560 still not submitted**) and all 5 output downloads (c01-c05 finished, waiting). One attempt per pass, no retries. Our account's other projects share this limit. No public gain.
 - 28 Dec 08:17 UTC hourly pass: Kaggle 429 on our account for the fourth pass (list, upload URL, all 5 outputs). 123,560 not submitted (only 1 better than the accepted 123,561). Our 5 slots finished and idle since ~06:30-07:30. One attempt per pass continues. No public gain.
 - 28 Dec 09:17 UTC hourly pass: Kaggle 429 on our account for the fifth pass (list, upload URL, all 5 outputs). Public +3 (goodpjw2008 0150 153 -> 150; not queued, goodpjw 150-199 rule). Store **123,557**, not submitted (4 better than the accepted 123,561). One attempt per pass continues.
+- 28 Dec 09:49 UTC teammate (log verified): c01 v47, c02 v47, c03 v45 and c04 v40 harvested, **all 0**. Teammate's queue A half (14 items) is done: 0 merged.
+  - Tie-start seeds often reached the record at the 40% cut (0018, 0436, 0683, 0988), but every B run ended at or above the record. On 0018 three B seeds went 108 -> 110.
+  - Fresh 0382 (R1, 8 record seeds) +3.
+  - Tallies:
+    - Queue A: 0 in 20 of 28. Our 8 remaining are finished but not downloaded (429).
+    - R1: 0 wins in 1 of 25.
+    - R2: one extra B seed (the third on 0018), not below.
+  - Teammate relaunched on queue C: c01 v48 (0565, 0640), c02 v48 (0681, 0899), c03 v46 (0902, 0912), c04 v41 (0918, 0932).
