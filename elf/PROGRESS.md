@@ -1744,3 +1744,4 @@ same CPU as a batch CPU session.
     - Queue C: 0 in 9 of 60 (teammate 8, ours 1).
     - R2 (keep 4): 4 extra B seeds so far (third/fourth on 0018, 0640, 0932), 0 below (kill at 0 in 15).
   - Relaunched on queue C: c01 v49 (0115, 0303), c02 v49 (0198, 0342), c03 v47 (0428, 0615), c04 v42 (0664, 0942); c05 parked.
+  - Teammate correction: c04 v41 done line is {'scored_0918': '202/198', 'scored_0932': '199/199'} (as logged above).
