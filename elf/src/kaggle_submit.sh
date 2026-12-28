@@ -11,13 +11,9 @@ OUT=$(python3 src/validate.py data/puzzles.csv $F)
 echo "$OUT"
 echo "$OUT" | grep -q "invalid 0" || { echo "NOT VALID, not submitting"; exit 1; }
 LOCAL=$(echo "$OUT" | awk '{print $4}')
-# 15 Dec: Kaggle's burst limit (429) is often still in force right after the public refresh's API calls and clears
-# within a minute, so retry a 429 a few times instead of skipping the whole hour. Anything else still fails closed.
-for TRY in 1 2 3 4; do
-  CODE=$(curl -s --max-time 60 -w '%{http_code}' "$API/competitions/submissions/list/santa-2026" -o $TMP/subs.json) || { echo "list failed"; exit 1; }
-  [ "$CODE" = "429" ] && [ $TRY -lt 4 ] || break
-  echo "list HTTP 429 (try $TRY), retrying in 45 s"; sleep 45
-done
+# 28 Dec: ONE attempt per call (the standing rule: no retries on a Kaggle 429; the next hourly pass tries again).
+# The 15 Dec in-script retries (4 tries, 45 s apart) are removed. Anything else still fails closed.
+CODE=$(curl -s --max-time 60 -w '%{http_code}' "$API/competitions/submissions/list/santa-2026" -o $TMP/subs.json) || { echo "list failed"; exit 1; }
 if [ "$CODE" = "200" ]; then
 read BEST AGE PENDING < <(python3 -I -c "
 import json,datetime
@@ -32,7 +28,7 @@ elif [ "$CODE" = "429" ]; then
   # (every submission goes through this script): best = lowest local score Kaggle accepted, age = minutes since the
   # last line, pending = 0 (scoring takes about a minute; the GAP check below still applies). A logged submission that
   # later failed scoring only makes best too low, which skips a submission (fails safe).
-  echo "list HTTP 429 after 4 tries: reading the submission state from $LOG"
+  echo "list HTTP 429: reading the submission state from $LOG"
   read BEST AGE PENDING < <(python3 -I -c "
 import re,datetime
 best=last=None
@@ -58,11 +54,8 @@ if [ "$PENDING" -gt 0 ]; then echo "a submission is still pending, not submittin
 if [ -z "$FORCE" ] && [ "$LOCAL" -ge "$BEST" ]; then echo "not better than $BEST, not submitting"; exit 0; fi
 SZ=$(stat -c %s $F); MT=$(stat -c %Y $F)
 cp $F $TMP/submission.csv
-for TRY in 1 2 3 4; do
-  UC=$(curl -s --max-time 60 -w '%{http_code}' -X POST --form-string "fileName=submission.csv" "$API/competitions/santa-2026/submissions/url/$SZ/$MT" -o $TMP/up.json)
-  [ "$UC" = "429" ] && [ $TRY -lt 4 ] || break
-  echo "upload url HTTP 429 (try $TRY), retrying in 45 s"; sleep 45
-done
+UC=$(curl -s --max-time 60 -w '%{http_code}' -X POST --form-string "fileName=submission.csv" "$API/competitions/santa-2026/submissions/url/$SZ/$MT" -o $TMP/up.json)
+[ "$UC" = "429" ] && { echo "upload url HTTP 429: not submitting this pass (no retry)"; exit 0; }
 URL=$(python3 -I -c "import json;print(json.load(open('$TMP/up.json'))['createUrl'])") || { echo "no upload url"; cat $TMP/up.json; exit 1; }
 TOK=$(python3 -I -c "import json;print(json.load(open('$TMP/up.json'))['token'])")
 curl -s --max-time 300 -X PUT -H "Content-Type: application/octet-stream" --data-binary @$TMP/submission.csv "$URL" -o /dev/null -w "upload %{http_code}\n"
