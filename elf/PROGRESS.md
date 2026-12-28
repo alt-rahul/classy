@@ -1667,3 +1667,4 @@ same CPU as a batch CPU session.
   - Fresh public records and follow-ups still go IN FRONT with refill_fresh.
   - Dry run 0 invalid starts; every tie passed common.check.
   - Teammate keeps one slot parked for fresh records.
+- 28 Dec 01:01 UTC teammate (log verified): round 25 applied. keep 4 confirmed in a decoded kernel CONFIG. Launched c02 v46 (B 0336, 0587), c03 v43 (B 0105, 0691), c04 v38 (A1 0429, B 0734). c05 parked as the fresh-record reserve (its slot_profile points at the used-up r21b queue, restored to r24tm when fresh records come). c01 v45 (0658, 0876) running.
