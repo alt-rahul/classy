@@ -1720,3 +1720,4 @@ same CPU as a batch CPU session.
 - 28 Dec 13:17 UTC hourly pass: **Kaggle let the upload through after ~10 h of 429s**: submitted **123,556** (ref 60615555, complete; the goodpjw2008 0150 / 0293 and sefacicek46 0382 merges). **Rank 463 of 7,932, 29 outside silver** (silver 123,527 at rank 397, bronze 123,595, gold 120,990).
   - The silver line fell 17 in ~10 h with only 5 public instructions merged for us: other teams gain faster than the public supply plus our kernels.
   - Kernel status calls still 429: our 5 finished kernels are not harvested.
+- 28 Dec 13:47 UTC teammate: second pass in a row with 429 on kernels/status for c01-c04 (queue C, launched 09:48, probably finished). No harvests or launches; one attempt per pass. Both accounts now under Kaggle 429s.
