@@ -535,3 +535,6 @@ One dated line per event (UTC).
 
 ## 2026-12-28 22:47 UTC - check-in (429)
 - Same: kernels/output 429 c01-c05, datasets/status 429 (5th pass). No retry. Store 123549.
+
+## 2026-12-28 23:47 UTC - check-in (429)
+- Same: kernels/output 429 c01-c05, datasets/status 429 (6th pass). No retry. Store 123549.
