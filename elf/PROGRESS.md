@@ -1698,3 +1698,7 @@ same CPU as a batch CPU session.
   - Public +1: sefacicek46 0382 128 -> 127 (best_programs.csv, Apache 2.0).
   - Fresh 0382 (127, 100-149) queued IN FRONT of queue_r24_tm.json for the teammate's reserve c05.
 - 28 Dec 06:20 UTC teammate: 0382 staged for its 06:46 pass (after a GitHub-only peer sync its store has 0382 at 127; dry run 0382 [127 x4] first, then A 0018 0436 0683; 0 invalid starts). Launch order puts 0382 on c01 with 0018; c05 goes back to parked afterwards.
+- 28 Dec 06:49 UTC teammate (log verified): no 429 at its 06:46 pass. Harvested c03 v44 (A 0456: a B seed ended AT 102 from the RECORD start; A 0270: a TIE-start seed reached 105 = record at the cut, B ended 106) and c04 v39 (A 0557 +1, 0325 +2): 0.
+  - Queue A: 0 in 13 of 28 (teammate 7, ours 6 harvested).
+  - Launched c01 v47 (fresh 0382, A 0018), c02 v47 (A 0436, 0683), c03 v45 (A 0432, 0904), c04 v40 (A 0523, 0988). Teammate's A items 1-14 are all launched; c05 parked again.
+  - Moved queue C items 21-39 (19) from our queue to the teammate's, so its slots have filler when these end. Ours keeps C items 1-20.
