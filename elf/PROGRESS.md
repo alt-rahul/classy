@@ -1702,3 +1702,4 @@ same CPU as a batch CPU session.
   - Queue A: 0 in 13 of 28 (teammate 7, ours 6 harvested).
   - Launched c01 v47 (fresh 0382, A 0018), c02 v47 (A 0436, 0683), c03 v45 (A 0432, 0904), c04 v40 (A 0523, 0988). Teammate's A items 1-14 are all launched; c05 parked again.
   - Moved queue C items 21-39 (19) from our queue to the teammate's, so its slots have filler when these end. Ours keeps C items 1-20.
+- 28 Dec 06:59 UTC teammate: e49e9a6 applied (19 queue C items, starts equal to the store records, 0 invalid starts); its c01-c04 take them as they free (~10:00); c05 parked.
