@@ -455,3 +455,6 @@ One dated line per event (UTC).
 - Main (f8e3e45): profile r24tm keep 2->4 (config updated; decoded CONFIG keep 4); queue_r24_tm.json + 19 items in front (B: 0587 0336 0105 0691 0734 all-record starts; A tie-start test items 1-14). Dry run 3 x 2, 0 invalid.
 - Launched c02 v46 (0336,0587), c03 v43 (0105,0691), c04 v38 (0429,0734). c05 parked via slot_profile tasks_slowcool_r21b (0 tasks) as reserve for fresh records. c01 v45 running.
 - Rules: no third pass on any record; kill B 0/12, A 0/28 (both accounts), R1 0 wins in first 25 fresh first passes.
+
+## 2026-12-28 01:47 UTC - check-in
+- Partial 429 (2 status calls); no retry. Last known: c01 v45 running (due), c02-c04 round 25 (0.8 h), c05 reserve parked. exclude 0 new. Store 123564.
