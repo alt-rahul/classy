@@ -447,3 +447,6 @@ One dated line per event (UTC).
 
 ## 2026-12-27 23:48 UTC - c03 v42 harvested (0)
 - c03 v42 (0442 follow-up, 0037): merged 0, 6.4 CPU-h, 2 None on 0037, no B. c03 parked; others running. Store 123564; dataset versioned.
+
+## 2026-12-28 00:48 UTC - 3 kernels harvested (0)
+- c02 v45 (0318 B=160 tie from prev start; 0179 5 None), c04 v37 (0265 B tie 171; 0847), c05 v37 (0530, 0229): merged 0 each. c02-c05 parked; c01 v45 running. Store 123564.
