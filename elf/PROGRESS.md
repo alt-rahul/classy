@@ -1673,3 +1673,10 @@ same CPU as a batch CPU session.
   - Public +1 (goodpjw2008 0382 129 -> 128; not queued, the goodpjw under-150 arm is stopped).
   - Submitted **123,563** (ref 60590366, complete): **rank 441 of 7,872, 17 outside silver**. Silver 123,546: the line fell 9 in 3 h with no public merge for us. Bronze 123,603, gold 121,012.
   - **Rule fix:** the submit script's upload-URL call got a 429 and the script retried once after 45 s. src/kaggle_submit.sh had kept in-script 429 retries (4 tries, 45 s apart) since 15 Dec, which breaks the standing rule (one attempt per pass, no retries). Removed both loops. A 429 on the list now falls back to our own log (unchanged); a 429 on the upload URL skips the pass. Checked fleet.py, refresh_public.py, hourly_pass.sh and sc.py: no other retry loops.
+- 28 Dec 02:49 UTC teammate (log verified): **c01 v45 merged +2: 0876 181 -> 179** (second pass on a 16 h ozertuu record; first pass +3; B seed from a RECORD start). Round 24/25 finds: 6.
+  - c03 v43 (B 0105 +3, 0691 +1) and c04 v38 (B 0734 +3, A1 0429 +2) 0.
+  - Queue B 0 in 3, queue A 0 in 1. Old-rule second passes since 0442: +2 in 13.
+  - Teammate relaunched on queue A: c01 v46 (0219, 0961), c03 v44 (0270, 0456), c04 v39 (0325, 0557). c02 v46 (B 0336, 0587) running; c05 parked.
+  - Peer sync 123,563 -> 123,561.
+  - Our 0876 follow-up (179, 8 record seeds) is at the front of queue_r24_ours.json for c02 at 03:17.
+  - Note against round 25's length rule: 0876 is a 181 record (150-199), so not every win is 100-149.
