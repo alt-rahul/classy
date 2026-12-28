@@ -1745,3 +1745,15 @@ same CPU as a batch CPU session.
     - R2 (keep 4): 4 extra B seeds so far (third/fourth on 0018, 0640, 0932), 0 below (kill at 0 in 15).
   - Relaunched on queue C: c01 v49 (0115, 0303), c02 v49 (0198, 0342), c03 v47 (0428, 0615), c04 v42 (0664, 0942); c05 parked.
   - Teammate correction: c04 v41 done line is {'scored_0918': '202/198', 'scored_0932': '199/199'} (as logged above).
+- 28 Dec 17:17 UTC hourly pass: **queue C pays: 2 merged on our account**, both 100-149 records:
+  - c02 v17 0062 132 -> 131 (one seed at 131 at the 40% cut, kept and held);
+  - c04 v15 0885 141 -> 140 (two seeds at 140 at the cut).
+  - Other 8 harvested: 0071 +1, 0117 (B 176 vs 174), 0825 +1, 0604 +1, 0349 +3, 0433 +3, 0757 +2, 0081 +1. These kernels ran keep 2 (launched before the fix).
+  - Public +1: goodpjw2008 0900 145 -> 144 (not queued, goodpjw rule).
+  - **Store 123,552.** The upload URL got a 429, so not submitted (one attempt). Accepted best is still 123,555.
+  - Launched queue C items 12-20: c01 v21 (0359, 0451), c02 v18 (0039, 0185), c03 v17 (0420, 0505), c04 v16 (0010, 0772), c05 v13 (0329). First launches with keep 4.
+  - **Queue C tally: 2 in 19.** By length: **100-149 2 of 9, 150-199 0 of 10** (the teammate's 8 were all 177-199, with many None seeds near 200). This matches the round 25 census (100-149 wins 20% of first passes, 150-199 6.5%).
+  - Queue C continues; no new arm, the user stopped new research rounds.
+  - Queued items 40+ from research/round25/proposed_queue.json, 100-149 first. Of the 61 unused items, only 11 are 100-149 and 50 are 150-199.
+    - Ours: 0716 0609 0089 0642 0073 0679 0341 (100-149), then 0083 0573 0322 (160-168).
+    - Teammate: follow-ups **0062 (131) and 0885 (140) in front for its parked c05 now**, then 0144 0171 0174 0371 (100-149) and 0397 0410 0466 0518 (168-173). Its queue still holds 0355 (103) and 0741 (113) among the old items.
