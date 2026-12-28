@@ -472,3 +472,4 @@ One dated line per event (UTC).
 
 ## 2026-12-28 05:47 UTC - check-in (429)
 - 429 on kernels/output (c03, c04 finished) and kernels/list: no harvest, no launch; no retry per rule. c01/c02 idle since 04:46; c03/c04 finished but not downloaded; c05 reserve. exclude 0 new. Store 123561.
+- 05:50 main: keep one attempt per pass at :46; no workarounds. (Optional skip of c05 status call not implemented; no code change.)
