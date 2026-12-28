@@ -1732,3 +1732,4 @@ same CPU as a batch CPU session.
     - The teammate's keep 4 was confirmed in a decoded kernel CONFIG, so its side was right.
     - R2 tally counts the teammate only so far: 1 extra B seed, 0 below.
 - 28 Dec 14:47 UTC teammate: third blocked pass in a row (status answered: c01-c04 finished; kernels/output, datasets/status and kernels/list got 429). No harvest or launch; keeps one attempt at :46.
+- 28 Dec ~14:55 UTC **user answered the Colab Pro question: "Not now".** Stop asking it each reply; raise it again only if something changes, e.g. the GPU quota resets on 2 Jan or the user asks. The fleet continues on both accounts' Kaggle CPU (round 25 rules).
