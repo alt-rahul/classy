@@ -1717,3 +1717,6 @@ same CPU as a batch CPU session.
 - 28 Dec 10:17 UTC hourly pass: Kaggle 429 on our account for the sixth pass (list, upload URL, all 5 outputs; ~6 h). Store 123,557, not submitted. No public gain. One attempt per pass continues.
 - 28 Dec 11:17 UTC hourly pass: Kaggle 429 on our account for the seventh pass (~7 h; the 26 Dec block lasted ~9.5 h). Store 123,557, not submitted. No public gain.
 - 28 Dec 12:17 UTC hourly pass: Kaggle 429 on our account for the eighth pass (~8 h). Public +1 (goodpjw2008 0293 171 -> 170; goodpjw 150-199, not queued). Store **123,556**, not submitted (5 better than the accepted 123,561).
+- 28 Dec 13:17 UTC hourly pass: **Kaggle let the upload through after ~10 h of 429s**: submitted **123,556** (ref 60615555, complete; the goodpjw2008 0150 / 0293 and sefacicek46 0382 merges). **Rank 463 of 7,932, 29 outside silver** (silver 123,527 at rank 397, bronze 123,595, gold 120,990).
+  - The silver line fell 17 in ~10 h with only 5 public instructions merged for us: other teams gain faster than the public supply plus our kernels.
+  - Kernel status calls still 429: our 5 finished kernels are not harvested.
