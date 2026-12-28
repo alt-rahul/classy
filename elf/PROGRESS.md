@@ -1668,3 +1668,4 @@ same CPU as a batch CPU session.
   - Dry run 0 invalid starts; every tie passed common.check.
   - Teammate keeps one slot parked for fresh records.
 - 28 Dec 01:01 UTC teammate (log verified): round 25 applied. keep 4 confirmed in a decoded kernel CONFIG. Launched c02 v46 (B 0336, 0587), c03 v43 (B 0105, 0691), c04 v38 (A1 0429, B 0734). c05 parked as the fresh-record reserve (its slot_profile points at the used-up r21b queue, restored to r24tm when fresh records come). c01 v45 (0658, 0876) running.
+- 28 Dec 01:17 UTC hourly pass: store 123,564, no submission (no change). c01 v17 (second passes 0114, 0098) 0; second passes since 0442: 0 in 11. Launched round 25 queue A on ours: c01 v18, c04 v13, c05 v10 (A items 15-20). No fresh public records.
