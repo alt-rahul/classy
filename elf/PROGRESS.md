@@ -1703,3 +1703,4 @@ same CPU as a batch CPU session.
   - Launched c01 v47 (fresh 0382, A 0018), c02 v47 (A 0436, 0683), c03 v45 (A 0432, 0904), c04 v40 (A 0523, 0988). Teammate's A items 1-14 are all launched; c05 parked again.
   - Moved queue C items 21-39 (19) from our queue to the teammate's, so its slots have filler when these end. Ours keeps C items 1-20.
 - 28 Dec 06:59 UTC teammate: e49e9a6 applied (19 queue C items, starts equal to the store records, 0 invalid starts); its c01-c04 take them as they free (~10:00); c05 parked.
+- 28 Dec 07:17 UTC hourly pass: Kaggle 429 again on our account (third pass in a row): submissions list, upload URL (**123,560 still not submitted**) and all 5 output downloads (c01-c05 finished, waiting). One attempt per pass, no retries. Our account's other projects share this limit. No public gain.
