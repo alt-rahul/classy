@@ -8,7 +8,7 @@
  },
  "slots": {
   "elf-c01": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0359",
     "scored_0451"
@@ -35,10 +35,11 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 88
+   "text_kb": 88,
+   "running_at": 1798481858.5982156
   },
   "elf-c02": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0039",
     "scored_0185"
@@ -65,10 +66,11 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 88
+   "text_kb": 88,
+   "running_at": 1798481858.7349553
   },
   "elf-c03": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0420",
     "scored_0505"
@@ -95,10 +97,11 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 88
+   "text_kb": 88,
+   "running_at": 1798481858.8461087
   },
   "elf-c04": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0010",
     "scored_0772"
@@ -125,7 +128,8 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 89
+   "text_kb": 89,
+   "running_at": 1798481858.951006
   },
   "elf-c05": {
    "state": "pushed",
@@ -5608,7 +5612,7 @@
   "scored_0897": "39d70417f731",
   "scored_0898": "58ff1b96325c",
   "scored_0899": "78499e98894e",
-  "scored_0900": "bd5e953c49c8",
+  "scored_0900": "0679fe29921c",
   "scored_0901": "8fd52325a4e8",
   "scored_0902": "8906911f72d4",
   "scored_0903": "c5fbef86be16",
@@ -5737,7 +5741,7 @@
   "scored_0898": 1797650255.7851286,
   "scored_0516": 1797538670.2049139,
   "scored_0026": 1796692318.6313818,
-  "scored_0900": 1797927464.918444,
+  "scored_0900": 1798481859.2483706,
   "scored_0062": 1798478274.5790899,
   "scored_0621": 1798341456.7762551,
   "scored_0154": 1797913059.2300649,

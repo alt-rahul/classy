@@ -5159,3 +5159,5 @@ Site tpu:
 - 2026-12-28 17:18:00 UTC launched elf-c03 v17 [tasks_slowcool_r24]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (88 KB)
 - 2026-12-28 17:18:02 UTC launched elf-c04 v16 [tasks_slowcool_r24]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (89 KB)
 - 2026-12-28 17:18:04 UTC launched elf-c05 v13 [tasks_slowcool_r24]: 1 tasks on 1 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 1} (87 KB)
+- 2026-12-28 18:17:39 UTC output download elf-c05 failed: GET /kernels/output?userName=ograhulrajkumar&kernelSlug=elf-c05 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-28 18:17:39 UTC fresh: 1 puzzles changed since last look (scored_0900); fresh queue now 502
