@@ -1736,3 +1736,11 @@ same CPU as a batch CPU session.
 - 28 Dec ~14:58 UTC **user: "Stop all new research rounds."** This replaces the 25 Dec mandate to keep starting rounds. No new research rounds, analysis agents or new experiment arms from now on. Nothing was running: the round 25 agent finished at ~01:00. The hourly passes, fresh-record refills, follow-ups and the existing round 25 queues (queue C filler, with its kill rule) continue unless the user says otherwise.
 - 28 Dec 15:17 UTC hourly pass: store 123,555, no submission (no change). Our 5 queue C kernels running (launched 14:17). No public gain.
 - 28 Dec 16:17 UTC hourly pass: store 123,555, no submission (no change). c03 v16 / c05 v12 (queue C) finished, but their output downloads got a 429 (one attempt). No public gain.
+- 28 Dec 16:49 UTC teammate (log verified): its block cleared. 4 queue C kernels (c01 v48, c02 v48, c03 v46, c04 v41) all 0.
+  - 0640 (184): 3 seeds AT the record, B ended 184 / 186 / 184.
+  - 0932 (199): 6 seeds at the record, 4 kept, B ended 199 / 200 / 200 / 200.
+  - The near-200 records (0565, 0899, 0902, 0912, 0918) had 13 of 40 A seeds return None and sat 2-9 above the record at the cut, the old 200+ pattern.
+  - Tallies:
+    - Queue C: 0 in 9 of 60 (teammate 8, ours 1).
+    - R2 (keep 4): 4 extra B seeds so far (third/fourth on 0018, 0640, 0932), 0 below (kill at 0 in 15).
+  - Relaunched on queue C: c01 v49 (0115, 0303), c02 v49 (0198, 0342), c03 v47 (0428, 0615), c04 v42 (0664, 0942); c05 parked.
