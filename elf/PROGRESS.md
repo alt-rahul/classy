@@ -1715,3 +1715,4 @@ same CPU as a batch CPU session.
     - R2: one extra B seed (the third on 0018), not below.
   - Teammate relaunched on queue C: c01 v48 (0565, 0640), c02 v48 (0681, 0899), c03 v46 (0902, 0912), c04 v41 (0918, 0932).
 - 28 Dec 10:17 UTC hourly pass: Kaggle 429 on our account for the sixth pass (list, upload URL, all 5 outputs; ~6 h). Store 123,557, not submitted. No public gain. One attempt per pass continues.
+- 28 Dec 11:17 UTC hourly pass: Kaggle 429 on our account for the seventh pass (~7 h; the 26 Dec block lasted ~9.5 h). Store 123,557, not submitted. No public gain.
