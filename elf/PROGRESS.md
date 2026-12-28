@@ -1721,3 +1721,13 @@ same CPU as a batch CPU session.
   - The silver line fell 17 in ~10 h with only 5 public instructions merged for us: other teams gain faster than the public supply plus our kernels.
   - Kernel status calls still 429: our 5 finished kernels are not harvested.
 - 28 Dec 13:47 UTC teammate: second pass in a row with 429 on kernels/status for c01-c04 (queue C, launched 09:48, probably finished). No harvests or launches; one attempt per pass. Both accounts now under Kaggle 429s.
+- 28 Dec 14:17 UTC hourly pass: **our 429 block cleared; 5 kernels harvested and 5 launched.**
+  - **c02 v16 merged +1: 0876 179 -> 178** (follow-up on the teammate's find, 8 record seeds; two seeds at 178 at the cut). Follow-ups: 2 merged in ~17.
+  - Queue A on ours, 8 more items, all 0: 0517 +2, 0535 +2, 0063 +1, 0869 +1, 0465 (4 seeds AT 107, the two B seeds stayed 107), 0099 +2, 0008 (B ended 102 = record), 0704 +1. **Queue A: 0 in 28 -> STOPPED** (kill rule). The ties.csv runner change is NOT applied. The remaining 46 A items are dropped.
+  - Queue C: c01 v19's 0379 ended AT 102 (B stayed 102). C: 0 in 1.
+  - Launched queue C: c01 v20 (0071, 0117), c02 v17 (0062, 0825), c03 v16 (0349, 0604), c04 v15 (0433, 0885), c05 v12 (0081, 0757).
+  - Submitted **123,555** (ref 60617693, complete): **rank 462 of 7,938, 30 outside silver** (silver 123,525, bronze 123,595, gold 120,990).
+  - **CONFIG MISS FOUND:** our kernels since 01:20 ran keep 2, not 4. The fleet reads profiles from kaggle/fleet_config.json `profiles`; the profile_tasks_*.json file I edited is only a copy. Seen on 0465: 4 seeds tied at the record, 2 resumed.
+    - Fixed: `profiles.tasks_slowcool_r24` keep 2 -> 4 in fleet_config.json. It applies from the next launch; the 5 kernels launched at 14:17 still run keep 2.
+    - The teammate's keep 4 was confirmed in a decoded kernel CONFIG, so its side was right.
+    - R2 tally counts the teammate only so far: 1 extra B seed, 0 below.
