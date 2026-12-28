@@ -506,3 +506,6 @@ One dated line per event (UTC).
 ## 2026-12-28 14:47 UTC - check-in (429)
 - 429 on kernels/output (c01-c04, finished), datasets/status and kernels/list: no harvest/launch (3rd pass in a row); no retry. Peer sync 123556 -> 123555.
 - 14:50 main: keep one attempt at :46. Round 25 queue A STOPPED (0 in 28); none left in our queue.
+
+## 2026-12-28 15:47 UTC - check-in (429)
+- Same 429s (output c01-c04, datasets/status, kernels/list): 4th blocked pass; no retry. Store 123555.
