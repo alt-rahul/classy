@@ -1770,3 +1770,4 @@ same CPU as a batch CPU session.
     - So the limit changed on Kaggle's side, or other API use on the account changed around 22 Dec. Our refresh volume does not explain it.
   - No change made; one attempt per pass continues.
 - 28 Dec 21:17 UTC hourly pass: public +3 (goodpjw2008 0468 138 -> 135; not queued, fresh rule excludes goodpjw2008). **Store 123,549**, not submitted: upload URL 429 (fifth pass). All 5 output downloads got 429s; no harvest or launch.
+- 28 Dec 21:47 UTC teammate: fourth pass in a row with output/dataset 429s on all 5 kernels (finished, not harvested). Store 123,549 after peer sync. One attempt at :46 continues.
