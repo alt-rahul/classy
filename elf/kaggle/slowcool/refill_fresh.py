@@ -13,7 +13,13 @@ Set REPLACE=1 to replace kept items of the given keys (second pass on the same r
 record is older than the store's record is replaced anyway. Otherwise, if OUT exists, its items are kept exactly as they are (their max_passes untouched, so a pass already run is not
 re-served) and only new keys are inserted at the front, in the given order (fresh public records go first).
 The teammate's own passes are read from $X/elf/store/kaggle_out* (X = $X or the file $S/X_path).
-Every start is checked with common.check; the record must be equal in both stores, else the item is dropped."""
+Every start is checked with common.check; the record must be equal in both stores, else the item is dropped.
+Round 25 (research/round25/REPORT.md):
+  default    all 8 seeds start from the record (starts [record]*4; record-start seeds go below 4.1% vs 0.9%, p 1e-7).
+             'start' stays the previous record only because queues.py needs a start longer than the record.
+  R24=1      the round 24 layout (seeds 1-6 record, 7-8 previous record).
+  TIES=1     tie-start test: seeds 1-6 from distinct record-length programs of store/lineage_pool.jsonl that differ
+             from the record (up to 3), seeds 7-8 from the record; keys without a valid tie are dropped."""
 import glob, json, os, subprocess, sys, time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..'))
@@ -64,6 +70,16 @@ for c in commits:
         if k in old and old[k]['len'] > st[k]['len']:
             prev[k] = (old[k]['prog'], old[k].get('tag', ''), c); need.discard(k)
 
+ties = {}
+if os.environ.get('TIES') == '1':
+    for line in open(os.path.join(ROOT, 'store', 'lineage_pool.jsonl')):
+        try: e = json.loads(line)
+        except ValueError: continue
+        k = e.get('k')
+        if k in keys and len(e.get('p') or []) == st[k]['len'] and e['p'] != st[k]['prog'] \
+                and e['p'] not in ties.get(k, []) and len(ties.get(k, [])) < 3 and common.check(P[k], e['p']) is None:
+            ties.setdefault(k, []).append(e['p'])
+
 items = []
 for k in keys:
     rec = st[k]
@@ -74,11 +90,22 @@ for k in keys:
     pp, ptag, pc = prev[k]
     if common.check(P[k], pp) is not None or common.check(P[k], rec["prog"]) is not None:
         print('DROP', k, 'invalid program'); continue
-    it = {'k': k, 'group': 'R24 | %s' % rec.get('tag', '')[:60], 'rec': rec['len'], 'rec_tag': rec.get('tag', ''),
-          'start': pp, 'starts': [rec['prog']] * 3 + [pp], 'start_len': len(pp),
-          'starts_len': [rec['len']] * 3 + [len(pp)],
-          'src': 'r24: seeds 1-6 from the record %d (%s), 7-8 from the previous record %d (%s @ %s)' % (
-              rec['len'], rec.get('tag', '')[:50], len(pp), ptag[:50], pc),
+    if os.environ.get('TIES') == '1':
+        tl = ties.get(k, [])
+        if not tl: print('DROP', k, 'no valid record-length tie in the lineage pool'); continue
+        starts = ([tl[0]] * 3 if len(tl) == 1 else (tl + tl)[:3]) + [rec['prog']]
+        src = 'r25 tie test: seeds 1-6 from %d record-length pool tie(s), 7-8 from the record %d (%s)' % (
+            len(tl), rec['len'], rec.get('tag', '')[:50])
+    elif os.environ.get('R24') == '1':
+        starts = [rec['prog']] * 3 + [pp]
+        src = 'r24: seeds 1-6 from the record %d (%s), 7-8 from the previous record %d (%s @ %s)' % (
+            rec['len'], rec.get('tag', '')[:50], len(pp), ptag[:50], pc)
+    else:
+        starts = [rec['prog']] * 4
+        src = 'r25: all 8 seeds from the record %d (%s); start = previous record %d (%s @ %s) for eligibility only' % (
+            rec['len'], rec.get('tag', '')[:50], len(pp), ptag[:50], pc)
+    it = {'k': k, 'group': 'R25 | %s' % rec.get('tag', '')[:60], 'rec': rec['len'], 'rec_tag': rec.get('tag', ''),
+          'start': pp, 'starts': starts, 'start_len': len(pp), 'starts_len': [len(x) for x in starts], 'src': src,
           'max_passes': cnt.get(k, 0) + 1, 'once_after': int(time.time())}
     if k in fleo: it['fleongg_ok'] = True
     items.append(it)

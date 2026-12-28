@@ -1,0 +1,114 @@
+all passes 1651 gap recipe 751 new since r24 data 61 new gap 61
+profiles of new passes Counter({'tasks_slowcool_r24tm': 35, 'tasks_slowcool_r24': 25, 'tasks_slowcool_r23f': 1})
+
+== passes launched after 27 Dec 12:17 (round 24 era), gap recipe
+goodpjw first pass, 12-48h                           n    7 wins   0 kgain   0 merged   0 cpu    22.4 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.1337 (x1.50 inst/win)
+own record, first follow-up                          n   15 wins   1 kgain   1 merged   1 cpu    50.4 | kgain/h 0.0198 merged/h 0.0198 | wins/h 90% CI 0.0010-0.0941 (x1.00 inst/win)
+pub first pass, 12-48h                               n    5 wins   0 kgain   0 merged   0 cpu    16.0 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.1871 (x1.50 inst/win)
+pub first pass, <12h                                 n   11 wins   2 kgain   3 merged   3 cpu    38.2 | kgain/h 0.0785 merged/h 0.0785 | wins/h 90% CI 0.0093-0.1647 (x1.50 inst/win)
+repeat #2 on the same record                         n   21 wins   2 kgain   6 merged   6 cpu    71.5 | kgain/h 0.0840 merged/h 0.0840 | wins/h 90% CI 0.0050-0.0881 (x3.00 inst/win)
+repeat #3 on the same record                         n    2 wins   0 kgain   0 merged   0 cpu     6.4 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.4679 (x1.50 inst/win)
+ALL new                                              n   61 wins   5 kgain  10 merged  10 cpu   204.9 | kgain/h 0.0488 merged/h 0.0488 | wins/h 90% CI 0.0096-0.0513 (x2.00 inst/win)
+
+-- new passes: one line each
+  27 12:17 elf-c02 v12 0634 rec 150 age   4.0 h pub      prev_same 1 starts [151, 150] a [3, 5, 5, 6, 6, 9, 11, 11] b [] best 3 merged 0 cpu 3.2 [ours]
+  27 12:33 elf-c03 v10 0965 rec 172 age   0.2 h own      prev_same 0 starts [172, 172, 172, 173] a [0, 3, 4, 4, 5, 6, 8, 8] b [0] best 0 merged 0 cpu 3.8 [ours]
+  27 12:33 elf-c03 v10 0836 rec 168 age   1.2 h own      prev_same 0 starts [168, 168, 168, 169] a [1, 3, 3, 4, 5, 5, 6, 7] b [] best 1 merged 0 cpu 3.2 [ours]
+  27 12:33 elf-c04 v9 0293 rec 173 age   2.2 h own      prev_same 0 starts [173, 173, 173, 174] a [2, 3, 4, 4, 4, 6, 8, 8] b [] best 2 merged 0 cpu 3.2 [ours]
+  27 12:33 elf-c04 v9 0587 rec 136 age  14.2 h own      prev_same 0 starts [136, 136, 136, 137] a [0, 1, 3, 4, 4, 5, 8, 10] b [1] best 0 merged 0 cpu 3.8 [ours]
+  27 12:33 elf-c05 v8 0336 rec 134 age  22.6 h own      prev_same 0 starts [134, 134, 134, 135] a [1, 3, 4, 5, 5, 7, 8, 10] b [] best 1 merged 0 cpu 3.2 [ours]
+  27 12:33 elf-c05 v8 0275 rec 132 age  64.2 h own      prev_same 0 starts [132, 132, 132, 133] a [0, 1, 2, 2, 2, 3, 3, 3] b [0] best 0 merged 0 cpu 3.8 [ours]
+  27 12:35 elf-c01 v41 0915 rec 164 age   1.3 h own      prev_same 0 starts [164, 164, 164, 166] a [2, 2, 2, 3, 3, 5, 6, 6] b [] best 2 merged 0 cpu 3.2 [mate]
+  27 12:35 elf-c01 v41 0666 rec 134 age  14.3 h own      prev_same 0 starts [134, 134, 134, 136] a [-1, 3, 4, 5, 6, 6, 7, 9] b [-1] best -1 merged 1 cpu 3.8 [mate]
+  27 12:35 elf-c02 v41 0935 rec 150 age  14.3 h own      prev_same 0 starts [150, 150, 150, 153] a [1, 2, 2, 3, 3, 6, 9, 10] b [] best 1 merged 0 cpu 3.2 [mate]
+  27 12:35 elf-c02 v41 0632 rec 168 age   6.3 h own      prev_same 0 starts [168, 168, 168, 169] a [2, 7, 8, 10, 12, 13, 14, 19] b [] best 2 merged 0 cpu 3.2 [mate]
+  27 12:35 elf-c03 v38 0204 rec 187 age  22.3 h own      prev_same 0 starts [187, 187, 187, 188] a [1, 2, 2, 3, 4, 5, 7, 9] b [] best 1 merged 0 cpu 3.2 [mate]
+  27 12:35 elf-c03 v38 0242 rec 144 age  41.3 h own      prev_same 0 starts [144, 144, 144, 145] a [5, 7, 8, 9, 9, 12, 13, 14] b [] best 5 merged 0 cpu 3.2 [mate]
+  27 12:35 elf-c04 v34 0747 rec 134 age  23.2 h goodpjw  prev_same 0 starts [134, 134, 134, 135] a [4, 6, 7, 7, 7, 7, 10, 10] b [] best 4 merged 0 cpu 3.2 [mate]
+  27 12:35 elf-c04 v34 0756 rec 133 age  23.2 h goodpjw  prev_same 0 starts [133, 133, 133, 134] a [3, 5, 5, 6, 7, 7, 8, 10] b [] best 3 merged 0 cpu 3.2 [mate]
+  27 12:36 elf-c05 v34 0161 rec 137 age  24.2 h goodpjw  prev_same 0 starts [137, 137, 137, 138] a [2, 4, 4, 4, 5, 5, 6, 8] b [] best 2 merged 0 cpu 3.2 [mate]
+  27 12:36 elf-c05 v34 0502 rec 148 age  26.2 h goodpjw  prev_same 0 starts [148, 148, 148, 149] a [2, 4, 4, 5, 7, 7, 7, 7] b [] best 2 merged 0 cpu 3.2 [mate]
+  27 14:17 elf-c01 v15 0239 rec 159 age   1.0 h pub      prev_same 0 starts [159, 159, 159, 160] a [6, 7, 9, 9, 10, 10, 11, 11] b [] best 6 merged 0 cpu 3.2 [ours]
+  27 14:17 elf-c01 v15 0236 rec 97 age   1.0 h pub      prev_same 0 starts [97, 97, 97, 98] a [2, 2, 2, 3, 4, 4, 5, 7] b [] best 2 merged 0 cpu 3.2 [ours]
+  27 14:17 elf-c02 v13 0273 rec 164 age  38.0 h own      prev_same 0 starts [164, 164, 164, 165] a [4, 4, 5, 7, 7, 8, 9, 9] b [] best 4 merged 0 cpu 3.2 [ours]
+  27 14:17 elf-c02 v13 0579 rec 152 age  12.0 h pub      prev_same 1 starts [152, 152, 152, 154] a [2, 3, 4, 5, 7, 9, 11, 15] b [] best 2 merged 0 cpu 3.2 [ours]
+  27 14:46 elf-c02 v42 0606 rec 142 age  28.4 h goodpjw  prev_same 0 starts [142, 142, 142, 143] a [2, 4, 5, 5, 7, 7, 7, 10] b [] best 2 merged 0 cpu 3.2 [mate]
+  27 14:46 elf-c02 v42 0861 rec 142 age  28.4 h goodpjw  prev_same 0 starts [142, 142, 142, 143] a [2, 2, 3, 3, 3, 4, 5, 5] b [] best 2 merged 0 cpu 3.2 [mate]
+  27 14:46 elf-c03 v39 0459 rec 77 age  29.4 h goodpjw  prev_same 0 starts [77, 77, 77, 78] a [1, 2, 2, 2, 2, 3, 3, 3] b [] best 1 merged 0 cpu 3.2 [mate]
+  27 15:17 elf-c03 v11 0670 rec 159 age  16.0 h pub      prev_same 1 starts [159, 159, 159, 160] a [3, 3, 3, 4, 5, 6, 7, 9] b [] best 3 merged 0 cpu 3.2 [ours]
+  27 15:19 elf-c04 v10 0080 rec 132 age   9.0 h pub      prev_same 1 starts [132, 132, 132, 133] a [1, 1, 3, 3, 4, 4, 4, 5] b [] best 1 merged 0 cpu 3.2 [ours]
+  27 15:19 elf-c04 v10 0422 rec 153 age  10.0 h pub      prev_same 1 starts [153, 153, 153, 154] a [2, 2, 4, 4, 6, 8, 9, 12] b [] best 2 merged 0 cpu 3.2 [ours]
+  27 15:19 elf-c05 v9 0507 rec 151 age  10.0 h pub      prev_same 1 starts [151, 151, 151, 152] a [3, 4, 5, 5, 6, 6, 9, 12] b [] best 3 merged 0 cpu 3.2 [ours]
+  27 15:19 elf-c05 v9 0857 rec 189 age  34.0 h pub      prev_same 0 starts [189, 189, 189, 190] a [2, 3, 3, 3, 4, 4, 5, 7] b [] best 2 merged 0 cpu 3.2 [ours]
+  27 15:22 elf-c01 v42 0497 rec 156 age  13.1 h pub      prev_same 1 starts [156, 156, 156, 158] a [3, 5, 6, 7, 8, 8, 9, 10] b [] best 3 merged 0 cpu 3.2 [mate]
+  27 15:22 elf-c01 v42 0621 rec 155 age  13.1 h pub      prev_same 1 starts [155, 155, 155, 157] a [0, 1, 2, 2, 2, 3, 3, 3] b [0] best 0 merged 0 cpu 3.8 [mate]
+  27 15:22 elf-c04 v35 0345 rec 182 age  14.1 h pub      prev_same 1 starts [182, 182, 182, 183] a [-5, -1, 0, 2, 2, 3, 4, 6] b [-5, -1] best -5 merged 5 cpu 4.4 [mate]
+  27 15:22 elf-c04 v35 0920 rec 128 age  14.1 h pub      prev_same 1 starts [128, 128, 128, 129] a [3, 3, 3, 3, 3, 4, 6, 8] b [] best 3 merged 0 cpu 3.2 [mate]
+  27 15:22 elf-c05 v35 0884 rec 95 age  38.1 h pub      prev_same 0 starts [95, 95, 95, 96] a [2, 3, 3, 4, 5, 5, 6, 6] b [] best 2 merged 0 cpu 3.2 [mate]
+  27 15:22 elf-c05 v35 0951 rec 80 age  38.1 h pub      prev_same 0 starts [80, 80, 80, 81] a [1, 1, 2, 2, 3, 4, 4, 5] b [] best 1 merged 0 cpu 3.2 [mate]
+  27 16:20 elf-c03 v40 0670 rec 154 age   0.0 h pub      prev_same 0 starts [154, 154, 154, 159] a [1, 2, 2, 7, 8, 11, 11, 12] b [] best 1 merged 0 cpu 3.2 [mate]
+  27 16:20 elf-c03 v40 0849 rec 163 age   0.0 h pub      prev_same 0 starts [163, 163, 163, 174] a [4, 5, 5, 5, 9, 13, 17, 20] b [] best 4 merged 0 cpu 3.2 [mate]
+  27 16:52 elf-c02 v43 0571 rec 161 age   0.6 h pub      prev_same 0 starts [161, 161, 161, 169] a [0, 0, 2, 4, 6, 10, 13, 16] b [0, 0] best 0 merged 0 cpu 4.4 [mate]
+  27 16:52 elf-c02 v43 0386 rec 164 age   0.6 h pub      prev_same 0 starts [164, 164, 164, 169] a [2, 6, 8, 8, 8, 10, 10, 15] b [] best 2 merged 0 cpu 3.2 [mate]
+  27 18:50 elf-c01 v43 0345 rec 177 age   0.0 h own      prev_same 0 starts [177, 177, 177, 182] a [2, 3, 3, 5, 6, 7, 9, 13] b [] best 2 merged 0 cpu 3.2 [mate]
+  27 18:50 elf-c01 v43 0576 rec 147 age  12.5 h pub      prev_same 1 starts [147, 147, 147, 148] a [1, 2, 2, 3, 3, 4, 5, 8] b [] best 1 merged 0 cpu 3.2 [mate]
+  27 18:50 elf-c03 v41 0013 rec 161 age  13.5 h pub      prev_same 1 starts [161, 161, 161, 162] a [3, 3, 3, 4, 4, 6, 6, 7] b [] best 3 merged 0 cpu 3.2 [mate]
+  27 18:50 elf-c03 v41 0442 rec 157 age  13.5 h pub      prev_same 1 starts [157, 157, 157, 158] a [0, 2, 4, 6, 7, 8, 8, 9] b [-1] best -1 merged 1 cpu 3.8 [mate]
+  27 18:50 elf-c04 v36 0936 rec 134 age  13.5 h pub      prev_same 1 starts [134, 134, 134, 135] a [2, 3, 6, 7, 8, 8, 8, 9] b [] best 2 merged 0 cpu 3.2 [mate]
+  27 18:50 elf-c04 v36 0726 rec 132 age  17.5 h pub      prev_same 1 starts [132, 132, 132, 134] a [2, 2, 5, 5, 6, 7, 8, 9] b [] best 2 merged 0 cpu 3.2 [mate]
+  27 18:50 elf-c05 v36 0037 rec 179 age  19.5 h pub      prev_same 1 starts [179, 179, 179, 182] a [2, 4, 4, 4, 6, 10, 12, 13] b [] best 2 merged 0 cpu 3.2 [mate]
+  27 18:50 elf-c05 v36 0458 rec 132 age  22.5 h pub      prev_same 2 starts [132, 132, 132, 133] a [6, 6, 7, 7, 7, 8, 10, 12] b [] best 6 merged 0 cpu 3.2 [mate]
+  27 19:17 elf-c01 v16 0670 rec 154 age   3.0 h pub      prev_same 1 starts [154, 154, 154, 159] a [0, 1, 1, 1, 2, 8, 9, 9] b [0] best 0 merged 0 cpu 3.8 [ours]
+  27 19:17 elf-c01 v16 0849 rec 163 age   3.0 h pub      prev_same 1 starts [163, 163, 163, 174] a [2, 5, 5, 5, 6, 8, 14, 18] b [] best 2 merged 0 cpu 3.2 [ours]
+  27 19:17 elf-c02 v14 0666 rec 133 age   3.0 h own      prev_same 0 starts [133, 133, 133, 134] a [3, 3, 4, 4, 5, 5, 7, 7] b [] best 3 merged 0 cpu 3.2 [ours]
+  27 19:17 elf-c02 v14 0318 rec 161 age   3.0 h pub      prev_same 0 starts [161, 161, 161, 162] a [-1, -1, 0, 1, 1, 2, 2, 5] b [-1, -1] best -1 merged 1 cpu 4.4 [ours]
+  27 19:17 elf-c03 v12 0335 rec 163 age   3.0 h pub      prev_same 0 starts [163, 163, 163, 171] a [4, 5, 6, 6, 9, 9, 14, 17] b [] best 4 merged 0 cpu 3.2 [ours]
+  27 19:17 elf-c03 v12 0691 rec 118 age  42.0 h pub      prev_same 0 starts [118, 118, 118, 119] a [1, 3, 3, 3, 3, 3, 4, 4] b [] best 1 merged 0 cpu 3.2 [ours]
+  27 19:17 elf-c04 v11 0815 rec 181 age  42.0 h pub      prev_same 0 starts [181, 181, 181, 182] a [1, 1, 1, 1, 2, 2, 6, 6] b [] best 1 merged 0 cpu 3.2 [ours]
+  27 19:47 elf-c02 v44 0229 rec 130 age   0.5 h pub      prev_same 0 starts [130, 130, 130, 131] a [3, 3, 3, 4, 4, 5, 6, 6] b [] best 3 merged 0 cpu 3.2 [mate]
+  27 19:47 elf-c02 v44 0530 rec 143 age   0.5 h pub      prev_same 0 starts [143, 143, 143, 144] a [-2, 3, 3, 4, 4, 5, 7, 9] b [-2] best -2 merged 2 cpu 3.8 [mate]
+  27 20:17 elf-c04 v12 0571 rec 161 age   4.0 h pub      prev_same 1 starts [161, 161, 161, 169] a [0, 0, 0, 5, 5, 8, 13, 15] b [0, 0] best 0 merged 0 cpu 4.4 [ours]
+  27 20:17 elf-c04 v12 0293 rec 171 age   1.0 h pub      prev_same 0 starts [171, 171, 171, 173] a [4, 5, 5, 6, 6, 6, 7, 7] b [] best 4 merged 0 cpu 3.2 [ours]
+  27 20:49 elf-c01 v44 0386 rec 164 age   4.5 h pub      prev_same 1 starts [164, 164, 164, 169] a [4, 5, 8, 8, 9, 10, 10, 11] b [] best 4 merged 0 cpu 3.2 [mate]
+  27 20:49 elf-c01 v44 0236 rec 97 age   7.5 h pub      prev_same 1 starts [97, 97, 97, 98] a [1, 2, 3, 3, 3, 5, 5, 8] b [] best 1 merged 0 cpu 3.2 [mate]
+  27 23:17 elf-c03 v13 0621 rec 155 age  21.0 h pub      prev_same 2 starts [155, 155, 155, 157] a [4, 4, 5, 5, 5, 5, 7, 11] b [] best 4 merged 0 cpu 3.2 [ours]
+
+== over-48 h records, gapstart gap passes (all data)
+>48h all                                             n  213 wins   4 kgain   7 merged   7 cpu   765.5 | kgain/h 0.0091 merged/h 0.0091 | wins/h 90% CI 0.0018-0.0120 (x1.75 inst/win)
+  0 earlier long pass on the record                  n   84 wins   1 kgain   1 merged   1 cpu   303.3 | kgain/h 0.0033 merged/h 0.0033 | wins/h 90% CI 0.0002-0.0156 (x1.00 inst/win)
+  1+ earlier long pass on the record                 n  129 wins   3 kgain   6 merged   6 cpu   462.2 | kgain/h 0.0130 merged/h 0.0130 | wins/h 90% CI 0.0018-0.0168 (x2.00 inst/win)
+  0 earlier long pass on the PUZZLE                  n   77 wins   1 kgain   1 merged   1 cpu   276.7 | kgain/h 0.0036 merged/h 0.0036 | wins/h 90% CI 0.0002-0.0171 (x1.00 inst/win)
+  1+ earlier long pass on the puzzle                 n  136 wins   3 kgain   6 merged   6 cpu   488.9 | kgain/h 0.0123 merged/h 0.0123 | wins/h 90% CI 0.0017-0.0159 (x2.00 inst/win)
+  48-96 h                                            n   14 wins   0 kgain   0 merged   0 cpu    50.2 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.0596 (x1.50 inst/win)
+  96-240 h                                           n   35 wins   1 kgain   1 merged   1 cpu   115.7 | kgain/h 0.0086 merged/h 0.0086 | wins/h 90% CI 0.0004-0.0410 (x1.00 inst/win)
+  240 h+                                             n  164 wins   3 kgain   6 merged   6 cpu   599.5 | kgain/h 0.0100 merged/h 0.0100 | wins/h 90% CI 0.0014-0.0129 (x2.00 inst/win)
+  len < 100                                          n   26 wins   0 kgain   0 merged   0 cpu   110.8 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.0270 (x1.50 inst/win)
+  len 100-149                                        n   78 wins   2 kgain   3 merged   3 cpu   298.3 | kgain/h 0.0101 merged/h 0.0101 | wins/h 90% CI 0.0012-0.0211 (x1.50 inst/win)
+  len 150-199                                        n  107 wins   2 kgain   4 merged   4 cpu   348.7 | kgain/h 0.0115 merged/h 0.0115 | wins/h 90% CI 0.0010-0.0181 (x2.00 inst/win)
+  cut reached the record (gap 0)                     n   73 wins   0 kgain   0 merged   0 cpu   312.9 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.0096 (x1.50 inst/win)
+  cut +1                                             n   16 wins   0 kgain   0 merged   0 cpu    51.2 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.0585 (x1.50 inst/win)
+  cut +2 or more                                     n  120 wins   0 kgain   0 merged   0 cpu   385.5 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.0078 (x1.50 inst/win)
+  launched 18-21 Dec                                 n    0 wins   0 kgain   0 merged   0 cpu     0.0 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.0000 (x1.50 inst/win)
+  launched 22-24 Dec                                 n   80 wins   0 kgain   0 merged   0 cpu   318.0 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.0094 (x1.50 inst/win)
+  launched 25 Dec on                                 n  133 wins   4 kgain   7 merged   7 cpu   447.5 | kgain/h 0.0156 merged/h 0.0156 | wins/h 90% CI 0.0031-0.0205 (x1.75 inst/win)
+  wins:
+    26 Dec 14:50 scored_0587 rec 137 age 309 h prev_same 2 prev_puz 2 cut -1 end -1 merged 1 tasks_slowcool_r21a pub:viktorbarbarich/best_programs.csv
+    26 Dec 14:50 scored_0935 rec 153 age 427 h prev_same 1 prev_puz 1 cut -3 end -3 merged 3 tasks_slowcool_r21a pub:leoprovorov/public_merge.csv
+    26 Dec 14:51 scored_0666 rec 136 age 309 h prev_same 2 prev_puz 2 cut -2 end -2 merged 2 tasks_slowcool_r21b pub:viktorbarbarich/best_programs.csv
+    27 Dec 03:17 scored_0293 rec 174 age 149 h prev_same 0 prev_puz 0 cut -1 end -1 merged 1 tasks_slowcool_r21ca pub:ishankarnick/submission.csv
+  launch dates of >48h passes: [('22', 6), ('23', 33), ('24', 41), ('26', 112), ('27', 21)]
+  cut-gap distribution >48h: [(-3, 1), (-2, 1), (-1, 2), (0, 73), (1, 16), (2, 26), (3, 22), (4, 22), (5, 22), (6, 28)]
+
+== reference: gapstart gap passes by age (all data, incl. round 24 era)
+< 3 h                                                n   83 wins  11 kgain  13 merged  10 cpu   285.2 | kgain/h 0.0456 merged/h 0.0351 | wins/h 90% CI 0.0216-0.0638 (x1.18 inst/win)
+   first pass on the record only                     n   81 wins  11 kgain  13 merged  10 cpu   278.2 | kgain/h 0.0467 merged/h 0.0359 | wins/h 90% CI 0.0222-0.0655 (x1.18 inst/win)
+3-12 h                                               n   97 wins  17 kgain  22 merged  17 cpu   342.6 | kgain/h 0.0642 merged/h 0.0496 | wins/h 90% CI 0.0316-0.0744 (x1.29 inst/win)
+   first pass on the record only                     n   82 wins  17 kgain  22 merged  17 cpu   293.4 | kgain/h 0.0750 merged/h 0.0579 | wins/h 90% CI 0.0369-0.0869 (x1.29 inst/win)
+12-24 h                                              n   53 wins   5 kgain  11 merged  11 cpu   190.0 | kgain/h 0.0579 merged/h 0.0579 | wins/h 90% CI 0.0104-0.0553 (x2.20 inst/win)
+   first pass on the record only                     n   40 wins   3 kgain   5 merged   5 cpu   146.0 | kgain/h 0.0342 merged/h 0.0342 | wins/h 90% CI 0.0056-0.0531 (x1.67 inst/win)
+24-48 h                                              n   25 wins   1 kgain   1 merged   1 cpu    84.8 | kgain/h 0.0118 merged/h 0.0118 | wins/h 90% CI 0.0006-0.0559 (x1.00 inst/win)
+   first pass on the record only                     n   24 wins   1 kgain   1 merged   1 cpu    81.6 | kgain/h 0.0122 merged/h 0.0122 | wins/h 90% CI 0.0006-0.0581 (x1.00 inst/win)
+48-96 h                                              n   14 wins   0 kgain   0 merged   0 cpu    50.2 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.0596 (x1.50 inst/win)
+   first pass on the record only                     n    8 wins   0 kgain   0 merged   0 cpu    31.0 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.0966 (x1.50 inst/win)
+> 96 h                                               n  199 wins   4 kgain   7 merged   7 cpu   715.3 | kgain/h 0.0098 merged/h 0.0098 | wins/h 90% CI 0.0019-0.0128 (x1.75 inst/win)
+   first pass on the record only                     n   76 wins   1 kgain   1 merged   1 cpu   272.2 | kgain/h 0.0037 merged/h 0.0037 | wins/h 90% CI 0.0002-0.0174 (x1.00 inst/win)

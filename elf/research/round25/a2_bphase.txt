@@ -1,0 +1,74 @@
+== B phase per kept seed, gap recipe: cut value minus record -> end value minus record; B cost 0.6 h per seed
+  gapstart, record < 12 h
+    cut <= -1: B seeds  39, shorter than at the cut   1 ( 3%), below the record  39, instructions B added below min(record, cut)  3, B CPU-h  23.4 -> 0.128 per CPU-h
+    cut +0: B seeds  31, shorter than at the cut   4 (13%), below the record   4, instructions B added below min(record, cut)  2, B CPU-h  18.6 -> 0.108 per CPU-h
+    cut +1: B seeds  19, shorter than at the cut   2 (11%), below the record   0, instructions B added below min(record, cut)  0, B CPU-h  11.4 -> 0.000 per CPU-h
+    cut +2: B seeds  18, shorter than at the cut   5 (28%), below the record   0, instructions B added below min(record, cut)  0, B CPU-h  10.8 -> 0.000 per CPU-h
+  gapstart, record 12-48 h
+    cut <= -1: B seeds   5, shorter than at the cut   0 ( 0%), below the record   5, instructions B added below min(record, cut)  0, B CPU-h   3.0 -> 0.000 per CPU-h
+    cut +0: B seeds  15, shorter than at the cut   2 (13%), below the record   2, instructions B added below min(record, cut)  2, B CPU-h   9.0 -> 0.222 per CPU-h
+    cut +1: B seeds  13, shorter than at the cut   1 ( 8%), below the record   0, instructions B added below min(record, cut)  0, B CPU-h   7.8 -> 0.000 per CPU-h
+    cut +2: B seeds   8, shorter than at the cut   2 (25%), below the record   0, instructions B added below min(record, cut)  0, B CPU-h   4.8 -> 0.000 per CPU-h
+  gapstart, record > 48 h
+    cut <= -1: B seeds   4, shorter than at the cut   0 ( 0%), below the record   4, instructions B added below min(record, cut)  0, B CPU-h   2.4 -> 0.000 per CPU-h
+    cut +0: B seeds 132, shorter than at the cut   0 ( 0%), below the record   0, instructions B added below min(record, cut)  0, B CPU-h  79.2 -> 0.000 per CPU-h
+    cut +2: B seeds   3, shorter than at the cut   0 ( 0%), below the record   0, instructions B added below min(record, cut)  0, B CPU-h   1.8 -> 0.000 per CPU-h
+  far start (18-21 Dec)
+    cut <= -1: B seeds  31, shorter than at the cut   3 (10%), below the record  31, instructions B added below min(record, cut)  3, B CPU-h  18.6 -> 0.161 per CPU-h
+    cut +0: B seeds 114, shorter than at the cut   6 ( 5%), below the record   6, instructions B added below min(record, cut)  7, B CPU-h  68.4 -> 0.102 per CPU-h
+    cut +1: B seeds  67, shorter than at the cut  10 (15%), below the record   1, instructions B added below min(record, cut)  2, B CPU-h  40.2 -> 0.050 per CPU-h
+    cut +2: B seeds  37, shorter than at the cut   8 (22%), below the record   1, instructions B added below min(record, cut)  0, B CPU-h  22.2 -> 0.000 per CPU-h
+    cut +3: B seeds  16, shorter than at the cut   5 (31%), below the record   0, instructions B added below min(record, cut)  1, B CPU-h   9.6 -> 0.104 per CPU-h
+    cut >= +4: B seeds  44, shorter than at the cut  19 (43%), below the record   1, instructions B added below min(record, cut)  0, B CPU-h  26.4 -> 0.000 per CPU-h
+
+== r24 recipe (resume_above 0): passes whose best cut was +1 (no B phase run)
+   12 passes; 17 seeds at +1; ['0836', '0336', '0935', '0204', '0459', '0080', '0951', '0670', '0576', '0691', '0815', '0236']
+== how many seeds at or below the record at the cut vs keep 2 (gapstart, record < 48 h)
+  seeds <= record at cut -> passes: [(0, 197), (1, 32), (2, 15), (3, 9), (4, 2), (5, 1), (6, 1), (7, 1)]
+    0049 rec 138 <12h a [-1, -1, -1, -1, 0, 0, 1, 4] b [-1, -1] 
+    0265 rec 173 <12h a [0, 0, 0, 2, 4, 6, 6, 8] b [0, 0] 
+    0965 rec 176 <12h a [-1, 0, 0, 2, 2, 5, 5, 9] b [-2, -1] 
+    0363 rec 139 <12h a [-1, 0, 0, 1, 2, 3, 5, 7] b [-2, -1] 
+    0725 rec 190 <12h a [0, 0, 0, 0, 0, 1, 1, 2] b [0, 0] 
+    0594 rec 196 12-48h a [0, 0, 0, 0, 0, 0, 0, 1] b [0, 0] 
+    0756 rec 135 <12h a [-1, 0, 0, 2, 2, 4, 4, 4] b [-1, 0] 
+    0993 rec 191 12-48h a [0, 0, 0, 2, 2, 4, 4, 6] b [1, 2] 
+    0224 rec 164 <12h a [0, 0, 0, 0, 6, 10, 12, 15] b [0, 0] 
+    0915 rec 166 <12h a [-2, -1, -1, 5, 7, 8, 8, 12] b [-2, -1] 
+    0965 rec 173 <12h a [-1, -1, -1, 0, 2, 2, 5, 6] b [-1, -1] 
+    0345 rec 182 12-48h a [-5, -1, 0, 2, 2, 3, 4, 6] b [-5, -1] new
+    0318 rec 161 <12h a [-1, -1, 0, 1, 1, 2, 2, 5] b [-1, -1] new
+    0571 rec 161 <12h a [0, 0, 0, 5, 5, 8, 13, 15] b [0, 0] new
+
+== ties: passes that ended exactly at the record (gapstart gap passes) and what the next pass on that record did
+  passes ending at the record: 104 by age Counter({'>48h': 73, '<12h': 18, '12-48h': 13})
+  seeds AT the record at the cut, by start (passes with per-seed start data): {'other start': 249, 'record start': 50}
+  next pass, record 12-48h, prev ended +2 or more    n   11 wins   1 kgain   1 merged   1 cpu    36.4 | kgain/h 0.0274 merged/h 0.0274 | wins/h 90% CI 0.0014-0.1302 (x1.00 inst/win)
+  next pass, record 12-48h, prev ended at the record n    1 wins   0 kgain   0 merged   0 cpu     3.2 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.9358 (x1.50 inst/win)
+  next pass, record <12h, prev ended +1              n    2 wins   0 kgain   0 merged   0 cpu     7.0 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.4278 (x1.50 inst/win)
+  next pass, record <12h, prev ended +2 or more      n   14 wins   0 kgain   0 merged   0 cpu    44.8 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.0668 (x1.50 inst/win)
+  next pass, record <12h, prev ended at the record   n    1 wins   0 kgain   0 merged   0 cpu     4.4 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.6806 (x1.50 inst/win)
+  next pass, record >48h, prev ended +1              n    2 wins   0 kgain   0 merged   0 cpu     6.4 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.4679 (x1.50 inst/win)
+  next pass, record >48h, prev ended +2 or more      n   32 wins   0 kgain   0 merged   0 cpu   103.1 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.0291 (x1.50 inst/win)
+  next pass, record >48h, prev ended at the record   n    7 wins   0 kgain   0 merged   0 cpu    24.2 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.1235 (x1.50 inst/win)
+
+== record-start vs other-start seeds, record < 48 h, passes with per-seed start data (below the record at the cut)
+   round 24 era (6 + 2) {'oth seeds': 122, 'oth below': 0, 'oth at': 4, 'oth +1': 2, 'rec seeds': 358, 'rec below': 6, 'rec at': 8, 'rec +1': 22}
+   before round 24 (4 + 4 and 16-seed) {'oth seeds': 1084, 'oth below': 11, 'oth at': 48, 'oth +1': 84, 'rec seeds': 1041, 'rec below': 52, 'rec at': 26, 'rec +1': 67}
+
+== T and seed-count variants on gapstart records < 48 h (any recipe)
+  T 0-599 seeds 12 keep 0 cut 1.0                    n   21 wins   1 kgain   1 merged   1 cpu    21.4 | kgain/h 0.0468 merged/h 0.0468 | wins/h 90% CI 0.0024-0.2220 (x1.00 inst/win)
+  T 600-1199 seeds 8 keep 2 cut 0.4                  n    1 wins   0 kgain   0 merged   0 cpu     1.0 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-3.1511 (x1.50 inst/win)
+  T 2400-2999 seeds 8 keep 2 cut 0.4                 n    3 wins   0 kgain   0 merged   0 cpu     8.0 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.3742 (x1.50 inst/win)
+  T 3600-4199 seeds 8 keep 2 cut 0.4                 n  258 wins  34 kgain  47 merged  39 cpu   902.7 | kgain/h 0.0521 merged/h 0.0432 | wins/h 90% CI 0.0277-0.0501 (x1.38 inst/win)
+  T 3600-4199 seeds 16 keep 2 cut 0.4                n   31 wins   8 kgain  13 merged  10 cpu   224.9 | kgain/h 0.0578 merged/h 0.0445 | wins/h 90% CI 0.0177-0.0642 (x1.62 inst/win)
+  T 3600-4199 seeds 64 keep 4 cut 0.4                n    3 wins   0 kgain   0 merged   0 cpu    57.6 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.0520 (x1.50 inst/win)
+
+== same, all gapstart ages
+  T 0-1199 seeds 8                                   n   63 wins   1 kgain   1 merged   1 cpu    51.4 | kgain/h 0.0194 merged/h 0.0194 | wins/h 90% CI 0.0010-0.0923 (x1.00 inst/win)
+  T 0-1199 seeds 12                                  n  321 wins   3 kgain   3 merged   3 cpu   323.8 | kgain/h 0.0093 merged/h 0.0093 | wins/h 90% CI 0.0025-0.0239 (x1.00 inst/win)
+  T 1200-2399 seeds 8                                n  123 wins   1 kgain   1 merged   1 cpu   179.9 | kgain/h 0.0056 merged/h 0.0056 | wins/h 90% CI 0.0003-0.0264 (x1.00 inst/win)
+  T 2400-3599 seeds 8                                n   32 wins   1 kgain   1 merged   0 cpu    73.3 | kgain/h 0.0136 merged/h 0.0000 | wins/h 90% CI 0.0007-0.0647 (x1.00 inst/win)
+  T 3600-4799 seeds 8                                n  471 wins  38 kgain  54 merged  46 cpu  1668.2 | kgain/h 0.0324 merged/h 0.0276 | wins/h 90% CI 0.0171-0.0299 (x1.42 inst/win)
+  T 3600-4799 seeds 16                               n   42 wins   8 kgain  13 merged  10 cpu   304.3 | kgain/h 0.0427 merged/h 0.0329 | wins/h 90% CI 0.0131-0.0474 (x1.62 inst/win)
+  T 3600-4799 seeds 64                               n    3 wins   0 kgain   0 merged   0 cpu    57.6 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.0520 (x1.50 inst/win)

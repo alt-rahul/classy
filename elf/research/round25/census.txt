@@ -1,0 +1,146 @@
+census time (last store commit / launch in the data): 27 Dec 23:17 UTC
+{'len>=200': 120, 'len<200': 880}
+
+class (age, passes on this record, source) -> count; under 200 only
+  12-48h     1 pass     goodpjw     7   len 0-99 1, 100-149 6, 150-199 0
+  12-48h     1 pass     own         6   len 0-99 0, 100-149 2, 150-199 4
+  12-48h     1 pass     pub        16   len 0-99 2, 100-149 3, 150-199 11
+  12-48h     2+ passes  pub        19   len 0-99 0, 100-149 9, 150-199 10
+  12-48h     no pass    goodpjw     7   len 0-99 0, 100-149 0, 150-199 7
+  12-48h     no pass    pub         1   len 0-99 1, 100-149 0, 150-199 0
+  48-96h     1 pass     goodpjw    10   len 0-99 0, 100-149 8, 150-199 2
+  48-96h     1 pass     own         2   len 0-99 0, 100-149 2, 150-199 0
+  48-96h     1 pass     pub         4   len 0-99 0, 100-149 1, 150-199 3
+  48-96h     2+ passes  pub         3   len 0-99 0, 100-149 0, 150-199 3
+  48-96h     no pass    goodpjw     3   len 0-99 1, 100-149 2, 150-199 0
+  48-96h     no pass    pub         8   len 0-99 4, 100-149 2, 150-199 2
+  96h-10d    1 pass     goodpjw    20   len 0-99 1, 100-149 6, 150-199 13
+  96h-10d    1 pass     own        15   len 0-99 9, 100-149 6, 150-199 0
+  96h-10d    1 pass     pub        44   len 0-99 3, 100-149 16, 150-199 25
+  96h-10d    2+ passes  own        14   len 0-99 5, 100-149 9, 150-199 0
+  96h-10d    2+ passes  pub        17   len 0-99 5, 100-149 3, 150-199 9
+  96h-10d    no pass    goodpjw    18   len 0-99 1, 100-149 5, 150-199 12
+  96h-10d    no pass    own         5   len 0-99 1, 100-149 3, 150-199 1
+  96h-10d    no pass    pub        24   len 0-99 6, 100-149 6, 150-199 12
+  <12h       1 pass     own         5   len 0-99 0, 100-149 1, 150-199 4
+  <12h       1 pass     pub         4   len 0-99 0, 100-149 1, 150-199 3
+  <12h       2+ passes  pub         5   len 0-99 1, 100-149 0, 150-199 4
+  <12h       no pass    goodpjw     1   len 0-99 0, 100-149 0, 150-199 1
+  <12h       no pass    own         3   len 0-99 0, 100-149 1, 150-199 2
+  <12h       no pass    pub         1   len 0-99 0, 100-149 0, 150-199 1
+  >10d       1 pass     goodpjw     4   len 0-99 2, 100-149 1, 150-199 1
+  >10d       1 pass     own         3   len 0-99 1, 100-149 2, 150-199 0
+  >10d       1 pass     pub       422   len 0-99 224, 100-149 176, 150-199 22
+  >10d       2+ passes  goodpjw     1   len 0-99 1, 100-149 0, 150-199 0
+  >10d       2+ passes  own         2   len 0-99 2, 100-149 0, 150-199 0
+  >10d       2+ passes  pub       111   len 0-99 28, 100-149 55, 150-199 28
+  >10d       no pass    goodpjw     2   len 0-99 0, 100-149 0, 150-199 2
+  >10d       no pass    own         2   len 0-99 1, 100-149 0, 150-199 1
+  >10d       no pass    pub        71   len 0-99 26, 100-149 14, 150-199 31
+
+-- records under 96 h, one line each
+  12-48h  1 pass    goodpjw 0747 len 134 age  33.9 h drop 1 passes 1 best_end 4 tie_seeds 0 pub:goodpjw2008/our_programs.csv
+  12-48h  1 pass    goodpjw 0756 len 133 age  33.9 h drop 1 passes 1 best_end 3 tie_seeds 0 pub:goodpjw2008/our_programs.csv
+  12-48h  1 pass    goodpjw 0161 len 137 age  34.9 h drop 1 passes 1 best_end 2 tie_seeds 0 pub:goodpjw2008/our_programs.csv
+  12-48h  1 pass    goodpjw 0502 len 148 age  36.9 h drop 1 passes 1 best_end 2 tie_seeds 0 pub:goodpjw2008/our_programs.csv
+  12-48h  1 pass    goodpjw 0606 len 142 age  36.9 h drop 1 passes 1 best_end 2 tie_seeds 0 pub:goodpjw2008/our_programs.csv
+  12-48h  1 pass    goodpjw 0861 len 142 age  36.9 h drop 1 passes 1 best_end 2 tie_seeds 0 pub:goodpjw2008/our_programs.csv
+  12-48h  1 pass    goodpjw 0459 len  77 age  37.9 h drop 1 passes 1 best_end 1 tie_seeds 0 pub:goodpjw2008/our_programs.csv
+  12-48h  1 pass    own     0632 len 168 age  17.0 h drop 1 passes 1 best_end 2 tie_seeds 0 peer:claude/teammate-fleet:kg:gpud2@mid_rand
+  12-48h  1 pass    own     0587 len 136 age  25.0 h drop 1 passes 1 best_end 0 tie_seeds 1 kg:slowcool@slowcool
+  12-48h  1 pass    own     0935 len 150 age  25.0 h drop 3 passes 1 best_end 1 tie_seeds 0 kg:slowcool@slowcool
+  12-48h  1 pass    own     0204 len 187 age  33.0 h drop 1 passes 1 best_end 1 tie_seeds 0 kg:gpud2@mid_rand
+  12-48h  1 pass    own     0336 len 134 age  33.4 h drop 1 passes 1 best_end 1 tie_seeds 0 peer:claude/teammate-fleet:kg:slowcool@slowco
+  12-48h  1 pass    own     0273 len 164 age  47.0 h drop 1 passes 1 best_end 4 tie_seeds 0 peer:claude/teammate-fleet:kg:slowcool@slowco
+  12-48h  1 pass    pub     0658 len 155 age  16.0 h drop 1 passes 1 best_end 2 tie_seeds 0 pub:ozertuu/best_programs.csv
+  12-48h  1 pass    pub     0876 len 181 age  16.0 h drop 1 passes 1 best_end 3 tie_seeds 0 pub:ozertuu/best_programs.csv
+  12-48h  1 pass    pub     0098 len 171 age  41.9 h drop 1 passes 1 best_end 3 tie_seeds 0 pub:sefacicek46/best_programs.csv
+  12-48h  1 pass    pub     0105 len 134 age  41.9 h drop 1 passes 1 best_end 4 tie_seeds 0 pub:sefacicek46/best_programs.csv
+  12-48h  1 pass    pub     0114 len 155 age  41.9 h drop 1 passes 1 best_end 2 tie_seeds 0 pub:sefacicek46/best_programs.csv
+  12-48h  1 pass    pub     0179 len 185 age  41.9 h drop 1 passes 1 best_end 0 tie_seeds 1 pub:sefacicek46/best_programs.csv
+  12-48h  1 pass    pub     0265 len 171 age  41.9 h drop 1 passes 1 best_end 0 tie_seeds 1 pub:sefacicek46/best_programs.csv
+  12-48h  1 pass    pub     0857 len 189 age  41.9 h drop 1 passes 1 best_end 2 tie_seeds 0 pub:sefacicek46/best_programs.csv
+  12-48h  1 pass    pub     0012 len 164 age  46.0 h drop 2 passes 1 best_end 1 tie_seeds 0 pub:royalacecat/submission.csv
+  12-48h  1 pass    pub     0691 len 118 age  46.0 h drop 1 passes 1 best_end 1 tie_seeds 0 pub:royalacecat/submission.csv
+  12-48h  1 pass    pub     0734 len 128 age  46.0 h drop 1 passes 1 best_end 4 tie_seeds 0 pub:royalacecat/submission.csv
+  12-48h  1 pass    pub     0815 len 181 age  46.0 h drop 1 passes 1 best_end 1 tie_seeds 0 pub:royalacecat/submission.csv
+  12-48h  1 pass    pub     0847 len 160 age  46.0 h drop 1 passes 1 best_end 0 tie_seeds 1 pub:royalacecat/submission.csv
+  12-48h  1 pass    pub     0884 len  95 age  46.0 h drop 1 passes 1 best_end 2 tie_seeds 0 pub:royalacecat/submission.csv
+  12-48h  1 pass    pub     0951 len  80 age  46.0 h drop 1 passes 1 best_end 1 tie_seeds 0 pub:royalacecat/submission.csv
+  12-48h  1 pass    pub     0346 len 157 age  47.0 h drop 1 passes 1 best_end 3 tie_seeds 0 pubnb:siemmebrahtu/lb-123-776-verified-public
+  12-48h  2+ passes pub     0634 len 150 age  15.0 h drop 1 passes 2 best_end 3 tie_seeds 0 pubnb:oralia/santa-2026-123685-dag-splicing-l
+  12-48h  2+ passes pub     0080 len 132 age  17.0 h drop 1 passes 2 best_end 1 tie_seeds 0 pub:ozertuu/best_programs.csv
+  12-48h  2+ passes pub     0576 len 147 age  17.0 h drop 1 passes 2 best_end 1 tie_seeds 0 pub:ozertuu/best_programs.csv
+  12-48h  2+ passes pub     0013 len 161 age  18.0 h drop 1 passes 2 best_end 3 tie_seeds 0 pub:alexchilton/rudolph_programs.csv
+  12-48h  2+ passes pub     0422 len 153 age  18.0 h drop 1 passes 2 best_end 2 tie_seeds 0 pub:alexchilton/rudolph_programs.csv
+  12-48h  2+ passes pub     0507 len 151 age  18.0 h drop 1 passes 2 best_end 2 tie_seeds 0 pub:alexchilton/rudolph_programs.csv
+  12-48h  2+ passes pub     0936 len 134 age  18.0 h drop 1 passes 2 best_end 2 tie_seeds 0 pub:alexchilton/rudolph_programs.csv
+  12-48h  2+ passes pub     0497 len 156 age  21.0 h drop 2 passes 2 best_end 2 tie_seeds 0 pub:alexchilton/rudolph_programs.csv
+  12-48h  2+ passes pub     0579 len 152 age  21.0 h drop 2 passes 2 best_end 1 tie_seeds 0 pub:alexchilton/rudolph_programs.csv
+  12-48h  2+ passes pub     0621 len 155 age  21.0 h drop 2 passes 3 best_end 0 tie_seeds 1 pub:alexchilton/rudolph_programs.csv
+  12-48h  2+ passes pub     0726 len 132 age  22.0 h drop 2 passes 2 best_end 2 tie_seeds 0 pub:ozertuu/best_programs.csv
+  12-48h  2+ passes pub     0920 len 128 age  22.0 h drop 1 passes 2 best_end 2 tie_seeds 0 pub:ozertuu/best_programs.csv
+  12-48h  2+ passes pub     0122 len 146 age  24.0 h drop 1 passes 2 best_end 3 tie_seeds 0 pub:royalacecat/submission.csv
+  12-48h  2+ passes pub     0261 len 154 age  24.0 h drop 3 passes 2 best_end 2 tie_seeds 0 pub:royalacecat/submission.csv
+  12-48h  2+ passes pub     0389 len 160 age  24.0 h drop 2 passes 2 best_end 2 tie_seeds 0 pub:royalacecat/submission.csv
+  12-48h  2+ passes pub     0605 len 142 age  24.0 h drop 1 passes 2 best_end 3 tie_seeds 0 pub:royalacecat/submission.csv
+  12-48h  2+ passes pub     0703 len 156 age  24.0 h drop 1 passes 2 best_end 2 tie_seeds 0 pub:royalacecat/submission.csv
+  12-48h  2+ passes pub     0489 len 128 age  25.0 h drop 1 passes 2 best_end 4 tie_seeds 0 pub:alexchilton/rudolph_programs.csv
+  12-48h  2+ passes pub     0458 len 132 age  27.0 h drop 1 passes 3 best_end 3 tie_seeds 0 pub:royalacecat/submission.csv
+  12-48h  no pass   goodpjw 0827 len 164 age  28.9 h drop 1 passes 0 best_end None tie_seeds 0 pub:goodpjw2008/our_programs.csv
+  12-48h  no pass   goodpjw 0441 len 156 age  35.9 h drop 1 passes 0 best_end None tie_seeds 0 pub:goodpjw2008/our_programs.csv
+  12-48h  no pass   goodpjw 0964 len 182 age  35.9 h drop 1 passes 0 best_end None tie_seeds 0 pub:goodpjw2008/our_programs.csv
+  12-48h  no pass   goodpjw 0375 len 184 age  37.9 h drop 4 passes 0 best_end None tie_seeds 0 pub:goodpjw2008/our_programs.csv
+  12-48h  no pass   goodpjw 0481 len 169 age  37.9 h drop 2 passes 0 best_end None tie_seeds 0 pub:goodpjw2008/our_programs.csv
+  12-48h  no pass   goodpjw 0417 len 158 age  39.9 h drop 1 passes 0 best_end None tie_seeds 0 pub:goodpjw2008/our_programs.csv
+  12-48h  no pass   goodpjw 0148 len 153 age  42.9 h drop 1 passes 0 best_end None tie_seeds 0 pub:goodpjw2008/our_programs.csv
+  12-48h  no pass   pub     0311 len  95 age  15.0 h drop 1 passes 0 best_end None tie_seeds 0 pubnb:oralia/santa-2026-123685-dag-splicing-l
+  48-96h  1 pass    goodpjw 0049 len 136 age  49.0 h drop 1 passes 1 best_end 2 tie_seeds 0 pub:goodpjw2008/our_programs.csv
+  48-96h  1 pass    goodpjw 0238 len 127 age  49.0 h drop 1 passes 1 best_end 3 tie_seeds 0 pub:goodpjw2008/our_programs.csv
+  48-96h  1 pass    goodpjw 0291 len 147 age  49.0 h drop 1 passes 1 best_end 2 tie_seeds 0 pub:goodpjw2008/our_programs.csv
+  48-96h  1 pass    goodpjw 0629 len 135 age  49.0 h drop 1 passes 1 best_end 4 tie_seeds 0 pub:goodpjw2008/our_programs.csv
+  48-96h  1 pass    goodpjw 0224 len 164 age  63.9 h drop 1 passes 1 best_end 0 tie_seeds 4 pub:goodpjw2008/our_programs.csv
+  48-96h  1 pass    goodpjw 0608 len 133 age  77.0 h drop 2 passes 1 best_end 3 tie_seeds 0 pubnb:goodpjw2008/santa-2026-gap-guided-gpu-r
+  48-96h  1 pass    goodpjw 0546 len 133 age  85.9 h drop 1 passes 1 best_end 3 tie_seeds 0 pub:goodpjw2008/our_programs.csv
+  48-96h  1 pass    goodpjw 0332 len 125 age  93.9 h drop 1 passes 1 best_end 3 tie_seeds 0 pub:goodpjw2008/our_programs.csv
+  48-96h  1 pass    goodpjw 0363 len 136 age  93.9 h drop 1 passes 1 best_end 1 tie_seeds 0 pub:goodpjw2008/our_programs.csv
+  48-96h  1 pass    goodpjw 0991 len 154 age  94.9 h drop 1 passes 1 best_end 1 tie_seeds 0 pub:goodpjw2008/our_programs.csv
+  48-96h  1 pass    own     0242 len 144 age  52.0 h drop 1 passes 1 best_end 5 tie_seeds 0 peer:claude/teammate-fleet:kg:gpud2@mid_rand
+  48-96h  1 pass    own     0275 len 132 age  75.0 h drop 1 passes 1 best_end 0 tie_seeds 1 peer:claude/teammate-fleet:kg:slowcool@slowco
+  48-96h  1 pass    pub     0508 len 173 age  56.0 h drop 1 passes 1 best_end 0 tie_seeds 1 pubnb:moranzavdi/santa-2026-o-engine-log/subm
+  48-96h  1 pass    pub     0411 len 163 age  74.0 h drop 1 passes 1 best_end 2 tie_seeds 0 pub:royalacecat/submission.csv
+  48-96h  1 pass    pub     0257 len 165 age  90.0 h drop 1 passes 1 best_end 3 tie_seeds 0 pub:royalacecat/submission.csv
+  48-96h  1 pass    pub     0407 len 143 age  96.0 h drop 1 passes 1 best_end 2 tie_seeds 0 pubnb:siemmebrahtu/lb-123-840-verified-public
+  48-96h  2+ passes pub     0979 len 154 age  53.0 h drop 1 passes 2 best_end 4 tie_seeds 0 pub:ozertuu/best_programs.csv
+  48-96h  2+ passes pub     0671 len 165 age  74.0 h drop 2 passes 2 best_end 3 tie_seeds 0 pub:royalacecat/submission.csv
+  48-96h  2+ passes pub     0520 len 160 age  96.0 h drop 1 passes 2 best_end 5 tie_seeds 0 pubnb:siemmebrahtu/lb-123-840-verified-public
+  48-96h  no pass   goodpjw 0787 len  88 age  63.9 h drop 1 passes 0 best_end None tie_seeds 0 pub:goodpjw2008/our_programs.csv
+  48-96h  no pass   goodpjw 0071 len 100 age  77.0 h drop 1 passes 0 best_end None tie_seeds 0 pubnb:goodpjw2008/santa-2026-gap-guided-gpu-r
+  48-96h  no pass   goodpjw 0716 len 104 age  86.9 h drop 1 passes 0 best_end None tie_seeds 0 pub:goodpjw2008/our_programs.csv
+  48-96h  no pass   pub     0131 len  86 age  52.0 h drop 1 passes 0 best_end None tie_seeds 0 pub:leoprovorov/public_merge.csv
+  48-96h  no pass   pub     0648 len  88 age  55.0 h drop 1 passes 0 best_end None tie_seeds 0 pub:leoprovorov/public_merge.csv
+  48-96h  no pass   pub     0379 len 102 age  69.0 h drop 1 passes 0 best_end None tie_seeds 0 pub:royalacecat/submission.csv
+  48-96h  no pass   pub     0083 len 160 age  79.9 h drop 1 passes 0 best_end None tie_seeds 0 pub:viktorbarbarich/best_programs.csv
+  48-96h  no pass   pub     0434 len  95 age  84.9 h drop 1 passes 0 best_end None tie_seeds 0 pub:viktorbarbarich/best_programs.csv
+  48-96h  no pass   pub     0609 len 133 age  91.0 h drop 1 passes 0 best_end None tie_seeds 0 pub:royalacecat/submission.csv
+  48-96h  no pass   pub     0117 len 174 age  92.0 h drop 2 passes 0 best_end None tie_seeds 0 pub:royalacecat/submission.csv
+  48-96h  no pass   pub     0710 len  99 age  96.0 h drop 1 passes 0 best_end None tie_seeds 0 pubnb:siemmebrahtu/lb-123-840-verified-public
+  <12h    1 pass    own     0345 len 177 age   4.5 h drop 5 passes 1 best_end 2 tie_seeds 0 peer:claude/teammate-fleet:kg:slowcool@slowco
+  <12h    1 pass    own     0666 len 133 age   7.0 h drop 1 passes 1 best_end 3 tie_seeds 0 peer:claude/teammate-fleet:kg:slowcool@slowco
+  <12h    1 pass    own     0965 len 172 age  11.0 h drop 1 passes 1 best_end 0 tie_seeds 1 kg:slowcool@slowcool
+  <12h    1 pass    own     0836 len 168 age  12.0 h drop 1 passes 1 best_end 1 tie_seeds 0 kg:slowcool@slowcool
+  <12h    1 pass    own     0915 len 164 age  12.0 h drop 2 passes 1 best_end 2 tie_seeds 0 peer:claude/teammate-fleet:kg:slowcool@slowco
+  <12h    1 pass    pub     0229 len 130 age   4.0 h drop 1 passes 1 best_end 3 tie_seeds 0 pub:alexchilton/rudolph_programs.csv
+  <12h    1 pass    pub     0293 len 171 age   4.0 h drop 2 passes 1 best_end 4 tie_seeds 0 pub:alexchilton/rudolph_programs.csv
+  <12h    1 pass    pub     0335 len 163 age   7.0 h drop 8 passes 1 best_end 4 tie_seeds 0 pubnb:siemmebrahtu/lb-123-613-verified-public
+  <12h    1 pass    pub     0239 len 159 age  10.0 h drop 1 passes 1 best_end 6 tie_seeds 0 pubnb:avazaku/elf-calc-smaller-stride-higher-
+  <12h    2+ passes pub     0386 len 164 age   7.0 h drop 5 passes 2 best_end 2 tie_seeds 0 pubnb:siemmebrahtu/lb-123-613-verified-public
+  <12h    2+ passes pub     0571 len 161 age   7.0 h drop 8 passes 2 best_end 0 tie_seeds 5 pubnb:siemmebrahtu/lb-123-613-verified-public
+  <12h    2+ passes pub     0670 len 154 age   7.0 h drop 5 passes 2 best_end 0 tie_seeds 1 pubnb:siemmebrahtu/lb-123-613-verified-public
+  <12h    2+ passes pub     0849 len 163 age   7.0 h drop 11 passes 2 best_end 2 tie_seeds 0 pubnb:siemmebrahtu/lb-123-613-verified-public
+  <12h    2+ passes pub     0236 len  97 age  10.0 h drop 1 passes 2 best_end 1 tie_seeds 0 pubnb:avazaku/elf-calc-smaller-stride-higher-
+  <12h    no pass   goodpjw 0986 len 157 age  11.0 h drop 1 passes 0 best_end None tie_seeds 0 pub:goodpjw2008/our_programs.csv
+  <12h    no pass   own     0530 len 141 age   0.9 h drop 2 passes 0 best_end None tie_seeds 0 peer:claude/teammate-fleet:kg:slowcool@slowco
+  <12h    no pass   own     0318 len 160 age   1.0 h drop 1 passes 0 best_end None tie_seeds 0 kg:slowcool@slowcool
+  <12h    no pass   own     0442 len 156 age   1.5 h drop 1 passes 0 best_end None tie_seeds 0 peer:claude/teammate-fleet:kg:slowcool@slowco
+  <12h    no pass   pub     0037 len 178 age   2.0 h drop 1 passes 0 best_end None tie_seeds 0 pub:ozertuu/best_programs.csv

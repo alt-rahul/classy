@@ -1,0 +1,43 @@
+== by record source (own / goodpjw / other public), all passes with T >= 3600 and 8 seeds
+pub                                                  n  631 wins  47 kgain  74 merged  68 cpu  2202.8 | kgain/h 0.0336 merged/h 0.0309 | wins/h 90% CI 0.0165-0.0272 (x1.57 inst/win)
+own                                                  n   63 wins  13 kgain  18 merged  17 cpu   231.3 | kgain/h 0.0778 merged/h 0.0735 | wins/h 90% CI 0.0332-0.0894 (x1.38 inst/win)
+goodpjw                                              n   57 wins   7 kgain   9 merged   5 cpu   201.4 | kgain/h 0.0447 merged/h 0.0248 | wins/h 90% CI 0.0163-0.0653 (x1.29 inst/win)
+
+== passes with a single start (no starts list), T 3600, 8 seeds: by start length minus record
+  start - record = 3                                 n    3 wins   0 kgain   0 merged   0 cpu     9.6 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.3120 (x1.50 inst/win)
+  start - record = 4                                 n   15 wins   2 kgain   2 merged   2 cpu    60.2 | kgain/h 0.0332 merged/h 0.0332 | wins/h 90% CI 0.0059-0.1046 (x1.00 inst/win)
+  start - record = 5+                                n  209 wins  22 kgain  37 merged  37 cpu   718.9 | kgain/h 0.0515 merged/h 0.0515 | wins/h 90% CI 0.0207-0.0437 (x1.68 inst/win)
+
+== passes with a starts list whose minimum is ABOVE the record (far starts only)
+  all                                                n   53 wins   5 kgain   8 merged   5 cpu   178.5 | kgain/h 0.0448 merged/h 0.0280 | wins/h 90% CI 0.0110-0.0589 (x1.60 inst/win)
+
+== lineage pool: distinct programs at the current record length (ties we already hold)
+  puzzles with a tie in the pool: 217 entries 323 record age {'>10d': 217}
+  pool entry sources: {'gp_20nov': 47, 'pub:hillsidecollective/hillside-santa-2026-frontier': 46, 'gp_22nov': 30, 'own_133862': 61, 'rw_prev': 27, 'pub:jtheyogi/apex-lineage-bank': 29, 'pub:suyongan/125303-programs': 39, 'pub:sefacicek46/verified-excess0-lineages-pool': 17, 'build:build_tw@build': 25, 'rw_snap': 2}
+  ov field (value overlap with ... see kaggle/queues.py) quartiles: 0.21 0.44 0.55, min 0.00 max 0.70
+  by record length: <100 143, 100-149 74, 150-199 0, 200+ 0
+    ('scored_0044', 71, 500, 1, ['own_133862'], [0.095], 'pub:prvsiyan/own_finds.csv')
+    ('scored_0469', 78, 500, 3, ['build:build_tw@build', 'pub:sefacicek46/verified-excess0-lineages-pool', 'rw_prev'], [0.118, 0.18, 0.06], 'pub:prvsiyan/own_finds.csv')
+    ('scored_0723', 86, 500, 2, ['pub:suyongan/125303-programs', 'rw_prev'], [0.105, 0.164], 'pub:prvsiyan/own_finds.csv')
+    ('scored_0753', 83, 500, 1, ['rw_prev'], [0.054], 'pub:prvsiyan/own_finds.csv')
+    ('scored_0869', 100, 500, 1, ['gp_20nov'], [0.466], 'pub:prvsiyan/own_finds.csv')
+    ('scored_0961', 101, 500, 2, ['gp_22nov', 'own_133862'], [0.527, 0.243], 'pub:prvsiyan/own_finds.csv')
+    ('scored_0142', 105, 500, 1, ['pub:sefacicek46/verified-excess0-lineages-pool'], [0.688], 'pub:prvsiyan/own_finds.csv')
+    ('scored_0686', 85, 500, 1, ['pub:sefacicek46/verified-excess0-lineages-pool'], [0.071], 'kg:build_tw@build')
+    ('scored_0429', 101, 500, 1, ['pub:sefacicek46/verified-excess0-lineages-pool'], [0.145], 'kg:tw_live@mul')
+    ('scored_0563', 95, 500, 1, ['pub:sefacicek46/verified-excess0-lineages-pool'], [0.303], 'pub:prvsiyan/own_finds.csv')
+    ('scored_0021', 36, 500, 1, ['pub:suyongan/125303-programs'], [0.44], 'pub:prvsiyan/own_finds.csv')
+    ('scored_0101', 108, 500, 1, ['pub:suyongan/125303-programs'], [0.395], 'pub:prvsiyan/own_finds.csv')
+    ('scored_0121', 42, 500, 1, ['pub:suyongan/125303-programs'], [0.185], 'pub:prvsiyan/own_finds.csv')
+    ('scored_0449', 84, 500, 1, ['pub:suyongan/125303-programs'], [0.273], 'pub:prvsiyan/own_finds.csv')
+    ('scored_0467', 85, 500, 2, ['pub:hillsidecollective/hillside-santa-2026-frontier', 'pub:suyongan/125303-programs'], [0.037, 0.648], 'pub:prvsiyan/own_finds.csv')
+    ('scored_0727', 72, 500, 1, ['pub:suyongan/125303-programs'], [0.023], 'pub:prvsiyan/own_finds.csv')
+    ('scored_0743', 93, 500, 2, ['pub:jtheyogi/apex-lineage-bank', 'pub:suyongan/125303-programs'], [0.623, 0.557], 'pub:prvsiyan/own_finds.csv')
+    ('scored_0778', 109, 500, 1, ['pub:suyongan/125303-programs'], [0.152], 'pub:prvsiyan/own_finds.csv')
+    ('scored_0833', 105, 500, 1, ['pub:suyongan/125303-programs'], [0.605], 'pub:prvsiyan/own_finds.csv')
+    ('scored_0835', 98, 500, 1, ['pub:suyongan/125303-programs'], [0.2], 'pub:prvsiyan/own_finds.csv')
+    ('scored_0889', 97, 500, 1, ['pub:suyongan/125303-programs'], [0.313], 'pub:prvsiyan/own_finds.csv')
+    ('scored_0927', 115, 500, 1, ['pub:suyongan/125303-programs'], [0.69], 'pub:prvsiyan/own_finds.csv')
+    ('scored_0738', 96, 718, 1, ['pub:sefacicek46/verified-excess0-lineages-pool'], [0.471], 'pub:alexchilton/rudolph_progra')
+    ('scored_0715', 116, 719, 1, ['pub:suyongan/125303-programs'], [0.483], 'pub:hanifnoerrofiq/submission.')
+    ('scored_0704', 107, 719, 1, ['pub:jtheyogi/apex-lineage-bank'], [0.474], 'pub:hanifnoerrofiq/submission.')

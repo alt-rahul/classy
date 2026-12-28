@@ -1,0 +1,18 @@
+== first pass, record < 48 h: length x era
+  before 22 Dec, len < 100                           n   11 wins   2 kgain   2 merged   1 cpu    48.4 | kgain/h 0.0413 merged/h 0.0207 | wins/h 90% CI 0.0073-0.1301 (x1.00 inst/win)
+  before 22 Dec, len 100-149                         n   26 wins  10 kgain  14 merged  14 cpu    90.2 | kgain/h 0.1552 merged/h 0.1552 | wins/h 90% CI 0.0601-0.1880 (x1.40 inst/win)
+  before 22 Dec, len 150-199                         n    0 wins   0 kgain   0 merged   0 cpu     0.0 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.0000 (x1.50 inst/win)
+  22 Dec on, len < 100                               n    5 wins   0 kgain   0 merged   0 cpu    16.6 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.1804 (x1.50 inst/win)
+  22 Dec on, len 100-149                             n   60 wins  12 kgain  15 merged  10 cpu   206.5 | kgain/h 0.0726 merged/h 0.0484 | wins/h 90% CI 0.0335-0.0942 (x1.25 inst/win)
+  22 Dec on, len 150-199                             n  123 wins   8 kgain  10 merged   8 cpu   430.3 | kgain/h 0.0232 merged/h 0.0186 | wins/h 90% CI 0.0093-0.0335 (x1.25 inst/win)
+== first pass, record < 48 h, public and goodpjw records only, 22 Dec on: puzzle won by slowcool before?
+  earlier slowcool win on the puzzle                 n   21 wins   3 kgain   3 merged   2 cpu    70.8 | kgain/h 0.0424 merged/h 0.0282 | wins/h 90% CI 0.0115-0.1095 (x1.00 inst/win)
+  none                                               n  155 wins  16 kgain  21 merged  15 cpu   543.1 | kgain/h 0.0387 merged/h 0.0276 | wins/h 90% CI 0.0185-0.0447 (x1.31 inst/win)
+== seeds at or below the record at the cut that keep 2 did not resume (gapstart gap passes, record < 48 h)
+  14 of 258 passes had 3+ such seeds; unresumed: 21 at the record, 4 below it; B cost 15.0 CPU-h
+  measured B outcome on resumed seeds, record < 48 h: at the record 6 of 46 went below (13%), below the record 1 of 44 went further
+== old records (> 48 h): did a changed start program matter? next pass on the same record after a failed pass
+  prev far start -> this far start                   n   45 wins   4 kgain   6 merged   3 cpu   142.2 | kgain/h 0.0422 merged/h 0.0211 | wins/h 90% CI 0.0096-0.0644 (x1.50 inst/win)
+  prev far start -> this record start                n   86 wins   3 kgain   6 merged   6 cpu   334.5 | kgain/h 0.0179 merged/h 0.0179 | wins/h 90% CI 0.0024-0.0232 (x2.00 inst/win)
+  prev record start -> this far start                n    3 wins   0 kgain   0 merged   0 cpu    57.6 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.0520 (x1.50 inst/win)
+  prev record start -> this record start             n   48 wins   0 kgain   0 merged   0 cpu   164.5 | kgain/h 0.0000 merged/h 0.0000 | wins/h 90% CI 0.0000-0.0182 (x1.50 inst/win)

@@ -1642,3 +1642,28 @@ same CPU as a batch CPU session.
   - Fresh first passes are where round 24's finds come from: 0318 and 0530 first passes; 0442 and 0345 second passes within 12 h; 0666 a follow-up.
 - Idle now: teammate c02 / c03 / c04 / c05; ours c04 / c05.
 - 28 Dec 00:55 UTC **research round 25 started:** a reasoning-model analysis agent works on the best use of idle CPU slots: tie-diversity restarts, records 48-96 h old, recipe variants on near-misses, and anything the pass data suggests. It writes research/round25/REPORT.md with options ranked by merged per CPU-h and kill rules. Data only: no Kaggle calls, no launches. Reason: 6 of 10 slots idle and round 24's second-pass arm is near its kill line.
+- 28 Dec ~01:00 UTC **round 25 report back** (research/round25/REPORT.md; reasoning-model agent, data only, 751 gap-recipe passes of both accounts, 61 since round 24).
+  - **Nothing beats a first pass on a fresh public record (0.047 merged per CPU-h).** Idle-slot uses are small but positive: ~3.5 merged (0.7-8) for ~460 CPU-h.
+  - **R1, all 8 seeds on the record:** record-start seeds went below 4.1% (58/1,399), other-start 0.9% (11/1,206), p = 1e-7. About +20-30% per fresh pass.
+    - Kill: revert if 0 wins in the first 25 first passes on records under 12 h.
+  - **R2, keep 4 (resume_above 0 unchanged):** seeds tied at the record on fresh records went below in B 6/46 (13%); on records over 48 h 0/132; seeds at +1/+2 0/58. keep 2 dropped 21 tied seeds over 258 passes.
+    - Kill: revert if 0 of the first 15 extra B seeds (third and fourth kept) end below the pass's other seeds.
+  - **Option 1, queue B (0.020 per CPU-h):** second passes on records under 48 h of length 100-149, 8 record seeds. Length is the only predictor (first passes 100-149 12/60 vs 150-199 8/123, p = 0.01). "Near miss" is NOT a signal. Never a third pass.
+    - Kill: 0 merged in the next 12.
+  - **Option 2, queue A (tie-start test, 0.015, low confidence):** kernel outputs discard record-length programs, but store/lineage_pool.jsonl holds 323 distinct record-length programs on 217 puzzles. On old records a changed start won 7/131 vs same start 0/48 (p = 0.19). Test 28 passes on old 100-149 records: seeds 1-6 from the tie(s), 7-8 from the record.
+    - Kill: 0 merged in 28 -> stop. 1 or more -> run the other 46 and apply the specified ties.csv runner change (not applied yet).
+  - **Option 3, queue C (0.004):** old 100-199 records never passed on the current record.
+    - Kill: 0 in 60 passes.
+  - **Closed:** third passes, B on +1 seeds, same-start repeats on old records, longer T / other cut (no data), 16 seeds (same per CPU-h).
+- 28 Dec ~01:20 UTC **round 25 applied:**
+  - refill_fresh.py now defaults to all 8 seeds on the record (R24=1 for the old layout; TIES=1 for the tie test).
+  - keep 2 -> 4 in profile_tasks_slowcool_r24.json and _r24tm.json.
+  - Queues, after filtering the proposal against passes since its census and against running kernels on both accounts. Teammate queue_r24_tm.json front:
+    - B: 0587 0336 0105 0691 0734 (the other B items had two passes already, are running, or are goodpjw2008);
+    - then A items 1-14: 0429 0961 0219 0456 0270 0557 0325 0018 0436 0683 0904 0432 0988 0523.
+  - Ours queue_r24_ours.json front:
+    - A items 15-28: 0718 0731 0421 0669 0975 0016 0535 0063 0869 0465 0099 0008 0704 0517;
+    - then 39 C items (never passed at all on the current record, agent order).
+  - Fresh public records and follow-ups still go IN FRONT with refill_fresh.
+  - Dry run 0 invalid starts; every tie passed common.check.
+  - Teammate keeps one slot parked for fresh records.
