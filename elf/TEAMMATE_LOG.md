@@ -462,3 +462,6 @@ One dated line per event (UTC).
 ## 2026-12-28 02:49 UTC - c01 v45 +2 (0876); round 25 continues
 - c01 v45: merged +2 (0876 181->179, record start), 0658 no B. c03 v43 (B: 0105,0691) 0; c04 v38 (B 0734, A 0429) 0. exclude skipped (429).
 - Relaunched on Queue A: c01 v46 (0219,0961), c03 v44 (0270,0456), c04 v39 (0325,0557). c02 v46 running; c05 reserve. Store 123561; dataset versioned.
+
+## 2026-12-28 03:47 UTC - check-in
+- Partial 429 (2 status calls); no retry. Last known: c02 v46 (B) running (due ~04:15), c01/c03/c04 Queue A (1.0 h), c05 reserve parked. exclude 0 new. Store 123561.
