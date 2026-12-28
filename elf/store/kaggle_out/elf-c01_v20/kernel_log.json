@@ -1,0 +1,35 @@
+[{"stream_name":"stdout","time":2.082064821,"data":"[    0.0 min] shard 2 puzzles, 274 instructions, budget 39600 s, cpus 4\n"}
+,{"stream_name":"stdout","time":2.082883903,"data":"[    0.0 min] env {'python': '3.13.18', 'cpus': 4, 'cpu': 'Intel(R) Xeon(R) CPU @ 2.20GHz', 'ortools': 'missing: ModuleNotFoundError(\"No module named \\'ortools\\'\")', 'self': '/kaggle/src/script.py'}\n"}
+,{"stream_name":"stdout","time":2.137269171,"data":"[    0.0 min] hardware {\"nproc\": 4, \"mem_gb\": 31.3, \"affinity\": 4, \"lscpu\": {\"CPU(s)\": \"4\", \"Model name\": \"Intel(R) Xeon(R) CPU @ 2.20GHz\", \"Thread(s) per core\": \"2\", \"Core(s) per socket\": \"2\", \"Socket(s)\": \"1\", \"NUMA node(s)\": \"1\"}, \"gxx\": \"g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\"}\n"}
+,{"stream_name":"stdout","time":38.10352428,"data":"[    0.6 min] built engines ['slowcool']\n"}
+,{"stream_name":"stdout","time":38.140262752,"data":"[    0.6 min] [SC] engine built by g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, -march=x86-64-v3\n"}
+,{"stream_name":"stdout","time":46.18644068,"data":"[    0.7 min] [SC] smoke test (x86-64-v3 build): ok, exit 0, 1 programs (0 invalid):  cand 577 deep 0 acc 0 chk 429 miss 0 |   REP unfit 0 min 0 tried 0 -\u003e 0 in 0.0 s |   SHR n 249 end 101 shrink 101 |   RB heavy 11298 deep 998 near 59 | kind hit/acc/gain 1:4357/4357/1429 2:0/0/0 3:125/125/10 4:346/346/40 5:32/32/11 6:0/0/0 7:157/157/16 | TOTAL n 1 start +1.00% end +1.00% returned 0 beat 0 | \n"}
+,{"stream_name":"stdout","time":46.186491996,"data":"[    0.7 min] [SC] 2 puzzles, 4 workers, cooling T = 3600 s (2.40 x 25 desktop-min), cut at 40%, keep 2 of 8 seeds; planned 2 puzzles in 2.67 h of 10.87 h left; reheat 600 s for results 1..0 above the record\n"}
+,{"stream_name":"stdout","time":46.186499657,"data":"[    0.7 min] [SC] pass rules: gate after 8 seeds at None or more above the record; resume seeds at most 0 above\n"}
+,{"stream_name":"stdout","time":1486.717688986,"data":"[   24.8 min] [SC] scored_0071 A seed 677869438: cut at 1440 s (ck 1440 s) -\u003e 103 (record 100, start 100 [start 0])\n"}
+,{"stream_name":"stdout","time":1486.726893101,"data":"[   24.8 min] [SC] scored_0071 A seed 677869440: cut at 1440 s (ck 1440 s) -\u003e 102 (record 100, start 100 [start 1])\n"}
+,{"stream_name":"stdout","time":1486.795595719,"data":"[   24.8 min] [SC] scored_0071 A seed 677869439: cut at 1440 s (ck 1440 s) -\u003e 104 (record 100, start 100 [start 0])\n"}
+,{"stream_name":"stdout","time":1486.823348177,"data":"[   24.8 min] [SC] scored_0071 A seed 677869441: cut at 1440 s (ck 1440 s) -\u003e 103 (record 100, start 100 [start 1])\n"}
+,{"stream_name":"stdout","time":2927.271061461,"data":"[   48.8 min] [SC] scored_0071 A seed 677869442: cut at 1440 s (ck 1440 s) -\u003e 105 (record 100, start 100 [start 2])\n"}
+,{"stream_name":"stdout","time":2927.304938988,"data":"[   48.8 min] [SC] scored_0071 A seed 677869445: cut at 1440 s (ck 1440 s) -\u003e 101 (record 100, start 100 [start 3])\n"}
+,{"stream_name":"stdout","time":2927.312563871,"data":"[   48.8 min] [SC] scored_0071 A seed 677869443: cut at 1440 s (ck 1440 s) -\u003e 103 (record 100, start 100 [start 2])\n"}
+,{"stream_name":"stdout","time":2927.338400149,"data":"[   48.8 min] [SC] scored_0071 A seed 677869444: cut at 1440 s (ck 1440 s) -\u003e 103 (record 100, start 100 [start 3])\n"}
+,{"stream_name":"stdout","time":2927.340765454,"data":"[   48.8 min] [SC] scored_0071 at 40%: seeds [101, 102, 103, 103, 103, 103, 104, 105] -\u003e kept [] (none within 0 of the record: no B phase)\n"}
+,{"stream_name":"stdout","time":4368.028589845,"data":"[   72.8 min] [SC] scored_0117 A seed 244235640: cut at 1440 s (ck 1440 s) -\u003e 178 (record 174, start 174 [start 0])\n"}
+,{"stream_name":"stdout","time":4368.173797057,"data":"[   72.8 min] [SC] scored_0117 A seed 244235642: cut at 1440 s (ck 1440 s) -\u003e 180 (record 174, start 174 [start 1])\n"}
+,{"stream_name":"stdout","time":4368.196268518,"data":"[   72.8 min] [SC] scored_0117 A seed 244235641: cut at 1440 s (ck 1440 s) -\u003e 174 (record 174, start 174 [start 0])\n"}
+,{"stream_name":"stdout","time":4368.511742207,"data":"[   72.8 min] [SC] scored_0117 A seed 244235643: cut at 1440 s (ck 1440 s) -\u003e 179 (record 174, start 174 [start 1])\n"}
+,{"stream_name":"stdout","time":5808.695411638,"data":"[   96.8 min] [SC] scored_0117 A seed 244235644: cut at 1440 s (ck 1440 s) -\u003e 178 (record 174, start 174 [start 2])\n"}
+,{"stream_name":"stdout","time":5808.958111574,"data":"[   96.8 min] [SC] scored_0117 A seed 244235645: cut at 1440 s (ck 1440 s) -\u003e 178 (record 174, start 174 [start 2])\n"}
+,{"stream_name":"stdout","time":5809.134367696,"data":"[   96.8 min] [SC] scored_0117 A seed 244235647: cut at 1440 s (ck 1440 s) -\u003e 189 (record 174, start 174 [start 3])\n"}
+,{"stream_name":"stdout","time":5809.86833632,"data":"[   96.8 min] [SC] scored_0117 A seed 244235646: cut at 1440 s (ck 1440 s) -\u003e 175 (record 174, start 174 [start 3])\n"}
+,{"stream_name":"stdout","time":5809.869181155,"data":"[   96.8 min] [SC] scored_0117 at 40%: seeds [174, 175, 178, 178, 178, 179, 180, 189] -\u003e kept [244235641]\n"}
+,{"stream_name":"stdout","time":7970.118166979,"data":"[  132.8 min] [SC] scored_0117 B seed 244235641: end after 2160 s -\u003e 176 (record 174)\n"}
+,{"stream_name":"stdout","time":7976.580825256,"data":"[  132.9 min] [SC] done: gain 0 on 0 puzzles; passes done 2 (0 gated), partial 0, not started 0; 7.0 CPU-h; per puzzle {'scored_0071': '101/100', 'scored_0117': '174/174'}\n"}
+,{"stream_name":"stderr","time":7979.794769112,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":7979.794825139,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":7980.194289461,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":7980.194319322,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":7983.68777839,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":7985.578773582,"data":"[NbConvertApp] Writing 854309 bytes to __results__.html\n"}
+]
