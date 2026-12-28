@@ -1769,3 +1769,4 @@ same CPU as a batch CPU session.
     - 27 Dec had the highest volume (2,050) and only 4 blocked passes.
     - So the limit changed on Kaggle's side, or other API use on the account changed around 22 Dec. Our refresh volume does not explain it.
   - No change made; one attempt per pass continues.
+- 28 Dec 21:17 UTC hourly pass: public +3 (goodpjw2008 0468 138 -> 135; not queued, fresh rule excludes goodpjw2008). **Store 123,549**, not submitted: upload URL 429 (fifth pass). All 5 output downloads got 429s; no harvest or launch.
