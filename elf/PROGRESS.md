@@ -1680,3 +1680,10 @@ same CPU as a batch CPU session.
   - Peer sync 123,563 -> 123,561.
   - Our 0876 follow-up (179, 8 record seeds) is at the front of queue_r24_ours.json for c02 at 03:17.
   - Note against round 25's length rule: 0876 is a 181 record (150-199), so not every win is 100-149.
+- 28 Dec 03:17 UTC hourly pass: submitted **123,561** (ref 60592404, complete; the 0876 find): **rank 439 of 7,875, 17 outside silver** (silver 123,544, bronze 123,603, gold 120,990).
+  - Harvests on ours, all 0:
+    - c03 v14 (launched before keep 4): 0571 third pass ended AT 161 again, 3 seeds tied, 2 resumed, both stayed 161. 0571 is a plateau; never queue it again. 0666 second follow-up +2.
+    - c04 v13 (queue A 0421 +1, 0669 +1).
+    - c05 v10 (queue A 0975 +1, 0016 +1). The tie starts brought seeds to +1, but no seed reached the record.
+  - Queue A: 0 in 5 of 28 (ours 4, teammate 1). Third passes 0 in 3.
+  - Launched c02 v16 (0876 follow-up, A 0535), c03 v15 (A 0063, 0869), c04 v14 (A 0099, 0465), c05 v11 (A 0008, 0704). All 5 of our slots busy.
