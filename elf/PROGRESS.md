@@ -1716,3 +1716,4 @@ same CPU as a batch CPU session.
   - Teammate relaunched on queue C: c01 v48 (0565, 0640), c02 v48 (0681, 0899), c03 v46 (0902, 0912), c04 v41 (0918, 0932).
 - 28 Dec 10:17 UTC hourly pass: Kaggle 429 on our account for the sixth pass (list, upload URL, all 5 outputs; ~6 h). Store 123,557, not submitted. No public gain. One attempt per pass continues.
 - 28 Dec 11:17 UTC hourly pass: Kaggle 429 on our account for the seventh pass (~7 h; the 26 Dec block lasted ~9.5 h). Store 123,557, not submitted. No public gain.
+- 28 Dec 12:17 UTC hourly pass: Kaggle 429 on our account for the eighth pass (~8 h). Public +1 (goodpjw2008 0293 171 -> 170; goodpjw 150-199, not queued). Store **123,556**, not submitted (5 better than the accepted 123,561).
