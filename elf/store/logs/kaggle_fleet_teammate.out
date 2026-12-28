@@ -1596,3 +1596,11 @@
 - 2026-12-28 05:46:29 UTC output download elf-c03 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c03 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-28 05:46:29 UTC output download elf-c04 failed: GET /kernels/output?userName=Preeth980&kernelSlug=elf-c04 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-28 05:46:30 UTC account session count failed (GET /kernels/list?user=Preeth980&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle
+- 2026-12-28 06:46:41 UTC harvested elf-c03 v44 [tasks_slowcool_r24tm] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 7.6 CPU-h, store now 123560; arms slowcool@slowcool 0/7.6h
+- 2026-12-28 06:46:42 UTC harvested elf-c04 v39 [tasks_slowcool_r24tm] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 6.4 CPU-h, store now 123560; arms slowcool@slowcool 0/6.4h
+- 2026-12-28 06:46:42 UTC fresh: 1 puzzles changed since last look (scored_0382); fresh queue now 467
+- 2026-12-28 06:47:38 UTC dataset versioned Preeth980/elf-compute with store total 123560 (80 files)
+- 2026-12-28 06:48:21 UTC launched elf-c01 v47 [tasks_slowcool_r24tm]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (89 KB)
+- 2026-12-28 06:48:22 UTC launched elf-c02 v47 [tasks_slowcool_r24tm]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (91 KB)
+- 2026-12-28 06:48:24 UTC launched elf-c03 v45 [tasks_slowcool_r24tm]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (91 KB)
+- 2026-12-28 06:48:26 UTC launched elf-c04 v40 [tasks_slowcool_r24tm]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (89 KB)

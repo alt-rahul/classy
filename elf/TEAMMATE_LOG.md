@@ -475,3 +475,7 @@ One dated line per event (UTC).
 - 05:50 main: keep one attempt per pass at :46; no workarounds. (Optional skip of c05 status call not implemented; no code change.)
 - 06:19: main (e617ded) fresh 0382 (127) in front; c05 slot_profile -> tasks_slowcool_r24tm; launch at 06:46 pass.
 - 06:19: peer sync 123561 -> 123560 (0382 at 127); dry run 0382 first, 0 invalid.
+
+## 2026-12-28 06:49 UTC - c03 v44, c04 v39 harvested; 4 launched
+- No 429. c03 v44 (A: 0456 B tie 102 from record start; 0270 B 106 from tie start), c04 v39 (A: 0557, 0325): merged 0. Queue A 0 in 7 here.
+- Launched c01 v47 (0382 fresh, 0018), c02 v47 (0436,0683), c03 v45 (0432,0904), c04 v40 (0523,0988): Queue A items all used. c05 re-parked (tasks_slowcool_r21b). Store 123560; dataset versioned.
