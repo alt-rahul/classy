@@ -450,3 +450,8 @@ One dated line per event (UTC).
 
 ## 2026-12-28 00:48 UTC - 3 kernels harvested (0)
 - c02 v45 (0318 B=160 tie from prev start; 0179 5 None), c04 v37 (0265 B tie 171; 0847), c05 v37 (0530, 0229): merged 0 each. c02-c05 parked; c01 v45 running. Store 123564.
+
+## 2026-12-28 01:01 UTC - round 25 launched
+- Main (f8e3e45): profile r24tm keep 2->4 (config updated; decoded CONFIG keep 4); queue_r24_tm.json + 19 items in front (B: 0587 0336 0105 0691 0734 all-record starts; A tie-start test items 1-14). Dry run 3 x 2, 0 invalid.
+- Launched c02 v46 (0336,0587), c03 v43 (0105,0691), c04 v38 (0429,0734). c05 parked via slot_profile tasks_slowcool_r21b (0 tasks) as reserve for fresh records. c01 v45 running.
+- Rules: no third pass on any record; kill B 0/12, A 0/28 (both accounts), R1 0 wins in first 25 fresh first passes.

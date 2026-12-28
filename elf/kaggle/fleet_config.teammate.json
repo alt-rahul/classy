@@ -4421,7 +4421,7 @@
       "{src}"
      ],
      "seeds": 8,
-     "keep": 2,
+     "keep": 4,
      "seeds_first": null,
      "gate_above": null,
      "resume_above": 0,
@@ -4454,7 +4454,7 @@
   "elf-c02": "tasks_slowcool_r24tm",
   "elf-c03": "tasks_slowcool_r24tm",
   "elf-c04": "tasks_slowcool_r24tm",
-  "elf-c05": "tasks_slowcool_r24tm",
+  "elf-c05": "tasks_slowcool_r21b",
   "elf-t01": "tasks_slowcool_tpu2",
   "elf-g11": "tasks_gpud2d"
  },
