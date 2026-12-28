@@ -490,3 +490,6 @@ One dated line per event (UTC).
 ## 2026-12-28 09:49 UTC - 4 kernels harvested (0); queue C launched
 - c01 v47 (0382 fresh, 0018 A), c02 v47 (0436, 0683 A), c03 v45 (0904, 0432 A), c04 v40 (0988, 0523 A): merged 0; several B ties at record from tie starts, none below. Queue A on ours: 0 in 14 (done).
 - Launched queue C: c01 v48 (0565,0640), c02 v48 (0681,0899), c03 v46 (0902,0912), c04 v41 (0918,0932). c05 parked. Store 123557; dataset versioned.
+
+## 2026-12-28 10:47 UTC - check-in
+- c01-c04 queue C running (1.0 h). c05 reserve. Store 123557.
