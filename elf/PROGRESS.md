@@ -1757,3 +1757,4 @@ same CPU as a batch CPU session.
   - Queued items 40+ from research/round25/proposed_queue.json, 100-149 first. Of the 61 unused items, only 11 are 100-149 and 50 are 150-199.
     - Ours: 0716 0609 0089 0642 0073 0679 0341 (100-149), then 0083 0573 0322 (160-168).
     - Teammate: follow-ups **0062 (131) and 0885 (140) in front for its parked c05 now**, then 0144 0171 0174 0371 (100-149) and 0397 0410 0466 0518 (168-173). Its queue still holds 0355 (103) and 0741 (113) among the old items.
+- 28 Dec 17:22 UTC teammate (log verified): 7cbb2be applied; store 123,552 after peer sync. Launched **c05 v38 on follow-ups 0062 (131) and 0885 (140)**, 0 invalid starts, then re-parked c05 as the reserve. c01-c04 take 0144 0171 0174 0371 ... as they free.
