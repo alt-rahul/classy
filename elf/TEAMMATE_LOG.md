@@ -520,3 +520,6 @@ One dated line per event (UTC).
 
 ## 2026-12-28 17:47 UTC - check-in
 - All 5 running: c01-c04 queue C (1.0 h), c05 v38 follow-ups (0.4 h). Store 123552.
+
+## 2026-12-28 18:47 UTC - check-in (429)
+- c01/c02/c04 finished (queue C) but kernels/output 429; datasets/status 429. No retry. c03 v47, c05 v38 running. Store 123552.
