@@ -509,3 +509,7 @@ One dated line per event (UTC).
 
 ## 2026-12-28 15:47 UTC - check-in (429)
 - Same 429s (output c01-c04, datasets/status, kernels/list): 4th blocked pass; no retry. Store 123555.
+
+## 2026-12-28 16:49 UTC - block cleared; 4 queue C kernels harvested (0)
+- c01 v48 (0565 5 None, 0640 B ties), c02 v48 (0681, 0899 4 None), c03 v46 (0902, 0912), c04 v41 (0918, 0932 B ties): merged 0. Queue C 0 in 8 here; near-200 records many None.
+- Relaunched queue C: c01 v49 (0115,0303), c02 v49 (0198,0342), c03 v47 (0428,0615), c04 v42 (0664,0942). c05 parked. Store 123555; dataset versioned.
