@@ -465,3 +465,7 @@ One dated line per event (UTC).
 
 ## 2026-12-28 03:47 UTC - check-in
 - Partial 429 (2 status calls); no retry. Last known: c02 v46 (B) running (due ~04:15), c01/c03/c04 Queue A (1.0 h), c05 reserve parked. exclude 0 new. Store 123561.
+
+## 2026-12-28 04:48 UTC - c01 v46, c02 v46 harvested (0)
+- c01 v46 (A: 0961,0219) 0; c02 v46 (B: 0587 B tie 136, 0336) 0. B 0 in 5 (all B items passed); A 0 in 3.
+- 429 on kernels/output (c04) and kernels/list: no launch; no retry per rule. c01/c02 idle until 05:46. c03 v44 running; c05 reserve. Store 123561.
