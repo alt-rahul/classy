@@ -499,3 +499,6 @@ One dated line per event (UTC).
 
 ## 2026-12-28 12:47 UTC - check-in (429)
 - status 429 on c01-c04; no retry. Last known c01-c04 queue C running (3.0 h, due ~13:00). Peer sync store 123557 -> 123556; dataset versioned.
+
+## 2026-12-28 13:47 UTC - check-in (429)
+- status 429 on c01-c04 (2nd pass in a row); no retry. c01-c04 queue C likely finished (~4 h since 09:48), awaiting harvest. Store 123556.

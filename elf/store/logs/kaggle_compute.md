@@ -14507,3 +14507,7 @@ Site tpu:
 - 2026-12-28 12:46:31 UTC status elf-c04 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-c04 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
 - 2026-12-28 12:46:31 UTC fresh: 1 puzzles changed since last look (scored_0293); fresh queue now 467
 - 2026-12-28 12:47:29 UTC dataset versioned Preeth980/elf-compute with store total 123556 (80 files)
+- 2026-12-28 13:46:38 UTC status elf-c01 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-c01 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-28 13:46:38 UTC status elf-c02 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-c02 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-28 13:46:38 UTC status elf-c03 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-c03 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-28 13:46:38 UTC status elf-c04 failed: GET /kernels/status?userName=Preeth980&kernelSlug=elf-c04 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
