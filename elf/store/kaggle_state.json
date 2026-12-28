@@ -8,7 +8,7 @@
  },
  "slots": {
   "elf-c01": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0379",
     "scored_0517"
@@ -35,7 +35,8 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 89
+   "text_kb": 89,
+   "running_at": 1798435062.8026252
   },
   "elf-c02": {
    "state": "running",
@@ -7987,8 +7988,8 @@
   "scored_0121": 31686.25973892212,
   "scored_0635": 15842.79435634613
  },
- "table_at": 1798427863.5162683,
- "table_sig": 7077182,
+ "table_at": 1798435063.4071991,
+ "table_sig": 7102388,
  "accel_hours": {
   "2026-W48": {
    "tpu": 219.18197857234213
