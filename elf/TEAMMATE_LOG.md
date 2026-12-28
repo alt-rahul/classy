@@ -502,3 +502,6 @@ One dated line per event (UTC).
 
 ## 2026-12-28 13:47 UTC - check-in (429)
 - status 429 on c01-c04 (2nd pass in a row); no retry. c01-c04 queue C likely finished (~4 h since 09:48), awaiting harvest. Store 123556.
+
+## 2026-12-28 14:47 UTC - check-in (429)
+- 429 on kernels/output (c01-c04, finished), datasets/status and kernels/list: no harvest/launch (3rd pass in a row); no retry. Peer sync 123556 -> 123555.
