@@ -1774,3 +1774,12 @@ same CPU as a batch CPU session.
 - 28 Dec 22:17 UTC hourly pass: store 123,549, not submitted: upload URL 429 (sixth pass). All 5 output downloads got 429s (our kernels idle since ~19:15). No public gain.
 - 28 Dec 23:17 UTC hourly pass: store 123,549, not submitted: upload URL 429 (seventh pass). All 5 output downloads got 429s. No public gain.
 - 29 Dec 00:17 UTC hourly pass: store 123,549, not submitted: upload URL 429 (eighth pass). All 5 output downloads got 429s. No public gain.
+- 29 Dec 00:49 UTC teammate (log verified): its block cleared after 6 passes. 5 harvested, **2 merged**:
+  - **c05 v38 follow-up 0062 131 -> 130** (a third find in a row on 0062: 132 -> 131 -> 130). The follow-up on 0885 ended at 141, worse than the 140 record.
+  - **c03 v47 queue C 0615 100 -> 99**.
+  - Others 0: 0428 187 (rec 186), 0115 197/195, 0303 196/189, 0342 193/190, 0198 193/190, 0664 203/197, 0942 109/108. Many None seeds on the 186-197 items.
+  - Peer sync: **store 123,547.**
+  - **Follow-ups: 3 merged in 19.**
+  - **Queue C: 3 in 27** (ours 2 in 11, teammate 1 in 16). By length: **100-149 3 in 11, 150-199 0 in 16**.
+  - Teammate relaunched 00:48: c01 v50 (0144, 0171), c02 v50 (0174, 0371), c03 v48 (0397, 0410), c04 v43 (0466, 0518).
+  - **Follow-ups 0062 (130) and 0615 (99) queued IN FRONT for the teammate's parked c05.** Our 5 slots are finished but cannot be harvested (429), so c05 is the only free slot.
