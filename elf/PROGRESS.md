@@ -1807,3 +1807,9 @@ same CPU as a batch CPU session.
     - last 150-199 C items 0235 0870 0793.
   - After these, the only new work is fresh public records and follow-ups. **Most slots on both accounts will sit idle from ~06:00 UTC** unless the user allows a new direction.
 - 29 Dec 02:50 UTC teammate (log verified): 2ecccab applied, 0 invalid starts; **c04 v44 launched on 0062 (B second pass) and 0468 (goodpjw 135)**. 0900, 0235, 0870, 0793 follow at ~06:00; then idle; c05 parked.
+- 29 Dec 03:17 UTC hourly pass: store 123,547 = accepted, no submission. 4 harvested, **all 0**, and no seed reached its record:
+  - 100-149: 0716 +3, 0609 +2, 0089 +1, 0642 +2, 0341 +2;
+  - 160-168: 0083 +7, 0573 +3, 0322 +6.
+  - **Queue C: 3 in 50.** By length: 100-149 3 in 26, 150-199 0 in 24.
+  - Launched c01 v23 (0885 B second pass, 0120) and c02 v20 (0268, 0680). **Our queue is now empty: c04 and c05 sit idle** (per the plan). c03 v18 (0073, 0679) is running.
+  - The teammate's c04 has 0062 / 0468; its last 4 items launch at ~06:00.
