@@ -1824,3 +1824,16 @@ same CPU as a batch CPU session.
   - Queue C: 0120 174/173 (5 seeds at 174); 0073 109/107; 0679 one seed AT 101 at the cut, B ended 101.
   - **Queue C: 3 in 56** (100-149 3 in 31, 150-199 0 in 25).
   - No launch (queue empty). Our c01, c03, c04, c05 are idle; c02 v20 (0268, 0680) is running.
+- 29 Dec 05:47 UTC teammate: its last 3 kernels are harvested, **all 0**. **All 5 teammate slots are idle** (queue done; c05 still the reserve).
+  - 0088 (189): one seed at the record, B 190. 0355 (103): one seed at the record, B 106.
+  - goodpjw 0900 146/144. 0235 185/183, 0870 185/184, 0793 188/185.
+  - Final teammate tallies: queue C 1 in 30; goodpjw 0468 / 0900 0 in 2.
+  - **Combined queue C: 3 in 61.** By length: 100-149 3 in ~31, **150-199 0 in 31, so the sub-rule stops it**.
+  - The whole queue C list is used up; only our c02 v20 (0268, 0680) is still running.
+  - **Round 25 summary:**
+    - R1 (8 record seeds): fresh first passes rare (0382 only);
+    - R2 (keep 4): 4 extra B seeds, 0 below;
+    - queue A 0 in 28; queue B 0 in 7;
+    - queue C 3 in 61;
+    - follow-ups 3 in 23.
+  - Waiting on the user: idle the spare slots, or start a new research round.
