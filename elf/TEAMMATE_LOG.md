@@ -546,3 +546,7 @@ One dated line per event (UTC).
 
 ## 2026-12-29 01:47 UTC - check-in
 - All 5 running (~1.0 h). No 429. Store 123547.
+
+## 2026-12-29 02:47 UTC - 4 harvested (0); queue used up
+- c05 v39 (follow-ups 0062, 0615), c01 v50 (0144,0171), c03 v48 (0397,0410), c04 v43 (0466,0518): merged 0, no B. Queue C 1 in 22 here.
+- Launched last items: c01 v51 (0088,0355), c03 v49 (0741). Queue used up; c04 idle; c02 v50 running; c05 parked. Store 123547.
