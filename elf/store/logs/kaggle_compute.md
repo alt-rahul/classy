@@ -5483,3 +5483,5 @@ Site tpu:
 
 - 2026-12-29 03:17:41 UTC launched elf-c01 v23 [tasks_slowcool_r24]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (89 KB)
 - 2026-12-29 03:17:43 UTC launched elf-c02 v20 [tasks_slowcool_r24]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (90 KB)
+- 2026-12-29 04:17:43 UTC output download elf-c03 failed: GET /kernels/output?userName=ograhulrajkumar&kernelSlug=elf-c03 -> HTTP 429: {"code":429,"message":"TooManyRequests"}
+- 2026-12-29 04:17:43 UTC account session count failed (GET /kernels/list?user=ograhulrajkumar&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle
