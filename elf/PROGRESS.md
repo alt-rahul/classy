@@ -1794,3 +1794,15 @@ same CPU as a batch CPU session.
     - **0885 second pass** (record 140 had one pass, the teammate's, which ended at 141; 100-149, under 48 h; queue B is now 0 in 5 of 12);
     - then 10 queue C items at 173-190, all not goodpjw: 0120 0680 0268 0235 0870 0793 0751 0381 0944 0262.
 - 29 Dec 02:17 UTC hourly pass: store 123,547 = accepted, no submission. Our 5 kernels are running (launched 01:17). No public gain.
+- 29 Dec 02:47 UTC teammate: 4 harvested, **all 0**, and no seed reached its record at the cut.
+  - Follow-ups (c05 v39): 0062 ended 133 (record 130); 0615 ended 100 (record 99). **Follow-ups: 3 in 21.**
+  - Queue C: 0144 104/103, 0171 108/107, 0397 172/168, 0410 171/168, 0466 170/168, 0518 177/173.
+  - Launched the last items it had: c01 v51 (0088, 0355), c03 v49 (0741). c02 v50 is running; **c04 is idle**; c05 parked.
+  - **Queue C: 3 in 42.** By length: **100-149 3 in 21, 150-199 0 in 21**. Under the 0-in-30 sub-rule for 150-199, only 6 more may run after the 3 running on ours (0083, 0322, 0573).
+- 29 Dec ~02:55 UTC queues rebalanced; **the round 25 queues are now nearly used up.**
+  - Ours: 0885 (B second pass), then 0120 0680 0268 (last 150-199 C). Dropped 0751 0381 0944 0262 (over the sub-rule limit).
+  - Teammate:
+    - 0062 B second pass (record 130 had one pass; never a third);
+    - goodpjw 100-149 records 0468 (135) and 0900 (144). The round 25 report says leave these out "unless everything else is done", and everything else is now done. The old goodpjw under-150 arm was 0 in 7;
+    - last 150-199 C items 0235 0870 0793.
+  - After these, the only new work is fresh public records and follow-ups. **Most slots on both accounts will sit idle from ~06:00 UTC** unless the user allows a new direction.
