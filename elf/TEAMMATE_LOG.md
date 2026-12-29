@@ -538,3 +538,7 @@ One dated line per event (UTC).
 
 ## 2026-12-28 23:47 UTC - check-in (429)
 - Same: kernels/output 429 c01-c05, datasets/status 429 (6th pass). No retry. Store 123549.
+
+## 2026-12-29 00:49 UTC - block cleared; 5 harvested, +2
+- c05 v38: 0062 131->130 (follow-up, record start); 0885 no B. c03 v47: 0615 100->99 (queue C, record start); 0428 no B. c01 v49, c02 v49, c04 v42: 0 (near-200 records, many None).
+- Relaunched: c01 v50 (0144,0171), c02 v50 (0174,0371), c03 v48 (0397,0410), c04 v43 (0466,0518). c05 parked. Store 123547; dataset versioned.
