@@ -1869,3 +1869,7 @@ same CPU as a batch CPU session.
   - **Follow-up 0708 (132) queued IN FRONT for the teammate** (idle slots, launches at once).
 - 29 Dec 21:50 UTC teammate (log verified): **c01 v53 launched on follow-up 0708 (132)**, 0 invalid starts; c05 reserve; c02 v52 (0413, 0739) running.
 - 29 Dec 22:17 UTC hourly pass: submitted **123,534** (ref 60684383, complete; the gain is the teammate's 0708 find): **rank 511 of 8,122, 45 outside silver** (silver 123,489, bronze 123,574, gold 120,815). Our slots idle; the teammate's c01 v53 (0708 follow-up) and c02 v52 (0413, 0739) are running.
+- 29 Dec 22:47 UTC teammate (log verified): **c02 v52 merged +1: fresh 0413 137 -> 136** (one seed at 136 at the cut, B held 136). 0739 (133): one seed at the record, B 134. c01 v53 0708 follow-up (132) ended 133.
+  - **Fresh alexchilton batch: 2 wins in 5** (0708, 0413). **R1 fresh first passes: 2 in 7.** Follow-ups: 3 in 24. Store **123,533** after peer sync.
+  - **Follow-up 0413 (136) queued IN FRONT for the teammate** (idle slots, launches at once).
+  - **Queue B second passes on ours** (records 100-149 under 48 h with exactly one pass): 0708 (132), 0739 (133), 0860 (126). Our slots are idle, so they launch at 23:17. Queue B is 0 in 7 of 12, so these take it to 10.
