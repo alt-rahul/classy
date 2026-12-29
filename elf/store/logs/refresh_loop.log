@@ -11240,3 +11240,24 @@ datasets: 9 downloaded, 98 unchanged since last scan, 0 left for the next run
 notebooks: 101 listed (100 most recently run + top 40 by score), 50 checked, 47 new output files read, 50 unchanged, 0 skip-list, 0 listing failures (rate limit?), 1 left for the next run
 scanned 21 program files (30110 programs) in 52 s; store after 123546 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 45 instructions
+2026-12-29T09:17:36Z refresh (hourly pass)
+store before 123546; datasets: 197 found by 4 searches, 107 openly licensed Santa 2026 candidates (skipped: 26 license, 8 skip-list, 56 unrelated)
+  zikuanqi/santa-2026-latest-solution-123769 v5: download failed or not a zip
+  boruikang/santa-2026-leaderboard-and-baseline-intel v547: download failed or not a zip
+  leoprovorov/santa-2026-ice-and-fire-programs v336: download failed or not a zip
+  haileycheng/santa-2026-public-leaderboard-snapshots v2: download failed or not a zip
+  hanifnoerrofiq/santa-2026-elf-calculator-peephole-programs v40: download failed or not a zip
+  jtheyogi/santa-2026-apex-lineage-bank v14: download failed or not a zip
+datasets: 6 downloaded, 101 unchanged since last scan, 0 left for the next run
+  notebook sharad9369/santa-2026-v422-bytetraveller592-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v422-dennis-fork: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v422-gamerd591-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v422-hyperwalk591-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v422-ozertuu591-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook zikuanqi/santa-2026-latest-solution-123769-walkthrough: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook prvsiyan/santa-is-not-happy: 5 new output files, 3 with programs, 3000 programs; improves 0 puzzles by 0
+  notebook leoprovorov/cut-regrow-value-set-search-santa-2026: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook lucifer19/santa-2026-the-elf-calculator-x-ray: 4 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 104 listed (100 most recently run + top 40 by score), 50 checked, 17 new output files read, 47 unchanged, 0 skip-list, 0 listing failures (rate limit?), 7 left for the next run
+scanned 11 program files (11000 programs) in 44 s; store after 123546 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 45 instructions
