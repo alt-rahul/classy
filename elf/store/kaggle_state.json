@@ -41,7 +41,7 @@
    "done_at": 1798521464.2834022
   },
   "elf-c02": {
-   "state": "running",
+   "state": "done",
    "ids": [
     "scored_0268",
     "scored_0680"
@@ -69,7 +69,9 @@
    "fresh": [],
    "accelerator": null,
    "text_kb": 90,
-   "running_at": 1798517863.5243206
+   "running_at": 1798517863.5243206,
+   "status": "complete",
+   "done_at": 1798525055.810906
   },
   "elf-c03": {
    "state": "done",
@@ -4506,6 +4508,24 @@
    "mode": "tasks",
    "merged_arm": {},
    "lin_gain": 0
+  },
+  {
+   "slot": "elf-c02",
+   "version": 20,
+   "status": "complete",
+   "gain_store": 0,
+   "gain_kernel": 0,
+   "cpu_s": 31693.75856280327,
+   "n": 2,
+   "finished_at": 1798525055.7970457,
+   "store_total": 123547,
+   "files": [
+    "improved.csv",
+    "stats.json"
+   ],
+   "mode": "tasks",
+   "merged_arm": {},
+   "lin_gain": 0
   }
  ],
  "engine_totals": {
@@ -4642,8 +4662,8 @@
    "hits": 0
   },
   "slowcool": {
-   "runs": 5207,
-   "cpu_s": 2923253.8277955055,
+   "runs": 5243,
+   "cpu_s": 2954947.586358309,
    "gain_kernel": 12,
    "hits": 10
   },
@@ -4661,7 +4681,7 @@
   }
  },
  "total_gain": 69,
- "total_cpu_s": 7979414.763140202,
+ "total_cpu_s": 8011108.521703005,
  "profile_totals": {
   "public": {
    "kernels": 6,
@@ -4736,8 +4756,8 @@
    "gain_kernel": 2
   },
   "tasks_slowcool_r24": {
-   "kernels": 41,
-   "cpu_s": 955217.262219429,
+   "kernels": 42,
+   "cpu_s": 986911.0207822323,
    "gain_merged": 4,
    "gain_kernel": 4
   }
@@ -6883,12 +6903,12 @@
    "kernels": 1
   },
   "slowcool@slowcool": {
-   "runs": 5207,
-   "cpu_s": 2923253.8277955055,
+   "runs": 5243,
+   "cpu_s": 2954947.586358309,
    "kgain": 12,
    "merged": 12.0,
    "lin_gain": 0,
-   "kernels": 65
+   "kernels": 66
   },
   "gpud2@mid_rand": {
    "runs": 110,
@@ -7248,12 +7268,12 @@
     "kernels": 1
    },
    "slowcool@slowcool": {
-    "runs": 5207,
-    "cpu_s": 2923253.8277955055,
+    "runs": 5243,
+    "cpu_s": 2954947.586358309,
     "kgain": 12,
     "merged": 12.0,
     "lin_gain": 0,
-    "kernels": 65
+    "kernels": 66
    }
   },
   "tpu": {
@@ -7608,7 +7628,7 @@
   "scored_0165": 4621.777900457382,
   "scored_0007": 2160.055576324463,
   "scored_0235": 8460.69662308693,
-  "scored_0268": 5063.506270647049,
+  "scored_0268": 16590.179963350296,
   "scored_0428": 5409.866415739059,
   "scored_0518": 9907.828041315079,
   "scored_0632": 27256.442459344864,
@@ -7643,7 +7663,7 @@
   "scored_0899": 5049.997089147568,
   "scored_0254": 31943.86029458046,
   "scored_0088": 3661.20934510231,
-  "scored_0680": 6421.463805198669,
+  "scored_0680": 26588.54867529869,
   "scored_0751": 8460.626063585281,
   "scored_0504": 18486.526287794113,
   "scored_0204": 2668.220731496811,
