@@ -1874,3 +1874,4 @@ same CPU as a batch CPU session.
   - **Follow-up 0413 (136) queued IN FRONT for the teammate** (idle slots, launches at once).
   - **Queue B second passes on ours** (records 100-149 under 48 h with exactly one pass): 0708 (132), 0739 (133), 0860 (126). Our slots are idle, so they launch at 23:17. Queue B is 0 in 7 of 12, so these take it to 10.
 - 29 Dec 22:50 UTC teammate (log verified): **c01 v54 launched on follow-up 0413 (136)**, 0 invalid starts; c05 reserve; c02-c04 idle.
+- 29 Dec 23:17 UTC hourly pass: submitted **123,533** (ref 60686034, complete; the gain is the teammate's 0413 find): **rank 507 of 8,126, 44 outside silver** (silver 123,489, bronze 123,573, gold 120,800). **Launched ours: c01 v24 (B 0708, 0739), c02 v21 (B 0860).** Teammate c01 v54 (0413 follow-up) running.
