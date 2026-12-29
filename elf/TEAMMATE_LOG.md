@@ -550,3 +550,7 @@ One dated line per event (UTC).
 ## 2026-12-29 02:47 UTC - 4 harvested (0); queue used up
 - c05 v39 (follow-ups 0062, 0615), c01 v50 (0144,0171), c03 v48 (0397,0410), c04 v43 (0466,0518): merged 0, no B. Queue C 1 in 22 here.
 - Launched last items: c01 v51 (0088,0355), c03 v49 (0741). Queue used up; c04 idle; c02 v50 running; c05 parked. Store 123547.
+
+## 2026-12-29 02:49 UTC - final queue (2ecccab)
+- Queue: 0062 (130, 2nd pass, never a third), 0468 (135) + 0900 (144) goodpjw first passes (allowed now), 0235 0870 0793 (last queue C 150-199; stops at 0 in 30, now 0 in 21). Store matches; dry run 0 invalid.
+- Launched c04 v44 (0062,0468). Rest go to slots as they free. After these 6 the queue is empty: leave slots idle (main is asking the user about a new direction). c05 parked.

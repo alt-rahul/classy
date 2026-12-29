@@ -14945,3 +14945,4 @@ Site tpu:
 
 - 2026-12-29 02:46:47 UTC launched elf-c01 v51 [tasks_slowcool_r24tm]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (89 KB)
 - 2026-12-29 02:46:48 UTC launched elf-c03 v49 [tasks_slowcool_r24tm]: 1 tasks on 1 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 1} (87 KB)
+- 2026-12-29 02:49:04 UTC launched elf-c04 v44 [tasks_slowcool_r24tm]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (89 KB)
