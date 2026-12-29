@@ -1841,3 +1841,4 @@ same CPU as a batch CPU session.
   - c02 v20 detail: 0680 (175) had 5+ seeds AT the record, 4 kept, and all 4 B seeds ended 175. **R2: 6 extra B seeds, 0 below.** 0268 180/178.
 - 29 Dec 07:17 UTC hourly pass: public +1 (**ozertuu 0827 164 -> 163**). Submitted **123,546** (ref 60653385, complete): **rank 488 of 8,030, 38 outside silver** (silver 123,508, bronze 123,589, gold 120,879).
   - 0827 is a fresh public non-goodpjw record under 12 h, so it is queued IN FRONT of queue_r24_tm.json for the teammate (all its slots idle; launches at once). This is an R1 first pass.
+- 29 Dec 07:22 UTC teammate (log verified): 91ad29c applied; **c05 v40 launched on fresh 0827 (163)**, 0 invalid starts; c05 re-parked; c01-c04 idle.
