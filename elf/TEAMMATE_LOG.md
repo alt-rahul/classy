@@ -568,3 +568,7 @@ One dated line per event (UTC).
 
 ## 2026-12-29 06:47 UTC - check-in
 - Fleet idle (queue empty, awaiting main). Store 123547.
+
+## 2026-12-29 07:22 UTC - fresh 0827 on c05
+- Main (91ad29c): fresh ozertuu 0827 (163). Peer sync 123547 -> 123546; store 0827=163; dry run 1 task, 0 invalid.
+- c01-c04 temporarily parked so only c05 takes it; launched c05 v40 (0827). Then c05 re-parked (r21b), c01-c04 restored to r24tm (queue empty, so idle). Dataset versioned.

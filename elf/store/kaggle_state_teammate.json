@@ -1,9 +1,9 @@
 {
  "dataset": {
   "slug": "elf-compute",
-  "total": 123547,
+  "total": 123546,
   "engines": "890359acfd9b",
-  "at": 1798505266.4531643,
+  "at": 1798528891.8837473,
   "ref": "Preeth980/elf-compute"
  },
  "slots": {
@@ -238,21 +238,19 @@
    "done_at": 1798519604.6714854
   },
   "elf-c05": {
-   "state": "done",
+   "state": "pushed",
    "ids": [
-    "scored_0062",
-    "scored_0615"
+    "scored_0827"
    ],
    "lids": [],
-   "tag": "elf-c05_1798505445",
-   "version": 39,
+   "tag": "elf-c05_1798528933",
+   "version": 40,
    "busy_h": {
-    "scored_0062": "90c0f27f4421",
-    "scored_0615": "cf65d71e75b3"
+    "scored_0827": "ac37aed4eba6"
    },
-   "pushed_at": 1798505446.7421808,
+   "pushed_at": 1798528934.9049044,
    "budget_s": 39600.0,
-   "base_total": 229,
+   "base_total": 163,
    "engines": [
     "slowcool"
    ],
@@ -261,14 +259,11 @@
    "workers": 4,
    "mode": "tasks",
    "arms_planned": {
-    "slowcool@slowcool": 2
+    "slowcool@slowcool": 1
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 88,
-   "running_at": 1798508805.9891007,
-   "status": "complete",
-   "done_at": 1798512404.7823868
+   "text_kb": 88
   },
   "elf-g11": {
    "state": "done",
@@ -1144,7 +1139,7 @@
   "scored_0759": 15,
   "scored_0765": 15,
   "scored_0795": 18,
-  "scored_0827": 18,
+  "scored_0827": 19,
   "scored_0832": 14,
   "scored_0864": 14,
   "scored_0953": 18,
@@ -7489,7 +7484,7 @@
   "scored_0824": "bff2d1c2c5fb",
   "scored_0825": "3f78ca61ca1f",
   "scored_0826": "eea031e118f2",
-  "scored_0827": "afc005f3d533",
+  "scored_0827": "ac37aed4eba6",
   "scored_0828": "41069da2e4e2",
   "scored_0829": "365169211eba",
   "scored_0830": "5e082e3654c9",
@@ -7927,7 +7922,7 @@
   "scored_0813": 1797969353.6815493,
   "scored_0815": 1798248050.7691405,
   "scored_0817": 1797186152.2216642,
-  "scored_0827": 1798310801.6771603,
+  "scored_0827": 1798528835.9939492,
   "scored_0839": 1797947194.1621366,
   "scored_0844": 1797964541.6028287,
   "scored_0845": 1797964541.6028287,
@@ -8138,12 +8133,12 @@
   "tpu": {
    "allowed_h": 20.0,
    "used_h": 0.9480555555555555,
-   "at": 1798526791.1292212
+   "at": 1798528932.4612749
   },
   "gpu": {
    "allowed_h": 30.0,
    "used_h": 28.245,
-   "at": 1798526791.0250716
+   "at": 1798528932.366257
   }
  },
  "kmeta": {
