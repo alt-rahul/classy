@@ -1806,3 +1806,4 @@ same CPU as a batch CPU session.
     - goodpjw 100-149 records 0468 (135) and 0900 (144). The round 25 report says leave these out "unless everything else is done", and everything else is now done. The old goodpjw under-150 arm was 0 in 7;
     - last 150-199 C items 0235 0870 0793.
   - After these, the only new work is fresh public records and follow-ups. **Most slots on both accounts will sit idle from ~06:00 UTC** unless the user allows a new direction.
+- 29 Dec 02:50 UTC teammate (log verified): 2ecccab applied, 0 invalid starts; **c04 v44 launched on 0062 (B second pass) and 0468 (goodpjw 135)**. 0900, 0235, 0870, 0793 follow at ~06:00; then idle; c05 parked.
