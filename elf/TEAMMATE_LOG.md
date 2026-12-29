@@ -565,3 +565,6 @@ One dated line per event (UTC).
 ## 2026-12-29 05:47 UTC - final queue done; fleet idle
 - c01 v51 (0088 B 190 vs 189; 0355 B 106 vs 103), c02 v51 (0900, 0235), c03 v50 (0870, 0793): merged 0. Queue C here 1 in 30; goodpjw 0 in 2.
 - All 5 slots idle per main (queue empty; awaiting new direction). Store 123547.
+
+## 2026-12-29 06:47 UTC - check-in
+- Fleet idle (queue empty, awaiting main). Store 123547.
