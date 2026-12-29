@@ -1861,3 +1861,4 @@ same CPU as a batch CPU session.
   - All 5 are fresh public non-goodpjw records under 12 h. Queued IN FRONT of queue_r24_tm.json for the teammate: 0860 0708 0739 0413 0692 (R1 first passes, 8 record seeds).
   - The teammate's slots are all idle and it launches at once.
 - 29 Dec 19:23 UTC teammate (log verified): ea6c173 applied, 0 invalid starts. Launched **c01 v52 (0708, 0860), c02 v52 (0413, 0739), c03 v51 (0692)** on the fresh alexchilton records; c04 idle; c05 reserve.
+- 29 Dec 20:17 UTC hourly pass: store 123,535 = accepted, no submission. Our slots idle; the teammate's c01-c03 run the 5 fresh alexchilton records. No public gain.
