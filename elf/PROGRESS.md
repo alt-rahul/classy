@@ -1837,3 +1837,4 @@ same CPU as a batch CPU session.
     - queue C 3 in 61;
     - follow-ups 3 in 23.
   - Waiting on the user: idle the spare slots, or start a new research round.
+- 29 Dec 06:17 UTC hourly pass: store 123,547 = accepted. c02 v20 harvested, 0 (the last queue C items 0268 / 0680). **All 10 slots on both accounts are now idle.** Waiting on the user's choice (idle or new research round). No public gain.
