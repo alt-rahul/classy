@@ -1783,3 +1783,4 @@ same CPU as a batch CPU session.
   - **Queue C: 3 in 27** (ours 2 in 11, teammate 1 in 16). By length: **100-149 3 in 11, 150-199 0 in 16**.
   - Teammate relaunched 00:48: c01 v50 (0144, 0171), c02 v50 (0174, 0371), c03 v48 (0397, 0410), c04 v43 (0466, 0518).
   - **Follow-ups 0062 (130) and 0615 (99) queued IN FRONT for the teammate's parked c05.** Our 5 slots are finished but cannot be harvested (429), so c05 is the only free slot.
+- 29 Dec 00:51 UTC teammate (log verified): a6e51f4 applied; **c05 v39 launched on follow-ups 0062 (130) and 0615 (99)**, 0 invalid starts; c05 re-parked. All 5 of its slots are busy.
