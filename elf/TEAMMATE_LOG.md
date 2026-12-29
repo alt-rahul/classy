@@ -558,3 +558,6 @@ One dated line per event (UTC).
 ## 2026-12-29 03:47 UTC - 2 harvested (0); last items launched
 - c02 v50 (0174 B 117 vs 115, 0371), c03 v49 (0741): merged 0. Queue C 1 in 25 here.
 - Launched c02 v51 (0235,0900), c03 v50 (0793,0870): queue now empty. c01 v51, c04 v44 running; c05 parked. Store 123547.
+
+## 2026-12-29 04:47 UTC - c04 v44 harvested (0)
+- c04 v44 (0062 2nd pass at 130, 0468 goodpjw): merged 0, no B. c04 idle (queue empty). c01-c03 running; c05 parked. Store 123547.
