@@ -1843,3 +1843,4 @@ same CPU as a batch CPU session.
   - 0827 is a fresh public non-goodpjw record under 12 h, so it is queued IN FRONT of queue_r24_tm.json for the teammate (all its slots idle; launches at once). This is an R1 first pass.
 - 29 Dec 07:22 UTC teammate (log verified): 91ad29c applied; **c05 v40 launched on fresh 0827 (163)**, 0 invalid starts; c05 re-parked; c01-c04 idle.
 - 29 Dec 08:17 UTC hourly pass: store 123,546 = accepted, no submission. Our slots are idle; the teammate's c05 v40 is running 0827. No public gain.
+- 29 Dec 08:47 UTC teammate: c05 v40 fresh 0827 (163) ended 165, **0**. R1 fresh first passes: 0382 +3, 0827 +2 (0 wins in 2). All 10 slots idle.
