@@ -230,7 +230,7 @@
    "running_at": 1798505442.310617
   },
   "elf-c05": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0062",
     "scored_0615"
@@ -257,7 +257,8 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 88
+   "text_kb": 88,
+   "running_at": 1798508805.9891007
   },
   "elf-g11": {
    "state": "done",
@@ -7947,12 +7948,12 @@
   "tpu": {
    "allowed_h": 20.0,
    "used_h": 0.9480555555555555,
-   "at": 1798505442.5954292
+   "at": 1798508806.3149607
   },
   "gpu": {
    "allowed_h": 30.0,
    "used_h": 28.245,
-   "at": 1798505442.5029297
+   "at": 1798508806.1984346
   }
  },
  "kmeta": {

@@ -543,3 +543,6 @@ One dated line per event (UTC).
 - c05 v38: 0062 131->130 (follow-up, record start); 0885 no B. c03 v47: 0615 100->99 (queue C, record start); 0428 no B. c01 v49, c02 v49, c04 v42: 0 (near-200 records, many None).
 - Relaunched: c01 v50 (0144,0171), c02 v50 (0174,0371), c03 v48 (0397,0410), c04 v43 (0466,0518). c05 parked. Store 123547; dataset versioned.
 - 00:51: main (a6e51f4) follow-ups 0062 (130) and 0615 (99) in front; store matches; dry run 0 invalid; launched c05 v39 (0062,0615); c05 re-parked (tasks_slowcool_r21b).
+
+## 2026-12-29 01:47 UTC - check-in
+- All 5 running (~1.0 h). No 429. Store 123547.
