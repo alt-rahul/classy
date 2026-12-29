@@ -618,3 +618,6 @@ One dated line per event (UTC).
 
 ## 2026-12-29 20:47 UTC - c03 v51 harvested (0)
 - c03 v51 (fresh 0692): merged 0, 2 None, no B (185 vs 184). c01/c02 v52 running 1.4 h. Store 123535.
+
+## 2026-12-29 21:48 UTC - c01 v52 +1 (0708)
+- c01 v52: 0708 133->132 (fresh, record start); 0860 no B (131 vs 126). 7.0 CPU-h. c02 v52 running. Store 123534; dataset versioned.
