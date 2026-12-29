@@ -1857,3 +1857,6 @@ same CPU as a batch CPU session.
 - 29 Dec 16:17 UTC hourly pass: store 123,541 = accepted, no submission. All slots idle. No public gain.
 - 29 Dec 17:17 UTC hourly pass: store 123,541 = accepted, no submission. 429 on the list and session count. All slots idle. No public gain.
 - 29 Dec 18:17 UTC hourly pass: store 123,541 = accepted, no submission. All slots idle. No public gain.
+- 29 Dec 19:17 UTC hourly pass: **public +6, all from alexchilton/rudolph_programs.csv**: 0413 139 -> 137, 0692 185 -> 184, 0708 134 -> 133, 0739 134 -> 133, 0860 127 -> 126. Submitted **123,535** (ref 60679448, complete): **rank 501 of 8,110, 41 outside silver** (silver 123,494, bronze 123,577, gold 120,816).
+  - All 5 are fresh public non-goodpjw records under 12 h. Queued IN FRONT of queue_r24_tm.json for the teammate: 0860 0708 0739 0413 0692 (R1 first passes, 8 record seeds).
+  - The teammate's slots are all idle and it launches at once.
