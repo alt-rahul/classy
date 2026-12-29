@@ -1784,3 +1784,12 @@ same CPU as a batch CPU session.
   - Teammate relaunched 00:48: c01 v50 (0144, 0171), c02 v50 (0174, 0371), c03 v48 (0397, 0410), c04 v43 (0466, 0518).
   - **Follow-ups 0062 (130) and 0615 (99) queued IN FRONT for the teammate's parked c05.** Our 5 slots are finished but cannot be harvested (429), so c05 is the only free slot.
 - 29 Dec 00:51 UTC teammate (log verified): a6e51f4 applied; **c05 v39 launched on follow-ups 0062 (130) and 0615 (99)**, 0 invalid starts; c05 re-parked. All 5 of its slots are busy.
+- 29 Dec 01:17 UTC hourly pass: **our block cleared**. Submitted **123,547** (ref 60639526, complete): **rank 476 of 7,984, 33 outside silver** (silver 123,514, bronze 123,591, gold 120,915). The gains since 123,555 are 0062 and 0885 (ours), 0900 and 0468 (goodpjw2008, public), and 0062 and 0615 (teammate).
+  - Harvested 5 (queue C items 12-20, our first keep-4 kernels): **all 0**. No seed reached the record, so no B phase and no extra B seeds for R2 (still 4 extra, 0 below).
+    - 0451 +2, 0359 +3, 0039 +2, 0185 +2, 0420 +2, 0505 +2, 0772 +1, 0010 (166) +8, 0329 +2.
+  - **Queue C: 3 in 36.** By length: 100-149 3 in 19, 150-199 0 in 17.
+    - New sub-rule: stop the 150-199 part of queue C at 0 in 30. Fewer than 30 of these items remain after the 10 queued here.
+  - Launched c01 v22 (0609, 0716), c02 v19 (0089, 0642), c03 v18 (0073, 0679), c04 v17 (0083, 0341), c05 v14 (0322, 0573). That is our last queue C 100-149 items, plus 0083/0322/0573 at 160-168.
+  - Queued for our next free slots (~04:17):
+    - **0885 second pass** (record 140 had one pass, the teammate's, which ended at 141; 100-149, under 48 h; queue B is now 0 in 5 of 12);
+    - then 10 queue C items at 173-190, all not goodpjw: 0120 0680 0268 0235 0870 0793 0751 0381 0944 0262.
