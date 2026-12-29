@@ -1839,3 +1839,5 @@ same CPU as a batch CPU session.
   - Waiting on the user: idle the spare slots, or start a new research round.
 - 29 Dec 06:17 UTC hourly pass: store 123,547 = accepted. c02 v20 harvested, 0 (the last queue C items 0268 / 0680). **All 10 slots on both accounts are now idle.** Waiting on the user's choice (idle or new research round). No public gain.
   - c02 v20 detail: 0680 (175) had 5+ seeds AT the record, 4 kept, and all 4 B seeds ended 175. **R2: 6 extra B seeds, 0 below.** 0268 180/178.
+- 29 Dec 07:17 UTC hourly pass: public +1 (**ozertuu 0827 164 -> 163**). Submitted **123,546** (ref 60653385, complete): **rank 488 of 8,030, 38 outside silver** (silver 123,508, bronze 123,589, gold 120,879).
+  - 0827 is a fresh public non-goodpjw record under 12 h, so it is queued IN FRONT of queue_r24_tm.json for the teammate (all its slots idle; launches at once). This is an R1 first pass.
