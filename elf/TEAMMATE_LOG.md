@@ -621,3 +621,4 @@ One dated line per event (UTC).
 
 ## 2026-12-29 21:48 UTC - c01 v52 +1 (0708)
 - c01 v52: 0708 133->132 (fresh, record start); 0860 no B (131 vs 126). 7.0 CPU-h. c02 v52 running. Store 123534; dataset versioned.
+- 21:50: main (26b8fca) 0708 follow-up at 132; store matches; dry run 0 invalid; launched c01 v53 (0708). c05 reserve.
