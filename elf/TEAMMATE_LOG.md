@@ -612,3 +612,6 @@ One dated line per event (UTC).
 ## 2026-12-29 19:23 UTC - 5 fresh alexchilton records launched
 - Main (ea6c173): 0860 (126), 0708 (133), 0739 (133), 0413 (137), 0692 (184) in front. Peer sync 123541 -> 123535; store matches; dry run 2/2/1, 0 invalid.
 - Launched c01 v52 (0708,0860), c02 v52 (0413,0739), c03 v51 (0692). c04 idle, c05 reserve parked. Dataset versioned.
+
+## 2026-12-29 19:47 UTC - check-in
+- c01-c03 launched 19:22 (fresh records), not due yet; peer sync only (no poll). c04 idle, c05 reserve.
