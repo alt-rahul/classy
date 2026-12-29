@@ -615,3 +615,6 @@ One dated line per event (UTC).
 
 ## 2026-12-29 19:47 UTC - check-in
 - c01-c03 launched 19:22 (fresh records), not due yet; peer sync only (no poll). c04 idle, c05 reserve.
+
+## 2026-12-29 20:47 UTC - c03 v51 harvested (0)
+- c03 v51 (fresh 0692): merged 0, 2 None, no B (185 vs 184). c01/c02 v52 running 1.4 h. Store 123535.
