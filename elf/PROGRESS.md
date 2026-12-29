@@ -1848,3 +1848,4 @@ same CPU as a batch CPU session.
 - 29 Dec 10:17 UTC hourly pass: store 123,546 = accepted, no submission. All slots idle. No public gain.
 - 29 Dec 11:17 UTC hourly pass: store 123,546 = accepted, no submission. 429s on the list and session count (nothing to launch anyway). All slots idle. No public gain.
 - 29 Dec 12:17 UTC hourly pass: public +3 (goodpjw2008 0516 137 -> 134; not queued, goodpjw rule). **Store 123,543**, not submitted: upload URL 429 (one attempt). All slots idle.
+- 29 Dec 13:17 UTC hourly pass: store 123,543, not submitted: upload URL 429 (second pass). All slots idle. No public gain.
