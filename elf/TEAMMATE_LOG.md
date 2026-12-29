@@ -578,3 +578,6 @@ One dated line per event (UTC).
 
 ## 2026-12-29 08:47 UTC - c05 v40 harvested (0)
 - c05 v40 (fresh 0827): merged 0, no B (165 vs 163). Fleet idle. Store 123546.
+
+## 2026-12-29 09:47 UTC - check-in
+- Fleet idle (queue empty, awaiting main). Peer sync: no change, store 123546; no poll needed (nothing running).
