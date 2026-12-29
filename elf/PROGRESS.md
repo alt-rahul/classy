@@ -1855,3 +1855,4 @@ same CPU as a batch CPU session.
   - All 10 slots idle (round 25 queues used up), waiting on the user's choice.
   - The gap to silver grew from 33 to 42 in ~14 h while we gained 6, all from public records.
 - 29 Dec 16:17 UTC hourly pass: store 123,541 = accepted, no submission. All slots idle. No public gain.
+- 29 Dec 17:17 UTC hourly pass: store 123,541 = accepted, no submission. 429 on the list and session count. All slots idle. No public gain.
