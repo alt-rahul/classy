@@ -1773,3 +1773,4 @@ same CPU as a batch CPU session.
 - 28 Dec 21:47 UTC teammate: fourth pass in a row with output/dataset 429s on all 5 kernels (finished, not harvested). Store 123,549 after peer sync. One attempt at :46 continues.
 - 28 Dec 22:17 UTC hourly pass: store 123,549, not submitted: upload URL 429 (sixth pass). All 5 output downloads got 429s (our kernels idle since ~19:15). No public gain.
 - 28 Dec 23:17 UTC hourly pass: store 123,549, not submitted: upload URL 429 (seventh pass). All 5 output downloads got 429s. No public gain.
+- 29 Dec 00:17 UTC hourly pass: store 123,549, not submitted: upload URL 429 (eighth pass). All 5 output downloads got 429s. No public gain.
