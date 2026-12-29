@@ -1854,3 +1854,4 @@ same CPU as a batch CPU session.
   - Gains since 123,546 are all public goodpjw2008: 0516, 0398, 0442.
   - All 10 slots idle (round 25 queues used up), waiting on the user's choice.
   - The gap to silver grew from 33 to 42 in ~14 h while we gained 6, all from public records.
+- 29 Dec 16:17 UTC hourly pass: store 123,541 = accepted, no submission. All slots idle. No public gain.
