@@ -1867,3 +1867,4 @@ same CPU as a batch CPU session.
 - 29 Dec 21:48 UTC teammate (log verified): **c01 v52 merged +1: fresh 0708 133 -> 132** (alexchilton record; one seed at 132 at the cut, B held 132). 0860 (126) ended 131.
   - **R1 fresh first passes: 1 win in 5** (0708). Store 123,534 after peer sync.
   - **Follow-up 0708 (132) queued IN FRONT for the teammate** (idle slots, launches at once).
+- 29 Dec 21:50 UTC teammate (log verified): **c01 v53 launched on follow-up 0708 (132)**, 0 invalid starts; c05 reserve; c02 v52 (0413, 0739) running.
