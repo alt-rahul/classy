@@ -1873,3 +1873,4 @@ same CPU as a batch CPU session.
   - **Fresh alexchilton batch: 2 wins in 5** (0708, 0413). **R1 fresh first passes: 2 in 7.** Follow-ups: 3 in 24. Store **123,533** after peer sync.
   - **Follow-up 0413 (136) queued IN FRONT for the teammate** (idle slots, launches at once).
   - **Queue B second passes on ours** (records 100-149 under 48 h with exactly one pass): 0708 (132), 0739 (133), 0860 (126). Our slots are idle, so they launch at 23:17. Queue B is 0 in 7 of 12, so these take it to 10.
+- 29 Dec 22:50 UTC teammate (log verified): **c01 v54 launched on follow-up 0413 (136)**, 0 invalid starts; c05 reserve; c02-c04 idle.
