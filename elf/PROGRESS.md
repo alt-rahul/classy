@@ -1818,3 +1818,4 @@ same CPU as a batch CPU session.
   - **Queue C: 3 in 53** (100-149 3 in 29, 150-199 0 in 24).
   - Launched its last 4 items: c02 v51 (0235, 0900), c03 v50 (0793, 0870). c01 v51 (0088, 0355) and c04 v44 (0062, 0468) are running. Its queue is empty; c05 parked.
 - 29 Dec 04:17 UTC hourly pass: store 123,547 = accepted. 429s again (list, c03 v18 output, session count). No harvest or launch, and our queue is empty anyway. c01 v23 (0885 B, 0120) and c02 v20 (0268, 0680) are running; c04 and c05 idle. No public gain.
+- 29 Dec 04:47 UTC teammate: c04 v44 **0**. 0062 second pass on 130 ended 133 (130 is now done: 2 passes); goodpjw 0468 ended 137/135. **Queue B: 0 in 6 of 12. goodpjw under 150: 0 in 8.** The teammate's c04 is idle (queue empty); c01-c03 run the last items; c05 parked.
