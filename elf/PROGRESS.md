@@ -1864,3 +1864,6 @@ same CPU as a batch CPU session.
 - 29 Dec 20:17 UTC hourly pass: store 123,535 = accepted, no submission. Our slots idle; the teammate's c01-c03 run the 5 fresh alexchilton records. No public gain.
 - 29 Dec 20:47 UTC teammate: c03 v51 fresh 0692 (184) ended 185, **0**. R1 fresh first passes: 0 in 3 (0382, 0827, 0692). c01 v52 / c02 v52 (0708 0860 0413 0739) due ~22:30.
 - 29 Dec 21:17 UTC hourly pass: store 123,535 = accepted, no submission. Our slots idle. No public gain.
+- 29 Dec 21:48 UTC teammate (log verified): **c01 v52 merged +1: fresh 0708 133 -> 132** (alexchilton record; one seed at 132 at the cut, B held 132). 0860 (126) ended 131.
+  - **R1 fresh first passes: 1 win in 5** (0708). Store 123,534 after peer sync.
+  - **Follow-up 0708 (132) queued IN FRONT for the teammate** (idle slots, launches at once).
