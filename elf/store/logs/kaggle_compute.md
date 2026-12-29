@@ -15685,3 +15685,5 @@ Site tpu:
 | tw_spareL | mul | 1 | 2.3 | 0.0 | 0.00 | 0 | 0 |
 | all | all | | 1304.9 | 9.0 | 0.01 | | |
 
+- 2026-12-29 22:49:18 UTC dataset versioned Preeth980/elf-compute with store total 123533 (80 files)
+- 2026-12-29 22:50:01 UTC launched elf-c01 v54 [tasks_slowcool_r24tm]: 1 tasks on 1 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 1} (87 KB)

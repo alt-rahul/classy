@@ -625,3 +625,4 @@ One dated line per event (UTC).
 
 ## 2026-12-29 22:47 UTC - c02 v52 +1 (0413), c01 v53 0
 - c02 v52: 0413 137->136 (record start), 0739 B 134 vs 133. c01 v53 (0708 follow-up at 132): 0, no B. Fleet idle. Store 123533.
+- 22:49: main (edfdacf) 0413 follow-up at 136; store matches; dry run 0 invalid (0708/0739/0860 not eligible here); launched (see fleet log). c05 reserve.
