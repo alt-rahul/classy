@@ -11185,3 +11185,34 @@ datasets: 8 downloaded, 99 unchanged since last scan, 0 left for the next run
 notebooks: 101 listed (100 most recently run + top 40 by score), 50 checked, 37 new output files read, 51 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
 scanned 14 program files (23705 programs) in 48 s; store after 123547 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 45 instructions
+2026-12-29T07:17:52Z refresh (hourly pass)
+store before 123547; datasets: 196 found by 4 searches, 107 openly licensed Santa 2026 candidates (skipped: 25 license, 8 skip-list, 56 unrelated)
+  boruikang/santa-2026-leaderboard-and-baseline-intel v545: download failed or not a zip
+  ozertuu/santa-2026-sota-portfolio-programs [Apache 2.0] best_programs.csv: improves 1 puzzles by 1
+  ozertuu/santa-2026-sota-portfolio-programs v367 [Apache 2.0]: 1 program files, 1000 programs; improves 1 puzzles by 1
+  sefacicek46/santa-2026-hyperwalk-programs-127988 v560: download failed or not a zip
+  goodpjw2008/santa-2026-dag-lns-programs v1280 [Apache 2.0]: 5 program files, 4002 programs; improves 0 puzzles by 0
+  mahdiseddigh/santa-2026-leaderboard-history v193 [CC0: Public Domain]: 0 program files, 0 programs; improves 0 puzzles by 0
+  fleongg/santa-2026-slow-cooling-engine-and-programs v2 [Apache 2.0]: 2 program files, 1188 programs; improves 0 puzzles by 0
+  wuju28/santa26-colab-b3-bench v8 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  amersacirovic/santa-2026-verified-merge-125229 v2 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  danielbay1703/santa-2026-engines v1 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  anyasri/santa2026-and-tyjhk v1 [Apache 2.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+datasets: 10 downloaded, 97 unchanged since last scan, 0 left for the next run
+  notebook omralinovtllama/santa-2026-how-programs-get-shorter-lb-123-591: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook gamerdsinghvi/santa-2026-triwalk-live-annealing-lb-123-591: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook aryanawasthiteykik/santa-2026-elf-toolkit-quickstart-lb-123-591: 2 new output files, 2 with programs, 1003 programs; improves 0 puzzles by 0
+  notebook ozertuu/santa-2026-public-frontier-lb-123-591: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sefacicek46/santa-2026-hyperwalk-pollard-rho-lb-123-591: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook siemmebrahtu/lb-123-591-verified-public-merge-what-changed: 4 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook goodpjw2008/santa-2026-gap-guided-gpu-rebuild-lb-123-591: 2 new output files, 2 with programs, 2000 programs; improves 0 puzzles by 0
+  notebook avazaku/elf-calc-six-vs-eight-passes-same-window-budget: 18 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-best-public-approach-with-deep-analysis: 6 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook proamari/the-elf-calculator-drawn-santa-2026: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook dennis6886/santa-2026-elf-calculator-public-merge: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-123-907: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 101 listed (100 most recently run + top 40 by score), 48 checked, 42 new output files read, 53 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
+scanned 26 program files (23193 programs) in 50 s; store after 123546 (public gain 1)
+saved
+ledger: 1 public-best updates; our lead over the public: 45 instructions
