@@ -1850,3 +1850,7 @@ same CPU as a batch CPU session.
 - 29 Dec 12:17 UTC hourly pass: public +3 (goodpjw2008 0516 137 -> 134; not queued, goodpjw rule). **Store 123,543**, not submitted: upload URL 429 (one attempt). All slots idle.
 - 29 Dec 13:17 UTC hourly pass: store 123,543, not submitted: upload URL 429 (second pass). All slots idle. No public gain.
 - 29 Dec 14:17 UTC hourly pass: public +1 (goodpjw2008 0398 194 -> 193; not queued). **Store 123,542**, not submitted: upload URL 429 (third pass). All slots idle.
+- 29 Dec 15:17 UTC hourly pass: public +1 (goodpjw2008 0442 156 -> 155). Submitted **123,541** (ref 60671626, complete), after 3 passes blocked by 429s. **Rank 500 of 8,085, 42 outside silver** (silver 123,499, bronze 123,584, gold 120,816).
+  - Gains since 123,546 are all public goodpjw2008: 0516, 0398, 0442.
+  - All 10 slots idle (round 25 queues used up), waiting on the user's choice.
+  - The gap to silver grew from 33 to 42 in ~14 h while we gained 6, all from public records.
