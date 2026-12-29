@@ -1813,3 +1813,7 @@ same CPU as a batch CPU session.
   - **Queue C: 3 in 50.** By length: 100-149 3 in 26, 150-199 0 in 24.
   - Launched c01 v23 (0885 B second pass, 0120) and c02 v20 (0268, 0680). **Our queue is now empty: c04 and c05 sit idle** (per the plan). c03 v18 (0073, 0679) is running.
   - The teammate's c04 has 0062 / 0468; its last 4 items launch at ~06:00.
+- 29 Dec 03:47 UTC teammate: 2 harvested, **0**.
+  - 0174 (115): one seed AT the record at the cut, kept; its B ended 117. 0371 110/108. 0741 115/113.
+  - **Queue C: 3 in 53** (100-149 3 in 29, 150-199 0 in 24).
+  - Launched its last 4 items: c02 v51 (0235, 0900), c03 v50 (0793, 0870). c01 v51 (0088, 0355) and c04 v44 (0062, 0468) are running. Its queue is empty; c05 parked.
