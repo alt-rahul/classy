@@ -1793,3 +1793,4 @@ same CPU as a batch CPU session.
   - Queued for our next free slots (~04:17):
     - **0885 second pass** (record 140 had one pass, the teammate's, which ended at 141; 100-149, under 48 h; queue B is now 0 in 5 of 12);
     - then 10 queue C items at 173-190, all not goodpjw: 0120 0680 0268 0235 0870 0793 0751 0381 0944 0262.
+- 29 Dec 02:17 UTC hourly pass: store 123,547 = accepted, no submission. Our 5 kernels are running (launched 01:17). No public gain.
