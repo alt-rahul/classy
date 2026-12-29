@@ -5763,3 +5763,4 @@ Site tpu:
 | all | all | | 858.8 | 47.0 | 0.05 | | |
 
 - 2026-12-29 08:17:44 UTC fresh: 1 puzzles changed since last look (scored_0827); fresh queue now 503
+- 2026-12-29 11:17:48 UTC account session count failed (GET /kernels/list?user=ograhulrajkumar&pageSize=100 -> HTTP 429: {"code":429,"message":"TooManyRequests"}); no launch this cycle
