@@ -106,19 +106,19 @@
    "done_at": 1798293043.5693276
   },
   "elf-c01": {
-   "state": "done",
+   "state": "pushed",
    "ids": [
     "scored_0671"
    ],
    "lids": [],
-   "tag": "elf-c01_1798634991",
-   "version": 59,
+   "tag": "elf-c01_1798642186",
+   "version": 60,
    "busy_h": {
-    "scored_0671": "c987e91b37b8"
+    "scored_0671": "5156377e9238"
    },
-   "pushed_at": 1798634993.2160678,
+   "pushed_at": 1798642188.6391878,
    "budget_s": 39600.0,
-   "base_total": 163,
+   "base_total": 160,
    "engines": [
     "slowcool"
    ],
@@ -131,10 +131,7 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 87,
-   "running_at": 1798638389.8266964,
-   "status": "complete",
-   "done_at": 1798641996.0057948
+   "text_kb": 87
   },
   "elf-c02": {
    "state": "done",
@@ -1131,7 +1128,7 @@
   "scored_0531": 16,
   "scored_0573": 17,
   "scored_0632": 15,
-  "scored_0671": 17,
+  "scored_0671": 18,
   "scored_0689": 15,
   "scored_0712": 15,
   "scored_0742": 16,
@@ -8379,12 +8376,12 @@
   "tpu": {
    "allowed_h": 20.0,
    "used_h": 0.9480555555555555,
-   "at": 1798642094.0137687
+   "at": 1798642186.3852131
   },
   "gpu": {
    "allowed_h": 30.0,
    "used_h": 28.245,
-   "at": 1798642093.9107385
+   "at": 1798642186.2849627
   }
  },
  "kmeta": {
