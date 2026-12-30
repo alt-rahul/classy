@@ -1915,3 +1915,4 @@ same CPU as a batch CPU session.
   - **Follow-up 0671 (163) queued IN FRONT for the teammate** (all slots idle, launches at once).
 - 30 Dec 12:50 UTC teammate (log verified): **c01 v59 launched on follow-up 0671 (163)**, 0 invalid starts; c05 reserve; c02-c04 idle.
 - 30 Dec 13:17 UTC hourly pass: submitted **123,521** (ref 60721153, complete; the gain is the teammate's 0671 find): **rank 536 of 8,219, 60 outside silver** (silver 123,461, bronze 123,558, gold 120,595). Our slots idle; teammate c01 v59 (0671 follow-up) running.
+- 30 Dec 14:17 UTC hourly pass: **public +4: 0381 188 -> 184 (alexchilton/rudolph_programs.csv)**; it is outside the fresh cell (6.57 per target, build.py skip), so not queued. Submitted **123,517** (ref 60723683, complete): **rank 532 of 8,223, 59 outside silver** (silver 123,458, bronze 123,556, gold 120,592). Our slots idle; teammate c01 v59 (0671 follow-up) running.
