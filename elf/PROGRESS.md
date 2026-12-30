@@ -1885,3 +1885,5 @@ same CPU as a batch CPU session.
 - 30 Dec 02:22 UTC teammate (log verified): **c01 v55 launched on follow-up 0739 (132)**, 0 invalid starts; c05 reserve; c02-c04 idle.
 - 30 Dec 03:17 UTC hourly pass: store 123,532 = accepted, no submission. Our slots idle; teammate c01 v55 (0739 follow-up) running. No public gain.
 - 30 Dec 03:47 UTC teammate (log verified): c01 v55 follow-up 0739 (132) **0** (at 40%: 134-140, no B). Follow-ups: 3 in 27. All slots on both accounts idle.
+- 30 Dec 04:17 UTC hourly pass: **public +3: 0953 165 -> 162 (ozertuu/best_programs.csv)**. Submitted **123,529** (ref 60698812, complete): **rank 517 of 8,153, 47 outside silver** (silver 123,482, bronze 123,570, gold 120,769).
+  - **0953 is a fresh public non-goodpjw record under 12 h**, so it is queued IN FRONT for the teammate (R1 first pass, 8 record seeds; all slots idle).
