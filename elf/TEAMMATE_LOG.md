@@ -629,3 +629,6 @@ One dated line per event (UTC).
 
 ## 2026-12-29 23:47 UTC - check-in
 - c01 v54 (0413 follow-up) running 0.9 h; others idle, c05 reserve. Store 123533.
+
+## 2026-12-30 00:47 UTC - c01 v54 harvested (0)
+- c01 v54 (0413 follow-up at 136): merged 0; 3 B seeds tied 136/137/136. Fleet idle. Store 123533.
