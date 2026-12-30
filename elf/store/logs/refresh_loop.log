@@ -11918,3 +11918,34 @@ datasets: 20 downloaded, 88 unchanged since last scan, 0 left for the next run
 notebooks: 105 listed (100 most recently run + top 40 by score), 35 checked, 52 new output files read, 70 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
 scanned 48 program files (65902 programs) in 56 s; store after 123521 (public gain 0)
 ledger: 2 public-best updates; our lead over the public: 39 instructions
+2026-12-30T14:17:37Z refresh (hourly pass)
+store before 123521; datasets: 197 found by 4 searches, 108 openly licensed Santa 2026 candidates (skipped: 27 license, 8 skip-list, 54 unrelated)
+  tuncaymamedov/santa-2026-lengths-tuncaymamedov v61 [CC0: Public Domain]: 0 program files, 0 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v576 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  alexchilton/santa-2026-rudolph-programs [CC0: Public Domain] rudolph_programs.csv: improves 1 puzzles by 4
+  alexchilton/santa-2026-rudolph-programs v1076 [CC0: Public Domain]: 1 program files, 1000 programs; improves 1 puzzles by 4
+  goodpjw2008/santa-2026-dag-lns-programs v1294 [Apache 2.0]: 5 program files, 4002 programs; improves 0 puzzles by 0
+  ozertuu/santa-2026-sota-portfolio-programs v383 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  sefacicek46/santa-2026-hyperwalk-programs-127988 v574 [Apache 2.0]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  liyouyi/santa-2026-five-shorter-programs v5 [Apache 2.0]: 4 program files, 1011 programs; improves 0 puzzles by 0
+  leoprovorov/santa-2026-ice-and-fire-programs v356 [CC0: Public Domain]: 4 program files, 4000 programs; improves 0 puzzles by 0
+datasets: 8 downloaded, 100 unchanged since last scan, 0 left for the next run
+  notebook omralinovtllama/santa-2026-how-programs-get-shorter-lb-123-556: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook gamerdsinghvi/santa-2026-triwalk-annealing-ii-lb-123-556: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook avazaku/elf-calc-eight-ways-to-sweep-173-windows: 18 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook liyouyi/santa-2026-what-we-lose-when-we-merge: 7 new output files, 1 with programs, 1 programs; improves 0 puzzles by 0
+  notebook ozertuu/santa-2026-public-frontier-lb-123-556: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook goodpjw2008/santa-2026-gap-guided-gpu-rebuild-lb-123-556: 2 new output files, 2 with programs, 2000 programs; improves 0 puzzles by 0
+  notebook siemmebrahtu/lb-123-556-verified-public-merge-what-changed: 4 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sefacicek46/santa-2026-hyperwalk-pollard-rho-lb-123-556: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-best-public-approach-with-deep-analysis: 6 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook banany338/santa-2026-124-424-explained-triwalk-anneal: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook proamari/the-elf-calculator-drawn-santa-2026: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook dennis6886/santa-2026-elf-calculator-public-merge: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-123-907: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-error-chunk-merge: 36 new output files, 2 with programs, 11877 programs; improves 0 puzzles by 0
+  notebook leoprovorov/santa-26-inside-1000-programs-in-3d: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 105 listed (100 most recently run + top 40 by score), 34 checked, 84 new output files read, 71 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
+scanned 36 program files (40891 programs) in 48 s; store after 123517 (public gain 4)
+saved
+ledger: 1 public-best updates; our lead over the public: 39 instructions
