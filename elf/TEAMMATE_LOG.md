@@ -710,3 +710,6 @@ One dated line per event (UTC).
 
 ## 2026-12-30 19:47 UTC - c01 v61, c02 v54, c03 v53 running 1.4 h
 - exclude 0 new; peer sync no change (123492); poll quiet, no 429.
+
+## 2026-12-30 20:48 UTC - c01 v61 0622 149->148; c02 v54, c03 v53 (0)
+- 0622 B seed from start 3 (record) 148; 0662/0047/0257/0491/0173 no B. 19.8 CPU-h total. Store 123491. Fleet idle.
