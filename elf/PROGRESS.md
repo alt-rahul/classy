@@ -1892,9 +1892,15 @@ same CPU as a batch CPU session.
 - 30 Dec 05:47 UTC teammate (log verified): c01 v56 fresh 0953 (162) **0** (at 40%: 166-179, no B). **R1 fresh first passes: 2 in 9.** All slots on both accounts idle.
 - 30 Dec 06:17 UTC hourly pass: **public +3, all ozertuu/best_programs.csv**: 0013 161 -> 160, 0117 174 -> 173, 0157 139 -> 138. Submitted **123,526** (ref 60703784, complete): **rank 520 of 8,165, 50 outside silver** (silver 123,476, bronze 123,566, gold 120,769).
   - Fresh check: 0157 (138) and 0117 (173) qualify, so they are queued IN FRONT for the teammate (R1 first passes; all slots idle).
-  - 0013 is outside the fresh cell (ipt over 6), so it is not queued.
+  - 0013 was left out of the fresh list (wrongly; see the 10:17 bullet on 30 Dec: it was a fresh_check busy-filter bug, not ipt).
 - 30 Dec 06:23 UTC teammate (log verified): **c01 v57 launched on fresh 0157 (138) and 0117 (173)**, 0 invalid starts; c05 reserve; c02-c04 idle.
 - 30 Dec 07:17 UTC hourly pass: store 123,526 = accepted, no submission. Our slots idle; teammate c01 v57 (fresh 0157, 0117) running. No public gain.
-- 30 Dec 08:17 UTC hourly pass: **public +1: 0037 178 -> 177 (prvsiyan/own_finds.csv)**; it is outside the fresh cell, so not queued. Submitted **123,525** (ref 60709335, complete): **rank 523 of 8,180, 57 outside silver** (silver 123,468, bronze 123,564, gold 120,763). Our slots idle; teammate c01 v57 (fresh 0157, 0117) running.
+- 30 Dec 08:17 UTC hourly pass: **public +1: 0037 178 -> 177 (prvsiyan/own_finds.csv)**; it was left out of the fresh list (wrongly: a fresh_check busy-filter bug, see 30 Dec 10:17). Submitted **123,525** (ref 60709335, complete): **rank 523 of 8,180, 57 outside silver** (silver 123,468, bronze 123,564, gold 120,763). Our slots idle; teammate c01 v57 (fresh 0157, 0117) running.
 - 30 Dec 08:48 UTC teammate (log verified): c01 v57 fresh 0157 (138) and 0117 (173) **0** (at 40%: 140+ and 174+, no B). **R1 fresh first passes: 2 in 11.** All slots on both accounts idle.
 - 30 Dec 09:17 UTC hourly pass: store 123,525 = accepted, no submission. All slots idle. No public gain.
+- 30 Dec 10:17 UTC hourly pass: **public +3, all alexchilton/rudolph_programs.csv**: 0173 166 -> 165, 0413 136 -> 135, 0671 165 -> 164. Submitted **123,522** (ref 60714507, complete): **rank 519 of 8,204, 56 outside silver** (silver 123,466, bronze 123,561, gold 120,763).
+  - **Bug found and fixed in scratchpad fresh_check.sh.** The busy-queue filter excluded EVERY key that had ever been in queue_r24_tm, finished items included. That is why 0013 (06:17) and 0037 (08:17) were missing from the fresh list; it was not ipt, as I logged.
+    - Fix: busy = queue items whose once_after is later than the key's last harvested pass (pending or running only).
+    - Earlier fresh lists may have missed other non-goodpjw records on keys in the teammate queue, but those are now over 12 h old.
+  - **Fresh (under 12 h, non-goodpjw), all queued IN FRONT for the teammate** (R1 first passes; all slots on both accounts idle):
+    - 0413 (135), 0013 (160), 0671 (164), 0173 (165), 0037 (177).
