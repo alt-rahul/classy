@@ -1907,3 +1907,4 @@ same CPU as a batch CPU session.
 - 30 Dec 10:24 UTC teammate (log verified): **launched c01 v58 (0413, 0013), c02 v53 (0671, 0173), c03 v52 (0037)** on the fresh records, 0 invalid starts; c04 idle; c05 reserve.
 - 30 Dec 11:17 UTC hourly pass: store 123,522 = accepted, no submission. Our slots idle; teammate c01-c03 run the 5 fresh records. No public gain.
 - 30 Dec 11:47 UTC teammate (log verified): c03 v52 fresh 0037 (177) **0** (at 40%: 182-184, 2 seeds None, no B). **R1 fresh first passes: 2 in 12.** c01 v58 (0413, 0013) and c02 v53 (0671, 0173) still running at 1.4 h (B phases likely).
+- 30 Dec 12:17 UTC hourly pass: store 123,522 = accepted, no submission. Our slots idle; teammate c01 v58 / c02 v53 running. No public gain.
