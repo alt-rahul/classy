@@ -1878,3 +1878,7 @@ same CPU as a batch CPU session.
 - 30 Dec 00:17 UTC hourly pass: store 123,533 = accepted, no submission. **Harvested ours c02 v21: B 0860 (126) 0** (at 40%: 130-133, nothing kept; queue B 0 in 8). c01 v24 (B 0708, 0739) running.
 - 30 Dec 00:47 UTC teammate (log verified): c01 v54 follow-up 0413 (136) **0** (3 seeds at the record at the cut, kept 3, B 136/137/136). **R2 extra B seeds: the third kept seed did not end below the others.** Follow-ups: 3 in 26 (0708 and 0413 both 0). All teammate slots idle.
 - 30 Dec 01:17 UTC hourly pass: store 123,533 = accepted, no submission. Ours c01 v24 (B 0708, 0739) running. No public gain.
+- 30 Dec 02:17 UTC hourly pass: **ours c01 v24 merged +1: queue B second pass 0739 133 -> 132** (one seed at 133 at the cut, B 132). B 0708 (132) ended 133 (at 40%: 133-140).
+  - **Queue B: 1 in 9** (first win). Store 123,532.
+  - Submitted **123,532** (ref 60694476, complete): **rank 517 of 8,138, 48 outside silver** (silver 123,484, bronze 123,571, gold 120,800).
+  - **Follow-up 0739 (132) queued IN FRONT for the teammate** (idle slots, launches at once).
