@@ -1925,3 +1925,10 @@ same CPU as a batch CPU session.
 - 30 Dec 15:47 UTC teammate (log verified): c01 v60 follow-up 0671 (160) **0** (at 40%: 162-167, no B). Follow-ups: 4 in 30. All slots on both accounts idle.
 - 30 Dec 16:17 UTC hourly pass: store 123,514 = accepted, no submission. All slots idle. No public gain.
 - 30 Dec 17:17 UTC hourly pass: store 123,514 = accepted, no submission. All slots idle. No public gain.
+- 30 Dec 18:17 UTC hourly pass: **public +22, all from alexchilton/rudolph_programs.csv (11 puzzles)**:
+  - 0047 157 -> 153, 0133 197 -> 196, 0173 165 -> 163, 0257 165 -> 162, 0397 168 -> 166, 0475 173 -> 172, 0482 167 -> 165, 0491 165 -> 163, 0508 173 -> 172, 0622 151 -> 149, 0662 151 -> 149.
+  - Submitted **123,492** (ref 60731637, complete): **rank 500 of 8,241, 59 outside silver** (silver 123,433, bronze 123,534, gold 120,504).
+  - **10 fresh (under 12 h, non-goodpjw; 0133 is outside the cell), split between the accounts.** All are R1 first passes with 8 record seeds.
+    - Teammate: 0622 (149), 0662 (149), 0047 (153), 0257 (162), 0491 (163), 0173 (163; first pass on 163).
+    - Ours: 0482 (165), 0397 (166), 0475 (172), 0508 (172).
+  - **Off-schedule fleet poll at 18:20** (dry run 0 invalid starts): **launched ours c01 v25 (0482, 0397) and c02 v22 (0475, 0508).**

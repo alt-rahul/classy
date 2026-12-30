@@ -6057,3 +6057,6 @@ Site tpu:
 - 2026-12-30 11:17:46 UTC fresh: 3 puzzles changed since last look (scored_0173,scored_0413,scored_0671); fresh queue now 505
 - 2026-12-30 13:17:48 UTC fresh: 1 puzzles changed since last look (scored_0671); fresh queue now 505
 - 2026-12-30 15:17:41 UTC fresh: 2 puzzles changed since last look (scored_0381,scored_0671); fresh queue now 505
+- 2026-12-30 18:20:08 UTC fresh: 11 puzzles changed since last look (scored_0047,scored_0133,scored_0173,scored_0257,scored_0397,scored_0475,scored_0482,scored_0491,scored_0508,scored_0622,scored_0662); fresh queue now 505
+- 2026-12-30 18:20:10 UTC launched elf-c01 v25 [tasks_slowcool_r24]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (90 KB)
+- 2026-12-30 18:20:12 UTC launched elf-c02 v22 [tasks_slowcool_r24]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (90 KB)
