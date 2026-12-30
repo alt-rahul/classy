@@ -1916,3 +1916,7 @@ same CPU as a batch CPU session.
 - 30 Dec 12:50 UTC teammate (log verified): **c01 v59 launched on follow-up 0671 (163)**, 0 invalid starts; c05 reserve; c02-c04 idle.
 - 30 Dec 13:17 UTC hourly pass: submitted **123,521** (ref 60721153, complete; the gain is the teammate's 0671 find): **rank 536 of 8,219, 60 outside silver** (silver 123,461, bronze 123,558, gold 120,595). Our slots idle; teammate c01 v59 (0671 follow-up) running.
 - 30 Dec 14:17 UTC hourly pass: **public +4: 0381 188 -> 184 (alexchilton/rudolph_programs.csv)**; it is outside the fresh cell (6.57 per target, build.py skip), so not queued. Submitted **123,517** (ref 60723683, complete): **rank 532 of 8,223, 59 outside silver** (silver 123,458, bronze 123,556, gold 120,592). Our slots idle; teammate c01 v59 (0671 follow-up) running.
+- 30 Dec 14:48 UTC teammate (log verified): **c01 v59 follow-up merged +3: 0671 163 -> 160.** The win came in the A phase: at 40% the seeds were 160-168, kept 4, and every B seed ended where it was at the cut.
+  - **Follow-ups: 4 in 29.** Store **123,514** after peer sync.
+  - **R2 extra B seeds: 9 so far, 0 below** (0413 v54: 1 extra; 0671 v59: 2 extra; the 0671 v53 second kept seed does not count as extra).
+  - **Follow-up 0671 (160) queued IN FRONT for the teammate** (first pass on 160; all slots idle).
