@@ -16178,3 +16178,8 @@ Site tpu:
 | all | all | | 1304.9 | 9.0 | 0.01 | | |
 
 - 2026-12-30 08:47:39 UTC dataset versioned Preeth980/elf-compute with store total 123525 (80 files)
+- 2026-12-30 10:22:24 UTC fresh: 3 puzzles changed since last look (scored_0173,scored_0413,scored_0671); fresh queue now 470
+- 2026-12-30 10:23:22 UTC dataset versioned Preeth980/elf-compute with store total 123522 (80 files)
+- 2026-12-30 10:24:04 UTC launched elf-c01 v58 [tasks_slowcool_r24tm]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (89 KB)
+- 2026-12-30 10:24:06 UTC launched elf-c02 v53 [tasks_slowcool_r24tm]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (89 KB)
+- 2026-12-30 10:24:08 UTC launched elf-c03 v52 [tasks_slowcool_r24tm]: 1 tasks on 1 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 1} (88 KB)

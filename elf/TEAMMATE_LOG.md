@@ -668,3 +668,6 @@ One dated line per event (UTC).
 
 ## 2026-12-30 09:47 UTC - idle
 - Peer sync no change (123525). No new queue; all slots idle.
+
+## 2026-12-30 10:24 UTC - c01 v58, c02 v53, c03 v52 launched (5 fresh records)
+- Main 7a17032: 0413=135, 0013=160, 0671=164, 0173=165, 0037=177 (store 123522). Dry run 0 invalid; c01 0413+0013, c02 0671+0173, c03 0037.
