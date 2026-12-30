@@ -1894,3 +1894,4 @@ same CPU as a batch CPU session.
   - Fresh check: 0157 (138) and 0117 (173) qualify, so they are queued IN FRONT for the teammate (R1 first passes; all slots idle).
   - 0013 is outside the fresh cell (ipt over 6), so it is not queued.
 - 30 Dec 06:23 UTC teammate (log verified): **c01 v57 launched on fresh 0157 (138) and 0117 (173)**, 0 invalid starts; c05 reserve; c02-c04 idle.
+- 30 Dec 07:17 UTC hourly pass: store 123,526 = accepted, no submission. Our slots idle; teammate c01 v57 (fresh 0157, 0117) running. No public gain.
