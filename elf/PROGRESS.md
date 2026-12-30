@@ -1940,3 +1940,4 @@ same CPU as a batch CPU session.
   - **R1 fresh first passes: 4 in 26** (all 10 of the 18:17 batch are in: 1 win). Store **123,491** after peer sync.
   - **Follow-up 0622 (148) queued IN FRONT for the teammate** (all slots idle).
   - Note: R1's kill rule (0 wins in the first 25) is long passed, at 4 in 26.
+- 30 Dec 20:50 UTC teammate (log verified): **c01 v62 launched on follow-up 0622 (148)**, 0 invalid starts; c05 reserve; c02-c04 idle.
