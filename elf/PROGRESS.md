@@ -1932,3 +1932,4 @@ same CPU as a batch CPU session.
     - Teammate: 0622 (149), 0662 (149), 0047 (153), 0257 (162), 0491 (163), 0173 (163; first pass on 163).
     - Ours: 0482 (165), 0397 (166), 0475 (172), 0508 (172).
   - **Off-schedule fleet poll at 18:20** (dry run 0 invalid starts): **launched ours c01 v25 (0482, 0397) and c02 v22 (0475, 0508).**
+- 30 Dec 18:23 UTC teammate (log verified): **launched c01 v61 (0622, 0662), c02 v54 (0047, 0257), c03 v53 (0491, 0173)**, 0 invalid starts; none of our four launched there; c04 idle; c05 reserve.
