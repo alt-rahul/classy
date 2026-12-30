@@ -716,3 +716,6 @@ One dated line per event (UTC).
 
 ## 2026-12-30 20:50 UTC - c01 v62 launched (0622 follow-up at 148)
 - Main edbb5f4; dry run 0 invalid.
+
+## 2026-12-30 21:47 UTC - c01 v62 harvested (0)
+- 0622 at 148: cut best 149, no B; 3.2 CPU-h. Fleet idle. Store 123491.
