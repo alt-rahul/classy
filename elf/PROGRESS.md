@@ -1904,3 +1904,4 @@ same CPU as a batch CPU session.
     - Earlier fresh lists may have missed other non-goodpjw records on keys in the teammate queue, but those are now over 12 h old.
   - **Fresh (under 12 h, non-goodpjw), all queued IN FRONT for the teammate** (R1 first passes; all slots on both accounts idle):
     - 0413 (135), 0013 (160), 0671 (164), 0173 (165), 0037 (177).
+- 30 Dec 10:24 UTC teammate (log verified): **launched c01 v58 (0413, 0013), c02 v53 (0671, 0173), c03 v52 (0037)** on the fresh records, 0 invalid starts; c04 idle; c05 reserve.
