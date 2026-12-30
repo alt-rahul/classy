@@ -1882,3 +1882,4 @@ same CPU as a batch CPU session.
   - **Queue B: 1 in 9** (first win). Store 123,532.
   - Submitted **123,532** (ref 60694476, complete): **rank 517 of 8,138, 48 outside silver** (silver 123,484, bronze 123,571, gold 120,800).
   - **Follow-up 0739 (132) queued IN FRONT for the teammate** (idle slots, launches at once).
+- 30 Dec 02:22 UTC teammate (log verified): **c01 v55 launched on follow-up 0739 (132)**, 0 invalid starts; c05 reserve; c02-c04 idle.
