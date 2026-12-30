@@ -1935,3 +1935,8 @@ same CPU as a batch CPU session.
 - 30 Dec 18:23 UTC teammate (log verified): **launched c01 v61 (0622, 0662), c02 v54 (0047, 0257), c03 v53 (0491, 0173)**, 0 invalid starts; none of our four launched there; c04 idle; c05 reserve.
 - 30 Dec 19:17 UTC hourly pass: store 123,492 = accepted, no submission. Ours c01 v25 / c02 v22 and teammate c01-c03 run the 10 fresh records. No public gain.
 - 30 Dec 20:17 UTC hourly pass: store 123,492 = accepted, no submission. **Harvested ours c01 v25 (0482 165: 170+, 0397 166: 170+) and c02 v22 (0475 172: 176+, 0508 172: 173+): 0**, no B. **R1 fresh first passes: 3 in 20.** Teammate c01-c03 (6 fresh records) running. No public gain.
+- 30 Dec 20:48 UTC teammate (log verified): **c01 v61 merged +1: fresh 0622 149 -> 148** (one seed at 148 at the cut, B held 148).
+  - The other five were 0: 0662 (149) 153+; 0047 (153) 155+; 0257 (162) 163+; 0491 (163) 164+; 0173 (163) 165+.
+  - **R1 fresh first passes: 4 in 26** (all 10 of the 18:17 batch are in: 1 win). Store **123,491** after peer sync.
+  - **Follow-up 0622 (148) queued IN FRONT for the teammate** (all slots idle).
+  - Note: R1's kill rule (0 wins in the first 25) is long passed, at 4 in 26.
