@@ -677,3 +677,6 @@ One dated line per event (UTC).
 
 ## 2026-12-30 11:47 UTC - c03 v52 harvested (0)
 - 0037 at 177: cut best 182, no B; 2 A seeds None (no error line); 3.2 CPU-h. c01 v58, c02 v53 still running 1.4 h. Store 123522.
+
+## 2026-12-30 12:48 UTC - c02 v53 0671 164->163; c01 v58 (0)
+- c02 v53: 0671 164->163 (B seed from record start 2), 0173 no B; 7.6 CPU-h. c01 v58: 0413 cut best 136, 0013 cut best 162, no B; 6.4 CPU-h. Store 123521. Fleet idle.
