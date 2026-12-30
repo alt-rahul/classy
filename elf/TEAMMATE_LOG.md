@@ -638,3 +638,6 @@ One dated line per event (UTC).
 
 ## 2026-12-30 02:22 UTC - c01 v55 launched (0739 follow-up)
 - Main e205a5a: 0739 133->132 (store 123532). Peer-synced, applied queue_r24_tm.json, dry run 0 invalid starts; launched elf-c01 v55 (scored_0739, 4x record 132 starts).
+
+## 2026-12-30 02:47 UTC - c01 v55 running
+- Peer sync no change (123532); poll quiet, no 429. c01 v55 (0739) running 0.4 h; others idle.
