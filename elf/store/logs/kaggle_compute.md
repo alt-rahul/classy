@@ -6052,3 +6052,4 @@ Site tpu:
 | all | all | | 858.8 | 47.0 | 0.05 | | |
 
 - 2026-12-30 05:17:36 UTC fresh: 1 puzzles changed since last look (scored_0953); fresh queue now 504
+- 2026-12-30 07:17:45 UTC fresh: 3 puzzles changed since last look (scored_0013,scored_0117,scored_0157); fresh queue now 504
