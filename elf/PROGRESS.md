@@ -1920,3 +1920,4 @@ same CPU as a batch CPU session.
   - **Follow-ups: 4 in 29.** Store **123,514** after peer sync.
   - **R2 extra B seeds: 9 so far, 0 below** (0413 v54: 1 extra; 0671 v59: 2 extra; the 0671 v53 second kept seed does not count as extra).
   - **Follow-up 0671 (160) queued IN FRONT for the teammate** (first pass on 160; all slots idle).
+- 30 Dec 14:50 UTC teammate (log verified): **c01 v60 launched on follow-up 0671 (160)**, 0 invalid starts; c05 reserve; c02-c04 idle.
