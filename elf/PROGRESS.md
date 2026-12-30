@@ -1889,3 +1889,4 @@ same CPU as a batch CPU session.
   - **0953 is a fresh public non-goodpjw record under 12 h**, so it is queued IN FRONT for the teammate (R1 first pass, 8 record seeds; all slots idle).
 - 30 Dec 04:22 UTC teammate (log verified): **c01 v56 launched on fresh 0953 (162)**, 0 invalid starts; c05 reserve; c02-c04 idle.
 - 30 Dec 05:17 UTC hourly pass: store 123,529 = accepted, no submission. Our slots idle; teammate c01 v56 (fresh 0953) running. No public gain.
+- 30 Dec 05:47 UTC teammate (log verified): c01 v56 fresh 0953 (162) **0** (at 40%: 166-179, no B). **R1 fresh first passes: 2 in 9.** All slots on both accounts idle.
