@@ -1893,3 +1893,4 @@ same CPU as a batch CPU session.
 - 30 Dec 06:17 UTC hourly pass: **public +3, all ozertuu/best_programs.csv**: 0013 161 -> 160, 0117 174 -> 173, 0157 139 -> 138. Submitted **123,526** (ref 60703784, complete): **rank 520 of 8,165, 50 outside silver** (silver 123,476, bronze 123,566, gold 120,769).
   - Fresh check: 0157 (138) and 0117 (173) qualify, so they are queued IN FRONT for the teammate (R1 first passes; all slots idle).
   - 0013 is outside the fresh cell (ipt over 6), so it is not queued.
+- 30 Dec 06:23 UTC teammate (log verified): **c01 v57 launched on fresh 0157 (138) and 0117 (173)**, 0 invalid starts; c05 reserve; c02-c04 idle.
