@@ -683,3 +683,6 @@ One dated line per event (UTC).
 
 ## 2026-12-30 12:50 UTC - c01 v59 launched (0671 follow-up at 163)
 - Main e17113c; dry run 0 invalid; launched elf-c01 v59.
+
+## 2026-12-30 13:47 UTC - c01 v59 running
+- exclude 0 new; peer sync no change (123521); poll quiet, no 429. Main submitted 123521.
