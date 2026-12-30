@@ -656,3 +656,6 @@ One dated line per event (UTC).
 
 ## 2026-12-30 06:23 UTC - c01 v57 launched (fresh 0157, 0117)
 - Main 7b0d4b9: fresh public 0157=138, 0117=173 (store 123526). Peer-synced, applied queue, dry run 0 invalid; launched elf-c01 v57 (2 tasks).
+
+## 2026-12-30 06:47 UTC - c01 v57 running
+- exclude 0 new; peer sync no change (123526); poll quiet, no 429. c01 v57 (0157, 0117) running 0.4 h.
