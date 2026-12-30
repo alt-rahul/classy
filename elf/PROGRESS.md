@@ -1905,3 +1905,4 @@ same CPU as a batch CPU session.
   - **Fresh (under 12 h, non-goodpjw), all queued IN FRONT for the teammate** (R1 first passes; all slots on both accounts idle):
     - 0413 (135), 0013 (160), 0671 (164), 0173 (165), 0037 (177).
 - 30 Dec 10:24 UTC teammate (log verified): **launched c01 v58 (0413, 0013), c02 v53 (0671, 0173), c03 v52 (0037)** on the fresh records, 0 invalid starts; c04 idle; c05 reserve.
+- 30 Dec 11:17 UTC hourly pass: store 123,522 = accepted, no submission. Our slots idle; teammate c01-c03 run the 5 fresh records. No public gain.
