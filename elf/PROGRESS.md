@@ -1942,3 +1942,4 @@ same CPU as a batch CPU session.
   - Note: R1's kill rule (0 wins in the first 25) is long passed, at 4 in 26.
 - 30 Dec 20:50 UTC teammate (log verified): **c01 v62 launched on follow-up 0622 (148)**, 0 invalid starts; c05 reserve; c02-c04 idle.
 - 30 Dec 21:17 UTC hourly pass: submitted **123,491** (ref 60736182, complete; the gain is the teammate's 0622 find): **rank 522 of 8,250, 70 outside silver** (silver 123,421, bronze 123,534, gold 120,504). Our slots idle; teammate c01 v62 (0622 follow-up) running.
+- 30 Dec 21:47 UTC teammate (log verified): c01 v62 follow-up 0622 (148) **0** (at 40%: 149-153, no B). Follow-ups: 4 in 31. All slots on both accounts idle.
