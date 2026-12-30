@@ -1908,3 +1908,8 @@ same CPU as a batch CPU session.
 - 30 Dec 11:17 UTC hourly pass: store 123,522 = accepted, no submission. Our slots idle; teammate c01-c03 run the 5 fresh records. No public gain.
 - 30 Dec 11:47 UTC teammate (log verified): c03 v52 fresh 0037 (177) **0** (at 40%: 182-184, 2 seeds None, no B). **R1 fresh first passes: 2 in 12.** c01 v58 (0413, 0013) and c02 v53 (0671, 0173) still running at 1.4 h (B phases likely).
 - 30 Dec 12:17 UTC hourly pass: store 123,522 = accepted, no submission. Our slots idle; teammate c01 v58 / c02 v53 running. No public gain.
+- 30 Dec 12:48 UTC teammate (log verified): **c02 v53 merged +1: fresh 0671 164 -> 163** (one seed at 163 at the cut, B held 163; a second kept seed ended at 164).
+  - 0173 (165) ended 166. c01 v58: 0413 (135) ended 136, 0013 (160) ended 162.
+  - **R1 fresh first passes: 3 in 16.** R2 extra B seeds: the second kept seed on 0671 did not end below.
+  - Store **123,521** after peer sync.
+  - **Follow-up 0671 (163) queued IN FRONT for the teammate** (all slots idle, launches at once).
