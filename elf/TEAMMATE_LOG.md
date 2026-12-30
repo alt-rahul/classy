@@ -686,3 +686,6 @@ One dated line per event (UTC).
 
 ## 2026-12-30 13:47 UTC - c01 v59 running
 - exclude 0 new; peer sync no change (123521); poll quiet, no 429. Main submitted 123521.
+
+## 2026-12-30 14:48 UTC - c01 v59 0671 163->160
+- 4 B seeds 160/161/161/162 (all record starts); 5.6 CPU-h. Peer sync 0381=184. Store 123514. Fleet idle.
