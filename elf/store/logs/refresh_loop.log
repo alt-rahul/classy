@@ -12030,3 +12030,24 @@ notebooks: 105 listed (100 most recently run + top 40 by score), 35 checked, 55 
 scanned 27 program files (35517 programs) in 44 s; store after 123492 (public gain 22)
 saved
 ledger: 11 public-best updates; our lead over the public: 42 instructions
+2026-12-30T19:17:41Z refresh (hourly pass)
+store before 123492; datasets: 197 found by 4 searches, 108 openly licensed Santa 2026 candidates (skipped: 28 license, 8 skip-list, 53 unrelated)
+  boruikang/santa-2026-leaderboard-and-baseline-intel v581 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  leoprovorov/santa-2026-ice-and-fire-programs v359 [CC0: Public Domain]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  tuncaymamedov/santa-2026-lengths-tuncaymamedov v63 [CC0: Public Domain]: 0 program files, 0 programs; improves 0 puzzles by 0
+  shengxianzheng/santa-2026-per-puzzle-lengths-124322 v23 [CC0: Public Domain]: 0 program files, 0 programs; improves 0 puzzles by 0
+  raunakdey07/santa-2026-solver v41 [Apache 2.0]: 2 program files, 2000 programs; improves 0 puzzles by 0
+  haileycheng/santa-2026-public-leaderboard-snapshots v2 [CC0: Public Domain]: 0 program files, 0 programs; improves 0 puzzles by 0
+  omralinovtllama/santa-2026-frontier-lineage-log v1 [Attribution 4.0 International (CC BY 4.0)]: 0 program files, 0 programs; improves 0 puzzles by 0
+  santiagozazo/santa-2026-elf-calculator-ssa-dag-toolkit v2 [CC0: Public Domain]: 0 program files, 0 programs; improves 0 puzzles by 0
+  rosswade/santa-2026-elf-calculator-proved v142 [CC0: Public Domain]: 3 program files, 3000 programs; improves 0 puzzles by 0
+datasets: 9 downloaded, 99 unchanged since last scan, 0 left for the next run
+  notebook sharad9369/santa-2026-v414-ozertuu592-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook hazard1919/123-592-verified-public-lab-santa-2026: 2 new output files, 2 with programs, 2000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v414-dennis-fork: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-123-907: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook leoprovorov/santa-26-inside-1000-programs-in-3d: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 105 listed (100 most recently run + top 40 by score), 35 checked, 8 new output files read, 70 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
+scanned 16 program files (16000 programs) in 35 s; store after 123492 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 42 instructions
