@@ -704,3 +704,6 @@ One dated line per event (UTC).
 
 ## 2026-12-30 18:23 UTC - c01 v61, c02 v54, c03 v53 launched (6 fresh alexchilton)
 - Main 1e5ea37: store 123492. c01 0622+0662, c02 0047+0257, c03 0491+0173; dry run 0 invalid. Main-account puzzles 0482/0397/0475/0508 not launched.
+
+## 2026-12-30 18:47 UTC - c01 v61, c02 v54, c03 v53 running
+- exclude 0 new; peer sync no change (123492); poll quiet, no 429.
