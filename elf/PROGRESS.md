@@ -1962,3 +1962,5 @@ same CPU as a batch CPU session.
 - 31 Dec 07:17 UTC hourly pass: store 123,484 = accepted, no submission. All slots idle. No public gain.
 - 31 Dec 08:17 UTC hourly pass: store 123,484 = accepted, no submission. All slots idle. No public gain.
 - 31 Dec 09:17 UTC hourly pass: store 123,484 = accepted, no submission. All slots idle. No public gain.
+- 31 Dec 10:17 UTC hourly pass: **public +1: 0508 172 -> 171 (alexchilton/rudolph_programs.csv)**. Submitted **123,483** (ref 60765918, complete): **rank 577 of 8,300, 112 outside silver** (silver 123,371, bronze 123,522, gold 120,504).
+  - 0508 is a fresh non-goodpjw record (first pass on 171), so it is queued IN FRONT for the teammate (all slots idle).
