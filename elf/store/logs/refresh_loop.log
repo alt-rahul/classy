@@ -12535,3 +12535,22 @@ datasets: 4 downloaded, 104 unchanged since last scan, 0 left for the next run
 notebooks: 100 listed (100 most recently run + top 40 by score), 39 checked, 15 new output files read, 61 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
 scanned 10 program files (8848 programs) in 46 s; store after 123482 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 39 instructions
+2026-12-31T20:17:54Z refresh (hourly pass)
+store before 123482; datasets: 197 found by 4 searches, 108 openly licensed Santa 2026 candidates (skipped: 28 license, 8 skip-list, 53 unrelated)
+  boruikang/santa-2026-leaderboard-and-baseline-intel v606 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  hendrichscullen/santa-2026-1000-puzzle-algebraic-complexity-atlas v2 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  sid0sid/santa-2026-elf-frontier-solver v11 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  gamerdsinghvi/santa-2026-125020-programs v11 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  alexahern/santa-2026-bench-v5 v5 [Attribution 4.0 International (CC BY 4.0)]: 0 program files, 0 programs; improves 0 puzzles by 0
+  monya1/santa-2026-frontier-125058 v2 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  suyongan/santa-2026-elf-calculator-125303-programs v1 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+datasets: 7 downloaded, 101 unchanged since last scan, 0 left for the next run
+  notebook dilyorbek/santa-2026-best-public-score-lb-123-600: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook aryanawasthiteykik/santa-2026-57-puzzles-to-shorten-lb-123-573: 2 new output files, 2 with programs, 1004 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-best-public-approach-with-deep-analysis: 6 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-123-907: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-error-chunk-merge: 36 new output files, 2 with programs, 11518 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 44 checked, 47 new output files read, 56 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
+scanned 12 program files (20522 programs) in 47 s; store after 123482 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 39 instructions
