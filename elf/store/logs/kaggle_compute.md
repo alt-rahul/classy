@@ -6204,3 +6204,4 @@ Site tpu:
 - 2026-12-31 03:17:37 UTC fresh: 1 puzzles changed since last look (scored_0238); fresh queue now 507
 - 2026-12-31 05:17:44 UTC fresh: 1 puzzles changed since last look (scored_0482); fresh queue now 507
 - 2026-12-31 11:17:34 UTC fresh: 1 puzzles changed since last look (scored_0508); fresh queue now 507
+- 2026-12-31 16:17:47 UTC fresh: 1 puzzles changed since last look (scored_0836); fresh queue now 507

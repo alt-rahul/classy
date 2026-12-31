@@ -12469,3 +12469,22 @@ notebooks: 101 listed (100 most recently run + top 40 by score), 40 checked, 42 
 scanned 29 program files (28001 programs) in 46 s; store after 123482 (public gain 1)
 saved
 ledger: 3 public-best updates; our lead over the public: 39 instructions
+2026-12-31T16:17:49Z refresh (hourly pass)
+store before 123482; datasets: 197 found by 4 searches, 108 openly licensed Santa 2026 candidates (skipped: 28 license, 8 skip-list, 53 unrelated)
+  tuncaymamedov/santa-2026-lengths-tuncaymamedov v74 [CC0: Public Domain]: 0 program files, 0 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v602 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  alexchilton/santa-2026-rudolph-programs v1085 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  leoprovorov/santa-2026-ice-and-fire-programs v369 [CC0: Public Domain]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  goodpjw2008/santa-2026-dag-lns-programs v1303 [Apache 2.0]: 5 program files, 4002 programs; improves 0 puzzles by 0
+datasets: 5 downloaded, 103 unchanged since last scan, 0 left for the next run
+  notebook gamerdsinghvi/santa-2026-triwalk-annealing-ii-lb-123-521: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook avazaku/elf-calc-staggered-blocks-in-six-passes: 19 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook omralinovtllama/santa-2026-how-programs-get-shorter-lb-123-521: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook banany338/santa-2026-124-424-explained-triwalk-anneal: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook proamari/the-elf-calculator-drawn-santa-2026: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-123-907: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook leoprovorov/santa-26-inside-1000-programs-in-3d: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 38 checked, 27 new output files read, 62 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
+scanned 18 program files (17002 programs) in 44 s; store after 123482 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 39 instructions
