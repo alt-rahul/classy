@@ -780,3 +780,6 @@ One dated line per event (UTC).
 
 ## 2026-12-31 14:47 UTC - idle
 - Peer sync check; no new queue; all slots idle.
+
+## 2026-12-31 15:23 UTC - c01 v66 launched (fresh 0836 at 167)
+- Main 96e546c (ozertuu). Store 123482. Dry run 0 invalid.
