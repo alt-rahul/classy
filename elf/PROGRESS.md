@@ -1952,3 +1952,4 @@ same CPU as a batch CPU session.
   - 0238 is a fresh public non-goodpjw record under 12 h, so it is queued IN FRONT for the teammate (R1 first pass; all slots idle).
 - 31 Dec 02:22 UTC teammate (log verified): **c01 v63 launched on fresh 0238 (125)**, 0 invalid starts; c05 reserve; c02-c04 idle.
 - 31 Dec 03:17 UTC hourly pass: store 123,485 = accepted, no submission. Our slots idle; teammate c01 v63 (fresh 0238) running. No public gain.
+- 31 Dec 03:47 UTC teammate (log verified): c01 v63 fresh 0238 (125) **0** (at 40%: 128-136, no B). **R1 fresh first passes: 4 in 27.** All slots on both accounts idle.
