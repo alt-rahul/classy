@@ -801,3 +801,6 @@ One dated line per event (UTC).
 
 ## 2026-12-31 20:47 UTC - idle
 - Peer sync check; no new queue; all slots idle.
+
+## 2026-12-31 21:22 UTC - c01 v67 launched (fresh 0441 at 155, 0621 at 154)
+- Main b8fe259 (prvsiyan). Store 123480. Dry run 0 invalid.
