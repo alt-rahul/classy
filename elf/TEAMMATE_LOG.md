@@ -731,3 +731,4 @@ One dated line per event (UTC).
 
 ## 2026-12-31 01:47 UTC - idle
 - Peer sync check; no new queue; all slots idle.
+- 01:50 main: nothing eligible to queue (round 25 used up; no new research rounds without the user). Slots idle except for fresh records and follow-ups.
