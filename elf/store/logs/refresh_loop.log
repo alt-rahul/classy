@@ -12114,3 +12114,26 @@ datasets: 1 downloaded, 107 unchanged since last scan, 0 left for the next run
 notebooks: 105 listed (100 most recently run + top 40 by score), 32 checked, 3 new output files read, 73 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
 scanned 3 program files (3000 programs) in 28 s; store after 123491 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 43 instructions
+2026-12-31T00:17:49Z refresh (hourly pass)
+store before 123491; datasets: 197 found by 4 searches, 108 openly licensed Santa 2026 candidates (skipped: 28 license, 8 skip-list, 53 unrelated)
+  goodpjw2008/santa-2026-dag-lns-programs [Apache 2.0] our_programs.csv: improves 4 puzzles by 4
+  goodpjw2008/santa-2026-dag-lns-programs v1296 [Apache 2.0]: 5 program files, 4002 programs; improves 4 puzzles by 4
+  ozertuu/santa-2026-sota-portfolio-programs v385 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v586 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  sefacicek46/santa-2026-hyperwalk-programs-127988 v576 [Apache 2.0]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  hanifnoerrofiq/santa-2026-elf-calculator-peephole-programs v40 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  sid0sid/santa-2026-slp-ml-np-features-and-baselines v15 [CC0: Public Domain]: 2 program files, 2000 programs; improves 0 puzzles by 0
+datasets: 6 downloaded, 102 unchanged since last scan, 0 left for the next run
+  notebook ozertuu/santa-2026-public-frontier-lb-123-530: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook goodpjw2008/santa-2026-gap-guided-gpu-rebuild-lb-123-530: 2 new output files, 2 with programs, 2000 programs; improves 0 puzzles by 0
+  notebook siemmebrahtu/lb-123-530-verified-public-merge-what-changed: 4 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook avazaku/elf-calc-can-one-sweep-fit-eleven-puzzles: 18 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v415-avazakufifthpass-fork: 18 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v396-dilyorbek600-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook dennis6886/santa-2026-elf-calculator-public-merge: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-123-907: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 105 listed (100 most recently run + top 40 by score), 33 checked, 48 new output files read, 72 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
+scanned 23 program files (22002 programs) in 39 s; store after 123487 (public gain 4)
+saved
+ledger: 4 public-best updates; our lead over the public: 43 instructions
