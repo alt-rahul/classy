@@ -783,3 +783,6 @@ One dated line per event (UTC).
 
 ## 2026-12-31 15:23 UTC - c01 v66 launched (fresh 0836 at 167)
 - Main 96e546c (ozertuu). Store 123482. Dry run 0 invalid.
+
+## 2026-12-31 15:47 UTC - c01 v66 running
+- exclude 0 new; peer sync no change (123482); poll quiet, no 429.
