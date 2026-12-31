@@ -762,3 +762,6 @@ One dated line per event (UTC).
 
 ## 2026-12-31 09:47 UTC - idle
 - Peer sync check; no new queue; all slots idle.
+
+## 2026-12-31 10:22 UTC - c01 v65 launched (fresh 0508 at 171)
+- Main 070b01f (alexchilton). Store 123483. Dry run 0 invalid.
