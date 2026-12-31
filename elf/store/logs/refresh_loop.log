@@ -12411,3 +12411,19 @@ datasets: 3 downloaded, 105 unchanged since last scan, 0 left for the next run
 notebooks: 102 listed (100 most recently run + top 40 by score), 37 checked, 32 new output files read, 65 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
 scanned 17 program files (17000 programs) in 39 s; store after 123483 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 42 instructions
+2026-12-31T13:17:46Z refresh (hourly pass)
+store before 123483; datasets: 197 found by 4 searches, 108 openly licensed Santa 2026 candidates (skipped: 28 license, 8 skip-list, 53 unrelated)
+  boruikang/santa-2026-leaderboard-and-baseline-intel v599 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+datasets: 1 downloaded, 107 unchanged since last scan, 0 left for the next run
+  notebook chunjiangmaomao/santa-r34-06-dw-verify: 3 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook aryanawasthiteykik/santa-2026-got-a-spare-step-lb-123-525: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v396-dennis-fork: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sameershaikh27/santa-2026-can-one-intermediate-disappear: 3 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook banany338/santa-2026-124-424-explained-triwalk-anneal: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-best-public-approach-with-deep-analysis: 6 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-123-907: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-error-chunk-merge: 36 new output files, 2 with programs, 11517 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 101 listed (100 most recently run + top 40 by score), 38 checked, 55 new output files read, 63 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
+scanned 10 program files (19517 programs) in 46 s; store after 123483 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 42 instructions
