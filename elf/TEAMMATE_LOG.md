@@ -741,3 +741,6 @@ One dated line per event (UTC).
 
 ## 2026-12-31 03:47 UTC - c01 v63 harvested (0)
 - 0238 at 125: cut best 128, no B; 3.2 CPU-h. Fleet idle. Store 123485.
+
+## 2026-12-31 04:22 UTC - c01 v64 launched (fresh 0482 at 164)
+- Main c49ae93 (alexchilton). Store 123484. Dry run 0 invalid.

@@ -1,9 +1,9 @@
 {
  "dataset": {
   "slug": "elf-compute",
-  "total": 123485,
+  "total": 123484,
   "engines": "890359acfd9b",
-  "at": 1798683653.495759,
+  "at": 1798690853.5809596,
   "ref": "Preeth980/elf-compute"
  },
  "slots": {
@@ -106,19 +106,19 @@
    "done_at": 1798293043.5693276
   },
   "elf-c01": {
-   "state": "done",
+   "state": "pushed",
    "ids": [
-    "scored_0238"
+    "scored_0482"
    ],
    "lids": [],
-   "tag": "elf-c01_1798683694",
-   "version": 63,
+   "tag": "elf-c01_1798690894",
+   "version": 64,
    "busy_h": {
-    "scored_0238": "0966c367a6f2"
+    "scored_0482": "1c57fadebdc8"
    },
-   "pushed_at": 1798683698.0083783,
+   "pushed_at": 1798690896.1338015,
    "budget_s": 39600.0,
-   "base_total": 125,
+   "base_total": 164,
    "engines": [
     "slowcool"
    ],
@@ -131,10 +131,7 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 87,
-   "running_at": 1798685190.8210778,
-   "status": "complete",
-   "done_at": 1798688793.1400907
+   "text_kb": 88
   },
   "elf-c02": {
    "state": "done",
@@ -1128,7 +1125,7 @@
   "scored_0440": 15,
   "scored_0466": 18,
   "scored_0481": 16,
-  "scored_0482": 16,
+  "scored_0482": 17,
   "scored_0491": 23,
   "scored_0531": 16,
   "scored_0573": 17,
@@ -7496,7 +7493,7 @@
   "scored_0479": "e8b5525c1134",
   "scored_0480": "6d1d82246cd6",
   "scored_0481": "5faa5976e2e0",
-  "scored_0482": "367b681b317c",
+  "scored_0482": "1c57fadebdc8",
   "scored_0483": "141451d3c9c0",
   "scored_0484": "089955bf6234",
   "scored_0485": "98842276d91c",
@@ -8205,7 +8202,7 @@
   "scored_0476": 1797579987.7811797,
   "scored_0478": 1797186152.2216642,
   "scored_0480": 1797186152.2216642,
-  "scored_0482": 1798654844.4331558,
+  "scored_0482": 1798690796.6117404,
   "scored_0483": 1797853596.1705718,
   "scored_0491": 1798654844.4331558,
   "scored_0493": 1798264002.2128117,
@@ -8494,12 +8491,12 @@
   "tpu": {
    "allowed_h": 20.0,
    "used_h": 0.9480555555555555,
-   "at": 1798688793.5352876
+   "at": 1798690894.1683817
   },
   "gpu": {
    "allowed_h": 30.0,
    "used_h": 28.245,
-   "at": 1798688793.4207828
+   "at": 1798690894.069346
   }
  },
  "kmeta": {
