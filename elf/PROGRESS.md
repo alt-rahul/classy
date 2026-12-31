@@ -1970,3 +1970,5 @@ same CPU as a batch CPU session.
 - 31 Dec 12:17 UTC hourly pass: store 123,483 = accepted, no submission. All slots idle. No public gain.
 - 31 Dec 13:17 UTC hourly pass: store 123,483 = accepted, no submission. All slots idle. No public gain.
 - 31 Dec 14:17 UTC hourly pass: store 123,483 = accepted, no submission. All slots idle. No public gain.
+- 31 Dec 15:17 UTC hourly pass: **public +1: 0836 168 -> 167 (ozertuu/best_programs.csv)**. Submitted **123,482** (ref 60776439, complete): **rank 599 of 8,337, 128 outside silver** (silver 123,354, bronze 123,519, gold 120,504).
+  - 0836 is a fresh non-goodpjw record (first pass on 167), so it is queued IN FRONT for the teammate (all slots idle).
