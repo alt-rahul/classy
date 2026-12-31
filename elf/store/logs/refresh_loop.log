@@ -12520,3 +12520,18 @@ datasets: 2 downloaded, 106 unchanged since last scan, 0 left for the next run
 notebooks: 100 listed (100 most recently run + top 40 by score), 39 checked, 6 new output files read, 61 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
 scanned 7 program files (7000 programs) in 35 s; store after 123482 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 39 instructions
+2026-12-31T19:17:36Z refresh (hourly pass)
+store before 123482; datasets: 197 found by 4 searches, 108 openly licensed Santa 2026 candidates (skipped: 28 license, 8 skip-list, 53 unrelated)
+  boruikang/santa-2026-leaderboard-and-baseline-intel v605 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  zijiexiong03/santa-2026-verified-baseline-programs v1 [CC BY-SA 4.0]: 1 program files, 835 programs; improves 0 puzzles by 0
+  jeminm/santa-2026-elf-calculator-13-shorter-programs v1 [CC0: Public Domain]: 1 program files, 13 programs; improves 0 puzzles by 0
+  konbu17/santa-2026-elf-calculator-programs v11 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+datasets: 4 downloaded, 104 unchanged since last scan, 0 left for the next run
+  notebook aryanawasthiteykik/santa-2026-got-a-spare-step-lb-123-521: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook prvsiyan/santa-and-the-sleepless-elves: 5 new output files, 3 with programs, 3000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-best-public-approach-with-deep-analysis: 6 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-123-907: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 39 checked, 15 new output files read, 61 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
+scanned 10 program files (8848 programs) in 46 s; store after 123482 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 39 instructions
