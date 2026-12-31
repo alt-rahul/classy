@@ -12439,3 +12439,33 @@ datasets: 2 downloaded, 106 unchanged since last scan, 0 left for the next run
 notebooks: 101 listed (100 most recently run + top 40 by score), 37 checked, 5 new output files read, 64 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
 scanned 6 program files (6000 programs) in 34 s; store after 123483 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 42 instructions
+2026-12-31T15:17:45Z refresh (hourly pass)
+store before 123483; datasets: 197 found by 4 searches, 108 openly licensed Santa 2026 candidates (skipped: 28 license, 8 skip-list, 53 unrelated)
+  ozertuu/santa-2026-sota-portfolio-programs [Apache 2.0] best_programs.csv: improves 1 puzzles by 1
+  ozertuu/santa-2026-sota-portfolio-programs v392 [Apache 2.0]: 1 program files, 1000 programs; improves 1 puzzles by 1
+  sefacicek46/santa-2026-hyperwalk-programs-127988 v583 [Apache 2.0]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v601 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  goodpjw2008/santa-2026-dag-lns-programs v1302 [Apache 2.0]: 5 program files, 4002 programs; improves 0 puzzles by 0
+  alexchilton/santa-2026-rudolph-programs v1084 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  nevska/santa-2026-explorer-files v16 [Apache 2.0]: 1 program files, 999 programs; improves 0 puzzles by 0
+datasets: 6 downloaded, 102 unchanged since last scan, 0 left for the next run
+  notebook ozertuu/santa-2026-public-frontier-lb-123-521: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook goodpjw2008/santa-2026-gap-guided-gpu-rebuild-lb-123-521: 2 new output files, 2 with programs, 2000 programs; improves 0 puzzles by 0
+  notebook sefacicek46/santa-2026-hyperwalk-pollard-rho-lb-123-521: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook siemmebrahtu/lb-123-521-verified-public-merge-what-changed: 4 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sanpier/lb-123-521-verified-merge-own-annealing: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook gamerdsinghvi/santa-2026-triwalk-annealing-ii-lb-123-522: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook avazaku/elf-calc-shift-the-blocks-by-three: 19 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook omralinovtllama/santa-2026-how-programs-get-shorter-lb-123-522: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook nevska/santa-2026-explorer: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sharad9369/santa-2026-v415-leocutregrow-fork: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook hamatz/santa-2026-public-frontier-lb-123-562: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook chunjiangmaomao/santa-r34-06-dw-verify: 3 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook banany338/santa-2026-124-424-explained-triwalk-anneal: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook proamari/the-elf-calculator-drawn-santa-2026: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-123-907: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 101 listed (100 most recently run + top 40 by score), 40 checked, 42 new output files read, 61 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
+scanned 29 program files (28001 programs) in 46 s; store after 123482 (public gain 1)
+saved
+ledger: 3 public-best updates; our lead over the public: 39 instructions
