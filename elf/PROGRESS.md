@@ -1961,3 +1961,4 @@ same CPU as a batch CPU session.
 - 31 Dec 06:17 UTC hourly pass: store 123,484 = accepted, no submission. All slots idle. No public gain.
 - 31 Dec 07:17 UTC hourly pass: store 123,484 = accepted, no submission. All slots idle. No public gain.
 - 31 Dec 08:17 UTC hourly pass: store 123,484 = accepted, no submission. All slots idle. No public gain.
+- 31 Dec 09:17 UTC hourly pass: store 123,484 = accepted, no submission. All slots idle. No public gain.
