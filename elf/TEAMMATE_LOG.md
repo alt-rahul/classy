@@ -738,3 +738,6 @@ One dated line per event (UTC).
 
 ## 2026-12-31 02:47 UTC - c01 v63 running
 - exclude 0 new; peer sync no change (123485); poll quiet, no 429.
+
+## 2026-12-31 03:47 UTC - c01 v63 harvested (0)
+- 0238 at 125: cut best 128, no B; 3.2 CPU-h. Fleet idle. Store 123485.
