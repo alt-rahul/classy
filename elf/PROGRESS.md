@@ -1981,3 +1981,4 @@ same CPU as a batch CPU session.
 - 31 Dec 20:17 UTC hourly pass: store 123,482 = accepted, no submission. All slots idle. No public gain.
 - 31 Dec 21:17 UTC hourly pass: **public +2 (prvsiyan/own_finds.csv): 0441 156 -> 155, 0621 155 -> 154**. Submitted **123,480** (ref 60786363, complete): **rank 609 of 8,351, 141 outside silver** (silver 123,339, bronze 123,516, gold 120,504).
   - Both are fresh non-goodpjw records (first pass on the new record), so both are queued IN FRONT for the teammate (all slots idle).
+- 31 Dec 21:22 UTC teammate (log verified): **c01 v67 launched on fresh 0441 (155) and 0621 (154)**, 0 invalid starts; c05 reserve; c02-c04 idle.
