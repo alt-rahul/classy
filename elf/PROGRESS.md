@@ -1983,3 +1983,4 @@ same CPU as a batch CPU session.
   - Both are fresh non-goodpjw records (first pass on the new record), so both are queued IN FRONT for the teammate (all slots idle).
 - 31 Dec 21:22 UTC teammate (log verified): **c01 v67 launched on fresh 0441 (155) and 0621 (154)**, 0 invalid starts; c05 reserve; c02-c04 idle.
 - 31 Dec 22:17 UTC hourly pass: store 123,480 = accepted, no submission. Our slots idle; teammate c01 v67 (fresh 0441, 0621) running. No public gain.
+- 31 Dec 23:17 UTC hourly pass: store 123,480 = accepted, no submission. Our slots idle; teammate c01 v67 (fresh 0441, 0621) running. No public gain.
