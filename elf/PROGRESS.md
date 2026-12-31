@@ -1953,3 +1953,5 @@ same CPU as a batch CPU session.
 - 31 Dec 02:22 UTC teammate (log verified): **c01 v63 launched on fresh 0238 (125)**, 0 invalid starts; c05 reserve; c02-c04 idle.
 - 31 Dec 03:17 UTC hourly pass: store 123,485 = accepted, no submission. Our slots idle; teammate c01 v63 (fresh 0238) running. No public gain.
 - 31 Dec 03:47 UTC teammate (log verified): c01 v63 fresh 0238 (125) **0** (at 40%: 128-136, no B). **R1 fresh first passes: 4 in 27.** All slots on both accounts idle.
+- 31 Dec 04:17 UTC hourly pass: **public +1: 0482 165 -> 164 (alexchilton/rudolph_programs.csv)**. Submitted **123,484** (ref 60752504, complete): **rank 553 of 8,274, 98 outside silver** (silver 123,386, bronze 123,525, gold 120,504).
+  - 0482 is a fresh non-goodpjw record (first pass on 164), so it is queued IN FRONT for the teammate (all slots idle).
