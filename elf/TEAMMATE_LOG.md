@@ -771,3 +771,6 @@ One dated line per event (UTC).
 
 ## 2026-12-31 11:47 UTC - c01 v65 harvested (0)
 - 0508 at 171: cut best 173, no B; 3.2 CPU-h. Fleet idle. Store 123483.
+
+## 2026-12-31 12:47 UTC - idle
+- Peer sync check; no new queue; all slots idle.
