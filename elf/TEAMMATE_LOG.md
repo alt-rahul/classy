@@ -735,3 +735,6 @@ One dated line per event (UTC).
 
 ## 2026-12-31 02:22 UTC - c01 v63 launched (fresh 0238 at 125)
 - Main c063e00 (sefacicek46). Store 123485. Dry run 0 invalid.
+
+## 2026-12-31 02:47 UTC - c01 v63 running
+- exclude 0 new; peer sync no change (123485); poll quiet, no 429.
