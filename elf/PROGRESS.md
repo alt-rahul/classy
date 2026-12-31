@@ -1957,3 +1957,4 @@ same CPU as a batch CPU session.
   - 0482 is a fresh non-goodpjw record (first pass on 164), so it is queued IN FRONT for the teammate (all slots idle).
 - 31 Dec 04:22 UTC teammate (log verified): **c01 v64 launched on fresh 0482 (164)**, 0 invalid starts; c05 reserve; c02-c04 idle.
 - 31 Dec 05:17 UTC hourly pass: store 123,484 = accepted, no submission. Our slots idle; teammate c01 v64 (fresh 0482) running. No public gain.
+- 31 Dec 05:47 UTC teammate (log verified): c01 v64 fresh 0482 (164) **0** (at 40%: 170-177, no B). **R1 fresh first passes: 4 in 28.** All slots on both accounts idle.
