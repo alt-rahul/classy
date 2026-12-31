@@ -765,3 +765,6 @@ One dated line per event (UTC).
 
 ## 2026-12-31 10:22 UTC - c01 v65 launched (fresh 0508 at 171)
 - Main 070b01f (alexchilton). Store 123483. Dry run 0 invalid.
+
+## 2026-12-31 10:47 UTC - c01 v65 running
+- exclude 0 new; peer sync no change (123483); poll quiet, no 429.
