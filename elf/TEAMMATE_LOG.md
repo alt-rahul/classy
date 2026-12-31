@@ -744,3 +744,6 @@ One dated line per event (UTC).
 
 ## 2026-12-31 04:22 UTC - c01 v64 launched (fresh 0482 at 164)
 - Main c49ae93 (alexchilton). Store 123484. Dry run 0 invalid.
+
+## 2026-12-31 04:47 UTC - c01 v64 running
+- exclude 0 new; peer sync no change (123484); poll quiet, no 429.
