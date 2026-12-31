@@ -804,3 +804,6 @@ One dated line per event (UTC).
 
 ## 2026-12-31 21:22 UTC - c01 v67 launched (fresh 0441 at 155, 0621 at 154)
 - Main b8fe259 (prvsiyan). Store 123480. Dry run 0 invalid.
+
+## 2026-12-31 21:47 UTC - c01 v67 running
+- exclude 0 new; peer sync no change (123480); poll quiet, no 429.
