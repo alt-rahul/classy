@@ -873,3 +873,6 @@ One dated line per event (UTC).
 
 ## 2027-01-01 15:47 UTC - c01 v70 running
 - exclude 0 new; peer sync no change (123231); poll quiet, no 429.
+
+## 2027-01-01 16:47 UTC - c01 v70 harvested (0)
+- 0042 at 152: cut best 154, no B; 3.2 CPU-h. Fleet idle. Store 123231.
