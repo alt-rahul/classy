@@ -2002,3 +2002,5 @@ same CPU as a batch CPU session.
 - 1 Jan 11:17 UTC hourly pass: **public +224 on 85 puzzles, all goodpjw2008/our_programs.csv** (a new dataset version; Apache 2.0, already in THIRD_PARTY.md). Largest: 0531 172 -> 163, 0573 168 -> 159, 0117 173 -> 165, 0764 179 -> 171, 0692 184 -> 177, 0964 182 -> 175.
   - Submitted **123,252** (ref 60813646, complete): **rank 468 of 8,399, 20 outside silver** (silver 123,232, bronze 123,340, gold 120,440). The bronze line moved 170 in one hour, so other teams are taking the same update.
   - Not queued: the fresh rule excludes goodpjw2008 records. All slots idle.
+- 1 Jan 12:17 UTC hourly pass: **public +17 on 10 puzzles, all sefacicek46/best_programs.csv** (0004 199 -> 195, 0797 69 -> 66, 0088 189 -> 187, 0585 165 -> 163, and six by 1). Submitted **123,235** (ref 60815944, complete): **rank 455 of 8,403, 17 outside silver** (silver 123,218, bronze 123,268, gold 120,440).
+  - Fresh in the cell and not goodpjw: 0117 (164), 0481 (164), 0585 (163), 0850 (162). All four are queued IN FRONT for the teammate (two kernels at per_kernel 2). The other six are outside the test cell.
