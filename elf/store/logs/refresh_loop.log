@@ -12734,3 +12734,16 @@ notebooks: 100 listed (100 most recently run + top 40 by score), 33 checked, 42 
 scanned 26 program files (25002 programs) in 39 s; store after 123479 (public gain 1)
 saved
 ledger: 1 public-best updates; our lead over the public: 39 instructions
+2027-01-01T06:17:43Z refresh (hourly pass)
+store before 123479; datasets: 198 found by 4 searches, 110 openly licensed Santa 2026 candidates (skipped: 28 license, 8 skip-list, 52 unrelated)
+  boruikang/santa-2026-leaderboard-and-baseline-intel v616 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  prvsiyan/santa-is-not-happy-programs v90 [Apache 2.0]: 2 program files, 2000 programs; improves 0 puzzles by 0
+  amitv113/santa-2026-lengths-123518 v1 [CC0: Public Domain]: 0 program files, 0 programs; improves 0 puzzles by 0
+datasets: 3 downloaded, 107 unchanged since last scan, 0 left for the next run
+  notebook banany338/santa-2026-124-424-explained-triwalk-anneal: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook prvsiyan/santa-and-the-sleepless-elves: 5 new output files, 3 with programs, 3000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-123-907: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 32 checked, 8 new output files read, 68 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
+scanned 8 program files (8000 programs) in 29 s; store after 123479 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 39 instructions
