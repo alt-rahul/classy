@@ -17788,3 +17788,6 @@ Site tpu:
 | tw_spareL | mul | 1 | 2.3 | 0.0 | 0.00 | 0 | 0 |
 | all | all | | 1304.9 | 9.0 | 0.01 | | |
 
+- 2027-01-01 15:20:31 UTC fresh: 1 puzzles changed since last look (scored_0042); fresh queue now 486
+- 2027-01-01 15:21:28 UTC dataset versioned Preeth980/elf-compute with store total 123231 (80 files)
+- 2027-01-01 15:22:11 UTC launched elf-c01 v70 [tasks_slowcool_r24tm]: 1 tasks on 1 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 1} (87 KB)
