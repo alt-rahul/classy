@@ -17658,3 +17658,7 @@ Site tpu:
 | tw_spareL | mul | 1 | 2.3 | 0.0 | 0.00 | 0 | 0 |
 | all | all | | 1304.9 | 9.0 | 0.01 | | |
 
+- 2027-01-01 12:20:17 UTC fresh: 92 puzzles changed since last look (scored_0004,scored_0012,scored_0037,scored_0042,scored_0045,scored_0047,scored_0054,scored_0062,scored_0080,scored_0088,scored_0090,scored_0098...); fresh queue now 486
+- 2027-01-01 12:21:12 UTC dataset versioned Preeth980/elf-compute with store total 123235 (80 files)
+- 2027-01-01 12:21:55 UTC launched elf-c01 v69 [tasks_slowcool_r24tm]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (89 KB)
+- 2027-01-01 12:21:56 UTC launched elf-c02 v55 [tasks_slowcool_r24tm]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (89 KB)
