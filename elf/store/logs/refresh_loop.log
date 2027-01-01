@@ -13022,3 +13022,21 @@ datasets: 13 downloaded, 101 unchanged since last scan, 0 left for the next run
 notebooks: 100 listed (100 most recently run + top 40 by score), 41 checked, 37 new output files read, 59 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
 scanned 26 program files (24106 programs) in 53 s; store after 123231 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 15 instructions
+2027-01-01T17:17:43Z refresh (hourly pass)
+store before 123231; datasets: 198 found by 4 searches, 114 openly licensed Santa 2026 candidates (skipped: 28 license, 8 skip-list, 48 unrelated)
+  boruikang/santa-2026-leaderboard-and-baseline-intel v627 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  leoprovorov/santa-2026-ice-and-fire-programs v373 [CC0: Public Domain]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  tuncaymamedov/santa-2026-lengths-tuncaymamedov v80 [CC0: Public Domain]: 0 program files, 0 programs; improves 0 puzzles by 0
+datasets: 3 downloaded, 111 unchanged since last scan, 0 left for the next run
+  notebook leksik/santa-2026-mixed-radices-and-gaps-280333: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook mrkunkun/123268-exact-public-playbook-santa-2026: 4 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook leoprovorov/santa-26-inside-1000-programs-in-3d: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook leksik/santa-2026-a-prefix-tree-in-48-registers: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook banany338/santa-2026-124-424-explained-triwalk-anneal: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook prvsiyan/santa-and-the-sleepless-elves: 5 new output files, 3 with programs, 3000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-123-907: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook jakiduy/santa-2026-sota-portfolio-merge-lb-124-795: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 41 checked, 17 new output files read, 59 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
+scanned 15 program files (15000 programs) in 40 s; store after 123231 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 15 instructions
