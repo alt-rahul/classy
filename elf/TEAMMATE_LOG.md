@@ -855,3 +855,6 @@ One dated line per event (UTC).
 
 ## 2027-01-01 12:22 UTC - c01 v69, c02 v55 launched (4 fresh sefacicek46)
 - Main e9589c1. Store 123235 (goodpjw +224 at 11:47 sync). c01 0117+0481, c02 0585+0850; dry run 0 invalid.
+
+## 2027-01-01 12:47 UTC - c01 v69, c02 v55 running
+- exclude 0 new; peer sync no change (123235); poll quiet, no 429.
