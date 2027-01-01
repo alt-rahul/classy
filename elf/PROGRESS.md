@@ -1998,3 +1998,4 @@ same CPU as a batch CPU session.
 - 1 Jan 07:17 UTC hourly pass: store 123,479 = accepted, no submission. All slots idle. No public gain.
 - 1 Jan 08:17 UTC hourly pass: store 123,479 = accepted, no submission. All slots idle. No public gain.
 - 1 Jan 09:17 UTC hourly pass: store 123,479 = accepted, no submission. All slots idle. No public gain.
+- 1 Jan 10:17 UTC hourly pass: **public +3, both goodpjw2008/our_programs.csv** (0208 201 -> 200, 0903 139 -> 137). Not queued (the fresh rule excludes goodpjw2008). Submitted **123,476** (ref 60811167, complete): **rank 639 of 8,397, 169 outside silver** (silver 123,307, bronze 123,510, gold 120,440). All slots idle.
