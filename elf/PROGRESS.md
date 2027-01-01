@@ -2005,3 +2005,5 @@ same CPU as a batch CPU session.
 - 1 Jan 12:17 UTC hourly pass: **public +17 on 10 puzzles, all sefacicek46/best_programs.csv** (0004 199 -> 195, 0797 69 -> 66, 0088 189 -> 187, 0585 165 -> 163, and six by 1). Submitted **123,235** (ref 60815944, complete): **rank 455 of 8,403, 17 outside silver** (silver 123,218, bronze 123,268, gold 120,440).
   - Fresh in the cell and not goodpjw: 0117 (164), 0481 (164), 0585 (163), 0850 (162). All four are queued IN FRONT for the teammate (two kernels at per_kernel 2). The other six are outside the test cell.
 - 1 Jan 12:22 UTC teammate (log verified): **c01 v69 (0117, 0481) and c02 v55 (0585, 0850) launched on fresh sefacicek46 records**, 0 invalid starts; c05 reserve; c03-c04 idle.
+- 1 Jan 13:17 UTC hourly pass: **public +1: 0317 165 -> 164 (prvsiyan/own_finds.csv)**. Submitted **123,234** (ref 60818521, complete): **rank 510 of 8,408, 33 outside silver** (silver 123,201, bronze 123,249, gold 120,440). Teams are still taking the goodpjw update, so the lines are moving fast.
+  - 0317 is a fresh non-goodpjw record (first pass on 164), so it is queued IN FRONT for the teammate (c03 idle).
