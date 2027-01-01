@@ -861,3 +861,6 @@ One dated line per event (UTC).
 
 ## 2027-01-01 13:21 UTC - c03 v54 launched (fresh 0317 at 164)
 - Main 5e8e505 (prvsiyan). Store 123234. Running 0117/0481/0585/0850 not reassigned (held). c01 v69, c02 v55 still running.
+
+## 2027-01-01 13:47 UTC - c01 v69, c02 v55, c03 v54 running
+- exclude 0 new; peer sync no change (123234); dataset re-versioned (123234); no 429.

@@ -1,9 +1,9 @@
 {
  "dataset": {
   "slug": "elf-compute",
-  "total": 123235,
+  "total": 123234,
   "engines": "890359acfd9b",
-  "at": 1798806072.6481285,
+  "at": 1798811254.2572184,
   "ref": "Preeth980/elf-compute"
  },
  "slots": {
@@ -168,7 +168,7 @@
    "running_at": 1798807606.3779948
   },
   "elf-c03": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0317"
    ],
@@ -193,7 +193,8 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 88
+   "text_kb": 88,
+   "running_at": 1798811198.5823317
   },
   "elf-c04": {
    "state": "done",
@@ -8591,12 +8592,12 @@
   "tpu": {
    "allowed_h": 20.0,
    "used_h": 0.9480555555555555,
-   "at": 1798809614.7291656
+   "at": 1798811294.8534658
   },
   "gpu": {
    "allowed_h": 30.0,
    "used_h": 28.245,
-   "at": 1798809614.6299806
+   "at": 1798811294.7453954
   }
  },
  "kmeta": {
@@ -8776,7 +8777,8 @@
   "elf-c01@ours-67": "cpu",
   "elf-c01@ours-68": "cpu",
   "elf-c01@ours-69": "cpu",
-  "elf-c02@ours-55": "cpu"
+  "elf-c02@ours-55": "cpu",
+  "elf-c03@ours-54": "cpu"
  },
  "arms_site": {
   "kaggle": {
