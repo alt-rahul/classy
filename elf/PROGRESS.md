@@ -1999,3 +1999,6 @@ same CPU as a batch CPU session.
 - 1 Jan 08:17 UTC hourly pass: store 123,479 = accepted, no submission. All slots idle. No public gain.
 - 1 Jan 09:17 UTC hourly pass: store 123,479 = accepted, no submission. All slots idle. No public gain.
 - 1 Jan 10:17 UTC hourly pass: **public +3, both goodpjw2008/our_programs.csv** (0208 201 -> 200, 0903 139 -> 137). Not queued (the fresh rule excludes goodpjw2008). Submitted **123,476** (ref 60811167, complete): **rank 639 of 8,397, 169 outside silver** (silver 123,307, bronze 123,510, gold 120,440). All slots idle.
+- 1 Jan 11:17 UTC hourly pass: **public +224 on 85 puzzles, all goodpjw2008/our_programs.csv** (a new dataset version; Apache 2.0, already in THIRD_PARTY.md). Largest: 0531 172 -> 163, 0573 168 -> 159, 0117 173 -> 165, 0764 179 -> 171, 0692 184 -> 177, 0964 182 -> 175.
+  - Submitted **123,252** (ref 60813646, complete): **rank 468 of 8,399, 20 outside silver** (silver 123,232, bronze 123,340, gold 120,440). The bronze line moved 170 in one hour, so other teams are taking the same update.
+  - Not queued: the fresh rule excludes goodpjw2008 records. All slots idle.
