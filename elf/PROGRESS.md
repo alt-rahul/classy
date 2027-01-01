@@ -2012,3 +2012,4 @@ same CPU as a batch CPU session.
 - 1 Jan 14:48 UTC teammate (log verified): c01 v69 (0117, 0481), c02 v55 (0585, 0850) and c03 v54 (0317) all **0**. Only 0481 reached a B phase (one seed tied 164 at the cut, then ended at 166). **R1 fresh first passes: 4 in 38** (0 in the last 13). All slots on both accounts idle.
 - 1 Jan 15:17 UTC hourly pass: **public +1: 0042 153 -> 152 (ozertuu/best_programs.csv)**. Submitted **123,231** (ref 60823254, complete): **rank 545 of 8,423, 39 outside silver** (silver 123,192, bronze 123,247, gold 120,440).
   - 0042 is a fresh non-goodpjw record (first pass on 152), so it is queued IN FRONT for the teammate (all slots idle).
+- 1 Jan 15:22 UTC teammate (log verified): **c01 v70 launched on fresh 0042 (152)**, 0 invalid starts; c05 reserve; c02-c04 idle.
