@@ -2019,3 +2019,4 @@ same CPU as a batch CPU session.
 - 1 Jan 18:17 UTC hourly pass: **public +1: 0105 133 -> 132 (goodpjw2008/our_programs.csv)**, not queued (the fresh rule excludes goodpjw2008). Submitted **123,230** (ref 60829163, complete): **rank 572 of 8,435, 50 outside silver** (silver 123,180, bronze 123,245, gold 120,440). All slots idle.
 - 1 Jan 19:17 UTC hourly pass: store 123,230 = accepted, no submission. All slots idle. No public gain.
 - 1 Jan 20:17 UTC hourly pass: store 123,230 = accepted, no submission. All slots idle. No public gain.
+- 1 Jan 21:17 UTC hourly pass: **public +2, both goodpjw2008/our_programs.csv** (0105 132 -> 131, 0194 137 -> 136). Not queued (the fresh rule excludes goodpjw2008). Submitted **123,228** (ref 60834662, complete): **rank 578 of 8,444, 53 outside silver** (silver 123,175, bronze 123,242, gold 120,408). All slots idle.
