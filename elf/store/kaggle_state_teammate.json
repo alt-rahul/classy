@@ -168,21 +168,19 @@
    "running_at": 1798807606.3779948
   },
   "elf-c03": {
-   "state": "done",
+   "state": "pushed",
    "ids": [
-    "scored_0173",
-    "scored_0491"
+    "scored_0317"
    ],
    "lids": [],
-   "tag": "elf-c03_1798654945",
-   "version": 53,
+   "tag": "elf-c03_1798809615",
+   "version": 54,
    "busy_h": {
-    "scored_0491": "a80b74cfd354",
-    "scored_0173": "9c0f7564584a"
+    "scored_0317": "47fcf77922e9"
    },
-   "pushed_at": 1798654947.5634015,
+   "pushed_at": 1798809616.8479474,
    "budget_s": 39600.0,
-   "base_total": 326,
+   "base_total": 164,
    "engines": [
     "slowcool"
    ],
@@ -191,14 +189,11 @@
    "workers": 4,
    "mode": "tasks",
    "arms_planned": {
-    "slowcool@slowcool": 2
+    "slowcool@slowcool": 1
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 89,
-   "running_at": 1798656392.8871012,
-   "status": "complete",
-   "done_at": 1798663600.6504376
+   "text_kb": 88
   },
   "elf-c04": {
    "state": "done",
@@ -1150,7 +1145,7 @@
   "scored_0096": 15,
   "scored_0231": 12,
   "scored_0281": 16,
-  "scored_0317": 15,
+  "scored_0317": 16,
   "scored_0318": 12,
   "scored_0322": 11,
   "scored_0338": 14,
@@ -7419,7 +7414,7 @@
   "scored_0314": "682fe5abc99c",
   "scored_0315": "ac7762f1e4c7",
   "scored_0316": "03b5029ceb7f",
-  "scored_0317": "897ba128b73b",
+  "scored_0317": "47fcf77922e9",
   "scored_0318": "393f87ba0762",
   "scored_0319": "f5ab29b1f665",
   "scored_0320": "99fba28ed28d",
@@ -8166,7 +8161,7 @@
   "scored_0115": 1796755551.5490432,
   "scored_0140": 1798806017.8133233,
   "scored_0313": 1798806017.8133233,
-  "scored_0317": 1796755551.5490432,
+  "scored_0317": 1798809614.4808817,
   "scored_0460": 1797320796.3806808,
   "scored_0634": 1798361194.7351615,
   "scored_0678": 1796755551.5490432,
@@ -8596,12 +8591,12 @@
   "tpu": {
    "allowed_h": 20.0,
    "used_h": 0.9480555555555555,
-   "at": 1798807606.7237165
+   "at": 1798809614.7291656
   },
   "gpu": {
    "allowed_h": 30.0,
    "used_h": 28.245,
-   "at": 1798807606.6163228
+   "at": 1798809614.6299806
   }
  },
  "kmeta": {
