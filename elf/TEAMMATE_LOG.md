@@ -870,3 +870,6 @@ One dated line per event (UTC).
 
 ## 2027-01-01 15:22 UTC - c01 v70 launched (fresh 0042 at 152)
 - Main 6132c14 (ozertuu). Store 123231. Dry run 0 invalid.
+
+## 2027-01-01 15:47 UTC - c01 v70 running
+- exclude 0 new; peer sync no change (123231); poll quiet, no 429.
