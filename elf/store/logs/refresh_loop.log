@@ -13309,3 +13309,20 @@ datasets: 4 downloaded, 112 unchanged since last scan, 0 left for the next run
 notebooks: 100 listed (100 most recently run + top 40 by score), 46 checked, 25 new output files read, 54 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
 scanned 19 program files (20481 programs) in 51 s; store after 123220 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 15 instructions
+2027-01-02T05:17:34Z refresh (hourly pass)
+store before 123219; datasets: 198 found by 4 searches, 116 openly licensed Santa 2026 candidates (skipped: 29 license, 8 skip-list, 45 unrelated)
+  boruikang/santa-2026-leaderboard-and-baseline-intel v639 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  ishankarnick/santa-2026-frontier-programs v2369 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  firestick/santa-2026-lengths-124324 v1 [CC0: Public Domain]: 0 program files, 0 programs; improves 0 puzzles by 0
+  harishgnanaprakasam/santa-2026-competition-dataset v1 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+datasets: 4 downloaded, 112 unchanged since last scan, 0 left for the next run
+  notebook bytetraveller/santa-2026-123235-verified-frontier: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ztyz11/santa26-merge: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook georgymamarin/santa-2026-public-frontier-register-windows: 4 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook leoprovorov/cut-regrow-value-set-search-santa-2026: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-123-907: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook jakiduy/santa-2026-sota-portfolio-merge-lb-124-795: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 43 checked, 10 new output files read, 57 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
+scanned 9 program files (9000 programs) in 39 s; store after 123219 (public gain 0)
+ledger: 0 public-best updates; our lead over the public: 16 instructions
