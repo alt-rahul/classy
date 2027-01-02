@@ -936,3 +936,6 @@ One dated line per event (UTC).
 
 ## 2027-01-02 07:21 UTC - c02 v57 launched (fresh 0875 at 149)
 - Main 9adb46d (leoprovorov). Store 123216. c01 v74 still running.
+
+## 2027-01-02 07:47 UTC - c01 v74 harvested (0)
+- 0410 at 161: cut best 164, no B; 3.2 CPU-h. c02 v57 running. Store 123216.
