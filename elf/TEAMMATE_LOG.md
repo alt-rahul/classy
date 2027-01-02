@@ -924,3 +924,6 @@ One dated line per event (UTC).
 
 ## 2027-01-02 04:50 UTC - c01 v73 launched (0410 follow-up at 162)
 - Main 1625df4; dry run 0 invalid.
+
+## 2027-01-02 05:47 UTC - c01 v73 running
+- exclude 0 new; peer sync no change (123219, main submitted rank 603); no 429.
