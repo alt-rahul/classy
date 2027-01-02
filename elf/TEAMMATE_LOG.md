@@ -921,3 +921,6 @@ One dated line per event (UTC).
 
 ## 2027-01-02 04:48 UTC - c01 v72 0410 163->162
 - B seed from record start 2 held 162; 3.8 CPU-h. Store 123219. Fleet idle.
+
+## 2027-01-02 04:50 UTC - c01 v73 launched (0410 follow-up at 162)
+- Main 1625df4; dry run 0 invalid.
