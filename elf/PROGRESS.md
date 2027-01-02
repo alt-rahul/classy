@@ -2022,3 +2022,5 @@ same CPU as a batch CPU session.
 - 1 Jan 21:17 UTC hourly pass: **public +2, both goodpjw2008/our_programs.csv** (0105 132 -> 131, 0194 137 -> 136). Not queued (the fresh rule excludes goodpjw2008). Submitted **123,228** (ref 60834662, complete): **rank 578 of 8,444, 53 outside silver** (silver 123,175, bronze 123,242, gold 120,408). All slots idle.
 - 1 Jan 22:17 UTC hourly pass: store 123,228 = accepted, no submission. All slots idle. No public gain.
 - 1 Jan 23:17 UTC hourly pass: store 123,228 = accepted, no submission. All slots idle. No public gain.
+- 2 Jan 00:17 UTC hourly pass: **public +3, all hanifnoerrofiq/submission.csv** (Apache 2.0, already in THIRD_PARTY.md): 0133 196 -> 195, 0410 165 -> 164, 0585 163 -> 162. Submitted **123,225** (ref 60840617, complete): **rank 584 of 8,447, 55 outside silver** (silver 123,170, bronze 123,241, gold 120,365).
+  - Fresh in the cell: 0410 (164) and 0585 (162), each a first pass on the new record. Both are queued IN FRONT for the teammate (one kernel). 0133 is outside the test cell.
