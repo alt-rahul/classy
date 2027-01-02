@@ -2057,3 +2057,4 @@ same CPU as a batch CPU session.
   - **Queue B second passes** (records 100-149, under 48 h, exactly one pass; the arm is 1 in 10 of its 12): 0422 (149, first pass ended 153) and 0875 (149, first pass tied). Both queued IN FRONT for the teammate with REPLACE=1. This takes queue B to 12 of 12. Never a third pass.
 - 2 Jan 08:51 UTC teammate (log verified): **c01 v75 launched: queue B second passes on 0422 (149) and 0875 (149)**, 0 invalid starts; c02-c04 idle; c05 reserve.
 - 2 Jan 09:17 UTC hourly pass: **public +1: 0847 159 -> 158 (goodpjw2008/our_programs.csv)**, not queued (goodpjw2008 150-199 is excluded). Submitted **123,215** (ref 60859833, complete): **rank 601 of 8,484, 64 outside silver** (silver 123,151, bronze 123,232, gold 120,349). Teammate c01 v75 (queue B 0422, 0875) running.
+- 2 Jan 10:17 UTC hourly pass: store 123,215 = accepted, no submission. No public gain. Teammate c01 v75 (queue B 0422, 0875) running.
