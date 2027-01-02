@@ -2060,3 +2060,4 @@ same CPU as a batch CPU session.
 - 2 Jan 10:17 UTC hourly pass: store 123,215 = accepted, no submission. No public gain. Teammate c01 v75 (queue B 0422, 0875) running.
 - 2 Jan 10:47 UTC teammate (log verified): c01 v75 queue B second passes **0**: 0422 (149) at 40% 152-156, 0875 (149) at 40% 151-153; no B. **Queue B: 1 in 12** (the REPORT's stop rule, 0 in 12, is not met, so the rule stays for new eligible records). Both 149s are done (2 passes). All slots on both accounts idle.
 - 2 Jan 11:17 UTC hourly pass: store 123,215 = accepted, no submission. No public gain. All slots idle.
+- 2 Jan 12:17 UTC hourly pass: store 123,215 = accepted, no submission. No public gain. All slots idle.
