@@ -951,3 +951,6 @@ One dated line per event (UTC).
 
 ## 2027-01-02 10:48 UTC - c01 v75 harvested (0)
 - 0422 2nd pass cut best 152, 0875 2nd pass cut best 151 (both rec 149), no B; 6.4 CPU-h. Fleet idle. Store 123215.
+
+## 2027-01-02 11:47 UTC - idle
+- Peer sync check; no new queue; all slots idle.
