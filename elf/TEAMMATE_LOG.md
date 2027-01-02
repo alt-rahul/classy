@@ -900,3 +900,6 @@ One dated line per event (UTC).
 
 ## 2027-01-02 00:22 UTC - c01 v71 launched (fresh 0410 at 164, 0585 at 162)
 - Main 96201db (hanifnoerrofiq). Store 123225. Dry run 0 invalid.
+
+## 2027-01-02 00:47 UTC - c01 v71 running
+- exclude 0 new; peer sync no change (123225); poll quiet, no 429.
