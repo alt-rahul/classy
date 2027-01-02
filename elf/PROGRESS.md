@@ -2047,3 +2047,4 @@ same CPU as a batch CPU session.
   - **Follow-ups: 6 in 33. R2 extra B seeds: 10, 0 below** (the third kept seed, 454074019, ended at 164).
   - Peer-synced now: store 123,217.
   - Follow-up rule: 0410 at 161 (first pass on that record) queued IN FRONT for the teammate.
+- 2 Jan 06:50 UTC teammate (log verified): **c01 v74 launched, follow-up on 0410 (161)**, 0 invalid starts; c02-c04 idle; c05 reserve.
