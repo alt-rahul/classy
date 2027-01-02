@@ -2042,3 +2042,8 @@ same CPU as a batch CPU session.
 - 2 Jan 04:50 UTC teammate (log verified): **c01 v73 launched, follow-up on 0410 (162)**, 0 invalid starts; c02-c04 idle; c05 reserve.
 - 2 Jan 05:17 UTC hourly pass: no public gain. Submitted **123,219** (ref 60851412, complete; the teammate's second 0410 win): **rank 603 of 8,460, 61 outside silver** (silver 123,158, bronze 123,235, gold 120,349). Teammate c01 v73 (0410 follow-up at 162) running.
 - 2 Jan 06:17 UTC hourly pass: **public +1: 0847 160 -> 159 (goodpjw2008/our_programs.csv)**, not queued (goodpjw2008 150-199 is excluded). Submitted **123,218** (ref 60853378, complete): **rank 601 of 8,464, 63 outside silver** (silver 123,155, bronze 123,234, gold 120,349). Teammate c01 v73 (0410 follow-up) running.
+- 2 Jan 06:46 UTC teammate (log verified): **c01 v73 follow-up WIN: 0410 162 -> 161** (third straight win on 0410: 164 -> 161 today).
+  - Kept 3 seeds at the 40% cut. B seed 454074020 went 161 -> 161 (the win), 454074014 went 162 -> 162, and 454074019 went 162 -> 164.
+  - **Follow-ups: 6 in 33. R2 extra B seeds: 10, 0 below** (the third kept seed, 454074019, ended at 164).
+  - Peer-synced now: store 123,217.
+  - Follow-up rule: 0410 at 161 (first pass on that record) queued IN FRONT for the teammate.
