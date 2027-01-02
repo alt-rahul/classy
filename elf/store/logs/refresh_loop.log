@@ -13490,3 +13490,31 @@ datasets: 2 downloaded, 115 unchanged since last scan, 0 left for the next run
 notebooks: 100 listed (100 most recently run + top 40 by score), 37 checked, 4 new output files read, 63 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
 scanned 3 program files (3000 programs) in 32 s; store after 123215 (public gain 0)
 ledger: 0 public-best updates; our lead over the public: 17 instructions
+2027-01-02T13:17:36Z refresh (hourly pass)
+store before 123215; datasets: 198 found by 4 searches, 117 openly licensed Santa 2026 candidates (skipped: 29 license, 8 skip-list, 44 unrelated)
+  goodpjw2008/santa-2026-dag-lns-programs v1329 [Apache 2.0]: 5 program files, 4002 programs; improves 0 puzzles by 0
+  ozertuu/santa-2026-sota-portfolio-programs v417 [Apache 2.0]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  boruikang/santa-2026-leaderboard-and-baseline-intel v647 [CC BY-SA 4.0]: 0 program files, 0 programs; improves 0 puzzles by 0
+  sefacicek46/santa-2026-hyperwalk-programs-127988 v634 [Apache 2.0]: 4 program files, 4000 programs; improves 0 puzzles by 0
+  liyouyi/santa-2026-five-shorter-programs v6 [Apache 2.0]: 4 program files, 1011 programs; improves 0 puzzles by 0
+  labring/santa-2026-35420-puzzles-with-exact-optima v1 [Attribution 4.0 International (CC BY 4.0)]: 0 program files, 0 programs; improves 0 puzzles by 0
+  mikhail84/santa-2026-exact v4 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  mikhail84/santa-2026-optimality-check v2 [CC0: Public Domain]: 0 program files, 0 programs; improves 0 puzzles by 0
+  godofthunder2407/elfcalc-santa-2026-calculator v1 [Apache 2.0]: 2 program files, 2000 programs; improves 0 puzzles by 0
+  iit23039maskeensingh/santa-2026-solution v1 [CC0: Public Domain]: 1 program files, 1000 programs; improves 0 puzzles by 0
+  asteriospanoras/santa-2026-elf-programs-and-experiments v597 [Apache 2.0]: 3 program files, 2112 programs; improves 0 puzzles by 0
+datasets: 11 downloaded, 106 unchanged since last scan, 0 left for the next run
+  notebook sanpier/lb-123-231-verified-merge-own-annealing: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook siemmebrahtu/lb-123-231-verified-public-merge-what-changed: 4 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ozertuu/santa-2026-public-frontier-lb-123-231: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook sefacicek46/santa-2026-hyperwalk-pollard-rho-lb-123-231: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook goodpjw2008/santa-2026-gap-guided-gpu-rebuild-lb-123-231: 2 new output files, 2 with programs, 2000 programs; improves 0 puzzles by 0
+  notebook adiltajdar/santa-2026-recombination-v4: 3 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook georgymamarin/santa-2026-public-frontier-register-windows: 4 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook dennis6886/santa-2026-elf-calculator-public-merge: 2 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook ghazarosbarseghyan91/santa-2026-best-public-approach-with-deep-analysis: 6 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook boruikang/santa-2026-live-intel-frontier-lb-123-907: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+  notebook alexchilton/rudolph-the-red-nosed-register-allocator: 1 new output files, 1 with programs, 1000 programs; improves 0 puzzles by 0
+notebooks: 100 listed (100 most recently run + top 40 by score), 38 checked, 26 new output files read, 62 unchanged, 0 skip-list, 0 listing failures (rate limit?), 0 left for the next run
+scanned 33 program files (28125 programs) in 51 s; store after 123215 (public gain 0)
+ledger: 1 public-best updates; our lead over the public: 16 instructions
