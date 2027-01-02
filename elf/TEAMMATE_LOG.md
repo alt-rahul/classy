@@ -912,3 +912,6 @@ One dated line per event (UTC).
 
 ## 2027-01-02 02:48 UTC - c01 v71 0410 164->163
 - B seed from record start 1 held 163; 0585 cut best 163 (rec 162), no B; 7.0 CPU-h. Store 123220. c02 v56 running.
+
+## 2027-01-02 02:51 UTC - c01 v72 launched (0410 follow-up at 163)
+- Main 4fc0f0b; dry run 0 invalid. c02 v56 still running.
