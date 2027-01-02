@@ -2024,3 +2024,4 @@ same CPU as a batch CPU session.
 - 1 Jan 23:17 UTC hourly pass: store 123,228 = accepted, no submission. All slots idle. No public gain.
 - 2 Jan 00:17 UTC hourly pass: **public +3, all hanifnoerrofiq/submission.csv** (Apache 2.0, already in THIRD_PARTY.md): 0133 196 -> 195, 0410 165 -> 164, 0585 163 -> 162. Submitted **123,225** (ref 60840617, complete): **rank 584 of 8,447, 55 outside silver** (silver 123,170, bronze 123,241, gold 120,365).
   - Fresh in the cell: 0410 (164) and 0585 (162), each a first pass on the new record. Both are queued IN FRONT for the teammate (one kernel). 0133 is outside the test cell.
+- 2 Jan 00:22 UTC teammate (log verified): **c01 v71 launched on fresh 0410 (164) and 0585 (162)**, 0 invalid starts; c05 reserve; c02-c04 idle.
