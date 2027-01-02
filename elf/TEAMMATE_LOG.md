@@ -942,3 +942,6 @@ One dated line per event (UTC).
 
 ## 2027-01-02 08:48 UTC - c02 v57 harvested (0, tie)
 - 0875 at 149: B seed (record start 3) tied 149; 3.8 CPU-h. Fleet idle. Store 123216.
+
+## 2027-01-02 08:51 UTC - c01 v75 launched (queue B 2nd passes 0422, 0875 at 149)
+- Main 15a5b76; dry run 0 invalid. No third pass on either.
