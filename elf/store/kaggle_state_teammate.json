@@ -1,9 +1,9 @@
 {
  "dataset": {
   "slug": "elf-compute",
-  "total": 123217,
+  "total": 123216,
   "engines": "890359acfd9b",
-  "at": 1798872453.7661667,
+  "at": 1798879642.868958,
   "ref": "Preeth980/elf-compute"
  },
  "slots": {
@@ -137,7 +137,7 @@
    "done_at": 1798876001.9225934
   },
   "elf-c02": {
-   "state": "running",
+   "state": "done",
    "ids": [
     "scored_0875"
    ],
@@ -163,7 +163,9 @@
    "fresh": [],
    "accelerator": null,
    "text_kb": 87,
-   "running_at": 1798876002.0222645
+   "running_at": 1798876002.0222645,
+   "status": "complete",
+   "done_at": 1798879587.5755723
   },
   "elf-c03": {
    "state": "done",
@@ -7201,6 +7203,24 @@
    "mode": "tasks",
    "merged_arm": {},
    "lin_gain": 0
+  },
+  {
+   "slot": "elf-c02",
+   "version": 57,
+   "status": "complete",
+   "gain_store": 0,
+   "gain_kernel": 0,
+   "cpu_s": 13684.878406524658,
+   "n": 1,
+   "finished_at": 1798879587.5602155,
+   "store_total": 123216,
+   "files": [
+    "improved.csv",
+    "stats.json"
+   ],
+   "mode": "tasks",
+   "merged_arm": {},
+   "lin_gain": 0
   }
  ],
  "engine_totals": {
@@ -7253,8 +7273,8 @@
    "hits": 5
   },
   "slowcool": {
-   "runs": 24798,
-   "cpu_s": 14712828.830886364,
+   "runs": 24815,
+   "cpu_s": 14726513.709292889,
    "gain_kernel": 139,
    "hits": 112
   },
@@ -7266,7 +7286,7 @@
   }
  },
  "total_gain": 140,
- "total_cpu_s": 28802094.627137423,
+ "total_cpu_s": 28815779.505543947,
  "seen": {
   "scored_0001": "ad9d083a8135",
   "scored_0002": "07e9d35f7329",
@@ -8761,12 +8781,12 @@
   "tpu": {
    "allowed_h": 20.0,
    "used_h": 0.0,
-   "at": 1798876002.528877
+   "at": 1798879683.6521444
   },
   "gpu": {
    "allowed_h": 30.0,
    "used_h": 0.0,
-   "at": 1798876002.260997
+   "at": 1798879683.3518362
   }
  },
  "kmeta": {
@@ -9103,12 +9123,12 @@
     "kernels": 4
    },
    "slowcool@slowcool": {
-    "runs": 20369,
-    "cpu_s": 13066402.064457417,
+    "runs": 20386,
+    "cpu_s": 13080086.942863941,
     "kgain": 126,
     "merged": 113.0,
     "lin_gain": 0,
-    "kernels": 205
+    "kernels": 206
    }
   },
   "gpu": {
@@ -10089,7 +10109,7 @@
   "scored_0622": 63987.55875110626,
   "scored_0662": 43101.34687399864,
   "scored_0724": 34822.10851120949,
-  "scored_0875": 37001.566497802734,
+  "scored_0875": 50686.44490432739,
   "scored_0576": 58395.61073637009,
   "scored_0921": 18153.779566287994,
   "scored_0977": 37359.85078024864,
@@ -10732,8 +10752,8 @@
    "gain_kernel": 0
   },
   "tasks_slowcool_r24tm": {
-   "kernels": 85,
-   "cpu_s": 1811162.1448321342,
+   "kernels": 86,
+   "cpu_s": 1824847.023238659,
    "gain_merged": 23,
    "gain_kernel": 23
   }
@@ -11089,12 +11109,12 @@
    "kernels": 1
   },
   "slowcool@slowcool": {
-   "runs": 24798,
-   "cpu_s": 14712828.830886364,
+   "runs": 24815,
+   "cpu_s": 14726513.709292889,
    "kgain": 139,
    "merged": 124.0,
    "lin_gain": 0,
-   "kernels": 212
+   "kernels": 213
   }
  },
  "accel_hours": {

@@ -939,3 +939,6 @@ One dated line per event (UTC).
 
 ## 2027-01-02 07:47 UTC - c01 v74 harvested (0)
 - 0410 at 161: cut best 164, no B; 3.2 CPU-h. c02 v57 running. Store 123216.
+
+## 2027-01-02 08:48 UTC - c02 v57 harvested (0, tie)
+- 0875 at 149: B seed (record start 3) tied 149; 3.8 CPU-h. Fleet idle. Store 123216.

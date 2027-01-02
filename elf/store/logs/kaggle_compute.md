@@ -18529,3 +18529,5 @@ Site tpu:
 | tw_spareL | mul | 1 | 2.3 | 0.0 | 0.00 | 0 | 0 |
 | all | all | | 1304.9 | 9.0 | 0.01 | | |
 
+- 2027-01-02 08:46:27 UTC harvested elf-c02 v57 [tasks_slowcool_r24tm] (complete): kernel gain 0, merged gain 0 on 0 puzzles (0 rejected), lineages 0 updated (+0), 3.8 CPU-h, store now 123216; arms slowcool@slowcool 0/3.8h
+- 2027-01-02 08:47:22 UTC dataset versioned Preeth980/elf-compute with store total 123216 (80 files)
