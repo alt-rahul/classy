@@ -2039,3 +2039,4 @@ same CPU as a batch CPU session.
 - 2 Jan 04:46 UTC teammate (log verified): **c01 v72 follow-up WIN: 0410 163 -> 162**. Record-start A seed 703722638 was at 162 at the 40% cut, and its B phase ended at 162. **Follow-ups: 5 in 32.**
   - Peer-synced now: store 123,219.
   - Follow-up rule: 0410 at 162 (first pass on that record) queued IN FRONT for the teammate.
+- 2 Jan 04:50 UTC teammate (log verified): **c01 v73 launched, follow-up on 0410 (162)**, 0 invalid starts; c02-c04 idle; c05 reserve.
