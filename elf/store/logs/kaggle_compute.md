@@ -18161,3 +18161,6 @@ Site tpu:
 | tw_spareL | mul | 1 | 2.3 | 0.0 | 0.00 | 0 | 0 |
 | all | all | | 1304.9 | 9.0 | 0.01 | | |
 
+- 2027-01-02 04:46:34 UTC harvested elf-c01 v72 [tasks_slowcool_r24tm] (complete): kernel gain 1, merged gain 1 on 1 puzzles (0 rejected), lineages 0 updated (+0), 3.8 CPU-h, store now 123219; arms slowcool@slowcool 1/3.8h; scored_0410 163->162 slowcool@slowcool
+- 2027-01-02 04:46:34 UTC fresh: 1 puzzles changed since last look (scored_0410); fresh queue now 486
+- 2027-01-02 04:47:29 UTC dataset versioned Preeth980/elf-compute with store total 123219 (80 files)
