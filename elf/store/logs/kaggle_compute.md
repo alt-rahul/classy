@@ -18651,3 +18651,4 @@ Site tpu:
 | all | all | | 1304.9 | 9.0 | 0.01 | | |
 
 - 2027-01-02 08:50:11 UTC launched elf-c01 v75 [tasks_slowcool_r24tm]: 2 tasks on 2 puzzles + 0 lineages, budget 11.00 h, 0 fresh; arms {"slowcool@slowcool": 2} (89 KB)
+- 2027-01-02 09:46:37 UTC fresh: 1 puzzles changed since last look (scored_0847); fresh queue now 486

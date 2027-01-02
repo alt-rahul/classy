@@ -106,7 +106,7 @@
    "done_at": 1798293043.5693276
   },
   "elf-c01": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0422",
     "scored_0875"
@@ -133,7 +133,8 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 89
+   "text_kb": 89,
+   "running_at": 1798883197.2804384
   },
   "elf-c02": {
    "state": "done",
@@ -8133,7 +8134,7 @@
   "scored_0844": "556278faf489",
   "scored_0845": "a55ea5f14d57",
   "scored_0846": "2ea9e82e0e79",
-  "scored_0847": "0a1cb1b3f0e7",
+  "scored_0847": "276e5c8d8453",
   "scored_0848": "723da3c67eff",
   "scored_0849": "49b57808c1be",
   "scored_0850": "6b33f3aea1ab",
@@ -8346,7 +8347,7 @@
   "scored_0322": 1797186152.2216642,
   "scored_0334": 1797964541.6028287,
   "scored_0507": 1798350399.649997,
-  "scored_0847": 1798872398.029289,
+  "scored_0847": 1798883197.3361359,
   "scored_0115": 1796755551.5490432,
   "scored_0140": 1798806017.8133233,
   "scored_0313": 1798806017.8133233,
@@ -8780,12 +8781,12 @@
   "tpu": {
    "allowed_h": 20.0,
    "used_h": 0.0,
-   "at": 1798879809.8577151
+   "at": 1798883197.8733113
   },
   "gpu": {
    "allowed_h": 30.0,
    "used_h": 0.0,
-   "at": 1798879809.6792269
+   "at": 1798883197.5524464
   }
  },
  "kmeta": {
@@ -8973,7 +8974,8 @@
   "elf-c01@ours-72": "cpu",
   "elf-c01@ours-73": "cpu",
   "elf-c01@ours-74": "cpu",
-  "elf-c02@ours-57": "cpu"
+  "elf-c02@ours-57": "cpu",
+  "elf-c01@ours-75": "cpu"
  },
  "arms_site": {
   "kaggle": {
