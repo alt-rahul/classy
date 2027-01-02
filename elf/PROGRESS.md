@@ -2055,3 +2055,4 @@ same CPU as a batch CPU session.
 - 2 Jan 08:17 UTC hourly pass: store 123,216 = accepted, no submission. No public gain. Teammate c02 v57 (0875) running.
 - 2 Jan 08:46 UTC teammate (log verified): c02 v57 fresh 0875 (149) **0, a tie**. At the 40% cut: 149-156; B seed 596174319 went 149 -> 149. **R1 fresh first passes: 5 in 43.**
   - **Queue B second passes** (records 100-149, under 48 h, exactly one pass; the arm is 1 in 10 of its 12): 0422 (149, first pass ended 153) and 0875 (149, first pass tied). Both queued IN FRONT for the teammate with REPLACE=1. This takes queue B to 12 of 12. Never a third pass.
+- 2 Jan 08:51 UTC teammate (log verified): **c01 v75 launched: queue B second passes on 0422 (149) and 0875 (149)**, 0 invalid starts; c02-c04 idle; c05 reserve.
