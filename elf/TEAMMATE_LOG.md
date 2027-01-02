@@ -915,3 +915,6 @@ One dated line per event (UTC).
 
 ## 2027-01-02 02:51 UTC - c01 v72 launched (0410 follow-up at 163)
 - Main 4fc0f0b; dry run 0 invalid. c02 v56 still running.
+
+## 2027-01-02 03:47 UTC - c02 v56 harvested (0)
+- 0422 at 149: cut best 153, no B; 3.2 CPU-h. c01 v72 running. Store 123220 (main submitted, rank 595).
