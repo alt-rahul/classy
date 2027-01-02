@@ -106,7 +106,7 @@
    "done_at": 1798293043.5693276
   },
   "elf-c01": {
-   "state": "pushed",
+   "state": "running",
    "ids": [
     "scored_0410"
    ],
@@ -131,20 +131,21 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 87
+   "text_kb": 87,
+   "running_at": 1798874411.3982046
   },
   "elf-c02": {
-   "state": "done",
+   "state": "pushed",
    "ids": [
-    "scored_0422"
+    "scored_0875"
    ],
    "lids": [],
-   "tag": "elf-c02_1798856430",
-   "version": 56,
+   "tag": "elf-c02_1798874413",
+   "version": 57,
    "busy_h": {
-    "scored_0422": "b8986ec81b48"
+    "scored_0875": "5e0f1c680462"
    },
-   "pushed_at": 1798856431.8711731,
+   "pushed_at": 1798874414.6197717,
    "budget_s": 39600.0,
    "base_total": 149,
    "engines": [
@@ -159,10 +160,7 @@
    },
    "fresh": [],
    "accelerator": null,
-   "text_kb": 87,
-   "running_at": 1798857996.8525383,
-   "status": "complete",
-   "done_at": 1798861598.4768398
+   "text_kb": 87
   },
   "elf-c03": {
    "state": "done",
@@ -1245,7 +1243,7 @@
   "scored_0817": 16,
   "scored_0854": 14,
   "scored_0861": 17,
-  "scored_0875": 16,
+  "scored_0875": 17,
   "scored_0921": 16,
   "scored_0968": 16,
   "scored_0977": 15,
@@ -8123,7 +8121,7 @@
   "scored_0872": "29fbf8d3b5ea",
   "scored_0873": "022e7d17bff9",
   "scored_0874": "4958e736c4da",
-  "scored_0875": "89a5fa08837e",
+  "scored_0875": "5e0f1c680462",
   "scored_0876": "bded605671c5",
   "scored_0877": "9fdfedd93b84",
   "scored_0878": "cc93029d5f18",
@@ -8612,7 +8610,7 @@
   "scored_0733": 1797673593.014298,
   "scored_0782": 1798806017.8133233,
   "scored_0826": 1797969353.6815493,
-  "scored_0875": 1798044402.2091336,
+  "scored_0875": 1798874411.461414,
   "scored_0903": 1798806017.8133233,
   "scored_0259": 1797673593.014298,
   "scored_0879": 1797742677.2943335,
@@ -8742,12 +8740,12 @@
   "tpu": {
    "allowed_h": 20.0,
    "used_h": 0.0,
-   "at": 1798872584.872114
+   "at": 1798874411.8396456
   },
   "gpu": {
    "allowed_h": 30.0,
    "used_h": 0.0,
-   "at": 1798872584.6386657
+   "at": 1798874411.6454482
   }
  },
  "kmeta": {
@@ -8933,7 +8931,8 @@
   "elf-c01@ours-71": "cpu",
   "elf-c02@ours-56": "cpu",
   "elf-c01@ours-72": "cpu",
-  "elf-c01@ours-73": "cpu"
+  "elf-c01@ours-73": "cpu",
+  "elf-c01@ours-74": "cpu"
  },
  "arms_site": {
   "kaggle": {
