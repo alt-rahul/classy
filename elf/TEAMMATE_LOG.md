@@ -909,3 +909,6 @@ One dated line per event (UTC).
 
 ## 2027-01-02 02:21 UTC - c02 v56 launched (fresh 0422 at 149)
 - Main 65dd115 (ozertuu). Store 123221. c01 v71 still running.
+
+## 2027-01-02 02:48 UTC - c01 v71 0410 164->163
+- B seed from record start 1 held 163; 0585 cut best 163 (rec 162), no B; 7.0 CPU-h. Store 123220. c02 v56 running.
