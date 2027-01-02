@@ -2029,3 +2029,6 @@ same CPU as a batch CPU session.
 - 2 Jan 02:17 UTC hourly pass: **public +1: 0422 150 -> 149 (ozertuu/best_programs.csv)**. Submitted **123,221** (ref 60845923, complete): **rank 592 of 8,452, 58 outside silver** (silver 123,163, bronze 123,236, gold 120,365).
   - Fresh 0422 (149) is a first pass on the new record; queued IN FRONT for the teammate.
 - 2 Jan 02:21 UTC teammate (log verified): **c02 v56 launched on fresh 0422 (149)**, 0 invalid starts. c01 v71 (0410, 0585) running; c05 reserve; c03-c04 idle.
+- 2 Jan 02:46 UTC teammate (log verified): **c01 v71 WIN: 0410 164 -> 163** (fresh hanifnoerrofiq record). The win came from record-start A seed 433433654: it was at 163 at the 40% cut and its B phase ended at 163. 0585 (162) gave 0, with its best at 163 and no B phase. **R1 fresh first passes: 5 in 41.**
+  - Peer-synced now: store 123,220.
+  - Follow-up rule: 0410 at 163 (first pass on that record) queued IN FRONT for the teammate.
