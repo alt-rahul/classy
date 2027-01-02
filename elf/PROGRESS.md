@@ -2034,3 +2034,4 @@ same CPU as a batch CPU session.
   - Follow-up rule: 0410 at 163 (first pass on that record) queued IN FRONT for the teammate.
 - 2 Jan 02:51 UTC teammate (log verified): **c01 v72 launched, follow-up on 0410 (163)**, 0 invalid starts. c02 v56 (0422) running; c05 reserve; c03-c04 idle.
 - 2 Jan 03:17 UTC hourly pass: no public gain. Submitted **123,220** (ref 60847994, complete; the teammate's 0410 win): **rank 595 of 8,454, 59 outside silver** (silver 123,161, bronze 123,235, gold 120,349). Teammate c01 v72 (0410 follow-up) and c02 v56 (0422) are running.
+- 2 Jan 03:47 UTC teammate (log verified): c02 v56 fresh 0422 (149) **0** (at 40%: 153-156, no B). **R1 fresh first passes: 5 in 42.** c01 v72 (0410 follow-up) running; c02-c04 idle; c05 reserve.
