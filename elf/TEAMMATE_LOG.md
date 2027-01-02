@@ -906,3 +906,6 @@ One dated line per event (UTC).
 
 ## 2027-01-02 01:47 UTC - c01 v71 running
 - Peer sync +2 (123222); dataset re-versioned; no 429.
+
+## 2027-01-02 02:21 UTC - c02 v56 launched (fresh 0422 at 149)
+- Main 65dd115 (ozertuu). Store 123221. c01 v71 still running.
